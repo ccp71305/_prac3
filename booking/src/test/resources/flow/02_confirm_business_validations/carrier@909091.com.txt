@@ -1,0 +1,147 @@
+INTTRA is sending you this message because you requested it or because a party to the shipment asked INTTRA to notify you about this shipment. Please see the end of this message for how to unsubscribe.
+
+Greetings,
+
+Thank you for using INTTRA's Booking 2.0 product.
+
+The following error(s) occurred when processing a Booking 2.0 transaction received by INTTRA on {{ now }}.
+
+--------------------------------------------------
+ERROR MESSAGES:  (LOG ID: 96d57bdd-4abc-4716-ab51-98b7d121e726)
+--------------------------------------------------
+
+    Error 215047: Place/Port of Load UN location code 'MZP' is invalid.Transport Plan Leg: 1; Transport Stage: Pre Carriage
+
+    Error 215047: Place/Port of Discharge UN location code 'INT' is invalid.Transport Plan Leg: 3; Transport Stage: Main Carriage
+
+    Error 215343: A Date may not be provided for Subcontractor Party Type. Equipment Loop: 1; Equipment Size/Type: 22EG0
+
+    Error 206590: Equipment Haulage Arrangement Code must be same for all Equipment Groups.
+
+    Error 215042: Country of Ship Registration 'D1E' is invalid. It must be a valid 2 character ISO Country Code. Transport Plan Leg:1; Transport Stage:Pre Carriage
+
+    Error 224139: Date type Stop Off Positioning Date may only be provided for party type Intermediate Export Stop-Off Point. Equipment Loop: 2; Equipment Size/Type: 22B0
+
+    Error 215180: Container Net Weight '9999.1111111.99' is invalid. It may only have a precision of 3 decimal places no more than a single decimal ('.') and no comma's (','). Equipment Loop: 1; Size/Type Code: 22EG0
+
+    Error 215180: Container Net Weight '999,11111111.99' is invalid. It may only have a precision of 3 decimal places no more than a single decimal ('.') and no comma's (','). Equipment Loop: 2; Size/Type Code: 22B0
+
+    Error 206117: Estimated Arrival Date '20160415' is not within 400 days of '{{ nowShort }}'.Transport Stage: Main Carriage; End Location: AUCUY|Aus
+
+    Error 206108: Closing Date '20160410' is not within 400 days of '{{ nowShort }}'.Transport Stage: Main Carriage; Start Location: INCOK|singapore singapore singapore singapore singapore singapore singapore singapore
+
+    Error 221110: Package information provided is invalid. Package Count is mandatory when Package Type Code or Package Description is provided. Cargo Line Number:1; Package Level: Outer Pack
+
+    Error 206809: Booking Party 'QATest-Booking-Booker1(New jersey)' can not be changed once it has been submitted.
+
+    Error 215079: Package Type Code 'Bag1' is invalid.Cargo Item Number: 1; Package Level: Outer Pack
+
+    Error 215295: Closing Date '20180413' for Subcontractor Company is invalid. When format is 'CCYYMMDDHH24MI' the date must include time component between 0000 and 2359. Equipment Loop: 1; Equipment Size/Type: 22EG0
+
+    Error 215094: Gross Weight '8,111889.99' is invalid. It may only be a positive number with maximum precision of 3 decimal places, a single decimal and no commas. Cargo Line Number: 1; Package Level: Outer Pack
+
+    Error 215094: Gross Weight '811.188.999' is invalid. It may only be a positive number with maximum precision of 3 decimal places, a single decimal and no commas. Cargo Line Number: 3; Package Level: Outer Pack
+
+    Error 215171: The equipment Size / Type Code '22EG0' is invalid. It must be a valid ISO Size / Type code supported by INTTRA. Equipment Loop: 1
+
+    Error 215050: Place/Port of Discharge country code 'SG1' is invalid. Transport Plan Leg: 2; Transport Stage: Pre Carriage
+
+    Error 215050: Place/Port of Discharge country code 'I' is invalid. Transport Plan Leg: 6; Transport Stage: On Carriage
+
+    Error 215170: Equipment Number 'ABCDE1234567' is a duplicate. Each Equipment Number must be unique in a transaction.Equipment Loop: 3; Size/Type Code: 22B0
+
+    Error 221111: Package information provided is invalid. Package Type Code or Package Description is mandatory when Package Count is provided. Cargo Line Number:2; Package Level: Outer Pack
+
+    Error 215291: Date type Full Pick Up Date may only be provided for party type Ship From or party type Intermediate Export Stop Off location. Equipment Loop: 2; Equipment Size/Type: 22B0
+
+    Error 215052: Closing Date '20160401' is invalid. When format is 'CCYYMMDDHH24MI' the date must include time component between 0000 and 2359. Location Type: Place/Port of Load; Transport Plan Leg: 2; Transport Stage: Pre Carriage
+
+    Error 215294: Estimated Door Delivery Date '201801110000' for Ship To is invalid. When format is 'CCYYMMDD' the date must not include time. Equipment Loop: 1; Equipment Size/Type: 22EG0
+
+    Error 224147: Date Type Closing Date may only be provided for Party Type Full Drop Off Location. Equipment Loop: 1; Equipment Size/Type: 22EG0
+
+    Error 206763: Number of Containers '2' must equal 1 if Equipment Number is provided. Equipment Loop: 2; Equipment Size/Type: 22B0; Equipment Number: ABCDE1234567
+
+    Error 206106: Estimated Departure Date '20200410' is not within 400 days of '{{ nowShort }}'.Transport Stage: Main Carriage; Start Location: |BahamasName
+
+    Error 215328: Estimated Departure Date '13-Apr-2018' at Place/Port of Load can only be provided when Place/Port of Load is provided.Transport Stage: Pre Carriage
+
+    Error 224092: Closing Date '20-Apr-2018' at Place/Port of Load can only be provided when Place/Port of Load is provided.Transport Stage: Pre Carriage
+
+    Error 215327: Estimated Arrival Date '24-Mar-2018' at Place/Port of Discharge can only be provided when Place/Port of Discharge is provided. Transport Stage: Pre Carriage
+
+    Error 224091: Place/Port of Discharge code 'SGTGA' is invalid. It must be an INTTRA registered partner alias. Transport Plan Leg: 2; Transport Stage: Pre Carriage
+
+--------------------------------------------------
+TRANSACTION SUMMARY:
+--------------------------------------------------
+
+    Status:  Confirmed
+
+    Format:  IFTMBC_D99B_IN_V1
+
+    Carrier Booking Number: {{ carrierReferenceNumber }}
+    Bill of Lading Numbers: BOL3, BOL2
+    Shipper's Reference Numbers: {{ shipperReferenceNumber }}
+    Freight Forwarders Reference Numbers: Freight forwarders reference numbe
+
+    INTTRA Reference Number:  {{ inttraReferenceNumber }}
+    EDI Details:
+        EDI Message Creation Date:  2018-05-22 07:05
+        Sender EDI ID:  CABK001
+        Sender Company Name:  CABK001mftFTP
+        Interchange Control Number:  00000000000001
+        Document Control Number:  00000000000001
+        FTP ID:  CA987
+        Actual File Name:  301_IFTMBC/20181019/carriers/CA987/909091-BusinessValidations.txt
+
+    MESSAGE CONTACT(S)
+        Name: Carrier 1 Contact Name
+        Email Address:  parul.bhardwaj@inttra.com
+        Phone Number:  123 456 7890 123 456 7890 123 456 7890 123 456 7d, 123 456 7890 123 456 7890 123 456 7890 123 456 7d, 123 456 7890 123 456 7890 123 456 7890 123 456 7d
+        Fax Number:  123 456 7890 123 456 7890 123 456 7890 123 456 7d, 123 456 7890 123 456 7890 123 456 7890 123 456 7d, 123 456 7890 123 456 7890 123 456 7890 123 456 7dsa890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7San6 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 12345 123 456 7890 123 456 7890 123 456 7890 123 456 7dsa890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7San6 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 12345 123 456 7890 123 456 7890 123 456 7890 123 456 23 456 7890 123 456
+
+--------------------------------------------------
+PARTIES:
+--------------------------------------------------
+
+    BOOKER
+        Company (INTTRA):  819749
+        Company Name: BOK1
+
+    CARRIER
+        Company (INTTRA):  909091
+        Company Name: CAR
+
+--------------------------------------------------
+INTTRA, INC. TERMS AND CONDITIONS
+--------------------------------------------------
+
+This booking response/confirmation, or other booking related message, is expressly  subject to the following terms and conditions:
+
+   1. The carrier reserves the right to substitute the named and/or performing
+vessel(s) with another vessel or vessels, at any time.
+   2. Booking response/confirmation is subject to space and equipment availability.
+   3. All schedules, and all dates/times for arrival, berthing, departure, cut off and transit are estimated only, are provided without guarantee, and are subject to change without prior notice.
+   4. Bookings, booking response/confirmations, and shipment/carriage are each subject to the carrier's terms, conditions and exceptions applicable to bookings and to the terms, conditions and exceptions of the carrier's contract of carriage. These terms, conditions and exceptions are available upon request from the carrier or its representative, and may be accessible on the carrier's website.
+   5. For bookings involving cargo destined for or carried/transshipped via the USA:
+Booking confirmations are given subject to customer providing the correct cargo description in accordance with US Customs requirements as described in the United States Customs Service Regulations, 19 CFR Parts 4, 113 and 178 of October 31, 2002.
+   6. This booking response/confirmation, any other transport messages, and all related services are subject to the INTTRA Legal Terms and Conditions which are accessible on the INTTRA website at www.inttra.com/legal.
+
+If you are not currently registered with INTTRA, please click on the URL below to learn more about our products and solutions:
+http://www.inttra.com
+
+Thank you for using INTTRA.
+
+Kind regards,
+
+INTTRA Support Center
+
+For further assistance, please go to:
+https://www.inttra.com/services/customer-service/
+
+To be unsubscribed from these business transactional emails please forward this email to service@inttra.com with Subject: Unsubscribe Me.
+
+INTTRA Inc., 1 Upper Pond Rd., Morris Corporate Center 2, Building D, Parsippany, NJ 07054 USA
+Legal Terms & Conditions at https://www.inttra.com/legal
+Privacy Policy at https://www.inttra.com/privacy

@@ -12,6 +12,7 @@ import com.google.inject.Injector;
 import com.google.inject.Module;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.TestSupport;
+import com.inttra.mercury.booking.common.event.EventLogger;
 import com.inttra.mercury.booking.config.AppianWayConfig;
 import com.inttra.mercury.booking.exceptions.StructuralValidationException;
 import com.inttra.mercury.booking.inbound.BookingProcessorTask;
@@ -40,14 +41,19 @@ import com.inttra.mercury.util.JsonSupport;
 
 import java.nio.charset.Charset;
 import java.time.Clock;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -64,6 +70,15 @@ public abstract class FlowStep<E extends Contract> {
 	
 	private static final DateTimeFormatter shortFormat = DateTimeFormatter.ofPattern("dd-MMM-yyyy");
 
+	// XXX these formatters are used in EDI message templates, which seem to always use the local time
+	// rather than UTC) as the basis for dates/times
+	
+	private static final DateTimeFormatter ediDateTime1 = DateTimeFormatter.ofPattern("yyyyMMddkkmm").withZone(ZoneOffset.systemDefault());
+	
+	private static final DateTimeFormatter ediDate1 = DateTimeFormatter.ofPattern("yyMMdd").withZone(ZoneOffset.systemDefault());
+	
+	private static final DateTimeFormatter ediTime1 = DateTimeFormatter.ofPattern("kkmm").withZone(ZoneOffset.systemDefault());
+	
 	private static final Handlebars handlebars = new Handlebars()
 	        .with(new ConcurrentMapTemplateCache())
 	        .with(EscapingStrategy.NOOP);
@@ -107,8 +122,8 @@ public abstract class FlowStep<E extends Contract> {
 			return new ConfirmFlowStep(test, config);
 //		case DECLINE:
 //			return new DeclineFlowStep(test, config);
-//		case CANCEL:
-//			return new CancelFlowStep(test, config);
+		case CANCEL:
+			return new CancelFlowStep(test, config);
 		default:
 			throw new IllegalArgumentException(String.format("Unsupported action %s", action));
 		}
@@ -162,8 +177,11 @@ public abstract class FlowStep<E extends Contract> {
 			if (config.getAction().isCarrierStatus()) {
 				return TestSupport.genRandomUser(Integer.parseInt(message.getCarrierId()), "BOOKING_CPD");
 			}
-			else {
+			else if (message.getShipperId() != null) {
 				return TestSupport.genRandomUser(Integer.parseInt(message.getShipperId()), "BOOKING_RAC");
+			}
+			else {
+				return TestSupport.genRandomUser(Integer.parseInt(message.getBookerId()), "BOOKING_RAC");
 			}
 		}
 	}
@@ -174,6 +192,8 @@ public abstract class FlowStep<E extends Contract> {
 		E message = loadMessageResult.getMessage();
 		applyDefaults(message);
 		InttraPrincipal actor = calcActor(message);
+		MetaData metaData = Optional.ofNullable(config.getMetaData()).orElse(injector.getInstance(EventLogger.class).buildInitialMetaData());
+		metaData.setTimestamp(OffsetDateTime.now(injector.getInstance(Clock.class)).toLocalDateTime());
 		try {
 			if (!loadMessageResult.getStructuralErrors().isEmpty()) {
 				throw new StructuralValidationException("loadMessage", null, message);
@@ -190,13 +210,13 @@ public abstract class FlowStep<E extends Contract> {
 			Assert.assertEquals(BookingDisposition.REJECTED, config.getExpectedDisposition(), String.valueOf(loadMessageResult.getStructuralErrors()));
 			verifyErrors(loadMessageResult.getStructuralErrors());
 			verifyMessageRejected(actor, message);
-			injector.getInstance(OutboundService.class).processBusinessErrors(message, null, loadMessageResult.getStructuralErrors(), config.getMetaData());
+			injector.getInstance(OutboundService.class).processBusinessErrors(message, null, loadMessageResult.getStructuralErrors(), metaData);
 		}
 		catch (BookingValidationException e) {
 			Assert.assertEquals(BookingDisposition.REJECTED, config.getExpectedDisposition(), String.valueOf(e.getErrors()));
 			verifyErrors(e.getErrors());
 			verifyMessageRejected(actor, message);
-			injector.getInstance(OutboundService.class).processBusinessErrors(e.getContract(), e.getEnrichedAttributes(), BookingProcessorTask.validationErrorsToResponse(e.getErrors()), config.getMetaData());
+			injector.getInstance(OutboundService.class).processBusinessErrors(e.getContract(), e.getEnrichedAttributes(), BookingProcessorTask.validationErrorsToResponse(e.getErrors()), metaData);
 		}
 		verifyEmail(message);
 		verifyEdi(message);
@@ -244,8 +264,10 @@ public abstract class FlowStep<E extends Contract> {
 		
 		@Override
 		public void sendToSqs(MetaData metaData, String sqsUrl, Action action) {
-			IntegrationProfileFormat format = injector.getInstance(IntegrationProfileFormatService.class).getIntegrationProfileFormat(action.getRefId());
-			Map<String, String> supplement = format.getIntegrationProfileFormatAttributes()
+			IntegrationProfileFormatService service = injector.getInstance(IntegrationProfileFormatService.class);
+			IntegrationProfileFormat format = service.getIntegrationProfileFormat(action.getRefId());
+			Map<String, String> supplement = Optional.ofNullable(format.getIntegrationProfileFormatAttributes())
+					.orElse(Collections.emptyList())
 					.stream()
 					.collect(Collectors.toMap(x -> x.getCode(), x -> x.getValue()));
 			Object payload = payloads.get(metaData.getFileName());
@@ -287,11 +309,13 @@ public abstract class FlowStep<E extends Contract> {
 				Template template = handlebars.compileInline(TestSupport.getResourceAsString(String.format("flow/%s/%s", test.getName(), expectedOutput.getResource())));
 				Map<String, Object> vars = getTemplateContext();
 				String expectedText = template.apply(vars).trim();
-				// chop of the envelope which contains a date
 				Patch<String> p = DiffUtils.diff(
 						Arrays.asList(expectedText.split("(\r\n|\r|\n)", -1)),
 						Arrays.asList(actualText.split("(\r\n|\r|\n)", -1)));
-				Assert.assertTrue(p.getDeltas().isEmpty(), p.getDeltas().stream().map(x -> x.toString()).collect(Collectors.joining("\n")));
+				if (!p.getDeltas().isEmpty()) {
+					logger.error(String.valueOf(UnifiedDiffUtils.generateUnifiedDiff("Expected", "Actual", Arrays.asList(expectedText.split("(\r\n|\r|\n)", -1)), p, 0)));
+				}
+				Assert.assertEquals(actualText, expectedText);
 			}
 		}
 	}
@@ -349,13 +373,21 @@ public abstract class FlowStep<E extends Contract> {
 
 	Map<String, Object> getTemplateContext() {
 		Clock clock = injector.getInstance(Clock.class);
+		OffsetDateTime now = OffsetDateTime.now(clock);
 		return CollectionSupport.map(
 				"inttraReferenceNumber", test.getInttraReferenceNumber(),
 				"shipmentId", getShipmentId(),
 				"shipperReferenceNumber", getShipperReferenceNumber(),
 				"carrierReferenceNumber", getCarrierReferenceNumber(),
 				"now", VariablesConverterSupport.generateProcessedTime(clock),
-				"nowShort", shortFormat.format(OffsetDateTime.now(clock)));
+				// XXX dates generated by ValidationError use this pattern and all
+				// seem to be local rather than UTC
+				"nowShort", shortFormat.format(now.atZoneSameInstant(ZoneId.systemDefault())), 
+				"nowEdiDateTime1", ediDateTime1.format(now),
+				"nowEdiDate1", ediDate1.format(now),
+				"nowEdiTime1", ediTime1.format(now));
+		
+		
 	}
 
 

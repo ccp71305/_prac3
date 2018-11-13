@@ -1,0 +1,328 @@
+{
+    "bookingState": "REQUEST",
+    "senderID": null,
+    "payloadID": null,
+    "messageDate": {
+        "dateValue": "201811091117",
+        "dateFormat": "CCYYMMDDHHMM"
+    },
+    "creationDate": {
+        "dateValue": "201811091117",
+        "dateFormat": "CCYYMMDDHHMM"
+    },
+    "carrierReferenceNumber": null,
+    "shipmentId": null,
+    "transactionContact": {
+        "name": "ROSE CONTAINER",
+        "contactType": "InformationContact",
+        "phones": [
+            "4545478454"
+        ],
+        "faxes": [],
+        "emails": [
+            "appianway@inttra.com"
+        ]
+    },
+    "contractVersion": null,
+    "totalEquipmentCount": null,
+    "totalPackageCount": null,
+    "totalGrossWeight": null,
+    "totalGrossVolume": null,
+    "cargoHazardousIndicator": false,
+    "cargoControlledEnvironmentIndicator": null,
+    "cargoEnvironmentalPollutantIndicator": false,
+    "cargoOutofGaugeIndicator": null,
+    "moveType": "PortToPort",
+    "serviceType": null,
+    "complianceDetails": {
+        "filer": "Carrier",
+        "filerID": null
+    },
+    "generalComments": [],
+    "customerChangeSummary": [],
+    "routingInstructions": [],
+    "transactionLocations": [
+        {
+            "locationType": "PlaceOfReceipt",
+            "identifierType": "UNLOC",
+            "identifierValue": "INBOM",
+            "city": "Mumbai (ex Bombay)",
+            "subdivision": "Maharashtra",
+            "country": {
+		"countryCodeType": "ISO",
+		"countryCodeValue": "IN",
+		"countryName": "INDIA"
+            },
+            "locationSystemLiteral": null,
+            "locationDates": [
+		{
+		    "dateValue": "20181109",
+		    "dateFormat": "CCYYMMDD",
+		    "type": "EarliestDepartureDate"
+		}
+            ],
+            "locationResolvedAlias": null
+        },
+        {
+            "locationType": "PlaceOfDelivery",
+            "identifierType": "UNLOC",
+            "identifierValue": "CALOD",
+            "city": "London",
+            "subdivision": "Ontario",
+            "country": {
+		"countryCodeType": "ISO",
+		"countryCodeValue": "CA",
+		"countryName": "CANADA"
+            },
+            "locationSystemLiteral": null,
+            "locationDates": null,
+            "locationResolvedAlias": null
+        },
+        {
+            "locationType": "BookingOffice",
+            "identifierType": "UNLOC",
+            "identifierValue": "USA22",
+            "city": "Ashville",
+            "subdivision": "Pennsylvania",
+            "country": {
+		"countryCodeType": "ISO",
+		"countryCodeValue": "US",
+		"countryName": "UNITED STATES"
+            },
+            "locationSystemLiteral": null,
+            "locationDates": null,
+            "locationResolvedAlias": null
+        }
+    ],
+    "references": [],
+    "parties": [
+        {
+            "partyRole": "Booker",
+            "partyINTTRACompanyId": "819749",
+            "partyAlias": null,
+            "partyName1": "ROSE CONTAINERLINE",
+            "partyName2": null,
+            "dunsNumber": null,
+            "passThroughCode": null,
+            "address": {
+		"unstructuredAddress01": "259 West 30th Street",
+		"unstructuredAddress02": null,
+		"unstructuredAddress03": null,
+		"unstructuredAddress04": null,
+		"street01": null,
+		"street02": null,
+		"city": "NEW YORK",
+		"state": "NY",
+		"postalCode": "11223",
+		"country": {
+		    "countryCodeType": null,
+		    "countryCodeValue": null,
+		    "countryName": "UNITED STATES"
+		}
+            },
+            "contacts": [
+		{
+		    "name": "ROSE CONTAINER",
+		    "contactType": "InformationContact",
+		    "phones": [
+			"4545478454"
+		    ],
+		    "faxes": [],
+		    "emails": [
+			"appianway@inttra.com"
+		    ]
+		}
+            ],
+            "requestedDocuments": [],
+            "charges": [
+		{
+		    "chargeType": "Additional",
+		    "paymentTerm": "Prepaid",
+		    "chargeLocation": null
+		}
+            ],
+            "partyResolvedAlias": null,
+            "partyName": "ROSE CONTAINERLINE"
+        },
+        {
+            "partyRole": "Carrier",
+            "partyINTTRACompanyId": "909091",
+            "partyAlias": "TCA1",
+            "partyName1": "QATest-Booking-Carrier1",
+            "partyName2": "(Germany)",
+            "dunsNumber": null,
+            "passThroughCode": null,
+            "address": null,
+            "contacts": [],
+            "requestedDocuments": [],
+            "charges": [],
+            "partyResolvedAlias": null,
+            "partyName": "QATest-Booking-Carrier1(Germany)"
+        },
+        {
+            "partyRole": "Shipper",
+            "partyINTTRACompanyId": "819749",
+            "partyAlias": null,
+            "partyName1": "ROSE CONTAINERLINE",
+            "partyName2": null,
+            "dunsNumber": null,
+            "passThroughCode": null,
+            "address": {
+		"unstructuredAddress01": "259 West 30th Street",
+		"unstructuredAddress02": null,
+		"unstructuredAddress03": null,
+		"unstructuredAddress04": null,
+		"street01": null,
+		"street02": null,
+		"city": "NEW YORK",
+		"state": null,
+		"postalCode": "11223",
+		"country": {
+		    "countryCodeType": null,
+		    "countryCodeValue": null,
+		    "countryName": "UNITED STATES"
+		}
+            },
+            "contacts": [
+		{
+		    "name": "MICHAEL DEITCHMAN",
+		    "contactType": "InformationContact",
+		    "phones": [
+			"12129660084"
+		    ],
+		    "faxes": [
+			"12129665141"
+		    ],
+		    "emails": [
+			"technologyqateam@inttra.com"
+		    ]
+		}
+            ],
+            "requestedDocuments": [],
+            "charges": [],
+            "partyResolvedAlias": null,
+            "partyName": "ROSE CONTAINERLINE"
+        },
+        {
+            "partyRole": "Forwarder",
+            "partyINTTRACompanyId": null,
+            "partyAlias": null,
+            "partyName1": "11111111111111111111111111111111111",
+            "partyName2": "11111111111111111111111111111111111",
+            "dunsNumber": null,
+            "passThroughCode": null,
+            "address": null,
+            "contacts": [],
+            "requestedDocuments": [],
+            "charges": [],
+            "partyResolvedAlias": null,
+            "partyName": "1111111111111111111111111111111111111111111111111111111111111111111111"
+        }
+    ],
+    "transportLegs": [
+        {
+            "sequenceNumber": null,
+            "stage": "MainCarriage",
+            "carrierScac": null,
+            "mode": null,
+            "means": null,
+            "vesselName": null,
+            "lloydsCode": null,
+            "vesselFlagCountry": null,
+            "serviceName": null,
+            "conveyanceNumber": null,
+            "startLocation": {
+		"locationType": "PlaceOfLoad",
+		"identifierType": "UNLOC",
+		"identifierValue": "INBOM",
+		"city": "Mumbai (ex Bombay)",
+		"subdivision": "Maharashtra",
+		"country": {
+		    "countryCodeType": "ISO",
+		    "countryCodeValue": "IN",
+		    "countryName": "INDIA"
+		},
+		"locationSystemLiteral": null,
+		"locationDates": null,
+		"locationResolvedAlias": null
+            },
+            "endLocation": {
+		"locationType": "PlaceOfDischarge",
+		"identifierType": "UNLOC",
+		"identifierValue": "CALOD",
+		"city": "London",
+		"subdivision": "Ontario",
+		"country": {
+		    "countryCodeType": "ISO",
+		    "countryCodeValue": "CA",
+		    "countryName": "CANADA"
+		},
+		"locationSystemLiteral": null,
+		"locationDates": null,
+		"locationResolvedAlias": null
+            },
+            "meansDescription": null
+        }
+    ],
+    "globalId": null,
+    "packageDetails": [
+        {
+            "packageType": "OUTER",
+            "lineNumber": 1,
+            "count": null,
+            "typeCode": null,
+            "typeValue": null,
+            "typeDescription": null,
+            "inCount": null,
+            "inTypeCode": null,
+            "inTypeValue": null,
+            "inTypeDescription": null,
+            "inInCount": null,
+            "inInTypeCode": null,
+            "inInTypeValue": null,
+            "inInTypeDescription": null,
+            "goodsDescription": "test",
+            "goodsClassificationType": null,
+            "goodsClassificationValue": null,
+            "goodsGrossWeight": null,
+            "goodsGrossVolume": null,
+            "goodsReferences": [],
+            "marks": [],
+            "outOfGaugeDetails": null,
+            "splitGoodsDetailsList": [],
+            "dangerousGoods": null
+        }
+    ],
+    "equipments": [
+        {
+            "count": 1,
+            "identifierIsActual": false,
+            "identifierValue": null,
+            "equipmentSizeCode": {
+		"sizeCodeType": "ISO",
+		"sizeCodeValue": "22B0",
+		"sizeCodeDescription": "20 Dry Bulk (22B0)"
+            },
+            "supplierType": null,
+            "serviceType": "FCLFCL",
+            "fullIndicator": null,
+            "netWeight": null,
+            "netVolume": null,
+            "airFlow": null,
+            "atmosphere": null,
+            "nonActiveReefer": false,
+            "temperature": null,
+            "reeferHandling": null,
+            "references": [],
+            "comments": [],
+            "specialServices": null,
+            "equipmentOutOfGaugeDetails": null,
+            "haulage": {
+		"arrangement": "MerchantMerchant",
+		"points": []
+            }
+        }
+    ],
+    "perContainerReleaseFlag": false,
+    "notifyMe": true
+}

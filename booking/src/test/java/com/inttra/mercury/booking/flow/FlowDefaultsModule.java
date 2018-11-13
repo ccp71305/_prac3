@@ -9,6 +9,8 @@ import com.inttra.mercury.booking.networkservices.format.FormatService;
 import com.inttra.mercury.booking.networkservices.format.model.Format;
 import com.inttra.mercury.booking.networkservices.integrationprofile.IntegrationProfile;
 import com.inttra.mercury.booking.networkservices.integrationprofile.IntegrationProfileService;
+import com.inttra.mercury.booking.networkservices.integrationprofileformat.IntegrationProfileFormat;
+import com.inttra.mercury.booking.networkservices.integrationprofileformat.IntegrationProfileFormatService;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.booking.networkservices.subscription.SubscriptionServiceImpl;
 import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
@@ -53,6 +55,7 @@ public class FlowDefaultsModule extends AbstractModule {
 				for (Map.Entry<String, List<NetworkParticipant>> entry : byCompanyId.entrySet()) {
 					Mockito.when(networkParticipantService.getByInttraCompanyId(Mockito.eq(entry.getKey())))
 					.thenReturn(Optional.of(entry.getValue().get(0)));
+					Mockito.when(networkParticipantService.getOrganizations(Mockito.eq(entry.getKey()))).thenReturn(entry.getValue());
 				}
 				bind(NetworkParticipantServiceImpl.class).toInstance(networkParticipantService);
 			}
@@ -98,6 +101,15 @@ public class FlowDefaultsModule extends AbstractModule {
 					Mockito.when(carrierRuleService.getCarrierRules(Mockito.eq(entry.getKey()))).thenReturn(entry.getValue());
 				}
 				bind(ConfigurationService.class).toInstance(carrierRuleService);
+			}
+			
+			List<IntegrationProfileFormat> integrationProfileFormats = defaults.getIntegrationProfileFormats();
+			if (integrationProfileFormats != null) {
+				IntegrationProfileFormatService integrationProfileFormatService = Mockito.mock(IntegrationProfileFormatService.class);
+				for (IntegrationProfileFormat integrationProfileFormat : integrationProfileFormats) {
+					Mockito.when(integrationProfileFormatService.getIntegrationProfileFormat(Mockito.eq(String.valueOf(integrationProfileFormat.getIntegrationProfileFormatId())))).thenReturn(integrationProfileFormat);
+				}
+				bind(IntegrationProfileFormatService.class).toInstance(integrationProfileFormatService);
 			}
 
 		}

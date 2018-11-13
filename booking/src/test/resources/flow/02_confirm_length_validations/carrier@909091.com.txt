@@ -1,0 +1,833 @@
+INTTRA is sending you this message because you requested it or because a party to the shipment asked INTTRA to notify you about this shipment. Please see the end of this message for how to unsubscribe.
+
+Greetings,
+
+Thank you for using INTTRA's Booking 2.0 product.
+
+The following error(s) occurred when processing a Booking 2.0 transaction received by INTTRA on {{ now }}.
+
+--------------------------------------------------
+ERROR MESSAGES:  (LOG ID: fd97e522-1779-449e-b0d3-9131d992b9ee)
+--------------------------------------------------
+
+    Error 777770: The value of Count must be no more than 99999999. The provided value "100123456" is invalid. Details: packageDetails[0].count
+
+    Error 777770: The value of Count must be no more than 99999999. The provided value "210123456" is invalid. Details: packageDetails[1].count
+
+    Error 777770: The value of Count must be no more than 99999999. The provided value "311123456" is invalid. Details: packageDetails[2].count
+
+    Error 777770: The value of Count must be no more than 99999999. The provided value "400123456" is invalid. Details: packageDetails[3].count
+
+    Error 777770: The value of Count must be no more than 99999999. The provided value "500123456" is invalid. Details: packageDetails[4].count
+
+    Error 215235: Temperature variance details, humidity, reefer comments and vent closed setting cannot be provided for equipment without an active temperature setting. Equipment Number: 42R1
+
+    Error 999990: The length of Carrier Commodity Summary cannot exceed 1024. The provided value "AAAe-Form Text Free-Form ..." is invalid. Details: carrierCommoditySummary
+
+    Error 999990: The length of Carrier Reason For Change cannot exceed 1024. The provided value "AESe-Form Text Free-Form ..." is invalid. Details: carrierReasonForChange
+
+    Error 999990: The length of Carrier Terms And Conditions cannot exceed 1024. The provided value "ABVe-Form Text Free-Form ..." is invalid. Details: carrierTermsAndConditions
+
+    Error 999990: The length of NVOCC SCAC cannot exceed 4. The provided value "SCAC1" is invalid. Details: complianceDetails.filerID
+
+    Error 999990: The length of settingValue cannot exceed 18. The provided value "1224453366646644.21" is invalid. Details: equipments[0].atmosphere[0].settingValue
+
+    Error 999990: The length of settingValue cannot exceed 18. The provided value "1234453366646644.21" is invalid. Details: equipments[0].atmosphere[1].settingValue
+
+    Error 999990: The length of settingValue cannot exceed 18. The provided value "1244453366646644.21" is invalid. Details: equipments[0].atmosphere[2].settingValue
+
+    Error 999990: The length of settingValue cannot exceed 18. The provided value "12345637898233434.2" is invalid. Details: equipments[0].atmosphere[3].settingValue
+
+    Error 999990: The length of Equipment Comments cannot exceed 1024. The provided value "EQd1PMENT COMMENTS EQUIPM..." is invalid. Details: equipments[0].comments
+
+    Error 999990: The length of value cannot exceed 15. The provided value "1111111234567.48" is invalid. Details: equipments[0].equipmentOutOfGaugeDetails.height.value
+
+    Error 999990: The length of value cannot exceed 15. The provided value "11111112345678.5" is invalid. Details: equipments[0].equipmentOutOfGaugeDetails.length.value
+
+    Error 999990: The length of value cannot exceed 15. The provided value "1111111234567.65" is invalid. Details: equipments[0].equipmentOutOfGaugeDetails.width.value
+
+    Error 999990: The length of Postal Code cannot exceed 17. The provided value "POSTAL CODE 123457" is invalid. Details: equipments[0].haulage.points[0].haulageParty.address.postalCode
+
+    Error 999990: The length of Street 1 cannot exceed 35. The provided value "street 1 street 1 street ..." is invalid. Details: equipments[0].haulage.points[0].haulageParty.address.street01
+
+    Error 999990: The length of Street 2 cannot exceed 35. The provided value "street 2 street 2 street ..." is invalid. Details: equipments[0].haulage.points[0].haulageParty.address.street02
+
+    Error 999990: The length of Address Line 1 cannot exceed 35. The provided value "address 1 addres 1 addres..." is invalid. Details: equipments[0].haulage.points[0].haulageParty.address.unstructuredAddress01
+
+    Error 999990: The length of Address Line 2 cannot exceed 35. The provided value "address 2 addres 2 addres..." is invalid. Details: equipments[0].haulage.points[0].haulageParty.address.unstructuredAddress02
+
+    Error 999990: The length of Address Line 3 cannot exceed 35. The provided value "address 3 addres 3 addres..." is invalid. Details: equipments[0].haulage.points[0].haulageParty.address.unstructuredAddress03
+
+    Error 999990: The length of Address Line 4 cannot exceed 35. The provided value "address 4 addres 4 addres..." is invalid. Details: equipments[0].haulage.points[0].haulageParty.address.unstructuredAddress04
+
+    Error 999990: The length of Party Name cannot exceed 35. The provided value "sf CARRIER CARRIER CARRIE..." is invalid. Details: equipments[0].haulage.points[0].haulageParty.partyName1
+
+    Error 999990: The length of Postal Code cannot exceed 17. The provided value "POSTAL CODE 123457" is invalid. Details: equipments[0].haulage.points[1].haulageParty.address.postalCode
+
+    Error 999990: The length of Street 1 cannot exceed 35. The provided value "street 1 street 1 street ..." is invalid. Details: equipments[0].haulage.points[1].haulageParty.address.street01
+
+    Error 999990: The length of Street 2 cannot exceed 35. The provided value "street 2 street 2 street ..." is invalid. Details: equipments[0].haulage.points[1].haulageParty.address.street02
+
+    Error 999990: The length of Address Line 1 cannot exceed 35. The provided value "address 1 addres 1 addres..." is invalid. Details: equipments[0].haulage.points[1].haulageParty.address.unstructuredAddress01
+
+    Error 999990: The length of Address Line 2 cannot exceed 35. The provided value "address 2 addres 2 addres..." is invalid. Details: equipments[0].haulage.points[1].haulageParty.address.unstructuredAddress02
+
+    Error 999990: The length of Address Line 3 cannot exceed 35. The provided value "address 3 addres 3 addres..." is invalid. Details: equipments[0].haulage.points[1].haulageParty.address.unstructuredAddress03
+
+    Error 999990: The length of Address Line 4 cannot exceed 35. The provided value "address 4 addres 4 addres..." is invalid. Details: equipments[0].haulage.points[1].haulageParty.address.unstructuredAddress04
+
+    Error 999990: The length of Party Name cannot exceed 35. The provided value "ST CARRIER CARRIER CARRIE..." is invalid. Details: equipments[0].haulage.points[1].haulageParty.partyName1
+
+    Error 999990: The length of Postal Code cannot exceed 17. The provided value "POSTAL CODE 123457" is invalid. Details: equipments[0].haulage.points[2].haulageParty.address.postalCode
+
+    Error 999990: The length of Street 1 cannot exceed 35. The provided value "street 1 street 1 street ..." is invalid. Details: equipments[0].haulage.points[2].haulageParty.address.street01
+
+    Error 999990: The length of Street 2 cannot exceed 35. The provided value "street 2 street 2 street ..." is invalid. Details: equipments[0].haulage.points[2].haulageParty.address.street02
+
+    Error 999990: The length of Address Line 1 cannot exceed 35. The provided value "address 1 addres 1 addres..." is invalid. Details: equipments[0].haulage.points[2].haulageParty.address.unstructuredAddress01
+
+    Error 999990: The length of Address Line 2 cannot exceed 35. The provided value "address 2 addres 2 addres..." is invalid. Details: equipments[0].haulage.points[2].haulageParty.address.unstructuredAddress02
+
+    Error 999990: The length of Address Line 3 cannot exceed 35. The provided value "address 3 addres 3 addres..." is invalid. Details: equipments[0].haulage.points[2].haulageParty.address.unstructuredAddress03
+
+    Error 999990: The length of Address Line 4 cannot exceed 35. The provided value "address 4 addres 4 addres..." is invalid. Details: equipments[0].haulage.points[2].haulageParty.address.unstructuredAddress04
+
+    Error 999990: The length of Party Name cannot exceed 35. The provided value "CL CARRIER CARRIER CARRIE..." is invalid. Details: equipments[0].haulage.points[2].haulageParty.partyName1
+
+    Error 999990: The length of Postal Code cannot exceed 17. The provided value "POSTAL CODE 123457" is invalid. Details: equipments[0].haulage.points[3].haulageParty.address.postalCode
+
+    Error 999990: The length of Street 1 cannot exceed 35. The provided value "street 1 street 1 street ..." is invalid. Details: equipments[0].haulage.points[3].haulageParty.address.street01
+
+    Error 999990: The length of Street 2 cannot exceed 35. The provided value "street 2 street 2 street ..." is invalid. Details: equipments[0].haulage.points[3].haulageParty.address.street02
+
+    Error 999990: The length of Address Line 1 cannot exceed 35. The provided value "address 1 addres 1 addres..." is invalid. Details: equipments[0].haulage.points[3].haulageParty.address.unstructuredAddress01
+
+    Error 999990: The length of Address Line 2 cannot exceed 35. The provided value "address 2 addres 2 addres..." is invalid. Details: equipments[0].haulage.points[3].haulageParty.address.unstructuredAddress02
+
+    Error 999990: The length of Address Line 3 cannot exceed 35. The provided value "address 3 addres 3 addres..." is invalid. Details: equipments[0].haulage.points[3].haulageParty.address.unstructuredAddress03
+
+    Error 999990: The length of Address Line 4 cannot exceed 35. The provided value "address 4 addres 4 addres..." is invalid. Details: equipments[0].haulage.points[3].haulageParty.address.unstructuredAddress04
+
+    Error 999990: The length of Party Name cannot exceed 35. The provided value "CK CARRIER CARRIER CARRIE..." is invalid. Details: equipments[0].haulage.points[3].haulageParty.partyName1
+
+    Error 999990: The length of Postal Code cannot exceed 17. The provided value "POSTAL CODE 123457" is invalid. Details: equipments[0].haulage.points[4].haulageParty.address.postalCode
+
+    Error 999990: The length of Street 1 cannot exceed 35. The provided value "street 1 street 1 street ..." is invalid. Details: equipments[0].haulage.points[4].haulageParty.address.street01
+
+    Error 999990: The length of Street 2 cannot exceed 35. The provided value "street 2 street 2 street ..." is invalid. Details: equipments[0].haulage.points[4].haulageParty.address.street02
+
+    Error 999990: The length of Address Line 1 cannot exceed 35. The provided value "address 1 addres 1 addres..." is invalid. Details: equipments[0].haulage.points[4].haulageParty.address.unstructuredAddress01
+
+    Error 999990: The length of Address Line 2 cannot exceed 35. The provided value "address 2 addres 2 addres..." is invalid. Details: equipments[0].haulage.points[4].haulageParty.address.unstructuredAddress02
+
+    Error 999990: The length of Address Line 3 cannot exceed 35. The provided value "address 3 addres 3 addres..." is invalid. Details: equipments[0].haulage.points[4].haulageParty.address.unstructuredAddress03
+
+    Error 999990: The length of Address Line 4 cannot exceed 35. The provided value "address 4 addres 4 addres..." is invalid. Details: equipments[0].haulage.points[4].haulageParty.address.unstructuredAddress04
+
+    Error 999990: The length of Party Name cannot exceed 35. The provided value "TR CARRIER CARRIER CARRIE..." is invalid. Details: equipments[0].haulage.points[4].haulageParty.partyName1
+
+    Error 999990: The length of Postal Code cannot exceed 17. The provided value "POSTAL CODE 123457" is invalid. Details: equipments[0].haulage.points[5].haulageParty.address.postalCode
+
+    Error 999990: The length of Street 1 cannot exceed 35. The provided value "street 1 street 1 street ..." is invalid. Details: equipments[0].haulage.points[5].haulageParty.address.street01
+
+    Error 999990: The length of Street 2 cannot exceed 35. The provided value "street 2 street 2 street ..." is invalid. Details: equipments[0].haulage.points[5].haulageParty.address.street02
+
+    Error 999990: The length of Address Line 1 cannot exceed 35. The provided value "address 1 addres 1 addres..." is invalid. Details: equipments[0].haulage.points[5].haulageParty.address.unstructuredAddress01
+
+    Error 999990: The length of Address Line 2 cannot exceed 35. The provided value "address 2 addres 2 addres..." is invalid. Details: equipments[0].haulage.points[5].haulageParty.address.unstructuredAddress02
+
+    Error 999990: The length of Address Line 3 cannot exceed 35. The provided value "address 3 addres 3 addres..." is invalid. Details: equipments[0].haulage.points[5].haulageParty.address.unstructuredAddress03
+
+    Error 999990: The length of Address Line 4 cannot exceed 35. The provided value "address 4 addres 4 addres..." is invalid. Details: equipments[0].haulage.points[5].haulageParty.address.unstructuredAddress04
+
+    Error 999990: The length of Party Name cannot exceed 35. The provided value "EV CARRIER CARRIER CARRIE..." is invalid. Details: equipments[0].haulage.points[5].haulageParty.partyName1
+
+    Error 999990: The length of Volume Value cannot exceed 18. The provided value "124435634344481.519" is invalid. Details: equipments[0].netVolume.volumeValue
+
+    Error 999990: The length of Weight Value cannot exceed 18. The provided value "123456371234567.089" is invalid. Details: equipments[0].netWeight.weightValue
+
+    Error 999990: The length of settingValue cannot exceed 18. The provided value "2224453366646644.21" is invalid. Details: equipments[1].atmosphere[0].settingValue
+
+    Error 999990: The length of settingValue cannot exceed 18. The provided value "2234453366646644.21" is invalid. Details: equipments[1].atmosphere[1].settingValue
+
+    Error 999990: The length of settingValue cannot exceed 18. The provided value "2244453366646644.21" is invalid. Details: equipments[1].atmosphere[2].settingValue
+
+    Error 999990: The length of settingValue cannot exceed 18. The provided value "22345637898233434.2" is invalid. Details: equipments[1].atmosphere[3].settingValue
+
+    Error 999990: The length of Equipment Comments cannot exceed 1024. The provided value "EQd2PMENT COMMENTS EQUIPM..." is invalid. Details: equipments[1].comments
+
+    Error 999990: The length of value cannot exceed 15. The provided value "2111111234567.48" is invalid. Details: equipments[1].equipmentOutOfGaugeDetails.height.value
+
+    Error 999990: The length of value cannot exceed 15. The provided value "21111112345678.5" is invalid. Details: equipments[1].equipmentOutOfGaugeDetails.length.value
+
+    Error 999990: The length of value cannot exceed 15. The provided value "2111111234567.65" is invalid. Details: equipments[1].equipmentOutOfGaugeDetails.width.value
+
+    Error 999990: The length of Volume Value cannot exceed 18. The provided value "224425634344481.519" is invalid. Details: equipments[1].netVolume.volumeValue
+
+    Error 999990: The length of Weight Value cannot exceed 18. The provided value "223425671234567.089" is invalid. Details: equipments[1].netWeight.weightValue
+
+    Error 999990: The length of General Comments cannot exceed 1024. The provided value "AAIe-Form Text Free-Form ..." is invalid. Details: generalComments
+
+    Error 999990: The length of Goods Classification Value cannot exceed 35. The provided value "gid1HARMONIZED CODEHARMON..." is invalid. Details: packageDetails[0].goodsClassificationValue
+
+    Error 999990: The length of Goods Description cannot exceed 1024. The provided value "gid1ODS DESCRIPTION GOODS..." is invalid. Details: packageDetails[0].goodsDescription
+
+    Error 999990: The length of Volume Value cannot exceed 18. The provided value "110112345671234.135" is invalid. Details: packageDetails[0].goodsGrossVolume.volumeValue
+
+    Error 999990: The length of Weight Value cannot exceed 18. The provided value "100112345671234.135" is invalid. Details: packageDetails[0].goodsGrossWeight.weightValue
+
+    Error 999990: The length of value cannot exceed 15. The provided value "301111123456.764" is invalid. Details: packageDetails[0].outOfGaugeDetails.height.value
+
+    Error 999990: The length of value cannot exceed 15. The provided value "101111123456.764" is invalid. Details: packageDetails[0].outOfGaugeDetails.length.value
+
+    Error 999990: The length of value cannot exceed 15. The provided value "201111123456.764" is invalid. Details: packageDetails[0].outOfGaugeDetails.width.value
+
+    Error 999990: The length of Package Type Description cannot exceed 35. The provided value "GID1 CARTON CARTON CARTON..." is invalid. Details: packageDetails[0].typeDescription
+
+    Error 999990: The length of Goods Classification Value cannot exceed 35. The provided value "GIN1DULE B NUMBERSCHEDULE..." is invalid. Details: packageDetails[1].goodsClassificationValue
+
+    Error 999990: The length of Goods Description cannot exceed 1024. The provided value "gIN1ODS DESCRIPTION GOODS..." is invalid. Details: packageDetails[1].goodsDescription
+
+    Error 999990: The length of Volume Value cannot exceed 18. The provided value "111112345671234.135" is invalid. Details: packageDetails[1].goodsGrossVolume.volumeValue
+
+    Error 999990: The length of Weight Value cannot exceed 18. The provided value "110112345671234.135" is invalid. Details: packageDetails[1].goodsGrossWeight.weightValue
+
+    Error 999990: The length of value cannot exceed 15. The provided value "311111123456.764" is invalid. Details: packageDetails[1].outOfGaugeDetails.height.value
+
+    Error 999990: The length of value cannot exceed 15. The provided value "111111123456.764" is invalid. Details: packageDetails[1].outOfGaugeDetails.length.value
+
+    Error 999990: The length of value cannot exceed 15. The provided value "211111123456.764" is invalid. Details: packageDetails[1].outOfGaugeDetails.width.value
+
+    Error 999990: The length of Package Type Description cannot exceed 35. The provided value "Gin1 CARTON CARTON CARTON..." is invalid. Details: packageDetails[1].typeDescription
+
+    Error 999990: The length of Goods Classification Value cannot exceed 35. The provided value "ININ1HARMONIZEDCODEHARMON..." is invalid. Details: packageDetails[2].goodsClassificationValue
+
+    Error 999990: The length of Goods Description cannot exceed 1024. The provided value "ININ1ODSDESCRIPTION GOODS..." is invalid. Details: packageDetails[2].goodsDescription
+
+    Error 999990: The length of Package Type Description cannot exceed 35. The provided value "ININ1CARTON CARTON CARTON..." is invalid. Details: packageDetails[2].typeDescription
+
+    Error 999990: The length of Goods Classification Value cannot exceed 35. The provided value "gid2 HARMONIZEDCODEHARMON..." is invalid. Details: packageDetails[3].goodsClassificationValue
+
+    Error 999990: The length of Goods Description cannot exceed 1024. The provided value "gid2ODS DESCRIPTION GOODS..." is invalid. Details: packageDetails[3].goodsDescription
+
+    Error 999990: The length of Volume Value cannot exceed 18. The provided value "210112345671234.135" is invalid. Details: packageDetails[3].goodsGrossVolume.volumeValue
+
+    Error 999990: The length of Weight Value cannot exceed 18. The provided value "200112345671234.135" is invalid. Details: packageDetails[3].goodsGrossWeight.weightValue
+
+    Error 999990: The length of Package Type Description cannot exceed 35. The provided value "GiD2 CARTON CARTON CARTON..." is invalid. Details: packageDetails[3].typeDescription
+
+    Error 999990: The length of Package Type Description cannot exceed 35. The provided value "GiD3 CARTON CARTON CARTON..." is invalid. Details: packageDetails[4].typeDescription
+
+    Error 999990: The length of Postal Code cannot exceed 17. The provided value "Postal code inde18" is invalid. Details: parties[0].address.postalCode
+
+    Error 999990: The length of Street 1 cannot exceed 35. The provided value "Street and number 35 char..." is invalid. Details: parties[0].address.street01
+
+    Error 999990: The length of Street 2 cannot exceed 35. The provided value "Street and number 35 char..." is invalid. Details: parties[0].address.street02
+
+    Error 999990: The length of Address Line 2 cannot exceed 35. The provided value "Name and Address 35 chara..." is invalid. Details: parties[0].address.unstructuredAddress02
+
+    Error 999990: The length of Address Line 3 cannot exceed 35. The provided value "Name and Address 35 chara..." is invalid. Details: parties[0].address.unstructuredAddress03
+
+    Error 999990: The length of Address Line 4 cannot exceed 35. The provided value "Name and Address 35 chara..." is invalid. Details: parties[0].address.unstructuredAddress04
+
+    Error 999990: The length of Email cannot exceed 512. The provided value "parul.bhardwaj@inttra.com..." is invalid. Details: parties[0].contacts[0].emails
+
+    Error 999990: The length of Fax Number cannot exceed 512. The provided value "BP-FX2340413 454054425351..." is invalid. Details: parties[0].contacts[0].faxes
+
+    Error 999990: The length of Contact Name cannot exceed 35. The provided value "BP_TY CONTACT NAME 12 36 ..." is invalid. Details: parties[0].contacts[0].name
+
+    Error 999990: The length of Phone Number cannot exceed 512. The provided value "BP332340413 4540544253513..." is invalid. Details: parties[0].contacts[0].phones
+
+    Error 999990: The length of Email cannot exceed 512. The provided value "BPNTnna.mugavero@inttra.c..." is invalid. Details: parties[0].contacts[1].emails
+
+    Error 999990: The length of Contact Name cannot exceed 35. The provided value "BP-NT CONTACT NAME 12 36 ..." is invalid. Details: parties[0].contacts[1].name
+
+    Error 999990: The length of Party Name cannot exceed 35. The provided value "BPme and Address 35 chara..." is invalid. Details: parties[0].partyName1
+
+    Error 999990: The length of Postal Code cannot exceed 17. The provided value "Postal code inde18" is invalid. Details: parties[10].address.postalCode
+
+    Error 999990: The length of Street 1 cannot exceed 35. The provided value "Street and number 35 char..." is invalid. Details: parties[10].address.street01
+
+    Error 999990: The length of Street 2 cannot exceed 35. The provided value "Street and number 35 char..." is invalid. Details: parties[10].address.street02
+
+    Error 999990: The length of Address Line 2 cannot exceed 35. The provided value "Name and Address 35 chara..." is invalid. Details: parties[10].address.unstructuredAddress02
+
+    Error 999990: The length of Address Line 3 cannot exceed 35. The provided value "Name and Address 35 chara..." is invalid. Details: parties[10].address.unstructuredAddress03
+
+    Error 999990: The length of Address Line 4 cannot exceed 35. The provided value "Name and Address 35 chara..." is invalid. Details: parties[10].address.unstructuredAddress04
+
+    Error 999990: The length of Email cannot exceed 512. The provided value "FPEM2340413 4540544253513..." is invalid. Details: parties[10].contacts[0].emails
+
+    Error 999990: The length of Fax Number cannot exceed 512. The provided value "FPFX-2340413 454054425351..." is invalid. Details: parties[10].contacts[0].faxes
+
+    Error 999990: The length of Contact Name cannot exceed 35. The provided value "FPrRTY CONTACT NAME 12 36..." is invalid. Details: parties[10].contacts[0].name
+
+    Error 999990: The length of Phone Number cannot exceed 512. The provided value "FP332340413 4540544253513..." is invalid. Details: parties[10].contacts[0].phones
+
+    Error 999990: The length of Email cannot exceed 512. The provided value "FPNTnna.mugavero@inttra.c..." is invalid. Details: parties[10].contacts[1].emails
+
+    Error 999990: The length of Contact Name cannot exceed 35. The provided value "FP-NT CONTACT NAME 12 36 ..." is invalid. Details: parties[10].contacts[1].name
+
+    Error 999990: The length of Party Name cannot exceed 35. The provided value "FPme and Address 35 chara..." is invalid. Details: parties[10].partyName1
+
+    Error 999990: The length of Postal Code cannot exceed 17. The provided value "Postal code inde18" is invalid. Details: parties[11].address.postalCode
+
+    Error 999990: The length of Street 1 cannot exceed 35. The provided value "Street and number 35 char..." is invalid. Details: parties[11].address.street01
+
+    Error 999990: The length of Street 2 cannot exceed 35. The provided value "Street and number 35 char..." is invalid. Details: parties[11].address.street02
+
+    Error 999990: The length of Address Line 2 cannot exceed 35. The provided value "Name and Address 35 chara..." is invalid. Details: parties[11].address.unstructuredAddress02
+
+    Error 999990: The length of Address Line 3 cannot exceed 35. The provided value "Name and Address 35 chara..." is invalid. Details: parties[11].address.unstructuredAddress03
+
+    Error 999990: The length of Address Line 4 cannot exceed 35. The provided value "Name and Address 35 chara..." is invalid. Details: parties[11].address.unstructuredAddress04
+
+    Error 999990: The length of Email cannot exceed 512. The provided value "BOEM2340413 4540544253513..." is invalid. Details: parties[11].contacts[0].emails
+
+    Error 999990: The length of Fax Number cannot exceed 512. The provided value "BOFX-2340413 454054425351..." is invalid. Details: parties[11].contacts[0].faxes
+
+    Error 999990: The length of Contact Name cannot exceed 35. The provided value "BOrRTY CONTACT NAME 12 36..." is invalid. Details: parties[11].contacts[0].name
+
+    Error 999990: The length of Phone Number cannot exceed 512. The provided value "BO332340413 4540544253513..." is invalid. Details: parties[11].contacts[0].phones
+
+    Error 999990: The length of Email cannot exceed 512. The provided value "BONTnna.mugavero@inttra.c..." is invalid. Details: parties[11].contacts[1].emails
+
+    Error 999990: The length of Contact Name cannot exceed 35. The provided value "BO-NT CONTACT NAME 12 36 ..." is invalid. Details: parties[11].contacts[1].name
+
+    Error 999990: The length of Party Name cannot exceed 35. The provided value "BOme and Address 35 chara..." is invalid. Details: parties[11].partyName1
+
+    Error 999990: The length of Postal Code cannot exceed 17. The provided value "Postal code inde18" is invalid. Details: parties[1].address.postalCode
+
+    Error 999990: The length of Street 1 cannot exceed 35. The provided value "Street and number 35 char..." is invalid. Details: parties[1].address.street01
+
+    Error 999990: The length of Street 2 cannot exceed 35. The provided value "Street and number 35 char..." is invalid. Details: parties[1].address.street02
+
+    Error 999990: The length of Address Line 2 cannot exceed 35. The provided value "Name and Address 35 chara..." is invalid. Details: parties[1].address.unstructuredAddress02
+
+    Error 999990: The length of Address Line 3 cannot exceed 35. The provided value "Name and Address 35 chara..." is invalid. Details: parties[1].address.unstructuredAddress03
+
+    Error 999990: The length of Address Line 4 cannot exceed 35. The provided value "Name and Address 35 chara..." is invalid. Details: parties[1].address.unstructuredAddress04
+
+    Error 999990: The length of Email cannot exceed 512. The provided value "CAEM2340413 4540544253513..." is invalid. Details: parties[1].contacts[0].emails
+
+    Error 999990: The length of Fax Number cannot exceed 512. The provided value "CAFX-2340413 454054425351..." is invalid. Details: parties[1].contacts[0].faxes
+
+    Error 999990: The length of Contact Name cannot exceed 35. The provided value "CArRTY CONTACT NAME 12 36..." is invalid. Details: parties[1].contacts[0].name
+
+    Error 999990: The length of Phone Number cannot exceed 512. The provided value "40332340413 4540544253513..." is invalid. Details: parties[1].contacts[0].phones
+
+    Error 999990: The length of Email cannot exceed 512. The provided value "CANTnna.mugavero@inttra.c..." is invalid. Details: parties[1].contacts[1].emails
+
+    Error 999990: The length of Contact Name cannot exceed 35. The provided value "CA-NT CONTACT NAME 12 36 ..." is invalid. Details: parties[1].contacts[1].name
+
+    Error 999990: The length of Party Name cannot exceed 35. The provided value "CAme and Address 35 chara..." is invalid. Details: parties[1].partyName1
+
+    Error 999990: The length of Postal Code cannot exceed 17. The provided value "Postal code inde18" is invalid. Details: parties[2].address.postalCode
+
+    Error 999990: The length of Street 1 cannot exceed 35. The provided value "Street and number 35 char..." is invalid. Details: parties[2].address.street01
+
+    Error 999990: The length of Street 2 cannot exceed 35. The provided value "Street and number 35 char..." is invalid. Details: parties[2].address.street02
+
+    Error 999990: The length of Address Line 2 cannot exceed 35. The provided value "Name and Address 35 chara..." is invalid. Details: parties[2].address.unstructuredAddress02
+
+    Error 999990: The length of Address Line 3 cannot exceed 35. The provided value "Name and Address 35 chara..." is invalid. Details: parties[2].address.unstructuredAddress03
+
+    Error 999990: The length of Address Line 4 cannot exceed 35. The provided value "Name and Address 35 chara..." is invalid. Details: parties[2].address.unstructuredAddress04
+
+    Error 999990: The length of Email cannot exceed 512. The provided value "CZEM2340413 4540544253513..." is invalid. Details: parties[2].contacts[0].emails
+
+    Error 999990: The length of Fax Number cannot exceed 512. The provided value "CZFX-2340413 454054425351..." is invalid. Details: parties[2].contacts[0].faxes
+
+    Error 999990: The length of Contact Name cannot exceed 35. The provided value "CZrRTY CONTACT NAME 12 36..." is invalid. Details: parties[2].contacts[0].name
+
+    Error 999990: The length of Phone Number cannot exceed 512. The provided value "CZ332340413 4540544253513..." is invalid. Details: parties[2].contacts[0].phones
+
+    Error 999990: The length of Email cannot exceed 512. The provided value "CZNTnna.mugavero@inttra.c..." is invalid. Details: parties[2].contacts[1].emails
+
+    Error 999990: The length of Contact Name cannot exceed 35. The provided value "CZ-NT CONTACT NAME 12 36 ..." is invalid. Details: parties[2].contacts[1].name
+
+    Error 999990: The length of Party Name cannot exceed 35. The provided value "CZme and Address 35 chara..." is invalid. Details: parties[2].partyName1
+
+    Error 999990: The length of Postal Code cannot exceed 17. The provided value "Postal code inde18" is invalid. Details: parties[3].address.postalCode
+
+    Error 999990: The length of Street 1 cannot exceed 35. The provided value "Street and number 35 char..." is invalid. Details: parties[3].address.street01
+
+    Error 999990: The length of Street 2 cannot exceed 35. The provided value "Street and number 35 char..." is invalid. Details: parties[3].address.street02
+
+    Error 999990: The length of Address Line 2 cannot exceed 35. The provided value "Name and Address 35 chara..." is invalid. Details: parties[3].address.unstructuredAddress02
+
+    Error 999990: The length of Address Line 3 cannot exceed 35. The provided value "Name and Address 35 chara..." is invalid. Details: parties[3].address.unstructuredAddress03
+
+    Error 999990: The length of Address Line 4 cannot exceed 35. The provided value "Name and Address 35 chara..." is invalid. Details: parties[3].address.unstructuredAddress04
+
+    Error 999990: The length of Email cannot exceed 512. The provided value "FWEM2340413 4540544253513..." is invalid. Details: parties[3].contacts[0].emails
+
+    Error 999990: The length of Fax Number cannot exceed 512. The provided value "FWFX-2340413 454054425351..." is invalid. Details: parties[3].contacts[0].faxes
+
+    Error 999990: The length of Contact Name cannot exceed 35. The provided value "FWrRTY CONTACT NAME 12 36..." is invalid. Details: parties[3].contacts[0].name
+
+    Error 999990: The length of Phone Number cannot exceed 512. The provided value "fw332340413 4540544253513..." is invalid. Details: parties[3].contacts[0].phones
+
+    Error 999990: The length of Email cannot exceed 512. The provided value "FWNTnna.mugavero@inttra.c..." is invalid. Details: parties[3].contacts[1].emails
+
+    Error 999990: The length of Contact Name cannot exceed 35. The provided value "FW-NT CONTACT NAME 12 36 ..." is invalid. Details: parties[3].contacts[1].name
+
+    Error 999990: The length of Party Name cannot exceed 35. The provided value "FWme and Address 35 chara..." is invalid. Details: parties[3].partyName1
+
+    Error 999990: The length of Postal Code cannot exceed 17. The provided value "Postal code inde18" is invalid. Details: parties[4].address.postalCode
+
+    Error 999990: The length of Street 1 cannot exceed 35. The provided value "Street and number 35 char..." is invalid. Details: parties[4].address.street01
+
+    Error 999990: The length of Street 2 cannot exceed 35. The provided value "Street and number 35 char..." is invalid. Details: parties[4].address.street02
+
+    Error 999990: The length of Address Line 2 cannot exceed 35. The provided value "Name and Address 35 chara..." is invalid. Details: parties[4].address.unstructuredAddress02
+
+    Error 999990: The length of Address Line 3 cannot exceed 35. The provided value "Name and Address 35 chara..." is invalid. Details: parties[4].address.unstructuredAddress03
+
+    Error 999990: The length of Address Line 4 cannot exceed 35. The provided value "Name and Address 35 chara..." is invalid. Details: parties[4].address.unstructuredAddress04
+
+    Error 999990: The length of Email cannot exceed 512. The provided value "N1EM2340413 4540544253513..." is invalid. Details: parties[4].contacts[0].emails
+
+    Error 999990: The length of Fax Number cannot exceed 512. The provided value "N1FX-2340413 454054425351..." is invalid. Details: parties[4].contacts[0].faxes
+
+    Error 999990: The length of Contact Name cannot exceed 35. The provided value "N1rRTY CONTACT NAME 12 36..." is invalid. Details: parties[4].contacts[0].name
+
+    Error 999990: The length of Phone Number cannot exceed 512. The provided value "N1332340413 4540544253513..." is invalid. Details: parties[4].contacts[0].phones
+
+    Error 999990: The length of Email cannot exceed 512. The provided value "N1NTnna.mugavero@inttra.c..." is invalid. Details: parties[4].contacts[1].emails
+
+    Error 999990: The length of Contact Name cannot exceed 35. The provided value "N1-NT CONTACT NAME 12 36 ..." is invalid. Details: parties[4].contacts[1].name
+
+    Error 999990: The length of Party Name cannot exceed 35. The provided value "N1me and Address 35 chara..." is invalid. Details: parties[4].partyName1
+
+    Error 999990: The length of Postal Code cannot exceed 17. The provided value "Postal code inde18" is invalid. Details: parties[5].address.postalCode
+
+    Error 999990: The length of Street 1 cannot exceed 35. The provided value "Street and number 35 char..." is invalid. Details: parties[5].address.street01
+
+    Error 999990: The length of Street 2 cannot exceed 35. The provided value "Street and number 35 char..." is invalid. Details: parties[5].address.street02
+
+    Error 999990: The length of Address Line 2 cannot exceed 35. The provided value "Name and Address 35 chara..." is invalid. Details: parties[5].address.unstructuredAddress02
+
+    Error 999990: The length of Address Line 3 cannot exceed 35. The provided value "Name and Address 35 chara..." is invalid. Details: parties[5].address.unstructuredAddress03
+
+    Error 999990: The length of Address Line 4 cannot exceed 35. The provided value "Name and Address 35 chara..." is invalid. Details: parties[5].address.unstructuredAddress04
+
+    Error 999990: The length of Email cannot exceed 512. The provided value "N2EM2340413 4540544253513..." is invalid. Details: parties[5].contacts[0].emails
+
+    Error 999990: The length of Fax Number cannot exceed 512. The provided value "N2FX-2340413 454054425351..." is invalid. Details: parties[5].contacts[0].faxes
+
+    Error 999990: The length of Contact Name cannot exceed 35. The provided value "N2rRTY CONTACT NAME 12 36..." is invalid. Details: parties[5].contacts[0].name
+
+    Error 999990: The length of Phone Number cannot exceed 512. The provided value "CZ332340413 4540544253513..." is invalid. Details: parties[5].contacts[0].phones
+
+    Error 999990: The length of Email cannot exceed 512. The provided value "N2NTnna.mugavero@inttra.c..." is invalid. Details: parties[5].contacts[1].emails
+
+    Error 999990: The length of Contact Name cannot exceed 35. The provided value "N2-NT CONTACT NAME 12 36 ..." is invalid. Details: parties[5].contacts[1].name
+
+    Error 999990: The length of Party Name cannot exceed 35. The provided value "N2me and Address 35 chara..." is invalid. Details: parties[5].partyName1
+
+    Error 999990: The length of Postal Code cannot exceed 17. The provided value "Postal code inde18" is invalid. Details: parties[6].address.postalCode
+
+    Error 999990: The length of Street 1 cannot exceed 35. The provided value "Street and number 35 char..." is invalid. Details: parties[6].address.street01
+
+    Error 999990: The length of Street 2 cannot exceed 35. The provided value "Street and number 35 char..." is invalid. Details: parties[6].address.street02
+
+    Error 999990: The length of Address Line 2 cannot exceed 35. The provided value "Name and Address 35 chara..." is invalid. Details: parties[6].address.unstructuredAddress02
+
+    Error 999990: The length of Address Line 3 cannot exceed 35. The provided value "Name and Address 35 chara..." is invalid. Details: parties[6].address.unstructuredAddress03
+
+    Error 999990: The length of Address Line 4 cannot exceed 35. The provided value "Name and Address 35 chara..." is invalid. Details: parties[6].address.unstructuredAddress04
+
+    Error 999990: The length of Email cannot exceed 512. The provided value "CNEM2340413 4540544253513..." is invalid. Details: parties[6].contacts[0].emails
+
+    Error 999990: The length of Fax Number cannot exceed 512. The provided value "CNFX-2340413 454054425351..." is invalid. Details: parties[6].contacts[0].faxes
+
+    Error 999990: The length of Contact Name cannot exceed 35. The provided value "CNrRTY CONTACT NAME 12 36..." is invalid. Details: parties[6].contacts[0].name
+
+    Error 999990: The length of Phone Number cannot exceed 512. The provided value "CN332340413 4540544253513..." is invalid. Details: parties[6].contacts[0].phones
+
+    Error 999990: The length of Email cannot exceed 512. The provided value "CNNTnna.mugavero@inttra.c..." is invalid. Details: parties[6].contacts[1].emails
+
+    Error 999990: The length of Contact Name cannot exceed 35. The provided value "CN-NT CONTACT NAME 12 36 ..." is invalid. Details: parties[6].contacts[1].name
+
+    Error 999990: The length of Party Name cannot exceed 35. The provided value "CNme and Address 35 chara..." is invalid. Details: parties[6].partyName1
+
+    Error 999990: The length of Postal Code cannot exceed 17. The provided value "Postal code inde18" is invalid. Details: parties[7].address.postalCode
+
+    Error 999990: The length of Street 1 cannot exceed 35. The provided value "Street and number 35 char..." is invalid. Details: parties[7].address.street01
+
+    Error 999990: The length of Street 2 cannot exceed 35. The provided value "Street and number 35 char..." is invalid. Details: parties[7].address.street02
+
+    Error 999990: The length of Address Line 2 cannot exceed 35. The provided value "Name and Address 35 chara..." is invalid. Details: parties[7].address.unstructuredAddress02
+
+    Error 999990: The length of Address Line 3 cannot exceed 35. The provided value "Name and Address 35 chara..." is invalid. Details: parties[7].address.unstructuredAddress03
+
+    Error 999990: The length of Address Line 4 cannot exceed 35. The provided value "Name and Address 35 chara..." is invalid. Details: parties[7].address.unstructuredAddress04
+
+    Error 999990: The length of Email cannot exceed 512. The provided value "NIEM2340413 4540544253513..." is invalid. Details: parties[7].contacts[0].emails
+
+    Error 999990: The length of Fax Number cannot exceed 512. The provided value "NIFX-2340413 454054425351..." is invalid. Details: parties[7].contacts[0].faxes
+
+    Error 999990: The length of Contact Name cannot exceed 35. The provided value "NIrRTY CONTACT NAME 12 36..." is invalid. Details: parties[7].contacts[0].name
+
+    Error 999990: The length of Phone Number cannot exceed 512. The provided value "NI332340413 4540544253513..." is invalid. Details: parties[7].contacts[0].phones
+
+    Error 999990: The length of Email cannot exceed 512. The provided value "NINTnna.mugavero@inttra.c..." is invalid. Details: parties[7].contacts[1].emails
+
+    Error 999990: The length of Contact Name cannot exceed 35. The provided value "NI-NT CONTACT NAME 12 36 ..." is invalid. Details: parties[7].contacts[1].name
+
+    Error 999990: The length of Party Name cannot exceed 35. The provided value "NIme and Address 35 chara..." is invalid. Details: parties[7].partyName1
+
+    Error 999990: The length of Postal Code cannot exceed 17. The provided value "Postal code inde18" is invalid. Details: parties[8].address.postalCode
+
+    Error 999990: The length of Street 1 cannot exceed 35. The provided value "Street and number 35 char..." is invalid. Details: parties[8].address.street01
+
+    Error 999990: The length of Street 2 cannot exceed 35. The provided value "Street and number 35 char..." is invalid. Details: parties[8].address.street02
+
+    Error 999990: The length of Address Line 2 cannot exceed 35. The provided value "Name and Address 35 chara..." is invalid. Details: parties[8].address.unstructuredAddress02
+
+    Error 999990: The length of Address Line 3 cannot exceed 35. The provided value "Name and Address 35 chara..." is invalid. Details: parties[8].address.unstructuredAddress03
+
+    Error 999990: The length of Address Line 4 cannot exceed 35. The provided value "Name and Address 35 chara..." is invalid. Details: parties[8].address.unstructuredAddress04
+
+    Error 999990: The length of Email cannot exceed 512. The provided value "MREM2340413 4540544253513..." is invalid. Details: parties[8].contacts[0].emails
+
+    Error 999990: The length of Fax Number cannot exceed 512. The provided value "MRFX-2340413 454054425351..." is invalid. Details: parties[8].contacts[0].faxes
+
+    Error 999990: The length of Contact Name cannot exceed 35. The provided value "MRrRTY CONTACT NAME 12 36..." is invalid. Details: parties[8].contacts[0].name
+
+    Error 999990: The length of Phone Number cannot exceed 512. The provided value "MR332340413 4540544253513..." is invalid. Details: parties[8].contacts[0].phones
+
+    Error 999990: The length of Email cannot exceed 512. The provided value "MRNTnna.mugavero@inttra.c..." is invalid. Details: parties[8].contacts[1].emails
+
+    Error 999990: The length of Contact Name cannot exceed 35. The provided value "MR-NT CONTACT NAME 12 36 ..." is invalid. Details: parties[8].contacts[1].name
+
+    Error 999990: The length of Party Name cannot exceed 35. The provided value "MRme and Address 35 chara..." is invalid. Details: parties[8].partyName1
+
+    Error 999990: The length of Postal Code cannot exceed 17. The provided value "Postal code inde18" is invalid. Details: parties[9].address.postalCode
+
+    Error 999990: The length of Street 1 cannot exceed 35. The provided value "Street and number 35 char..." is invalid. Details: parties[9].address.street01
+
+    Error 999990: The length of Street 2 cannot exceed 35. The provided value "Street and number 35 char..." is invalid. Details: parties[9].address.street02
+
+    Error 999990: The length of Address Line 2 cannot exceed 35. The provided value "Name and Address 35 chara..." is invalid. Details: parties[9].address.unstructuredAddress02
+
+    Error 999990: The length of Address Line 3 cannot exceed 35. The provided value "Name and Address 35 chara..." is invalid. Details: parties[9].address.unstructuredAddress03
+
+    Error 999990: The length of Address Line 4 cannot exceed 35. The provided value "Name and Address 35 chara..." is invalid. Details: parties[9].address.unstructuredAddress04
+
+    Error 999990: The length of Email cannot exceed 512. The provided value "FCEM2340413 4540544253513..." is invalid. Details: parties[9].contacts[0].emails
+
+    Error 999990: The length of Fax Number cannot exceed 512. The provided value "FCFX-2340413 454054425351..." is invalid. Details: parties[9].contacts[0].faxes
+
+    Error 999990: The length of Contact Name cannot exceed 35. The provided value "FCrRTY CONTACT NAME 12 36..." is invalid. Details: parties[9].contacts[0].name
+
+    Error 999990: The length of Phone Number cannot exceed 512. The provided value "FC332340413 4540544253513..." is invalid. Details: parties[9].contacts[0].phones
+
+    Error 999990: The length of Email cannot exceed 512. The provided value "FCNTnna.mugavero@inttra.c..." is invalid. Details: parties[9].contacts[1].emails
+
+    Error 999990: The length of Contact Name cannot exceed 35. The provided value "FC-NT CONTACT NAME 12 36 ..." is invalid. Details: parties[9].contacts[1].name
+
+    Error 999990: The length of Party Name cannot exceed 35. The provided value "FCme and Address 35 chara..." is invalid. Details: parties[9].partyName1
+
+    Error 999990: The length of Pending Description cannot exceed 1024. The provided value "ACDe-Form Text Free-Form ..." is invalid. Details: pendingDescription
+
+    Error 999990: The length of Fax Number cannot exceed 512. The provided value "41132340413 4540544253513..." is invalid. Details: transactionContact.faxes
+
+    Error 999990: The length of Contact Name cannot exceed 35. The provided value "CODACK, PETER CODACK, PET..." is invalid. Details: transactionContact.name
+
+    Error 999990: The length of Phone Number cannot exceed 512. The provided value "40332340413 4540544253513..." is invalid. Details: transactionContact.phones
+
+    Error 999990: The length of City cannot exceed 256. The provided value "NEW YORKNEW YORKNEW YORKN..." is invalid. Details: transactionLocations[0].city
+
+    Error 999990: The length of Country Name cannot exceed 70. The provided value "NEW YORKNEW YORKNEW YORKN..." is invalid. Details: transactionLocations[0].country.countryName
+
+    Error 999990: The length of Subdivision cannot exceed 70. The provided value "StateN1StateN1StateN1Stat..." is invalid. Details: transactionLocations[0].subdivision
+
+    Error 999990: The length of City cannot exceed 256. The provided value "HONG KONGLHONG KONGLHONG ..." is invalid. Details: transactionLocations[1].city
+
+    Error 999990: The length of Country Name cannot exceed 70. The provided value "Hong KongHong KongHong Ko..." is invalid. Details: transactionLocations[1].country.countryName
+
+    Error 999990: The length of Subdivision cannot exceed 70. The provided value "StateN1StateN1StateN1Stat..." is invalid. Details: transactionLocations[1].subdivision
+
+    Error 999990: The length of City cannot exceed 256. The provided value "HONG KONGLHONG KONGLHONG ..." is invalid. Details: transactionLocations[2].city
+
+    Error 999990: The length of Country Name cannot exceed 70. The provided value "Hong KongHong KongHong Ko..." is invalid. Details: transactionLocations[2].country.countryName
+
+    Error 999990: The length of Subdivision cannot exceed 70. The provided value "StateN1StateN1StateN1Stat..." is invalid. Details: transactionLocations[2].subdivision
+
+    Error 999990: The length of City cannot exceed 256. The provided value "HONG KONGLHONG KONGLHONG ..." is invalid. Details: transactionLocations[3].city
+
+    Error 999990: The length of Country Name cannot exceed 70. The provided value "Hong KongHong KongHong Ko..." is invalid. Details: transactionLocations[3].country.countryName
+
+    Error 999990: The length of Subdivision cannot exceed 70. The provided value "StateN1StateN1StateN1Stat..." is invalid. Details: transactionLocations[3].subdivision
+
+    Error 999990: The length of Carrier Scac cannot exceed 4. The provided value "SCAC1" is invalid. Details: transportLegs[0].carrierScac
+
+    Error 999990: The length of Conveyance Number cannot exceed 17. The provided value "VOYAGE NUM VOYAGE8" is invalid. Details: transportLegs[0].conveyanceNumber
+
+    Error 999990: The length of City cannot exceed 256. The provided value "CochinCochinCochinCochinC..." is invalid. Details: transportLegs[0].endLocation.city
+
+    Error 999990: The length of Country Name cannot exceed 70. The provided value "UnitedStatesUnitedStatesU..." is invalid. Details: transportLegs[0].endLocation.country.countryName
+
+    Error 999990: The length of Subdivision cannot exceed 70. The provided value "UnitedStatesUnitedStatesU..." is invalid. Details: transportLegs[0].endLocation.subdivision
+
+    Error 999990: The length of Lloyds Code cannot exceed 9. The provided value "LLOYDSCD10" is invalid. Details: transportLegs[0].lloydsCode
+
+    Error 999990: The length of City cannot exceed 256. The provided value "109 York City 1New York C..." is invalid. Details: transportLegs[0].startLocation.city
+
+    Error 999990: The length of Country Name cannot exceed 70. The provided value "UnitedStatesUnitedStatesU..." is invalid. Details: transportLegs[0].startLocation.country.countryName
+
+    Error 999990: The length of Subdivision cannot exceed 70. The provided value "UnitedStatesUnitedStatesU..." is invalid. Details: transportLegs[0].startLocation.subdivision
+
+    Error 999990: The length of Vessel Name cannot exceed 35. The provided value "VESSEL NAME VESSEL NAME V..." is invalid. Details: transportLegs[0].vesselName
+
+    Error 999990: The length of Conveyance Number cannot exceed 17. The provided value "MAINAGE NUM VOYAGE1" is invalid. Details: transportLegs[1].conveyanceNumber
+
+    Error 999990: The length of City cannot exceed 256. The provided value "CochinCochinCochinCochinC..." is invalid. Details: transportLegs[1].endLocation.city
+
+    Error 999990: The length of Country Name cannot exceed 70. The provided value "UnitedStatesUnitedStatesU..." is invalid. Details: transportLegs[1].endLocation.country.countryName
+
+    Error 999990: The length of Subdivision cannot exceed 70. The provided value "UnitedStatesUnitedStatesU..." is invalid. Details: transportLegs[1].endLocation.subdivision
+
+    Error 999990: The length of Lloyds Code cannot exceed 9. The provided value "LLOYDSCD20" is invalid. Details: transportLegs[1].lloydsCode
+
+    Error 999990: The length of City cannot exceed 256. The provided value "New York City 1New York C..." is invalid. Details: transportLegs[1].startLocation.city
+
+    Error 999990: The length of Country Name cannot exceed 70. The provided value "UnitedStatesUnitedStatesU..." is invalid. Details: transportLegs[1].startLocation.country.countryName
+
+    Error 999990: The length of Subdivision cannot exceed 70. The provided value "UnitedStatesUnitedStatesU..." is invalid. Details: transportLegs[1].startLocation.subdivision
+
+    Error 999990: The length of Vessel Name cannot exceed 35. The provided value "VESSEL NAME VESSEL NAME V..." is invalid. Details: transportLegs[1].vesselName
+
+    Error 999990: The length of Carrier Scac cannot exceed 4. The provided value "SCA21" is invalid. Details: transportLegs[2].carrierScac
+
+    Error 999990: The length of Conveyance Number cannot exceed 17. The provided value "MAINAGE NUM VOYAGE2" is invalid. Details: transportLegs[2].conveyanceNumber
+
+    Error 999990: The length of City cannot exceed 256. The provided value "CochinCochinCochinCochinC..." is invalid. Details: transportLegs[2].endLocation.city
+
+    Error 999990: The length of Country Name cannot exceed 70. The provided value "UnitedStatesUnitedStatesU..." is invalid. Details: transportLegs[2].endLocation.country.countryName
+
+    Error 999990: The length of Subdivision cannot exceed 70. The provided value "UnitedStatesUnitedStatesU..." is invalid. Details: transportLegs[2].endLocation.subdivision
+
+    Error 999990: The length of Lloyds Code cannot exceed 9. The provided value "LLOYDSCD21" is invalid. Details: transportLegs[2].lloydsCode
+
+    Error 999990: The length of City cannot exceed 256. The provided value "New York City 1New York C..." is invalid. Details: transportLegs[2].startLocation.city
+
+    Error 999990: The length of Country Name cannot exceed 70. The provided value "UnitedStatesUnitedStatesU..." is invalid. Details: transportLegs[2].startLocation.country.countryName
+
+    Error 999990: The length of Subdivision cannot exceed 70. The provided value "UnitedStatesUnitedStatesU..." is invalid. Details: transportLegs[2].startLocation.subdivision
+
+    Error 999990: The length of Vessel Name cannot exceed 35. The provided value "VESSEL NAME VESSEL NAME V..." is invalid. Details: transportLegs[2].vesselName
+
+    Error 999990: The length of Carrier Scac cannot exceed 4. The provided value "SCA30" is invalid. Details: transportLegs[3].carrierScac
+
+    Error 999990: The length of Conveyance Number cannot exceed 17. The provided value "MAINAGE NUM VOYAGE8" is invalid. Details: transportLegs[3].conveyanceNumber
+
+    Error 999990: The length of City cannot exceed 256. The provided value "CochinCochinCochinCochinC..." is invalid. Details: transportLegs[3].endLocation.city
+
+    Error 999990: The length of Country Name cannot exceed 70. The provided value "UnitedStatesUnitedStatesU..." is invalid. Details: transportLegs[3].endLocation.country.countryName
+
+    Error 999990: The length of Subdivision cannot exceed 70. The provided value "UnitedStatesUnitedStatesU..." is invalid. Details: transportLegs[3].endLocation.subdivision
+
+    Error 999990: The length of Lloyds Code cannot exceed 9. The provided value "LLOYDSCD30" is invalid. Details: transportLegs[3].lloydsCode
+
+    Error 999990: The length of City cannot exceed 256. The provided value "New York City 1New York C..." is invalid. Details: transportLegs[3].startLocation.city
+
+    Error 999990: The length of Country Name cannot exceed 70. The provided value "UnitedStatesUnitedStatesU..." is invalid. Details: transportLegs[3].startLocation.country.countryName
+
+    Error 999990: The length of Subdivision cannot exceed 70. The provided value "UnitedStatesUnitedStatesU..." is invalid. Details: transportLegs[3].startLocation.subdivision
+
+    Error 999990: The length of Vessel Name cannot exceed 35. The provided value "VESSEL NAME VESSEL NAME V..." is invalid. Details: transportLegs[3].vesselName
+
+    Error 999990: The length of Vessel Rate Of Exchange cannot exceed 1024. The provided value "AAFe-Form Text Free-Form ..." is invalid. Details: vesselRateOfExchange
+
+    Error 999990: Canadian Cargo Control Number Length cannot exceed 45 characters.The provided value "CCN_2938476857_2938476857..." is invalid.
+
+    Error 999990: Unique Consignment Number Length cannot exceed 45 characters.The provided value "857_2938476857_2938476857..." is invalid.
+
+    Error 999990: Booking Number Length cannot exceed 30 characters.The provided value "BN0055BN0055BN0055BN0055B..." is invalid.
+
+    Error 999990: Freight Tariff Number Length cannot exceed 35 characters.The provided value "1234-1234-1234-1234-1234-..." is invalid.
+
+    Error 999990: Outbound Booking Agent Ref Number Length cannot exceed 35 characters.The provided value "AGE4-1234-1234-1234-1234-..." is invalid.
+
+    Error 999990: Carrier Source Booking Number Length cannot exceed 30 characters.The provided value "AGO055BN0055BN0055BN0055B..." is invalid.
+
+    Error 999990: Local Booking Number Length cannot exceed 35 characters.The provided value "CN14-1234-1234-1234-1234-..." is invalid.
+
+    Error 999990: Contract Number Length cannot exceed 35 characters.The provided value "CT14-1234-1234-1234-1234-..." is invalid.
+
+    Error 999990: Contract Line Item Number Length cannot exceed 35 characters.The provided value "LI14-1234-1234-1234-1234-..." is invalid.
+
+    Error 999990: Contract Party Reference Number Length cannot exceed 35 characters.The provided value "AGB4-1234-1234-1234-1234-..." is invalid.
+
+    Error 999990: Bill Of Lading Number Length cannot exceed 35 characters.The provided value "BM14-1234-1234-1234-1234-..." is invalid.
+
+    Error 999990: Bill Of Lading Number Length cannot exceed 35 characters.The provided value "BM24-1234-1234-1234-1234-..." is invalid.
+
+    Error 999990: Consignee Reference Number Length cannot exceed 35 characters.The provided value "ANT4-1234-1234-1234-1234-..." is invalid.
+
+    Error 999990: Freight Forwarder Ref Number Length cannot exceed 35 characters.The provided value "FF14-1234-1234-1234-1234-..." is invalid.
+
+    Error 999990: Purchase Order Number Length cannot exceed 35 characters.The provided value "ON14-1234-1234-1234-1234-..." is invalid.
+
+    Error 999990: Vehicle Identification Number Length cannot exceed 35 characters.The provided value "AKG4-1234-1234-1234-1234-..." is invalid.
+
+    Error 999990: Container Release Number Length cannot exceed 35 characters.The provided value "RE12-1234-1234-1234-1234-..." is invalid.
+
+    Error 999990: Export License Number Length cannot exceed 35 characters.The provided value "EX14-1234-1234-1234-1234-..." is invalid.
+
+    Error 999990: Shipper Reference Number Length cannot exceed 35 characters.The provided value "SI-1234-1234-1234-1234-12..." is invalid.
+
+    Error 999990: Stock Keeping Unit Length cannot exceed 35 characters.The provided value "OUTER1-SKU-Stock keeping ..." is invalid.
+
+    Error 999990: Purchase Order Number Length cannot exceed 35 characters.The provided value "OUTER1PO number Number 1 ..." is invalid.
+
+    Error 999990: Stock Keeping Unit Length cannot exceed 35 characters.The provided value "OUTER1-SKU1Stock keeping ..." is invalid.
+
+    Error 999990: Purchase Order Number Length cannot exceed 35 characters.The provided value "OUTER1PO1number Number 1 ..." is invalid.
+
+    Error 999990: Vehicle Identification Number Length cannot exceed 35 characters.The provided value "OUTER1-AKG2314-AKG2314-AK..." is invalid.
+
+    Error 999990: Export License Number Length cannot exceed 35 characters.The provided value "OUTER1-EXPORT LICENSE NUM..." is invalid.
+
+    Error 999990: Canadian Cargo Control Number Length cannot exceed 45 characters.The provided value "GIN1ccN72938476-857_29384..." is invalid.
+
+    Error 999990: Unique Consignment Number Length cannot exceed 45 characters.The provided value "GIn1857_2938476-857_29384..." is invalid.
+
+    Error 999990: Stock Keeping Unit Length cannot exceed 35 characters.The provided value "INNER1-SKU-Stock keeping ..." is invalid.
+
+    Error 999990: Purchase Order Number Length cannot exceed 35 characters.The provided value "INNER1PO number Number 1 ..." is invalid.
+
+    Error 999990: Stock Keeping Unit Length cannot exceed 35 characters.The provided value "INNER1-SKU1Stock keeping ..." is invalid.
+
+    Error 999990: Purchase Order Number Length cannot exceed 35 characters.The provided value "INNER1PO1number Number 1 ..." is invalid.
+
+    Error 999990: Vehicle Identification Number Length cannot exceed 35 characters.The provided value "INNER1-AKG2314-AKG2314-AK..." is invalid.
+
+    Error 999990: Export License Number Length cannot exceed 35 characters.The provided value "INNER1-EXPORT LICENSE NUM..." is invalid.
+
+    Error 999990: Stock Keeping Unit Length cannot exceed 35 characters.The provided value "iN-IN1-SKU-Stock keeping ..." is invalid.
+
+    Error 999990: Purchase Order Number Length cannot exceed 35 characters.The provided value "IN-IN1PO number Number 1 ..." is invalid.
+
+    Error 999990: Stock Keeping Unit Length cannot exceed 35 characters.The provided value "IN-IN1-SKU1Stock keeping ..." is invalid.
+
+    Error 999990: Purchase Order Number Length cannot exceed 35 characters.The provided value "IN-IN1PO1number Number 1 ..." is invalid.
+
+    Error 999990: Vehicle Identification Number Length cannot exceed 35 characters.The provided value "IN-IN1-AKG2314-AKG2314-AK..." is invalid.
+
+    Error 999990: Export License Number Length cannot exceed 35 characters.The provided value "IN-IN1-EXPORT LICENSE NUM..." is invalid.
+
+    Error 999990: Canadian Cargo Control Number Length cannot exceed 45 characters.The provided value "GID2ccN72938476-857_29384..." is invalid.
+
+    Error 999990: Unique Consignment Number Length cannot exceed 45 characters.The provided value "GID2857_2938476-857_29384..." is invalid.
+
+    Error 999990: Canadian Cargo Control Number Length cannot exceed 45 characters.The provided value "GID3ccN_2938476-857_29384..." is invalid.
+
+    Error 999990: Unique Consignment Number Length cannot exceed 45 characters.The provided value "GID3857_2938476-857_29384..." is invalid.
+
+    Error 999990: Unique Consignment Number Length cannot exceed 45 characters.The provided value "eq11857_2938476-857_29384..." is invalid.
+
+    Error 999990: Canadian Cargo Control Number Length cannot exceed 45 characters.The provided value "EQ11ccN72938476-857_29384..." is invalid.
+
+    Error 999990: Container Release Number Length cannot exceed 35 characters.The provided value "1CONTAINER RELEASE NUMBER..." is invalid.
+
+    Error 999990: Purchase Order Number Length cannot exceed 35 characters.The provided value "1PURCHASE ORDERASE NUMBER..." is invalid.
+
+    Error 999990: Logical Container Number Length cannot exceed 35 characters.The provided value "CONTAINER Logical CONTAIN..." is invalid.
+
+    Error 999990: Customer Load Reference Length cannot exceed 35 characters.The provided value "CONTAINER 1 CONTAINER 1 C..." is invalid.
+
+    Error 999990: Vehicle Identification Number Length cannot exceed 35 characters.The provided value "VEHICLE ID 1 CONTAINER 1 ..." is invalid.
+
+    Error 999990: Unique Consignment Number Length cannot exceed 45 characters.The provided value "eq21857_2938476-857_29384..." is invalid.
+
+    Error 999990: Canadian Cargo Control Number Length cannot exceed 45 characters.The provided value "EQ21ccN72938476-857_29384..." is invalid.
+
+    Error 999990: Container Release Number Length cannot exceed 35 characters.The provided value "2CONTAINER RELEASE NUMBER..." is invalid.
+
+    Error 999990: Customer Load Reference Length cannot exceed 35 characters.The provided value "CONTAINER 2 CONTAINER 2 C..." is invalid.
+
+    Error 999990: Vehicle Identification Number Length cannot exceed 35 characters.The provided value "VEHICLE ID 2 CONTAINER 2 ..." is invalid.
+
+    Error 200615: A temperature setting or non-operating designation cannot be provided for a container that is not a reefer or hybrid. Equipment Number: 22G0
+
+    Error 206809: Booking Party 'QATest-Booking-Booker1(New jersey)' can not be changed once it has been submitted.
+
+    Error 215184: Container Humidity and Container Air Flow cannot have more than 2 decimal places. Equipment Number: 42R1
+
+--------------------------------------------------
+TRANSACTION SUMMARY:
+--------------------------------------------------
+
+    Status:  Confirmed
+
+    Format:  IFTMBC_D99B_IN_V1
+
+    Carrier Booking Number: {{ carrierReferenceNumber }}
+    Bill of Lading Numbers: BM14-1234-1234-1234-1234-1234-1234-1, BM24-1234-1234-1234-1234-1234-1234-1
+    Shipper's Reference Numbers: {{ shipperReferenceNumber }}
+    Freight Forwarders Reference Numbers: FF14-1234-1234-1234-1234-1234-1234-1
+
+    INTTRA Reference Number:  {{ inttraReferenceNumber }}
+    EDI Details:
+        EDI Message Creation Date:  2018-04-10 14:55
+        Sender EDI ID:  CABK001
+        Sender Company Name:  CABK001mftFTP
+        Interchange Control Number:  10001
+        Document Control Number:  1
+        FTP ID:  CA987
+        Actual File Name:  301_IFTMBC/20181019/carriers/CA987/Confirm_Length-909091.txt
+
+    MESSAGE CONTACT(S)
+        Name: CODACK, PETER CODACK, PETERCODACK-36
+        Email Address:  parul.bhardwaj@inttra.com
+        Phone Number:  40332340413 454054425351345124340451 31442143 2  3434445440340533 14 2334 2004043240125355 404411333254344441122334 340324441335131 240 32 54032434  41454 1 4035514254 050 340331 3430334330000 325213 0334355 13 30444325354 43252 35552 411534312 121034231235410530 2054024035134343435333 343 144332 333 334 434023 34202443441 433144 334 41134003 32  41 41333   32 35320 41430141343312255 3441 4304343314 43413444 244 104 10450404112 0311 1352313211 3 22513554303545  3333542553 2 0320431 4413 432335413334253441250
+        Fax Number:  403340413 454054425351345124340451 31442143 2  3434445440340533 14 2334 2004043240125355 404411333254344441122334 340324441335131 240 32 54032434  41454 1 4035514254 050 340331 3430334330000 325213 0334355 13 30444325354 43252 35552 411534312 121034231235410530 2054024035134343435333 343 144332 333 334 434023 34202443441 433144 334 41134003 32  41 41333   32 35320 41430141343312255 3441 4304343314 43413444 244 104 10450404112 0311 1352313211 3 22513554303545  3333542553 2 0320431 4413 432335413334253441250, 41132340413 454054425351345124340451 31442143 2  3434445440340533 14 2334 2004043240125355 404411333254344441122334 340324441335131 240 32 54032434  41454 1 4035514254 050 340331 3430334330000 325213 0334355 13 30444325354 43252 35552 411534312 121034231235410530 2054024035134343435333 343 144332 333 334 434023 34202443441 433144 334 41134003 32  41 41333   32 35320 41430141343312255 3441 4304343314 43413444 244 104 10450404112 0311 1352313211 3 22513554303545  3333542553 2 0320431 4413 432335413334253441250
+
+--------------------------------------------------
+PARTIES:
+--------------------------------------------------
+
+    BOOKER
+        Company (INTTRA):  819749
+        Company Name: BPme and Address 35 charactersfield1
+
+    CARRIER
+        Company (INTTRA):  909091
+        Company Name: CAme and Address 35 charactersfield1
+
+--------------------------------------------------
+INTTRA, INC. TERMS AND CONDITIONS
+--------------------------------------------------
+
+This booking response/confirmation, or other booking related message, is expressly  subject to the following terms and conditions:
+
+   1. The carrier reserves the right to substitute the named and/or performing
+vessel(s) with another vessel or vessels, at any time.
+   2. Booking response/confirmation is subject to space and equipment availability.
+   3. All schedules, and all dates/times for arrival, berthing, departure, cut off and transit are estimated only, are provided without guarantee, and are subject to change without prior notice.
+   4. Bookings, booking response/confirmations, and shipment/carriage are each subject to the carrier's terms, conditions and exceptions applicable to bookings and to the terms, conditions and exceptions of the carrier's contract of carriage. These terms, conditions and exceptions are available upon request from the carrier or its representative, and may be accessible on the carrier's website.
+   5. For bookings involving cargo destined for or carried/transshipped via the USA:
+Booking confirmations are given subject to customer providing the correct cargo description in accordance with US Customs requirements as described in the United States Customs Service Regulations, 19 CFR Parts 4, 113 and 178 of October 31, 2002.
+   6. This booking response/confirmation, any other transport messages, and all related services are subject to the INTTRA Legal Terms and Conditions which are accessible on the INTTRA website at www.inttra.com/legal.
+
+If you are not currently registered with INTTRA, please click on the URL below to learn more about our products and solutions:
+http://www.inttra.com
+
+Thank you for using INTTRA.
+
+Kind regards,
+
+INTTRA Support Center
+
+For further assistance, please go to:
+https://www.inttra.com/services/customer-service/
+
+To be unsubscribed from these business transactional emails please forward this email to service@inttra.com with Subject: Unsubscribe Me.
+
+INTTRA Inc., 1 Upper Pond Rd., Morris Corporate Center 2, Building D, Parsippany, NJ 07054 USA
+Legal Terms & Conditions at https://www.inttra.com/legal
+Privacy Policy at https://www.inttra.com/privacy
