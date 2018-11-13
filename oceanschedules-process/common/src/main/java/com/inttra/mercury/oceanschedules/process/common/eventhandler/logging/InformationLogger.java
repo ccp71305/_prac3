@@ -4,7 +4,6 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
-import com.inttra.mercury.oceanschedules.process.common.eventhandler.model.InboundReportLine;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 
 import java.io.BufferedWriter;
@@ -32,7 +31,7 @@ public class InformationLogger {
     private final S3WorkspaceService s3WorkspaceService;
     private final List<String> messages = new ArrayList<>();
 
-    private static final String containerVolume = "/tmp";
+    private static final String localTempFolder = "/tmp";
     private File reportFile;
     private BufferedWriter reportWriter;
 
@@ -117,7 +116,7 @@ public class InformationLogger {
     }
 
     public void startReport(String filename) throws IOException {
-        reportFile = new File(containerVolume + S3WorkspaceService.S3_PATH_DELIMITER + filename);
+        reportFile = new File(localTempFolder + S3WorkspaceService.S3_PATH_DELIMITER + filename);
         reportWriter = new BufferedWriter(new FileWriter(reportFile));
     }
 
@@ -130,7 +129,7 @@ public class InformationLogger {
         reportWriter.flush();
         reportWriter.close();
         String s3Filename = s3Folder + S3WorkspaceService.S3_PATH_DELIMITER + reportFile.getName();
-        s3WorkspaceService.putObject(s3Bucket, s3Filename, reportFile);
+        s3WorkspaceService.multiPartUpload(s3Bucket, s3Filename, reportFile);
         reportFile.delete();
     }
 }
