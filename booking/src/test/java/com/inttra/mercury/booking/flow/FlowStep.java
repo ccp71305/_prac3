@@ -274,6 +274,7 @@ public abstract class FlowStep<E extends Contract> {
 			try {
 				String edi = new TransformationProcessor(null).transform(format.getTransformer(), new String[] { JsonSupport.toJson(supplement), JsonSupport.toJson(payload) });
 				ediOutputs.put(action, edi);
+				logger.info("%s: captured EDI message for action %s", test.getName(), action);
 			}
 			catch (Exception e) {
 				throw new RuntimeException(e);
@@ -290,11 +291,13 @@ public abstract class FlowStep<E extends Contract> {
 		@Override
 		public EmailSendResult sendTemplateEmail(String templateName, String toEmail, String toName, Map<String, Object> vars) {
 			emailOutputs.put(toEmail, generateEmail(templateName, toEmail, toName, vars));
+			logger.info(String.format("%s: captured email to: %s", test.getName(), toEmail));
 			return EmailSendResult.builder().emailAddress(toEmail).messageId(UUID.randomUUID().toString()).build();
 		}
 
 		@Override
 		public void sendTemplateEmail(String templateName, List<String> toEmails, Map<String, Object> vars) {
+			logger.info(String.format("%s: captured email to: %s", test.getName(), toEmails));
 			filterInvalidAddress(toEmails).forEach(x -> emailOutputs.put(x, generateEmail(templateName, x, x, vars)));
 		}
 		
