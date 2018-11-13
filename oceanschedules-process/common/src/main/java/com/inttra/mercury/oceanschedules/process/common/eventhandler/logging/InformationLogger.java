@@ -5,6 +5,11 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
+
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -18,12 +23,17 @@ import lombok.extern.slf4j.Slf4j;
 @Singleton
 public class InformationLogger {
 
+
     public static final String INFO_TAG = "INFO";
     public static final String WARN_TAG = "WARNING";
     public static final String ERROR_TAG = "ERROR";
     private static final String TAG_DELIMETER = ":";
     private final S3WorkspaceService s3WorkspaceService;
     private final List<String> messages = new ArrayList<>();
+
+    private static final String localTempFolder = "/tmp";
+    private File reportFile;
+    private BufferedWriter reportWriter;
 
     @Inject
     public InformationLogger(S3WorkspaceService s3WorkspaceService) {
@@ -103,5 +113,23 @@ public class InformationLogger {
     public void addLog(String message) {
         addMessage(message);
         log.info(message);
+    }
+
+    public void startReport(String filename) throws IOException {
+        reportFile = new File(localTempFolder + S3WorkspaceService.S3_PATH_DELIMITER + filename);
+        reportWriter = new BufferedWriter(new FileWriter(reportFile));
+    }
+
+    public void appendToReport(String content) throws IOException {
+        reportWriter.append(content);
+        reportWriter.newLine();
+    }
+
+    public void closeReport(String s3Bucket, String s3Folder) throws IOException {
+        reportWriter.flush();
+        reportWriter.close();
+        String s3Filename = s3Folder + S3WorkspaceService.S3_PATH_DELIMITER + reportFile.getName();
+        s3WorkspaceService.multiPartUpload(s3Bucket, s3Filename, reportFile);
+        reportFile.delete();
     }
 }
