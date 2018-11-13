@@ -15,6 +15,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.booking.common.event.Event;
 import com.inttra.mercury.booking.common.event.EventLogger;
 import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
 import com.inttra.mercury.booking.exceptions.AuthorizationException;
@@ -128,6 +129,8 @@ public class BookingProcessorTask {
                     String fileName = metaData.getFileName();
                     String responseString;
                     String annotations = "";
+
+                    Event inbound = eventLogger.logStartRunEvent(metaData,"-inbound");
 
                     log.debug("Metadata: " + Json.toJsonString(metaData));
                     String contextCode = metaData.getProjections().get(MetaData.Projection.CONTEXT_CODE);
