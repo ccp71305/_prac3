@@ -1,0 +1,88 @@
+defaults:
+  subscriptions:
+    - inttraCompanyId: 909091
+      actions:
+        - actionType: ERROR_EMAIL
+          refId: carrier@909091.com
+  networkParticipants:
+    - inttraCompanyId: 909091
+      name1: QATest-Booking-Carrier1
+    - inttraCompanyId: 819749
+      name1: ROSE CONTAINERLINE
+    - inttraCompanyId: 909093
+      name1: QATest-Booking-Shipper
+    - inttraCompanyId: 909092
+      name1: QATest-Booking-Carrier2
+    - inttraCompanyId: 909094
+      name1: QATest-Booking-Booker1(New jersey)
+    - inttraCompanyId: 909095
+      name1: QATest-Booking-Booker2
+    - inttraCompanyId: 909097
+      name1: QATest-Booking-BoookerHQ
+  integrationProfiles:
+    - integrationProfileId: 18
+      name: CABK001mftFTP
+  formats:
+    - id: 18
+      description: IFTMBC_D99B_IN_V1
+  connections:
+    - sourceInttraCompanyId: 819749
+      targetInttraCompanyId: 909091
+      connectionType: CARRIER
+
+steps:
+  - action: REQUEST
+    channel: WEB
+    resource: request_in.json
+    expectedDisposition: APPLIED
+  - action: CONFIRM
+    channel: EDI
+    resource: confirm_in.txt
+    expectedDisposition: REJECTED
+    metaData:
+      workflowId: bd0abffc-efa7-46a3-9e07-bd924ae3d447
+      projections:
+        formatId: 18
+        integrationProfileId: 18
+        ediId: CABK001
+        mftId: CA987
+        pickupFileName: 301_IFTMBC/20181019/carriers/CA987/EDIStructuralFTXCHECL-909091.txt
+        documentControlNumber: 00000000000001
+        interchangeControlReferenceNumber: 00000000000001
+    expectedErrors:
+      - 224059
+      - 224064
+      - 224063
+      - 224062
+      - 224047
+      - 224069
+      - 224046
+      - 224068
+      - 224066
+      - 224061
+      - 224060
+      - 215014
+      - 215013
+      - 215357
+      - 215350
+      - 215012
+      - 215011
+      - 224029
+      - 224028
+      - 224048
+      - 224049
+      - 224054
+      - 224053
+      - 224052
+      - 224058
+      - 224057
+      - 224034
+      - 224056
+      - 224055
+      - 215007
+      - 215009
+      - 224070
+      - 215008
+    expectedEmailOutputs:
+      - to: parul.bhardwaj@inttra.com
+        textResource: parul.bhardwaj@inttra.com.txt

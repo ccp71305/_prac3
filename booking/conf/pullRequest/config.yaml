@@ -73,7 +73,7 @@ serviceDefinitions:
   - name: integration-profile
     uri: https://api-alpha.inttra.com/network/participant/integrationProfile
   - name: blacklist-email
-    uri: https://api-beta.inttra.com/network/blacklist-email
+    uri: https://api-alpha.inttra.com/network/blacklist-email
   - name: integration-profile-format
     uri: https://api-alpha.inttra.com/network/participant/integrationProfile/format
 

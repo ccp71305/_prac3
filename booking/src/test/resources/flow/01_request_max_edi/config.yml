@@ -1,0 +1,33 @@
+enabled: false
+
+defaults:
+  transactionParties:
+    - partyRole: Carrier
+      partyINTTRACompanyId: 888999
+    - partyRole: Shipper
+      partyINTTRACompanyId: 999999
+    - partyRole: Booker
+      partyINTTRACompanyId: 999999
+  subscriptions:
+    - inttraCompanyId: 888999
+      actions:
+        - actionType: EDI
+          refId: 8
+    - inttraCompanyId: 999999
+      actions:
+        - actionType: EMAIL
+          refId: booker@999999.com
+
+steps:
+  - action: REQUEST
+    channel: EDI
+    resource: request_max_in.txt
+    expectedDisposition: APPLIED
+    expectedState: REQUEST
+    expectedEmailOutputs:
+      - to: booker@999999.com # via subscription
+        textResource: booker@999999.com.txt
+        htmlResource: booker@999999.com.html
+    expectedEdiOutputs:
+      - refId: 8
+        resource: request_max_out.txt

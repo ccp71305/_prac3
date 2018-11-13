@@ -1,0 +1,97 @@
+{
+    "bookingState": "CANCEL",
+    "senderID": null,
+    "payloadID": null,
+    "messageDate": {
+        "dateValue": "201811091122",
+        "dateFormat": "CCYYMMDDHHMM"
+    },
+    "creationDate": {
+        "dateValue": "201811091122",
+        "dateFormat": "CCYYMMDDHHMM"
+    },
+    "inttraReference": "5643320390608396",
+    "shipmentId": null,
+    "contractVersion": null,
+    "transactionContact": {
+        "name": "ROSE CONTAINER",
+        "contactType": "InformationContact",
+        "phones": [
+            "4545478454"
+        ],
+        "faxes": [
+            "11129665141"
+        ],
+        "emails": [
+            "appianway@inttra.com"
+        ]
+    },
+    "generalComments": [],
+    "parties": [
+        {
+            "partyRole": "Booker",
+            "partyINTTRACompanyId": "819749",
+            "partyAlias": null,
+            "partyName1": "ROSE CONTAINERLINE",
+            "partyName2": null,
+            "dunsNumber": null,
+            "passThroughCode": null,
+            "address": {
+		"unstructuredAddress01": "259 West 30th Street",
+		"unstructuredAddress02": null,
+		"unstructuredAddress03": null,
+		"unstructuredAddress04": null,
+		"street01": null,
+		"street02": null,
+		"city": "NEW YORK",
+		"state": "NY",
+		"postalCode": "11223",
+		"country": {
+		    "countryCodeType": null,
+		    "countryCodeValue": null,
+		    "countryName": "UNITED STATES"
+		}
+            },
+            "contacts": [
+		{
+		    "name": "ROSE CONTAINER",
+		    "contactType": "InformationContact",
+		    "phones": [
+			"4545478454"
+		    ],
+		    "faxes": [],
+		    "emails": [
+			"appianway@inttra.com"
+		    ]
+		}
+            ],
+            "requestedDocuments": [],
+            "charges": [
+		{
+		    "chargeType": "Additional",
+		    "paymentTerm": "Prepaid",
+		    "chargeLocation": null
+		}
+            ],
+            "partyResolvedAlias": null,
+            "partyName": "ROSE CONTAINERLINE"
+        },
+        {
+            "partyRole": "Carrier",
+            "partyINTTRACompanyId": "909091",
+            "partyAlias": "TCA1",
+            "partyName1": "QATest-Booking-Carrier1",
+            "partyName2": "(Germany)",
+            "dunsNumber": null,
+            "passThroughCode": null,
+            "address": null,
+            "contacts": [],
+            "requestedDocuments": [],
+            "charges": [],
+            "partyResolvedAlias": null,
+            "partyName": "QATest-Booking-Carrier1(Germany)"
+        }
+    ],
+    "carrierReferenceNumber": null,
+    "globalId": null
+}
