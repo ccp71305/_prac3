@@ -131,5 +131,6 @@ public class InformationLogger {
         reportWriter.close();
         String s3Filename = s3Folder + S3WorkspaceService.S3_PATH_DELIMITER + reportFile.getName();
         s3WorkspaceService.putObject(s3Bucket, s3Filename, reportFile);
+        reportFile.delete();
     }
 }
