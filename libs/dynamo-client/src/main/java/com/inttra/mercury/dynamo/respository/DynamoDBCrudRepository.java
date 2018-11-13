@@ -1,5 +1,7 @@
 package com.inttra.mercury.dynamo.respository;
 
+import com.amazonaws.services.dynamodbv2.datamodeling.PaginatedScanList;
+import com.google.common.base.Strings;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -168,6 +170,17 @@ public abstract class DynamoDBCrudRepository<T, ID extends DynamoDBId> implement
     public List<T> findAll() {
         assertScanEnabled(entityInformation.isFindAllUnpaginatedScanEnabled(), "findAll");
         DynamoDBScanExpression scanExpression = new DynamoDBScanExpression();
+        return dynamoDBMapper.scan(domainType, scanExpression);
+    }
+
+    public PaginatedScanList<T> findAllWithLimit(Integer limit, String exclusiveStartKey) {
+        DynamoDBScanExpression scanExpression = new DynamoDBScanExpression().withLimit(limit);
+        if (!Strings.isNullOrEmpty(exclusiveStartKey)) {
+            AttributeValue attributeValue = new AttributeValue().withS(exclusiveStartKey);
+            Map<String, AttributeValue> scanExpressionAttrs = new HashMap<>();
+            scanExpressionAttrs.put("hashKey", attributeValue);
+            scanExpression.setExclusiveStartKey(scanExpressionAttrs);
+        }
         return dynamoDBMapper.scan(domainType, scanExpression);
     }
 

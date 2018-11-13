@@ -1,5 +1,6 @@
 package com.inttra.mercury.emailservice.service;
 
+import com.amazonaws.services.dynamodbv2.datamodeling.PaginatedScanList;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
@@ -25,6 +26,7 @@ public class BlacklistEmailService {
 
     private static final Logger logger = LoggerFactory.getLogger(BlacklistEmailService.class);
     private BlacklistEmailDao blacklistEmailDao;
+    private static final Integer MAX_COUNT = 5;
 
     @Inject
     public BlacklistEmailService(BlacklistEmailDao blacklistEmailDao) {
@@ -90,7 +92,8 @@ public class BlacklistEmailService {
         return sourceEmailAddressList;
     }
 
-    public List<BlacklistEmail> findAll() {
-        return blacklistEmailDao.findAll();
+    public PaginatedScanList<BlacklistEmail> findWithLimit(String exclusiveStartKey) {
+        PaginatedScanList<BlacklistEmail> results = blacklistEmailDao.findAllWithLimit(MAX_COUNT, exclusiveStartKey);
+        return results;
     }
 }
