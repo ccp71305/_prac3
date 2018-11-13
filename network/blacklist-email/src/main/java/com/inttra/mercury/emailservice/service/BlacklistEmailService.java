@@ -89,4 +89,8 @@ public class BlacklistEmailService {
         }
         return sourceEmailAddressList;
     }
+
+    public List<BlacklistEmail> findAll() {
+        return blacklistEmailDao.findAll();
+    }
 }

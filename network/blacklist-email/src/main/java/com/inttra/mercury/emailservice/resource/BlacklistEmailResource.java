@@ -11,6 +11,7 @@ import javax.inject.Singleton;
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
+import javax.ws.rs.GET;
 import javax.ws.rs.NotFoundException;
 import javax.ws.rs.POST;
 import javax.ws.rs.Path;
@@ -66,5 +67,12 @@ public class BlacklistEmailResource {
     @Path("/validate")
     public List<String> filterBlacklistedEmails(@NotNull @NotEmpty List<String> emailAddressList) {
         return blacklistEmailService.filterBlacklistedEmails(emailAddressList);
+    }
+
+    @GET
+    @Path("/all")
+    @RolesAllowed("NETWORK_ADMIN")
+    public List<BlacklistEmail> getAllBlacklistedEmails() {
+        return blacklistEmailService.findAll();
     }
 }
