@@ -69,6 +69,7 @@ public class ExportService implements Serializable {
     private final static int SPARK_PORT_PAIR_GROUP = 999;
     private final S3WorkspaceService s3WorkspaceService;
     private final static String KEY_DELIMITER = "_";
+    private final static int LLOYDS_CHARACTER_LIMIT = 7;
 
     @Inject
     public ExportService(OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration,
@@ -471,6 +472,9 @@ public class ExportService implements Serializable {
             int sum = 0;
             char[] chars = lloydsCode.toCharArray();
             int size = chars.length;
+            if (size != LLOYDS_CHARACTER_LIMIT) {
+                return false;
+            }
             for (int i = size, j = 0; i > 1; i--, j++) {
                 sum += Character.getNumericValue(chars[j]) * i;
             }
