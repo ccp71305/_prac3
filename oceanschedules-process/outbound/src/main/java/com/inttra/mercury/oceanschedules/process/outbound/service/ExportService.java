@@ -468,13 +468,10 @@ public class ExportService implements Serializable {
 
     private static Boolean checkLloydsCodeValid(DeltaPortPairSchedule deltaPortPairSchedule) {
         String lloydsCode = deltaPortPairSchedule.getLloydsNumber();
-        if (!Strings.isNullOrEmpty(lloydsCode)) {
+        if (!Strings.isNullOrEmpty(lloydsCode) && lloydsCode.length() == LLOYDS_CHARACTER_LIMIT) {
             int sum = 0;
             char[] chars = lloydsCode.toCharArray();
             int size = chars.length;
-            if (size != LLOYDS_CHARACTER_LIMIT) {
-                return false;
-            }
             for (int i = size, j = 0; i > 1; i--, j++) {
                 sum += Character.getNumericValue(chars[j]) * i;
             }
