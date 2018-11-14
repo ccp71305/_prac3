@@ -4,6 +4,7 @@ import com.inttra.mercury.auth.config.DynamoTableCommand;
 import com.inttra.mercury.auth.persistence.mapper.aurora.RolesMapper;
 import com.inttra.mercury.auth.persistence.mapper.aurora.UserProfilePreferencesMapper;
 import com.inttra.mercury.auth.resources.AuthConnectResource;
+import com.inttra.mercury.database.mapper.aurora.DatabaseHealthCheckMapper;
 import com.inttra.mercury.dynamo.respository.module.DynamoDBModule;
 import com.inttra.mercury.email.module.EmailSenderModule;
 import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMapper;
@@ -11,6 +12,7 @@ import com.inttra.mercury.auth.resources.AuthResource;
 import com.inttra.mercury.clients.persistence.mapper.aurora.ClientMapper;
 import com.inttra.mercury.clients.resources.ClientResource;
 import com.inttra.mercury.database.MyBatisConfigModule;
+import com.inttra.mercury.health.DatabaseHealthCheck;
 import com.inttra.mercury.legalagreement.persistence.mapper.aurora.LegalAgreementMapper;
 import com.inttra.mercury.legalagreement.resources.LegalAgreementResource;
 import com.inttra.mercury.menus.resources.MenuResource;
@@ -36,6 +38,7 @@ public class AuthService {
      */
     public static void main(final String[] args) throws Exception {
         List<Class<?>> myBatisMapperClasses = new ArrayList<>(Arrays.asList(
+                DatabaseHealthCheckMapper.class,
                 ClientMapper.class,
                 UserMapper.class,
                 EntitlementsMapper.class,
