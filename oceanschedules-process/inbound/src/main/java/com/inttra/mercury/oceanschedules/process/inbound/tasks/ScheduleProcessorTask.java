@@ -114,7 +114,7 @@ public class ScheduleProcessorTask {
                 String fileName = getFileName(metaData, projections);
                 log.info("Processing file: {}", fileName);
 
-                String pickupFilename = getPickupFilename(projections, rootWorkflowId);
+                String pickupFilename = getPickupFilename(projections);
                 informationLogger.startReport(pickupFilename);
 
                 String s3Content = getS3FileContent(bucketName, fileName);
@@ -252,11 +252,10 @@ public class ScheduleProcessorTask {
         return content;
     }
 
-    private String getPickupFilename(Map<String, String> projections, String rootWorkFlowId) {
+    private String getPickupFilename(Map<String, String> projections) {
         String fileName = projections.getOrDefault(PICKUP_FILENAME, null);
         if (Strings.isNullOrEmpty(fileName)) {
-            fileName = rootWorkFlowId + ".txt";
-            log.warn("Could not find FTP folder file name. Using default name instead {}", fileName);
+            throw new NullPointerException("Could not find FTP file name or it is empty");
         }
         return fileName;
     }
@@ -264,7 +263,7 @@ public class ScheduleProcessorTask {
     private String getEdiId(Map<String, String> projections) {
         String ediId = projections.getOrDefault(EDI_ID, null);
         if (Strings.isNullOrEmpty(ediId)) {
-            log.warn("Could not find EDI ID in projections");
+            throw new NullPointerException("Could not find EDI ID or it is empty");
         }
         return ediId;
     }
@@ -272,19 +271,15 @@ public class ScheduleProcessorTask {
     private String getInterchangeId(Map<String, String> projections) {
         String interchangeId = projections.getOrDefault(INTERCHANGE_ID, null);
         if (Strings.isNullOrEmpty(interchangeId)) {
-            log.warn("Could not find Interchange ID in projections");
-            interchangeId = null;
+            throw new NullPointerException("Could not find Interchange ID or it is empty");
         }
         return interchangeId;
     }
 
     private String closeReportAndGetS3LogFilename(String ediId, String processDate) {
         String s3Bucket = config.getS3WorkspaceBucket();
-        String logPath = config.getS3LogPath();
-        String s3LogFolder = logPath + S3WorkspaceService.S3_PATH_DELIMITER + processDate;
-        if (ediId != null) {
-            s3LogFolder = s3LogFolder + S3WorkspaceService.S3_PATH_DELIMITER + ediId;
-        }
+        String s3LogFolder = config.getS3LogPath() + S3WorkspaceService.S3_PATH_DELIMITER +
+                             processDate + S3WorkspaceService.S3_PATH_DELIMITER + ediId;
         String s3LogFile;
         try {
             s3LogFile = S3_PREFIX + s3Bucket + S3WorkspaceService.S3_PATH_DELIMITER + informationLogger.closeReportAndSaveToS3(s3Bucket, s3LogFolder);
