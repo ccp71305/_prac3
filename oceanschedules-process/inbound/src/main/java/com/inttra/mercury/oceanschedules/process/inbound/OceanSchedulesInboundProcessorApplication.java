@@ -7,6 +7,7 @@ import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.inttra.mercury.config.ParameterStoreLookup;
 import com.inttra.mercury.oceanschedules.process.common.listener.Listener;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.auth.AuthUtil;
 import com.inttra.mercury.oceanschedules.process.inbound.config.OceanSchedulesInboundProcessorConfiguration;
 import com.inttra.mercury.oceanschedules.process.inbound.module.OceanSchedulesInboundProcessInjector;
 import lombok.extern.slf4j.Slf4j;
@@ -54,13 +55,17 @@ public class OceanSchedulesInboundProcessorApplication {
     }
 
     public static void main(final String[] args) throws Exception {
+        // Ensure the cache for DNS Name Lookups for this JVM is
+        // refreshed periodically to prevent errors when the IP changes for AWS resources.
+        java.security.Security.setProperty("networkaddress.cache.ttl" , "30");
+
         if (args == null || args.length != 1 || Strings.isNullOrEmpty(args[0])) {
             throw new IllegalArgumentException("Must provide at most one configuration file");
         }
         String configFile = args[0];
         OceanSchedulesInboundProcessorConfiguration osInboundConfig = loadConfig(configFile);
         validateConfig(osInboundConfig, configFile);
-        setAuthClientIdAndAuthClientSecret(osInboundConfig);
+        AuthUtil.setClientIdAndClientSecret(osInboundConfig.getServiceDefinitions(), AuthUtil.DEFAULT_AUTH_SERVICE_NAME);
         Listener sqsListener = null;
         try {
             final Injector injector = Guice.createInjector(new OceanSchedulesInboundProcessInjector(osInboundConfig));
@@ -74,11 +79,4 @@ public class OceanSchedulesInboundProcessorApplication {
         log.info("Exiting OS Inbound Process");
     }
 
-    private static void setAuthClientIdAndAuthClientSecret(OceanSchedulesInboundProcessorConfiguration osInboundConfig) {
-        ParameterStoreLookup parameterStoreLookup = new ParameterStoreLookup();
-        String authClientId = parameterStoreLookup.lookup(osInboundConfig.getServiceDefinitions().get(0).getClientId());
-        String authClientSecret = parameterStoreLookup.lookup(osInboundConfig.getServiceDefinitions().get(0).getClientSecret());
-        osInboundConfig.getServiceDefinitions().get(0).setClientId(authClientId);
-        osInboundConfig.getServiceDefinitions().get(0).setClientSecret(authClientSecret);
-    }
 }

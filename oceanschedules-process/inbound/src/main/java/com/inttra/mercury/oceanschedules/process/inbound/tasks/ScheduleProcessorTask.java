@@ -6,6 +6,7 @@ import com.google.common.base.Strings;
 import com.google.common.collect.ImmutableMap;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.log.MDC_TAG;
 import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.ExceptionEvent;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.ExceptionEventHandler;
@@ -20,12 +21,11 @@ import com.inttra.mercury.oceanschedules.process.inbound.config.OceanSchedulesIn
 import com.inttra.mercury.oceanschedules.process.inbound.mappers.InboundScheduleGenerator;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang.exception.ExceptionUtils;
+import org.slf4j.MDC;
 
 import java.io.IOException;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -53,8 +53,11 @@ public class ScheduleProcessorTask {
     private final static String FORMAT_ID = "formatId";
     private final static String EDI_ID = "ediId";
     private final static String CANONICAL_JSON = "canonicalJson";
+    private final static String PICKUP_FILENAME = "pickupFileName";
+    private final static String INTERCHANGE_ID = "interchangeControlReferenceNumber";
     private final static String INBOUND = "inbound";
     private final static String INBOUND_PROCESS = "inboundProcess";
+    private final static String S3_PREFIX = "s3://";
 
     @Inject
     public ScheduleProcessorTask(ExceptionEventHandler exceptionEventHandler,
@@ -84,65 +87,51 @@ public class ScheduleProcessorTask {
      * @param messages - List of SQS Messages, each pointing to a single file.
      */
     public void process(List<Message> messages) {
-        if (!messages.isEmpty()) {
-            log.debug("Processing {} messages", messages.size());
-            for (Message message : messages) {
-                log.debug("Processing message: {}", message);
-                MetaData metaData = null;
-                String runId = null;
-                Event startRunEvent = null;
-                String bucketName = null;
-                String fileName = null;
-                String envelopeCode = null;
-                boolean result = false;
+        for (Message message : messages) {
+            log.info("Processing message: {}", message);
+            MetaData metaData = null;
+            String runId;
+            String bucketName;
+            String ediId = null;
+            String interchangeId;
+            Event startRunEvent = null;
+            boolean result = false;
+            String processDate = ZonedDateTime.now(ZoneId.of("UTC")).format(ObjectMapperUtil.UTC_DATE_FORMATTER);
+            try {
+                metaData = getMetaData(message);
+                String rootWorkflowId = getRootWorkflowId(metaData);
+                MDC.put(MDC_TAG.ID.getValue(), rootWorkflowId);
 
-                String processDate = ZonedDateTime.now(ZoneId.of("UTC")).format(ObjectMapperUtil.UTC_DATE_FORMATTER);
-                Map<String, String> projections = new HashMap<>();
+                runId = UUID.randomUUID().toString();
+                startRunEvent = publishStartRunEvent(metaData, message, runId);
+                log.info("Published Start Event");
 
-                try {
-                    metaData = getMetaData(message);
-                    informationLogger.addLog(String.format("Message received: %s", OBJECT_MAPPER.writeValueAsString(metaData)));
-                    runId = UUID.randomUUID().toString();
-                    startRunEvent = publishStartRunEvent(metaData, message, runId);
-                    informationLogger.addLog(String.format("Start Event - Inbound Published with RunID: %s", runId));
-                    bucketName = metaData.getBucket();
-                    if (metaData.getProjections() != null) {
-                        projections = metaData.getProjections();
-                    } else {
-                        informationLogger.addErrorLog("No Projections found in Metadata");
-                        throw new IllegalArgumentException("No Projections found in Metadata");
-                    }
-                    if (metaData.getExitStatus().equalsIgnoreCase(FAILURE)) {
-                        if (projections.containsKey(CANONICAL_JSON)) {
-                            fileName = projections.get(CANONICAL_JSON);
-                        } else {
-                            informationLogger.addErrorLog("Cannot Find file to process");
-                            throw new IllegalArgumentException("Cannot Find file to process");
-                        }
-                    } else {
-                        fileName = metaData.getFileName();
-                    }
-                    if (projections.containsKey(FORMAT_ID)) {
-                        envelopeCode = getEnvelopeCode(projections.get(FORMAT_ID));
-                    }
-                    informationLogger.addLog(String.format("Processing file: %s", fileName));
-                    String responseString = s3WorkspaceService.getContent(bucketName, fileName);
-                    List<CanonicalSchedule> canonicalSchedules = inboundScheduleGenerator.getCanonicalObject(responseString, envelopeCode);
-                    portPairGenerator.createPortPairs(canonicalSchedules);
-                    informationLogger.addLog(String.format("Successfully processed file: %s", fileName));
-                    result = true;
-                } catch (Exception ex) {
-                    informationLogger.addLog(String.format("Failed processed file:%s", fileName));
-                    log.error("Failure due to ", ex);
-                    exceptionEventHandler.handle(new ExceptionEvent(message, ex.getMessage()));
-                } finally {
-                    if (metaData != null && startRunEvent != null) {
-                        informationLogger.addLog(String.format("Close Event - Inbound Published with RunID: %s", runId));
-                        String logPath = getLogPath(projections, processDate, config.getS3LogPath());
-                        String key = informationLogger.saveToS3(config.getS3WorkspaceBucket(), logPath, true);
-                        publishCloseRunEvent(metaData, startRunEvent, result, key);
-                    }
+                Map<String, String> projections = getProjections(metaData);
+                bucketName = getBucketName(metaData);
+                ediId = getEdiId(projections);
+                interchangeId = getInterchangeId(projections);
+                String envelopeCode = getEnvelopeCode(projections);
+                String fileName = getFileName(metaData, projections);
+                log.info("Processing file: {}", fileName);
+
+                String pickupFilename = getPickupFilename(projections);
+                informationLogger.startReport(pickupFilename);
+
+                String s3Content = getS3FileContent(bucketName, fileName);
+                List<CanonicalSchedule> canonicalSchedules = inboundScheduleGenerator.getCanonicalObject(s3Content, envelopeCode);
+                portPairGenerator.createPortPairs(canonicalSchedules);
+                log.info("Successfully processed file: {}", fileName);
+                result = true;
+            } catch (Exception ex) {
+                log.error("Failure due to exception: ", ex);
+                exceptionEventHandler.handle(new ExceptionEvent(message, ex.getMessage()));
+            } finally {
+                String s3LogFile = closeReportAndGetS3LogFilename(ediId, processDate);
+                if (metaData != null && startRunEvent != null) {
+                    publishCloseRunEvent(metaData, startRunEvent, result, s3LogFile);
+                    log.info("Published Close Event");
                 }
+                MDC.put(MDC_TAG.ID.getValue(), "");
             }
         }
     }
@@ -154,17 +143,19 @@ public class ScheduleProcessorTask {
         return OBJECT_MAPPER.readValue(message.getBody(), MetaData.class);
     }
 
-    private String getEnvelopeCode(String formatId) {
+    private String getEnvelopeCode(Map<String, String> projections) {
+        String formatId = projections.getOrDefault(FORMAT_ID, null);
+        if (Strings.isNullOrEmpty(formatId)) {
+            throw new NullPointerException("Format ID not found in Projections");
+        }
         log.debug("formatId = {}", formatId);
+        Optional<Format> formatOptional = formatServiceImpl.findFormat(formatId);
         String envelopeCode = null;
-        try {
-            Optional<Format> formatOptional = formatServiceImpl.findFormat(formatId);
-            if (formatOptional.isPresent()) {
-                envelopeCode = formatOptional.get().getEnvelopeCode();
-            }
-        } catch (Exception e) {
-            informationLogger.addErrorLog(String.format("Could not resolve format ID %s to envelopeCode", formatId));
-            throw e;
+        if (formatOptional.isPresent()) {
+            envelopeCode = formatOptional.get().getEnvelopeCode();
+        }
+        if (Strings.isNullOrEmpty(envelopeCode)) {
+            throw new NullPointerException(String.format("Could nto find envelope code from Format ID %s", formatId));
         }
         return envelopeCode;
     }
@@ -181,7 +172,8 @@ public class ScheduleProcessorTask {
 
     private void publishCloseRunEvent(final MetaData metaData,
                                       final Event startRunEvent,
-                                      final Boolean result, String key) {
+                                      final Boolean result,
+                                      String s3LogFile) {
 
         String status;
         if (result) {
@@ -192,7 +184,7 @@ public class ScheduleProcessorTask {
         final Map<String, String> tokens = new ImmutableMap.Builder<String, String>()
                 .put("osProcess", INBOUND_PROCESS)
                 .put("osComponent", INBOUND)
-                .put("processResultS3Location", key)
+                .put("processResultS3Location", s3LogFile)
                 .put("osInboundStatus", status).build();
         eventLogger.logCloseRunEvent(
                 metaData,
@@ -213,5 +205,88 @@ public class ScheduleProcessorTask {
             return logPath + S3WorkspaceService.S3_PATH_DELIMITER + projections.get(EDI_ID);
         }
         return logPath;
+    }
+
+    private String getRootWorkflowId(MetaData metaData) {
+        String rootWorkFlowId = metaData.getRootWorkflowId();
+        if (Strings.isNullOrEmpty(rootWorkFlowId)) {
+            throw new NullPointerException("Root Work Flow Id was not found in Metadata");
+        }
+        return rootWorkFlowId;
+    }
+
+    private Map<String, String> getProjections(MetaData metaData) {
+        Map<String, String> projections = metaData.getProjections();
+        if (projections == null || projections.isEmpty()) {
+            throw new NullPointerException("No Projections found in Metadata");
+        }
+        return projections;
+    }
+
+    private String getBucketName(MetaData metaData) {
+        String bucket = metaData.getBucket();
+        if (Strings.isNullOrEmpty(bucket)) {
+            throw new NullPointerException("Bucket not found in Metadata");
+        }
+        return bucket;
+    }
+
+    private String getFileName(MetaData metaData, Map<String, String> projections) {
+        String fileName;
+        if (metaData.getExitStatus().equalsIgnoreCase(FAILURE)) {
+            fileName = projections.getOrDefault(CANONICAL_JSON, null);
+        } else {
+            fileName = metaData.getFileName();
+        }
+        if (Strings.isNullOrEmpty(fileName)) {
+            throw new NullPointerException("Filename not found in Metadata");
+        }
+        return fileName;
+    }
+
+    private String getS3FileContent(String bucket, String filename) {
+        String content = s3WorkspaceService.getContent(bucket, filename);
+        if (Strings.isNullOrEmpty(content)) {
+            throw new NullPointerException(String.format("S3 file %s/%s has no content", bucket, filename));
+        }
+        return content;
+    }
+
+    private String getPickupFilename(Map<String, String> projections) {
+        String fileName = projections.getOrDefault(PICKUP_FILENAME, null);
+        if (Strings.isNullOrEmpty(fileName)) {
+            throw new NullPointerException("Could not find FTP file name or it is empty");
+        }
+        return fileName;
+    }
+
+    private String getEdiId(Map<String, String> projections) {
+        String ediId = projections.getOrDefault(EDI_ID, null);
+        if (Strings.isNullOrEmpty(ediId)) {
+            throw new NullPointerException("Could not find EDI ID or it is empty");
+        }
+        return ediId;
+    }
+
+    private String getInterchangeId(Map<String, String> projections) {
+        String interchangeId = projections.getOrDefault(INTERCHANGE_ID, null);
+        if (Strings.isNullOrEmpty(interchangeId)) {
+            throw new NullPointerException("Could not find Interchange ID or it is empty");
+        }
+        return interchangeId;
+    }
+
+    private String closeReportAndGetS3LogFilename(String ediId, String processDate) {
+        String s3Bucket = config.getS3WorkspaceBucket();
+        String s3LogFolder = config.getS3LogPath() + S3WorkspaceService.S3_PATH_DELIMITER +
+                             processDate + S3WorkspaceService.S3_PATH_DELIMITER + ediId;
+        String s3LogFile;
+        try {
+            s3LogFile = S3_PREFIX + s3Bucket + S3WorkspaceService.S3_PATH_DELIMITER + informationLogger.closeReportAndSaveToS3(s3Bucket, s3LogFolder);
+        } catch (IOException e) {
+            log.warn("Failure while closing error report: ", e);
+            s3LogFile = "ERROR - REPORT FILE NOT AVAILABLE";
+        }
+        return s3LogFile;
     }
 }
