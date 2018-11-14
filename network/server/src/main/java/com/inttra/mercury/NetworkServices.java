@@ -18,6 +18,7 @@ import com.inttra.mercury.connections.resource.ConnectionsResource;
 import com.inttra.mercury.containertype.persistence.mapper.aurora.ContainerTypeMapper;
 import com.inttra.mercury.containertype.resources.ContainerTypeResource;
 import com.inttra.mercury.database.MyBatisConfigModule;
+import com.inttra.mercury.database.mapper.aurora.DatabaseHealthCheckMapper;
 import com.inttra.mercury.dynamo.respository.module.DynamoDBModule;
 import com.inttra.mercury.dynamodb.DynamoTableCommand;
 import com.inttra.mercury.email.module.EmailSenderModule;
@@ -74,6 +75,7 @@ public class NetworkServices {
      */
     public static void main(final String[] args) throws Exception {
         List<Class<?>> myBatisMapperClasses = new ArrayList<>(Arrays.asList(
+                DatabaseHealthCheckMapper.class,
                 IntegrationProfileMapper.class,
                 IntegrationProfileFormatMapper.class,
                 NetworkParticipantMapper.class,

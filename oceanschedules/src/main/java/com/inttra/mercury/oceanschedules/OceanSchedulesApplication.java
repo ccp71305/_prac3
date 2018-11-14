@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import com.google.inject.Module;
 import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.database.MyBatisConfigModule;
+import com.inttra.mercury.database.mapper.aurora.DatabaseHealthCheckMapper;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.controller.RequestExceptionMapper;
 import com.inttra.mercury.oceanschedules.controller.SecurityExceptionMapper;
@@ -55,6 +56,7 @@ public class OceanSchedulesApplication {
         resourceList.add(OSProcessResource.class);
 
         List<Class<?>> myBatisMapperClasses = new ArrayList<>(Arrays.asList(
+                DatabaseHealthCheckMapper.class,
                 UserDataMapper.class,
                 ScheduleVesselDetailsMapper.class,
                 ScheduleCutoffOffsetMapper.class
