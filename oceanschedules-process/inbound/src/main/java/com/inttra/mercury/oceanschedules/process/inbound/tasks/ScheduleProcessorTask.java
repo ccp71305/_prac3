@@ -57,6 +57,7 @@ public class ScheduleProcessorTask {
     private final static String INTERCHANGE_ID = "interchangeControlReferenceNumber";
     private final static String INBOUND = "inbound";
     private final static String INBOUND_PROCESS = "inboundProcess";
+    private final static String S3_PREFIX = "s3://";
 
     @Inject
     public ScheduleProcessorTask(ExceptionEventHandler exceptionEventHandler,
@@ -264,7 +265,6 @@ public class ScheduleProcessorTask {
         String ediId = projections.getOrDefault(EDI_ID, null);
         if (Strings.isNullOrEmpty(ediId)) {
             log.warn("Could not find EDI ID in projections");
-            ediId = null;
         }
         return ediId;
     }
@@ -287,7 +287,7 @@ public class ScheduleProcessorTask {
         }
         String s3LogFile;
         try {
-            s3LogFile = "s3://" + s3Bucket + S3WorkspaceService.S3_PATH_DELIMITER + informationLogger.closeReportAndSaveToS3(s3Bucket, s3LogFolder);
+            s3LogFile = S3_PREFIX + s3Bucket + S3WorkspaceService.S3_PATH_DELIMITER + informationLogger.closeReportAndSaveToS3(s3Bucket, s3LogFolder);
         } catch (IOException e) {
             log.warn("Failure while closing error report: ", e);
             s3LogFile = "ERROR - REPORT FILE NOT AVAILABLE";
