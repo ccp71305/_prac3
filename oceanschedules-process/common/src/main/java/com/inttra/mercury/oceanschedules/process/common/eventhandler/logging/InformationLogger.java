@@ -125,11 +125,12 @@ public class InformationLogger {
         reportWriter.newLine();
     }
 
-    public void closeReport(String s3Bucket, String s3Folder) throws IOException {
+    public String closeReportAndSaveToS3(String s3Bucket, String s3Folder) throws IOException {
         reportWriter.flush();
         reportWriter.close();
         String s3Filename = s3Folder + S3WorkspaceService.S3_PATH_DELIMITER + reportFile.getName();
         s3WorkspaceService.multiPartUpload(s3Bucket, s3Filename, reportFile);
         reportFile.delete();
+        return s3Filename;
     }
 }
