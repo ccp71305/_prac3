@@ -733,5 +733,25 @@ public class OptionalValidationsTest {
 		Assert.assertTrue(errors.get(2).getMessage().endsWith("cargo item number 4."));
 
 	}
+	
+	@Test
+	public void testLocalizedResources() {
+		List<Locale> locales = CollectionSupport.list(
+				new Locale("es"), new Locale("fr"), new Locale("ja"), new Locale("pt", "br"),
+				new Locale("tr"), new Locale("zh", "cn"), new Locale("zh", "tw"));
+		List<String> messageKeys = CollectionSupport.list(
+				OptionalValidations.ERROR_200617, OptionalValidations.ERROR_201202, OptionalValidations.ERROR_201227,
+				OptionalValidations.ERROR_201228, OptionalValidations.ERROR_201229, OptionalValidations.ERROR_201232,
+				OptionalValidations.ERROR_201233, OptionalValidations.ERROR_201236, OptionalValidations.ERROR_201999);
+		for (String messageKey : messageKeys) {
+			String defaultMessage = OptionalValidations.messages.getString(messageKey);
+			for (Locale locale : locales) {
+				String message = OptionalValidations.messages.getString(messageKey, locale);
+				Assert.assertNotNull(message);
+				// test that it isn't picking up an english bundle for the supported languages
+				Assert.assertNotEquals(message, defaultMessage, String.format("%s in %s", messageKey, locale));
+			}
+		}
+	}
 
 }

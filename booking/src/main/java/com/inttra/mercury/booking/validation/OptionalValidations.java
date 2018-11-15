@@ -56,7 +56,7 @@ public class OptionalValidations {
 	
 	static final String ERROR_201227 = "201227";
 
-	private static final MessageSupport messages = new MessageSupport("OptionalValidations");
+	static final MessageSupport messages = new MessageSupport("OptionalValidations");
 	
 	private ReferenceDataService referenceDataService;
 	
