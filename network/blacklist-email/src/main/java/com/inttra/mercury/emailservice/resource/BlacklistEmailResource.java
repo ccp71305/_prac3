@@ -1,6 +1,5 @@
 package com.inttra.mercury.emailservice.resource;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.PaginatedScanList;
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
@@ -12,7 +11,6 @@ import javax.inject.Singleton;
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
-import javax.ws.rs.GET;
 import javax.ws.rs.NotFoundException;
 import javax.ws.rs.POST;
 import javax.ws.rs.Path;
@@ -71,10 +69,10 @@ public class BlacklistEmailResource {
         return blacklistEmailService.filterBlacklistedEmails(emailAddressList);
     }
 
-    @GET
+    @POST
     @Path("/all")
     @RolesAllowed("NETWORK_ADMIN")
-    public PaginatedScanList<BlacklistEmail> getAllBlacklistedEmails(@QueryParam("exclusiveStartKey") String exclusiveStartKey) {
-        return blacklistEmailService.findWithLimit(exclusiveStartKey);
+    public List<BlacklistEmail> fetchAll(@QueryParam("limit") Integer limit, String exclusiveStartKey) {
+        return blacklistEmailService.fetchAll(limit, exclusiveStartKey);
     }
 }

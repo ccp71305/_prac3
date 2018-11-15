@@ -1,6 +1,7 @@
 package com.inttra.mercury.emailservice.service;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.PaginatedScanList;
+import com.amazonaws.services.dynamodbv2.datamodeling.ScanResultPage;
+import com.amazonaws.services.dynamodbv2.model.AttributeValue;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
@@ -8,7 +9,9 @@ import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
 import com.inttra.mercury.emailservice.model.BlacklistEmail;
 import com.inttra.mercury.emailservice.persistence.BlacklistEmailDao;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -26,7 +29,7 @@ public class BlacklistEmailService {
 
     private static final Logger logger = LoggerFactory.getLogger(BlacklistEmailService.class);
     private BlacklistEmailDao blacklistEmailDao;
-    private static final Integer MAX_COUNT = 5;
+    private static final Integer MAX_COUNT = 200;
 
     @Inject
     public BlacklistEmailService(BlacklistEmailDao blacklistEmailDao) {
@@ -92,8 +95,12 @@ public class BlacklistEmailService {
         return sourceEmailAddressList;
     }
 
-    public PaginatedScanList<BlacklistEmail> findWithLimit(String exclusiveStartKey) {
-        PaginatedScanList<BlacklistEmail> results = blacklistEmailDao.findAllWithLimit(MAX_COUNT, exclusiveStartKey);
-        return results;
+    public List<BlacklistEmail> fetchAll(Integer limit, String exclusiveStartKey) {
+        limit = limit == null ? MAX_COUNT : limit;
+        ScanResultPage<BlacklistEmail> scanResults = blacklistEmailDao.scanPage(limit, exclusiveStartKey);
+        if(scanResults != null && scanResults.getResults() != null) {
+            return scanResults.getResults();
+        }
+        return Collections.emptyList();
     }
 }
