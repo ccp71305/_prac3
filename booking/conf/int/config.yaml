@@ -264,6 +264,103 @@ customizationConfig:
       VG: ZIMOR
       VI: ZIMOR
       AN: ZIMOR
+    900395: #Cosco
+      DEFAULT: ZIMHF
+      AF: ZIMHK
+      AU: ZIMHK
+      BH: ZIMHK
+      BD: ZIMHK
+      BT: ZIMHK
+      BN: ZIMHK
+      BI: ZIMHK
+      KH: ZIMHK
+      CN: ZIMHK
+      CK: ZIMHK
+      FJ: ZIMHK
+      GU: ZIMHK
+      GU: ZIMHK
+      HK: ZIMHK
+      IN: ZIMHK
+      ID: ZIMHK
+      IR: ZIMHK
+      IQ: ZIMHK
+      JP: ZIMHK
+      KP: ZIMHK
+      KR: ZIMHK
+      KW: ZIMHK
+      MO: ZIMHK
+      MY: ZIMHK
+      MV: ZIMHK
+      ML: ZIMHK
+      MH: ZIMHK
+      MN: ZIMHK
+      OM: ZIMHK
+      MM: ZIMHK
+      NP: ZIMHK
+      NC: ZIMHK
+      NZ: ZIMHK
+      PK: ZIMHK
+      PG: ZIMHK
+      PH: ZIMHK
+      QA: ZIMHK
+      SA: ZIMHK
+      SG: ZIMHK
+      LK: ZIMHK
+      TW: ZIMHK
+      TH: ZIMHK
+      TC: ZIMHK
+      AE: ZIMHK
+      VN: ZIMHK
+      YE: ZIMHK
+      IO: ZIMHK
+      WS: ZIMHK
+      GL: ZIMOR
+      AG: ZIMOR
+      AR: ZIMOR
+      AW: ZIMOR
+      BS: ZIMOR
+      BB: ZIMOR
+      BZ: ZIMOR
+      BJ: ZIMOR
+      BM: ZIMOR
+      BO: ZIMOR
+      BR: ZIMOR
+      CA: ZIMOR
+      KY: ZIMOR
+      CL: ZIMOR
+      CO: ZIMOR
+      CR: ZIMOR
+      CU: ZIMOR
+      DM: ZIMOR
+      DO: ZIMOR
+      EC: ZIMOR
+      SV: ZIMOR
+      FK: ZIMOR
+      GD: ZIMOR
+      GP: ZIMOR
+      GT: ZIMOR
+      GW: ZIMOR
+      GY: ZIMOR
+      HT: ZIMOR
+      HN: ZIMOR
+      JM: ZIMOR
+      MX: ZIMOR
+      MS: ZIMOR
+      PA: ZIMOR
+      PY: ZIMOR
+      PE: ZIMOR
+      PR: ZIMOR
+      VC: ZIMOR
+      KN: ZIMOR
+      LC: ZIMOR
+      SR: ZIMOR
+      TT: ZIMOR
+      US: ZIMOR
+      UY: ZIMOR
+      VE: ZIMOR
+      VG: ZIMOR
+      VI: ZIMOR
+      AN: ZIMOR
   globalIdConfig:
     #821973:
     888999:
@@ -297,7 +394,7 @@ customizationConfig:
       51134: STOLT
       50600: DAMCO
       50400: JFHILLEBRAND
-    821973:
+    923161:
       DEFAULT: NO_GLOBALID
       51365: MRFORWARDING
       50649: HELLMANN
@@ -328,7 +425,7 @@ customizationConfig:
       51134: STOLT
       50600: DAMCO
       50400: JFHILLEBRAND
-    821973:
+    953480:
       DEFAULT: NO_GLOBALID
       51365: MRFORWARDING
       50649: HELLMANN
@@ -359,7 +456,7 @@ customizationConfig:
       51134: STOLT
       50600: DAMCO
       50400: JFHILLEBRAND
-    821973:
+    972204:
       DEFAULT: NO_GLOBALID
       51365: MRFORWARDING
       50649: HELLMANN
