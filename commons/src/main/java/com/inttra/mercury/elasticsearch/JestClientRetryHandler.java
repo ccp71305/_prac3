@@ -25,6 +25,12 @@ public class JestClientRetryHandler implements HttpRequestRetryHandler {
 		HttpRequest request = httpClientContext.getRequest();
 		if (count <= maxRetries) {
 			logger.warn(String.format("Retry %d/%d for %s", count, maxRetries, request.getRequestLine()));
+			try {
+				Thread.sleep(1000 * (long)Math.pow(2, count - 1));
+			}
+			catch (InterruptedException e) {
+				// ignore
+			}
 			return true;
 		}
 		else {
