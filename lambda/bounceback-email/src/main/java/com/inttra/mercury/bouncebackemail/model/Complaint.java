@@ -6,7 +6,6 @@ import java.util.List;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class Complaint {
     private List<Recipient> complainedRecipients;
-    private String complaintFeedbackType;
 
     public Complaint(){}
 
@@ -20,13 +19,5 @@ public class Complaint {
 
     public void setComplainedRecipients(List<Recipient> complainedRecipients) {
         this.complainedRecipients = complainedRecipients;
-    }
-
-    public String getComplaintFeedbackType() {
-        return this.complaintFeedbackType;
-    }
-
-    public void setComplaintFeedbackType(String value) {
-        this.complaintFeedbackType = value;
     }
 }
