@@ -63,7 +63,7 @@ public class IndexerHandler {
 		String region = HandlerSupport.getenv(AWS_DEFAULT_REGION_PROPERTY, x -> x);
 		int connTimeoutMillis = HandlerSupport.getenv(CONN_TIMEOUT_MILLIS_PROPERTY, Integer::parseInt, 5000);
 		int readTimeoutMillis = HandlerSupport.getenv(READ_TIMEOUT_MILLIS_PROPERTY, Integer::parseInt, 10000);
-		return JestModule.newAwsSigningClient(endpointUrl, region, ElasticsearchSupport.AWS_SERVICE_NAME, connTimeoutMillis, readTimeoutMillis, null);
+		return JestModule.newAwsSigningClient(endpointUrl, region, ElasticsearchSupport.AWS_SERVICE_NAME, connTimeoutMillis, readTimeoutMillis, null); // no retryHandler as this code has its own mechanism
 	}
 	
 	public boolean handle(SQSEvent sqsEvent) {
