@@ -20,13 +20,18 @@ public interface ElasticSearchServiceConfig {
     String getPassword();
     
     /**
-     * Optional, socket connect timeout in milliseconds.
+     * Socket connect timeout in milliseconds. Defaults to 3000 in ElasticSearchServiceConfig.
      */
     int getConnTimeoutMillis();
 
     /**
-     * Optional, socket read timeout in milliseconds.
+     * Socket read timeout in milliseconds. Defaults to 3000 in ElasticSearchServiceConfig.
      */
     int getReadTimeoutMillis();
+    
+    /**
+     * Number of times to retry. Defaults to 3 in ElasticSearchServiceConfig.
+     */
+    int getMaxRetries();
     
 }

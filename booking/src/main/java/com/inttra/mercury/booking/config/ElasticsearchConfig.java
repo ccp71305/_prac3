@@ -34,4 +34,6 @@ public class ElasticsearchConfig implements ElasticSearchServiceConfig {
 	
 	private int readTimeoutMillis = 3000;
 	
+	private int maxRetries = 3;
+	
 }

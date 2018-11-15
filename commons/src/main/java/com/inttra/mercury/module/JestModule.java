@@ -1,11 +1,5 @@
 package com.inttra.mercury.module;
 
-import java.time.LocalDateTime;
-import java.time.ZoneOffset;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import com.amazonaws.auth.AWSCredentialsProvider;
 import com.amazonaws.auth.DefaultAWSCredentialsProviderChain;
 import com.amazonaws.regions.AwsRegionProvider;
@@ -15,6 +9,15 @@ import com.google.common.base.Supplier;
 import com.google.inject.AbstractModule;
 import com.inttra.mercury.config.ElasticSearchServiceConfig;
 import com.inttra.mercury.elasticsearch.JestClientBuilder;
+import com.inttra.mercury.elasticsearch.JestClientRetryHandler;
+
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+
+import org.apache.http.client.HttpRequestRetryHandler;
+import org.apache.http.impl.client.HttpClientBuilder;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import io.dropwizard.setup.Environment;
 import io.searchbox.client.JestClient;
@@ -47,19 +50,21 @@ public class JestModule extends AbstractModule {
     				config.getRegion(),
     				config.getService(),
     				config.getConnTimeoutMillis(),
-    				config.getReadTimeoutMillis());
+    				config.getReadTimeoutMillis(),
+    				new JestClientRetryHandler(config.getMaxRetries()));
     	}
     	else {
     		return newUsernamePasswordClient(config.getEndpointUrl(),
     				config.getUsername(),
     				config.getPassword(),
     				config.getConnTimeoutMillis(),
-    				config.getReadTimeoutMillis());
+    				config.getReadTimeoutMillis(),
+    				new JestClientRetryHandler(config.getMaxRetries()));
     	}
     }
     
     public static final JestClient newAwsSigningClient(String endpointUrl, String region, String service, 
-    		int connTimeoutMillis, int readTimeoutMillis) {
+    		int connTimeoutMillis, int readTimeoutMillis, HttpRequestRetryHandler retryHandler) {
         final Supplier<LocalDateTime> clock = () -> LocalDateTime.now(ZoneOffset.UTC);
         AWSCredentialsProvider awsCredentialsProvider = new DefaultAWSCredentialsProviderChain();
 		AwsRegionProvider regionProvider = new DefaultAwsRegionProviderChain();
@@ -69,7 +74,7 @@ public class JestModule extends AbstractModule {
         final AWSSigningRequestInterceptor requestInterceptor =
                 new AWSSigningRequestInterceptor(awsSigner);
         final JestClient client = new JestClientBuilder(requestInterceptor, 
-        		endpointUrl).getJestClient();
+        		endpointUrl, retryHandler).getJestClient();
         
         logger.info(String.format("Created client with endpoint %s, signer %s, region %s", endpointUrl, 
         		awsCredentialsProvider.getCredentials().getAWSAccessKeyId(),
@@ -80,9 +85,17 @@ public class JestModule extends AbstractModule {
     }
     
     public static final JestClient newUsernamePasswordClient(String endpointUrl, String username, String password,
-    		int connTimeoutMillis, int readTimeoutMillis) {
+    		int connTimeoutMillis, int readTimeoutMillis, HttpRequestRetryHandler retryHandler) {
 
-    	JestClientFactory factory = new JestClientFactory();
+    	JestClientFactory factory = new JestClientFactory() {
+    		@Override
+    		protected HttpClientBuilder configureHttpClient(HttpClientBuilder builder) {
+                if (retryHandler != null) {
+                	builder.setRetryHandler(retryHandler);
+                }
+                return builder;
+            }
+    	};
 
     	factory.setHttpClientConfig(new HttpClientConfig.Builder(endpointUrl)
     			.defaultCredentials(username, password)
