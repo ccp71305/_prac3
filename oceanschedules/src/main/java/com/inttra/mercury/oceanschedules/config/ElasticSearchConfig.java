@@ -27,4 +27,6 @@ public class ElasticSearchConfig implements ElasticSearchServiceConfig {
     @NotNull
     @NotEmpty
     private String oceanschedulesIndex;
+
+    private int maxRetries = 3;
 }

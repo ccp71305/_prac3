@@ -85,4 +85,8 @@ public class NetworkServicesConfig extends ApplicationConfiguration
     public DynamoDbConfig getDynamoDbConfig() {
         return this.dynamoDbConfig;
     }
+
+    public int getMaxRetries() {
+	return getTxTrackingElasticSearch().getMaxRetries();
+    }
 }
