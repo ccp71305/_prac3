@@ -43,7 +43,7 @@ public class JsonSchemaTest {
 		return JsonSupport.OBJECT_MAPPER.writerWithDefaultPrettyPrinter().writeValueAsString(jsonSchemas);
 	}
 	
-	@Test(groups = { "canary" })
+	@Test(enabled = false, groups = { "canary" })
 	public void testCurrentSchemaVsLatest() throws Exception {		
 		
 		String actualSchemas = format(generateSchema());

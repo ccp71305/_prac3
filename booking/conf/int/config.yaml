@@ -487,4 +487,7 @@ customizationConfig:
       51134: STOLT
       50600: DAMCO
       50400: JFHILLEBRAND
-          
+
+inttraRefConfig:
+  carrierCompanyIds:
+    ["850803", "900395"]

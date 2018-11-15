@@ -237,3 +237,7 @@ customizationConfig:
       VG: ZIMOR
       VI: ZIMOR
       AN: ZIMOR
+
+inttraRefConfig:
+  carrierCompanyIds:
+    ["850803"]

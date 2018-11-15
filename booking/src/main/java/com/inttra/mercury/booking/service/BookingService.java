@@ -246,7 +246,7 @@ public class BookingService {
     	
     	log.debug("Creating booking in state {}", to);
         Audit a = new Audit(context.getActor());
-        String inttraReferenceNumber = idGenerator.getUniqueId();
+        String inttraReferenceNumber = idGenerator.getUniqueId(context.getCarrier() == null ? null : context.getCarrier().getPartyId());
         contract.setInttraReference(inttraReferenceNumber);
         BookingDetail detail = newBookingDetail(contract, attributes, context, to, calcBookingId(),
                 inttraReferenceNumber, calcExpiresOn(a.getCreatedDateUtc()), a, channel);
@@ -304,7 +304,7 @@ public class BookingService {
 
     		String originalInttraReferenceNumber = original.getInttraReferenceNumber();
     		
-    		String inttraReferenceNumber = idGenerator.getUniqueId();
+    		String inttraReferenceNumber = idGenerator.getUniqueId(context.getCarrier() == null ? null : context.getCarrier().getPartyId());
     		Audit a = new Audit(actor);
     		contract.setInttraReference(inttraReferenceNumber);
 

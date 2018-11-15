@@ -1,7 +1,12 @@
 package com.inttra.mercury.booking.util;
 
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
+import com.inttra.mercury.booking.config.BookingConfig;
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
@@ -10,7 +15,7 @@ public class IdGeneratorTest {
 	
 	private static final Random random = new Random();
 
-	@Test(enabled = true)
+	@Test
 	public void testExtractTimestampFixedValues() {
 		
 		long[] randomIds = { 
@@ -28,7 +33,7 @@ public class IdGeneratorTest {
 		
 	}
 	
-	@Test(enabled = true)
+	@Test
 	public void testExtractTimestampRandomValues() {
 		
 		long[] randomIds = new long[100000];
@@ -50,16 +55,32 @@ public class IdGeneratorTest {
 
 			Mockito.when(taskIdGenerator.getRandomId()).thenReturn(randomId);
 
-			IdGenerator idGenerator = new IdGenerator(taskIdGenerator);
+			IdGenerator idGenerator = new IdGenerator(taskIdGenerator, null);
 
 			long currentTimestamp = System.currentTimeMillis();
 
-			String uniqueId = idGenerator.getUniqueId(currentTimestamp);
+			String uniqueId = idGenerator.getUniqueId(currentTimestamp, null);
 
 			long extractedTimestamp = IdGenerator.extractTimestamp(uniqueId);
 
 			Assert.assertEquals(extractedTimestamp, currentTimestamp, String.format("randomId is %d", randomId));
 			
 		}
+	}
+
+	@Test
+	public void testSmallInttraRef() {
+		TaskIdGenerator taskIdGenerator = Mockito.mock(TaskIdGenerator.class);
+
+		Map<String, List<String>> inttraRefConfig = new HashMap<>();
+		inttraRefConfig.put("carrierCompanyIds", Collections.singletonList("888999"));
+		BookingConfig bookingConfig = Mockito.mock(BookingConfig.class);
+		Mockito.when(bookingConfig.getInttraRefConfig()).thenReturn(inttraRefConfig);
+		IdGenerator idGenerator = new IdGenerator(taskIdGenerator, bookingConfig);
+
+		long currentTimeStamp = System.currentTimeMillis();
+		String uniqueIdSmall = idGenerator.getUniqueId(currentTimeStamp, "888999");
+		String uniqueIdLarge = idGenerator.getUniqueId(currentTimeStamp, null);
+		Assert.assertEquals(uniqueIdLarge.length() - uniqueIdSmall.length(), 3);
 	}
 }
