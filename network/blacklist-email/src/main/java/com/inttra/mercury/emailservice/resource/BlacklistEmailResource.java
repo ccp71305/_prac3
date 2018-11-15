@@ -15,6 +15,7 @@ import javax.ws.rs.NotFoundException;
 import javax.ws.rs.POST;
 import javax.ws.rs.Path;
 import javax.ws.rs.Produces;
+import javax.ws.rs.QueryParam;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
@@ -66,5 +67,12 @@ public class BlacklistEmailResource {
     @Path("/validate")
     public List<String> filterBlacklistedEmails(@NotNull @NotEmpty List<String> emailAddressList) {
         return blacklistEmailService.filterBlacklistedEmails(emailAddressList);
+    }
+
+    @POST
+    @Path("/all")
+    @RolesAllowed("NETWORK_ADMIN")
+    public List<BlacklistEmail> fetchAll(@QueryParam("limit") Integer limit, String exclusiveStartKey) {
+        return blacklistEmailService.fetchAll(limit, exclusiveStartKey);
     }
 }
