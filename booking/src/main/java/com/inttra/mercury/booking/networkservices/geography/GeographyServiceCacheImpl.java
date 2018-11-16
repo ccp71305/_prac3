@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.networkservices.geography;
 
 import com.codahale.metrics.MetricRegistry;
 import com.google.inject.Inject;
+import com.google.inject.Singleton;
 import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.config.LocalCacheModule;
@@ -16,6 +17,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Slf4j
+@Singleton
 public class GeographyServiceCacheImpl implements GeographyService {
 
     private final GeographyServiceImpl geographyServiceImpl;

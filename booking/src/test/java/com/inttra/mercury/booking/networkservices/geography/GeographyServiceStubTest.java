@@ -62,29 +62,29 @@ public class GeographyServiceStubTest extends NetworkServiceIntegrationTest {
 
         stubForPositiveAuthResponse();
         Geography geography = Geography.builder().locationId(206161)
-            .unLocode("ADSCO")
+            .unLocode("ADSCO1")
             .countryId(1844)
             .countryName("ANDORRA")
             .locationName("Santa Coloma")
             .build();
 
-        stubFor(get(urlEqualTo("/network/reference/geography/ADSCO"))
+        stubFor(get(urlEqualTo("/network/reference/geography/ADSCO1"))
                 .inScenario("retry-success")
                 .whenScenarioStateIs(Scenario.STARTED)
                 .willReturn(unauthorized())
                 .willSetStateTo("success"));
 
         // stub for geography ADSCO
-        stubFor(get(urlEqualTo("/network/reference/geography/ADSCO"))
+        stubFor(get(urlEqualTo("/network/reference/geography/ADSCO1"))
                 .inScenario("retry-success")
                 .whenScenarioStateIs("success")
                 .willReturn(okJson(Json.toJsonString(Collections.singleton(geography))))
                 .willSetStateTo("end"));
 
         GeographyService geographyService = getInstance(GeographyService.class);
-        Optional<Geography> geographyResult =  geographyService.getByLocationCode("ADSCO");
+        Optional<Geography> geographyResult =  geographyService.getByLocationCode("ADSCO1");
         
-        verify(2, getRequestedFor(urlEqualTo("/network/reference/geography/ADSCO")));
+        verify(2, getRequestedFor(urlEqualTo("/network/reference/geography/ADSCO1")));
     }
 
     @Test(groups = {"networkservicestub"})
@@ -92,7 +92,7 @@ public class GeographyServiceStubTest extends NetworkServiceIntegrationTest {
 
         stubForPositiveAuthResponse();
         Geography geography = Geography.builder().locationId(206161)
-            .unLocode("ADSCO")
+            .unLocode("ADSCO2")
             .countryId(1844)
             .countryName("ANDORRA")
             .locationName("Santa Coloma")
@@ -101,16 +101,16 @@ public class GeographyServiceStubTest extends NetworkServiceIntegrationTest {
 
         // stub for geography ADSCO
         stubFor(
-            get(urlEqualTo("/network/reference/geography/ADSCO"))
+            get(urlEqualTo("/network/reference/geography/ADSCO2"))
                 .willReturn(
                     aResponse()
                         .withStatus(404)
                         .withHeader("Content-Type", "application/json")));
 
         GeographyService geographyService = getInstance(GeographyService.class);
-        Optional<Geography> geographyResult =  geographyService.getByLocationCode("ADSCO");
+        Optional<Geography> geographyResult =  geographyService.getByLocationCode("ADSCO2");
 
-        verify(1, getRequestedFor(urlEqualTo("/network/reference/geography/ADSCO")));
+        verify(1, getRequestedFor(urlEqualTo("/network/reference/geography/ADSCO2")));
         Assert.assertNotNull(geographyResult);
         Assert.assertFalse(geographyResult.isPresent());
     }
@@ -120,7 +120,7 @@ public class GeographyServiceStubTest extends NetworkServiceIntegrationTest {
 
         stubForPositiveAuthResponse();
         Geography geography = Geography.builder().locationId(206161)
-                .unLocode("ADSCO")
+                .unLocode("ADSCO3")
                 .countryId(1844)
                 .countryName("ANDORRA")
                 .locationName("Santa Coloma")
@@ -129,20 +129,20 @@ public class GeographyServiceStubTest extends NetworkServiceIntegrationTest {
 
         // stub for geography ADSCO
         stubFor(
-                get(urlEqualTo("/network/reference/geography/ADSCO"))
+                get(urlEqualTo("/network/reference/geography/ADSCO3"))
                         .inScenario("retry")
                         .whenScenarioStateIs(Scenario.STARTED)
                         .willReturn(serverError())
                         .willSetStateTo("fail"));
 
-        stubFor(get(urlEqualTo("/network/reference/geography/ADSCO"))
+        stubFor(get(urlEqualTo("/network/reference/geography/ADSCO3"))
                 .inScenario("retry")
                 .whenScenarioStateIs("fail")
                 .willReturn(okJson(Json.toJsonString(Arrays.asList(geography))))
                 .willSetStateTo("success"));
         
         GeographyService geographyService = getInstance(GeographyService.class);
-        Optional<Geography> geographyResult =  geographyService.getByLocationCode("ADSCO");
+        Optional<Geography> geographyResult =  geographyService.getByLocationCode("ADSCO3");
         Assert.assertNotNull(geographyResult);
         Assert.assertTrue(geographyResult.isPresent());
         Assert.assertEquals(geographyResult.get().getLocationId().intValue(), 206161);
