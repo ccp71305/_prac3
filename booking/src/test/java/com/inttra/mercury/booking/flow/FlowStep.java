@@ -17,6 +17,7 @@ import com.inttra.mercury.booking.common.event.EventLogger;
 import com.inttra.mercury.booking.config.AppianWayConfig;
 import com.inttra.mercury.booking.config.BookingApplicationInjector;
 import com.inttra.mercury.booking.config.BookingConfig;
+import com.inttra.mercury.booking.config.LocalCacheModule;
 import com.inttra.mercury.booking.exceptions.StructuralValidationException;
 import com.inttra.mercury.booking.inbound.BookingProcessorTask;
 import com.inttra.mercury.booking.model.BookingState;
@@ -119,6 +120,7 @@ public abstract class FlowStep<E extends Contract> {
 				new FlowTestModule(this),
 				new JestModule(bookingConfig.getElasticsearchConfig()),
 				new ApplicationConfigurationInjector<BookingConfig>(bookingConfig, BookingConfig.class),
+				new LocalCacheModule(),
 				new BookingApplicationInjector(bookingConfig, environment));
 		logger.info(String.format("Configuring injector with modules: %s", modules));
 		injector = Guice.createInjector(modules);
