@@ -68,6 +68,16 @@ public class BlacklistEmailService {
             List<String> emailStorageLink = blacklistEmailDBResult.getEmailMessageStorageLink();
             emailStorageLink.addAll(blacklistEmail.getEmailMessageStorageLink());
             blacklistEmailDBResult.setEmailMessageStorageLink(emailStorageLink.stream().distinct().collect(Collectors.toList()));
+            blacklistEmailDBResult.setType(blacklistEmail.getType());
+            blacklistEmailDBResult.setSubType(blacklistEmail.getSubType());
+            if(blacklistEmailDBResult.getCreatedOn() == null) {
+                blacklistEmailDBResult.setCreatedOn(blacklistEmail.getCreatedOn());
+            }
+
+            if(blacklistEmailDBResult.getExpiresOn() == null) {
+                blacklistEmailDBResult.setExpiresOn(blacklistEmail.getExpiresOn());
+            }
+
             return blacklistEmailDao.save(blacklistEmailDBResult);
         }
     }
