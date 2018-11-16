@@ -13,44 +13,13 @@ import static com.codahale.metrics.MetricRegistry.name;
 
 public class GuavaCacheMetrics extends HashMap<String, Metric> implements MetricSet {
 
-    public static MetricSet metricsFor(String cacheName, final Provider<ServiceCache> cacheProvider) {
-
+    public static MetricSet metricsFor(String cacheName, Provider<ServiceCache> cacheProvider) {
         GuavaCacheMetrics metrics = new GuavaCacheMetrics();
-        metrics.put(name(cacheName, "hitRate"), new Gauge<Double>() {
-            @Override
-            public Double getValue() {
-                return cacheProvider.get().getCache().stats().hitRate();
-            }
-        });
-
-        metrics.put(name(cacheName, "hitCount"), new Gauge<Long>() {
-            @Override
-            public Long getValue() {
-                return cacheProvider.get().getCache().stats().hitCount();
-            }
-        });
-
-        metrics.put(name(cacheName, "missCount"), new Gauge<Long>() {
-            @Override
-            public Long getValue() {
-                return cacheProvider.get().getCache().stats().missCount();
-            }
-        });
-
-        metrics.put(name(cacheName, "loadExceptionCount"), new Gauge<Long>() {
-            @Override
-            public Long getValue() {
-                return cacheProvider.get().getCache().stats().loadExceptionCount();
-            }
-        });
-
-        metrics.put(name(cacheName, "evictionCount"), new Gauge<Long>() {
-            @Override
-            public Long getValue() {
-                return cacheProvider.get().getCache().stats().evictionCount();
-            }
-        });
-
+        metrics.put(name(cacheName, "hitRate"), (Gauge<Double>) () -> cacheProvider.get().getCache().stats().hitRate());
+        metrics.put(name(cacheName, "hitCount"), (Gauge<Long>) () -> cacheProvider.get().getCache().stats().hitCount());
+        metrics.put(name(cacheName, "missCount"), (Gauge<Long>) () -> cacheProvider.get().getCache().stats().missCount());
+        metrics.put(name(cacheName, "loadExceptionCount"), (Gauge<Long>) () -> cacheProvider.get().getCache().stats().loadExceptionCount());
+        metrics.put(name(cacheName, "evictionCount"), (Gauge<Long>) () -> cacheProvider.get().getCache().stats().evictionCount());
         return metrics;
     }
 
