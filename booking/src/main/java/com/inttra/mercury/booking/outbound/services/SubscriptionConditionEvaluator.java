@@ -10,7 +10,6 @@ import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
@@ -18,7 +17,7 @@ import com.inttra.mercury.booking.networkservices.geography.model.Country;
 import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifier;
 import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifierType;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
-import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.networkservices.participant.model.Address;
 import com.inttra.mercury.booking.networkservices.subscription.ConditionEvaluator;
 import com.inttra.mercury.booking.networkservices.subscription.model.Action;
@@ -43,10 +42,10 @@ import org.apache.commons.lang3.StringUtils;
 public class SubscriptionConditionEvaluator {
 
     private GeographyService geographyService;
-    private NetworkParticipantServiceImpl networkParticipantService;
+    private NetworkParticipantService networkParticipantService;
 
     @Inject
-    public SubscriptionConditionEvaluator(GeographyService geographyService, NetworkParticipantServiceImpl networkParticipantService) {
+    public SubscriptionConditionEvaluator(GeographyService geographyService, NetworkParticipantService networkParticipantService) {
         this.geographyService = geographyService;
         this.networkParticipantService = networkParticipantService;
     }

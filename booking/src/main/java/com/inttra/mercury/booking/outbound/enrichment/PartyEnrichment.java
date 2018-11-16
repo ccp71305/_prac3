@@ -9,7 +9,7 @@ import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.networkservices.alias.model.Alias;
-import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.outbound.services.ServiceHelper;
 import com.mysql.jdbc.StringUtils;
@@ -19,11 +19,11 @@ import java.util.Optional;
 
 public class PartyEnrichment {
 
-    private NetworkParticipantServiceImpl networkParticipantService;
+    private NetworkParticipantService networkParticipantService;
     final String STR_EMPTY = "";
 
     @Inject
-    public PartyEnrichment(NetworkParticipantServiceImpl networkParticipantService) {
+    public PartyEnrichment(NetworkParticipantService networkParticipantService) {
         this.networkParticipantService = networkParticipantService;
     }
 

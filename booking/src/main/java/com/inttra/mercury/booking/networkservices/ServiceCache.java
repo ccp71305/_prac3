@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.networkservices;
 
 import com.google.common.cache.LoadingCache;
 import com.google.inject.Singleton;
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.Optional;
@@ -11,6 +12,7 @@ import java.util.concurrent.ExecutionException;
 @Slf4j
 public class ServiceCache<K, V> {
 
+    @Getter
     private final LoadingCache<K, Optional<V>> cache;
     private final String CACHE_NAME;
 

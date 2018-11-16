@@ -8,7 +8,6 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.networkservices.alias.ParticipantsAliasService;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
-import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.booking.validation.PartyValidations;
 import org.apache.commons.lang3.StringUtils;
 
@@ -25,7 +24,7 @@ public class PartyLocator {
   private ParticipantsAliasService aliasService;
 
   @Inject
-  public PartyLocator(NetworkParticipantServiceImpl participantService, ParticipantsAliasService aliasService) {
+  public PartyLocator(NetworkParticipantService participantService, ParticipantsAliasService aliasService) {
     this.networkParticipantService = participantService;
     this.aliasService = aliasService;
   }

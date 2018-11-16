@@ -9,7 +9,6 @@ import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Condition;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
-import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.booking.validation.ValidationPlanFactory;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
@@ -40,7 +39,7 @@ public class ConfigurationService {
 
     @Inject
     public ConfigurationService(
-        NetworkParticipantServiceImpl networkParticipantService,
+        NetworkParticipantService networkParticipantService,
         GeographyService geographyService,
         CarrierRuleDao carrierRuleDao,
         ValidationPlanFactory validationPlanFactory) {

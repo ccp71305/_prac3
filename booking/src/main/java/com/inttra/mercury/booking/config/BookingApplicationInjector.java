@@ -22,6 +22,8 @@ import com.inttra.mercury.booking.inbound.BookingProcessorTask;
 import com.inttra.mercury.booking.lambda.S3ArchiveHandler;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.geography.GeographyServiceCacheImpl;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceCacheImpl;
 import com.inttra.mercury.booking.outbound.custom.CustomizationConfig;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.email.module.EmailSenderConfig;
@@ -114,10 +116,7 @@ public class BookingApplicationInjector extends AbstractModule {
         bind(S3ArchiveHandler.class).toInstance(new S3ArchiveHandler(bookingDetailDao, bookingConfig.getS3ArchiveBucket(), s3));
 
         bind(GeographyService.class).to(GeographyServiceCacheImpl.class);
-
+        bind(NetworkParticipantService.class).to(NetworkParticipantServiceCacheImpl.class);
     }
-    
-    
-
 
 }
