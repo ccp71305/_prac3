@@ -43,24 +43,27 @@ public class Processor {
             logger.log("SNS message received : " + snsMessage.getMessageId() + System.lineSeparator());
 
             try {
+
+                BlacklistService blacklistService = new BlacklistService();
+
                 // get email addresses from the message.
                 logger.log("get email address from the message." + System.lineSeparator());
-                List<String> emailAddressList = getEmailAddressList(snsMessage, logger);
+                List<BlacklistEmail> blacklistEmailList = getBlacklistEmailRequests(snsMessage, logger);
 
-                // upload the message to S3.
-                logger.log("upload message to S3 & get url." + System.lineSeparator());
-                String url = uploadToS3(snsMessage, logger);
-
-                if (!StringUtils.isNullOrEmpty(url) && emailAddressList != null) {
-                    BlacklistService blacklistService = new BlacklistService();
-
-                    for (String emailAddress : emailAddressList) {
-                        BlacklistEmail request = new BlacklistEmail(emailAddress, Arrays.asList(url));
-                        blacklistService.addToBlacklist(request);
-                    }
-
+                if(blacklistEmailList != null && !blacklistEmailList.isEmpty()) {
                     // upload the message to S3.
-                    logger.log("persisted email Address to Blacklist email store." + System.lineSeparator());
+                    logger.log("upload message to S3 & get url." + System.lineSeparator());
+                    String url = uploadToS3(snsMessage, logger);
+
+                    if (!StringUtils.isNullOrEmpty(url)) {
+
+                        blacklistEmailList.forEach(blkRequest -> blkRequest.addEmailStorageLink(url));
+                        for (BlacklistEmail blkRequest : blacklistEmailList) {
+                            blacklistService.addToBlacklist(blkRequest);
+                        }
+                        // upload the message to S3.
+                        logger.log("persisted email Address to Blacklist email store." + System.lineSeparator());
+                    }
                 }
             } catch (Exception ex) {
                 throw ex;
@@ -68,22 +71,24 @@ public class Processor {
         }
     }
 
-    private List<String> getEmailAddressList(SNS snsMessage, LambdaLogger logger) throws IOException {
-        List<String> emailAddressList = new ArrayList<>();
+    protected List<BlacklistEmail> getBlacklistEmailRequests(SNS snsMessage, LambdaLogger logger) throws IOException {
+        List<BlacklistEmail> blacklistEmailList = new ArrayList<>();
         if(!StringUtils.isNullOrEmpty(snsMessage.getMessage())){
             try {
                 BounceNotification bounceNotification = om.readValue(snsMessage.getMessage(), BounceNotification.class);
                 if(bounceNotification != null && bounceNotification.getBounce() != null && bounceNotification.getBounce().getBouncedRecipients() != null) {
                     bounceNotification.getBounce().getBouncedRecipients().stream().filter(Objects::nonNull).forEach(recipient -> {
                         if(!StringUtils.isNullOrEmpty(recipient.getEmailAddress())) {
-                            emailAddressList.add(recipient.getEmailAddress());
+                            blacklistEmailList.add(new BlacklistEmail(recipient.getEmailAddress(),new ArrayList<>(),bounceNotification.getNotificationType(),
+                                bounceNotification.getBounce().getBounceType()));
                         }
                     });
                 }
                 else if(bounceNotification != null && bounceNotification.getComplaint() != null && bounceNotification.getComplaint().getComplainedRecipients() != null) {
                     bounceNotification.getComplaint().getComplainedRecipients().stream().filter(Objects::nonNull).forEach(recipient -> {
                         if(!StringUtils.isNullOrEmpty(recipient.getEmailAddress())) {
-                            emailAddressList.add(recipient.getEmailAddress());
+                            blacklistEmailList.add(new BlacklistEmail(recipient.getEmailAddress(),new ArrayList<>(),bounceNotification.getNotificationType(),
+                                bounceNotification.getComplaint().getComplaintFeedbackType()));
                         }
                     });
                 }
@@ -91,10 +96,12 @@ public class Processor {
                 throw e;
             }
         }
-        return emailAddressList;
+
+        blacklistEmailList.forEach(BlacklistEmail::setDates);
+        return blacklistEmailList;
     }
 
-    private String uploadToS3(SNS snsMessage, LambdaLogger logger) throws Exception{
+    protected String uploadToS3(SNS snsMessage, LambdaLogger logger) throws Exception{
         try {
             AmazonS3 s3Client = AmazonS3ClientBuilder.standard().build();
             String fileName = snsMessage.getMessageId() + ".json";

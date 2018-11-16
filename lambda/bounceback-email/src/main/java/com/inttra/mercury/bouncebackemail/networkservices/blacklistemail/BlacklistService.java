@@ -56,8 +56,9 @@ public class BlacklistService {
         String requestMessage =  "";
         try {
             requestMessage = om.writeValueAsString(blacklistEmail);
+            System.out.println("Request message : " +  requestMessage);
             String responseMessage = request.post(Entity.entity(requestMessage,MediaType.APPLICATION_JSON), String.class);
-            System.out.println(responseMessage);
+            System.out.println("Response Message : " + responseMessage);
             return om.readValue(responseMessage, BlacklistEmail.class);
         }
         catch (JsonProcessingException e) {
@@ -72,7 +73,6 @@ public class BlacklistService {
         if (token == null || !token.isValid()) {
             token = generateNewToken();
         }
-        System.out.println(JsonToString(token));
         return token;
     }
 
