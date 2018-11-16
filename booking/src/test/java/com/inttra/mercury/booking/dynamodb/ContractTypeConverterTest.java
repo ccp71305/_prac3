@@ -85,6 +85,13 @@ public class ContractTypeConverterTest {
 		Assert.assertNotNull(request);
 		Assert.assertEquals(request.getBookingState(), BookingState.REQUEST);
 	}
-
+	
+	@Test
+	public void testDeserializeAmendWithOldStateEnum() throws Exception {
+		String s = TestSupport.getResourceAsString("amend_old_state_enum.json");
+		BookingRequestContract amend = (BookingRequestContract)new ContractTypeConverter().unconvert(s);
+		Assert.assertNotNull(amend);
+		Assert.assertEquals(amend.getBookingState(), BookingState.AMEND);
+	}
 
 }
