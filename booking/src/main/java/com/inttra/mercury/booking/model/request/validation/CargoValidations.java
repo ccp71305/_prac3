@@ -11,7 +11,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Volume;
 import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.GoodsReference;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageTypeCodeType;
+import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.booking.networkservices.referencedata.model.PackageType;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.ValidationContext;
@@ -20,7 +20,6 @@ import com.inttra.mercury.booking.validation.ValidationHelper;
 import com.inttra.mercury.util.CollectionSupport;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -70,10 +69,12 @@ public class CargoValidations {
     private static final MessageSupport messages = new MessageSupport("CargoValidations");
     private static final MessageSupport generalMessages = new MessageSupport("ValidationSupport");
     private ValidationHelper validationHelper;
+    private ReferenceDataService referenceDataService;
 
     @Inject
-    public CargoValidations(ValidationHelper validationHelper) {
+    public CargoValidations(ValidationHelper validationHelper, ReferenceDataService referenceDataService) {
         this.validationHelper = validationHelper;
+        this.referenceDataService = referenceDataService;
     }
 
     public List<ValidationError> executeCargoValidations(BookingRequestContract bookingRequestContract,
@@ -115,7 +116,7 @@ public class CargoValidations {
 
             //DGS Validations
             if(packageDetail.getDangerousGoods() != null && packageDetail.getDangerousGoods().size() >0 ){
-            	checkDgsPackageDetails(packageDetail, validationContext, errors);
+            	checkDgsPackageDetails(packageDetail, errors);
                 dgsValidations(packageDetail.getDangerousGoods(), errors);
 
             }
@@ -213,7 +214,7 @@ public class CargoValidations {
     }
     
     // enforce rules for package details related to DGS cargo
-    public static void checkDgsPackageDetails(PackageDetails packageDetails, ValidationContext context, List<ValidationError> errors) {
+    public void checkDgsPackageDetails(PackageDetails packageDetails, List<ValidationError> errors) {
     	if (packageDetails.getCount() == null) {
     		errors.add(ValidationError.builder(messages, ERROR_996004).build());
     	}
@@ -224,43 +225,9 @@ public class CargoValidations {
     		errors.add(ValidationError.builder(messages, ERROR_996005).build());
     	}
     	else {
-    		Optional<PackageType> packageType = Optional.ofNullable(context.getPackageTypeList())
-    				.orElse(Collections.emptyList())
-    				.stream()
-    				.filter(x -> packageMatches(x, packageDetails))
-    				.findFirst();
+    		Optional<PackageType> packageType = referenceDataService.getPackageType(packageDetails.calcPackageTypeCodeType(), packageDetails.getTypeValue());
     		if (!packageType.isPresent()) {
     			errors.add(ValidationError.builder(messages, ERROR_996006).build());
-    		}
-    	}
-    }
-
-    private static boolean packageMatches(PackageType packageType, PackageDetails packageDetails) {
-    	String typeCode = packageDetails.getTypeCode();
-    	String typeValue = packageDetails.getTypeValue();
-    	if (StringUtils.isBlank(typeCode) || StringUtils.isBlank(typeValue)) {
-    		return false;
-    	}
-    	else {
-    		try {
-    			PackageTypeCodeType packageTypeCodeType = PackageTypeCodeType.valueOf(packageDetails.getTypeCode());
-    			switch (packageTypeCodeType) {
-    			case EDI:
-    				return typeValue.equals(packageType.getEdifactCode());
-    			case StandardName:
-    				return typeValue.equals(packageType.getStandardName());
-    			case ShortName:
-    				return typeValue.equals(packageType.getShortName());
-    			case X12:
-    				return typeValue.equals(packageType.getX12Code());
-    			case Xml:
-    				return typeValue.equals(packageType.getXmlCode());
-    			default:
-    				return false;
-    			}
-    		}
-    		catch (IllegalArgumentException e) {
-    			return false;
     		}
     	}
     }

@@ -10,6 +10,8 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Volume;
 import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
 import com.inttra.mercury.booking.model.Common.Types.WeightType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageTypeCodeType;
+import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.booking.networkservices.referencedata.model.PackageType;
 import com.inttra.mercury.booking.validation.DateValidations;
 import com.inttra.mercury.booking.validation.ValidationContext;
@@ -25,6 +27,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 import org.mockito.Mockito;
 import org.testng.Assert;
@@ -37,12 +40,14 @@ public class CargoValidationsTest {
     private CargoValidations cargoValidations;
     private BookingRequestContract bookingRequestContract;
     private List<ValidationRule<BookingRequestContract>> rules;
+    private ReferenceDataService referenceDataService;
 
   @BeforeMethod
   public void setUp() {
       DateValidations dateValidations = new DateValidations();
       ValidationHelper validationHelper = new ValidationHelper(dateValidations);
-      cargoValidations = new CargoValidations(validationHelper);
+      referenceDataService = Mockito.mock(ReferenceDataService.class);
+      cargoValidations = new CargoValidations(validationHelper, referenceDataService);
       validationContext = new ValidationContext();
       rules = new ArrayList<>();
       bookingRequestContract = new BookingRequestContract();
@@ -170,7 +175,7 @@ public class CargoValidationsTest {
 	@Test
 	public void testCheckDgsPackageDetailsNoCount() {
 		ValidationContext context = Mockito.mock(ValidationContext.class);
-		Mockito.when(context.getPackageTypeList()).thenReturn(CollectionSupport.list(PackageType.builder().edifactCode("FX").build()));
+		Mockito.when(referenceDataService.getPackageType(Mockito.eq(PackageTypeCodeType.EDI), Mockito.eq("FX"))).thenReturn(Optional.of(PackageType.builder().edifactCode("FX").build()));
 		PackageDetails packageDetails0 = new PackageDetails();
 		DangerousGoods dangerous0 = new DangerousGoods();
 		packageDetails0.setDangerousGoods(CollectionSupport.list(dangerous0));
@@ -187,7 +192,7 @@ public class CargoValidationsTest {
 	@Test
 	public void testCheckDgsPackageDetailsCountOutOfRange() {
 		ValidationContext context = Mockito.mock(ValidationContext.class);
-		Mockito.when(context.getPackageTypeList()).thenReturn(CollectionSupport.list(PackageType.builder().edifactCode("FX").build()));
+		Mockito.when(referenceDataService.getPackageType(Mockito.eq(PackageTypeCodeType.EDI), Mockito.eq("FX"))).thenReturn(Optional.of(PackageType.builder().edifactCode("FX").build()));
 		PackageDetails packageDetails0 = new PackageDetails();
 		DangerousGoods dangerous0 = new DangerousGoods();
 		packageDetails0.setDangerousGoods(CollectionSupport.list(dangerous0));
@@ -211,7 +216,6 @@ public class CargoValidationsTest {
 	@Test
 	public void testCheckDgsPackageDetailsNoPackageType() {
 		ValidationContext context = Mockito.mock(ValidationContext.class);
-		Mockito.when(context.getPackageTypeList()).thenReturn(Collections.emptyList());
 		PackageDetails packageDetails0 = new PackageDetails();
 		DangerousGoods dangerous0 = new DangerousGoods();
 		packageDetails0.setDangerousGoods(CollectionSupport.list(dangerous0));
@@ -227,7 +231,7 @@ public class CargoValidationsTest {
 	@Test
 	public void testCheckDgsPackageDetailsUnknownPackageType() {
 		ValidationContext context = Mockito.mock(ValidationContext.class);
-		Mockito.when(context.getPackageTypeList()).thenReturn(Collections.emptyList());
+		Mockito.when(referenceDataService.getPackageType(Mockito.any(), Mockito.any())).thenReturn(Optional.empty());
 		PackageDetails packageDetails0 = new PackageDetails();
 		DangerousGoods dangerous0 = new DangerousGoods();
 		packageDetails0.setDangerousGoods(CollectionSupport.list(dangerous0));
