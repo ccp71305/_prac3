@@ -23,7 +23,7 @@ public class Weight {
     private String weightValue;
 
     // weight is invalid if precision exceeds 3 places, contains more than one decimal and contains commas
-    public boolean isInvalidWeight (String stringWeightValue) {
+    public static boolean isInvalidWeight (String stringWeightValue) {
         return (stringWeightValue.contains(",") || (stringWeightValue.contains(".") && (stringWeightValue.length() - stringWeightValue.indexOf(".") - 1) > 3));
     }
 }

@@ -3,17 +3,28 @@ package com.inttra.mercury.booking.model.request.validation;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.Common.Artifacts.AcidConcentration;
+import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
+import com.inttra.mercury.booking.model.Common.Artifacts.RadioactivityMeasure;
+import com.inttra.mercury.booking.model.Common.Artifacts.Volume;
+import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.GoodsReference;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageTypeCodeType;
+import com.inttra.mercury.booking.networkservices.referencedata.model.PackageType;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.booking.validation.ValidationHelper;
-import org.apache.commons.lang3.StringUtils;
+import com.inttra.mercury.util.CollectionSupport;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
+
+import org.apache.commons.lang3.StringUtils;
 
 public class CargoValidations {
     private static final String ERROR_215094 = "215094";
@@ -22,15 +33,42 @@ public class CargoValidations {
     private static final String ERROR_999990 = "999990";
     private static final String ERROR_215147 = "215147";
     private static final String ERROR_215331 = "215331";
+    public static final String ERROR_333333 = "333333";
+    public static final String ERROR_996003 = "996003";
+    public static final String ERROR_996004 = "996004";
+    public static final String ERROR_996005 = "996005";
+    public static final String ERROR_996006 = "996006";
+    public static final String ERROR_996007 = "996007";
+    public static final String ERROR_996008 = "996008";
+    public static final String ERROR_996009 = "996009";
+    public static final String ERROR_996010 = "996010";
+    public static final String ERROR_996011 = "996011";
+    public static final String ERROR_996012 = "996012";
+    public static final String ERROR_996013 = "996013";
+    public static final String ERROR_996014 = "996014";
+    public static final String ERROR_996015 = "996015";
 
     private static final String REEFER_TEMP_REGEX1 = "^(-{0,1})(\\d{3})$";
     private static final String REEFER_TEMP_REGEX2 = "^^(\\+{0,1})(\\d{3})$";
     private static final String REEFER_TEMP_REGEX3 = "^(-{0,1})(\\d{2})(\\.{1})(\\d{0,1})$";
     private static final String REEFER_TEMP_REGEX4 = "^(\\+{0,1})(\\d{2})(\\.{1})(\\d{0,1})$";
 
+    public static final List<String> IMO_CODES = CollectionSupport.list(
+			"1", "1.1", "1.2", "1.3", "1.4", "1.5", "1.6",
+			"2", "2.1", "2.2", "2.3",
+			"3", "3.1", "3.2", "3.3",
+			"4", "4.1", "4.2", "4.3",
+			"5", "5.1", "5.2",
+			"6", "6.2",
+			"7",
+			"8",
+			"9");
+    
+    public static final List<String> PACKING_GROUPS = CollectionSupport.list("1", "2", "3");
 
     private static final MessageSupport referenceMessages = new MessageSupport("ReferenceValidations");
     private static final MessageSupport messages = new MessageSupport("CargoValidations");
+    private static final MessageSupport generalMessages = new MessageSupport("ValidationSupport");
     private ValidationHelper validationHelper;
 
     @Inject
@@ -77,6 +115,7 @@ public class CargoValidations {
 
             //DGS Validations
             if(packageDetail.getDangerousGoods() != null && packageDetail.getDangerousGoods().size() >0 ){
+            	checkDgsPackageDetails(packageDetail, validationContext, errors);
                 dgsValidations(packageDetail.getDangerousGoods(), errors);
 
             }
@@ -112,11 +151,33 @@ public class CargoValidations {
             );
     }
 
-    private void dgsValidations(List<DangerousGoods> dangerousGoods, List<ValidationError> errors){
+    void dgsValidations(List<DangerousGoods> dangerousGoods, List<ValidationError> errors){
         dangerousGoods.forEach(dangerousGood -> {
             if(StringUtils.isNotBlank(dangerousGood.getCode())){
                 checkShipperName(dangerousGood, errors);
                 flashPointTemperatureFormatCheck(dangerousGood, errors);
+                checkDgsImoCode("code", dangerousGood.getCode(), errors);
+            }
+            if (StringUtils.isNotBlank(dangerousGood.getImoCode1())) {
+            	checkDgsImoCode("imoCode1", dangerousGood.getImoCode1(), errors);
+            }
+            if (StringUtils.isNotBlank(dangerousGood.getImoCode2())) {
+            	checkDgsImoCode("imoCode2", dangerousGood.getImoCode2(), errors);
+            }
+            if (dangerousGood.getNetNetWeight() != null) {
+            	checkDgsNetNetWeight(dangerousGood.getNetNetWeight(), errors);
+            }
+            if (dangerousGood.getNetVolume() != null) {
+            	checkDgsNetVolume(dangerousGood.getNetVolume(), errors);
+            }
+            if (dangerousGood.getContacts() != null) {
+            	checkDgsContacts(dangerousGood.getContacts(), errors);
+            }
+            if (dangerousGood.getRadioactivity() != null) {
+            	checkDgsRadioactivity(dangerousGood.getRadioactivity(), errors);
+            }
+            if (dangerousGood.getAcidConcentration() != null) {
+            	checkDgsAcidConcentration(dangerousGood.getAcidConcentration(), errors);
             }
         });
     }
@@ -138,5 +199,157 @@ public class CargoValidations {
                 errors.add(ValidationError.builder(messages, ERROR_215331).build());
             }
         }
+    }
+    
+    
+    // IMO code in supported list, use enum code
+    public static void checkDgsImoCode(String fieldName, String imoCode, List<ValidationError> errors) {
+    	if (!IMO_CODES.contains(imoCode)) {
+    		errors.add(ValidationError.builder(generalMessages, ERROR_333333)
+    				.invalidFieldName(fieldName)
+                    .invalidFieldValue(imoCode)
+                    .build());
+    	}
+    }
+    
+    // enforce rules for package details related to DGS cargo
+    public static void checkDgsPackageDetails(PackageDetails packageDetails, ValidationContext context, List<ValidationError> errors) {
+    	if (packageDetails.getCount() == null) {
+    		errors.add(ValidationError.builder(messages, ERROR_996004).build());
+    	}
+    	else if (packageDetails.getCount() < 1 || packageDetails.getCount() > 99999999) {
+    		errors.add(ValidationError.builder(messages, ERROR_996003).build());
+    	}
+    	if (StringUtils.isBlank(packageDetails.getTypeValue())) {
+    		errors.add(ValidationError.builder(messages, ERROR_996005).build());
+    	}
+    	else {
+    		Optional<PackageType> packageType = Optional.ofNullable(context.getPackageTypeList())
+    				.orElse(Collections.emptyList())
+    				.stream()
+    				.filter(x -> packageMatches(x, packageDetails))
+    				.findFirst();
+    		if (!packageType.isPresent()) {
+    			errors.add(ValidationError.builder(messages, ERROR_996006).build());
+    		}
+    	}
+    }
+
+    private static boolean packageMatches(PackageType packageType, PackageDetails packageDetails) {
+    	String typeCode = packageDetails.getTypeCode();
+    	String typeValue = packageDetails.getTypeValue();
+    	if (StringUtils.isBlank(typeCode) || StringUtils.isBlank(typeValue)) {
+    		return false;
+    	}
+    	else {
+    		try {
+    			PackageTypeCodeType packageTypeCodeType = PackageTypeCodeType.valueOf(packageDetails.getTypeCode());
+    			switch (packageTypeCodeType) {
+    			case EDI:
+    				return typeValue.equals(packageType.getEdifactCode());
+    			case StandardName:
+    				return typeValue.equals(packageType.getStandardName());
+    			case ShortName:
+    				return typeValue.equals(packageType.getShortName());
+    			case X12:
+    				return typeValue.equals(packageType.getX12Code());
+    			case Xml:
+    				return typeValue.equals(packageType.getXmlCode());
+    			default:
+    				return false;
+    			}
+    		}
+    		catch (IllegalArgumentException e) {
+    			return false;
+    		}
+    	}
+    }
+    
+    public static void checkDgsNetNetWeight(Weight weight, List<ValidationError> errors) {
+    	String weightValue = weight.getWeightValue();
+    	if (weightValue != null) {
+    		if (weightValue.contains(",")) {
+        		errors.add(ValidationError.builder(messages, ERROR_996008).build());
+    		}
+    		else {
+    			try {
+    				Double.parseDouble(weightValue);
+    				if (Weight.isInvalidWeight(weightValue)) {
+        	    		errors.add(ValidationError.builder(messages, ERROR_996007).build());
+    				}
+    			}
+    			catch (NumberFormatException e) {
+    	    		errors.add(ValidationError.builder(messages, ERROR_996007).build());
+    			}
+    		}
+    	}
+    }
+    
+    public static void checkDgsNetVolume(Volume volume, List<ValidationError> errors) {
+    	String volumeValue = volume.getVolumeValue();
+    	if (volumeValue != null) {
+    		if (volumeValue.contains(",")) {
+    			errors.add(ValidationError.builder(messages, ERROR_996010).build());
+    		}
+    		else {
+    			try {
+    				Double.parseDouble(volumeValue);
+    				if (Volume.isInvalidVolume(volumeValue)) {
+        				errors.add(ValidationError.builder(messages, ERROR_996009).build());
+    				}
+    			}
+    			catch (NumberFormatException e) {
+    				errors.add(ValidationError.builder(messages, ERROR_996009).build());
+    			}
+    		}
+    	}
+    }
+    
+    public static void checkDgsContacts(List<Contact> contacts, List<ValidationError> errors) {
+    	for (Contact contact : contacts) {
+    		if (StringUtils.isNotBlank(contact.getName()) && (contact.getPhones() == null || contact.getPhones().stream().allMatch(StringUtils::isBlank))) {
+    			errors.add(ValidationError.builder(messages, ERROR_996011).build());
+    		}
+    	}
+    }
+    
+    public static void checkDgsRadioactivity(RadioactivityMeasure radioactivityMeasure, List<ValidationError> errors) {
+    	String value = radioactivityMeasure.getValue();
+    	if (value != null) {
+        	if (value.contains(",")) {
+        		errors.add(ValidationError.builder(messages, ERROR_996012).build());
+        	}
+        	else {
+        		try {
+        			double val = Double.parseDouble(value);
+        			if (val < 0.0 || RadioactivityMeasure.isInvalidValue(value)) {
+        				errors.add(ValidationError.builder(messages, ERROR_996013).build());
+        			}
+        		}
+        		catch (NumberFormatException e) {
+        			errors.add(ValidationError.builder(messages, ERROR_996013).build());
+        		}
+        	}
+    	}
+    }
+    
+    public static void checkDgsAcidConcentration(AcidConcentration acidConcentration, List<ValidationError> errors) {
+    	String value = acidConcentration.getValue();
+    	if (value != null) {
+    		if (value.contains(",")) {
+    			errors.add(ValidationError.builder(messages, ERROR_996014).build());
+    		}
+    		else {
+    			try {
+    				double val = Double.parseDouble(value);
+    				if (val < 0.0 || AcidConcentration.isInvalidValue(value)) {
+    					errors.add(ValidationError.builder(messages, ERROR_996015).build());
+    				}
+    			}
+    			catch (NumberFormatException e) {
+					errors.add(ValidationError.builder(messages, ERROR_996015).build());
+    			}
+    		}
+    	}
     }
 }
