@@ -1,12 +1,12 @@
 package com.inttra.mercury.booking.model.Common.Artifacts;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.AcidConcentrationType;
-import com.inttra.mercury.booking.util.DoubleLengthValidator;
-import javax.validation.Valid;
+
+import javax.validation.constraints.Size;
+
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -14,15 +14,18 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @DynamoDBDocument
+@Builder
 public class AcidConcentration {
-
-    @JsonIgnore
-    @DynamoDBIgnore
-    private static final String ERROR_999990 = "999990";
+	public static final String ERROR_999990 = "999990";
 
     private AcidConcentrationType type;
 
-    @Valid
-    @DoubleLengthValidator(max = 18 , message = ERROR_999990)
-    private Double value;
+    @Size(max = 18, message = ERROR_999990)
+    private String value;
+    
+    // value is invalid if precision exceeds 4 places, contains more than one decimal and contains commas
+    public static boolean isInvalidValue (String stringValue) {
+        return (stringValue.contains(",") || (stringValue.contains(".") && (stringValue.length() - stringValue.indexOf(".") - 1) > 3));
+    }
+
 }

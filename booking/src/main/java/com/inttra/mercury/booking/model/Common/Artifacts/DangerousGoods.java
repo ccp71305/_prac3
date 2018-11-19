@@ -4,18 +4,23 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.inttra.mercury.booking.model.Common.Types.TemperatureType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SplitGoodsDetails;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.DangerType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.HazMatSubstanceType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.MarinePollutantType;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.DangerType;
+
+import java.util.List;
+
+import javax.validation.Valid;
+import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Pattern;
+import javax.validation.constraints.Size;
+
+import org.hibernate.validator.constraints.NotEmpty;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
-import javax.validation.Valid;
-import javax.validation.constraints.NotNull;
-import javax.validation.constraints.Size;
-import java.util.List;
 
 @Data
 @NoArgsConstructor
@@ -31,10 +36,16 @@ public class DangerousGoods {
     private static final String ERROR_666660 = "666660";
 
     @JsonIgnore
-    private static final String ERROR_215147 = "215147";
+    public static final String ERROR_215147 = "215147";
+    
+    @JsonIgnore
+    public static final String ERROR_996001 = "996001";
+
+    @JsonIgnore
+    public static final String ERROR_996002 = "996002";
 
     @Size(max = 7, message = ERROR_999990)
-    @NotNull(message = ERROR_666660)
+    @NotNull(message = ERROR_996001)
     private String code;
 
     @Size(max = 7, message = ERROR_999990)
@@ -43,8 +54,8 @@ public class DangerousGoods {
     @Size(max = 10, message = ERROR_999990)
     private String versionNumber;
 
-    @Size(max = 4, message = ERROR_999990)
     @NotNull(message = ERROR_666660)
+    @Pattern(regexp = "\\d{1,4}", message = ERROR_996002)
     private String undgNumber;
 
     @Size(max = 5, message = ERROR_999990)
@@ -78,7 +89,7 @@ public class DangerousGoods {
     @Size(max = 1024, message = ERROR_999990)
     private String regulatoryInformation;
 
-    @Size(max = 512, message = ERROR_999990)
+    @Size(max = 17, message = ERROR_999990)
     private String packagingInformation;
 
     private boolean emptyUncleanedReceptacle;
@@ -89,6 +100,7 @@ public class DangerousGoods {
 
     private MarinePollutantType marinePollutant;
 
+    @NotNull(message = ERROR_215147)
     @Size(max = 512, message = ERROR_999990)
     private String shippingName;
 
