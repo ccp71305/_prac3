@@ -16,9 +16,9 @@ import org.testng.annotations.Test;
 
 public class JsonSchemaTest {
 
-	public static final String LATEST_SCHEMA = "canary/20180829/schema.json";
+	public static final String LATEST_SCHEMA = "canary/20181119/schema.json";
 
-	public static final String[] ALL_VERSIONS = { "20180829" };
+	public static final String[] ALL_VERSIONS = { "20180829", "20181119" };
 	
 	private static final List<JsonSchema> generateSchema() throws Exception {
 
@@ -43,7 +43,7 @@ public class JsonSchemaTest {
 		return JsonSupport.OBJECT_MAPPER.writerWithDefaultPrettyPrinter().writeValueAsString(jsonSchemas);
 	}
 	
-	@Test(enabled = false, groups = { "canary" })
+	@Test(groups = { "canary" })
 	public void testCurrentSchemaVsLatest() throws Exception {		
 		
 		String actualSchemas = format(generateSchema());
