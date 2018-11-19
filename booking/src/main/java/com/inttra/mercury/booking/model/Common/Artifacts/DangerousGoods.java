@@ -89,7 +89,7 @@ public class DangerousGoods {
     @Size(max = 1024, message = ERROR_999990)
     private String regulatoryInformation;
 
-    @Size(max = 512, message = ERROR_999990)
+    @Size(max = 17, message = ERROR_999990)
     private String packagingInformation;
 
     private boolean emptyUncleanedReceptacle;
