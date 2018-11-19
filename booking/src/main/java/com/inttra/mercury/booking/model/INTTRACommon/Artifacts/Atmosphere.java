@@ -25,7 +25,6 @@ public class Atmosphere {
     @DynamoDBTypeConvertedEnum 
     private GasType gasType;
 
-    @NotNull(message = ERROR_666660)
     private AtmosphereSettingType atmosphereSettingType;
 
     @Size(max = 18, message = ERROR_999990)
