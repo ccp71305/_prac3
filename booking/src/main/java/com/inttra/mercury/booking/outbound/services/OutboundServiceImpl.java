@@ -124,6 +124,7 @@ public class OutboundServiceImpl implements OutboundService {
     @Override
     public void processOutbound(Booking booking, MetaData inMetaData) {
         final MetaData metaData = (inMetaData == null ) ? eventLogger.logStartRootWorkflowEvent(true) : inMetaData;
+        
         executorService.submit(() -> {
             try {
                 log.info("Outbound executor: {}", executorService);

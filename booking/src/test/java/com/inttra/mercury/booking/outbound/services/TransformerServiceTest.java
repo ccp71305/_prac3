@@ -61,7 +61,7 @@ public class TransformerServiceTest {
       EventLogger eventLogger = new EventLogger(new DummyEventPublisher(), eventGenerator, appianWayConfig );
       MetaData metaData = eventLogger.buildInitialMetaData();
       
-      Event event = eventGenerator.getStartRunEvent(metaData, "runid", Json.toJsonString(metaData.getProjections()), "booking" );
+      Event event = eventGenerator.getStartRunEvent(metaData, "runid", Json.toJsonString(metaData.getProjections()), "booking", "booking-inbound" );
       
       TransformerService transformerService = new TransformerService(appianWayConfig, sqsClient, s3Service);
       String contextCode = "requestBooking";

@@ -41,7 +41,10 @@ public class EventLogger {
                 metaData,
                 UUID.randomUUID().toString(),
                 Json.toJsonString(metaData),
-                componentName + componentSuffix);
+                componentName + componentSuffix,
+                appianWayConfig.getInQueueUrl());
+
+        startRunEvent.getTokens().put("pickupQueue", appianWayConfig.getInQueueUrl());
         
         eventPublisher.publishEvent(Arrays.asList(startRunEvent));
 

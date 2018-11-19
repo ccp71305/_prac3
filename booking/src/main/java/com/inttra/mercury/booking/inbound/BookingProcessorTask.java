@@ -15,6 +15,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.booking.common.event.Event;
 import com.inttra.mercury.booking.common.event.EventLogger;
 import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
 import com.inttra.mercury.booking.exceptions.AuthorizationException;
@@ -52,6 +53,7 @@ import javax.ws.rs.core.MultivaluedHashMap;
 import java.io.IOException;
 import java.nio.charset.Charset;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -122,12 +124,16 @@ public class BookingProcessorTask {
         if (messages != null && !messages.isEmpty()) {
             for (Message message : messages) {
                 MetaData metaData = null;
+                Event inbound = null;
+                boolean success = true;
                 try {
                     metaData = Json.fromJsonString(message.getBody(), MetaData.class);
                     String bucketName = metaData.getBucket();
                     String fileName = metaData.getFileName();
                     String responseString;
                     String annotations = "";
+
+                    inbound = eventLogger.logStartRunEvent(metaData,"-inbound");
 
                     log.debug("Metadata: " + Json.toJsonString(metaData));
                     String contextCode = metaData.getProjections().get(MetaData.Projection.CONTEXT_CODE);
@@ -303,14 +309,18 @@ public class BookingProcessorTask {
                     outboundService.processBusinessErrors(e.getContract(), e.getEnrichedAttributes(), codedToResponse(e), metaData);
                 } catch (InternalException e) {
                     log.error(e.getMessage());
+                    success = false;
                     outboundService.processInternalError(e.getContract(), e, metaData);
                 } catch (Exception e) {
                     log.error("Unexpected exception occurred", e);
+                    success = false;
                     InternalException internalException = new InternalException("Unexpected exception occurred.", e);
                     outboundService.processInternalError(null, internalException, metaData);
+                } finally {
+                    eventLogger.logCloseRunEvent(inbound, metaData, success, Collections.emptyMap());
+                    // Errors count as processed, no reason to retry message.
+                    successCallback.accept(message);
                 }
-                // Errors count as processed, no reason to retry message.
-                successCallback.accept(message);
             }
         }
 
