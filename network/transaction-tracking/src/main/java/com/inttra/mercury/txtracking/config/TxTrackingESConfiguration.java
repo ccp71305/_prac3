@@ -31,4 +31,7 @@ public class TxTrackingESConfiguration {
 
     @JsonProperty
     private int connTimeoutMillis = 3000;
+
+    @JsonProperty
+    private int maxRetries = 3;
 }
