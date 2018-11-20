@@ -10,7 +10,6 @@ import com.inttra.mercury.oceanschedules.process.outbound.preference.model.Sched
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.Serializable;
-import java.util.List;
 import java.util.Set;
 import java.util.function.Predicate;
 
@@ -51,7 +50,7 @@ public class PortCombinationFilterPreference implements ExportPreference<SparkPo
                 return true;
             }
         } catch (Exception e) {
-            log.error(String.format("Failed with exception %s for schedule %s", e.getMessage(), schedulePortPair.toString()));
+            log.error(String.format("Port Pair Filter Failed with exception %s for schedule %s", e.getMessage(), schedulePortPair.toString()));
             return false;
         }
         reportFilteredSchedulePortPair(logContext, EXPORT_PREFERENCE_NAME, schedulePortPair.getHashString());
