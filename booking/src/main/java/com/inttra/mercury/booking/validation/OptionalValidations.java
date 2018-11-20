@@ -256,7 +256,9 @@ public class OptionalValidations {
 			List<Temperature> temperatures = Optional.ofNullable(request.getEquipments())
 					.orElse(Collections.emptyList())
 					.stream()
-					.filter(x -> x.getEquipmentSizeCode() != null && reeferAndHybridContainerTypes.contains(x.getEquipmentSizeCode().getSizeCodeValue()))
+					.filter(x -> x.getEquipmentSizeCode() != null 
+							&& !x.isNonActiveReefer()
+							&& reeferAndHybridContainerTypes.contains(x.getEquipmentSizeCode().getSizeCodeValue()))
 					.map(x -> x.getTemperature())
 					.collect(Collectors.toList());
 			if (!temperatures.stream().allMatch(x -> x != null && x.equals(temperatures.get(0)))) {
