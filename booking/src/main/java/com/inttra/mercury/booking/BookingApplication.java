@@ -12,6 +12,8 @@ import com.inttra.mercury.booking.config.AppianWayConfig;
 import com.inttra.mercury.booking.config.BookingAppLifecycleListener;
 import com.inttra.mercury.booking.config.BookingApplicationInjector;
 import com.inttra.mercury.booking.config.BookingConfig;
+import com.inttra.mercury.booking.config.LocalCacheModule;
+import com.inttra.mercury.booking.config.MetricsModule;
 import com.inttra.mercury.booking.config.OutboundServiceModule;
 import com.inttra.mercury.booking.config.SystemUTCClockModule;
 import com.inttra.mercury.booking.dynamodb.CreateTables;
@@ -39,25 +41,6 @@ import com.inttra.mercury.email.module.EmailSenderModule;
 import com.inttra.mercury.module.JestModule;
 import com.inttra.mercury.util.CollectionSupport;
 import com.palominolabs.metrics.guice.MetricsInstrumentationModule;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.Queue;
-import java.util.Set;
-import java.util.concurrent.ExecutorService;
-import java.util.stream.Collectors;
-
-import javax.ws.rs.ForbiddenException;
-import javax.ws.rs.NotFoundException;
-import javax.ws.rs.core.Response;
-import javax.ws.rs.ext.ExceptionMapper;
-
-import org.eclipse.jetty.http.HttpStatus;
-import org.glassfish.jersey.server.ResourceConfig;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import io.dropwizard.assets.AssetsBundle;
 import io.dropwizard.bundles.redirect.PathRedirect;
 import io.dropwizard.bundles.redirect.RedirectBundle;
@@ -70,6 +53,22 @@ import io.swagger.converter.ModelConverters;
 import io.swagger.jaxrs.config.SwaggerContextService;
 import io.swagger.models.Info;
 import io.swagger.models.Swagger;
+import org.eclipse.jetty.http.HttpStatus;
+import org.glassfish.jersey.server.ResourceConfig;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import javax.ws.rs.ForbiddenException;
+import javax.ws.rs.NotFoundException;
+import javax.ws.rs.core.Response;
+import javax.ws.rs.ext.ExceptionMapper;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.Queue;
+import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.stream.Collectors;
 
 public class BookingApplication {
 
@@ -195,13 +194,14 @@ public class BookingApplication {
 				.bundle(new MultiPartBundle()) // Include Asset Bundle
 				.exceptionMappers(getExceptionMappers()) // Custom Exception Mappers
 				.configurationClass(BookingConfig.class)
-				.moduleGenerator((c, e) -> MetricsInstrumentationModule.builder().withMetricRegistry(e.metrics()).build())
-				.moduleGenerator((c, e) -> new JestModule(c.getElasticsearchConfig()))
+                .moduleGenerator((c, e) -> new LocalCacheModule())
+                .moduleGenerator((c, e) -> new MetricsModule(e))
+                .moduleGenerator((c, e) -> new JestModule(c.getElasticsearchConfig()))
 				.moduleGenerator((c, e) -> new SystemUTCClockModule())
 				.moduleGenerator((c, e) -> new EmailSenderModule(c.getEmailSenderConfig(), e))
 				.moduleGenerator((c, e) -> new OutboundServiceModule(c.getAppianWayConfig(), e))
 				.resources(CollectionSupport.list(
-						BookingResource.class, 
+						BookingResource.class,
 						ConfigurationResource.class,
 						SearchResource.class,
 						OutboundResource.class,
@@ -289,12 +289,12 @@ public class BookingApplication {
 		}
 
 	}
-	
+
 	private static void configureLifecycle(BookingConfig bookingConfig, Environment environment, Injector injector) {
 		environment.lifecycle().addLifeCycleListener(new BookingAppLifecycleListener(
 				environment,
-				injector.getInstance(Key.get(ExecutorService.class, Names.named(OutboundServiceModule.NAME))), 
-				injector.getInstance(Key.get(Queue.class, Names.named(OutboundServiceModule.NAME))), 
+				injector.getInstance(Key.get(ExecutorService.class, Names.named(OutboundServiceModule.NAME))),
+				injector.getInstance(Key.get(Queue.class, Names.named(OutboundServiceModule.NAME))),
 				injector.getInstance(Key.get(ExecutorService.class, Names.named("processor"))),
 				injector.getInstance(Key.get(Queue.class, Names.named("processor")))));
 	}

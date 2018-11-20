@@ -6,7 +6,7 @@ import com.inttra.mercury.booking.elasticsearch.IndexedBooking;
 import com.inttra.mercury.booking.elasticsearch.Indexer;
 import com.inttra.mercury.booking.elasticsearch.Searcher;
 import com.inttra.mercury.booking.model.Booking;
-import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.service.BookingService;
 import com.inttra.mercury.booking.util.MessageSupport;
 
@@ -54,10 +54,10 @@ public class SearchResource {
 	
 	private BookingService bookingService;
 	
-	private NetworkParticipantServiceImpl networkParticipantService;
+	private NetworkParticipantService networkParticipantService;
 	
 	@Inject
-	public SearchResource(Searcher searcher, Indexer indexer, BookingService bookingService, NetworkParticipantServiceImpl networkParticipantService) {
+	public SearchResource(Searcher searcher, Indexer indexer, BookingService bookingService, NetworkParticipantService networkParticipantService) {
 		this.searcher = searcher;
 		this.indexer = indexer;
 		this.bookingService = bookingService;

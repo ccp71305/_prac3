@@ -32,7 +32,7 @@ import com.inttra.mercury.booking.networkservices.format.FormatService;
 import com.inttra.mercury.booking.networkservices.format.model.Format;
 import com.inttra.mercury.booking.networkservices.integrationprofile.IntegrationProfile;
 import com.inttra.mercury.booking.networkservices.integrationprofile.IntegrationProfileService;
-import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.networkservices.subscription.SubscriptionServiceImpl;
 import com.inttra.mercury.booking.networkservices.subscription.model.Action;
 import com.inttra.mercury.booking.networkservices.subscription.model.ActionType;
@@ -75,7 +75,7 @@ public class OutboundServiceImpl implements OutboundService {
     private SubscriptionServiceImpl subscriptionService;
     private TransformerService transformerService;
     private IntegrationProfileService integrationProfileService;
-    private NetworkParticipantServiceImpl networkParticipantService;
+    private NetworkParticipantService networkParticipantService;
     private FormatService formatService;
     private OutboundEmailSender outboundEmailSender;
     private BlacklistEmailService blacklistEmailService;
@@ -95,7 +95,7 @@ public class OutboundServiceImpl implements OutboundService {
             EnrichmentService enrichmentService,
             SubscriptionServiceImpl subscriptionService,
             TransformerService transformerService,
-            NetworkParticipantServiceImpl networkParticipantService,
+            NetworkParticipantService networkParticipantService,
             IntegrationProfileService integrationProfileService,
             FormatService formatService,
             OutboundEmailSender outboundEmailSender,

@@ -14,7 +14,6 @@ import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.networkservices.connections.ConnectionsService;
 import com.inttra.mercury.booking.networkservices.connections.model.ConnectionType;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
-import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.ValidationContext;
@@ -35,7 +34,7 @@ public class BookingAuthorizer {
     private NetworkParticipantService networkParticipantService;
 
     @Inject
-    public BookingAuthorizer(NetworkParticipantServiceImpl networkParticipantService, ConnectionsService connectionsService) {
+    public BookingAuthorizer(NetworkParticipantService networkParticipantService, ConnectionsService connectionsService) {
         this.connectionsService = connectionsService;
         this.networkParticipantService = networkParticipantService;
     }

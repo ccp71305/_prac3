@@ -8,20 +8,16 @@ import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.networkservices.NetworkServiceClient;
 import com.inttra.mercury.booking.networkservices.connections.model.ConnectionType;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
-import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.booking.networkservices.participant.model.ModuleType;
 import com.inttra.mercury.config.ServiceDefinition;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
 
-import javax.ws.rs.NotFoundException;
 import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedHashMap;
 import javax.ws.rs.core.MultivaluedMap;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 
 @Slf4j
 @Singleton
@@ -34,7 +30,7 @@ public class ConnectionsService {
 
     @Inject
     public ConnectionsService(@Named(CONNECTIONS_SERVICE_KEY) ServiceDefinition serviceDefinition,
-                                  NetworkParticipantServiceImpl networkParticipantService,
+                                  NetworkParticipantService networkParticipantService,
                                   NetworkServiceClient client) {
         this.client = client;
         this.serviceDefinition = serviceDefinition;

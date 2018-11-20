@@ -5,12 +5,8 @@ import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
-import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.util.MetaData;
 import com.mysql.jdbc.StringUtils;
@@ -30,13 +26,13 @@ public class CustomizationHandler {
     
     static final String DEFAULT = "DEFAULT";
     
-    private NetworkParticipantServiceImpl networkParticipantService;
+    private NetworkParticipantService networkParticipantService;
     
     private Map<Integer, Map<String, String>> regionCustomizations;
     private Map<Integer, Map<String, String>> globalIds;
     
     @Inject
-    public CustomizationHandler(CustomizationConfig config, NetworkParticipantServiceImpl networkParticipantService) {
+    public CustomizationHandler(CustomizationConfig config, NetworkParticipantService networkParticipantService) {
         regionCustomizations = (config.getRegionConfig() == null) ? Collections.EMPTY_MAP : config.getRegionConfig();
         globalIds = (config.getGlobalIdConfig() == null) ? Collections.EMPTY_MAP : config.getGlobalIdConfig();
         this.networkParticipantService = networkParticipantService;

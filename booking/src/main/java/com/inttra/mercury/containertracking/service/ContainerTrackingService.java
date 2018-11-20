@@ -6,7 +6,7 @@ import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
-import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
 import com.inttra.mercury.booking.service.BookingService;
@@ -37,7 +37,7 @@ public class ContainerTrackingService {
 
 	private BookingService bookingService;
 	
-	private NetworkParticipantServiceImpl networkParticipantService;
+	private NetworkParticipantService networkParticipantService;
 	
 	private GeographyService geographyService;
 	
@@ -50,7 +50,7 @@ public class ContainerTrackingService {
 	@Inject
 	public ContainerTrackingService(ContainerTrackingEventDao containerTrackingEventDao,
 			BookingService bookingService,
-			NetworkParticipantServiceImpl networkParticipantService,
+			NetworkParticipantService networkParticipantService,
 			GeographyService geographyService,
 			ReferenceDataService referenceDataService) {
 		this.containerTrackingEventDao = containerTrackingEventDao;
