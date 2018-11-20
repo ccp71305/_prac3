@@ -1,7 +1,11 @@
 package com.inttra.mercury.oceanschedules.process.inbound.mappers;
 
+import com.fasterxml.jackson.databind.JavaType;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.type.TypeFactory;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
+import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.geography.GeographyService;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.geography.model.Geography;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.NetworkParticipantServiceImpl;
@@ -14,9 +18,11 @@ import com.inttra.mercury.oceanschedules.process.inbound.util.CanonicalPortType;
 import com.inttra.mercury.oceanschedules.process.inbound.util.DateResolver;
 import lombok.extern.slf4j.Slf4j;
 
+import java.io.IOException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.BiConsumer;
@@ -25,6 +31,11 @@ import java.util.function.Predicate;
 
 @Slf4j
 public abstract class InboundToCanonicalMapper {
+
+    private static final String SCHEDULE_KEY = "schedules";
+    private static final String NO_CONTENT = "Content is null or empty";
+    private static final String KEY_NOT_FOUND = "Content is missing '"+ SCHEDULE_KEY + "' field";
+    private static final String SCHEDULES_NOT_FOUND = "Content does not have a list of inbound schedules";
 
     private static final String CARRIER_ID = "carrierId";
 
@@ -89,6 +100,29 @@ public abstract class InboundToCanonicalMapper {
         this.geographyService = geographyService;
     }
 
+    public abstract List<CanonicalSchedule> mapStringToCanonical(String content, String interchangeId) throws IOException;
+
+    protected <S> List<S> stringToInboundSchedules(String content, Class scheduleClass) throws IOException {
+        if (Strings.isNullOrEmpty(content)) {
+            throw new IllegalArgumentException(NO_CONTENT);
+        }
+        ObjectMapper mapper = ObjectMapperUtil.getDefaultMapper();
+        TypeFactory typeFactory = mapper.getTypeFactory();
+        JavaType listType = typeFactory.constructCollectionType(List.class, scheduleClass);
+        JavaType stringType = typeFactory.constructType(String.class);
+        JavaType mapType = typeFactory.constructMapType(Map.class, stringType, listType);
+
+        Map<String, List<S>> inboundSchedules = mapper.readValue(content, mapType);
+        if (!inboundSchedules.containsKey(SCHEDULE_KEY)) {
+            throw new IllegalArgumentException(KEY_NOT_FOUND);
+        }
+        List<S> schedules = inboundSchedules.get(SCHEDULE_KEY);
+        if (schedules == null || schedules.isEmpty()) {
+            throw new IllegalArgumentException(SCHEDULES_NOT_FOUND);
+        }
+        return schedules;
+    }
+
     protected BiConsumer<String, CanonicalSchedule> mapInterchangeTimestamp() {
         return (inboundInterchangeDatetime, canonicalSchedule) -> {
             if (Strings.isNullOrEmpty(inboundInterchangeDatetime)) {
@@ -143,12 +177,13 @@ public abstract class InboundToCanonicalMapper {
                 canonicalSchedule.addError(SCAC_CODE_MISSING);
                 return;
             }
-            Optional<NetworkParticipant> networkParticipantOptional = networkParticipantServiceImpl.getByScacCode(canonicalSchedule.getScacCode());
+            Optional<NetworkParticipant> networkParticipantOptional = networkParticipantServiceImpl.getByScacCode(scacCode);
             if (!networkParticipantOptional.isPresent()) {
                 canonicalSchedule.addError(String.format(SCAC_CODE_INVALID, scacCode));
                 return;
             }
             NetworkParticipant networkParticipant = networkParticipantOptional.get();
+            canonicalSchedule.setScacCode(scacCode);
             canonicalSchedule.setNetworkParticipantId(networkParticipant.getId());
             canonicalSchedule.setCompanyName(networkParticipant.getName());
             networkParticipant.getIdentifier().forEach((Identifier identifier) -> {
@@ -320,16 +355,19 @@ public abstract class InboundToCanonicalMapper {
         return (canonicalSchedule) -> {
             boolean missingOriginPort = true;
             boolean missingDestinationPort = true;
-            for (CanonicalPort canonicalPort : canonicalSchedule.getPorts()) {
-                if (isOriginPort().test(canonicalPort.getPortType())) {
-                    missingOriginPort = false;
-                    if (canonicalPort.getDepartureDate() == null) {
-                        canonicalSchedule.addError(ORIGIN_PORT_MISSING_DEPARTURE_DATE);
-                    }
-                } else if (isDestinationPort().test(canonicalPort.getPortType())) {
-                    missingDestinationPort = false;
-                    if (canonicalPort.getArrivalDate() == null) {
-                        canonicalSchedule.addError(DESTINATION_PORT_MISSING_ARRIVAL_DATE);
+            List<CanonicalPort> canonicalPorts = canonicalSchedule.getPorts();
+            if (canonicalPorts != null) {
+                for (CanonicalPort canonicalPort : canonicalSchedule.getPorts()) {
+                    if (isOriginPort().test(canonicalPort.getPortType())) {
+                        missingOriginPort = false;
+                        if (canonicalPort.getDepartureDate() == null) {
+                            canonicalSchedule.addError(String.format(ORIGIN_PORT_MISSING_DEPARTURE_DATE, canonicalPort.getUnLocCode()));
+                        }
+                    } else if (isDestinationPort().test(canonicalPort.getPortType())) {
+                        missingDestinationPort = false;
+                        if (canonicalPort.getArrivalDate() == null) {
+                            canonicalSchedule.addError(String.format(DESTINATION_PORT_MISSING_ARRIVAL_DATE, canonicalPort.getUnLocCode()));
+                        }
                     }
                 }
             }

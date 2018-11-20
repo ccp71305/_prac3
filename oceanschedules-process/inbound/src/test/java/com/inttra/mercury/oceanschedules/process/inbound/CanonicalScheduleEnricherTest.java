@@ -1,6 +1,8 @@
 package com.inttra.mercury.oceanschedules.process.inbound;
 
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.geography.GeographyService;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.oceanschedules.process.inbound.mappers.EdifactMapper;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalPort;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
@@ -36,9 +38,15 @@ public class CanonicalScheduleEnricherTest {
     @Mocked
     private SaveDeletedScheduleUtil saveDeletedScheduleUtil;
 
+    @Mocked
+    private NetworkParticipantServiceImpl networkParticipantServiceImpl;
+
+    @Mocked
+    private GeographyService geographyService;
+
     @Before
     public void setUp() {
-        edifactMapper = new EdifactMapper(new EdifactCanonicalScheduleResolver(informationLogger), informationLogger, saveDeletedScheduleUtil);
+        edifactMapper = new EdifactMapper(networkParticipantServiceImpl, geographyService);
         canonicalSchedulePredicate = buildCanonicalScheduleValidator(informationLogger);
         portPredicate = buildPortValidator(informationLogger);
     }
@@ -102,10 +110,8 @@ public class CanonicalScheduleEnricherTest {
                 "\"lloydsResponsibleAgencyCode\": \"11\"\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "id");
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
-        canonicalScheduleList = filterCanonicalSchedules(canonicalScheduleList, canonicalSchedulePredicate, portPredicate);
-        canonicalScheduleList.forEach(enrichCanonicalSchedule());
         Assert.assertEquals("Expected Service Name length to be 60",60,canonicalScheduleList.get(0).getServiceName().length());
     }
 
@@ -156,10 +162,8 @@ public class CanonicalScheduleEnricherTest {
                 "\"lloydsResponsibleAgencyCode\": \"11\"\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "id");
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
-        canonicalScheduleList = filterCanonicalSchedules(canonicalScheduleList, canonicalSchedulePredicate, portPredicate);
-        canonicalScheduleList.forEach(enrichCanonicalSchedule());
         Assert.assertEquals("Expected Vessel Name to be TO BE DECIDED","TO BE DECIDED",canonicalScheduleList.get(0).getVesselName());
     }
 
@@ -210,10 +214,8 @@ public class CanonicalScheduleEnricherTest {
                 "\"lloydsResponsibleAgencyCode\": \"11\"\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "id");
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
-        canonicalScheduleList = filterCanonicalSchedules(canonicalScheduleList, canonicalSchedulePredicate, portPredicate);
-        canonicalScheduleList.forEach(enrichCanonicalSchedule());
         Assert.assertEquals("Expected Lloyds Number to be 9999999","9999999",canonicalScheduleList.get(0).getLloydsNumber());
     }
 }

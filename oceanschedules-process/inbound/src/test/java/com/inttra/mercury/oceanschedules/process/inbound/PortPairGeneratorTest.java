@@ -3,6 +3,11 @@ package com.inttra.mercury.oceanschedules.process.inbound;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.geography.GeographyService;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.geography.model.Geography;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.NetworkParticipantServiceImpl;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.model.Identifier;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.inbound.config.OceanSchedulesInboundProcessorConfiguration;
 import com.inttra.mercury.oceanschedules.process.inbound.mappers.EdifactMapper;
@@ -14,6 +19,7 @@ import com.inttra.mercury.oceanschedules.process.inbound.tasks.SaveDeletedSchedu
 import com.inttra.mercury.oceanschedules.process.inbound.tasks.PortPairGenerator;
 import com.inttra.mercury.oceanschedules.process.inbound.util.CanonicalPortType;
 import mockit.Deencapsulation;
+import mockit.Expectations;
 import mockit.Mocked;
 import mockit.Verifications;
 import mockit.integration.junit4.JMockit;
@@ -28,6 +34,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 @RunWith(JMockit.class)
@@ -49,10 +56,51 @@ public class PortPairGeneratorTest {
     @Mocked
     private SaveDeletedScheduleUtil saveDeletedScheduleUtil;
 
+    @Mocked
+    private NetworkParticipantServiceImpl networkParticipantServiceImpl;
+
+    @Mocked
+    private GeographyService geographyService;
+
+    private Optional<NetworkParticipant> networkParticipantOptional;
+    private NetworkParticipant networkParticipant;
+
+    private Optional<Geography> geographyOptional;
+    private Geography geography;
+
+    private String CARRIER_ID = "carrierId";
+    private Integer validCarrierId = 100;
+    private Integer validGeographyId = 113;
+
     @Before
     public void setUp() {
-        edifactMapper = new EdifactMapper(new EdifactCanonicalScheduleResolver(informationLogger), informationLogger, saveDeletedScheduleUtil);
+        edifactMapper = new EdifactMapper(networkParticipantServiceImpl, geographyService);
         portPairGenerator = new PortPairGenerator(informationLogger, s3WorkspaceService, oceanSchedulesInboundProcessorConfiguration);
+    }
+
+    private void addLookups() {
+        networkParticipant = new NetworkParticipant();
+        networkParticipant.setId(1);
+        List<Identifier> identifiers = new ArrayList<>();
+        Identifier carrierId = new Identifier();
+        carrierId.setType(CARRIER_ID);
+        carrierId.setValue(validCarrierId.toString());
+        identifiers.add(carrierId);
+        networkParticipant.setIdentifier(identifiers);
+        networkParticipantOptional = Optional.of(networkParticipant);
+
+        geography = new Geography();
+        geography.setLocationId(validGeographyId);
+        geographyOptional = Optional.of(geography);
+
+        new Expectations() {{
+            networkParticipantServiceImpl.getByScacCode(anyString);
+            result = networkParticipantOptional;
+
+            geographyService.getByLocationCode(anyString);
+            result = geographyOptional;
+        }};
+
     }
 
     public List<CanonicalSchedule> setCanonicalScheduleId(List<CanonicalSchedule> canonicalScheduleList) {
@@ -111,7 +159,7 @@ public class PortPairGeneratorTest {
                 "}]\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "id");
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
         portPairGenerator.createPortPairs(canonicalScheduleList);
     }
@@ -159,7 +207,7 @@ public class PortPairGeneratorTest {
                 "}]\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "id");
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
         canonicalScheduleList.clear();
         portPairGenerator.createPortPairs(canonicalScheduleList);
@@ -225,7 +273,7 @@ public class PortPairGeneratorTest {
                 "\"lloydsResponsibleAgencyCode\": \"11\"\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "id");
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
         List<PortPairSchedule> portPairSchedules = new ArrayList<>();
         for (CanonicalSchedule canonicalSchedule : canonicalScheduleList) {
@@ -344,7 +392,7 @@ public class PortPairGeneratorTest {
                 "\"lloydsResponsibleAgencyCode\": \"11\"\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "id");
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
         List<PortPairSchedule> portPairSchedules = new ArrayList<>();
         for (CanonicalSchedule canonicalSchedule : canonicalScheduleList) {
@@ -413,7 +461,7 @@ public class PortPairGeneratorTest {
                 "\"lloydsResponsibleAgencyCode\": \"11\"\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "id");
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
         List<PortPairSchedule> portPairSchedules = Deencapsulation.invoke(
                 portPairGenerator,
@@ -435,7 +483,7 @@ public class PortPairGeneratorTest {
         responseString = "{\n" +
                 "\"schedules\": [{\n" +
                 "\"interchangeTimestamp\": \"1801040255\",\n" +
-                "\"actionType\": \"18\",\n" +
+                "\"actionType\": \"5\",\n" +
                 "\"documentDate\": {\n" +
                 "\"dateFormatId\": \"203\",\n" +
                 "\"dateType\": \"137\",\n" +
@@ -482,7 +530,7 @@ public class PortPairGeneratorTest {
                 "},\n" +
                 "{\n" +
                 "\"interchangeTimestamp\": \"1801040255\",\n" +
-                "\"actionType\": \"18\",\n" +
+                "\"actionType\": \"5\",\n" +
                 "\"documentDate\": {\n" +
                 "\"dateFormatId\": \"203\",\n" +
                 "\"dateType\": \"137\",\n" +
@@ -532,8 +580,8 @@ public class PortPairGeneratorTest {
                 "\"lloydsResponsibleAgencyCode\": \"11\"\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
-        canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
+        addLookups();
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "id");
         Map<String, Map<String, CanonicalSchedule>> result = Deencapsulation.invoke(
                 portPairGenerator,
                 "removeDuplicateSchedule",
@@ -549,7 +597,7 @@ public class PortPairGeneratorTest {
         responseString = "{\n" +
                 "\"schedules\": [{\n" +
                 "\"interchangeTimestamp\": \"1801040255\",\n" +
-                "\"actionType\": \"18\",\n" +
+                "\"actionType\": \"5\",\n" +
                 "\"documentDate\": {\n" +
                 "\"dateFormatId\": \"203\",\n" +
                 "\"dateType\": \"137\",\n" +
@@ -600,7 +648,7 @@ public class PortPairGeneratorTest {
                 "},\n" +
                 "{\n" +
                 "\"interchangeTimestamp\": \"1801040255\",\n" +
-                "\"actionType\": \"18\",\n" +
+                "\"actionType\": \"5\",\n" +
                 "\"documentDate\": {\n" +
                 "\"dateFormatId\": \"203\",\n" +
                 "\"dateType\": \"137\",\n" +
@@ -650,8 +698,8 @@ public class PortPairGeneratorTest {
                 "\"lloydsResponsibleAgencyCode\": \"11\"\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
-        canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
+        addLookups();
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "id");
         Map<String, Map<String, CanonicalSchedule>> result = Deencapsulation.invoke(
                 portPairGenerator,
                 "removeDuplicateSchedule",
@@ -789,7 +837,7 @@ public class PortPairGeneratorTest {
                 "\"lloydsResponsibleAgencyCode\": \"11\"\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "id");
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
         CanonicalSchedule schedule = canonicalScheduleList.get(0);
         List<CanonicalPort> loadPorts = new ArrayList<>();
@@ -917,7 +965,7 @@ public class PortPairGeneratorTest {
                 "\"lloydsResponsibleAgencyCode\": \"11\"\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "id");
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
         CanonicalSchedule schedule = canonicalScheduleList.get(0);
         List<CanonicalPort> loadPorts = new ArrayList<>();

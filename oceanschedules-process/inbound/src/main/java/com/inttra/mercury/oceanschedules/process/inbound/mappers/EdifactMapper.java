@@ -1,6 +1,5 @@
 package com.inttra.mercury.oceanschedules.process.inbound.mappers;
 
-import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.geography.GeographyService;
@@ -22,6 +21,7 @@ import com.inttra.mercury.oceanschedules.process.inbound.util.edifact.EdifactQua
 import com.inttra.mercury.oceanschedules.process.inbound.util.edifact.EdifactVoyageType;
 import lombok.extern.slf4j.Slf4j;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -62,30 +62,24 @@ public class EdifactMapper extends InboundToCanonicalMapper {
     }
 
     /**
-     * Maps list of inbound Edifact schedules to a List of Canonical Schedules.
-     * All business validations and default values will be applied.
-     * Mapping/validation errors will be added to CanonicalSchedule.error element
+     * Maps string content, which contains a list of inbound Edifact schedules in JSON format.
+     * To a list of Canonical Schedules, applying all business validations and default values
+     * Mapping/validation errors will be added to CanonicalSchedule.errors element
      *
      * Each Edifact schedule will create a Canonical Schedule, unless an exception is thrown
      *
-     * @param inboundSchedules - List of Edifact Schedules to be mapped into Canonical Schedules
+     * @param content - String in JSON format representing a map of a list of EdifactSchedules
      * @param interchangeId - Interchange ID of inbound file
      * @return - List of mapped Canonical Schedules
      */
-    public List<CanonicalSchedule> mapToCanonical(List<EdifactSchedule> inboundSchedules, String interchangeId) {
+    @Override
+    public List<CanonicalSchedule> mapStringToCanonical(String content, String interchangeId) throws IOException {
+        List<EdifactSchedule> inboundSchedules = stringToInboundSchedules(content, EdifactSchedule.class);
+
         List<CanonicalSchedule> canonicalSchedules = new ArrayList<>();
         for (EdifactSchedule edifactSchedule : inboundSchedules) {
             CanonicalSchedule canonicalSchedule = new CanonicalSchedule();
             canonicalSchedule.setInterchangeId(interchangeId);
-            map().accept(edifactSchedule, canonicalSchedule);
-            additionalValidations().accept(edifactSchedule, canonicalSchedule);
-            canonicalSchedules.add(canonicalSchedule);
-        }
-        return canonicalSchedules;
-    }
-
-    private BiConsumer<EdifactSchedule, CanonicalSchedule> map() {
-        return (edifactSchedule, canonicalSchedule) -> {
             mapInterchangeTimestamp().accept(edifactSchedule.getInterchangeTimestamp(), canonicalSchedule);
             mapActionType(edifactActionTypeMap).accept(edifactSchedule.getActionType(), canonicalSchedule);
             mapConveyanceReferenceNumber().accept(edifactSchedule.getConveyanceReferenceNumber(), canonicalSchedule);
@@ -101,9 +95,12 @@ public class EdifactMapper extends InboundToCanonicalMapper {
                 mapEdifactPorts().accept(edifactSchedule.getPorts(), canonicalSchedule);
                 checkCanonicalPorts().accept(canonicalSchedule);
             }
-        };
-    }
 
+            additionalValidations().accept(edifactSchedule, canonicalSchedule);
+            canonicalSchedules.add(canonicalSchedule);
+        }
+        return canonicalSchedules;
+    }
 
     private BiConsumer<EdifactDate, CanonicalSchedule> mapEdifactDocumentTimestamp() {
         return (edifactDate, canonicalSchedule) -> {
