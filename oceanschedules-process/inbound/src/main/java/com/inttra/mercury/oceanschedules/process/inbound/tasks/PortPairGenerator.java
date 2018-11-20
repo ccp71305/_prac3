@@ -11,8 +11,8 @@ import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.inbound.config.OceanSchedulesInboundProcessorConfiguration;
+import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalPort;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
-import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
 import com.inttra.mercury.oceanschedules.process.common.model.PortPairSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.util.CanonicalPortType;
 import lombok.extern.slf4j.Slf4j;
@@ -123,8 +123,8 @@ public class PortPairGenerator {
     }
 
     private List<PortPairSchedule> getPortPairs(CanonicalSchedule canonicalSchedule) throws IllegalAccessException, InvocationTargetException {
-        List<Port> loadPorts = new ArrayList<>();
-        List<Port> destinationPorts = new ArrayList<>();
+        List<CanonicalPort> loadPorts = new ArrayList<>();
+        List<CanonicalPort> destinationPorts = new ArrayList<>();
         getCanonicalPortsByType(canonicalSchedule, loadPorts, destinationPorts);
 
         List<PortPairSchedule> portPairSchedules = new ArrayList<>(buildPortPairSchedules(canonicalSchedule, loadPorts, destinationPorts));
@@ -133,15 +133,15 @@ public class PortPairGenerator {
     }
 
     private Set<PortPairSchedule> buildPortPairSchedules(CanonicalSchedule schedule,
-                                                         List<Port> loadPorts,
-                                                         List<Port> destinationPorts) throws IllegalAccessException, InvocationTargetException {
+                                                         List<CanonicalPort> loadPorts,
+                                                         List<CanonicalPort> destinationPorts) throws IllegalAccessException, InvocationTargetException {
         //Copies all properties with same name from Canonical Schedule to Port Pair Schedule
         PortPairSchedule portPairSchedule = new PortPairSchedule();
         BeanUtils.copyProperties(portPairSchedule, schedule);
         Set<PortPairSchedule> portPairSchedules = new HashSet<>();
-        for (Port origin : loadPorts) {
+        for (CanonicalPort origin : loadPorts) {
             if (origin.getDepartureDate() != null) {
-                for (Port destination : destinationPorts) {
+                for (CanonicalPort destination : destinationPorts) {
                     PortPairSchedule portPairScheduleClone = SerializationUtils.clone(portPairSchedule);
                     setOriginPortPairScheduleValues(origin, portPairScheduleClone);
                     setDestinationPortPairScheduleValues(destination, portPairScheduleClone);
@@ -166,7 +166,7 @@ public class PortPairGenerator {
         portPairScheduleClone.setHashString(md5.toString());
     }
 
-    private void setOriginPortPairScheduleValues(Port origin, PortPairSchedule portPairScheduleClone) {
+    private void setOriginPortPairScheduleValues(CanonicalPort origin, PortPairSchedule portPairScheduleClone) {
         portPairScheduleClone.setLoadPortType(origin.getPortType());
         portPairScheduleClone.setLoadPortUnLocCode(origin.getUnLocCode());
         portPairScheduleClone.setLoadPortLocationId(origin.getLocationId());
@@ -177,7 +177,7 @@ public class PortPairGenerator {
         portPairScheduleClone.setLoadPortActualArrivalIndicator(origin.getActualArrivalIndicator());
     }
 
-    private void setDestinationPortPairScheduleValues(Port destination, PortPairSchedule portPairScheduleClone) {
+    private void setDestinationPortPairScheduleValues(CanonicalPort destination, PortPairSchedule portPairScheduleClone) {
         portPairScheduleClone.setDestinationPortType(destination.getPortType());
         portPairScheduleClone.setDestinationPortUnLocCode(destination.getUnLocCode());
         portPairScheduleClone.setDestinationPortLocationId(destination.getLocationId());
@@ -189,8 +189,8 @@ public class PortPairGenerator {
     }
 
     private void getCanonicalPortsByType(CanonicalSchedule schedule,
-                                         List<Port> loadPorts,
-                                         List<Port> destinationPorts) {
+                                         List<CanonicalPort> loadPorts,
+                                         List<CanonicalPort> destinationPorts) {
         if (schedule == null || loadPorts == null || destinationPorts == null) {
             return;
         }

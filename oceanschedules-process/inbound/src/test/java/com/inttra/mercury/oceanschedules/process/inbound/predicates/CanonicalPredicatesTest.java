@@ -1,9 +1,9 @@
 package com.inttra.mercury.oceanschedules.process.inbound.predicates;
 
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
+import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalPort;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
-import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
-import com.inttra.mercury.oceanschedules.process.inbound.util.ActionType;
+import com.inttra.mercury.oceanschedules.process.inbound.util.CanonicalActionType;
 import com.inttra.mercury.oceanschedules.process.inbound.util.CanonicalPortType;
 import mockit.Mocked;
 import mockit.integration.junit4.JMockit;
@@ -24,7 +24,7 @@ import static org.junit.Assert.assertTrue;
 public class CanonicalPredicatesTest {
 
     private static final LocalDateTime localDateTime = LocalDateTime.of(2018,1, 1, 1, 1, 1);
-    private static final String actionType = ActionType.ORIGINAL.getAttribute();
+    private static final String actionType = CanonicalActionType.ORIGINAL.getAttribute();
     private static final String scac = "SCAC";
     private static final Integer networkParticipantId = 1;
     private static final Integer carrierId = 1;
@@ -54,15 +54,15 @@ public class CanonicalPredicatesTest {
         canonicalSchedule.setCarrierId(carrierId);
         canonicalSchedule.setConveyanceReferenceNumber(conveyanceReferenceNumber);
         canonicalSchedule.setVoyageNumber(voyageNumber);
-        List<Port> ports = new ArrayList<>();
-        Port port = new Port();
+        List<CanonicalPort> ports = new ArrayList<>();
+        CanonicalPort port = new CanonicalPort();
         port.setPortType(portOfLoad);
         port.setUnLocCode(portOfLoadUnLoc);
         port.setDepartureDate(portOfLoadDepartureDate);
         port.setActualDepartureIndicator(portOfLoadDepartureDateActual);
         ports.add(port);
 
-        port = new Port();
+        port = new CanonicalPort();
         port.setPortType(portOfDischarge);
         port.setUnLocCode(portOfDischargeUnLoc);
         port.setArrivalDate(portOfDischargeArrivalDate);

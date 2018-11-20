@@ -3,8 +3,8 @@ package com.inttra.mercury.oceanschedules.process.inbound.mappers;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
+import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalPort;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
-import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
 import com.inttra.mercury.oceanschedules.process.inbound.resolver.CanonicalScheduleResolver;
 import com.inttra.mercury.oceanschedules.process.inbound.util.MessageType;
 import lombok.extern.slf4j.Slf4j;
@@ -33,7 +33,7 @@ public class InboundScheduleGenerator {
     private final EdifactMapper edifactMapper;
     private final AnsiMapper ansiMapper;
     private final Predicate<CanonicalSchedule> canonicalSchedulePredicate;
-    private final Predicate<Port> portPredicate;
+    private final Predicate<CanonicalPort> portPredicate;
     private final InformationLogger informationLogger;
     private final static String EDIFACT_FILE = "Processing Edifact file";
     private final static String ANSI_FILE = "Processing Ansi file";

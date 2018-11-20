@@ -2,9 +2,9 @@ package com.inttra.mercury.oceanschedules.process.inbound.predicates;
 
 import com.google.common.base.Strings;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
+import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalPort;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
-import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
-import com.inttra.mercury.oceanschedules.process.inbound.util.ActionType;
+import com.inttra.mercury.oceanschedules.process.inbound.util.CanonicalActionType;
 import com.inttra.mercury.oceanschedules.process.inbound.util.CanonicalPortType;
 
 import java.util.ArrayList;
@@ -143,11 +143,11 @@ public class CanonicalPredicates {
     }
 
     private static Boolean isOriginDestinationPort(CanonicalSchedule canonicalSchedule) {
-        List<Port> ports = canonicalSchedule.getPorts();
+        List<CanonicalPort> ports = canonicalSchedule.getPorts();
         boolean departurePortFlag = false;
         boolean arrivalPortFlag = false;
         if (ports != null) {
-            for (Port port : ports) {
+            for (CanonicalPort port : ports) {
                 if (port.getPortType() != null) {
                     if (CanonicalPortType.PLACE_OF_DELIVERY.getAttribute().equalsIgnoreCase(port.getPortType()) ||
                             (CanonicalPortType.PORT_OF_DISCHARGE.getAttribute().equalsIgnoreCase(port.getPortType()))) {
@@ -167,9 +167,9 @@ public class CanonicalPredicates {
     }
 
     private static Boolean testActionValid(CanonicalSchedule canonicalSchedule) {
-        return ActionType.CANCELLATION.getAttribute().equalsIgnoreCase(canonicalSchedule.getActionType()) ||
-                ActionType.REPLACE.getAttribute().equalsIgnoreCase(canonicalSchedule.getActionType()) ||
-                ActionType.ORIGINAL.getAttribute().equalsIgnoreCase(canonicalSchedule.getActionType()) ||
-                ActionType.REISSUE.getAttribute().equalsIgnoreCase(canonicalSchedule.getActionType());
+        return CanonicalActionType.CANCELLATION.getAttribute().equalsIgnoreCase(canonicalSchedule.getActionType()) ||
+                CanonicalActionType.REPLACE.getAttribute().equalsIgnoreCase(canonicalSchedule.getActionType()) ||
+                CanonicalActionType.ORIGINAL.getAttribute().equalsIgnoreCase(canonicalSchedule.getActionType()) ||
+                CanonicalActionType.REISSUE.getAttribute().equalsIgnoreCase(canonicalSchedule.getActionType());
     }
 }

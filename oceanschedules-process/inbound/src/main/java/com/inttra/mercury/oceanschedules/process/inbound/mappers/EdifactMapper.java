@@ -6,8 +6,8 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
+import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalPort;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
-import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
 import com.inttra.mercury.oceanschedules.process.inbound.models.edifact.EdifactPort;
 import com.inttra.mercury.oceanschedules.process.inbound.models.edifact.EdifactSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.edifact.EdifactScheduleWrapper;
@@ -97,7 +97,7 @@ public class EdifactMapper implements InboundToCanonicalScheduleMapper {
         canonicalSchedule.setLloydsNumber(edifactSchedule.getLloydsNumber());
         canonicalSchedule.setVesselName(edifactSchedule.getVesselName());
         if (edifactSchedule.getPorts() != null) {
-            List<Port> ports = new ArrayList<>();
+            List<CanonicalPort> ports = new ArrayList<>();
             Iterator<EdifactPort> portIterator = edifactSchedule.getPorts().iterator();
             while (portIterator.hasNext()) {
                 EdifactPort edifactPort = portIterator.next();
@@ -107,7 +107,7 @@ public class EdifactMapper implements InboundToCanonicalScheduleMapper {
                     portIterator.remove();
                     continue;
                 }
-                Port port = new Port();
+                CanonicalPort port = new CanonicalPort();
                 port.setUnLocCode(edifactPort.getUnLocCode());
                 port.setName(edifactPort.getName());
                 ports.add(port);

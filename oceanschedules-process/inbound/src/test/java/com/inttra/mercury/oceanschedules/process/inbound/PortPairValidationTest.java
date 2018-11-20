@@ -5,8 +5,8 @@ import com.inttra.mercury.oceanschedules.process.common.model.PortPairSchedule;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.inbound.config.OceanSchedulesInboundProcessorConfiguration;
 import com.inttra.mercury.oceanschedules.process.inbound.mappers.EdifactMapper;
+import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalPort;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
-import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
 import com.inttra.mercury.oceanschedules.process.inbound.resolver.EdifactCanonicalScheduleResolver;
 import com.inttra.mercury.oceanschedules.process.inbound.tasks.SaveDeletedScheduleUtil;
 import com.inttra.mercury.oceanschedules.process.inbound.tasks.PortPairGenerator;
@@ -51,9 +51,9 @@ public class PortPairValidationTest {
         for (CanonicalSchedule canonicalSchedule : canonicalScheduleList) {
             canonicalSchedule.setCarrierId(1);
             canonicalSchedule.setNetworkParticipantId(1);
-            List<Port> ports = canonicalSchedule.getPorts();
+            List<CanonicalPort> ports = canonicalSchedule.getPorts();
             int count = 0;
-            for (Port port : ports) {
+            for (CanonicalPort port : ports) {
                 port.setLocationId(count++);
             }
         }

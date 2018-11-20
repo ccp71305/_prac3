@@ -4,8 +4,8 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
+import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalPort;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
-import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
 import com.inttra.mercury.oceanschedules.process.inbound.models.edifact.EdifactDate;
 import com.inttra.mercury.oceanschedules.process.inbound.models.edifact.EdifactPort;
 import com.inttra.mercury.oceanschedules.process.inbound.models.edifact.EdifactSchedule;
@@ -96,7 +96,7 @@ public class EdifactCanonicalScheduleResolver {
         return (edifactSchedule, canonicalSchedule) -> {
             if (edifactSchedule.getPorts() != null) {
                 List<EdifactPort> edifactPorts = edifactSchedule.getPorts();
-                List<Port> canonicalPorts = canonicalSchedule.getPorts();
+                List<CanonicalPort> canonicalPorts = canonicalSchedule.getPorts();
                 for (int i = 0; i < edifactPorts.size(); i++) {
                     resolvePorts().accept(edifactPorts.get(i), canonicalPorts.get(i));
                 }
@@ -104,14 +104,14 @@ public class EdifactCanonicalScheduleResolver {
         };
     }
 
-    private BiConsumer<EdifactPort, Port> resolvePorts() {
+    private BiConsumer<EdifactPort, CanonicalPort> resolvePorts() {
         return (edifactPort, canonicalPort) -> {
             setPortType(edifactPort, canonicalPort);
             setPortDates(edifactPort, canonicalPort);
         };
     }
 
-    private void setPortType(EdifactPort edifactPort, Port canonicalPort) {
+    private void setPortType(EdifactPort edifactPort, CanonicalPort canonicalPort) {
         if ((EdifactPortType.PLACE_OF_RECEIPT.getAttribute().equalsIgnoreCase(edifactPort.getPortType()))) {
             canonicalPort.setPortType(CanonicalPortType.PLACE_OF_RECEIPT.getAttribute());
         } else if ((EdifactPortType.PORT_OF_LOADING.getAttribute().equalsIgnoreCase(edifactPort.getPortType()))) {
@@ -125,7 +125,7 @@ public class EdifactCanonicalScheduleResolver {
         }
     }
 
-    private void setPortDates(EdifactPort edifactPort, Port canonicalPort) {
+    private void setPortDates(EdifactPort edifactPort, CanonicalPort canonicalPort) {
         if (edifactPort.getDates() != null) {
             List<EdifactDate> dates = edifactPort.getDates();
             if (dates.size() > 2) {
@@ -180,13 +180,13 @@ public class EdifactCanonicalScheduleResolver {
     private BiConsumer<EdifactSchedule, CanonicalSchedule> resolveActionType() {
         return (edifactSchedule, canonicalSchedule) -> {
             if (EdifactActionType.CANCELLATION.getAttribute().equalsIgnoreCase(edifactSchedule.getActionType())) {
-                canonicalSchedule.setActionType(ActionType.CANCELLATION.getAttribute());
+                canonicalSchedule.setActionType(CanonicalActionType.CANCELLATION.getAttribute());
             } else if (EdifactActionType.REPLACE.getAttribute().equalsIgnoreCase(edifactSchedule.getActionType())) {
-                canonicalSchedule.setActionType(ActionType.REPLACE.getAttribute());
+                canonicalSchedule.setActionType(CanonicalActionType.REPLACE.getAttribute());
             } else if (EdifactActionType.ORIGINAL.getAttribute().equalsIgnoreCase(edifactSchedule.getActionType())) {
-                canonicalSchedule.setActionType(ActionType.ORIGINAL.getAttribute());
+                canonicalSchedule.setActionType(CanonicalActionType.ORIGINAL.getAttribute());
             } else if (EdifactActionType.REISSUE.getAttribute().equalsIgnoreCase(edifactSchedule.getActionType())) {
-                canonicalSchedule.setActionType(ActionType.REISSUE.getAttribute());
+                canonicalSchedule.setActionType(CanonicalActionType.REISSUE.getAttribute());
             } else {
                 informationLogger.addWarnLog(String.format(INVALID_ACTION_TYPE, edifactSchedule.getActionType()));
             }

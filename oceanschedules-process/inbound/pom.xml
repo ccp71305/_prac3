@@ -326,7 +326,7 @@
                                     <excludes>
                                         <exclude>com.inttra.mercury.oceanschedules.process.common.model.PortPairSchedule.equals(java.lang.Object)</exclude>
                                         <exclude>com.inttra.mercury.oceanschedules.process.common.model.PortPairSchedule.hashCode()</exclude>
-                                        <exclude>com.inttra.mercury.oceanschedules.process.inbound.models.Port.equals(java.lang.Object)</exclude>
+                                        <exclude>com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalPort.equals(java.lang.Object)</exclude>
                                     </excludes>
                                     <limits>
                                         <limit>

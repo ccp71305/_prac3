@@ -6,8 +6,8 @@ import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.Inf
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.inbound.config.OceanSchedulesInboundProcessorConfiguration;
 import com.inttra.mercury.oceanschedules.process.inbound.mappers.EdifactMapper;
+import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalPort;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
-import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
 import com.inttra.mercury.oceanschedules.process.common.model.PortPairSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.resolver.EdifactCanonicalScheduleResolver;
 import com.inttra.mercury.oceanschedules.process.inbound.tasks.SaveDeletedScheduleUtil;
@@ -22,7 +22,6 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
-import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
@@ -60,9 +59,9 @@ public class PortPairGeneratorTest {
         for (CanonicalSchedule canonicalSchedule : canonicalScheduleList) {
             canonicalSchedule.setCarrierId(1);
             canonicalSchedule.setNetworkParticipantId(1);
-            List<Port> ports = canonicalSchedule.getPorts();
+            List<CanonicalPort> ports = canonicalSchedule.getPorts();
             int count = 0;
-            for (Port port : ports) {
+            for (CanonicalPort port : ports) {
                 port.setLocationId(count++);
             }
         }
@@ -793,8 +792,8 @@ public class PortPairGeneratorTest {
         List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
         CanonicalSchedule schedule = canonicalScheduleList.get(0);
-        List<Port> loadPorts = new ArrayList<>();
-        List<Port> destinationPorts  = new ArrayList<>();
+        List<CanonicalPort> loadPorts = new ArrayList<>();
+        List<CanonicalPort> destinationPorts  = new ArrayList<>();
         schedule.getPorts().forEach( port -> {
             String portType = port.getPortType();
             if (CanonicalPortType.PLACE_OF_RECEIPT.getAttribute().equalsIgnoreCase(portType) ||
@@ -921,8 +920,8 @@ public class PortPairGeneratorTest {
         List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
         CanonicalSchedule schedule = canonicalScheduleList.get(0);
-        List<Port> loadPorts = new ArrayList<>();
-        List<Port> destinationPorts  = new ArrayList<>();
+        List<CanonicalPort> loadPorts = new ArrayList<>();
+        List<CanonicalPort> destinationPorts  = new ArrayList<>();
         Deencapsulation.invoke(
                 portPairGenerator,
                 "getCanonicalPortsByType",

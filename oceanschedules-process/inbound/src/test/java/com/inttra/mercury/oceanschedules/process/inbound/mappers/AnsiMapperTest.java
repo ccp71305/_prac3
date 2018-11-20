@@ -4,7 +4,7 @@ import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.Inf
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.ansi.AnsiSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.tasks.SaveDeletedScheduleUtil;
-import com.inttra.mercury.oceanschedules.process.inbound.util.ActionType;
+import com.inttra.mercury.oceanschedules.process.inbound.util.CanonicalActionType;
 import com.inttra.mercury.oceanschedules.process.inbound.util.DateResolver;
 import java.io.IOException;
 import java.time.LocalDateTime;
@@ -452,7 +452,7 @@ public class AnsiMapperTest {
 
         assertNotNull(canonicalSchedules);
         assertEquals(canonicalSchedules.size(), 1);
-        assertEquals(canonicalSchedules.get(0).getActionType(), ActionType.ORIGINAL.getAttribute());
+        assertEquals(canonicalSchedules.get(0).getActionType(), CanonicalActionType.ORIGINAL.getAttribute());
         assertEquals(canonicalSchedules.get(0).getAlternateVoyageNumber(), ansiSchedules.get(0).getAlternateVoyageNumber());
         assertEquals(canonicalSchedules.get(0).getConveyanceReferenceNumber(), ansiSchedules.get(0).getConveyanceReferenceNumber());
         assertEquals(canonicalSchedules.get(0).getLloydsNumber(), ansiSchedules.get(0).getLloydsNumber());
@@ -649,7 +649,7 @@ public class AnsiMapperTest {
 
         assertNotNull(canonicalSchedules);
         assertEquals(canonicalSchedules.size(), 1);
-        assertEquals(canonicalSchedules.get(0).getActionType(), ActionType.ORIGINAL.getAttribute());
+        assertEquals(canonicalSchedules.get(0).getActionType(), CanonicalActionType.ORIGINAL.getAttribute());
         assertEquals(canonicalSchedules.get(0).getAlternateVoyageNumber(), ansiSchedules.get(0).getAlternateVoyageNumber());
         assertEquals(canonicalSchedules.get(0).getConveyanceReferenceNumber(), ansiSchedules.get(0).getConveyanceReferenceNumber());
         assertEquals(canonicalSchedules.get(0).getLloydsNumber(), ansiSchedules.get(0).getLloydsNumber());
