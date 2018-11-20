@@ -986,7 +986,7 @@
             {{~#if undgNumber }}
                 UN Number:  {{ undgNumber }}<br/>
             {{~/if~}}
-            {{~#xif 'or' imoCode1 imoCode2}}
+            {{~#xif 'or' code imoCode1 imoCode2}}
                 IMO Code:  {{joinMultiString ', ' code imoCode1 imoCode2}}<br/>
             {{~/xif~}}
             {{~#if netNetWeight.weightValue }}
