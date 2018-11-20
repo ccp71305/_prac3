@@ -9,7 +9,6 @@ import com.inttra.mercury.oceanschedules.process.inbound.config.OceanSchedulesIn
 import com.inttra.mercury.oceanschedules.process.inbound.mappers.EdifactMapper;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalPort;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
-import com.inttra.mercury.oceanschedules.process.inbound.resolver.EdifactCanonicalScheduleResolver;
 import com.inttra.mercury.oceanschedules.process.inbound.tasks.SaveDeletedScheduleUtil;
 import com.inttra.mercury.oceanschedules.process.inbound.tasks.PortPairGenerator;
 import java.util.List;

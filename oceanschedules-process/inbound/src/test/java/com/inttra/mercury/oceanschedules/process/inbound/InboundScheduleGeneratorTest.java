@@ -14,7 +14,6 @@ import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalPort;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.edifact.EdifactSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.edifact.EdifactScheduleWrapper;
-import com.inttra.mercury.oceanschedules.process.inbound.resolver.EdifactCanonicalScheduleResolver;
 import com.inttra.mercury.oceanschedules.process.inbound.tasks.SaveDeletedScheduleUtil;
 import com.inttra.mercury.oceanschedules.process.inbound.util.DateResolver;
 import mockit.Expectations;
@@ -31,11 +30,6 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.Predicate;
-
-import static com.inttra.mercury.oceanschedules.process.inbound.predicates.CanonicalPredicates.buildCanonicalScheduleValidator;
-import static com.inttra.mercury.oceanschedules.process.inbound.predicates.FilterSchedules.filterCanonicalSchedules;
-import static com.inttra.mercury.oceanschedules.process.inbound.predicates.PortPredicates.buildPortValidator;
 
 @RunWith(JMockit.class)
 public class InboundScheduleGeneratorTest {
@@ -45,9 +39,6 @@ public class InboundScheduleGeneratorTest {
             .configure(DeserializationFeature.ACCEPT_EMPTY_STRING_AS_NULL_OBJECT, true);
 
     private EdifactMapper edifactMapper;
-
-    private Predicate<CanonicalSchedule> canonicalSchedulePredicate;
-    private Predicate<CanonicalPort> portPredicate;
 
     @Mocked
     private NetworkParticipantServiceImpl networkParticipantServiceImpl;
@@ -75,12 +66,7 @@ public class InboundScheduleGeneratorTest {
     public void setUp() {
 
         edifactMapper = new EdifactMapper(networkParticipantServiceImpl, geographyService);
-        canonicalSchedulePredicate = buildCanonicalScheduleValidator(informationLogger);
-        portPredicate = buildPortValidator(informationLogger);
 
-    }
-
-    private void addLookups() {
         networkParticipant = new NetworkParticipant();
         networkParticipant.setId(1);
         List<Identifier> identifiers = new ArrayList<>();
@@ -95,6 +81,9 @@ public class InboundScheduleGeneratorTest {
         geography.setLocationId(validGeographyId);
         geographyOptional = Optional.of(geography);
 
+    }
+
+    private void addExpectations() {
         new Expectations() {{
             networkParticipantServiceImpl.getByScacCode(anyString);
             result = networkParticipantOptional;
@@ -102,7 +91,6 @@ public class InboundScheduleGeneratorTest {
             geographyService.getByLocationCode(anyString);
             result = geographyOptional;
         }};
-
     }
 
     public List<CanonicalSchedule> setCanonicalScheduleId(List<CanonicalSchedule> canonicalScheduleList) {
@@ -220,14 +208,16 @@ public class InboundScheduleGeneratorTest {
                 "\"dateType\": \"132\",\n" +
                 "\"dateValue\": \"20180207000000\"\n" +
                 "}]\n" +
-                "}]\n" +
+                "}],\n" +
+                "\"nadCodeQualifier\": \"CA\",\n" +
+                "\"nadIdentificationCode\": \"160\",\n" +
+                "\"nadResponsibleAgencyCode\": \"87\",\n" +
+                "\"lloydsResponsibleAgencyCode\": \"11\"\n" +
                 "}]\n" +
                 "}";
-
+        addExpectations();
         List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "id");
-        canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
-        canonicalScheduleList = filterCanonicalSchedules(canonicalScheduleList, canonicalSchedulePredicate, portPredicate);
-        Assert.assertEquals("Expected Schedule Object to be Empty", 0, canonicalScheduleList.size());
+        Assert.assertEquals("Expected 1 error ", 1, canonicalScheduleList.get(0).getErrors().size());
     }
 
     @Test
@@ -270,13 +260,17 @@ public class InboundScheduleGeneratorTest {
                 "\"dateType\": \"132\",\n" +
                 "\"dateValue\": \"20180207000000\"\n" +
                 "}]\n" +
-                "}]\n" +
+                "}],\n" +
+                "\"nadCodeQualifier\": \"CA\",\n" +
+                "\"nadIdentificationCode\": \"160\",\n" +
+                "\"nadResponsibleAgencyCode\": \"87\",\n" +
+                "\"lloydsResponsibleAgencyCode\": \"11\"\n" +
                 "}]\n" +
                 "}";
+        addExpectations();
         List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "id");
-        canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
-        canonicalScheduleList = filterCanonicalSchedules(canonicalScheduleList, canonicalSchedulePredicate, portPredicate);
-        Assert.assertEquals("Expected Schedule Object to be Empty", 0, canonicalScheduleList.size());
+        Assert.assertEquals("Expected 1 error ", 1, canonicalScheduleList.get(0).getErrors().size());
+
     }
 
     @Test
@@ -285,7 +279,7 @@ public class InboundScheduleGeneratorTest {
         String responseString = "{\n" +
                 "\"schedules\": [{\n" +
                 "\"interchangeTimestamp\": \"1801040255\",\n" +
-                "\"actionType\": \"18\",\n" +
+                "\"actionType\": \"5\",\n" +
                 "\"documentDate\": {\n" +
                 "\"dateFormatId\": \"203\",\n" +
                 "\"dateType\": \"137\",\n" +
@@ -319,13 +313,19 @@ public class InboundScheduleGeneratorTest {
                 "\"dateType\": \"132\",\n" +
                 "\"dateValue\": \"20180207000000\"\n" +
                 "}]\n" +
-                "}]\n" +
+                "}],\n" +
+                "\"nadCodeQualifier\": \"CA\",\n" +
+                "\"nadIdentificationCode\": \"160\",\n" +
+                "\"nadResponsibleAgencyCode\": \"87\",\n" +
+                "\"lloydsResponsibleAgencyCode\": \"11\"\n" +
                 "}]\n" +
                 "}";
+        new Expectations() {{
+            geographyService.getByLocationCode(anyString);
+            result = geographyOptional;
+        }};
         List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "id");
-        canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
-        canonicalScheduleList = filterCanonicalSchedules(canonicalScheduleList, canonicalSchedulePredicate, portPredicate);
-        Assert.assertEquals("Expected Schedule Object to be Empty", 0, canonicalScheduleList.size());
+        Assert.assertEquals("Expected 1 error ", 1, canonicalScheduleList.get(0).getErrors().size());
     }
 
     @Test
@@ -368,13 +368,16 @@ public class InboundScheduleGeneratorTest {
                 "\"dateType\": \"132\",\n" +
                 "\"dateValue\": \"20180207000000\"\n" +
                 "}]\n" +
-                "}]\n" +
+                "}],\n" +
+                "\"nadCodeQualifier\": \"CA\",\n" +
+                "\"nadIdentificationCode\": \"160\",\n" +
+                "\"nadResponsibleAgencyCode\": \"87\",\n" +
+                "\"lloydsResponsibleAgencyCode\": \"11\"\n" +
                 "}]\n" +
                 "}";
+        addExpectations();
         List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "id");
-        canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
-        canonicalScheduleList = filterCanonicalSchedules(canonicalScheduleList, canonicalSchedulePredicate, portPredicate);
-        Assert.assertEquals("Expected Schedule Object to be Empty", 0, canonicalScheduleList.size());
+        Assert.assertEquals("Expected 1 error ", 1, canonicalScheduleList.get(0).getErrors().size());
     }
 
     @Test
@@ -417,13 +420,16 @@ public class InboundScheduleGeneratorTest {
                 "\"dateType\": \"132\",\n" +
                 "\"dateValue\": \"20180207000000\"\n" +
                 "}]\n" +
-                "}]\n" +
+                "}],\n" +
+                "\"nadCodeQualifier\": \"CA\",\n" +
+                "\"nadIdentificationCode\": \"160\",\n" +
+                "\"nadResponsibleAgencyCode\": \"87\",\n" +
+                "\"lloydsResponsibleAgencyCode\": \"11\"\n" +
                 "}]\n" +
                 "}";
+        addExpectations();
         List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "id");
-        canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
-        canonicalScheduleList = filterCanonicalSchedules(canonicalScheduleList, canonicalSchedulePredicate, portPredicate);
-        Assert.assertEquals("Expected Schedule Object to be Empty", 0, canonicalScheduleList.size());
+        Assert.assertEquals("Expected 1 error ", 1, canonicalScheduleList.get(0).getErrors().size());
     }
 
     @Test
@@ -466,13 +472,16 @@ public class InboundScheduleGeneratorTest {
                 "\"dateType\": \"132\",\n" +
                 "\"dateValue\": \"20180207000000\"\n" +
                 "}]\n" +
-                "}]\n" +
+                "}],\n" +
+                "\"nadCodeQualifier\": \"CA\",\n" +
+                "\"nadIdentificationCode\": \"160\",\n" +
+                "\"nadResponsibleAgencyCode\": \"87\",\n" +
+                "\"lloydsResponsibleAgencyCode\": \"11\"\n" +
                 "}]\n" +
                 "}";
+        addExpectations();
         List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "id");
-        canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
-        canonicalScheduleList = filterCanonicalSchedules(canonicalScheduleList, canonicalSchedulePredicate, portPredicate);
-        Assert.assertEquals("Expected Schedule Object to be Empty", 0, canonicalScheduleList.size());
+        Assert.assertEquals("Expected 2 error ", 2, canonicalScheduleList.get(0).getErrors().size());
     }
 
     @Test
@@ -584,7 +593,7 @@ public class InboundScheduleGeneratorTest {
                 "\"lloydsResponsibleAgencyCode\": \"11\"\n" +
                 "}]\n" +
                 "}";
-        addLookups();
+        addExpectations();
         List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "id");
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
         Assert.assertEquals("Expected 1 port error", 1, canonicalScheduleList.get(0).getErrors().size());
@@ -646,7 +655,7 @@ public class InboundScheduleGeneratorTest {
                 "\"lloydsResponsibleAgencyCode\": \"11\"\n" +
                 "}]\n" +
                 "}";
-        addLookups();
+        addExpectations();
         List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "id");
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
         Assert.assertEquals("Expected 1 error - no departure date", 1, canonicalScheduleList.get(0).getErrors().size());
@@ -708,7 +717,7 @@ public class InboundScheduleGeneratorTest {
                 "\"lloydsResponsibleAgencyCode\": \"11\"\n" +
                 "}]\n" +
                 "}";
-        addLookups();
+        addExpectations();
         List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "id");
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
         Assert.assertEquals("Expected 1 error - no departure date", 1, canonicalScheduleList.get(0).getErrors().size());

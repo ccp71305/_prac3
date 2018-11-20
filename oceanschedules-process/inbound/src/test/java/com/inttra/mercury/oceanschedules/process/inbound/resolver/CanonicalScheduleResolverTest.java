@@ -82,7 +82,6 @@ public class CanonicalScheduleResolverTest {
     private InformationLogger informationLogger;
 
     private EdifactMapper edifactMapper;
-    private CanonicalScheduleResolver canonicalScheduleResolver;
 
     private Optional<NetworkParticipant> networkParticipantOptional;
     private NetworkParticipant networkParticipant;
@@ -97,7 +96,6 @@ public class CanonicalScheduleResolverTest {
     @Before
     public void setUp() throws IOException {
         edifactMapper = new EdifactMapper(networkParticipantServiceImpl, geographyService);
-        canonicalScheduleResolver = new CanonicalScheduleResolver(networkParticipantServiceImpl, geographyService);
 
         networkParticipant = new NetworkParticipant();
         networkParticipant.setId(1);
@@ -126,7 +124,6 @@ public class CanonicalScheduleResolverTest {
     @Test
     public void resolveCanonicalScheduleSuccess()  throws IOException {
         List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "ID");
-        canonicalScheduleList.forEach(canonicalScheduleResolver.resolveCanonicalSchedule());
         Assert.assertEquals(validCarrierId, canonicalScheduleList.get(0).getCarrierId());
         Assert.assertEquals(validGeographyId, canonicalScheduleList.get(0).getPorts().get(0).getLocationId());
     }
@@ -142,7 +139,6 @@ public class CanonicalScheduleResolverTest {
             result = geographyOptional;
         }};
         List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "ID");
-        canonicalScheduleList.forEach(canonicalScheduleResolver.resolveCanonicalSchedule());
         Assert.assertNull(canonicalScheduleList.get(0).getCarrierId());
 
     }
@@ -157,7 +153,6 @@ public class CanonicalScheduleResolverTest {
             result = Optional.empty();
         }};
         List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "ID");
-        canonicalScheduleList.forEach(canonicalScheduleResolver.resolveCanonicalSchedule());
         Assert.assertNull(canonicalScheduleList.get(0).getPorts().get(0).getLocationId());
 
     }
