@@ -3,7 +3,7 @@ package com.inttra.mercury.oceanschedules.process.inbound.predicates;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalPort;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
-import com.inttra.mercury.oceanschedules.process.inbound.util.ActionType;
+import com.inttra.mercury.oceanschedules.process.inbound.util.CanonicalActionType;
 import com.inttra.mercury.oceanschedules.process.inbound.util.CanonicalPortType;
 import mockit.Mocked;
 import mockit.integration.junit4.JMockit;
@@ -24,7 +24,7 @@ import static org.junit.Assert.assertTrue;
 public class CanonicalPredicatesTest {
 
     private static final LocalDateTime localDateTime = LocalDateTime.of(2018,1, 1, 1, 1, 1);
-    private static final String actionType = ActionType.ORIGINAL.getAttribute();
+    private static final String actionType = CanonicalActionType.ORIGINAL.getAttribute();
     private static final String scac = "SCAC";
     private static final Integer networkParticipantId = 1;
     private static final Integer carrierId = 1;

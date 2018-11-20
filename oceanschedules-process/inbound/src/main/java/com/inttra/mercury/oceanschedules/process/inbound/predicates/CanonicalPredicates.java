@@ -4,7 +4,7 @@ import com.google.common.base.Strings;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalPort;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
-import com.inttra.mercury.oceanschedules.process.inbound.util.ActionType;
+import com.inttra.mercury.oceanschedules.process.inbound.util.CanonicalActionType;
 import com.inttra.mercury.oceanschedules.process.inbound.util.CanonicalPortType;
 
 import java.util.ArrayList;
@@ -167,9 +167,9 @@ public class CanonicalPredicates {
     }
 
     private static Boolean testActionValid(CanonicalSchedule canonicalSchedule) {
-        return ActionType.CANCELLATION.getAttribute().equalsIgnoreCase(canonicalSchedule.getActionType()) ||
-                ActionType.REPLACE.getAttribute().equalsIgnoreCase(canonicalSchedule.getActionType()) ||
-                ActionType.ORIGINAL.getAttribute().equalsIgnoreCase(canonicalSchedule.getActionType()) ||
-                ActionType.REISSUE.getAttribute().equalsIgnoreCase(canonicalSchedule.getActionType());
+        return CanonicalActionType.CANCELLATION.getAttribute().equalsIgnoreCase(canonicalSchedule.getActionType()) ||
+                CanonicalActionType.REPLACE.getAttribute().equalsIgnoreCase(canonicalSchedule.getActionType()) ||
+                CanonicalActionType.ORIGINAL.getAttribute().equalsIgnoreCase(canonicalSchedule.getActionType()) ||
+                CanonicalActionType.REISSUE.getAttribute().equalsIgnoreCase(canonicalSchedule.getActionType());
     }
 }

@@ -12,7 +12,7 @@ import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.inbound.config.OceanSchedulesInboundProcessorConfiguration;
 import com.inttra.mercury.oceanschedules.process.inbound.models.ansi.AnsiSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.edifact.EdifactSchedule;
-import com.inttra.mercury.oceanschedules.process.inbound.util.ActionType;
+import com.inttra.mercury.oceanschedules.process.inbound.util.CanonicalActionType;
 import com.inttra.mercury.oceanschedules.process.inbound.util.DateResolver;
 import lombok.extern.slf4j.Slf4j;
 
@@ -70,7 +70,7 @@ public class SaveDeletedScheduleUtil {
             PortPairSchedule portPairSchedule = new PortPairSchedule();
             portPairSchedule.setScacCode(scacCode);
             portPairSchedule.setConveyanceReferenceNumber(conveyanceReferenceNumber);
-            portPairSchedule.setActionType(ActionType.CANCELLATION.getAttribute());
+            portPairSchedule.setActionType(CanonicalActionType.CANCELLATION.getAttribute());
             portPairSchedule.setInterchangeTimestamp(convertedDatetime);
             portPairSchedules.add(portPairSchedule);
         } else {

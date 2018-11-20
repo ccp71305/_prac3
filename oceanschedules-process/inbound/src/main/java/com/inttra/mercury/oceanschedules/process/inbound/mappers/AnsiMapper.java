@@ -12,7 +12,7 @@ import com.inttra.mercury.oceanschedules.process.inbound.models.ansi.AnsiPort;
 import com.inttra.mercury.oceanschedules.process.inbound.models.ansi.AnsiSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.ansi.AnsiScheduleWrapper;
 import com.inttra.mercury.oceanschedules.process.inbound.tasks.SaveDeletedScheduleUtil;
-import com.inttra.mercury.oceanschedules.process.inbound.util.ActionType;
+import com.inttra.mercury.oceanschedules.process.inbound.util.CanonicalActionType;
 import com.inttra.mercury.oceanschedules.process.inbound.util.CanonicalPortType;
 import com.inttra.mercury.oceanschedules.process.inbound.util.ansi.AnsiActionType;
 import com.inttra.mercury.oceanschedules.process.inbound.util.ansi.AnsiDateTypeId;
@@ -205,13 +205,13 @@ public class AnsiMapper extends BaseScheduleMapper implements InboundToCanonical
 
     private String getActionType(String inboundActionType) {
         if (AnsiActionType.CANCELLATION.getAttribute().equalsIgnoreCase(inboundActionType)) {
-            return ActionType.CANCELLATION.getAttribute();
+            return CanonicalActionType.CANCELLATION.getAttribute();
         } else if (AnsiActionType.REPLACE.getAttribute().equalsIgnoreCase(inboundActionType)) {
-            return ActionType.REPLACE.getAttribute();
+            return CanonicalActionType.REPLACE.getAttribute();
         } else if (AnsiActionType.ORIGINAL.getAttribute().equalsIgnoreCase(inboundActionType)) {
-            return ActionType.ORIGINAL.getAttribute();
+            return CanonicalActionType.ORIGINAL.getAttribute();
         } else if (AnsiActionType.REISSUE.getAttribute().equalsIgnoreCase(inboundActionType)) {
-            return ActionType.REISSUE.getAttribute();
+            return CanonicalActionType.REISSUE.getAttribute();
         } else {
             informationLogger.addWarnLog(String.format(INVALID_ACTION_TYPE, inboundActionType));
             return null;

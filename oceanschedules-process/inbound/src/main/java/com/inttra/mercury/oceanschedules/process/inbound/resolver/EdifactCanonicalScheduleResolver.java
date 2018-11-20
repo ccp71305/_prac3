@@ -180,13 +180,13 @@ public class EdifactCanonicalScheduleResolver {
     private BiConsumer<EdifactSchedule, CanonicalSchedule> resolveActionType() {
         return (edifactSchedule, canonicalSchedule) -> {
             if (EdifactActionType.CANCELLATION.getAttribute().equalsIgnoreCase(edifactSchedule.getActionType())) {
-                canonicalSchedule.setActionType(ActionType.CANCELLATION.getAttribute());
+                canonicalSchedule.setActionType(CanonicalActionType.CANCELLATION.getAttribute());
             } else if (EdifactActionType.REPLACE.getAttribute().equalsIgnoreCase(edifactSchedule.getActionType())) {
-                canonicalSchedule.setActionType(ActionType.REPLACE.getAttribute());
+                canonicalSchedule.setActionType(CanonicalActionType.REPLACE.getAttribute());
             } else if (EdifactActionType.ORIGINAL.getAttribute().equalsIgnoreCase(edifactSchedule.getActionType())) {
-                canonicalSchedule.setActionType(ActionType.ORIGINAL.getAttribute());
+                canonicalSchedule.setActionType(CanonicalActionType.ORIGINAL.getAttribute());
             } else if (EdifactActionType.REISSUE.getAttribute().equalsIgnoreCase(edifactSchedule.getActionType())) {
-                canonicalSchedule.setActionType(ActionType.REISSUE.getAttribute());
+                canonicalSchedule.setActionType(CanonicalActionType.REISSUE.getAttribute());
             } else {
                 informationLogger.addWarnLog(String.format(INVALID_ACTION_TYPE, edifactSchedule.getActionType()));
             }
