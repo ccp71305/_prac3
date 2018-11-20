@@ -94,7 +94,7 @@ public interface PTUIUserMapper {
     @Update("UPDATE Network.LEGACY_USERS " +
             "SET FIRST_NAME=#{firstName}, SURNAME=#{surName}, MIDDLE_NAME=#{middleName}, " +
             "PRIMARY_PHONE=#{primaryPhone}, MOBILE_PHONE=#{mobilePhone}, FAX=#{fax}, PREFERRED_LANGUAGE=#{preferredLanguage}, " +
-            "ADMIN=#{legacyAdmin}, FORCE_MIGRATION = #{forceSecurityUpgrade} WHERE USER_ID=#{legacyUserId}")
+            "ADMIN=#{legacyAdmin}, FORCE_MIGRATION = #{forceSecurityUpgrade}, EMAIL_ADDRESS = #{emailAddress} WHERE USER_ID=#{legacyUserId}")
     void updateUser(User user);
 
     @Update("UPDATE Network.LEGACY_USERS " +
