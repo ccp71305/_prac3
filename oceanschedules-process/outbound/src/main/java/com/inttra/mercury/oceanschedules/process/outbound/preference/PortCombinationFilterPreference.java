@@ -40,7 +40,7 @@ public class PortCombinationFilterPreference implements ExportPreference<SparkPo
         String scac = schedulePortPair.getScacCode();
         String loadPortUnCode = schedulePortPair.getLoadPortUnLocCode();
         String destinationPortUnCode = schedulePortPair.getDestinationPortUnLocCode();
-        if (loadPortUnCode != null && destinationPortUnCode != null) {
+        if (loadPortUnCode != null && destinationPortUnCode != null && scac != null) {
             if (portCombinations.stream().anyMatch((portCombination) ->
                     scac.equalsIgnoreCase(portCombination.getScac()) &&
                     loadPortUnCode.equalsIgnoreCase(portCombination.getLoadPortUnloc()) &&

@@ -22,7 +22,7 @@ import java.util.stream.Collectors;
 @Slf4j
 public class DataFormatter {
 
-    private static final String PIPE_DELIMITER = "|";
+    private static final String PIPE_DELIMITER = "\\|";
     private static final String EXPORT_PREFERENCE_DATE_FORMAT = "yyyy-MM-dd";
     private static final String PORT_PAIR_DATE_TIME_FORMAT = "yyyy-MM-dd HH:mm:ss";
     private static final DateTimeFormatter EXPORT_PREFERENCE_DATE_TIME_FORMATTER = new DateTimeFormatterBuilder()
