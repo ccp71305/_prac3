@@ -29,5 +29,5 @@ public class CanonicalSchedule implements Serializable {
     private String voyageNumber;
     private String alternateVoyageNumber;
     private String serviceName;
-    private List<Port> ports;
+    private List<CanonicalPort> ports;
 }

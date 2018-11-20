@@ -2,8 +2,8 @@ package com.inttra.mercury.oceanschedules.process.inbound;
 
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.inbound.mappers.EdifactMapper;
+import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalPort;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
-import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
 import com.inttra.mercury.oceanschedules.process.inbound.resolver.EdifactCanonicalScheduleResolver;
 import com.inttra.mercury.oceanschedules.process.inbound.tasks.SaveDeletedScheduleUtil;
 import mockit.Mocked;
@@ -28,7 +28,7 @@ public class CanonicalScheduleEnricherTest {
     private EdifactMapper edifactMapper;
 
     private Predicate<CanonicalSchedule> canonicalSchedulePredicate;
-    private Predicate<Port> portPredicate;
+    private Predicate<CanonicalPort> portPredicate;
 
     @Mocked
     private InformationLogger informationLogger;
@@ -47,8 +47,8 @@ public class CanonicalScheduleEnricherTest {
         for (CanonicalSchedule canonicalSchedule : canonicalScheduleList) {
             canonicalSchedule.setCarrierId(1);
             canonicalSchedule.setNetworkParticipantId(1);
-            List<Port> ports = canonicalSchedule.getPorts();
-            for (Port port : ports) {
+            List<CanonicalPort> ports = canonicalSchedule.getPorts();
+            for (CanonicalPort port : ports) {
                 port.setLocationId(1);
             }
         }

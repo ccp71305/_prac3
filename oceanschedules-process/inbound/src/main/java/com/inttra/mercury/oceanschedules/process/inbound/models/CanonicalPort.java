@@ -7,11 +7,11 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * Holds a Port Object POJO
+ * Holds a CanonicalPort Object POJO
  */
 @Data
 @NoArgsConstructor
-public class Port implements Serializable{
+public class CanonicalPort implements Serializable{
     private String portType;
     private String unLocCode;
     private Integer locationId;

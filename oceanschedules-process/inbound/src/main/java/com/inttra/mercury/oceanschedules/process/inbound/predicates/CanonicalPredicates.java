@@ -2,8 +2,8 @@ package com.inttra.mercury.oceanschedules.process.inbound.predicates;
 
 import com.google.common.base.Strings;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
+import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalPort;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
-import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
 import com.inttra.mercury.oceanschedules.process.inbound.util.ActionType;
 import com.inttra.mercury.oceanschedules.process.inbound.util.CanonicalPortType;
 
@@ -143,11 +143,11 @@ public class CanonicalPredicates {
     }
 
     private static Boolean isOriginDestinationPort(CanonicalSchedule canonicalSchedule) {
-        List<Port> ports = canonicalSchedule.getPorts();
+        List<CanonicalPort> ports = canonicalSchedule.getPorts();
         boolean departurePortFlag = false;
         boolean arrivalPortFlag = false;
         if (ports != null) {
-            for (Port port : ports) {
+            for (CanonicalPort port : ports) {
                 if (port.getPortType() != null) {
                     if (CanonicalPortType.PLACE_OF_DELIVERY.getAttribute().equalsIgnoreCase(port.getPortType()) ||
                             (CanonicalPortType.PORT_OF_DISCHARGE.getAttribute().equalsIgnoreCase(port.getPortType()))) {

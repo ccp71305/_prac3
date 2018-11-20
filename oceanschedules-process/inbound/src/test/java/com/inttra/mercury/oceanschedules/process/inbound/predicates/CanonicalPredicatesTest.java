@@ -1,8 +1,8 @@
 package com.inttra.mercury.oceanschedules.process.inbound.predicates;
 
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
+import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalPort;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
-import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
 import com.inttra.mercury.oceanschedules.process.inbound.util.ActionType;
 import com.inttra.mercury.oceanschedules.process.inbound.util.CanonicalPortType;
 import mockit.Mocked;
@@ -54,15 +54,15 @@ public class CanonicalPredicatesTest {
         canonicalSchedule.setCarrierId(carrierId);
         canonicalSchedule.setConveyanceReferenceNumber(conveyanceReferenceNumber);
         canonicalSchedule.setVoyageNumber(voyageNumber);
-        List<Port> ports = new ArrayList<>();
-        Port port = new Port();
+        List<CanonicalPort> ports = new ArrayList<>();
+        CanonicalPort port = new CanonicalPort();
         port.setPortType(portOfLoad);
         port.setUnLocCode(portOfLoadUnLoc);
         port.setDepartureDate(portOfLoadDepartureDate);
         port.setActualDepartureIndicator(portOfLoadDepartureDateActual);
         ports.add(port);
 
-        port = new Port();
+        port = new CanonicalPort();
         port.setPortType(portOfDischarge);
         port.setUnLocCode(portOfDischargeUnLoc);
         port.setArrivalDate(portOfDischargeArrivalDate);

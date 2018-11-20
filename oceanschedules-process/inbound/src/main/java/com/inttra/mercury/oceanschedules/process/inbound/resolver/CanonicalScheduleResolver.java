@@ -8,8 +8,8 @@ import com.inttra.mercury.oceanschedules.process.common.networkservices.geograph
 import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.model.Identifier;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.model.NetworkParticipant;
+import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalPort;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
-import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;
@@ -65,13 +65,13 @@ public class CanonicalScheduleResolver {
     private Consumer<CanonicalSchedule> resolvePortsObject() {
         return (canonicalSchedule) -> {
             if (canonicalSchedule.getPorts() != null) {
-                List<Port> ports = canonicalSchedule.getPorts();
+                List<CanonicalPort> ports = canonicalSchedule.getPorts();
                 ports.forEach(resolveUnLocCodes());
             }
         };
     }
 
-    private Consumer<Port> resolveUnLocCodes() {
+    private Consumer<CanonicalPort> resolveUnLocCodes() {
         return (port) -> {
             if (!Strings.isNullOrEmpty(port.getUnLocCode())) {
                 try {

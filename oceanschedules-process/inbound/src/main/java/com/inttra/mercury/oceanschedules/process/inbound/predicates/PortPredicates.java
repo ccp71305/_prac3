@@ -2,7 +2,7 @@ package com.inttra.mercury.oceanschedules.process.inbound.predicates;
 
 import com.google.common.base.Strings;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
-import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
+import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalPort;
 import com.inttra.mercury.oceanschedules.process.inbound.util.CanonicalPortType;
 
 import java.util.ArrayList;
@@ -22,8 +22,8 @@ public class PortPredicates {
     private static final String LOCATION_ID_MISSING = "Location Id missing";
     private static final String ARRIVAL_OR_DEPARTURE_DATE_MISSING = "Arrival or Departure Date missing";
 
-    public static Predicate<Port> buildPortValidator(InformationLogger informationLogger) {
-        List<Predicate<Port>> predicateList = new ArrayList<>();
+    public static Predicate<CanonicalPort> buildPortValidator(InformationLogger informationLogger) {
+        List<Predicate<CanonicalPort>> predicateList = new ArrayList<>();
         predicateList.add(isPortTypePresent(informationLogger));
         predicateList.add(isUnLocCodePresent(informationLogger));
         predicateList.add(isLocationIdPresent(informationLogger));
@@ -32,7 +32,7 @@ public class PortPredicates {
         return predicateList.stream().reduce(Predicate::and).orElse(p -> false);
     }
 
-    private static Predicate<Port> isPortTypePresent(InformationLogger informationLogger) {
+    private static Predicate<CanonicalPort> isPortTypePresent(InformationLogger informationLogger) {
         return p -> {
             if (!Strings.isNullOrEmpty(p.getPortType())) {
                 return true;
@@ -43,7 +43,7 @@ public class PortPredicates {
         };
     }
 
-    private static Predicate<Port> isPortTypeValid(InformationLogger informationLogger) {
+    private static Predicate<CanonicalPort> isPortTypeValid(InformationLogger informationLogger) {
         return p -> {
             if (testPortValid(p)) {
                 return true;
@@ -54,7 +54,7 @@ public class PortPredicates {
         };
     }
 
-    private static Predicate<Port> isUnLocCodePresent(InformationLogger informationLogger) {
+    private static Predicate<CanonicalPort> isUnLocCodePresent(InformationLogger informationLogger) {
         return p -> {
             if (!Strings.isNullOrEmpty(p.getUnLocCode())) {
                 return true;
@@ -65,7 +65,7 @@ public class PortPredicates {
         };
     }
 
-    private static Predicate<Port> isLocationIdPresent(InformationLogger informationLogger) {
+    private static Predicate<CanonicalPort> isLocationIdPresent(InformationLogger informationLogger) {
         return p -> {
             if (p.getLocationId() != null) {
                 return true;
@@ -76,7 +76,7 @@ public class PortPredicates {
         };
     }
 
-    private static Predicate<Port> isDatePresent(InformationLogger informationLogger) {
+    private static Predicate<CanonicalPort> isDatePresent(InformationLogger informationLogger) {
         return p -> {
             if (testDate(p)) {
                 return true;
@@ -87,7 +87,7 @@ public class PortPredicates {
         };
     }
 
-    private static Boolean testDate(Port p) {
+    private static Boolean testDate(CanonicalPort p) {
         if (CanonicalPortType.PLACE_OF_DELIVERY.getAttribute().equalsIgnoreCase(p.getPortType()) ||
                 (CanonicalPortType.PORT_OF_DISCHARGE.getAttribute().equalsIgnoreCase(p.getPortType()))) {
             return p.getArrivalDate() != null;
@@ -99,7 +99,7 @@ public class PortPredicates {
         return false;
     }
 
-    private static Boolean testPortValid(Port p) {
+    private static Boolean testPortValid(CanonicalPort p) {
         return CanonicalPortType.PLACE_OF_RECEIPT.getAttribute().equalsIgnoreCase(p.getPortType()) ||
                 CanonicalPortType.PORT_OF_LOAD.getAttribute().equalsIgnoreCase(p.getPortType()) ||
                 CanonicalPortType.PLACE_OF_DELIVERY.getAttribute().equalsIgnoreCase(p.getPortType()) ||
