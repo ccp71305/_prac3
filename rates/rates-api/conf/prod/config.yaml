@@ -56,8 +56,6 @@ currencyLayerConfig:
 dynamoDbOptions:
   tablesPrefix: inttra2_pr_rates_
 
-swaggerEnabled: true
-
 cachingConfigs:
   - name: GeographyClient
     cacheMaxSize: 1000

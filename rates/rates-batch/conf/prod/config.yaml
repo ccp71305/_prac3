@@ -59,7 +59,7 @@ fileQueueConfig:
 dynamoBackpressureQueueConfig:
   queueName: inttra2_pr_sqs_rates_dynamo
   queueNameDlq: inttra2_pr_sqs_rates_dynamo_dlq
-  maxMessages: 5
+  maxMessages: 50
   visibilityTimeoutSeconds: 60
   waitTimeSeconds: 5
 
