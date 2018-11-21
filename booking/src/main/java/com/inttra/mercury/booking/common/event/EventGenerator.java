@@ -44,6 +44,7 @@ public class EventGenerator {
     public static final String TOKEN_CARRIER_NAME = "carrierName";
     public static final String TOKEN_CHANNEL = "channel";
     public static final String TOKEN_USER = "user";
+    public static final String TOKEN_STATE = "state";
 
     public static final String TOKEN_SUBSCRIPTION = "subscription";
     public static final String TOKEN_SUBSCRIPTION_EDI = "subscriptionEdi";
