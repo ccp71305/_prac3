@@ -101,13 +101,13 @@ public class DangerousGoods {
     private MarinePollutantType marinePollutant;
 
     @NotNull(message = ERROR_215147)
-    @Size(max = 512, message = ERROR_999990)
+    @Size(max = 1024, message = ERROR_999990)
     private String shippingName;
 
     private boolean limitedQuantities;
 
-    @Size(max = 512, message = ERROR_999990)
-    private  String technicalName;
+    @Size(max = 1024, message = ERROR_999990)
+    private String technicalName;
 
     @Valid
     private List<Contact> contacts;
