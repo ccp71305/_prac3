@@ -110,7 +110,7 @@ public class BookingProcessorTask {
         if (carrierRequest.getInttraReference() == null) {
             return true;
         }
-        else if (carrierRequest.getInttraReference().length() < 14) {
+        else if (carrierRequest.getInttraReference().length() < 11) {
             // exit for legacy bookings
         	log.info(String.format("Ignoring legacy booking with INTTRA reference %s", carrierRequest.getInttraReference()));
         	return false;
