@@ -579,6 +579,7 @@ public class OutboundServiceTest {
     	BookingDetailDao bookingDetailDao = Mockito.mock(BookingDetailDao.class);
 
     	Booking booking = Mockito.mock(Booking.class);
+        when(booking.calcState()).thenReturn(BookingState.REQUEST);
 
     	MetaData metaData = Mockito.mock(MetaData.class);
 
@@ -649,7 +650,6 @@ public class OutboundServiceTest {
     	detail1.setChannel(Channel.EDI);
 
     	Booking booking = new Booking(CollectionSupport.list(detail0, detail1));
-
     	MetaData metaData = Mockito.mock(MetaData.class);
 
     	Event event = Mockito.mock(Event.class);
