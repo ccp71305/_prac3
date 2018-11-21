@@ -51,6 +51,7 @@ public class LocalCacheModule extends AbstractModule {
         return new ServiceCache<>(
             CacheBuilder.newBuilder()
                 .expireAfterWrite(EXPIRE_DURATION, TimeUnit.MINUTES)
+                .recordStats()
                 .build(geographyCacheLoader),
             GEOGRAPHY_CACHE
         );
@@ -76,6 +77,7 @@ public class LocalCacheModule extends AbstractModule {
         return new ServiceCache<>(
             CacheBuilder.newBuilder()
                 .expireAfterWrite(EXPIRE_DURATION, TimeUnit.MINUTES)
+                .recordStats()
                 .build(countryCacheLoader),
             COUNTRY_CACHE
         );
@@ -96,6 +98,7 @@ public class LocalCacheModule extends AbstractModule {
         return new ServiceCache<>(
             CacheBuilder.newBuilder()
                 .expireAfterWrite(EXPIRE_DURATION, TimeUnit.MINUTES)
+                .recordStats()
                 .build(cacheLoader),
             PARTICIPANT_CACHE);
     }
