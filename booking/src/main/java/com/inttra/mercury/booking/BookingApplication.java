@@ -12,6 +12,7 @@ import com.inttra.mercury.booking.config.AppianWayConfig;
 import com.inttra.mercury.booking.config.BookingAppLifecycleListener;
 import com.inttra.mercury.booking.config.BookingApplicationInjector;
 import com.inttra.mercury.booking.config.BookingConfig;
+import com.inttra.mercury.booking.config.InboundServiceModule;
 import com.inttra.mercury.booking.config.LocalCacheModule;
 import com.inttra.mercury.booking.config.MetricsModule;
 import com.inttra.mercury.booking.config.OutboundServiceModule;
@@ -200,6 +201,7 @@ public class BookingApplication {
 				.moduleGenerator((c, e) -> new SystemUTCClockModule())
 				.moduleGenerator((c, e) -> new EmailSenderModule(c.getEmailSenderConfig(), e))
 				.moduleGenerator((c, e) -> new OutboundServiceModule(c.getAppianWayConfig(), e))
+                .moduleGenerator((c, e) -> new InboundServiceModule(e)) // Manage processor service after outbound service into life cycle in order to be cleaned up first
 				.resources(CollectionSupport.list(
 						BookingResource.class,
 						ConfigurationResource.class,

@@ -101,19 +101,6 @@ public class BookingApplicationInjector extends AbstractModule {
         CustomizationConfig customizationConfig = bookingConfig.getCustomizationConfig();
         bind(CustomizationConfig.class).toInstance(customizationConfig);
 
-        // Manage processor service after outbound service into life cycle in order to be cleaned up first
-        SynchronousQueue processorWorkQueue = new SynchronousQueue<>();
-        ExecutorService processorExecutor = environment.lifecycle().executorService("processor")
-                .minThreads(8)
-                .maxThreads(8)
-                .keepAliveTime(Duration.seconds(0))
-                .workQueue(processorWorkQueue)
-                .shutdownTime(Duration.seconds(30))
-                .rejectedExecutionHandler(new ThreadPoolExecutor.CallerRunsPolicy())
-                .build();
-        bind(Queue.class).annotatedWith(Names.named("processor")).toInstance(processorWorkQueue);
-        bind(ExecutorService.class).annotatedWith(Names.named("processor")).toInstance(processorExecutor);
-
         BookingDetailDao bookingDetailDao = new BookingDetailDao(mapper, dynamoDBMapperConfig);
         bind(S3ArchiveHandler.class).toInstance(new S3ArchiveHandler(bookingDetailDao, bookingConfig.getS3ArchiveBucket(), s3));
 
