@@ -534,4 +534,15 @@ public class BookingProcessorTaskTest {
         Assert.assertEquals(errorList.size(), 1);
     }
 
+    @Test
+    public void testInvalidEnumRequest() throws IOException {
+        String requestMessage = TestSupport.getResourceAsString("request_invalidEnum.json");
+        List<ValidationError> errorList = new ArrayList<>();
+        BookingRequestContract requestContract = processor.customDeserialize(BookingRequestContract.class, requestMessage, errorList);
+        Assert.assertNotNull(errorList);
+        Assert.assertEquals(errorList.size(), 1);
+        Assert.assertEquals("333333", errorList.get(0).getKey());
+        Assert.assertEquals("Invalid AtmosphereSettingType 'HMD_' provided.", errorList.get(0).getMessage());
+    }
+
 }
