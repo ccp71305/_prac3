@@ -201,7 +201,7 @@ public class BookingApplication {
 				.moduleGenerator((c, e) -> new SystemUTCClockModule())
 				.moduleGenerator((c, e) -> new EmailSenderModule(c.getEmailSenderConfig(), e))
 				.moduleGenerator((c, e) -> new OutboundServiceModule(c.getAppianWayConfig(), e))
-                .moduleGenerator((c, e) -> new InboundServiceModule(c.getAppianWayConfig(), e)) // Manage processor service after outbound service into life cycle in order to be cleaned up first
+                .moduleGenerator((c, e) -> new InboundServiceModule(e)) // Manage processor service after outbound service into life cycle in order to be cleaned up first
 				.resources(CollectionSupport.list(
 						BookingResource.class,
 						ConfigurationResource.class,
