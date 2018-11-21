@@ -331,6 +331,7 @@ public class OutboundServiceImpl implements OutboundService {
 
         tokenAccumulator.put(EventGenerator.TOKEN_CHANNEL, "" + booking.getChannel());
         tokenAccumulator.put(EventGenerator.TOKEN_USER, booking.calcCreatedBy());
+        tokenAccumulator.put(EventGenerator.TOKEN_STATE, booking.calcState().getDisplayCode());
 
         return tokenAccumulator;
     }
@@ -479,8 +480,8 @@ public class OutboundServiceImpl implements OutboundService {
 
         Event event = eventLogger.logStartRunEvent(metaData, "-error");;
         Map<String, String> tokenAccumalator = new HashMap<>();
+        
         List<String> errorEmailList = new ArrayList<>();
-
         if (inputContract == null) {
             //TODO
             processAlert();
@@ -512,9 +513,9 @@ public class OutboundServiceImpl implements OutboundService {
             } else {
                 outboundEmailSender.sendValidationErrorEmail(inputContract, errors, transactionContact.getEmails(), metaData, format, profile);
             }
-                if(transactionContact.getEmails() == null && !transactionContact.getEmails().isEmpty()) {
-                    errorEmailList.addAll(transactionContact.getEmails());
-                }
+            if (transactionContact.getEmails() == null && !transactionContact.getEmails().isEmpty()) {
+                errorEmailList.addAll(transactionContact.getEmails());
+            }
         }
         
         if (party != null) {
@@ -560,7 +561,7 @@ public class OutboundServiceImpl implements OutboundService {
                 }
             }
         }
-            tokenAccumalator.put(EventGenerator.TOKEN_BUSINESS_ERROR_EMAILS, String.join("," , errorEmailList));
+        tokenAccumalator.put(EventGenerator.TOKEN_BUSINESS_ERROR_EMAILS, String.join("," , errorEmailList));
         publishErrorsToTracking(inputContract, metaData, errors, tokenAccumalator, event);
 
     }
@@ -611,6 +612,7 @@ public class OutboundServiceImpl implements OutboundService {
             tokenAccumalator.put(EventGenerator.TOKEN_BOOKER_COMPANY_ID, inputContract.getBookerId());
             tokenAccumalator.put(EventGenerator.TOKEN_CARRIER_ID, inputContract.getCarrierId());
             tokenAccumalator.put(EventGenerator.TOKEN_SHIPPER_ID, inputContract.getShipperId());
+            tokenAccumalator.put(EventGenerator.TOKEN_STATE, (inputContract.getBookingStateValue() == null ? "" : inputContract.getBookingStateValue().getDisplayCode()));
         }
         tokenAccumalator.put(EventGenerator.TOKEN_ERRORS, Json.toJsonString(errors));
         eventLogger.logCloseRunEvent(event, metaData, false, tokenAccumalator);
