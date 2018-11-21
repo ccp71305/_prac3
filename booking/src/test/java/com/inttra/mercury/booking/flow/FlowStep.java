@@ -17,6 +17,7 @@ import com.inttra.mercury.booking.common.event.EventLogger;
 import com.inttra.mercury.booking.config.AppianWayConfig;
 import com.inttra.mercury.booking.config.BookingApplicationInjector;
 import com.inttra.mercury.booking.config.BookingConfig;
+import com.inttra.mercury.booking.config.InboundServiceModule;
 import com.inttra.mercury.booking.config.LocalCacheModule;
 import com.inttra.mercury.booking.exceptions.StructuralValidationException;
 import com.inttra.mercury.booking.inbound.BookingProcessorTask;
@@ -118,6 +119,7 @@ public abstract class FlowStep<E extends Contract> {
 				new FixedTimeUTCClockModule(),
 				new FlowDefaultsModule(test.getDefaults()),
 				new FlowTestModule(this),
+				new InboundServiceModule(environment),
 				new JestModule(bookingConfig.getElasticsearchConfig()),
 				new ApplicationConfigurationInjector<BookingConfig>(bookingConfig, BookingConfig.class),
 				new LocalCacheModule(),

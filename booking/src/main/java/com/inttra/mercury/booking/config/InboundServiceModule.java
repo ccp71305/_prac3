@@ -23,8 +23,6 @@ public class InboundServiceModule extends AbstractModule {
 
     public static final String NAME = "outbound";
 
-    private AppianWayConfig appianWayConfig;
-
     private Environment environment;
 
     @SuppressWarnings({"rawtypes", "unchecked"})
