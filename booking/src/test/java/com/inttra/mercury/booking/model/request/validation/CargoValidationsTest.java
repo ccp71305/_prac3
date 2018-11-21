@@ -265,7 +265,7 @@ public class CargoValidationsTest {
     	DangerousGoods dangerous0 = new DangerousGoods();
     	dangerous0.setCode("1");
     	dangerous0.setUndgNumber("2345");
-    	dangerous0.setShippingName(TestSupport.genRandomString("X", 512));
+    	dangerous0.setShippingName(TestSupport.genRandomString("X", 1024));
     	List<ValidationError> errors0 = ValidationSupport.mustBeJsr303Valid(dangerous0, context);
     	Assert.assertEquals(errors0.size(), 1);
     	Assert.assertEquals(errors0.get(0).getCode(), "999990");
@@ -278,7 +278,7 @@ public class CargoValidationsTest {
     	dangerous0.setCode("1");
     	dangerous0.setUndgNumber("2345");
     	dangerous0.setShippingName("shippingName");
-    	dangerous0.setTechnicalName(TestSupport.genRandomString("X", 512));
+    	dangerous0.setTechnicalName(TestSupport.genRandomString("X", 1024));
     	List<ValidationError> errors0 = ValidationSupport.mustBeJsr303Valid(dangerous0, context);
     	Assert.assertEquals(errors0.size(), 1);
     	Assert.assertEquals(errors0.get(0).getCode(), "999990");
