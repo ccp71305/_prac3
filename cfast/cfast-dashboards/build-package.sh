@@ -4,26 +4,20 @@ set -o pipefail
 
 # external $ReleaseNumber, $BuildNumber $M2_HOME
 
-if [[ -z $ReleaseNumber || -z $BuildNumber ]]; then
-  echo "Please set env ReleaseNumber and BuildNumber"
-  exit 1
-fi
-
-app=CAM
-app_dir=cam
-
+app=CFAST-Dashboard
+app_dir=cfast/cfast-dashboards
 
 src_dir=$(pwd)
 rel_name=${app}-${ReleaseNumber}.${BuildNumber}
 
-$M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn package -pl ${app_dir} --also-make -Dbuild.number=${rel_name}
+$M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn package -pl ${app_dir} --also-make  -Dbuild.number=${rel_name}
 
-# maven compile and package
 jar_s3_key=inttra-deployment/${app}/${ReleaseNumber}.${BuildNumber}/build/${rel_name}.jar.gz
 
 # create release jar.gz
 cd ${app_dir}/target
-mv ${app_dir}-1.0.jar ${rel_name}.jar
+
+mv cfast-dashboards-1.0.jar ${rel_name}.jar
 gzip -c ${rel_name}.jar > /app/${rel_name}.jar.gz
 
 # create deployment config in target dir
@@ -40,10 +34,10 @@ echo -e \
 "cp /tmp/${config_name}/config.yaml ${app_home}/\n"\
 "rm -rf /tmp/${config_name}*\n"\
 "cd ${app_home}/\n"\
-"exec java -Xms128m -Xmx512m -XX:+UseG1GC -jar ${rel_name}.jar server ./config.yaml\n"\
+"exec java -Xms128m -Xmx192m -jar ${rel_name}.jar server ./config.yaml\n"\
 > ${config_name}/install.sh
 
-for i in int qa stress cvt cvt-rc prod prod-rc
+for i in int qa stress cvt prod
 do
   if [[ -f ${src_dir}/${app_dir}/conf/${i}/config.yaml ]]; then
     /bin/cp -f ${src_dir}/${app_dir}/conf/${i}/config.yaml ${config_name}/config.yaml
@@ -52,4 +46,6 @@ do
     tar -czf /app/${rel_name}-${i}.tar.gz ${config_name}
   fi
 done
+
+
 

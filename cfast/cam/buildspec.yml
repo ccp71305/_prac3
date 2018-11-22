@@ -4,8 +4,8 @@ phases:
   build:
     commands:
       ${INIT}
-      - echo "export M2_HOME=$M2_HOME; export JAVA_HOME=$JAVA_HOME; export ReleaseNumber=$ReleaseNumber; export BuildNumber=$BuildNumber; . cam/build-package.sh" > ./test.sh
-      - chmod a+x ./test.sh cam/build-package.sh
+      - echo "export M2_HOME=$M2_HOME; export JAVA_HOME=$JAVA_HOME; export ReleaseNumber=$ReleaseNumber; export BuildNumber=$BuildNumber; . cfast/cam/build-package.sh" > ./test.sh
+      - chmod a+x ./test.sh cfast/cam/build-package.sh
       - useradd -ms /bin/bash  dummy
       - chown -R dummy:dummy /codebuild/output;
       - chown -R dummy:dummy /app;
