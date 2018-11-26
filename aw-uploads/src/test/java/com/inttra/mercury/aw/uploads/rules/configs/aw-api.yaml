@@ -1,0 +1,99 @@
+server:
+  type: default
+  rootPath: /uploads
+  applicationContextPath: /
+  adminContextPath: /admin
+  applicationConnectors:
+    - type: http
+      port: 5154788888 # to be changed
+  adminConnectors:
+    - type: http
+      port: 5154788888 # to be changed
+  detailedJsonProcessingExceptionMapper: true
+
+logging:
+  level: DEBUG
+  loggers:
+    "org.eclipse.jetty":
+      level: ERROR
+    "org.apache.http":
+      level: ERROR
+    "org.coursera.metrics.datadog.transport":
+      level: ERROR
+    "com.amazonaws.auth":
+      level: ERROR
+    "org.hibernate.validator":
+      level: ERROR
+    "io.dropwizard.serve":
+      level: ERROR
+    "com.amazonaws.http":
+      level: ERROR
+    "com.amazonaws.internal":
+      level: ERROR
+    "io.dropwizard.setup":
+      level: INFO
+    "com.amazonaws.request":
+      level: INFO
+    "com.amazonaws.requestId":
+      level: INFO
+    "com.codahale.metrics":
+      level: INFO
+    "com.inttra.mercury.filters":
+      level: WARN
+    "org.apache.commons.beanutils":
+      level: WARN
+    "com.amazonaws.services.sqs":
+      level: ERROR
+
+jerseyClient:
+  minThreads: 32
+  maxThreads: 128
+  workQueueSize: 8
+  gzipEnabled: false
+  gzipEnabledForRequests: false
+  chunkedEncodingEnabled: false
+  timeout: 2s
+
+securityResources:
+  oauthTokenValidationUri: https://api-alpha.inttra.com/auth/validate # to be changed
+  userInfoUri: https://api-alpha.inttra.com/auth/validate-user # to be changed
+  userPrincipalUri: https://api-alpha.inttra.com/auth/principal # to be changed
+
+serviceDefinitions:
+  - name: auth
+    uri: https://gibberish # to be changed
+    clientId: AW_APP
+    clientSecret: AW_APP_PWD
+  - name: network-participant
+    uri: https://gibberish # to be changed
+  - name: geography
+    uri: https://gibberish # to be changed
+  - name: carrier-service
+    uri: https://gibberish # to be changed
+  - name: reference-data-service
+    uri: https://gibberish # to be changed
+
+fileStorageConfiguration:
+  bucket: inttra2-pr-inbound-pickup
+
+maxUploadSizeInMB: 50
+
+swaggerEnabled: true
+
+aliasConfiguration:
+  aliases:
+  - application: cfast
+    type: forecast
+    requiredRoles: [ FORECAST_EDIT ]
+    archiveFormatType: CFast_Forecast
+    mftId: CFast_Submission
+  - application: cfast
+    type: supply
+    requiredRoles: [ SUPPLY_EDIT ]
+    archiveFormatType: CFast_Supply
+    mftId: CFast_Submission
+
+testConfiguration:
+  s3AWSConfiguration:
+    endpoint: gibberish # to be changed
+    region: gibberish # to be changed

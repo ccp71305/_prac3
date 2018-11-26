@@ -44,5 +44,6 @@
         <module>network/referencedata</module>
         <module>shipment</module>
         <module>rates</module>
+        <module>aw-uploads</module>
     </modules>
 </project>

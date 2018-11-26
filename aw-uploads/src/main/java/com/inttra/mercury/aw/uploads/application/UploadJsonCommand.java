@@ -1,0 +1,14 @@
+package com.inttra.mercury.aw.uploads.application;
+
+import lombok.AllArgsConstructor;
+import lombok.Data;
+
+@Data
+@AllArgsConstructor
+public class UploadJsonCommand {
+    private final Integer companyId;
+    private final String application;
+    private final String type;
+    private final String fileName;
+    private final String content;
+}
