@@ -1,6 +1,8 @@
 package com.inttra.mercury.rates.commons.infrastructure.external.geography;
 
 import com.inttra.mercury.rates.commons.infrastructure.GeographyClient;
+import com.inttra.mercury.rates.commons.infrastructure.retryer.RetryerFactory;
+import com.inttra.mercury.rates.commons.infrastructure.retryer.TokenInvalidatingRetryListener;
 import lombok.SneakyThrows;
 import org.assertj.core.api.Assertions;
 import org.junit.Before;
@@ -26,11 +28,17 @@ public class RetryerGeographyClientTest {
     @Mock
     private GeographyClient geographyClient;
 
+    @Mock
+    private TokenInvalidatingRetryListener tokenInvalidaingListener;
+
+    private RetryerFactory retryerFactory;
+
     private GeographyClient retryerGeographyClient;
 
     @Before
     public void setUp() {
-        retryerGeographyClient = new RetryerGeographyClient(geographyClient);
+        retryerFactory = new RetryerFactory(tokenInvalidaingListener);
+        retryerGeographyClient = new RetryerGeographyClient(geographyClient, retryerFactory);
     }
 
     @Test

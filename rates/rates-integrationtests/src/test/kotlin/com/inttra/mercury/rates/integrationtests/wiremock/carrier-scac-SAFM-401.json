@@ -1,0 +1,32 @@
+{
+  "scenarioName": "resolve-safm",
+  "requiredScenarioState": "Started",
+  "newScenarioState": "resolve-safm-ok",
+  "request": {
+    "method": "GET",
+    "url": "/network/reference/participants?scacCode=SAFM",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/json"
+      },
+      "Authorization": {
+        "equalTo": "Bearer {{app_access_token}}"
+      }
+    }
+  },
+  "response": {
+    "status": 401,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "uuid": "aa705ed6-e814-49e4-9923-098f89c82a6e",
+      "errorCode": 0,
+      "errorMessages": [
+        "HTTP 401 Unauthorized"
+      ]
+    }
+  }
+}
+
+

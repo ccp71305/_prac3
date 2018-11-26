@@ -3,6 +3,8 @@ package com.inttra.mercury.rates.commons.infrastructure.external.networkparticip
 import com.inttra.mercury.rates.commons.infrastructure.NetworkParticipantByScacClient;
 import com.inttra.mercury.rates.commons.infrastructure.external.networkparticipant.NetworkParticipant;
 import com.inttra.mercury.rates.commons.infrastructure.external.networkparticipant.NetworkParticipantNotFoundException;
+import com.inttra.mercury.rates.commons.infrastructure.retryer.RetryerFactory;
+import com.inttra.mercury.rates.commons.infrastructure.retryer.TokenInvalidatingRetryListener;
 import lombok.SneakyThrows;
 import org.assertj.core.api.Assertions;
 import org.junit.Before;
@@ -28,11 +30,17 @@ public class RetryerNPByScacClientTest {
     @Mock
     private NetworkParticipantByScacClient npClient;
 
+    private RetryerFactory retryerFactory;
+
+    @Mock
+    private TokenInvalidatingRetryListener tokenInvalidaingListener;
+
     private NetworkParticipantByScacClient retryerNPClient;
 
     @Before
     public void setUp() {
-        retryerNPClient = new RetryerNPByScacClient(npClient);
+        retryerFactory = new RetryerFactory(tokenInvalidaingListener);
+        retryerNPClient = new RetryerNPByScacClient(npClient, retryerFactory);
     }
 
     @Test

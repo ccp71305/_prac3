@@ -18,11 +18,14 @@ public class RetryerNPByScacClient implements NetworkParticipantByScacClient {
     private static final String RETRYER_MESSAGE = "Cannot get NetworkParticipant by SCAC";
 
     private final NetworkParticipantByScacClient networkParticipantClient;
-    private final Retryer<NetworkParticipant> retryer = RetryerFactory.httpRetryer(RETRYER_MESSAGE);
+    private final Retryer<NetworkParticipant> retryer;
 
     @Inject
-    public RetryerNPByScacClient(NetworkParticipantByScacClient networkParticipantClient) {
+    public RetryerNPByScacClient(NetworkParticipantByScacClient networkParticipantClient,
+                                 RetryerFactory retryerFactory) {
         this.networkParticipantClient = networkParticipantClient;
+        retryer = retryerFactory.httpRetryer(RETRYER_MESSAGE,
+                throwable -> throwable instanceof NetworkParticipantNotFoundException);
     }
 
     @Override

@@ -28,9 +28,7 @@ public class CurrencyLayerClient implements FxRatesProvider {
     private final Retryer<CurrencyLayerLiveResponse> retryer = RetryerFactory.httpRetryer(RETRYING_ERROR_MESSAGE);
 
     @Inject
-    CurrencyLayerClient(
-            Client client,
-            CurrencyLayerConfig currencyLayerConfig) {
+    CurrencyLayerClient(Client client, CurrencyLayerConfig currencyLayerConfig) {
         this.client = client;
         this.currencyLayerConfig = currencyLayerConfig;
     }

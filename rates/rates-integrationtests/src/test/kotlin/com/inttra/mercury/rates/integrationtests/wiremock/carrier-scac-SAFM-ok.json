@@ -1,4 +1,7 @@
 {
+  "scenarioName": "resolve-safm",
+  "requiredScenarioState": "resolve-safm-ok",
+  "newScenarioState": "Started",
   "request": {
     "method": "GET",
     "url": "/network/reference/participants?scacCode=SAFM",

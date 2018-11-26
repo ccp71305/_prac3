@@ -3,6 +3,8 @@ package com.inttra.mercury.rates.commons.infrastructure.external.networkparticip
 import com.inttra.mercury.rates.commons.infrastructure.NetworkParticipantByCompanyIdClient;
 import com.inttra.mercury.rates.commons.infrastructure.external.networkparticipant.NetworkParticipant;
 import com.inttra.mercury.rates.commons.infrastructure.external.networkparticipant.NetworkParticipantNotFoundException;
+import com.inttra.mercury.rates.commons.infrastructure.retryer.RetryerFactory;
+import com.inttra.mercury.rates.commons.infrastructure.retryer.TokenInvalidatingRetryListener;
 import lombok.SneakyThrows;
 import org.assertj.core.api.Assertions;
 import org.junit.Before;
@@ -12,8 +14,6 @@ import org.junit.rules.ExpectedException;
 import org.junit.runner.RunWith;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
-
-import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -30,11 +30,17 @@ public class RetryerNPByCompanyIdClientTest {
     @Mock
     private NetworkParticipantByCompanyIdClient npClient;
 
+    @Mock
+    private TokenInvalidatingRetryListener tokenInvalidaingListener;
+
+    private RetryerFactory retryerFactory;
+
     private NetworkParticipantByCompanyIdClient retryerNPClient;
 
     @Before
     public void setUp() {
-        retryerNPClient = new RetryerNPByCompanyIdClient(npClient);
+        retryerFactory = new RetryerFactory(tokenInvalidaingListener);
+        retryerNPClient = new RetryerNPByCompanyIdClient(npClient, retryerFactory);
     }
 
     @Test

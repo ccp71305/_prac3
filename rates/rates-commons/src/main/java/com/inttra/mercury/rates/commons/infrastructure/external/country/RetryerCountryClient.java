@@ -16,11 +16,13 @@ public class RetryerCountryClient implements CountryClient {
     private static final String RETRYER_MESSAGE = "Cannot get country";
 
     private final CountryClient countryClient;
-    private final Retryer<Country> retryer = RetryerFactory.httpRetryer(RETRYER_MESSAGE);
+    private final Retryer<Country> retryer;
 
     @Inject
-    public RetryerCountryClient(CountryClient countryClient) {
+    public RetryerCountryClient(CountryClient countryClient, RetryerFactory retryerFactory) {
         this.countryClient = countryClient;
+        retryer = retryerFactory.httpRetryer(RETRYER_MESSAGE,
+                throwable -> throwable instanceof CountryNotFoundException);
     }
 
     @Override
