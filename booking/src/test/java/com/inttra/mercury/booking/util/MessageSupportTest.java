@@ -92,4 +92,14 @@ public class MessageSupportTest {
             value,
             "The input with carrierId 800000, inttraReference 12345 and state REQUEST is being tested");
     }
+    
+    @Test
+    public void testAccentedContent() {
+    		MessageSupport messages = new MessageSupport("OptionalValidations");
+    		
+    		String messageTemplate = messages.getString("201202", Locale.forLanguageTag("es"));
+    		
+    		Assert.assertNotNull(messageTemplate);
+    		Assert.assertEquals(messageTemplate, "${context.carrier.partyName} requiere que indique el N\u00famero de Contacto o bien el N\u00famero de Tarifa.");
+    }
 }
