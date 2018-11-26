@@ -117,7 +117,7 @@ public class TokenService {
         return true;
     }
 
-    private List<Token> getActiveOneTimeTokensForUser(Integer userId){
+    public List<Token> getActiveOneTimeTokensForUser(Integer userId){
         return tokenDao.getActiveOneTimeTokensForUser(String.valueOf(userId));
     }
 
