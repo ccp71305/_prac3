@@ -18,7 +18,7 @@ public class JsonSchemaTest {
 
 	public static final String LATEST_SCHEMA = "canary/20181119/schema.json";
 
-	public static final String[] ALL_VERSIONS = { "20180829", "20181119" };
+	public static final String[] ALL_VERSIONS = { "20180829", "20181119", "20181126" };
 	
 	private static final List<JsonSchema> generateSchema() throws Exception {
 

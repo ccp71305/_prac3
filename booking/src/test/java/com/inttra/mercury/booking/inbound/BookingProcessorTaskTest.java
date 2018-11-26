@@ -504,7 +504,7 @@ public class BookingProcessorTaskTest {
     	Assert.assertFalse(processor.shouldProcess(confirm));
     }
 
-    @Test
+    @Test(enabled = false)
     public void testShouldProcessNoInttraRef() {
     	ConfirmPendingMessage confirm = new ConfirmPendingMessage();
     	confirm.setBookingState(BookingState.CONFIRM);
