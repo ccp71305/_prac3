@@ -22,7 +22,6 @@ public class ReferenceDataServiceCacheImpl implements ReferenceDataService {
 	// key is ContainerType.typeCode
 	private ServiceCache<String, ContainerType> containerTypeCache;
 	
-	// key is ContainerType.typeCategory
 	private ServiceCache<ContainerTypeCategoryCacheKey, List<ContainerType>> containerTypeByCategoryCache;
 	
 	private ServiceCache<PackageTypeCacheKey, PackageType> packageTypeCache;
