@@ -1,0 +1,1272 @@
+{
+"bookingState": "CONFIRM",
+"messageDate": {
+"dateValue": "1804150822",
+"dateFormat": "YYMMDDHHMM"
+},
+"creationDate": {
+"dateValue": "201805220705",
+"dateFormat": "CCYYMMDDHHMM"
+},
+"inttraReference": "7926730046026755",
+"bookingResponseType": "Accepted",
+"carrierReferenceNumber": "BN-123456789765",
+"vgmDueDate": {
+"dateValue": "201805240705",
+"dateFormat": "CCYYMMDDHHMM"
+},
+"siDueDate": {
+"dateValue": "20180523",
+"dateFormat": "CCYYMMDD"
+},
+"transactionContact": {
+"name": "Parul Bhardwaj",
+"contactType": "ConfirmedWith",
+"phones": ["123 456 7890 123 456 7890 123 456 7890 123 456 7d","123 456 7890 123 456 7890 123 456 7890 123 456 7d","123 456 7890 123 456 7890 123 456 7890 123 456 7d"],
+"faxes": ["123 456 7890 123 456 7890 123 456 7890 123 456 7d","123 456 7890 123 456 7890 123 456 7890 123 456 7d","123 456 7890 123 456 7890 123 456 7890 123 456 7dsa890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7San6 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 12345 123 456 7890 123 456 7890 123 456 7890 123 456 7dsa890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7San6 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 12345 123 456 7890 123 456 7890 123 456 7890 123 456 23 456 7890 123 456"],
+"emails": ["prabhdeep.gill@inttra.com","appianway@inttra.com"]
+},
+"cargoHazardousIndicator": false,
+"cargoControlledEnvironmentIndicator": false,
+"cargoEnvironmentalPollutantIndicator": false,
+"cargoOutofGaugeIndicator": true,
+"moveType": "DoorToDoor",
+"pendingReason": ["ChargeVerification","EquipmentAvailabilityVerification","HazardousCommodityVerification","SlotsAvailabilityVerification"],
+"pendingDescription": "FreeACD",
+"complianceDetails": {
+"filer": "NotCarrier",
+"filerID": "NVOS"
+},
+"generalComments": ["Free Text1"],
+"carrierCommoditySummary": ["First"],
+"carrierHazardousSummary": ["IMO"],
+"vesselRateOfExchange": ["VesselRate"],
+"carrierTermsAndConditions": ["T&C1"],
+"carrierReasonForChange": ["CarrierAmend"],
+"transactionLocations": [
+{"identifierType": "UNLOC",
+"identifierValue": "USEWR",
+"city": "ELIZABETH",
+"country": {
+"countryCodeType": "ISO",
+"countryCodeValue": "US",
+"countryName": "United States"
+},
+"locationType": "FirstForeignPortOfAcceptance"
+},
+{"identifierType": "UNLOC",
+"identifierValue": "USNYC",
+"city": "New York",
+"country": {
+"countryCodeType": "ISO",
+"countryCodeValue": "US",
+"countryName": "United States"
+},
+"locationType": "LastNonUSPort"
+},
+{"identifierType": "UNLOC",
+"identifierValue": "HKHKG",
+"city": "Hong Kong",
+"country": {
+"countryCodeType": "ISO",
+"countryCodeValue": "HK",
+"countryName": "Hong Kong"
+},
+"locationType": "FinalPortForAMSDocumentation",
+"locationDates": [
+{"dateValue": "201806021300",
+"dateFormat": "CCYYMMDDHHMM",
+"type": "AMSFilingDueDate"
+}]
+},
+{"identifierType": "UNLOC",
+"identifierValue": "INCOK",
+"city": "Cochin",
+"country": {
+"countryCodeType": "ISO",
+"countryCodeValue": "IN",
+"countryName": "INDIA"
+},
+"locationType": "FirstUSPort",
+"locationDates": [
+{"dateValue": "20180622",
+"dateFormat": "CCYYMMDD",
+"type": "EstimatedArrivalDate"
+}]
+}],
+"acknowledgedCharges": [
+{"chargeType": "Additional",
+"chargeNote": "ADDITIONAL CHARGE INFOAN26"
+},
+{"chargeType": "OceanFreight",
+"chargeNote": "ADDITIONAL CHARGE INFOAN26"
+},
+{"chargeType": "DestinationHaulage",
+"chargeNote": "ADDITIONAL CHARGE INFOAN26"
+},
+{"chargeType": "DestinationTerminalHandling",
+"chargeNote": "ADDITIONAL CHARGE INFOAN26"
+},
+{"chargeType": "OriginTerminalHandling",
+"chargeNote": "ADDITIONAL CHARGE INFOAN26"
+},
+{"chargeType": "OriginHaulage",
+"chargeNote": "ADDITIONAL CHARGE INFOAN26"
+}],
+"references": [
+{"referenceType": "CanadianCargoControlNumber",
+"referenceValue": "Canadian Cargo Control Number23"
+},
+{"referenceType": "UniqueConsignmentNumber",
+"referenceValue": "UCN"
+},
+{"referenceType": "VehicleIdentificationNumber",
+"referenceValue": "Vehicle Identification NumAN35"
+},
+{"referenceType": "FreightTariffNumber",
+"referenceValue": "Frieght Tarrif NuberAN35"
+},
+{"referenceType": "PurchaseOrderNumber",
+"referenceValue": "Ordre numberAN35"
+},
+{"referenceType": "ContractPartyReferenceNumber",
+"referenceValue": "Contract party reference number1"
+},
+{"referenceType": "OutboundBookingAgentRefNumber",
+"referenceValue": "Outbound Booking Agent AN35"
+},
+{"referenceType": "CarrierSourceBookingNumber",
+"referenceValue": "CarrierSorce Booking Number"
+},
+{"referenceType": "ConsigneeReferenceNumber",
+"referenceValue": "Consignees reference"
+},
+{"referenceType": "FreightForwarderRefNumber",
+"referenceValue": "Freight forwarders reference numbe"
+},
+{"referenceType": "ShipperReferenceNumber",
+"referenceValue": "Reference numberReferencenumberAN35"
+},
+{"referenceType": "BookingNumber",
+"referenceValue": "BN-123456789765"
+},
+{"referenceType": "BillOfLadingNumber",
+"referenceValue": "BOL3"
+},
+{"referenceType": "BillOfLadingNumber",
+"referenceValue": "BOL2"
+},
+{"referenceType": "ShipperReferenceNumber",
+"referenceValue": "Reference numberReferencenumberAN35"
+},
+{"referenceType": "LocalBookingNumber",
+"referenceValue": "Local Booking Number"
+},
+{"referenceType": "ContractLineItemNumber",
+"referenceValue": "Contract Line Item Number1"
+},
+{"referenceType": "ShipperReferenceNumber",
+"referenceValue": "Shippers identifying number"
+},
+{"referenceType": "LocalBookingNumber",
+"referenceValue": "Local Booking Number1"
+},
+{"referenceType": "ContractNumber",
+"referenceValue": "Reference numberReferencenumberAN35"
+},
+{"referenceType": "ExportLicenseNumber",
+"referenceValue": "Export License Number",
+"dateFormat": "CCYYMMDD",
+"issueDate": "20181212",
+"expiryDate": "20190102"
+}],
+"parties": [
+{"partyRole": "Carrier",
+"partyINTTRACompanyId": "800541",
+"partyName": "TESTqaCARRIER EDIF",
+"address": {
+"unstructuredAddress01": "address1",
+"unstructuredAddress02": "address2",
+"unstructuredAddress03": "address3",
+"street01": "address4",
+"street02": "Street and number 35 characterfield",
+"postalCode": "07054",
+"country": {
+"countryCodeType": "ISO",
+"countryCodeValue": "US"
+}
+},
+"contacts": [
+{"name": "PARTY CONTACT NAME 1 35  characters",
+"contactType": "InformationContact",
+"phones": ["123 456 7890 123 456","123 456 7890 123 456"],
+"faxes": ["123 456 7890 123 456","123 456 7890 123 456","123 456 7890 123 456"],
+"emails": ["test@inttra.com","prabhdeep.gill@inttra.com"]
+},
+{"name": "PARTY CONTACT NAME 2 35  characters",
+"contactType": "NotificationContact",
+"emails": ["prabhdeep.gill@inttra.com"]
+}]
+},
+{"partyRole": "Booker",
+"partyINTTRACompanyId": "819749",
+"partyName": "Migration TestShipper",
+"address": {
+"unstructuredAddress01": "Name and Address 35 charactersfield",
+"unstructuredAddress02": "Name and Address 35 charactersfield",
+"unstructuredAddress03": "Name and Address 35 charactersfield",
+"unstructuredAddress04": "Name and Address 35 charactersfield",
+"street01": "Street and number 35 characterfield",
+"street02": "Street and number 35 characterfield",
+"postalCode": "Postal code inden",
+"country": {
+"countryCodeType": "ISO",
+"countryCodeValue": "US"
+}
+},
+"contacts": [
+{"name": "Parul Bhardwaj",
+"contactType": "InformationContact",
+"phones": ["123 456 7890 123 456"],
+"faxes": ["123 456 7890 123 456"],
+"emails": ["prabhdeep.gill@inttra.com"]
+},
+{"name": "PARTY NOTIFy CTA 1 35  characters",
+"contactType": "NotificationContact",
+"emails": ["prabhdeep.gill@inttra.com"]
+}]
+},
+{"partyRole": "Shipper",
+"partyINTTRACompanyId": "819749",
+"partyName": "Ship",
+"address": {
+"unstructuredAddress01": "Name and Address 35 charactersfield",
+"unstructuredAddress02": "Name and Address 35 charactersfield",
+"unstructuredAddress03": "Name and Address 35 charactersfield",
+"unstructuredAddress04": "Name and Address 35 charactersfield",
+"street01": "Street and number 35 characterfield",
+"street02": "Street and number 35 characterfield",
+"postalCode": "Postal code inden",
+"country": {
+"countryCodeType": "ISO",
+"countryCodeValue": "US"
+}
+},
+"contacts": [
+{"name": "PARTY CONTACT NAME 1 35  characters",
+"contactType": "InformationContact",
+"phones": ["123 456 7890 123 456"],
+"faxes": ["123 456 7890 123 456"],
+"emails": ["prabhdeep.gill@inttra.com"]
+},
+{"name": "PARTY NOTIFy CTA 1 35  characters",
+"contactType": "NotificationContact",
+"emails": ["prabhdeep.gill@inttra.com"]
+}]
+},
+{"partyRole": "BookingOffice",
+"partyINTTRACompanyId": "909092",
+"partyName": "BF",
+"address": {
+"unstructuredAddress01": "Name and Address 35 charactersfield",
+"unstructuredAddress02": "Name and Address 35 charactersfield",
+"unstructuredAddress03": "Name and Address 35 charactersfield",
+"unstructuredAddress04": "Name and Address 35 charactersfield",
+"street01": "Street and number 35 characterfield",
+"street02": "Street and number 35 characterfield",
+"postalCode": "Postal code inden",
+"country": {
+"countryCodeType": "ISO",
+"countryCodeValue": "US"
+}
+},
+"contacts": [
+{"name": "PARTY CONTACT NAME 1 35  characters",
+"contactType": "InformationContact",
+"phones": ["123 456 7890 123 456"],
+"faxes": ["123 456 7890 123 456"],
+"emails": ["prabhdeep.gill@inttra.com"]
+},
+{"name": "PARTY NOTIFy CTA 1 35  characters",
+"contactType": "NotificationContact",
+"emails": ["prabhdeep.gill@inttra.com"]
+}]
+},
+{"partyRole": "Forwarder",
+"partyName": "FO",
+"dunsNumber": "DNSNBMR",
+"address": {
+"unstructuredAddress01": "Name and Address 35 charactersfield",
+"unstructuredAddress02": "Name and Address 35 charactersfield",
+"unstructuredAddress03": "Name and Address 35 charactersfield",
+"unstructuredAddress04": "Name and Address 35 charactersfield",
+"street01": "Street and number 35 characterfield",
+"street02": "Street and number 35 characterfield",
+"postalCode": "Postal code inden",
+"country": {
+"countryCodeType": "ISO",
+"countryCodeValue": "US"
+}
+},
+"contacts": [
+{"name": "PARTY CONTACT NAME 1 35  characters",
+"contactType": "InformationContact",
+"phones": ["123 456 7890 123 456"],
+"faxes": ["123 456 7890 123 456"],
+"emails": ["prabhdeep.gill@inttra.com"]
+},
+{"name": "PARTY NOTIFy CTA 1 35  characters",
+"contactType": "NotificationContact",
+"emails": ["prabhdeep.gill@inttra.com"]
+}]
+},
+{"partyRole": "FirstAdditionalNotifyParty",
+"partyINTTRACompanyId": "909094",
+"partyName": "Notify1",
+"address": {
+"unstructuredAddress01": "Name and Address 35 charactersfield",
+"unstructuredAddress02": "Name and Address 35 charactersfield",
+"unstructuredAddress03": "Name and Address 35 charactersfield",
+"unstructuredAddress04": "Name and Address 35 charactersfield",
+"street01": "Street and number 35 characterfield",
+"street02": "Street and number 35 characterfield",
+"postalCode": "Postal code inden",
+"country": {
+"countryCodeType": "ISO",
+"countryCodeValue": "US"
+}
+},
+"contacts": [
+{"name": "PARTY CONTACT NAME 1 35  characters",
+"contactType": "InformationContact",
+"phones": ["123 456 7890 123 456"],
+"faxes": ["123 456 7890 123 456"],
+"emails": ["prabhdeep.gill@inttra.com"]
+},
+{"name": "PARTY NOTIFy CTA 1 35  characters",
+"contactType": "NotificationContact",
+"emails": ["prabhdeep.gill@inttra.com"]
+}]
+},
+{"partyRole": "SecondAdditionalNotifyParty",
+"partyName": "Notify2",
+"passThroughCode": "909094",
+"address": {
+"unstructuredAddress01": "Name and Address 35 charactersfield",
+"unstructuredAddress02": "Name and Address 35 charactersfield",
+"unstructuredAddress03": "Name and Address 35 charactersfield",
+"unstructuredAddress04": "Name and Address 35 charactersfield",
+"street01": "Street and number 35 characterfield",
+"street02": "Street and number 35 characterfield",
+"postalCode": "Postal code inden",
+"country": {
+"countryCodeType": "ISO",
+"countryCodeValue": "US"
+}
+},
+"contacts": [
+{"name": "PARTY CONTACT NAME 1 35  characters",
+"contactType": "InformationContact",
+"phones": ["123 456 7890 123 456"],
+"faxes": ["123 456 7890 123 456"],
+"emails": ["prabhdeep.gill@inttra.com"]
+},
+{"name": "PARTY NOTIFy CTA 1 35  characters",
+"contactType": "NotificationContact",
+"emails": ["prabhdeep.gill@inttra.com"]
+}]
+},
+{"partyRole": "Consignee",
+"partyName": "CON",
+"address": {
+"unstructuredAddress01": "Name and Address 35 charactersfield",
+"unstructuredAddress02": "Name and Address 35 charactersfield",
+"unstructuredAddress03": "Name and Address 35 charactersfield",
+"unstructuredAddress04": "Name and Address 35 charactersfield",
+"street01": "Street and number 35 characterfield",
+"street02": "Street and number 35 characterfield",
+"postalCode": "Postal code inden",
+"country": {
+"countryCodeType": "ISO",
+"countryCodeValue": "US"
+}
+},
+"contacts": [
+{"name": "PARTY CONTACT NAME 1 35  characters",
+"contactType": "InformationContact",
+"phones": ["123 456 7890 123 456"],
+"faxes": ["123 456 7890 123 456"],
+"emails": ["prabhdeep.gill@inttra.com"]
+},
+{"name": "PARTY NOTIFy CTA 1 35  characters",
+"contactType": "NotificationContact",
+"emails": ["prabhdeep.gill@inttra.com"]
+}]
+},
+{"partyRole": "MainNotifyParty",
+"partyINTTRACompanyId": "909094",
+"partyName": "NO",
+"address": {
+"unstructuredAddress01": "Name and Address 35 charactersfield",
+"unstructuredAddress02": "Name and Address 35 charactersfield",
+"unstructuredAddress03": "Name and Address 35 charactersfield",
+"unstructuredAddress04": "Name and Address 35 charactersfield",
+"street01": "Street and number 35 characterfield",
+"street02": "Street and number 35 characterfield",
+"postalCode": "Postal code inden",
+"country": {
+"countryCodeType": "ISO",
+"countryCodeValue": "US"
+}
+},
+"contacts": [
+{"name": "PARTY CONTACT NAME 1 35  characters",
+"contactType": "InformationContact",
+"phones": ["123 456 7890 123 456"],
+"faxes": ["123 456 7890 123 456"],
+"emails": ["prabhdeep.gill@inttra.com"]
+},
+{"name": "PARTY NOTIFy CTA 1 35  characters",
+"contactType": "NotificationContact",
+"emails": ["prabhdeep.gill@inttra.com"]
+}]
+},
+{"partyRole": "MessageRecipient",
+"partyINTTRACompanyId": "909095",
+"partyName": "Name and Address 35 charactersfield",
+"address": {
+"unstructuredAddress01": "Name and Address 35 charactersfield",
+"unstructuredAddress02": "Name and Address 35 charactersfield",
+"unstructuredAddress03": "Name and Address 35 charactersfield",
+"unstructuredAddress04": "Name and Address 35 charactersfield",
+"street01": "Street and number 35 characterfield",
+"street02": "Street and number 35 characterfield",
+"postalCode": "Postal code inden",
+"country": {
+"countryCodeType": "ISO",
+"countryCodeValue": "US"
+}
+},
+"contacts": [
+{"name": "PARTY CONTACT NAME 1 35  characters",
+"contactType": "InformationContact",
+"phones": ["123 456 7890 123 456"]
+},
+{"name": "PARTY NOTIFy CTA 1 35  characters",
+"contactType": "NotificationContact",
+"emails": ["prabhdeep.gill@inttra.com"]
+}]
+},
+{"partyRole": "ContractParty",
+"partyINTTRACompanyId": "909097",
+"partyName": "Name and Address 35 charactersfield",
+"address": {
+"unstructuredAddress01": "Name and Address 35 charactersfield",
+"unstructuredAddress02": "Name and Address 35 charactersfield",
+"unstructuredAddress03": "Name and Address 35 charactersfield",
+"unstructuredAddress04": "Name and Address 35 charactersfield",
+"street01": "Street and number 35 characterfield",
+"street02": "Street and number 35 characterfield",
+"postalCode": "Postal code inden",
+"country": {
+"countryCodeType": "ISO",
+"countryCodeValue": "US"
+}
+},
+"contacts": [
+{"name": "PARTY CONTACT NAME 1 35  characters",
+"contactType": "InformationContact",
+"phones": ["123 456 7890 123 456"],
+"faxes": ["123 456 7890 123 456"],
+"emails": ["prabhdeep.gill@inttra.com"]
+},
+{"name": "PARTY NOTIFy CTA 1 35  characters",
+"contactType": "NotificationContact",
+"emails": ["prabhdeep.gill@inttra.com"]
+}]
+},
+{"partyRole": "FreightPayer",
+"partyINTTRACompanyId": "909097",
+"partyName": "Name and Address 35 charactersfield",
+"address": {
+"unstructuredAddress01": "Name and Address 35 charactersfield",
+"unstructuredAddress02": "Name and Address 35 charactersfield",
+"unstructuredAddress03": "Name and Address 35 charactersfield",
+"unstructuredAddress04": "Name and Address 35 charactersfield",
+"street01": "Street and number 35 characterfield",
+"street02": "Street and number 35 characterfield",
+"postalCode": "Postal code inden",
+"country": {
+"countryCodeType": "ISO",
+"countryCodeValue": "US"
+}
+},
+"contacts": [
+{"name": "PARTY CONTACT NAME 1 35  characters",
+"contactType": "InformationContact"
+},
+{"name": "PARTY CONTACT NAME 1 35  characters",
+"contactType": "InformationContact",
+"phones": ["123 456 7890 123 456"],
+"faxes": ["123 456 7890 123 456"],
+"emails": ["prabhdeep.gill@inttra.com"]
+},
+{"name": "PARTY NOTIFy CTA 1 35  characters",
+"contactType": "NotificationContact",
+"emails": ["prabhdeep.gill@inttra.com"]
+}]
+}],
+"transportLegs": [
+{"sequenceNumber": "1",
+"stage": "PreCarriage",
+"carrierScac": "SCAC",
+"mode": "MaritimeTransport",
+"means": "OceanVessel",
+"meansDescription": "OCEAN VESSEL OCEA",
+"vesselName": "VESSEL1-1",
+"lloydsCode": "LLOYDS CD",
+"vesselFlagCountry": {
+"countryCodeType": "ISO",
+"countryCodeValue": "DE"
+},
+"conveyanceNumber": "VOYAGE1-1",
+"startLocation": {
+"locationType": "PlaceOfLoad",
+"locationDates": [
+{"dateValue": "201803241000",
+"dateFormat": "CCYYMMDDHHMM",
+"type": "ClosingDate"
+},
+{"dateValue": "201803241600",
+"dateFormat": "CCYYMMDDHHMM",
+"type": "EstimatedDepartureDate"
+}],
+"identifierType": "UNLOC",
+"identifierValue": "MZMPM",
+"city": "Maputo",
+"country": {
+"countryCodeType": "ISO",
+"countryCodeValue": "MZ",
+"countryName": "Mozimabuq"
+}
+},
+"endLocation": {
+"locationType": "PlaceOfDischarge",
+"locationDates": [
+{"dateValue": "20180413",
+"dateFormat": "CCYYMMDD",
+"type": "EstimatedArrivalDate"
+}],
+"identifierType": "UNLOC",
+"identifierValue": "SGCHG",
+"city": "Singpore",
+"subdivision": "Changi",
+"country": {
+"countryCodeType": "ISO",
+"countryCodeValue": "SG",
+"countryName": "Singapore"
+}
+}
+},
+{"sequenceNumber": "2",
+"stage": "PreCarriage",
+"carrierScac": "SCAC",
+"mode": "RailTransport",
+"means": "Rail",
+"meansDescription": "Rail Express",
+"vesselName": "VESSEL1-2",
+"vesselFlagCountry": {
+"countryCodeType": "ISO",
+"countryCodeValue": "DE"
+},
+"conveyanceNumber": "VOYAGE10-2",
+"startLocation": {
+"locationType": "PlaceOfLoad",
+"locationDates": [
+{"dateValue": "20180401",
+"dateFormat": "CCYYMMDD",
+"type": "ClosingDate"
+},
+{"dateValue": "20180401",
+"dateFormat": "CCYYMMDD",
+"type": "EstimatedDepartureDate"
+}],
+"identifierType": "UNLOC",
+"identifierValue": "SGCHG",
+"city": "singapore",
+"subdivision": "Singapore",
+"country": {
+"countryCodeType": "ISO",
+"countryCodeValue": "SG",
+"countryName": "SINGAPORE"
+}
+},
+"endLocation": {
+"locationType": "PlaceOfDischarge",
+"locationDates": [
+{"dateValue": "20180405",
+"dateFormat": "CCYYMMDD",
+"type": "EstimatedArrivalDate"
+}],
+"identifierType": "UNLOC",
+"identifierValue": "SGTGA",
+"city": "Tengah",
+"subdivision": "Tengah",
+"country": {
+"countryCodeType": "ISO",
+"countryCodeValue": "SG",
+"countryName": "Singapore"
+}
+}
+},
+{"sequenceNumber": "3",
+"stage": "MainCarriage",
+"carrierScac": "SCAC",
+"mode": "MaritimeTransport",
+"means": "OceanVessel",
+"meansDescription": "OCEAN VESSEL OCEA",
+"vesselName": "VE20-1",
+"lloydsCode": "LLOYDS CD",
+"vesselFlagCountry": {
+"countryCodeType": "ISO",
+"countryCodeValue": "DE"
+},
+"conveyanceNumber": "VO20-1",
+"startLocation": {
+"locationType": "PlaceOfLoad",
+"locationDates": [
+{"dateValue": "20180410",
+"dateFormat": "CCYYMMDD",
+"type": "ClosingDate"
+},
+{"dateValue": "20180410",
+"dateFormat": "CCYYMMDD",
+"type": "EstimatedDepartureDate"
+}],
+"identifierType": "UNLOC",
+"identifierValue": "BSBIM"
+},
+"endLocation": {
+"locationType": "PlaceOfDischarge",
+"locationDates": [
+{"dateValue": "20180415",
+"dateFormat": "CCYYMMDD",
+"type": "EstimatedArrivalDate"
+}],
+"identifierType": "UNLOC",
+"identifierValue": "INCOK",
+"city": "Cochin",
+"subdivision": "COCHIN-INDIA",
+"country": {
+"countryCodeType": "ISO",
+"countryCodeValue": "IN",
+"countryName": "INDIA"
+}
+}
+},
+{"sequenceNumber": "4",
+"stage": "MainCarriage",
+"carrierScac": "SCAC",
+"mode": "MaritimeTransport",
+"means": "OceanVessel",
+"meansDescription": "OCEAN VESSEL OCEA",
+"vesselName": "V20-2",
+"lloydsCode": "LLOYDS CD",
+"vesselFlagCountry": {
+"countryCodeType": "ISO",
+"countryCodeValue": "DE"
+},
+"conveyanceNumber": "V20-2",
+"startLocation": {
+"locationType": "PlaceOfLoad",
+"locationDates": [
+{"dateValue": "20180410",
+"dateFormat": "CCYYMMDD",
+"type": "ClosingDate"
+},
+{"dateValue": "20180410",
+"dateFormat": "CCYYMMDD",
+"type": "EstimatedDepartureDate"
+}],
+"identifierType": "UNLOC",
+"identifierValue": "INCOK",
+"city": "singapore",
+"subdivision": "Singapore",
+"country": {
+"countryCodeType": "ISO",
+"countryCodeValue": "SG",
+"countryName": "SINGAPORE"
+}
+},
+"endLocation": {
+"locationType": "PlaceOfDischarge",
+"locationDates": [
+{"dateValue": "20180415",
+"dateFormat": "CCYYMMDD",
+"type": "EstimatedArrivalDate"
+}],
+"identifierType": "UNLOC",
+"identifierValue": "AUCUY",
+"city": "Aus",
+"subdivision": "AUS",
+"country": {
+"countryCodeType": "ISO",
+"countryCodeValue": "AU",
+"countryName": "AUSTRALIA"
+}
+}
+},
+{"sequenceNumber": "5",
+"stage": "OnCarriage",
+"carrierScac": "SCAC",
+"mode": "MaritimeTransport",
+"means": "OceanVessel",
+"meansDescription": "OCEAN VESSEL OCEA",
+"vesselName": "VESSEL 30-1",
+"lloydsCode": "LLOYDS CD",
+"vesselFlagCountry": {
+"countryCodeType": "ISO",
+"countryCodeValue": "DE"
+},
+"conveyanceNumber": "VOYAGE30-1",
+"startLocation": {
+"locationType": "PlaceOfLoad",
+"locationDates": [
+{"dateValue": "20180416",
+"dateFormat": "CCYYMMDD",
+"type": "ClosingDate"
+},
+{"dateValue": "20180916",
+"dateFormat": "CCYYMMDD",
+"type": "EstimatedDepartureDate"
+}],
+"identifierType": "UNLOC",
+"identifierValue": "AUCUY",
+"city": "Aus",
+"subdivision": "AUS",
+"country": {
+"countryCodeType": "ISO",
+"countryCodeValue": "AU",
+"countryName": "AUSTRALIA"
+}
+},
+"endLocation": {
+"locationType": "PlaceOfDischarge",
+"locationDates": [
+{"dateValue": "20180420",
+"dateFormat": "CCYYMMDD",
+"type": "EstimatedArrivalDate"
+}],
+"identifierType": "UNLOC",
+"identifierValue": "NZGOR",
+"city": "NEWZEA",
+"subdivision": "UnitedStates",
+"country": {
+"countryCodeType": "ISO",
+"countryCodeValue": "NZ",
+"countryName": "UnitedStates"
+}
+}
+},
+{"sequenceNumber": "6",
+"stage": "OnCarriage",
+"carrierScac": "SCAC",
+"mode": "RoadTransport",
+"means": "Truck",
+"meansDescription": "OCEAN VESSEL OCEA",
+"vesselName": "VESSEL30-2",
+"lloydsCode": "LLOYDS CD",
+"vesselFlagCountry": {
+"countryCodeType": "ISO",
+"countryCodeValue": "DE"
+},
+"conveyanceNumber": "VOYAGE 30-2",
+"startLocation": {
+"locationType": "PlaceOfLoad",
+"locationDates": [
+{"dateValue": "20180420",
+"dateFormat": "CCYYMMDD",
+"type": "ClosingDate"
+},
+{"dateValue": "20180420",
+"dateFormat": "CCYYMMDD",
+"type": "EstimatedDepartureDate"
+}],
+"identifierType": "UNLOC",
+"identifierValue": "SGSIN",
+"city": "New York City",
+"subdivision": "UnitedStates",
+"country": {
+"countryCodeType": "ISO",
+"countryCodeValue": "US",
+"countryName": "UnitedStates"
+}
+},
+"endLocation": {
+"locationType": "PlaceOfDischarge",
+"locationDates": [
+{"dateValue": "201804261100",
+"dateFormat": "CCYYMMDDHHMM",
+"type": "EstimatedArrivalDate"
+}],
+"identifierType": "UNLOC",
+"identifierValue": "INBOM",
+"city": "MUMBAI",
+"subdivision": "INDIA",
+"country": {
+"countryCodeType": "ISO",
+"countryCodeValue": "IN",
+"countryName": "INDIA"
+}
+}
+}],
+"packageDetails": [ {
+    "lineNumber": 3159,
+    "count": 5690,
+    "typeCode": "ShortName",
+    "typeValue": "Aerosol",
+    "typeDescription": "TYPEVALUE_Sy12345",
+    "goodsDescription": "GOODSDESCRIPTION_myKOrRPX",
+    "goodsClassificationType": "SchedB",
+    "goodsClassificationValue": "GOODSCLASSIFICATIONVALUE_B1LooD8wx",
+    "goodsGrossWeight": {
+      "weightType": "LBR",
+      "weightValue": 152.319
+    },
+    "goodsGrossVolume": {
+      "volumeType": "FTQ",
+      "volumeValue": 208.053
+    },
+    "goodsReferences": [{
+      "type": "ExportLicenseNumber",
+      "dateFormat": "CCYYMMDD",
+      "value": "VALUE_C0wDiekax",
+      "issueDate": "20180504",
+      "expiryDate": "20181014"
+    }, {
+      "type": "VehicleIdentificationNumber",
+      "dateFormat": "CCYYMMDD",
+      "value": "VALUE_PHcOt",
+      "issueDate": "20180504",
+      "expiryDate": "20181014"
+    }
+    ],
+    "marks": ["_2djcT", "_ttH2mOX"],
+    "outOfGaugeDetails": {
+      "length": {
+        "type": "Meter",
+        "value": 232.31989892135
+      },
+      "width": {
+        "type": "Feet",
+        "value": 251.21209229183
+      },
+      "height": {
+        "type": "Meter",
+        "value": 334.12309783238
+      }
+    },
+    "splitGoodsDetailsList": [{
+      "equipmentIdentifier": "EQUIPMENTIDENT",
+      "packageCount": 1957,
+      "grossWeight": {
+        "weightType": "KGM",
+        "weightValue": 273.436
+      },
+      "grossVolume": {
+        "volumeType": "MTQ",
+        "volumeValue": 216.7213
+      }
+    }, {
+      "equipmentIdentifier": "EQUIPMENTIDENT",
+      "packageCount": 4984,
+      "grossWeight": {
+        "weightType": "LBR",
+        "weightValue": 772.785
+      },
+      "grossVolume": {
+        "volumeType": "FTQ",
+        "volumeValue": 506.9144
+      }
+    }
+    ]
+  } , {
+    "lineNumber": 3160,
+    "count": 2888,
+    "typeCode": "ShortName",
+    "typeValue": "Aerosol",
+    "typeDescription": "TYPEVALUE_Sy12345",
+    "goodsDescription": "GOODSDESCRIPTION_kh4oRzSpo",
+    "goodsClassificationType": "SchedB",
+    "goodsClassificationValue": "GOODSCLASSIFICATIONVALUE_zmLrS",
+    "goodsGrossWeight": {
+      "weightType": "LBR",
+      "weightValue": 617.094
+    },
+    "goodsGrossVolume": {
+      "volumeType": "FTQ",
+      "volumeValue": 504.3678
+    },
+    "goodsReferences": [{
+      "type": "ExportLicenseNumber",
+      "dateFormat": "CCYYMMDD",
+      "value": "VALUE_aY2lPWm",
+      "issueDate": "20180504",
+      "expiryDate": "20181014"
+    }, {
+      "type": "StockKeepingUnit",
+      "dateFormat": "CCYYMMDD",
+      "value": "VALUE_KBwOD9uFR",
+      "issueDate": "20180504",
+      "expiryDate": "20181014"
+    }
+    ],
+    "marks": ["_Yd2CP43", "_bmVYi"],
+    "outOfGaugeDetails": {
+      "length": {
+        "type": "Feet",
+        "value": 863.61046897852
+      },
+      "width": {
+        "type": "Feet",
+        "value": 545.76940348122
+      },
+      "height": {
+        "type": "Feet",
+        "value": 348.72886982739
+      }
+    },
+    "splitGoodsDetailsList": [{
+      "equipmentIdentifier": "EQUIPMENTIDENT",
+      "packageCount": 4601,
+      "grossWeight": {
+        "weightType": "LBR",
+        "weightValue": 669.526
+      },
+      "grossVolume": {
+        "volumeType": "FTQ",
+        "volumeValue": 45.3454
+      }
+    }, {
+      "equipmentIdentifier": "EQUIPMENTIDENT",
+      "packageCount": 3334,
+      "grossWeight": {
+        "weightType": "LBR",
+        "weightValue": 752.234
+      },
+      "grossVolume": {
+        "volumeType": "FTQ",
+        "volumeValue": 489.6932
+      }
+    }
+    ]
+  }],
+"equipments": [
+{"count": "1",
+"equipmentSizeCode": {
+"sizeCodeType": "ISO",
+"sizeCodeValue": "22G0"
+},
+"supplierType": "ShipperSupplied",
+"serviceType": "FCLFCL",
+"netWeight": {
+"weightType": "KGM",
+"weightValue": "999911111111.99"
+},
+"netVolume": {
+"volumeType": "FTQ",
+"volumeValue": "999911111111.99"
+},
+"references": [
+{"equipmentReferenceType": "UniqueConsignmentNumber",
+"equipmentReferenceValue": "EQDCUS"
+},
+{"equipmentReferenceType": "CanadianCargoControlNumber",
+"equipmentReferenceValue": "EQDCCN1"
+},
+{"equipmentReferenceType": "CustomerLoadReference",
+"equipmentReferenceValue": "CONTAINER RE"
+},
+{"equipmentReferenceType": "ContainerReleaseNumber",
+"equipmentReferenceValue": "Release CONTAINER E"
+},
+{"equipmentReferenceType": "LogicalContainerNumber",
+"equipmentReferenceValue": "CONTAINER RE"
+},
+{"equipmentReferenceType": "CustomerLoadReference",
+"equipmentReferenceValue": "CONTAINER RE"
+}],
+"comments": ["EQD","AGKSUB"],
+"specialServices": {
+"stowage": "BelowDeck",
+"foodGradeEquipmentRequested": true,
+"fumigationRequested": true,
+"garmentOnHangersRequested": true,
+"heavyWeightTestedRequested": true,
+"sweptEquipmentRequested": true,
+"cleanEquipmentRequested": true,
+"equipmentSubstituted": true
+},
+"haulage": {
+"arrangement": "MerchantMerchant",
+"points": [
+{"haulageParty": {
+"partyName": "Name and Adreess Name and Adreessna",
+"address": {
+"unstructuredAddress01": "Name and Adreess Name and Adreessna",
+"unstructuredAddress02": "Name and Adreess Name and Adreessna",
+"unstructuredAddress03": "Name and Adreess Name and Adreessna",
+"unstructuredAddress04": "Name and Adreess Name and Adreessna",
+"street01": "Name and Adreess Name and Adreessna",
+"street02": "Name and Adreess Name and Adreessna"
+},
+"partyRole": "IntermediateStopOff"
+},
+"dates": [
+{"dateValue": "201801110000",
+"dateFormat": "CCYYMMDDHHMM",
+"haulageDateType": "StopOffPositioningDate"
+}]
+},
+{"haulageParty": {
+"partyName": "Name and Adreess Name and Adreessna",
+"address": {
+"unstructuredAddress01": "Name and Adreess Name and Adreessna",
+"unstructuredAddress02": "Name and Adreess Name and Adreessna",
+"unstructuredAddress03": "Name and Adreess Name and Adreessna",
+"unstructuredAddress04": "Name and Adreess Name and Adreessna"
+},
+"partyRole": "ReeferSubcontractor"
+}
+},
+{"haulageParty": {
+"partyINTTRACompanyId": "909091",
+"partyName": "HaulageOne",
+"address": {
+"unstructuredAddress01": "Name and Adreess Name and Adreessna",
+"unstructuredAddress02": "Name and Adreess Name and Adreessna",
+"unstructuredAddress03": "Name and Adreess Name and Adreessna",
+"unstructuredAddress04": "Name and Adreess Name and Adreessna"
+},
+"partyRole": "EmptyPickUp"
+},
+"dates": [
+{"dateValue": "201804112345",
+"dateFormat": "CCYYMMDDHHMM",
+"haulageDateType": "EmptyPickupDate"
+}]
+},
+{"haulageParty": {
+"partyName": "SHIP TO NAME1 AN35",
+"passThroughCode": "HY790",
+"address": {
+"unstructuredAddress01": "SHIP FROM NAME2 AN35",
+"unstructuredAddress02": "SHIP FROM NAME3 AN35",
+"unstructuredAddress03": "SHIP FROM NAME4 AN35",
+"unstructuredAddress04": "SHIP FROM NAME5 AN35",
+"street01": "STREET NUMBER1 AN35",
+"street02": "STREET NUMBER2 AN35",
+"postalCode": "582037",
+"country": {
+"countryCodeType": "ISO",
+"countryCodeValue": "US"
+}
+},
+"partyRole": "ShipFrom"
+},
+"dates": [
+{"dateValue": "201801110000",
+"dateFormat": "CCYYMMDDHHMM",
+"haulageDateType": "EmptyPositioningDate"
+},
+{"dateValue": "201801110000",
+"dateFormat": "CCYYMMDDHHMM",
+"haulageDateType": "FullPickUpDateTime"
+}]
+},
+{"haulageParty": {
+"partyName": "SHIP TO NAME1 AN35",
+"passThroughCode": "HY790",
+"address": {
+"unstructuredAddress01": "SHIP TO NAME2 AN35",
+"unstructuredAddress02": "SHIP TO NAME3 AN35",
+"unstructuredAddress03": "SHIP TO NAME4 AN35",
+"unstructuredAddress04": "SHIP TO NAME5 AN35",
+"street01": "STREET NUMBER1 AN35",
+"street02": "STREET NUMBER2 AN35",
+"postalCode": "582037",
+"country": {
+"countryCodeType": "ISO",
+"countryCodeValue": "US"
+}
+},
+"partyRole": "ShipTo"
+},
+"dates": [
+{"dateValue": "201801110000",
+"dateFormat": "CCYYMMDDHHMM",
+"haulageDateType": "EstimatedDoorDeliveryDate"
+}]
+},
+{"haulageParty": {
+"partyName": "CONTAINER TERMINAL TTT",
+"passThroughCode": "77847667",
+"address": {
+"unstructuredAddress01": "CONTACT HANS"
+},
+"partyRole": "FullDropOFF"
+},
+"dates": [
+{"dateValue": "201804121400",
+"dateFormat": "CCYYMMDDHHMM",
+"haulageDateType": "EarliestDropOffDate"
+},
+{"dateValue": "201804130900",
+"dateFormat": "CCYYMMDDHHMM",
+"haulageDateType": "ClosingDate"
+}]
+}]
+}
+},
+{"count": "1",
+"identifierIsActual": true,
+"identifierValue": "ABCDE1234567",
+"equipmentSizeCode": {
+"sizeCodeType": "ISO",
+"sizeCodeValue": "22B0"
+},
+"supplierType": "CarrierSupplied",
+"serviceType": "FCLFCL",
+"netWeight": {
+"weightType": "KGM",
+"weightValue": "999911111111.99"
+},
+"netVolume": {
+"volumeType": "FTQ",
+"volumeValue": "999911111111.99"
+},
+"references": [
+{"equipmentReferenceType": "UniqueConsignmentNumber",
+"equipmentReferenceValue": "EQDCUS2"
+},
+{"equipmentReferenceType": "CanadianCargoControlNumber",
+"equipmentReferenceValue": "EQDCCN2"
+},
+{"equipmentReferenceType": "CustomerLoadReference",
+"equipmentReferenceValue": "CUSTOMER LOAD 1111111REFERENCE AN35"
+}],
+"comments": ["EQD2","AGKSUB2"],
+"specialServices": {
+"stowage": "AboveDeck",
+"foodGradeEquipmentRequested": true,
+"fumigationRequested": true,
+"garmentOnHangersRequested": true,
+"heavyWeightTestedRequested": true,
+"sweptEquipmentRequested": true,
+"cleanEquipmentRequested": true,
+"equipmentSubstituted": true
+},
+"haulage": {
+"arrangement": "MerchantMerchant",
+"points": [
+{"haulageParty": {
+"partyName": "Name and Adreess Name and Adreessna",
+"address": {
+"unstructuredAddress01": "Name and Adreess Name and Adreessna",
+"unstructuredAddress02": "Name and Adreess Name and Adreessna",
+"unstructuredAddress03": "Name and Adreess Name and Adreessna",
+"unstructuredAddress04": "Name and Adreess Name and Adreessna",
+"street01": "Name and Adreess Name and Adreessna",
+"street02": "Name and Adreess Name and Adreessna"
+},
+"partyRole": "IntermediateStopOff"
+},
+"dates": [
+{"dateValue": "201801110000",
+"dateFormat": "CCYYMMDDHHMM",
+"haulageDateType": "StopOffPositioningDate"
+}]
+},
+{"haulageParty": {
+"partyName": "Name and Adreess Name and Adreessna",
+"address": {
+"unstructuredAddress01": "Name and Adreess Name and Adreessna",
+"unstructuredAddress02": "Name and Adreess Name and Adreessna",
+"unstructuredAddress03": "Name and Adreess Name and Adreessna",
+"unstructuredAddress04": "Name and Adreess Name and Adreessna"
+},
+"partyRole": "ReeferSubcontractor"
+}
+},
+{"haulageParty": {
+"partyName": "Name and Adreess Name and Adreessna",
+"address": {
+"unstructuredAddress01": "Name and Adreess Name and Adreessna",
+"unstructuredAddress02": "Name and Adreess Name and Adreessna",
+"unstructuredAddress03": "Name and Adreess Name and Adreessna",
+"unstructuredAddress04": "Name and Adreess Name and Adreessna"
+},
+"partyRole": "EmptyPickUp"
+},
+"dates": [
+{"dateValue": "201801112345",
+"dateFormat": "CCYYMMDDHHMM",
+"haulageDateType": "EmptyPickupDate"
+}]
+},
+{"haulageParty": {
+"partyName": "SHIP TO NAME1 AN35",
+"passThroughCode": "HY790",
+"address": {
+"unstructuredAddress01": "SHIP FROM NAME2 AN35",
+"unstructuredAddress02": "SHIP FROM NAME3 AN35",
+"unstructuredAddress03": "SHIP FROM NAME4 AN35",
+"unstructuredAddress04": "SHIP FROM NAME5 AN35",
+"street01": "STREET NUMBER1 AN35",
+"street02": "STREET NUMBER2 AN35",
+"postalCode": "582037",
+"country": {
+"countryCodeType": "ISO",
+"countryCodeValue": "US"
+}
+},
+"partyRole": "ShipFrom"
+},
+"dates": [
+{"dateValue": "201801110000",
+"dateFormat": "CCYYMMDDHHMM",
+"haulageDateType": "EmptyPositioningDate"
+},
+{"dateValue": "201801110000",
+"dateFormat": "CCYYMMDDHHMM",
+"haulageDateType": "FullPickUpDateTime"
+}]
+},
+{"haulageParty": {
+"partyName": "SHIP TO NAME1 AN35",
+"passThroughCode": "HY790",
+"address": {
+"unstructuredAddress01": "SHIP TO NAME2 AN35",
+"unstructuredAddress02": "SHIP TO NAME3 AN35",
+"unstructuredAddress03": "SHIP TO NAME4 AN35",
+"unstructuredAddress04": "SHIP TO NAME5 AN35",
+"street01": "STREET NUMBER1 AN35",
+"street02": "STREET NUMBER2 AN35",
+"postalCode": "582037",
+"country": {
+"countryCodeType": "ISO",
+"countryCodeValue": "US"
+}
+},
+"partyRole": "ShipTo"
+},
+"dates": [
+{"dateValue": "201801110000",
+"dateFormat": "CCYYMMDDHHMM",
+"haulageDateType": "EstimatedDoorDeliveryDate"
+}]
+}]
+}
+}],
+"split": false
+}

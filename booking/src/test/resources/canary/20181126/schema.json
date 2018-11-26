@@ -1,0 +1,2511 @@
+[ {
+  "id" : "urn:jsonschema:com:inttra:mercury:booking:model:BookingRequestContract",
+  "properties" : {
+    "bookingState" : {
+      "type" : "string",
+      "enum" : [ "REQUEST", "PENDING", "CONFIRM", "AMEND", "DECLINE", "CANCEL", "REPLACE" ]
+    },
+    "senderID" : {
+      "type" : "string"
+    },
+    "payloadID" : {
+      "type" : "string"
+    },
+    "messageDate" : {
+      "type" : "object",
+      "id" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Date",
+      "properties" : {
+        "dateValue" : {
+          "type" : "string"
+        },
+        "dateFormat" : {
+          "type" : "string",
+          "enum" : [ "CCYYMMDDHHMMSS", "CCYYMMDDHHMM", "YYMMDDHHMM", "CCYYMMDD" ]
+        }
+      }
+    },
+    "creationDate" : {
+      "type" : "object",
+      "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Date"
+    },
+    "inttraReference" : {
+      "type" : "string"
+    },
+    "carrierReferenceNumber" : {
+      "type" : "string"
+    },
+    "shipmentId" : {
+      "type" : "string"
+    },
+    "transactionContact" : {
+      "type" : "object",
+      "id" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Contact",
+      "properties" : {
+        "name" : {
+          "type" : "string"
+        },
+        "contactType" : {
+          "type" : "string",
+          "enum" : [ "InformationContact", "AlternateContact", "NotificationContact", "ConfirmedWith", "EquipmentContact", "EmergencyDangerousGoodsContact" ]
+        },
+        "phones" : {
+          "type" : "array",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "faxes" : {
+          "type" : "array",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "emails" : {
+          "type" : "array",
+          "items" : {
+            "type" : "string"
+          }
+        }
+      }
+    },
+    "contractVersion" : {
+      "type" : "string"
+    },
+    "totalEquipmentCount" : {
+      "type" : "integer"
+    },
+    "totalPackageCount" : {
+      "type" : "integer"
+    },
+    "totalGrossWeight" : {
+      "type" : "object",
+      "id" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Weight",
+      "properties" : {
+        "weightType" : {
+          "type" : "string",
+          "enum" : [ "KGM", "LBR" ]
+        },
+        "weightValue" : {
+          "type" : "string"
+        }
+      }
+    },
+    "totalGrossVolume" : {
+      "type" : "object",
+      "id" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Volume",
+      "properties" : {
+        "volumeType" : {
+          "type" : "string",
+          "enum" : [ "FTQ", "MTQ", "GAL", "LTR" ]
+        },
+        "volumeValue" : {
+          "type" : "string"
+        }
+      }
+    },
+    "cargoHazardousIndicator" : {
+      "type" : "boolean"
+    },
+    "cargoControlledEnvironmentIndicator" : {
+      "type" : "boolean"
+    },
+    "cargoEnvironmentalPollutantIndicator" : {
+      "type" : "boolean"
+    },
+    "cargoOutofGaugeIndicator" : {
+      "type" : "boolean"
+    },
+    "moveType" : {
+      "type" : "string",
+      "enum" : [ "DoorToDoor", "DoorToPort", "PortToPort", "PortToDoor" ]
+    },
+    "serviceType" : {
+      "type" : "string",
+      "enum" : [ "FCLFCL", "FCLLCL" ]
+    },
+    "complianceDetails" : {
+      "type" : "object",
+      "id" : "urn:jsonschema:com:inttra:mercury:booking:model:INTTRACommon:Artifacts:ManifestFiler",
+      "properties" : {
+        "filer" : {
+          "type" : "string",
+          "enum" : [ "Carrier", "NotCarrier", "Customer", "Carrier_NVO" ]
+        },
+        "filerID" : {
+          "type" : "string"
+        }
+      }
+    },
+    "generalComments" : {
+      "type" : "array",
+      "items" : {
+        "type" : "string"
+      }
+    },
+    "customerChangeSummary" : {
+      "type" : "array",
+      "items" : {
+        "type" : "string"
+      }
+    },
+    "routingInstructions" : {
+      "type" : "array",
+      "items" : {
+        "type" : "string"
+      }
+    },
+    "transactionLocations" : {
+      "type" : "array",
+      "items" : {
+        "type" : "object",
+        "id" : "urn:jsonschema:com:inttra:mercury:booking:model:INTTRACommon:Artifacts:Location",
+        "properties" : {
+          "locationType" : {
+            "type" : "string",
+            "enum" : [ "BLReleaseOffice", "PlaceOfPayment", "GoodsOrigin", "PlaceOfReceipt", "PlaceOfDelivery", "ProhibitedTransshipmentLocation", "RequestedTransshipmentLocation", "BookingOffice", "LastNonUSPort", "FirstUSPort", "FirstForeignPortOfAcceptance", "FinalPortForAMSDocumentation", "PlaceOfLoad", "PlaceOfDischarge" ]
+          },
+          "identifierType" : {
+            "type" : "string",
+            "enum" : [ "UNLOC", "PartnerAlias" ]
+          },
+          "identifierValue" : {
+            "type" : "string"
+          },
+          "city" : {
+            "type" : "string"
+          },
+          "subdivision" : {
+            "type" : "string"
+          },
+          "country" : {
+            "type" : "object",
+            "id" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Country",
+            "properties" : {
+              "countryCodeType" : {
+                "type" : "string",
+                "enum" : [ "ISO" ]
+              },
+              "countryCodeValue" : {
+                "type" : "string"
+              },
+              "countryName" : {
+                "type" : "string"
+              }
+            }
+          },
+          "locationSystemLiteral" : {
+            "type" : "string"
+          },
+          "locationDates" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object",
+              "id" : "urn:jsonschema:com:inttra:mercury:booking:model:INTTRACommon:Artifacts:LocationDate",
+              "properties" : {
+                "dateValue" : {
+                  "type" : "string"
+                },
+                "dateFormat" : {
+                  "type" : "string",
+                  "enum" : [ "CCYYMMDDHHMMSS", "CCYYMMDDHHMM", "YYMMDDHHMM", "CCYYMMDD" ]
+                },
+                "type" : {
+                  "type" : "string",
+                  "enum" : [ "EarliestDepartureDate", "LatestDeliveryDate", "BLReleaseDate", "EstimatedArrivalDate", "AMSFilingDueDate", "EstimatedDepartureDate", "ClosingDate" ]
+                }
+              }
+            }
+          },
+          "locationResolvedAlias" : {
+            "type" : "string"
+          }
+        }
+      }
+    },
+    "references" : {
+      "type" : "array",
+      "items" : {
+        "type" : "object",
+        "id" : "urn:jsonschema:com:inttra:mercury:booking:model:request:artifacts:BRReference",
+        "properties" : {
+          "referenceType" : {
+            "type" : "string",
+            "enum" : [ "FreightTariffNumber", "ContractPartyReferenceNumber", "OutboundBookingAgentRefNumber", "VehicleIdentificationNumber", "ConsigneeReferenceNumber", "BillOfLadingNumber", "BookingNumber", "ContractNumber", "ExportLicenseNumber", "FreightForwarderRefNumber", "ContractLineItemNumber", "PurchaseOrderNumber", "ShipperReferenceNumber", "CanadianCargoControlNumber", "UniqueConsignmentNumber", "ConsigneeOrderNumber", "ExportersReferenceNumber", "GovtAssignedIdentifier", "InvoiceNumber", "InternalTransactionNumber", "ShipmentID", "INTTRAReferenceNumber" ]
+          },
+          "dateFormat" : {
+            "type" : "string",
+            "enum" : [ "CCYYMMDDHHMMSS", "CCYYMMDDHHMM", "YYMMDDHHMM", "CCYYMMDD" ]
+          },
+          "issueDate" : {
+            "type" : "string"
+          },
+          "expiryDate" : {
+            "type" : "string"
+          },
+          "referenceValue" : {
+            "type" : "string"
+          }
+        }
+      }
+    },
+    "parties" : {
+      "type" : "array",
+      "items" : {
+        "type" : "object",
+        "id" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:TransactionParty",
+        "properties" : {
+          "partyRole" : {
+            "type" : "string"
+          },
+          "partyINTTRACompanyId" : {
+            "type" : "string"
+          },
+          "partyAlias" : {
+            "type" : "string"
+          },
+          "partyName1" : {
+            "type" : "string"
+          },
+          "partyName2" : {
+            "type" : "string"
+          },
+          "dunsNumber" : {
+            "type" : "string"
+          },
+          "passThroughCode" : {
+            "type" : "string"
+          },
+          "address" : {
+            "type" : "object",
+            "id" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Address",
+            "properties" : {
+              "unstructuredAddress01" : {
+                "type" : "string"
+              },
+              "unstructuredAddress02" : {
+                "type" : "string"
+              },
+              "unstructuredAddress03" : {
+                "type" : "string"
+              },
+              "unstructuredAddress04" : {
+                "type" : "string"
+              },
+              "street01" : {
+                "type" : "string"
+              },
+              "street02" : {
+                "type" : "string"
+              },
+              "city" : {
+                "type" : "string"
+              },
+              "state" : {
+                "type" : "string"
+              },
+              "postalCode" : {
+                "type" : "string"
+              },
+              "country" : {
+                "type" : "object",
+                "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Country"
+              }
+            }
+          },
+          "contacts" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object",
+              "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Contact"
+            }
+          },
+          "requestedDocuments" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object",
+              "id" : "urn:jsonschema:com:inttra:mercury:booking:model:INTTRACommon:Artifacts:Document",
+              "properties" : {
+                "blType" : {
+                  "type" : "string",
+                  "enum" : [ "BillOfLadingOriginal", "BillOfLadingCopy", "SeaWayBill", "HouseBill" ]
+                },
+                "blStatusType" : {
+                  "type" : "string",
+                  "enum" : [ "Freighted", "NotFreighted" ]
+                },
+                "quantity" : {
+                  "type" : "integer"
+                },
+                "houseBillNumber" : {
+                  "type" : "string"
+                }
+              }
+            }
+          },
+          "charges" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object",
+              "id" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Charge",
+              "properties" : {
+                "chargeType" : {
+                  "type" : "string",
+                  "enum" : [ "Additional", "OceanFreight", "DestinationHaulage", "DestinationTerminalHandling", "OriginTerminalHandling", "OriginHaulage", "AllCharges" ]
+                },
+                "paymentTerm" : {
+                  "type" : "string",
+                  "enum" : [ "Prepaid", "Collect", "PayableElsewhere", "ThirdPartyToPay" ]
+                },
+                "chargeLocation" : {
+                  "type" : "object",
+                  "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:INTTRACommon:Artifacts:Location"
+                }
+              }
+            }
+          },
+          "partyResolvedAlias" : {
+            "type" : "string"
+          },
+          "partyName" : {
+            "type" : "string"
+          }
+        }
+      }
+    },
+    "transportLegs" : {
+      "type" : "array",
+      "items" : {
+        "type" : "object",
+        "id" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Leg",
+        "properties" : {
+          "sequenceNumber" : {
+            "type" : "string"
+          },
+          "stage" : {
+            "type" : "string",
+            "enum" : [ "PreCarriage", "MainCarriage", "OnCarriage" ]
+          },
+          "carrierScac" : {
+            "type" : "string"
+          },
+          "mode" : {
+            "type" : "string",
+            "enum" : [ "MaritimeTransport", "RailTransport", "RoadTransport", "InlandWaterTransport", "Rail_WaterTransport", "Rail_RoadTransport", "Road_WaterTransport" ]
+          },
+          "means" : {
+            "type" : "string",
+            "enum" : [ "ContainerShip", "BulkCarrier", "OceanVessel", "FeederVessel", "Ship", "Rail", "Road", "RailOrRoad", "Barge", "Truck", "Other", "NotSpecified" ]
+          },
+          "vesselName" : {
+            "type" : "string"
+          },
+          "lloydsCode" : {
+            "type" : "string"
+          },
+          "vesselFlagCountry" : {
+            "type" : "object",
+            "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Country"
+          },
+          "serviceName" : {
+            "type" : "string"
+          },
+          "conveyanceNumber" : {
+            "type" : "string"
+          },
+          "startLocation" : {
+            "type" : "object",
+            "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:INTTRACommon:Artifacts:Location"
+          },
+          "endLocation" : {
+            "type" : "object",
+            "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:INTTRACommon:Artifacts:Location"
+          },
+          "meansDescription" : {
+            "type" : "string"
+          }
+        }
+      }
+    },
+    "globalId" : {
+      "type" : "string"
+    },
+    "packageDetails" : {
+      "type" : "array",
+      "items" : {
+        "type" : "object",
+        "id" : "urn:jsonschema:com:inttra:mercury:booking:model:INTTRACommon:Artifacts:PackageDetails",
+        "properties" : {
+          "packageType" : {
+            "type" : "string",
+            "enum" : [ "OUTER", "INNER", "INNERINNER", "SINGLELINE" ]
+          },
+          "lineNumber" : {
+            "type" : "integer"
+          },
+          "count" : {
+            "type" : "integer"
+          },
+          "typeCode" : {
+            "type" : "string"
+          },
+          "typeValue" : {
+            "type" : "string"
+          },
+          "typeDescription" : {
+            "type" : "string"
+          },
+          "inCount" : {
+            "type" : "integer"
+          },
+          "inTypeCode" : {
+            "type" : "string"
+          },
+          "inTypeValue" : {
+            "type" : "string"
+          },
+          "inTypeDescription" : {
+            "type" : "string"
+          },
+          "inInCount" : {
+            "type" : "integer"
+          },
+          "inInTypeCode" : {
+            "type" : "string"
+          },
+          "inInTypeValue" : {
+            "type" : "string"
+          },
+          "inInTypeDescription" : {
+            "type" : "string"
+          },
+          "goodsDescription" : {
+            "type" : "string"
+          },
+          "goodsClassificationType" : {
+            "type" : "string",
+            "enum" : [ "WCO", "SchedB" ]
+          },
+          "goodsClassificationValue" : {
+            "type" : "string"
+          },
+          "goodsGrossWeight" : {
+            "type" : "object",
+            "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Weight"
+          },
+          "goodsGrossVolume" : {
+            "type" : "object",
+            "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Volume"
+          },
+          "goodsReferences" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object",
+              "id" : "urn:jsonschema:com:inttra:mercury:booking:model:INTTRACommon:Artifacts:GoodsReference",
+              "properties" : {
+                "type" : {
+                  "type" : "string",
+                  "enum" : [ "StockKeepingUnit", "VehicleIdentificationNumber", "PurchaseOrderNumber", "ExportLicenseNumber", "CanadianCargoControlNumber", "UniqueConsignmentNumber" ]
+                },
+                "dateFormat" : {
+                  "type" : "string",
+                  "enum" : [ "CCYYMMDDHHMMSS", "CCYYMMDDHHMM", "YYMMDDHHMM", "CCYYMMDD" ]
+                },
+                "value" : {
+                  "type" : "string"
+                },
+                "issueDate" : {
+                  "type" : "string"
+                },
+                "expiryDate" : {
+                  "type" : "string"
+                }
+              }
+            }
+          },
+          "marks" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "outOfGaugeDetails" : {
+            "type" : "object",
+            "id" : "urn:jsonschema:com:inttra:mercury:booking:model:INTTRACommon:Artifacts:OutOfGaugeDetails",
+            "properties" : {
+              "length" : {
+                "type" : "object",
+                "id" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Dimension",
+                "properties" : {
+                  "type" : {
+                    "type" : "string",
+                    "enum" : [ "Feet", "Meter", "Inches", "Centimeters" ]
+                  },
+                  "value" : {
+                    "type" : "number"
+                  }
+                }
+              },
+              "width" : {
+                "type" : "object",
+                "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Dimension"
+              },
+              "height" : {
+                "type" : "object",
+                "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Dimension"
+              }
+            }
+          },
+          "splitGoodsDetailsList" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object",
+              "id" : "urn:jsonschema:com:inttra:mercury:booking:model:INTTRACommon:Artifacts:SplitGoodsDetails",
+              "properties" : {
+                "equipmentIdentifier" : {
+                  "type" : "string"
+                },
+                "packageCount" : {
+                  "type" : "integer"
+                },
+                "grossWeight" : {
+                  "type" : "object",
+                  "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Weight"
+                },
+                "grossVolume" : {
+                  "type" : "object",
+                  "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Volume"
+                }
+              }
+            }
+          },
+          "dangerousGoods" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object",
+              "id" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:DangerousGoods",
+              "properties" : {
+                "code" : {
+                  "type" : "string"
+                },
+                "substanceNumber" : {
+                  "type" : "string"
+                },
+                "versionNumber" : {
+                  "type" : "string"
+                },
+                "undgNumber" : {
+                  "type" : "string"
+                },
+                "shipmentFlashpoint" : {
+                  "type" : "string"
+                },
+                "shipmentFlashPointType" : {
+                  "type" : "string",
+                  "enum" : [ "CEL", "FAH" ]
+                },
+                "packageDangerType" : {
+                  "type" : "string",
+                  "enum" : [ "GreatDanger", "MediumDanger", "MinorDanger" ]
+                },
+                "emsNumber" : {
+                  "type" : "string"
+                },
+                "termCardNumber" : {
+                  "type" : "string"
+                },
+                "imoCode1" : {
+                  "type" : "string"
+                },
+                "imoCode2" : {
+                  "type" : "string"
+                },
+                "additionalInformation" : {
+                  "type" : "string"
+                },
+                "radioActiveAdditionalInformation" : {
+                  "type" : "string"
+                },
+                "hazardInformation" : {
+                  "type" : "string"
+                },
+                "regulatoryInformation" : {
+                  "type" : "string"
+                },
+                "packagingInformation" : {
+                  "type" : "string"
+                },
+                "emptyUncleanedReceptacle" : {
+                  "type" : "boolean"
+                },
+                "substanceType" : {
+                  "type" : "string",
+                  "enum" : [ "Solid", "Liquid", "Gas" ]
+                },
+                "inhalantHazard" : {
+                  "type" : "boolean"
+                },
+                "marinePollutant" : {
+                  "type" : "string",
+                  "enum" : [ "NotMarinePollutant", "MarinePollutant", "SevereMarinePollutant" ]
+                },
+                "shippingName" : {
+                  "type" : "string"
+                },
+                "limitedQuantities" : {
+                  "type" : "boolean"
+                },
+                "technicalName" : {
+                  "type" : "string"
+                },
+                "contacts" : {
+                  "type" : "array",
+                  "items" : {
+                    "type" : "object",
+                    "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Contact"
+                  }
+                },
+                "netNetWeight" : {
+                  "type" : "object",
+                  "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Weight"
+                },
+                "netVolume" : {
+                  "type" : "object",
+                  "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Volume"
+                },
+                "radioactivity" : {
+                  "type" : "object",
+                  "id" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:RadioactivityMeasure",
+                  "properties" : {
+                    "type" : {
+                      "type" : "string",
+                      "enum" : [ "MBQ" ]
+                    },
+                    "value" : {
+                      "type" : "string"
+                    }
+                  }
+                },
+                "acidConcentration" : {
+                  "type" : "object",
+                  "id" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:AcidConcentration",
+                  "properties" : {
+                    "type" : {
+                      "type" : "string",
+                      "enum" : [ "PIW" ]
+                    },
+                    "value" : {
+                      "type" : "string"
+                    }
+                  }
+                },
+                "splitGoodsDetails" : {
+                  "type" : "array",
+                  "items" : {
+                    "type" : "object",
+                    "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:INTTRACommon:Artifacts:SplitGoodsDetails"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "equipments" : {
+      "type" : "array",
+      "items" : {
+        "type" : "object",
+        "id" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Equipment",
+        "properties" : {
+          "count" : {
+            "type" : "integer"
+          },
+          "identifierIsActual" : {
+            "type" : "boolean"
+          },
+          "identifierValue" : {
+            "type" : "string"
+          },
+          "equipmentSizeCode" : {
+            "type" : "object",
+            "id" : "urn:jsonschema:com:inttra:mercury:booking:model:INTTRACommon:Artifacts:EquipmentSizeCode",
+            "properties" : {
+              "sizeCodeType" : {
+                "type" : "string",
+                "enum" : [ "ISO" ]
+              },
+              "sizeCodeValue" : {
+                "type" : "string"
+              },
+              "sizeCodeDescription" : {
+                "type" : "string"
+              }
+            }
+          },
+          "supplierType" : {
+            "type" : "string"
+          },
+          "serviceType" : {
+            "type" : "string"
+          },
+          "fullIndicator" : {
+            "type" : "boolean"
+          },
+          "netWeight" : {
+            "type" : "object",
+            "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Weight"
+          },
+          "netVolume" : {
+            "type" : "object",
+            "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Volume"
+          },
+          "airFlow" : {
+            "type" : "object",
+            "id" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:AirFlow",
+            "properties" : {
+              "type" : {
+                "type" : "string",
+                "enum" : [ "CBM", "CFT" ]
+              },
+              "value" : {
+                "type" : "number"
+              }
+            }
+          },
+          "atmosphere" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object",
+              "id" : "urn:jsonschema:com:inttra:mercury:booking:model:INTTRACommon:Artifacts:Atmosphere",
+              "properties" : {
+                "gasType" : {
+                  "type" : "string",
+                  "enum" : [ "NITROGEN", "OXYGEN", "CARBON_DIOXIDE", "HUMIDITY" ]
+                },
+                "atmosphereSettingType" : {
+                  "type" : "string",
+                  "enum" : [ "Percent", "PercentOfMoistureInAir" ]
+                },
+                "settingValue" : {
+                  "type" : "string"
+                }
+              }
+            }
+          },
+          "nonActiveReefer" : {
+            "type" : "boolean"
+          },
+          "temperature" : {
+            "type" : "object",
+            "id" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Temperature",
+            "properties" : {
+              "type" : {
+                "type" : "string",
+                "enum" : [ "CEL", "FAH" ]
+              },
+              "value" : {
+                "type" : "string"
+              }
+            }
+          },
+          "reeferHandling" : {
+            "type" : "object",
+            "id" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:ReeferHandling",
+            "properties" : {
+              "comments" : {
+                "type" : "string"
+              },
+              "equipmentControlledAtmosphere" : {
+                "type" : "boolean"
+              },
+              "superFreezerService" : {
+                "type" : "boolean"
+              },
+              "genSetRequired" : {
+                "type" : "boolean"
+              },
+              "humidity" : {
+                "type" : "boolean"
+              },
+              "numberOfUSDProbesForIctService" : {
+                "type" : "integer"
+              },
+              "inTransitColdSterilization" : {
+                "type" : "boolean"
+              },
+              "numberOfTemperatureProbesRequested" : {
+                "type" : "integer"
+              },
+              "temperatureVariance" : {
+                "type" : "string"
+              },
+              "ventClosed" : {
+                "type" : "boolean"
+              },
+              "ventOpened" : {
+                "type" : "boolean"
+              }
+            }
+          },
+          "references" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object",
+              "id" : "urn:jsonschema:com:inttra:mercury:booking:model:INTTRACommon:Artifacts:EquipmentReference",
+              "properties" : {
+                "equipmentReferenceType" : {
+                  "type" : "string"
+                },
+                "equipmentReferenceValue" : {
+                  "type" : "string"
+                }
+              }
+            }
+          },
+          "comments" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "specialServices" : {
+            "type" : "object",
+            "id" : "urn:jsonschema:com:inttra:mercury:booking:model:INTTRACommon:Artifacts:SpecialServices",
+            "properties" : {
+              "stowage" : {
+                "type" : "string"
+              },
+              "foodGradeEquipmentRequested" : {
+                "type" : "boolean"
+              },
+              "fumigationRequested" : {
+                "type" : "boolean"
+              },
+              "garmentOnHangersRequested" : {
+                "type" : "boolean"
+              },
+              "heavyWeightTestedRequested" : {
+                "type" : "boolean"
+              },
+              "sweptEquipmentRequested" : {
+                "type" : "boolean"
+              },
+              "cleanEquipmentRequested" : {
+                "type" : "boolean"
+              },
+              "equipmentSubstituted" : {
+                "type" : "boolean"
+              }
+            }
+          },
+          "equipmentOutOfGaugeDetails" : {
+            "type" : "object",
+            "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:INTTRACommon:Artifacts:OutOfGaugeDetails"
+          },
+          "haulage" : {
+            "type" : "object",
+            "id" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:EquipmentHaulage",
+            "properties" : {
+              "arrangement" : {
+                "type" : "string"
+              },
+              "points" : {
+                "type" : "array",
+                "items" : {
+                  "type" : "object",
+                  "id" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:HaulagePoint",
+                  "properties" : {
+                    "haulageParty" : {
+                      "type" : "object",
+                      "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:TransactionParty"
+                    },
+                    "dates" : {
+                      "type" : "array",
+                      "items" : {
+                        "type" : "object",
+                        "id" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:HaulageDate",
+                        "properties" : {
+                          "dateValue" : {
+                            "type" : "string"
+                          },
+                          "dateFormat" : {
+                            "type" : "string",
+                            "enum" : [ "CCYYMMDDHHMMSS", "CCYYMMDDHHMM", "YYMMDDHHMM", "CCYYMMDD" ]
+                          },
+                          "haulageDateType" : {
+                            "type" : "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "perContainerReleaseFlag" : {
+      "type" : "boolean"
+    },
+    "notifyMe" : {
+      "type" : "boolean"
+    }
+  }
+}, {
+  "id" : "urn:jsonschema:com:inttra:mercury:booking:inbound:confirmation:ConfirmPendingMessage",
+  "properties" : {
+    "bookingState" : {
+      "type" : "string",
+      "enum" : [ "REQUEST", "PENDING", "CONFIRM", "AMEND", "DECLINE", "CANCEL", "REPLACE" ]
+    },
+    "senderID" : {
+      "type" : "string"
+    },
+    "payloadID" : {
+      "type" : "string"
+    },
+    "messageDate" : {
+      "type" : "object",
+      "id" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Date",
+      "properties" : {
+        "dateValue" : {
+          "type" : "string"
+        },
+        "dateFormat" : {
+          "type" : "string",
+          "enum" : [ "CCYYMMDDHHMMSS", "CCYYMMDDHHMM", "YYMMDDHHMM", "CCYYMMDD" ]
+        }
+      }
+    },
+    "creationDate" : {
+      "type" : "object",
+      "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Date"
+    },
+    "vgmDueDate" : {
+      "type" : "object",
+      "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Date"
+    },
+    "inttraReference" : {
+      "type" : "string"
+    },
+    "bookingResponseType" : {
+      "type" : "string",
+      "enum" : [ "Accepted", "ConditionallyAccepted", "Pending" ]
+    },
+    "carrierReferenceNumber" : {
+      "type" : "string"
+    },
+    "siDueDate" : {
+      "type" : "object",
+      "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Date"
+    },
+    "transactionContact" : {
+      "type" : "object",
+      "id" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Contact",
+      "properties" : {
+        "name" : {
+          "type" : "string"
+        },
+        "contactType" : {
+          "type" : "string",
+          "enum" : [ "InformationContact", "AlternateContact", "NotificationContact", "ConfirmedWith", "EquipmentContact", "EmergencyDangerousGoodsContact" ]
+        },
+        "phones" : {
+          "type" : "array",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "faxes" : {
+          "type" : "array",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "emails" : {
+          "type" : "array",
+          "items" : {
+            "type" : "string"
+          }
+        }
+      }
+    },
+    "cargoHazardousIndicator" : {
+      "type" : "boolean"
+    },
+    "cargoControlledEnvironmentIndicator" : {
+      "type" : "boolean"
+    },
+    "cargoEnvironmentalPollutantIndicator" : {
+      "type" : "boolean"
+    },
+    "cargoOutofGaugeIndicator" : {
+      "type" : "boolean"
+    },
+    "moveType" : {
+      "type" : "string",
+      "enum" : [ "DoorToDoor", "DoorToPort", "PortToPort", "PortToDoor" ]
+    },
+    "pendingReason" : {
+      "type" : "array",
+      "items" : {
+        "type" : "string",
+        "enum" : [ "EquipmentAvailabilityVerification", "HazardousCommodityVerification", "ChargeVerification", "SlotsAvailabilityVerification" ]
+      }
+    },
+    "pendingDescription" : {
+      "type" : "string"
+    },
+    "complianceDetails" : {
+      "type" : "object",
+      "id" : "urn:jsonschema:com:inttra:mercury:booking:model:INTTRACommon:Artifacts:ManifestFiler",
+      "properties" : {
+        "filer" : {
+          "type" : "string",
+          "enum" : [ "Carrier", "NotCarrier", "Customer", "Carrier_NVO" ]
+        },
+        "filerID" : {
+          "type" : "string"
+        }
+      }
+    },
+    "generalComments" : {
+      "type" : "array",
+      "items" : {
+        "type" : "string"
+      }
+    },
+    "carrierCommoditySummary" : {
+      "type" : "array",
+      "items" : {
+        "type" : "string"
+      }
+    },
+    "carrierHazardousSummary" : {
+      "type" : "array",
+      "items" : {
+        "type" : "string"
+      }
+    },
+    "vesselRateOfExchange" : {
+      "type" : "array",
+      "items" : {
+        "type" : "string"
+      }
+    },
+    "carrierTermsAndConditions" : {
+      "type" : "array",
+      "items" : {
+        "type" : "string"
+      }
+    },
+    "carrierReasonForChange" : {
+      "type" : "array",
+      "items" : {
+        "type" : "string"
+      }
+    },
+    "splitDetails" : {
+      "type" : "object",
+      "id" : "urn:jsonschema:com:inttra:mercury:booking:inbound:confirmation:artifacts:Split",
+      "properties" : {
+        "comments" : {
+          "type" : "string"
+        },
+        "splitReason" : {
+          "type" : "array",
+          "items" : {
+            "type" : "string",
+            "enum" : [ "Documentation", "ContainersRolled", "PerContainerRelease" ]
+          }
+        },
+        "description" : {
+          "type" : "string"
+        }
+      }
+    },
+    "transactionLocations" : {
+      "type" : "array",
+      "items" : {
+        "type" : "object",
+        "id" : "urn:jsonschema:com:inttra:mercury:booking:model:INTTRACommon:Artifacts:Location",
+        "properties" : {
+          "locationType" : {
+            "type" : "string",
+            "enum" : [ "BLReleaseOffice", "PlaceOfPayment", "GoodsOrigin", "PlaceOfReceipt", "PlaceOfDelivery", "ProhibitedTransshipmentLocation", "RequestedTransshipmentLocation", "BookingOffice", "LastNonUSPort", "FirstUSPort", "FirstForeignPortOfAcceptance", "FinalPortForAMSDocumentation", "PlaceOfLoad", "PlaceOfDischarge" ]
+          },
+          "identifierType" : {
+            "type" : "string",
+            "enum" : [ "UNLOC", "PartnerAlias" ]
+          },
+          "identifierValue" : {
+            "type" : "string"
+          },
+          "city" : {
+            "type" : "string"
+          },
+          "subdivision" : {
+            "type" : "string"
+          },
+          "country" : {
+            "type" : "object",
+            "id" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Country",
+            "properties" : {
+              "countryCodeType" : {
+                "type" : "string",
+                "enum" : [ "ISO" ]
+              },
+              "countryCodeValue" : {
+                "type" : "string"
+              },
+              "countryName" : {
+                "type" : "string"
+              }
+            }
+          },
+          "locationSystemLiteral" : {
+            "type" : "string"
+          },
+          "locationDates" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object",
+              "id" : "urn:jsonschema:com:inttra:mercury:booking:model:INTTRACommon:Artifacts:LocationDate",
+              "properties" : {
+                "dateValue" : {
+                  "type" : "string"
+                },
+                "dateFormat" : {
+                  "type" : "string",
+                  "enum" : [ "CCYYMMDDHHMMSS", "CCYYMMDDHHMM", "YYMMDDHHMM", "CCYYMMDD" ]
+                },
+                "type" : {
+                  "type" : "string",
+                  "enum" : [ "EarliestDepartureDate", "LatestDeliveryDate", "BLReleaseDate", "EstimatedArrivalDate", "AMSFilingDueDate", "EstimatedDepartureDate", "ClosingDate" ]
+                }
+              }
+            }
+          },
+          "locationResolvedAlias" : {
+            "type" : "string"
+          }
+        }
+      }
+    },
+    "acknowledgedCharges" : {
+      "type" : "array",
+      "items" : {
+        "type" : "object",
+        "id" : "urn:jsonschema:com:inttra:mercury:booking:inbound:confirmation:artifacts:BCCharge",
+        "properties" : {
+          "chargeType" : {
+            "type" : "string",
+            "enum" : [ "Additional", "OceanFreight", "DestinationHaulage", "DestinationTerminalHandling", "OriginTerminalHandling", "OriginHaulage", "AllCharges" ]
+          },
+          "chargeNote" : {
+            "type" : "string"
+          }
+        }
+      }
+    },
+    "references" : {
+      "type" : "array",
+      "items" : {
+        "type" : "object",
+        "id" : "urn:jsonschema:com:inttra:mercury:booking:inbound:confirmation:artifacts:BCReference",
+        "properties" : {
+          "referenceType" : {
+            "type" : "string",
+            "enum" : [ "FreightTariffNumber", "ContractPartyReferenceNumber", "OutboundBookingAgentRefNumber", "CarrierSourceBookingNumber", "VehicleIdentificationNumber", "ConsigneeReferenceNumber", "BillOfLadingNumber", "BookingNumber", "LocalBookingNumber", "ContractNumber", "ExportLicenseNumber", "FreightForwarderRefNumber", "ContractLineItemNumber", "PurchaseOrderNumber", "ShipperReferenceNumber", "ContainerReleaseNumber", "INTTRAReferenceNumber", "CanadianCargoControlNumber", "ShipmentID", "UniqueConsignmentNumber" ]
+          },
+          "referenceValue" : {
+            "type" : "string"
+          },
+          "dateFormat" : {
+            "type" : "string",
+            "enum" : [ "CCYYMMDDHHMMSS", "CCYYMMDDHHMM", "YYMMDDHHMM", "CCYYMMDD" ]
+          },
+          "issueDate" : {
+            "type" : "string"
+          },
+          "expiryDate" : {
+            "type" : "string"
+          }
+        }
+      }
+    },
+    "parties" : {
+      "type" : "array",
+      "items" : {
+        "type" : "object",
+        "id" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:TransactionParty",
+        "properties" : {
+          "partyRole" : {
+            "type" : "string"
+          },
+          "partyINTTRACompanyId" : {
+            "type" : "string"
+          },
+          "partyAlias" : {
+            "type" : "string"
+          },
+          "partyName1" : {
+            "type" : "string"
+          },
+          "partyName2" : {
+            "type" : "string"
+          },
+          "dunsNumber" : {
+            "type" : "string"
+          },
+          "passThroughCode" : {
+            "type" : "string"
+          },
+          "address" : {
+            "type" : "object",
+            "id" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Address",
+            "properties" : {
+              "unstructuredAddress01" : {
+                "type" : "string"
+              },
+              "unstructuredAddress02" : {
+                "type" : "string"
+              },
+              "unstructuredAddress03" : {
+                "type" : "string"
+              },
+              "unstructuredAddress04" : {
+                "type" : "string"
+              },
+              "street01" : {
+                "type" : "string"
+              },
+              "street02" : {
+                "type" : "string"
+              },
+              "city" : {
+                "type" : "string"
+              },
+              "state" : {
+                "type" : "string"
+              },
+              "postalCode" : {
+                "type" : "string"
+              },
+              "country" : {
+                "type" : "object",
+                "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Country"
+              }
+            }
+          },
+          "contacts" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object",
+              "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Contact"
+            }
+          },
+          "requestedDocuments" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object",
+              "id" : "urn:jsonschema:com:inttra:mercury:booking:model:INTTRACommon:Artifacts:Document",
+              "properties" : {
+                "blType" : {
+                  "type" : "string",
+                  "enum" : [ "BillOfLadingOriginal", "BillOfLadingCopy", "SeaWayBill", "HouseBill" ]
+                },
+                "blStatusType" : {
+                  "type" : "string",
+                  "enum" : [ "Freighted", "NotFreighted" ]
+                },
+                "quantity" : {
+                  "type" : "integer"
+                },
+                "houseBillNumber" : {
+                  "type" : "string"
+                }
+              }
+            }
+          },
+          "charges" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object",
+              "id" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Charge",
+              "properties" : {
+                "chargeType" : {
+                  "type" : "string",
+                  "enum" : [ "Additional", "OceanFreight", "DestinationHaulage", "DestinationTerminalHandling", "OriginTerminalHandling", "OriginHaulage", "AllCharges" ]
+                },
+                "paymentTerm" : {
+                  "type" : "string",
+                  "enum" : [ "Prepaid", "Collect", "PayableElsewhere", "ThirdPartyToPay" ]
+                },
+                "chargeLocation" : {
+                  "type" : "object",
+                  "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:INTTRACommon:Artifacts:Location"
+                }
+              }
+            }
+          },
+          "partyResolvedAlias" : {
+            "type" : "string"
+          },
+          "partyName" : {
+            "type" : "string"
+          }
+        }
+      }
+    },
+    "transportLegs" : {
+      "type" : "array",
+      "items" : {
+        "type" : "object",
+        "id" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Leg",
+        "properties" : {
+          "sequenceNumber" : {
+            "type" : "string"
+          },
+          "stage" : {
+            "type" : "string",
+            "enum" : [ "PreCarriage", "MainCarriage", "OnCarriage" ]
+          },
+          "carrierScac" : {
+            "type" : "string"
+          },
+          "mode" : {
+            "type" : "string",
+            "enum" : [ "MaritimeTransport", "RailTransport", "RoadTransport", "InlandWaterTransport", "Rail_WaterTransport", "Rail_RoadTransport", "Road_WaterTransport" ]
+          },
+          "means" : {
+            "type" : "string",
+            "enum" : [ "ContainerShip", "BulkCarrier", "OceanVessel", "FeederVessel", "Ship", "Rail", "Road", "RailOrRoad", "Barge", "Truck", "Other", "NotSpecified" ]
+          },
+          "vesselName" : {
+            "type" : "string"
+          },
+          "lloydsCode" : {
+            "type" : "string"
+          },
+          "vesselFlagCountry" : {
+            "type" : "object",
+            "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Country"
+          },
+          "serviceName" : {
+            "type" : "string"
+          },
+          "conveyanceNumber" : {
+            "type" : "string"
+          },
+          "startLocation" : {
+            "type" : "object",
+            "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:INTTRACommon:Artifacts:Location"
+          },
+          "endLocation" : {
+            "type" : "object",
+            "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:INTTRACommon:Artifacts:Location"
+          },
+          "meansDescription" : {
+            "type" : "string"
+          }
+        }
+      }
+    },
+    "packageDetails" : {
+      "type" : "array",
+      "items" : {
+        "type" : "object",
+        "id" : "urn:jsonschema:com:inttra:mercury:booking:model:INTTRACommon:Artifacts:PackageDetails",
+        "properties" : {
+          "packageType" : {
+            "type" : "string",
+            "enum" : [ "OUTER", "INNER", "INNERINNER", "SINGLELINE" ]
+          },
+          "lineNumber" : {
+            "type" : "integer"
+          },
+          "count" : {
+            "type" : "integer"
+          },
+          "typeCode" : {
+            "type" : "string"
+          },
+          "typeValue" : {
+            "type" : "string"
+          },
+          "typeDescription" : {
+            "type" : "string"
+          },
+          "inCount" : {
+            "type" : "integer"
+          },
+          "inTypeCode" : {
+            "type" : "string"
+          },
+          "inTypeValue" : {
+            "type" : "string"
+          },
+          "inTypeDescription" : {
+            "type" : "string"
+          },
+          "inInCount" : {
+            "type" : "integer"
+          },
+          "inInTypeCode" : {
+            "type" : "string"
+          },
+          "inInTypeValue" : {
+            "type" : "string"
+          },
+          "inInTypeDescription" : {
+            "type" : "string"
+          },
+          "goodsDescription" : {
+            "type" : "string"
+          },
+          "goodsClassificationType" : {
+            "type" : "string",
+            "enum" : [ "WCO", "SchedB" ]
+          },
+          "goodsClassificationValue" : {
+            "type" : "string"
+          },
+          "goodsGrossWeight" : {
+            "type" : "object",
+            "id" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Weight",
+            "properties" : {
+              "weightType" : {
+                "type" : "string",
+                "enum" : [ "KGM", "LBR" ]
+              },
+              "weightValue" : {
+                "type" : "string"
+              }
+            }
+          },
+          "goodsGrossVolume" : {
+            "type" : "object",
+            "id" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Volume",
+            "properties" : {
+              "volumeType" : {
+                "type" : "string",
+                "enum" : [ "FTQ", "MTQ", "GAL", "LTR" ]
+              },
+              "volumeValue" : {
+                "type" : "string"
+              }
+            }
+          },
+          "goodsReferences" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object",
+              "id" : "urn:jsonschema:com:inttra:mercury:booking:model:INTTRACommon:Artifacts:GoodsReference",
+              "properties" : {
+                "type" : {
+                  "type" : "string",
+                  "enum" : [ "StockKeepingUnit", "VehicleIdentificationNumber", "PurchaseOrderNumber", "ExportLicenseNumber", "CanadianCargoControlNumber", "UniqueConsignmentNumber" ]
+                },
+                "dateFormat" : {
+                  "type" : "string",
+                  "enum" : [ "CCYYMMDDHHMMSS", "CCYYMMDDHHMM", "YYMMDDHHMM", "CCYYMMDD" ]
+                },
+                "value" : {
+                  "type" : "string"
+                },
+                "issueDate" : {
+                  "type" : "string"
+                },
+                "expiryDate" : {
+                  "type" : "string"
+                }
+              }
+            }
+          },
+          "marks" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "outOfGaugeDetails" : {
+            "type" : "object",
+            "id" : "urn:jsonschema:com:inttra:mercury:booking:model:INTTRACommon:Artifacts:OutOfGaugeDetails",
+            "properties" : {
+              "length" : {
+                "type" : "object",
+                "id" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Dimension",
+                "properties" : {
+                  "type" : {
+                    "type" : "string",
+                    "enum" : [ "Feet", "Meter", "Inches", "Centimeters" ]
+                  },
+                  "value" : {
+                    "type" : "number"
+                  }
+                }
+              },
+              "width" : {
+                "type" : "object",
+                "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Dimension"
+              },
+              "height" : {
+                "type" : "object",
+                "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Dimension"
+              }
+            }
+          },
+          "splitGoodsDetailsList" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object",
+              "id" : "urn:jsonschema:com:inttra:mercury:booking:model:INTTRACommon:Artifacts:SplitGoodsDetails",
+              "properties" : {
+                "equipmentIdentifier" : {
+                  "type" : "string"
+                },
+                "packageCount" : {
+                  "type" : "integer"
+                },
+                "grossWeight" : {
+                  "type" : "object",
+                  "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Weight"
+                },
+                "grossVolume" : {
+                  "type" : "object",
+                  "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Volume"
+                }
+              }
+            }
+          },
+          "dangerousGoods" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object",
+              "id" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:DangerousGoods",
+              "properties" : {
+                "code" : {
+                  "type" : "string"
+                },
+                "substanceNumber" : {
+                  "type" : "string"
+                },
+                "versionNumber" : {
+                  "type" : "string"
+                },
+                "undgNumber" : {
+                  "type" : "string"
+                },
+                "shipmentFlashpoint" : {
+                  "type" : "string"
+                },
+                "shipmentFlashPointType" : {
+                  "type" : "string",
+                  "enum" : [ "CEL", "FAH" ]
+                },
+                "packageDangerType" : {
+                  "type" : "string",
+                  "enum" : [ "GreatDanger", "MediumDanger", "MinorDanger" ]
+                },
+                "emsNumber" : {
+                  "type" : "string"
+                },
+                "termCardNumber" : {
+                  "type" : "string"
+                },
+                "imoCode1" : {
+                  "type" : "string"
+                },
+                "imoCode2" : {
+                  "type" : "string"
+                },
+                "additionalInformation" : {
+                  "type" : "string"
+                },
+                "radioActiveAdditionalInformation" : {
+                  "type" : "string"
+                },
+                "hazardInformation" : {
+                  "type" : "string"
+                },
+                "regulatoryInformation" : {
+                  "type" : "string"
+                },
+                "packagingInformation" : {
+                  "type" : "string"
+                },
+                "emptyUncleanedReceptacle" : {
+                  "type" : "boolean"
+                },
+                "substanceType" : {
+                  "type" : "string",
+                  "enum" : [ "Solid", "Liquid", "Gas" ]
+                },
+                "inhalantHazard" : {
+                  "type" : "boolean"
+                },
+                "marinePollutant" : {
+                  "type" : "string",
+                  "enum" : [ "NotMarinePollutant", "MarinePollutant", "SevereMarinePollutant" ]
+                },
+                "shippingName" : {
+                  "type" : "string"
+                },
+                "limitedQuantities" : {
+                  "type" : "boolean"
+                },
+                "technicalName" : {
+                  "type" : "string"
+                },
+                "contacts" : {
+                  "type" : "array",
+                  "items" : {
+                    "type" : "object",
+                    "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Contact"
+                  }
+                },
+                "netNetWeight" : {
+                  "type" : "object",
+                  "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Weight"
+                },
+                "netVolume" : {
+                  "type" : "object",
+                  "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Volume"
+                },
+                "radioactivity" : {
+                  "type" : "object",
+                  "id" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:RadioactivityMeasure",
+                  "properties" : {
+                    "type" : {
+                      "type" : "string",
+                      "enum" : [ "MBQ" ]
+                    },
+                    "value" : {
+                      "type" : "string"
+                    }
+                  }
+                },
+                "acidConcentration" : {
+                  "type" : "object",
+                  "id" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:AcidConcentration",
+                  "properties" : {
+                    "type" : {
+                      "type" : "string",
+                      "enum" : [ "PIW" ]
+                    },
+                    "value" : {
+                      "type" : "string"
+                    }
+                  }
+                },
+                "splitGoodsDetails" : {
+                  "type" : "array",
+                  "items" : {
+                    "type" : "object",
+                    "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:INTTRACommon:Artifacts:SplitGoodsDetails"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "equipments" : {
+      "type" : "array",
+      "items" : {
+        "type" : "object",
+        "id" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Equipment",
+        "properties" : {
+          "count" : {
+            "type" : "integer"
+          },
+          "identifierIsActual" : {
+            "type" : "boolean"
+          },
+          "identifierValue" : {
+            "type" : "string"
+          },
+          "equipmentSizeCode" : {
+            "type" : "object",
+            "id" : "urn:jsonschema:com:inttra:mercury:booking:model:INTTRACommon:Artifacts:EquipmentSizeCode",
+            "properties" : {
+              "sizeCodeType" : {
+                "type" : "string",
+                "enum" : [ "ISO" ]
+              },
+              "sizeCodeValue" : {
+                "type" : "string"
+              },
+              "sizeCodeDescription" : {
+                "type" : "string"
+              }
+            }
+          },
+          "supplierType" : {
+            "type" : "string"
+          },
+          "serviceType" : {
+            "type" : "string"
+          },
+          "fullIndicator" : {
+            "type" : "boolean"
+          },
+          "netWeight" : {
+            "type" : "object",
+            "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Weight"
+          },
+          "netVolume" : {
+            "type" : "object",
+            "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Volume"
+          },
+          "airFlow" : {
+            "type" : "object",
+            "id" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:AirFlow",
+            "properties" : {
+              "type" : {
+                "type" : "string",
+                "enum" : [ "CBM", "CFT" ]
+              },
+              "value" : {
+                "type" : "number"
+              }
+            }
+          },
+          "atmosphere" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object",
+              "id" : "urn:jsonschema:com:inttra:mercury:booking:model:INTTRACommon:Artifacts:Atmosphere",
+              "properties" : {
+                "gasType" : {
+                  "type" : "string",
+                  "enum" : [ "NITROGEN", "OXYGEN", "CARBON_DIOXIDE", "HUMIDITY" ]
+                },
+                "atmosphereSettingType" : {
+                  "type" : "string",
+                  "enum" : [ "Percent", "PercentOfMoistureInAir" ]
+                },
+                "settingValue" : {
+                  "type" : "string"
+                }
+              }
+            }
+          },
+          "nonActiveReefer" : {
+            "type" : "boolean"
+          },
+          "temperature" : {
+            "type" : "object",
+            "id" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Temperature",
+            "properties" : {
+              "type" : {
+                "type" : "string",
+                "enum" : [ "CEL", "FAH" ]
+              },
+              "value" : {
+                "type" : "string"
+              }
+            }
+          },
+          "reeferHandling" : {
+            "type" : "object",
+            "id" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:ReeferHandling",
+            "properties" : {
+              "comments" : {
+                "type" : "string"
+              },
+              "equipmentControlledAtmosphere" : {
+                "type" : "boolean"
+              },
+              "superFreezerService" : {
+                "type" : "boolean"
+              },
+              "genSetRequired" : {
+                "type" : "boolean"
+              },
+              "humidity" : {
+                "type" : "boolean"
+              },
+              "numberOfUSDProbesForIctService" : {
+                "type" : "integer"
+              },
+              "inTransitColdSterilization" : {
+                "type" : "boolean"
+              },
+              "numberOfTemperatureProbesRequested" : {
+                "type" : "integer"
+              },
+              "temperatureVariance" : {
+                "type" : "string"
+              },
+              "ventClosed" : {
+                "type" : "boolean"
+              },
+              "ventOpened" : {
+                "type" : "boolean"
+              }
+            }
+          },
+          "references" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object",
+              "id" : "urn:jsonschema:com:inttra:mercury:booking:model:INTTRACommon:Artifacts:EquipmentReference",
+              "properties" : {
+                "equipmentReferenceType" : {
+                  "type" : "string"
+                },
+                "equipmentReferenceValue" : {
+                  "type" : "string"
+                }
+              }
+            }
+          },
+          "comments" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "specialServices" : {
+            "type" : "object",
+            "id" : "urn:jsonschema:com:inttra:mercury:booking:model:INTTRACommon:Artifacts:SpecialServices",
+            "properties" : {
+              "stowage" : {
+                "type" : "string"
+              },
+              "foodGradeEquipmentRequested" : {
+                "type" : "boolean"
+              },
+              "fumigationRequested" : {
+                "type" : "boolean"
+              },
+              "garmentOnHangersRequested" : {
+                "type" : "boolean"
+              },
+              "heavyWeightTestedRequested" : {
+                "type" : "boolean"
+              },
+              "sweptEquipmentRequested" : {
+                "type" : "boolean"
+              },
+              "cleanEquipmentRequested" : {
+                "type" : "boolean"
+              },
+              "equipmentSubstituted" : {
+                "type" : "boolean"
+              }
+            }
+          },
+          "equipmentOutOfGaugeDetails" : {
+            "type" : "object",
+            "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:INTTRACommon:Artifacts:OutOfGaugeDetails"
+          },
+          "haulage" : {
+            "type" : "object",
+            "id" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:EquipmentHaulage",
+            "properties" : {
+              "arrangement" : {
+                "type" : "string"
+              },
+              "points" : {
+                "type" : "array",
+                "items" : {
+                  "type" : "object",
+                  "id" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:HaulagePoint",
+                  "properties" : {
+                    "haulageParty" : {
+                      "type" : "object",
+                      "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:TransactionParty"
+                    },
+                    "dates" : {
+                      "type" : "array",
+                      "items" : {
+                        "type" : "object",
+                        "id" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:HaulageDate",
+                        "properties" : {
+                          "dateValue" : {
+                            "type" : "string"
+                          },
+                          "dateFormat" : {
+                            "type" : "string",
+                            "enum" : [ "CCYYMMDDHHMMSS", "CCYYMMDDHHMM", "YYMMDDHHMM", "CCYYMMDD" ]
+                          },
+                          "haulageDateType" : {
+                            "type" : "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "split" : {
+      "type" : "boolean"
+    },
+    "globalId" : {
+      "type" : "string"
+    }
+  }
+}, {
+  "id" : "urn:jsonschema:com:inttra:mercury:booking:inbound:decline:DeclineMessage",
+  "properties" : {
+    "bookingState" : {
+      "type" : "string",
+      "enum" : [ "REQUEST", "PENDING", "CONFIRM", "AMEND", "DECLINE", "CANCEL", "REPLACE" ]
+    },
+    "senderID" : {
+      "type" : "string"
+    },
+    "payloadID" : {
+      "type" : "string"
+    },
+    "messageDate" : {
+      "type" : "object",
+      "id" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Date",
+      "properties" : {
+        "dateValue" : {
+          "type" : "string"
+        },
+        "dateFormat" : {
+          "type" : "string",
+          "enum" : [ "CCYYMMDDHHMMSS", "CCYYMMDDHHMM", "YYMMDDHHMM", "CCYYMMDD" ]
+        }
+      }
+    },
+    "creationDate" : {
+      "type" : "object",
+      "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Date"
+    },
+    "inttraReference" : {
+      "type" : "string"
+    },
+    "parties" : {
+      "type" : "array",
+      "items" : {
+        "type" : "object",
+        "id" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:TransactionParty",
+        "properties" : {
+          "partyRole" : {
+            "type" : "string"
+          },
+          "partyINTTRACompanyId" : {
+            "type" : "string"
+          },
+          "partyAlias" : {
+            "type" : "string"
+          },
+          "partyName1" : {
+            "type" : "string"
+          },
+          "partyName2" : {
+            "type" : "string"
+          },
+          "dunsNumber" : {
+            "type" : "string"
+          },
+          "passThroughCode" : {
+            "type" : "string"
+          },
+          "address" : {
+            "type" : "object",
+            "id" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Address",
+            "properties" : {
+              "unstructuredAddress01" : {
+                "type" : "string"
+              },
+              "unstructuredAddress02" : {
+                "type" : "string"
+              },
+              "unstructuredAddress03" : {
+                "type" : "string"
+              },
+              "unstructuredAddress04" : {
+                "type" : "string"
+              },
+              "street01" : {
+                "type" : "string"
+              },
+              "street02" : {
+                "type" : "string"
+              },
+              "city" : {
+                "type" : "string"
+              },
+              "state" : {
+                "type" : "string"
+              },
+              "postalCode" : {
+                "type" : "string"
+              },
+              "country" : {
+                "type" : "object",
+                "id" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Country",
+                "properties" : {
+                  "countryCodeType" : {
+                    "type" : "string",
+                    "enum" : [ "ISO" ]
+                  },
+                  "countryCodeValue" : {
+                    "type" : "string"
+                  },
+                  "countryName" : {
+                    "type" : "string"
+                  }
+                }
+              }
+            }
+          },
+          "contacts" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object",
+              "id" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Contact",
+              "properties" : {
+                "name" : {
+                  "type" : "string"
+                },
+                "contactType" : {
+                  "type" : "string",
+                  "enum" : [ "InformationContact", "AlternateContact", "NotificationContact", "ConfirmedWith", "EquipmentContact", "EmergencyDangerousGoodsContact" ]
+                },
+                "phones" : {
+                  "type" : "array",
+                  "items" : {
+                    "type" : "string"
+                  }
+                },
+                "faxes" : {
+                  "type" : "array",
+                  "items" : {
+                    "type" : "string"
+                  }
+                },
+                "emails" : {
+                  "type" : "array",
+                  "items" : {
+                    "type" : "string"
+                  }
+                }
+              }
+            }
+          },
+          "requestedDocuments" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object",
+              "id" : "urn:jsonschema:com:inttra:mercury:booking:model:INTTRACommon:Artifacts:Document",
+              "properties" : {
+                "blType" : {
+                  "type" : "string",
+                  "enum" : [ "BillOfLadingOriginal", "BillOfLadingCopy", "SeaWayBill", "HouseBill" ]
+                },
+                "blStatusType" : {
+                  "type" : "string",
+                  "enum" : [ "Freighted", "NotFreighted" ]
+                },
+                "quantity" : {
+                  "type" : "integer"
+                },
+                "houseBillNumber" : {
+                  "type" : "string"
+                }
+              }
+            }
+          },
+          "charges" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object",
+              "id" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Charge",
+              "properties" : {
+                "chargeType" : {
+                  "type" : "string",
+                  "enum" : [ "Additional", "OceanFreight", "DestinationHaulage", "DestinationTerminalHandling", "OriginTerminalHandling", "OriginHaulage", "AllCharges" ]
+                },
+                "paymentTerm" : {
+                  "type" : "string",
+                  "enum" : [ "Prepaid", "Collect", "PayableElsewhere", "ThirdPartyToPay" ]
+                },
+                "chargeLocation" : {
+                  "type" : "object",
+                  "id" : "urn:jsonschema:com:inttra:mercury:booking:model:INTTRACommon:Artifacts:Location",
+                  "properties" : {
+                    "locationType" : {
+                      "type" : "string",
+                      "enum" : [ "BLReleaseOffice", "PlaceOfPayment", "GoodsOrigin", "PlaceOfReceipt", "PlaceOfDelivery", "ProhibitedTransshipmentLocation", "RequestedTransshipmentLocation", "BookingOffice", "LastNonUSPort", "FirstUSPort", "FirstForeignPortOfAcceptance", "FinalPortForAMSDocumentation", "PlaceOfLoad", "PlaceOfDischarge" ]
+                    },
+                    "identifierType" : {
+                      "type" : "string",
+                      "enum" : [ "UNLOC", "PartnerAlias" ]
+                    },
+                    "identifierValue" : {
+                      "type" : "string"
+                    },
+                    "city" : {
+                      "type" : "string"
+                    },
+                    "subdivision" : {
+                      "type" : "string"
+                    },
+                    "country" : {
+                      "type" : "object",
+                      "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Country"
+                    },
+                    "locationSystemLiteral" : {
+                      "type" : "string"
+                    },
+                    "locationDates" : {
+                      "type" : "array",
+                      "items" : {
+                        "type" : "object",
+                        "id" : "urn:jsonschema:com:inttra:mercury:booking:model:INTTRACommon:Artifacts:LocationDate",
+                        "properties" : {
+                          "dateValue" : {
+                            "type" : "string"
+                          },
+                          "dateFormat" : {
+                            "type" : "string",
+                            "enum" : [ "CCYYMMDDHHMMSS", "CCYYMMDDHHMM", "YYMMDDHHMM", "CCYYMMDD" ]
+                          },
+                          "type" : {
+                            "type" : "string",
+                            "enum" : [ "EarliestDepartureDate", "LatestDeliveryDate", "BLReleaseDate", "EstimatedArrivalDate", "AMSFilingDueDate", "EstimatedDepartureDate", "ClosingDate" ]
+                          }
+                        }
+                      }
+                    },
+                    "locationResolvedAlias" : {
+                      "type" : "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "partyResolvedAlias" : {
+            "type" : "string"
+          },
+          "partyName" : {
+            "type" : "string"
+          }
+        }
+      }
+    },
+    "carrierReferenceNumber" : {
+      "type" : "string"
+    },
+    "transactionContact" : {
+      "type" : "object",
+      "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Contact"
+    },
+    "generalComments" : {
+      "type" : "array",
+      "items" : {
+        "type" : "string"
+      }
+    },
+    "split" : {
+      "type" : "boolean"
+    },
+    "splitDetails" : {
+      "type" : "object",
+      "id" : "urn:jsonschema:com:inttra:mercury:booking:inbound:confirmation:artifacts:Split",
+      "properties" : {
+        "comments" : {
+          "type" : "string"
+        },
+        "splitReason" : {
+          "type" : "array",
+          "items" : {
+            "type" : "string",
+            "enum" : [ "Documentation", "ContainersRolled", "PerContainerRelease" ]
+          }
+        },
+        "description" : {
+          "type" : "string"
+        }
+      }
+    },
+    "globalId" : {
+      "type" : "string"
+    }
+  }
+}, {
+  "id" : "urn:jsonschema:com:inttra:mercury:booking:model:CancelMessage",
+  "properties" : {
+    "bookingState" : {
+      "type" : "string",
+      "enum" : [ "REQUEST", "PENDING", "CONFIRM", "AMEND", "DECLINE", "CANCEL", "REPLACE" ]
+    },
+    "senderID" : {
+      "type" : "string"
+    },
+    "payloadID" : {
+      "type" : "string"
+    },
+    "messageDate" : {
+      "type" : "object",
+      "id" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Date",
+      "properties" : {
+        "dateValue" : {
+          "type" : "string"
+        },
+        "dateFormat" : {
+          "type" : "string",
+          "enum" : [ "CCYYMMDDHHMMSS", "CCYYMMDDHHMM", "YYMMDDHHMM", "CCYYMMDD" ]
+        }
+      }
+    },
+    "creationDate" : {
+      "type" : "object",
+      "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Date"
+    },
+    "inttraReference" : {
+      "type" : "string"
+    },
+    "shipmentId" : {
+      "type" : "string"
+    },
+    "contractVersion" : {
+      "type" : "string"
+    },
+    "transactionContact" : {
+      "type" : "object",
+      "id" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Contact",
+      "properties" : {
+        "name" : {
+          "type" : "string"
+        },
+        "contactType" : {
+          "type" : "string",
+          "enum" : [ "InformationContact", "AlternateContact", "NotificationContact", "ConfirmedWith", "EquipmentContact", "EmergencyDangerousGoodsContact" ]
+        },
+        "phones" : {
+          "type" : "array",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "faxes" : {
+          "type" : "array",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "emails" : {
+          "type" : "array",
+          "items" : {
+            "type" : "string"
+          }
+        }
+      }
+    },
+    "generalComments" : {
+      "type" : "array",
+      "items" : {
+        "type" : "string"
+      }
+    },
+    "parties" : {
+      "type" : "array",
+      "items" : {
+        "type" : "object",
+        "id" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:TransactionParty",
+        "properties" : {
+          "partyRole" : {
+            "type" : "string"
+          },
+          "partyINTTRACompanyId" : {
+            "type" : "string"
+          },
+          "partyAlias" : {
+            "type" : "string"
+          },
+          "partyName1" : {
+            "type" : "string"
+          },
+          "partyName2" : {
+            "type" : "string"
+          },
+          "dunsNumber" : {
+            "type" : "string"
+          },
+          "passThroughCode" : {
+            "type" : "string"
+          },
+          "address" : {
+            "type" : "object",
+            "id" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Address",
+            "properties" : {
+              "unstructuredAddress01" : {
+                "type" : "string"
+              },
+              "unstructuredAddress02" : {
+                "type" : "string"
+              },
+              "unstructuredAddress03" : {
+                "type" : "string"
+              },
+              "unstructuredAddress04" : {
+                "type" : "string"
+              },
+              "street01" : {
+                "type" : "string"
+              },
+              "street02" : {
+                "type" : "string"
+              },
+              "city" : {
+                "type" : "string"
+              },
+              "state" : {
+                "type" : "string"
+              },
+              "postalCode" : {
+                "type" : "string"
+              },
+              "country" : {
+                "type" : "object",
+                "id" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Country",
+                "properties" : {
+                  "countryCodeType" : {
+                    "type" : "string",
+                    "enum" : [ "ISO" ]
+                  },
+                  "countryCodeValue" : {
+                    "type" : "string"
+                  },
+                  "countryName" : {
+                    "type" : "string"
+                  }
+                }
+              }
+            }
+          },
+          "contacts" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object",
+              "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Contact"
+            }
+          },
+          "requestedDocuments" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object",
+              "id" : "urn:jsonschema:com:inttra:mercury:booking:model:INTTRACommon:Artifacts:Document",
+              "properties" : {
+                "blType" : {
+                  "type" : "string",
+                  "enum" : [ "BillOfLadingOriginal", "BillOfLadingCopy", "SeaWayBill", "HouseBill" ]
+                },
+                "blStatusType" : {
+                  "type" : "string",
+                  "enum" : [ "Freighted", "NotFreighted" ]
+                },
+                "quantity" : {
+                  "type" : "integer"
+                },
+                "houseBillNumber" : {
+                  "type" : "string"
+                }
+              }
+            }
+          },
+          "charges" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object",
+              "id" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Charge",
+              "properties" : {
+                "chargeType" : {
+                  "type" : "string",
+                  "enum" : [ "Additional", "OceanFreight", "DestinationHaulage", "DestinationTerminalHandling", "OriginTerminalHandling", "OriginHaulage", "AllCharges" ]
+                },
+                "paymentTerm" : {
+                  "type" : "string",
+                  "enum" : [ "Prepaid", "Collect", "PayableElsewhere", "ThirdPartyToPay" ]
+                },
+                "chargeLocation" : {
+                  "type" : "object",
+                  "id" : "urn:jsonschema:com:inttra:mercury:booking:model:INTTRACommon:Artifacts:Location",
+                  "properties" : {
+                    "locationType" : {
+                      "type" : "string",
+                      "enum" : [ "BLReleaseOffice", "PlaceOfPayment", "GoodsOrigin", "PlaceOfReceipt", "PlaceOfDelivery", "ProhibitedTransshipmentLocation", "RequestedTransshipmentLocation", "BookingOffice", "LastNonUSPort", "FirstUSPort", "FirstForeignPortOfAcceptance", "FinalPortForAMSDocumentation", "PlaceOfLoad", "PlaceOfDischarge" ]
+                    },
+                    "identifierType" : {
+                      "type" : "string",
+                      "enum" : [ "UNLOC", "PartnerAlias" ]
+                    },
+                    "identifierValue" : {
+                      "type" : "string"
+                    },
+                    "city" : {
+                      "type" : "string"
+                    },
+                    "subdivision" : {
+                      "type" : "string"
+                    },
+                    "country" : {
+                      "type" : "object",
+                      "$ref" : "urn:jsonschema:com:inttra:mercury:booking:model:Common:Artifacts:Country"
+                    },
+                    "locationSystemLiteral" : {
+                      "type" : "string"
+                    },
+                    "locationDates" : {
+                      "type" : "array",
+                      "items" : {
+                        "type" : "object",
+                        "id" : "urn:jsonschema:com:inttra:mercury:booking:model:INTTRACommon:Artifacts:LocationDate",
+                        "properties" : {
+                          "dateValue" : {
+                            "type" : "string"
+                          },
+                          "dateFormat" : {
+                            "type" : "string",
+                            "enum" : [ "CCYYMMDDHHMMSS", "CCYYMMDDHHMM", "YYMMDDHHMM", "CCYYMMDD" ]
+                          },
+                          "type" : {
+                            "type" : "string",
+                            "enum" : [ "EarliestDepartureDate", "LatestDeliveryDate", "BLReleaseDate", "EstimatedArrivalDate", "AMSFilingDueDate", "EstimatedDepartureDate", "ClosingDate" ]
+                          }
+                        }
+                      }
+                    },
+                    "locationResolvedAlias" : {
+                      "type" : "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "partyResolvedAlias" : {
+            "type" : "string"
+          },
+          "partyName" : {
+            "type" : "string"
+          }
+        }
+      }
+    },
+    "carrierReferenceNumber" : {
+      "type" : "string"
+    },
+    "globalId" : {
+      "type" : "string"
+    }
+  }
+} ]
