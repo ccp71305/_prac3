@@ -175,7 +175,10 @@ public class ExportService implements Serializable {
     private Set<Subscription> findSubscriptions(Set<String> inttraCompanyIds) {
         Set<Subscription> subscriptions;
         if (inttraCompanyIds == null || inttraCompanyIds.isEmpty()) {
-            subscriptions = subscriptionServiceImpl.getAllSubscriptions();
+            subscriptions = subscriptionServiceImpl.getAllSubscriptions()
+                    .stream()
+                    .filter(subscription -> subscription.getActiveFlag())
+                    .collect(Collectors.toSet());
         } else {
             subscriptions = inttraCompanyIds.stream()
                     .map((String inttraCompanyId) -> {
@@ -183,6 +186,7 @@ public class ExportService implements Serializable {
                     })
                     .filter(Objects::nonNull)
                     .flatMap((Set<Subscription> subscriptionSets) -> subscriptionSets.stream())
+                    .filter(subscription -> subscription.getActiveFlag())
                     .collect(Collectors.toSet());
         }
         if (subscriptions == null || subscriptions.isEmpty()) {
