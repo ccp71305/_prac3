@@ -11,6 +11,7 @@ import com.inttra.mercury.booking.service.BookingService;
 import com.inttra.mercury.booking.util.MessageSupport;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -124,8 +125,10 @@ public class SearchResource {
 		if (result != null) {
 
 			SearchResultSummary summary = null;
+			
+			long total = result.getTotal() != null ? result.getTotal() : 0L;
 
-			if (result.getTotal() > 0) {
+			if (total > 0) {
 
 				summary = new SearchResultSummary(); // only return when results found
 
@@ -186,9 +189,9 @@ public class SearchResource {
 
 			}
 
-			List<String> source = result.getSourceAsStringList();
+			List<String> source = result.getSourceAsStringList() != null ? result.getSourceAsStringList() : Collections.emptyList();
 
-			return new SearchResponse(from, result.getTotal(), source.size(), summary, result.getSourceAsString());
+			return new SearchResponse(from, total, source.size(), summary, result.getSourceAsString());
 		
 		}
 		else {
