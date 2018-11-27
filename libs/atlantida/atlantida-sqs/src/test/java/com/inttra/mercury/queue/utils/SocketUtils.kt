@@ -1,4 +1,4 @@
-package com.inttra.mercury.sqs.utils
+package com.inttra.mercury.queue.utils
 
 import java.net.ServerSocket
 

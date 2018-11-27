@@ -10,7 +10,7 @@
     <packaging>pom</packaging>
 
     <modules>
-        <module>cam</module>
+        <module>cfast</module>
         <module>cfast-dashboards</module>
         <module>cfast-batch</module>
         <module>cfast-update-trigger</module>

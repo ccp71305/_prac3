@@ -36,7 +36,8 @@ class CfastBatchBBRule : TestRule {
             .around(embeddedS3Rule)
             .around(CfastBatchRuleFactory().create(wireMockServerRule.port,
                     embeddedDynamoDBRule.port,
-                    embeddedSQSRule.port))
+                    embeddedSQSRule.port,
+                    embeddedS3Rule.port))
 
 
     override fun apply(base: Statement?, description: Description?): Statement {

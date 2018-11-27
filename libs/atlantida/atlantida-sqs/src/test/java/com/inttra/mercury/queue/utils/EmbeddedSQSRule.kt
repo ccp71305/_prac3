@@ -1,4 +1,4 @@
-package com.inttra.mercury.sqs.utils
+package com.inttra.mercury.queue.utils
 
 import org.elasticmq.rest.sqs.SQSRestServer
 import org.elasticmq.rest.sqs.SQSRestServerBuilder

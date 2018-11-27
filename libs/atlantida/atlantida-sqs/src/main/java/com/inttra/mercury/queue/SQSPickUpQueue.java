@@ -1,4 +1,4 @@
-package com.inttra.mercury.sqs;
+package com.inttra.mercury.queue;
 
 import com.amazonaws.services.sqs.AmazonSQS;
 import com.amazonaws.services.sqs.model.DeleteMessageRequest;
@@ -6,10 +6,10 @@ import com.amazonaws.services.sqs.model.Message;
 import com.amazonaws.services.sqs.model.QueueDoesNotExistException;
 import com.amazonaws.services.sqs.model.ReceiveMessageRequest;
 import com.amazonaws.services.sqs.model.ReceiveMessageResult;
-import com.inttra.atlantida.sqs.PickUpQueue;
-import com.inttra.atlantida.sqs.QueueConfig;
-import com.inttra.atlantida.sqs.QueueMessage;
-import com.inttra.atlantida.sqs.SimpleQueueMessage;
+import com.inttra.atlantida.queue.PickUpQueue;
+import com.inttra.atlantida.queue.QueueConfig;
+import com.inttra.atlantida.queue.QueueMessage;
+import com.inttra.atlantida.queue.SimpleQueueMessage;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;

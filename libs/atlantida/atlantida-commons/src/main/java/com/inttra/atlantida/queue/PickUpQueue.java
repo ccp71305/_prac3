@@ -1,4 +1,4 @@
-package com.inttra.atlantida.sqs;
+package com.inttra.atlantida.queue;
 
 import java.util.List;
 

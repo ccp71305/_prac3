@@ -1,4 +1,4 @@
-package com.inttra.mercury.sqs.utils
+package com.inttra.mercury.queue.utils
 
 import com.amazonaws.client.builder.AwsClientBuilder
 import com.amazonaws.services.sqs.AmazonSQS
