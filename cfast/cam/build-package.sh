@@ -23,7 +23,7 @@ jar_s3_key=inttra-deployment/${app}/${ReleaseNumber}.${BuildNumber}/build/${rel_
 
 # create release jar.gz
 cd ${app_dir}/target
-mv cam-1.0.jar ${rel_name}.jar
+mv cam-1.0-fat.jar ${rel_name}.jar
 gzip -c ${rel_name}.jar > /app/${rel_name}.jar.gz
 
 # create deployment config in target dir

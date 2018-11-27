@@ -1,0 +1,96 @@
+server:
+  type: default
+  rootPath: /cfast/batch
+  applicationContextPath: /
+  adminContextPath: /admin
+  applicationConnectors:
+    - type: http
+      port: 8080
+  adminConnectors:
+    - type: http
+      port: 8081
+  detailedJsonProcessingExceptionMapper: true
+
+logging:
+  level: DEBUG
+  loggers:
+    "org.eclipse.jetty":
+      level: INFO
+    "org.apache.http":
+      level: INFO
+    "org.coursera.metrics.datadog.transport":
+      level: INFO
+
+jerseyClient:
+  minThreads: 32
+  maxThreads: 128
+  workQueueSize: 8
+  gzipEnabled: false
+  gzipEnabledForRequests: false
+  chunkedEncodingEnabled: false
+  timeout: 2s
+
+securityResources:
+  oauthTokenValidationUri: http://localhost/auth/validate
+  userInfoUri: http://localhost/auth/validate-user
+  userPrincipalUri: http://localhost/auth/principal
+
+serviceDefinitions:
+  - name: auth
+    uri: http://localhost
+    clientId: cam
+    clientSecret: UltraSecretKey
+  - name: network-participant
+    uri: http://localhost
+  - name: geography
+    uri: http://localhost
+  - name: carrier-service
+    uri: http://localhost
+  - name: reference-data-service
+    uri: http://localhost
+
+dynamoDbOptions:
+  tablesPrefix: test_cfast_
+
+fileQueueConfig:
+  queueName: test_file_queue
+  deadLetterQueueName: test_file_queue_dlq
+  maxMessagesPerPoll: 1
+  visibilityTimeoutSeconds: 300
+  pollWaitTimeSeconds: 20 # valid [0, 20]
+
+dynamoBackpressureQueueConfig:
+  queueName: test_dynamo_queue
+  deadLetterQueueName: test_dynamo_queue_dlq
+  maxMessagesPerPoll: 5
+  visibilityTimeoutSeconds: 300
+  pollWaitTimeSeconds: 20 # valid [0, 20]
+
+cachingConfigs:
+  - name: GeographyClient
+    cacheMaxSize: 1000
+    invalidationTimeInSeconds: 7200
+  - name: CountryClient
+    cacheMaxSize: 250
+    invalidationTimeInSeconds: 7200
+  - name: NPByScacClient
+    cacheMaxSize: 5
+    invalidationTimeInSeconds: 7200
+  - name: NPByCompanyIdClient
+    cacheMaxSize: 10
+    invalidationTimeInSeconds: 7200
+  - name: ContainerTypeClient
+    cacheMaxSize: 20
+    invalidationTimeInSeconds: 7200
+
+appianWayConfig:
+  componentName: cfast
+  snsTopicARN: sns::test
+
+podConfiguration:
+  numberOfApplicationInstances: 1
+
+testingPurposeConfig:
+  signingRegion: us-east-x
+  clockTime: 2018-04-09T10:15:30.00Z
+  useIntegerIdGenerator: true

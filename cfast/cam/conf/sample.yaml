@@ -31,7 +31,6 @@ jerseyClient:
   timeout: 2s
 
 securityResources:
-  ptuiAuthenticationUri: http://www1.alpha.inttra.com/portalservices/v1/user/session
   oauthTokenValidationUri: http://mercury-api.local.inttra.com/network/auth/validate
   userInfoUri: http://mercury-api.alpha.local.com/network/auth/validate-user
   userPrincipalUri: http://mercury-api.local.inttra.com/network/auth/principal

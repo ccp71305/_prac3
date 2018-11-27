@@ -33,7 +33,6 @@ jerseyClient:
   timeout: 2s
 
 securityResources:
-  ptuiAuthenticationUri: http://www1.alpha.inttra.com/portalservices/v1/user/session
   oauthTokenValidationUri: http://localhost:100002/auth/validate # to be overridden
   userInfoUri: http://localhost:100002/auth/validate-user # to be overridden
   userPrincipalUri: http://localhost:100002/auth/principal # to be overridden
