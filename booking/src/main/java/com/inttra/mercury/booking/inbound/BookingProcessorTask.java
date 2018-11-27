@@ -108,7 +108,7 @@ public class BookingProcessorTask {
 
     boolean shouldProcess(ConfirmPendingMessage carrierRequest) {
         if (carrierRequest.getInttraReference() == null) {
-            return false;
+            return true;
         }
         else if (carrierRequest.getInttraReference().length() < 11) {
             // exit for legacy bookings
