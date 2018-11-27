@@ -1,7 +1,7 @@
-package com.inttra.mercury.queue;
+package com.inttra.mercury.sqs;
 
-import com.inttra.atlantida.queue.PickUpQueue;
-import com.inttra.atlantida.queue.QueueMessagesHandler;
+import com.inttra.atlantida.sqs.PickUpQueue;
+import com.inttra.atlantida.sqs.QueueMessagesHandler;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j

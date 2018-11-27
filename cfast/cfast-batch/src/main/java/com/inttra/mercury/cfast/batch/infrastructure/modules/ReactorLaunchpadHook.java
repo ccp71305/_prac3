@@ -4,7 +4,7 @@ import com.google.inject.Injector;
 import com.google.inject.Key;
 import com.inttra.mercury.PostSetupHook;
 import com.inttra.mercury.cfast.batch.infrastructure.configs.CfastBatchApplicationConfig;
-import com.inttra.mercury.queue.QueueReactor;
+import com.inttra.mercury.sqs.QueueReactor;
 import io.dropwizard.lifecycle.Managed;
 import io.dropwizard.setup.Environment;
 import lombok.extern.slf4j.Slf4j;

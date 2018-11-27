@@ -1,8 +1,8 @@
 package com.inttra.mercury.cfast.batch.application;
 
-import com.inttra.atlantida.queue.PickUpQueue;
-import com.inttra.atlantida.queue.QueueMessage;
-import com.inttra.atlantida.queue.QueueMessagesHandler;
+import com.inttra.atlantida.sqs.PickUpQueue;
+import com.inttra.atlantida.sqs.QueueMessage;
+import com.inttra.atlantida.sqs.QueueMessagesHandler;
 
 import java.util.List;
 

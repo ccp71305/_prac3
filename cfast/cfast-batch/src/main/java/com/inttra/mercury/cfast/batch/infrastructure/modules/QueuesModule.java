@@ -10,14 +10,14 @@ import com.google.inject.AbstractModule;
 import com.google.inject.Provides;
 import com.google.inject.Singleton;
 import com.inttra.atlantida.bbtests.TestingPurposeConfig;
-import com.inttra.atlantida.queue.DropOffQueue;
-import com.inttra.atlantida.queue.PickUpQueue;
+import com.inttra.atlantida.sqs.DropOffQueue;
+import com.inttra.atlantida.sqs.PickUpQueue;
 import com.inttra.mercury.cfast.batch.infrastructure.configs.CfastBatchApplicationConfig;
 import com.inttra.mercury.cfast.batch.application.CfastBatchDynamoWriter;
 import com.inttra.mercury.cfast.batch.application.CfastBatchFileDispatcher;
-import com.inttra.mercury.queue.QueueReactor;
-import com.inttra.mercury.queue.SQSDropOffQueue;
-import com.inttra.mercury.queue.SQSPickUpQueue;
+import com.inttra.mercury.sqs.QueueReactor;
+import com.inttra.mercury.sqs.SQSDropOffQueue;
+import com.inttra.mercury.sqs.SQSPickUpQueue;
 
 public class QueuesModule extends AbstractModule {
     @Override

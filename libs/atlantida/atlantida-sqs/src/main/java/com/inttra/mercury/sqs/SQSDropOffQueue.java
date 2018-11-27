@@ -1,10 +1,11 @@
-package com.inttra.mercury.queue;
+package com.inttra.mercury.sqs;
 
 import com.amazonaws.services.sqs.AmazonSQS;
+import com.amazonaws.services.sqs.model.Message;
 import com.amazonaws.services.sqs.model.QueueDoesNotExistException;
 import com.amazonaws.services.sqs.model.SendMessageRequest;
-import com.inttra.atlantida.queue.DropOffQueue;
-import com.inttra.atlantida.queue.QueueMessage;
+import com.inttra.atlantida.sqs.DropOffQueue;
+import com.inttra.atlantida.sqs.QueueMessage;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j

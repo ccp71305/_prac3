@@ -1,15 +1,15 @@
-package com.inttra.mercury.queue
+package com.inttra.mercury.sqs
 
 import com.google.inject.Guice
 import com.inttra.atlantida.SimpleAWSEndpointConfig
-import com.inttra.atlantida.queue.QueueConfig
-import com.inttra.atlantida.queue.QueueMessage
-import com.inttra.atlantida.queue.SimpleQueueConfig
-import com.inttra.atlantida.queue.SimpleQueueMessage
-import com.inttra.mercury.queue.utils.DummyQueueMessagesHandler
-import com.inttra.mercury.queue.utils.EmbeddedSQSRule
-import com.inttra.mercury.queue.utils.SQSClientFactory
-import com.inttra.mercury.queue.utils.SocketUtils
+import com.inttra.atlantida.sqs.QueueConfig
+import com.inttra.atlantida.sqs.QueueMessage
+import com.inttra.atlantida.sqs.SimpleQueueConfig
+import com.inttra.atlantida.sqs.SimpleQueueMessage
+import com.inttra.mercury.sqs.utils.DummyQueueMessagesHandler
+import com.inttra.mercury.sqs.utils.EmbeddedSQSRule
+import com.inttra.mercury.sqs.utils.SQSClientFactory
+import com.inttra.mercury.sqs.utils.SocketUtils
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import org.assertj.core.api.Assertions.assertThat

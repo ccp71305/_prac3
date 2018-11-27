@@ -1,4 +1,4 @@
-package com.inttra.atlantida.queue;
+package com.inttra.atlantida.sqs;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
