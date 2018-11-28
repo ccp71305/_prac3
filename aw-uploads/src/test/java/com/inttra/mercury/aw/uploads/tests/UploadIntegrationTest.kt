@@ -2,8 +2,7 @@ package com.inttra.mercury.aw.uploads.tests
 
 import com.amazonaws.services.s3.model.S3Object
 import com.inttra.mercury.aw.uploads.functions.UploadFunctions
-import com.inttra.mercury.aw.uploads.rules.AwApiBBRule
-import com.inttra.mercury.aw.uploads.utils.S3ClientFactory
+import com.inttra.mercury.aw.uploads.rules.AwUploadsBBRule
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.entry
 import org.hamcrest.Matchers.equalTo
@@ -15,10 +14,10 @@ import javax.ws.rs.core.Response
 
 class UploadIntegrationTest {
     @get:Rule
-    val bbRule = AwApiBBRule()
+    val bbRule = AwUploadsBBRule()
 
-    private val s3Configuration = bbRule.configuration.s3Configuration
-    private val s3Client = S3ClientFactory().create(s3Configuration.port)
+    private val s3Client = bbRule.embeddedS3Rule.s3Client
+    private val s3Configuration = bbRule.fileStorageConfiguration
 
     @Test
     fun `should upload json to correct location on s3`() {

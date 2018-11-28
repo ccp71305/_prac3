@@ -63,9 +63,17 @@ metrics:
 fileStorageConfiguration:
   bucket: inttra2-cv-inbound-pickup
 
+persistenceConfiguration:
+  tablePrefix: inttra2_cv_aw_uploads_
+
 maxUploadSizeInMB: 50
 
 swaggerEnabled: false
+
+cachingConfigs:
+- name: NPByCompanyIdClient
+  cacheMaxSize: 10
+  invalidationTimeInSeconds: 7200
 
 aliasConfiguration:
   aliases:

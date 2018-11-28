@@ -2,47 +2,68 @@ package com.inttra.mercury.aw.uploads.application;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.aw.uploads.domain.UploadStatus;
+import com.inttra.mercury.aw.uploads.domain.UploadStatusFactory;
 import com.inttra.mercury.aw.uploads.infrastructure.filestorage.FileStorage;
 import com.inttra.mercury.aw.uploads.infrastructure.filestorage.FileStorageItemAddress;
 import com.inttra.mercury.aw.uploads.infrastructure.filestorage.FileStorageItemMetaData;
-import com.inttra.mercury.aw.uploads.infrastructure.id.IdFactory;
+import com.inttra.mercury.aw.uploads.infrastructure.persistence.UploadStatusRepository;
 
 @Singleton
 public final class UploadService {
     private final FileStorage fileStorage;
     private final StorageItemAddressResolver storageItemAddressResolver;
     private final StorageItemMetaDataBuilder storageItemMetaDataBuilder;
-    private final IdFactory idFactory;
+    private final UploadStatusRepository uploadStatusRepository;
+    private final UploadStatusFactory uploadStatusFactory;
 
     @Inject
     public UploadService(
             FileStorage fileStorage,
             StorageItemAddressResolver storageItemAddressResolver,
             StorageItemMetaDataBuilder storageItemMetaDataBuilder,
-            IdFactory idFactory) {
+            UploadStatusRepository uploadStatusRepository,
+            UploadStatusFactory uploadStatusFactory) {
         this.fileStorage = fileStorage;
         this.storageItemAddressResolver = storageItemAddressResolver;
         this.storageItemMetaDataBuilder = storageItemMetaDataBuilder;
-        this.idFactory = idFactory;
+        this.uploadStatusRepository = uploadStatusRepository;
+        this.uploadStatusFactory = uploadStatusFactory;
     }
 
     public UploadResponse uploadJson(UploadJsonCommand command) {
-        String uploadTrackingId = idFactory.get();
+        UploadStatus uploadStatus = uploadStatusFactory.createForNewUpload(
+                command.getFileName(),
+                command.getApplication(),
+                command.getType(),
+                command.getTenantContext());
+
         FileStorageItemAddress address = storageItemAddressResolver.resolve(
-                command.getApplication(), command.getType(), command.getFileName(), uploadTrackingId);
+                command.getApplication(), command.getType(), command.getFileName(), uploadStatus.getUploadTrackingId());
         FileStorageItemMetaData metaData = storageItemMetaDataBuilder.create(
-                command.getCompanyId(), command.getFileName(), uploadTrackingId);
+                command.getTenantContext().getCompanyId(), command.getFileName(), uploadStatus.getUploadTrackingId());
+
         fileStorage.put(address, metaData, command.getContent());
-        return new UploadResponse(uploadTrackingId);
+        uploadStatusRepository.save(uploadStatus);
+
+        return new UploadResponse(uploadStatus.getUploadTrackingId());
     }
 
     public UploadResponse uploadFile(UploadFileCommand command) {
-        String uploadTrackingId = idFactory.get();
+        UploadStatus uploadStatus = uploadStatusFactory.createForNewUpload(
+                command.getFileName(),
+                command.getApplication(),
+                command.getType(),
+                command.getTenantContext());
+
         FileStorageItemAddress address = storageItemAddressResolver.resolve(
-                command.getApplication(), command.getType(), command.getFileName(), uploadTrackingId);
+                command.getApplication(), command.getType(), command.getFileName(), uploadStatus.getUploadTrackingId());
         FileStorageItemMetaData metaData = storageItemMetaDataBuilder.create(
-                command.getCompanyId(), command.getFileName(), uploadTrackingId);
+                command.getTenantContext().getCompanyId(), command.getFileName(), uploadStatus.getUploadTrackingId());
+
         fileStorage.put(address, metaData, command.getContent());
-        return new UploadResponse(uploadTrackingId);
+        uploadStatusRepository.save(uploadStatus);
+
+        return new UploadResponse(uploadStatus.getUploadTrackingId());
     }
 }

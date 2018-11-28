@@ -4,11 +4,11 @@ server:
   applicationContextPath: /
   adminContextPath: /admin
   applicationConnectors:
-    - type: http
-      port: 5154788888 # to be changed
+  - type: http
+    port: 5154788888 # to be changed
   adminConnectors:
-    - type: http
-      port: 5154788888 # to be changed
+  - type: http
+    port: 5154788888 # to be changed
   detailedJsonProcessingExceptionMapper: true
 
 logging:
@@ -60,25 +60,33 @@ securityResources:
   userPrincipalUri: https://api-alpha.inttra.com/auth/principal # to be changed
 
 serviceDefinitions:
-  - name: auth
-    uri: https://gibberish # to be changed
-    clientId: AW_APP
-    clientSecret: AW_APP_PWD
-  - name: network-participant
-    uri: https://gibberish # to be changed
-  - name: geography
-    uri: https://gibberish # to be changed
-  - name: carrier-service
-    uri: https://gibberish # to be changed
-  - name: reference-data-service
-    uri: https://gibberish # to be changed
+- name: auth
+  uri: https://gibberish # to be changed
+  clientId: AW_APP
+  clientSecret: AW_APP_PWD
+- name: network-participant
+  uri: https://gibberish # to be changed
+- name: geography
+  uri: https://gibberish # to be changed
+- name: carrier-service
+  uri: https://gibberish # to be changed
+- name: reference-data-service
+  uri: https://gibberish # to be changed
 
 fileStorageConfiguration:
   bucket: inttra2-pr-inbound-pickup
 
+persistenceConfiguration:
+  tablePrefix: thisshallbechanged # to be changed
+
 maxUploadSizeInMB: 50
 
 swaggerEnabled: true
+
+cachingConfigs:
+- name: NPByCompanyIdClient
+  cacheMaxSize: 10
+  invalidationTimeInSeconds: 7200
 
 aliasConfiguration:
   aliases:
@@ -95,5 +103,8 @@ aliasConfiguration:
 
 testConfiguration:
   s3AWSConfiguration:
+    endpoint: gibberish # to be changed
+    region: gibberish # to be changed
+  dynamoAWSConfiguration:
     endpoint: gibberish # to be changed
     region: gibberish # to be changed

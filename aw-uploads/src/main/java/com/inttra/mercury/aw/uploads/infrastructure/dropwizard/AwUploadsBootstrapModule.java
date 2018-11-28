@@ -1,11 +1,15 @@
 package com.inttra.mercury.aw.uploads.infrastructure.dropwizard;
 
 import com.google.inject.AbstractModule;
+import com.google.inject.name.Names;
 import com.inttra.mercury.aw.uploads.infrastructure.aliasing.AliasConfiguration;
+import com.inttra.mercury.aw.uploads.infrastructure.caching.CachingConfig;
+import com.inttra.mercury.aw.uploads.infrastructure.caching.CachingConfigsProvider;
 import com.inttra.mercury.aw.uploads.infrastructure.filestorage.FileStorageConfiguration;
 import com.inttra.mercury.aw.uploads.infrastructure.id.CompactIntegerIdFactory;
 import com.inttra.mercury.aw.uploads.infrastructure.id.IdFactory;
 import com.inttra.mercury.aw.uploads.infrastructure.id.RandomIdFactory;
+import com.inttra.mercury.aw.uploads.infrastructure.persistence.PersistenceConfiguration;
 import io.dropwizard.setup.Environment;
 
 import java.time.Clock;
@@ -20,21 +24,37 @@ public final class AwUploadsBootstrapModule extends AbstractModule {
 
     public AwUploadsBootstrapModule(AwUploadsApplicationConfiguration awUploadsApplicationConfiguration, Environment environment) {
         this.awUploadsApplicationConfiguration = checkNotNull(awUploadsApplicationConfiguration, "awUploadsApplicationConfiguration");
-        this.environment = checkNotNull(environment, "environment");
+        this.environment = environment;
     }
 
     @Override
     protected void configure() {
         bind(AwUploadsApplicationConfiguration.class).toInstance(awUploadsApplicationConfiguration);
+        bind(CachingConfigsProvider.class).toInstance(awUploadsApplicationConfiguration);
         bind(FileStorageConfiguration.class).toInstance(awUploadsApplicationConfiguration.getFileStorageConfiguration());
         bind(AliasConfiguration.class).toInstance(awUploadsApplicationConfiguration.getAliasConfiguration());
+        bind(PersistenceConfiguration.class).toInstance(awUploadsApplicationConfiguration.getPersistenceConfiguration());
+        awUploadsApplicationConfiguration.getCachingConfigs().forEach(cachingConfig ->
+                bind(CachingConfig.class).annotatedWith(Names.named(cachingConfig.getName())).toInstance(cachingConfig)
+        );
 
-        bind(Environment.class).toInstance(environment);
+        TestConfiguration testConfiguration = awUploadsApplicationConfiguration.getTestConfiguration();
+        if (testConfiguration != null) {
+            bind(AWSConfiguration.class).annotatedWith(AWSConfigurationBindings.S3.class)
+                    .toInstance(testConfiguration.getS3AWSConfiguration());
+            bind(AWSConfiguration.class).annotatedWith(AWSConfigurationBindings.Dynamo.class)
+                    .toInstance(testConfiguration.getDynamoAWSConfiguration());
+        }
+
+        if (environment != null) {
+            bind(Environment.class).toInstance(environment);
+
+            environment.getApplicationContext()
+                    .setMaxFormContentSize(awUploadsApplicationConfiguration.getMaxUploadSizeInMB());
+        }
+
         bind(Clock.class).toInstance(clock());
         bind(IdFactory.class).toInstance(idFactory());
-
-        environment.getApplicationContext()
-                .setMaxFormContentSize(awUploadsApplicationConfiguration.getMaxUploadSizeInMB());
     }
 
     private Clock clock() {

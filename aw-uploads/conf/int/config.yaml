@@ -83,11 +83,19 @@ metrics:
       apiKey: 6e7a9baece7a210a6b377b816338620a
 
 fileStorageConfiguration:
-  bucket: inttra2-int-inbound-pickup
+  bucket: inttra-int-inbound-pickup
+
+persistenceConfiguration:
+  tablePrefix: inttra_int_aw_uploads_
 
 maxUploadSizeInMB: 50
 
 swaggerEnabled: true
+
+cachingConfigs:
+- name: NPByCompanyIdClient
+  cacheMaxSize: 10
+  invalidationTimeInSeconds: 7200
 
 aliasConfiguration:
   aliases:

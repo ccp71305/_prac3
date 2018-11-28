@@ -1,12 +1,13 @@
 package com.inttra.mercury.aw.uploads.functions
 
-import com.inttra.mercury.aw.uploads.utils.userAccessToken
 import io.restassured.RestAssured
 import io.restassured.http.ContentType
 import io.restassured.response.ValidatableResponse
 import javax.ws.rs.core.HttpHeaders
 
 object UploadFunctions {
+    private val userAccessToken = "Bearer {{user_access_token}}"
+
     fun uploadJson(json: String, application: String, type: String, fileName: String, assertBlock: ValidatableResponse.() -> Unit = {}) {
         val then = RestAssured.given()
                 .contentType(ContentType.JSON)

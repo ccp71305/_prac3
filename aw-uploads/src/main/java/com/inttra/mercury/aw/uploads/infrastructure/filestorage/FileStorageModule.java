@@ -8,8 +8,10 @@ import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.google.inject.AbstractModule;
 import com.google.inject.Provides;
 import com.google.inject.Singleton;
-import com.inttra.mercury.aw.uploads.infrastructure.dropwizard.AwUploadsApplicationConfiguration;
-import com.inttra.mercury.aw.uploads.infrastructure.dropwizard.TestConfiguration;
+import com.inttra.mercury.aw.uploads.infrastructure.dropwizard.AWSConfiguration;
+import com.inttra.mercury.aw.uploads.infrastructure.dropwizard.AWSConfigurationBindings;
+
+import javax.annotation.Nullable;
 
 public class FileStorageModule extends AbstractModule {
 
@@ -20,18 +22,17 @@ public class FileStorageModule extends AbstractModule {
 
     @Provides
     @Singleton
-    AmazonS3 createAmazonS3(AwUploadsApplicationConfiguration config) {
+    AmazonS3 createAmazonS3(@Nullable @AWSConfigurationBindings.S3 AWSConfiguration awsConfiguration) {
         AmazonS3ClientBuilder builder = AmazonS3ClientBuilder.standard();
 
-        TestConfiguration testConfiguration = config.getTestConfiguration();
-        if (testConfiguration != null) {
+        if (awsConfiguration != null) {
             builder.withCredentials(
                     new AWSStaticCredentialsProvider(
                             new BasicAWSCredentials("fake", "fake")));
             builder.withEndpointConfiguration(
                     new AwsClientBuilder.EndpointConfiguration(
-                            testConfiguration.getS3AWSConfiguration().getEndpoint(),
-                            testConfiguration.getS3AWSConfiguration().getRegion()));
+                            awsConfiguration.getEndpoint(),
+                            awsConfiguration.getRegion()));
             builder.withPathStyleAccessEnabled(true);
         }
 

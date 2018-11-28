@@ -7,7 +7,10 @@ import com.inttra.mercury.PostSetupHook;
 import com.inttra.mercury.aw.uploads.infrastructure.dropwizard.AwUploadsApplicationConfiguration;
 import com.inttra.mercury.aw.uploads.infrastructure.dropwizard.AwUploadsBootstrapModule;
 import com.inttra.mercury.aw.uploads.infrastructure.dropwizard.JerseySetupHook;
+import com.inttra.mercury.aw.uploads.infrastructure.dropwizard.TableCreateCommand;
 import com.inttra.mercury.aw.uploads.infrastructure.filestorage.FileStorageModule;
+import com.inttra.mercury.aw.uploads.infrastructure.network.NetworkServicesModule;
+import com.inttra.mercury.aw.uploads.infrastructure.persistence.PersistenceModule;
 import com.inttra.mercury.aw.uploads.resources.StaticSwaggerResource;
 import com.inttra.mercury.aw.uploads.resources.StatusResource;
 import com.inttra.mercury.aw.uploads.resources.UploadResource;
@@ -20,14 +23,11 @@ import io.dropwizard.servlets.tasks.Task;
 import io.dropwizard.setup.Environment;
 
 import javax.ws.rs.ext.ExceptionMapper;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.function.BiFunction;
 
-import static java.util.Arrays.asList;
+import static com.google.common.collect.Lists.newArrayList;
 
 public final class AwUploadsApplication extends InttraServer<AwUploadsApplicationConfiguration> {
     public static void main(String[] args) throws Exception {
@@ -48,18 +48,18 @@ public final class AwUploadsApplication extends InttraServer<AwUploadsApplicatio
     }
 
     private static List<PostSetupHook<AwUploadsApplicationConfiguration>> getPostSetupHooks() {
-        return new ArrayList<>(Collections.singletonList(new JerseySetupHook()));
+        return newArrayList(new JerseySetupHook());
     }
 
     private static List<Bundle> getBundles() {
-        return asList(
+        return newArrayList(
                 new AssetsBundle("/META-INF/resources/webjars/swagger-ui/3.0.19", "/uploads/swagger", "index.html"),
                 new RedirectBundle(new PathRedirect("/uploads/swagger", "/uploads/swagger/index.html?url=/uploads/swagger.json"))
         );
     }
 
     private static List<ExceptionMapper> getExceptionMappers() {
-        return new ArrayList<>();
+        return newArrayList();
     }
 
     private static HashMap<String, Class<? extends HealthCheck>> getHealthCheckMap() {
@@ -67,28 +67,30 @@ public final class AwUploadsApplication extends InttraServer<AwUploadsApplicatio
     }
 
     private static List<Task> getTasks() {
-        return new ArrayList<>();
+        return newArrayList();
     }
 
     private static List<Command> getCommands() {
-        return new ArrayList<>();
+        return newArrayList(new TableCreateCommand());
     }
 
     private static List<BiFunction<? super AwUploadsApplicationConfiguration, Environment, Module>> getModuleGenerators() {
-        return new ArrayList<>(Collections.singletonList(AwUploadsBootstrapModule::new));
+        return newArrayList(AwUploadsBootstrapModule::new);
     }
 
     private static List<Module> getGuiceModules() {
-        return new ArrayList<>(Arrays.asList(
-                new FileStorageModule()
-        ));
+        return newArrayList(
+                new FileStorageModule(),
+                new PersistenceModule(),
+                new NetworkServicesModule()
+        );
     }
 
     private static List<Class<?>> getResources() {
-        return new ArrayList<>(Arrays.asList(
+        return newArrayList(
                 UploadResource.class,
                 StatusResource.class,
                 StaticSwaggerResource.class
-        ));
+        );
     }
 }

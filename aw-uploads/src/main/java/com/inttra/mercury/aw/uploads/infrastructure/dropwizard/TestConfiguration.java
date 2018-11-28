@@ -10,4 +10,8 @@ public final class TestConfiguration {
     @NotNull
     @Valid
     private AWSConfiguration s3AWSConfiguration;
+
+    @NotNull
+    @Valid
+    private AWSConfiguration dynamoAWSConfiguration;
 }
