@@ -506,6 +506,9 @@
 	"portOfDischargeLatestDeliveryDateAsSubmittedHasTimeComponent" : {
 	    "type" : "boolean"
 	},
+	"inttraBooking" : {
+	    "type" : "boolean"
+	},
 	"simple" : {
 	    "type" : "text",
 	    "analyzer" : "text_field_analyzer",

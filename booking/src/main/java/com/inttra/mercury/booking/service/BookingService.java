@@ -183,15 +183,15 @@ public class BookingService {
     }
 
     BookingDetail newBookingDetail(Contract contract, EnrichedAttributes enrichedAttributes, ValidationContext context,
-    		BookingState to, String bookingId, String inttraReferenceNumber, Date expiresOn, Audit a, Channel channel) {
+    		BookingState to, String bookingId, String inttraReferenceNumber, Date expiresOn, Audit a, Channel channel, boolean inttraBooking) {
     	
-    	return newBookingDetail(contract, enrichedAttributes, context, to, bookingId, inttraReferenceNumber, expiresOn, a, channel, null);
+    	return newBookingDetail(contract, enrichedAttributes, context, to, bookingId, inttraReferenceNumber, expiresOn, a, channel, null, inttraBooking);
     	
     }
 
     BookingDetail newBookingDetail(Contract contract, EnrichedAttributes enrichedAttributes, ValidationContext context,
     		BookingState to, String bookingId, String inttraReferenceNumber, Date expiresOn, Audit a, Channel channel,
-    		String originalInttraReferenceNumber) {
+    		String originalInttraReferenceNumber, boolean inttraBooking) {
     	
     	contract.setInttraReference(inttraReferenceNumber);
     	
@@ -208,6 +208,7 @@ public class BookingService {
         detail.setBookerName(context.getBooker() == null ? null : context.getBooker().getPartyName());
         detail.setCarrierReferenceNumber(contract.getCarrierReferenceNumber());
         detail.setOriginalInttraReferenceNumber(originalInttraReferenceNumber);
+        detail.setInttraBooking(inttraBooking);
 
         if (!contract.getBookingStateValue().isCarrierStatus()) {
             detail.setShipmentId(contract.getShipmentId());
@@ -249,7 +250,7 @@ public class BookingService {
         String inttraReferenceNumber = idGenerator.getUniqueId(context.getCarrier() == null ? null : context.getCarrier().getPartyId());
         contract.setInttraReference(inttraReferenceNumber);
         BookingDetail detail = newBookingDetail(contract, attributes, context, to, calcBookingId(),
-                inttraReferenceNumber, calcExpiresOn(a.getCreatedDateUtc()), a, channel);
+                inttraReferenceNumber, calcExpiresOn(a.getCreatedDateUtc()), a, channel, to == BookingState.REQUEST);
         Booking booking = new Booking(detail);
         relay.bookingWasCreated(booking, context);
         log.info("Created new booking {} in state {}", booking.getInttraReferenceNumber(), to);
@@ -270,7 +271,7 @@ public class BookingService {
 	        String inttraReferenceNumber = booking.getInttraReferenceNumber();
 	        contract.setInttraReference(inttraReferenceNumber);
 	        BookingDetail detail = newBookingDetail(contract, attributes, context, to, booking.getBookingId(),
-	                inttraReferenceNumber, booking.getExpiresOn(), a, channel, booking.getOriginalInttraReferenceNumber());
+	                inttraReferenceNumber, booking.getExpiresOn(), a, channel, booking.getOriginalInttraReferenceNumber(), booking.isInttraBooking());
 	        booking.addDetail(detail);
 	        relay.bookingWasUpdated(booking, context);
 	        log.info("Applied action {} to booking {}, current state is {}", contract.getBookingStateValue(),
@@ -314,7 +315,7 @@ public class BookingService {
     				.filter(x -> x.getState().isActive())
     				.map(x -> newBookingDetail(x.getPayload(), x.getEnrichedAttributes(), context, x.getState(), splitBookingId,
     						inttraReferenceNumber, calcExpiresOn(a.getCreatedDateUtc()), x.getAudit(), x.getChannel(), 
-    						originalInttraReferenceNumber))
+    						originalInttraReferenceNumber, original.isInttraBooking()))
     				.peek(x -> x.setCarrierReferenceNumber(contract.getCarrierReferenceNumber()))
     				.peek(x -> x.setInttraReferenceNumber(inttraReferenceNumber))
     				.collect(Collectors.toList());

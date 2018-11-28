@@ -809,5 +809,12 @@ public class Booking {
         return false;
     }
 
+	public boolean isInttraBooking() {
+		// bookings without this property are assumed to have been created
+		// prior to enabling non-INTTRA intake and are therefore considered
+		// INTTRA bookings
+		Boolean b = CollectionSupport.firstOrNull(details, x -> x.getInttraBooking());
+		return b == null || b;
+	}
 
 }
