@@ -809,5 +809,8 @@ public class Booking {
         return false;
     }
 
+	public boolean isNonInttraBooking() {
+		return CollectionSupport.firstOrNull(details, x -> x.isNonInttraBooking());
+	}
 
 }

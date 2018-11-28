@@ -1434,5 +1434,4 @@ public class BookingTest {
         Assert.assertFalse(booking1.hasDangerousGoods());
 
     }
-
 }
