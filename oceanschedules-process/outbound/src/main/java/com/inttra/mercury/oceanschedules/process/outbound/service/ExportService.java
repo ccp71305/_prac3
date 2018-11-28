@@ -170,52 +170,6 @@ public class ExportService implements Serializable {
                 }
             }
         });
-        /*for (ScheduleExportSummary scheduleExportSummary : scheduleExportSummaries) {
-            log.info("Processing Company - " + scheduleExportSummary.getLogContext().getInttraCompanyId());
-            List<Predicate<DeltaPortPairSchedule>> preferenceValidator = new ExportPreferenceValidatorBuilder(scheduleExportSummary).buildPreferenceValidator();
-            String alias = resolveAlias(scheduleExportSummary);
-            Broadcast<String> aliasBroadcast = jsc.broadcast(alias);
-            Broadcast<List<Predicate<DeltaPortPairSchedule>>> predicateBroadcast = jsc.broadcast(preferenceValidator);
-            Function createSparkPortPairSchedule = (Function<Row, DeltaPortPairSchedule> & Serializable) row -> {
-                DeltaPortPairSchedule portPair = setSparkPortPairSchedule(row);
-                portPair.setValidLloydsCode(checkLloydsCodeValid(portPair));
-                Predicate<DeltaPortPairSchedule> finalPredicate = predicateBroadcast.value()
-                        .stream().reduce(Predicate::and).orElse(t -> false);
-                boolean withinPreferences = finalPredicate.test(portPair);
-                if (withinPreferences) {
-                    if (!Strings.isNullOrEmpty(aliasBroadcast.value())) {
-                        portPair.setScacCode(aliasBroadcast.value());
-                    }
-                    return portPair;
-                } else {
-                    return null;
-                }
-            };
-            Boolean delta = scheduleExportSummary.getScheduleExportRequest().getReceiveDeltaSchedules();
-            if (delta != null && delta) {
-                if (deltaExists) {
-                    JavaRDD<DeltaPortPairSchedule> sparkPortPairScheduleJavaRDDFiltered = deltaJavaRDD.map(createSparkPortPairSchedule).filter(Objects::nonNull);
-                    JavaRDD<DeltaPortPairSchedule> sparkPortPairScheduleJavaRDD = groupSchedulesByKey(sparkPortPairScheduleJavaRDDFiltered);
-                    log.info("count of filtered port pairs - " + sparkPortPairScheduleJavaRDD.count());
-                    if (sparkPortPairScheduleJavaRDD.count() != 0) {
-                        saveToS3(sparkPortPairScheduleJavaRDD, scheduleExportSummary, outboundProcessingDate);
-                    } else {
-                        log.info("No filtered port pairs to write");
-                    }
-                } else {
-                    log.error("Delta requested but no delta file found");
-                }
-            } else {
-                JavaRDD<DeltaPortPairSchedule> sparkPortPairScheduleJavaRDDFiltered = javaRDD.map(createSparkPortPairSchedule).filter(Objects::nonNull);
-                JavaRDD<DeltaPortPairSchedule> sparkPortPairScheduleJavaRDD = groupSchedulesByKey(sparkPortPairScheduleJavaRDDFiltered);
-                log.info("count of filtered port pairs - " + sparkPortPairScheduleJavaRDD.count());
-                if (sparkPortPairScheduleJavaRDD.count() != 0) {
-                    saveToS3(sparkPortPairScheduleJavaRDD, scheduleExportSummary, outboundProcessingDate);
-                } else {
-                    log.info("No filtered port pairs to write");
-                }
-            }
-        }*/
     }
 
     private Set<Subscription> findSubscriptions(Set<String> inttraCompanyIds) {
