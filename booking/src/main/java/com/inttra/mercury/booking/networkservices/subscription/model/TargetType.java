@@ -17,7 +17,8 @@ public enum TargetType {
     NOTIFY_PARTY("Notify Party", ValueType.INTTRA_COMPANY_ID),
     CONTEXT_CODE("Context Code", ValueType.CONTEXT_CODE),
     BOOKING_STATE("Booking State", ValueType.BOOKING_STATE),
-    IS_DGS_BOOKING("Is DGS Booking", ValueType.BOOLEAN);
+    IS_DGS_BOOKING("Is DGS Booking", ValueType.BOOLEAN),
+    BOOKING_SOURCE("Booking Source", ValueType.BOOKING_SOURCE);
 
     @Getter
     private String description;

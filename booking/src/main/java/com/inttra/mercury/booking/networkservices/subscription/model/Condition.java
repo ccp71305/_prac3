@@ -74,6 +74,10 @@ public class Condition {
                 result =  ConditionEvaluator.isDGSBooking(sourceValue, operator, values);
                 break;
 
+            case ConditionEvaluator.CONDITION_BOOKING_SOURCE:
+                result = ConditionEvaluator.bookingSourceEvaluation(sourceValue, operator, values);
+                break;
+
             default:
                 result = false;
                 break;

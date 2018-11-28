@@ -20,6 +20,11 @@ public class ConditionEvaluator {
     public static final String CONDITION_BOOKERS_LOCATION_UNLOC = "CONDITION_BL_UNLOC";
     public static final String CONDITION_IS_DGS_BOOKING = "CONDITION_IS_DGS_BOOKING";
     public static final String CONDITION_BOOKING_STATE = "CONDITION_BOOKING_STATE";
+    public static final String CONDITION_BOOKING_SOURCE = "CONDITION_BOOKING_SOURCE";
+
+    public static boolean bookingSourceEvaluation(String bookingSource, Operator operator, List<String> bookingSources) {
+        return evaluateValue(bookingSource, operator, bookingSources);
+    }
 
     public static boolean isDGSBooking(String isDGSBookingBooleanString, Operator operator, List<String> isDGSBookingBooleanStringValues) {
         isDGSBookingBooleanString = isDGSBookingBooleanString.toUpperCase();

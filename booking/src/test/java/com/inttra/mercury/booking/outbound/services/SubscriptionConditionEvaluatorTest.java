@@ -4,6 +4,7 @@ import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
+import com.inttra.mercury.booking.networkservices.subscription.model.BookingSource;
 import com.inttra.mercury.booking.networkservices.subscription.model.Condition;
 import com.inttra.mercury.booking.networkservices.subscription.model.Operator;
 import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
@@ -69,5 +70,31 @@ public class SubscriptionConditionEvaluatorTest {
     private Condition getCondition(TargetType targetType, Operator operator, ValueType valueType, List<String> valueList) {
         return Condition.builder().targetType(targetType).operator(operator)
             .valueType(valueType).values(valueList).build();
+    }
+
+
+    @Test
+    public void testForBookingSource() {
+        Mockito.when(booking.isNonInttraBooking()).thenReturn(true);
+        Condition bookingSourceCondition = getCondition(TargetType.BOOKING_SOURCE, Operator.EQ,
+            ValueType.BOOKING_SOURCE, Arrays.asList(BookingSource.NON_INTTRA.toString()));
+        Subscription testSubscription = Subscription.builder().conditions(Arrays.asList(bookingSourceCondition))
+            .actions(Collections.emptyList()).build();
+
+        List<Subscription> resultSubscriptionList = subscriptionConditionEvaluator.evaluateSubscriptionConditions(Arrays.asList(testSubscription), booking, a -> true);
+        Assert.assertNotNull(resultSubscriptionList);
+        Assert.assertEquals(resultSubscriptionList.size(),1);
+
+
+        bookingSourceCondition = getCondition(TargetType.BOOKING_SOURCE, Operator.EQ,
+            ValueType.BOOKING_SOURCE, Arrays.asList(BookingSource.INTTRA.toString()));
+
+        testSubscription = Subscription.builder().conditions(Arrays.asList(bookingSourceCondition))
+            .actions(Collections.emptyList()).build();
+
+        resultSubscriptionList = subscriptionConditionEvaluator.evaluateSubscriptionConditions(Arrays.asList(testSubscription), booking, a -> true);
+        Assert.assertNotNull(resultSubscriptionList);
+        Assert.assertEquals(resultSubscriptionList.size(),0);
+
     }
 }
