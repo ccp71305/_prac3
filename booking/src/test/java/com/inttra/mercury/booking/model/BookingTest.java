@@ -1435,4 +1435,9 @@ public class BookingTest {
 
     }
 
+    @Test
+    public void testBookingWithNullInttraBookingIsTrue() {
+    	Booking b = new Booking(Collections.emptyList());
+    	Assert.assertTrue(b.isInttraBooking());
+    }
 }
