@@ -21,6 +21,7 @@ import com.inttra.mercury.booking.networkservices.participant.NetworkParticipant
 import com.inttra.mercury.booking.networkservices.participant.model.Address;
 import com.inttra.mercury.booking.networkservices.subscription.ConditionEvaluator;
 import com.inttra.mercury.booking.networkservices.subscription.model.Action;
+import com.inttra.mercury.booking.networkservices.subscription.model.BookingSource;
 import com.inttra.mercury.booking.networkservices.subscription.model.Condition;
 import com.inttra.mercury.booking.networkservices.subscription.model.ConditionOperator;
 import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
@@ -152,6 +153,9 @@ public class SubscriptionConditionEvaluator {
 
         // DGS Booking
         valuesMap.put(ConditionEvaluator.CONDITION_IS_DGS_BOOKING, String.valueOf(booking.hasDangerousGoods()));
+
+        // Booking Source.
+        valuesMap.put(ConditionEvaluator.CONDITION_BOOKING_SOURCE, booking.isNonInttraBooking() ? BookingSource.NON_INTTRA.toString() : BookingSource.INTTRA.toString());
 
         return valuesMap;
 
