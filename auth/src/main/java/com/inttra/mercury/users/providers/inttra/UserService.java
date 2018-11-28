@@ -505,8 +505,9 @@ public class UserService {
         return validationSuccess.get();
     }
 
-    public void sendMigrationEmail(User newUser) {
-        Token token = tokenService.generateOneTimeToken(newUser, resetTokenTTLSeconds);
+    public void sendMigrationEmail(User newUser, Boolean resendFlag) {
+        Token token = fetchOneTimeToken(newUser, resendFlag);
+
         String landingPage = determineLandingPage(newUser);
         String activationLink = activateLink + "?token=" + token.getAccessToken()
                 + "&activate=true" + "&redirect_url=" + Base64.encodeBase64URLSafeString(landingPage.getBytes());
@@ -516,8 +517,21 @@ public class UserService {
                 userMgmtCommEmailAddress);
     }
 
-    public void sendActivationEmail(User newUser) {
-        Token token = tokenService.generateOneTimeToken(newUser, resetTokenTTLSeconds);
+    private Token fetchOneTimeToken(User newUser, Boolean resendFlag) {
+        if (resendFlag) {
+            Token token = tokenService.getActiveOneTimeTokensForUser(newUser.getUserId()).get(0);
+            if (!token.isValid()) {
+                return tokenService.generateOneTimeToken(newUser, resetTokenTTLSeconds);
+            }
+            return token;
+        } else {
+            return tokenService.generateOneTimeToken(newUser, resetTokenTTLSeconds);
+        }
+    }
+
+    public void sendActivationEmail(User newUser, Boolean resendFlag) {
+        Token token = fetchOneTimeToken(newUser, resendFlag);
+
         String landingPage = determineLandingPage(newUser);
         String activationLink = resetPasswordLink + "?token=" + token.getAccessToken()
                 + "&activate=true" + "&redirect_url=" + Base64.encodeBase64URLSafeString(landingPage.getBytes());
