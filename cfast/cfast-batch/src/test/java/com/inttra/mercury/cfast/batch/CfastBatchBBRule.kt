@@ -12,10 +12,11 @@ import org.junit.runner.Description
 import org.junit.runners.model.Statement
 
 class CfastBatchBBRule : TestRule {
+    val tablesPrefix = "test_cfast_"
     val wireMockServerRule = WireMockServerRule("src/test/java/com/inttra/mercury/cfast/batch")
 
     val embeddedDynamoDBRule = EmbeddedDynamoDBRule {
-        DynamoTableCommand.createResources(DynamoDbConfig(this, "test_cfast_"))
+        DynamoTableCommand.createResources(DynamoDbConfig(this, tablesPrefix))
     }
 
     val embeddedS3Rule = EmbeddedS3Rule {
@@ -36,7 +37,9 @@ class CfastBatchBBRule : TestRule {
             .around(embeddedS3Rule)
             .around(CfastBatchRuleFactory().create(wireMockServerRule.port,
                     embeddedDynamoDBRule.port,
-                    embeddedSQSRule.port))
+                    embeddedSQSRule.port,
+                    embeddedS3Rule.port,
+                    tablesPrefix))
 
 
     override fun apply(base: Statement?, description: Description?): Statement {

@@ -12,7 +12,7 @@ class CfastBatchRuleFactory {
     val appPort = SocketUtils.findFreePort()
     val appAdminPort = SocketUtils.findFreePort()
 
-    fun create(wireMockPort: Int, dynamoPort: Int, sqsPort: Int): TestRule {
+    fun create(wireMockPort: Int, dynamoPort: Int, sqsPort: Int, s3Port: Int, tablesPrefix: String): TestRule {
         val wireMockEndpoint = "http://127.0.0.1:$wireMockPort"
         return DropwizardAppRule<CfastBatchApplicationConfig>(CfastBatchApplication::class.java, configPath, Optional.empty<String>(),
                 ConfigOverride.config("securityResources.oauthTokenValidationUri", wireMockEndpoint + "/auth/validate"),
@@ -27,7 +27,9 @@ class CfastBatchRuleFactory {
                 ConfigOverride.config("serviceDefinitions[4].uri", wireMockEndpoint),
                 ConfigOverride.config("serviceDefinitions[4].uri", wireMockEndpoint),
                 ConfigOverride.config("serviceDefinitions[4].uri", wireMockEndpoint),
+                ConfigOverride.config("dynamoDbOptions.tablesPrefix", tablesPrefix),
                 ConfigOverride.config("testingPurposeConfig.dynamoServiceEndpoint", "http://127.0.0.1:$dynamoPort"),
-                ConfigOverride.config("testingPurposeConfig.sqsServiceEndpoint", "http://127.0.0.1:$sqsPort"))
+                ConfigOverride.config("testingPurposeConfig.sqsServiceEndpoint", "http://127.0.0.1:$sqsPort"),
+                ConfigOverride.config("testingPurposeConfig.s3ServiceEndpoint", "http://127.0.0.1:$s3Port"))
     }
 }

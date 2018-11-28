@@ -1,52 +1,43 @@
-package com.inttra.mercury.sqs
+package com.inttra.mercury.queue
 
-import com.google.inject.Guice
-import com.inttra.atlantida.SimpleAWSEndpointConfig
-import com.inttra.atlantida.sqs.QueueConfig
-import com.inttra.atlantida.sqs.QueueMessage
-import com.inttra.atlantida.sqs.SimpleQueueConfig
-import com.inttra.atlantida.sqs.SimpleQueueMessage
-import com.inttra.mercury.sqs.utils.DummyQueueMessagesHandler
-import com.inttra.mercury.sqs.utils.EmbeddedSQSRule
-import com.inttra.mercury.sqs.utils.SQSClientFactory
-import com.inttra.mercury.sqs.utils.SocketUtils
-import kotlinx.coroutines.GlobalScope
-import kotlinx.coroutines.launch
+import com.inttra.atlantida.queue.QueueConfig
+import com.inttra.atlantida.queue.QueueMessage
+import com.inttra.atlantida.queue.SimpleQueueConfig
+import com.inttra.atlantida.queue.SimpleQueueMessage
+import com.inttra.atlantida.rules.EmbeddedSQSRule
 import org.assertj.core.api.Assertions.assertThat
 import org.awaitility.Awaitility
 import org.junit.Rule
 import org.junit.Test
 import java.util.UUID
 import java.util.concurrent.TimeUnit
+import kotlin.concurrent.thread
 
-class IntegrationTest {
-    private val port = SocketUtils.findFreePort()
+class SQSQueueIntegrationTest {
+    private lateinit var queueReactorFactory: QueueReactorFactory
+
     @get:Rule
-    val embeddedSQSRule = EmbeddedSQSRule(port)
-    private val injector = Guice.createInjector(
-            SQSClientModule(SimpleAWSEndpointConfig.builder()
-                    .serviceEndpoint("http://127.0.0.1:$port")
-                    .signingRegion("x").build()))
-    private val queueReactorFactory = injector.getInstance(QueueReactorFactory::class.java)
-    private val sqsClient = SQSClientFactory.create(port)
+    val embeddedSQSRule = EmbeddedSQSRule {
+        queueReactorFactory = QueueReactorFactory(this)
+    }
 
     @Test
     fun `should poll messages`() {
         //given
         val queueConfig = queueConfig("myTestQueue")
-        sqsClient.createQueue(queueConfig.queueName)
+        embeddedSQSRule.sqsClient.createQueue(queueConfig.queueName)
 
         val messagesHandler = DummyQueueMessagesHandler()
         val queueReactor = queueReactorFactory.create(queueConfig, messagesHandler)
 
-        val dropOffQueue = SQSDropOffQueue(sqsClient, queueConfig.queueName)
+        val dropOffQueue = SQSDropOffQueue(embeddedSQSRule.sqsClient, queueConfig.queueName)
 
         val messages = (0 until 5).map { message() }
         messages.forEach { dropOffQueue.put(it) }
 
         try {
             //when
-            GlobalScope.launch {
+            thread {
                 queueReactor.run()
             }
 

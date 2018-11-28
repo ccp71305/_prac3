@@ -1,9 +1,9 @@
-package com.inttra.mercury.sqs;
+package com.inttra.mercury.queue;
 
 import com.google.common.util.concurrent.RateLimiter;
-import com.inttra.atlantida.sqs.PickUpQueue;
-import com.inttra.atlantida.sqs.QueueConfig;
-import com.inttra.atlantida.sqs.QueueMessage;
+import com.inttra.atlantida.queue.PickUpQueue;
+import com.inttra.atlantida.queue.QueueConfig;
+import com.inttra.atlantida.queue.QueueMessage;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;
