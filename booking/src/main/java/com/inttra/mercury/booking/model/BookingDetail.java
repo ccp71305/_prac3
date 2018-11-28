@@ -137,7 +137,7 @@ public class BookingDetail implements Expires, DynamoHashAndSortKey<String, Stri
     private String originalInttraReferenceNumber;
     
     @DynamoDBAttribute
-    private Boolean inttraBooking;
+    private boolean nonInttraBooking;
     
     public BookingDetail(String bookingId, String inttraReferenceNumber, Contract payload, Date expiresOn) {
         this.bookingId = bookingId;

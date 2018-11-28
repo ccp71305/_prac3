@@ -319,10 +319,10 @@ public class BookingServiceTest {
         Assert.assertNotNull(res.getBooking().getChannel());
         Assert.assertEquals(res.getBooking().getChannel(), Channel.WEB);
         if (expectedState == BookingState.REQUEST) {
-        	Assert.assertTrue(res.getBooking().isInttraBooking());
+        	Assert.assertFalse(res.getBooking().isNonInttraBooking());
         }
         else if (expectedState == BookingState.CONFIRM) {
-        	Assert.assertFalse(res.getBooking().isInttraBooking());
+        	Assert.assertTrue(res.getBooking().isNonInttraBooking());
         }
 
         List<BookingDetail> details = res.getBooking().getDetails();
@@ -337,7 +337,6 @@ public class BookingServiceTest {
         Assert.assertNotNull(details.get(0).getAudit());
         Assert.assertNotNull(details.get(0).getExpiresOn());
         Assert.assertEquals(details.get(0).getExpiresOn(), res.getBooking().getExpiresOn());
-        Assert.assertNotNull(details.get(0).getInttraBooking());
 
         Mockito.verify(bookingLocator).getBooking(Mockito.eq(carrierId), Mockito.eq(bookerId), Mockito.eq(input));
         Mockito.verify(bookingDetailDao).save(Mockito.eq(details.get(0)));
@@ -707,7 +706,7 @@ public class BookingServiceTest {
         Assert.assertNotNull(res.getBooking().getExpiresOn());
         Assert.assertNotNull(res.getBooking().getChannel());
         Assert.assertEquals(res.getBooking().getChannel(), Channel.WEB);
-        Assert.assertTrue(res.getBooking().isInttraBooking());
+        Assert.assertFalse(res.getBooking().isNonInttraBooking());
 
         List<BookingDetail> details = res.getBooking().getDetails();
         Assert.assertNotNull(details);
@@ -724,8 +723,7 @@ public class BookingServiceTest {
         Date bExpiresOn = res.getBooking().getExpiresOn();
         Assert.assertTrue(
                 details.stream().allMatch(x -> x.getExpiresOn().equals(bExpiresOn)));
-        Assert.assertNotNull(details.get(last).getInttraBooking());
-        Assert.assertTrue(details.get(last).getInttraBooking());
+        Assert.assertFalse(details.get(last).isNonInttraBooking());
         
         if(expectedState.isCarrierStatus()){
             Mockito.verify(bookingLocator, Mockito.times(1))

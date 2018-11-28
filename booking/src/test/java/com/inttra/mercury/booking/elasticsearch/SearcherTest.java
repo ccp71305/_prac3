@@ -277,7 +277,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		Mockito.when(booking.calcPortOfDischarge()).thenReturn(genRandomLocation(LocationType.PlaceOfDischarge, "PORT_OF_Discharge-"));
 		Mockito.when(booking.calcPortOfDischargeEstimatedArrivalDate()).thenReturn(new LocationDate(LocationDateType.EstimatedArrivalDate, now.plusDays(TestSupport.genRandomInt(10, 20)).toLocalDateTime()));
 		Mockito.when(booking.calcPortOfDischargeLatestDeliveryDate()).thenReturn(new LocationDate(LocationDateType.LatestDeliveryDate, now.plusDays(TestSupport.genRandomInt(10, 20)).toLocalDateTime()));
-		Mockito.when(booking.isInttraBooking()).thenReturn(true);
+		Mockito.when(booking.isNonInttraBooking()).thenReturn(false);
 		
 		return booking;
 	}

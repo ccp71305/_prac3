@@ -214,7 +214,7 @@ public class IndexedBooking implements Record {
 	
 	private boolean portOfDischargeLatestDeliveryDateAsSubmittedHasTimeComponent;
 	
-	private Boolean inttraBooking;
+	private boolean nonInttraBooking = false;
 
 	public IndexedBooking(Booking booking) {
 		
@@ -399,7 +399,7 @@ public class IndexedBooking implements Record {
 					Optional.ofNullable(podEstimatedArrival.getDateFormat()).map(x -> x.hasTimeComponent()).orElse(false);
 		}
 		
-		inttraBooking = booking.isInttraBooking();
+		nonInttraBooking = booking.isNonInttraBooking();
 
 	}
 	

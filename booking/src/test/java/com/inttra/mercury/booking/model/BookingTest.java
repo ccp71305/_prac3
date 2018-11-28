@@ -1434,10 +1434,4 @@ public class BookingTest {
         Assert.assertFalse(booking1.hasDangerousGoods());
 
     }
-
-    @Test
-    public void testBookingWithNullInttraBookingIsTrue() {
-    	Booking b = new Booking(Collections.emptyList());
-    	Assert.assertTrue(b.isInttraBooking());
-    }
 }
