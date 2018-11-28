@@ -48,6 +48,7 @@ public class EquipmentValidations {
     private static final String ERROR_200616 = "200616";
     private static final String ERROR_215184 = "215184";
     private static final String ERROR_215332 = "215332";
+    private static final String ERROR_221108 = "221108";
 
     private static final String REEFER = "Reefer";
     private static final String HYBRID = "Hybrid";
@@ -292,4 +293,16 @@ public class EquipmentValidations {
             }
         }
     }
+
+    //221108:A booking request must include equipment information
+    public List<ValidationError> checkEquipmentCount(BookingRequestContract bookingRequestContract, ValidationContext validationContext) {
+        List<ValidationError> error = new ArrayList<>();
+        List<Equipment> equipmentList = bookingRequestContract.calcEquipment();
+
+        if (equipmentList.size() == 0) {
+            error.add(ValidationError.builder(messages, ERROR_221108).build());
+        }
+        return error;
+    }
+
 }
