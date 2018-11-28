@@ -205,7 +205,7 @@ public class UserResource {
         userToMigrate.setUserType(MIGRATED_USER);
         userToMigrate.setLoginName(migrateUserRequest.getNewLoginName());
         userToMigrate.setPassword(migrateUserRequest.getNewPassword());
-        userToMigrate.setRoles(userService.getRolesForMigratedUser(userToMigrate.getCompanyId()));
+        userToMigrate.setRoles(userService.getRolesForMigratedUser(userToMigrate.getCompanyId(), userToMigrate.isLegacyAdmin()));
         userToMigrate.setCreatedDateUtc(new Date());
         userToMigrate.setCreatedBy(loggedInUser.getId());
 

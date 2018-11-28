@@ -73,6 +73,7 @@ public class UserService {
     private static final String USER_STATUS_SUSPENDED = "SUSPENDED" ;
     private static final String USER_STATUS_LOCKED_OUT = "LOCKED_OUT";
     private static final String USER_STATUS_STAGED = "STAGED" ;
+    private static final String COMPANY_USER_ADMIN_ROLE = "COMPANY_USER_ADMIN";
 
     private final UserDao userDao;
     private final EntitlementsService entitlementsService;
@@ -385,7 +386,7 @@ public class UserService {
         }
     }
 
-    public Set<String> getRolesForMigratedUser(Integer companyId) {
+    public Set<String> getRolesForMigratedUser(Integer companyId, boolean isLegacyAdmin) {
         List<String> migratedModules = getMigratedModulesForCompany(companyId);
         Set<String> roles;
 
@@ -404,6 +405,10 @@ public class UserService {
         if (INTTRA_COMPANY_ID.equals(companyId)) {
             roles.add(NETWORK_ADMIN_ROLE);
             roles.add(SUDO_ADMIN_ROLE);
+        }
+
+        if (isLegacyAdmin) {
+            roles.add(COMPANY_USER_ADMIN_ROLE);
         }
 
         return roles;
