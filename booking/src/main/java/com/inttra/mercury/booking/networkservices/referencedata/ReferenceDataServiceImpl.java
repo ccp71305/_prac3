@@ -11,9 +11,11 @@ import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerT
 import com.inttra.mercury.booking.networkservices.referencedata.model.PackageType;
 import com.inttra.mercury.config.ServiceDefinition;
 
-import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedHashMap;
@@ -67,18 +69,16 @@ public class ReferenceDataServiceImpl implements ReferenceDataService {
 
 	@ExternalCall
 	@Override
-	public List<ContainerType> getContainersByTypeCategory(String... typeCategories) {
-		List<ContainerType> containerTypes = new ArrayList<ContainerType>();
-		for (String typeCategory : typeCategories) {
-			final MultivaluedHashMap<String, String> params = new MultivaluedHashMap<>();
-			params.add("typeCategory", typeCategory);
-			Optional<List<ContainerType>> results = client.get(
-					containerTypeDefinition.getUri(), 
-					params, 
-					new GenericType<List<ContainerType>>(){});
-			results.ifPresent(x -> containerTypes.addAll(x));
+	public List<ContainerType> getContainersByTypeCategory(Set<String> typeCategories) {
+		if (typeCategories == null || typeCategories.isEmpty()) {
+			return Collections.emptyList();
 		}
-		return containerTypes;
+		final MultivaluedHashMap<String, String> params = new MultivaluedHashMap<>();
+		Optional<List<ContainerType>> results = client.get(
+				containerTypeDefinition.getUri(), 
+				params, 
+				new GenericType<List<ContainerType>>(){});
+		return results.map(x -> x.stream().filter(y -> typeCategories.contains(y.getTypeCategory())).collect(Collectors.toList())).orElse(Collections.emptyList());
 	}
 
 }

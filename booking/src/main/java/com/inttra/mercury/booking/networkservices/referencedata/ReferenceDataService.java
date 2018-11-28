@@ -6,6 +6,7 @@ import com.inttra.mercury.booking.networkservices.referencedata.model.PackageTyp
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 public interface ReferenceDataService {
 
@@ -14,6 +15,6 @@ public interface ReferenceDataService {
     
     Optional<ContainerType> getContainerGroupType(String typeCode);
     
-    List<ContainerType> getContainersByTypeCategory(String... typeCategories);
+    List<ContainerType> getContainersByTypeCategory(Set<String> typeCategories);
     
 }

@@ -485,8 +485,8 @@ public class OptionalValidationsTest {
 
 		ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
 		Mockito.when(referenceDataService.getContainersByTypeCategory(
-				Mockito.eq(ContainerType.TYPE_CATEGORY_REEFER), 
-				Mockito.eq(ContainerType.TYPE_CATEGORY_HYBRID)))
+				Mockito.eq(CollectionSupport.set(ContainerType.TYPE_CATEGORY_REEFER, 
+				ContainerType.TYPE_CATEGORY_HYBRID))))
 				.thenReturn(CollectionSupport.list(
 						ContainerType.builder().typeCode(reeferTypeCode).typeCategory(ContainerType.TYPE_CATEGORY_REEFER).build(),
 						ContainerType.builder().typeCode(hybridTypeCode).typeCategory(ContainerType.TYPE_CATEGORY_HYBRID).build()));
@@ -528,8 +528,8 @@ public class OptionalValidationsTest {
 
 		ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
 		Mockito.when(referenceDataService.getContainersByTypeCategory(
-				Mockito.eq(ContainerType.TYPE_CATEGORY_REEFER),
-				Mockito.eq(ContainerType.TYPE_CATEGORY_HYBRID)))
+				Mockito.eq(CollectionSupport.set(ContainerType.TYPE_CATEGORY_REEFER,
+				ContainerType.TYPE_CATEGORY_HYBRID))))
 				.thenReturn(CollectionSupport.list(
 						ContainerType.builder().typeCode(reeferTypeCode).typeCategory(ContainerType.TYPE_CATEGORY_REEFER).build(),
 						ContainerType.builder().typeCode(hybridTypeCode).typeCategory(ContainerType.TYPE_CATEGORY_HYBRID).build()));
@@ -571,8 +571,8 @@ public class OptionalValidationsTest {
 
 		ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
 		Mockito.when(referenceDataService.getContainersByTypeCategory(
-				Mockito.eq(ContainerType.TYPE_CATEGORY_REEFER), 
-				Mockito.eq(ContainerType.TYPE_CATEGORY_HYBRID)))
+				Mockito.eq(CollectionSupport.set(ContainerType.TYPE_CATEGORY_REEFER, 
+				ContainerType.TYPE_CATEGORY_HYBRID))))
 				.thenReturn(CollectionSupport.list(
 						ContainerType.builder().typeCode(reeferTypeCode).typeCategory(ContainerType.TYPE_CATEGORY_REEFER).build(),
 						ContainerType.builder().typeCode(hybridTypeCode).typeCategory(ContainerType.TYPE_CATEGORY_HYBRID).build()));
@@ -610,8 +610,8 @@ public class OptionalValidationsTest {
 
 		ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
 		Mockito.when(referenceDataService.getContainersByTypeCategory(
-				Mockito.eq(ContainerType.TYPE_CATEGORY_REEFER), 
-				Mockito.eq(ContainerType.TYPE_CATEGORY_HYBRID)))
+				Mockito.eq(CollectionSupport.set(ContainerType.TYPE_CATEGORY_REEFER, 
+				ContainerType.TYPE_CATEGORY_HYBRID))))
 				.thenReturn(CollectionSupport.list(
 						ContainerType.builder().typeCode(reeferTypeCode).typeCategory(ContainerType.TYPE_CATEGORY_REEFER).build(),
 						ContainerType.builder().typeCode(hybridTypeCode).typeCategory(ContainerType.TYPE_CATEGORY_HYBRID).build()));
@@ -648,8 +648,8 @@ public class OptionalValidationsTest {
 
 		ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
 		Mockito.when(referenceDataService.getContainersByTypeCategory(
-				Mockito.eq(ContainerType.TYPE_CATEGORY_REEFER), 
-				Mockito.eq(ContainerType.TYPE_CATEGORY_HYBRID)))
+				Mockito.eq(CollectionSupport.set(ContainerType.TYPE_CATEGORY_REEFER, 
+				ContainerType.TYPE_CATEGORY_HYBRID))))
 				.thenReturn(CollectionSupport.list(
 						ContainerType.builder().typeCode(reeferTypeCode).typeCategory(ContainerType.TYPE_CATEGORY_REEFER).build(),
 						ContainerType.builder().typeCode(hybridTypeCode).typeCategory(ContainerType.TYPE_CATEGORY_HYBRID).build()));

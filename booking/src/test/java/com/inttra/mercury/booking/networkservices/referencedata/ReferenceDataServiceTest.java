@@ -56,8 +56,8 @@ public class ReferenceDataServiceTest extends AbstractIntegrationTest {
     public void testGetContainersByTypeCategory() throws Exception {
         ReferenceDataService referenceDataService = getInstance(ReferenceDataServiceImpl.class);
         List<ContainerType> containerTypes = referenceDataService.getContainersByTypeCategory(
-        		ContainerType.TYPE_CATEGORY_REEFER, 
-        		ContainerType.TYPE_CATEGORY_HYBRID);
+        		CollectionSupport.set(ContainerType.TYPE_CATEGORY_REEFER, 
+        		ContainerType.TYPE_CATEGORY_HYBRID));
         Assert.assertTrue(containerTypes.size() > 0);
     	Assert.assertTrue(containerTypes.stream()
     			.allMatch(x -> ContainerType.TYPE_CATEGORY_REEFER.equals(x.getTypeCategory()) || 
@@ -68,7 +68,7 @@ public class ReferenceDataServiceTest extends AbstractIntegrationTest {
     public void testGetContainersByTypeCategoryNotFound() throws Exception {
         ReferenceDataService referenceDataService = getInstance(ReferenceDataServiceImpl.class);
         List<ContainerType> containerTypes = referenceDataService.getContainersByTypeCategory(
-        		TestSupport.genRandomString("CONTAINER_TYPE_CATEGORY_"));
+        		CollectionSupport.set(TestSupport.genRandomString("CONTAINER_TYPE_CATEGORY_")));
         Assert.assertTrue(containerTypes.isEmpty());
     }
     

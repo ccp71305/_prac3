@@ -81,8 +81,8 @@ public class ReferenceDataServiceCacheImplTest {
     		ContainerType hybrid = ContainerType.builder().typeCode(TestSupport.genRandomString("")).typeCategory(ContainerType.TYPE_CATEGORY_HYBRID).build();
     	
     		ReferenceDataServiceImpl service = Mockito.mock(ReferenceDataServiceImpl.class);
-    		Mockito.when(service.getContainersByTypeCategory(Mockito.eq(ContainerType.TYPE_CATEGORY_REEFER))).thenReturn(CollectionSupport.list(reefer));
-    		Mockito.when(service.getContainersByTypeCategory(Mockito.eq(ContainerType.TYPE_CATEGORY_HYBRID))).thenReturn(CollectionSupport.list(hybrid));
+    		Mockito.when(service.getContainersByTypeCategory(Mockito.eq(CollectionSupport.set(ContainerType.TYPE_CATEGORY_REEFER)))).thenReturn(CollectionSupport.list(reefer));
+    		Mockito.when(service.getContainersByTypeCategory(Mockito.eq(CollectionSupport.set(ContainerType.TYPE_CATEGORY_HYBRID)))).thenReturn(CollectionSupport.list(hybrid));
 
     		ServiceCache<String, ContainerType> containerTypeCache = Mockito.mock(ServiceCache.class);
     		ServiceCache<PackageTypeCacheKey, PackageType> packageTypeCache = Mockito.mock(ServiceCache.class);
@@ -92,20 +92,20 @@ public class ReferenceDataServiceCacheImplTest {
     		ReferenceDataServiceCacheImpl cachingService = new ReferenceDataServiceCacheImpl(containerTypeCache, containerTypeByCategoryCache, packageTypeCache);
     		
     		for (int i = 0, len = 2; i < len; i++) {
-        		List<ContainerType> reefer1 = cachingService.getContainersByTypeCategory(ContainerType.TYPE_CATEGORY_REEFER);
+        		List<ContainerType> reefer1 = cachingService.getContainersByTypeCategory(CollectionSupport.set(ContainerType.TYPE_CATEGORY_REEFER));
         		Assert.assertNotNull(reefer1);
         		Assert.assertFalse(reefer1.isEmpty());
         		Assert.assertTrue(reefer1.contains(reefer));
         		
-    			List<ContainerType> hybrid1 = cachingService.getContainersByTypeCategory(ContainerType.TYPE_CATEGORY_HYBRID);
+    			List<ContainerType> hybrid1 = cachingService.getContainersByTypeCategory(CollectionSupport.set(ContainerType.TYPE_CATEGORY_HYBRID));
     			Assert.assertNotNull(hybrid1);
     			Assert.assertFalse(hybrid1.isEmpty());
     			Assert.assertTrue(hybrid1.contains(hybrid));
     		}
     		
     		// 2 calls made, one served from cache, only one from network
-    		Mockito.verify(service).getContainersByTypeCategory(Mockito.eq(ContainerType.TYPE_CATEGORY_REEFER));
-    		Mockito.verify(service).getContainersByTypeCategory(Mockito.eq(ContainerType.TYPE_CATEGORY_HYBRID));
+    		Mockito.verify(service).getContainersByTypeCategory(Mockito.eq(CollectionSupport.set(ContainerType.TYPE_CATEGORY_REEFER)));
+    		Mockito.verify(service).getContainersByTypeCategory(Mockito.eq(CollectionSupport.set(ContainerType.TYPE_CATEGORY_HYBRID)));
     		Mockito.verifyNoMoreInteractions(service, containerTypeCache, packageTypeCache);
     }
     

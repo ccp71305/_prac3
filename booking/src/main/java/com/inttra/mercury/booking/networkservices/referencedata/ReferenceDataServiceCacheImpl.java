@@ -56,15 +56,12 @@ public class ReferenceDataServiceCacheImpl implements ReferenceDataService {
 	}
 
 	@Override
-	public List<ContainerType> getContainersByTypeCategory(String... typeCategories) {
-		Set<String> filtered = Arrays.stream(typeCategories != null ? typeCategories : new String[0])
-				.filter(StringUtils::isNotBlank)
-				.collect(Collectors.toSet());
-		if (filtered.isEmpty()) {
+	public List<ContainerType> getContainersByTypeCategory(Set<String> typeCategories) {
+		if (typeCategories == null || typeCategories.isEmpty()) {
 			return Collections.emptyList();
 		}
 		else {
-			return containerTypeByCategoryCache.getValue(new ContainerTypeCategoryCacheKey(filtered)).orElse(Collections.emptyList());
+			return containerTypeByCategoryCache.getValue(new ContainerTypeCategoryCacheKey(typeCategories)).orElse(Collections.emptyList());
 		}
 	}
 	

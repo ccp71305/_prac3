@@ -162,7 +162,7 @@ public class LocalCacheModule extends AbstractModule {
 			@Override
 			public Optional<List<ContainerType>> load(final ContainerTypeCategoryCacheKey key) throws Exception {
 				log.info("Loading {} with key {}", CONTAINER_TYPE_BY_CATEGORY_CACHE, key);
-				List<ContainerType> value = referenceDataService.getContainersByTypeCategory(key.toArray());
+				List<ContainerType> value = referenceDataService.getContainersByTypeCategory(key.getTypeCategories());
 				return value == null || value.isEmpty() ? Optional.empty() : Optional.of(value);
 			}
 		};

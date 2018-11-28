@@ -241,7 +241,7 @@ public class OptionalValidations {
 
 	
 	private Set<String> calcReeferAndHybridContainerTypes() {
-		return referenceDataService.getContainersByTypeCategory(ContainerType.TYPE_CATEGORY_REEFER, ContainerType.TYPE_CATEGORY_HYBRID)
+		return referenceDataService.getContainersByTypeCategory(CollectionSupport.set(ContainerType.TYPE_CATEGORY_REEFER, ContainerType.TYPE_CATEGORY_HYBRID))
 				.stream()
 				.map(x -> x.getTypeCode())
 				.collect(Collectors.toSet());
