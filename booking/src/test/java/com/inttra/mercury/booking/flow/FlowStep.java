@@ -139,10 +139,12 @@ public abstract class FlowStep<E extends Contract> {
 			return new PendingFlowStep(test, config);
 		case CONFIRM:
 			return new ConfirmFlowStep(test, config);
-//		case DECLINE:
-//			return new DeclineFlowStep(test, config);
+		case DECLINE:
+			return new DeclineFlowStep(test, config);
 		case CANCEL:
 			return new CancelFlowStep(test, config);
+		case REPLACE:
+			return new ReplaceFlowStep(test, config);
 		default:
 			throw new IllegalArgumentException(String.format("Unsupported action %s", action));
 		}

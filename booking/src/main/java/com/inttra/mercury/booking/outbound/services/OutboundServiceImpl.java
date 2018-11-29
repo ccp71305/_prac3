@@ -130,7 +130,7 @@ public class OutboundServiceImpl implements OutboundService {
                 log.info("Outbound executor: {}", executorService);
                 process(booking, metaData);
             } catch (Exception ex) {
-                log.error(ex.getMessage());
+                log.error(ex.getMessage(), ex);
                 BookingDetail detail = booking.getDetails().get(booking.getDetails().size()-1);
                 Contract inputContract = detail.getPayload();
                 processInternalError(inputContract,
@@ -428,14 +428,15 @@ public class OutboundServiceImpl implements OutboundService {
             //ShipmentId is present on outbound to Shippers.
             if (copyOfContract.getBookingStateValue().isCarrierStatus()) {
                 BookingRequestContract requestAmend = booking.getLatestCustomerContract();
-
-                if (copyOfContract.getBookingStateValue().isActive()) {
-                    ConfirmPendingMessage message = (ConfirmPendingMessage) copyOfContract;
-                    BCReference shipmentId = new BCReference(BCReferenceType.ShipmentID, requestAmend.getShipmentId());
-                    message.addReference(shipmentId);
-                } else {
-                    DeclineReplaceMessage message = (DeclineReplaceMessage) copyOfContract;
-                    message.setShipmentId(requestAmend.getShipmentId());
+                if (requestAmend != null) {
+                	if (copyOfContract.getBookingStateValue().isActive()) {
+                		ConfirmPendingMessage message = (ConfirmPendingMessage) copyOfContract;
+                		BCReference shipmentId = new BCReference(BCReferenceType.ShipmentID, requestAmend.getShipmentId());
+                		message.addReference(shipmentId);
+                	} else {
+                		DeclineReplaceMessage message = (DeclineReplaceMessage) copyOfContract;
+                		message.setShipmentId(requestAmend.getShipmentId());
+                	}
                 }
             }
             else { //OCBN on OB cancel to Carriers
@@ -453,7 +454,7 @@ public class OutboundServiceImpl implements OutboundService {
     	
         BookingRequestContract latestCustomerContract = booking.getLatestCustomerContract();
         ConfirmPendingMessage latestCarrierContract = booking.getLatestCarrierContract();
-        EmailReferences emailReferences = getEmailReferences(latestCustomerContract);
+        EmailReferences emailReferences = latestCustomerContract != null ? getEmailReferences(latestCustomerContract) : new EmailReferences();
         // send to email.
         Set<String> recipients = emailActions
                 .stream()

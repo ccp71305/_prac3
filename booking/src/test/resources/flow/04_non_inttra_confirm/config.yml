@@ -1,0 +1,54 @@
+defaults:
+  subscriptions:
+    - inttraCompanyId: 888999
+      actions:
+        - actionType: EDI
+          refId: 8
+    - inttraCompanyId: 999999
+      actions:
+        - actionType: EMAIL
+          refId: booker@999999.com
+  networkParticipants:
+    - inttraCompanyId: 888999
+      name1: PARTYNAME_Lr2CwD
+    - inttraCompanyId: 999999
+      name1: PARTYNAME_6ne1E18nD
+  integrationProfiles:
+    - integrationProfileId: 18
+      name: CABK001mftFTP
+  formats:
+    - id: 18
+      description: IFTMBC_D99B_IN_V1
+  connections:
+    - sourceInttraCompanyId: 999999
+      targetInttraCompanyId: 888999
+      connectionType: CARRIER
+  integrationProfileFormats:
+    - integrationProfileFormatId: 8
+      transformer: JSON_to_IFTMBF
+      integrationProfileId: 18
+
+steps:
+  - action: CONFIRM
+    channel: API
+    resource: confirm.json
+    expectedDisposition: APPLIED
+    expectedState: CONFIRM
+    metaData:
+      workflowId: 96d57bdd-4abc-4716-ab51-98b7d121e726
+      projections:
+        formatId: 18
+        integrationProfileId: 18
+        ediId: CABK001
+        mftId: CA987
+        pickupFileName: 301_IFTMBC/20181019/carriers/CA987/909091-BusinessValidations.txt
+        documentControlNumber: 00000000000001
+        interchangeControlReferenceNumber: 00000000000001
+    expectedEmailOutputs:
+      - to: booker@999999.com # via subscription
+        textResource: booker@999999.com.txt
+        # htmlResource: booker@999999.com.html
+    # expectedEdiOutputs:
+    #   - refId: 8
+    #     resource: cancel_out.txt
+          

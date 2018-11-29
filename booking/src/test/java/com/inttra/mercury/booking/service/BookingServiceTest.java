@@ -1146,7 +1146,7 @@ public class BookingServiceTest {
     }
 
     @Test
-    public void testIgnoreNonInttraConfirm() throws Exception {
+    public void testProcessNonInttraConfirm() throws Exception {
 
         String carrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_");
 
@@ -1171,9 +1171,9 @@ public class BookingServiceTest {
         BookingResult result = bookingService.confirm(actor, confirm, Channel.EDI, new MetaData());
 
         Assert.assertNotNull(result);
-        Assert.assertEquals(result.getDisposition(), BookingDisposition.IGNORED);
-
-        Mockito.verifyNoMoreInteractions(outboundService, bookingDetailDao);
+        Assert.assertEquals(result.getDisposition(), BookingDisposition.APPLIED);
+        
+        Mockito.verify(outboundService).processOutbound(Mockito.eq(result.getBooking()), Mockito.any(MetaData.class));
 
     }
 
