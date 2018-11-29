@@ -3,6 +3,9 @@ package com.inttra.mercury.booking.validation;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.request.artifacts.BRReference;
+import com.inttra.mercury.booking.model.request.types.BRReferenceType;
+import java.util.Collections;
 import java.util.List;
 
 import org.mockito.Mockito;
@@ -92,15 +95,16 @@ public class BookerValidationsTest {
         Mockito.when(booking.calcState()).thenReturn(BookingState.PENDING);
 
         BookingLocator bookingLocator = Mockito.mock(BookingLocator.class);
-        Mockito.when(
+    Mockito.when(
             bookingLocator.findActiveBookingsByCarrierIdAndCarrierReferenceNumber(
                 Mockito.eq(carrierId), Mockito.eq(carrierReferenceNumber)))
-            .thenReturn(CollectionSupport.list(booking));
+        .thenReturn(Collections.singletonList(booking));
 
         BookerValidations validations = new BookerValidations(bookingLocator);
 
         BookingRequestContract input = Mockito.mock(BookingRequestContract.class);
-        Mockito.when(input.getCarrierReferenceNumber()).thenReturn(carrierReferenceNumber);
+        BRReference brReference = BRReference.builder().referenceType(BRReferenceType.BookingNumber).referenceValue(carrierReferenceNumber).build();
+        Mockito.when(input.calcTransactionReferences()).thenReturn(Collections.singletonList(brReference));
 
         ValidationContext context = Mockito.mock(ValidationContext.class);
         Mockito.when(context.getCarrier())

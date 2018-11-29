@@ -13,6 +13,7 @@ import com.inttra.mercury.booking.validation.ValidationPlanFactory;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
 import com.inttra.mercury.util.CollectionSupport;
+import org.mockito.ArgumentMatchers;
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
@@ -32,26 +33,21 @@ public class ConfigurationServiceTest {
 		GeographyService geographyService = Mockito.mock(GeographyService.class);
 
 		CarrierRuleDao carrierRuleDao = Mockito.mock(CarrierRuleDao.class);
-
-		ValidationPlanFactory validationPlanFactory = Mockito.mock(ValidationPlanFactory.class);
-		Mockito.when(validationPlanFactory.getOptionalValidationRuleNames()).thenReturn(CollectionSupport.set("Test"));
-
 		InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
+        ConfigurationService configurationService = new ConfigurationService(networkParticipantService, geographyService, carrierRuleDao);
+		String ruleName = configurationService.getOptionalValidationRuleNames().stream().findFirst().orElse("");
 
-		ConfigurationService configurationService = new ConfigurationService(networkParticipantService, geographyService, carrierRuleDao);
-
-		CarrierRule configured = configurationService.createCarrierRule(actor, "888999", "Test", Collections.emptyList());
+		CarrierRule configured = configurationService.createCarrierRule(actor, "888999", ruleName, Collections.emptyList());
 
 		Assert.assertNotNull(configured);
 		Assert.assertEquals(configured.getCarrierId(), "888999");
-		Assert.assertEquals(configured.getRuleName(), "Test");
+		Assert.assertEquals(configured.getRuleName(), ruleName);
 
 		Mockito.verify(networkParticipantService).getByInttraCompanyId(Mockito.eq("888999"));
-		Mockito.verify(validationPlanFactory).getOptionalValidationRuleNames();
 		Mockito.verify(carrierRuleDao).findByCarrierId(Mockito.eq("888999"));
 		Mockito.verify(carrierRuleDao).save(Mockito.eq(configured));
 
-		Mockito.verifyNoMoreInteractions(networkParticipantService, carrierRuleDao, validationPlanFactory);
+		Mockito.verifyNoMoreInteractions(networkParticipantService, carrierRuleDao);
 
 	}
 
@@ -63,10 +59,6 @@ public class ConfigurationServiceTest {
 		GeographyService geographyService = Mockito.mock(GeographyService.class);
 
 		CarrierRuleDao carrierRuleDao = Mockito.mock(CarrierRuleDao.class);
-
-		ValidationPlanFactory validationPlanFactory = Mockito.mock(ValidationPlanFactory.class);
-		Mockito.when(validationPlanFactory.getOptionalValidationRuleNames()).thenReturn(CollectionSupport.set("Test"));
-
 		InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
 
 		ConfigurationService configurationService = new ConfigurationService(networkParticipantService, geographyService, carrierRuleDao);
@@ -137,18 +129,13 @@ public class ConfigurationServiceTest {
 			.thenReturn(Optional.of(new NetworkParticipant(0, "", "888999", null)));
 
 		GeographyService geographyService = Mockito.mock(GeographyService.class);
-
-		CarrierRuleDao carrierRuleDao = Mockito.mock(CarrierRuleDao.class);
-		Mockito.when(carrierRuleDao.findByCarrierId(Mockito.eq("888999"))).thenReturn(CollectionSupport.list(new CarrierRule("888999", "Test", Collections.emptyList())));
-
-		ValidationPlanFactory validationPlanFactory = Mockito.mock(ValidationPlanFactory.class);
-		Mockito.when(validationPlanFactory.getOptionalValidationRuleNames()).thenReturn(CollectionSupport.set("Test"));
+        CarrierRuleDao carrierRuleDao = Mockito.mock(CarrierRuleDao.class);
+        ConfigurationService configurationService = new ConfigurationService(networkParticipantService, geographyService, carrierRuleDao);
+        String ruleName = configurationService.getOptionalValidationRuleNames().stream().findFirst().orElse("");
+		Mockito.when(carrierRuleDao.findByCarrierId(Mockito.eq("888999"))).thenReturn(CollectionSupport.list(new CarrierRule("888999", ruleName, Collections.emptyList())));
 
 		InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
-
-		ConfigurationService configurationService = new ConfigurationService(networkParticipantService, geographyService, carrierRuleDao);
-
-		configurationService.createCarrierRule(actor, "888999", "Test", Collections.emptyList());
+		configurationService.createCarrierRule(actor, "888999", ruleName, Collections.emptyList());
 
 	}
 
