@@ -71,7 +71,7 @@ public class ConfigurationResource {
     @Path("/{carrierId}/list")
     @ApiOperation(value = "List all rules configured for the specified carrier")
     @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
-    public List<String> listCarrierRules(@Context SecurityContext secCtx, @NotEmpty @PathParam("carrierId") String carrierId) {
+    public List<String> listCarrierRules(@Context SecurityContext secCtx, @NotNull @NotEmpty @PathParam("carrierId") String carrierId) {
         return configurationService.listCarrierRules(carrierId);
     }
 
