@@ -42,8 +42,7 @@ public class NetworkParticipantDao {
         return mapper.selectAllActiveParticipants();
     }
 
-    public List<NetworkParticipant> getNetworkParticipant(Integer inttraCompanyId, String globalId, String name, String status,
-                                                          List<Identifier<NetworkParticipantIdentifierType>> identifiers,
+    public List<NetworkParticipant> getNetworkParticipant(Integer inttraCompanyId, String carrierId, String scacCode, String globalId, String name, String status,
                                                           List<NetworkFunction> functions, Integer globalParentId,
                                                           boolean includeInactive) {
         final String WILDCARD = "%";
@@ -51,7 +50,7 @@ public class NetworkParticipantDao {
             name = WILDCARD + name + WILDCARD;
         }
 
-        return mapper.search(inttraCompanyId, globalId, name, status, identifiers, functions,
+        return mapper.search(inttraCompanyId, carrierId, scacCode, globalId, name, status, functions,
                  globalParentId, includeInactive);
     }
 
