@@ -1,9 +1,5 @@
-package com.inttra.mercury.queue
+package com.inttra.atlantida.queue
 
-import com.inttra.atlantida.queue.QueueConfig
-import com.inttra.atlantida.queue.QueueMessage
-import com.inttra.atlantida.queue.SimpleQueueConfig
-import com.inttra.atlantida.queue.SimpleQueueMessage
 import com.inttra.atlantida.rules.EmbeddedSQSRule
 import org.assertj.core.api.Assertions.assertThat
 import org.awaitility.Awaitility

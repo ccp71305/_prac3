@@ -1,4 +1,4 @@
-package com.inttra.mercury.queue;
+package com.inttra.atlantida.queue;
 
 import com.inttra.atlantida.queue.PickUpQueue;
 import com.inttra.atlantida.queue.QueueMessagesHandler;

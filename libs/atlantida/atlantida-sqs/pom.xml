@@ -3,18 +3,24 @@
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <artifactId>atlantida</artifactId>
+        <groupId>com.inttra.atlantida</groupId>
+        <version>1.0</version>
+    </parent>
+
+    <artifactId>atlantida-sqs</artifactId>
+    <version>1.0</version>
+    <name>atlantida-s3</name>
 
     <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compiler.target>1.8</maven.compiler.target>
         <maven.compiler.source>1.8</maven.compiler.source>
         <aws.java.sdk.version>1.11.325</aws.java.sdk.version>
         <guice.version>4.1.0</guice.version>
         <kotlin.version>1.3.0</kotlin.version>
     </properties>
-
-    <groupId>com.inttra.atlantida</groupId>
-    <artifactId>atlantida-sqs</artifactId>
-    <version>1.0</version>
 
     <dependencies>
         <dependency>

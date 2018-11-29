@@ -1,4 +1,4 @@
-package com.inttra.mercury.queue;
+package com.inttra.atlantida.queue;
 
 import com.google.common.util.concurrent.RateLimiter;
 import com.inttra.atlantida.queue.PickUpQueue;

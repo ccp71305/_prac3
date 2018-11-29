@@ -1,4 +1,4 @@
-package com.inttra.mercury.queue;
+package com.inttra.atlantida.queue;
 
 import com.amazonaws.services.sqs.AmazonSQS;
 import com.amazonaws.services.sqs.model.QueueDoesNotExistException;

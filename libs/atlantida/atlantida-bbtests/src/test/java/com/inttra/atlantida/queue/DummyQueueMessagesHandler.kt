@@ -1,8 +1,4 @@
-package com.inttra.mercury.queue
-
-import com.inttra.atlantida.queue.PickUpQueue
-import com.inttra.atlantida.queue.QueueMessage
-import com.inttra.atlantida.queue.QueueMessagesHandler
+package com.inttra.atlantida.queue
 
 class DummyQueueMessagesHandler : QueueMessagesHandler {
     private val receivedMessages = mutableListOf<QueueMessage>()
