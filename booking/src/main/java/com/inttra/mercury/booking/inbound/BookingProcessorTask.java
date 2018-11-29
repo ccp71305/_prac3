@@ -209,9 +209,6 @@ public class BookingProcessorTask {
                                         throw new StructuralValidationException(responseString, annotations, cancelMessage);
                                     }
 
-                                    if (!errors.isEmpty()) {
-                                        throw new BookingValidationException(responseString, errors, cancelMessage, null);
-                                    }
                                     applyService(cancelMessage, PartyRole.Booker, bookingService::cancel, BookingState.CANCEL, metaData);
                                     break;
                                 default:
