@@ -10,8 +10,8 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
-import org.hibernate.validator.constraints.NotEmpty;
-
+import java.util.List;
+import java.util.Set;
 import javax.annotation.security.RolesAllowed;
 import javax.inject.Inject;
 import javax.validation.Valid;
@@ -19,16 +19,15 @@ import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.DELETE;
 import javax.ws.rs.GET;
+import javax.ws.rs.NotFoundException;
 import javax.ws.rs.POST;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
-import javax.ws.rs.NotFoundException;
 import javax.ws.rs.core.SecurityContext;
-import java.util.List;
-import java.util.Set;
+import org.hibernate.validator.constraints.NotEmpty;
 
 @Path("/configuration")
 @Consumes(MediaType.APPLICATION_JSON)
@@ -65,6 +64,15 @@ public class ConfigurationResource {
         @NotEmpty @PathParam("carrierId") String carrierId) {
 
         return configurationService.getCarrierRules(carrierId);
+    }
+
+    @GET
+    @Timed
+    @Path("/{carrierId}/list")
+    @ApiOperation(value = "List all rules configured for the specified carrier")
+    @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
+    public List<String> listCarrierRules(@Context SecurityContext secCtx, @NotEmpty @PathParam("carrierId") String carrierId) {
+        return configurationService.listCarrierRules(carrierId);
     }
 
     @DELETE

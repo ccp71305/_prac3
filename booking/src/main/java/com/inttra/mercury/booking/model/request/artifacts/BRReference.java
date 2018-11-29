@@ -9,6 +9,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
 
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -20,6 +21,8 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @DynamoDBDocument
 @JsonPropertyOrder({"referenceType", "dateFormat", "issueDate", "expiryDate"})
+@Builder
+@AllArgsConstructor
 public class BRReference implements TransactionReference {
     public static final String ERROR_999990 = "999990";
 

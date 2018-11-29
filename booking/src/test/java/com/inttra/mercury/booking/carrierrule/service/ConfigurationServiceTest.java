@@ -38,7 +38,7 @@ public class ConfigurationServiceTest {
 
 		InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
 
-		ConfigurationService configurationService = new ConfigurationService(networkParticipantService, geographyService, carrierRuleDao, validationPlanFactory);
+		ConfigurationService configurationService = new ConfigurationService(networkParticipantService, geographyService, carrierRuleDao);
 
 		CarrierRule configured = configurationService.createCarrierRule(actor, "888999", "Test", Collections.emptyList());
 
@@ -69,7 +69,7 @@ public class ConfigurationServiceTest {
 
 		InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
 
-		ConfigurationService configurationService = new ConfigurationService(networkParticipantService, geographyService, carrierRuleDao, validationPlanFactory);
+		ConfigurationService configurationService = new ConfigurationService(networkParticipantService, geographyService, carrierRuleDao);
 
 		configurationService.createCarrierRule(actor, "888999", "Test", Collections.emptyList());
 
@@ -91,7 +91,7 @@ public class ConfigurationServiceTest {
 
 		InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
 
-		ConfigurationService configurationService = new ConfigurationService(networkParticipantService, geographyService, carrierRuleDao, validationPlanFactory);
+		ConfigurationService configurationService = new ConfigurationService(networkParticipantService, geographyService, carrierRuleDao);
 
 		configurationService.createCarrierRule(actor, "888999", "Foo", Collections.emptyList());
 
@@ -119,7 +119,7 @@ public class ConfigurationServiceTest {
 
 		InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
 
-		ConfigurationService configurationService = new ConfigurationService(networkParticipantService, geographyService, carrierRuleDao, validationPlanFactory);
+		ConfigurationService configurationService = new ConfigurationService(networkParticipantService, geographyService, carrierRuleDao);
 
 		configurationService.deleteCarrierRule(actor, carrierId, ruleId);
 
@@ -146,7 +146,7 @@ public class ConfigurationServiceTest {
 
 		InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
 
-		ConfigurationService configurationService = new ConfigurationService(networkParticipantService, geographyService, carrierRuleDao, validationPlanFactory);
+		ConfigurationService configurationService = new ConfigurationService(networkParticipantService, geographyService, carrierRuleDao);
 
 		configurationService.createCarrierRule(actor, "888999", "Test", Collections.emptyList());
 
@@ -163,7 +163,7 @@ public class ConfigurationServiceTest {
 
 		ValidationPlanFactory validationPlanFactory = Mockito.mock(ValidationPlanFactory.class);
 
-		ConfigurationService configurationService = new ConfigurationService(networkParticipantService, geographyService, carrierRuleDao, validationPlanFactory);
+		ConfigurationService configurationService = new ConfigurationService(networkParticipantService, geographyService, carrierRuleDao);
 
 		configurationService.validateCondition(new Condition(ConditionTarget.BOOKER_COMPANY_ID, "000000"));
 
@@ -180,7 +180,7 @@ public class ConfigurationServiceTest {
 
 		ValidationPlanFactory validationPlanFactory = Mockito.mock(ValidationPlanFactory.class);
 
-		ConfigurationService configurationService = new ConfigurationService(networkParticipantService, geographyService, carrierRuleDao, validationPlanFactory);
+		ConfigurationService configurationService = new ConfigurationService(networkParticipantService, geographyService, carrierRuleDao);
 
 		configurationService.validateCondition(new Condition(ConditionTarget.PLACE_OF_RECEIPT_COUNTRY_ID, "000000"));
 
@@ -197,7 +197,7 @@ public class ConfigurationServiceTest {
 
 		ValidationPlanFactory validationPlanFactory = Mockito.mock(ValidationPlanFactory.class);
 
-		ConfigurationService configurationService = new ConfigurationService(networkParticipantService, geographyService, carrierRuleDao, validationPlanFactory);
+		ConfigurationService configurationService = new ConfigurationService(networkParticipantService, geographyService, carrierRuleDao);
 
 		configurationService.validateCondition(new Condition(ConditionTarget.PLACE_OF_RECEIPT_LOCATION_ID, "000000"));
 
