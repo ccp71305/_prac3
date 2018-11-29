@@ -20,6 +20,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import org.apache.commons.lang3.StringUtils;
 import org.mockito.Mockito;
 
 import lombok.AllArgsConstructor;
@@ -51,11 +52,19 @@ public class FlowDefaultsModule extends AbstractModule {
 				Map<String, List<NetworkParticipant>> byCompanyId = networkParticipants
 						.stream()
 						.collect(Collectors.groupingBy(x -> x.getInttraCompanyId()));
+				Map<String, List<NetworkParticipant>> byScac = networkParticipants
+						.stream()
+						.filter(x -> StringUtils.isNotBlank(x.getScacCode()))
+						.collect(Collectors.groupingBy(x -> x.getScacCode()));
 				NetworkParticipantServiceImpl networkParticipantService = Mockito.mock(NetworkParticipantServiceImpl.class);
 				for (Map.Entry<String, List<NetworkParticipant>> entry : byCompanyId.entrySet()) {
 					Mockito.when(networkParticipantService.getByInttraCompanyId(Mockito.eq(entry.getKey())))
 					.thenReturn(Optional.of(entry.getValue().get(0)));
 					Mockito.when(networkParticipantService.getOrganizations(Mockito.eq(entry.getKey()))).thenReturn(entry.getValue());
+				}
+				for (Map.Entry<String, List<NetworkParticipant>> entry : byScac.entrySet()) {
+					Mockito.when(networkParticipantService.getByScacCode(Mockito.eq(entry.getKey())))
+					.thenReturn(Optional.of(entry.getValue().get(0)));
 				}
 				bind(NetworkParticipantServiceImpl.class).toInstance(networkParticipantService);
 			}

@@ -4,14 +4,14 @@ defaults:
       actions:
         - actionType: EDI
           refId: 8
-    - inttraCompanyId: 999999
+    - inttraCompanyId: 808122
       actions:
         - actionType: EMAIL
-          refId: booker@999999.com
+          refId: booker@808122.com
   networkParticipants:
-    - inttraCompanyId: 888999
-      name1: PARTYNAME_Lr2CwD
-    - inttraCompanyId: 999999
+    - inttraCompanyId: 800541
+      scacCode: MSCU
+    - inttraCompanyId: 808122
       name1: PARTYNAME_6ne1E18nD
   integrationProfiles:
     - integrationProfileId: 18
@@ -20,7 +20,7 @@ defaults:
     - id: 18
       description: IFTMBC_D99B_IN_V1
   connections:
-    - sourceInttraCompanyId: 999999
+    - sourceInttraCompanyId: 808122
       targetInttraCompanyId: 888999
       connectionType: CARRIER
   integrationProfileFormats:
@@ -30,8 +30,8 @@ defaults:
 
 steps:
   - action: CONFIRM
-    channel: API
-    resource: confirm.json
+    channel: EDI
+    resource: confirm_in.txt
     expectedDisposition: APPLIED
     expectedState: CONFIRM
     metaData:
@@ -45,9 +45,9 @@ steps:
         documentControlNumber: 00000000000001
         interchangeControlReferenceNumber: 00000000000001
     expectedEmailOutputs:
-      - to: booker@999999.com # via subscription
-        textResource: booker@999999.com.txt
-        # htmlResource: booker@999999.com.html
+      - to: booker@808122.com # via subscription
+        textResource: booker@808122.com.txt
+        # htmlResource: booker@808122.com.html
     # expectedEdiOutputs:
     #   - refId: 8
     #     resource: cancel_out.txt

@@ -1,0 +1,1379 @@
+INTTRA is sending you this message because you requested it or because a party to the shipment asked INTTRA to notify you about this shipment. Please see the end of this message for how to unsubscribe.
+
+BOOKING CONFIRMATION
+--------------------------------------------------
+The following Booking Confirmation was processed by INTTRA on {{ now }}
+
+--------------------------------------------------
+1. BOOKING SUMMARY:
+--------------------------------------------------
+
+Booking Status:  Confirmed
+Carrier Response Type:  Confirmed - Accepted
+
+
+INTTRA Reference Number:  {{ inttraReferenceNumber }}
+Carrier Booking Number:  {{ carrierReferenceNumber }}
+Carrier/NVOCC/Booking Agent:   
+First Main Carriage (Vessel):   NAVIOS SUMMER
+First Main Carriage (Voyage):  FC849R
+
+--------------------------------------------------
+CHANGE SUMMARY:
+--------------------------------------------------
+   CARRIER CHANGE SUMMARY
+   Not Provided
+
+--------------------------------------------------
+BOOKING OFFICE
+Not Provided
+
+--------------------------------------------------
+CARRIER
+   Company ID (Alias):  MSCU/MSCU
+   COMPANY ADDRESS
+
+
+   CARRIER INFORMATION CONTACT
+   Not Provided
+MESSAGE CONTACT(S)
+   Name:  Tim Dickinson
+   Phone Number:  +64 3 977 6999
+
+
+--------------------------------------------------
+2. GENERAL INFORMATION:
+--------------------------------------------------
+Move Type:  Door To Port
+Carrier Response Date:  2018-11-29 18:30
+
+NATURE OF CARGO
+
+VESSEL RATE OF EXCHANGE
+Not Provided
+
+CARRIER COMMENTS
+Not Provided
+
+--------------------------------------------------
+AMS FILING INFORMATION:
+--------------------------------------------------
+   Not Provided
+   Not Provided
+
+--------------------------------------------------
+3. REFERENCE NUMBERS:
+--------------------------------------------------
+Contract Number:  R12513020000022
+INTTRA Reference Number:  {{ inttraReferenceNumber }}
+Carrier Booking Number:  {{ carrierReferenceNumber }}
+
+--------------------------------------------------
+BILL OF LADING NUMBER(S)
+MSCUZF361621
+
+
+--------------------------------------------------
+4. TRANSPORT PLAN DETAILS:
+--------------------------------------------------
+
+--------------------------------------------------
+PRE CARRIAGE:
+--------------------------------------------------
+   Transport Mode:  Rail Transport
+   Conveyance Type:  Rail Express
+   Conveyance Type Description:  Rail
+
+   START LOCATION
+      UNLOC:  NZMKL
+      Name:  METROPORT/AUCKLAND
+
+   END LOCATION
+      UNLOC:  NZTRG
+      Name:  TAURANGA
+
+--------------------------------------------------
+MAIN CARRIAGE:
+--------------------------------------------------
+   Transport Mode:  Maritime Transport
+   Conveyance Type:  Ocean Vessel
+   Carrier:  MSCU
+   Lloyds Code:  9308003
+   Vessel Name:  NAVIOS SUMMER
+   Voyage Number:  FC849R
+
+   START LOCATION
+      UNLOC:  NZTRG
+      Name:  TAURANGA
+
+      ESTIMATED DEPARTURE DATE
+         2018-12-11
+
+   END LOCATION
+      UNLOC:  MYTPP
+      Name:  TANJUNG PELEPAS
+
+--------------------------------------------------
+MAIN CARRIAGE:
+--------------------------------------------------
+   Transport Mode:  Maritime Transport
+   Conveyance Type:  Ocean Vessel
+   Carrier:  MSCU
+
+   START LOCATION
+      UNLOC:  MYTPP
+      Name:  TANJUNG PELEPAS
+
+   END LOCATION
+      UNLOC:  VNHPH
+      Name:  HAIPHONG
+
+      ESTIMATED ARRIVAL DATE
+         2019-01-07
+
+--------------------------------------------------
+5. CARGO DETAILS:
+--------------------------------------------------
+
+--------------------------------------------------
+OUTER PACK 1 DETAILS:
+--------------------------------------------------
+   Cargo Item:  1
+   Number of Packages:  1
+   Package Type:  Package(s)
+   Harmonized Code:  720421
+
+   --------------------------------------------------
+   CARGO DESCRIPTION (OUTER PACK 1):
+   --------------------------------------------------
+   SCRAP METAL: Shred / HMS
+
+   --------------------------------------------------
+   Cargo Weight (Excluding Tare):  20000.000 Kilograms
+
+   OUT OF GAUGE CARGO DIMENSIONS
+   Not Provided
+
+
+--------------------------------------------------
+OUTER PACK 2 DETAILS:
+--------------------------------------------------
+   Cargo Item:  2
+   Number of Packages:  1
+   Package Type:  Package(s)
+   Harmonized Code:  720421
+
+   --------------------------------------------------
+   CARGO DESCRIPTION (OUTER PACK 2):
+   --------------------------------------------------
+   SCRAP METAL: Shred / HMS
+
+   --------------------------------------------------
+   Cargo Weight (Excluding Tare):  20000.000 Kilograms
+
+   OUT OF GAUGE CARGO DIMENSIONS
+   Not Provided
+
+
+--------------------------------------------------
+OUTER PACK 3 DETAILS:
+--------------------------------------------------
+   Cargo Item:  3
+   Number of Packages:  1
+   Package Type:  Package(s)
+   Harmonized Code:  720421
+
+   --------------------------------------------------
+   CARGO DESCRIPTION (OUTER PACK 3):
+   --------------------------------------------------
+   SCRAP METAL: Shred / HMS
+
+   --------------------------------------------------
+   Cargo Weight (Excluding Tare):  20000.000 Kilograms
+
+   OUT OF GAUGE CARGO DIMENSIONS
+   Not Provided
+
+
+--------------------------------------------------
+OUTER PACK 4 DETAILS:
+--------------------------------------------------
+   Cargo Item:  4
+   Number of Packages:  1
+   Package Type:  Package(s)
+   Harmonized Code:  720421
+
+   --------------------------------------------------
+   CARGO DESCRIPTION (OUTER PACK 4):
+   --------------------------------------------------
+   SCRAP METAL: Shred / HMS
+
+   --------------------------------------------------
+   Cargo Weight (Excluding Tare):  20000.000 Kilograms
+
+   OUT OF GAUGE CARGO DIMENSIONS
+   Not Provided
+
+
+--------------------------------------------------
+OUTER PACK 5 DETAILS:
+--------------------------------------------------
+   Cargo Item:  5
+   Number of Packages:  1
+   Package Type:  Package(s)
+   Harmonized Code:  720421
+
+   --------------------------------------------------
+   CARGO DESCRIPTION (OUTER PACK 5):
+   --------------------------------------------------
+   SCRAP METAL: Shred / HMS
+
+   --------------------------------------------------
+   Cargo Weight (Excluding Tare):  20000.000 Kilograms
+
+   OUT OF GAUGE CARGO DIMENSIONS
+   Not Provided
+
+
+--------------------------------------------------
+OUTER PACK 6 DETAILS:
+--------------------------------------------------
+   Cargo Item:  6
+   Number of Packages:  1
+   Package Type:  Package(s)
+   Harmonized Code:  720421
+
+   --------------------------------------------------
+   CARGO DESCRIPTION (OUTER PACK 6):
+   --------------------------------------------------
+   SCRAP METAL: Shred / HMS
+
+   --------------------------------------------------
+   Cargo Weight (Excluding Tare):  20000.000 Kilograms
+
+   OUT OF GAUGE CARGO DIMENSIONS
+   Not Provided
+
+
+--------------------------------------------------
+OUTER PACK 7 DETAILS:
+--------------------------------------------------
+   Cargo Item:  7
+   Number of Packages:  1
+   Package Type:  Package(s)
+   Harmonized Code:  720421
+
+   --------------------------------------------------
+   CARGO DESCRIPTION (OUTER PACK 7):
+   --------------------------------------------------
+   SCRAP METAL: Shred / HMS
+
+   --------------------------------------------------
+   Cargo Weight (Excluding Tare):  20000.000 Kilograms
+
+   OUT OF GAUGE CARGO DIMENSIONS
+   Not Provided
+
+
+--------------------------------------------------
+OUTER PACK 8 DETAILS:
+--------------------------------------------------
+   Cargo Item:  8
+   Number of Packages:  1
+   Package Type:  Package(s)
+   Harmonized Code:  720421
+
+   --------------------------------------------------
+   CARGO DESCRIPTION (OUTER PACK 8):
+   --------------------------------------------------
+   SCRAP METAL: Shred / HMS
+
+   --------------------------------------------------
+   Cargo Weight (Excluding Tare):  20000.000 Kilograms
+
+   OUT OF GAUGE CARGO DIMENSIONS
+   Not Provided
+
+
+--------------------------------------------------
+OUTER PACK 9 DETAILS:
+--------------------------------------------------
+   Cargo Item:  9
+   Number of Packages:  1
+   Package Type:  Package(s)
+   Harmonized Code:  720421
+
+   --------------------------------------------------
+   CARGO DESCRIPTION (OUTER PACK 9):
+   --------------------------------------------------
+   SCRAP METAL: Shred / HMS
+
+   --------------------------------------------------
+   Cargo Weight (Excluding Tare):  20000.000 Kilograms
+
+   OUT OF GAUGE CARGO DIMENSIONS
+   Not Provided
+
+
+--------------------------------------------------
+OUTER PACK 10 DETAILS:
+--------------------------------------------------
+   Cargo Item:  10
+   Number of Packages:  1
+   Package Type:  Package(s)
+   Harmonized Code:  720421
+
+   --------------------------------------------------
+   CARGO DESCRIPTION (OUTER PACK 10):
+   --------------------------------------------------
+   SCRAP METAL: Shred / HMS
+
+   --------------------------------------------------
+   Cargo Weight (Excluding Tare):  20000.000 Kilograms
+
+   OUT OF GAUGE CARGO DIMENSIONS
+   Not Provided
+
+
+--------------------------------------------------
+OUTER PACK 11 DETAILS:
+--------------------------------------------------
+   Cargo Item:  11
+   Number of Packages:  1
+   Package Type:  Package(s)
+   Harmonized Code:  720421
+
+   --------------------------------------------------
+   CARGO DESCRIPTION (OUTER PACK 11):
+   --------------------------------------------------
+   SCRAP METAL: Shred / HMS
+
+   --------------------------------------------------
+   Cargo Weight (Excluding Tare):  20000.000 Kilograms
+
+   OUT OF GAUGE CARGO DIMENSIONS
+   Not Provided
+
+
+--------------------------------------------------
+OUTER PACK 12 DETAILS:
+--------------------------------------------------
+   Cargo Item:  12
+   Number of Packages:  1
+   Package Type:  Package(s)
+   Harmonized Code:  720421
+
+   --------------------------------------------------
+   CARGO DESCRIPTION (OUTER PACK 12):
+   --------------------------------------------------
+   SCRAP METAL: Shred / HMS
+
+   --------------------------------------------------
+   Cargo Weight (Excluding Tare):  20000.000 Kilograms
+
+   OUT OF GAUGE CARGO DIMENSIONS
+   Not Provided
+
+
+--------------------------------------------------
+OUTER PACK 13 DETAILS:
+--------------------------------------------------
+   Cargo Item:  13
+   Number of Packages:  1
+   Package Type:  Package(s)
+   Harmonized Code:  720421
+
+   --------------------------------------------------
+   CARGO DESCRIPTION (OUTER PACK 13):
+   --------------------------------------------------
+   SCRAP METAL: Shred / HMS
+
+   --------------------------------------------------
+   Cargo Weight (Excluding Tare):  20000.000 Kilograms
+
+   OUT OF GAUGE CARGO DIMENSIONS
+   Not Provided
+
+
+--------------------------------------------------
+OUTER PACK 14 DETAILS:
+--------------------------------------------------
+   Cargo Item:  14
+   Number of Packages:  1
+   Package Type:  Package(s)
+   Harmonized Code:  720421
+
+   --------------------------------------------------
+   CARGO DESCRIPTION (OUTER PACK 14):
+   --------------------------------------------------
+   SCRAP METAL: Shred / HMS
+
+   --------------------------------------------------
+   Cargo Weight (Excluding Tare):  20000.000 Kilograms
+
+   OUT OF GAUGE CARGO DIMENSIONS
+   Not Provided
+
+
+--------------------------------------------------
+OUTER PACK 15 DETAILS:
+--------------------------------------------------
+   Cargo Item:  15
+   Number of Packages:  1
+   Package Type:  Package(s)
+   Harmonized Code:  720421
+
+   --------------------------------------------------
+   CARGO DESCRIPTION (OUTER PACK 15):
+   --------------------------------------------------
+   SCRAP METAL: Shred / HMS
+
+   --------------------------------------------------
+   Cargo Weight (Excluding Tare):  20000.000 Kilograms
+
+   OUT OF GAUGE CARGO DIMENSIONS
+   Not Provided
+
+
+--------------------------------------------------
+OUTER PACK 16 DETAILS:
+--------------------------------------------------
+   Cargo Item:  16
+   Number of Packages:  1
+   Package Type:  Package(s)
+   Harmonized Code:  720421
+
+   --------------------------------------------------
+   CARGO DESCRIPTION (OUTER PACK 16):
+   --------------------------------------------------
+   SCRAP METAL: Shred / HMS
+
+   --------------------------------------------------
+   Cargo Weight (Excluding Tare):  20000.000 Kilograms
+
+   OUT OF GAUGE CARGO DIMENSIONS
+   Not Provided
+
+
+CARRIER CARGO SUMMARY
+Not Provided
+
+CARRIER HAZARDOUS SUMMARY
+Not Provided
+
+--------------------------------------------------
+6. CONTAINER DETAILS:
+--------------------------------------------------
+
+--------------------------------------------------
+Container Number:  FCIU2365543 (Actual)
+--------------------------------------------------
+   Size/Type Code:  22G0
+
+   Number of Containers:  1
+   Net Weight:  20000 Kilograms
+   Equipment Supplier:  Carrier Supplied
+   Empty/Full:  Full
+   Service Arrangement:  FCL/FCL
+   Haulage Arrangement:  Carrier haulage at Origin, Merchant haulage at Destination (CM)
+
+   --------------------------------------------------
+   OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
+      Not Provided
+
+   --------------------------------------------------
+
+   CONTAINER COMMENTS
+   Not Provided
+
+
+   --------------------------------------------------
+   EMPTY CONTAINER PICK-UP LOCATION
+      Company Pass Thru Code:  NZAKLAF
+      Company Name:  CONTAINER CO OAK ROAD (OCP DEPOT)
+
+      COMPANY ADDRESS
+         21 OAK ROADWIRI,  AUCKLAND
+         AUCKLAND
+
+      Country Code:  NZ
+
+      EMPTY CONTAINER PICK-UP CONTACT
+       Not Provided
+
+   --------------------------------------------------
+      Company Pass Thru Code:  NZTRGPT
+      Company Name:  PORT OF TAURANGA LTD.
+
+      COMPANY ADDRESS
+         SALISBURY AVENUE MOUNT MAUNGANUI PO
+         TAURANGA
+
+      Postal Code:  N/A
+      Country Code:  NZ
+
+      FULL CONTAINER DROP-OFF LOCATION
+       Not Provided
+
+--------------------------------------------------
+Container Number:  MSCU6551141 (Actual)
+--------------------------------------------------
+   Size/Type Code:  22G0
+
+   Number of Containers:  1
+   Net Weight:  20000 Kilograms
+   Equipment Supplier:  Carrier Supplied
+   Empty/Full:  Full
+   Service Arrangement:  FCL/FCL
+   Haulage Arrangement:  Carrier haulage at Origin, Merchant haulage at Destination (CM)
+
+   --------------------------------------------------
+   OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
+      Not Provided
+
+   --------------------------------------------------
+
+   CONTAINER COMMENTS
+   Not Provided
+
+
+   --------------------------------------------------
+   EMPTY CONTAINER PICK-UP LOCATION
+      Company Pass Thru Code:  NZAKLAF
+      Company Name:  CONTAINER CO OAK ROAD (OCP DEPOT)
+
+      COMPANY ADDRESS
+         21 OAK ROADWIRI,  AUCKLAND
+         AUCKLAND
+
+      Country Code:  NZ
+
+      EMPTY CONTAINER PICK-UP CONTACT
+       Not Provided
+
+   --------------------------------------------------
+      Company Pass Thru Code:  NZTRGPT
+      Company Name:  PORT OF TAURANGA LTD.
+
+      COMPANY ADDRESS
+         SALISBURY AVENUE MOUNT MAUNGANUI PO
+         TAURANGA
+
+      Postal Code:  N/A
+      Country Code:  NZ
+
+      FULL CONTAINER DROP-OFF LOCATION
+       Not Provided
+
+--------------------------------------------------
+Container Number:  GLDU5077109 (Actual)
+--------------------------------------------------
+   Size/Type Code:  22G0
+
+   Number of Containers:  1
+   Net Weight:  20000 Kilograms
+   Equipment Supplier:  Carrier Supplied
+   Empty/Full:  Full
+   Service Arrangement:  FCL/FCL
+   Haulage Arrangement:  Carrier haulage at Origin, Merchant haulage at Destination (CM)
+
+   --------------------------------------------------
+   OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
+      Not Provided
+
+   --------------------------------------------------
+
+   CONTAINER COMMENTS
+   Not Provided
+
+
+   --------------------------------------------------
+   EMPTY CONTAINER PICK-UP LOCATION
+      Company Pass Thru Code:  NZAKLAF
+      Company Name:  CONTAINER CO OAK ROAD (OCP DEPOT)
+
+      COMPANY ADDRESS
+         21 OAK ROADWIRI,  AUCKLAND
+         AUCKLAND
+
+      Country Code:  NZ
+
+      EMPTY CONTAINER PICK-UP CONTACT
+       Not Provided
+
+   --------------------------------------------------
+      Company Pass Thru Code:  NZTRGPT
+      Company Name:  PORT OF TAURANGA LTD.
+
+      COMPANY ADDRESS
+         SALISBURY AVENUE MOUNT MAUNGANUI PO
+         TAURANGA
+
+      Postal Code:  N/A
+      Country Code:  NZ
+
+      FULL CONTAINER DROP-OFF LOCATION
+       Not Provided
+
+--------------------------------------------------
+Container Number:  TGHU3519039 (Actual)
+--------------------------------------------------
+   Size/Type Code:  22G0
+
+   Number of Containers:  1
+   Net Weight:  20000 Kilograms
+   Equipment Supplier:  Carrier Supplied
+   Empty/Full:  Full
+   Service Arrangement:  FCL/FCL
+   Haulage Arrangement:  Carrier haulage at Origin, Merchant haulage at Destination (CM)
+
+   --------------------------------------------------
+   OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
+      Not Provided
+
+   --------------------------------------------------
+
+   CONTAINER COMMENTS
+   Not Provided
+
+
+   --------------------------------------------------
+   EMPTY CONTAINER PICK-UP LOCATION
+      Company Pass Thru Code:  NZAKLAF
+      Company Name:  CONTAINER CO OAK ROAD (OCP DEPOT)
+
+      COMPANY ADDRESS
+         21 OAK ROADWIRI,  AUCKLAND
+         AUCKLAND
+
+      Country Code:  NZ
+
+      EMPTY CONTAINER PICK-UP CONTACT
+       Not Provided
+
+   --------------------------------------------------
+      Company Pass Thru Code:  NZTRGPT
+      Company Name:  PORT OF TAURANGA LTD.
+
+      COMPANY ADDRESS
+         SALISBURY AVENUE MOUNT MAUNGANUI PO
+         TAURANGA
+
+      Postal Code:  N/A
+      Country Code:  NZ
+
+      FULL CONTAINER DROP-OFF LOCATION
+       Not Provided
+
+--------------------------------------------------
+Container Number:  Not Provided
+--------------------------------------------------
+   Size/Type Code:  22G0
+
+   Number of Containers:  1
+   Net Weight:  20000 Kilograms
+   Equipment Supplier:  Carrier Supplied
+   Empty/Full:  Full
+   Service Arrangement:  FCL/FCL
+   Haulage Arrangement:  Carrier haulage at Origin, Merchant haulage at Destination (CM)
+
+   --------------------------------------------------
+   OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
+      Not Provided
+
+   --------------------------------------------------
+
+   CONTAINER COMMENTS
+   Not Provided
+
+
+   --------------------------------------------------
+   EMPTY CONTAINER PICK-UP LOCATION
+      Company Pass Thru Code:  NZAKLAF
+      Company Name:  CONTAINER CO OAK ROAD (OCP DEPOT)
+
+      COMPANY ADDRESS
+         21 OAK ROADWIRI,  AUCKLAND
+         AUCKLAND
+
+      Country Code:  NZ
+
+      EMPTY CONTAINER PICK-UP CONTACT
+       Not Provided
+
+   --------------------------------------------------
+      Company Pass Thru Code:  NZTRGPT
+      Company Name:  PORT OF TAURANGA LTD.
+
+      COMPANY ADDRESS
+         SALISBURY AVENUE MOUNT MAUNGANUI PO
+         TAURANGA
+
+      Postal Code:  N/A
+      Country Code:  NZ
+
+      FULL CONTAINER DROP-OFF LOCATION
+       Not Provided
+
+--------------------------------------------------
+Container Number:  Not Provided
+--------------------------------------------------
+   Size/Type Code:  22G0
+
+   Number of Containers:  1
+   Net Weight:  20000 Kilograms
+   Equipment Supplier:  Carrier Supplied
+   Empty/Full:  Full
+   Service Arrangement:  FCL/FCL
+   Haulage Arrangement:  Carrier haulage at Origin, Merchant haulage at Destination (CM)
+
+   --------------------------------------------------
+   OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
+      Not Provided
+
+   --------------------------------------------------
+
+   CONTAINER COMMENTS
+   Not Provided
+
+
+   --------------------------------------------------
+   EMPTY CONTAINER PICK-UP LOCATION
+      Company Pass Thru Code:  NZAKLAF
+      Company Name:  CONTAINER CO OAK ROAD (OCP DEPOT)
+
+      COMPANY ADDRESS
+         21 OAK ROADWIRI,  AUCKLAND
+         AUCKLAND
+
+      Country Code:  NZ
+
+      EMPTY CONTAINER PICK-UP CONTACT
+       Not Provided
+
+   --------------------------------------------------
+      Company Pass Thru Code:  NZTRGPT
+      Company Name:  PORT OF TAURANGA LTD.
+
+      COMPANY ADDRESS
+         SALISBURY AVENUE MOUNT MAUNGANUI PO
+         TAURANGA
+
+      Postal Code:  N/A
+      Country Code:  NZ
+
+      FULL CONTAINER DROP-OFF LOCATION
+       Not Provided
+
+--------------------------------------------------
+Container Number:  Not Provided
+--------------------------------------------------
+   Size/Type Code:  22G0
+
+   Number of Containers:  1
+   Net Weight:  20000 Kilograms
+   Equipment Supplier:  Carrier Supplied
+   Empty/Full:  Full
+   Service Arrangement:  FCL/FCL
+   Haulage Arrangement:  Carrier haulage at Origin, Merchant haulage at Destination (CM)
+
+   --------------------------------------------------
+   OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
+      Not Provided
+
+   --------------------------------------------------
+
+   CONTAINER COMMENTS
+   Not Provided
+
+
+   --------------------------------------------------
+   EMPTY CONTAINER PICK-UP LOCATION
+      Company Pass Thru Code:  NZAKLAF
+      Company Name:  CONTAINER CO OAK ROAD (OCP DEPOT)
+
+      COMPANY ADDRESS
+         21 OAK ROADWIRI,  AUCKLAND
+         AUCKLAND
+
+      Country Code:  NZ
+
+      EMPTY CONTAINER PICK-UP CONTACT
+       Not Provided
+
+   --------------------------------------------------
+      Company Pass Thru Code:  NZTRGPT
+      Company Name:  PORT OF TAURANGA LTD.
+
+      COMPANY ADDRESS
+         SALISBURY AVENUE MOUNT MAUNGANUI PO
+         TAURANGA
+
+      Postal Code:  N/A
+      Country Code:  NZ
+
+      FULL CONTAINER DROP-OFF LOCATION
+       Not Provided
+
+--------------------------------------------------
+Container Number:  Not Provided
+--------------------------------------------------
+   Size/Type Code:  22G0
+
+   Number of Containers:  1
+   Net Weight:  20000 Kilograms
+   Equipment Supplier:  Carrier Supplied
+   Empty/Full:  Full
+   Service Arrangement:  FCL/FCL
+   Haulage Arrangement:  Carrier haulage at Origin, Merchant haulage at Destination (CM)
+
+   --------------------------------------------------
+   OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
+      Not Provided
+
+   --------------------------------------------------
+
+   CONTAINER COMMENTS
+   Not Provided
+
+
+   --------------------------------------------------
+   EMPTY CONTAINER PICK-UP LOCATION
+      Company Pass Thru Code:  NZAKLAF
+      Company Name:  CONTAINER CO OAK ROAD (OCP DEPOT)
+
+      COMPANY ADDRESS
+         21 OAK ROADWIRI,  AUCKLAND
+         AUCKLAND
+
+      Country Code:  NZ
+
+      EMPTY CONTAINER PICK-UP CONTACT
+       Not Provided
+
+   --------------------------------------------------
+      Company Pass Thru Code:  NZTRGPT
+      Company Name:  PORT OF TAURANGA LTD.
+
+      COMPANY ADDRESS
+         SALISBURY AVENUE MOUNT MAUNGANUI PO
+         TAURANGA
+
+      Postal Code:  N/A
+      Country Code:  NZ
+
+      FULL CONTAINER DROP-OFF LOCATION
+       Not Provided
+
+--------------------------------------------------
+Container Number:  Not Provided
+--------------------------------------------------
+   Size/Type Code:  22G0
+
+   Number of Containers:  1
+   Net Weight:  20000 Kilograms
+   Equipment Supplier:  Carrier Supplied
+   Empty/Full:  Full
+   Service Arrangement:  FCL/FCL
+   Haulage Arrangement:  Carrier haulage at Origin, Merchant haulage at Destination (CM)
+
+   --------------------------------------------------
+   OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
+      Not Provided
+
+   --------------------------------------------------
+
+   CONTAINER COMMENTS
+   Not Provided
+
+
+   --------------------------------------------------
+   EMPTY CONTAINER PICK-UP LOCATION
+      Company Pass Thru Code:  NZAKLAF
+      Company Name:  CONTAINER CO OAK ROAD (OCP DEPOT)
+
+      COMPANY ADDRESS
+         21 OAK ROADWIRI,  AUCKLAND
+         AUCKLAND
+
+      Country Code:  NZ
+
+      EMPTY CONTAINER PICK-UP CONTACT
+       Not Provided
+
+   --------------------------------------------------
+      Company Pass Thru Code:  NZTRGPT
+      Company Name:  PORT OF TAURANGA LTD.
+
+      COMPANY ADDRESS
+         SALISBURY AVENUE MOUNT MAUNGANUI PO
+         TAURANGA
+
+      Postal Code:  N/A
+      Country Code:  NZ
+
+      FULL CONTAINER DROP-OFF LOCATION
+       Not Provided
+
+--------------------------------------------------
+Container Number:  Not Provided
+--------------------------------------------------
+   Size/Type Code:  22G0
+
+   Number of Containers:  1
+   Net Weight:  20000 Kilograms
+   Equipment Supplier:  Carrier Supplied
+   Empty/Full:  Full
+   Service Arrangement:  FCL/FCL
+   Haulage Arrangement:  Carrier haulage at Origin, Merchant haulage at Destination (CM)
+
+   --------------------------------------------------
+   OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
+      Not Provided
+
+   --------------------------------------------------
+
+   CONTAINER COMMENTS
+   Not Provided
+
+
+   --------------------------------------------------
+   EMPTY CONTAINER PICK-UP LOCATION
+      Company Pass Thru Code:  NZAKLAF
+      Company Name:  CONTAINER CO OAK ROAD (OCP DEPOT)
+
+      COMPANY ADDRESS
+         21 OAK ROADWIRI,  AUCKLAND
+         AUCKLAND
+
+      Country Code:  NZ
+
+      EMPTY CONTAINER PICK-UP CONTACT
+       Not Provided
+
+   --------------------------------------------------
+      Company Pass Thru Code:  NZTRGPT
+      Company Name:  PORT OF TAURANGA LTD.
+
+      COMPANY ADDRESS
+         SALISBURY AVENUE MOUNT MAUNGANUI PO
+         TAURANGA
+
+      Postal Code:  N/A
+      Country Code:  NZ
+
+      FULL CONTAINER DROP-OFF LOCATION
+       Not Provided
+
+--------------------------------------------------
+Container Number:  Not Provided
+--------------------------------------------------
+   Size/Type Code:  22G0
+
+   Number of Containers:  1
+   Net Weight:  20000 Kilograms
+   Equipment Supplier:  Carrier Supplied
+   Empty/Full:  Full
+   Service Arrangement:  FCL/FCL
+   Haulage Arrangement:  Carrier haulage at Origin, Merchant haulage at Destination (CM)
+
+   --------------------------------------------------
+   OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
+      Not Provided
+
+   --------------------------------------------------
+
+   CONTAINER COMMENTS
+   Not Provided
+
+
+   --------------------------------------------------
+   EMPTY CONTAINER PICK-UP LOCATION
+      Company Pass Thru Code:  NZAKLAF
+      Company Name:  CONTAINER CO OAK ROAD (OCP DEPOT)
+
+      COMPANY ADDRESS
+         21 OAK ROADWIRI,  AUCKLAND
+         AUCKLAND
+
+      Country Code:  NZ
+
+      EMPTY CONTAINER PICK-UP CONTACT
+       Not Provided
+
+   --------------------------------------------------
+      Company Pass Thru Code:  NZTRGPT
+      Company Name:  PORT OF TAURANGA LTD.
+
+      COMPANY ADDRESS
+         SALISBURY AVENUE MOUNT MAUNGANUI PO
+         TAURANGA
+
+      Postal Code:  N/A
+      Country Code:  NZ
+
+      FULL CONTAINER DROP-OFF LOCATION
+       Not Provided
+
+--------------------------------------------------
+Container Number:  Not Provided
+--------------------------------------------------
+   Size/Type Code:  22G0
+
+   Number of Containers:  1
+   Net Weight:  20000 Kilograms
+   Equipment Supplier:  Carrier Supplied
+   Empty/Full:  Full
+   Service Arrangement:  FCL/FCL
+   Haulage Arrangement:  Carrier haulage at Origin, Merchant haulage at Destination (CM)
+
+   --------------------------------------------------
+   OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
+      Not Provided
+
+   --------------------------------------------------
+
+   CONTAINER COMMENTS
+   Not Provided
+
+
+   --------------------------------------------------
+   EMPTY CONTAINER PICK-UP LOCATION
+      Company Pass Thru Code:  NZAKLAF
+      Company Name:  CONTAINER CO OAK ROAD (OCP DEPOT)
+
+      COMPANY ADDRESS
+         21 OAK ROADWIRI,  AUCKLAND
+         AUCKLAND
+
+      Country Code:  NZ
+
+      EMPTY CONTAINER PICK-UP CONTACT
+       Not Provided
+
+   --------------------------------------------------
+      Company Pass Thru Code:  NZTRGPT
+      Company Name:  PORT OF TAURANGA LTD.
+
+      COMPANY ADDRESS
+         SALISBURY AVENUE MOUNT MAUNGANUI PO
+         TAURANGA
+
+      Postal Code:  N/A
+      Country Code:  NZ
+
+      FULL CONTAINER DROP-OFF LOCATION
+       Not Provided
+
+--------------------------------------------------
+Container Number:  Not Provided
+--------------------------------------------------
+   Size/Type Code:  22G0
+
+   Number of Containers:  1
+   Net Weight:  20000 Kilograms
+   Equipment Supplier:  Carrier Supplied
+   Empty/Full:  Full
+   Service Arrangement:  FCL/FCL
+   Haulage Arrangement:  Carrier haulage at Origin, Merchant haulage at Destination (CM)
+
+   --------------------------------------------------
+   OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
+      Not Provided
+
+   --------------------------------------------------
+
+   CONTAINER COMMENTS
+   Not Provided
+
+
+   --------------------------------------------------
+   EMPTY CONTAINER PICK-UP LOCATION
+      Company Pass Thru Code:  NZAKLAF
+      Company Name:  CONTAINER CO OAK ROAD (OCP DEPOT)
+
+      COMPANY ADDRESS
+         21 OAK ROADWIRI,  AUCKLAND
+         AUCKLAND
+
+      Country Code:  NZ
+
+      EMPTY CONTAINER PICK-UP CONTACT
+       Not Provided
+
+   --------------------------------------------------
+      Company Pass Thru Code:  NZTRGPT
+      Company Name:  PORT OF TAURANGA LTD.
+
+      COMPANY ADDRESS
+         SALISBURY AVENUE MOUNT MAUNGANUI PO
+         TAURANGA
+
+      Postal Code:  N/A
+      Country Code:  NZ
+
+      FULL CONTAINER DROP-OFF LOCATION
+       Not Provided
+
+--------------------------------------------------
+Container Number:  Not Provided
+--------------------------------------------------
+   Size/Type Code:  22G0
+
+   Number of Containers:  1
+   Net Weight:  20000 Kilograms
+   Equipment Supplier:  Carrier Supplied
+   Empty/Full:  Full
+   Service Arrangement:  FCL/FCL
+   Haulage Arrangement:  Carrier haulage at Origin, Merchant haulage at Destination (CM)
+
+   --------------------------------------------------
+   OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
+      Not Provided
+
+   --------------------------------------------------
+
+   CONTAINER COMMENTS
+   Not Provided
+
+
+   --------------------------------------------------
+   EMPTY CONTAINER PICK-UP LOCATION
+      Company Pass Thru Code:  NZAKLAF
+      Company Name:  CONTAINER CO OAK ROAD (OCP DEPOT)
+
+      COMPANY ADDRESS
+         21 OAK ROADWIRI,  AUCKLAND
+         AUCKLAND
+
+      Country Code:  NZ
+
+      EMPTY CONTAINER PICK-UP CONTACT
+       Not Provided
+
+   --------------------------------------------------
+      Company Pass Thru Code:  NZTRGPT
+      Company Name:  PORT OF TAURANGA LTD.
+
+      COMPANY ADDRESS
+         SALISBURY AVENUE MOUNT MAUNGANUI PO
+         TAURANGA
+
+      Postal Code:  N/A
+      Country Code:  NZ
+
+      FULL CONTAINER DROP-OFF LOCATION
+       Not Provided
+
+--------------------------------------------------
+Container Number:  Not Provided
+--------------------------------------------------
+   Size/Type Code:  22G0
+
+   Number of Containers:  1
+   Net Weight:  20000 Kilograms
+   Equipment Supplier:  Carrier Supplied
+   Empty/Full:  Full
+   Service Arrangement:  FCL/FCL
+   Haulage Arrangement:  Carrier haulage at Origin, Merchant haulage at Destination (CM)
+
+   --------------------------------------------------
+   OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
+      Not Provided
+
+   --------------------------------------------------
+
+   CONTAINER COMMENTS
+   Not Provided
+
+
+   --------------------------------------------------
+   EMPTY CONTAINER PICK-UP LOCATION
+      Company Pass Thru Code:  NZAKLAF
+      Company Name:  CONTAINER CO OAK ROAD (OCP DEPOT)
+
+      COMPANY ADDRESS
+         21 OAK ROADWIRI,  AUCKLAND
+         AUCKLAND
+
+      Country Code:  NZ
+
+      EMPTY CONTAINER PICK-UP CONTACT
+       Not Provided
+
+   --------------------------------------------------
+      Company Pass Thru Code:  NZTRGPT
+      Company Name:  PORT OF TAURANGA LTD.
+
+      COMPANY ADDRESS
+         SALISBURY AVENUE MOUNT MAUNGANUI PO
+         TAURANGA
+
+      Postal Code:  N/A
+      Country Code:  NZ
+
+      FULL CONTAINER DROP-OFF LOCATION
+       Not Provided
+
+--------------------------------------------------
+Container Number:  Not Provided
+--------------------------------------------------
+   Size/Type Code:  22G0
+
+   Number of Containers:  1
+   Net Weight:  20000 Kilograms
+   Equipment Supplier:  Carrier Supplied
+   Empty/Full:  Full
+   Service Arrangement:  FCL/FCL
+   Haulage Arrangement:  Carrier haulage at Origin, Merchant haulage at Destination (CM)
+
+   --------------------------------------------------
+   OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
+      Not Provided
+
+   --------------------------------------------------
+
+   CONTAINER COMMENTS
+   Not Provided
+
+
+   --------------------------------------------------
+   EMPTY CONTAINER PICK-UP LOCATION
+      Company Pass Thru Code:  NZAKLAF
+      Company Name:  CONTAINER CO OAK ROAD (OCP DEPOT)
+
+      COMPANY ADDRESS
+         21 OAK ROADWIRI,  AUCKLAND
+         AUCKLAND
+
+      Country Code:  NZ
+
+      EMPTY CONTAINER PICK-UP CONTACT
+       Not Provided
+
+   --------------------------------------------------
+      Company Pass Thru Code:  NZTRGPT
+      Company Name:  PORT OF TAURANGA LTD.
+
+      COMPANY ADDRESS
+         SALISBURY AVENUE MOUNT MAUNGANUI PO
+         TAURANGA
+
+      Postal Code:  N/A
+      Country Code:  NZ
+
+      FULL CONTAINER DROP-OFF LOCATION
+       Not Provided
+
+--------------------------------------------------
+7. PARTIES:
+--------------------------------------------------
+
+--------------------------------------------------
+CONTRACT PARTY
+   Company ID (INTTRA):  808122
+   Company Name:  OCEANBRIDGE SHIPPING LTD
+
+   COMPANY ADDRESS
+      Not Provided
+
+   CONTRACT PARTY INFORMATION CONTACT
+   Not Provided
+
+--------------------------------------------------
+BOOKER
+   Company ID (INTTRA):  808122
+   Company Name:  OCEANBRIDGE SHIPPING LTD
+
+   COMPANY ADDRESS
+      25 ANZAC STREET
+      TAKAPUNA
+
+      Postal Code:  0622
+      Country Code:  NZ
+
+   BOOKER INFORMATION CONTACT
+   Not Provided
+
+--------------------------------------------------
+SHIPPER
+   Company ID (INTTRA):  808122
+   Company Name:  OCEANBRIDGE SHIPPING LTD
+
+   COMPANY ADDRESS
+      25 ANZAC STREET
+      TAKAPUNA
+
+      Postal Code:  0622
+      Country Code:  NZ
+
+   SHIPPER INFORMATION CONTACT
+   Not Provided
+
+--------------------------------------------------
+FORWARDER
+   Company ID (INTTRA):  808122
+   Company Name:  OCEANBRIDGE SHIPPING LTD
+
+   COMPANY ADDRESS
+      25 ANZAC STREET
+      TAKAPUNA
+
+      Postal Code:  0622
+      Country Code:  NZ
+
+   FORWARDER INFORMATION CONTACT
+   Not Provided
+
+--------------------------------------------------
+CARRIER
+   Company ID (Alias):  MSCU/MSCU
+
+   COMPANY ADDRESS
+      Not Provided
+
+   CARRIER INFORMATION CONTACT
+   Not Provided
+
+--------------------------------------------------
+8. CHARGES:
+--------------------------------------------------
+
+CHARGE ACKNOWLEDGEMENTS
+   Not Provided
+CARRIER TERMS AND CONDITIONS
+--------------------------------------------------
+Not Provided
+
+--------------------------------------------------
+INTTRA, INC. TERMS AND CONDITIONS
+--------------------------------------------------
+
+This booking response/confirmation, or other booking related message, is expressly  subject to the following terms and conditions:
+
+   1. The carrier reserves the right to substitute the named and/or performing
+vessel(s) with another vessel or vessels, at any time.
+   2. Booking response/confirmation is subject to space and equipment availability.
+   3. All schedules, and all dates/times for arrival, berthing, departure, cut off and transit are estimated only, are provided without guarantee, and are subject to change without prior notice.
+   4. Bookings, booking response/confirmations, and shipment/carriage are each subject to the carrier's terms, conditions and exceptions applicable to bookings and to the terms, conditions and exceptions of the carrier's contract of carriage. These terms, conditions and exceptions are available upon request from the carrier or its representative, and may be accessible on the carrier's website.
+   5. For bookings involving cargo destined for or carried/transshipped via the USA:
+Booking confirmations are given subject to customer providing the correct cargo description in accordance with US Customs requirements as described in the United States Customs Service Regulations, 19 CFR Parts 4, 113 and 178 of October 31, 2002.
+   6. This booking response/confirmation, any other transport messages, and all related services are subject to the INTTRA Legal Terms and Conditions which are accessible on the INTTRA website at www.inttra.com/legal.
+
+If you are not currently registered with INTTRA, please click on the URL below to learn more about our products and solutions:
+http://www.inttra.com
+
+Thank you for using INTTRA.
+
+Kind regards,
+
+INTTRA Support Center
+
+For further assistance, please go to:
+https://www.inttra.com/services/customer-service/
+
+To be unsubscribed from these business transactional emails please forward this email to service@inttra.com with Subject: Unsubscribe Me.
+
+INTTRA Inc., 1 Upper Pond Rd., Morris Corporate Center 2, Building D, Parsippany, NJ 07054 USA
+Legal Terms & Conditions at https://www.inttra.com/legal
+Privacy Policy at https://www.inttra.com/privacy

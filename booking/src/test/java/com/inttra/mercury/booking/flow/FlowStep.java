@@ -181,14 +181,23 @@ public abstract class FlowStep<E extends Contract> {
 		else {
 			throw new IllegalArgumentException(String.format("Unknown resource format for %s", resource));
 		}
-		E message = BookingProcessorTask.customDeserialize(clazz, text, parseErrors);
+		
+		Template template = handlebars.compileInline(text);
+		Map<String, Object> vars = getTemplateContext();
+		String processedText = template.apply(vars).trim();
+	
+		E message = BookingProcessorTask.customDeserialize(clazz, processedText, parseErrors);
 		return new LoadMessageResult<E>(message, parseErrors, structuralErrors);
 	}
 	
 	public InttraPrincipal calcActor(E message) {
 		if (config.getChannel() == Channel.EDI) {
 			if (config.getAction().isCarrierStatus()) {
-				return TestSupport.genRandomClient(Integer.parseInt(message.getCarrierId()), "BOOKING_CPD");
+				String carrierId = message.getCarrierId();
+				if (carrierId == null) {
+					carrierId = "1000";
+				}
+				return TestSupport.genRandomClient(Integer.parseInt(carrierId), "BOOKING_CPD");
 			}
 			else {
 				return TestSupport.genRandomClient(Integer.parseInt(message.getShipperId()), "BOOKING_RAC");
