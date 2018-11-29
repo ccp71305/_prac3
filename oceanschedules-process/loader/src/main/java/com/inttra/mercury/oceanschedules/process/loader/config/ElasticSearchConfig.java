@@ -52,5 +52,7 @@ public class ElasticSearchConfig implements ElasticSearchServiceConfig {
 
     private int readTimeoutMillis = ElasticSearchUtil.READ_TIMEOUT_MILLS;
 
+    private Integer maxRetries;
+
 
 }
