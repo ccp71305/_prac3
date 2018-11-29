@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.service;
 
 import com.google.common.base.Strings;
+import com.google.common.collect.Lists;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.common.event.EventLogger;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
@@ -32,6 +33,7 @@ import lombok.extern.slf4j.Slf4j;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
@@ -503,15 +505,11 @@ public class BookingService {
 
         if (channel == Channel.WEB) {
             final Booking booking = bookingLocator.findByInttraReferenceNumber(cancelMessage.getInttraReference());
-
-            BookingDetail detail = booking.getDetails().stream().findFirst().get();
-            cancelMessage.setParties(detail.getPayload().getTransactionParties());
-        }
-
-        //Ignore All other parties except Booker and Carrier
-        if(cancelMessage.getTransactionParties() != null && cancelMessage.getTransactionParties().size() > 0) {
-            cancelMessage.setParties(cancelMessage.getTransactionParties().stream().filter(x -> x.getPartyRole().equals(PartyRole.Booker.name()) ||
-                    x.getPartyRole().equals(PartyRole.Carrier.name())).collect(Collectors.toList()));
+            cancelMessage.setParties(filterBookerAndCarrier(booking));
+        } else {
+            String bookerId = actor.getCompanyId().toString();
+            final Booking booking = bookingLocator.findBookingForRequesterMessage(bookerId, cancelMessage);
+            cancelMessage.setParties(filterBookerAndCarrier(booking));
         }
 
         ValidationContext context = validationService.validate(actor, cancelMessage, channel);
@@ -654,6 +652,10 @@ public class BookingService {
     public List<String> s3Archive(InttraPrincipal actor, String inttraReferenceNumber) {
     	Booking booking = bookingLocator.findByInttraReferenceNumber(inttraReferenceNumber);
     	return s3ArchiveHandler.writeToS3(booking.getDetails());
+    }
+
+    private List<TransactionParty> filterBookerAndCarrier(Booking booking) {
+         return Lists.newArrayList(booking.calcCarrier(), booking.calcBooker());
     }
     
 }
