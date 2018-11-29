@@ -175,7 +175,6 @@ public class BookingProcessorTask {
 
                             // exit for legacy bookings
                             if (!migrationLogic.isRACMigrated(customerRequest)) {
-                                successCallback.accept(message);
                                 continue;
                             }
 
@@ -225,7 +224,6 @@ public class BookingProcessorTask {
                             ConfirmPendingMessage carrierRequest = customDeserialize(ConfirmPendingMessage.class, responseString, errors);
 
                             if (!shouldProcess(carrierRequest)) {
-                        		successCallback.accept(message);
                         		continue;
                             }
                             
@@ -287,7 +285,6 @@ public class BookingProcessorTask {
                         default:
                             throw new InternalException(("Unrecognized context code: " + responseString));
                     }
-                    successCallback.accept(message);
                 } catch (StructuralValidationException e) {
                     log.error("Edi Validation Exception occurred in processing message: ", e);
                     outboundService.processBusinessErrors(e.getContract(), null, e.parseErrors(), metaData);
