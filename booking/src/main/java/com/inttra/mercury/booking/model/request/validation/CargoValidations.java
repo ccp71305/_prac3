@@ -3,12 +3,7 @@ package com.inttra.mercury.booking.model.request.validation;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.Common.Artifacts.AcidConcentration;
-import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
-import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
-import com.inttra.mercury.booking.model.Common.Artifacts.RadioactivityMeasure;
-import com.inttra.mercury.booking.model.Common.Artifacts.Volume;
-import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
+import com.inttra.mercury.booking.model.Common.Artifacts.*;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.GoodsReference;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
@@ -46,6 +41,7 @@ public class CargoValidations {
     public static final String ERROR_996013 = "996013";
     public static final String ERROR_996014 = "996014";
     public static final String ERROR_996015 = "996015";
+    public static final String ERROR_221056 = "221056";
 
     private static final String REEFER_TEMP_REGEX1 = "^(-{0,1})(\\d{3})$";
     private static final String REEFER_TEMP_REGEX2 = "^^(\\+{0,1})(\\d{3})$";
@@ -318,5 +314,16 @@ public class CargoValidations {
     			}
     		}
     	}
+    }
+
+    //221056:A booking request must include at least one line item of cargo.
+    public List<ValidationError> checkPackageCount(BookingRequestContract bookingRequestContract, ValidationContext validationContext) {
+        List<ValidationError> error = new ArrayList<>();
+        List<Equipment> packageDetailsList = bookingRequestContract.calcPackageDetails()
+
+        if (packageDetailsList.size() == 0) {
+            error.add(ValidationError.builder(messages, ERROR_221056).build());
+        }
+        return error;
     }
 }
