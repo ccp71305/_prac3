@@ -168,7 +168,7 @@ public class ValidationPlanFactory {
         if (bookingRequestContract.getBookingStateValue() == BookingState.REQUEST) {
             rules.add(bookerValidations::carrierReferenceNumberMustBeUnique);
 			rules.add(requestAmendEquipmentValidations::checkEquipmentCount);
-			rules.add(requestAmendCargoValidations::checkPackageCount);
+			rules.add(requestAmendCargoValidations::checkCargoCount);
             addCarrierRules(rules, context);
         } else if (bookingRequestContract.getBookingStateValue() == BookingState.AMEND) {
             rules.add(bookerValidations::carrierReferenceNumberMustMatch);

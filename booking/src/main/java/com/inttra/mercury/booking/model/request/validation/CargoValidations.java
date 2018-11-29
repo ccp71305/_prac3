@@ -317,7 +317,7 @@ public class CargoValidations {
     }
 
     //221056:A booking request must include at least one line item of cargo.
-    public List<ValidationError> checkPackageCount(BookingRequestContract bookingRequestContract, ValidationContext validationContext) {
+    public List<ValidationError> checkCargoCount(BookingRequestContract bookingRequestContract, ValidationContext validationContext) {
         List<ValidationError> error = new ArrayList<>();
         List<PackageDetails> packageDetailsList = bookingRequestContract.calcPackageDetails();
 
