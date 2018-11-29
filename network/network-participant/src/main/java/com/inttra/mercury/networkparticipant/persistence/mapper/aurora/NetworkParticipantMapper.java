@@ -50,10 +50,11 @@ public interface NetworkParticipantMapper {
     @SelectProvider(type = NetworkParticipantSQLBuilder.class, method = "buildNetworkParticipantQuery")
     @ResultMap("NetworkParticipantResult")
     List<NetworkParticipant> search(@Param("inttraCompanyId") final Integer inttraCompanyId,
+                                    @Param("carrierId") final String carrierId,
+                                    @Param("scacCode") final String scacCode,
                                     @Param("globalId") final String globalId,
                                     @Param("name") final String name,
                                     @Param("status") final String status,
-                                    @Param("identifiers") final List<Identifier<NetworkParticipantIdentifierType>> identifiers,
                                     @Param("networkFunctions") final List<NetworkFunction> networkFunctions,
                                     @Param("globalParentId") final Integer globalParentId,
                                     boolean includeInactive);

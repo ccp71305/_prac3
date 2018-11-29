@@ -16,10 +16,11 @@ public class NetworkParticipantSQLBuilder {
     public static final String WILDCARD = "%";
 
     public String buildNetworkParticipantQuery(@Param("inttraCompanyId") final Integer inttraCompanyId,
+                                               @Param("carrierId") final String carrierId,
+                                               @Param("scacCode") final String scacCode,
                                                @Param("globalId") final String globalId,
                                                @Param("name") final String name,
                                                @Param("status") final String status,
-                                               @Param("identifiers") final List<Identifier> identifiers,
                                                @Param("networkFunctions") final List<NetworkFunction> networkFunctions,
                                                @Param("globalParentId") final Integer globalParentId,
                                                final boolean includeInactive) {
@@ -36,6 +37,14 @@ public class NetworkParticipantSQLBuilder {
                         functionSubQuery = functionSubQuery + " and functionCode='" + networkFunction.getFunctionCode() + "'";
                     }
                     JOIN ("NetworkFunction i on i.networkParticipantId = n.Id " + functionSubQuery) ;
+                }
+
+                if (!Strings.isNullOrEmpty(carrierId)) {
+                    JOIN ("Identifier j on j.networkParticipantId = n.Id and j.type = 'carrierId' and j.value = '" + carrierId + "'");
+                }
+
+                if (!Strings.isNullOrEmpty(scacCode)) {
+                    JOIN ("Identifier k on k.networkParticipantId = n.Id and k.type = 'scacCode' and k.value = '" + scacCode + "'");
                 }
 
                 if (inttraCompanyId != null) {
@@ -56,14 +65,6 @@ public class NetworkParticipantSQLBuilder {
 
                 if (globalParentId != null) {
                     WHERE("n.globalParentId = #{globalParentId}");
-                }
-
-                if (identifiers != null) {
-                    for (Identifier<NetworkParticipantIdentifierType> identifier : identifiers) {
-                        WHERE("exists (select 1 from Identifier i where type='"
-                                + identifier.getType() + "' and value = '" + identifier.getValue()
-                                + "' and i.networkParticipantId = n.Id)");
-                    }
                 }
 
                 WHERE("registered = 1");
