@@ -107,24 +107,24 @@ public class AnsiMapper extends InboundToCanonicalMapper {
             }
             List<CanonicalPort> canonicalPorts = new ArrayList<>();
             for(AnsiPort ansiPort: ansiPorts) {
+                CanonicalPort canonicalPort = new CanonicalPort();
                 if (ansiPort == null) {
-                    canonicalSchedule.addError(PORT_MISSING);
-                    continue;
+                    canonicalPort.addError(PORT_MISSING);
+                } else {
+                    mapPortType(ansiPortTypeMap).accept(ansiPort.getPortTypeId(), canonicalPort);
+                    mapPortUnCode().accept(ansiPort.getUnLocCode(), canonicalPort);
+                    mapAnsiPortDates().accept(ansiPort.getDates(), canonicalPort);
                 }
-                CanonicalPort port = new CanonicalPort();
-                mapPortType(ansiPortTypeMap, canonicalSchedule).accept(ansiPort.getPortTypeId(), port);
-                mapPortUnCode(canonicalSchedule).accept(ansiPort.getUnLocCode(), port);
-                mapAnsiPortDates(canonicalSchedule).accept(ansiPort.getDates(), port);
-                canonicalPorts.add(port);
+                canonicalPorts.add(canonicalPort);
             }
             canonicalSchedule.setPorts(canonicalPorts);
         };
     }
 
-    private BiConsumer<List<AnsiDate>, CanonicalPort> mapAnsiPortDates(CanonicalSchedule canonicalSchedule) {
+    private BiConsumer<List<AnsiDate>, CanonicalPort> mapAnsiPortDates() {
         return (ansiPortDates, canonicalPort) -> {
             if (ansiPortDates == null) {
-                canonicalSchedule.addError(String.format(PORT_DATES_MISSING, canonicalPort.getUnLocCode(), canonicalPort.getPortType()));
+                canonicalPort.addError(String.format(PORT_DATES_MISSING, canonicalPort.getUnLocCode(), canonicalPort.getPortType()));
                 return;
             }
             if (ansiPortDates.size() > 2) {
@@ -132,10 +132,10 @@ public class AnsiMapper extends InboundToCanonicalMapper {
             }
             for(AnsiDate ansiPortDate: ansiPortDates) {
                 if (ansiPortDate == null) {
-                    canonicalSchedule.addError(String.format(PORT_DATE_MISSING, canonicalPort.getUnLocCode(), canonicalPort.getPortType()));
+                    canonicalPort.addError(String.format(PORT_DATE_MISSING, canonicalPort.getUnLocCode(), canonicalPort.getPortType()));
                     continue;
                 }
-                mapPortDate(ansiPortDate.getDateType(), ansiPortDate.getDateValue(), ansiDateTypeMap, canonicalSchedule).accept(canonicalPort);
+                mapPortDate(ansiPortDate.getDateType(), ansiPortDate.getDateValue(), ansiDateTypeMap).accept(canonicalPort);
             }
         };
     }
