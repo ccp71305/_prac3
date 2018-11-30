@@ -4,11 +4,20 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
+import com.inttra.mercury.oceanschedules.process.inbound.models.InboundReport;
 import com.inttra.mercury.oceanschedules.process.inbound.util.MessageType;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
+import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * This class maps the json file to a canonical schedule POJO
@@ -18,6 +27,9 @@ import java.util.List;
 @Slf4j
 @Singleton
 public class InboundScheduleGenerator {
+
+    private static final String IGNORE_DUPLICATE_CRN = "Conveyance reference number already exists. Ignoring this version";
+    private static final String REPLACE_DUPLICATE_CRN = "Newer version of conveyance reference number was found. Ignoring this version.";
 
     private final EdifactMapper edifactMapper;
     private final AnsiMapper ansiMapper;
@@ -33,7 +45,13 @@ public class InboundScheduleGenerator {
         this.informationLogger = informationLogger;
     }
 
-    public List<CanonicalSchedule> getCanonicalObject(String s3Content, String envelopeCode, String interchangeId) throws IOException {
+    public List<CanonicalSchedule> getValidCanonicalSchedules(String processDate, String s3Content, String envelopeCode, String interchangeId) throws IOException {
+        List<CanonicalSchedule> canonicalSchedules = getCanonicalObject(s3Content, envelopeCode, interchangeId);
+        findDuplicates(canonicalSchedules);
+        return removeCanonicalSchedulesWithErrors(processDate, canonicalSchedules);
+    }
+
+    private List<CanonicalSchedule> getCanonicalObject(String s3Content, String envelopeCode, String interchangeId) throws IOException {
         if (MessageType.EDIFACT.getAttribute().equalsIgnoreCase(envelopeCode)) {
             return edifactMapper.mapStringToCanonical(s3Content, interchangeId);
         } else if (MessageType.ANSI.getAttribute().equalsIgnoreCase(envelopeCode)) {
@@ -43,6 +61,43 @@ public class InboundScheduleGenerator {
         }
     }
 
+    private void findDuplicates(List<CanonicalSchedule> canonicalSchedules) {
+        Map<String, CanonicalSchedule> uniqueCanonicalSchedule = new LinkedHashMap<>();
+        for (CanonicalSchedule canonicalSchedule : canonicalSchedules) {
+            String scacCode = canonicalSchedule.getScacCode();
+            String conveyanceReferenceNumber = canonicalSchedule.getConveyanceReferenceNumber();
+            String key = scacCode + "_" + conveyanceReferenceNumber;
+            if (uniqueCanonicalSchedule.containsKey(key)) {
+                CanonicalSchedule existingSchedule = uniqueCanonicalSchedule.get(key);
+                if (existingSchedule.getInterchangeTimestamp().isBefore(canonicalSchedule.getInterchangeTimestamp())) {
+                    existingSchedule.addError(REPLACE_DUPLICATE_CRN);
+                    uniqueCanonicalSchedule.put(key, canonicalSchedule);
+                } else if (existingSchedule.getInterchangeTimestamp().isEqual(canonicalSchedule.getInterchangeTimestamp())) {
+                    canonicalSchedule.addError(IGNORE_DUPLICATE_CRN);
+                } else if (existingSchedule.getInterchangeTimestamp().isAfter(canonicalSchedule.getInterchangeTimestamp())) {
+                    canonicalSchedule.addError(REPLACE_DUPLICATE_CRN);
+                }
+            } else {
+                uniqueCanonicalSchedule.put(key, canonicalSchedule);
+            }
+        }
+    }
+
+    private List<CanonicalSchedule> removeCanonicalSchedulesWithErrors(String processDate, List<CanonicalSchedule> canonicalSchedules) {
+        return canonicalSchedules.stream()
+                .filter(canonicalSchedule -> {
+                    if (canonicalSchedule.getErrors().size() == 0) {
+                        return true;
+                    }
+                    try {
+                        informationLogger.appendToReport(InboundReport.createReport(processDate, canonicalSchedule));
+                    } catch (IOException e) {
+                        log.error("Could not write to log file", e);
+                    }
+                    return false;
+                })
+                .collect(Collectors.toList());
+    }
 
 }
 
