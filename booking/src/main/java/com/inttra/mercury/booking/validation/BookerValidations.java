@@ -64,7 +64,7 @@ public class BookerValidations {
             List<Booking> bookings = bookingLocator.findActiveBookingsByCarrierIdAndCarrierReferenceNumber(context.getCarrier().getPartyId(),
                 carrierBookingNumberReference);
             if (bookings != null && !bookings.isEmpty()) {
-                errors.add(ValidationError.builder(messages, ERROR_200065).build());
+                errors.add(ValidationError.builder(messages, ERROR_200065).identifierValue(carrierBookingNumberReference).name(context.getCarrier().getPartyName()).build());
             }
         }
         return errors;
