@@ -44,7 +44,7 @@ public class Processor {
 
             try {
 
-                BlacklistService blacklistService = new BlacklistService();
+                BlacklistService blacklistService = new BlacklistService(logger);
 
                 // get email addresses from the message.
                 logger.log("get email address from the message." + System.lineSeparator());
