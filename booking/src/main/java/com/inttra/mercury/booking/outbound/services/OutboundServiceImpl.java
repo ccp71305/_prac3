@@ -397,6 +397,17 @@ public class OutboundServiceImpl implements OutboundService {
     }
 
     private List<Subscription> evaluateGroupedSubscriptions(Map<String, List<Subscription>> groupedSubscriptions, Map<String, String> conditionValueMap) {
+        List<Subscription> result = new ArrayList<>();
+        // get CompanyDefault grouped Subscription. This Subscription should be used, when all other grouped subscription failed.
+        // Key for company default = "{inttraCompanyId}_DEFAULT";
+        String inttraCompanyID = groupedSubscriptions.values().stream().flatMap(List::stream).map(subs -> subs.getInttraCompanyId().toString()).findFirst().orElse(null);
+        String key = String.format("%s_%s", inttraCompanyID, "DEFAULT");
+        List<Subscription> groupedDefaultSubscription = new ArrayList<>();
+        if(groupedSubscriptions.containsKey(key)){
+            groupedDefaultSubscription.addAll(groupedSubscriptions.get(key));
+            groupedSubscriptions.remove(key);
+        }
+
         for (List<Subscription> subscriptionsGroupedByGrpName: groupedSubscriptions.values()) {
 
             // Group Subscriptions by Priority. (All subscriptions belonging to same priority should be evaluated)
@@ -413,6 +424,12 @@ public class OutboundServiceImpl implements OutboundService {
             }
 
         }
+
+        // evaluate default subscription
+        if(!groupedDefaultSubscription.isEmpty()) {
+            return subscriptionConditionEvaluator.evaluateSubscriptionConditions(groupedDefaultSubscription , conditionValueMap, this::successPredicate);
+        }
+
         return Collections.emptyList();
     }
     
