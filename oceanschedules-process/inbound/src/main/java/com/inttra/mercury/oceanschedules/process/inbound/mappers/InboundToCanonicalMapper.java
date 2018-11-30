@@ -249,7 +249,7 @@ public abstract class InboundToCanonicalMapper {
         };
     }
 
-    protected BiConsumer<String, CanonicalSchedule>mapAlternateVoyageNumber( ) {
+    protected BiConsumer<String, CanonicalSchedule> mapAlternateVoyageNumber( ) {
         return (alternateVoyageNumber, canonicalSchedule) -> {
             canonicalSchedule.setAlternateVoyageNumber(alternateVoyageNumber);
         };
