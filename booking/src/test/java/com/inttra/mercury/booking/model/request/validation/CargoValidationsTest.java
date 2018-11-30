@@ -173,6 +173,8 @@ public class CargoValidationsTest {
     	List<ValidationError> errors0 = ValidationSupport.mustBeJsr303Valid(dangerous0, context);
     	Assert.assertEquals(errors0.size(), 1);
     	Assert.assertEquals(errors0.get(0).getCode(), DangerousGoods.ERROR_996002);
+    	errors0.get(0).calcMessage(dangerous0, context);
+    	Assert.assertEquals(errors0.get(0).getMessage(), "UN Number must be a 4-digit positive whole number.");
 	}
 	
 	@Test

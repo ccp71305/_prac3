@@ -345,4 +345,11 @@ public class CargoValidations {
 		}
     }
 
+    public static final class Error996002MessageGenerator implements MessageGenerator<Object> {
+		@Override
+		public String generateMessage(Object contract, ValidationContext context,
+				ConstraintViolation<?> constraintViolation) {
+			return messages.getString(DangerousGoods.ERROR_996002, context.getLocale() != null ? context.getLocale() : Locale.getDefault());
+		}
+    }
 }
