@@ -1,0 +1,167 @@
+package com.inttra.mercury.booking.networkservices.referencedata;
+
+import com.inttra.mercury.booking.TestSupport;
+import com.inttra.mercury.booking.config.LocalCacheModule;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageTypeCodeType;
+import com.inttra.mercury.booking.networkservices.ServiceCache;
+import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
+import com.inttra.mercury.booking.networkservices.referencedata.model.PackageType;
+import com.inttra.mercury.util.CollectionSupport;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.mockito.Mockito;
+import org.testng.Assert;
+import org.testng.annotations.Test;
+
+@SuppressWarnings("unchecked")
+public class ReferenceDataServiceCacheImplTest {
+
+	@Test
+	public void testGetPackageType() {
+		
+		PackageType packageType = PackageType.builder().edifactCode(TestSupport.genRandomString("")).build();
+		
+		ReferenceDataServiceImpl service = Mockito.mock(ReferenceDataServiceImpl.class);
+		Mockito.when(service.getPackageType(Mockito.eq(PackageTypeCodeType.EDI), Mockito.eq(packageType.getEdifactCode()))).thenReturn(Optional.of(packageType));
+		
+		ServiceCache<ContainerTypeCategoryCacheKey, List<ContainerType>> containerTypeByCategoryCache = Mockito.mock(ServiceCache.class);
+		ServiceCache<String, ContainerType> containerTypeCache = Mockito.mock(ServiceCache.class);
+
+		ServiceCache<PackageTypeCacheKey, PackageType> packageTypeCache = new LocalCacheModule().providePackageTypeCache(service);
+		
+		ReferenceDataServiceCacheImpl cachingService = new ReferenceDataServiceCacheImpl(containerTypeCache, containerTypeByCategoryCache, packageTypeCache);
+		
+		for (int i = 0, len = 2; i < len; i++) {
+			Optional<PackageType> packageType1 = cachingService.getPackageType(PackageTypeCodeType.EDI, packageType.getEdifactCode());
+			Assert.assertNotNull(packageType1);
+			Assert.assertTrue(packageType1.isPresent());
+			Assert.assertEquals(packageType1.get(), packageType);
+		}
+		
+		// 2 calls made, one served from cache, only one from network
+		Mockito.verify(service).getPackageType(Mockito.eq(PackageTypeCodeType.EDI), Mockito.eq(packageType.getEdifactCode()));
+		Mockito.verifyNoMoreInteractions(service, containerTypeByCategoryCache, containerTypeCache);
+
+	}
+	
+	@Test
+	public void testGetContainerGroupType() {
+
+		ContainerType containerType = ContainerType.builder().typeCode(TestSupport.genRandomString("")).typeCategory(ContainerType.TYPE_CATEGORY_REEFER).build();
+
+		ReferenceDataServiceImpl service = Mockito.mock(ReferenceDataServiceImpl.class);
+		Mockito.when(service.getContainerGroupType(Mockito.eq(containerType.getTypeCode()))).thenReturn(Optional.of(containerType));
+
+		ServiceCache<PackageTypeCacheKey, PackageType> packageTypeCache = Mockito.mock(ServiceCache.class);
+		ServiceCache<ContainerTypeCategoryCacheKey, List<ContainerType>> containerTypeByCategoryCache = Mockito.mock(ServiceCache.class);
+
+		ServiceCache<String, ContainerType> containerTypeCache = new LocalCacheModule().provideContainerTypeCache(service);
+		
+		ReferenceDataServiceCacheImpl cachingService = new ReferenceDataServiceCacheImpl(containerTypeCache, containerTypeByCategoryCache, packageTypeCache);
+		
+		for (int i = 0, len = 2; i < len; i++) {
+			Optional<ContainerType> containerType1 = cachingService.getContainerGroupType(containerType.getTypeCode());
+			Assert.assertNotNull(containerType1);
+			Assert.assertTrue(containerType1.isPresent());
+			Assert.assertEquals(containerType1.get(), containerType);
+		}
+		
+		// 2 calls made, one served from cache, only one from network
+		Mockito.verify(service).getContainerGroupType(Mockito.eq(containerType.getTypeCode()));
+		Mockito.verifyNoMoreInteractions(service, containerTypeByCategoryCache, packageTypeCache);
+		
+	}
+	
+	@Test
+    public void testGetContainersByTypeCategory() {
+    	
+    		ContainerType reefer = ContainerType.builder().typeCode(TestSupport.genRandomString("")).typeCategory(ContainerType.TYPE_CATEGORY_REEFER).build();
+    		ContainerType hybrid = ContainerType.builder().typeCode(TestSupport.genRandomString("")).typeCategory(ContainerType.TYPE_CATEGORY_HYBRID).build();
+    	
+    		ReferenceDataServiceImpl service = Mockito.mock(ReferenceDataServiceImpl.class);
+    		Mockito.when(service.getContainersByTypeCategory(Mockito.eq(CollectionSupport.set(ContainerType.TYPE_CATEGORY_REEFER)))).thenReturn(CollectionSupport.list(reefer));
+    		Mockito.when(service.getContainersByTypeCategory(Mockito.eq(CollectionSupport.set(ContainerType.TYPE_CATEGORY_HYBRID)))).thenReturn(CollectionSupport.list(hybrid));
+
+    		ServiceCache<String, ContainerType> containerTypeCache = Mockito.mock(ServiceCache.class);
+    		ServiceCache<PackageTypeCacheKey, PackageType> packageTypeCache = Mockito.mock(ServiceCache.class);
+    		
+    		ServiceCache<ContainerTypeCategoryCacheKey, List<ContainerType>> containerTypeByCategoryCache = new LocalCacheModule().provideContainerTypeByCategoryCache(service);
+
+    		ReferenceDataServiceCacheImpl cachingService = new ReferenceDataServiceCacheImpl(containerTypeCache, containerTypeByCategoryCache, packageTypeCache);
+    		
+    		for (int i = 0, len = 2; i < len; i++) {
+        		List<ContainerType> reefer1 = cachingService.getContainersByTypeCategory(CollectionSupport.set(ContainerType.TYPE_CATEGORY_REEFER));
+        		Assert.assertNotNull(reefer1);
+        		Assert.assertFalse(reefer1.isEmpty());
+        		Assert.assertTrue(reefer1.contains(reefer));
+        		
+    			List<ContainerType> hybrid1 = cachingService.getContainersByTypeCategory(CollectionSupport.set(ContainerType.TYPE_CATEGORY_HYBRID));
+    			Assert.assertNotNull(hybrid1);
+    			Assert.assertFalse(hybrid1.isEmpty());
+    			Assert.assertTrue(hybrid1.contains(hybrid));
+    		}
+    		
+    		// 2 calls made, one served from cache, only one from network
+    		Mockito.verify(service).getContainersByTypeCategory(Mockito.eq(CollectionSupport.set(ContainerType.TYPE_CATEGORY_REEFER)));
+    		Mockito.verify(service).getContainersByTypeCategory(Mockito.eq(CollectionSupport.set(ContainerType.TYPE_CATEGORY_HYBRID)));
+    		Mockito.verifyNoMoreInteractions(service, containerTypeCache, packageTypeCache);
+    }
+    
+    @Test
+    public void testGetPackageTypeNullPackageTypeCode() {
+
+		ServiceCache<String, ContainerType> containerTypeCache = Mockito.mock(ServiceCache.class);
+		ServiceCache<PackageTypeCacheKey, PackageType> packageTypeCache = Mockito.mock(ServiceCache.class);
+		ServiceCache<ContainerTypeCategoryCacheKey, List<ContainerType>> containerTypeByCategoryCache = Mockito.mock(ServiceCache.class);
+
+    		ReferenceDataServiceCacheImpl cachingService = new ReferenceDataServiceCacheImpl(containerTypeCache, containerTypeByCategoryCache, packageTypeCache);
+
+    		Optional<PackageType> packageType0 = cachingService.getPackageType(PackageTypeCodeType.EDI, null);
+
+    		Assert.assertNotNull(packageType0);
+    		Assert.assertFalse(packageType0.isPresent());
+    		
+    		Mockito.verifyNoMoreInteractions(containerTypeCache, packageTypeCache, containerTypeByCategoryCache);
+    		
+    }
+
+    @Test
+    public void testGetContainerGroupTypeNullTypeCode() {
+
+		ServiceCache<String, ContainerType> containerTypeCache = Mockito.mock(ServiceCache.class);
+		ServiceCache<PackageTypeCacheKey, PackageType> packageTypeCache = Mockito.mock(ServiceCache.class);
+		ServiceCache<ContainerTypeCategoryCacheKey, List<ContainerType>> containerTypeByCategoryCache = Mockito.mock(ServiceCache.class);
+
+    		ReferenceDataServiceCacheImpl cachingService = new ReferenceDataServiceCacheImpl(containerTypeCache, containerTypeByCategoryCache, packageTypeCache);
+
+    		Optional<ContainerType> containerType0 = cachingService.getContainerGroupType(null);
+
+    		Assert.assertNotNull(containerType0);
+    		Assert.assertFalse(containerType0.isPresent());
+    		
+    		Mockito.verifyNoMoreInteractions(containerTypeCache, packageTypeCache, containerTypeByCategoryCache);
+
+    }
+    
+    @Test
+    public void testGetContainersByTypeCategoryNullTypeCategory() {
+
+		ServiceCache<String, ContainerType> containerTypeCache = Mockito.mock(ServiceCache.class);
+		ServiceCache<PackageTypeCacheKey, PackageType> packageTypeCache = Mockito.mock(ServiceCache.class);
+		ServiceCache<ContainerTypeCategoryCacheKey, List<ContainerType>> containerTypeByCategoryCache = Mockito.mock(ServiceCache.class);
+
+    		ReferenceDataServiceCacheImpl cachingService = new ReferenceDataServiceCacheImpl(containerTypeCache, containerTypeByCategoryCache, packageTypeCache);
+    		
+    		List<ContainerType> containerTypes = cachingService.getContainersByTypeCategory(null);
+    		
+    		Assert.assertNotNull(containerTypes);
+    		Assert.assertTrue(containerTypes.isEmpty());
+    		
+    		Mockito.verifyNoMoreInteractions(containerTypeCache, packageTypeCache, containerTypeByCategoryCache);
+
+    		Mockito.verifyNoMoreInteractions(containerTypeCache, packageTypeCache, containerTypeByCategoryCache);
+
+    }
+}

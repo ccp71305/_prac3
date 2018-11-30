@@ -326,8 +326,10 @@ public abstract class FlowStep<E extends Contract> {
 		List<ExpectedEdiOutput> expectedEdiOutputs = config.getExpectedEdiOutputs();
 		if (expectedEdiOutputs != null) {
 			for (ExpectedEdiOutput expectedOutput : expectedEdiOutputs) {
-				String actualText = ediOutputs.get(new Action(ActionType.EDI, expectedOutput.getRefId())).trim();
-				Assert.assertNotNull(actualText);
+				String actualText = ediOutputs.get(new Action(ActionType.EDI, expectedOutput.getRefId()));
+				Assert.assertNotNull(actualText, String.format("No EDI output generated for message: %s", JsonSupport.toJson(message)));
+				actualText = actualText.trim();
+				Assert.assertTrue(actualText.length() > 0, String.format("Empty EDI output generated for message: %s", JsonSupport.toJson(message)));
 				Template template = handlebars.compileInline(TestSupport.getResourceAsString(String.format("flow/%s/%s", test.getName(), expectedOutput.getResource())));
 				Map<String, Object> vars = getTemplateContext();
 				String expectedText = template.apply(vars).trim();

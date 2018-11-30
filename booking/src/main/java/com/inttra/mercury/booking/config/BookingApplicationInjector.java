@@ -24,19 +24,13 @@ import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.geography.GeographyServiceCacheImpl;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceCacheImpl;
+import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
+import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataServiceCacheImpl;
 import com.inttra.mercury.booking.outbound.custom.CustomizationConfig;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.email.module.EmailSenderConfig;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Queue;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.SynchronousQueue;
-import java.util.concurrent.ThreadPoolExecutor;
-
 import io.dropwizard.setup.Environment;
-import io.dropwizard.util.Duration;
 
 public class BookingApplicationInjector extends AbstractModule {
 
@@ -106,6 +100,7 @@ public class BookingApplicationInjector extends AbstractModule {
 
         bind(GeographyService.class).to(GeographyServiceCacheImpl.class);
         bind(NetworkParticipantService.class).to(NetworkParticipantServiceCacheImpl.class);
+        bind(ReferenceDataService.class).to(ReferenceDataServiceCacheImpl.class);
     }
 
 }

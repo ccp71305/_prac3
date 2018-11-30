@@ -14,12 +14,20 @@ import com.inttra.mercury.booking.networkservices.geography.GeographyServiceImpl
 import com.inttra.mercury.booking.networkservices.geography.model.Country;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
-import lombok.NoArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import com.inttra.mercury.booking.networkservices.referencedata.ContainerTypeCategoryCacheKey;
+import com.inttra.mercury.booking.networkservices.referencedata.PackageTypeCacheKey;
+import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataServiceImpl;
+import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
+import com.inttra.mercury.booking.networkservices.referencedata.model.PackageType;
 
-import javax.inject.Named;
+import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
+
+import javax.inject.Named;
+
+import lombok.NoArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @NoArgsConstructor
@@ -28,6 +36,9 @@ public class LocalCacheModule extends AbstractModule {
     public static final String COUNTRY_CACHE = "COUNTRY_CACHE";
     public static final String GEOGRAPHY_CACHE = "GEOGRAPHY_CACHE";
     public static final String PARTICIPANT_CACHE = "PARTICIPANT_CACHE";
+    public static final String CONTAINER_TYPE_CACHE = "CONTAINER_TYPE_CACHE";
+    public static final String CONTAINER_TYPE_BY_CATEGORY_CACHE = "CONTAINER_TYPE_BY_CATEGORY_CACHE";
+    public static final String PACKAGE_TYPE_CACHE = "PACKAGE_TYPE_CACHE";
     private final int EXPIRE_DURATION = 5;
 
     @Provides
@@ -102,7 +113,68 @@ public class LocalCacheModule extends AbstractModule {
                 .build(cacheLoader),
             PARTICIPANT_CACHE);
     }
+    
+    @Provides
+    @Named(PACKAGE_TYPE_CACHE)
+    @Singleton
+    public ServiceCache<PackageTypeCacheKey, PackageType> providePackageTypeCache(ReferenceDataServiceImpl referenceDataService) {
+    		CacheLoader<PackageTypeCacheKey, Optional<PackageType>> cacheLoader = new CacheLoader<PackageTypeCacheKey, Optional<PackageType>>() {
+    			@Override
+    			public Optional<PackageType> load(final PackageTypeCacheKey key) throws Exception {
+    				log.info("Loading {} with key {}", PACKAGE_TYPE_CACHE, key);
+    				return referenceDataService.getPackageType(key.getPackageTypeCodeType(), key.getPackageTypeCodeValue());
+    			}
+    		};
 
+    		return new ServiceCache<>(
+    				CacheBuilder.newBuilder()
+    				.expireAfterWrite(EXPIRE_DURATION, TimeUnit.MINUTES)
+    				.recordStats()
+    				.build(cacheLoader),
+    				PACKAGE_TYPE_CACHE);
+    	}
+    
+    @Provides
+    @Named(CONTAINER_TYPE_CACHE)
+    @Singleton
+    public ServiceCache<String, ContainerType> provideContainerTypeCache(ReferenceDataServiceImpl referenceDataService) {
+		CacheLoader<String, Optional<ContainerType>> cacheLoader = new CacheLoader<String, Optional<ContainerType>>() {
+			@Override
+			public Optional<ContainerType> load(final String key) throws Exception {
+				log.info("Loading {} with key {}", CONTAINER_TYPE_CACHE, key);
+				return referenceDataService.getContainerGroupType(key);
+			}
+		};
+
+		return new ServiceCache<>(
+				CacheBuilder.newBuilder()
+				.expireAfterWrite(EXPIRE_DURATION, TimeUnit.MINUTES)
+				.recordStats()
+				.build(cacheLoader),
+				CONTAINER_TYPE_CACHE);
+    }
+
+    @Provides
+    @Named(CONTAINER_TYPE_BY_CATEGORY_CACHE)
+    @Singleton
+    public ServiceCache<ContainerTypeCategoryCacheKey, List<ContainerType>> provideContainerTypeByCategoryCache(ReferenceDataServiceImpl referenceDataService) {
+		CacheLoader<ContainerTypeCategoryCacheKey, Optional<List<ContainerType>>> cacheLoader = new CacheLoader<ContainerTypeCategoryCacheKey, Optional<List<ContainerType>>>() {
+			@Override
+			public Optional<List<ContainerType>> load(final ContainerTypeCategoryCacheKey key) throws Exception {
+				log.info("Loading {} with key {}", CONTAINER_TYPE_BY_CATEGORY_CACHE, key);
+				List<ContainerType> value = referenceDataService.getContainersByTypeCategory(key.getTypeCategories());
+				return value == null || value.isEmpty() ? Optional.empty() : Optional.of(value);
+			}
+		};
+
+		return new ServiceCache<>(
+				CacheBuilder.newBuilder()
+				.expireAfterWrite(EXPIRE_DURATION, TimeUnit.MINUTES)
+				.recordStats()
+				.build(cacheLoader),
+				CONTAINER_TYPE_BY_CATEGORY_CACHE);
+    }
+    
     @Override
     protected void configure() {
 
