@@ -15,16 +15,16 @@ VALUES ('publishCFast','ContainerAllocationManagement','Container Forecasting an
 INSERT INTO `Format` (`Id`,`code`,`format`,`directionCode`,`envelopeCode`,`contextCode`,`description`,`inttraVersion`,
 `envelopeVersion`,`grouped`,`active`,
 `createdDate`,`createdBy`,`lastModifiedDate`,`lastModifiedBy`, `archiveFormatType`) values 
-(131,'CFast_Forecast','CFast_Forecast','inbound',
-'CSV','publishCFast','CFast Forecast','1','1',0,1,
-'2018-11-30 12:00:00','Admin','2018-11-30 12:00:00','Admin', 'CFast_Forecast');
+(132,'CFast_Supply','CFast_Supply','inbound',
+'CSV','publishCFast','CFast Supply','1','1',0,1,
+'2018-11-30 12:00:00','Admin','2018-11-30 12:00:00','Admin', 'CFast_Supply');
 
 INSERT INTO `Format` (`Id`,`code`,`format`,`directionCode`,`envelopeCode`,`contextCode`,`description`,`inttraVersion`,
 `envelopeVersion`,`grouped`,`active`,
 `createdDate`,`createdBy`,`lastModifiedDate`,`lastModifiedBy`, `archiveFormatType`) values 
-(132,'CFast_Supply','CFast_Supply','inbound',
-'CSV','publishCFast','CFast Supply','1','1',0,1,
-'2018-11-30 12:00:00','Admin','2018-11-30 12:00:00','Admin', 'CFast_Supply');
+(133,'CFast_Forecast','CFast_Forecast','inbound',
+'CSV','publishCFast','CFast Forecast','1','1',0,1,
+'2018-11-30 12:00:00','Admin','2018-11-30 12:00:00','Admin', 'CFast_Forecast');
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
 /*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
