@@ -384,6 +384,12 @@ public class OutboundServiceTest {
             .inttraCompanyId(Integer.valueOf(bookerID))
             .priority(1).build();
 
+        Subscription subscriptionAA = Subscription.builder().conditions(Arrays.asList(getContextCondition("requestBooking")))
+            .actions(Arrays.asList(getEmailAction("testAA@inttra.com")))
+            .activeFlag(true).conditionOperator(ConditionOperator.AND).groupName("GROUP_1")
+            .inttraCompanyId(Integer.valueOf(bookerID))
+            .priority(1).build();
+
         Subscription subscriptionB = Subscription.builder().conditions(Arrays.asList(getContextCondition("requestBooking")))
             .actions(Arrays.asList(getEmailAction("testB@inttra.com")))
             .activeFlag(true).conditionOperator(ConditionOperator.AND).groupName("GROUP_1")
@@ -430,15 +436,16 @@ public class OutboundServiceTest {
                 integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
                 subscriptionConditionEvaluator, mock(CustomizationHandler.class), bookingDetailDao, Executors.newSingleThreadExecutor());
 
-        List<Action> actionsPerformed = outboundService.processSubscriptions(Arrays.asList(subscriptionC, subscriptionB, subscriptionA),
+        List<Action> actionsPerformed = outboundService.processSubscriptions(Arrays.asList(subscriptionC, subscriptionB, subscriptionA, subscriptionAA),
             booking, metaData, event, detail0, bookingRequestContract, channel, enrichedAttributes);
 
-        verify(subscriptionConditionEvaluator,times(1)).evaluateSubscriptionConditions(Mockito.anyList(), Mockito.any(Map.class), Mockito.any());
-        verify(subscriptionConditionEvaluator,times(2)).evaluateSubscriptionCondition(Mockito.any(Subscription.class), Mockito.any(Map.class), Mockito.any());
+        verify(subscriptionConditionEvaluator,times(2)).evaluateSubscriptionConditions(Mockito.anyList(), Mockito.any(Map.class), Mockito.any());
+        verify(subscriptionConditionEvaluator,times(3)).evaluateSubscriptionCondition(Mockito.any(Subscription.class), Mockito.any(Map.class), Mockito.any());
         Assert.assertNotNull(actionsPerformed);
-        Assert.assertEquals(2, actionsPerformed.size());
+        Assert.assertEquals(3, actionsPerformed.size());
         List<String> emailAddresses = actionsPerformed.stream().map(Action::getRefId).collect(Collectors.toList());
         Assert.assertTrue(emailAddresses.contains("testA@inttra.com"));
+        Assert.assertTrue(emailAddresses.contains("testAA@inttra.com"));
         Assert.assertTrue(emailAddresses.contains("testC@inttra.com"));
     }
 
