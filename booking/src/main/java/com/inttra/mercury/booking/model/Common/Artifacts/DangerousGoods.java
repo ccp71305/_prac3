@@ -7,9 +7,11 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SplitGoodsDetails
 import com.inttra.mercury.booking.model.INTTRACommon.Types.DangerType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.HazMatSubstanceType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.MarinePollutantType;
+import com.inttra.mercury.booking.model.request.validation.CargoValidations;
 
 import java.util.List;
 
+import javax.validation.Payload;
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Pattern;
@@ -45,7 +47,7 @@ public class DangerousGoods {
     public static final String ERROR_996002 = "996002";
 
     @Size(max = 7, message = ERROR_999990)
-    @NotNull(message = ERROR_996001)
+    @NotNull(message = ERROR_996001, payload = CargoValidations.Error996001MessageGenerator.class)
     private String code;
 
     @Size(max = 7, message = ERROR_999990)

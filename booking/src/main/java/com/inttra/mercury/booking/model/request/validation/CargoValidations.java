@@ -3,6 +3,7 @@ package com.inttra.mercury.booking.model.request.validation;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.Common.Artifacts.AcidConcentration;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
@@ -14,6 +15,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.booking.networkservices.referencedata.model.PackageType;
 import com.inttra.mercury.booking.util.MessageSupport;
+import com.inttra.mercury.booking.validation.MessageGenerator;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.booking.validation.ValidationHelper;
@@ -21,7 +23,10 @@ import com.inttra.mercury.util.CollectionSupport;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
+
+import javax.validation.ConstraintViolation;
 
 import org.apache.commons.lang3.StringUtils;
 
@@ -331,4 +336,13 @@ public class CargoValidations {
         }
         return error;
     }
+    
+    public static final class Error996001MessageGenerator implements MessageGenerator<Object> {
+		@Override
+		public String generateMessage(Object contract, ValidationContext context,
+				ConstraintViolation<?> constraintViolation) {
+			return messages.getString(DangerousGoods.ERROR_996001, context.getLocale() != null ? context.getLocale() : Locale.getDefault());
+		}
+    }
+
 }

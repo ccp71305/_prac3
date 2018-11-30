@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.model.request.validation;
 
+import com.google.inject.internal.Errors;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.AcidConcentration;
@@ -135,6 +136,8 @@ public class CargoValidationsTest {
     	List<ValidationError> errors0 = ValidationSupport.mustBeJsr303Valid(dangerous0, context);
     	Assert.assertEquals(errors0.size(), 1);
     	Assert.assertEquals(errors0.get(0).getCode(), DangerousGoods.ERROR_996001);
+    	errors0.get(0).calcMessage(dangerous0, context);
+    	Assert.assertEquals(errors0.get(0).getMessage(), "Primary IMO Class is required when hazmat details are provided for a cargo item.");
     }
     
 	@Test
@@ -244,7 +247,6 @@ public class CargoValidationsTest {
 		List<ValidationError> errors0 = cargoValidations.executeCargoValidations(request, context);
 		Assert.assertEquals(errors0.size(), 1);
     	Assert.assertEquals(errors0.get(0).getCode(), CargoValidations.ERROR_996006);
-
 	}
 	
 	@Test
