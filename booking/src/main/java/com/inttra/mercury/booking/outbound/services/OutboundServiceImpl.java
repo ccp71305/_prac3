@@ -47,7 +47,7 @@ import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.util.CollectionSupport;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
-import java.util.Comparator;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -352,23 +352,13 @@ public class OutboundServiceImpl implements OutboundService {
         resultSubscriptionList.addAll(evaluatedNonGroupedSubscriptionList);
 
         // fetch Grouped Subscriptions.
-        Map<String, List<Subscription>> subscriptionsGroupedBy = subscriptionList.stream().filter(subscription -> !Strings.isNullOrEmpty(subscription.getGroupName()))
+        Map<String, List<Subscription>> subscriptionsGroupedByGroupName = subscriptionList.stream().filter(subscription -> !Strings.isNullOrEmpty(subscription.getGroupName()))
             .collect(groupingBy(Subscription::getGroupName));
 
-        for (List<Subscription> groupedSubscriptions: subscriptionsGroupedBy.values()) {
-
-            // Get Priority Queue with Comparator as PriorityNumber
-            PriorityQueue<Subscription> subscriptionPriorityQueue = new PriorityQueue<>(Comparator.comparing(Subscription::getPriority));
-            subscriptionPriorityQueue.addAll(groupedSubscriptions);
-            while (!subscriptionPriorityQueue.isEmpty()) {
-                Subscription sortedSubscription = subscriptionPriorityQueue.remove();
-                if(subscriptionConditionEvaluator.evaluateSubscriptionCondition(sortedSubscription, conditionValueMap, this::successPredicate)) {
-                    resultSubscriptionList.add(sortedSubscription);
-                    break;
-                }
-            }
-        }
-
+        // evaluated grouped subscriptions.
+        List<Subscription> evaluatedGroupedSubscriptionList = evaluateGroupedSubscriptions(subscriptionsGroupedByGroupName, conditionValueMap);
+        log.info("Subscriptions count after condition evaluation (Grouped ){} ", evaluatedGroupedSubscriptionList == null ? 0 : evaluatedGroupedSubscriptionList.size());
+        resultSubscriptionList.addAll(evaluatedGroupedSubscriptionList);
 
         List<Action> actionsPerformed = new ArrayList<Action>();
         
@@ -404,6 +394,43 @@ public class OutboundServiceImpl implements OutboundService {
         }
         
         return actionsPerformed;
+    }
+
+    private List<Subscription> evaluateGroupedSubscriptions(Map<String, List<Subscription>> groupedSubscriptions, Map<String, String> conditionValueMap) {
+        List<Subscription> result = new ArrayList<>();
+        // get CompanyDefault grouped Subscription. This Subscription should be used, when all other grouped subscription failed.
+        // Key for company default = "{inttraCompanyId}_DEFAULT";
+        String inttraCompanyID = groupedSubscriptions.values().stream().flatMap(List::stream).map(subs -> subs.getInttraCompanyId().toString()).findFirst().orElse(null);
+        String key = String.format("%s_%s", inttraCompanyID, "DEFAULT");
+        List<Subscription> groupedDefaultSubscription = new ArrayList<>();
+        if(groupedSubscriptions.containsKey(key)){
+            groupedDefaultSubscription.addAll(groupedSubscriptions.get(key));
+            groupedSubscriptions.remove(key);
+        }
+
+        for (List<Subscription> subscriptionsGroupedByGrpName: groupedSubscriptions.values()) {
+
+            // Group Subscriptions by Priority. (All subscriptions belonging to same priority should be evaluated)
+            Map<Integer, List<Subscription>> subscriptionsGroupedByPriority = subscriptionsGroupedByGrpName.stream().collect(groupingBy(Subscription::getPriority));
+
+            PriorityQueue<Map.Entry<Integer, List<Subscription>>> subscriptionsPriorityQueue = new PriorityQueue<>(Map.Entry.comparingByKey());
+            subscriptionsPriorityQueue.addAll(subscriptionsGroupedByPriority.entrySet());
+
+            while (!subscriptionsPriorityQueue.isEmpty()) {
+                List<Subscription> evaluatedSubscriptionList = subscriptionConditionEvaluator.evaluateSubscriptionConditions(subscriptionsPriorityQueue.remove().getValue() , conditionValueMap, this::successPredicate);
+                if(evaluatedSubscriptionList != null && !evaluatedSubscriptionList.isEmpty()) {
+                    return evaluatedSubscriptionList;
+                }
+            }
+
+        }
+
+        // evaluate default subscription
+        if(!groupedDefaultSubscription.isEmpty()) {
+            return subscriptionConditionEvaluator.evaluateSubscriptionConditions(groupedDefaultSubscription , conditionValueMap, this::successPredicate);
+        }
+
+        return Collections.emptyList();
     }
     
     void supplementOutboundContract(Contract copyOfContract, Booking booking) {

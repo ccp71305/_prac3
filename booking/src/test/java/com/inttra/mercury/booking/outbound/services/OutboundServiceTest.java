@@ -384,6 +384,18 @@ public class OutboundServiceTest {
             .inttraCompanyId(Integer.valueOf(bookerID))
             .priority(1).build();
 
+        Subscription subscription_DEFAULT = Subscription.builder().conditions(Arrays.asList(getContextCondition("requestBooking")))
+            .actions(Arrays.asList(getEmailAction("testDEFAULT@inttra.com")))
+            .activeFlag(true).conditionOperator(ConditionOperator.AND).groupName(String.format("%s_%s", bookerID, "DEFAULT"))
+            .inttraCompanyId(Integer.valueOf(bookerID))
+            .priority(1000).build();
+
+        Subscription subscriptionAA = Subscription.builder().conditions(Arrays.asList(getContextCondition("requestBooking")))
+            .actions(Arrays.asList(getEmailAction("testAA@inttra.com")))
+            .activeFlag(true).conditionOperator(ConditionOperator.AND).groupName("GROUP_1")
+            .inttraCompanyId(Integer.valueOf(bookerID))
+            .priority(1).build();
+
         Subscription subscriptionB = Subscription.builder().conditions(Arrays.asList(getContextCondition("requestBooking")))
             .actions(Arrays.asList(getEmailAction("testB@inttra.com")))
             .activeFlag(true).conditionOperator(ConditionOperator.AND).groupName("GROUP_1")
@@ -430,15 +442,93 @@ public class OutboundServiceTest {
                 integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
                 subscriptionConditionEvaluator, mock(CustomizationHandler.class), bookingDetailDao, Executors.newSingleThreadExecutor());
 
-        List<Action> actionsPerformed = outboundService.processSubscriptions(Arrays.asList(subscriptionC, subscriptionB, subscriptionA),
+        List<Action> actionsPerformed = outboundService.processSubscriptions(Arrays.asList(subscriptionC, subscriptionB, subscriptionA, subscriptionAA, subscription_DEFAULT),
             booking, metaData, event, detail0, bookingRequestContract, channel, enrichedAttributes);
 
-        verify(subscriptionConditionEvaluator,times(1)).evaluateSubscriptionConditions(Mockito.anyList(), Mockito.any(Map.class), Mockito.any());
-        verify(subscriptionConditionEvaluator,times(2)).evaluateSubscriptionCondition(Mockito.any(Subscription.class), Mockito.any(Map.class), Mockito.any());
+        verify(subscriptionConditionEvaluator,times(2)).evaluateSubscriptionConditions(Mockito.anyList(), Mockito.any(Map.class), Mockito.any());
+        verify(subscriptionConditionEvaluator,times(3)).evaluateSubscriptionCondition(Mockito.any(Subscription.class), Mockito.any(Map.class), Mockito.any());
+        Assert.assertNotNull(actionsPerformed);
+        Assert.assertEquals(3, actionsPerformed.size());
+        List<String> emailAddresses = actionsPerformed.stream().map(Action::getRefId).collect(Collectors.toList());
+        Assert.assertTrue(emailAddresses.contains("testA@inttra.com"));
+        Assert.assertTrue(emailAddresses.contains("testAA@inttra.com"));
+        Assert.assertTrue(emailAddresses.contains("testC@inttra.com"));
+    }
+
+    @Test
+    public void testEmailSubscriptionForGroupingAndPriorityWithDefault() {
+
+        Subscription subscriptionA = Subscription.builder().conditions(Arrays.asList(getContextCondition("confirmBooking")))
+            .actions(Arrays.asList(getEmailAction("testA@inttra.com")))
+            .activeFlag(true).conditionOperator(ConditionOperator.AND).groupName("GROUP_1")
+            .inttraCompanyId(Integer.valueOf(bookerID))
+            .priority(1).build();
+
+        Subscription subscriptionAA = Subscription.builder().conditions(Arrays.asList(getContextCondition("confirmBooking")))
+            .actions(Arrays.asList(getEmailAction("testAA@inttra.com")))
+            .activeFlag(true).conditionOperator(ConditionOperator.AND).groupName("GROUP_1")
+            .inttraCompanyId(Integer.valueOf(bookerID))
+            .priority(1).build();
+
+        Subscription subscriptionB = Subscription.builder().conditions(Arrays.asList(getContextCondition("confirmBooking")))
+            .actions(Arrays.asList(getEmailAction("testB@inttra.com")))
+            .activeFlag(true).conditionOperator(ConditionOperator.AND).groupName("GROUP_2")
+            .inttraCompanyId(Integer.valueOf(bookerID))
+            .priority(2).build();
+
+        Subscription subscription_DEFAULT = Subscription.builder().conditions(Arrays.asList(getContextCondition("requestBooking")))
+            .actions(Arrays.asList(getEmailAction("testDEFAULT@inttra.com")))
+            .activeFlag(true).conditionOperator(ConditionOperator.AND).groupName(String.format("%s_%s", bookerID, "DEFAULT"))
+            .inttraCompanyId(Integer.valueOf(bookerID))
+            .priority(1000).build();
+
+        Subscription subscriptionC = Subscription.builder().conditions(Arrays.asList(getContextCondition("requestBooking")))
+            .actions(Arrays.asList(getEmailAction("testC@inttra.com")))
+            .activeFlag(true).conditionOperator(ConditionOperator.AND)
+            .inttraCompanyId(Integer.valueOf(bookerID))
+            .build();
+
+        String inttraReferenceNumber = TestSupport.genRandomString("INTTRA_REF_");
+        BookingRequestContract request = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+        BookingDetail detail0 = new BookingDetail(bookerID, inttraReferenceNumber, request, new java.util.Date());
+        detail0.setState(BookingState.REQUEST);
+        detail0.setEnrichedAttributes(enrichedAttributes);
+        detail0.setChannel(Channel.WEB);
+
+        Booking booking = new Booking(CollectionSupport.list(detail0));
+        MetaData metaData = Mockito.mock(MetaData.class);
+        Event event = Mockito.mock(Event.class);
+        EventLogger eventLogger = Mockito.mock(EventLogger.class);
+        Mockito.when(eventLogger.logStartRunEvent(Mockito.eq(metaData), Mockito.any())).thenReturn(event);
+
+        BookingDetailDao bookingDetailDao = Mockito.mock(BookingDetailDao.class);
+
+        subscriptionConditionEvaluator = Mockito.mock(SubscriptionConditionEvaluator.class);
+        HashMap<String, String> conditionValueMap = new HashMap<>();
+        conditionValueMap.put("CONDITION_CONTEXT_CODE","requestBooking");
+        when(subscriptionConditionEvaluator.getValuesForConditionEvaluation(Mockito.any(Booking.class))).thenReturn(conditionValueMap);
+        when(subscriptionConditionEvaluator.evaluateSubscriptionConditions(Mockito.any(), Mockito.any(Map.class), Mockito.any())).thenCallRealMethod();
+        when(subscriptionConditionEvaluator.evaluateSubscriptionCondition(Mockito.any(), Mockito.any(Map.class), Mockito.any())).thenCallRealMethod();
+        when(blacklistEmailService.validate(Mockito.any(Set.class))).thenAnswer(new Answer<List<String>>() {
+            @Override
+            public List<String> answer(InvocationOnMock invocation) throws Throwable {
+                Object[] args = invocation.getArguments();
+                return new ArrayList<String>((HashSet)args[0]);
+            }
+        });
+
+        OutboundServiceImpl outboundService =
+            new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
+                integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
+                subscriptionConditionEvaluator, mock(CustomizationHandler.class), bookingDetailDao, Executors.newSingleThreadExecutor());
+
+        List<Action> actionsPerformed = outboundService.processSubscriptions(Arrays.asList(subscriptionC, subscriptionB, subscriptionA, subscriptionAA, subscription_DEFAULT),
+            booking, metaData, event, detail0, bookingRequestContract, channel, enrichedAttributes);
+
         Assert.assertNotNull(actionsPerformed);
         Assert.assertEquals(2, actionsPerformed.size());
         List<String> emailAddresses = actionsPerformed.stream().map(Action::getRefId).collect(Collectors.toList());
-        Assert.assertTrue(emailAddresses.contains("testA@inttra.com"));
+        Assert.assertTrue(emailAddresses.contains("testDEFAULT@inttra.com"));
         Assert.assertTrue(emailAddresses.contains("testC@inttra.com"));
     }
 
