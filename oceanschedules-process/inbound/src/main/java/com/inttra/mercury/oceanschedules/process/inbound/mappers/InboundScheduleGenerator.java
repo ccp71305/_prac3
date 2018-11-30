@@ -89,11 +89,7 @@ public class InboundScheduleGenerator {
                     if (canonicalSchedule.getErrors().size() == 0) {
                         return true;
                     }
-                    try {
-                        informationLogger.appendToReport(InboundReport.createReport(processDate, canonicalSchedule));
-                    } catch (IOException e) {
-                        log.error("Could not write to log file", e);
-                    }
+                    InboundReport.writeReport(processDate, canonicalSchedule, informationLogger);
                     return false;
                 })
                 .collect(Collectors.toList());
