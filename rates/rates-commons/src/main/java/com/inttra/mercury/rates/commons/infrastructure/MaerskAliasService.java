@@ -12,4 +12,6 @@ public interface MaerskAliasService {
     Optional<String> getMoveType(String moveType);
 
     Optional<String> getRateBasis(String rateBasis);
+
+    Optional<String> getTradeCodeName(String tradeLaneCode);
 }

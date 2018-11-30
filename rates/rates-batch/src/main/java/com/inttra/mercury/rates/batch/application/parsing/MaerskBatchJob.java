@@ -14,6 +14,8 @@ import com.inttra.mercury.rates.batch.infrastructure.utils.ObjectCounter;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
 import com.inttra.mercury.rates.commons.domain.validation.Result;
 
+import java.util.Optional;
+
 @Singleton
 public class MaerskBatchJob implements BatchJob {
     private final FileStorage fileStorage;
@@ -31,6 +33,7 @@ public class MaerskBatchJob implements BatchJob {
     @Override
     public void start(FileStorageItem fileStorageItem, Spy spy) {
         spy.obtainDebugData("File download: " + fileStorageItem);
+
         String content = fileStorage.get(fileStorageItem.getBucket(), fileStorageItem.getPath());
 
         try (CsvReader csvReader = new CsvReaderFactory().createFrom(content)) {
@@ -38,6 +41,10 @@ public class MaerskBatchJob implements BatchJob {
 
             while (csvReader.hasNext()) {
                 UnresolvedRate unresolvedRate = csvReader.next();
+
+                Optional<String> optionalTradeCode = getTradeCodeFromFileName(fileStorageItem.getOriginalFileName());
+                optionalTradeCode.ifPresent(unresolvedRate.getKey()::setTradeCode);
+
                 objectCounter.register(unresolvedRate.getKey());
 
                 Result<CanonicalRate> canonicalRateOrError = unresolvedRateToCanonicalRateMapper.map(unresolvedRate);
@@ -53,6 +60,14 @@ public class MaerskBatchJob implements BatchJob {
             }
         } catch (Exception ex) {
             spy.obtainErrorData("Error during processing", ex);
+        }
+    }
+
+    private Optional<String> getTradeCodeFromFileName(String fileName) {
+        try {
+            return Optional.of(fileName.split("_")[2]);
+        } catch (Exception ex) {
+            return Optional.empty();
         }
     }
 }
