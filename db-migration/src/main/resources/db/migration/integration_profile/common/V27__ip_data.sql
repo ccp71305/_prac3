@@ -8,16 +8,16 @@
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
 
 UPDATE `Format` set format='IFTMBC', lastModifiedDate = '2018-11-30 12:00:00',
-lastModifiedBy='Admin' where id = 27 and contextCode='confirmBooking'
+lastModifiedBy='Admin' where id = 27 and contextCode='confirmBooking';
 
 UPDATE `Format` set format='IFTMBC', lastModifiedDate = '2018-11-30 12:00:00',
-lastModifiedBy='Admin' where id = 30 and contextCode='confirmBooking'
+lastModifiedBy='Admin' where id = 30 and contextCode='confirmBooking';
 
 UPDATE `Format` set format='IFTMBF', lastModifiedDate = '2018-11-30 12:00:00',
-lastModifiedBy='Admin' where id = 125 and contextCode='requestBooking'
+lastModifiedBy='Admin' where id = 125 and contextCode='requestBooking';
 
 UPDATE `Format` set format='IFTMBF', lastModifiedDate = '2018-11-30 12:00:00',
-lastModifiedBy='Admin' where id = 126 and contextCode='requestBooking'
+lastModifiedBy='Admin' where id = 126 and contextCode='requestBooking';
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
 /*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
