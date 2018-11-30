@@ -26,7 +26,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
-import java.util.function.BiConsumer;
 
 @Slf4j
 @Singleton
@@ -80,138 +79,126 @@ public class EdifactMapper extends InboundToCanonicalMapper {
         for (EdifactSchedule edifactSchedule : inboundSchedules) {
             CanonicalSchedule canonicalSchedule = new CanonicalSchedule();
             canonicalSchedule.setInterchangeId(interchangeId);
-            mapInterchangeTimestamp().accept(edifactSchedule.getInterchangeTimestamp(), canonicalSchedule);
-            mapActionType(edifactActionTypeMap).accept(edifactSchedule.getActionType(), canonicalSchedule);
-            mapConveyanceReferenceNumber().accept(edifactSchedule.getConveyanceReferenceNumber(), canonicalSchedule);
-            mapCarrier().accept(edifactSchedule.getScacCode(), canonicalSchedule);
+            mapInterchangeTimestamp(edifactSchedule.getInterchangeTimestamp(), canonicalSchedule);
+            mapActionType(edifactSchedule.getActionType(), canonicalSchedule, edifactActionTypeMap);
+            mapConveyanceReferenceNumber(edifactSchedule.getConveyanceReferenceNumber(), canonicalSchedule);
+            mapCarrier(edifactSchedule.getScacCode(), canonicalSchedule);
 
             if (!CanonicalActionType.CANCELLATION.getAttribute().equalsIgnoreCase(canonicalSchedule.getActionType())) {
-                mapEdifactDocumentTimestamp().accept(edifactSchedule.getDocumentDate(), canonicalSchedule);
-                mapVesselOwner().accept(edifactSchedule.getVesselOwner(), canonicalSchedule);
-                mapLloydsNumber().accept(edifactSchedule.getLloydsNumber(), canonicalSchedule);
-                mapVesselName().accept(edifactSchedule.getVesselName(), canonicalSchedule);
-                mapEdifactVoyageNumbers().accept(edifactSchedule.getVoyageNumbers(), canonicalSchedule);
-                mapEdifactServiceName().accept(edifactSchedule.getServiceName(), canonicalSchedule);
-                mapEdifactPorts().accept(edifactSchedule.getPorts(), canonicalSchedule);
-                checkCanonicalPorts().accept(canonicalSchedule);
+                mapEdifactDocumentTimestamp(edifactSchedule.getDocumentDate(), canonicalSchedule);
+                mapVesselOwner(edifactSchedule.getVesselOwner(), canonicalSchedule);
+                mapLloydsNumber(edifactSchedule.getLloydsNumber(), canonicalSchedule);
+                mapVesselName(edifactSchedule.getVesselName(), canonicalSchedule);
+                mapEdifactVoyageNumbers(edifactSchedule.getVoyageNumbers(), canonicalSchedule);
+                mapEdifactServiceName(edifactSchedule.getServiceName(), canonicalSchedule);
+                mapEdifactPorts(edifactSchedule.getPorts(), canonicalSchedule);
+                checkCanonicalPorts(canonicalSchedule);
             }
 
-            additionalValidations().accept(edifactSchedule, canonicalSchedule);
+            additionalValidations(edifactSchedule, canonicalSchedule);
             canonicalSchedules.add(canonicalSchedule);
         }
         return canonicalSchedules;
     }
 
-    private BiConsumer<EdifactDate, CanonicalSchedule> mapEdifactDocumentTimestamp() {
-        return (edifactDate, canonicalSchedule) -> {
-            if (edifactDate == null) {
-                log.warn(DOCUMENT_DATETIME_MISSING);
-            } else {
-                mapDocumentTimestamp().accept(edifactDate.getDateValue(), canonicalSchedule);
-            }
-        };
+    private void mapEdifactDocumentTimestamp(EdifactDate edifactDate, CanonicalSchedule canonicalSchedule) {
+        if (edifactDate == null) {
+            log.warn(DOCUMENT_DATETIME_MISSING);
+        } else {
+            mapDocumentTimestamp(edifactDate.getDateValue(), canonicalSchedule);
+        }
     }
 
-    private BiConsumer<List<EdifactVoyage>, CanonicalSchedule> mapEdifactVoyageNumbers() {
-        return (edifactVoyages, canonicalSchedule) -> {
-            int voyageCnt = 0;
-            int altVoyageCnt = 0;
-            for (EdifactVoyage edifactVoyage : edifactVoyages) {
-                if (edifactVoyage != null) {
-                    String voyageType = edifactVoyage.getVoyageType();
-                    if (EdifactVoyageType.VOYAGE_NUMBER_TYPE.getAttribute().equalsIgnoreCase(voyageType)) {
-                        voyageCnt++;
-                        mapVoyageNumber().accept(edifactVoyage.getVoyageValue(), canonicalSchedule);
-                    } else if (EdifactVoyageType.ALTERNATE_VOYAGE_NUMBER_TYPE.getAttribute().equalsIgnoreCase(voyageType)) {
-                        altVoyageCnt++;
-                        mapAlternateVoyageNumber().accept(edifactVoyage.getVoyageValue(), canonicalSchedule);
-                    } else {
-                        log.warn(String.format(INVALID_VOYAGE_REFERENCE_TYPE, voyageType));
-                    }
+    private void mapEdifactVoyageNumbers(List<EdifactVoyage> edifactVoyages, CanonicalSchedule canonicalSchedule) {
+        int voyageCnt = 0;
+        int altVoyageCnt = 0;
+        for (EdifactVoyage edifactVoyage : edifactVoyages) {
+            if (edifactVoyage != null) {
+                String voyageType = edifactVoyage.getVoyageType();
+                if (EdifactVoyageType.VOYAGE_NUMBER_TYPE.getAttribute().equalsIgnoreCase(voyageType)) {
+                    voyageCnt++;
+                    mapVoyageNumber(edifactVoyage.getVoyageValue(), canonicalSchedule);
+                } else if (EdifactVoyageType.ALTERNATE_VOYAGE_NUMBER_TYPE.getAttribute().equalsIgnoreCase(voyageType)) {
+                    altVoyageCnt++;
+                    mapAlternateVoyageNumber(edifactVoyage.getVoyageValue(), canonicalSchedule);
+                } else {
+                    log.warn(String.format(INVALID_VOYAGE_REFERENCE_TYPE, voyageType));
                 }
             }
-            if (voyageCnt > 1) {
-                canonicalSchedule.addError(MULTIPLE_VOYAGE_NUMBER_PROVIDED);
-            }
-            if (altVoyageCnt > 1) {
-                canonicalSchedule.addError(MULTIPLE_ALTERNATE_VOYAGE_NUMBER_PROVIDED);
-            }
-        };
+        }
+        if (voyageCnt > 1) {
+            canonicalSchedule.addError(MULTIPLE_VOYAGE_NUMBER_PROVIDED);
+        }
+        if (altVoyageCnt > 1) {
+            canonicalSchedule.addError(MULTIPLE_ALTERNATE_VOYAGE_NUMBER_PROVIDED);
+        }
     }
 
-    private BiConsumer<List<String>, CanonicalSchedule> mapEdifactServiceName() {
-        return (serviceNames, canonicalSchedule) -> {
-            int serviceNameCount = 0;
-            for (String serviceName : serviceNames) {
-                serviceNameCount++;
-                mapServiceName().accept(serviceName, canonicalSchedule);
-            }
-            if (serviceNameCount > 1) {
-                log.warn(MULTIPLE_SERVICE_NAMES_PROVIDED);
-            }
-        };
+    private void mapEdifactServiceName(List<String> serviceNames, CanonicalSchedule canonicalSchedule) {
+        int serviceNameCount = 0;
+        for (String serviceName : serviceNames) {
+            serviceNameCount++;
+            mapServiceName(serviceName, canonicalSchedule);
+        }
+        if (serviceNameCount > 1) {
+            log.warn(MULTIPLE_SERVICE_NAMES_PROVIDED);
+        }
     }
 
-    private BiConsumer<List<EdifactPort>, CanonicalSchedule> mapEdifactPorts() {
-        return (edifactPorts, canonicalSchedule) -> {
-            if (edifactPorts == null) {
-                canonicalSchedule.addError(PORTS_MISSING);
-                return;
+    private void mapEdifactPorts(List<EdifactPort> edifactPorts, CanonicalSchedule canonicalSchedule) {
+        if (edifactPorts == null) {
+            canonicalSchedule.addError(PORTS_MISSING);
+            return;
+        }
+        List<CanonicalPort> canonicalPorts = new ArrayList<>();
+        for(EdifactPort edifactPort: edifactPorts) {
+            if (edifactPort == null) {
+                canonicalSchedule.addError(PORT_MISSING);
+                continue;
+            } else if (edifactPort.getLocResponsibleAgencyCode() != null &&
+                    !EdifactQualifier.LOC_RESPONSIBLE_AGENCY_CODE.getAttribute().equalsIgnoreCase(edifactPort.getLocResponsibleAgencyCode())) {
+                canonicalSchedule.addError(INVALID_LOC_RESPONSIBLE_AGENCY_CODE);
+                continue;
             }
-            List<CanonicalPort> canonicalPorts = new ArrayList<>();
-            for(EdifactPort edifactPort: edifactPorts) {
-                if (edifactPort == null) {
-                    canonicalSchedule.addError(PORT_MISSING);
-                    continue;
-                } else if (edifactPort.getLocResponsibleAgencyCode() != null &&
-                        !EdifactQualifier.LOC_RESPONSIBLE_AGENCY_CODE.getAttribute().equalsIgnoreCase(edifactPort.getLocResponsibleAgencyCode())) {
-                    canonicalSchedule.addError(INVALID_LOC_RESPONSIBLE_AGENCY_CODE);
-                    continue;
-                }
-                CanonicalPort port = new CanonicalPort();
-                mapPortType(edifactPortTypeMap, canonicalSchedule).accept(edifactPort.getPortType(), port);
-                mapPortUnCode(canonicalSchedule).accept(edifactPort.getUnLocCode(), port);
-                mapEdifactPortDates(canonicalSchedule).accept(edifactPort.getDates(), port);
-                canonicalPorts.add(port);
-            }
-            canonicalSchedule.setPorts(canonicalPorts);
-        };
+            CanonicalPort port = new CanonicalPort();
+            mapPortType(edifactPort.getPortType(), port, edifactPortTypeMap, canonicalSchedule);
+            mapPortUnCode(edifactPort.getUnLocCode(), port, canonicalSchedule);
+            mapEdifactPortDates(edifactPort.getDates(), port, canonicalSchedule);
+            canonicalPorts.add(port);
+        }
+        canonicalSchedule.setPorts(canonicalPorts);
     }
 
-    private BiConsumer<List<EdifactDate>, CanonicalPort> mapEdifactPortDates(CanonicalSchedule canonicalSchedule) {
-        return (edifactPortDates, canonicalPort) -> {
-            if (edifactPortDates == null) {
-                canonicalSchedule.addError(String.format(PORT_DATES_MISSING, canonicalPort.getUnLocCode(), canonicalPort.getPortType()));
-                return;
+    private void  mapEdifactPortDates(List<EdifactDate> edifactPortDates, CanonicalPort canonicalPort, CanonicalSchedule canonicalSchedule) {
+        if (edifactPortDates == null) {
+            canonicalSchedule.addError(String.format(PORT_DATES_MISSING, canonicalPort.getUnLocCode(), canonicalPort.getPortType()));
+            return;
+        }
+        for(EdifactDate edifactPortDate: edifactPortDates) {
+            if (edifactPortDate == null) {
+                canonicalSchedule.addError(String.format(PORT_DATE_MISSING, canonicalPort.getUnLocCode(), canonicalPort.getPortType()));
+                continue;
+            } else if (!EdifactDateFormat.CCYYMMDD.getAttribute().equalsIgnoreCase(edifactPortDate.getDateFormatId()) &&
+                    !EdifactDateFormat.CCYYMMDDHHMM.getAttribute().equalsIgnoreCase(edifactPortDate.getDateFormatId())) {
+                canonicalSchedule.addError(String.format(INVALID_PORT_DATE_FORMAT_TYPE, edifactPortDate.getDateFormatId(), canonicalPort.getUnLocCode()));
+                continue;
             }
-            for(EdifactDate edifactPortDate: edifactPortDates) {
-                if (edifactPortDate == null) {
-                    canonicalSchedule.addError(String.format(PORT_DATE_MISSING, canonicalPort.getUnLocCode(), canonicalPort.getPortType()));
-                    continue;
-                } else if (!EdifactDateFormat.CCYYMMDD.getAttribute().equalsIgnoreCase(edifactPortDate.getDateFormatId()) &&
-                        !EdifactDateFormat.CCYYMMDDHHMM.getAttribute().equalsIgnoreCase(edifactPortDate.getDateFormatId())) {
-                    canonicalSchedule.addError(String.format(INVALID_PORT_DATE_FORMAT_TYPE, edifactPortDate.getDateFormatId(), canonicalPort.getUnLocCode()));
-                    continue;
-                }
-                mapPortDate(edifactPortDate.getDateType(), edifactPortDate.getDateValue(), edifactDateTypeMap, canonicalSchedule).accept(canonicalPort);
-            }
-        };
+            mapPortDate(canonicalPort, edifactPortDate.getDateType(), edifactPortDate.getDateValue(), edifactDateTypeMap, canonicalSchedule);
+        }
     }
 
-    private BiConsumer<EdifactSchedule, CanonicalSchedule> additionalValidations() {
-        return (edifactSchedule, canonicalSchedule) -> {
-            if ((edifactSchedule.getNadCodeQualifier() == null) ||
-                    (!EdifactQualifier.NAD_CODE_QUALIFIER.getAttribute().equalsIgnoreCase(edifactSchedule.getNadCodeQualifier()))) {
-                canonicalSchedule.addError(INVALID_NAD_CODE_QUALIFIER);
-            }
-            if ((edifactSchedule.getLloydsResponsibleAgencyCode() == null) ||
-                    (!EdifactQualifier.LLOYDS_RESPONSIBLE_AGENCY_CODE.getAttribute().equalsIgnoreCase(edifactSchedule.getLloydsResponsibleAgencyCode()))) {
-                canonicalSchedule.addError(INVALID_LLOYDS_RESPONSIBLE_AGENCY_CODE);
-            }
-            if ((edifactSchedule.getNadResponsibleAgencyCode() == null) ||
-                    (!EdifactQualifier.NAD_RESPONSIBLE_AGENCY_CODE.getAttribute().equalsIgnoreCase(edifactSchedule.getNadResponsibleAgencyCode()))) {
-                log.warn(INVALID_NAD_RESPONSIBLE_AGENCY_CODE);
-            }
-        };
+    private void additionalValidations(EdifactSchedule edifactSchedule, CanonicalSchedule canonicalSchedule) {
+        if ((edifactSchedule.getNadCodeQualifier() == null) ||
+                (!EdifactQualifier.NAD_CODE_QUALIFIER.getAttribute().equalsIgnoreCase(edifactSchedule.getNadCodeQualifier()))) {
+            canonicalSchedule.addError(INVALID_NAD_CODE_QUALIFIER);
+        }
+        if ((edifactSchedule.getLloydsResponsibleAgencyCode() == null) ||
+                (!EdifactQualifier.LLOYDS_RESPONSIBLE_AGENCY_CODE.getAttribute().equalsIgnoreCase(edifactSchedule.getLloydsResponsibleAgencyCode()))) {
+            canonicalSchedule.addError(INVALID_LLOYDS_RESPONSIBLE_AGENCY_CODE);
+        }
+        if ((edifactSchedule.getNadResponsibleAgencyCode() == null) ||
+                (!EdifactQualifier.NAD_RESPONSIBLE_AGENCY_CODE.getAttribute().equalsIgnoreCase(edifactSchedule.getNadResponsibleAgencyCode()))) {
+            log.warn(INVALID_NAD_RESPONSIBLE_AGENCY_CODE);
+        }
     }
 }
