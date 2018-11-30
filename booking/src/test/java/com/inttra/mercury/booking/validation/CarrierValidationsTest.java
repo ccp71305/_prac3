@@ -1,12 +1,18 @@
 package com.inttra.mercury.booking.validation;
 
 import com.inttra.mercury.booking.TestSupport;
+import com.inttra.mercury.booking.carrierrule.service.ConfigurationService;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.model.request.artifacts.BRReference;
+import com.inttra.mercury.booking.model.request.types.BRReferenceType;
+import java.util.Arrays;
+import java.util.Collections;
+import org.junit.Before;
 import org.junit.Test;
 import org.mockito.Mockito;
 import org.testng.Assert;
@@ -17,6 +23,19 @@ import java.util.List;
 import java.util.Map;
 
 public class CarrierValidationsTest {
+
+    private ConfigurationService configurationService;
+    private String carrierId;
+    private CarrierValidations carrierValidations;
+    private ValidationContext validationContext;
+
+    @Before
+    public void setUp(){
+        configurationService = Mockito.mock(ConfigurationService.class);
+        carrierId = TestSupport.genRandomString("CARRIER_");
+        carrierValidations = new CarrierValidations(configurationService);
+        validationContext = Mockito.mock(ValidationContext.class);
+    }
 
     @Test
     public void matchCarrierOnRecord() {
@@ -54,11 +73,44 @@ public class CarrierValidationsTest {
         Mockito.when(contract.getCarrier()).thenReturn(newCarrier1);
         Mockito.when(contract.getCarrier().getPartyName()).thenReturn(newCarrierName);
 
-        CarrierValidations carrierValidations = new CarrierValidations();
+        CarrierValidations carrierValidations = new CarrierValidations(configurationService);
         List<ValidationError> errors = carrierValidations.matchCarrierOnRecord(contract, validationContext);
 
         Assert.assertNotNull(errors);
         Assert.assertEquals(errors.size(), 1);
         Assert.assertEquals(errors.get(0).getCode(), CarrierValidations.ERROR_200118);
+    }
+
+    @Test
+    public void doesCarrierAllowSMBN() {
+        BookingRequestContract requestContract = Mockito.mock(BookingRequestContract.class);
+        BRReference reference = BRReference.builder().referenceType(BRReferenceType.BookingNumber).referenceValue(TestSupport.genRandomString("BK_NM_")).build();
+        List<String> carrierRulesList = new ArrayList<>();
+        carrierRulesList.add(TestSupport.genRandomString("CAR_RULE_"));
+        carrierRulesList.add(TestSupport.genRandomString("CAR_RULE_"));
+        TransactionParty carrier = TransactionParty.builder().partyINTTRACompanyId(carrierId).partyRole(PartyRole.Carrier.toString()).build();
+
+        Mockito.when(requestContract.calcTransactionReferences()).thenReturn(Collections.singletonList(reference));
+        Mockito.when(configurationService.listCarrierRules(carrierId)).thenReturn(carrierRulesList);
+        Mockito.when(validationContext.getCarrier()).thenReturn(carrier);
+
+        // When SMBN provided and Carrier does not allow SMBN
+        List<ValidationError> errors = carrierValidations.doesCarrierAllowSMBN(requestContract, validationContext);
+        Assert.assertNotNull(errors);
+        Assert.assertEquals(errors.size(), 1);
+        Assert.assertEquals(errors.get(0).getCode(), CarrierValidations.ERROR_200068);
+
+        // When SMBN provided and Carrier does allow SMBN
+        carrierRulesList.add(OptionalValidations.SMBN_RULENAME);
+        errors = carrierValidations.doesCarrierAllowSMBN(requestContract, validationContext);
+        Assert.assertNotNull(errors);
+        Assert.assertEquals(errors.size(), 0);
+
+        // When SMBN is not provided and Carrier does allow SMBN
+        Mockito.when(requestContract.calcTransactionReferences()).thenReturn(Collections.singletonList(reference));
+        errors = carrierValidations.doesCarrierAllowSMBN(requestContract, validationContext);
+        Assert.assertNotNull(errors);
+        Assert.assertEquals(errors.size(), 0);
+
     }
 }

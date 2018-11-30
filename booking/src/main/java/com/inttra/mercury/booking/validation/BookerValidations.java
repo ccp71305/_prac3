@@ -1,21 +1,17 @@
 package com.inttra.mercury.booking.validation;
 
 import com.google.common.base.Strings;
+import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.BookingState;
-import com.inttra.mercury.booking.model.ConditionTarget;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.stream.Collectors;
-
-import javax.inject.Inject;
-
-import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.request.types.BRReferenceType;
 import com.inttra.mercury.booking.service.BookingLocator;
 import com.inttra.mercury.booking.util.MessageSupport;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import javax.inject.Inject;
 import org.apache.commons.lang3.StringUtils;
 
 public class BookerValidations {
@@ -61,9 +57,12 @@ public class BookerValidations {
     public List<ValidationError> carrierReferenceNumberMustBeUnique(
         BookingRequestContract contract, ValidationContext context) throws Exception {
         List<ValidationError> errors = new ArrayList<ValidationError>();
-        if (StringUtils.isNotEmpty(contract.getCarrierReferenceNumber())) {
+        String carrierBookingNumberReference = contract.calcTransactionReferences().stream()
+            .filter(Objects::nonNull).filter(reference -> BRReferenceType.BookingNumber.toString().equals(reference.calcReferenceType()))
+            .map(reference -> reference.getReferenceValue()).findFirst().orElse("");
+        if (!Strings.isNullOrEmpty(carrierBookingNumberReference)) {
             List<Booking> bookings = bookingLocator.findActiveBookingsByCarrierIdAndCarrierReferenceNumber(context.getCarrier().getPartyId(),
-                contract.getCarrierReferenceNumber());
+                carrierBookingNumberReference);
             if (bookings != null && !bookings.isEmpty()) {
                 errors.add(ValidationError.builder(messages, ERROR_200065).build());
             }

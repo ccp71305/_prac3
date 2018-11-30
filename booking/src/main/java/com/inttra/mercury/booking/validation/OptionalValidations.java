@@ -23,6 +23,7 @@ import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.util.CollectionSupport;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -56,6 +57,8 @@ public class OptionalValidations {
 	
 	static final String ERROR_201227 = "201227";
 
+	public static final String SMBN_RULENAME = "submitterBookingNumberAllowed";
+
 	static final MessageSupport messages = new MessageSupport("OptionalValidations");
 	
 	private ReferenceDataService referenceDataService;
@@ -64,7 +67,14 @@ public class OptionalValidations {
 	public OptionalValidations(ReferenceDataService referenceDataService) {
 		this.referenceDataService = referenceDataService;
 	}
-	
+
+    @ValidationRuleInfo(ruleName = SMBN_RULENAME)
+	public List<ValidationError<BookingRequestContract>> submitterBookingNumberAllowed(Contract contract, ValidationContext context) {
+        return Collections.emptyList();
+        // No validation required here. its a booking specific carrier setting.
+    }
+
+
 	@ValidationRuleInfo(ruleName = "contractOrTariffNumberRequired")
 	public List<ValidationError<BookingRequestContract>> contractOrTariffNumberRequired(Contract contract, ValidationContext context) {
 

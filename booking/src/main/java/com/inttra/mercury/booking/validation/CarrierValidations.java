@@ -1,17 +1,34 @@
 package com.inttra.mercury.booking.validation;
 
+import com.google.common.base.Strings;
+import com.inttra.mercury.booking.carrierrule.service.ConfigurationService;
+import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.model.request.types.BRReferenceType;
 import com.inttra.mercury.booking.util.MessageSupport;
-
-import javax.inject.Singleton;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
+import javax.inject.Inject;
+import javax.inject.Singleton;
+import static com.inttra.mercury.booking.validation.OptionalValidations.SMBN_RULENAME;
 
 @Singleton
 public class CarrierValidations {
+
+    private ConfigurationService configurationService;
+
+    @Inject
+    public CarrierValidations(ConfigurationService configurationService) {
+        this.configurationService = configurationService;
+    }
+
     static final String ERROR_200118 = "200118";
+    static final String ERROR_200068 = "200068";
 
     private static final MessageSupport messages = new MessageSupport("CarrierValidations");
 
@@ -59,4 +76,19 @@ public class CarrierValidations {
 
         return errors;
     }
+
+    public List<ValidationError> doesCarrierAllowSMBN(BookingRequestContract contract, ValidationContext context) {
+        String bookingNumberReference = contract.calcTransactionReferences().stream()
+            .filter(Objects::nonNull).filter(reference -> BRReferenceType.BookingNumber.toString().equalsIgnoreCase(reference.calcReferenceType()))
+            .map(TransactionReference::getReferenceValue).findFirst().orElse("");
+        if(!Strings.isNullOrEmpty(bookingNumberReference)) {
+            List<String> rulesList =  configurationService.listCarrierRules(context.getCarrier().getPartyId());
+            if(!rulesList.contains(SMBN_RULENAME)) {
+                return Collections.singletonList(ValidationError.builder(messages, ERROR_200068)
+                    .name(context.getCarrier().getPartyName()).build());
+            }
+        }
+        return Collections.emptyList();
+    }
+
 }

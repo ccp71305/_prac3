@@ -44,6 +44,7 @@ public class RequestFlowStep extends FlowStep<BookingRequestContract> {
 		}
 		List<BRReference> references = message.getReferences();
 		references.removeIf(x -> x.getReferenceType() == BRReferenceType.ShipperReferenceNumber);
+        references.removeIf(x -> x.getReferenceType() == BRReferenceType.BookingNumber);
 		references.add(new BRReference(BRReferenceType.ShipperReferenceNumber, test.getShipperReferenceNumber()));
 		message.setShipmentId(test.getShipmentId());
 	}
