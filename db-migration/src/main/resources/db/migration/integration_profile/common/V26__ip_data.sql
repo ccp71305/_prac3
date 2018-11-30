@@ -19,13 +19,12 @@ INSERT INTO `IntegrationProfileAttribute` (`integrationProfileId`,`integrationPr
 INSERT INTO `IntegrationProfileFormat` (`integrationProfileId`,`formatId`,`transformerName`,`active`,`createdDate`,`createdBy`,
 `lastModifiedDate`,`lastModifiedBy`) VALUES (
 (select Id from Network.IntegrationProfile where name = 'CFast_UI_Submission'),
-131,null,1,'2018-11-30 12:00:00','Admin','2018-11-30 12:00:00','Admin');
-
+132,null,1,'2018-11-30 12:00:00','Admin','2018-11-30 12:00:00','Admin');
 
 INSERT INTO `IntegrationProfileFormat` (`integrationProfileId`,`formatId`,`transformerName`,`active`,`createdDate`,`createdBy`,
 `lastModifiedDate`,`lastModifiedBy`) VALUES (
 (select Id from Network.IntegrationProfile where name = 'CFast_UI_Submission'),
-132,null,1,'2018-11-30 12:00:00','Admin','2018-11-30 12:00:00','Admin');
+133,null,1,'2018-11-30 12:00:00','Admin','2018-11-30 12:00:00','Admin');
 
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
