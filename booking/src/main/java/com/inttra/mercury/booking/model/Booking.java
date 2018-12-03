@@ -624,7 +624,7 @@ public class Booking {
 	}
 	
 	public Integer calcNumContainers() {
-		return calcEquipment().stream().collect(Collectors.summingInt(x -> x.getCount() != null ? x.getCount() : 0));
+		return Optional.ofNullable(calcEquipment()).orElse(Collections.emptyList()).stream().collect(Collectors.summingInt(x -> x.getCount() != null ? x.getCount() : 0));
 	}
 	
 	public Date calcFullContainerDropoffLocationCutoffDate() {

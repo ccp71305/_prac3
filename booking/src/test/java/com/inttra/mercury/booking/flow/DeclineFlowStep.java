@@ -49,8 +49,6 @@ public class DeclineFlowStep extends FlowStep<DeclineReplaceMessage>{
 
 		Assert.assertNotNull(booking);
 		Assert.assertNotNull(booking.getBookingId());
-		Assert.assertNotNull(booking.getBookerId());
-		Assert.assertNotNull(booking.getBookerName());
 		Assert.assertNotNull(booking.getCarrierId());
 		if (message.getCarrierId() != null) {
 			Assert.assertEquals(booking.getCarrierId(), message.getCarrierId());

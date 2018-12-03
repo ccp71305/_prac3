@@ -1,5 +1,3 @@
-enabled: false
-
 defaults:
   subscriptions:
     - inttraCompanyId: 909091
@@ -46,11 +44,3 @@ steps:
         pickupFileName: 301_IFTMBC/20181019/carriers/CA987/909091-BusinessValidations.txt
         documentControlNumber: 00000000000001
         interchangeControlReferenceNumber: 00000000000001
-    expectedEmailOutputs:
-      - to: booker@808122.com # via subscription
-        textResource: booker@808122.com.txt
-        # htmlResource: booker@808122.com.html
-    # expectedEdiOutputs:
-    #   - refId: 8
-    #     resource: cancel_out.txt
-          
