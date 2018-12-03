@@ -148,4 +148,46 @@ public class ElasticSearchConfigTest {
         Integer expectedValue = 15;
         assertEquals(expectedValue, ModelHelper.get(config, fieldName, expectedValue));
     }
+
+    @Test
+    public void testSetMaxRetries() {
+        String fieldName = "maxRetries";
+        Integer expectedValue = 5;
+        assertEquals(expectedValue, ModelHelper.get(config, fieldName, expectedValue));
+    }
+
+    @Test
+    public void testGetMaxRetries() {
+        String fieldName = "maxRetries";
+        Integer expectedValue = 15;
+        assertEquals(expectedValue, ModelHelper.get(config, fieldName, expectedValue));
+    }
+
+    @Test
+    public void testSetConnTimeoutMillis() {
+        String fieldName = "connTimeoutMillis";
+        Integer expectedValue = 5;
+        assertEquals(expectedValue, ModelHelper.get(config, fieldName, expectedValue));
+    }
+
+    @Test
+    public void testGetConnTimeoutMillis() {
+        String fieldName = "connTimeoutMillis";
+        Integer expectedValue = 15;
+        assertEquals(expectedValue, ModelHelper.get(config, fieldName, expectedValue));
+    }
+
+    @Test
+    public void testSetReadTimeoutMillis() {
+        String fieldName = "readTimeoutMillis";
+        Integer expectedValue = 5;
+        assertEquals(expectedValue, ModelHelper.get(config, fieldName, expectedValue));
+    }
+
+    @Test
+    public void testGetReadTimeoutMillis() {
+        String fieldName = "readTimeoutMillis";
+        Integer expectedValue = 15;
+        assertEquals(expectedValue, ModelHelper.get(config, fieldName, expectedValue));
+    }
 }
