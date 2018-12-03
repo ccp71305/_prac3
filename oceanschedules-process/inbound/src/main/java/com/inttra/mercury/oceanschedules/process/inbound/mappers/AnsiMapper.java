@@ -78,66 +78,62 @@ public class AnsiMapper extends InboundToCanonicalMapper {
         for (AnsiSchedule ansiSchedule : inboundSchedules) {
             CanonicalSchedule canonicalSchedule = new CanonicalSchedule();
             canonicalSchedule.setInterchangeId(interchangeId);
-            mapInterchangeTimestamp().accept(ansiSchedule.getInterchangeTimestamp(), canonicalSchedule);
-            mapActionType(ansiActionTypeMap).accept(ansiSchedule.getActionType(), canonicalSchedule);
-            mapConveyanceReferenceNumber().accept(ansiSchedule.getConveyanceReferenceNumber(), canonicalSchedule);
-            mapCarrier().accept(ansiSchedule.getScacCode(), canonicalSchedule);
+            mapInterchangeTimestamp(ansiSchedule.getInterchangeTimestamp(), canonicalSchedule);
+            mapActionType(ansiSchedule.getActionType(), canonicalSchedule, ansiActionTypeMap);
+            mapConveyanceReferenceNumber(ansiSchedule.getConveyanceReferenceNumber(), canonicalSchedule);
+            mapCarrier(ansiSchedule.getScacCode(), canonicalSchedule);
 
             if (!CanonicalActionType.CANCELLATION.getAttribute().equalsIgnoreCase(canonicalSchedule.getActionType())) {
                 canonicalSchedule.setDocumentTimestamp(canonicalSchedule.getInterchangeTimestamp());
-                mapVesselOwner().accept(ansiSchedule.getVesselOwner(), canonicalSchedule);
-                mapLloydsNumber().accept(ansiSchedule.getLloydsNumber(), canonicalSchedule);
-                mapVesselName().accept(ansiSchedule.getVesselName(), canonicalSchedule);
-                mapVoyageNumber().accept(ansiSchedule.getVoyageNumber(), canonicalSchedule);
-                mapAlternateVoyageNumber().accept(ansiSchedule.getAlternateVoyageNumber(), canonicalSchedule);
-                mapServiceName().accept(ansiSchedule.getServiceName(), canonicalSchedule);
-                mapAnsiPorts().accept(ansiSchedule.getPorts(), canonicalSchedule);
-                checkCanonicalPorts().accept(canonicalSchedule);
+                mapVesselOwner(ansiSchedule.getVesselOwner(), canonicalSchedule);
+                mapLloydsNumber(ansiSchedule.getLloydsNumber(), canonicalSchedule);
+                mapVesselName(ansiSchedule.getVesselName(), canonicalSchedule);
+                mapVoyageNumber(ansiSchedule.getVoyageNumber(), canonicalSchedule);
+                mapAlternateVoyageNumber(ansiSchedule.getAlternateVoyageNumber(), canonicalSchedule);
+                mapServiceName(ansiSchedule.getServiceName(), canonicalSchedule);
+                mapAnsiPorts(ansiSchedule.getPorts(), canonicalSchedule);
+                checkCanonicalPorts(canonicalSchedule);
             }
             canonicalSchedules.add(canonicalSchedule);
         }
         return canonicalSchedules;
     }
 
-    private BiConsumer<List<AnsiPort>, CanonicalSchedule> mapAnsiPorts() {
-        return (ansiPorts, canonicalSchedule) -> {
-            if (ansiPorts == null) {
-                canonicalSchedule.addError(PORTS_MISSING);
-                return;
+    private void mapAnsiPorts(List<AnsiPort> ansiPorts, CanonicalSchedule canonicalSchedule) {
+        if (ansiPorts == null) {
+            canonicalSchedule.addError(PORTS_MISSING);
+            return;
+        }
+        List<CanonicalPort> canonicalPorts = new ArrayList<>();
+        for(AnsiPort ansiPort: ansiPorts) {
+            if (ansiPort == null) {
+                canonicalSchedule.addError(PORT_MISSING);
+                continue;
             }
-            List<CanonicalPort> canonicalPorts = new ArrayList<>();
-            for(AnsiPort ansiPort: ansiPorts) {
-                CanonicalPort canonicalPort = new CanonicalPort();
-                if (ansiPort == null) {
-                    canonicalPort.addError(PORT_MISSING);
-                } else {
-                    mapPortType(ansiPortTypeMap).accept(ansiPort.getPortTypeId(), canonicalPort);
-                    mapPortUnCode().accept(ansiPort.getUnLocCode(), canonicalPort);
-                    mapAnsiPortDates().accept(ansiPort.getDates(), canonicalPort);
-                }
-                canonicalPorts.add(canonicalPort);
-            }
-            canonicalSchedule.setPorts(canonicalPorts);
-        };
+            CanonicalPort port = new CanonicalPort();
+            mapPortType(ansiPort.getPortTypeId(), port, ansiPortTypeMap);
+            mapPortUnCode(ansiPort.getUnLocCode(), port);
+            mapAnsiPortDates(ansiPort.getDates(), port, canonicalSchedule);
+            canonicalPorts.add(port);
+        }
+        canonicalSchedule.setPorts(canonicalPorts);
     }
 
-    private BiConsumer<List<AnsiDate>, CanonicalPort> mapAnsiPortDates() {
-        return (ansiPortDates, canonicalPort) -> {
-            if (ansiPortDates == null) {
-                canonicalPort.addError(String.format(PORT_DATES_MISSING, canonicalPort.getUnLocCode(), canonicalPort.getPortType()));
-                return;
+    private void mapAnsiPortDates(List<AnsiDate> ansiPortDates, CanonicalPort canonicalPort, CanonicalSchedule canonicalSchedule) {
+        if (ansiPortDates == null) {
+            canonicalSchedule.addError(String.format(PORT_DATES_MISSING, canonicalPort.getUnLocCode(), canonicalPort.getPortType()));
+            return;
+        }
+        if (ansiPortDates.size() > 2) {
+            ansiPortDates.subList(2, ansiPortDates.size()).clear();
+        }
+        for(AnsiDate ansiPortDate: ansiPortDates) {
+            if (ansiPortDate == null) {
+                canonicalSchedule.addError(String.format(PORT_DATE_MISSING, canonicalPort.getUnLocCode(), canonicalPort.getPortType()));
+                continue;
             }
-            if (ansiPortDates.size() > 2) {
-                ansiPortDates.subList(2, ansiPortDates.size()).clear();
-            }
-            for(AnsiDate ansiPortDate: ansiPortDates) {
-                if (ansiPortDate == null) {
-                    canonicalPort.addError(String.format(PORT_DATE_MISSING, canonicalPort.getUnLocCode(), canonicalPort.getPortType()));
-                    continue;
-                }
-                mapPortDate(ansiPortDate.getDateType(), ansiPortDate.getDateValue(), ansiDateTypeMap).accept(canonicalPort);
-            }
-        };
+            mapPortDate(canonicalPort, ansiPortDate.getDateType(), ansiPortDate.getDateValue(), ansiDateTypeMap);
+        }
     }
 
 }
