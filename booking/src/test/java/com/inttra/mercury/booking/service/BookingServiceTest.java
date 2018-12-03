@@ -1146,6 +1146,38 @@ public class BookingServiceTest {
     }
 
     @Test
+    public void testProcessNonInttraDecline() throws Exception {
+
+        String carrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_");
+
+        TransactionParty carrier = SimpleParty.builder().partyRole(PartyRole.Carrier).partyScac("0BEL").partyName1(TestSupport.genRandomString("CARRIER_")).partyINTTRACompanyId("888999").build();
+        TransactionParty booker = SimpleParty.builder().partyRole(PartyRole.Booker).partyName1(TestSupport.genRandomString("BOOKER_")).partyINTTRACompanyId("999999").build();
+
+        DeclineReplaceMessage decline = new DeclineReplaceMessage();
+        decline.setBookingState(BookingState.DECLINE);
+        decline.setCarrierReferenceNumber(carrierReferenceNumber);
+        decline.addTransactionParty(carrier);
+        decline.addTransactionParty(booker);
+        setup();
+        Mockito.when(partyLocator.resolveParty(Mockito.any(), Mockito.any())).thenAnswer(new Answer<TransactionParty>() {
+            @Override
+            public TransactionParty answer(InvocationOnMock invocation) throws Throwable {
+                return invocation.getArgument(0);
+            }
+        });
+
+
+        InttraPrincipal actor = TestSupport.genRandomClient(888999, "BOOKING_CPD");
+        BookingResult result = bookingService.decline(actor, decline, Channel.EDI, new MetaData());
+
+        Assert.assertNotNull(result);
+        Assert.assertEquals(result.getDisposition(), BookingDisposition.APPLIED);
+        
+        Mockito.verify(outboundService).processOutbound(Mockito.eq(result.getBooking()), Mockito.any(MetaData.class));
+
+    }
+
+    @Test
     public void testProcessNonInttraConfirm() throws Exception {
 
         String carrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_");

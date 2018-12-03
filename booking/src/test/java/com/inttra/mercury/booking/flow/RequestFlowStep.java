@@ -30,26 +30,6 @@ public class RequestFlowStep extends FlowStep<BookingRequestContract> {
 	}
 	
 	@Override
-	public void applyDefaults(BookingRequestContract message) {
-		FlowDefaults defaults = test.getDefaults();
-		if (defaults != null) {
-			List<TransactionParty> defaultTransactionParties = defaults.getTransactionParties();
-			if (defaultTransactionParties != null) {
-				List<TransactionParty> transactionParties = message.getTransactionParties();
-				for (TransactionParty transactionParty : defaultTransactionParties) {
-					transactionParties.removeIf(x -> x.getPartyRole().equals(transactionParty.getPartyRole()));
-					transactionParties.add(transactionParty);
-				}
-			}
-		}
-		List<BRReference> references = message.getReferences();
-		references.removeIf(x -> x.getReferenceType() == BRReferenceType.ShipperReferenceNumber);
-        references.removeIf(x -> x.getReferenceType() == BRReferenceType.BookingNumber);
-		references.add(new BRReference(BRReferenceType.ShipperReferenceNumber, test.getShipperReferenceNumber()));
-		message.setShipmentId(test.getShipmentId());
-	}
-
-	@Override
 	public BookingResult sendMessage(InttraPrincipal actor, BookingRequestContract message) {
 		return injector.getInstance(BookingService.class).request(actor, message, config.getChannel(), config.getMetaData());
 	}
@@ -77,7 +57,7 @@ public class RequestFlowStep extends FlowStep<BookingRequestContract> {
 		Assert.assertEquals(booking.calcState(), message.getBookingStateValue());
 		Assert.assertNotNull(booking.getExpiresOn());
 		Assert.assertNotNull(booking.getChannel());
-		Assert.assertEquals(booking.getChannel(), actor instanceof User ? Channel.WEB : Channel.EDI);
+		Assert.assertEquals(booking.getChannel(), config.getChannel() != null ? config.getChannel() : actor instanceof User ? Channel.WEB : Channel.EDI);
 		Assert.assertNotNull(booking.calcCreatedBy());
 		Assert.assertEquals(booking.calcCreatedBy(), actor.getName());
 		Assert.assertNotNull(booking.calcCreatedByFullName());
@@ -96,7 +76,7 @@ public class RequestFlowStep extends FlowStep<BookingRequestContract> {
 		Assert.assertEquals(detail.getExpiresOn(), booking.getExpiresOn());
 		Assert.assertNotNull(detail.getAudit());
 		Assert.assertNotNull(detail.getChannel());
-		Assert.assertEquals(detail.getChannel(), actor instanceof User ? Channel.WEB : Channel.EDI);
+		Assert.assertEquals(detail.getChannel(), config.getChannel() != null ? config.getChannel() : actor instanceof User ? Channel.WEB : Channel.EDI);
 		
 	}
 

@@ -101,13 +101,6 @@
       "issueDate": null,
       "expiryDate": null,
       "referenceValue": "ww"
-    },
-    {
-      "referenceType": "BookingNumber",
-      "dateFormat": null,
-      "issueDate": null,
-      "expiryDate": null,
-      "referenceValue": "94BOOKER3004MSC"
     }
   ],
   "parties": [

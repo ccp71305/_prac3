@@ -8,7 +8,6 @@ The following Booking Cancellation was processed by INTTRA on {{ now }}
 BOOKING CANCELLATION SUMMARY:
 --------------------------------------------------
 Booking Status:  Cancelled
-Customer Shipment ID:  {{ shipmentId }}
 
 Customer Transaction Assembled Date:  2018-11-09
 INTTRA Reference Number:  {{ inttraReferenceNumber }}

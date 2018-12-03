@@ -77,11 +77,14 @@ public class RequestAmendEmailVariablesConverter {
         // convert reference to a map of list in case reference contains multiple values
         contract.getReferences().stream().filter(f -> f.getReferenceType() != null)
                 .collect(Collectors.toMap(BRReference::getReferenceType, // key mapper
-                reference -> new ArrayList<BRReference>() {{ // value mapper
-                    if (org.apache.commons.lang.StringUtils.isNotEmpty(reference.getReferenceValue())) {
-                        add(reference);
+                reference -> {
+                	// value mapper
+                	ArrayList<BRReference> val = new ArrayList<BRReference>(); 
+                	if (org.apache.commons.lang.StringUtils.isNotEmpty(reference.getReferenceValue())) {
+                		val.add(reference);
                     }
-                }},
+                	return val;
+                },
                 (r1, r2) -> {  // merge if key is same
                     r1.addAll(r2);
                     return r1;

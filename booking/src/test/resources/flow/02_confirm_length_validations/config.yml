@@ -39,7 +39,6 @@ steps:
     channel: EDI
     resource: confirm_in.txt
     expectedDisposition: REJECTED
-    shipperReferenceNumber: SI-1234-1234-1234-1234-1234-1234-1234-1234-1234-1234-1234-1234-1234-1234-Q
     metaData:
       workflowId: fd97e522-1779-449e-b0d3-9131d992b9ee
       projections:

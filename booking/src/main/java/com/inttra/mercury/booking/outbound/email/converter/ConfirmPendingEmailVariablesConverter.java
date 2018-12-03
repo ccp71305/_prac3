@@ -78,11 +78,13 @@ public class ConfirmPendingEmailVariablesConverter {
                 .filter(bcReference -> bcReference.getReferenceType() != null)
                 .collect(Collectors.toMap(
                 reference -> reference.getReferenceType().name(), // key mapper
-                reference -> new ArrayList<BCReference>() {{ // value mapper
+                reference -> {
+                	ArrayList<BCReference> val = new ArrayList<BCReference>();
                     if (StringUtils.isNotEmpty(reference.getReferenceValue())) {
-                        add(reference);
+                        val.add(reference);
                     }
-                }},
+                    return val;
+                },
                 (r1, r2) -> {  // merge if key is same
                     r1.addAll(r2);
                     return r1;

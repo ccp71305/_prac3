@@ -1,15 +1,12 @@
 package com.inttra.mercury.booking.flow;
 
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
-import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.service.BookingLocator;
 import com.inttra.mercury.booking.service.BookingResult;
 import com.inttra.mercury.booking.service.BookingService;
@@ -31,15 +28,12 @@ public class PendingFlowStep extends FlowStep<ConfirmPendingMessage> {
 
 	@Override
 	public void applyDefaults(ConfirmPendingMessage message) {
-		message.setCarrierReferenceNumber(config.getCarrierReferenceNumber() != null ? config.getCarrierReferenceNumber() : test.getCarrierReferenceNumber());
-		message.setInttraReference(test.getInttraReferenceNumber());
 		List<BCReference> references = message.getReferences();
-		references.removeIf(x -> BCReferenceType.ShipperReferenceNumber == x.getReferenceType());
 		references.removeIf(x -> BCReferenceType.INTTRAReferenceNumber == x.getReferenceType());
-		if (test.getInttraReferenceNumber() != null) {
+		if (config.isInttraReferenceNumberDefaulted()) {
+			message.setInttraReference(test.getInttraReferenceNumber());
 			references.add(new BCReference(BCReferenceType.INTTRAReferenceNumber, test.getInttraReferenceNumber()));
 		}
-		references.add(new BCReference(BCReferenceType.ShipperReferenceNumber, config.getShipperReferenceNumber() != null ? config.getShipperReferenceNumber() : test.getShipperReferenceNumber()));
 	}
 
 	@Override
@@ -69,17 +63,17 @@ public class PendingFlowStep extends FlowStep<ConfirmPendingMessage> {
 		Assert.assertEquals(booking.calcState(), message.getBookingStateValue());
 		Assert.assertNotNull(booking.getExpiresOn());
 		Assert.assertNotNull(booking.calcCreatedBy());
-		Assert.assertEquals(booking.calcCreatedBy(), actor.getName());
+		Assert.assertEquals(booking.calcCreatedBy(), test.getCreatedBy().getName());
 		Assert.assertNotNull(booking.calcCreatedByFullName());
-		Assert.assertEquals(booking.calcCreatedByFullName(), actor.calcFullName());
+		Assert.assertEquals(booking.calcCreatedByFullName(), test.getCreatedBy().calcFullName());
 
 		BookingDetailDao bookingDetailDao = injector.getInstance(BookingDetailDao.class);
 		List<BookingDetail> details = bookingDetailDao.findByBookingId(booking.getBookingId());
 
 		Assert.assertNotNull(details);
-		Assert.assertTrue(details.size() == 1);
-
-		BookingDetail detail = details.get(0);
+		Assert.assertTrue(details.size() > 0);
+		int last = details.size() - 1;
+		BookingDetail detail = details.get(last);
 		Assert.assertNotNull(detail.getBookingId());
 		Assert.assertEquals(detail.getBookingId(), booking.getBookingId());
 		Assert.assertNotNull(detail.getExpiresOn());

@@ -18,9 +18,7 @@ public class CancelFlowStep extends FlowStep<CancelMessage> {
 	
 	@Override
 	public void applyDefaults(CancelMessage message) {
-		message.setCarrierReferenceNumber(config.getCarrierReferenceNumber() != null ? config.getCarrierReferenceNumber() : test.getCarrierReferenceNumber());
 		message.setInttraReference(test.getInttraReferenceNumber());
-		message.setShipmentId(test.getShipmentId());
 	}
 
 	@Override

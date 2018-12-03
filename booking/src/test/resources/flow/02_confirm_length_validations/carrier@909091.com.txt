@@ -670,6 +670,8 @@ ERROR MESSAGES:  (LOG ID: fd97e522-1779-449e-b0d3-9131d992b9ee)
 
     Error 999990: Freight Forwarder Ref Number Length cannot exceed 35 characters.The provided value "FF14-1234-1234-1234-1234-..." is invalid.
 
+    Error 999990: Shipper Reference Number Length cannot exceed 35 characters.The provided value "SI14-1234-1234-1234-1234-..." is invalid.
+
     Error 999990: Purchase Order Number Length cannot exceed 35 characters.The provided value "ON14-1234-1234-1234-1234-..." is invalid.
 
     Error 999990: Vehicle Identification Number Length cannot exceed 35 characters.The provided value "AKG4-1234-1234-1234-1234-..." is invalid.
@@ -677,8 +679,6 @@ ERROR MESSAGES:  (LOG ID: fd97e522-1779-449e-b0d3-9131d992b9ee)
     Error 999990: Container Release Number Length cannot exceed 35 characters.The provided value "RE12-1234-1234-1234-1234-..." is invalid.
 
     Error 999990: Export License Number Length cannot exceed 35 characters.The provided value "EX14-1234-1234-1234-1234-..." is invalid.
-
-    Error 999990: Shipper Reference Number Length cannot exceed 35 characters.The provided value "SI-1234-1234-1234-1234-12..." is invalid.
 
     Error 999990: Stock Keeping Unit Length cannot exceed 35 characters.The provided value "OUTER1-SKU-Stock keeping ..." is invalid.
 
@@ -766,9 +766,9 @@ TRANSACTION SUMMARY:
 
     Format:  IFTMBC_D99B_IN_V1
 
-    Carrier Booking Number: {{ carrierReferenceNumber }}
+    Carrier Booking Number: BN0055BN0055BN0055BN0055BN00-31
     Bill of Lading Numbers: BM14-1234-1234-1234-1234-1234-1234-1, BM24-1234-1234-1234-1234-1234-1234-1
-    Shipper's Reference Numbers: {{ shipperReferenceNumber }}
+    Shipper's Reference Numbers: SI14-1234-1234-1234-1234-1234-1234-1
     Freight Forwarders Reference Numbers: FF14-1234-1234-1234-1234-1234-1234-1
 
     INTTRA Reference Number:  {{ inttraReferenceNumber }}
