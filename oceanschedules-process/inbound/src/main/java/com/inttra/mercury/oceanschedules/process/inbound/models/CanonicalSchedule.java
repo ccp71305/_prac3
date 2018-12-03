@@ -2,6 +2,7 @@ package com.inttra.mercury.oceanschedules.process.inbound.models;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -15,6 +16,7 @@ import lombok.Setter;
 @NoArgsConstructor
 public class CanonicalSchedule implements Serializable {
 
+    private String interchangeId;
     private LocalDateTime interchangeTimestamp;
     private String actionType;
     private LocalDateTime documentTimestamp;
@@ -30,4 +32,9 @@ public class CanonicalSchedule implements Serializable {
     private String alternateVoyageNumber;
     private String serviceName;
     private List<CanonicalPort> ports;
+    private List<String> errors = new ArrayList<>();
+
+    public void addError(String error) {
+        errors.add(error);
+    }
 }

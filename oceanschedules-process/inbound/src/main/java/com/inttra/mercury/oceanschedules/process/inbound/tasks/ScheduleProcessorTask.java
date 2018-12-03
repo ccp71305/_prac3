@@ -118,7 +118,7 @@ public class ScheduleProcessorTask {
                 informationLogger.startReport(pickupFilename);
 
                 String s3Content = getS3FileContent(bucketName, fileName);
-                List<CanonicalSchedule> canonicalSchedules = inboundScheduleGenerator.getCanonicalObject(s3Content, envelopeCode);
+                List<CanonicalSchedule> canonicalSchedules = inboundScheduleGenerator.getCanonicalObject(s3Content, envelopeCode, interchangeId);
                 portPairGenerator.createPortPairs(canonicalSchedules);
                 log.info("Successfully processed file: {}", fileName);
                 result = true;
