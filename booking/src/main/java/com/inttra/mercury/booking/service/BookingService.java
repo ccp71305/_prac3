@@ -204,11 +204,22 @@ public class BookingService {
         detail.setCarrierId(context.getCarrier().getPartyId());
         detail.setCarrierName(context.getCarrier().getPartyName());
         detail.setCarrierScac(context.getCarrier().getPartyScac());
-        detail.setBookerId(context.getBooking() == null ? context.getBooker().getPartyId() : context.getBooking().getBookerId());
         detail.setBookerName(context.getBooker() == null ? null : context.getBooker().getPartyName());
         detail.setCarrierReferenceNumber(contract.getCarrierReferenceNumber());
         detail.setOriginalInttraReferenceNumber(originalInttraReferenceNumber);
         detail.setNonInttraBooking(nonInttraBooking);
+
+        if (context.getBooking() != null) {
+            detail.setBookerId(context.getBooking().getBookerId());
+        } else {
+            if (context.getBooker() != null) {
+                detail.setBookerId(context.getBooker().getPartyId());
+            } else {
+                // For Non-Inttra Only - Temp Patch to Stop NPE.
+                detail.setBookerId("-1");
+            }
+        }
+
 
         if (!contract.getBookingStateValue().isCarrierStatus()) {
             detail.setShipmentId(contract.getShipmentId());
