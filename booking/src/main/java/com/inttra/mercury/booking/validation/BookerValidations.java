@@ -19,6 +19,7 @@ public class BookerValidations {
 	static final String ERROR_200069 = "200069";
 	static final String ERROR_200065 = "200065";
 	static final String ERROR_206809 = "206809";
+	static final String ERROR_000200 = "000200";
 	
     private static final MessageSupport messages = new MessageSupport("BookerValidations");
 
@@ -51,6 +52,16 @@ public class BookerValidations {
         }
         
         return errors;
+    }
+    
+    public List<ValidationError> rejectIfNonInttra(
+            Contract contract, ValidationContext context) {
+    	List<ValidationError> errors = new ArrayList<ValidationError>();
+    	Booking booking = context.getBooking();
+    	if (booking != null && booking.isNonInttraBooking()) {
+    		errors.add(ValidationError.builder(messages, ERROR_000200).build());
+    	}
+    	return errors;
     }
 
     // 200065 -- carrier reference number must be unique

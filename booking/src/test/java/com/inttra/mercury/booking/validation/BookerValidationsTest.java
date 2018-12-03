@@ -1,26 +1,25 @@
 package com.inttra.mercury.booking.validation;
 
+import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
+import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
+import com.inttra.mercury.booking.service.BookingLocator;
+
 import java.util.Collections;
 import java.util.List;
 
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
-
-import com.inttra.mercury.booking.TestSupport;
-import com.inttra.mercury.booking.model.Booking;
-import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.BookingState;
-import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
-import com.inttra.mercury.booking.service.BookingLocator;
-import com.inttra.mercury.util.CollectionSupport;
 
 public class BookerValidationsTest {
 
@@ -175,6 +174,49 @@ public class BookerValidationsTest {
         Assert.assertNotNull(errorList);
         Assert.assertEquals(errorList.size(), 1);
         Assert.assertEquals(errorList.get(0).getKey(), "206809");
+
+    }
+    
+    @Test
+    public void testRejectAmendIfNonInttra() {
+
+    	Booking booking = Mockito.mock(Booking.class);
+    	Mockito.when(booking.isNonInttraBooking()).thenReturn(true);
+    	
+    	ValidationContext context = Mockito.mock(ValidationContext.class);
+    	Mockito.when(context.getBooking()).thenReturn(booking);
+    	
+    	BookingLocator bookingLocator = Mockito.mock(BookingLocator.class);
+
+    	BookingRequestContract amend = new BookingRequestContract();
+    	amend.setBookingState(BookingState.AMEND);
+
+        BookerValidations bookerValidations = new BookerValidations(bookingLocator);
+        List<ValidationError> errorList = bookerValidations.rejectIfNonInttra(amend, context);
+        Assert.assertNotNull(errorList);
+        Assert.assertEquals(errorList.size(), 1);
+        Assert.assertEquals(errorList.get(0).getKey(), BookerValidations.ERROR_000200);
+
+    }
+    
+    @Test
+    public void testRejectCancelIfNonInttra() {
+
+    	Booking booking = Mockito.mock(Booking.class);
+    	Mockito.when(booking.isNonInttraBooking()).thenReturn(true);
+    	
+    	ValidationContext context = Mockito.mock(ValidationContext.class);
+    	Mockito.when(context.getBooking()).thenReturn(booking);
+    	
+    	BookingLocator bookingLocator = Mockito.mock(BookingLocator.class);
+
+    	CancelMessage cancel = new CancelMessage();
+
+        BookerValidations bookerValidations = new BookerValidations(bookingLocator);
+        List<ValidationError> errorList = bookerValidations.rejectIfNonInttra(cancel, context);
+        Assert.assertNotNull(errorList);
+        Assert.assertEquals(errorList.size(), 1);
+        Assert.assertEquals(errorList.get(0).getKey(), BookerValidations.ERROR_000200);
 
     }
 }
