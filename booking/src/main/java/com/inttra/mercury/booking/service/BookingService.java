@@ -505,11 +505,13 @@ public class BookingService {
 
         if (channel == Channel.WEB) {
             final Booking booking = bookingLocator.findByInttraReferenceNumber(cancelMessage.getInttraReference());
-            cancelMessage.setParties(filterBookerAndCarrier(booking));
+            BookingDetail detail = booking.getDetails().stream().findFirst().get();
+            cancelMessage.setParties(filterBookerAndCarrier(detail));
         } else {
             String bookerId = actor.getCompanyId().toString();
             final Booking booking = bookingLocator.findBookingForRequesterMessage(bookerId, cancelMessage);
-            cancelMessage.setParties(filterBookerAndCarrier(booking));
+            BookingDetail detail = booking.getDetails().stream().findFirst().get();
+            cancelMessage.setParties(filterBookerAndCarrier(detail));
         }
 
         ValidationContext context = validationService.validate(actor, cancelMessage, channel);
@@ -654,8 +656,13 @@ public class BookingService {
     	return s3ArchiveHandler.writeToS3(booking.getDetails());
     }
 
-    private List<TransactionParty> filterBookerAndCarrier(Booking booking) {
-         return Lists.newArrayList(booking.calcCarrier(), booking.calcBooker());
+    private List<TransactionParty> filterBookerAndCarrier(BookingDetail bookingDetail) {
+        return  bookingDetail.getPayload()
+                .getTransactionParties()
+                .stream()
+                .filter(x -> x.getPartyRole().equals(PartyRole.Booker.name())
+                        || x.getPartyRole().equals(PartyRole.Carrier.name()))
+                .collect(Collectors.toList());
     }
     
 }
