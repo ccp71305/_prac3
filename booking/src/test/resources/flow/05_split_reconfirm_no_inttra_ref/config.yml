@@ -1,0 +1,48 @@
+defaults:
+defaults:
+  subscriptions:
+    - inttraCompanyId: 909091
+      actions:
+        - actionType: EDI
+          refId: 8
+    - inttraCompanyId: 909093
+      actions:
+        - actionType: EMAIL
+          refId: shipper@909093.com
+  networkParticipants:
+    - inttraCompanyId: 909091
+      name1: QATest-Booking-Carrier1
+    - inttraCompanyId: 909093
+      name1: QATest-Booking-Shipper
+  integrationProfiles:
+    - integrationProfileId: 18
+      name: CABK001mftFTP
+  formats:
+    - id: 18
+      description: IFTMBC_D99B_IN_V1
+  connections:
+    - sourceInttraCompanyId: 909093
+      targetInttraCompanyId: 909091
+      connectionType: CARRIER
+  integrationProfileFormats:
+    - integrationProfileFormatId: 8
+      transformer: JSON_to_IFTMBF
+      integrationProfileId: 18
+
+steps:
+  - action: REQUEST
+    channel: API
+    resource: request.json
+    expectedDisposition: APPLIED
+    expectedState: REQUEST
+  - action: CONFIRM
+    channel: EDI
+    resource: 1.SplitConfirm.txt
+    expectedDisposition: APPLIED
+    expectedState: CONFIRM
+  - action: CONFIRM
+    channel: EDI
+    resource: 2.BKConfirmWithBNOnly.txt
+    expectedDisposition: APPLIED
+    expectedState: CONFIRM
+    inttraReferenceNumberDefaulted: false
