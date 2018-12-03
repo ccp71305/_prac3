@@ -73,7 +73,7 @@ public class Booking {
 		if (details != null && !details.isEmpty()) {
 			TransactionParty booker = null;
 			return details.get(0).getEnrichedAttributes().getResolvedParty(PartyRole.Booker);
-		} 
+		}
 		throw new IllegalStateException("Cannot find Booker on a valid Booking!");
 	}
 
