@@ -16,7 +16,6 @@ import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalPort;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.edifact.EdifactSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.edifact.EdifactScheduleWrapper;
-import com.inttra.mercury.oceanschedules.process.inbound.tasks.SaveDeletedScheduleUtil;
 import com.inttra.mercury.oceanschedules.process.inbound.util.DateResolver;
 import mockit.Deencapsulation;
 import mockit.Expectations;
@@ -52,9 +51,6 @@ public class InboundScheduleGeneratorTest {
 
     @Mocked
     private InformationLogger informationLogger;
-
-    @Mocked
-    private SaveDeletedScheduleUtil saveDeletedScheduleUtil;
 
     private Optional<NetworkParticipant> networkParticipantOptional;
     private NetworkParticipant networkParticipant;

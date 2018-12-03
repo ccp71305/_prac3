@@ -15,6 +15,7 @@ import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalPort;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.common.model.PortPairSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.InboundReport;
+import com.inttra.mercury.oceanschedules.process.inbound.util.CanonicalActionType;
 import com.inttra.mercury.oceanschedules.process.inbound.util.CanonicalPortType;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.beanutils.BeanUtils;
@@ -64,9 +65,12 @@ public class PortPairGenerator {
                     String key = scacCode + "_" + canonicalSchedule.getConveyanceReferenceNumber();
                     List<PortPairSchedule> portPairs = portPairsByScac.getOrDefault(scacCode, new ArrayList<>());
                     try {
-                        List<PortPairSchedule> portPairList = createPortPairs(canonicalSchedule, processDate, portPairScheduleValidator);
-                        portPairs.addAll(portPairList);
-                        log.info(String.format("Added %d port pairs for schedule %s", portPairList.size(), key));
+                        if (CanonicalActionType.CANCELLATION.getAttribute().equalsIgnoreCase(canonicalSchedule.getActionType())) {
+                            portPairs.add(createCancelledPortPair(canonicalSchedule));
+                        } else {
+                            List<PortPairSchedule> portPairList = createPortPairs(canonicalSchedule, processDate, portPairScheduleValidator);
+                            portPairs.addAll(portPairList);
+                        }
                     } catch (Exception e) {
                         log.error("Could not create port pairs for schedule {}", key, e);
                     }
@@ -93,15 +97,27 @@ public class PortPairGenerator {
                              String bucketName,
                              String destinationPrefix) {
         try {
-            informationLogger.addInfoLog(String.format("Writing %d port pairs to S3", portPairs.size()));
+            log.info(String.format("Writing %d port pairs to S3", portPairs.size()));
             String content = OBJECT_MAPPER.writeValueAsString(portPairs);
             String destinationFileName = destinationPrefix + "/" + scacCode + "/" + processDate + "/" + UUID.randomUUID() + ".json";
             s3WorkspaceService.putObject(bucketName, destinationFileName, content);
         } catch (JsonProcessingException jsonProcessingException) {
-            informationLogger.addErrorLog(String.format("Json Processing Exception for scac: %s", scacCode));
+            log.error(String.format("JSON Processing Exception for scac: %s", scacCode));
         } catch (Exception e) {
-            informationLogger.addErrorLog(String.format("Exception while writing port pairs to S3 for scac %s", scacCode));
+            log.info(String.format("Exception while writing port pairs to S3 for scac %s", scacCode));
         }
+    }
+
+    private PortPairSchedule createCancelledPortPair(CanonicalSchedule canonicalSchedule) {
+        PortPairSchedule portPairSchedule = new PortPairSchedule();
+        portPairSchedule.setInterchangeTimestamp(canonicalSchedule.getInterchangeTimestamp());
+        portPairSchedule.setDocumentTimestamp(canonicalSchedule.getDocumentTimestamp());
+        portPairSchedule.setScacCode(canonicalSchedule.getScacCode());
+        portPairSchedule.setNetworkParticipantId(canonicalSchedule.getNetworkParticipantId());
+        portPairSchedule.setCarrierId(canonicalSchedule.getCarrierId());
+        portPairSchedule.setCompanyName(canonicalSchedule.getCompanyName());
+        portPairSchedule.setConveyanceReferenceNumber(canonicalSchedule.getConveyanceReferenceNumber());
+        return portPairSchedule;
     }
 
     private List<PortPairSchedule> createPortPairs(CanonicalSchedule canonicalSchedule,

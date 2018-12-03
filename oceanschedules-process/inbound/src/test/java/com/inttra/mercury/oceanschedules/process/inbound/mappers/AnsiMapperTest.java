@@ -8,11 +8,9 @@ import com.inttra.mercury.oceanschedules.process.common.networkservices.particip
 import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.ansi.AnsiSchedule;
-import com.inttra.mercury.oceanschedules.process.inbound.tasks.SaveDeletedScheduleUtil;
 import com.inttra.mercury.oceanschedules.process.inbound.util.CanonicalActionType;
 import com.inttra.mercury.oceanschedules.process.inbound.util.DateResolver;
 import java.io.IOException;
-import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
@@ -39,9 +37,6 @@ public class AnsiMapperTest {
 
     @Mocked
     private InformationLogger informationLogger;
-
-    @Mocked
-    private SaveDeletedScheduleUtil saveDeletedScheduleUtil;
 
     @Mocked
     private NetworkParticipantServiceImpl networkParticipantServiceImpl;

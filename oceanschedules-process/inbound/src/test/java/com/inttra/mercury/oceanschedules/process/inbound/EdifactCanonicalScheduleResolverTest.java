@@ -9,7 +9,6 @@ import com.inttra.mercury.oceanschedules.process.common.networkservices.particip
 import com.inttra.mercury.oceanschedules.process.inbound.mappers.EdifactMapper;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalPort;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
-import com.inttra.mercury.oceanschedules.process.inbound.tasks.SaveDeletedScheduleUtil;
 import com.inttra.mercury.oceanschedules.process.inbound.util.CanonicalActionType;
 import mockit.Expectations;
 import mockit.Mocked;
@@ -33,9 +32,6 @@ public class EdifactCanonicalScheduleResolverTest {
 
     @Mocked
     private InformationLogger informationLogger;
-
-    @Mocked
-    private SaveDeletedScheduleUtil saveDeletedScheduleUtil;
 
     @Mocked
     private NetworkParticipantServiceImpl networkParticipantServiceImpl;

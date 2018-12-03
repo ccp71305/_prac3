@@ -12,7 +12,6 @@ import com.inttra.mercury.oceanschedules.process.inbound.config.OceanSchedulesIn
 import com.inttra.mercury.oceanschedules.process.inbound.mappers.EdifactMapper;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalPort;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
-import com.inttra.mercury.oceanschedules.process.inbound.tasks.SaveDeletedScheduleUtil;
 import com.inttra.mercury.oceanschedules.process.inbound.tasks.PortPairGenerator;
 
 import java.util.ArrayList;
@@ -50,9 +49,6 @@ public class PortPairValidationTest {
 
     @Mocked
     private OceanSchedulesInboundProcessorConfiguration oceanSchedulesInboundProcessorConfiguration;
-
-    @Mocked
-    private SaveDeletedScheduleUtil saveDeletedScheduleUtil;
 
     @Mocked
     private NetworkParticipantServiceImpl networkParticipantServiceImpl;

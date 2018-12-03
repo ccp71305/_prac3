@@ -17,6 +17,8 @@ import java.util.function.Predicate;
 @Slf4j
 public class PortPairPredicates {
 
+    private static final String ORIGIN_PORT_MISSING = "Origin Port missing due to prior error";
+    private static final String DESTINATION_PORT_MISSING = "Destination Port missing due to prior error";
     private static final String ORIGIN_DESTINATION_PORT_EQUAL = "Origin Destination Port equal";
     private static final String DATE_RANGE_GREATER_THAN_UPPER_LIMIT = String.format("Date Range greater than %s days", PortPairPredicateProperties.DATE_UPPER_LIMIT.getAttribute()) ;
     private static final String DATE_RANGE_LESS_THAN_LOWER_LIMIT = String.format("Transit time Is less than %s hours", PortPairPredicateProperties.HOUR_LOWER_LIMIT.getAttribute());
@@ -25,10 +27,25 @@ public class PortPairPredicates {
 
     public static BiPredicate<CanonicalSchedule, PortPairSchedule> buildPortPairScheduleValidator(String processDate, InformationLogger informationLogger) {
         List<BiPredicate<CanonicalSchedule, PortPairSchedule>> predicateList = new ArrayList<>();
+        predicateList.add(hasOriginAndDestinationPort(processDate, informationLogger));
         predicateList.add(isOriginDestinationPortEqual(processDate, informationLogger));
         predicateList.add(isTransitTimeBeyondUpperLimit(processDate, informationLogger));
         predicateList.add(isTransitTimeBelowLowerLimit(processDate, informationLogger));
         return predicateList.stream().reduce(BiPredicate::and).orElse((canonicalSchedule, portPairSchedule) -> false);
+    }
+
+    private static BiPredicate<CanonicalSchedule, PortPairSchedule> hasOriginAndDestinationPort(String processDate, InformationLogger informationLogger) {
+        return (canonicalSchedule, portPairSchedule) -> {
+            if (portPairSchedule.getLoadPortLocationId() == null) {
+                InboundReport.writeReport(processDate, canonicalSchedule, informationLogger, ORIGIN_PORT_MISSING);
+                return false;
+            } else if (portPairSchedule.getDestinationPortLocationId() == null) {
+                InboundReport.writeReport(processDate, canonicalSchedule, informationLogger, DESTINATION_PORT_MISSING);
+                return false;
+            } else {
+                return true;
+            }
+        };
     }
 
     private static BiPredicate<CanonicalSchedule, PortPairSchedule> isOriginDestinationPortEqual(String processDate, InformationLogger informationLogger) {
@@ -36,8 +53,7 @@ public class PortPairPredicates {
             if (portPairSchedule.getLoadPortLocationId().intValue() != portPairSchedule.getDestinationPortLocationId().intValue()) {
                 return true;
             } else {
-                String errorMessage = String.format("%s: %s", portPairSchedule.getConveyanceReferenceNumber(), ORIGIN_DESTINATION_PORT_EQUAL);
-                InboundReport.writeReport(processDate, canonicalSchedule, informationLogger, errorMessage);
+                InboundReport.writeReport(processDate, canonicalSchedule, informationLogger, ORIGIN_DESTINATION_PORT_EQUAL);
                 return false;
             }
         };
@@ -48,8 +64,7 @@ public class PortPairPredicates {
             if (upperLimitTest(portPairSchedule)) {
                 return true;
             } else {
-                String errorMessage = String.format("%s: %s", portPairSchedule.getConveyanceReferenceNumber(), DATE_RANGE_GREATER_THAN_UPPER_LIMIT);
-                InboundReport.writeReport(processDate, canonicalSchedule, informationLogger, errorMessage);
+                InboundReport.writeReport(processDate, canonicalSchedule, informationLogger, DATE_RANGE_GREATER_THAN_UPPER_LIMIT);
                 return false;
             }
         };
@@ -60,8 +75,7 @@ public class PortPairPredicates {
             if (lowerLimitTest(portPairSchedule)) {
                 return true;
             } else {
-                String errorMessage = String.format("%s: %s", portPairSchedule.getConveyanceReferenceNumber(), DATE_RANGE_LESS_THAN_LOWER_LIMIT);
-                InboundReport.writeReport(processDate, canonicalSchedule, informationLogger, errorMessage);
+                InboundReport.writeReport(processDate, canonicalSchedule, informationLogger, DATE_RANGE_LESS_THAN_LOWER_LIMIT);
                 return false;
             }
         };

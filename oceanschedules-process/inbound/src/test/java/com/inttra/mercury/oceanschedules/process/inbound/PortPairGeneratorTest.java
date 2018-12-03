@@ -14,7 +14,6 @@ import com.inttra.mercury.oceanschedules.process.inbound.mappers.EdifactMapper;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalPort;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.common.model.PortPairSchedule;
-import com.inttra.mercury.oceanschedules.process.inbound.tasks.SaveDeletedScheduleUtil;
 import com.inttra.mercury.oceanschedules.process.inbound.tasks.PortPairGenerator;
 import com.inttra.mercury.oceanschedules.process.inbound.util.CanonicalPortType;
 import mockit.Deencapsulation;
@@ -53,9 +52,6 @@ public class PortPairGeneratorTest {
 
     @Mocked
     private OceanSchedulesInboundProcessorConfiguration oceanSchedulesInboundProcessorConfiguration;
-
-    @Mocked
-    private SaveDeletedScheduleUtil saveDeletedScheduleUtil;
 
     @Mocked
     private NetworkParticipantServiceImpl networkParticipantServiceImpl;
@@ -448,7 +444,6 @@ public class PortPairGeneratorTest {
                 portPairSchedules, scacCode, processDate, bucketName, destinationPrefix);
 
         new Verifications() {{
-            informationLogger.addInfoLog(anyString);
             mapper.writeValueAsString(portPairSchedules);
             s3WorkspaceService.putObject(bucketName, anyString, anyString);
         }};
