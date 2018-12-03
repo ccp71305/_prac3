@@ -56,9 +56,9 @@ TRANSACTION SUMMARY:
 
     Format:  IFTMBC_D99B_IN_V1
 
-    Carrier Booking Number: {{ carrierReferenceNumber }}
+    Carrier Booking Number: 1353516651174919
     Bill of Lading Numbers: BOL3, BOL2
-    Shipper's Reference Numbers: {{ shipperReferenceNumber }}
+    Shipper's Reference Numbers: Reference numberReferencenumberAN35, Reference numberReferencenumberAN35, Shippers identifying number
     Freight Forwarders Reference Numbers: Freight forwarders reference numbe
 
     INTTRA Reference Number:  {{ inttraReferenceNumber }}

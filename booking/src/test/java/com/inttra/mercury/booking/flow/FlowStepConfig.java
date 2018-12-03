@@ -22,7 +22,5 @@ public class FlowStepConfig {
 	private List<String> expectedErrors;
 	private List<ExpectedEmailOutput> expectedEmailOutputs;
 	private List<ExpectedEdiOutput> expectedEdiOutputs;
-	private String shipperReferenceNumber;
-	private String shipmentId;
-	private String carrierReferenceNumber;
+	private boolean inttraReferenceNumberDefaulted = true;
 }

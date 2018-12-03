@@ -419,6 +419,7 @@ public class BookingService {
         }
 
         Booking booking = context.getBooking();
+        BookingResult bookingResult;
         if (booking != null) {
             Optional<BookingState> to =
                     BookingState.calcTransition(
@@ -427,15 +428,15 @@ public class BookingService {
                             contract.getBookingStateValue(),
                             contract,
                             attributes);
-            BookingResult bookingResult = update(contract, attributes, context, to.get(), channel);
-            if (bookingResult.getDisposition() == BookingDisposition.APPLIED
-                || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
-                outboundService.processOutbound(bookingResult.getBooking(), metaData);
-            }
-            return bookingResult;
+            bookingResult = update(contract, attributes, context, to.get(), channel);
         } else {
-            return ignore(BookingState.PENDING, booking);
+            bookingResult = create(contract, attributes, context, BookingState.PENDING, channel);
         }
+	if (bookingResult.getDisposition() == BookingDisposition.APPLIED
+	    || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
+	    outboundService.processOutbound(bookingResult.getBooking(), metaData);
+	}
+	return bookingResult;
     }
             
     public BookingResult decline(InttraPrincipal actor, DeclineReplaceMessage contract, Channel channel, MetaData metaData) {
@@ -461,6 +462,7 @@ public class BookingService {
         }
 
         Booking booking = context.getBooking();
+	BookingResult bookingResult;
         if (booking != null) {
             BookingState state = booking.calcState();
             if (state == BookingState.DECLINE
@@ -474,16 +476,16 @@ public class BookingService {
                         		contract.getBookingStateValue(),
                         		contract,
                         		attributes);
-                BookingResult bookingResult = update(contract, attributes, context, to.get(), channel);
-                if (bookingResult.getDisposition() == BookingDisposition.APPLIED
-                    || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
-                    outboundService.processOutbound(bookingResult.getBooking(), metaData);
-                }
-                return bookingResult;
+                bookingResult = update(contract, attributes, context, to.get(), channel);
             }
         } else {
-            return ignore(BookingState.DECLINE, booking);
+            bookingResult =  create(contract, attributes, context, BookingState.DECLINE, channel);
         }
+	if (bookingResult.getDisposition() == BookingDisposition.APPLIED
+	    || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
+	    outboundService.processOutbound(bookingResult.getBooking(), metaData);
+	}
+	return bookingResult;
     }
 
     public BookingResult amend(InttraPrincipal actor, BookingRequestContract contract, Channel channel, MetaData metaData) {

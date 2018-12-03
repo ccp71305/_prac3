@@ -20,9 +20,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class FlowDefaults {
 	private OffsetDateTime now = OffsetDateTime.now().withOffsetSameInstant(ZoneOffset.UTC);
-	private String carrierReferenceNumber = TestSupport.genRandomString(String.format("CR_%4d%02d%02d_", now.getYear(), now.getMonthValue(), now.getDayOfMonth()));
-	private String shipperReferenceNumber = TestSupport.genRandomString(String.format("SR_%4d%02d%02d_", now.getYear(), now.getMonthValue(), now.getDayOfMonth()));
-	private String shipmentId = TestSupport.genRandomString(String.format("S_%4d%02d%02d_", now.getYear(), now.getMonthValue(), now.getDayOfMonth()));
 	private List<TransactionParty> transactionParties;
 	private List<Subscription> subscriptions;
 	private List<NetworkParticipant> networkParticipants;

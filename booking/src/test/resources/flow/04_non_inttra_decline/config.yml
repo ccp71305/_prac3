@@ -1,0 +1,46 @@
+defaults:
+  subscriptions:
+    - inttraCompanyId: 909091
+      actions:
+        - actionType: EDI
+          refId: 8
+    - inttraCompanyId: 909093
+      actions:
+        - actionType: EMAIL
+          refId: shipper@909093.com
+  networkParticipants:
+    - inttraCompanyId: 909091
+      name1: QATest-Booking-Carrier1
+    - inttraCompanyId: 909093
+      name1: QATest-Booking-Shipper
+  integrationProfiles:
+    - integrationProfileId: 18
+      name: CABK001mftFTP
+  formats:
+    - id: 18
+      description: IFTMBC_D99B_IN_V1
+  connections:
+    - sourceInttraCompanyId: 909093
+      targetInttraCompanyId: 909091
+      connectionType: CARRIER
+  integrationProfileFormats:
+    - integrationProfileFormatId: 8
+      transformer: JSON_to_IFTMBF
+      integrationProfileId: 18
+
+steps:
+  - action: DECLINE
+    channel: EDI
+    resource: decline_in.txt
+    expectedDisposition: APPLIED
+    expectedState: DECLINE
+    metaData:
+      workflowId: 96d57bdd-4abc-4716-ab51-98b7d121e726
+      projections:
+        formatId: 18
+        integrationProfileId: 18
+        ediId: CABK001
+        mftId: CA987
+        pickupFileName: 301_IFTMBC/20181019/carriers/CA987/909091-BusinessValidations.txt
+        documentControlNumber: 00000000000001
+        interchangeControlReferenceNumber: 00000000000001

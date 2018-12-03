@@ -13,7 +13,7 @@ Carrier Response Type:  Confirmed - Accepted
 
 
 INTTRA Reference Number:  {{ inttraReferenceNumber }}
-Carrier Booking Number:  {{ carrierReferenceNumber }}
+Carrier Booking Number:  BN123456789
 Carrier/NVOCC/Booking Agent:   
 First Main Carriage (Vessel):   NAVIOS SUMMER
 First Main Carriage (Voyage):  FC849R
@@ -66,7 +66,7 @@ AMS FILING INFORMATION:
 --------------------------------------------------
 Contract Number:  R12513020000022
 INTTRA Reference Number:  {{ inttraReferenceNumber }}
-Carrier Booking Number:  {{ carrierReferenceNumber }}
+Carrier Booking Number:  BN123456789
 
 --------------------------------------------------
 BILL OF LADING NUMBER(S)
