@@ -319,13 +319,13 @@ public abstract class InboundToCanonicalMapper {
             for (CanonicalPort canonicalPort : canonicalSchedule.getPorts()) {
                 if (isOriginPort(canonicalPort)) {
                     missingOriginPort = false;
-                    if (hasDepartureDate(canonicalPort)) {
-                        canonicalSchedule.addError(String.format(ORIGIN_PORT_MISSING_DEPARTURE_DATE, canonicalPort.getUnLocCode()));
+                    if (missingDepartureDate(canonicalPort)) {
+                        canonicalPort.addError(String.format(ORIGIN_PORT_MISSING_DEPARTURE_DATE, canonicalPort.getUnLocCode()));
                     }
                 } else if (isDestinationPort(canonicalPort)) {
                     missingDestinationPort = false;
-                    if (hasArrivalDate(canonicalPort)) {
-                        canonicalSchedule.addError(String.format(DESTINATION_PORT_MISSING_ARRIVAL_DATE, canonicalPort.getUnLocCode()));
+                    if (missingArrivalDate(canonicalPort)) {
+                        canonicalPort.addError(String.format(DESTINATION_PORT_MISSING_ARRIVAL_DATE, canonicalPort.getUnLocCode()));
                     }
                 }
             }
@@ -348,12 +348,12 @@ public abstract class InboundToCanonicalMapper {
                 CanonicalPortType.PORT_OF_DISCHARGE.getAttribute().equalsIgnoreCase(canonicalPort.getPortType());
     }
 
-    protected boolean hasDepartureDate(CanonicalPort canonicalPort) {
-        return canonicalPort.getDepartureDate() != null;
+    protected boolean missingDepartureDate(CanonicalPort canonicalPort) {
+        return canonicalPort.getDepartureDate() == null;
     }
 
-    protected boolean hasArrivalDate(CanonicalPort canonicalPort) {
-        return canonicalPort.getArrivalDate() != null;
+    protected boolean missingArrivalDate(CanonicalPort canonicalPort) {
+        return canonicalPort.getArrivalDate() == null;
     }
 
 }
