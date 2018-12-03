@@ -7,6 +7,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doNothing;
 
+import com.google.common.collect.Lists;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.TestSupport;
@@ -43,6 +44,7 @@ import com.inttra.mercury.booking.model.request.validation.LocationValidations;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.geography.model.Country;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
+import com.inttra.mercury.booking.outbound.enrichment.PartyEnrichment;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.outbound.services.OutboundServiceImpl;
 import com.inttra.mercury.booking.rapidreservation.service.RapidReservationService;
@@ -378,6 +380,9 @@ public class BookingServiceTest {
         BookingDetail detail = new BookingDetail(bookingId, inttraReferenceNumber, input, expiresOn);
         detail.setState(currentState);
         detail.setChannel(Channel.WEB);
+        detail.setEnrichedAttributes(EnrichedAttributes.builder()
+                .transactionPartyList(Lists.newArrayList(booker, carrier))
+                .build());
 
         Booking booking = new Booking(detail);
 
@@ -402,6 +407,7 @@ public class BookingServiceTest {
         LocationAdditionalInfo tranLocation1 = new LocationAdditionalInfo(LocationType.GoodsOrigin, geo, country,TestSupport.genRandomString("LOCATIONIDENTIFIER_"),TestSupport.genRandomString("COUNTRYIDENTIFIER_"));
         LocationEnrichment locationEnrichment = Mockito.mock(LocationEnrichment.class);
         Mockito.when(locationEnrichment.enrichTransactionLocation(Mockito.eq(input),Mockito.eq(bookerId))).thenReturn(CollectionSupport.list(tranLocation1));
+        //PartyEnrichment partyEnrichment = Mockito.mock(PartyEnrichment.class);
 
         BookingResult res = null;
         switch (state) {
