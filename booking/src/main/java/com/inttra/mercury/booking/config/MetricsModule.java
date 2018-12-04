@@ -8,12 +8,18 @@ import com.google.inject.TypeLiteral;
 import com.google.inject.name.Names;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.networkservices.ServiceCache;
+import com.inttra.mercury.booking.networkservices.alias.ParticipantAliasCacheKey;
+import com.inttra.mercury.booking.networkservices.alias.model.Alias;
 import com.inttra.mercury.booking.networkservices.geography.CountryCacheKey;
 import com.inttra.mercury.booking.networkservices.geography.GeographyCacheKey;
 import com.inttra.mercury.booking.networkservices.geography.model.Country;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
+import com.inttra.mercury.booking.networkservices.referencedata.ContainerTypeCategoryCacheKey;
+import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
 import com.palominolabs.metrics.guice.MetricsInstrumentationModule;
 import io.dropwizard.setup.Environment;
+
+import java.util.List;
 
 public class MetricsModule extends AbstractModule {
 
@@ -36,6 +42,9 @@ public class MetricsModule extends AbstractModule {
         Provider geographyCacheProvider = getProvider(Key.get(new TypeLiteral<ServiceCache<GeographyCacheKey, Geography>>(){}, Names.named(LocalCacheModule.GEOGRAPHY_CACHE)));
         metricRegistry.registerAll(GuavaCacheMetrics.metricsFor(LocalCacheModule.GEOGRAPHY_CACHE, geographyCacheProvider));
 
-        this.binder().install(MetricsInstrumentationModule.builder().withMetricRegistry(environment.metrics()).build());
+        Provider aliasCacheProvider = getProvider(Key.get(new TypeLiteral<ServiceCache<ParticipantAliasCacheKey, Alias>>(){}, Names.named(LocalCacheModule.ALIAS_CACHE)));
+        metricRegistry.registerAll(GuavaCacheMetrics.metricsFor(LocalCacheModule.ALIAS_CACHE, aliasCacheProvider));
+
+        this.binder().install(MetricsInstrumentationModule.builder().withMetricRegistry(metricRegistry).build());
     }
 }
