@@ -307,7 +307,7 @@
         {
             "count": 1,
             "identifierIsActual": null,
-            "identifierValue": null,
+            "identifierValue": "EQUIPMENTIDENT",
             "equipmentSizeCode": {
                 "sizeCodeType": "ISO",
                 "sizeCodeValue": "22UP",
