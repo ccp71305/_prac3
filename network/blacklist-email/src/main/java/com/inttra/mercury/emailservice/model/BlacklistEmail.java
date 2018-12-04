@@ -68,9 +68,4 @@ public class BlacklistEmail implements Expires, DynamoHashKey<String> {
     public void setHashKey(String hashKey) {
         this.emailAddress = hashKey;
     }
-
-    @Override
-    public Date getExpiresOn() {
-        return this.expiresOn == null ? new Date(Long.MAX_VALUE) : this.expiresOn;
-    }
 }

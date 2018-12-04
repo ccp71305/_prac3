@@ -6,6 +6,7 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
+import com.inttra.mercury.dynamo.respository.id.DynamoHashKeyImpl;
 import com.inttra.mercury.emailservice.model.BlacklistEmail;
 import com.inttra.mercury.emailservice.persistence.BlacklistEmailDao;
 import java.util.ArrayList;
@@ -13,6 +14,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import javax.inject.Singleton;
@@ -68,6 +70,16 @@ public class BlacklistEmailService {
             List<String> emailStorageLink = blacklistEmailDBResult.getEmailMessageStorageLink();
             emailStorageLink.addAll(blacklistEmail.getEmailMessageStorageLink());
             blacklistEmailDBResult.setEmailMessageStorageLink(emailStorageLink.stream().distinct().collect(Collectors.toList()));
+            blacklistEmailDBResult.setType(blacklistEmail.getType());
+            blacklistEmailDBResult.setSubType(blacklistEmail.getSubType());
+            if(blacklistEmailDBResult.getCreatedOn() == null) {
+                blacklistEmailDBResult.setCreatedOn(blacklistEmail.getCreatedOn());
+            }
+
+            if(blacklistEmailDBResult.getExpiresOn() == null) {
+                blacklistEmailDBResult.setExpiresOn(blacklistEmail.getExpiresOn());
+            }
+
             return blacklistEmailDao.save(blacklistEmailDBResult);
         }
     }
@@ -97,10 +109,16 @@ public class BlacklistEmailService {
 
     public List<BlacklistEmail> fetchAll(Integer limit, String exclusiveStartKey) {
         limit = limit == null ? MAX_COUNT : limit;
+        exclusiveStartKey = exclusiveStartKey.toLowerCase();
         ScanResultPage<BlacklistEmail> scanResults = blacklistEmailDao.scanPage(limit, exclusiveStartKey);
         if(scanResults != null && scanResults.getResults() != null) {
             return scanResults.getResults();
         }
         return Collections.emptyList();
+    }
+
+    public Optional<BlacklistEmail> find(String emailAddress) {
+        emailAddress = emailAddress.toLowerCase();
+        return blacklistEmailDao.findOne(new DynamoHashKeyImpl<String>(emailAddress.toLowerCase()));
     }
 }
