@@ -510,7 +510,7 @@
   "equipments": [{
     "count": 1,
     "identifierIsActual": true,
-    "identifierValue": "20HR",
+    "identifierValue": "EQUIPMENTIDENT",
     "equipmentSizeCode": {
       "sizeCodeType": "ISO",
       "sizeCodeValue": "20H0",

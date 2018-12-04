@@ -212,7 +212,7 @@ OUTER PACK 2 DETAILS:
 --------------------------------------------------
 
 --------------------------------------------------
-Container Number:  20HR (Actual)
+Container Number:  EQUIPMENTIDENT (Actual)
 --------------------------------------------------
    Size/Type Code:  20H0
    Size/Type Description:  SIZECODEDESCRIPTION_QobDG6 (20H0)

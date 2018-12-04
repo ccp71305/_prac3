@@ -183,7 +183,7 @@ OUTER PACK 2 DETAILS:
 --------------------------------------------------
 
 --------------------------------------------------
-Container Number:  20A0 (Actual)
+Container Number:  EQUIPMENTIDENT (Actual)
 --------------------------------------------------
    Size/Type Code:  20A0
    Size/Type Description:  SIZECODEDESCRIPTION_QobDG6 (20A0)
