@@ -77,6 +77,7 @@ public class S3ArchiveHandler {
 					logger.info(String.format("versionId for this record is %d", versionId));
 					bookingDetail.setUniqueVersionId(versionId);
 					writeToS3(bookingDetail);
+					writeToTrackAndTrace(bookingDetail);
 				}
 				else {
 					throw new IllegalArgumentException(String.format("Can't find detail %s for booking %s", sequenceNumber, bookingId));
@@ -85,7 +86,14 @@ public class S3ArchiveHandler {
 		}
 		return true;
 	}
-	
+
+	public boolean writeToTrackAndTrace(BookingDetail bookingDetail) {
+		String convertedPayload = JsonSupport.toS3Json(bookingDetail);
+		String url = String.format("%s", "https://www.beta.inttra.com/portal/delphi/portal/portalView#/login");
+		logger.info(String.format("Wrote %s", url));
+		return true;
+	}
+
 	public List<String> writeToS3(List<BookingDetail> details) {
 		List<String> keys = new ArrayList<String>();
 		if (details != null && !details.isEmpty()) {
