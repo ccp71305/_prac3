@@ -3,6 +3,9 @@ package com.inttra.mercury.booking.lambda;
 import com.amazonaws.services.simplesystemsmanagement.AWSSimpleSystemsManagement;
 import com.amazonaws.services.simplesystemsmanagement.AWSSimpleSystemsManagementClientBuilder;
 
+import javax.ws.rs.client.ClientBuilder;
+import javax.ws.rs.client.Invocation;
+
 public class TrackAndTraceService {
     final static AWSSimpleSystemsManagement ssmClient = AWSSimpleSystemsManagementClientBuilder.defaultClient();
 
@@ -30,8 +33,8 @@ public class TrackAndTraceService {
         }
     }
 
-    public BlacklistEmail addToBlacklist(BlacklistEmail blacklistEmail) throws Exception {
-        final Token token = getToken();
+    public void sendToTNT(String bookingDetail) throws Exception {
+       // final Token token = getToken();
         final Invocation.Builder request = ClientBuilder.newClient().target(NETWORK_SERVICE_URI + "/" + BLACKLIST_SERVICE_ENDPOINT)
                 .request(MediaType.APPLICATION_JSON_TYPE)
                 .header(HttpHeaders.AUTHORIZATION, token.getTokenType() + " " + token.getAccessToken());
