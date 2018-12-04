@@ -20,6 +20,4 @@ public interface NetworkParticipantService {
 
     List<NetworkParticipant> getOrganizations(String inttraCompanyId);
 
-    Optional<Alias> findAlias(Integer participantId, Integer ownerId);
-
 }

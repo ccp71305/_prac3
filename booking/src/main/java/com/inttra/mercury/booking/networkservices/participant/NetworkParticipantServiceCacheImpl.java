@@ -61,9 +61,4 @@ public class NetworkParticipantServiceCacheImpl implements NetworkParticipantSer
     public List<NetworkParticipant> getOrganizations(String inttraId) {
         return networkParticipantService.getOrganizations(inttraId);
     }
-
-    @Override
-    public Optional<Alias> findAlias(Integer participantId, Integer ownerId) {
-        return networkParticipantService.findAlias(participantId, ownerId);
-    }
 }

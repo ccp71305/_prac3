@@ -38,6 +38,8 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditiona
 import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentSizeCodeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.networkservices.alias.ParticipantsAliasService;
+import com.inttra.mercury.booking.networkservices.alias.ParticipantsAliasServiceCacheImpl;
 import com.inttra.mercury.booking.networkservices.blacklistemail.BlacklistEmailService;
 import com.inttra.mercury.booking.networkservices.format.FormatService;
 import com.inttra.mercury.booking.networkservices.format.model.Format;
@@ -197,15 +199,15 @@ public class OutboundServiceTest {
         equipmentGroupCodeValue = TestSupport.genRandomString("GROUP_CODE");
 
         GeographyService geographyService = mock(GeographyService.class);
-        NetworkParticipantServiceImpl networkParticipantService =
-            mock(NetworkParticipantServiceImpl.class);
+        NetworkParticipantServiceImpl networkParticipantService = mock(NetworkParticipantServiceImpl.class);
+        ParticipantsAliasService participantsAliasService = mock(ParticipantsAliasServiceCacheImpl.class);
 
         when(networkParticipantService.getByInttraCompanyId(bookerID))
             .thenReturn(Optional.ofNullable(OutboundSupport.getNetworkParticipant(bookerID)));
         when(networkParticipantService.getByInttraCompanyId(carrierID))
             .thenReturn(Optional.ofNullable(OutboundSupport.getNetworkParticipant(carrierID)));
 
-        when(networkParticipantService.findAlias(Mockito.anyInt(), Mockito.anyInt()))
+        when(participantsAliasService.getByParticipantId(Mockito.anyInt(), Mockito.anyInt()))
             .thenReturn(Optional.ofNullable(OutboundSupport.getTestAlias()));
 
         Location location = OutboundSupport.getLocation(locationId, LocationType.PlaceOfDelivery);
@@ -223,7 +225,7 @@ public class OutboundServiceTest {
         when(referenceDataService.getContainerGroupType(equipmentSizeCodeValue))
             .thenReturn(Optional.ofNullable(containerType));
 
-        PartyEnrichment partyEnrichment = new PartyEnrichment(networkParticipantService);
+        PartyEnrichment partyEnrichment = new PartyEnrichment(networkParticipantService, participantsAliasService);
         LocationEnrichment locationEnrichment = new LocationEnrichment(geographyService);
         PackageEnrichment packageEnrichment = new PackageEnrichment();
         EquipmentEnrichment equipmentEnrichment = new EquipmentEnrichment(referenceDataService);
