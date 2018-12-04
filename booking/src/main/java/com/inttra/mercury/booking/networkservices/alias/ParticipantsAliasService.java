@@ -3,13 +3,12 @@ package com.inttra.mercury.booking.networkservices.alias;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.booking.externalwrapper.guice.annotation.ExternalCall;
-import com.inttra.mercury.booking.model.Common.Artifacts.Alias;
 import com.inttra.mercury.booking.networkservices.NetworkServiceClient;
+import com.inttra.mercury.booking.networkservices.alias.model.Alias;
 import com.inttra.mercury.config.ServiceDefinition;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Named;
-import javax.ws.rs.NotFoundException;
 import javax.ws.rs.core.MultivaluedHashMap;
 import java.util.Optional;
 
@@ -34,4 +33,5 @@ public class ParticipantsAliasService {
         Optional<Alias> alias = client.get(serviceDefinition.getUri() + "/" + aliasName, params, Alias.class);
         return alias;
     }
+
 }
