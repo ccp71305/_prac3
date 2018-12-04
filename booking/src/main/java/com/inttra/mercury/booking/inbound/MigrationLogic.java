@@ -67,6 +67,10 @@ public class MigrationLogic {
 
     private boolean isParticipantMigrated(BookingRequestContract request) {
         TransactionParty party = partyLocator.resolveParty(request.getBooker(), INTTRA_ID);
+        return isParticipantMigrated(party);
+    }
+    
+    public boolean isParticipantMigrated(TransactionParty party) {
         if (party != null && !Strings.isNullOrEmpty(party.getPartyId())) {
             List<ParticipantModule> moduleStatus = partyLocator.findNetworkParticipant(party.getPartyId())
                 .map(NetworkParticipant::getModuleStatus)

@@ -13,6 +13,10 @@ defaults:
       scacCode: MSCU
     - inttraCompanyId: 808122
       name1: PARTYNAME_6ne1E18nD
+      moduleStatus:
+        - module: Booking
+          migrated: true
+          migratedDate: 2018-12-01 00:00:00
   integrationProfiles:
     - integrationProfileId: 18
       name: CABK001mftFTP
