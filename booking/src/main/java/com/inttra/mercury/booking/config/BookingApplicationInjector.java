@@ -20,6 +20,8 @@ import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.dynamodb.DynamoSupport;
 import com.inttra.mercury.booking.inbound.BookingProcessorTask;
 import com.inttra.mercury.booking.lambda.S3ArchiveHandler;
+import com.inttra.mercury.booking.networkservices.alias.ParticipantAliasServiceCacheImpl;
+import com.inttra.mercury.booking.networkservices.alias.ParticipantsAliasService;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.geography.GeographyServiceCacheImpl;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
@@ -101,6 +103,7 @@ public class BookingApplicationInjector extends AbstractModule {
         bind(GeographyService.class).to(GeographyServiceCacheImpl.class);
         bind(NetworkParticipantService.class).to(NetworkParticipantServiceCacheImpl.class);
         bind(ReferenceDataService.class).to(ReferenceDataServiceCacheImpl.class);
+        bind(ParticipantsAliasService.class).to(ParticipantAliasServiceCacheImpl.class);
     }
 
 }

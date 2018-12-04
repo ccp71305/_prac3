@@ -14,6 +14,8 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentSizeCodeType
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageTypeCodeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.networkservices.alias.ParticipantsAliasService;
+import com.inttra.mercury.booking.networkservices.alias.ParticipantsAliasServiceImp;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
@@ -108,11 +110,12 @@ public class EnrichmentServiceTest {
 
       GeographyService geographyService = Mockito.mock(GeographyService.class);
       NetworkParticipantServiceImpl networkParticipantService = Mockito.mock(NetworkParticipantServiceImpl.class);
+      ParticipantsAliasService participantsAliasService = Mockito.mock(ParticipantsAliasServiceImp.class);
 
       Mockito.when(networkParticipantService.getByInttraCompanyId(bookerID)).thenReturn(Optional.ofNullable(OutboundSupport.getNetworkParticipant(bookerID)));
       Mockito.when(networkParticipantService.getByInttraCompanyId(carrierID)).thenReturn(Optional.ofNullable(OutboundSupport.getNetworkParticipant(carrierID)));
 
-      Mockito.when(networkParticipantService.findAlias(Mockito.anyInt(),Mockito.anyInt())).thenReturn(Optional.ofNullable(OutboundSupport.getTestAlias()));
+      Mockito.when(participantsAliasService.getByParticipantId(Mockito.anyInt(),Mockito.anyInt())).thenReturn(Optional.ofNullable(OutboundSupport.getTestAlias()));
 
       Location location = OutboundSupport.getLocation(locationId,LocationType.PlaceOfDelivery);
       LocationAdditionalInfo locationAdditionalInfo= OutboundSupport.getLocationAdditionalInfo(locationId,LocationType.PlaceOfDelivery);
@@ -128,7 +131,7 @@ public class EnrichmentServiceTest {
       Mockito.when(referenceDataService.getContainerGroupType(equipmentSizeCodeValue))
           .thenReturn(Optional.ofNullable(containerType));
 
-      PartyEnrichment partyEnrichment = new PartyEnrichment(networkParticipantService);
+      PartyEnrichment partyEnrichment = new PartyEnrichment(networkParticipantService, participantsAliasService);
       LocationEnrichment locationEnrichment = new LocationEnrichment(geographyService);
       PackageEnrichment packageEnrichment = new PackageEnrichment();
       EquipmentEnrichment equipmentEnrichment = new EquipmentEnrichment(referenceDataService);

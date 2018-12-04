@@ -116,17 +116,5 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
         }
     }
 
-    @ExternalCall
-    @Override
-    public Optional<Alias> findAlias(Integer participantId, Integer ownerId) {
-
-        final MultivaluedHashMap<String, Object> params = new MultivaluedHashMap<>();
-        params.add("ownerId", ownerId);
-        // This is a temp hack untill uri issue is fixed.
-        String serviceUri = serviceDefinition.getUri().replace("reference/participants", "");
-        serviceUri = serviceUri + "participants/" + String.valueOf(participantId) + "/aliases";
-        final Optional<Alias> alias = client.get(serviceUri, params, Alias.class);
-        return alias;
-    }
 
 }

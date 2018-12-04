@@ -3,6 +3,8 @@ package com.inttra.mercury.booking.outbound.enrichment;
 import java.util.Optional;
 
 import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.networkservices.alias.ParticipantAliasServiceCacheImpl;
+import com.inttra.mercury.booking.networkservices.alias.ParticipantsAliasService;
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
@@ -63,14 +65,15 @@ public class PartyEnrichmentTest {
       bookerAlias.setAlias(TestSupport.genRandomString("BOOKERALIAS_"));
 
       NetworkParticipantServiceImpl networkParticipantService = Mockito.mock(NetworkParticipantServiceImpl.class);
+      ParticipantsAliasService participantsAliasService = Mockito.mock(ParticipantAliasServiceCacheImpl.class);
 
       Mockito.when(networkParticipantService.getByInttraCompanyId(carrierId)).thenReturn(Optional.ofNullable(carrier));
       Mockito.when(networkParticipantService.getByInttraCompanyId(bookerId)).thenReturn(Optional.ofNullable(booker));
-      Mockito.when(networkParticipantService.findAlias(carrier.getId(),carrier.getId())).thenReturn(Optional.empty());
-      Mockito.when(networkParticipantService.findAlias(booker.getId(),carrier.getId())).thenReturn(Optional.ofNullable(bookerAlias));
+      Mockito.when(participantsAliasService.getByParticipantId(carrier.getId(),carrier.getId())).thenReturn(Optional.empty());
+      Mockito.when(participantsAliasService.getByParticipantId(booker.getId(),carrier.getId())).thenReturn(Optional.ofNullable(bookerAlias));
 
 
-      PartyEnrichment partyEnrichment = new PartyEnrichment(networkParticipantService);
+      PartyEnrichment partyEnrichment = new PartyEnrichment(networkParticipantService, participantsAliasService);
       partyEnrichment.enrichTransactionParties(contract,enrichedAttributes,carrier.getId(), true);
 
       TransactionParty enrichedCarrier = contract.getTransactionParties().get(1);
