@@ -10,6 +10,7 @@ import com.inttra.mercury.booking.common.event.EventLogger;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.exceptions.BookingNotFoundException;
 import com.inttra.mercury.booking.exceptions.InternalException;
+import com.inttra.mercury.booking.inbound.MigrationLogic;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
@@ -84,6 +85,7 @@ public class OutboundServiceImpl implements OutboundService {
     private CustomizationHandler customizationHandler;
     private BookingDetailDao bookingDetailDao;
     private final ExecutorService executorService;
+    private MigrationLogic migrationLogic;
 
     private static final MessageSupport messages = new MessageSupport("BookingLocator");
     static final String CODE_999999 = "999999";
@@ -104,7 +106,8 @@ public class OutboundServiceImpl implements OutboundService {
             SubscriptionConditionEvaluator subscriptionConditionEvaluator,
             CustomizationHandler customizationHandler,
             BookingDetailDao bookingDetailDao,
-            @Named("outbound") ExecutorService executor) {
+            @Named("outbound") ExecutorService executor,
+            MigrationLogic migrationLogic) {
 
         this.enrichmentService = enrichmentService;
         this.subscriptionService = subscriptionService;
@@ -119,6 +122,7 @@ public class OutboundServiceImpl implements OutboundService {
         this.customizationHandler = customizationHandler;
         this.bookingDetailDao = bookingDetailDao;
         this.executorService = executor;
+        this.migrationLogic = migrationLogic;
     }
 
     @Override
@@ -139,7 +143,7 @@ public class OutboundServiceImpl implements OutboundService {
             }
         });
     }
-
+    
     @Timed
     void process(Booking booking, MetaData metaData) {
         Event event = eventLogger.logStartRunEvent(metaData, "-outbound");
@@ -153,16 +157,29 @@ public class OutboundServiceImpl implements OutboundService {
         Channel channel = booking.getChannel();
         EnrichedAttributes enrichedAttributes = detail.getEnrichedAttributes();
         // get subscriptions
-        List<TransactionParty> transactionPartyList = getAllHeaderParties(booking);
-
+        List<TransactionParty> allHeaderParties = getAllHeaderParties(booking);
+        List<TransactionParty> transactionPartyList = allHeaderParties.stream()
+        		// XXX provisional step to suppress duplicate output for non-INTTRA bookings
+        		// that are also being processed by the legacy system
+                .filter(party -> PartyRole.Carrier.name().equals(party.getPartyRole()) || (detail.isNonInttraBooking() ? migrationLogic.isParticipantMigrated(party) : true))
+                .collect(Collectors.toList());
+        
         // Override Carrier from calcCarrier for Brand swap
         for (int i=0; i<transactionPartyList.size(); i++) {
-            if (PartyRole.Carrier.name().equals(transactionPartyList.get(i).getPartyRole())){
-                transactionPartyList.set(i, booking.calcCarrier());
-                break;
-            }
+        	if (PartyRole.Carrier.name().equals(transactionPartyList.get(i).getPartyRole())){
+        		transactionPartyList.set(i, booking.calcCarrier());
+        		break;
+        	}
         }
-
+        
+        // XXX provisional step to suppress duplicate output for non-INTTRA bookings
+        // that are also processed by the legacy system; if only one party is left after
+        // filtering and that party is also the carrier, then don't generate any output
+        // as it will be handled by legacy
+        if (detail.isNonInttraBooking() && transactionPartyList.size() == 1 && PartyRole.Carrier.name().equals(transactionPartyList.get(0).getPartyRole())) {
+        	transactionPartyList.clear();
+        }
+        
         Set<Integer> inttraCompanyIdList = transactionPartyList.stream()
             .filter(party -> StringUtils.isNumeric(party.getPartyId()))
             .map(party -> Integer.valueOf(party.getPartyId()))
@@ -529,7 +546,7 @@ public class OutboundServiceImpl implements OutboundService {
                         .orElseThrow(() -> new InternalException("Expected Booker Party in EnrichedAttributes during outbound error processing"));
             }
         }
-
+        
         //send email to transaction contact.
         Contact transactionContact = inputContract.getTransactionContact();
         if (transactionContact != null && !CollectionUtils.isNullOrEmpty(transactionContact.getEmails())) {
