@@ -9,14 +9,9 @@ import com.inttra.mercury.oceanschedules.process.inbound.util.MessageType;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
-import java.time.LocalDateTime;
 import java.util.HashMap;
-import java.util.HashSet;
-import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -62,7 +57,7 @@ public class InboundScheduleGenerator {
     }
 
     private void findDuplicates(List<CanonicalSchedule> canonicalSchedules) {
-        Map<String, CanonicalSchedule> uniqueCanonicalSchedule = new LinkedHashMap<>();
+        Map<String, CanonicalSchedule> uniqueCanonicalSchedule = new HashMap<>();
         for (CanonicalSchedule canonicalSchedule : canonicalSchedules) {
             String scacCode = canonicalSchedule.getScacCode();
             String conveyanceReferenceNumber = canonicalSchedule.getConveyanceReferenceNumber();
@@ -71,7 +66,7 @@ public class InboundScheduleGenerator {
                 CanonicalSchedule existingSchedule = uniqueCanonicalSchedule.get(key);
                 if (existingSchedule.getInterchangeTimestamp().isBefore(canonicalSchedule.getInterchangeTimestamp())) {
                     existingSchedule.addError(REPLACE_DUPLICATE_CRN);
-                    uniqueCanonicalSchedule.put(key, canonicalSchedule);
+                    uniqueCanonicalSchedule.replace(key, canonicalSchedule);
                 } else if (existingSchedule.getInterchangeTimestamp().isEqual(canonicalSchedule.getInterchangeTimestamp())) {
                     canonicalSchedule.addError(IGNORE_DUPLICATE_CRN);
                 } else if (existingSchedule.getInterchangeTimestamp().isAfter(canonicalSchedule.getInterchangeTimestamp())) {
