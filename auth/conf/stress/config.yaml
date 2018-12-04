@@ -71,12 +71,12 @@ securityResources:
   activateLinkExpiryDays: 7
   resetPasswordUri: https://login-gamma.inttra.com/reset-password
   resetPasswordLinkExpiryDays: 7
-  userMgmtCommEmailAddress: no-reply@login-gamma.inttra.com
+  userMgmtCommEmailAddress: INTTRA <no-reply@login-gamma.inttra.com>
   cfastLandingPage: https://cfast-gamma.inttra.com/#!/dashboard
   shipLandingPage: https://www.gamma.inttra.com/portal/v1#/myINTTRA
 
 mailConfig:
-  senderEmailAddress: no-reply@developer-gamma.inttra.com
+  senderEmailAddress: INTTRA <no-reply@developer-gamma.inttra.com>
   copyToEmailAddress: qacloud2@inttra.com
 
 environmentConfig:
