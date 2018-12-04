@@ -37,22 +37,11 @@ public class ParticipantAliasResource {
         this.aliasService = aliasService;
     }
 
-    /**
-     * TODO: deprecate
-     */
     @GET
     @Timed
     @Path("/{participantId}/aliases")
     public Optional<Alias> findAlias(@PathParam("participantId") Integer refParticipantId,
                                      @NotNull @QueryParam("ownerId") Integer ownerId) {
-        return aliasService.getAlias(OwnerEntityType.PARTICIPANT, ownerId, refParticipantId);
-    }
-
-    @GET
-    @Timed
-    @Path("/aliases")
-    public Optional<Alias> findAliasById(@NotNull @QueryParam("participantId") Integer refParticipantId,
-                                         @NotNull @QueryParam("ownerId") Integer ownerId) {
         return aliasService.getAlias(OwnerEntityType.PARTICIPANT, ownerId, refParticipantId);
     }
 
