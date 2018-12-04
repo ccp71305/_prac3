@@ -39,7 +39,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentSizeCodeType
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.networkservices.alias.ParticipantsAliasService;
-import com.inttra.mercury.booking.networkservices.alias.ParticipantsAliasServiceImp;
+import com.inttra.mercury.booking.networkservices.alias.ParticipantsAliasServiceCacheImpl;
 import com.inttra.mercury.booking.networkservices.blacklistemail.BlacklistEmailService;
 import com.inttra.mercury.booking.networkservices.format.FormatService;
 import com.inttra.mercury.booking.networkservices.format.model.Format;
@@ -200,7 +200,7 @@ public class OutboundServiceTest {
 
         GeographyService geographyService = mock(GeographyService.class);
         NetworkParticipantServiceImpl networkParticipantService = mock(NetworkParticipantServiceImpl.class);
-        ParticipantsAliasService participantsAliasService = mock(ParticipantsAliasServiceImp.class);
+        ParticipantsAliasService participantsAliasService = mock(ParticipantsAliasServiceCacheImpl.class);
 
         when(networkParticipantService.getByInttraCompanyId(bookerID))
             .thenReturn(Optional.ofNullable(OutboundSupport.getNetworkParticipant(bookerID)));

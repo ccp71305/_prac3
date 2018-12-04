@@ -3,7 +3,7 @@ package com.inttra.mercury.booking.outbound.enrichment;
 import java.util.Optional;
 
 import com.inttra.mercury.booking.model.BookingState;
-import com.inttra.mercury.booking.networkservices.alias.ParticipantAliasServiceCacheImpl;
+import com.inttra.mercury.booking.networkservices.alias.ParticipantsAliasServiceCacheImpl;
 import com.inttra.mercury.booking.networkservices.alias.ParticipantsAliasService;
 import org.mockito.Mockito;
 import org.testng.Assert;
@@ -65,7 +65,7 @@ public class PartyEnrichmentTest {
       bookerAlias.setAlias(TestSupport.genRandomString("BOOKERALIAS_"));
 
       NetworkParticipantServiceImpl networkParticipantService = Mockito.mock(NetworkParticipantServiceImpl.class);
-      ParticipantsAliasService participantsAliasService = Mockito.mock(ParticipantAliasServiceCacheImpl.class);
+      ParticipantsAliasService participantsAliasService = Mockito.mock(ParticipantsAliasServiceCacheImpl.class);
 
       Mockito.when(networkParticipantService.getByInttraCompanyId(carrierId)).thenReturn(Optional.ofNullable(carrier));
       Mockito.when(networkParticipantService.getByInttraCompanyId(bookerId)).thenReturn(Optional.ofNullable(booker));

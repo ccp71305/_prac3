@@ -15,7 +15,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageTypeCodeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.networkservices.alias.ParticipantsAliasService;
-import com.inttra.mercury.booking.networkservices.alias.ParticipantsAliasServiceImp;
+import com.inttra.mercury.booking.networkservices.alias.ParticipantsAliasServiceCacheImpl;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
@@ -110,7 +110,7 @@ public class EnrichmentServiceTest {
 
       GeographyService geographyService = Mockito.mock(GeographyService.class);
       NetworkParticipantServiceImpl networkParticipantService = Mockito.mock(NetworkParticipantServiceImpl.class);
-      ParticipantsAliasService participantsAliasService = Mockito.mock(ParticipantsAliasServiceImp.class);
+      ParticipantsAliasService participantsAliasService = Mockito.mock(ParticipantsAliasServiceCacheImpl.class);
 
       Mockito.when(networkParticipantService.getByInttraCompanyId(bookerID)).thenReturn(Optional.ofNullable(OutboundSupport.getNetworkParticipant(bookerID)));
       Mockito.when(networkParticipantService.getByInttraCompanyId(carrierID)).thenReturn(Optional.ofNullable(OutboundSupport.getNetworkParticipant(carrierID)));
