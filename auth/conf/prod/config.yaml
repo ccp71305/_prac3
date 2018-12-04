@@ -71,12 +71,12 @@ securityResources:
   activateLinkExpiryDays: 7
   resetPasswordUri: https://login.inttra.com/reset-password
   resetPasswordLinkExpiryDays: 7
-  userMgmtCommEmailAddress: no-reply@login.inttra.com
+  userMgmtCommEmailAddress: INTTRA <no-reply@login.inttra.com>
   cfastLandingPage: https://cfast.inttra.com/#!/dashboard
   shipLandingPage: https://www.ship.inttra.com/portal/v1#/myINTTRA
 
 mailConfig:
-  senderEmailAddress: no-reply@developer.inttra.com
+  senderEmailAddress: INTTRA <no-reply@developer.inttra.com>
   copyToEmailAddress: customer_service@inttra.com
 
 environmentConfig:
