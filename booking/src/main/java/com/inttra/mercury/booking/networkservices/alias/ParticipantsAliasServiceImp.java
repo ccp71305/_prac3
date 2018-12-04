@@ -31,20 +31,17 @@ public class ParticipantsAliasServiceImp implements ParticipantsAliasService {
     public Optional<Alias> getByAliasName(String aliasName, int aliasOwnerId) {
         final MultivaluedHashMap<String, Object> params = new MultivaluedHashMap<>(1);
         params.putSingle("participantId", aliasOwnerId);
-        Optional<Alias> alias = client.get(serviceDefinition.getUri() + "/" + aliasName, params, Alias.class);
-        return alias;
+        return client.get(serviceDefinition.getUri() + "/" + aliasName, params, Alias.class);
     }
 
     @ExternalCall
     @Override
     public Optional<Alias> getByParticipantId(int participantId, int ownerId) {
-
-        final MultivaluedHashMap<String, Object> params = new MultivaluedHashMap<>();
+        MultivaluedHashMap<String, Object> params = new MultivaluedHashMap<>(1);
         params.add("ownerId", ownerId);
         // This is a temp hack until uri issue is fixed.
         String serviceUri = serviceDefinition.getUri().replace("aliases", participantId + "/aliases");
-        final Optional<Alias> alias = client.get(serviceUri, params, Alias.class);
-        return alias;
+        return client.get(serviceUri, params, Alias.class);
     }
 
 }
