@@ -64,7 +64,8 @@ public class PartyValidations {
     public List<ValidationError> executeConfirmPendingPartyValidations(ConfirmPendingMessage contract, ValidationContext context) {
         List<ValidationError> errors = new ArrayList<>();
         for (TransactionParty transactionParty : contract.getTransactionParties()) {
-            if (transactionParty.calcPartyRole() != null){
+            // edit TRIR-3033 - for confirm pending messages, validate party resolution only for Carrier
+            if (transactionParty.calcPartyRole() != null && transactionParty.calcPartyRole() == Carrier) {
                 if (validSet_ERROR_215066.contains(transactionParty.calcPartyRole())) {
                     checkPartyIdentifierExists(transactionParty, errors);
                 }
@@ -72,6 +73,7 @@ public class PartyValidations {
                     checkPartyResolution(transactionParty, context, errors);
                 }
                 // Check if Booker has at least alias or Id
+                // TRIR-3033 - for confirm pending message, this check would never be executed
                 if (transactionParty.calcPartyRole() == Booker) {
                     checkBookerPartyIdOrAliasExists(transactionParty, errors);
                 }
