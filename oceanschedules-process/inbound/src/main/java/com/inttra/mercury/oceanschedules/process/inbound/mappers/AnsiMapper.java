@@ -111,8 +111,8 @@ public class AnsiMapper extends InboundToCanonicalMapper {
                 continue;
             }
             CanonicalPort port = new CanonicalPort();
-            mapPortType(ansiPort.getPortTypeId(), port, ansiPortTypeMap, canonicalSchedule);
-            mapPortUnCode(ansiPort.getUnLocCode(), port, canonicalSchedule);
+            mapPortType(ansiPort.getPortTypeId(), port, ansiPortTypeMap);
+            mapPortUnCode(ansiPort.getUnLocCode(), port);
             mapAnsiPortDates(ansiPort.getDates(), port, canonicalSchedule);
             canonicalPorts.add(port);
         }
@@ -132,7 +132,7 @@ public class AnsiMapper extends InboundToCanonicalMapper {
                 canonicalSchedule.addError(String.format(PORT_DATE_MISSING, canonicalPort.getUnLocCode(), canonicalPort.getPortType()));
                 continue;
             }
-            mapPortDate(canonicalPort, ansiPortDate.getDateType(), ansiPortDate.getDateValue(), ansiDateTypeMap, canonicalSchedule);
+            mapPortDate(canonicalPort, ansiPortDate.getDateType(), ansiPortDate.getDateValue(), ansiDateTypeMap);
         }
     }
 

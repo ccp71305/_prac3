@@ -161,8 +161,8 @@ public class EdifactMapper extends InboundToCanonicalMapper {
                 continue;
             }
             CanonicalPort port = new CanonicalPort();
-            mapPortType(edifactPort.getPortType(), port, edifactPortTypeMap, canonicalSchedule);
-            mapPortUnCode(edifactPort.getUnLocCode(), port, canonicalSchedule);
+            mapPortType(edifactPort.getPortType(), port, edifactPortTypeMap);
+            mapPortUnCode(edifactPort.getUnLocCode(), port);
             mapEdifactPortDates(edifactPort.getDates(), port, canonicalSchedule);
             canonicalPorts.add(port);
         }
@@ -183,7 +183,7 @@ public class EdifactMapper extends InboundToCanonicalMapper {
                 canonicalSchedule.addError(String.format(INVALID_PORT_DATE_FORMAT_TYPE, edifactPortDate.getDateFormatId(), canonicalPort.getUnLocCode()));
                 continue;
             }
-            mapPortDate(canonicalPort, edifactPortDate.getDateType(), edifactPortDate.getDateValue(), edifactDateTypeMap, canonicalSchedule);
+            mapPortDate(canonicalPort, edifactPortDate.getDateType(), edifactPortDate.getDateValue(), edifactDateTypeMap);
         }
     }
 

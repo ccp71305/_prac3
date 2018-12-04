@@ -6,7 +6,6 @@ import com.inttra.mercury.oceanschedules.process.common.networkservices.particip
 import com.inttra.mercury.oceanschedules.process.inbound.mappers.EdifactMapper;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalPort;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
-import com.inttra.mercury.oceanschedules.process.inbound.resolver.EdifactCanonicalScheduleResolver;
 import com.inttra.mercury.oceanschedules.process.inbound.tasks.SaveDeletedScheduleUtil;
 import mockit.Mocked;
 import mockit.integration.junit4.JMockit;
@@ -17,20 +16,11 @@ import org.junit.runner.RunWith;
 
 import java.io.IOException;
 import java.util.List;
-import java.util.function.Predicate;
-
-import static com.inttra.mercury.oceanschedules.process.inbound.tasks.CanonicalScheduleEnricher.enrichCanonicalSchedule;
-import static com.inttra.mercury.oceanschedules.process.inbound.predicates.CanonicalPredicates.buildCanonicalScheduleValidator;
-import static com.inttra.mercury.oceanschedules.process.inbound.predicates.FilterSchedules.filterCanonicalSchedules;
-import static com.inttra.mercury.oceanschedules.process.inbound.predicates.PortPredicates.buildPortValidator;
 
 @RunWith(JMockit.class)
 public class CanonicalScheduleEnricherTest {
 
     private EdifactMapper edifactMapper;
-
-    private Predicate<CanonicalSchedule> canonicalSchedulePredicate;
-    private Predicate<CanonicalPort> portPredicate;
 
     @Mocked
     private InformationLogger informationLogger;
@@ -47,8 +37,6 @@ public class CanonicalScheduleEnricherTest {
     @Before
     public void setUp() {
         edifactMapper = new EdifactMapper(networkParticipantServiceImpl, geographyService);
-        canonicalSchedulePredicate = buildCanonicalScheduleValidator(informationLogger);
-        portPredicate = buildPortValidator(informationLogger);
     }
 
     public List<CanonicalSchedule> setCanonicalScheduleId(List<CanonicalSchedule> canonicalScheduleList) {
