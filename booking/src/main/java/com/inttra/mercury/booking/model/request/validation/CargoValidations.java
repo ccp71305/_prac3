@@ -25,6 +25,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import javax.validation.ConstraintViolation;
 
@@ -52,6 +53,7 @@ public class CargoValidations {
     public static final String ERROR_996014 = "996014";
     public static final String ERROR_996015 = "996015";
     public static final String ERROR_221056 = "221056";
+    public static final String ERROR_221063 = "221063";
 
     private static final String REEFER_TEMP_REGEX1 = "^(-{0,1})(\\d{3})$";
     private static final String REEFER_TEMP_REGEX2 = "^^(\\+{0,1})(\\d{3})$";
@@ -86,6 +88,7 @@ public class CargoValidations {
     public List<ValidationError> executeCargoValidations(BookingRequestContract bookingRequestContract,
                                                          ValidationContext validationContext) {
         List<ValidationError> errors = new ArrayList<>();
+        List<String> splitContainerNumbers = new ArrayList<>();
         for (int index = 0; index < bookingRequestContract.calcPackageDetails().size(); index++) {
             PackageDetails packageDetail = bookingRequestContract.calcPackageDetails().get(index);
 
@@ -126,6 +129,31 @@ public class CargoValidations {
                 dgsValidations(packageDetail.getDangerousGoods(), errors);
 
             }
+
+            //221063 : SGP Container Number collections
+            if (packageDetail.getSplitGoodsDetailsList() != null && packageDetail.getSplitGoodsDetailsList().size() > 0) {
+                packageDetail.getSplitGoodsDetailsList().forEach(s -> {
+                    if (StringUtils.isNotBlank(s.getEquipmentIdentifier())) {
+                        splitContainerNumbers.add(s.getEquipmentIdentifier());
+                    }
+                });
+            }
+
+            if (packageDetail.getDangerousGoods() != null && packageDetail.getDangerousGoods().size() > 0) {
+                packageDetail.getDangerousGoods().forEach(d -> {
+                    if (d.getSplitGoodsDetails() != null && d.getSplitGoodsDetails().size() > 0) {
+                        d.getSplitGoodsDetails().forEach(s -> {
+                            if (StringUtils.isNotBlank(s.getEquipmentIdentifier())) {
+                                splitContainerNumbers.add(s.getEquipmentIdentifier());
+                            }
+                        });
+                    }
+                });
+            }
+        }
+
+        if (splitContainerNumbers.size() > 0) {
+            matchSplitContainerNumber(splitContainerNumbers, bookingRequestContract, validationContext, errors);
         }
         return errors;
     }
@@ -351,5 +379,29 @@ public class CargoValidations {
 				ConstraintViolation<?> constraintViolation) {
 			return messages.getString(DangerousGoods.ERROR_996002, context.getLocale() != null ? context.getLocale() : Locale.getDefault());
 		}
+    }
+
+    //221063 : SGP Container Number matches a Container Number in the Equipment Group for the transaction.
+    public void matchSplitContainerNumber(List<String> splitContainerNumbers,
+                                          BookingRequestContract bookingRequestContract,
+                                          ValidationContext validationContext,
+                                          List<ValidationError> errors) {
+        List<String> containerNumbersInEquipment = new ArrayList<>();
+        bookingRequestContract.calcEquipment().forEach(e -> {
+                    if (StringUtils.isNotBlank(e.getIdentifierValue())) {
+                        containerNumbersInEquipment.add(e.getIdentifierValue());
+                    }
+                }
+        );
+
+        splitContainerNumbers.stream()
+                .filter(s -> !containerNumbersInEquipment.contains(s))
+                .collect(Collectors.toList())
+                .forEach(x -> {
+                    errors.add(ValidationError.builder(messages, ERROR_221063)
+                            .identifierValue(x)
+                            .build());
+                });
+
     }
 }
