@@ -9,18 +9,12 @@ import com.amazonaws.services.lambda.runtime.events.SQSEvent.SQSMessage;
 import com.fasterxml.jackson.databind.MapperFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.module.SimpleModule;
-import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import com.fasterxml.jackson.datatype.joda.JodaModule;
-import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.dynamodb.DynamoSupport;
 import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
 import com.inttra.mercury.util.JsonSupport;
 
-import java.io.File;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Paths;
 import java.util.Date;
 import java.util.function.Function;
 
