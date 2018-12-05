@@ -1,15 +1,18 @@
 package com.inttra.mercury.aw.uploads.infrastructure.dropwizard;
 
 import com.google.inject.AbstractModule;
-import com.google.inject.name.Names;
-import com.inttra.mercury.aw.uploads.infrastructure.aliasing.AliasConfiguration;
-import com.inttra.mercury.aw.uploads.infrastructure.caching.CachingConfig;
-import com.inttra.mercury.aw.uploads.infrastructure.caching.CachingConfigsProvider;
-import com.inttra.mercury.aw.uploads.infrastructure.filestorage.FileStorageConfiguration;
+import com.inttra.atlantida.bbtests.TestingPurposeConfig;
+import com.inttra.atlantida.filestorage.FileStorageConfig;
+import com.inttra.atlantida.filestorage.S3ClientModule;
+import com.inttra.atlantida.network.auth.AuthModule;
+import com.inttra.atlantida.network.networkparticipant.NetworkParticipantModule;
+import com.inttra.atlantida.network.txtracking.TxTrackingModule;
+import com.inttra.atlantida.persistence.DynamoClientModule;
 import com.inttra.mercury.aw.uploads.infrastructure.id.CompactIntegerIdFactory;
 import com.inttra.mercury.aw.uploads.infrastructure.id.IdFactory;
 import com.inttra.mercury.aw.uploads.infrastructure.id.RandomIdFactory;
-import com.inttra.mercury.aw.uploads.infrastructure.persistence.PersistenceConfiguration;
+import com.inttra.mercury.aw.uploads.infrastructure.persistence.RepositoryModule;
+import com.inttra.mercury.aw.uploads.infrastructure.uploadtype.UploadTypeConfigs;
 import io.dropwizard.setup.Environment;
 
 import java.time.Clock;
@@ -19,53 +22,58 @@ import java.time.ZoneOffset;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 public final class AwUploadsBootstrapModule extends AbstractModule {
-    private final AwUploadsApplicationConfiguration awUploadsApplicationConfiguration;
+    private final AwUploadsApplicationConfiguration configuration;
     private final Environment environment;
 
-    public AwUploadsBootstrapModule(AwUploadsApplicationConfiguration awUploadsApplicationConfiguration, Environment environment) {
-        this.awUploadsApplicationConfiguration = checkNotNull(awUploadsApplicationConfiguration, "awUploadsApplicationConfiguration");
-        this.environment = environment;
+    public AwUploadsBootstrapModule(AwUploadsApplicationConfiguration configuration, Environment environment) {
+        this.configuration = checkNotNull(configuration, "configuration");
+        this.environment = checkNotNull(environment, "environment");
     }
 
     @Override
     protected void configure() {
-        bind(AwUploadsApplicationConfiguration.class).toInstance(awUploadsApplicationConfiguration);
-        bind(CachingConfigsProvider.class).toInstance(awUploadsApplicationConfiguration);
-        bind(FileStorageConfiguration.class).toInstance(awUploadsApplicationConfiguration.getFileStorageConfiguration());
-        bind(AliasConfiguration.class).toInstance(awUploadsApplicationConfiguration.getAliasConfiguration());
-        bind(PersistenceConfiguration.class).toInstance(awUploadsApplicationConfiguration.getPersistenceConfiguration());
-        awUploadsApplicationConfiguration.getCachingConfigs().forEach(cachingConfig ->
-                bind(CachingConfig.class).annotatedWith(Names.named(cachingConfig.getName())).toInstance(cachingConfig)
-        );
+        bind(AwUploadsApplicationConfiguration.class).toInstance(configuration);
+        bind(FileStorageConfig.class).toInstance(configuration.getFileStorageConfig());
+        bind(UploadTypeConfigs.class).toInstance(configuration.getUploadTypeConfigs());
 
-        TestConfiguration testConfiguration = awUploadsApplicationConfiguration.getTestConfiguration();
-        if (testConfiguration != null) {
-            bind(AWSConfiguration.class).annotatedWith(AWSConfigurationBindings.S3.class)
-                    .toInstance(testConfiguration.getS3AWSConfiguration());
-            bind(AWSConfiguration.class).annotatedWith(AWSConfigurationBindings.Dynamo.class)
-                    .toInstance(testConfiguration.getDynamoAWSConfiguration());
-        }
-
-        if (environment != null) {
-            bind(Environment.class).toInstance(environment);
-
-            environment.getApplicationContext()
-                    .setMaxFormContentSize(awUploadsApplicationConfiguration.getMaxUploadSizeInMB());
-        }
+        environment.getApplicationContext().setMaxFormContentSize(configuration.getMaxUploadSizeInMB());
 
         bind(Clock.class).toInstance(clock());
         bind(IdFactory.class).toInstance(idFactory());
+
+        installModules();
+    }
+
+    private void installModules() {
+        final TestingPurposeConfig testingPurposeConfig = configuration.getTestingPurposeConfig();
+
+        install(new NetworkParticipantModule(
+                configuration.getNetworkServiceConfig(),
+                configuration.getCachingConfigs().getNetworkParticipantByCompanyIdConfig(),
+                configuration.getCachingConfigs().getNetworkParticipantByScacConfig()));
+        install(new AuthModule(
+                configuration.getAuthServiceConfig()));
+        install(new TxTrackingModule(
+                configuration.getNetworkServiceConfig()));
+        install(new S3ClientModule(
+                testingPurposeConfig != null ? testingPurposeConfig.getS3AWSEndpoint() : null));
+        install(new DynamoClientModule(
+                configuration.getDynamoDbConfig(),
+                testingPurposeConfig != null ? testingPurposeConfig.getDynamoAWSEndpoint() : null));
+        install(new RepositoryModule());
     }
 
     private Clock clock() {
-        return awUploadsApplicationConfiguration.getTestConfiguration() == null
-                ? Clock.systemUTC()
-                : Clock.fixed(Instant.from(Instant.parse("2018-11-19T10:15:30.00Z")), ZoneOffset.UTC);
+        final TestingPurposeConfig testingPurposeConfig = configuration.getTestingPurposeConfig();
+        return testingPurposeConfig != null
+                ? Clock.fixed(Instant.from(Instant.parse(testingPurposeConfig.getClockTime())), ZoneOffset.UTC)
+                : Clock.systemUTC();
     }
 
     private IdFactory idFactory() {
-        return awUploadsApplicationConfiguration.getTestConfiguration() == null
-                ? new RandomIdFactory()
-                : new CompactIntegerIdFactory();
+        final TestingPurposeConfig testingPurposeConfig = configuration.getTestingPurposeConfig();
+        return testingPurposeConfig != null && testingPurposeConfig.isUseIntegerIdGenerator()
+                ? new CompactIntegerIdFactory()
+                : new RandomIdFactory();
     }
 }

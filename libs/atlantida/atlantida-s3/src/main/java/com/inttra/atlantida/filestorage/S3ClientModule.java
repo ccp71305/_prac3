@@ -18,11 +18,13 @@ public class S3ClientModule extends AbstractModule {
     }
 
     public S3ClientModule() {
-        this.testPurposeConfig = null;
+        this(null);
     }
 
     @Override
     protected void configure() {
+        bind(FileStorageWriter.class).to(S3FileStorageWriter.class);
+        bind(FileStorageReader.class).to(S3FileStorageReader.class);
     }
 
     @Provides
@@ -36,7 +38,8 @@ public class S3ClientModule extends AbstractModule {
             builder.withEndpointConfiguration(
                     new AwsClientBuilder.EndpointConfiguration(
                             testPurposeConfig.getServiceEndpoint(),
-                            testPurposeConfig.getSigningRegion()));
+                            "fake"));
+            builder.withPathStyleAccessEnabled(true);
         }
         return builder.build();
     }

@@ -2,7 +2,7 @@ package com.inttra.atlantida.network.geography;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.atlantida.network.Bindings;
+import com.inttra.atlantida.network.NetworkServiceConfig;
 import com.inttra.atlantida.network.auth.AccessToken;
 import com.inttra.atlantida.network.auth.AuthClient;
 import lombok.extern.slf4j.Slf4j;
@@ -20,22 +20,22 @@ public class GeographyServiceClient implements GeographyClient {
     private static final String GET_LOCATION_BY_UNLOCCODE = "/network/reference/geography/{code}";
 
     private final Client jerseyClient;
-    private final String serviceUrl;
+    private final NetworkServiceConfig networkServiceConfig;
     private final AuthClient authClient;
 
     @Inject
     public GeographyServiceClient(Client jerseyClient,
-                                  @Bindings.Retryer AuthClient authClient,
-                                  String hostBaseUri) {
+                                  AuthClient authClient,
+                                  NetworkServiceConfig networkServiceConfig) {
         this.jerseyClient = jerseyClient;
-        this.serviceUrl = hostBaseUri + GET_LOCATION_BY_UNLOCCODE;
+        this.networkServiceConfig = networkServiceConfig;
         this.authClient = authClient;
     }
 
     @Override
     public Geography getByUnloCode(final String unloCode) throws GeographyNotFoundException {
         final AccessToken token = authClient.requestToken();
-        final Invocation.Builder request = jerseyClient.target(serviceUrl)
+        final Invocation.Builder request = jerseyClient.target(networkServiceConfig.getUri() + GET_LOCATION_BY_UNLOCCODE)
                 .path(GET_LOCATION_BY_UNLOCCODE)
                 .resolveTemplate("code", unloCode)
                 .request(MediaType.APPLICATION_JSON_TYPE)

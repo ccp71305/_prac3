@@ -4,11 +4,11 @@ server:
   applicationContextPath: /
   adminContextPath: /admin
   applicationConnectors:
-  - type: http
-    port: 5154788888 # to be changed
+    - type: http
+      port: 5154788888 # to be changed
   adminConnectors:
-  - type: http
-    port: 5154788888 # to be changed
+    - type: http
+      port: 5154788888 # to be changed
   detailedJsonProcessingExceptionMapper: true
 
 logging:
@@ -59,52 +59,49 @@ securityResources:
   userInfoUri: https://api-alpha.inttra.com/auth/validate-user # to be changed
   userPrincipalUri: https://api-alpha.inttra.com/auth/principal # to be changed
 
-serviceDefinitions:
-- name: auth
-  uri: https://gibberish # to be changed
-  clientId: AW_APP
-  clientSecret: AW_APP_PWD
-- name: network-participant
-  uri: https://gibberish # to be changed
-- name: geography
-  uri: https://gibberish # to be changed
-- name: carrier-service
-  uri: https://gibberish # to be changed
-- name: reference-data-service
-  uri: https://gibberish # to be changed
-
-fileStorageConfiguration:
-  bucket: inttra2-pr-inbound-pickup
-
-persistenceConfiguration:
-  tablePrefix: thisshallbechanged # to be changed
-
 maxUploadSizeInMB: 50
 
 swaggerEnabled: true
 
+testingPurposeConfig:
+  useIntegerIdGenerator: true
+  clockTime: 2018-11-19T10:15:30.00Z
+  s3AWSEndpoint:
+    serviceEndpoint: http://127.0.0.1:514857574 # to be changed
+  dynamoAWSEndpoint:
+    serviceEndpoint: http://127.0.0.1:514857574 # to be changed
+
+uploadTypeConfigs:
+  configs:
+    - application: cfast
+      type: forecast
+      requiredRoles: [ FORECAST_EDIT ]
+      archiveFormatType: CFast_Forecast
+      mftId: CFast_UI_Submission
+    - application: cfast
+      type: supply
+      requiredRoles: [ SUPPLY_EDIT ]
+      archiveFormatType: CFast_Supply
+      mftId: CFast_UI_Submission
+
 cachingConfigs:
-- name: NPByCompanyIdClient
-  cacheMaxSize: 10
-  invalidationTimeInSeconds: 7200
+  networkParticipantByCompanyIdConfig:
+    cacheMaxSize: 10
+    invalidationTimeInSeconds: 7200
+  networkParticipantByScacConfig:
+    cacheMaxSize: 10
+    invalidationTimeInSeconds: 7200
 
-aliasConfiguration:
-  aliases:
-  - application: cfast
-    type: forecast
-    requiredRoles: [ FORECAST_EDIT ]
-    archiveFormatType: CFast_Forecast
-    mftId: CFast_Submission
-  - application: cfast
-    type: supply
-    requiredRoles: [ SUPPLY_EDIT ]
-    archiveFormatType: CFast_Supply
-    mftId: CFast_Submission
+networkServiceConfig:
+  uri: https://gibberish # to be changed
 
-testConfiguration:
-  s3AWSConfiguration:
-    endpoint: gibberish # to be changed
-    region: gibberish # to be changed
-  dynamoAWSConfiguration:
-    endpoint: gibberish # to be changed
-    region: gibberish # to be changed
+authServiceConfig:
+  uri: https://gibberish # to be changed
+  clientId: AW_APP
+  clientSecret: AW_APP_PWD
+
+fileStorageConfig:
+  bucket: inttra2-pr-inbound-pickup # to be changed
+
+dynamoDbConfig:
+  tablesPrefix: thisshallbechanged # to be changed

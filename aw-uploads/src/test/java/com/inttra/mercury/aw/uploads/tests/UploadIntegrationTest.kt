@@ -17,7 +17,6 @@ class UploadIntegrationTest {
     val bbRule = AwUploadsBBRule()
 
     private val s3Client = bbRule.embeddedS3Rule.s3Client
-    private val s3Configuration = bbRule.fileStorageConfiguration
 
     @Test
     fun `should upload json to correct location on s3`() {
@@ -32,16 +31,22 @@ class UploadIntegrationTest {
         }
 
         //then
-        val key = "CFast_Forecast/20181119/internal/CFast_Submission/${fileName}_0"
-        assertThat(s3Client.doesObjectExist(s3Configuration.bucket, key)).isTrue()
-        val s3Object = s3Client.getObject(s3Configuration.bucket, key)
+        val key = "CFast_Forecast/20181119/internal/CFast_UI_Submission/${fileName}_0"
+        assertThat(s3Client.doesObjectExist(bbRule.fileStorageBucket, key)).isTrue()
+        val s3Object = s3Client.getObject(bbRule.fileStorageBucket, key)
         assertThat(readFrom(s3Object)).isEqualTo(json)
         assertThat(s3Object.objectMetadata.userMetadata)
                 .containsOnly(
-                        entry("inttraCompanyId", "1000"),
+                        entry("company-id", "1000"),
                         entry("source", "aw-uploads"),
-                        entry("uploadTrackingId", "0"),
-                        entry("fileName", fileName)
+                        entry("firstname", "dev"),
+                        entry("global-participant-id", "119"),
+                        entry("loginname", "devtest@inttra.com"),
+                        entry("network-participant-id", "119"),
+                        entry("surname", "test"),
+                        entry("upload-tracking-id", "0"),
+                        entry("user-id", "100000"),
+                        entry("filename", fileName)
                 )
     }
 

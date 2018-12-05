@@ -1,10 +1,10 @@
 package com.inttra.mercury.aw.uploads.infrastructure.tenancy;
 
+import com.inttra.atlantida.network.participant.NetworkParticipant;
+import com.inttra.atlantida.network.participant.NetworkParticipantByCompanyIdClient;
+import com.inttra.atlantida.network.participant.NetworkParticipantNotFoundException;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.aw.uploads.infrastructure.network.NetworkParticipantByCompanyIdClient;
-import com.inttra.mercury.aw.uploads.infrastructure.network.networkparticipant.NetworkParticipant;
-import com.inttra.mercury.aw.uploads.infrastructure.network.networkparticipant.NetworkParticipantNotFoundException;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -48,16 +48,5 @@ public class TenantContextFactory {
     private int getGlobalParticipantId(NetworkParticipant networkParticipant) {
         final Integer globalParentId = networkParticipant.getGlobalParentId();
         return globalParentId != null ? globalParentId : networkParticipant.getId();
-    }
-
-    public TenantContext getSystemContext(int globalParticipantId) {
-        if (globalParticipantId == 0) {
-            globalParticipantId = SYSTEM_TENANT_ID;
-        }
-        return TenantContext.builder()
-                .loginName(SYSTEM_NAME)
-                .firstName(SYSTEM_NAME)
-                .globalParticipantId(globalParticipantId)
-                .build();
     }
 }

@@ -2,7 +2,7 @@ package com.inttra.atlantida.network.country;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.atlantida.network.Bindings;
+import com.inttra.atlantida.network.NetworkServiceConfig;
 import com.inttra.atlantida.network.auth.AccessToken;
 import com.inttra.atlantida.network.auth.AuthClient;
 import lombok.extern.slf4j.Slf4j;
@@ -19,22 +19,22 @@ public class CountryServiceClient implements CountryClient {
     private static final String GET_COUNTRY_BY_ID = "/network/reference/country/{countryId}";
 
     private final Client jerseyClient;
-    private final String serviceUrl;
+    private final NetworkServiceConfig networkServiceConfig;
     private final AuthClient authClient;
 
     @Inject
     public CountryServiceClient(Client jerseyClient,
-                                @Bindings.Retryer AuthClient authClient,
-                                String hostBaseUri) {
+                                AuthClient authClient,
+                                NetworkServiceConfig networkServiceConfig) {
         this.jerseyClient = jerseyClient;
-        this.serviceUrl = hostBaseUri + GET_COUNTRY_BY_ID;
+        this.networkServiceConfig = networkServiceConfig;
         this.authClient = authClient;
     }
 
     @Override
     public Country getByCountryId(Integer countryId) throws CountryNotFoundException {
         final AccessToken token = authClient.requestToken();
-        final Invocation.Builder request = jerseyClient.target(serviceUrl)
+        final Invocation.Builder request = jerseyClient.target(networkServiceConfig.getUri() + GET_COUNTRY_BY_ID)
                 .path(GET_COUNTRY_BY_ID)
                 .resolveTemplate("countryId", countryId)
                 .request(MediaType.APPLICATION_JSON_TYPE)

@@ -3,8 +3,6 @@ package com.inttra.mercury.aw.uploads.rules
 import com.inttra.atlantida.utils.SocketUtils
 import com.inttra.mercury.aw.uploads.AwUploadsApplication
 import com.inttra.mercury.aw.uploads.infrastructure.dropwizard.AwUploadsApplicationConfiguration
-import com.inttra.mercury.aw.uploads.infrastructure.filestorage.FileStorageConfiguration
-import com.inttra.mercury.aw.uploads.infrastructure.persistence.PersistenceConfiguration
 import io.dropwizard.testing.ConfigOverride
 import io.dropwizard.testing.junit.DropwizardAppRule
 import org.junit.rules.TestRule
@@ -15,8 +13,8 @@ class AwUploadsAppRuleFactory {
     val appPort = SocketUtils.findFreePort()
     val adminAppPort = SocketUtils.findFreePort()
 
-    fun create(wiremockPort: Int, s3Port: Int, dynamoPort: Int, persistenceConfiguration: PersistenceConfiguration,
-               fileStorageConfiguration: FileStorageConfiguration): TestRule {
+    fun create(wiremockPort: Int, s3Port: Int, dynamoPort: Int, tablePrefix: String,
+               fileStorageBucket: String): TestRule {
         val wireMockEndpoint = "http://127.0.0.1:$wiremockPort"
         return DropwizardAppRule<AwUploadsApplicationConfiguration>(AwUploadsApplication::class.java, configPath, Optional.empty<String>(),
                 ConfigOverride.config("securityResources.oauthTokenValidationUri", wireMockEndpoint + "/auth/validate"),
@@ -24,14 +22,11 @@ class AwUploadsAppRuleFactory {
                 ConfigOverride.config("securityResources.userPrincipalUri", wireMockEndpoint + "/auth/principal"),
                 ConfigOverride.config("server.applicationConnectors[0].port", appPort.toString()),
                 ConfigOverride.config("server.adminConnectors[0].port", adminAppPort.toString()),
-                ConfigOverride.config("serviceDefinitions[0].uri", wireMockEndpoint),
-                ConfigOverride.config("serviceDefinitions[1].uri", wireMockEndpoint),
-                ConfigOverride.config("serviceDefinitions[2].uri", wireMockEndpoint),
-                ConfigOverride.config("serviceDefinitions[3].uri", wireMockEndpoint),
-                ConfigOverride.config("serviceDefinitions[4].uri", wireMockEndpoint),
-                ConfigOverride.config("testConfiguration.s3AWSConfiguration.endpoint", "http://localhost:$s3Port"),
-                ConfigOverride.config("testConfiguration.dynamoAWSConfiguration.endpoint", "http://localhost:$dynamoPort"),
-                ConfigOverride.config("fileStorageConfiguration.bucket", fileStorageConfiguration.bucket),
-                ConfigOverride.config("persistenceConfiguration.tablePrefix", persistenceConfiguration.tablePrefix))
+                ConfigOverride.config("networkServiceConfig.uri", wireMockEndpoint),
+                ConfigOverride.config("authServiceConfig.uri", wireMockEndpoint),
+                ConfigOverride.config("testingPurposeConfig.s3AWSEndpoint.serviceEndpoint", "http://localhost:$s3Port"),
+                ConfigOverride.config("testingPurposeConfig.dynamoAWSEndpoint.serviceEndpoint", "http://localhost:$dynamoPort"),
+                ConfigOverride.config("fileStorageConfig.bucket", fileStorageBucket),
+                ConfigOverride.config("dynamoDbConfig.tablesPrefix", tablePrefix))
     }
 }

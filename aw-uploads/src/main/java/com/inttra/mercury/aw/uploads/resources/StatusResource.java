@@ -2,8 +2,8 @@ package com.inttra.mercury.aw.uploads.resources;
 
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
+import com.inttra.atlantida.network.participant.NetworkParticipantNotFoundException;
 import com.inttra.mercury.aw.uploads.domain.UploadStatus;
-import com.inttra.mercury.aw.uploads.infrastructure.network.networkparticipant.NetworkParticipantNotFoundException;
 import com.inttra.mercury.aw.uploads.infrastructure.persistence.UploadStatusRepository;
 import com.inttra.mercury.aw.uploads.infrastructure.tenancy.TenantContext;
 import com.inttra.mercury.aw.uploads.infrastructure.tenancy.TenantContextFactory;

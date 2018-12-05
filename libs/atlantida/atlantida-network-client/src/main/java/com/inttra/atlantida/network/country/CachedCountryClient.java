@@ -16,7 +16,7 @@ public class CachedCountryClient implements CountryClient {
 
     @Inject
     public CachedCountryClient(@Bindings.Retryer CountryClient client, CacheFactory cacheFactory, CachingConfig config) {
-        cachedCountry = cacheFactory.create(config, new CacheLoader<Integer, Country>() {
+        cachedCountry = cacheFactory.create(config, "country", new CacheLoader<Integer, Country>() {
             @Override
             public Country load(Integer key) throws CountryNotFoundException {
                 return client.getByCountryId(key);

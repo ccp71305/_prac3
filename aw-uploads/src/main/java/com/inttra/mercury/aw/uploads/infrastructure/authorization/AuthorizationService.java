@@ -2,8 +2,8 @@ package com.inttra.mercury.aw.uploads.infrastructure.authorization;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.aw.uploads.infrastructure.aliasing.Alias;
-import com.inttra.mercury.aw.uploads.infrastructure.aliasing.AliasConfiguration;
+import com.inttra.mercury.aw.uploads.infrastructure.uploadtype.UploadTypeConfig;
+import com.inttra.mercury.aw.uploads.infrastructure.uploadtype.UploadTypeConfigs;
 
 import javax.ws.rs.core.SecurityContext;
 import java.util.List;
@@ -11,11 +11,11 @@ import java.util.Optional;
 
 @Singleton
 public class AuthorizationService {
-    private final AliasConfiguration aliasConfiguration;
+    private final UploadTypeConfigs uploadTypeConfigs;
 
     @Inject
-    public AuthorizationService(AliasConfiguration aliasConfiguration) {
-        this.aliasConfiguration = aliasConfiguration;
+    public AuthorizationService(UploadTypeConfigs uploadTypeConfigs) {
+        this.uploadTypeConfigs = uploadTypeConfigs;
     }
 
     public boolean isAuthorized(SecurityContext securityContext, String application, String type) {
@@ -25,9 +25,9 @@ public class AuthorizationService {
     }
 
     private List<String> requiredRoles(String application, String type) {
-        Optional<Alias> aliasOrEmpty = aliasConfiguration.lookup(application, type);
-        return aliasOrEmpty
-                .map(Alias::getRequiredRoles)
+        Optional<UploadTypeConfig> uploadTypeConfigOrEmpty = uploadTypeConfigs.lookup(application, type);
+        return uploadTypeConfigOrEmpty
+                .map(UploadTypeConfig::getRequiredRoles)
                 .orElseThrow(() -> new RuntimeException(
                         "Could not locate the required roles for " + application + "/" + type));
     }

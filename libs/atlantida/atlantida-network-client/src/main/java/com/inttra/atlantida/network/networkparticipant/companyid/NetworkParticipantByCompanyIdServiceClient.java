@@ -2,7 +2,7 @@ package com.inttra.atlantida.network.networkparticipant.companyid;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.atlantida.network.Bindings;
+import com.inttra.atlantida.network.NetworkServiceConfig;
 import com.inttra.atlantida.network.auth.AccessToken;
 import com.inttra.atlantida.network.auth.AuthClient;
 import com.inttra.atlantida.network.networkparticipant.SimpleNetworkParticipant;
@@ -24,23 +24,23 @@ public class NetworkParticipantByCompanyIdServiceClient implements NetworkPartic
     private static final String GET_NP_PATH = "/network/reference/participants";
 
     private final Client jerseyClient;
-    private final String npServiceUrl;
+    private final NetworkServiceConfig networkServiceConfig;
     private final AuthClient authClient;
 
     @Inject
     public NetworkParticipantByCompanyIdServiceClient(Client jerseyClient,
-                                                      @Bindings.Retryer AuthClient authClient,
-                                                      String hostBaseUri) {
+                                                      AuthClient authClient,
+                                                      NetworkServiceConfig networkServiceConfig) {
         this.jerseyClient = jerseyClient;
         this.authClient = authClient;
-        this.npServiceUrl = hostBaseUri + GET_NP_PATH;
+        this.networkServiceConfig = networkServiceConfig;
     }
 
     @Override
     public NetworkParticipant getNetworkParticipantByInttraCompanyId(final Integer inttraCompanyId)
             throws NetworkParticipantNotFoundException {
         final AccessToken token = authClient.requestToken();
-        final Invocation.Builder request = jerseyClient.target(npServiceUrl + GET_NP_PATH)
+        final Invocation.Builder request = jerseyClient.target(networkServiceConfig.getUri() + GET_NP_PATH)
                 .queryParam("inttraCompanyId", inttraCompanyId)
                 .request(MediaType.APPLICATION_JSON_TYPE)
                 .header(HttpHeaders.AUTHORIZATION, token.getTokenType() + " " + token.getAccessToken());

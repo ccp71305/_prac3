@@ -30,7 +30,7 @@ public class UploadStatusRepository {
     @Inject
     public UploadStatusRepository(
             DynamoDBMapper dynamoDBMapper,
-            DynamoDBTableMapper<UploadStatusDynamoDB, String, ?> tableMapper,
+            DynamoDBTableMapper<UploadStatusDynamoDB, String, ?> tableMapper, // NIE MA
             UploadStatusDynamoDBKeyFactory uploadStatusDynamoDBKeyFactory,
             UploadStatusMapper uploadStatusMapper) {
         this.dynamoDBMapper = dynamoDBMapper;
@@ -80,7 +80,7 @@ public class UploadStatusRepository {
         DynamoDBQueryExpression<UploadStatusDynamoDB> queryExpression = new DynamoDBQueryExpression<UploadStatusDynamoDB>()
                 .withIndexName(UploadStatusDynamoDB.SEARCH_INDEX_NAME)
                 .withConsistentRead(false)
-                .withKeyConditionExpression("searchHashKey = :hashKey and searchRangeKey >= :rangeKey")
+                .withKeyConditionExpression("searchHashKey = :hashKey and searchRangeKey = :rangeKey")
                 .withExpressionAttributeValues(
                         ImmutableMap.of(
                                 ":hashKey", new AttributeValue().withS(searchHashKey),

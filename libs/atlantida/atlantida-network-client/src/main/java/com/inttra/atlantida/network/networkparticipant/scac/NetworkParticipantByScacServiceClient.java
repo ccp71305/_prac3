@@ -2,7 +2,7 @@ package com.inttra.atlantida.network.networkparticipant.scac;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.atlantida.network.Bindings;
+import com.inttra.atlantida.network.NetworkServiceConfig;
 import com.inttra.atlantida.network.auth.AccessToken;
 import com.inttra.atlantida.network.auth.AuthClient;
 import com.inttra.atlantida.network.participant.NetworkParticipant;
@@ -23,22 +23,22 @@ public class NetworkParticipantByScacServiceClient implements NetworkParticipant
     private static final String GET_NP_PATH = "/network/reference/participants";
 
     private final Client jerseyClient;
-    private final String npServiceUrl;
+    private final NetworkServiceConfig networkServiceConfig;
     private final AuthClient authClient;
 
     @Inject
     public NetworkParticipantByScacServiceClient(Client jerseyClient,
-                                                 @Bindings.Retryer AuthClient authClient,
-                                                 String hostBaseUri) {
+                                                 AuthClient authClient,
+                                                 NetworkServiceConfig networkServiceConfig) {
         this.jerseyClient = jerseyClient;
-        this.npServiceUrl = hostBaseUri + GET_NP_PATH;
+        this.networkServiceConfig = networkServiceConfig;
         this.authClient = authClient;
     }
 
     @Override
     public NetworkParticipant getNetworkParticipantByScac(String scac) throws NetworkParticipantNotFoundException {
         final AccessToken token = authClient.requestToken();
-        final Invocation.Builder request = jerseyClient.target(npServiceUrl + GET_NP_PATH)
+        final Invocation.Builder request = jerseyClient.target(networkServiceConfig.getUri() + GET_NP_PATH)
                 .queryParam("scacCode", scac)
                 .request(MediaType.APPLICATION_JSON_TYPE)
                 .header(HttpHeaders.AUTHORIZATION, token.getTokenType() + " " + token.getAccessToken());

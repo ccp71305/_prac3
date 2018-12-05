@@ -23,12 +23,13 @@ public class CachedNPByScacClient implements NetworkParticipantByScacClient {
     public CachedNPByScacClient(@Bindings.Retryer NetworkParticipantByScacClient client,
                                 CacheFactory cacheFactory,
                                 CachingConfig config) {
-        cachedNetworkParticipant = cacheFactory.create(config, new CacheLoader<String, NetworkParticipant>() {
-            @Override
-            public NetworkParticipant load(String key) throws NetworkParticipantNotFoundException {
-                return client.getNetworkParticipantByScac(key);
-            }
-        });
+        cachedNetworkParticipant = cacheFactory.create(config, "networkParticipantByScac",
+                new CacheLoader<String, NetworkParticipant>() {
+                    @Override
+                    public NetworkParticipant load(String key) throws NetworkParticipantNotFoundException {
+                        return client.getNetworkParticipantByScac(key);
+                    }
+                });
     }
 
     @Override

@@ -18,7 +18,7 @@ public class SQSClientModule extends AbstractModule {
     }
 
     public SQSClientModule() {
-        this.testPurposeConfig = null;
+        this(null);
     }
 
     @Override
@@ -36,7 +36,7 @@ public class SQSClientModule extends AbstractModule {
             builder.withEndpointConfiguration(
                     new AwsClientBuilder.EndpointConfiguration(
                             testPurposeConfig.getServiceEndpoint(),
-                            testPurposeConfig.getSigningRegion()));
+                            "fake"));
         }
         return builder.build();
     }

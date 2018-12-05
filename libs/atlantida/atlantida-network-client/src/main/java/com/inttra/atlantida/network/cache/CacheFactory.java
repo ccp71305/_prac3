@@ -14,25 +14,28 @@ import java.util.concurrent.TimeUnit;
 @Singleton
 public class CacheFactory {
     public <K, V> LoadingCache<K, V> create(CachingConfig cachingConfig,
-                                                   CacheLoader<K, V> cacheLoader) {
+                                            String cacheName,
+                                            CacheLoader<K, V> cacheLoader) {
         return CacheBuilder.newBuilder()
                 .maximumSize(cachingConfig.getCacheMaxSize())
                 .expireAfterWrite(cachingConfig.getInvalidationTimeInSeconds(), TimeUnit.SECONDS)
-                .removalListener(new Listener<K, V>(cachingConfig))
+                .removalListener(new Listener<K, V>(cachingConfig, cacheName))
                 .recordStats()
                 .build(cacheLoader);
     }
 
     private static final class Listener<K, V> implements RemovalListener<K, V> {
         private final CachingConfig cachingConfig;
+        private final String cacheName;
 
-        Listener(CachingConfig cachingConfig) {
+        Listener(CachingConfig cachingConfig, String cacheName) {
             this.cachingConfig = cachingConfig;
+            this.cacheName = cacheName;
         }
 
         @Override
         public void onRemoval(RemovalNotification<K, V> notification) {
-            log.debug("Cache " + cachingConfig.getName() + " expired: "
+            log.debug("Cache " + cacheName + " expired: "
                     + notification.getCause() + " " + notification.getKey());
         }
     }

@@ -1,7 +1,5 @@
 package com.inttra.atlantida.queue;
 
-import com.inttra.atlantida.queue.PickUpQueue;
-import com.inttra.atlantida.queue.QueueMessagesHandler;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j

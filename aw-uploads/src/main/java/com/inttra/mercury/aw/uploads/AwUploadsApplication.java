@@ -8,9 +8,6 @@ import com.inttra.mercury.aw.uploads.infrastructure.dropwizard.AwUploadsApplicat
 import com.inttra.mercury.aw.uploads.infrastructure.dropwizard.AwUploadsBootstrapModule;
 import com.inttra.mercury.aw.uploads.infrastructure.dropwizard.JerseySetupHook;
 import com.inttra.mercury.aw.uploads.infrastructure.dropwizard.TableCreateCommand;
-import com.inttra.mercury.aw.uploads.infrastructure.filestorage.FileStorageModule;
-import com.inttra.mercury.aw.uploads.infrastructure.network.NetworkServicesModule;
-import com.inttra.mercury.aw.uploads.infrastructure.persistence.PersistenceModule;
 import com.inttra.mercury.aw.uploads.resources.StaticSwaggerResource;
 import com.inttra.mercury.aw.uploads.resources.StatusResource;
 import com.inttra.mercury.aw.uploads.resources.UploadResource;
@@ -79,11 +76,7 @@ public final class AwUploadsApplication extends InttraServer<AwUploadsApplicatio
     }
 
     private static List<Module> getGuiceModules() {
-        return newArrayList(
-                new FileStorageModule(),
-                new PersistenceModule(),
-                new NetworkServicesModule()
-        );
+        return newArrayList();
     }
 
     private static List<Class<?>> getResources() {

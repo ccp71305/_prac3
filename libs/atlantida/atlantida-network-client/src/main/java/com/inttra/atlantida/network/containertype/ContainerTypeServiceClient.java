@@ -2,7 +2,7 @@ package com.inttra.atlantida.network.containertype;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.atlantida.network.Bindings;
+import com.inttra.atlantida.network.NetworkServiceConfig;
 import com.inttra.atlantida.network.auth.AccessToken;
 import com.inttra.atlantida.network.auth.AuthClient;
 import lombok.extern.slf4j.Slf4j;
@@ -21,21 +21,21 @@ public class ContainerTypeServiceClient implements ContainerTypeClient {
 
     private final Client jerseyClient;
     private final AuthClient authClient;
-    private final String serviceUrl;
+    private final NetworkServiceConfig networkServiceConfig;
 
     @Inject
     public ContainerTypeServiceClient(Client jerseyClient,
-                                      @Bindings.Retryer AuthClient authClient,
-                                      String hostBaseUri) {
+                                      AuthClient authClient,
+                                      NetworkServiceConfig networkServiceConfig) {
         this.jerseyClient = jerseyClient;
-        this.serviceUrl = hostBaseUri + CONTAINER_TYPE_PATH;
         this.authClient = authClient;
+        this.networkServiceConfig = networkServiceConfig;
     }
 
     @Override
     public ContainerType getContainerType(String code) throws ContainerTypeNotFoundException {
         final AccessToken token = authClient.requestToken();
-        final Invocation.Builder request = jerseyClient.target(serviceUrl + CONTAINER_TYPE_PATH)
+        final Invocation.Builder request = jerseyClient.target(networkServiceConfig.getUri() + CONTAINER_TYPE_PATH)
                 .queryParam("typeCode", code)
                 .request(MediaType.APPLICATION_JSON_TYPE)
                 .header(HttpHeaders.AUTHORIZATION, token.getTokenType() + " " + token.getAccessToken());

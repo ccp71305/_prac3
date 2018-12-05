@@ -19,7 +19,7 @@ public class CachedGeographyClient implements GeographyClient {
 
     @Inject
     public CachedGeographyClient(GeographyClient client, CacheFactory cacheFactory, CachingConfig config) {
-        cachedGeography = cacheFactory.create(config, new CacheLoader<String, Geography>() {
+        cachedGeography = cacheFactory.create(config, "geography", new CacheLoader<String, Geography>() {
             @Override
             public Geography load(@Nonnull String key) throws GeographyNotFoundException {
                 return client.getByUnloCode(key);

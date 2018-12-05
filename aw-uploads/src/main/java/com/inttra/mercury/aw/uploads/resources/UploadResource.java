@@ -2,12 +2,12 @@ package com.inttra.mercury.aw.uploads.resources;
 
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
+import com.inttra.atlantida.network.participant.NetworkParticipantNotFoundException;
 import com.inttra.mercury.aw.uploads.application.UploadFileCommand;
 import com.inttra.mercury.aw.uploads.application.UploadJsonCommand;
 import com.inttra.mercury.aw.uploads.application.UploadResponse;
 import com.inttra.mercury.aw.uploads.application.UploadService;
 import com.inttra.mercury.aw.uploads.infrastructure.authorization.AuthorizationService;
-import com.inttra.mercury.aw.uploads.infrastructure.network.networkparticipant.NetworkParticipantNotFoundException;
 import com.inttra.mercury.aw.uploads.infrastructure.tenancy.TenantContext;
 import com.inttra.mercury.aw.uploads.infrastructure.tenancy.TenantContextFactory;
 import io.swagger.annotations.Api;

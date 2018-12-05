@@ -59,44 +59,41 @@ securityResources:
   userInfoUri: https://api-alpha.inttra.com/auth/validate-user
   userPrincipalUri: https://api-alpha.inttra.com/auth/principal
 
-serviceDefinitions:
-  - name: auth
-    uri: https://api-alpha.inttra.com
-    clientId: AW_APP
-    clientSecret: AW_APP_PWD
-  - name: network-participant
-    uri: https://api-alpha.inttra.com
-  - name: geography
-    uri: https://api-alpha.inttra.com
-  - name: carrier-service
-    uri: https://api-alpha.inttra.com
-  - name: reference-data-service
-    uri: https://api-alpha.inttra.com
-
-fileStorageConfiguration:
-  bucket: inttra2-pr-inbound-pickup
-
-persistenceConfiguration:
-  tablePrefix: [name]_inttra_dev_aw_uploads_
-
 maxUploadSizeInMB: 50
 
 swaggerEnabled: true
 
-cachingConfigs:
-- name: NPByCompanyIdClient
-  cacheMaxSize: 10
-  invalidationTimeInSeconds: 7200
+uploadTypeConfigs:
+  configs:
+    - application: cfast
+      type: forecast
+      requiredRoles: [ FORECAST_EDIT ]
+      archiveFormatType: CFast_Forecast
+      mftId: CFast_UI_Submission
+    - application: cfast
+        type: supply
+      requiredRoles: [ SUPPLY_EDIT ]
+      archiveFormatType: CFast_Supply
+      mftId: CFast_UI_Submission
 
-aliasConfiguration:
-  aliases:
-  - application: cfast
-    type: forecast
-    requiredRoles: [ FORECAST_EDIT ]
-    archiveFormatType: CFast_Forecast
-    mftId: CFast_Submission
-  - application: cfast
-    type: supply
-    requiredRoles: [ SUPPLY_EDIT ]
-    archiveFormatType: CFast_Supply
-    mftId: CFast_Submission
+cachingConfigs:
+  networkParticipantByCompanyIdConfig:
+    cacheMaxSize: 10
+    invalidationTimeInSeconds: 7200
+  networkParticipantByScacConfig:
+    cacheMaxSize: 10
+    invalidationTimeInSeconds: 7200
+
+networkServiceConfig:
+  uri: https://api-alpha.inttra.com
+
+authServiceConfig:
+  uri: https://api-alpha.inttra.com
+  clientId: AW_APP
+  clientSecret: AW_APP_PWD
+
+fileStorageConfig:
+  bucket: inttra2-pr-inbound-pickup
+
+dynamoDbConfig:
+  tablesPrefix: [name]_inttra_dev_aw_uploads_

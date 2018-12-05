@@ -22,7 +22,7 @@ public class CachedContainerTypeClient implements ContainerTypeClient {
     public CachedContainerTypeClient(@Bindings.Retryer ContainerTypeClient client,
                                      CacheFactory cacheFactory,
                                      CachingConfig config) {
-        cachedContainerCode = cacheFactory.create(config, new CacheLoader<String, ContainerType>() {
+        cachedContainerCode = cacheFactory.create(config, "containerType", new CacheLoader<String, ContainerType>() {
             @Override
             public ContainerType load(@Nonnull String key) throws ContainerTypeNotFoundException {
                 return client.getContainerType(key);

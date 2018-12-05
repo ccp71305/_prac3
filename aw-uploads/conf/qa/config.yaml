@@ -4,11 +4,11 @@ server:
   applicationContextPath: /
   adminContextPath: /admin
   applicationConnectors:
-  - type: http
-    port: 8080
+    - type: http
+      port: 8080
   adminConnectors:
-  - type: http
-    port: 8081
+    - type: http
+      port: 8081
   detailedJsonProcessingExceptionMapper: true
 
 logging:
@@ -35,55 +35,52 @@ securityResources:
   userInfoUri: https://api-beta.inttra.com/auth/validate-user
   userPrincipalUri: https://api-beta.inttra.com/auth/principal
 
-serviceDefinitions:
-- name: auth
-  uri: https://api-beta.inttra.com
-  clientId: ${awsps:/inttra2/qa/awuploads/mercuryservices/authclientid}
-  clientSecret: ${awsps:/inttra2/qa/awuploads/mercuryservices/authclientsecret}
-- name: network-participant
-  uri: https://api-beta.inttra.com
-- name: geography
-  uri: https://api-beta.inttra.com
-- name: carrier-service
-  uri: https://api-beta.inttra.com
-- name: reference-data-service
-  uri: https://api-beta.inttra.com
-
 metrics:
   frequency: 5 second                       # Default is 1 second.
   reporters:
-  - type: datadog
-    host: https://app.datadoghq.com/api/  # Optional with UDP Transport
-    tags:
-    - aw-uploads:qa                      # Optional. Defaults to (empty)
-    transport:
-      type: http
-      apiKey: 6e7a9baece7a210a6b377b816338620a
-
-fileStorageConfiguration:
-  bucket: inttra2-qa-inbound-pickup
-
-persistenceConfiguration:
-  tablePrefix: inttra2_qa_aw_uploads_
+    - type: datadog
+      host: https://app.datadoghq.com/api/  # Optional with UDP Transport
+      tags:
+        - aw-uploads:qa                      # Optional. Defaults to (empty)
+      transport:
+        type: http
+        apiKey: 6e7a9baece7a210a6b377b816338620a
 
 maxUploadSizeInMB: 50
 
 swaggerEnabled: true
 
-cachingConfigs:
-- name: NPByCompanyIdClient
-  cacheMaxSize: 10
-  invalidationTimeInSeconds: 7200
+uploadTypeConfigs:
+  configs:
+    - application: cfast
+      type: forecast
+      requiredRoles: [ FORECAST_EDIT ]
+      archiveFormatType: CFast_Forecast
+      mftId: CFast_UI_Submission
+    - application: cfast
+      type: supply
+      requiredRoles: [ SUPPLY_EDIT ]
+      archiveFormatType: CFast_Supply
+      mftId: CFast_UI_Submission
 
-aliasConfiguration:
-  aliases:
-  - application: cfast
-    type: forecast
-    requiredRoles: [ FORECAST_EDIT ]
-    archiveFormatType: CFast_Forecast
-    mftId: CFast_Submission
-  - application: cfast
-    type: supply
-    requiredRoles: [ SUPPLY_EDIT ]
-    archiveFormatType: CFast_Supply
-    mftId: CFast_Submission
+cachingConfigs:
+  networkParticipantByCompanyIdConfig:
+    cacheMaxSize: 10
+    invalidationTimeInSeconds: 7200
+  networkParticipantByScacConfig:
+    cacheMaxSize: 10
+    invalidationTimeInSeconds: 7200
+
+networkServiceConfig:
+  uri: https://api-beta.inttra.com
+
+authServiceConfig:
+  uri: https://api-beta.inttra.com
+  clientId: ${awsps:/inttra2/qa/awuploads/mercuryservices/authclientid}
+  clientSecret: ${awsps:/inttra2/qa/awuploads/mercuryservices/authclientsecret}
+
+fileStorageConfig:
+  bucket: inttra2-qa-inbound-pickup
+
+dynamoDbConfig:
+  tablesPrefix: inttra2_qa_aw_uploads_

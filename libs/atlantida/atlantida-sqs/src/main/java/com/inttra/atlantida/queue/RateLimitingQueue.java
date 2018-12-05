@@ -1,9 +1,6 @@
 package com.inttra.atlantida.queue;
 
 import com.google.common.util.concurrent.RateLimiter;
-import com.inttra.atlantida.queue.PickUpQueue;
-import com.inttra.atlantida.queue.QueueConfig;
-import com.inttra.atlantida.queue.QueueMessage;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;

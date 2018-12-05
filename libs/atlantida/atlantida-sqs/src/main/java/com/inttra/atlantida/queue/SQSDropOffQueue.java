@@ -3,8 +3,6 @@ package com.inttra.atlantida.queue;
 import com.amazonaws.services.sqs.AmazonSQS;
 import com.amazonaws.services.sqs.model.QueueDoesNotExistException;
 import com.amazonaws.services.sqs.model.SendMessageRequest;
-import com.inttra.atlantida.queue.DropOffQueue;
-import com.inttra.atlantida.queue.QueueMessage;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j

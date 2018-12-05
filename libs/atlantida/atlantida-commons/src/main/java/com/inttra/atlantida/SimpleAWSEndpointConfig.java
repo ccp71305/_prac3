@@ -7,5 +7,4 @@ import lombok.Data;
 @Builder
 public class SimpleAWSEndpointConfig implements AWSEndpointConfig {
     private String serviceEndpoint;
-    private String signingRegion;
 }

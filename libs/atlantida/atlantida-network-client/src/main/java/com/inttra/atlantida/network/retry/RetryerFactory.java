@@ -35,4 +35,8 @@ public class RetryerFactory {
                 .withRetryListener(new CompositeRetryListener(tokenInvalidatingListener, new LoggingRetryListener(errorMessage)))
                 .build();
     }
+
+    public <T> Retryer<T> httpRetryer(String errorMessage) {
+        return httpRetryer(errorMessage, x -> false);
+    }
 }

@@ -13,17 +13,13 @@ import javax.ws.rs.client.WebTarget;
 public class SimpleAuthClient implements AuthClient {
     private static final String GET_TOKEN_PATH = "/auth";
     private final Client jerseyClient;
-    private final String uri;
-    private final String clientId;
-    private final String clientSecret;
+    private final AuthServiceConfig authServiceConfig;
     private AccessToken token;
 
     @Inject
-    public SimpleAuthClient(final Client jerseyClient, String hostBaseUri, String clientId, String clientSecret) {
+    public SimpleAuthClient(final Client jerseyClient, AuthServiceConfig authServiceConfig) {
         this.jerseyClient = jerseyClient;
-        this.uri = hostBaseUri + GET_TOKEN_PATH;
-        this.clientId = clientId;
-        this.clientSecret = clientSecret;
+        this.authServiceConfig = authServiceConfig;
     }
 
     @Override
@@ -41,11 +37,11 @@ public class SimpleAuthClient implements AuthClient {
 
     private Token newToken() {
         final long start = System.currentTimeMillis();
-        final WebTarget target = jerseyClient.target(uri);
+        final WebTarget target = jerseyClient.target(authServiceConfig.getUri() + GET_TOKEN_PATH);
         final Invocation.Builder invocation = target.request()
                 .header("grant_type", "client_credentials")
-                .header("client_id", clientId)
-                .header("client_secret", clientSecret);
+                .header("client_id", authServiceConfig.getClientId())
+                .header("client_secret", authServiceConfig.getClientSecret());
         final Token token = invocation.get(Token.class);
         log.info("Auth: access token has been refreshed in (ms): " + (System.currentTimeMillis() - start));
         return token;

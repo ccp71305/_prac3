@@ -4,7 +4,7 @@ import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
-import com.inttra.mercury.aw.uploads.infrastructure.persistence.PersistenceModule;
+import com.inttra.atlantida.persistence.DynamoClientModule;
 import com.inttra.mercury.aw.uploads.infrastructure.persistence.TableCreator;
 import io.dropwizard.cli.ConfiguredCommand;
 import io.dropwizard.setup.Bootstrap;
@@ -30,10 +30,7 @@ public class TableCreateCommand extends ConfiguredCommand<AwUploadsApplicationCo
             Bootstrap<AwUploadsApplicationConfiguration> bootstrap,
             Namespace namespace,
             AwUploadsApplicationConfiguration configuration) {
-        Injector injector = Guice.createInjector(
-                new AwUploadsBootstrapModule(configuration, null),
-                new PersistenceModule());
-
+        Injector injector = Guice.createInjector(new DynamoClientModule(configuration.getDynamoDbConfig()));
         new TableCreator(
                 injector.getInstance(DynamoDBMapper.class),
                 injector.getInstance(AmazonDynamoDB.class))

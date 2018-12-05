@@ -23,12 +23,13 @@ public class CachedNPByCompanyIdClient implements NetworkParticipantByCompanyIdC
     public CachedNPByCompanyIdClient(@Bindings.Retryer NetworkParticipantByCompanyIdClient client,
                                      CacheFactory cacheFactory,
                                      CachingConfig config) {
-        cachedNetworkParticipant = cacheFactory.create(config, new CacheLoader<Integer, NetworkParticipant>() {
-            @Override
-            public NetworkParticipant load(@Nonnull Integer key) throws NetworkParticipantNotFoundException {
-                return client.getNetworkParticipantByInttraCompanyId(key);
-            }
-        });
+        cachedNetworkParticipant = cacheFactory.create(config, "networkParticipantByCompanyId",
+                new CacheLoader<Integer, NetworkParticipant>() {
+                    @Override
+                    public NetworkParticipant load(@Nonnull Integer key) throws NetworkParticipantNotFoundException {
+                        return client.getNetworkParticipantByInttraCompanyId(key);
+                    }
+                });
     }
 
     @Override
