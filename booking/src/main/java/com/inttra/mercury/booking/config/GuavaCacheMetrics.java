@@ -13,13 +13,13 @@ import static com.codahale.metrics.MetricRegistry.name;
 
 public class GuavaCacheMetrics extends HashMap<String, Metric> implements MetricSet {
 
-    public static MetricSet metricsFor(String cacheName, Provider<ServiceCache> cacheProvider) {
+    public static MetricSet metricsFor(ServiceCache cache) {
         GuavaCacheMetrics metrics = new GuavaCacheMetrics();
-        metrics.put(name(cacheName, "hitRate"), (Gauge<Double>) () -> cacheProvider.get().getCache().stats().hitRate());
-        metrics.put(name(cacheName, "hitCount"), (Gauge<Long>) () -> cacheProvider.get().getCache().stats().hitCount());
-        metrics.put(name(cacheName, "missCount"), (Gauge<Long>) () -> cacheProvider.get().getCache().stats().missCount());
-        metrics.put(name(cacheName, "loadExceptionCount"), (Gauge<Long>) () -> cacheProvider.get().getCache().stats().loadExceptionCount());
-        metrics.put(name(cacheName, "evictionCount"), (Gauge<Long>) () -> cacheProvider.get().getCache().stats().evictionCount());
+        metrics.put(name(cache.getCacheName(), "hitRate"), (Gauge<Double>) () -> cache.getCache().stats().hitRate());
+        metrics.put(name(cache.getCacheName(), "hitCount"), (Gauge<Long>) () -> cache.getCache().stats().hitCount());
+        metrics.put(name(cache.getCacheName(), "missCount"), (Gauge<Long>) () -> cache.getCache().stats().missCount());
+        metrics.put(name(cache.getCacheName(), "loadExceptionCount"), (Gauge<Long>) () -> cache.getCache().stats().loadExceptionCount());
+        metrics.put(name(cache.getCacheName(), "evictionCount"), (Gauge<Long>) () -> cache.getCache().stats().evictionCount());
         return metrics;
     }
 

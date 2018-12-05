@@ -22,7 +22,7 @@ import com.inttra.mercury.booking.networkservices.referencedata.PackageTypeCache
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataServiceImpl;
 import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
 import com.inttra.mercury.booking.networkservices.referencedata.model.PackageType;
-import lombok.NoArgsConstructor;
+import io.dropwizard.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Named;
@@ -31,7 +31,6 @@ import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 
 @Slf4j
-@NoArgsConstructor
 public class LocalCacheModule extends AbstractModule {
 
     public static final String COUNTRY_CACHE = "COUNTRY_CACHE";
@@ -42,6 +41,12 @@ public class LocalCacheModule extends AbstractModule {
     public static final String PACKAGE_TYPE_CACHE = "PACKAGE_TYPE_CACHE";
     public static final String ALIAS_CACHE = "ALIAS_CACHE";
     private final int EXPIRE_DURATION = 5;
+
+    private Environment environment;
+
+     public LocalCacheModule(Environment environment) {
+        this.environment = environment;
+    }
 
     @Provides
     @Named(GEOGRAPHY_CACHE)
@@ -61,13 +66,17 @@ public class LocalCacheModule extends AbstractModule {
             }
         };
 
-        return new ServiceCache<>(
+        ServiceCache<GeographyCacheKey, Geography> cache = new ServiceCache<>(
             CacheBuilder.newBuilder()
                 .expireAfterWrite(EXPIRE_DURATION, TimeUnit.MINUTES)
                 .recordStats()
                 .build(geographyCacheLoader),
             GEOGRAPHY_CACHE
         );
+
+        environment.metrics().registerAll(GuavaCacheMetrics.metricsFor(cache));
+
+        return cache;
     }
 
     @Provides
@@ -87,13 +96,17 @@ public class LocalCacheModule extends AbstractModule {
             }
         };
 
-        return new ServiceCache<>(
+        ServiceCache<CountryCacheKey, Country> cache = new ServiceCache<>(
             CacheBuilder.newBuilder()
                 .expireAfterWrite(EXPIRE_DURATION, TimeUnit.MINUTES)
                 .recordStats()
                 .build(countryCacheLoader),
             COUNTRY_CACHE
         );
+
+        environment.metrics().registerAll(GuavaCacheMetrics.metricsFor(cache));
+
+        return cache;
     }
 
     @Provides
@@ -108,12 +121,16 @@ public class LocalCacheModule extends AbstractModule {
             }
         };
 
-        return new ServiceCache<>(
+        ServiceCache<String, NetworkParticipant> cache = new ServiceCache<>(
             CacheBuilder.newBuilder()
                 .expireAfterWrite(EXPIRE_DURATION, TimeUnit.MINUTES)
                 .recordStats()
                 .build(cacheLoader),
             PARTICIPANT_CACHE);
+
+        environment.metrics().registerAll(GuavaCacheMetrics.metricsFor(cache));
+
+        return cache;
     }
 
     @Provides
@@ -128,12 +145,16 @@ public class LocalCacheModule extends AbstractModule {
             }
         };
 
-        return new ServiceCache<>(
+        ServiceCache<PackageTypeCacheKey, PackageType> cache = new ServiceCache<>(
             CacheBuilder.newBuilder()
                 .expireAfterWrite(EXPIRE_DURATION, TimeUnit.MINUTES)
                 .recordStats()
                 .build(cacheLoader),
             PACKAGE_TYPE_CACHE);
+
+        environment.metrics().registerAll(GuavaCacheMetrics.metricsFor(cache));
+
+        return cache;
     }
 
     @Provides
@@ -148,12 +169,16 @@ public class LocalCacheModule extends AbstractModule {
             }
         };
 
-        return new ServiceCache<>(
+        ServiceCache<String, ContainerType> cache = new ServiceCache<>(
             CacheBuilder.newBuilder()
                 .expireAfterWrite(EXPIRE_DURATION, TimeUnit.MINUTES)
                 .recordStats()
                 .build(cacheLoader),
             CONTAINER_TYPE_CACHE);
+
+        environment.metrics().registerAll(GuavaCacheMetrics.metricsFor(cache));
+
+        return cache;
     }
 
     @Provides
@@ -169,12 +194,16 @@ public class LocalCacheModule extends AbstractModule {
             }
         };
 
-        return new ServiceCache<>(
+        ServiceCache<ContainerTypeCategoryCacheKey, List<ContainerType>> cache = new ServiceCache<>(
             CacheBuilder.newBuilder()
                 .expireAfterWrite(EXPIRE_DURATION, TimeUnit.MINUTES)
                 .recordStats()
                 .build(cacheLoader),
             CONTAINER_TYPE_BY_CATEGORY_CACHE);
+
+        environment.metrics().registerAll(GuavaCacheMetrics.metricsFor(cache));
+
+        return cache;
     }
 
     @Provides
@@ -194,12 +223,16 @@ public class LocalCacheModule extends AbstractModule {
             }
         };
 
-        return new ServiceCache<>(
+        ServiceCache<ParticipantAliasCacheKey, Alias> cache = new ServiceCache<>(
             CacheBuilder.newBuilder()
                 .expireAfterWrite(EXPIRE_DURATION, TimeUnit.MINUTES)
                 .recordStats()
                 .build(cacheLoader),
             ALIAS_CACHE);
+
+        environment.metrics().registerAll(GuavaCacheMetrics.metricsFor(cache));
+
+        return cache;
     }
 
     @Override

@@ -14,7 +14,6 @@ import com.inttra.mercury.booking.config.BookingApplicationInjector;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.config.InboundServiceModule;
 import com.inttra.mercury.booking.config.LocalCacheModule;
-import com.inttra.mercury.booking.config.MetricsModule;
 import com.inttra.mercury.booking.config.OutboundServiceModule;
 import com.inttra.mercury.booking.config.SystemUTCClockModule;
 import com.inttra.mercury.booking.dynamodb.CreateTables;
@@ -195,8 +194,8 @@ public class BookingApplication {
 				.bundle(new MultiPartBundle()) // Include Asset Bundle
 				.exceptionMappers(getExceptionMappers()) // Custom Exception Mappers
 				.configurationClass(BookingConfig.class)
-                .moduleGenerator((c, e) -> new LocalCacheModule())
-                .moduleGenerator((c, e) -> new MetricsModule(e))
+                .moduleGenerator((c, e) -> new LocalCacheModule(e))
+                .moduleGenerator((c, e) -> MetricsInstrumentationModule.builder().withMetricRegistry(e.metrics()).build())
                 .moduleGenerator((c, e) -> new JestModule(c.getElasticsearchConfig()))
 				.moduleGenerator((c, e) -> new SystemUTCClockModule())
 				.moduleGenerator((c, e) -> new EmailSenderModule(c.getEmailSenderConfig(), e))

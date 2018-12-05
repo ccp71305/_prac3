@@ -124,7 +124,7 @@ public abstract class FlowStep<E extends Contract> {
 				new InboundServiceModule(environment),
 				new JestModule(bookingConfig.getElasticsearchConfig()),
 				new ApplicationConfigurationInjector<BookingConfig>(bookingConfig, BookingConfig.class),
-				new LocalCacheModule(),
+				new LocalCacheModule(environment),
 				new BookingApplicationInjector(bookingConfig, environment));
 		logger.info(String.format("Configuring injector with modules: %s", modules));
 		injector = Guice.createInjector(modules);
