@@ -11,6 +11,7 @@ import com.inttra.mercury.util.CollectionSupport;
 import java.util.List;
 import java.util.Optional;
 
+import io.dropwizard.setup.Environment;
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
@@ -21,6 +22,7 @@ public class ReferenceDataServiceCacheImplTest {
 	@Test
 	public void testGetPackageType() {
 		
+		Environment environment = Mockito.mock(Environment.class);
 		PackageType packageType = PackageType.builder().edifactCode(TestSupport.genRandomString("")).build();
 		
 		ReferenceDataServiceImpl service = Mockito.mock(ReferenceDataServiceImpl.class);
@@ -29,7 +31,7 @@ public class ReferenceDataServiceCacheImplTest {
 		ServiceCache<ContainerTypeCategoryCacheKey, List<ContainerType>> containerTypeByCategoryCache = Mockito.mock(ServiceCache.class);
 		ServiceCache<String, ContainerType> containerTypeCache = Mockito.mock(ServiceCache.class);
 
-		ServiceCache<PackageTypeCacheKey, PackageType> packageTypeCache = new LocalCacheModule().providePackageTypeCache(service);
+		ServiceCache<PackageTypeCacheKey, PackageType> packageTypeCache = new LocalCacheModule(environment).providePackageTypeCache(service);
 		
 		ReferenceDataServiceCacheImpl cachingService = new ReferenceDataServiceCacheImpl(containerTypeCache, containerTypeByCategoryCache, packageTypeCache);
 		
@@ -48,7 +50,7 @@ public class ReferenceDataServiceCacheImplTest {
 	
 	@Test
 	public void testGetContainerGroupType() {
-
+        Environment environment = Mockito.mock(Environment.class);
 		ContainerType containerType = ContainerType.builder().typeCode(TestSupport.genRandomString("")).typeCategory(ContainerType.TYPE_CATEGORY_REEFER).build();
 
 		ReferenceDataServiceImpl service = Mockito.mock(ReferenceDataServiceImpl.class);
@@ -57,7 +59,7 @@ public class ReferenceDataServiceCacheImplTest {
 		ServiceCache<PackageTypeCacheKey, PackageType> packageTypeCache = Mockito.mock(ServiceCache.class);
 		ServiceCache<ContainerTypeCategoryCacheKey, List<ContainerType>> containerTypeByCategoryCache = Mockito.mock(ServiceCache.class);
 
-		ServiceCache<String, ContainerType> containerTypeCache = new LocalCacheModule().provideContainerTypeCache(service);
+		ServiceCache<String, ContainerType> containerTypeCache = new LocalCacheModule(environment).provideContainerTypeCache(service);
 		
 		ReferenceDataServiceCacheImpl cachingService = new ReferenceDataServiceCacheImpl(containerTypeCache, containerTypeByCategoryCache, packageTypeCache);
 		
@@ -76,7 +78,8 @@ public class ReferenceDataServiceCacheImplTest {
 	
 	@Test
     public void testGetContainersByTypeCategory() {
-    	
+
+	        Environment environment = Mockito.mock(Environment.class);
     		ContainerType reefer = ContainerType.builder().typeCode(TestSupport.genRandomString("")).typeCategory(ContainerType.TYPE_CATEGORY_REEFER).build();
     		ContainerType hybrid = ContainerType.builder().typeCode(TestSupport.genRandomString("")).typeCategory(ContainerType.TYPE_CATEGORY_HYBRID).build();
     	
@@ -87,7 +90,7 @@ public class ReferenceDataServiceCacheImplTest {
     		ServiceCache<String, ContainerType> containerTypeCache = Mockito.mock(ServiceCache.class);
     		ServiceCache<PackageTypeCacheKey, PackageType> packageTypeCache = Mockito.mock(ServiceCache.class);
     		
-    		ServiceCache<ContainerTypeCategoryCacheKey, List<ContainerType>> containerTypeByCategoryCache = new LocalCacheModule().provideContainerTypeByCategoryCache(service);
+    		ServiceCache<ContainerTypeCategoryCacheKey, List<ContainerType>> containerTypeByCategoryCache = new LocalCacheModule(environment).provideContainerTypeByCategoryCache(service);
 
     		ReferenceDataServiceCacheImpl cachingService = new ReferenceDataServiceCacheImpl(containerTypeCache, containerTypeByCategoryCache, packageTypeCache);
     		

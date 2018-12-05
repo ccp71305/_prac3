@@ -23,7 +23,6 @@ import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataSer
 import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
 import com.inttra.mercury.booking.networkservices.referencedata.model.PackageType;
 import io.dropwizard.setup.Environment;
-import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Named;
@@ -32,7 +31,6 @@ import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 
 @Slf4j
-@NoArgsConstructor
 public class LocalCacheModule extends AbstractModule {
 
     public static final String COUNTRY_CACHE = "COUNTRY_CACHE";
