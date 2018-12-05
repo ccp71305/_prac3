@@ -10,6 +10,7 @@ import com.amazonaws.services.lambda.runtime.events.SQSEvent.SQSMessage;
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
@@ -21,6 +22,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -40,6 +42,10 @@ public class S3ArchiveHandler {
 
 	private BookingDetailDao bookingDetailDao;
 
+	private String tntAPI;
+
+	private String tokenEnv;
+
 	private ObjectMapper objectMapper;
 	
 	@Getter
@@ -47,19 +53,23 @@ public class S3ArchiveHandler {
 	
 	private AmazonS3 s3;
 
+
+
 	public S3ArchiveHandler() {
 		this(HandlerSupport.newBookingDetailDao(), HandlerSupport.getenv(S3_ARCHIVE_BUCKET_PROPERTY, x -> x),
 				AmazonS3ClientBuilder.standard()
 				.withClientConfiguration(new ClientConfiguration()
 						.withMaxErrorRetry(HandlerSupport.getenv(MAX_RETRIES_PROPERTY, Integer::parseInt, 5)))
-				.build());
+				.build(), HandlerSupport.getTNTApi(), HandlerSupport.getTokenEnv());
 	}
 	
-	public S3ArchiveHandler(BookingDetailDao bookingDetailDao, String s3ArchiveBucket, AmazonS3 s3) {
+	public S3ArchiveHandler(BookingDetailDao bookingDetailDao, String s3ArchiveBucket, AmazonS3 s3, String tntAPI, String tokenEnv) {
 		this.objectMapper = HandlerSupport.newObjectMapper();
 		this.s3ArchiveBucket = s3ArchiveBucket;
 		this.s3 = s3;
 		this.bookingDetailDao = bookingDetailDao;
+		this.tntAPI = tntAPI;
+		this.tokenEnv = tokenEnv;
 	}
 	
 	public boolean handle(SQSEvent sqsEvent) {
@@ -77,9 +87,13 @@ public class S3ArchiveHandler {
 					logger.info(String.format("versionId for this record is %d", versionId));
 					bookingDetail.setUniqueVersionId(versionId);
 					writeToS3(bookingDetail);
-					writeToTrackAndTrace(bookingDetail);
-				}
-				else {
+					if (!StringUtils.isBlank(tntAPI) && !StringUtils.isBlank(tokenEnv)) {
+						writeToTrackAndTrace(bookingDetail, tntAPI, tokenEnv);
+						logger.info(String.format("Sent booking version %d to track and trace", versionId));
+					} else {
+						logger.info("Please configure environment variables for track and trace");
+					}
+				} else {
 					throw new IllegalArgumentException(String.format("Can't find detail %s for booking %s", sequenceNumber, bookingId));
 				}
 			}
@@ -87,11 +101,9 @@ public class S3ArchiveHandler {
 		return true;
 	}
 
-	public boolean writeToTrackAndTrace(BookingDetail bookingDetail) {
+	public void writeToTrackAndTrace(BookingDetail bookingDetail, String tntAPI, String tokenEnv) {
 		String convertedPayload = JsonSupport.toS3Json(bookingDetail);
-		String url = String.format("%s", "https://www.beta.inttra.com/portal/delphi/portal/portalView#/login");
-		logger.info(String.format("Wrote %s", url));
-		return true;
+		TrackAndTraceService.sendToTNT(convertedPayload, tntAPI, tokenEnv);
 	}
 
 	public List<String> writeToS3(List<BookingDetail> details) {
@@ -135,7 +147,7 @@ public class S3ArchiveHandler {
 				sequenceNumber);
 	}
 
-	Booking getBooking(String bookingId) {
+	private Booking getBooking(String bookingId) {
 		List<BookingDetail> details = bookingDetailDao.findByBookingId(bookingId);
 		if (details != null && !details.isEmpty()) {
 			return new Booking(details);

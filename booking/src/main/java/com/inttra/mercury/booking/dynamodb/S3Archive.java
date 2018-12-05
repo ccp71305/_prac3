@@ -57,7 +57,7 @@ public class S3Archive extends ConfiguredCommand<BookingConfig> {
 
 		List<BookingDetail> details = bookingDetailDao.findByInttraReferenceNumber(inttraReferenceNumber);
 
-		S3ArchiveHandler s3ArchiveHandler = new S3ArchiveHandler(bookingDetailDao, s3ArchiveBucket, s3);
+		S3ArchiveHandler s3ArchiveHandler = new S3ArchiveHandler(bookingDetailDao, s3ArchiveBucket, s3, null, null);
 		s3ArchiveHandler.writeToS3(details);
 		
 	}

@@ -96,7 +96,7 @@ public class BookingApplicationInjector extends AbstractModule {
         bind(CustomizationConfig.class).toInstance(customizationConfig);
 
         BookingDetailDao bookingDetailDao = new BookingDetailDao(mapper, dynamoDBMapperConfig);
-        bind(S3ArchiveHandler.class).toInstance(new S3ArchiveHandler(bookingDetailDao, bookingConfig.getS3ArchiveBucket(), s3));
+        bind(S3ArchiveHandler.class).toInstance(new S3ArchiveHandler(bookingDetailDao, bookingConfig.getS3ArchiveBucket(), s3, null, null));
 
         bind(GeographyService.class).to(GeographyServiceCacheImpl.class);
         bind(NetworkParticipantService.class).to(NetworkParticipantServiceCacheImpl.class);

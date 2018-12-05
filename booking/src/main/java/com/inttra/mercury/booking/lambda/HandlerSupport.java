@@ -9,12 +9,18 @@ import com.amazonaws.services.lambda.runtime.events.SQSEvent.SQSMessage;
 import com.fasterxml.jackson.databind.MapperFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.module.SimpleModule;
+import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import com.fasterxml.jackson.datatype.joda.JodaModule;
+import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.dynamodb.DynamoSupport;
 import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
 import com.inttra.mercury.util.JsonSupport;
 
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.util.Date;
 import java.util.function.Function;
 
@@ -27,6 +33,8 @@ import ch.qos.logback.classic.Level;
 public class HandlerSupport {
 
 	public static final String DYNAMODB_ENVIRONMENT_PROPERTY = "dynamoDbEnvironment";
+	public static final String TOKEN_ENV = "tokenEnvironment";
+	public static final String TNT_API = "tntAPI";
 
 	/**
 	 * Get an environment property and convert it to the desired type, with a
@@ -36,8 +44,7 @@ public class HandlerSupport {
 		String value = System.getenv(key);
 		if (!StringUtils.isBlank(value)) {
 			return convert.apply(value);
-		}
-		else {
+		} else {
 			return ifMissing;
 		}
 	}
@@ -50,24 +57,23 @@ public class HandlerSupport {
 		String value = System.getenv(key);
 		if (!StringUtils.isBlank(value)) {
 			return convert.apply(value);
-		}
-		else {
+		} else {
 			throw new IllegalArgumentException(String.format("Environment setting for '%s' is missing", key));
 		}
 	}
-	
+
 	/**
 	 * Set up logging to INFO and silence some especially noisy loggers.
 	 */
 	public static void configureLogging() {
-		ch.qos.logback.classic.Logger apache = (ch.qos.logback.classic.Logger)LoggerFactory.getLogger("org.apache.http");
-		ch.qos.logback.classic.Logger aws = (ch.qos.logback.classic.Logger)LoggerFactory.getLogger("com.amazonaws");
+		ch.qos.logback.classic.Logger apache = (ch.qos.logback.classic.Logger) LoggerFactory.getLogger("org.apache.http");
+		ch.qos.logback.classic.Logger aws = (ch.qos.logback.classic.Logger) LoggerFactory.getLogger("com.amazonaws");
 		apache.setLevel(Level.ERROR);
 		aws.setLevel(Level.ERROR);
-		ch.qos.logback.classic.Logger root = (ch.qos.logback.classic.Logger)LoggerFactory.getLogger(Logger.ROOT_LOGGER_NAME);
+		ch.qos.logback.classic.Logger root = (ch.qos.logback.classic.Logger) LoggerFactory.getLogger(Logger.ROOT_LOGGER_NAME);
 		root.setLevel(Level.INFO);
 	}
-	
+
 	/**
 	 * Create an ObjectMapper that deals with some of the idiosyncracies of AWS JSON
 	 * (e.g. mixed lower and upper camel case, dates as floats and longs, etc.)
@@ -90,7 +96,7 @@ public class HandlerSupport {
 	static DynamodbEvent extractDynamoDbEvent(ObjectMapper objectMapper, SNS sns) {
 		return JsonSupport.fromJson(objectMapper, sns.getMessage(), DynamodbEvent.class);
 	}
-	
+
 	/**
 	 * Extract a SNS event from a SQS event using the supplied ObjectMapper to
 	 * parse the data.
@@ -98,7 +104,7 @@ public class HandlerSupport {
 	static SNS extractSns(ObjectMapper objectMapper, SQSMessage sqsMessage) {
 		return JsonSupport.fromJson(objectMapper, sqsMessage.getBody(), SNS.class);
 	}
-	
+
 	public static BookingDetailDao newBookingDetailDao() {
 		String dynamoDbEnvironment = System.getenv(DYNAMODB_ENVIRONMENT_PROPERTY);
 		if (!StringUtils.isBlank(dynamoDbEnvironment)) {
@@ -108,10 +114,17 @@ public class HandlerSupport {
 			DynamoDBMapperConfig mapperConfig = DynamoSupport.newDynamoDBMapperConfig(dynamoDbConfig);
 			DynamoDBMapper mapper = DynamoSupport.newMapper(client, dynamoDbConfig);
 			return new BookingDetailDao(mapper, mapperConfig);
-		}
-		else {
+		} else {
 			throw new IllegalArgumentException(String.format("Environment setting for '%s' is missing", DYNAMODB_ENVIRONMENT_PROPERTY));
 		}
+	}
+
+	public static String getTokenEnv()  {
+		return System.getenv(TOKEN_ENV);
+	}
+
+	public static String getTNTApi()  {
+		return System.getenv(TNT_API);
 	}
 
 }

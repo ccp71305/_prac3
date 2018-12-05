@@ -1,56 +1,36 @@
 package com.inttra.mercury.booking.lambda;
 
-import com.amazonaws.services.simplesystemsmanagement.AWSSimpleSystemsManagement;
-import com.amazonaws.services.simplesystemsmanagement.AWSSimpleSystemsManagementClientBuilder;
+import com.inttra.mercury.config.ParameterStoreLookup;
 
 import javax.ws.rs.client.ClientBuilder;
+import javax.ws.rs.client.Entity;
 import javax.ws.rs.client.Invocation;
+import javax.ws.rs.core.Cookie;
+import javax.ws.rs.core.MediaType;
 
-public class TrackAndTraceService {
-    final static AWSSimpleSystemsManagement ssmClient = AWSSimpleSystemsManagementClientBuilder.defaultClient();
+class TrackAndTraceService {
 
-    private static final String TNT_SERVICE_ENDPOINT = "https://www.beta.inttra.com/portal/delphi/cloudbk/save";
-    Object username = ssmClient.getParameters(null);
-    Object password = ssmClient.getParameters(null);
+    static void sendToTNT(String bookingDetail, String tntApi, String tokenEnv) {
 
-    //private static final String AUTH_ENDPOINT = "auth";
+        final Invocation.Builder request = ClientBuilder.newClient().target(tntApi)
+                .request(MediaType.APPLICATION_JSON_TYPE);
+        ParameterStoreLookup parameterStoreLookup = new ParameterStoreLookup();
+        String token = parameterStoreLookup.lookup(tokenEnv);
+        Cookie cookie = Cookie.valueOf(token);
+        request.cookie(cookie);
 
-    //private final String NETWORK_SERVICE_URI = System.getenv("NETWORK_SERVICE_URI");
-    private final String CLIENT_ID = "tnt_client";
-    //private final String CLIENT_SECRET_PATH  = System.getenv("CLIENT_SECRET_PATH");
-    private String clientSecretValue;
-
-    //private Token token;
-    //private static final ObjectMapper om = new ObjectMapper();
-    //private LambdaLogger logger;
-
-    public TrackAndTraceService() throws Exception {
-
-        clientSecretValue =  SSMParameterLookUp.getClientSecretFromSSM();
-
-        if(StringUtils.isNullOrEmpty(clientSecretValue)) {
-            throw  new Exception("client secret value cannot be empty.");
+        // retry 3 times , then throw exception
+        int i = 0;
+        while (i < 3) {
+            try {
+                request.post(Entity.entity(bookingDetail, MediaType.APPLICATION_JSON), String.class);
+                break;
+            } catch (Exception e) {
+                i++;
+                if (i == 2) {
+                    throw e;
+                }
+            }
         }
-    }
-
-    public void sendToTNT(String bookingDetail) throws Exception {
-       // final Token token = getToken();
-        final Invocation.Builder request = ClientBuilder.newClient().target(NETWORK_SERVICE_URI + "/" + BLACKLIST_SERVICE_ENDPOINT)
-                .request(MediaType.APPLICATION_JSON_TYPE)
-                .header(HttpHeaders.AUTHORIZATION, token.getTokenType() + " " + token.getAccessToken());
-        String requestMessage =  "";
-        try {
-            requestMessage = om.writeValueAsString(blacklistEmail);
-            logger.log("Request message : " +  requestMessage);
-            String responseMessage = request.post(Entity.entity(requestMessage,MediaType.APPLICATION_JSON), String.class);
-            logger.log("Response Message : " + responseMessage);
-            return om.readValue(responseMessage, BlacklistEmail.class);
-        }
-        catch (JsonProcessingException e) {
-            throw e;
-        } catch (IOException e) {
-            throw e;
-        }
-
     }
 }
