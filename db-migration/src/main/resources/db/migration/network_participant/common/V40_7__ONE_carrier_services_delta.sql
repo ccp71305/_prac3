@@ -1,4 +1,4 @@
-SELECT NetworkParticipantId INTO @carrier from Identifier WHERE `value` = 'ONEY';
+SELECT IFNULL(MAX(NetworkParticipantId), -1) INTO @carrier from Identifier WHERE `value` = 'ONEY';
 
 INSERT INTO CarrierService (id, name, carrierParticipantId) VALUES (2148, 'MD1: Mediterranean 1', @carrier);
 INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (2148, 1890, 221998, 'W', 1, 0);
