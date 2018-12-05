@@ -2,21 +2,21 @@ SELECT NetworkParticipantId INTO @carrier from Identifier WHERE `value` = 'MAEU'
 
 -- reset ports for TP11 Eastbound
 DELETE FROM CarrierServicePort WHERE serviceId = 323;
-INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (323, 2060, 289942, 'E', 1, 0);
-INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (323, 2040, 288557, 'E', 2, 3);
-INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (323, 2075, 304040, 'E', 3, 31);
-INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (323, 2075, 304214, 'E', 4, 35);
-INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (323, 2075, 307477, 'E', 5, 37);
-INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (323, 2075, 297929, 'E', 6, 40);
+INSERT IGNORE INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (323, 2060, 289942, 'E', 1, 0);
+INSERT IGNORE INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (323, 2040, 288557, 'E', 2, 3);
+INSERT IGNORE INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (323, 2075, 304040, 'E', 3, 31);
+INSERT IGNORE INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (323, 2075, 304214, 'E', 4, 35);
+INSERT IGNORE INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (323, 2075, 307477, 'E', 5, 37);
+INSERT IGNORE INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (323, 2075, 297929, 'E', 6, 40);
 
 -- reset ports for TP11 Westbound
 DELETE FROM CarrierServicePort WHERE serviceId = 363;
-INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (363, 2075, 304040, 'W', 1, 0);
-INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (363, 2075, 304214, 'W', 2, 2);
-INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (363, 2075, 307477, 'W', 3, 5);
-INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (363, 2075, 297929, 'W', 4, 7);
-INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (363, 2040, 288557, 'W', 5, 37);
-INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (363, 2060, 289942, 'W', 6, 41);
+INSERT IGNORE INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (363, 2075, 304040, 'W', 1, 0);
+INSERT IGNORE INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (363, 2075, 304214, 'W', 2, 2);
+INSERT IGNORE INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (363, 2075, 307477, 'W', 3, 5);
+INSERT IGNORE INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (363, 2075, 297929, 'W', 4, 7);
+INSERT IGNORE INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (363, 2040, 288557, 'W', 5, 37);
+INSERT IGNORE INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES (363, 2060, 289942, 'W', 6, 41);
 
 
 -- new services
