@@ -14,16 +14,18 @@ public class ServiceCache<K, V> {
 
     @Getter
     private final LoadingCache<K, Optional<V>> cache;
-    private final String CACHE_NAME;
+
+    @Getter
+    private final String cacheName;
 
     public ServiceCache(LoadingCache<K, Optional<V>> cache, String cacheName) {
         this.cache = cache;
-        this.CACHE_NAME = cacheName;
+        this.cacheName = cacheName;
     }
 
     public Optional<V> getValue(final K key) {
         try {
-            log.info("Getting value from {} by key {}", CACHE_NAME, key);
+            log.info("Getting value from {} by key {}", cacheName, key);
             return cache.get(key);
         } catch (ExecutionException e) {
             log.warn("Cannot get value.", e);
