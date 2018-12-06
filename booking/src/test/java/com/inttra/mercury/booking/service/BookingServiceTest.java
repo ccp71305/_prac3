@@ -1100,6 +1100,7 @@ public class BookingServiceTest {
         Booking split = result.getBooking();
         Assert.assertNotEquals(split.getInttraReferenceNumber(), originalInttraReference);
         Assert.assertEquals(split.calcState(), expectedState);
+        Assert.assertEquals(split.getOriginalInttraReferenceNumber(), originalInttraReference);
 
         List<BookingDetail> splitDetails = split.getDetails();
         Assert.assertEquals(splitDetails.size(), 3);
@@ -1110,7 +1111,6 @@ public class BookingServiceTest {
         Assert.assertTrue(splitDetails.stream().allMatch(x -> x.getInttraReferenceNumber().equals(splitInttraReference)));
         Assert.assertTrue(splitDetails.stream().allMatch(x -> x.getCarrierReferenceNumber().equals(splitCarrierReferenceNumber)));
         Assert.assertTrue(splitDetails.stream().allMatch(x -> !x.getBookingId().equals(originalBookingId)));
-        Assert.assertTrue(splitDetails.stream().allMatch(x -> x.getOriginalInttraReferenceNumber().equals(originalInttraReference)));
         Assert.assertTrue(splitDetails.stream().allMatch(x -> x.getPayload().getInttraReference().equals(splitInttraReference)),
                 String.format("Got %s, expected %s", splitDetails.stream().map(x -> x.getPayload().getInttraReference()).collect(Collectors.toList()), splitInttraReference));
 
