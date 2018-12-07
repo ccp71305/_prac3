@@ -3,6 +3,7 @@
 alias osbuild='mvn package -pl oceanschedules --also-make'
 alias authbuild='mvn package -pl auth/ --also-make'
 alias netbuild='mvn package -pl network/server --also-make'
+alias netbuildverify='mvn verify -pl network/server -am'
 alias cambuild='mvn package -pl cam --also-make'
 alias bookbuild='mvn package -pl booking --also-make'
 alias bookbuildverify='mvn package -pl booking --also-make -DbookingConfig=booking/conf/int/config.yaml'

@@ -93,7 +93,7 @@ public class IntegrationProfileDaoTest {
     @Test
     public void getAllIntegrationProfiles() throws Exception {
         List<IntegrationProfile> integrationProfileList = persistenceLayer.getAllIntegrationProfiles();
-        assertEquals(1, integrationProfileList.size());
+        assertEquals(2, integrationProfileList.size());
     }
 
     @Test
