@@ -6,11 +6,14 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.validation.DateValidations;
 import com.inttra.mercury.booking.validation.ValidationContext;
+import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.booking.validation.ValidationHelper;
 import com.inttra.mercury.booking.validation.ValidationPlan;
 import com.inttra.mercury.booking.validation.ValidationRule;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
+
 import org.junit.Assert;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
@@ -40,6 +43,25 @@ public class HeaderValidationsTest {
     rules.add(headerValidations::checkForMessageDate);
     verifyDate();
   }
+
+    @Test
+    public void testCheckMessageDateNotNull() {
+        confirmPendingMessage.setMessageDate(null);
+        List<ValidationError> errors =
+                headerValidations.mustExistMessageDate(confirmPendingMessage, null);
+        Assert.assertNotNull(errors);
+        errors = errors.stream().filter(p -> p.getCode().equals(HeaderValidations.ERROR_206009)).collect(Collectors.toList());
+        Assert.assertEquals(errors.size(), 1);
+    }
+
+    @Test
+    public void testCheckMessageDateNotProvided() {
+        List<ValidationError> errors =
+                headerValidations.mustExistMessageDate(confirmPendingMessage, null);
+        Assert.assertNotNull(errors);
+        errors = errors.stream().filter(p -> p.getCode().equals(HeaderValidations.ERROR_206009)).collect(Collectors.toList());
+        Assert.assertEquals(errors.size(), 1);
+    }
 
     @Test
     public void testCheckForMessageDate_ValidDate() {

@@ -6,6 +6,9 @@ import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
+
+import com.inttra.mercury.booking.validation.ValidationHelper;
 import org.junit.Assert;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
@@ -15,12 +18,15 @@ public class CommentValidationsTest {
     private ValidationContext context;
     private DeclineReplaceMessage declineReplaceMessage;
     private CommentValidations commentValidations;
+    private HeaderValidations headerValidations;
+    private ValidationHelper validationHelper;
 
     @BeforeMethod
     public void setUp() {
         context = new ValidationContext();
         declineReplaceMessage = new DeclineReplaceMessage();
         commentValidations = new CommentValidations();
+        headerValidations = new HeaderValidations(validationHelper);
     }
 
     @Test
@@ -38,5 +44,24 @@ public class CommentValidationsTest {
         Assert.assertNotNull(errorList);
         Assert.assertEquals(1, errorList.size());
         Assert.assertEquals(CommentValidations.ERROR_206800,errorList.get(0).getKey());
+    }
+
+    @Test
+    public void testCheckMessageDateNotNull() {
+        declineReplaceMessage.setMessageDate(null);
+        List<ValidationError> errors =
+                headerValidations.mustExistMessageDate(declineReplaceMessage, null);
+        Assert.assertNotNull(errors);
+        errors = errors.stream().filter(p -> p.getCode().equals(HeaderValidations.ERROR_206009)).collect(Collectors.toList());
+        Assert.assertEquals(errors.size(), 1);
+    }
+
+    @Test
+    public void testCheckMessageDateNotProvided() {
+        List<ValidationError> errors =
+                headerValidations.mustExistMessageDate(declineReplaceMessage, null);
+        Assert.assertNotNull(errors);
+        errors = errors.stream().filter(p -> p.getCode().equals(HeaderValidations.ERROR_206009)).collect(Collectors.toList());
+        Assert.assertEquals(errors.size(), 1);
     }
 }

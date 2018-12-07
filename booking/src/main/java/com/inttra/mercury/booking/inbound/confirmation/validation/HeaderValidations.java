@@ -10,6 +10,7 @@ import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.booking.validation.ValidationHelper;
 import org.apache.commons.lang3.StringUtils;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -28,12 +29,21 @@ public class HeaderValidations {
     static final String ERROR_206012 = "206012";
     static final String ERROR_200100 = "200100";
     static final String ERROR_224018 = "224018";
+    static final String ERROR_206009 = "206009";
 
     private static final MessageSupport messages = new MessageSupport("HeaderValidations");
 
     public List<ValidationError> checkForMessageDate(ConfirmPendingMessage confirmPendingMessage,
                                                      ValidationContext validationContext) {
         return validationHelper.checkForDateRange(confirmPendingMessage.getCreationDate(), messages, ERROR_206010);
+    }
+
+    public List<ValidationError> mustExistMessageDate(ConfirmPendingMessage confirmPendingMessage, ValidationContext validationContext) {
+        List<ValidationError> errors = new ArrayList<>();
+        if (confirmPendingMessage.getMessageDate() == null) {
+            errors.add(ValidationError.builder(messages, ERROR_206009).build());
+        }
+        return errors;
     }
 
     public List<ValidationError> checkForSIDocumentDate(ConfirmPendingMessage confirmPendingMessage,

@@ -7,6 +7,8 @@ import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
+
+import java.util.ArrayList;
 import java.util.List;
 
 @Singleton
@@ -19,11 +21,20 @@ public class HeaderValidations {
     }
 
     static final String ERROR_206010 = "206010";
+    static final String ERROR_206009 = "206009";
 
     private static final MessageSupport messages = new MessageSupport("HeaderValidations");
 
     public List<ValidationError> checkForMessageDate(DeclineReplaceMessage declineReplaceMessage,
                                                      ValidationContext validationContext) {
         return validationHelper.checkForDateRange(declineReplaceMessage.getCreationDate(), messages, ERROR_206010);
+    }
+
+    public List<ValidationError> mustExistMessageDate(DeclineReplaceMessage declineReplaceMessage, ValidationContext validationContext) {
+        List<ValidationError> errors = new ArrayList<>();
+        if (declineReplaceMessage.getMessageDate() == null) {
+            errors.add(ValidationError.builder(messages, ERROR_206009).build());
+        }
+        return errors;
     }
 }

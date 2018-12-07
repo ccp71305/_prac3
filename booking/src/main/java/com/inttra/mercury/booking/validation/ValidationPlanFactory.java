@@ -201,6 +201,7 @@ public class ValidationPlanFactory {
         }
         rules.add(confirmPendingLegValidations::checkTransportLeg);
         rules.add(confirmPendingHeaderValidations::checkForMessageDate);
+        rules.add(confirmPendingHeaderValidations::mustExistMessageDate);
         rules.add(confirmPendingHeaderValidations::checkForSIDocumentDate);
         rules.add(confirmPendingHeaderValidations::checkForVGMCutOffDate);
         rules.add(confirmPendingEquipmentValidations::checkForContainerNetWeight);
@@ -224,6 +225,7 @@ public class ValidationPlanFactory {
 		rules.add(ValidationSupport::mustBeJsr303Valid);
         rules.add(declineCommentValidations::carrierCommentsMustExist);
         rules.add(declineHeaderValidations::checkForMessageDate);
+        rules.add(declineHeaderValidations::mustExistMessageDate);
         rules.add(bookerValidations::checkForBookerParty);
         rules.add(partyValidations::checkForContactMaxOccurance);
 		return new ValidationPlan(rules);
