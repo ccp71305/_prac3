@@ -37,7 +37,8 @@ public class IntegrationProfileFormatSQLBuilder {
             }
             if ((!Strings.isNullOrEmpty(integrationProfileFormat.getFormat())) ||
                   (!Strings.isNullOrEmpty(integrationProfileFormat.getEnvelopeVersion())) ||
-                  (!Strings.isNullOrEmpty(integrationProfileFormat.getDirectionCode()))) {
+                  (!Strings.isNullOrEmpty(integrationProfileFormat.getDirectionCode())) ||
+                  (!Strings.isNullOrEmpty(integrationProfileFormat.getFormatCode()))) {
                 WHERE("formatId in (" + buildFormatSubQuery(integrationProfileFormat) + ")");
             }
 
@@ -47,6 +48,9 @@ public class IntegrationProfileFormatSQLBuilder {
     private String buildFormatSubQuery(IntegrationProfileFormat integrationProfileFormat) {
         return new SQL() {{
             SELECT ("Id").FROM("Format");
+            if (!Strings.isNullOrEmpty(integrationProfileFormat.getFormatCode())) {
+                WHERE("code = #{formatCode}");
+            }
             if (!Strings.isNullOrEmpty(integrationProfileFormat.getFormat())) {
                 WHERE("format = #{format}");
             }
