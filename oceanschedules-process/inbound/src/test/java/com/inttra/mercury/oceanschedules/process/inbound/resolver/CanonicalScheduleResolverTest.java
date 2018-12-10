@@ -8,7 +8,6 @@ import com.inttra.mercury.oceanschedules.process.common.networkservices.particip
 import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.oceanschedules.process.inbound.mappers.EdifactMapper;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
-import com.inttra.mercury.oceanschedules.process.inbound.tasks.SaveDeletedScheduleUtil;
 import mockit.Expectations;
 import mockit.Mocked;
 import mockit.integration.junit4.JMockit;
@@ -74,9 +73,6 @@ public class CanonicalScheduleResolverTest {
 
     @Mocked
     private GeographyService geographyService;
-
-    @Mocked
-    private SaveDeletedScheduleUtil saveDeletedScheduleUtil;
 
     @Mocked
     private InformationLogger informationLogger;

@@ -2,6 +2,7 @@ package com.inttra.mercury.oceanschedules.process.inbound.models;
 
 import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
 import com.inttra.mercury.oceanschedules.process.inbound.util.CanonicalActionType;
+import mockit.Deencapsulation;
 import mockit.integration.junit4.JMockit;
 import org.junit.Before;
 import org.junit.Test;
@@ -50,7 +51,12 @@ public class InboundReportTest {
                 "\"" + ERROR_MSG +"\"" +
                 NL;
 
-        String actualValue = InboundReport.createReport(PROCESS_DATE, canonicalSchedule);
+        String actualValue = Deencapsulation.invoke(
+                InboundReport.class,
+                "createReport",
+                new Class<?>[] { String.class, CanonicalSchedule.class },
+                PROCESS_DATE, canonicalSchedule);
+
         assertTrue(expectedValue.equalsIgnoreCase(actualValue));
     }
 

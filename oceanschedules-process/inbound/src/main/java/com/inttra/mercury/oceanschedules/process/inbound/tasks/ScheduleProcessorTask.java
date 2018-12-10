@@ -119,7 +119,7 @@ public class ScheduleProcessorTask {
 
                 String s3Content = getS3FileContent(bucketName, fileName);
                 List<CanonicalSchedule> canonicalSchedules = inboundScheduleGenerator.getValidCanonicalSchedules(processDate, s3Content, envelopeCode, interchangeId);
-                portPairGenerator.createPortPairs(canonicalSchedules);
+                portPairGenerator.createAndSavePortPairs(processDate, canonicalSchedules);
                 log.info("Successfully processed file: {}", fileName);
                 result = true;
             } catch (Exception ex) {
