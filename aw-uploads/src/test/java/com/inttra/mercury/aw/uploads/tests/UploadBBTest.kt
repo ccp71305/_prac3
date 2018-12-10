@@ -12,7 +12,7 @@ import java.io.InputStreamReader
 import java.util.stream.Collectors.joining
 import javax.ws.rs.core.Response
 
-class UploadIntegrationTest {
+class UploadBBTest {
     @get:Rule
     val bbRule = AwUploadsBBRule()
 

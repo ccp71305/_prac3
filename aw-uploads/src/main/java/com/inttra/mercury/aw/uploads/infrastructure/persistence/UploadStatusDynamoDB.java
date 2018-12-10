@@ -22,7 +22,8 @@ import java.util.List;
 @Data
 @Builder
 public class UploadStatusDynamoDB {
-    public static final String SEARCH_INDEX_NAME = "search-index";
+    public static final String SEARCH_BY_APP_INDEX = "search-by-app-index";
+    public static final String SEARCH_BY_APP_AND_TYPE_INDEX = "search-by-app-and-type-index";
 
     private String fileName;
     @DynamoDBVersionAttribute
@@ -35,11 +36,12 @@ public class UploadStatusDynamoDB {
     private StatusType statusType;
     private List<String> errors;
     @DynamoDBTypeConverted(converter = LocalDateTimeTypeConverter.class)
+    @DynamoDBIndexRangeKey(globalSecondaryIndexNames = {SEARCH_BY_APP_INDEX, SEARCH_BY_APP_AND_TYPE_INDEX})
     private LocalDateTime uploadDate;
     private Integer globalParticipantId;
     private String uploadedBy;
-    @DynamoDBIndexHashKey(globalSecondaryIndexName = SEARCH_INDEX_NAME)
-    private String searchHashKey;
-    @DynamoDBIndexRangeKey(globalSecondaryIndexName = SEARCH_INDEX_NAME)
-    private String searchRangeKey;
+    @DynamoDBIndexHashKey(globalSecondaryIndexName = SEARCH_BY_APP_INDEX)
+    private String searchByAppHashKey;
+    @DynamoDBIndexHashKey(globalSecondaryIndexName = SEARCH_BY_APP_AND_TYPE_INDEX)
+    private String searchByAppAndTypeHashKey;
 }

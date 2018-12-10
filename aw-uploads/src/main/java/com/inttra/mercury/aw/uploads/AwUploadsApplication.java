@@ -50,7 +50,7 @@ public final class AwUploadsApplication extends InttraServer<AwUploadsApplicatio
 
     private static List<Bundle> getBundles() {
         return newArrayList(
-                new AssetsBundle("/META-INF/resources/webjars/swagger-ui/3.0.19", "/uploads/swagger", "index.html"),
+                new AssetsBundle("/META-INF/resources/webjars/swagger-ui/3.20.1", "/uploads/swagger", "index.html"),
                 new RedirectBundle(new PathRedirect("/uploads/swagger", "/uploads/swagger/index.html?url=/uploads/swagger.json"))
         );
     }

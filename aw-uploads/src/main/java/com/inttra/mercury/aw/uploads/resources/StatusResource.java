@@ -2,27 +2,29 @@ package com.inttra.mercury.aw.uploads.resources;
 
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
-import com.inttra.atlantida.network.participant.NetworkParticipantNotFoundException;
+import com.inttra.mercury.aw.uploads.application.SearchResponse;
 import com.inttra.mercury.aw.uploads.domain.UploadStatus;
 import com.inttra.mercury.aw.uploads.infrastructure.persistence.UploadStatusRepository;
 import com.inttra.mercury.aw.uploads.infrastructure.tenancy.TenantContext;
 import com.inttra.mercury.aw.uploads.infrastructure.tenancy.TenantContextFactory;
+import com.inttra.mercury.aw.uploads.infrastructure.utils.Result;
 import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
 import org.hibernate.validator.constraints.NotBlank;
 
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
+import javax.ws.rs.DefaultValue;
 import javax.ws.rs.GET;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
+import javax.ws.rs.QueryParam;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
-import java.util.List;
 import java.util.Optional;
 
 @Path("/status")
@@ -35,7 +37,9 @@ public class StatusResource {
     private final TenantContextFactory tenantContextFactory;
 
     @Inject
-    public StatusResource(UploadStatusRepository uploadStatusRepository, TenantContextFactory tenantContextFactory) {
+    public StatusResource(
+            UploadStatusRepository uploadStatusRepository,
+            TenantContextFactory tenantContextFactory) {
         this.uploadStatusRepository = uploadStatusRepository;
         this.tenantContextFactory = tenantContextFactory;
     }
@@ -46,40 +50,53 @@ public class StatusResource {
     public Optional<UploadStatus> statusById(
             @NotNull @Context SecurityContext securityContext,
             @NotBlank @PathParam("id") String id) {
-        try {
-            TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());
-            return uploadStatusRepository.getById(id, tenantContext);
-        } catch (NetworkParticipantNotFoundException ex) {
-            throw new WebApplicationException(ex, Response.Status.BAD_REQUEST);
+        Result<TenantContext> tenantContextOrError = tenantContextFactory.from(securityContext.getUserPrincipal());
+        if (tenantContextOrError.isFailure()) {
+            throw new WebApplicationException(tenantContextOrError.getErrorString(), Response.Status.BAD_REQUEST);
         }
+        return uploadStatusRepository.getById(id, tenantContextOrError.get());
     }
 
     @GET
     @Path("/search/{application}")
     @Timed
-    public List<UploadStatus> statusByApplication(
+    public SearchResponse statusByApplication(
             @NotNull @Context SecurityContext securityContext,
-            @NotBlank @PathParam("application") String application) {
-        try {
-            TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());
-            return uploadStatusRepository.getByApplication(application, tenantContext);
-        } catch (NetworkParticipantNotFoundException ex) {
-            throw new WebApplicationException(ex, Response.Status.BAD_REQUEST);
+            @NotBlank @PathParam("application") String application,
+            @QueryParam("size") Integer pageSize,
+            @QueryParam("cursor") String pageCursor) {
+        if (pageCursor != null && pageSize == null) {
+            throw new WebApplicationException("Page size has to be specified when using pagination", Response.Status.BAD_REQUEST);
         }
+
+        Result<TenantContext> tenantContextOrError = tenantContextFactory.from(securityContext.getUserPrincipal());
+        if (tenantContextOrError.isFailure()) {
+            throw new WebApplicationException(tenantContextOrError.getErrorString(), Response.Status.BAD_REQUEST);
+        }
+
+        return uploadStatusRepository.getByApplication(
+                application, tenantContextOrError.get(), Optional.ofNullable(pageSize), Optional.ofNullable(pageCursor));
     }
 
     @GET
     @Path("/search/{application}/{type}")
     @Timed
-    public List<UploadStatus> statusByApplicationAndType(
+    public SearchResponse statusByApplicationAndType(
             @NotNull @Context SecurityContext securityContext,
             @NotBlank @PathParam("application") String application,
-            @NotBlank @PathParam("type") String type) {
-        try {
-            TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());
-            return uploadStatusRepository.getByApplicationAndType(application, type, tenantContext);
-        } catch (NetworkParticipantNotFoundException ex) {
-            throw new WebApplicationException(ex, Response.Status.BAD_REQUEST);
+            @NotBlank @PathParam("type") String type,
+            @QueryParam("size") @DefaultValue("10") Integer pageSize,
+            @QueryParam("cursor") String pageCursor) {
+        if (pageCursor != null && pageSize == null) {
+            throw new WebApplicationException("Page size has to be specified when using pagination", Response.Status.BAD_REQUEST);
         }
+
+        Result<TenantContext> tenantContextOrError = tenantContextFactory.from(securityContext.getUserPrincipal());
+        if (tenantContextOrError.isFailure()) {
+            throw new WebApplicationException(tenantContextOrError.getErrorString(), Response.Status.BAD_REQUEST);
+        }
+
+        return uploadStatusRepository.getByApplicationAndType(
+                application, type, tenantContextOrError.get(), Optional.ofNullable(pageSize), Optional.ofNullable(pageCursor));
     }
 }

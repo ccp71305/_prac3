@@ -6,11 +6,11 @@ import com.google.inject.Singleton;
 public class UploadStatusDynamoDBKeyFactory {
     private static final String SEPERATOR = "|";
 
-    public String searchHashKey(String application, Integer globalParticipantId) {
+    public String searchByAppHashKey(Integer globalParticipantId, String application) {
         return globalParticipantId + SEPERATOR + application;
     }
 
-    public String searchRangeKey(String type) {
-        return type;
+    public String searchByAppAndTypeHashKey(Integer globalParticipantId, String application, String type) {
+        return globalParticipantId + SEPERATOR + application + SEPERATOR + type;
     }
 }

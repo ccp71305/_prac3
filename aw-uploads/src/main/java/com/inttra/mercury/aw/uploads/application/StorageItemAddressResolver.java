@@ -1,6 +1,7 @@
 package com.inttra.mercury.aw.uploads.application;
 
 import com.google.inject.Inject;
+import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import com.inttra.atlantida.filestorage.FileAddress;
 import com.inttra.atlantida.filestorage.FileStorageConfig;
@@ -19,13 +20,13 @@ public final class StorageItemAddressResolver {
 
     private final FileStorageConfig fileStorageConfig;
     private final UploadTypeConfigs uploadTypeConfigs;
-    private final Clock clock;
+    private final Provider<Clock> clock;
 
     @Inject
     public StorageItemAddressResolver(
             FileStorageConfig fileStorageConfig,
             UploadTypeConfigs uploadTypeConfigs,
-            Clock clock) {
+            Provider<Clock> clock) {
         this.fileStorageConfig = fileStorageConfig;
         this.uploadTypeConfigs = uploadTypeConfigs;
         this.clock = clock;
@@ -36,7 +37,7 @@ public final class StorageItemAddressResolver {
         UploadTypeConfig uploadTypeConfig = uploadTypeConfigOrEmpty.orElseThrow(() -> new RuntimeException(
                 "Could not locate the corresponding uploadTypeConfig for " + application + "/" + type));
 
-        String currentDate = LocalDateTime.now(clock).format(dateTimeFormatter);
+        String currentDate = LocalDateTime.now(clock.get()).format(dateTimeFormatter);
         String path = uploadTypeConfig.getArchiveFormatType() + "/" + currentDate + "/internal/"
                 + uploadTypeConfig.getMftId() + "/" + fileName + "_" + uniqueId;
 

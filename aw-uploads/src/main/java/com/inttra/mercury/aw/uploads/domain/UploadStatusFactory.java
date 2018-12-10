@@ -1,6 +1,7 @@
 package com.inttra.mercury.aw.uploads.domain;
 
 import com.google.inject.Inject;
+import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import com.inttra.mercury.aw.uploads.infrastructure.id.IdFactory;
 import com.inttra.mercury.aw.uploads.infrastructure.tenancy.TenantContext;
@@ -11,11 +12,11 @@ import java.util.Collections;
 
 @Singleton
 public class UploadStatusFactory {
-    private final Clock clock;
+    private final Provider<Clock> clock;
     private final IdFactory idFactory;
 
     @Inject
-    public UploadStatusFactory(Clock clock, IdFactory idFactory) {
+    public UploadStatusFactory(Provider<Clock> clock, IdFactory idFactory) {
         this.clock = clock;
         this.idFactory = idFactory;
     }
@@ -30,7 +31,7 @@ public class UploadStatusFactory {
                 dataApplication,
                 type,
                 idFactory.get(),
-                LocalDateTime.now(clock),
+                LocalDateTime.now(clock.get()),
                 tenantContext.getGlobalParticipantId(),
                 tenantContext.getUserName(),
                 StatusType.PROCESSING,

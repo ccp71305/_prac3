@@ -25,10 +25,15 @@ public final class UploadStatusMapper {
                 .uploadDate(uploadStatus.getUploadDate())
                 .uploadTrackingId(uploadStatus.getUploadTrackingId())
                 .version(uploadStatus.getVersion())
-                .searchHashKey(uploadStatusDynamoDBKeyFactory
-                        .searchHashKey(uploadStatus.getDataApplication(), uploadStatus.getGlobalParticipantId()))
-                .searchRangeKey(uploadStatusDynamoDBKeyFactory
-                        .searchRangeKey(uploadStatus.getType()))
+                .searchByAppHashKey(uploadStatusDynamoDBKeyFactory
+                        .searchByAppHashKey(
+                                uploadStatus.getGlobalParticipantId(),
+                                uploadStatus.getDataApplication()))
+                .searchByAppAndTypeHashKey(uploadStatusDynamoDBKeyFactory
+                        .searchByAppAndTypeHashKey(
+                                uploadStatus.getGlobalParticipantId(),
+                                uploadStatus.getDataApplication(),
+                                uploadStatus.getType()))
                 .build();
     }
 

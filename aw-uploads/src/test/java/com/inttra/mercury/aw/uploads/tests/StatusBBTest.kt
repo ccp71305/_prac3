@@ -10,7 +10,7 @@ import org.junit.Rule
 import org.junit.Test
 import javax.ws.rs.core.Response
 
-class UploadStatusIntegrationTest {
+class StatusBBTest {
     @get:Rule
     val bbRule = AwUploadsBBRule()
 
@@ -36,7 +36,7 @@ class UploadStatusIntegrationTest {
                         "dataApplication": "cfast",
                         "type": "forecast",
                         "uploadTrackingId": "0",
-                        "uploadDate": "2018-11-19 10:15:30",
+                        "uploadDate": "2018-11-19 11:15:30",
                         "globalParticipantId": 119,
                         "uploadedBy": "dev test",
                         "statusType": "PROCESSING",
@@ -45,29 +45,35 @@ class UploadStatusIntegrationTest {
                     """.trimIndent()
 
         StatusFunctions.statusByApplication(application).toJson() shouldBe
-                """[{
-                        "fileName": "forecasts20181011.xlsx",
-                        "dataApplication": "cfast",
-                        "type": "forecast",
-                        "uploadTrackingId": "0",
-                        "uploadDate": "2018-11-19 10:15:30",
-                        "globalParticipantId": 119,
-                        "uploadedBy": "dev test",
-                        "statusType": "PROCESSING",
-                        "errors": []
-                    }]""".trimIndent()
+                """{
+                        "hasNextPage": false,
+                        "uploadStatuses": [{
+                            "fileName": "forecasts20181011.xlsx",
+                            "dataApplication": "cfast",
+                            "type": "forecast",
+                            "uploadTrackingId": "0",
+                            "uploadDate": "2018-11-19 11:15:30",
+                            "globalParticipantId": 119,
+                            "uploadedBy": "dev test",
+                            "statusType": "PROCESSING",
+                            "errors": []
+                        }]
+                    }""".trimIndent()
 
         StatusFunctions.statusByApplicationAndType(application, type).toJson() shouldBe
-                """[{
+                """{
+                    "hasNextPage": false,
+                    "uploadStatuses": [{
                         "fileName": "forecasts20181011.xlsx",
                         "dataApplication": "cfast",
                         "type": "forecast",
                         "uploadTrackingId": "0",
-                        "uploadDate": "2018-11-19 10:15:30",
+                        "uploadDate": "2018-11-19 11:15:30",
                         "globalParticipantId": 119,
                         "uploadedBy": "dev test",
                         "statusType": "PROCESSING",
                         "errors": []
-                    }]""".trimIndent()
+                    }]
+                }""".trimIndent()
     }
 }

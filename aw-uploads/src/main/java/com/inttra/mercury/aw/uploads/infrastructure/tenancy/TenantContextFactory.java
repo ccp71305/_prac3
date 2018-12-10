@@ -5,6 +5,7 @@ import com.inttra.atlantida.network.participant.NetworkParticipantByCompanyIdCli
 import com.inttra.atlantida.network.participant.NetworkParticipantNotFoundException;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.aw.uploads.infrastructure.utils.Result;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -22,12 +23,15 @@ public class TenantContextFactory {
         this.companyToParticipantResolver = companyToParticipantResolver;
     }
 
-    public TenantContext from(Principal principal) throws NetworkParticipantNotFoundException {
+    public Result<TenantContext> from(Principal principal) {
         final InttraPrincipal inttraPrincipal = (InttraPrincipal) principal;
         Integer inttraCompanyId = inttraPrincipal.getCompanyId();
-        NetworkParticipant participant = companyToParticipantResolver.getNetworkParticipantByInttraCompanyId(inttraCompanyId);
+        Result<NetworkParticipant> participantOrError = networkParticipantByInttraCompanyId(inttraCompanyId);
+        if (participantOrError.isFailure()) {
+            return Result.failure(participantOrError.getErrors());
+        }
 
-        int globalParticipantId = getGlobalParticipantId(participant);
+        int globalParticipantId = getGlobalParticipantId(participantOrError.get());
         TenantContext.TenantContextBuilder tenantContextBuilder = TenantContext.builder()
                 .globalParticipantId(globalParticipantId)
                 .networkParticipantId(inttraPrincipal.getNetworkParticipantId())
@@ -41,8 +45,18 @@ public class TenantContextFactory {
                     .firstName(user.getFirstName())
                     .surName(user.getSurName());
         }
-        return tenantContextBuilder
-                .build();
+        return Result.success(
+                tenantContextBuilder
+                        .build()
+        );
+    }
+
+    private Result<NetworkParticipant> networkParticipantByInttraCompanyId(Integer inttraCompanyId) {
+        try {
+            return Result.success(companyToParticipantResolver.getNetworkParticipantByInttraCompanyId(inttraCompanyId));
+        } catch (NetworkParticipantNotFoundException ex) {
+            return Result.failure(ex.getMessage());
+        }
     }
 
     private int getGlobalParticipantId(NetworkParticipant networkParticipant) {

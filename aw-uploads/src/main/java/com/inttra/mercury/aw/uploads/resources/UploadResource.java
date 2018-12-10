@@ -2,7 +2,6 @@ package com.inttra.mercury.aw.uploads.resources;
 
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
-import com.inttra.atlantida.network.participant.NetworkParticipantNotFoundException;
 import com.inttra.mercury.aw.uploads.application.UploadFileCommand;
 import com.inttra.mercury.aw.uploads.application.UploadJsonCommand;
 import com.inttra.mercury.aw.uploads.application.UploadResponse;
@@ -10,6 +9,7 @@ import com.inttra.mercury.aw.uploads.application.UploadService;
 import com.inttra.mercury.aw.uploads.infrastructure.authorization.AuthorizationService;
 import com.inttra.mercury.aw.uploads.infrastructure.tenancy.TenantContext;
 import com.inttra.mercury.aw.uploads.infrastructure.tenancy.TenantContextFactory;
+import com.inttra.mercury.aw.uploads.infrastructure.utils.Result;
 import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
 import org.glassfish.jersey.media.multipart.FormDataParam;
@@ -58,16 +58,17 @@ public final class UploadResource {
             @NotBlank @PathParam("type") String type,
             @NotBlank @QueryParam("fileName") String fileName,
             @NotBlank String content) {
-        try {
-            if (!authorizationService.isAuthorized(securityContext, application, type)) {
-                throw new WebApplicationException(Response.Status.FORBIDDEN);
-            }
-            TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());
-            return uploadService.uploadJson(
-                    new UploadJsonCommand(application, type, fileName, content, tenantContext));
-        } catch (NetworkParticipantNotFoundException ex) {
-            throw new WebApplicationException(ex, Response.Status.BAD_REQUEST);
+        if (!authorizationService.isAuthorized(securityContext, application, type)) {
+            throw new WebApplicationException(Response.Status.FORBIDDEN);
         }
+
+        Result<TenantContext> tenantContextOrError = tenantContextFactory.from(securityContext.getUserPrincipal());
+        if (tenantContextOrError.isFailure()) {
+            throw new WebApplicationException(tenantContextOrError.getErrorString(), Response.Status.BAD_REQUEST);
+        }
+
+        return uploadService.uploadJson(
+                new UploadJsonCommand(application, type, fileName, content, tenantContextOrError.get()));
     }
 
     @POST
@@ -80,15 +81,17 @@ public final class UploadResource {
             @NotBlank @PathParam("type") String type,
             @NotBlank @QueryParam("fileName") String fileName,
             @NotNull @FormDataParam("file") InputStream content) {
-        try {
-            if (!authorizationService.isAuthorized(securityContext, application, type)) {
-                throw new WebApplicationException(Response.Status.FORBIDDEN);
-            }
-            TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());
-            return uploadService.uploadFile(
-                    new UploadFileCommand(application, type, fileName, content, tenantContext));
-        } catch (NetworkParticipantNotFoundException ex) {
-            throw new WebApplicationException(ex, Response.Status.BAD_REQUEST);
+        if (!authorizationService.isAuthorized(securityContext, application, type)) {
+            throw new WebApplicationException(Response.Status.FORBIDDEN);
         }
+
+        Result<TenantContext> tenantContextOrError = tenantContextFactory.from(securityContext.getUserPrincipal());
+        if (tenantContextOrError.isFailure()) {
+            throw new WebApplicationException(tenantContextOrError.getErrorString(), Response.Status.BAD_REQUEST);
+        }
+
+        return uploadService.uploadFile(
+                new UploadFileCommand(application, type, fileName, content, tenantContextOrError.get()));
+
     }
 }

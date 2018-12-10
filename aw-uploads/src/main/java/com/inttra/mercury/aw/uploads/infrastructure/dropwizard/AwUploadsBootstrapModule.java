@@ -1,6 +1,7 @@
 package com.inttra.mercury.aw.uploads.infrastructure.dropwizard;
 
 import com.google.inject.AbstractModule;
+import com.google.inject.Provider;
 import com.inttra.atlantida.bbtests.TestingPurposeConfig;
 import com.inttra.atlantida.filestorage.FileStorageConfig;
 import com.inttra.atlantida.filestorage.S3ClientModule;
@@ -8,6 +9,7 @@ import com.inttra.atlantida.network.auth.AuthModule;
 import com.inttra.atlantida.network.networkparticipant.NetworkParticipantModule;
 import com.inttra.atlantida.network.txtracking.TxTrackingModule;
 import com.inttra.atlantida.persistence.DynamoClientModule;
+import com.inttra.mercury.aw.uploads.infrastructure.clock.DeterministicClockProvider;
 import com.inttra.mercury.aw.uploads.infrastructure.id.CompactIntegerIdFactory;
 import com.inttra.mercury.aw.uploads.infrastructure.id.IdFactory;
 import com.inttra.mercury.aw.uploads.infrastructure.id.RandomIdFactory;
@@ -17,7 +19,6 @@ import io.dropwizard.setup.Environment;
 
 import java.time.Clock;
 import java.time.Instant;
-import java.time.ZoneOffset;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -38,7 +39,7 @@ public final class AwUploadsBootstrapModule extends AbstractModule {
 
         environment.getApplicationContext().setMaxFormContentSize(configuration.getMaxUploadSizeInMB());
 
-        bind(Clock.class).toInstance(clock());
+        bind(Clock.class).toProvider(clockProvider());
         bind(IdFactory.class).toInstance(idFactory());
 
         installModules();
@@ -63,11 +64,11 @@ public final class AwUploadsBootstrapModule extends AbstractModule {
         install(new RepositoryModule());
     }
 
-    private Clock clock() {
+    private Provider<Clock> clockProvider() {
         final TestingPurposeConfig testingPurposeConfig = configuration.getTestingPurposeConfig();
         return testingPurposeConfig != null
-                ? Clock.fixed(Instant.from(Instant.parse(testingPurposeConfig.getClockTime())), ZoneOffset.UTC)
-                : Clock.systemUTC();
+                ? new DeterministicClockProvider(Instant.parse(testingPurposeConfig.getClockTime()))
+                : Clock::systemUTC;
     }
 
     private IdFactory idFactory() {
