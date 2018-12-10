@@ -12,7 +12,7 @@ object UploadFunctions {
         val then = RestAssured.given()
                 .contentType(ContentType.JSON)
                 .header(HttpHeaders.AUTHORIZATION, userAccessToken)
-                .header("fileName", fileName)
+                .queryParam("fileName", fileName)
                 .body(json)
                 .`when`()
                 .post("/uploads/${application}/${type}/json")
