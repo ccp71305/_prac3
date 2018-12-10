@@ -27,6 +27,9 @@ public class IntegrationProfileFormat {
     private int formatId;
 
     @JsonIgnore
+    private String formatCode;
+
+    @JsonIgnore
     private String format;
 
     @JsonIgnore
