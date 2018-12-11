@@ -10,6 +10,7 @@ import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.ExceptionEvent;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.ExceptionEventHandler;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.EventLogger;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.model.Event;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
@@ -51,18 +52,21 @@ public class OutboundProcessorTask {
     private final static String SUCCESS = "success";
     private final static String FAILURE = "failure";
     private final static String OUTBOUND = "Outbound";
+    private final InformationLogger informationLogger;
 
     @Inject
     public OutboundProcessorTask(ExportService oceanSchedulesOutboundProcess,
                                  S3WorkspaceService s3WorkspaceService,
                                  OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration,
                                  ExceptionEventHandler exceptionEventHandler,
-                                 EventLogger eventLogger) {
+                                 EventLogger eventLogger,
+                                 InformationLogger informationLogger) {
         this.exportService = oceanSchedulesOutboundProcess;
         this.s3WorkspaceService = s3WorkspaceService;
         this.oceanSchedulesOutboundProcessorConfiguration = oceanSchedulesOutboundProcessorConfiguration;
         this.exceptionEventHandler = exceptionEventHandler;
         this.eventLogger = eventLogger;
+        this.informationLogger = informationLogger;
     }
 
     /**
@@ -86,7 +90,7 @@ public class OutboundProcessorTask {
             try {
                 metaData = getMetaData(message);
                 MDC.put(MDC_TAG.ID.getValue(), metaData.getRootWorkflowId());
-                log.info("Processing message: {}", message);
+                informationLogger.addInfoLog(String.format("Processing message: %s", message));
                 Map<String, String> projections = extractProjections(metaData);
                 scac = extractScac(projections);
                 MDC.put(MDC_TAG.ID.getValue(), metaData.getRootWorkflowId() + ";" + scac);
@@ -94,17 +98,25 @@ public class OutboundProcessorTask {
                 String processDate = extractProcessDate(projections, scac);
                 runId = UUID.randomUUID().toString();
                 startRunEvent = publishStartRunEvent(metaData, message, runId);
-                log.info(String.format("Published Start Event with RunID: %s", runId));
+                informationLogger.addInfoLog(String.format("Published Start Event with RunID: %s", runId));
                 boolean deltaExists = checkDeltaExists(scac);
                 exportService.exportCarrierScheduleData(scac, inttraCompanyIds, processDate, deltaExists);
                 result = true;
             } catch (Exception ex) {
-                log.error("Failure due to ", ex);
+                informationLogger.addErrorLog(String.format("Failure due to %s", ex));
                 exceptionEventHandler.handle(new ExceptionEvent(message, ex.getMessage()));
             } finally {
                 if (metaData != null && startRunEvent != null) {
-                    publishCloseRunEvent(metaData, message, startRunEvent, result, scac);
-                    log.info(String.format("Published Close Event with RunID: %s", runId));
+                    informationLogger.addInfoLog(String.format("Published Close Event with RunID: %s", runId));
+                    String bucket = oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3OutputBucket();
+                    String folder = oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3LogPath() +
+                                    BACK_SLASH +
+                                    scac +
+                                    BACK_SLASH +
+                                    ZonedDateTime.now(ZoneId.of("UTC")).toLocalDate().toString();
+                    String key = informationLogger.saveToS3(bucket, folder, true);
+                    log.info("Log file written - " + key);
+                    publishCloseRunEvent(metaData, message, startRunEvent, result, scac, key);
                 }
             }
         }
@@ -149,7 +161,7 @@ public class OutboundProcessorTask {
             String folder = oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3InputPath() + BACK_SLASH + scac;
             List<String> subFolders = s3WorkspaceService.listSubFolders(bucket, folder);
             if (subFolders == null || subFolders.size() < 1) {
-                log.info("No Subfolder found in location");
+                informationLogger.addInfoLog("No Subfolder found in location");
                 return null;
             }
             processDate = getLatestProcessDate(subFolders);
@@ -163,7 +175,7 @@ public class OutboundProcessorTask {
         String folder = oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3DeltaPath() + BACK_SLASH + scac;
         List<String> subFolders = s3WorkspaceService.listSubFolders(bucket, folder);
         if (subFolders == null || subFolders.size() < 1) {
-            log.info("No Delta found in location");
+            informationLogger.addInfoLog("No Delta found in location");
             return false;
         }
         String processDeltaDate = getLatestProcessDate(subFolders);
@@ -195,7 +207,8 @@ public class OutboundProcessorTask {
                                       final Message message,
                                       final Event startRunEvent,
                                       final boolean result,
-                                      final String scac) {
+                                      final String scac,
+                                      final String key) {
         String status;
         if (result) {
             status = SUCCESS;
@@ -205,7 +218,8 @@ public class OutboundProcessorTask {
         final Map<String, String> tokens = new ImmutableMap.Builder<String, String>()
                 .put("scac", scac)
                 .put("osComponent", OUTBOUND)
-                .put("osOutboundStatus", status).build();
+                .put("osOutboundStatus", status)
+                .put("osOutboundLogPath", key).build();
         eventLogger.logCloseRunEvent(
                 metaData,
                 startRunEvent,
