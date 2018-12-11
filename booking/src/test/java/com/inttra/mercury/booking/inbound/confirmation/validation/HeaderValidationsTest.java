@@ -46,7 +46,7 @@ public class HeaderValidationsTest {
 
     @Test
     public void testCheckCreationDateNotNull() {
-        confirmPendingMessage.setMessageDate(null);
+        confirmPendingMessage.setCreationDate(null);
         List<ValidationError> errors =
                 headerValidations.mustExistCreationDate(confirmPendingMessage, null);
         Assert.assertNotNull(errors);
