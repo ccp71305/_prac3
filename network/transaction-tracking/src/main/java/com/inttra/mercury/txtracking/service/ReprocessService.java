@@ -31,6 +31,7 @@ import java.util.UUID;
 
 @Slf4j
 public class ReprocessService {
+    private static final int MAX_RETRIES = 20;
     private static final String TX_TRACKING_EVENT_INDEX = "txtrack-event";
     private static final String TX_TRACKING_AGG_INDEX = "txtrack-agg";
     private static final String EVENT_STORE_TYPE = "event";
@@ -163,8 +164,9 @@ public class ReprocessService {
     private ReprocessResponse reprocessDLQ(String queue, String trackingId) {
         int failedRetry = 0;
         int msgCount = 0;
+        int count =0;
         try {
-            while (failedRetry != 2) {
+            while (failedRetry != 2 && count < MAX_RETRIES) {
                 ReceiveMessageRequest receiveMessageRequest = createRequestParams(reprocessConfig.getBaseSQSUrl()
                         + queue + "_dlq");
                 List<Message> messages = sqsClient.receiveMessage(receiveMessageRequest).getMessages();
@@ -175,6 +177,7 @@ public class ReprocessService {
                 } else {
                     failedRetry++;
                 }
+                count++;
             }
         } catch (Exception ex) {
             throw new ReprocessException(ex, new ReprocessResponse(trackingId, Arrays.asList(ex.getMessage())));
