@@ -99,6 +99,20 @@ public class ReprocessServiceTest {
     }
 
     @Test
+    public void shouldStopAfterProcessingMaxTries() throws Exception {
+        //given
+        when(sqsClient.receiveMessage(any(ReceiveMessageRequest.class))).thenReturn(
+                new ReceiveMessageResult().withMessages(new Message()));
+        //when
+        service.reprocessDLQ("queueName");
+
+        //then
+        verify(sqsClient, times(20)).receiveMessage(any(ReceiveMessageRequest.class));
+        verify(sqsClient, times(20)).deleteMessage(any(), any());
+    }
+
+
+    @Test
     public void shouldThrowErrorWhenDLQQueueNotFound() throws Exception {
         when(sqsClient.receiveMessage(any(ReceiveMessageRequest.class))).thenThrow(new RuntimeException());
         assertThatExceptionOfType(ReprocessException.class).isThrownBy(() ->
