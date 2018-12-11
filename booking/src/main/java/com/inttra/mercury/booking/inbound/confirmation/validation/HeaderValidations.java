@@ -38,9 +38,9 @@ public class HeaderValidations {
         return validationHelper.checkForDateRange(confirmPendingMessage.getCreationDate(), messages, ERROR_206010);
     }
 
-    public List<ValidationError> mustExistMessageDate(ConfirmPendingMessage confirmPendingMessage, ValidationContext validationContext) {
+    public List<ValidationError> mustExistCreationDate(ConfirmPendingMessage confirmPendingMessage, ValidationContext validationContext) {
         List<ValidationError> errors = new ArrayList<>();
-        if (confirmPendingMessage.getMessageDate() == null) {
+        if (confirmPendingMessage.getCreationDate() == null) {
             errors.add(ValidationError.builder(messages, ERROR_206009).build());
         }
         return errors;
