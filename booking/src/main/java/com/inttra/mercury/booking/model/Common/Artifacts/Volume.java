@@ -26,6 +26,6 @@ public class Volume {
 
     // volume is invalid if precision exceeds 4 places, contains more than one decimal and contains commas
     public static boolean isInvalidVolume (String stringVolumeValue) {
-        return (stringVolumeValue.contains(",") || (stringVolumeValue.contains(".") && (stringVolumeValue.length() - stringVolumeValue.indexOf(".") - 1) > 3));
+        return (stringVolumeValue.contains(",") || (stringVolumeValue.contains(".") && (stringVolumeValue.length() - stringVolumeValue.indexOf(".") - 1) > 4));
     }
 }
