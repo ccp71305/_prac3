@@ -306,7 +306,9 @@ public class EquipmentValidations {
                 if (containerType.isPresent()) {
                     if (containerType.get().getTypeCategory().equals(REEFER)
                             || containerType.get().getTypeCategory().equals(HYBRID)) {
-                        reeferContainerMustHaveTempOrNar(equipment, errors);
+                        if (containerType.get().getTypeCategory().equals(REEFER)) {
+                            reeferContainerMustHaveTempOrNar(equipment, errors);
+                        }
                         activeReeferFlagsWithoutTemperature(equipment, errors);
                         reeferContainerWithTempAndNar(equipment, errors);
                         reeferSettingDecimalCheck(equipment, errors);
