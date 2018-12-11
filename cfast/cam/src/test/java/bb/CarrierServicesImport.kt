@@ -13,43 +13,45 @@ import java.io.FileInputStream
 import java.util.*
 
 object CarrierServicesImport {
-    val basePath = "C:\\Users\\ibo001\\Documents\\Carrier Services"
+    val basePath = "C:\\Users\\ibo001\\Documents\\Carrier Services\\incremental"
 //
-//    val file = "Maersk_Service_Data_Collection-V5.xlsx"
+//    val file = "Maersk_Service_incremental.xlsx"
 //    val scac = "MAEU"
 //    val carrierId = 120
+//////
 //
-
-//    val file = "CMA-CGM_Service Data Collaction-v3.xlsx"
+//    val file = "CMA-CGM_Service incremental.xlsx"
 //    val scac = "CMDU"
 //    val carrierId = 124
-
-//    val file = "EVERGREEN Service Data Collection-v2.xlsx"
+//
+//    val file = "EVERGREEN Service Incremental.xlsx"
 //    val scac = "EGLV"
 //    val carrierId = 170
 
+////
 //
-//    val file = "Hamburg_sud_service Data collection-v4.xlsx"
+//    val file = "Hamburg_Sud_service Incremental.xlsx"
 //    val scac = "SUDU"
 //    val carrierId = 121
-
-//    val file = "MSC-Service Data Collection-v3.xlsx"
+//
+//    val file = "MSC-Service Incremental.xlsx"
 //    val scac = "MSCU"
 //    val carrierId = 125
 //
-//    val file = "ONE_Service data collection-v5.xlsx"
+//    val file = "ONE_Service incremental.xlsx"
 //    val scac = "ONEY"
 //    val carrierId = 1425
     //
-    val file = "ZIM_Service Data Collaction-v1.xlsx"
+    val file = "ZIM_Service incremental.xlsx"
     val scac = "ZIMU"
     val carrierId = 172
 
-//    val file = "APL_Service Data Collaction-v3.xlsx"
+//    val file = "APL_Service Incremental.xlsx"
 //    val scac = "APLU"
 //    val carrierId = 175
 
 
+    var serviceId = 677
     val formatter = DataFormatter()
     val validatePorts = true
 
@@ -87,6 +89,9 @@ object CarrierServicesImport {
                 }
                 element.transitTime = if (!str(row, transitIdx).isBlank()) str(row, transitIdx).toInt() else -1
                 element.direction = if (!str(row, directionIdx).isBlank()) str(row, directionIdx) else "X"
+
+                val geo = GeographyFunctions.findByUnloc(element.unloc!!)
+                element.countryId = geo.first().countryId
 
                 val portOrderSrt = str(row, orderOfPortsIdx)
                 if (portOrderSrt.isBlank()) {
@@ -136,9 +141,9 @@ object CarrierServicesImport {
             val serviceName = it.key
             val serviceCode = serviceName.split(" ").first()
             val portsNew = it.value
-            val dupPortOrders = portsNew.size - portsNew.map { p -> p.portOrder }.distinct().size  != 0
+            val dupPortOrders = portsNew.size - portsNew.map { p -> p.portOrder }.distinct().size != 0
             val found = findAll.filter { service ->
-                 service.name!! == serviceName
+                service.name!! == serviceName
             }
             if (found.size > 1) {
                 println("Conflict '$serviceName' with existing: ")
@@ -151,21 +156,28 @@ object CarrierServicesImport {
                         + (if (dupPortOrders) "Ports order duplicated." else ">>OK!"))
                 val similar = findAll.filter { service -> service.name!!.contains(serviceCode) }
                 if (similar.isNotEmpty()) {
-                    println("\t Similar ${similar.map { it.name }.joinToString(", ","'", "'")}")
+                    println("\t Similar ${similar.map { it.name }.joinToString(", ", "'", "'")}")
                 }
             }
             if (found.size == 1) {
                 println("1 to 1 Match.")
                 analyze(found.first(), portsNew, dupPortOrders)
             }
-
         }
 
+
+        map.forEach { serviceName, servicePorts ->
+            println("INSERT INTO CarrierService (id, name, carrierParticipantId) VALUES ($serviceId, '$serviceName', @carrier);")
+            servicePorts.forEach { port ->
+                println("INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime) VALUES ($serviceId, ${port.countryId}, ${port.locationId}, '${port.direction}', ${port.portOrder}, ${port.transitTime});")
+            }
+            serviceId++
+        }
 
     }
 
     private fun analyze(service: CarrierServicesFunctions.CarrierService, portsNew: ArrayList<ServicePort>, firstPortsCount: Boolean) {
-        print("\t " + service.name + " ")
+        print("\t " + service.id + "> " + service.name + " ")
         val existingService = CarrierServicesFunctions.findByService(service.id)
         if (existingService.ports!!.size != portsNew.size) {
             print("Ports count is different. ${existingService.ports!!.size} vs ${portsNew.size}. ")

@@ -1,8 +1,8 @@
 package com.inttra.mercury.cam.bookingnotice.persistence;
 
 import com.amazonaws.services.dynamodbv2.model.ConditionalCheckFailedException;
+import com.inttra.atlantida.id.IdFactory;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
-import com.inttra.mercury.cam.core.IdFactory;
 import com.inttra.mercury.cam.core.converter.LocalDateTimeConverters;
 import com.inttra.mercury.cam.core.exceptions.StaleDataException;
 import com.inttra.mercury.cam.core.service.AuditFactory;

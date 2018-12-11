@@ -3,15 +3,16 @@ package com.inttra.mercury.cam.forecast.service;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.inttra.mercury.cam.contract.model.Contract;
-import com.inttra.mercury.cam.contract.service.ContractService;
+import com.inttra.mercury.cam.contract.service.ContractByIdFinder;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.model.Geography;
 import com.inttra.mercury.cam.core.model.Seaport;
 import com.inttra.mercury.cam.core.service.external.ContainerTypeServiceClient;
 import com.inttra.mercury.cam.core.service.external.GeographyClient;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
+import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.customer.model.Customer;
-import com.inttra.mercury.cam.customer.service.CustomerService;
+import com.inttra.mercury.cam.customer.service.CustomerByKeysLoader;
 import com.inttra.mercury.cam.forecast.model.AllocationPreference;
 import com.inttra.mercury.cam.forecast.model.ForecastDetails;
 import com.inttra.mercury.cam.forecast.model.ForecastExternalData;
@@ -54,13 +55,13 @@ public class ForecastExternalDataReceiverTest {
     private NetworkParticipantServiceClient networkParticipantServiceClient;
 
     @Mock
-    private ContractService contractService;
+    private ContractByIdFinder contractService;
 
     @Mock
     private ContainerTypeServiceClient containerTypeService;
 
     @Mock
-    private CustomerService customerService;
+    private CustomerByKeysLoader customerByKeysLoader;
 
     @InjectMocks
     private ForecastExternalDataReceiver dataReceiver;
@@ -94,33 +95,21 @@ public class ForecastExternalDataReceiverTest {
     }
 
     @Test
-    public void getForecastExternalData_shouldThrowException_whenGlobalParentNotFound() throws Exception {
-        // given
-        given(networkParticipantServiceClient.getGlobalParticipantId(INTTRA_COMPANY_ID))
-                .willThrow(NetworkParticipantNotFoundException.class);
-
-        // when / then
-        assertThatThrownBy(() -> dataReceiver.getForecastExternalData(forecastDetails, INTTRA_COMPANY_ID))
-                .isExactlyInstanceOf(NetworkParticipantNotFoundException.class);
-        verifyZeroInteractions(geographyClient);
-        verifyZeroInteractions(contractService);
-        verify(networkParticipantServiceClient, never()).getNetworkParticipantById(any());
-        verify(networkParticipantServiceClient, never()).verifyConnectionBetweenParticipants(any(), any(), any());
-    }
-
-    @Test
     public void getForecastExternalData_shouldReturnProperExternalDataObject() throws Exception {
         // given
         final Integer globalParticipantId = 111;
         final Customer customer = Customer.builder()
                 .name("name")
                 .build();
-        given(customerService.getByKey(anyString())).willReturn(Optional.of(customer));
+        TenantContext tenantContext = TenantContext.builder()
+                .companyId(INTTRA_COMPANY_ID)
+                .globalParticipantId(globalParticipantId)
+                .build();
+
+        given(customerByKeysLoader.getByKey(any(), anyString())).willReturn(Optional.of(customer));
         final Geography polLocation = Geography.builder().locationId(PORT_OF_LOAD_ID).build();
         final Geography podLocation = Geography.builder().locationId(PORT_OF_DISCHARGE_ID).build();
         final Contract contract = Contract.builder().uniqueId(CONTRACT_ID).build();
-        given(networkParticipantServiceClient.getGlobalParticipantId(INTTRA_COMPANY_ID))
-                .willReturn(globalParticipantId);
         given(geographyClient.getGeographyById(eq(PORT_OF_LOAD_ID))).willReturn(Optional.of(polLocation));
         given(geographyClient.getGeographyById(eq(PORT_OF_DISCHARGE_ID))).willReturn(Optional.of(podLocation));
         given(contractService.getContractsByIds(any())).willReturn(ImmutableList.of(contract));
@@ -131,7 +120,7 @@ public class ForecastExternalDataReceiverTest {
                 .willReturn(ImmutableMap.of(CARRIER_ID, true));
 
         // when
-        final ForecastExternalData result = dataReceiver.getForecastExternalData(forecastDetails, INTTRA_COMPANY_ID);
+        final ForecastExternalData result = dataReceiver.getForecastExternalData(tenantContext, forecastDetails);
 
         // then
         assertThat(result.getGlobalParticipantId()).isEqualTo(globalParticipantId);
@@ -141,7 +130,6 @@ public class ForecastExternalDataReceiverTest {
         assertThat(result.getContracts()).containsEntry(CONTRACT_ID, contract);
         assertThat(result.getCarriersValidity()).containsEntry(CARRIER_ID, true);
 
-        verify(networkParticipantServiceClient).getGlobalParticipantId(eq(INTTRA_COMPANY_ID));
         verify(networkParticipantServiceClient).verifyConnectionBetweenParticipants(
                 eq(globalParticipantId),
                 eq(CONNECTION_CARRIER_TYPE),

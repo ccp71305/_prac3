@@ -1,9 +1,9 @@
 package com.inttra.mercury.cam.excel.forecast.mapper;
 
 import com.google.inject.Inject;
-import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.service.message.ErrorString;
+import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.excel.ExcelRow;
 import com.inttra.mercury.cam.excel.Result;
 import com.inttra.mercury.cam.forecast.model.AllocationPreference;
@@ -32,10 +32,10 @@ public class AllocationPreferenceListMapper implements ExcelRowMapper<List<Alloc
     }
 
     @Override
-    public Result<List<AllocationPreference>> map(ExcelRow row, ExcelRow headers, User user) {
-        Result<AllocationPreference> preference1Result = allocationPreferenceMapper.map(0, row, user);
-        Result<AllocationPreference> preference2Result = allocationPreferenceMapper.map(1, row, user);
-        Result<AllocationPreference> preference3Result = allocationPreferenceMapper.map(2, row, user);
+    public Result<List<AllocationPreference>> map(ExcelRow row, ExcelRow headers, TenantContext tenantContext) {
+        Result<AllocationPreference> preference1Result = allocationPreferenceMapper.map(0, row, tenantContext);
+        Result<AllocationPreference> preference2Result = allocationPreferenceMapper.map(1, row, tenantContext);
+        Result<AllocationPreference> preference3Result = allocationPreferenceMapper.map(2, row, tenantContext);
 
         List<Result<AllocationPreference>> mappingResults = asList(preference1Result, preference2Result, preference3Result);
 

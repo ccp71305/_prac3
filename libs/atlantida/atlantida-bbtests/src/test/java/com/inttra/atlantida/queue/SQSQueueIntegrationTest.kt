@@ -70,7 +70,6 @@ class SQSQueueIntegrationTest {
     private fun message(): QueueMessage {
         return SimpleQueueMessage.builder()
                 .receiptHandle("abc")
-                .messageId("msgId")
                 .body(UUID.randomUUID().toString())
                 .build()
     }

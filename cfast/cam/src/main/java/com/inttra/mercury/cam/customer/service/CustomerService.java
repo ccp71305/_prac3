@@ -42,6 +42,8 @@ public class CustomerService {
     private final InttraSecurityContext userContext;
     private final CachingCompanyToParticipantResolver companyToParticipantResolver;
     private final GeographyClient geographyClient;
+    private final CustomerByAliasLoader customerByAliasLoader;
+    private final CustomerByKeysLoader customerByKeysLoader;
 
     @Inject
     public CustomerService(CustomerDao customerDao,
@@ -51,7 +53,9 @@ public class CustomerService {
                            InttraSecurityContext userContext,
                            ElasticSearchRepository elasticSearchRepository,
                            CachingCompanyToParticipantResolver companyToParticipantResolver,
-                           GeographyClient geographyClient) {
+                           GeographyClient geographyClient,
+                           CustomerByAliasLoader customerByAliasLoader,
+                           CustomerByKeysLoader customerByKeysLoader) {
         this.customerDao = customerDao;
         this.customerReferenceDao = customerReferenceDao;
         this.participantServiceClient = participantServiceClient;
@@ -60,6 +64,8 @@ public class CustomerService {
         this.elasticSearchRepository = elasticSearchRepository;
         this.companyToParticipantResolver = companyToParticipantResolver;
         this.geographyClient = geographyClient;
+        this.customerByAliasLoader = customerByAliasLoader;
+        this.customerByKeysLoader = customerByKeysLoader;
     }
 
     public Customer addCustomer(Customer customer) {
@@ -121,7 +127,7 @@ public class CustomerService {
             if (associations.isReferenced()) {
                 throw new CannotEditCustomerException("Alias cannot be changed because it was referenced");
             } else {
-                Optional<Customer> customerOptional = customerDao.findByAlias(customerUpdate.getAliasKey());
+                Optional<Customer> customerOptional = customerByAliasLoader.getByAliasKey(customerUpdate.getAliasKey());
                 if (customerOptional.isPresent()) {
                     Customer customerWithSameAlias = customerOptional.get();
                     if (notEqual(customerWithSameAlias.getCustomerKey(), customerUpdate.getCustomerKey())) {
@@ -142,6 +148,11 @@ public class CustomerService {
         }
     }
 
+
+    /**
+     * use tenant context & customerByAliasLoader
+     */
+    @Deprecated
     public Optional<Customer> getByAlias(String alias) {
         Optional<Integer> companyIdOptional = userContext.tryGetCompanyId();
         if (companyIdOptional.isPresent()) {
@@ -153,7 +164,7 @@ public class CustomerService {
     }
 
     public Optional<Customer> getByAlias(Integer globalParticipantId, String alias) {
-        return customerDao.findByAlias(Customer.createAliasKey(globalParticipantId, alias));
+        return customerByAliasLoader.getByAlias(globalParticipantId, alias);
     }
 
     public Optional<Customer> getByKey(String customerKey) {
@@ -167,7 +178,7 @@ public class CustomerService {
     }
 
     public List<Customer> getByKeys(List<String> customerKeys) {
-        return customerDao.findByKeys(customerKeys);
+        return customerByKeysLoader.getByKeys(customerKeys);
     }
 
     public void deleteCustomer(String customerKey) {
@@ -198,8 +209,7 @@ public class CustomerService {
     }
 
     private void checkAliasDoesNotExist(Integer globalParticipantId, String alias) {
-        String aliasKey = Customer.createAliasKey(globalParticipantId, alias);
-        Optional<Customer> aliasedCustomer = customerDao.findByAlias(aliasKey);
+        Optional<Customer> aliasedCustomer = customerByAliasLoader.getByAlias(globalParticipantId, alias);
         if (aliasedCustomer.isPresent()) {
             throw new CannotAddCustomerException("Alias already exists.");
         }

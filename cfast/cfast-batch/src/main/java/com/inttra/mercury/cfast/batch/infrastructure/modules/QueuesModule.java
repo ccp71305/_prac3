@@ -12,6 +12,7 @@ import com.google.inject.Singleton;
 import com.inttra.atlantida.bbtests.TestingPurposeConfig;
 import com.inttra.atlantida.queue.DropOffQueue;
 import com.inttra.atlantida.queue.PickUpQueue;
+import com.inttra.atlantida.queue.SQSClientModule;
 import com.inttra.mercury.cfast.batch.infrastructure.configs.CfastBatchApplicationConfig;
 import com.inttra.mercury.cfast.batch.application.CfastBatchDynamoWriter;
 import com.inttra.mercury.cfast.batch.application.CfastBatchFileDispatcher;
@@ -22,15 +23,6 @@ import com.inttra.atlantida.queue.SQSPickUpQueue;
 public class QueuesModule extends AbstractModule {
     @Override
     protected void configure() {
-    }
-
-    @Provides
-    @Singleton
-    AmazonSQS createAmazonSQS(CfastBatchApplicationConfig config) {
-        return AmazonSQSClientBuilder.standard()
-                .withCredentials(getCredentialsProvider(config.getTestingPurposeConfig()))
-                .withEndpointConfiguration(getEndpointConfiguration(config.getTestingPurposeConfig()))
-                .build();
     }
 
     @Provides
@@ -81,20 +73,5 @@ public class QueuesModule extends AbstractModule {
     QueueReactor createDynamoBackpressureQueueReactor(@Bindings.DynamoPickUpQueue PickUpQueue queue,
                                                       CfastBatchDynamoWriter dynamoWriter) {
         return new QueueReactor(queue, dynamoWriter);
-    }
-
-
-    private AwsClientBuilder.EndpointConfiguration getEndpointConfiguration(TestingPurposeConfig config) {
-        if (config != null && config.getSqsServiceEndpoint() != null && config.getSigningRegion() != null) {
-            return new AwsClientBuilder.EndpointConfiguration(config.getSqsServiceEndpoint(), config.getSigningRegion());
-        }
-        return null;
-    }
-
-    private AWSCredentialsProvider getCredentialsProvider(TestingPurposeConfig config) {
-        if (config != null && config.getSqsServiceEndpoint() != null && config.getSigningRegion() != null) {
-            return new AWSStaticCredentialsProvider(new BasicAWSCredentials("fake", "fake"));
-        }
-        return null;
     }
 }

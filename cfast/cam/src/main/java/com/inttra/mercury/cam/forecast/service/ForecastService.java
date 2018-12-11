@@ -3,8 +3,8 @@ package com.inttra.mercury.cam.forecast.service;
 
 import com.amazonaws.services.dynamodbv2.model.ConditionalCheckFailedException;
 import com.google.common.base.Preconditions;
+import com.inttra.atlantida.id.IdFactory;
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.contract.service.ContractTrackerService;
 import com.inttra.mercury.cam.core.enricher.Enricher;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
@@ -45,6 +45,7 @@ public class ForecastService implements ForecastFinder {
     private final Enricher<Forecast> forecastOutboundEnricher;
     private final ContractTrackerService contractTrackerService;
     private final ForecastValidator forecastValidator;
+    private final IdFactory idFactory;
 
     @Inject
     public ForecastService(final ForecastDao forecastDao,
@@ -55,7 +56,7 @@ public class ForecastService implements ForecastFinder {
                            final ForecastEnricher forecastEnricher,
                            final ForecastOutboundEnricher forecastOutboundEnricher,
                            final ContractTrackerService contractTrackerService,
-                           final ForecastValidator forecastValidator) {
+                           final ForecastValidator forecastValidator, IdFactory idFactory) {
         this.forecastDao = forecastDao;
         this.auditService = auditService;
         this.networkParticipantServiceClient = networkParticipantServiceClient;
@@ -65,6 +66,7 @@ public class ForecastService implements ForecastFinder {
         this.forecastOutboundEnricher = forecastOutboundEnricher;
         this.contractTrackerService = contractTrackerService;
         this.forecastValidator = forecastValidator;
+        this.idFactory = idFactory;
     }
 
     public List<Forecast> find(final int inttraCompanyId,
@@ -114,17 +116,20 @@ public class ForecastService implements ForecastFinder {
         return forecast;
     }
 
-    public List<Forecast> save(@Nonnull final User user,
+    public List<Forecast> save(TenantContext tenantContext,
                                @Nonnull final List<Forecast> forecasts) throws NetworkParticipantNotFoundException, ValidationException {
         Preconditions.checkArgument(!forecasts.isEmpty(), "forecasts");
         validateWeekYear(forecasts);
 
         ForecastDetails forecastDetails = forecasts.get(0).getDetails();
-        final ForecastExternalData externalData = forecastExternalDataReceiver.getForecastExternalData(forecastDetails, user.getCompanyId());
+        final ForecastExternalData externalData = forecastExternalDataReceiver.getForecastExternalData(tenantContext, forecastDetails);
         forecastExternalDataValidator.validate(forecastDetails, externalData);
         forecastExternalDataValidator.validateOnExpiration(forecastDetails.getAllocationPreferences(), externalData.getContracts());
 
         forecasts.forEach(forecast -> {
+            if (forecast.getUniqueId() == null) {
+                forecast.setUniqueId(idFactory.get());
+            }
             forecastEnricher.enrichWithExternalData(forecast, externalData);
             auditService.fillAuditInfo(forecast);
         });
@@ -136,14 +141,14 @@ public class ForecastService implements ForecastFinder {
         return savedForecasts;
     }
 
-    public Forecast update(@Nonnull final InttraPrincipal inttraPrincipal, @Nonnull final Forecast forecast) throws NetworkParticipantNotFoundException, ValidationException {
+    public Forecast update(TenantContext tenantContext, @Nonnull final Forecast forecast) throws NetworkParticipantNotFoundException, ValidationException {
         validateWeekYear(singletonList(forecast));
 
         Optional<Forecast> existingForecastOptional = forecastDao.findOne(forecast.getUniqueId());
         Forecast existingForecast = existingForecastOptional.orElseThrow(CannotEditForecastException::new);
 
         ForecastDetails forecastDetails = forecast.getDetails();
-        final ForecastExternalData externalData = forecastExternalDataReceiver.getForecastExternalData(forecastDetails, inttraPrincipal.getCompanyId());
+        final ForecastExternalData externalData = forecastExternalDataReceiver.getForecastExternalData(tenantContext, forecastDetails);
         forecastExternalDataValidator.validate(forecastDetails, externalData);
 
         forecastEnricher.enrichWithExternalData(forecast, externalData);

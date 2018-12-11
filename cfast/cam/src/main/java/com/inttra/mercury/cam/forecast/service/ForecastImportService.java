@@ -1,9 +1,10 @@
 package com.inttra.mercury.cam.forecast.service;
 
 import com.google.inject.Inject;
-import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.core.service.message.ErrorMessagesService;
+import com.inttra.mercury.cam.core.service.message.ErrorString;
+import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.excel.ExcelRow;
 import com.inttra.mercury.cam.excel.ExcelWorkbook;
 import com.inttra.mercury.cam.excel.ExcelWorksheet;
@@ -45,7 +46,7 @@ public class ForecastImportService {
         this.errorMessagesService = errorMessagesService;
     }
 
-    public ImportResult importForecasts(ExcelWorkbook workbook, User user) {
+    public ImportResult importForecasts(ExcelWorkbook workbook, TenantContext tenantContext) {
         ExcelWorksheet excelWorksheet = workbook.getWorksheets().get(0);
         List<ExcelRow> excelRows = fromWorksheet(excelWorksheet);
 
@@ -53,7 +54,7 @@ public class ForecastImportService {
             return new ImportResult(workbook.getUniqueId(), singletonMap(GLOBAL_ERROR, singletonList(String.format("Maximum number of rows allowed %s, but was %s", RECORDS_THRESHOLD, excelRows.size()))));
         }
 
-        Optional<Integer> globalParticipantId = getGlobalParticipantId(user.getCompanyId());
+        Optional<Integer> globalParticipantId = getGlobalParticipantId(tenantContext.getCompanyId());
 
         if (!globalParticipantId.isPresent()) {
             return new ImportResult(workbook.getUniqueId(), singletonMap(GLOBAL_ERROR, singletonList("User lacks sufficient permissions to create forecasts.")));
@@ -62,20 +63,20 @@ public class ForecastImportService {
         ExcelRow headersRow = excelRows.get(0);
         List<ExcelRow> multiforecastRows = excelRows.subList(1, excelRows.size());
 
-        List<ProcessedRecord<MultiForecast>> processedRecords = sheetToMultiForecasts(headersRow, multiforecastRows, user);
+        List<ProcessedRecord<MultiForecast>> processedRecords = sheetToMultiForecasts(headersRow, multiforecastRows, tenantContext);
 
-        Map<Integer, List<String>> rowErrors = collectProcessingErrors(processedRecords);
+        Map<Integer, List<String>> rowErrors = collectProcessingErrors(tenantContext, processedRecords);
 
         if (rowErrors.isEmpty()) {
-            processedRecords.forEach(record -> persistenceHelper.store(record.getBean(), user));
+            processedRecords.forEach(record -> persistenceHelper.store(record.getBean(), tenantContext));
         }
         return new ImportResult(workbook.getUniqueId(), rowErrors);
     }
 
-    private List<ProcessedRecord<MultiForecast>> sheetToMultiForecasts(ExcelRow headersRow, List<ExcelRow> multiForecastRows, User user) {
+    private List<ProcessedRecord<MultiForecast>> sheetToMultiForecasts(ExcelRow headersRow, List<ExcelRow> multiForecastRows, TenantContext tenantContext) {
 
         Map<Integer, Result<MultiForecast>> rows = multiForecastRows.stream()
-                .collect(toMap(ExcelRow::getRowIndex, row -> multiForecastMapper.map(row, headersRow, user)));
+                .collect(toMap(ExcelRow::getRowIndex, row -> multiForecastMapper.map(row, headersRow, tenantContext)));
 
         if (rows.values().stream().anyMatch(Result::isFailure)) {
             return rows.entrySet().stream()
@@ -86,12 +87,12 @@ public class ForecastImportService {
                 .map(row -> new ProcessedRecord<>(row.getKey(), row.getValue().get(), row.getValue().getErrors())).collect(toList());
     }
 
-    private Map<Integer, List<String>> collectProcessingErrors(List<ProcessedRecord<MultiForecast>> processedMultiforecasts) {
+    private Map<Integer, List<String>> collectProcessingErrors(TenantContext tenantContext, List<ProcessedRecord<MultiForecast>> processedMultiforecasts) {
         return processedMultiforecasts.stream()
                 .filter(it -> !it.isValid())
                 .collect(toMap(ProcessedRecord::getRowIndex, (ProcessedRecord<?> record) -> record.getErrors().stream()
-                .map(errorMessagesService::formatError)
-                .collect(toList())));
+                        .map(msg -> errorMessagesService.formatError(tenantContext, msg))
+                        .collect(toList())));
     }
 
 

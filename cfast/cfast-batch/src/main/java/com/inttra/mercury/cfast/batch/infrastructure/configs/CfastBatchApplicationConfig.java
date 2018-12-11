@@ -1,7 +1,7 @@
 package com.inttra.mercury.cfast.batch.infrastructure.configs;
 
 import com.inttra.atlantida.bbtests.TestingPurposeConfig;
-import com.inttra.atlantida.dynamodb.SimpleDynamoDbConfig;
+import com.inttra.atlantida.persistence.SimpleDynamoDbConfig;
 import com.inttra.atlantida.queue.SimpleQueueConfig;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import lombok.Builder;

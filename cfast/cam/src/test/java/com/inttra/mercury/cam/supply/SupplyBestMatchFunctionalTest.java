@@ -1,5 +1,6 @@
 package com.inttra.mercury.cam.supply;
 
+import com.inttra.atlantida.id.RandomIdFactory;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.HttpResponse;
 import com.inttra.mercury.cam.TestDataContext;
@@ -106,6 +107,7 @@ public class SupplyBestMatchFunctionalTest extends TestDataContext {
 
     private Forecast createForecast(AllocationPreference... preferences) {
         Forecast forecast = new Forecast();
+        forecast.setUniqueId(new RandomIdFactory().get());
         forecast.setYearAndWeek(YEARANDWEEK);
         forecast.setGlobalParticipantId(GLOBAL_PARTICIPANT_ID);
         Seaport seaport1 = Seaport.builder()

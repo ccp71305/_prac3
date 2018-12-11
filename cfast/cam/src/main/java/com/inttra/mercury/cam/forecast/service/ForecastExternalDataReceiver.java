@@ -3,6 +3,7 @@ package com.inttra.mercury.cam.forecast.service;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.cam.contract.model.Contract;
+import com.inttra.mercury.cam.contract.service.ContractByIdFinder;
 import com.inttra.mercury.cam.contract.service.ContractService;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.model.Geography;
@@ -10,7 +11,8 @@ import com.inttra.mercury.cam.core.model.Seaport;
 import com.inttra.mercury.cam.core.service.external.ContainerTypeServiceClient;
 import com.inttra.mercury.cam.core.service.external.GeographyClient;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
-import com.inttra.mercury.cam.customer.service.CustomerService;
+import com.inttra.mercury.cam.core.tenant.TenantContext;
+import com.inttra.mercury.cam.customer.service.CustomerByKeysLoader;
 import com.inttra.mercury.cam.forecast.model.AllocationPreference;
 import com.inttra.mercury.cam.forecast.model.ForecastDetails;
 import com.inttra.mercury.cam.forecast.model.ForecastExternalData;
@@ -29,24 +31,24 @@ public class ForecastExternalDataReceiver {
     static final String CONNECTION_CARRIER_TYPE = "carrier";
     private final GeographyClient geographyClient;
     private final NetworkParticipantServiceClient networkParticipantServiceClient;
-    private final ContractService contractService;
+    private final ContractByIdFinder contractService;
     private final ContainerTypeServiceClient containerTypeService;
-    private final CustomerService customerService;
+    private final CustomerByKeysLoader customerByKeysLoader;
 
     @Inject
     public ForecastExternalDataReceiver(final GeographyClient geographyClient,
                                         final NetworkParticipantServiceClient networkParticipantServiceClient,
-                                        final ContractService contractService, ContainerTypeServiceClient containerTypeService, CustomerService customerService) {
+                                        final ContractByIdFinder contractService, ContainerTypeServiceClient containerTypeService,
+                                        CustomerByKeysLoader customerByKeysLoader) {
         this.geographyClient = geographyClient;
         this.networkParticipantServiceClient = networkParticipantServiceClient;
         this.contractService = contractService;
         this.containerTypeService = containerTypeService;
-        this.customerService = customerService;
+        this.customerByKeysLoader = customerByKeysLoader;
     }
 
-    public ForecastExternalData getForecastExternalData(final ForecastDetails forecastDetails,
-                                                        final Integer inttraCompanyId) throws NetworkParticipantNotFoundException {
-        final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(inttraCompanyId);
+    public ForecastExternalData getForecastExternalData(TenantContext tenantContext, ForecastDetails forecastDetails) throws NetworkParticipantNotFoundException {
+        final int globalParticipantId = tenantContext.getGlobalParticipantId();
         Optional<Geography> portOfLoadGeography = getPortGeography(forecastDetails.getPortOfLoad());
         Optional<Geography> portOfDischargeGeography = getPortGeography(forecastDetails.getPortOfDischarge());
         final String customerKey = forecastDetails.getCustomerKey();
@@ -54,7 +56,7 @@ public class ForecastExternalDataReceiver {
 
         return ForecastExternalData.builder()
                 .globalParticipantId(globalParticipantId)
-                .customer(customerService.getByKey(customerKey).orElse(null))
+                .customer(customerByKeysLoader.getByKey(tenantContext, customerKey).orElse(null))
                 .portOfLoad(portOfLoadGeography.orElse(null))
                 .portOfDischarge(portOfDischargeGeography.orElse(null))
                 .contracts(getContractsMap(forecastDetails))

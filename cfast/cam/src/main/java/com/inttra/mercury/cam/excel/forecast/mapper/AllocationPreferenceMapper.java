@@ -1,8 +1,8 @@
 package com.inttra.mercury.cam.excel.forecast.mapper;
 
 import com.google.inject.Inject;
-import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.contract.model.Contract;
+import com.inttra.mercury.cam.contract.service.ContractByIdFinder;
 import com.inttra.mercury.cam.contract.service.ContractService;
 import com.inttra.mercury.cam.core.model.CarrierService;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
@@ -10,6 +10,7 @@ import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.service.external.CarrierServiceServiceClient;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.core.service.message.ErrorString;
+import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.excel.ContractNumber;
 import com.inttra.mercury.cam.excel.ExcelRow;
 import com.inttra.mercury.cam.excel.Result;
@@ -39,22 +40,22 @@ public class AllocationPreferenceMapper {
     private final CarrierServiceServiceClient carrierServiceClient;
     private final CarrierMapper carrierMapper;
     private final ContractValidator contractValidator;
-    private final ContractService contractService;
+    private final ContractByIdFinder contractByIdFinder;
 
     @Inject
     public AllocationPreferenceMapper(final NetworkParticipantServiceClient networkParticipantClient,
                                       final CarrierServiceServiceClient carrierServiceClient,
                                       final CarrierMapper carrierMapper,
                                       final ContractValidator contractValidator,
-                                      final ContractService contractService) {
+                                      final ContractByIdFinder contractByIdFinder) {
         this.networkParticipantClient = networkParticipantClient;
         this.carrierServiceClient = carrierServiceClient;
         this.carrierMapper = carrierMapper;
         this.contractValidator = contractValidator;
-        this.contractService = contractService;
+        this.contractByIdFinder = contractByIdFinder;
     }
 
-    public Result<AllocationPreference> map(int preferenceIndex, ExcelRow valuesRow, User user) {
+    public Result<AllocationPreference> map(int preferenceIndex, ExcelRow valuesRow, TenantContext tenantContext) {
         int startColumnIndex = ExcelColumn.AP_START_COLUMN + ExcelColumn.AP_COLUMN_AMOUNT * preferenceIndex;
         String rateTypeStr = valuesRow.getColumnValue(startColumnIndex + ExcelColumn.AP_RATE_TYPE);
         String contractStr = valuesRow.getColumnValue(startColumnIndex + ExcelColumn.AP_CONTRACT);
@@ -67,8 +68,8 @@ public class AllocationPreferenceMapper {
             return Result.success();
         }
 
-        Result<ContractNumber> contractNumberResult = getContractNumber(contractStr, user);
-        Result<NetworkParticipant> carrierParticipantResult = carrierMapper.map(carrierNameStr, user);
+        Result<ContractNumber> contractNumberResult = getContractNumber(contractStr, tenantContext);
+        Result<NetworkParticipant> carrierParticipantResult = carrierMapper.map(carrierNameStr, tenantContext);
         Result<CarrierService> carrierServiceResult = carrierParticipantResult
                 .map(participant -> getCarrierService(participant, serviceNameStr)).orElse(Result.success());
 
@@ -84,7 +85,7 @@ public class AllocationPreferenceMapper {
         AllocationPreference allocationPreference = new AllocationPreference();
 
         contractNumberResult.ifSuccess(contract -> {
-            allocationPreference.setContractId(generateContractId(contract, user));
+            allocationPreference.setContractId(generateContractId(contract, tenantContext));
             allocationPreference.setContractNumber(contract.getNumber());
         });
 
@@ -121,12 +122,11 @@ public class AllocationPreferenceMapper {
         return Result.success(services.get(0));
     }
 
-    private String generateContractId(ContractNumber contract, User user) {
-        Integer globalParticipantId = networkParticipantClient.getGlobalParticipantId(user.getCompanyId());
-        return Contract.constructPrimaryKey(globalParticipantId, contract.getNumber(), contract.getEffectiveFrom(), contract.getEffectiveUntil());
+    private String generateContractId(ContractNumber contract, TenantContext tenantContext) {
+        return Contract.constructPrimaryKey(tenantContext.getGlobalParticipantId(), contract.getNumber(), contract.getEffectiveFrom(), contract.getEffectiveUntil());
     }
 
-    private Result<ContractNumber> getContractNumber(String contractStr, User user) {
+    private Result<ContractNumber> getContractNumber(String contractStr, TenantContext tenantContext) {
         if (isBlank(contractStr)) {
             return Result.success();
         }
@@ -138,8 +138,8 @@ public class AllocationPreferenceMapper {
             return Result.failure(wrap(CONTRACT_NUMBER_INVALID, contractStr));
         }
 
-        Optional<Contract> contract = contractService
-                .getContractById(contractNumber.getNumber(), contractNumber.getEffectiveFrom(), contractNumber.getEffectiveUntil(), user.getCompanyId());
+        Optional<Contract> contract = contractByIdFinder
+                .getContractById(contractNumber.getNumber(), contractNumber.getEffectiveFrom(), contractNumber.getEffectiveUntil(), tenantContext.getCompanyId());
 
         boolean exists = contract.isPresent();
         boolean hasExpired = contract.map(contractValidator::hasExpired).orElse(false);

@@ -1,9 +1,10 @@
 package com.inttra.mercury.cam.contract.resources;
 
 import com.google.inject.Singleton;
-import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.contract.service.ContractImportService;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
+import com.inttra.mercury.cam.core.tenant.TenantContext;
+import com.inttra.mercury.cam.core.tenant.TenantContextFactory;
 import com.inttra.mercury.cam.excel.ExcelRowsThresholdExceeded;
 import com.inttra.mercury.cam.excel.ExcelWorkbook;
 import com.inttra.mercury.cam.excel.ImportResult;
@@ -30,10 +31,12 @@ import javax.ws.rs.core.SecurityContext;
 @Produces(MediaType.APPLICATION_JSON)
 @Api(value = "Contract Import API")
 public class ContractImportResource {
+    private final TenantContextFactory tenantContextFactory;
     private final ContractImportService contractImportService;
 
     @Inject
-    public ContractImportResource(@NonNull ContractImportService contractImportService) {
+    public ContractImportResource(TenantContextFactory tenantContextFactory, @NonNull ContractImportService contractImportService) {
+        this.tenantContextFactory = tenantContextFactory;
         this.contractImportService = contractImportService;
     }
 
@@ -41,9 +44,9 @@ public class ContractImportResource {
     @RolesAllowed({"CONTRACT_EDIT"})
     public Response importContracts(@Context SecurityContext securityContext,
                                     @Valid ExcelWorkbook workbook) {
-        final User user = (User) securityContext.getUserPrincipal();
+        TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());
         try {
-            ImportResult importResult = contractImportService.importContracts(workbook, user);
+            ImportResult importResult = contractImportService.importContracts(workbook, tenantContext);
             if (importResult.getValidationErrors().isEmpty()) {
                 return Response.status(Response.Status.OK).entity(importResult).build();
             }

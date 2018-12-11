@@ -1,0 +1,89 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/network/reference/participants?scacCode=MAEU",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/json"
+      },
+      "Authorization": {
+        "equalTo": "Bearer {{app_access_token}}"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": [
+      {
+        "id": 120,
+        "name": "MAERSK LINE",
+        "name1": "MAERSK LINE",
+        "registered": true,
+        "headquarter": true,
+        "address": [
+          {
+            "id": 554,
+            "type": "Primary",
+            "street1": "Esplanaden 50",
+            "postalCode": "1098 K",
+            "city": "COPENHAGEN(KOBENHAVN)",
+            "country": "DENMARK",
+            "geoLocationId": "234871",
+            "lastModifiedDateUtc": "2018-06-15 22:28:30"
+          }
+        ],
+        "identifier": [
+          {
+            "type": "carrierId",
+            "value": "1",
+            "effectiveFromUtc": "2018-06-15 00:00:00",
+            "lastModifiedDateUtc": "2017-08-18 12:00:00",
+            "lastModifiedBy": "Admin"
+          },
+          {
+            "type": "inttraCompanyId",
+            "value": "800000",
+            "effectiveFromUtc": "2018-06-15 00:00:00",
+            "lastModifiedDateUtc": "2017-08-18 12:00:00",
+            "lastModifiedBy": "Admin"
+          },
+          {
+            "type": "scacCode",
+            "value": "MAEU",
+            "effectiveFromUtc": "2018-06-15 00:00:00",
+            "lastModifiedDateUtc": "2017-08-18 12:00:00",
+            "lastModifiedBy": "Admin"
+          }
+        ],
+        "networkFunction": [
+          {
+            "functionCode": "Carrier_VO",
+            "lastModifiedDateUtc": "2018-06-15 22:36:44",
+            "lastModifiedBy": "Admin"
+          }
+        ],
+        "contact": {
+          "id": 88,
+          "firstName": "MSL",
+          "surname": "MSL",
+          "emailAddress": "cenecompro@maersk.com",
+          "primaryPhone": "+45 33633363",
+          "mobilePhone": "DELETE !"
+        },
+        "moduleStatus": [],
+        "status": "Active",
+        "createdDateUtc": "2017-08-18 12:00:00",
+        "createdBy": "Admin",
+        "lastModifiedDateUtc": "2018-06-15 22:36:45",
+        "lastModifiedBy": "Admin",
+        "inttraCompanyId": 800000,
+        "scacCode": "MAEU"
+      }
+    ]
+  }
+}
+
+

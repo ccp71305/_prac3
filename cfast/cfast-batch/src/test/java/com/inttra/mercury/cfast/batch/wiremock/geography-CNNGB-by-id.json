@@ -1,0 +1,102 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/network/reference/geography/search/221930",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/json"
+      },
+      "Authorization": {
+        "equalTo": "Bearer {{app_access_token}}"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "locationId": 221930,
+      "locationName": "Ningbo Lishe International Apt",
+      "subdivisionName": "Zhejiang",
+      "countryId": 1890,
+      "countryCode": "CN",
+      "countryName": "CHINA",
+      "unLocode": "CNNGB",
+      "identifiers": [
+        {
+          "id": 1195409,
+          "type": "UNLOCODE",
+          "value": "CNNGB",
+          "effectiveFromUtc": "2016-01-01 00:00:00",
+          "createdDateUtc": "2017-06-23 19:06:03",
+          "createdBy": "admin",
+          "lastModifiedDateUtc": "2017-06-23 19:06:03",
+          "lastModifiedBy": "admin"
+        }
+      ],
+      "identifierAssociations": [
+        {
+          "id": 1286350,
+          "type": "UNLOCODE",
+          "value": "CNNBG",
+          "active": true,
+          "createdDateUtc": "2017-09-15 12:00:00",
+          "createdBy": "admin",
+          "lastModifiedDateUtc": "2017-09-15 12:00:00",
+          "lastModifiedBy": "admin"
+        },
+        {
+          "id": 1286351,
+          "type": "UNLOCODE",
+          "value": "CNNBO",
+          "active": true,
+          "createdDateUtc": "2017-09-15 12:00:00",
+          "createdBy": "admin",
+          "lastModifiedDateUtc": "2017-09-15 12:00:00",
+          "lastModifiedBy": "admin"
+        }
+      ],
+      "aka": [],
+      "functions": [
+        {
+          "id": 284602,
+          "functionCode": "airport",
+          "createdDateUtc": "2017-06-23 19:06:03",
+          "createdBy": "admin",
+          "lastModifiedDateUtc": "2017-06-23 19:06:03",
+          "lastModifiedBy": "admin"
+        },
+        {
+          "id": 402865,
+          "functionCode": "seaport",
+          "createdDateUtc": "2017-09-13 16:47:05",
+          "createdBy": "admin",
+          "lastModifiedDateUtc": "2017-09-13 16:47:05",
+          "lastModifiedBy": "admin"
+        }
+      ],
+      "portsOfEquivalence": [
+        {
+          "locationId": 221931,
+          "locationName": "Ningbo Pt",
+          "subdivisionName": "Zhejiang",
+          "countryId": 1890,
+          "countryName": "CHINA",
+          "unLocode": "CNNBG"
+        },
+        {
+          "locationId": 221929,
+          "locationName": "Ningbo",
+          "subdivisionName": "Zhejiang",
+          "countryId": 1890,
+          "countryName": "CHINA",
+          "unLocode": "CNNBO"
+        }
+      ]
+    }
+  }
+}
+
+

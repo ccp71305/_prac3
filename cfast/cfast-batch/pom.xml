@@ -34,6 +34,21 @@
             <version>1.0</version>
         </dependency>
         <dependency>
+            <groupId>com.inttra.atlantida</groupId>
+            <artifactId>atlantida-s3</artifactId>
+            <version>1.0</version>
+        </dependency>
+        <dependency>
+            <groupId>com.inttra.atlantida</groupId>
+            <artifactId>atlantida-dynamo</artifactId>
+            <version>1.0</version>
+        </dependency>
+        <dependency>
+            <groupId>com.inttra.atlantida</groupId>
+            <artifactId>atlantida-appianway</artifactId>
+            <version>1.0</version>
+        </dependency>
+        <dependency>
             <groupId>com.inttra.mercury</groupId>
             <artifactId>container-allocation-management</artifactId>
             <version>1.0</version>

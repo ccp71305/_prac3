@@ -1,12 +1,10 @@
 package com.inttra.mercury.cam.bookingnotice.commands;
 
 import com.google.common.collect.ImmutableList;
+import com.inttra.atlantida.id.IdFactory;
 import com.inttra.mercury.cam.allocation.service.AllocationSearchCriteria;
 import com.inttra.mercury.cam.bookingnotice.events.BookingEvent;
 import com.inttra.mercury.cam.bookingnotice.events.BookingEventsAttacher;
-import com.inttra.mercury.cam.bookingnotice.mappers.AllocationMatchedToConfirmedMapper;
-import com.inttra.mercury.cam.bookingnotice.mappers.AllocationMatchedToReleasedMapper;
-import com.inttra.mercury.cam.bookingnotice.mappers.SupplyMatchedToConfirmedMapper;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNoticeView;
 import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeService;
@@ -14,7 +12,6 @@ import com.inttra.mercury.cam.bookingnotice.service.AllocationContainerMatch;
 import com.inttra.mercury.cam.bookingnotice.service.AllocationMatchingService;
 import com.inttra.mercury.cam.bookingnotice.service.AllocationSearchCriteriaBuilder;
 import com.inttra.mercury.cam.bookingnotice.service.UnableToCreateSearchCriteriaException;
-import com.inttra.mercury.cam.core.IdFactory;
 import com.inttra.mercury.cam.core.TeuUtil;
 import lombok.extern.slf4j.Slf4j;
 
@@ -79,7 +76,7 @@ public class AllocationMatchCommandHandler extends AbstractBookingCommandHandler
 
     private List<BookingEvent> getAllocationMatches(BookingNotice bookingNotice, BookingCommand.MatchAllocations command, List<AllocationContainerMatch> allocationContainerMatches) {
         if (!allocationContainerMatches.isEmpty()) {
-           return allocationContainerMatches.stream()
+            return allocationContainerMatches.stream()
                     .map(match -> mapToAllocationMatched(match, bookingNotice, command))
                     .collect(Collectors.toList());
 

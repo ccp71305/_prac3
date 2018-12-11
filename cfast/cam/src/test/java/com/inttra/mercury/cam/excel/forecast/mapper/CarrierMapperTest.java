@@ -1,8 +1,8 @@
 package com.inttra.mercury.cam.excel.forecast.mapper;
 
-import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
+import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.excel.Result;
 import com.inttra.mercury.cam.forecast.validator.PartnershipValidator;
 import org.junit.Before;
@@ -33,7 +33,7 @@ public class CarrierMapperTest {
     @Mock
     private PartnershipValidator partnershipValidatorMock;
     @Mock
-    private User userMock;
+    private TenantContext userMock;
 
     @InjectMocks
     private CarrierMapper mapper;

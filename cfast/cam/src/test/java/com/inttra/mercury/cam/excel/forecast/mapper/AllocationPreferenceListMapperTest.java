@@ -2,6 +2,7 @@ package com.inttra.mercury.cam.excel.forecast.mapper;
 
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.core.model.RateType;
+import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.excel.ExcelRow;
 import com.inttra.mercury.cam.excel.Result;
 import com.inttra.mercury.cam.forecast.model.AllocationPreference;
@@ -32,7 +33,7 @@ public class AllocationPreferenceListMapperTest {
     @Mock
     private AllocationPreferenceValidator allocationPreferenceValidatorMock;
     @Mock
-    private User userMock;
+    private TenantContext userMock;
 
     @InjectMocks
     private AllocationPreferenceListMapper mapper;

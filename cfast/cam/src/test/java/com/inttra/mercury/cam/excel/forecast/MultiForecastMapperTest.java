@@ -1,6 +1,6 @@
 package com.inttra.mercury.cam.excel.forecast;
 
-import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.excel.Result;
 import com.inttra.mercury.cam.excel.forecast.mapper.ForecastDetailsMapper;
 import com.inttra.mercury.cam.excel.forecast.mapper.MultiForecastMapper;
@@ -28,7 +28,7 @@ public class MultiForecastMapperTest {
     @Mock
     private QuantitiesMapper quantitiesMapperMock;
     @Mock
-    private User userMock;
+    private TenantContext userMock;
 
     @InjectMocks
     private MultiForecastMapper multiForecastMapper;

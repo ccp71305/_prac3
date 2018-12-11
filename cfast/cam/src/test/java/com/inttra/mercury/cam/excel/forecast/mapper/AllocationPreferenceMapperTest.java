@@ -1,14 +1,13 @@
 package com.inttra.mercury.cam.excel.forecast.mapper;
 
-import com.google.common.collect.ImmutableList;
-import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.contract.model.Contract;
-import com.inttra.mercury.cam.contract.service.ContractService;
+import com.inttra.mercury.cam.contract.service.ContractByIdFinder;
 import com.inttra.mercury.cam.core.model.CarrierService;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.service.external.CarrierServiceServiceClient;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
+import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.excel.Cell;
 import com.inttra.mercury.cam.excel.ExcelRow;
 import com.inttra.mercury.cam.excel.Result;
@@ -59,7 +58,7 @@ public class AllocationPreferenceMapperTest {
     private static final Contract CONTRACT = Contract.builder().build();
 
     @Mock
-    private ContractService contractServiceMock;
+    private ContractByIdFinder contractByIdFinder;
     @Mock
     private NetworkParticipantServiceClient networkParticipantClientMock;
     @Mock
@@ -69,7 +68,7 @@ public class AllocationPreferenceMapperTest {
     @Mock
     private ContractValidator contractValidatorMock;
     @Mock
-    private User userMock;
+    private TenantContext userMock;
 
     @InjectMocks
     private AllocationPreferenceMapper mapper;
@@ -156,7 +155,7 @@ public class AllocationPreferenceMapperTest {
     @Test
     public void shouldReturnFailureForNonExistingContract() {
         //given
-        given(contractServiceMock.getContractById(eq(CONTRACT_NUMBER), eq(LocalDate.of(2017, 12, 18)), eq(LocalDate.of(2017, 12, 19)), eq(USER_COMPANY_ID)))
+        given(contractByIdFinder.getContractById(eq(CONTRACT_NUMBER), eq(LocalDate.of(2017, 12, 18)), eq(LocalDate.of(2017, 12, 19)), eq(USER_COMPANY_ID)))
                 .willReturn(Optional.empty());
 
         ExcelRow row = fillPreference(createEmptyRow(), FIRST_PREFERENCE,
@@ -314,11 +313,11 @@ public class AllocationPreferenceMapperTest {
 
     private void initUser() {
         given(userMock.getCompanyId()).willReturn(USER_COMPANY_ID);
-        given(networkParticipantClientMock.getGlobalParticipantId(USER_COMPANY_ID)).willReturn(GLOBAL_PARTICIPANT_ID);
+        given(userMock.getGlobalParticipantId()).willReturn(GLOBAL_PARTICIPANT_ID);
     }
 
     private void initContractServiceMock() {
-        given(contractServiceMock.getContractById(eq(CONTRACT_NUMBER), eq(LocalDate.of(2017, 12, 18)), eq(LocalDate.of(2017, 12, 19)), eq(USER_COMPANY_ID)))
+        given(contractByIdFinder.getContractById(eq(CONTRACT_NUMBER), eq(LocalDate.of(2017, 12, 18)), eq(LocalDate.of(2017, 12, 19)), eq(USER_COMPANY_ID)))
                 .willReturn(Optional.of(CONTRACT));
     }
 }

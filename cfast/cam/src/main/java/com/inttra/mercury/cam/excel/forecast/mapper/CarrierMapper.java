@@ -4,6 +4,7 @@ import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
+import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.excel.ExcelDataParseUtil;
 import com.inttra.mercury.cam.excel.Result;
 import com.inttra.mercury.cam.forecast.validator.PartnershipValidator;
@@ -27,7 +28,7 @@ public class CarrierMapper {
         this.partnershipValidator = partnershipValidator;
     }
 
-    public Result<NetworkParticipant> map(String carrierStr, User user) {
+    public Result<NetworkParticipant> map(String carrierStr, TenantContext tenantContext) {
         if (isBlank(carrierStr)) {
             return Result.success();
         }
@@ -45,7 +46,7 @@ public class CarrierMapper {
             return Result.failure(wrap(CARRIER_SCAC_IS_INVALID, carrierStr));
         }
 
-        Integer globalParticipantId = networkParticipantClient.getGlobalParticipantId(user.getCompanyId());
+        Integer globalParticipantId = networkParticipantClient.getGlobalParticipantId(tenantContext.getCompanyId());
 
         return carrierParticipantOptional
                 .map(carrier -> validateConnection(globalParticipantId, carrier))

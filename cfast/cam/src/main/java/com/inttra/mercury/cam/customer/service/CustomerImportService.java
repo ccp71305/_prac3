@@ -4,6 +4,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.cam.core.service.message.ErrorMessagesService;
 import com.inttra.mercury.cam.core.service.message.ErrorString;
+import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.core.validation.ErrorMessages;
 import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.excel.ExcelErrorMessages;
@@ -53,7 +54,7 @@ public class CustomerImportService {
         this.errorMessagesService = errorMessagesService;
     }
 
-    public ImportResult importContracts(ExcelWorkbook workbook) {
+    public ImportResult importContracts(TenantContext context, ExcelWorkbook workbook) {
         ExcelWorksheet excelWorksheet = workbook.getWorksheets().get(0);
         List<ExcelRow> excelRows = fromWorksheet(excelWorksheet);
 
@@ -70,7 +71,7 @@ public class CustomerImportService {
         }
 
         List<ProcessedRecord<CustomerExcelRow>> parsedRecordsList = parseRows(customerRows);
-        Map<Integer, List<String>> rowErrors = collectRowErrors(parsedRecordsList);
+        Map<Integer, List<String>> rowErrors = collectRowErrors(context, parsedRecordsList);
         if (!rowErrors.isEmpty()) {
             return new ImportResult(workbook.getUniqueId(), rowErrors);
         }
@@ -84,7 +85,7 @@ public class CustomerImportService {
         checkAliasesDoNotExist(customerProcessedRecords);
         validateWithBeanAnnotations(customerProcessedRecords);
 
-        rowErrors = collectRowErrors(customerProcessedRecords);
+        rowErrors = collectRowErrors(context, customerProcessedRecords);
         if (!rowErrors.isEmpty()) {
             return new ImportResult(workbook.getUniqueId(), rowErrors);
         }
@@ -186,11 +187,12 @@ public class CustomerImportService {
                 .collect(toList());
     }
 
-    private <T> Map<Integer, List<String>> collectRowErrors(List<ProcessedRecord<T>> parsedRecordsList) {
+    private <T> Map<Integer, List<String>> collectRowErrors(TenantContext context,
+                                                            List<ProcessedRecord<T>> parsedRecordsList) {
         return parsedRecordsList.stream()
                 .filter(record -> !record.isValid())
                 .collect(toMap(ProcessedRecord::getRowIndex, (ProcessedRecord<?> record) -> record.getErrors().stream()
-                        .map(errorMessagesService::formatError)
+                        .map(key -> errorMessagesService.formatError(context, key))
                         .collect(toList())));
     }
 }

@@ -1,0 +1,27 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/network/carrier/service/?participantid=124&name=AAX+ANL",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/json"
+      },
+      "Authorization": {
+        "equalTo": "Bearer {{app_access_token}}"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": [
+      {
+        "id": 4,
+        "name": "AAX ANL",
+        "carrierParticipantId": 124
+      }
+    ]
+  }
+}

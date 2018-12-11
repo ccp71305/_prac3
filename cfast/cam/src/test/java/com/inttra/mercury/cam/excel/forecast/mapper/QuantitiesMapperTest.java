@@ -1,6 +1,6 @@
 package com.inttra.mercury.cam.excel.forecast.mapper;
 
-import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.excel.Cell;
 import com.inttra.mercury.cam.excel.ExcelRow;
 import com.inttra.mercury.cam.excel.Result;
@@ -32,7 +32,7 @@ public class QuantitiesMapperTest {
     @Mock
     private ForecastValidator weeklyQuantityValidatorMock;
     @Mock
-    private User userMock;
+    private TenantContext userMock;
 
     @InjectMocks
     private QuantitiesMapper mapper;

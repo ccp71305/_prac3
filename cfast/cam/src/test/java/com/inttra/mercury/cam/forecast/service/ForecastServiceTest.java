@@ -1,6 +1,8 @@
 package com.inttra.mercury.cam.forecast.service;
 
 import com.google.common.collect.ImmutableList;
+import com.inttra.atlantida.id.IdFactory;
+import com.inttra.atlantida.id.RandomIdFactory;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.contract.service.ContractTrackerService;
@@ -8,6 +10,7 @@ import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundExceptio
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
+import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.core.validation.ValidationException;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.model.ForecastDetails;
@@ -25,6 +28,7 @@ import javax.ws.rs.NotAuthorizedException;
 import javax.ws.rs.NotFoundException;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.QUANTITIES_FOR_PAST_PERIOD_ARE_NOT_ALLOWED;
 import static java.util.Collections.singletonList;
@@ -66,14 +70,17 @@ public class ForecastServiceTest {
     private ForecastOutboundEnricher forecastOutboundEnricher;
     @Mock
     private ForecastValidator forecastValidatorMock;
+    @Mock
+    private IdFactory idFactory;
 
     @InjectMocks
     private ForecastService forecastService;
 
-    private User user = User.builder().companyId(INTTRA_COMPANY_ID).build();
+    private TenantContext user = TenantContext.builder().companyId(INTTRA_COMPANY_ID).build();
 
     @Before
     public void setUp() {
+        given(idFactory.get()).willReturn(new RandomIdFactory().get());
         given(forecastValidatorMock.isValidPeriod(any(Integer.class))).willReturn(true);
     }
     
@@ -120,14 +127,14 @@ public class ForecastServiceTest {
         final Forecast f1 = createForecast();
         final Forecast f2 = createForecast();
         final List<Forecast> forecasts = ImmutableList.of(f1, f2);
-        given(forecastExternalDataReceiver.getForecastExternalData(any(), eq(INTTRA_COMPANY_ID)))
+        given(forecastExternalDataReceiver.getForecastExternalData(any(), any()))
                 .willReturn(externalData);
 
         // when
         forecastService.save(user, forecasts);
 
         // then
-        verify(forecastExternalDataReceiver).getForecastExternalData(any(), anyInt());
+        verify(forecastExternalDataReceiver).getForecastExternalData(any(), any());
         verify(forecastExternalDataValidator).validate(any(), eq(externalData));
         verify(forecastEnricher, times(2)).enrichWithExternalData(any(), eq(externalData));
         verify(forecastDao).saveAll(any());
@@ -140,7 +147,7 @@ public class ForecastServiceTest {
         final Forecast f1 = createForecast();
         final Forecast f2 = createForecast();
         final List<Forecast> forecasts = ImmutableList.of(f1, f2);
-        given(forecastExternalDataReceiver.getForecastExternalData(any(), eq(INTTRA_COMPANY_ID)))
+        given(forecastExternalDataReceiver.getForecastExternalData(any(), any()))
                 .willThrow(NetworkParticipantNotFoundException.class);
 
         // when
@@ -160,7 +167,7 @@ public class ForecastServiceTest {
         final Forecast f1 = createForecast();
         final Forecast f2 = createForecast();
         final List<Forecast> forecasts = ImmutableList.of(f1, f2);
-        given(forecastExternalDataReceiver.getForecastExternalData(any(), eq(INTTRA_COMPANY_ID)))
+        given(forecastExternalDataReceiver.getForecastExternalData(any(), any()))
                 .willReturn(ForecastExternalData.builder().build());
         willThrow(ValidationException.class).given(forecastExternalDataValidator).validate(any(), any());
 

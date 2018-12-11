@@ -14,6 +14,7 @@
         <module>atlantida-bbtests</module>
         <module>atlantida-s3</module>
         <module>atlantida-network-client</module>
+        <module>atlantida-appianway</module>
         <module>atlantida-dynamo</module>
     </modules>
 

@@ -53,6 +53,10 @@ public class CustomerServiceTest {
     private ElasticSearchRepository elasticSearchRepository;
     @Mock
     private CachingCompanyToParticipantResolver resolver;
+    @Mock
+    private CustomerByAliasLoader customerByAliasLoader;
+    @Mock
+    private CustomerByKeysLoader customerByKeysLoader;
 
     private Customer existingCustomer = Customer.builder()
             .customerKey(EXISTING_CUSTOMER_KEY)
@@ -92,7 +96,7 @@ public class CustomerServiceTest {
         customerService.addCustomer(customer);
 
         //then
-        verify(customerDao).findByAlias(Customer.createAliasKey(customer));
+        verify(customerByAliasLoader).getByAlias(GLOBAL_PARENT_ID, customer.getAlias());
         verify(customerDao).save(customer);
 
         assertThat(customer.getManagingParticipantId()).isEqualTo(PARTICIPANT_ID);
@@ -105,9 +109,10 @@ public class CustomerServiceTest {
         //given
         Customer customer = Customer.builder()
                 .alias("EXISTING ALIAS")
+                .address(Address.builder().build())
                 .build();
 
-        given(customerDao.findByAlias(Customer.createAliasKey(GLOBAL_PARENT_ID, "EXISTING ALIAS")))
+        given(customerByAliasLoader.getByAlias(GLOBAL_PARENT_ID, "EXISTING ALIAS"))
                 .willReturn(Optional.of(new Customer()));
 
         //when/then
@@ -371,7 +376,7 @@ public class CustomerServiceTest {
                 .globalManagingParticipantId(GLOBAL_PARENT_ID)
                 .build();
 
-        given(customerDao.findByAlias(existingCustomerWithAlias.getAliasKey()))
+        given(customerByAliasLoader.getByAliasKey(existingCustomerWithAlias.getAliasKey()))
                 .willReturn(Optional.of(existingCustomerWithAlias));
     }
 

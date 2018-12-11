@@ -2,6 +2,7 @@ package com.inttra.mercury.cam.allocation;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Inject;
+import com.inttra.atlantida.id.IdFactory;
 import com.inttra.mercury.cam.TestUtil;
 import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.allocation.persistence.AllocationDao;
@@ -9,10 +10,8 @@ import com.inttra.mercury.cam.allocation.service.AllocationSearchCriteria;
 import com.inttra.mercury.cam.allocation.service.AllocationService;
 import com.inttra.mercury.cam.allocation.service.ForecastToRichAllocationsMapper;
 import com.inttra.mercury.cam.contract.service.ContractService;
-import com.inttra.mercury.cam.core.IdFactory;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.service.AuditFactory;
-import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.service.ForecastService;
 import com.inttra.mercury.cam.supply.model.Supply;

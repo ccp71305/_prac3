@@ -8,6 +8,8 @@ import com.inttra.mercury.cam.core.exceptions.StaleDataException;
 import com.inttra.mercury.cam.core.model.Bucket;
 import com.inttra.mercury.cam.core.model.PaginatedResult;
 import com.inttra.mercury.cam.core.service.message.ErrorMessagesService;
+import com.inttra.mercury.cam.core.tenant.TenantContext;
+import com.inttra.mercury.cam.core.tenant.TenantContextFactory;
 import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.customer.model.CustomerAssociations;
 import com.inttra.mercury.cam.customer.model.CustomerGrouping;
@@ -41,8 +43,10 @@ import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
 import javax.ws.rs.WebApplicationException;
+import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
+import javax.ws.rs.core.SecurityContext;
 import java.util.List;
 import java.util.Optional;
 
@@ -61,14 +65,17 @@ public class CustomerResource {
     private final CustomerService customerService;
     private final CustomerSearchService customerSearchService;
     private final CustomerImportService customerImportService;
-    private final ErrorMessagesService errorMessagesService;
+    private final TenantContextFactory tenantContextFactory;
 
     @Inject
-    public CustomerResource(CustomerService customerService, CustomerSearchService customerSearchService, CustomerImportService customerImportService, ErrorMessagesService errorMessagesService) {
+    public CustomerResource(CustomerService customerService,
+                            CustomerSearchService customerSearchService,
+                            CustomerImportService customerImportService,
+                            TenantContextFactory tenantContextFactory) {
         this.customerService = customerService;
         this.customerSearchService = customerSearchService;
         this.customerImportService = customerImportService;
-        this.errorMessagesService = errorMessagesService;
+        this.tenantContextFactory = tenantContextFactory;
     }
 
     @POST
@@ -182,9 +189,10 @@ public class CustomerResource {
     @POST
     @Path("/import")
     @RolesAllowed({"CONNECTION_EDIT"})
-    public Response importCustomers(@Valid ExcelWorkbook workbook) {
+    public Response importCustomers(@Context SecurityContext securityContext, @Valid ExcelWorkbook workbook) {
         try {
-            ImportResult importResult = customerImportService.importContracts(workbook);
+            TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());
+            ImportResult importResult = customerImportService.importContracts(tenantContext, workbook);
             if (importResult.getValidationErrors().isEmpty()) {
                 return Response.status(Response.Status.OK).entity(importResult).build();
             }

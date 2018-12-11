@@ -5,6 +5,8 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.exceptions.StaleDataException;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
+import com.inttra.mercury.cam.core.tenant.TenantContext;
+import com.inttra.mercury.cam.core.tenant.TenantContextFactory;
 import com.inttra.mercury.cam.core.validation.ValidYearAndWeek;
 import com.inttra.mercury.cam.core.validation.ValidationException;
 import com.inttra.mercury.cam.excel.ExcelRowsThresholdExceeded;
@@ -48,12 +50,14 @@ import java.util.List;
 public class ForecastResource {
     private final ForecastService forecastService;
     private final ForecastImportService forecastImportService;
+    private final TenantContextFactory tenantContextFactory;
 
     @Inject
     public ForecastResource(ForecastService forecastService,
-                            ForecastImportService forecastImportService) {
+                            ForecastImportService forecastImportService, TenantContextFactory tenantContextFactory) {
         this.forecastService = forecastService;
         this.forecastImportService = forecastImportService;
+        this.tenantContextFactory = tenantContextFactory;
     }
 
     @GET
@@ -77,9 +81,9 @@ public class ForecastResource {
     @Timed
     @RolesAllowed({"FORECAST_EDIT"})
     public List<Forecast> saveForecasts(@Context SecurityContext securityContext, @Valid MultiForecast multiForecast) throws NetworkParticipantNotFoundException {
-        final User user = (User) securityContext.getUserPrincipal();
+        TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());
         try {
-            return forecastService.save(user, multiForecast.toSingleWeekForecasts());
+            return forecastService.save(tenantContext, multiForecast.toSingleWeekForecasts());
         } catch (NetworkParticipantNotFoundException e) {
             throw new WebApplicationException(e, Response.Status.BAD_REQUEST);
         } catch (ValidationException e) {
@@ -94,10 +98,10 @@ public class ForecastResource {
     public Forecast updateForecast(@Context SecurityContext securityContext,
                                    @PathParam("uniqueId") String uniqueId,
                                    @Valid Forecast forecast) throws NetworkParticipantNotFoundException {
-        final User user = (User) securityContext.getUserPrincipal();
+        TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());
         try {
             forecast.setUniqueId(uniqueId);
-            return forecastService.update(user, forecast);
+            return forecastService.update(tenantContext, forecast);
         } catch (NetworkParticipantNotFoundException e) {
             throw new WebApplicationException(e, Response.Status.BAD_REQUEST);
         } catch (ValidationException e) {
@@ -128,9 +132,9 @@ public class ForecastResource {
     @RolesAllowed({"FORECAST_EDIT"})
     public Response importForecasts(@Context SecurityContext securityContext,
                                     @Valid ExcelWorkbook workbook) {
-        final User user = (User) securityContext.getUserPrincipal();
+        TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());
         try {
-            ImportResult importResult = forecastImportService.importForecasts(workbook, user);
+            ImportResult importResult = forecastImportService.importForecasts(workbook, tenantContext);
             if (importResult.getValidationErrors().isEmpty()) {
                 return Response.status(Response.Status.OK).entity(importResult).build();
             }

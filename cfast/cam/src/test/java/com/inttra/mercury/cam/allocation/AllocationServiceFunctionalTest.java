@@ -2,6 +2,7 @@ package com.inttra.mercury.cam.allocation;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.google.common.collect.ImmutableList;
+import com.inttra.atlantida.id.RandomIdFactory;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.HttpResponse;
 import com.inttra.mercury.cam.TestDataContext;
@@ -38,6 +39,7 @@ import static com.inttra.mercury.cam.CarrierServiceResourceStubs.MAERSK_PARTICIP
 import static com.inttra.mercury.cam.CarrierServiceResourceStubs.MAERSK_SERVICE_ID;
 import static com.inttra.mercury.cam.NetworkParticipantResourceStubs.CUSTOMER_1_NAME;
 import static com.inttra.mercury.cam.NetworkParticipantResourceStubs.GLOBAL_PARTICIPANT_ID;
+import static com.inttra.mercury.cam.NetworkParticipantResourceStubs.PARTICIPANT_2_ID;
 import static com.inttra.mercury.cam.TestUtil.executeRequest;
 import static com.inttra.mercury.cam.TestUtil.fromJson;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -71,9 +73,9 @@ public class AllocationServiceFunctionalTest extends TestDataContext {
         Forecast forecast1 = createNewForecast();
         Forecast forecast2 = createNewForecast();
         Forecast forecast3 = createNewForecast();
-        forecastService.save(user, ImmutableList.of(forecast1));
-        forecastService.save(user, ImmutableList.of(forecast2));
-        forecastService.save(user, ImmutableList.of(forecast3));
+        forecastService.save(tenant, ImmutableList.of(forecast1));
+        forecastService.save(tenant, ImmutableList.of(forecast2));
+        forecastService.save(tenant, ImmutableList.of(forecast3));
 
         Supply supply1 = createNewSupply();
         Supply supply2 = createNewSupply();
@@ -117,6 +119,7 @@ public class AllocationServiceFunctionalTest extends TestDataContext {
 
     private void setUpCustomer() {
         customerService.addCustomer(Customer.builder()
+                .globalManagingParticipantId(GLOBAL_PARTICIPANT_ID)
                 .customerKey(CUSTOMER_1_KEY)
                 .name(CUSTOMER_1_NAME)
                 .alias("my_customer_1")
@@ -128,7 +131,7 @@ public class AllocationServiceFunctionalTest extends TestDataContext {
     public void shouldUpdateAllocation() throws Exception {
         //given
         Forecast forecast1 = createNewForecast();
-        forecastService.save(user, ImmutableList.of(forecast1));
+        forecastService.save(tenant, ImmutableList.of(forecast1));
 
         Supply supply1 = createNewSupply();
         supplyService.save(supply1);
@@ -172,7 +175,7 @@ public class AllocationServiceFunctionalTest extends TestDataContext {
     public void shouldDeleteAllocation() throws Exception {
         //given
         Forecast forecast1 = createNewForecast();
-        forecastService.save(user, ImmutableList.of(forecast1));
+        forecastService.save(tenant, ImmutableList.of(forecast1));
 
         Supply supply1 = createNewSupply();
         supplyService.save(supply1);
@@ -197,11 +200,11 @@ public class AllocationServiceFunctionalTest extends TestDataContext {
 
     private HttpResponse getAllocations() throws Exception {
         return executeRequest(() -> resources.target("/allocations")
-                    .queryParam("from", YEARANDWEEK)
-                    .queryParam("to", YEARANDWEEK + 1)
-                    .request()
-                    .header("Authorization", "Bearer TOKEN")
-                    .get());
+                .queryParam("from", YEARANDWEEK)
+                .queryParam("to", YEARANDWEEK + 1)
+                .request()
+                .header("Authorization", "Bearer TOKEN")
+                .get());
     }
 
     private HttpResponse updateAllocations(int quantity, String forecastUniqueId, String supplyUniqueId) throws Exception {
@@ -216,36 +219,37 @@ public class AllocationServiceFunctionalTest extends TestDataContext {
 
     private Supply createNewSupply() {
         return Supply.builder()
-                    .port(new Seaport(1))
-                    .rateType(RateType.FAK)
-                    .teuQuantity(100)
-                    .yearAndWeek(YEARANDWEEK)
-                    .globalParticipantId(GLOBAL_PARTICIPANT_ID)
-                    .details(SupplyDetails.builder()
-                            .supplyBy(SupplyBy.PORT)
-                            .contractId("190|123||")
-                            .serviceId(MAERSK_SERVICE_ID)
-                            .carrierParticipantId(MAERSK_PARTICIPANT_ID)
-                            .tradeLane("AS-AF")
-                            .build())
-                    .build();
+                .port(new Seaport(1))
+                .rateType(RateType.FAK)
+                .teuQuantity(100)
+                .yearAndWeek(YEARANDWEEK)
+                .globalParticipantId(GLOBAL_PARTICIPANT_ID)
+                .details(SupplyDetails.builder()
+                        .supplyBy(SupplyBy.PORT)
+                        .contractId("190|123||")
+                        .serviceId(MAERSK_SERVICE_ID)
+                        .carrierParticipantId(MAERSK_PARTICIPANT_ID)
+                        .tradeLane("AS-AF")
+                        .build())
+                .build();
     }
 
     private Forecast createNewForecast() {
         return Forecast.builder()
-                    .yearAndWeek(YEARANDWEEK)
-                    .globalParticipantId(GLOBAL_PARTICIPANT_ID)
-                    .quantity(10)
-                    .details(ForecastDetails.builder()
-                            .containerType("42R1")
-                            .portOfLoad(new Seaport(1))
-                            .portOfDischarge(new Seaport(2))
-                            .customerKey(CUSTOMER_1_KEY)
-                            .allocationPreferences(Collections.singletonList(
-                                    AllocationPreference.builder()
-                                    .rateType(RateType.FAK)
-                                    .build()))
-                            .build())
-                    .build();
+                .uniqueId(new RandomIdFactory().get())
+                .yearAndWeek(YEARANDWEEK)
+                .globalParticipantId(GLOBAL_PARTICIPANT_ID)
+                .quantity(10)
+                .details(ForecastDetails.builder()
+                        .containerType("42R1")
+                        .portOfLoad(new Seaport(1))
+                        .portOfDischarge(new Seaport(2))
+                        .customerKey(CUSTOMER_1_KEY)
+                        .allocationPreferences(Collections.singletonList(
+                                AllocationPreference.builder()
+                                        .rateType(RateType.FAK)
+                                        .build()))
+                        .build())
+                .build();
     }
 }

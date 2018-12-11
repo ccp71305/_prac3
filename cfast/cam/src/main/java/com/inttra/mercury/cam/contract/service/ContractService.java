@@ -31,6 +31,7 @@ import com.inttra.mercury.cam.core.service.WithEventualConsistencyRetry;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.customer.model.Customer;
+import com.inttra.mercury.cam.customer.service.CustomerByKeysLoader;
 import com.inttra.mercury.cam.customer.service.CustomerService;
 import com.inttra.mercury.cam.forecast.validator.ConnectionType;
 import com.inttra.mercury.cam.supply.model.Supply;
@@ -53,7 +54,7 @@ public class ContractService implements OnSupplyMatchConfirmed, OnSupplyMatchRel
     private final AuditFactory auditFactory;
     private final NetworkParticipantServiceClient networkParticipantServiceClient;
     private final ContractTrackerService contractTrackerService;
-    private final CustomerService customerService;
+    private final CustomerByKeysLoader customerByKeysLoader;
     private final ContractsSortComparator sortingComparator;
     private final WithEventualConsistencyRetry<Optional<Contract>> versionCheckFailedRetry = new WithEventualConsistencyRetry<>();
 
@@ -62,14 +63,14 @@ public class ContractService implements OnSupplyMatchConfirmed, OnSupplyMatchRel
                            final AuditService auditService,
                            AuditFactory auditFactory, final NetworkParticipantServiceClient networkParticipantServiceClient,
                            final ContractTrackerService contractTrackerService,
-                           final CustomerService customerService,
+                           final CustomerByKeysLoader customerByKeysLoader,
                            final ContractsSortComparator sortingComparator) {
         this.contractDao = contractDao;
         this.auditService = auditService;
         this.auditFactory = auditFactory;
         this.networkParticipantServiceClient = networkParticipantServiceClient;
         this.contractTrackerService = contractTrackerService;
-        this.customerService = customerService;
+        this.customerByKeysLoader = customerByKeysLoader;
         this.sortingComparator = sortingComparator;
     }
 
@@ -175,7 +176,7 @@ public class ContractService implements OnSupplyMatchConfirmed, OnSupplyMatchRel
                             .map(Account::getKey)
                             .collect(toList());
 
-                    List<Customer> customers = customerService.getByKeys(keys);
+                    List<Customer> customers = customerByKeysLoader.getByKeys(keys);
 
                     accounts.forEach(account -> {
                         Customer customer = customers.stream()
@@ -211,7 +212,7 @@ public class ContractService implements OnSupplyMatchConfirmed, OnSupplyMatchRel
         }
     }
 
-    private String createContractId(final String contractNumber,
+    static String createContractId(final String contractNumber,
                                     final LocalDate effectiveFrom,
                                     final LocalDate effectiveUntil,
                                     final int globalParticipantId) {

@@ -55,7 +55,6 @@ public class SQSPickUpQueue implements PickUpQueue {
 
     private static QueueMessage toMessage(Message message) {
         return SimpleQueueMessage.builder()
-                .messageId(message.getMessageId())
                 .receiptHandle(message.getReceiptHandle())
                 .body(message.getBody())
                 .build();

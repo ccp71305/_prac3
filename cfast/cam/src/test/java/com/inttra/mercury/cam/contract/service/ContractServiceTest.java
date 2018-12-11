@@ -23,6 +23,7 @@ import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.customer.model.Customer;
+import com.inttra.mercury.cam.customer.service.CustomerByKeysLoader;
 import com.inttra.mercury.cam.customer.service.CustomerService;
 import com.inttra.mercury.cam.supply.model.SupplyBooking;
 import org.assertj.core.api.ThrowableAssert;
@@ -38,7 +39,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -84,6 +84,9 @@ public class ContractServiceTest {
     @Mock
     private ContractTrackerService contractTrackerService;
 
+    @Mock
+    private CustomerByKeysLoader customerByKeysLoader;
+
     @InjectMocks
     private ContractService contractService;
 
@@ -99,7 +102,7 @@ public class ContractServiceTest {
         given(npClient.getNetworkParticipantById(eq(CARRIER_ID)))
                 .willReturn(Optional.of(new NetworkParticipant()));
 
-        given(customerService.getByKeys(eq(Collections.singletonList(CUSTOMER_ID))))
+        given(customerByKeysLoader.getByKeys(eq(Collections.singletonList(CUSTOMER_ID))))
                 .willReturn(Collections.singletonList(Customer.builder().customerKey(CUSTOMER_ID).name(CUSTOMER_NAME).build()));
     }
 
@@ -245,7 +248,7 @@ public class ContractServiceTest {
     }
 
     @Test
-    public void updateContract_shouldNotOverrideBookings() throws Exception{
+    public void updateContract_shouldNotOverrideBookings() throws Exception {
         //given
         Contract contractFromDb = createTestContract();
         final AllocationBooking booking = AllocationBooking.builder().allocationId("54").bookedTeu(123).build();

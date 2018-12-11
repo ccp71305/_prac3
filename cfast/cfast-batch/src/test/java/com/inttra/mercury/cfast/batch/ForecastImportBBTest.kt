@@ -1,7 +1,23 @@
 package com.inttra.mercury.cfast.batch
 
+import com.amazonaws.services.dynamodbv2.model.ScanRequest
+import com.inttra.atlantida.appianway.event.Event
+import com.inttra.atlantida.utils.TestUtil
+import com.inttra.atlantida.utils.TestUtil.readFile
+import com.inttra.atlantida.utils.awaitUntilAsserted
+import com.inttra.atlantida.utils.fromJson
+import com.inttra.atlantida.utils.shouldBe
+import com.inttra.atlantida.utils.toJson
+import com.inttra.mercury.cam.contract.model.Contract
+import com.inttra.mercury.cam.contract.persistence.ContractDao
+import com.inttra.mercury.cam.customer.model.Customer
+import com.inttra.mercury.cam.customer.persistence.CustomerDao
+import com.inttra.mercury.cam.forecast.model.Forecast
+import jdk.internal.org.objectweb.asm.TypeReference
+import org.assertj.core.api.Assertions.assertThat
 import org.junit.Rule
 import org.junit.Test
+import java.time.LocalDate
 
 class ForecastImportBBTest {
     @get:Rule
@@ -9,6 +25,8 @@ class ForecastImportBBTest {
 
     @Test
     fun `receive message from appian way`() {
+        rule.embeddedS3Rule.s3Client.putObject("workspace-bucket", "/Cfast_Forecast/20180914/customers/mram5167/file.json",
+                readFile("success-import-forecasts-input.json", javaClass))
         rule.embeddedSQSRule.sqsClient.sendMessage("queue/test_file_queue", """
             {
                 "messageId": "f25cc753-20e1-465f-b316-6dce05b0d60b",
@@ -28,11 +46,65 @@ class ForecastImportBBTest {
                     "dispatcherStartRunTime": "2018-09-10 09:59:09.07",
                     "contextCode": "publishCfast",
                     "integrationProfileId": "2",
-                    "fileType": "Cfast_Forecast",
-                    "integrationProfileFormatId": "365"
+                    "fileType": "CFast_Forecast",
+                    "integrationProfileFormatId": "365",
+                    "company-id": "1000",
+                    "user-id": "10000",
+                    "upload-tracking-id": "unique-upload-tracking-id-87897",
+                    "firstname": "dev",
+                    "loginname": "devtest@inttra.com"
                 }
             }
         """)
-        // TODO: put s3 file and check parsing
+        setUpRefData()
+
+        val importedForecastsExpected = TestUtil.readFile("success-imported-forecasts.json", javaClass).trimIndent()
+        awaitUntilAsserted {
+            val scanResult = rule.embeddedDynamoDBRule.dynamoDbClient.scan(ScanRequest()
+                    .withTableName(rule.tablesPrefix + Forecast.TABLE_NAME))
+            assertThat(scanResult.count).isGreaterThan(0)
+
+            val forecastTableModel = rule.dynamoDbMapper.getTableModel(Forecast::class.java)
+            scanResult.items
+                    .map { forecastTableModel.unconvert(it) }
+                    .sortedBy { it.uniqueId }
+                    .toJson() shouldBe importedForecastsExpected
+        }
+
+        //events
+        val eventsLogExpected = TestUtil.readFile("success-forecast-event-log.json", javaClass)
+                .fromJson(List::class.java).size
+        awaitUntilAsserted {
+            assertThat(rule.snsLogRule.getSnsLog().fromJson(List::class.java).size)
+                    .isEqualTo(eventsLogExpected)
+        }
+    }
+
+    private fun setUpRefData() {
+        val customerDao = CustomerDao(rule.dynamoDbMapper)
+
+        val customer1 = Customer()
+        customer1.customerKey = "customerKey1"
+        customer1.alias = "MY_CUSTOMER_1"
+        customer1.globalManagingParticipantId = 119
+        customer1.name = "ABC"
+        customerDao.save(customer1)
+
+        val customer2 = Customer()
+        customer2.customerKey = "customerKey2"
+        customer2.alias = "MY_CUSTOMER_2"
+        customer2.globalManagingParticipantId = 119
+        customer2.name = "ABC"
+        customerDao.save(customer2)
+
+        val contractDao = ContractDao(rule.dynamoDbMapper)
+        val contract = Contract()
+        contract.globalParticipantId = 119
+        contract.contractNumber = "123456789111111"
+        contract.effectiveFrom = LocalDate.of(2017, 10, 5)
+        contract.effectiveUntil = LocalDate.of(2018, 10, 6)
+        contract.carrierParticipantId = 124
+        contract.uniqueId = contract.constructPrimaryKey()
+        contractDao.save(contract)
     }
 }

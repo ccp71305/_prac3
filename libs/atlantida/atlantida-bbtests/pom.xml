@@ -21,7 +21,6 @@
         <dropwizard.version>1.2.8</dropwizard.version>
         <sqlite4java.version>1.0.392</sqlite4java.version>
         <aws-sdk.version>1.11.325</aws-sdk.version>
-        <jackson.version>2.9.6</jackson.version>
         <guice.version>4.1.0</guice.version>
     </properties>
 

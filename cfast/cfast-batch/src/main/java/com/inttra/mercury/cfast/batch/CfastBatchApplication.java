@@ -3,6 +3,9 @@ package com.inttra.mercury.cfast.batch;
 import com.codahale.metrics.health.HealthCheck;
 import com.google.common.collect.Lists;
 import com.google.inject.Module;
+import com.inttra.atlantida.filestorage.S3ClientModule;
+import com.inttra.atlantida.persistence.DynamoClientModule;
+import com.inttra.atlantida.queue.SQSClientModule;
 import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.PostSetupHook;
 import com.inttra.mercury.cfast.batch.infrastructure.configs.CfastBatchApplicationConfig;
@@ -68,7 +71,8 @@ public class CfastBatchApplication extends InttraServer<CfastBatchApplicationCon
     }
 
     private static List<Module> getGuiceModules() {
-        return Lists.newArrayList(new QueuesModule());
+        return Lists.newArrayList(
+                new QueuesModule());
     }
 
     private static List<Class<?>> getResources() {

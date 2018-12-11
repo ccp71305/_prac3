@@ -186,7 +186,7 @@ class SaveInvalidAmendBBTest {
         //then
         response.toJson() shouldBe """
         {
-            "trackingId": "1",
+            "trackingId": "2",
             "message": "Validation Error. More information in http://mercury-swagger-ui.s3-website-us-east-1.amazonaws.com/booking-notice-api-0.1.htm",
             "errors": [{
                 "message": "Invalid blank created date"

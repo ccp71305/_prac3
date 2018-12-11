@@ -1,8 +1,8 @@
 package com.inttra.mercury.cam.forecast.service;
 
-import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.core.service.message.ErrorMessagesService;
+import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.excel.Cell;
 import com.inttra.mercury.cam.excel.ExcelWorkbook;
 import com.inttra.mercury.cam.excel.ExcelWorksheet;
@@ -38,7 +38,7 @@ public class ForecastImportServiceTest {
     @Mock
     private ForecastPersistenceHelper persistenceHelperMock;
     @Mock
-    private User userMock;
+    private TenantContext userMock;
     @Mock
     private ErrorMessagesService errorMessagesService;
 

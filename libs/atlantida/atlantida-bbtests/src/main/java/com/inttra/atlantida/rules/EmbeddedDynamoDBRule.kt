@@ -5,6 +5,8 @@ import com.amazonaws.auth.BasicAWSCredentials
 import com.amazonaws.client.builder.AwsClientBuilder
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDBClientBuilder
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig
 import com.amazonaws.services.dynamodbv2.local.main.ServerRunner
 import com.amazonaws.services.dynamodbv2.local.server.DynamoDBProxyServer
 import com.inttra.atlantida.utils.SocketUtils
@@ -38,5 +40,12 @@ class EmbeddedDynamoDBRule(val setUpBlock: AmazonDynamoDB.() -> Unit) : External
                 .withCredentials(AWSStaticCredentialsProvider(BasicAWSCredentials("fake", "fake")))
                 .withEndpointConfiguration(endpointConfiguration)
                 .build()
+    }
+
+    fun createDynamoDbMapper(tablesPrefix: String): DynamoDBMapper {
+        val dbMapperConfig = DynamoDBMapperConfig.builder()
+                .withTableNameOverride(DynamoDBMapperConfig.TableNameOverride.withTableNamePrefix(tablesPrefix))
+                .build()
+        return DynamoDBMapper(dynamoDbClient, dbMapperConfig)
     }
 }

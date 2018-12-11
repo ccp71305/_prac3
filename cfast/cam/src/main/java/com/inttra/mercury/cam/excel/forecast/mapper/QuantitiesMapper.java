@@ -4,6 +4,7 @@ import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.service.message.ErrorString;
+import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.excel.ExcelRow;
 import com.inttra.mercury.cam.excel.Result;
 import com.inttra.mercury.cam.excel.forecast.ExcelColumn;
@@ -34,7 +35,7 @@ public class QuantitiesMapper implements ExcelRowMapper<List<WeeklyQuantity>> {
     }
 
     @Override
-    public Result<List<WeeklyQuantity>> map(ExcelRow row, ExcelRow headers, User user) {
+    public Result<List<WeeklyQuantity>> map(ExcelRow row, ExcelRow headers, TenantContext tenantContext) {
         Set<ErrorString> errors = new HashSet<>();
         List<WeeklyQuantity> weeklyQuantities = new ArrayList<>();
 

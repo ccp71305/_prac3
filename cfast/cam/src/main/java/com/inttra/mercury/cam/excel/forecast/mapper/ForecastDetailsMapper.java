@@ -1,13 +1,13 @@
 package com.inttra.mercury.cam.excel.forecast.mapper;
 
 import com.google.inject.Inject;
-import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.core.model.Geography;
 import com.inttra.mercury.cam.core.model.Seaport;
 import com.inttra.mercury.cam.core.service.external.GeographyClient;
+import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.core.validation.ErrorMessages;
 import com.inttra.mercury.cam.customer.model.Customer;
-import com.inttra.mercury.cam.customer.service.CustomerService;
+import com.inttra.mercury.cam.customer.service.CustomerByAliasLoader;
 import com.inttra.mercury.cam.excel.ExcelDataParseUtil;
 import com.inttra.mercury.cam.excel.ExcelRow;
 import com.inttra.mercury.cam.excel.Result;
@@ -37,25 +37,25 @@ public class ForecastDetailsMapper implements ExcelRowMapper<ForecastDetails> {
 
     private final AllocationPreferenceListMapper allocationPreferenceListMapper;
     private final GeographyClient geographyClient;
-    private final CustomerService customerService;
+    private final CustomerByAliasLoader customerByAliasLoader;
     private final PortValidator portValidator;
 
     @Inject
     public ForecastDetailsMapper(AllocationPreferenceListMapper allocationPreferenceListMapper,
                                  GeographyClient geographyClient,
-                                 CustomerService customerService, PortValidator portValidator) {
+                                 CustomerByAliasLoader customerByAliasLoader, PortValidator portValidator) {
         this.allocationPreferenceListMapper = allocationPreferenceListMapper;
         this.geographyClient = geographyClient;
-        this.customerService = customerService;
+        this.customerByAliasLoader = customerByAliasLoader;
         this.portValidator = portValidator;
     }
 
     @Override
-    public Result<ForecastDetails> map(ExcelRow row, ExcelRow headers, User user) {
-        Result<Customer> customerResult = getCustomerParticipantKey(row, user);
+    public Result<ForecastDetails> map(ExcelRow row, ExcelRow headers, TenantContext tenantContext) {
+        Result<Customer> customerResult = getCustomerParticipantKey(row, tenantContext);
         Result<Seaport> portOfLoadResult = getPoL(row);
         Result<Seaport> portOfDischargeResult = getPoD(row);
-        Result<List<AllocationPreference>> allocationPreferencesResult = allocationPreferenceListMapper.map(row, headers, user);
+        Result<List<AllocationPreference>> allocationPreferencesResult = allocationPreferenceListMapper.map(row, headers, tenantContext);
         Result<String> containerType = getContainerType(row);
 
         List<Result<?>> mappingResults = asList(customerResult, portOfLoadResult, portOfDischargeResult, allocationPreferencesResult, containerType);
@@ -138,14 +138,14 @@ public class ForecastDetailsMapper implements ExcelRowMapper<ForecastDetails> {
         return result;
     }
 
-    private Result<Customer> getCustomerParticipantKey(ExcelRow row, User user) {
+    private Result<Customer> getCustomerParticipantKey(ExcelRow row, TenantContext tenantContext) {
         String customerAlias = row.getColumnValue(ExcelColumn.CUSTOMER_ALIAS);
         if (isBlank(customerAlias)) {
             return Result.failure(wrap(ErrorMessages.CUSTOMER_ALIAS_IS_REQUIRED));
         }
 
         try {
-            Optional<Customer> customerOptional = customerService.getByAlias(customerAlias);
+            Optional<Customer> customerOptional = customerByAliasLoader.getByAlias(tenantContext, customerAlias);
             if (customerOptional.isPresent()) {
                 Customer customer = customerOptional.get();
                 return Result.success(customer);

@@ -1,6 +1,7 @@
 package com.inttra.mercury.cam.allocation.service;
 
 import com.google.inject.Singleton;
+import com.inttra.atlantida.id.IdFactory;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.allocation.model.AllocationDetails;
@@ -14,7 +15,6 @@ import com.inttra.mercury.cam.bookingnotice.events.OnAllocationMatchConfirmed;
 import com.inttra.mercury.cam.bookingnotice.events.OnAllocationMatchReleased;
 import com.inttra.mercury.cam.bookingnotice.events.OnAllocationMatched;
 import com.inttra.mercury.cam.contract.service.ContractService;
-import com.inttra.mercury.cam.core.IdFactory;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.service.AuditFactory;
 import com.inttra.mercury.cam.core.service.WithEventualConsistencyRetry;

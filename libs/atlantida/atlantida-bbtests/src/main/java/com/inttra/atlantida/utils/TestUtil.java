@@ -5,6 +5,8 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import com.google.common.base.Charsets;
+import com.google.common.io.Resources;
 import io.dropwizard.jackson.Jackson;
 import lombok.SneakyThrows;
 
@@ -37,6 +39,22 @@ public class TestUtil {
         }
         return JSON_MAPPER.writeValueAsString(obj);
     }
+
+    @SneakyThrows(IOException.class)
+    public static String readFileAsIs(String fileName, Class clz) {
+        return Resources.toString(clz.getResource(fileName), Charsets.UTF_8);
+    }
+
+    @SneakyThrows(IOException.class)
+    public static String readFile(String fileName, Class clz) {
+        return prettify(Resources.toString(clz.getResource(fileName), Charsets.UTF_8));
+    }
+
+    @SneakyThrows(IOException.class)
+    public static String readFile(File file) {
+        return prettify(Resources.toString(file.toURI().toURL(), Charsets.UTF_8));
+    }
+
 
     @SneakyThrows(IOException.class)
     public static JsonNode toTree(String json) {

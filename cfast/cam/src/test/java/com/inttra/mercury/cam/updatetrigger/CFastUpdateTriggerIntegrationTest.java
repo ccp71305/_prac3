@@ -16,6 +16,7 @@ import com.amazonaws.services.dynamodbv2.model.Shard;
 import com.amazonaws.services.dynamodbv2.model.ShardIteratorType;
 import com.amazonaws.services.lambda.runtime.Context;
 import com.amazonaws.services.lambda.runtime.events.DynamodbEvent;
+import com.inttra.atlantida.id.RandomIdFactory;
 import com.inttra.mercury.cam.TestDataContext;
 import com.inttra.mercury.cam.contract.model.Account;
 import com.inttra.mercury.cam.contract.model.Commitment;
@@ -208,6 +209,7 @@ public class CFastUpdateTriggerIntegrationTest extends TestDataContext {
 
     private Forecast createForecast(String customerKey) {
         final Forecast forecast = new Forecast();
+        forecast.setUniqueId(new RandomIdFactory().get());
         forecast.setDetails(new ForecastDetails());
 
         forecast.getDetails().setCustomerKey(customerKey);

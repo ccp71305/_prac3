@@ -12,5 +12,5 @@ public class TestingPurposeConfig {
     private SimpleAWSEndpointConfig s3AWSEndpoint;
     private SimpleAWSEndpointConfig dynamoAWSEndpoint;
 
-    private boolean useDummySns;
+    private String snsLogToFile;
 }

@@ -1,10 +1,10 @@
 package com.inttra.mercury.cam.excel.forecast.mapper;
 
-import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.core.model.Geography;
 import com.inttra.mercury.cam.core.service.external.GeographyClient;
+import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.customer.model.Customer;
-import com.inttra.mercury.cam.customer.service.CustomerService;
+import com.inttra.mercury.cam.customer.service.CustomerByAliasLoader;
 import com.inttra.mercury.cam.excel.Cell;
 import com.inttra.mercury.cam.excel.ExcelRow;
 import com.inttra.mercury.cam.excel.Result;
@@ -45,9 +45,9 @@ public class ForecastDetailsMapperTest {
     @Mock
     private GeographyClient geographyClientMock;
     @Mock
-    private CustomerService customerService;
+    private CustomerByAliasLoader customerByAliasLoader;
     @Mock
-    private User userMock;
+    private TenantContext userMock;
     @Mock
     private PortValidator portValidatorMock;
 
@@ -55,7 +55,7 @@ public class ForecastDetailsMapperTest {
 
     @Before
     public void setUp() {
-        given(customerService.getByAlias("alias1")).willReturn(Optional.of(Customer.builder()
+        given(customerByAliasLoader.getByAlias(userMock, "alias1")).willReturn(Optional.of(Customer.builder()
                 .customerKey("customerHashKey")
                 .build()));
         given(allocationPreferenceListMapperMock.map(any(), any(), eq(userMock))).willReturn(Result.success(emptyList()));
@@ -63,7 +63,7 @@ public class ForecastDetailsMapperTest {
 
         initPortMocks();
 
-        forecastDetailsMapper = new ForecastDetailsMapper(allocationPreferenceListMapperMock, geographyClientMock, customerService, portValidatorMock);
+        forecastDetailsMapper = new ForecastDetailsMapper(allocationPreferenceListMapperMock, geographyClientMock, customerByAliasLoader, portValidatorMock);
     }
 
     private void initPortMocks() {

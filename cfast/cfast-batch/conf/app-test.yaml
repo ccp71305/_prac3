@@ -38,8 +38,8 @@ securityResources:
 serviceDefinitions:
   - name: auth
     uri: http://localhost
-    clientId: cam
-    clientSecret: UltraSecretKey
+    clientId: CLIENT_ID
+    clientSecret: CLIENT_SECRET
   - name: network-participant
     uri: http://localhost
   - name: geography
@@ -91,6 +91,5 @@ podConfiguration:
   numberOfApplicationInstances: 1
 
 testingPurposeConfig:
-  signingRegion: us-east-x
-  clockTime: 2018-04-09T10:15:30.00Z
+  clockTime: 2017-09-01T10:15:30.00Z
   useIntegerIdGenerator: true

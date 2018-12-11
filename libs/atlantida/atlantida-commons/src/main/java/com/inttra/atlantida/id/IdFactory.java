@@ -1,4 +1,4 @@
-package com.inttra.mercury.cam.core;
+package com.inttra.atlantida.id;
 
 import java.util.function.Supplier;
 

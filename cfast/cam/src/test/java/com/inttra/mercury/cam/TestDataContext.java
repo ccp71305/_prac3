@@ -7,6 +7,7 @@ import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.google.inject.Module;
 import com.google.inject.util.Modules;
+import com.inttra.atlantida.id.RandomIdFactory;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.allocation.persistence.AllocationDao;
 import com.inttra.mercury.cam.config.DynamoDbConfig;
@@ -19,6 +20,7 @@ import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.model.Seaport;
 import com.inttra.mercury.cam.core.rules.LocalDynamoDBCreationRule;
 import com.inttra.mercury.cam.core.service.es.ElasticSearchRepository;
+import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.customer.persistence.CustomerDao;
 import com.inttra.mercury.cam.customer.persistence.CustomerReferenceDao;
 import com.inttra.mercury.cam.forecast.model.AllocationPreference;
@@ -57,6 +59,7 @@ public abstract class TestDataContext {
     protected CustomerDao customerDao = new CustomerDao(dbMapper);
     protected CustomerReferenceDao customerReferenceDao = new CustomerReferenceDao(dbMapper);
     protected User user = createUser();
+    protected TenantContext tenant = createTenant();
 
     protected Injector injector = createDependencyInjector();
 
@@ -118,8 +121,19 @@ public abstract class TestDataContext {
         return user;
     }
 
+    private TenantContext createTenant() {
+        return TenantContext.builder()
+                .globalParticipantId(GLOBAL_PARTICIPANT_ID)
+                .companyId(COMPANY_ID)
+                .firstName("Somename")
+                .surName("Somelastname")
+                .networkParticipantId(123)
+                .build();
+    }
+
     protected Forecast createForecast() {
         Forecast forecast = new Forecast();
+        forecast.setUniqueId(new RandomIdFactory().get());
         forecast.setYearAndWeek(YEARANDWEEK);
         forecast.setGlobalParticipantId(GLOBAL_PARTICIPANT_ID);
         Seaport seaport1 = Seaport.builder()

@@ -65,7 +65,7 @@ public class SupplyResource {
     @Timed
     @RolesAllowed({"SUPPLY_VIEW"})
     public Optional<Supply> getSupply(@Context SecurityContext securityContext,
-                            @PathParam("id") String supplyId) {
+                                      @PathParam("id") String supplyId) {
         final User user = (User) securityContext.getUserPrincipal();
         try {
             return supplyService.findOne(user.getCompanyId(), supplyId);
@@ -124,7 +124,7 @@ public class SupplyResource {
     @Timed
     @RolesAllowed({"SUPPLY_EDIT"})
     public void deleteById(@Context SecurityContext securityContext,
-                               @PathParam("id") String supplyId) {
+                           @PathParam("id") String supplyId) {
         final TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());
         try {
             supplyService.delete(tenantContext, supplyId);
@@ -137,10 +137,11 @@ public class SupplyResource {
     @Path("/import")
     @RolesAllowed({"SUPPLY_EDIT"})
     public Response importSupplies(@Context SecurityContext securityContext,
-                                    @Valid ExcelWorkbook workbook) {
+                                   @Valid ExcelWorkbook workbook) {
         final User user = (User) securityContext.getUserPrincipal();
+        TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());
         try {
-            ImportResult importResult = supplyImportService.importSupplies(workbook, user);
+            ImportResult importResult = supplyImportService.importSupplies(workbook, user, tenantContext);
             if (importResult.getValidationErrors().isEmpty()) {
                 return Response.status(Response.Status.OK).entity(importResult).build();
             }

@@ -5,6 +5,7 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.core.service.message.ErrorMessagesService;
+import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.core.validation.ErrorMessages;
 import com.inttra.mercury.cam.excel.ExcelErrorMessages;
 import com.inttra.mercury.cam.excel.ExcelRow;
@@ -52,7 +53,7 @@ public class ContractImportService {
         this.errorMessagesService = errorMessagesService;
     }
 
-    public ImportResult importContracts(ExcelWorkbook excelWorkbook, User user) {
+    public ImportResult importContracts(ExcelWorkbook excelWorkbook, TenantContext context) {
         ExcelWorksheet excelWorksheet = excelWorkbook.getWorksheets().get(0);
 
         boolean isValidSheetName = excelWorksheet.getSheetName().equals(CONTRACT_SHEET_NAME);
@@ -72,15 +73,15 @@ public class ContractImportService {
                     singletonMap(GLOBAL_ERROR, singletonList(String.format(ExcelErrorMessages.TOO_MANY_RECORDS, excelRows.size(), RECORDS_THRESHOLD))));
         }
 
-        List<ProcessedRecord<Contract>> contracts = parseAndMapExcelRows(excelRows, user);
-        Map<Integer, List<String>> rowErrors = collectErrors(contracts);
+        List<ProcessedRecord<Contract>> contracts = parseAndMapExcelRows(excelRows, context);
+        Map<Integer, List<String>> rowErrors = collectErrors(context, contracts);
         if (!rowErrors.isEmpty()) {
             return new ImportResult(excelWorkbook.getUniqueId(), rowErrors);
         }
 
         checkForDuplicateContracts(contracts);
         checkForAlreadyExistingContracts(contracts);
-        rowErrors = collectErrors(contracts);
+        rowErrors = collectErrors(context, contracts);
         if (!rowErrors.isEmpty()) {
             return new ImportResult(excelWorkbook.getUniqueId(), rowErrors);
         }
@@ -120,7 +121,7 @@ public class ContractImportService {
         });
     }
 
-    private List<ProcessedRecord<Contract>> parseAndMapExcelRows(List<ExcelRow> excelRows, User user) {
+    private List<ProcessedRecord<Contract>> parseAndMapExcelRows(List<ExcelRow> excelRows, TenantContext user) {
         return excelRows.stream()
                 .skip(HEADER_SIZE)
                 .filter(row -> !row.isEmpty())
@@ -135,11 +136,11 @@ public class ContractImportService {
                 .collect(toList());
     }
 
-    private <T> Map<Integer, List<String>> collectErrors(List<ProcessedRecord<T>> processedRecords) {
+    private <T> Map<Integer, List<String>> collectErrors(TenantContext context, List<ProcessedRecord<T>> processedRecords) {
         return processedRecords.stream()
                 .filter(record -> !record.isValid())
                 .collect(toMap(ProcessedRecord::getRowIndex, (ProcessedRecord<?> record) -> record.getErrors().stream()
-                        .map(errorMessagesService::formatError)
+                        .map(key -> errorMessagesService.formatError(context, key))
                         .collect(toList())));
     }
 }

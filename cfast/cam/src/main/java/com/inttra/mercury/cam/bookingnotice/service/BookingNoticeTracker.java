@@ -1,8 +1,8 @@
 package com.inttra.mercury.cam.bookingnotice.service;
 
+import com.inttra.atlantida.id.IdFactory;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNoticeSourceType;
-import com.inttra.mercury.cam.core.IdFactory;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
 
 import javax.inject.Inject;

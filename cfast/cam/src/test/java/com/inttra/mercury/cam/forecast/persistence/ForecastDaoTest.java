@@ -8,6 +8,7 @@ import com.amazonaws.services.dynamodbv2.model.Projection;
 import com.amazonaws.services.dynamodbv2.model.ProjectionType;
 import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughput;
 import com.google.common.collect.ImmutableList;
+import com.inttra.atlantida.id.RandomIdFactory;
 import com.inttra.mercury.cam.allocation.persistence.AllocationDao;
 import com.inttra.mercury.cam.core.model.Audit;
 import com.inttra.mercury.cam.core.model.RateType;
@@ -88,7 +89,10 @@ public class ForecastDaoTest {
                 new WeeklyQuantity(new YearAndWeek(2017, 39).toInt(), 50)
         ));
         forecasts = multiForecast.toSingleWeekForecasts();
-        forecasts.forEach(forecast -> forecast.setGlobalParticipantId(GLOBAL_PARTICIPANT_ID));
+        forecasts.forEach(forecast -> {
+            forecast.setUniqueId(new RandomIdFactory().get());
+            forecast.setGlobalParticipantId(GLOBAL_PARTICIPANT_ID);
+        });
     }
 
     private void createTable() throws InterruptedException {
@@ -165,6 +169,7 @@ public class ForecastDaoTest {
 
     private Forecast createForecast(int yearAndWeek, int quantity) {
         final Forecast forecast = new Forecast();
+        forecast.setUniqueId(new RandomIdFactory().get());
         forecast.setGlobalParticipantId(GLOBAL_PARTICIPANT_ID);
         forecast.setYearAndWeek(yearAndWeek);
         forecast.setQuantity(quantity);

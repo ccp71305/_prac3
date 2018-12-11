@@ -2,6 +2,7 @@ package com.inttra.mercury.cam.excel.forecast.mapper;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.excel.ExcelRow;
 import com.inttra.mercury.cam.excel.Result;
 import com.inttra.mercury.cam.forecast.model.ForecastDetails;
@@ -28,10 +29,10 @@ public class MultiForecastMapper implements ExcelRowMapper<MultiForecast> {
     }
 
     @Override
-    public Result<MultiForecast> map(ExcelRow row, ExcelRow headers, User user) {
+    public Result<MultiForecast> map(ExcelRow row, ExcelRow headers, TenantContext tenantContext) {
 
-        Result<ForecastDetails> forecastDetailsResult = detailsMapper.map(row, headers, user);
-        Result<List<WeeklyQuantity>> quantitiesResult = quantitiesMapper.map(row, headers, user);
+        Result<ForecastDetails> forecastDetailsResult = detailsMapper.map(row, headers, tenantContext);
+        Result<List<WeeklyQuantity>> quantitiesResult = quantitiesMapper.map(row, headers, tenantContext);
 
         List<Result<?>> mappingResults = asList(forecastDetailsResult, quantitiesResult);
 
