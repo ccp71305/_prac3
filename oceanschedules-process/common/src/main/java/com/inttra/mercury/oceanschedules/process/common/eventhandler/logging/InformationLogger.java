@@ -28,7 +28,7 @@ public class InformationLogger {
     private static final String TAG_DELIMETER = ":";
     private final S3WorkspaceService s3WorkspaceService;
     private final List<String> messages = new ArrayList<>();
-    private final DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SS");
+    private final DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS");
 
     @Inject
     public InformationLogger(S3WorkspaceService s3WorkspaceService) {
