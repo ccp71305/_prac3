@@ -354,12 +354,12 @@ public class CargoValidationsTest {
 	}
 	
 	@Test
-	public void testNetVolumeUnderThreeDecimalPlaces() {
+	public void testNetVolumeUnderFourDecimalPlaces() {
     	DangerousGoods dangerous0 = new DangerousGoods();
     	dangerous0.setCode("1");
     	dangerous0.setUndgNumber("2345");
     	dangerous0.setShippingName("shippingName");
-    	dangerous0.setNetVolume(Volume.builder().volumeValue("123.4242").build());
+    	dangerous0.setNetVolume(Volume.builder().volumeValue("123.42425").build());
 		List<ValidationError> errors0 = new ArrayList<ValidationError>();
 		cargoValidations.dgsValidations(CollectionSupport.list(dangerous0), errors0);
 		Assert.assertEquals(errors0.size(), 1);
