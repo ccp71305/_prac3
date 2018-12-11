@@ -201,7 +201,7 @@ public class ValidationPlanFactory {
         }
         rules.add(confirmPendingLegValidations::checkTransportLeg);
         rules.add(confirmPendingHeaderValidations::checkForMessageDate);
-        rules.add(confirmPendingHeaderValidations::mustExistMessageDate);
+        rules.add(confirmPendingHeaderValidations::mustExistCreationDate);
         rules.add(confirmPendingHeaderValidations::checkForSIDocumentDate);
         rules.add(confirmPendingHeaderValidations::checkForVGMCutOffDate);
         rules.add(confirmPendingEquipmentValidations::checkForContainerNetWeight);

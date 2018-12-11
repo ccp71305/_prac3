@@ -45,19 +45,19 @@ public class HeaderValidationsTest {
   }
 
     @Test
-    public void testCheckMessageDateNotNull() {
+    public void testCheckCreationDateNotNull() {
         confirmPendingMessage.setMessageDate(null);
         List<ValidationError> errors =
-                headerValidations.mustExistMessageDate(confirmPendingMessage, null);
+                headerValidations.mustExistCreationDate(confirmPendingMessage, null);
         Assert.assertNotNull(errors);
         errors = errors.stream().filter(p -> p.getCode().equals(HeaderValidations.ERROR_206009)).collect(Collectors.toList());
         Assert.assertEquals(errors.size(), 1);
     }
 
     @Test
-    public void testCheckMessageDateNotProvided() {
+    public void testCheckCreationDateNotProvided() {
         List<ValidationError> errors =
-                headerValidations.mustExistMessageDate(confirmPendingMessage, null);
+                headerValidations.mustExistCreationDate(confirmPendingMessage, null);
         Assert.assertNotNull(errors);
         errors = errors.stream().filter(p -> p.getCode().equals(HeaderValidations.ERROR_206009)).collect(Collectors.toList());
         Assert.assertEquals(errors.size(), 1);
