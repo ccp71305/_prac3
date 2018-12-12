@@ -1,4 +1,4 @@
-package com.inttra.mercury.aw.uploads.application;
+package com.inttra.mercury.aw.uploads.application.upload;
 
 import com.google.inject.Inject;
 import com.google.inject.Provider;

@@ -7,7 +7,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.QueryResultPage;
 import com.amazonaws.services.dynamodbv2.model.AttributeValue;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.aw.uploads.application.SearchResponse;
+import com.inttra.mercury.aw.uploads.application.status.SearchResponse;
 import com.inttra.mercury.aw.uploads.domain.UploadStatus;
 import com.inttra.mercury.aw.uploads.infrastructure.tenancy.TenantContext;
 

@@ -2,9 +2,9 @@ package com.inttra.mercury.aw.uploads.resources;
 
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
-import com.inttra.mercury.aw.uploads.application.SearchResponse;
+import com.inttra.mercury.aw.uploads.application.status.SearchResponse;
+import com.inttra.mercury.aw.uploads.application.status.StatusService;
 import com.inttra.mercury.aw.uploads.domain.UploadStatus;
-import com.inttra.mercury.aw.uploads.infrastructure.persistence.UploadStatusRepository;
 import com.inttra.mercury.aw.uploads.infrastructure.tenancy.TenantContext;
 import com.inttra.mercury.aw.uploads.infrastructure.tenancy.TenantContextFactory;
 import com.inttra.mercury.aw.uploads.infrastructure.utils.Result;
@@ -33,14 +33,14 @@ import java.util.Optional;
 @Slf4j
 @Api(value = "Upload Status API")
 public class StatusResource {
-    private final UploadStatusRepository uploadStatusRepository;
+    private final StatusService statusService;
     private final TenantContextFactory tenantContextFactory;
 
     @Inject
     public StatusResource(
-            UploadStatusRepository uploadStatusRepository,
+            StatusService statusService,
             TenantContextFactory tenantContextFactory) {
-        this.uploadStatusRepository = uploadStatusRepository;
+        this.statusService = statusService;
         this.tenantContextFactory = tenantContextFactory;
     }
 
@@ -54,7 +54,7 @@ public class StatusResource {
         if (tenantContextOrError.isFailure()) {
             throw new WebApplicationException(tenantContextOrError.getErrorString(), Response.Status.BAD_REQUEST);
         }
-        return uploadStatusRepository.getById(id, tenantContextOrError.get());
+        return statusService.statusById(id, tenantContextOrError.get());
     }
 
     @GET
@@ -74,7 +74,7 @@ public class StatusResource {
             throw new WebApplicationException(tenantContextOrError.getErrorString(), Response.Status.BAD_REQUEST);
         }
 
-        return uploadStatusRepository.getByApplication(
+        return statusService.statusByApplication(
                 application, tenantContextOrError.get(), Optional.ofNullable(pageSize), Optional.ofNullable(pageCursor));
     }
 
@@ -96,7 +96,7 @@ public class StatusResource {
             throw new WebApplicationException(tenantContextOrError.getErrorString(), Response.Status.BAD_REQUEST);
         }
 
-        return uploadStatusRepository.getByApplicationAndType(
+        return statusService.statusByApplicationAndType(
                 application, type, tenantContextOrError.get(), Optional.ofNullable(pageSize), Optional.ofNullable(pageCursor));
     }
 }

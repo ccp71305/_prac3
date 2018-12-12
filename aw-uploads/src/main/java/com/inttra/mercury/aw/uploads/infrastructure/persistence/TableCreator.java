@@ -49,20 +49,15 @@ public class TableCreator {
 
     private void createTable(CreateTableRequest createTableRequest) {
         String tableName = createTableRequest.getTableName();
-
         boolean tableCreated = TableUtils.createTableIfNotExists(amazonDynamoDB, createTableRequest);
-        if (!tableCreated) {
-            log.error("Could not create table " + tableName);
-            return;
+        if (tableCreated) {
+            Result<Void> tableReady = waitUntilTableReady(tableName);
+            if (tableReady.isFailure()) {
+                log.error(tableReady.getErrorString());
+            } else {
+                log.info("Successfully created table " + tableName);
+            }
         }
-
-        Result<Void> tableReady = waitUntilTableReady(tableName);
-        if (tableReady.isFailure()) {
-            log.error(tableReady.getErrorString());
-            return;
-        }
-
-        log.info("Successfully created table " + tableName);
     }
 
     private Result<Void> waitUntilTableReady(String tableName) {
@@ -71,7 +66,7 @@ public class TableCreator {
             TableUtils.waitUntilActive(amazonDynamoDB, tableName);
             return Result.success();
         } catch (InterruptedException e) {
-            return Result.failure("Could not verify if " + tableName + " table has been created", e.getMessage());
+            return Result.failure("Could not verify if " + tableName + " table has been created properly", e.getMessage());
         }
     }
 

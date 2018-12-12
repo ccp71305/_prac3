@@ -14,6 +14,7 @@ import com.inttra.mercury.aw.uploads.infrastructure.id.CompactIntegerIdFactory;
 import com.inttra.mercury.aw.uploads.infrastructure.id.IdFactory;
 import com.inttra.mercury.aw.uploads.infrastructure.id.RandomIdFactory;
 import com.inttra.mercury.aw.uploads.infrastructure.persistence.RepositoryModule;
+import com.inttra.mercury.aw.uploads.infrastructure.reactor.ReactorModule;
 import com.inttra.mercury.aw.uploads.infrastructure.uploadtype.UploadTypeConfigs;
 import io.dropwizard.setup.Environment;
 
@@ -48,6 +49,7 @@ public final class AwUploadsBootstrapModule extends AbstractModule {
     private void installModules() {
         final TestingPurposeConfig testingPurposeConfig = configuration.getTestingPurposeConfig();
 
+        install(new ReactorModule());
         install(new NetworkParticipantModule(
                 configuration.getNetworkServiceConfig(),
                 configuration.getCachingConfigs().getNetworkParticipantByCompanyIdConfig(),

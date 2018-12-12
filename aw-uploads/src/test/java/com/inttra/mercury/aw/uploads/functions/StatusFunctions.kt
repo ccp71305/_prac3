@@ -1,6 +1,6 @@
 package com.inttra.mercury.aw.uploads.functions
 
-import com.inttra.mercury.aw.uploads.application.SearchResponse
+import com.inttra.mercury.aw.uploads.application.status.SearchResponse
 import com.inttra.mercury.aw.uploads.domain.UploadStatus
 import io.restassured.RestAssured
 import io.restassured.http.ContentType

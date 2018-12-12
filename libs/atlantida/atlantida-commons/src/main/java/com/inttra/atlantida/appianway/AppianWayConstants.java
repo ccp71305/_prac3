@@ -30,15 +30,15 @@ public interface AppianWayConstants {
     }
 
     interface Projection {
-        String PICKUP_FILENAME = "pickupFileName";
-        String REPORT_PATH = "reportFileName";
-        String REPORT_BUCKET = "reportBucket";
-        String COMMAND = "command";
-        String UPLOAD_TRACKING_ID = "upload-tracking-id";
-        String INTTRA_COMPANY_ID = "company-id";
-        String USER_ID_ATTRIBUTE = "user-id";
-        String LOGIN_NAME_ATTRIBUTE = "loginname";
-        String FIRST_NAME_ATTRIBUTE = "firstname";
-        String SUR_NAME_ATTRIBUTE = "surname";
+        String PICKUP_FILENAME = "aw-uploads-pickupFileName";
+        String REPORT_PATH = "aw-uploads-reportFileName";
+        String REPORT_BUCKET = "aw-uploads-reportBucket";
+        String COMMAND = "aw-uploads-command";
+        String UPLOAD_TRACKING_ID = "aw-uploads-upload-tracking-id";
+        String INTTRA_COMPANY_ID = "aw-uploads-company-id";
+        String USER_ID_ATTRIBUTE = "aw-uploads-user-id";
+        String LOGIN_NAME_ATTRIBUTE = "aw-uploads-loginname";
+        String FIRST_NAME_ATTRIBUTE = "aw-uploads-firstname";
+        String SUR_NAME_ATTRIBUTE = "aw-uploads-surname";
     }
 }

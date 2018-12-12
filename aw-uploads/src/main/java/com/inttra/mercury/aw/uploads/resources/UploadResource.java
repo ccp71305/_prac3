@@ -2,10 +2,10 @@ package com.inttra.mercury.aw.uploads.resources;
 
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
-import com.inttra.mercury.aw.uploads.application.UploadFileCommand;
-import com.inttra.mercury.aw.uploads.application.UploadJsonCommand;
-import com.inttra.mercury.aw.uploads.application.UploadResponse;
-import com.inttra.mercury.aw.uploads.application.UploadService;
+import com.inttra.mercury.aw.uploads.application.upload.UploadFileCommand;
+import com.inttra.mercury.aw.uploads.application.upload.UploadJsonCommand;
+import com.inttra.mercury.aw.uploads.application.upload.UploadResponse;
+import com.inttra.mercury.aw.uploads.application.upload.UploadService;
 import com.inttra.mercury.aw.uploads.infrastructure.authorization.AuthorizationService;
 import com.inttra.mercury.aw.uploads.infrastructure.tenancy.TenantContext;
 import com.inttra.mercury.aw.uploads.infrastructure.tenancy.TenantContextFactory;

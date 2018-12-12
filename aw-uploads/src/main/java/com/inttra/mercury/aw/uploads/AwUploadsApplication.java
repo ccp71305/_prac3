@@ -8,6 +8,7 @@ import com.inttra.mercury.aw.uploads.infrastructure.dropwizard.AwUploadsApplicat
 import com.inttra.mercury.aw.uploads.infrastructure.dropwizard.AwUploadsBootstrapModule;
 import com.inttra.mercury.aw.uploads.infrastructure.dropwizard.JerseySetupHook;
 import com.inttra.mercury.aw.uploads.infrastructure.dropwizard.TableCreateCommand;
+import com.inttra.mercury.aw.uploads.infrastructure.reactor.ReactorLaunchpadHook;
 import com.inttra.mercury.aw.uploads.resources.StaticSwaggerResource;
 import com.inttra.mercury.aw.uploads.resources.StatusResource;
 import com.inttra.mercury.aw.uploads.resources.UploadResource;
@@ -45,7 +46,10 @@ public final class AwUploadsApplication extends InttraServer<AwUploadsApplicatio
     }
 
     private static List<PostSetupHook<AwUploadsApplicationConfiguration>> getPostSetupHooks() {
-        return newArrayList(new JerseySetupHook());
+        return newArrayList(
+                new JerseySetupHook(),
+                new ReactorLaunchpadHook()
+        );
     }
 
     private static List<Bundle> getBundles() {

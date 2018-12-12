@@ -37,16 +37,13 @@ class UploadBBTest {
         assertThat(readFrom(s3Object)).isEqualTo(json)
         assertThat(s3Object.objectMetadata.userMetadata)
                 .containsOnly(
-                        entry("company-id", "1000"),
-                        entry("source", "aw-uploads"),
-                        entry("firstname", "dev"),
-                        entry("global-participant-id", "119"),
-                        entry("loginname", "devtest@inttra.com"),
-                        entry("network-participant-id", "119"),
-                        entry("surname", "test"),
-                        entry("upload-tracking-id", "0"),
-                        entry("user-id", "100000"),
-                        entry("filename", fileName)
+                        entry("aw-uploads-company-id", "1000"),
+                        entry("aw-uploads-firstname", "dev"),
+                        entry("aw-uploads-loginname", "devtest@inttra.com"),
+                        entry("aw-uploads-surname", "test"),
+                        entry("aw-uploads-upload-tracking-id", "0"),
+                        entry("aw-uploads-user-id", "100000"),
+                        entry("aw-uploads-pickupFileName", fileName)
                 )
     }
 

@@ -1,4 +1,4 @@
-package com.inttra.mercury.aw.uploads.application;
+package com.inttra.mercury.aw.uploads.application.status;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
