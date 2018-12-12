@@ -33,7 +33,7 @@ echo -e "#!/bin/bash\n"\
 "eval \"for f in *_\${ENV}_conf; do mv \\\$f ${app_home}/\\\${f/_\${ENV}_conf/}; done\"\n"\
 "ls -l ${app_home}\n"\
 "cd ${app_home}/\n"\
-"exec java -Xms128m -Xmx256m -jar ${rel_name}.jar server ./config.yaml\n"\
+"exec java -Xms64m -Xmx192m -XX:+UseG1GC -jar ${rel_name}.jar server ./config.yaml\n"\
 > ${bld_dir}/install.sh
 chmod a+x ${bld_dir}/install.sh
 

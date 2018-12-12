@@ -32,11 +32,12 @@
           "integrationProfileId": "2",
           "fileType": "CFast_Forecast",
           "integrationProfileFormatId": "365",
-          "company-id": "1000",
-          "user-id": "10000",
-          "upload-tracking-id": "unique-upload-tracking-id-87897",
-          "firstname": "dev",
-          "loginname": "devtest@inttra.com"
+          "aw-uploads-company-id": "1000",
+          "aw-uploads-user-id": "10000",
+          "aw-uploads-tracking-id": "unique-upload-tracking-id-87897",
+          "aw-uploads-firstname": "dev",
+          "aw-uploads-surname": "test",
+          "aw-uploads-loginname": "devtest@inttra.com"
         }
       },
       "tokens": {
@@ -60,11 +61,11 @@
   ],
   [
     {
-      "eventId": "15",
+      "eventId": "17",
       "category": "system",
       "component": "cfast",
       "timestamp": "2017-09-01 10:15:30.00",
-      "workflowId": "14",
+      "workflowId": "16",
       "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
       "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
       "startTimestamp": "2017-09-01 10:15:30.00",
@@ -74,8 +75,8 @@
   ],
   [
     {
-      "eventId": "17",
-      "runId": "16",
+      "eventId": "15",
+      "runId": "14",
       "runTag": "cfastRun",
       "category": "system",
       "component": "cfast",
@@ -95,6 +96,7 @@
           "companyId": 1000,
           "userId": 10000,
           "firstName": "dev",
+          "surName": "test",
           "shipper": false
         },
         "forecast": {
@@ -239,6 +241,20 @@
       "category": "system",
       "component": "cfast",
       "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "33",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "type": "startWorkflow",
+      "status": "success"
+    }
+  ],
+  [
+    {
+      "eventId": "32",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
       "workflowId": "12",
       "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
       "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
@@ -249,36 +265,8 @@
   ],
   [
     {
-      "eventId": "33",
-      "category": "system",
-      "component": "cfast",
-      "timestamp": "2017-09-01 10:15:30.00",
-      "workflowId": "32",
-      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
-      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
-      "startTimestamp": "2017-09-01 10:15:30.00",
-      "type": "startWorkflow",
-      "status": "success"
-    }
-  ],
-  [
-    {
       "eventId": "35",
-      "category": "system",
-      "component": "cfast",
-      "timestamp": "2017-09-01 10:15:30.00",
-      "workflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
-      "parentWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
-      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
-      "startTimestamp": "2017-09-01 10:15:30.00",
-      "type": "closeWorkflow",
-      "status": "success"
-    }
-  ],
-  [
-    {
-      "eventId": "36",
-      "runId": "16",
+      "runId": "14",
       "runTag": "cfastRun",
       "category": "system",
       "component": "cfast",
@@ -300,6 +288,7 @@
           "companyId": 1000,
           "userId": 10000,
           "firstName": "dev",
+          "surName": "test",
           "shipper": false
         },
         "forecast": {
@@ -334,7 +323,24 @@
             ]
           }
         }
+      },
+      "tokens": {
+        "aw-uploads-tracking-unit": "unique-upload-tracking-id-87897"
       }
+    }
+  ],
+  [
+    {
+      "eventId": "36",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "parentWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "type": "closeWorkflow",
+      "status": "success"
     }
   ],
   [
@@ -372,16 +378,18 @@
           "integrationProfileId": "2",
           "fileType": "CFast_Forecast",
           "integrationProfileFormatId": "365",
-          "company-id": "1000",
-          "user-id": "10000",
-          "upload-tracking-id": "unique-upload-tracking-id-87897",
-          "firstname": "dev",
-          "loginname": "devtest@inttra.com"
+          "aw-uploads-company-id": "1000",
+          "aw-uploads-user-id": "10000",
+          "aw-uploads-tracking-id": "unique-upload-tracking-id-87897",
+          "aw-uploads-firstname": "dev",
+          "aw-uploads-surname": "test",
+          "aw-uploads-loginname": "devtest@inttra.com"
         }
       },
       "tokens": {
-        "dropOffQueue": "http://localhost:sqs/queue/test_dynamo_queue",
-        "batchSize": "10"
+        "cfast-batch-size": "10",
+        "aw-uploads-tracking-id": "unique-upload-tracking-id-87897",
+        "dropOffQueue": "http://localhost:sqs/queue/test_dynamo_queue"
       }
     }
   ],
@@ -393,7 +401,7 @@
       "category": "system",
       "component": "cfast",
       "timestamp": "2017-09-01 10:15:30.00",
-      "workflowId": "14",
+      "workflowId": "16",
       "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
       "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
       "startTimestamp": "2017-09-01 10:15:30.00",
@@ -408,6 +416,7 @@
           "companyId": 1000,
           "userId": 10000,
           "firstName": "dev",
+          "surName": "test",
           "shipper": false
         },
         "forecast": {
@@ -454,7 +463,7 @@
       "category": "system",
       "component": "cfast",
       "timestamp": "2017-09-01 10:15:30.00",
-      "workflowId": "14",
+      "workflowId": "16",
       "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
       "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
       "startTimestamp": "2017-09-01 10:15:30.00",
@@ -470,7 +479,7 @@
       "category": "system",
       "component": "cfast",
       "timestamp": "2017-09-01 10:15:30.00",
-      "workflowId": "14",
+      "workflowId": "16",
       "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
       "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
       "startTimestamp": "2017-09-01 10:15:30.00",
@@ -487,6 +496,7 @@
           "companyId": 1000,
           "userId": 10000,
           "firstName": "dev",
+          "surName": "test",
           "shipper": false
         },
         "forecast": {
@@ -521,6 +531,9 @@
             ]
           }
         }
+      },
+      "tokens": {
+        "aw-uploads-tracking-unit": "unique-upload-tracking-id-87897"
       }
     }
   ],
@@ -547,6 +560,7 @@
           "companyId": 1000,
           "userId": 10000,
           "firstName": "dev",
+          "surName": "test",
           "shipper": false
         },
         "forecast": {
@@ -626,6 +640,7 @@
           "companyId": 1000,
           "userId": 10000,
           "firstName": "dev",
+          "surName": "test",
           "shipper": false
         },
         "forecast": {
@@ -660,6 +675,9 @@
             ]
           }
         }
+      },
+      "tokens": {
+        "aw-uploads-tracking-unit": "unique-upload-tracking-id-87897"
       }
     }
   ],
@@ -686,6 +704,7 @@
           "companyId": 1000,
           "userId": 10000,
           "firstName": "dev",
+          "surName": "test",
           "shipper": false
         },
         "forecast": {
@@ -765,6 +784,7 @@
           "companyId": 1000,
           "userId": 10000,
           "firstName": "dev",
+          "surName": "test",
           "shipper": false
         },
         "forecast": {
@@ -799,6 +819,9 @@
             ]
           }
         }
+      },
+      "tokens": {
+        "aw-uploads-tracking-unit": "unique-upload-tracking-id-87897"
       }
     }
   ],
@@ -825,6 +848,7 @@
           "companyId": 1000,
           "userId": 10000,
           "firstName": "dev",
+          "surName": "test",
           "shipper": false
         },
         "forecast": {
@@ -904,6 +928,7 @@
           "companyId": 1000,
           "userId": 10000,
           "firstName": "dev",
+          "surName": "test",
           "shipper": false
         },
         "forecast": {
@@ -938,6 +963,9 @@
             ]
           }
         }
+      },
+      "tokens": {
+        "aw-uploads-tracking-unit": "unique-upload-tracking-id-87897"
       }
     }
   ],
@@ -964,6 +992,7 @@
           "companyId": 1000,
           "userId": 10000,
           "firstName": "dev",
+          "surName": "test",
           "shipper": false
         },
         "forecast": {
@@ -1055,6 +1084,7 @@
           "companyId": 1000,
           "userId": 10000,
           "firstName": "dev",
+          "surName": "test",
           "shipper": false
         },
         "forecast": {
@@ -1101,6 +1131,9 @@
             ]
           }
         }
+      },
+      "tokens": {
+        "aw-uploads-tracking-unit": "unique-upload-tracking-id-87897"
       }
     }
   ],
@@ -1127,6 +1160,7 @@
           "companyId": 1000,
           "userId": 10000,
           "firstName": "dev",
+          "surName": "test",
           "shipper": false
         },
         "forecast": {
@@ -1218,6 +1252,7 @@
           "companyId": 1000,
           "userId": 10000,
           "firstName": "dev",
+          "surName": "test",
           "shipper": false
         },
         "forecast": {
@@ -1264,6 +1299,9 @@
             ]
           }
         }
+      },
+      "tokens": {
+        "aw-uploads-tracking-unit": "unique-upload-tracking-id-87897"
       }
     }
   ],
@@ -1290,6 +1328,7 @@
           "companyId": 1000,
           "userId": 10000,
           "firstName": "dev",
+          "surName": "test",
           "shipper": false
         },
         "forecast": {
@@ -1381,6 +1420,7 @@
           "companyId": 1000,
           "userId": 10000,
           "firstName": "dev",
+          "surName": "test",
           "shipper": false
         },
         "forecast": {
@@ -1427,6 +1467,9 @@
             ]
           }
         }
+      },
+      "tokens": {
+        "aw-uploads-tracking-unit": "unique-upload-tracking-id-87897"
       }
     }
   ],
@@ -1453,6 +1496,7 @@
           "companyId": 1000,
           "userId": 10000,
           "firstName": "dev",
+          "surName": "test",
           "shipper": false
         },
         "forecast": {
@@ -1544,6 +1588,7 @@
           "companyId": 1000,
           "userId": 10000,
           "firstName": "dev",
+          "surName": "test",
           "shipper": false
         },
         "forecast": {
@@ -1590,6 +1635,9 @@
             ]
           }
         }
+      },
+      "tokens": {
+        "aw-uploads-tracking-unit": "unique-upload-tracking-id-87897"
       }
     }
   ],
@@ -1601,7 +1649,7 @@
       "category": "system",
       "component": "cfast",
       "timestamp": "2017-09-01 10:15:30.00",
-      "workflowId": "32",
+      "workflowId": "33",
       "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
       "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
       "startTimestamp": "2017-09-01 10:15:30.00",
@@ -1616,6 +1664,7 @@
           "companyId": 1000,
           "userId": 10000,
           "firstName": "dev",
+          "surName": "test",
           "shipper": false
         },
         "forecast": {
@@ -1674,7 +1723,7 @@
       "category": "system",
       "component": "cfast",
       "timestamp": "2017-09-01 10:15:30.00",
-      "workflowId": "32",
+      "workflowId": "33",
       "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
       "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
       "startTimestamp": "2017-09-01 10:15:30.00",
@@ -1690,7 +1739,7 @@
       "category": "system",
       "component": "cfast",
       "timestamp": "2017-09-01 10:15:30.00",
-      "workflowId": "32",
+      "workflowId": "33",
       "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
       "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
       "startTimestamp": "2017-09-01 10:15:30.00",
@@ -1707,6 +1756,7 @@
           "companyId": 1000,
           "userId": 10000,
           "firstName": "dev",
+          "surName": "test",
           "shipper": false
         },
         "forecast": {
@@ -1753,6 +1803,9 @@
             ]
           }
         }
+      },
+      "tokens": {
+        "aw-uploads-tracking-unit": "unique-upload-tracking-id-87897"
       }
     }
   ]

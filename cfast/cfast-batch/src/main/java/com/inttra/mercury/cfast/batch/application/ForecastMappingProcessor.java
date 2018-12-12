@@ -24,7 +24,6 @@ import java.util.List;
 
 import static com.inttra.atlantida.appianway.AppianWayConstants.Events;
 import static java.util.stream.Collectors.toList;
-import static java.util.stream.Collectors.toMap;
 
 @Slf4j
 @Singleton
@@ -88,9 +87,9 @@ public class ForecastMappingProcessor {
         return processedMultiforecasts.stream()
                 .filter(it -> !it.isValid())
                 .flatMap(processedRecord ->
-                    processedRecord.getErrors().stream()
-                            .map(message -> errorMessagesService.formatError(tenantContext, message))
-                            .map(message -> "Row " + processedRecord.getRowIndex() + ": " + message)
+                        processedRecord.getErrors().stream()
+                                .map(message -> errorMessagesService.formatError(tenantContext, message))
+                                .map(message -> "Row " + processedRecord.getRowIndex() + ": " + message)
 
                 ).collect(toList());
     }
@@ -118,12 +117,14 @@ public class ForecastMappingProcessor {
                 .setWorkflowId(idFactory.get())
                 .setParentWorkflowId(metaData.getWorkflowId())
                 .setComponent(appianWayConfig.getComponentName())
-                .setExitStatus(Events.STATUS_SUCCESS)
+                .setExitStatus(Events.STATUS_FAILURE)
                 .build();
         txTracker.logStartDynamoWorkflow(dynamoMetadata);
-        Event startRunEvent = txTracker.logStartRunEvent(metaData, null, null);
+        String metaDataJson = toJson(dynamoMetadata);
+        String pickUpQueue = metaData.getProjections().getOrDefault(AppianWayConstants.Token.PICK_UP_QUEUE, "");
+        Event startRunEvent = txTracker.logStartRunEvent(metaData, pickUpQueue, metaDataJson);
         txTracker.logFailCloseDynamoWorkflow(metaData);
-        txTracker.logDynamoFailCloseRun(metaData, startRunEvent, null, error);
+        txTracker.logDynamoFailCloseRun(metaData, startRunEvent, metaDataJson, error);
     }
 
     private void sendToQueue(MetaData dynamoMetadata, QueueCommand command) {
@@ -136,6 +137,18 @@ public class ForecastMappingProcessor {
                     .build());
         } catch (JsonProcessingException e) {
             log.error("Unable to convert save command to json: " + command, e);
+            throw new RuntimeException(e);
+        } catch (Exception e) {
+            log.error("Unable to send command to queue", e);
+            throw e;
+        }
+    }
+
+    private String toJson(Object object) {
+        try {
+            return objectMapper.writeValueAsString(object);
+        } catch (JsonProcessingException e) {
+            log.error("Unable to convert to json: " + object, e);
             throw new RuntimeException(e);
         } catch (Exception e) {
             log.error("Unable to send command to queue", e);

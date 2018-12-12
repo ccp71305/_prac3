@@ -73,6 +73,9 @@ public class CfastBatchFileDispatcher implements QueueMessagesHandler {
 
             ExcelWorkbook workbook = objectMapper.readValue(fileItem.getContent(), ExcelWorkbook.class);
 
+            metaData.getUploadTrackingId()
+                    .orElseThrow(() -> new RuntimeException("File to process should have upload tracking id"));
+
             String fileType = metaData.getFileType()
                     .orElseThrow(() -> new RuntimeException("File Type is not provided in file message."));
             switch (fileType) {

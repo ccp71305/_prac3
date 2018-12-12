@@ -1,6 +1,7 @@
 package com.inttra.mercury.cfast.batch.application;
 
 import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.Maps;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.atlantida.appianway.AppianWayConstants;
@@ -12,6 +13,8 @@ import com.inttra.atlantida.id.IdFactory;
 import com.inttra.atlantida.queue.DropOffQueue;
 import com.inttra.mercury.cfast.batch.infrastructure.configs.AppianWayConfig;
 import com.inttra.mercury.cfast.batch.infrastructure.modules.Bindings;
+
+import java.util.Map;
 
 @Singleton
 public class TxTracker {
@@ -34,34 +37,50 @@ public class TxTracker {
         return eventLogger.logStartRunEvent(workflowAware, runId, messageBody, pickUpQueue, appianWayConfig.getComponentName());
     }
 
-    public void logFailureCloseEvent(WorkflowAware workflowAware,
+    public void logFailureCloseEvent(MetaData workflowAware,
                                      Event startRunEvent,
                                      String content,
                                      String error,
                                      int batchSize) {
-        eventLogger.logCloseRunEvent(workflowAware, startRunEvent, content, false,
-                ImmutableMap.of(AppianWayConstants.Token.BATCH_SIZE, String.valueOf(batchSize),
-                        AppianWayConstants.Token.ERROR_MESSAGE, error));
+        Map<String, String> map = Maps.newHashMap();
+        map.put(AppianWayConstants.Token.ERROR_MESSAGE, error);
+        map.put(AppianWayConstants.Token.UPLOAD_BATCH_SIZE, String.valueOf(batchSize));
+        workflowAware.getUploadTrackingId().ifPresent(uploadTrackingId ->
+                map.put(AppianWayConstants.Projection.UPLOAD_TRACKING_ID, uploadTrackingId)
+        );
+        eventLogger.logCloseRunEvent(workflowAware, startRunEvent, content, false, buildTokens(map));
     }
 
-    public void logFileSuccessCloseRun(WorkflowAware workflowAware,
+    public void logFileSuccessCloseRun(MetaData workflowAware,
                                        Event startRunEvent,
                                        String content,
                                        int batchSize) {
-        eventLogger.logCloseRunEvent(workflowAware, startRunEvent, content, true,
-                ImmutableMap.of(AppianWayConstants.Token.DROP_OFF_QUEUE, dynamoDropOffQueue.toString(),
-                        AppianWayConstants.Token.BATCH_SIZE, String.valueOf(batchSize)));
+        Map<String, String> map = Maps.newHashMap();
+        map.put(AppianWayConstants.Token.DROP_OFF_QUEUE, dynamoDropOffQueue.toString());
+        map.put(AppianWayConstants.Token.UPLOAD_BATCH_SIZE, String.valueOf(batchSize));
+        workflowAware.getUploadTrackingId().ifPresent(uploadTrackingId ->
+                map.put(AppianWayConstants.Projection.UPLOAD_TRACKING_ID, uploadTrackingId)
+        );
+        eventLogger.logCloseRunEvent(workflowAware, startRunEvent, content, true, buildTokens(map));
     }
 
-    public void logDynamoSuccessCloseRun(WorkflowAware workflowAware,
-                                       Event startRunEvent,
-                                       String content) {
-        eventLogger.logCloseRunEvent(workflowAware, startRunEvent, content, true, ImmutableMap.of());
+    public void logDynamoSuccessCloseRun(MetaData metaData,
+                                         Event startRunEvent,
+                                         String content) {
+        Map<String, String> map = Maps.newHashMap();
+        metaData.getUploadTrackingId().ifPresent(uploadTrackingId ->
+                map.put(AppianWayConstants.Projection.UPLOAD_TRACKING_UNIT, uploadTrackingId)
+        );
+        eventLogger.logCloseRunEvent(metaData, startRunEvent, content, true, buildTokens(map));
     }
 
     public void logDynamoFailCloseRun(MetaData metaData, Event startRunEvent, String content, String error) {
-        eventLogger.logCloseRunEvent(metaData, startRunEvent, content, false,
-                ImmutableMap.of(AppianWayConstants.Token.ERROR_MESSAGE, error));
+        Map<String, String> map = Maps.newHashMap();
+        map.put(AppianWayConstants.Token.ERROR_MESSAGE, error);
+        metaData.getUploadTrackingId().ifPresent(uploadTrackingId ->
+                map.put(AppianWayConstants.Projection.UPLOAD_TRACKING_UNIT, uploadTrackingId)
+        );
+        eventLogger.logCloseRunEvent(metaData, startRunEvent, content, false, buildTokens(map));
     }
 
     public void logSplitterSuccessCloseWorkflow(WorkflowAware workflowAware) {
@@ -83,5 +102,15 @@ public class TxTracker {
 
     public void logFailCloseDynamoWorkflow(WorkflowAware workflow) {
         eventLogger.logCloseWorkflowEvent(workflow, appianWayConfig.getComponentName(), false);
+    }
+
+    private Map<String, String> buildTokens(Map<String, String> tokens) {
+        ImmutableMap.Builder<String, String> mapBuilder = ImmutableMap.builder();
+        tokens.forEach((key, value) -> {
+            if (value != null && key != null) {
+                mapBuilder.put(key, value);
+            }
+        });
+        return mapBuilder.build();
     }
 }

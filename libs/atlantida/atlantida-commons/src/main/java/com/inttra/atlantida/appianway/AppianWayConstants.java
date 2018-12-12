@@ -25,16 +25,17 @@ public interface AppianWayConstants {
         String PICK_UP_QUEUE = "pickupQueue";
         String DROP_OFF_QUEUE = "dropOffQueue";
         String S3_DELIVERY_FILE_NAME_TOKEN = "s3DeliveryFileName";
-        String BATCH_SIZE = "batchSize";
         String ERROR_MESSAGE = "errorMessage";
+        String UPLOAD_BATCH_SIZE = "cfast-batch-size";
     }
 
     interface Projection {
-        String PICKUP_FILENAME = "aw-uploads-pickupFileName";
-        String REPORT_PATH = "aw-uploads-reportFileName";
-        String REPORT_BUCKET = "aw-uploads-reportBucket";
-        String COMMAND = "aw-uploads-command";
-        String UPLOAD_TRACKING_ID = "aw-uploads-upload-tracking-id";
+        String PICKUP_FILENAME = "pickupFileName";
+        String REPORT_PATH = "reportFileName";
+        String REPORT_BUCKET = "reportBucket";
+        String COMMAND = "cfast-batch-command";
+        String UPLOAD_TRACKING_ID = "aw-uploads-tracking-id";
+        String UPLOAD_TRACKING_UNIT = "aw-uploads-tracking-unit";
         String INTTRA_COMPANY_ID = "aw-uploads-company-id";
         String USER_ID_ATTRIBUTE = "aw-uploads-user-id";
         String LOGIN_NAME_ATTRIBUTE = "aw-uploads-loginname";

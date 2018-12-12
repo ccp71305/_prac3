@@ -168,6 +168,12 @@ public final class MetaData implements WorkflowAware {
         return Optional.ofNullable(filename);
     }
 
+    @JsonIgnore
+    public Optional<String> getUploadTrackingId() {
+        String filename = projections != null ? projections.get(AppianWayConstants.Projection.UPLOAD_TRACKING_ID) : null;
+        return Optional.ofNullable(filename);
+    }
+
     public static MetaData from(QueueMessage message, ObjectMapper objectMapper) {
         String messageBody = message.getBody();
         if (isBlank(messageBody)) {

@@ -48,11 +48,12 @@ class ForecastImportBBTest {
                     "integrationProfileId": "2",
                     "fileType": "CFast_Forecast",
                     "integrationProfileFormatId": "365",
-                    "company-id": "1000",
-                    "user-id": "10000",
-                    "upload-tracking-id": "unique-upload-tracking-id-87897",
-                    "firstname": "dev",
-                    "loginname": "devtest@inttra.com"
+                    "aw-uploads-company-id": "1000",
+                    "aw-uploads-user-id": "10000",
+                    "aw-uploads-tracking-id": "unique-upload-tracking-id-87897",
+                    "aw-uploads-firstname": "dev",
+                    "aw-uploads-surname": "test",
+                    "aw-uploads-loginname": "devtest@inttra.com"
                 }
             }
         """)
@@ -77,6 +78,7 @@ class ForecastImportBBTest {
         awaitUntilAsserted {
             assertThat(rule.snsLogRule.getSnsLog().fromJson(List::class.java).size)
                     .isEqualTo(eventsLogExpected)
+            println("SNS LOG>>>" + rule.snsLogRule.getSnsLog())
         }
     }
 
