@@ -42,8 +42,19 @@ public class InboundScheduleGenerator {
 
     public List<CanonicalSchedule> getValidCanonicalSchedules(String processDate, String s3Content, String envelopeCode, String interchangeId) throws IOException {
         List<CanonicalSchedule> canonicalSchedules = getCanonicalObject(s3Content, envelopeCode, interchangeId);
+        int mappedSize = canonicalSchedules.size();
+        log.info("Created {} canonical schedules from inbound schedules", mappedSize);
         findDuplicates(canonicalSchedules);
-        return removeCanonicalSchedulesWithErrors(processDate, canonicalSchedules);
+        int removedDuplicateSize = canonicalSchedules.size();
+        if (mappedSize != removedDuplicateSize) {
+            log.info("Removed {} duplicate canonical schedules", (mappedSize - removedDuplicateSize));
+        }
+        List<CanonicalSchedule> validCanonicalSchedules = removeCanonicalSchedulesWithErrors(processDate, canonicalSchedules);
+        int validCanonicalSize = validCanonicalSchedules.size();
+        if (validCanonicalSize != removedDuplicateSize) {
+            log.info("Removed {} failed canonical schedules", (removedDuplicateSize - validCanonicalSize));
+        }
+        return validCanonicalSchedules;
     }
 
     private List<CanonicalSchedule> getCanonicalObject(String s3Content, String envelopeCode, String interchangeId) throws IOException {

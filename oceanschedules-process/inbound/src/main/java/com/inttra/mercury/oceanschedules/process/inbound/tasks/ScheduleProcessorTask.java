@@ -88,7 +88,6 @@ public class ScheduleProcessorTask {
      */
     public void process(List<Message> messages) {
         for (Message message : messages) {
-            log.info("Processing message: {}", message);
             MetaData metaData = null;
             String runId;
             String bucketName;
@@ -97,14 +96,15 @@ public class ScheduleProcessorTask {
             Event startRunEvent = null;
             boolean result = false;
             String processDate = ZonedDateTime.now(ZoneId.of("UTC")).format(ObjectMapperUtil.UTC_DATE_FORMATTER);
+            String processDateTime = ZonedDateTime.now(ZoneId.of("UTC")).format(ObjectMapperUtil.UTC_DATE_TIME_FORMATTER).replaceAll("[ \\-:\\.]","");
             try {
                 metaData = getMetaData(message);
                 String rootWorkflowId = getRootWorkflowId(metaData);
                 MDC.put(MDC_TAG.ID.getValue(), rootWorkflowId);
+                log.info("Processing message: {}", message);
 
                 runId = UUID.randomUUID().toString();
                 startRunEvent = publishStartRunEvent(metaData, message, runId);
-                log.info("Published Start Event");
 
                 Map<String, String> projections = getProjections(metaData);
                 bucketName = getBucketName(metaData);
@@ -112,24 +112,21 @@ public class ScheduleProcessorTask {
                 interchangeId = getInterchangeId(projections);
                 String envelopeCode = getEnvelopeCode(projections);
                 String fileName = getFileName(metaData, projections);
-                log.info("Processing file: {}", fileName);
-
                 String pickupFilename = getPickupFilename(projections);
-                informationLogger.startReport(pickupFilename);
+                informationLogger.startReport(pickupFilename.replaceAll("\\.", "_").concat("_").concat(processDateTime).concat(".rpt"));
 
                 String s3Content = getS3FileContent(bucketName, fileName);
                 List<CanonicalSchedule> canonicalSchedules = inboundScheduleGenerator.getValidCanonicalSchedules(processDate, s3Content, envelopeCode, interchangeId);
                 portPairGenerator.createAndSavePortPairs(processDate, canonicalSchedules);
-                log.info("Successfully processed file: {}", fileName);
+                log.info("SUCCESSFULLY PROCESSED MESSAGE");
                 result = true;
             } catch (Exception ex) {
-                log.error("Failure due to exception: ", ex);
+                log.error("FAILED TO PROCESS MESSAGE: ", ex);
                 exceptionEventHandler.handle(new ExceptionEvent(message, ex.getMessage()));
             } finally {
                 String s3LogFile = closeReportAndGetS3LogFilename(ediId, processDate);
                 if (metaData != null && startRunEvent != null) {
                     publishCloseRunEvent(metaData, startRunEvent, result, s3LogFile);
-                    log.info("Published Close Event");
                 }
                 MDC.put(MDC_TAG.ID.getValue(), "");
             }

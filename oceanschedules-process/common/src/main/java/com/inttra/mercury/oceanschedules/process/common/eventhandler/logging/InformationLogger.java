@@ -117,6 +117,7 @@ public class InformationLogger {
 
     public void startReport(String filename) throws IOException {
         reportFile = new File(localTempFolder + S3WorkspaceService.S3_PATH_DELIMITER + filename);
+        reportFile.getParentFile().mkdirs();
         reportWriter = new BufferedWriter(new FileWriter(reportFile));
     }
 

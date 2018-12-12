@@ -32,7 +32,7 @@ import java.util.stream.Collectors;
 public class InboundReport {
     private static final CsvMapper csvMapper = new CsvMapper();
     private static final CsvSchema csvSchema = csvMapper.schemaFor(InboundReport.class);
-    private static final ObjectWriter inboundReportWriter = csvMapper.writer(csvSchema);
+    private static final ObjectWriter csvReportWriter = csvMapper.writer(csvSchema);
 
     private String carrier;
     private String processDate;
@@ -43,36 +43,23 @@ public class InboundReport {
     private String voyageErrorCounts = "0";
     private String errorMessage;
 
-    private static String createReport(String processDate, CanonicalSchedule canonicalSchedule) {
+    private static String createReport(String processDate, CanonicalSchedule canonicalSchedule, List<String> errorMessages) {
+        String interchangeDate;
+        if (canonicalSchedule.getInterchangeTimestamp() != null) {
+            interchangeDate = canonicalSchedule.getInterchangeTimestamp().format(ObjectMapperUtil.LOCAL_DATE_TIME_FORMATTER);
+        } else {
+            interchangeDate = "";
+        }
         final InboundReport inboundReport = InboundReport.builder()
                 .carrier(canonicalSchedule.getScacCode())
                 .processDate(processDate)
-                .interchangeDate(canonicalSchedule.getInterchangeTimestamp().format(ObjectMapperUtil.LOCAL_DATE_TIME_FORMATTER))
+                .interchangeDate(interchangeDate)
                 .interchangeId(canonicalSchedule.getInterchangeId())
                 .conveyanceReferenceNumber(canonicalSchedule.getConveyanceReferenceNumber())
                 .actionType(canonicalSchedule.getActionType())
                 .voyageErrorCounts("0")
                 .build();
-        return canonicalSchedule.getErrors()
-                .stream()
-                .map(error -> {
-                    inboundReport.setErrorMessage(error);
-                    return inboundReport.toString();
-                })
-                .collect(Collectors.joining("\n"));
-    }
-
-    private static String createReport(String processDate, CanonicalSchedule canonicalSchedule, String... errorMessages) {
-        final InboundReport inboundReport = InboundReport.builder()
-                .carrier(canonicalSchedule.getScacCode())
-                .processDate(processDate)
-                .interchangeDate(canonicalSchedule.getInterchangeTimestamp().format(ObjectMapperUtil.LOCAL_DATE_TIME_FORMATTER))
-                .interchangeId(canonicalSchedule.getInterchangeId())
-                .conveyanceReferenceNumber(canonicalSchedule.getConveyanceReferenceNumber())
-                .actionType(canonicalSchedule.getActionType())
-                .voyageErrorCounts("0")
-                .build();
-        return Arrays.asList(errorMessages)
+        return errorMessages
                 .stream()
                 .map(error -> {
                     inboundReport.setErrorMessage(error);
@@ -83,13 +70,13 @@ public class InboundReport {
 
     public static void writeReport(String processDate, CanonicalSchedule canonicalSchedule, InformationLogger informationLogger, String... errors) {
         String reportLines;
-        if (errors == null) {
-            reportLines = createReport(processDate, canonicalSchedule);
+        if (errors == null || errors.length == 0) {
+            reportLines = createReport(processDate, canonicalSchedule, canonicalSchedule.getErrors());
         } else {
-            reportLines = createReport(processDate, canonicalSchedule, errors);
+            reportLines = createReport(processDate, canonicalSchedule, Arrays.asList(errors));
         }
         try {
-            informationLogger.appendToReport(InboundReport.createReport(processDate, canonicalSchedule, reportLines));
+            informationLogger.appendToReport(reportLines);
         } catch (IOException e) {
             log.error("Could not write to log file", e);
         }
@@ -98,10 +85,10 @@ public class InboundReport {
     @Override
     public String toString() {
         try {
-            return inboundReportWriter.writeValueAsString(this);
+            return csvReportWriter.writeValueAsString(this);
         } catch (JsonProcessingException e) {
             log.error("Error creating CSV report line for {}", this, e);
-            return "ERROR CREATING CVS REPORT LINE";
+            return "ERROR CREATING CSV REPORT LINE";
         }
     }
 }
