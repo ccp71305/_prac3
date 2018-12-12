@@ -59,7 +59,7 @@ public abstract class InboundToCanonicalMapper {
     private static final String VESSEL_OWNER_MISSING = "Vessel Owner was not found";
     private static final String LLOYDS_NUMBER_MISSING = "Lloyds Number was not found";
     private static final String VESSEL_NAME_MISSING = "Vessel Name was not found";
-    private static final String VVOYAGE_NUMBER_MISSING = "Voyage Number was not found";
+    protected static final String VVOYAGE_NUMBER_MISSING = "Voyage Number was not found";
     protected static final String MULTIPLE_VOYAGE_NUMBER_PROVIDED = "Multiple Voyage Numbers provided";
     protected static final String MULTIPLE_ALTERNATE_VOYAGE_NUMBER_PROVIDED = "Multiple Alternate Voyage Numbers provided";
     protected static final String MULTIPLE_SERVICE_NAMES_PROVIDED = "Multiple Service Names provided";

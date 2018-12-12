@@ -128,6 +128,8 @@ public class EdifactMapper extends InboundToCanonicalMapper {
         }
         if (voyageCnt > 1) {
             canonicalSchedule.addError(MULTIPLE_VOYAGE_NUMBER_PROVIDED);
+        } else if (voyageCnt == 0) {
+            canonicalSchedule.addError(VVOYAGE_NUMBER_MISSING);
         }
         if (altVoyageCnt > 1) {
             canonicalSchedule.addError(MULTIPLE_ALTERNATE_VOYAGE_NUMBER_PROVIDED);
