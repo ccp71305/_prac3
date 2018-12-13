@@ -3,10 +3,13 @@ package com.inttra.mercury.booking.inbound.confirmation.validation;
 import com.google.common.base.Strings;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Common.Types.ContactType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
+import org.apache.commons.lang3.StringUtils;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -31,6 +34,8 @@ public class PartyValidations {
     private static final String ERROR_215066 = "215066";
     private static final String ERROR_224102 = "224102";
     private static final String ERROR_215067 = "215067";
+    private static final String ERROR_200140 = "200140";
+    private static final String ERROR_200407 = "200407";
 
     private static final Set<PartyRole> validSet_ERROR_215066 = new HashSet<>
             (Arrays.asList(Consignee,
@@ -70,6 +75,10 @@ public class PartyValidations {
                 }
                 if (validSet_ERROR_224102_AND_ERROR_215067.contains(transactionParty.calcPartyRole())) {
                     checkPartyResolution(transactionParty, context, errors, validParties);
+                    checkNotificationEmailExists(transactionParty, context, errors);
+                }
+                if(transactionParty.calcPartyRole() == MessageRecipient){
+                    checkMessageRecipientNotificationEmailExists(transactionParty, context, errors);
                 }
             }
         }
@@ -116,4 +125,32 @@ public class PartyValidations {
             validParties.add(transactionParty);
         }
     }
+
+    //200140 -When Party Notification Contact is provided at least one Email is required per Notification Contact.
+    private void checkNotificationEmailExists(TransactionParty transactionParty, ValidationContext context,
+                                              List<ValidationError> errors) {
+        if (transactionParty.getContacts() != null) {
+            transactionParty.getContacts().forEach(contact -> {
+                if (contact.getContactType() != null
+                        && contact.getContactType().equals(ContactType.NotificationContact)
+                        && StringUtils.isNotBlank(contact.getName())
+                        && contact.getEmails().size() == 0) {
+                    errors.add(ValidationError.builder(messages, ERROR_200140)
+                            .partyRole(transactionParty.calcPartyRole().getDescription())
+                            .contactName(contact.getName())
+                            .build());
+                }
+            });
+        }
+    }
+
+    //200407 - hen Message Recipient Party is provided, at least one Notification Contact and Communication Email is required per Notification Contact.
+    private void checkMessageRecipientNotificationEmailExists(TransactionParty transactionParty, ValidationContext context,
+                                                              List<ValidationError> errors) {
+        if (transactionParty.getContacts() == null
+                || transactionParty.getContacts().stream().noneMatch(f -> f.getContactType() == ContactType.NotificationContact)) {
+            errors.add(ValidationError.builder(messages, ERROR_200407).build());
+        }
+    }
+
 }
