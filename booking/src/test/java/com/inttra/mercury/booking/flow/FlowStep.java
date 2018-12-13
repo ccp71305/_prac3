@@ -19,6 +19,7 @@ import com.inttra.mercury.booking.config.BookingApplicationInjector;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.config.InboundServiceModule;
 import com.inttra.mercury.booking.config.LocalCacheModule;
+import com.inttra.mercury.booking.exceptions.BookingNotFoundException;
 import com.inttra.mercury.booking.exceptions.StructuralValidationException;
 import com.inttra.mercury.booking.inbound.BookingProcessorTask;
 import com.inttra.mercury.booking.model.BookingState;
@@ -235,11 +236,13 @@ public abstract class FlowStep<E extends Contract> {
 				throw new BookingValidationException("loadMessage", loadMessageResult.getParseErrors(), message, null);
 			}
 			BookingResult bookingResult = sendMessage(actor, message);
-			Assert.assertEquals(BookingDisposition.APPLIED, config.getExpectedDisposition());
-			test.updateInttraReferenceNumber(bookingResult);
-			test.updateCarrierReferenceNumber(bookingResult);
-			test.updateCreatedBy(actor);
-			verifyMessageApplied(actor, message, bookingResult);
+			Assert.assertEquals(bookingResult.getDisposition(), config.getExpectedDisposition());
+			if (BookingDisposition.APPLIED == config.getExpectedDisposition()) {
+				test.updateInttraReferenceNumber(bookingResult);
+				test.updateCarrierReferenceNumber(bookingResult);
+				test.updateCreatedBy(actor);
+				verifyMessageApplied(actor, message, bookingResult);
+			}
 		}
 		catch (StructuralValidationException e) {
 			Assert.assertEquals(BookingDisposition.REJECTED, config.getExpectedDisposition(), String.valueOf(loadMessageResult.getStructuralErrors()));
@@ -252,6 +255,12 @@ public abstract class FlowStep<E extends Contract> {
 			verifyErrors(e.getErrors());
 			verifyMessageRejected(actor, message);
 			injector.getInstance(OutboundService.class).processBusinessErrors(e.getContract(), e.getEnrichedAttributes(), BookingProcessorTask.validationErrorsToResponse(e.getErrors()), metaData);
+		}
+		catch (BookingNotFoundException e) {
+			Assert.assertEquals(BookingDisposition.REJECTED, config.getExpectedDisposition(), String.valueOf(e));
+			verifyErrors(CollectionSupport.set(e.getCode()));
+			verifyMessageRejected(actor, message);
+			injector.getInstance(OutboundService.class).processBusinessErrors(e.getContract(), e.getEnrichedAttributes(), BookingProcessorTask.codedToResponse(e), metaData);
 		}
 		verifyEmail(message);
 		verifyEdi(message);

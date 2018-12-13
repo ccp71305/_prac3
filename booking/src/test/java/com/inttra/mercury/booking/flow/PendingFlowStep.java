@@ -7,6 +7,7 @@ import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
+import com.inttra.mercury.booking.service.BookingDisposition;
 import com.inttra.mercury.booking.service.BookingLocator;
 import com.inttra.mercury.booking.service.BookingResult;
 import com.inttra.mercury.booking.service.BookingService;
@@ -44,6 +45,7 @@ public class PendingFlowStep extends FlowStep<ConfirmPendingMessage> {
 	@Override
 	public void verifyMessageApplied(InttraPrincipal actor, ConfirmPendingMessage message, BookingResult result) throws Exception {
 
+		Assert.assertEquals(result.getDisposition(), BookingDisposition.APPLIED);
 		Assert.assertEquals(test.getInttraReferenceNumber(), result.getBooking().getInttraReferenceNumber());
 
 		BookingLocator bookingLocator = injector.getInstance(BookingLocator.class);
@@ -51,9 +53,11 @@ public class PendingFlowStep extends FlowStep<ConfirmPendingMessage> {
 
 		Assert.assertNotNull(booking);
 		Assert.assertNotNull(booking.getBookingId());
-		Assert.assertNotNull(booking.getBookerId());
-		Assert.assertEquals(booking.getBookerId(), message.getBookerId());
-		Assert.assertNotNull(booking.getBookerName());
+		if (!booking.isNonInttraBooking()) {
+			Assert.assertNotNull(booking.getBookerId());
+			Assert.assertEquals(booking.getBookerId(), message.getBookerId());
+			Assert.assertNotNull(booking.getBookerName());
+		}
 		Assert.assertNotNull(booking.getCarrierId());
 		if (message.getCarrierId() != null) {
 			Assert.assertEquals(booking.getCarrierId(), message.getCarrierId());
