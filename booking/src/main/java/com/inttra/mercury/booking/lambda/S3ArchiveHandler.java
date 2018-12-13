@@ -83,14 +83,14 @@ public class S3ArchiveHandler {
 				BookingDetail bookingDetail = booking.getDetails().stream().filter(x -> x.getSequenceNumber().equals(sequenceNumber)).findFirst().orElse(null);
 				if (bookingDetail != null) {
 					Long versionId = calcUniqueVersionId(booking, sequenceNumber);
-					logger.info(String.format("versionId for this record is %d", versionId));
+					logger.debug(String.format("versionId for this record is %d", versionId));
 					bookingDetail.setUniqueVersionId(versionId);
 					writeToS3(bookingDetail);
 					if (!StringUtils.isBlank(tntAPI) && !StringUtils.isBlank(tokenEnv)) {
 						writeToTrackAndTrace(bookingDetail, tntAPI, tokenEnv);
-						logger.info(String.format("Sent booking version %d to track and trace", versionId));
+						logger.debug(String.format("Sent booking version %d to track and trace", versionId));
 					} else {
-						logger.info("Please configure environment variables for track and trace");
+						logger.error("Please configure environment variables for track and trace");
 					}
 				} else {
 					throw new IllegalArgumentException(String.format("Can't find detail %s for booking %s", sequenceNumber, bookingId));
