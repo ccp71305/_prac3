@@ -47,12 +47,12 @@ public class InboundScheduleGenerator {
         findDuplicates(canonicalSchedules);
         int removedDuplicateSize = canonicalSchedules.size();
         if (mappedSize != removedDuplicateSize) {
-            log.info("Removed {} duplicate canonical schedules", (mappedSize - removedDuplicateSize));
+            log.warn("Removed {} duplicate canonical schedules", (mappedSize - removedDuplicateSize));
         }
         List<CanonicalSchedule> validCanonicalSchedules = removeCanonicalSchedulesWithErrors(processDate, canonicalSchedules);
         int validCanonicalSize = validCanonicalSchedules.size();
         if (validCanonicalSize != removedDuplicateSize) {
-            log.info("Removed {} failed canonical schedules", (removedDuplicateSize - validCanonicalSize));
+            log.warn("Removed {} failed canonical schedules", (removedDuplicateSize - validCanonicalSize));
         }
         return validCanonicalSchedules;
     }
