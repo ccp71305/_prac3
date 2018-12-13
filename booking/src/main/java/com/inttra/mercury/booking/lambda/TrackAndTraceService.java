@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.lambda;
 
 import com.inttra.mercury.config.ParameterStoreLookup;
 
+import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.client.ClientBuilder;
 import javax.ws.rs.client.Entity;
 import javax.ws.rs.client.Invocation;
@@ -21,10 +22,15 @@ class TrackAndTraceService {
 
         // retry 3 times , then throw exception
         int i = 0;
-        while (i < 3) {
+        while (true) {
             try {
                 request.post(Entity.entity(bookingDetail, MediaType.APPLICATION_JSON), String.class);
                 break;
+            } catch (WebApplicationException wae ) {
+                i++;
+                if (i == 2) {
+                    throw wae;
+                }
             } catch (Exception e) {
                 i++;
                 if (i == 2) {
