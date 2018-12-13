@@ -4,6 +4,9 @@ import com.google.inject.AbstractModule;
 import com.inttra.mercury.booking.carrierrule.model.CarrierRule;
 import com.inttra.mercury.booking.carrierrule.service.ConfigurationService;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
+import com.inttra.mercury.booking.networkservices.alias.ParticipantsAliasService;
+import com.inttra.mercury.booking.networkservices.alias.ParticipantsAliasServiceImp;
+import com.inttra.mercury.booking.networkservices.alias.model.Alias;
 import com.inttra.mercury.booking.networkservices.connections.ConnectionsService;
 import com.inttra.mercury.booking.networkservices.format.FormatService;
 import com.inttra.mercury.booking.networkservices.format.model.Format;
@@ -66,6 +69,11 @@ public class FlowDefaultsModule extends AbstractModule {
 					Mockito.when(networkParticipantService.getByScacCode(Mockito.eq(entry.getKey())))
 					.thenReturn(Optional.of(entry.getValue().get(0)));
 				}
+				for (NetworkParticipant networkParticipant : networkParticipants) {
+					if (networkParticipant.getId() != 0) {
+						Mockito.when(networkParticipantService.getByNetworkParticipantId(Mockito.eq(networkParticipant.getId()))).thenReturn(Optional.of(networkParticipant));
+					}
+				}
 				bind(NetworkParticipantServiceImpl.class).toInstance(networkParticipantService);
 			}
 			
@@ -119,6 +127,15 @@ public class FlowDefaultsModule extends AbstractModule {
 					Mockito.when(integrationProfileFormatService.getIntegrationProfileFormat(Mockito.eq(String.valueOf(integrationProfileFormat.getIntegrationProfileFormatId())))).thenReturn(integrationProfileFormat);
 				}
 				bind(IntegrationProfileFormatService.class).toInstance(integrationProfileFormatService);
+			}
+			
+			List<Alias> aliases = defaults.getAliases();
+			if (aliases != null) {
+				ParticipantsAliasServiceImp aliasService = Mockito.mock(ParticipantsAliasServiceImp.class);
+				for (Alias alias : aliases) {
+					Mockito.when(aliasService.getByAliasName(Mockito.eq(alias.getAlias()), Mockito.eq(alias.getOwnerId()))).thenReturn(Optional.of(alias));
+				}
+				bind(ParticipantsAliasServiceImp.class).toInstance(aliasService);
 			}
 
 		}
