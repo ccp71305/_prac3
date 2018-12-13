@@ -1,5 +1,4 @@
 defaults:
-defaults:
   subscriptions:
     - inttraCompanyId: 909091
       actions:

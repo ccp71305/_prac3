@@ -79,6 +79,7 @@ public class BookingLocatorTest {
 
         BookingDetail detail = Mockito.mock(BookingDetail.class);
         Mockito.when(detail.getBookingId()).thenReturn(TestSupport.genRandomString("BOOKING_"));
+        Mockito.when(detail.getCarrierReferenceNumber()).thenReturn(carrierReferenceNumber);
         
         BookingDetailDao bookingDetailDao = Mockito.mock(BookingDetailDao.class);
         Mockito.when(bookingDetailDao.findByCarrierIdAndCarrierReferenceNumber(
@@ -120,6 +121,7 @@ public class BookingLocatorTest {
 
         BookingDetail detail = Mockito.mock(BookingDetail.class);
         Mockito.when(detail.getBookingId()).thenReturn(TestSupport.genRandomString("BOOKING_"));
+        Mockito.when(detail.getCarrierReferenceNumber()).thenReturn(originalCarrierReferenceNumber);
         
         BookingDetailDao bookingDetailDao = Mockito.mock(BookingDetailDao.class);
         Mockito.when(bookingDetailDao.findByCarrierIdAndCarrierReferenceNumber(
@@ -383,12 +385,14 @@ public class BookingLocatorTest {
         Mockito.when(detail0.getBookerId()).thenReturn(bookerId);
         Mockito.when(detail0.getShipmentId()).thenReturn(shipmentId);
         Mockito.when(detail0.getState()).thenReturn(BookingState.REQUEST);
+        Mockito.when(detail0.getCarrierReferenceNumber()).thenReturn(carrierReferenceNumber);
 
         BookingDetail detail1 = Mockito.mock(BookingDetail.class);
         Mockito.when(detail1.getBookingId()).thenReturn(bookingId1);
         Mockito.when(detail1.getBookerId()).thenReturn(bookerId);
         Mockito.when(detail1.getShipmentId()).thenReturn(shipmentId);
         Mockito.when(detail1.getState()).thenReturn(BookingState.REQUEST);
+        Mockito.when(detail1.getCarrierReferenceNumber()).thenReturn(carrierReferenceNumber);
 
         BookingDetailDao bookingDetailDao = Mockito.mock(BookingDetailDao.class);
         Mockito.when(
