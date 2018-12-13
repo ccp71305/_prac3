@@ -1,0 +1,20 @@
+steps:
+  - action: CONFIRM
+    channel: EDI
+    resource: confirm.txt
+    expectedDisposition: APPLIED
+    expectedState: CONFIRM
+    inttraReferenceNumberDefaulted: false
+  - action: CONFIRM
+    channel: EDI
+    resource: split.txt
+    expectedDisposition: APPLIED
+    expectedState: CONFIRM
+    inttraReferenceNumberDefaulted: false
+  - action: CONFIRM
+    channel: EDI
+    resource: split2.txt
+    expectedDisposition: APPLIED
+    expectedState: CONFIRM
+    inttraReferenceNumberDefaulted: false
+    

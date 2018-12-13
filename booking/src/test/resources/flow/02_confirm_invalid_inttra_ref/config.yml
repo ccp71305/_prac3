@@ -1,0 +1,43 @@
+defaults:
+  subscriptions:
+    - inttraCompanyId: 800541
+      actions:
+        - actionType: EDI
+          refId: 8
+    - inttraCompanyId: 909093
+      actions:
+        - actionType: EMAIL
+          refId: shipper@909093.com
+  networkParticipants:
+    - inttraCompanyId: 800541
+      name1: Hamburg Sud
+    - inttraCompanyId: 909093
+      name1: QATest-Booking-Shipper
+  integrationProfiles:
+    - integrationProfileId: 18
+      name: CABK001mftFTP
+  formats:
+    - id: 18
+      description: IFTMBC_D99B_IN_V1
+  connections:
+    - sourceInttraCompanyId: 909093
+      targetInttraCompanyId: 800541
+      connectionType: CARRIER
+  integrationProfileFormats:
+    - integrationProfileFormatId: 8
+      transformer: JSON_to_IFTMBF
+      integrationProfileId: 18
+
+steps:
+  - action: CONFIRM
+    channel: EDI
+    resource: MSC_RE_Confirm_NonINTTRA.txt
+    expectedDisposition: REJECTED
+    expectedErrors:
+      - 206084
+    inttraReferenceNumberDefaulted: false
+    metaData:
+      workflowId: 5b6463a0-d06a-4834-a6b3-d44252086276
+    expectedEmailOutputs:
+      - to: SHAHIL.RAHMAN@INTTRA.COM
+        textResource: SHAHIL.RAHMAN@INTTRA.COM.txt

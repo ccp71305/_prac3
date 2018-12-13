@@ -351,7 +351,7 @@ public class BookingProcessorTask {
         BookingResult accept(InttraPrincipal t, T u, Channel v, MetaData m);
     }
 
-    private <T extends CodedException> MultivaluedHashMap<String, String> codedToResponse(CodedException coded) {
+    public static <T extends CodedException> MultivaluedHashMap<String, String> codedToResponse(CodedException coded) {
         MultivaluedHashMap<String, String> errors = new MultivaluedHashMap<>(1);
 
         errors.putSingle(coded.getCode(), coded.getMessage());
