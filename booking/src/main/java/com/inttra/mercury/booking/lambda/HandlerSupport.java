@@ -27,7 +27,7 @@ import ch.qos.logback.classic.Level;
 public class HandlerSupport {
 
 	public static final String DYNAMODB_ENVIRONMENT_PROPERTY = "dynamoDbEnvironment";
-	public static final String TOKEN_ENV = "tokenEnvironment";
+	public static final String TOKEN_ENV = "tokenEnv";
 	public static final String TNT_API = "tntAPI";
 
 	/**
