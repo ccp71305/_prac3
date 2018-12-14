@@ -66,7 +66,7 @@ public class BookerValidations {
 
     // 200065 -- carrier reference number must be unique
     public List<ValidationError> carrierReferenceNumberMustBeUnique(
-        BookingRequestContract contract, ValidationContext context) throws Exception {
+        Contract contract, ValidationContext context) throws Exception {
         List<ValidationError> errors = new ArrayList<ValidationError>();
         String carrierBookingNumberReference = contract.calcTransactionReferences().stream()
             .filter(Objects::nonNull).filter(reference -> BRReferenceType.BookingNumber.toString().equals(reference.calcReferenceType()))
