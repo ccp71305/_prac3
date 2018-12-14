@@ -274,7 +274,23 @@ public class OutboundEmailSender {
         templateEmailSender.sendTemplateEmail("InternalErrorTemplate", internalRecipients, vars);
     }
 
-    public void sendAlertEmail(Contract contract, List<String> recipients) {
+    public void sendAlertEmail(MultivaluedHashMap<String, String> errors, MetaData metaData, Format format, IntegrationProfile profile) {
+        if (CollectionUtils.isNullOrEmpty(emailSenderConfig.getInternalEmails())) {
+            return;
+        }
+        List<String> internalRecipients = emailSenderConfig.getInternalEmails();
+        Map<String, Object> vars = new HashMap<>();
+
+        vars.put("subject", errorEmailSubjectGenerator.generateInternalSubject(null));
+
+        metadataVariableConverter.convert(metaData, format, profile, vars);
+
+        vars.put("sourceEmail", emailSenderConfig.getSourceEmail());
+        vars.put("ValidationErrors", errors);
+        vars.put("notification", "N");
+        vars.put("environment", "PROD");
+
+        templateEmailSender.sendTemplateEmail("InternalErrorTemplate", internalRecipients, vars);
     }
 
     String getStackTrace(InternalException exception) {
