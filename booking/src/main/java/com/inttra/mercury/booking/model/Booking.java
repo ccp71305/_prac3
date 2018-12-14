@@ -718,7 +718,7 @@ public class Booking {
 	
 	public Set<String> calcAllCompanyIdsWithAccess() {
 				
-		final Set<BookingState> states = CollectionSupport.set(BookingState.REQUEST, BookingState.PENDING, BookingState.CONFIRM, BookingState.AMEND);
+		final Set<BookingState> states = CollectionSupport.set(BookingState.REQUEST, BookingState.PENDING, BookingState.CONFIRM, BookingState.AMEND, BookingState.DECLINE);
 		Set<String> allCompaniesAccess = details.stream()
 		.map(BookingDetail::getPayload)
 		.filter(x -> states.contains(x.getBookingStateValue()))
