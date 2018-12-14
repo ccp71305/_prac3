@@ -522,17 +522,16 @@ public class OutboundServiceImpl implements OutboundService {
     @Override
     public void processBusinessErrors(Contract inputContract, EnrichedAttributes enrichedAttributes,
                                       MultivaluedHashMap<String, String> errors, MetaData metaData) {
-
+        
+        if (inputContract == null) {
+            processAlertError( errors, metaData);
+            return;
+        }
+        
+        List<String> errorEmailList = new ArrayList<>();
         Event event = eventLogger.logStartRunEvent(metaData, "-error");;
         Map<String, String> tokenAccumalator = new HashMap<>();
         
-        List<String> errorEmailList = new ArrayList<>();
-        if (inputContract == null) {
-            //TODO
-            processAlert();
-            return;
-        }
-
         TransactionParty party = null;
         Format format = getFormat(metaData);
         IntegrationProfile profile = getIntegrationProfileById(metaData);
@@ -623,6 +622,17 @@ public class OutboundServiceImpl implements OutboundService {
         outboundEmailSender.sendInternalErrorEmail(inputContract, exception, metaData, format, profile);
     }
 
+    private void processAlertError(MultivaluedHashMap<String, String> errors, MetaData metaData) {
+
+        Event event = eventLogger.logStartRunEvent(metaData, "-error");;
+        Map<String, String> tokenAccumalator = new HashMap<>();
+
+        Format format = getFormat(metaData);
+        IntegrationProfile profile = getIntegrationProfileById(metaData);
+        publishErrorsToTracking(null, metaData, errors, tokenAccumalator, event);
+        outboundEmailSender.sendAlertEmail( errors, metaData, format, profile);
+    }
+
     @Override
     public BookingDetail getBookingDetail(InttraPrincipal actor, String inttraReferenceNumber, Integer versionNumber) {
         List<BookingDetail> bookingDetailList = bookingDetailDao.findByInttraReferenceNumber(inttraReferenceNumber);
@@ -649,7 +659,7 @@ public class OutboundServiceImpl implements OutboundService {
         return bookingDetail;
     }
     
-    private <U> void publishErrorsToTracking(Contract inputContract, MetaData metaData, U errors,Map<String, String> tokenAccumalator, Event event) {
+    private <U> void publishErrorsToTracking(Contract inputContract, MetaData metaData, U errors, Map<String, String> tokenAccumalator, Event event) {
        if (inputContract != null) {
             tokenAccumalator.put(EventGenerator.TOKEN_INTTRA_REFERENCE_NUMBER, inputContract.getInttraReference());
             tokenAccumalator.put(EventGenerator.TOKEN_SHIPMENT_ID, inputContract.getShipmentId());
@@ -661,10 +671,6 @@ public class OutboundServiceImpl implements OutboundService {
         }
         tokenAccumalator.put(EventGenerator.TOKEN_ERRORS, Json.toJsonString(errors));
         eventLogger.logCloseRunEvent(event, metaData, false, tokenAccumalator);
-    }
-
-    public void processAlert() {
-
     }
     
 
