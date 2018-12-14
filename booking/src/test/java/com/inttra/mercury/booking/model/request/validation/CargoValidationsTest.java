@@ -252,18 +252,6 @@ public class CargoValidationsTest {
 	}
 	
 	@Test
-	public void testShippingNameNull() {
-    	ValidationContext context = Mockito.mock(ValidationContext.class);
-    	DangerousGoods dangerous0 = new DangerousGoods();
-    	dangerous0.setCode("1");
-    	dangerous0.setUndgNumber("2345");
-    	//dangerous0.setShippingName(TestSupport.genRandomString("X", 512));
-    	List<ValidationError> errors0 = ValidationSupport.mustBeJsr303Valid(dangerous0, context);
-    	Assert.assertEquals(errors0.size(), 1);
-    	Assert.assertEquals(errors0.get(0).getCode(), DangerousGoods.ERROR_215147);
-	}
-	
-	@Test
 	public void testShippingNameOutOfRange() {
     	ValidationContext context = Mockito.mock(ValidationContext.class);
     	DangerousGoods dangerous0 = new DangerousGoods();
