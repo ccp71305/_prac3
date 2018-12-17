@@ -9,6 +9,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
@@ -54,8 +55,8 @@ public class InboundReportTest {
         String actualValue = Deencapsulation.invoke(
                 InboundReport.class,
                 "createReport",
-                new Class<?>[] { String.class, CanonicalSchedule.class },
-                PROCESS_DATE, canonicalSchedule);
+                new Class<?>[] { String.class, CanonicalSchedule.class, List.class },
+                PROCESS_DATE, canonicalSchedule, canonicalSchedule.getErrors());
 
         assertTrue(expectedValue.equalsIgnoreCase(actualValue));
     }

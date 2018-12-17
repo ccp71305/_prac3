@@ -118,6 +118,7 @@ public abstract class InboundToCanonicalMapper {
         if (schedules == null || schedules.isEmpty()) {
             throw new IllegalArgumentException(SCHEDULES_NOT_FOUND);
         }
+        log.info("Found {} inbound schedules", schedules.size());
         return schedules;
     }
 

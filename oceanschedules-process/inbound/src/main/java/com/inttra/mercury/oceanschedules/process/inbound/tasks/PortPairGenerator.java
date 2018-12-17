@@ -59,25 +59,28 @@ public class PortPairGenerator {
         int schedulesPerFileLimit = oceanSchedulesInboundProcessorConfiguration.getPortPairSchedulesPerFileLimit();
         Map<String, List<PortPairSchedule>> portPairsByScac = new HashMap<>();
         canonicalSchedules
-                .parallelStream()
                 .forEach( canonicalSchedule -> {
                     String scacCode = canonicalSchedule.getScacCode();
                     String key = scacCode + "_" + canonicalSchedule.getConveyanceReferenceNumber();
                     List<PortPairSchedule> portPairs = portPairsByScac.getOrDefault(scacCode, new ArrayList<>());
                     try {
+                        int currentPortPairCount = portPairs.size();
                         if (CanonicalActionType.CANCELLATION.getAttribute().equalsIgnoreCase(canonicalSchedule.getActionType())) {
                             portPairs.add(createCancelledPortPair(canonicalSchedule));
                         } else {
                             List<PortPairSchedule> portPairList = createPortPairs(canonicalSchedule, processDate, portPairScheduleValidator);
                             portPairs.addAll(portPairList);
                         }
+                        int newPortPairCount = portPairs.size();
+                        log.info("Created {} port pairs from Conveyance Reference Number {}", (newPortPairCount - currentPortPairCount), key);
+                        if (portPairs.size() >= schedulesPerFileLimit) {
+                            writeToS3(portPairs, scacCode, processDate, bucketName, destinationPrefix);
+                            portPairs.clear();
+                        }
                     } catch (Exception e) {
                         log.error("Could not create port pairs for schedule {}", key, e);
                     }
-                    if (portPairs.size() >= schedulesPerFileLimit) {
-                        writeToS3(portPairs, scacCode, processDate, bucketName, destinationPrefix);
-                        portPairs.clear();
-                    }
+                    portPairsByScac.put(scacCode, portPairs);
                 });
         portPairsByScac
                 .entrySet()
@@ -97,9 +100,9 @@ public class PortPairGenerator {
                              String bucketName,
                              String destinationPrefix) {
         try {
-            log.info(String.format("Writing %d port pairs to S3", portPairs.size()));
             String content = OBJECT_MAPPER.writeValueAsString(portPairs);
             String destinationFileName = destinationPrefix + "/" + scacCode + "/" + processDate + "/" + UUID.randomUUID() + ".json";
+            log.info(String.format("Writing %d port pairs to S3 file {}", portPairs.size()), destinationFileName);
             s3WorkspaceService.putObject(bucketName, destinationFileName, content);
         } catch (JsonProcessingException jsonProcessingException) {
             log.error(String.format("JSON Processing Exception for scac: %s", scacCode));
