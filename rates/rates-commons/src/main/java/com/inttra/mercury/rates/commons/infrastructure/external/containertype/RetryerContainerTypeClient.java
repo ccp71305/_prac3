@@ -16,11 +16,13 @@ public class RetryerContainerTypeClient implements ContainerTypeClient {
     private static final String RETRYER_MESSAGE = "Cannot get containerType";
 
     private final ContainerTypeClient containerTypeClient;
-    private final Retryer<ContainerType> retryer = RetryerFactory.httpRetryer(RETRYER_MESSAGE);
+    private final Retryer<ContainerType> retryer;
 
     @Inject
-    public RetryerContainerTypeClient(ContainerTypeClient containerTypeClient) {
+    public RetryerContainerTypeClient(ContainerTypeClient containerTypeClient, RetryerFactory retryerFactory) {
         this.containerTypeClient = containerTypeClient;
+        retryer = retryerFactory.httpRetryer(RETRYER_MESSAGE,
+                throwable -> throwable instanceof ContainerTypeNotFoundException);
     }
 
     @Override

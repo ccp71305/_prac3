@@ -485,8 +485,8 @@ public class OptionalValidationsTest {
 
 		ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
 		Mockito.when(referenceDataService.getContainersByTypeCategory(
-				Mockito.eq(ContainerType.TYPE_CATEGORY_REEFER), 
-				Mockito.eq(ContainerType.TYPE_CATEGORY_HYBRID)))
+				Mockito.eq(CollectionSupport.set(ContainerType.TYPE_CATEGORY_REEFER, 
+				ContainerType.TYPE_CATEGORY_HYBRID))))
 				.thenReturn(CollectionSupport.list(
 						ContainerType.builder().typeCode(reeferTypeCode).typeCategory(ContainerType.TYPE_CATEGORY_REEFER).build(),
 						ContainerType.builder().typeCode(hybridTypeCode).typeCategory(ContainerType.TYPE_CATEGORY_HYBRID).build()));
@@ -518,6 +518,50 @@ public class OptionalValidationsTest {
 		Assert.assertNotNull(errors);
 		Assert.assertTrue(errors.isEmpty());
 	}
+
+	@Test
+	public void testConsistentTemperatureSettingsRequiredOneNonActive() {
+
+		String reeferTypeCode = TestSupport.genRandomString("REEFER_");
+		String hybridTypeCode = TestSupport.genRandomString("HYBRID_");
+		String notControlledTypeCode = TestSupport.genRandomString("NOT_CONTROLLED_");
+
+		ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
+		Mockito.when(referenceDataService.getContainersByTypeCategory(
+				Mockito.eq(CollectionSupport.set(ContainerType.TYPE_CATEGORY_REEFER,
+				ContainerType.TYPE_CATEGORY_HYBRID))))
+				.thenReturn(CollectionSupport.list(
+						ContainerType.builder().typeCode(reeferTypeCode).typeCategory(ContainerType.TYPE_CATEGORY_REEFER).build(),
+						ContainerType.builder().typeCode(hybridTypeCode).typeCategory(ContainerType.TYPE_CATEGORY_HYBRID).build()));
+
+		Equipment equipment0 = new Equipment();
+		equipment0.setEquipmentSizeCode(EquipmentSizeCode.builder().sizeCodeValue(reeferTypeCode).build());
+		equipment0.setTemperature(new Temperature(TemperatureType.CEL, "34.0"));
+
+		Equipment equipment1 = new Equipment();
+		equipment1.setNonActiveReefer(true);
+		equipment1.setEquipmentSizeCode(EquipmentSizeCode.builder().sizeCodeValue(hybridTypeCode).build());
+		equipment1.setTemperature(new Temperature(TemperatureType.CEL, "999.0"));
+
+		Equipment equipment2 = new Equipment();
+		equipment2.setEquipmentSizeCode(EquipmentSizeCode.builder().sizeCodeValue(reeferTypeCode).build());
+		equipment2.setTemperature(new Temperature(TemperatureType.CEL, "34.0"));
+
+		BookingRequestContract contract = new BookingRequestContract();
+		contract.setBookingState(BookingState.REQUEST);
+
+		contract.setEquipments(CollectionSupport.list(equipment0, equipment1, equipment2));
+
+		ValidationContext context = Mockito.mock(ValidationContext.class);
+		Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
+
+		OptionalValidations optional = new OptionalValidations(referenceDataService);
+
+		List<ValidationError<BookingRequestContract>> errors = optional.consistentTemperatureSettingsRequired(contract, context);
+
+		Assert.assertNotNull(errors);
+		Assert.assertTrue(errors.isEmpty());
+	}
 	
 	@Test
 	public void testConsistentTemperatureSettingsRequiredInvalid() {
@@ -527,8 +571,8 @@ public class OptionalValidationsTest {
 
 		ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
 		Mockito.when(referenceDataService.getContainersByTypeCategory(
-				Mockito.eq(ContainerType.TYPE_CATEGORY_REEFER), 
-				Mockito.eq(ContainerType.TYPE_CATEGORY_HYBRID)))
+				Mockito.eq(CollectionSupport.set(ContainerType.TYPE_CATEGORY_REEFER, 
+				ContainerType.TYPE_CATEGORY_HYBRID))))
 				.thenReturn(CollectionSupport.list(
 						ContainerType.builder().typeCode(reeferTypeCode).typeCategory(ContainerType.TYPE_CATEGORY_REEFER).build(),
 						ContainerType.builder().typeCode(hybridTypeCode).typeCategory(ContainerType.TYPE_CATEGORY_HYBRID).build()));
@@ -566,8 +610,8 @@ public class OptionalValidationsTest {
 
 		ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
 		Mockito.when(referenceDataService.getContainersByTypeCategory(
-				Mockito.eq(ContainerType.TYPE_CATEGORY_REEFER), 
-				Mockito.eq(ContainerType.TYPE_CATEGORY_HYBRID)))
+				Mockito.eq(CollectionSupport.set(ContainerType.TYPE_CATEGORY_REEFER, 
+				ContainerType.TYPE_CATEGORY_HYBRID))))
 				.thenReturn(CollectionSupport.list(
 						ContainerType.builder().typeCode(reeferTypeCode).typeCategory(ContainerType.TYPE_CATEGORY_REEFER).build(),
 						ContainerType.builder().typeCode(hybridTypeCode).typeCategory(ContainerType.TYPE_CATEGORY_HYBRID).build()));
@@ -604,8 +648,8 @@ public class OptionalValidationsTest {
 
 		ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
 		Mockito.when(referenceDataService.getContainersByTypeCategory(
-				Mockito.eq(ContainerType.TYPE_CATEGORY_REEFER), 
-				Mockito.eq(ContainerType.TYPE_CATEGORY_HYBRID)))
+				Mockito.eq(CollectionSupport.set(ContainerType.TYPE_CATEGORY_REEFER, 
+				ContainerType.TYPE_CATEGORY_HYBRID))))
 				.thenReturn(CollectionSupport.list(
 						ContainerType.builder().typeCode(reeferTypeCode).typeCategory(ContainerType.TYPE_CATEGORY_REEFER).build(),
 						ContainerType.builder().typeCode(hybridTypeCode).typeCategory(ContainerType.TYPE_CATEGORY_HYBRID).build()));
@@ -732,6 +776,26 @@ public class OptionalValidationsTest {
 		Assert.assertEquals(errors.get(2).getCode(), OptionalValidations.ERROR_201227);
 		Assert.assertTrue(errors.get(2).getMessage().endsWith("cargo item number 4."));
 
+	}
+	
+	@Test
+	public void testLocalizedResources() {
+		List<Locale> locales = CollectionSupport.list(
+				new Locale("es"), new Locale("fr"), new Locale("ja"), new Locale("pt", "br"),
+				new Locale("tr"), new Locale("zh", "cn"), new Locale("zh", "tw"));
+		List<String> messageKeys = CollectionSupport.list(
+				OptionalValidations.ERROR_200617, OptionalValidations.ERROR_201202, OptionalValidations.ERROR_201227,
+				OptionalValidations.ERROR_201228, OptionalValidations.ERROR_201229, OptionalValidations.ERROR_201232,
+				OptionalValidations.ERROR_201233, OptionalValidations.ERROR_201236, OptionalValidations.ERROR_201999);
+		for (String messageKey : messageKeys) {
+			String defaultMessage = OptionalValidations.messages.getString(messageKey);
+			for (Locale locale : locales) {
+				String message = OptionalValidations.messages.getString(messageKey, locale);
+				Assert.assertNotNull(message);
+				// test that it isn't picking up an english bundle for the supported languages
+				Assert.assertNotEquals(message, defaultMessage, String.format("%s in %s", messageKey, locale));
+			}
+		}
 	}
 
 }

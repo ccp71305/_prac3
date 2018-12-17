@@ -11,7 +11,7 @@
 {{~#if undgNumber }}
    UN Number:  {{ undgNumber }}
 {{~/if~}}
-{{~#xif 'or' imoCode1 imoCode2}}
+{{~#xif 'or' code imoCode1 imoCode2}}
    IMO Code:  {{joinMultiString ', ' code imoCode1 imoCode2}}
 {{~/xif~}}
 {{~#if netNetWeight.weightValue }}

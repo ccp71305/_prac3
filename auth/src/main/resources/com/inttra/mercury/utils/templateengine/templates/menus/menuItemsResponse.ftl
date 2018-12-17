@@ -43,7 +43,7 @@
             itemLabel: ${langBundle['header.label.templates']}
             itemLinkUrl: ${environmentConfig.bookingPortalURL}/templates
           - itemName: oldTemplates
-            itemLabel: ${langBundle['header.label.templates']} (Archived)
+            itemLabel: ${langBundle['header.label.templates.archived']}
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/bkact/bkWorkspaceMenuClick?selectedPaneFromMenu=templates&hashParams=/workspace/{ts}
         </#if>
           - itemName: bookings
@@ -66,7 +66,7 @@
             itemLabel: ${langBundle['header.label.templates']}
             itemLinkUrl: ${environmentConfig.bookingPortalURL}/templates
           - itemName: oldTemplates
-            itemLabel: ${langBundle['header.label.templates']} (Archived)
+            itemLabel: ${langBundle['header.label.templates.archived']}
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/bkact/bkWorkspaceMenuClick?selectedPaneFromMenu=templates&hashParams=/workspace/{ts}
     </#if>
           - itemName: bookings

@@ -15,10 +15,6 @@ import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.request.validation.LocationValidations;
-import lombok.Builder;
-
-import javax.inject.Inject;
-import javax.inject.Singleton;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
@@ -31,6 +27,9 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.stream.Collectors;
+import javax.inject.Inject;
+import javax.inject.Singleton;
+import lombok.Builder;
 
 @Singleton
 @Builder
@@ -138,6 +137,7 @@ public class ValidationPlanFactory {
         rules.add(partyValidations::checkParties);
         rules.add(partyValidations::checkForContactMaxOccurance);
 		rules.add(carrierValidations::matchCarrierOnRecord);
+		rules.add(bookerValidations::rejectIfNonInttra);
         return new ValidationPlan(rules);
     }
 
@@ -167,10 +167,14 @@ public class ValidationPlanFactory {
 
         if (bookingRequestContract.getBookingStateValue() == BookingState.REQUEST) {
             rules.add(bookerValidations::carrierReferenceNumberMustBeUnique);
+			rules.add(requestAmendEquipmentValidations::checkEquipmentCount);
+			rules.add(requestAmendCargoValidations::checkCargoCount);
+            rules.add(carrierValidations::doesCarrierAllowSMBN);
             addCarrierRules(rules, context);
         } else if (bookingRequestContract.getBookingStateValue() == BookingState.AMEND) {
             rules.add(bookerValidations::carrierReferenceNumberMustMatch);
             rules.add(carrierValidations::matchCarrierOnRecord);
+            rules.add(bookerValidations::rejectIfNonInttra);
             addCarrierRules(rules, context);
         }
 
@@ -195,8 +199,12 @@ public class ValidationPlanFactory {
         if(BookingState.CONFIRM.equals(confirmPendingMessage.getBookingState())) {
             rules.add(confirmPendingReferenceValidations::carrierBookingNumberMustExist);
         }
+        if(confirmPendingMessage.isSplit()) {
+            rules.add(bookerValidations::carrierReferenceNumberMustBeUnique);
+        }
         rules.add(confirmPendingLegValidations::checkTransportLeg);
         rules.add(confirmPendingHeaderValidations::checkForMessageDate);
+        rules.add(confirmPendingHeaderValidations::mustExistCreationDate);
         rules.add(confirmPendingHeaderValidations::checkForSIDocumentDate);
         rules.add(confirmPendingHeaderValidations::checkForVGMCutOffDate);
         rules.add(confirmPendingEquipmentValidations::checkForContainerNetWeight);
@@ -220,6 +228,7 @@ public class ValidationPlanFactory {
 		rules.add(ValidationSupport::mustBeJsr303Valid);
         rules.add(declineCommentValidations::carrierCommentsMustExist);
         rules.add(declineHeaderValidations::checkForMessageDate);
+        rules.add(declineHeaderValidations::mustExistCreationDate);
         rules.add(bookerValidations::checkForBookerParty);
         rules.add(partyValidations::checkForContactMaxOccurance);
 		return new ValidationPlan(rules);

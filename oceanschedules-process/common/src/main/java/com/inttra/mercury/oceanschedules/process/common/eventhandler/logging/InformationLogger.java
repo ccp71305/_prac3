@@ -3,16 +3,21 @@ package com.inttra.mercury.oceanschedules.process.common.eventhandler.logging;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
+
 
 import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -30,6 +35,7 @@ public class InformationLogger {
     private static final String TAG_DELIMETER = ":";
     private final S3WorkspaceService s3WorkspaceService;
     private final List<String> messages = new ArrayList<>();
+    private final DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS");
 
     private static final String localTempFolder = "/tmp";
     private File reportFile;
@@ -67,7 +73,7 @@ public class InformationLogger {
         }
 
         String key = createFilename(folder);
-        String content = ObjectMapperUtil.toJsonString(messages);
+        String content = String.join("\n", messages);
         s3WorkspaceService.putObject(bucket, key, content);
         if (clearList) {
             clearList();
@@ -99,14 +105,17 @@ public class InformationLogger {
     }
 
     public void addInfoLog(String message) {
+        addMessage(ZonedDateTime.now(ZoneId.of("UTC")).format(dateTimeFormatter) + " " + INFO_TAG + TAG_DELIMETER + " " + message);
         log.info(message);
     }
 
     public void addWarnLog(String message) {
+        addMessage(ZonedDateTime.now(ZoneId.of("UTC")).format(dateTimeFormatter) + " " + WARN_TAG + TAG_DELIMETER + " " + message);
         log.warn(message);
     }
 
     public void addErrorLog(String message) {
+        addMessage(ZonedDateTime.now(ZoneId.of("UTC")).format(dateTimeFormatter) + " " + ERROR_TAG + TAG_DELIMETER + " " + message);
         log.error(message);
     }
 

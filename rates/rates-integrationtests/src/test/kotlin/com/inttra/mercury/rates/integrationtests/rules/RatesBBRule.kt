@@ -16,10 +16,11 @@ import org.junit.runners.model.Statement
 class RatesBBRule: TestRule {
     private val log = org.slf4j.LoggerFactory.getLogger(RatesBBRule::class.java)
     val configuration = RatesRuleConfiguration.createDefault()
+    val wireMockRule = WireMockRuleFactory().create(configuration.wireMockPort)
 
     private val ruleChain = RuleChain
             .outerRule(RestAssuredRule(configuration.apiApp.url()))
-            .around(WireMockRuleFactory().create(configuration.wireMockPort))
+            .around(wireMockRule)
             .around(EmbeddedDynamoDBRule(configuration.dynamoPort))
             .around(EmbeddedSQSRule(configuration.sqs))
             .around(EmbeddedS3Rule(configuration.s3))

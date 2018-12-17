@@ -1,21 +1,17 @@
 package com.inttra.mercury.booking.validation;
 
 import com.google.common.base.Strings;
+import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.BookingState;
-import com.inttra.mercury.booking.model.ConditionTarget;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.stream.Collectors;
-
-import javax.inject.Inject;
-
-import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.request.types.BRReferenceType;
 import com.inttra.mercury.booking.service.BookingLocator;
 import com.inttra.mercury.booking.util.MessageSupport;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import javax.inject.Inject;
 import org.apache.commons.lang3.StringUtils;
 
 public class BookerValidations {
@@ -23,6 +19,7 @@ public class BookerValidations {
 	static final String ERROR_200069 = "200069";
 	static final String ERROR_200065 = "200065";
 	static final String ERROR_206809 = "206809";
+	static final String ERROR_000200 = "000200";
 	
     private static final MessageSupport messages = new MessageSupport("BookerValidations");
 
@@ -56,16 +53,29 @@ public class BookerValidations {
         
         return errors;
     }
+    
+    public List<ValidationError> rejectIfNonInttra(
+            Contract contract, ValidationContext context) {
+    	List<ValidationError> errors = new ArrayList<ValidationError>();
+    	Booking booking = context.getBooking();
+    	if (booking != null && booking.isNonInttraBooking()) {
+    		errors.add(ValidationError.builder(messages, ERROR_000200).build());
+    	}
+    	return errors;
+    }
 
     // 200065 -- carrier reference number must be unique
     public List<ValidationError> carrierReferenceNumberMustBeUnique(
-        BookingRequestContract contract, ValidationContext context) throws Exception {
+        Contract contract, ValidationContext context) throws Exception {
         List<ValidationError> errors = new ArrayList<ValidationError>();
-        if (StringUtils.isNotEmpty(contract.getCarrierReferenceNumber())) {
+        String carrierBookingNumberReference = contract.calcTransactionReferences().stream()
+            .filter(Objects::nonNull).filter(reference -> BRReferenceType.BookingNumber.toString().equals(reference.calcReferenceType()))
+            .map(reference -> reference.getReferenceValue()).findFirst().orElse("");
+        if (!Strings.isNullOrEmpty(carrierBookingNumberReference)) {
             List<Booking> bookings = bookingLocator.findActiveBookingsByCarrierIdAndCarrierReferenceNumber(context.getCarrier().getPartyId(),
-                contract.getCarrierReferenceNumber());
+                carrierBookingNumberReference);
             if (bookings != null && !bookings.isEmpty()) {
-                errors.add(ValidationError.builder(messages, ERROR_200065).build());
+                errors.add(ValidationError.builder(messages, ERROR_200065).identifierValue(carrierBookingNumberReference).name(context.getCarrier().getPartyName()).build());
             }
         }
         return errors;

@@ -53,9 +53,10 @@ public class UnresolvedRateToCanonicalRateMapper {
         Result<List<CanonicalCharge>> charges = chargesFrom(unresolvedRate.getCharges(), key.getInclusiveSurcharges());
         Result<CanonicalLocation> origin = locationFrom(key.getReceipt());
         Result<CanonicalLocation> destination = locationFrom(key.getDelivery());
+        Result<String> tradeCodeName = tradeCodeNameFrom(key.getTradeCode());
 
         Result<Void> combinedResult = Result.combineToVoid(effectiveFrom, effectiveUntil, moveType, containerCode,
-                rateOwner, origin, destination, charges);
+                rateOwner, origin, destination, charges, tradeCodeName);
         if (combinedResult.isFailure()) {
             return Result.failure(combinedResult.getErrors());
         } else {
@@ -73,6 +74,7 @@ public class UnresolvedRateToCanonicalRateMapper {
                             .origin(origin.get())
                             .destination(destination.get())
                             .reeferDryUseIndicator(key.isNonOperatingReefer())
+                            .tradeLane(tradeCodeName.get())
                             .build()
             );
         }
@@ -112,6 +114,17 @@ public class UnresolvedRateToCanonicalRateMapper {
             return Result.failure("Date cannot be blank");
         }
         return Result.success(LocalDate.parse(date, DATE_TIME_FORMATTER));
+    }
+
+    private Result<String> tradeCodeNameFrom(String tradeCode) {
+        if (StringUtils.isBlank(tradeCode)) {
+            return Result.failure("Cannot resolve trade code from file name");
+        }
+
+        String tradeCodeName = aliasService.getTradeCodeName(tradeCode)
+                .orElse(tradeCode);
+
+        return Result.success(tradeCodeName);
     }
 
     private Result<CanonicalLocation> locationFrom(String unloCodeAlias) {

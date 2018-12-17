@@ -10,7 +10,6 @@ import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
@@ -18,10 +17,11 @@ import com.inttra.mercury.booking.networkservices.geography.model.Country;
 import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifier;
 import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifierType;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
-import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.networkservices.participant.model.Address;
 import com.inttra.mercury.booking.networkservices.subscription.ConditionEvaluator;
 import com.inttra.mercury.booking.networkservices.subscription.model.Action;
+import com.inttra.mercury.booking.networkservices.subscription.model.BookingSource;
 import com.inttra.mercury.booking.networkservices.subscription.model.Condition;
 import com.inttra.mercury.booking.networkservices.subscription.model.ConditionOperator;
 import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
@@ -43,10 +43,10 @@ import org.apache.commons.lang3.StringUtils;
 public class SubscriptionConditionEvaluator {
 
     private GeographyService geographyService;
-    private NetworkParticipantServiceImpl networkParticipantService;
+    private NetworkParticipantService networkParticipantService;
 
     @Inject
-    public SubscriptionConditionEvaluator(GeographyService geographyService, NetworkParticipantServiceImpl networkParticipantService) {
+    public SubscriptionConditionEvaluator(GeographyService geographyService, NetworkParticipantService networkParticipantService) {
         this.geographyService = geographyService;
         this.networkParticipantService = networkParticipantService;
     }
@@ -153,6 +153,9 @@ public class SubscriptionConditionEvaluator {
 
         // DGS Booking
         valuesMap.put(ConditionEvaluator.CONDITION_IS_DGS_BOOKING, String.valueOf(booking.hasDangerousGoods()));
+
+        // Booking Source.
+        valuesMap.put(ConditionEvaluator.CONDITION_BOOKING_SOURCE, booking.isNonInttraBooking() ? BookingSource.NON_INTTRA.toString() : BookingSource.INTTRA.toString());
 
         return valuesMap;
 

@@ -1,6 +1,11 @@
 package com.inttra.mercury.booking.util;
 
+import com.inttra.mercury.booking.config.BookingConfig;
+
 import java.time.Instant;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
 
 import javax.inject.Inject;
@@ -17,9 +22,9 @@ import javax.inject.Singleton;
  *
  * Explanation:
  *  11111111xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx - 9 bits shifted 44 , taken 9/53 - max 9 bits from ECS Task ID
-    111111111001000100110010000101110010100010xxxxxxxxxx - 36 bits shifted 9, taken 45/53 - 36 bits from epoch time since Jan 1 2018
-    1111111110010001001100100001011100101000101010101010 - 8 bits shifted 0,  taken 53/53  - Counter value between 1 and 255
-    convert to long from binary, 2^53 = 16 decimal digits.
+111111111001000100110010000101110010100010xxxxxxxxxx - 36 bits shifted 9, taken 45/53 - 36 bits from epoch time since Jan 1 2018
+1111111110010001001100100001011100101000101010101010 - 8 bits shifted 0,  taken 53/53  - Counter value between 1 and 255
+convert to long from binary, 2^53 = 16 decimal digits.
  */
 
 @Singleton
@@ -28,17 +33,19 @@ public class IdGenerator {
     public static final long EPOCH_SEED = 1514768400000L;// Epoch(seconds)value of Jan 1 2018
     private AtomicLong counter = new AtomicLong(0);
     private TaskIdGenerator taskIdGenerator;
+    private Map<String, List<String>> smallInttraRefConfig;
 
     @Inject
-    public IdGenerator(TaskIdGenerator taskIdGenerator) {
+    public IdGenerator(TaskIdGenerator taskIdGenerator, BookingConfig config) {
         this.taskIdGenerator = taskIdGenerator;
+        smallInttraRefConfig = config == null ? null :config.getInttraRefConfig();
     }
-    
-    public String getUniqueId() {
-        return getUniqueId(Instant.now().toEpochMilli());
+
+    public String getUniqueId(String inttraCompanyId) {
+        return getUniqueId(Instant.now().toEpochMilli(), inttraCompanyId);
     }
-    
-    String getUniqueId(long currentTimestamp) {
+
+    String getUniqueId(long currentTimestamp, String inttraCompanyId) {
         long c = counter.updateAndGet(x -> {
             if (x > COUNTER_UPPERBOUND) {
                 return 0L;
@@ -46,18 +53,23 @@ public class IdGenerator {
                 return x + 1;
             }
         });
-        long bits = taskIdGenerator.getRandomId() << 44 |(currentTimestamp - EPOCH_SEED) << 9 |c;
+        long bits;
+        if (inttraCompanyId != null && smallInttraRefConfig.size() > 0 && smallInttraRefConfig.get("carrierCompanyIds").contains(inttraCompanyId)) {
+            bits = taskIdGenerator.getRandomId() << 35 |(currentTimestamp - EPOCH_SEED);
+        } else {
+            bits = taskIdGenerator.getRandomId() << 44 | (currentTimestamp - EPOCH_SEED) << 9 | c;
+        }
         return String.valueOf(bits);
     }
-    
+
     /**
      * Recover the timestamp value (expressed in 1/1/1970 epoch milliseconds) used to create a unique id.
      */
     public static final long extractTimestamp(String uniqueId) {
-    	long bits = Long.parseLong(uniqueId);
-    	long mask = (long)Math.pow(2, 44) - 1;
-    	long result = (bits & mask) >>> 9;
-        return result + EPOCH_SEED;	
+        long bits = Long.parseLong(uniqueId);
+        long mask = (long)Math.pow(2, 44) - 1;
+        long result = (bits & mask) >>> 9;
+        return result + EPOCH_SEED;
     }
-    
+
 }

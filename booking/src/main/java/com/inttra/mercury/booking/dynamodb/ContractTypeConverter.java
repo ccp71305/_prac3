@@ -4,8 +4,10 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverter;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.MapperFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.module.SimpleModule;
 import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
 import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
+import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Contract;
 
 public class ContractTypeConverter implements DynamoDBTypeConverter<String, Contract> {
@@ -14,6 +16,9 @@ public class ContractTypeConverter implements DynamoDBTypeConverter<String, Cont
 	static {
 		om.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 		om.configure(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY, true);
+		SimpleModule module = new SimpleModule();
+		module.addDeserializer(BookingState.class, new BookingStateConverter());
+		om.registerModule(module);
 	}
 
     @Override

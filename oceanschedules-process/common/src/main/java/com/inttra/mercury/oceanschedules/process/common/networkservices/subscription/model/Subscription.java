@@ -28,6 +28,7 @@ public class Subscription implements Serializable {
     private List<Condition> conditions;
     private List<Action> actions;
     private Map<String, String> preferences;
+    private Boolean activeFlag;
 
     public List<Action> getEDIActions() {
         return actions.stream()

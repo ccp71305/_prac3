@@ -43,17 +43,24 @@ public class HandlebarsTemplateEmailSender implements TemplateEmailSender {
                                              String toName,
                                              Map<String, Object> vars) {
 
-        HandlebarsEmailTemplate handlebarsEmailTemplate = emailTemplatesLoader.getTemplate(templateName);
+        return simpleEmailSender.sendEmail(generateEmail(templateName, toEmail, toName, vars));
+    }
+    
+    public EmailContent generateEmail(String templateName,
+            String toEmail,
+            String toName,
+            Map<String, Object> vars) {
 
-        return simpleEmailSender.sendEmail(
-            new EmailContent(
+    	HandlebarsEmailTemplate handlebarsEmailTemplate = emailTemplatesLoader.getTemplate(templateName);
+    	
+    	return new EmailContent(
                 new String[]{toEmail},
                 evaluateTemplate(handlebarsEmailTemplate.getSource(), vars).orElse(null),
                 evaluateTemplate(handlebarsEmailTemplate.getSubject(), vars).orElse(null),
                 evaluateTemplate(handlebarsEmailTemplate.getContentHtml(), vars).orElse(null),
                 evaluateTemplate(handlebarsEmailTemplate.getContentText(), vars).orElse(null)
-            )
-        );
+            );
+    	
     }
 
     @Override
@@ -92,7 +99,7 @@ public class HandlebarsTemplateEmailSender implements TemplateEmailSender {
         }
     }
 
-    private List<String> filterInvalidAddress(List<String> toEmails) {
+    public List<String> filterInvalidAddress(List<String> toEmails) {
         return toEmails.stream()
             .filter(e -> {
                  try {

@@ -11,6 +11,9 @@ import com.inttra.mercury.email.module.EmailSenderConfig;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
+import java.util.List;
+import java.util.Map;
+
 @Data
 @EqualsAndHashCode(callSuper = false)
 public class BookingConfig extends ApplicationConfiguration {
@@ -41,5 +44,8 @@ public class BookingConfig extends ApplicationConfiguration {
 	
 	@NotNull
 	private CustomizationConfig customizationConfig;
+
+	@NotNull
+	private Map<String, List<String>> inttraRefConfig;
 
 }

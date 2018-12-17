@@ -1,14 +1,5 @@
 package com.inttra.mercury.booking.lambda;
 
-import java.util.List;
-import java.util.Map;
-import java.util.function.Function;
-
-import org.apache.commons.lang3.StringUtils;
-
-import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.amazonaws.services.dynamodbv2.model.AttributeValue;
 import com.amazonaws.services.dynamodbv2.model.OperationType;
 import com.amazonaws.services.lambda.runtime.events.DynamodbEvent;
@@ -18,14 +9,16 @@ import com.amazonaws.services.lambda.runtime.events.SQSEvent;
 import com.amazonaws.services.lambda.runtime.events.SQSEvent.SQSMessage;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
-import com.inttra.mercury.booking.dynamodb.DynamoSupport;
 import com.inttra.mercury.booking.elasticsearch.ElasticsearchSupport;
 import com.inttra.mercury.booking.elasticsearch.IndexedBooking;
 import com.inttra.mercury.booking.elasticsearch.Indexer;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
-import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
 import com.inttra.mercury.module.JestModule;
+
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
 
 import io.searchbox.client.JestClient;
 
@@ -70,7 +63,7 @@ public class IndexerHandler {
 		String region = HandlerSupport.getenv(AWS_DEFAULT_REGION_PROPERTY, x -> x);
 		int connTimeoutMillis = HandlerSupport.getenv(CONN_TIMEOUT_MILLIS_PROPERTY, Integer::parseInt, 5000);
 		int readTimeoutMillis = HandlerSupport.getenv(READ_TIMEOUT_MILLIS_PROPERTY, Integer::parseInt, 10000);
-		return JestModule.newAwsSigningClient(endpointUrl, region, ElasticsearchSupport.AWS_SERVICE_NAME, connTimeoutMillis, readTimeoutMillis);
+		return JestModule.newAwsSigningClient(endpointUrl, region, ElasticsearchSupport.AWS_SERVICE_NAME, connTimeoutMillis, readTimeoutMillis, null); // no retryHandler as this code has its own mechanism
 	}
 	
 	public boolean handle(SQSEvent sqsEvent) {

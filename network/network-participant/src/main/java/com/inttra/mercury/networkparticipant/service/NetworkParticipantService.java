@@ -34,12 +34,8 @@ public class NetworkParticipantService {
     }
 
     public Optional<NetworkParticipant> findNetworkParticipant(final int inttraCompanyId) {
-        final Identifier<NetworkParticipantIdentifierType> identifier = new Identifier<>();
-        identifier.setType(NetworkParticipantIdentifierType.inttraCompanyId);
-        identifier.setValue(String.valueOf(inttraCompanyId));
 
-        final List<NetworkParticipant> results = networkParticipantDao.getNetworkParticipant(null,null,null, null,
-                Collections.singletonList(identifier), null, null, true);
+        final List<NetworkParticipant> results = networkParticipantDao.getNetworkParticipant(inttraCompanyId,null,null,null,null, null, null, null, true);
         if (CollectionUtils.isNullOrEmpty(results)) {
             return Optional.empty();
         }
@@ -88,21 +84,6 @@ public class NetworkParticipantService {
                                                              String inttraCompanyId, String carrierId, String scacCode,
                                                              String networkFunctionCode, Integer globalParentId,
                                                              boolean includeInactive) {
-        List<Identifier<NetworkParticipantIdentifierType>> identifiers = new ArrayList<>();
-
-        if (!Strings.isNullOrEmpty(carrierId)) {
-            Identifier<NetworkParticipantIdentifierType> identifier2 = new Identifier<>();
-            identifier2.setType(NetworkParticipantIdentifierType.carrierId);
-            identifier2.setValue(carrierId);
-            identifiers.add(identifier2);
-        }
-
-        if (!Strings.isNullOrEmpty(scacCode)) {
-            Identifier<NetworkParticipantIdentifierType> identifier3 = new Identifier<>();
-            identifier3.setType(NetworkParticipantIdentifierType.scacCode);
-            identifier3.setValue(scacCode);
-            identifiers.add(identifier3);
-        }
 
         List<NetworkFunction> networkFunctions = new ArrayList<>();
 
@@ -133,7 +114,7 @@ public class NetworkParticipantService {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
-        return networkParticipantDao.getNetworkParticipant(inttraCompany, globalId, name, status, identifiers,
+        return networkParticipantDao.getNetworkParticipant(inttraCompany, carrierId, scacCode, globalId, name, status,
                 networkFunctions, globalParentId, includeInactive);
     }
 

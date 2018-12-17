@@ -17,7 +17,7 @@ import com.inttra.mercury.booking.networkservices.geography.model.Country;
 import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifier;
 import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifierType;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
-import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.networkservices.participant.model.Address;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.rapidreservation.model.Range;
@@ -46,11 +46,11 @@ public class RapidReservationService {
 
     private RapidReservationDao rapidReservationDao;
     private GeographyService geographyService;
-    private NetworkParticipantServiceImpl networkParticipantService;
+    private NetworkParticipantService networkParticipantService;
 
 
     @Inject
-    public RapidReservationService(RapidReservationDao rapidReservationDao, GeographyService geographyService, NetworkParticipantServiceImpl networkParticipantService) {
+    public RapidReservationService(RapidReservationDao rapidReservationDao, GeographyService geographyService, NetworkParticipantService networkParticipantService) {
         this.rapidReservationDao = rapidReservationDao;
         this.geographyService = geographyService;
         this.networkParticipantService = networkParticipantService;

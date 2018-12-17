@@ -1,0 +1,30 @@
+{
+  "records": [
+    {
+      "eventVersion": "1.0",
+      "eventSubscriptionArn": "arn:aws:sns:EXAMPLE",
+      "eventSource": "aws:sns",
+      "sns": {
+        "signatureVersion": "1",
+        "signature": "EXAMPLE",
+        "signingCertUrl": "EXAMPLE",
+        "messageId": "95df01b4-ee98-5cb9-9903-4c221d41eb5e",
+        "message": "{\"notificationType\":\"Bounce\",\"bounce\":{\"bounceType\":\"Permanent\",\"bounceSubType\":\"General\",\"bouncedRecipients\":[{\"emailAddress\":\"Katherine.Fugelseth@inttra.com\"}],\"timestamp\":\"2018-05-21T10:02:24.000Z\",\"feedbackId\":\"01000163822669e7-dd9e406e-e2cc-4a95-9728-e9f29dee52d4-000000\"},\"mail\":{\"timestamp\":\"2018-05-21T10:02:25.771Z\",\"source\":\"notification@inttrabi.inttra.com\",\"sourceArn\":\"arn:aws:ses:us-east-1:081020446316:identity/notification@inttrabi.inttra.com\",\"sourceIp\":\"34.194.55.77\",\"sendingAccountId\":\"081020446316\",\"messageId\":\"0100016382265b23-7812c70f-62f2-4a33-9923-032b9b84687a-000000\",\"destination\":[\"Katherine.Fugelseth@inttra.com\"]}}",
+        "messageAttributes": {
+          "test": {
+            "type": "String",
+            "value": "TestString"
+          },
+          "testBinary": {
+            "type": "Binary",
+            "value": "TestBinary"
+          }
+        },
+        "type": "Notification",
+        "unsubscribeUrl": "EXAMPLE",
+        "topicArn": "arn:aws:sns:EXAMPLE",
+        "subject": "TestInvoke"
+      }
+    }
+  ]
+}

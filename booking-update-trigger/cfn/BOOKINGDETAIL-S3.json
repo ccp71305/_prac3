@@ -154,6 +154,12 @@
 			},
 			"dynamoDbEnvironment":{
 			    "Fn::Sub":"${DynamoDbEnvironment}"
+			},
+			"tntAPI":{
+				"Fn::Sub":"${tntAPI}"
+			},
+			"tokenEnv":{
+				"Fn::Sub":"${tokenEnv}"
 			}
 		    }
 		},

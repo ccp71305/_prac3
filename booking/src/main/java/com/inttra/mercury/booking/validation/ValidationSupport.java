@@ -26,12 +26,12 @@ public class ValidationSupport {
         return s != null && !"".equals(s.trim());
     }
 
-    public static final List<ValidationError> mustBeJsr303Valid(
-        @Valid Contract contract, ValidationContext context) {
+    public static final <T> List<ValidationError> mustBeJsr303Valid(
+        @Valid T contract, ValidationContext context) {
         Validator validator = jsr303ValidatorFactory.getValidator();
-        Set<ConstraintViolation<Contract>> cvs = validator.validate(contract);
+        Set<ConstraintViolation<T>> cvs = validator.validate(contract);
         List<ValidationError> errors = new ArrayList<ValidationError>();
-        for (ConstraintViolation<Contract> cv : cvs) {
+        for (ConstraintViolation<T> cv : cvs) {
             errors.add(ValidationError.builder(messages, cv).build());
         }
         // return JSR validations in a predictable order, sorting by code then

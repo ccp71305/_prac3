@@ -16,11 +16,13 @@ public class RetryerGeographyClient implements GeographyClient {
     private static final String RETRYER_MESSAGE = "Cannot get geography";
 
     private final GeographyClient geographyClient;
-    private final Retryer<Geography> retryer = RetryerFactory.httpRetryer(RETRYER_MESSAGE);
+    private final Retryer<Geography> retryer;
 
     @Inject
-    public RetryerGeographyClient(GeographyClient geographyClient) {
+    public RetryerGeographyClient(GeographyClient geographyClient, RetryerFactory retryerFactory) {
         this.geographyClient = geographyClient;
+        retryer = retryerFactory.httpRetryer(RETRYER_MESSAGE,
+                throwable -> throwable instanceof GeographyNotFoundException);
     }
 
     @Override

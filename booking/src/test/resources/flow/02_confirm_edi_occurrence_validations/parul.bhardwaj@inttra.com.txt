@@ -1,0 +1,194 @@
+INTTRA is sending you this message because you requested it or because a party to the shipment asked INTTRA to notify you about this shipment. Please see the end of this message for how to unsubscribe.
+
+Greetings,
+
+Thank you for using INTTRA's Booking 2.0 product.
+
+The following error(s) occurred when processing a Booking 2.0 transaction received by INTTRA on {{ now }}.
+
+--------------------------------------------------
+ERROR MESSAGES:  (LOG ID: 2f632a30-ebc6-433d-be98-2636a0bff78f)
+--------------------------------------------------
+
+    Error 215245: FTX: Only one occurrence of one of 'SAD', Stow Above Deck, or 'SBD', Stow Below Deck, may be provided per EQD Loop 1, Size/Type Code 22G0.
+
+    Error 215247: FTX: Only one occurrence of  'FGE', Food Grade Equipment, may be provided for EQD Loop 1, Size/Type Code 22G0.
+
+    Error 215246: FTX: Only one occurrence of 'CLN', Equipment to be Cleaned, may be provided for EQD Loop 2, Size/Type Code 22B0.
+
+    Error 215086: FTX: Only one occurrence of Sub-Qualifier 'UCN', Unique Consignment Number may be provided for Cargo Item Number 1, Package Level Outer GID Segment.
+
+    Error 215243: FTX: Only one occurrence of Sub-Qualifier 'UCN', Unique Consignment Number may be provided for EQD Loop 1, Size/Type Code 22G0.
+
+    Error 215242: FTX: Only one occurrence of Sub-Qualifier 'CCN', Cargo Control Number may be provided for EQD Loop 1, Size/Type Code 22G0.
+
+    Error 215083: FTX: Only two occurrences of Qualifier 'CUS', Customs Declaration Information - UCN, CCN,  may be provided for Cargo Item Number 1, Package Level Outer GID Segment.
+
+    Error 215082: FTX: Only one occurrence of Qualifier 'AAA', Commodity Description,  may be provided for Cargo Item Number 1, Package Level Outer GID Segment.
+
+    Error 215082: FTX: Only one occurrence of Qualifier 'AAA', Commodity Description,  may be provided for Cargo Item Number 2, Package Level Outer GID Segment.
+
+    Error 215085: FTX: Only one occurrence of Sub-Qualifier 'CCN', Cargo Control Number may be provided for Cargo Item Number 1, Package Level Outer GID Segment.
+
+    Error 224037: FTX: Only one occurrence of Sub-Qualifier 'RLD', Split Reason - Container Rolled,   may be provided per transaction at the header level.
+
+    Error 215178: MEA:  Only one occurrence of Measurement Type 'AAL',  Net Weight, may be provided for EQD Loop 1, with Size / Type Code 22G0.
+
+    Error 215178: MEA:  Only one occurrence of Measurement Type 'AAL',  Net Weight, may be provided for EQD Loop 2, with Size / Type Code 22B0.
+
+    Error 215016: GDS: Only one occurrence of Non-standard Cargo Indicator 5, Out of Gauge Flag, is allowed per transaction.
+
+    Error 215010: FTX: Only one occurrence of Sub-Qualifier 'CCN', Cargo Control Number may be provided per transaction at the header level.
+
+    Error 215251: FTX: Only one occurrence of 'SWP', Equipment to be Swept, may be provided for EQD Loop 1, Size/Type Code 22G0.
+
+    Error 215011: FTX: Only one occurrence of Sub-Qualifier 'UCN', Unique Consignment Number may be provided per transaction at the header level.
+
+    Error 224028: FTX: Only four occurrences of Qualifier 'CHG',  Reason for Split Activity, are allowed per transaction.
+
+    Error 224105: FTX: Only two occurrences of Qualifier 'ADE', Customs Commodity Classification may be provided for Cargo Item Number 1, Package Level Outer GID Segment.
+
+    Error 224027: FTX: Only one occurrence of Qualifier 'AES', Carrier Change Summary, is allowed per transaction.
+
+    Error 215250: FTX: Only one occurrence of 'HTE', Heavy Weight Tested Equipment, may be provided for EQD Loop 1, Size/Type Code 22G0.
+
+    Error 224026: FTX: Only five occurrences of Qualifier 'ACD',  Reason for Pending Status, are allowed per transaction.
+
+    Error 224108: FTX: Only one occurrence of Sub-Qualifier 'SB', Schedule B Number may be provided for Cargo Item Number 1, Package Level Outer GID Segment.
+
+    Error 215092: MEA:  Only one occurrence of Measurement Type 'G', Gross Weight may be provided for the Cargo Item Number 1, Package Level Outer GID Segment. 
+
+    Error 224107: FTX: Only one occurrence of Sub-Qualifier 'HC', Harmonized Commodity Classification Number may be provided for Cargo Item Number 1, Package Level Outer GID Segment.
+
+    Error 215091: MEA:  Only one occurrence of Measurement Type 'AAW', Gross Volume may be provided for the Cargo Item Number 1, Package Level Outer GID Segment. 
+
+    Error 224031: FTX: Only one occurrence of Sub-Qualifier 'EAV', Pending Reason - Equipment Availability,  may be provided per transaction at the header level.
+
+    Error 224030: FTX: Only one occurrence of Sub-Qualifier 'CHG', Pending Reason - Charge Verification, may be provided per transaction at the header level.
+
+    Error 224036: FTX: Only one occurrence of Sub-Qualifier 'PCR', Split Reason - Per Container Release, may be provided per transaction at the header level.
+
+    Error 224033: FTX: Only one occurrence of Sub-Qualifier 'SAV', Pending Reason - Slot Availability, may be provided per transaction at the header level.
+
+    Error 215007: FTX: Only two occurrences of Qualifier 'CCI', Customs Clearance / AMS Filing Indicator, are allowed per transaction.
+
+    Error 215249: FTX: Only one occurrence of 'GOH', Garment On Hanger Support, may be provided for EQD Loop 1, Size/Type Code 22G0.
+
+    Error 215248: FTX: Only one occurrence of 'FMG', Equipment to be Fumigated, may be provided for EQD Loop 1, Size/Type Code 22G0.
+
+    Error 215008: FTX: Only two occurrences of Qualifier 'CUS', Customs Declaration Information - UCN, CCN,  are allowed per transaction.
+
+    Error 224020: FTX: Only one occurrence of Qualifier 'AAA', Carrier Commodity Summary, is allowed per transaction.
+
+    Error 224025: FTX: Only one occurrence of Qualifier 'ABV', Carrier Terms and Conditions, is allowed per transaction.
+
+    Error 224024: FTX: Only one occurrence of Qualifier 'ABD', Carrier Split Specifics Summary, is allowed per transaction.
+
+    Error 224023: FTX: Only three occurrences of Qualifier 'AAI', Carrier Comment, is allowed per transaction.
+
+    Error 224022: FTX: Only one occurrence of Qualifier 'AAF', Carrier Vessel Rate of Exchange Summary, is allowed per transaction.
+
+    Error 215018: GDS: Only one occurrence of Non-standard Cargo Indicator 14, Controlled Environment Cargo Flag, is allowed per transaction.
+
+    Error 215216: FTX: Only two occurrences of Qualifier 'CUS', Customs Declaration Information - CCN, UCN, may be provided for EQD Loop 1, with Size / Type Code 22G0.
+
+    Error 215017: GDS: Only one occurrence of Non-standard Cargo Indicator 11, Hazardous Cargo Flag, is allowed per transaction.
+
+    Error 215218: FTX: Only six occurrences of Qualifier 'SSR', Special Service Request, may be provided for EQD Loop 1, with Size / Type Code 22G0.
+
+    Error 215019: GDS: Only one occurrence of Non-standard Cargo Indicator 15, Environmental Pollutant Cargo Flag, is allowed per transaction.
+
+    Error 215217: FTX: Only one occurrence of Qualifier 'HAN', Handling Instructions, may be provided for EQD Loop 1, with Size / Type Code 22G0.
+
+    Error 215236: FTX: Only one occurrence of one of 'VTC', Vent Closed Setting,  or 'VTO', Vent Open Setting,  may be provided per EQD Loop 1, Size/Type Code 22G0.
+
+    Error 215111: DTM: Only one occurrence of Date Type 182, Issue Date, may be provided with the Export License Number for the Cargo Item Number 1, Package Level Outer GID Segement
+
+    Error 215110: DTM: Only one occurrence of Date Type 36, Expiry Date, may be provided with the Export License Number for the Cargo Item Number 1, Package Level Outer GID Segement
+
+    Error 224127: FTX: Only two occurrences of Qualifier 'AGK', Equipment Comments, Information Only, may be provided for EQD Loop 1, with Size / Type Code 22G0.
+
+    Error 224127: FTX: Only two occurrences of Qualifier 'AGK', Equipment Comments, Information Only, may be provided for EQD Loop 2, with Size / Type Code 22B0.
+
+    Error 224129: FTX: Only one occurrence of Sub-Qualifier 'SUB', Equipment Substituted Indicator, may be provided for EQD Loop 1, Size/Type Code 22G0.
+
+    Error 224129: FTX: Only one occurrence of Sub-Qualifier 'SUB', Equipment Substituted Indicator, may be provided for EQD Loop 2, Size/Type Code 22B0.
+
+    Error 215190: MEA:  Only one occurrence of Measurement Type 'AAX',  Net Volume, may be provided for EQD Loop 1, with Size / Type Code 22G0.
+
+    Error 215348: FTX: Only one occurrence of Sub-Qualifier 'NVO', NVOCC SCAC Code, is allowed per transaction.
+
+    Error 215349: FTX: Only one occurrence of Sub-Qualifier 'AMS', Customer to handle AMS Filing Flag, is allowed per transaction.
+
+--------------------------------------------------
+TRANSACTION SUMMARY:
+--------------------------------------------------
+
+    Status:  Confirmed
+
+    Format:  IFTMBC_D99B_IN_V1
+
+    Carrier Booking Number: B2021748014310402
+    Bill of Lading Numbers: BOL3, BOL2
+    Shipper's Reference Numbers: Reference numberReferencenumberAN35, Reference numberReferencenumberAN35, Shippers identifying number
+    Freight Forwarders Reference Numbers: Freight forwarders reference numbe
+
+    INTTRA Reference Number:  {{ inttraReferenceNumber }}
+    EDI Details:
+        EDI Message Creation Date:  2018-05-22 07:05
+        Sender EDI ID:  CABK001
+        Sender Company Name:  CABK001mftFTP
+        Interchange Control Number:  00000000000001
+        Document Control Number:  00000000000001
+        FTP ID:  CA987
+        Actual File Name:  301_IFTMBC/20181019/carriers/CA987/EDIOccurencesCheck-909091.txt
+
+    MESSAGE CONTACT(S)
+        Name: Carrier Contact NameNAN35
+        Email Address:  parul.bhardwaj@inttra.com, appianway@inttra.com
+        Phone Number:  123 456 7890 123 456 7890 123 456 7890 123 456 7d, 123 456 7890 123 456 7890 123 456 7890 123 456 7d, 123 456 7890 123 456 7890 123 456 7890 123 456 7d
+        Fax Number:  123 456 7890 123 456 7890 123 456 7890 123 456 7d, 123 456 7890 123 456 7890 123 456 7890 123 456 7d, 123 456 7890 123 456 7890 123 456 7890 123 456 7dsa890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7San6 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 12345 123 456 7890 123 456 7890 123 456 7890 123 456 7dsa890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7San6 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 12345 123 456 7890 123 456 7890 123 456 7890 123 456 23 456 7890 123 456
+
+--------------------------------------------------
+PARTIES:
+--------------------------------------------------
+
+    BOOKER
+        Company (INTTRA):  819749
+        Company Name: BOK1
+
+    CARRIER
+        Company (INTTRA):  909091
+
+--------------------------------------------------
+INTTRA, INC. TERMS AND CONDITIONS
+--------------------------------------------------
+
+This booking response/confirmation, or other booking related message, is expressly  subject to the following terms and conditions:
+
+   1. The carrier reserves the right to substitute the named and/or performing
+vessel(s) with another vessel or vessels, at any time.
+   2. Booking response/confirmation is subject to space and equipment availability.
+   3. All schedules, and all dates/times for arrival, berthing, departure, cut off and transit are estimated only, are provided without guarantee, and are subject to change without prior notice.
+   4. Bookings, booking response/confirmations, and shipment/carriage are each subject to the carrier's terms, conditions and exceptions applicable to bookings and to the terms, conditions and exceptions of the carrier's contract of carriage. These terms, conditions and exceptions are available upon request from the carrier or its representative, and may be accessible on the carrier's website.
+   5. For bookings involving cargo destined for or carried/transshipped via the USA:
+Booking confirmations are given subject to customer providing the correct cargo description in accordance with US Customs requirements as described in the United States Customs Service Regulations, 19 CFR Parts 4, 113 and 178 of October 31, 2002.
+   6. This booking response/confirmation, any other transport messages, and all related services are subject to the INTTRA Legal Terms and Conditions which are accessible on the INTTRA website at www.inttra.com/legal.
+
+If you are not currently registered with INTTRA, please click on the URL below to learn more about our products and solutions:
+http://www.inttra.com
+
+Thank you for using INTTRA.
+
+Kind regards,
+
+INTTRA Support Center
+
+For further assistance, please go to:
+https://www.inttra.com/services/customer-service/
+
+To be unsubscribed from these business transactional emails please forward this email to service@inttra.com with Subject: Unsubscribe Me.
+
+INTTRA Inc., 1 Upper Pond Rd., Morris Corporate Center 2, Building D, Parsippany, NJ 07054 USA
+Legal Terms & Conditions at https://www.inttra.com/legal
+Privacy Policy at https://www.inttra.com/privacy

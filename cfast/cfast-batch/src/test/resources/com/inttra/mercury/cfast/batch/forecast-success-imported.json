@@ -1,0 +1,527 @@
+[
+  {
+    "uniqueId": "10",
+    "globalParticipantId": 119,
+    "yearAndWeek": 201746,
+    "quantity": 2,
+    "teuQuantity": 2.0,
+    "details": {
+      "customerKey": "customerKey2",
+      "customerName": "ABC",
+      "customerAlias": "MY_CUSTOMER_2",
+      "portOfLoad": {
+        "locationId": 304030,
+        "unlocCode": "USNYC",
+        "countryId": 2075,
+        "locationName": "New York",
+        "subdivisionName": "New York",
+        "countryName": "UNITED STATES"
+      },
+      "portOfDischarge": {
+        "locationId": 221930,
+        "unlocCode": "CNNGB",
+        "countryId": 1890,
+        "locationName": "Ningbo Lishe International Apt",
+        "subdivisionName": "Zhejiang",
+        "countryName": "CHINA"
+      },
+      "containerType": "22U0",
+      "containerTypeTeuSize": 0.0,
+      "comments": "again some comments…",
+      "allocationPreferences": [
+        {
+          "rateType": "NAC",
+          "carrierParticipantId": 124,
+          "contractId": "119|123456789111111|17444|17810",
+          "contractNumber": "123456789111111",
+          "serviceId": 4,
+          "serviceName": "AAX ANL"
+        },
+        {
+          "rateType": "FAK",
+          "carrierParticipantId": 120,
+          "carrierName": "MAERSK LINE",
+          "serviceId": 242,
+          "serviceName": "Amazonia Caribbean Express - Southbound"
+        },
+        {
+          "rateType": "FAK"
+        }
+      ]
+    },
+    "audit": {
+      "createdBy": "dev test",
+      "createdDateUtc": "2017-09-01T10:15:30",
+      "lastModifiedBy": "dev test",
+      "lastModifiedDateUtc": "2017-09-01T10:15:30"
+    },
+    "version": 1
+  },
+  {
+    "uniqueId": "11",
+    "globalParticipantId": 119,
+    "yearAndWeek": 201747,
+    "quantity": 1,
+    "teuQuantity": 1.0,
+    "details": {
+      "customerKey": "customerKey2",
+      "customerName": "ABC",
+      "customerAlias": "MY_CUSTOMER_2",
+      "portOfLoad": {
+        "locationId": 304030,
+        "unlocCode": "USNYC",
+        "countryId": 2075,
+        "locationName": "New York",
+        "subdivisionName": "New York",
+        "countryName": "UNITED STATES"
+      },
+      "portOfDischarge": {
+        "locationId": 221930,
+        "unlocCode": "CNNGB",
+        "countryId": 1890,
+        "locationName": "Ningbo Lishe International Apt",
+        "subdivisionName": "Zhejiang",
+        "countryName": "CHINA"
+      },
+      "containerType": "22U0",
+      "containerTypeTeuSize": 0.0,
+      "comments": "again some comments…",
+      "allocationPreferences": [
+        {
+          "rateType": "NAC",
+          "carrierParticipantId": 124,
+          "contractId": "119|123456789111111|17444|17810",
+          "contractNumber": "123456789111111",
+          "serviceId": 4,
+          "serviceName": "AAX ANL"
+        },
+        {
+          "rateType": "FAK",
+          "carrierParticipantId": 120,
+          "carrierName": "MAERSK LINE",
+          "serviceId": 242,
+          "serviceName": "Amazonia Caribbean Express - Southbound"
+        },
+        {
+          "rateType": "FAK"
+        }
+      ]
+    },
+    "audit": {
+      "createdBy": "dev test",
+      "createdDateUtc": "2017-09-01T10:15:30",
+      "lastModifiedBy": "dev test",
+      "lastModifiedDateUtc": "2017-09-01T10:15:30"
+    },
+    "version": 1
+  },
+  {
+    "uniqueId": "2",
+    "globalParticipantId": 119,
+    "yearAndWeek": 201743,
+    "quantity": 1,
+    "teuQuantity": 2.0,
+    "details": {
+      "customerKey": "customerKey1",
+      "customerName": "ABC",
+      "customerAlias": "MY_CUSTOMER_1",
+      "portOfLoad": {
+        "locationId": 304030,
+        "unlocCode": "USNYC",
+        "countryId": 2075,
+        "locationName": "New York",
+        "subdivisionName": "New York",
+        "countryName": "UNITED STATES"
+      },
+      "portOfDischarge": {
+        "locationId": 221930,
+        "unlocCode": "CNNGB",
+        "countryId": 1890,
+        "locationName": "Ningbo Lishe International Apt",
+        "subdivisionName": "Zhejiang",
+        "countryName": "CHINA"
+      },
+      "containerType": "42R1",
+      "containerTypeTeuSize": 0.0,
+      "comments": "some comments…",
+      "allocationPreferences": [
+        {
+          "rateType": "FAK",
+          "carrierParticipantId": 120,
+          "carrierName": "MAERSK LINE",
+          "serviceId": 242,
+          "serviceName": "Amazonia Caribbean Express - Southbound"
+        }
+      ]
+    },
+    "audit": {
+      "createdBy": "dev test",
+      "createdDateUtc": "2017-09-01T10:15:30",
+      "lastModifiedBy": "dev test",
+      "lastModifiedDateUtc": "2017-09-01T10:15:30"
+    },
+    "version": 1
+  },
+  {
+    "uniqueId": "3",
+    "globalParticipantId": 119,
+    "yearAndWeek": 201744,
+    "quantity": 2,
+    "teuQuantity": 4.0,
+    "details": {
+      "customerKey": "customerKey1",
+      "customerName": "ABC",
+      "customerAlias": "MY_CUSTOMER_1",
+      "portOfLoad": {
+        "locationId": 304030,
+        "unlocCode": "USNYC",
+        "countryId": 2075,
+        "locationName": "New York",
+        "subdivisionName": "New York",
+        "countryName": "UNITED STATES"
+      },
+      "portOfDischarge": {
+        "locationId": 221930,
+        "unlocCode": "CNNGB",
+        "countryId": 1890,
+        "locationName": "Ningbo Lishe International Apt",
+        "subdivisionName": "Zhejiang",
+        "countryName": "CHINA"
+      },
+      "containerType": "42R1",
+      "containerTypeTeuSize": 0.0,
+      "comments": "some comments…",
+      "allocationPreferences": [
+        {
+          "rateType": "FAK",
+          "carrierParticipantId": 120,
+          "carrierName": "MAERSK LINE",
+          "serviceId": 242,
+          "serviceName": "Amazonia Caribbean Express - Southbound"
+        }
+      ]
+    },
+    "audit": {
+      "createdBy": "dev test",
+      "createdDateUtc": "2017-09-01T10:15:30",
+      "lastModifiedBy": "dev test",
+      "lastModifiedDateUtc": "2017-09-01T10:15:30"
+    },
+    "version": 1
+  },
+  {
+    "uniqueId": "4",
+    "globalParticipantId": 119,
+    "yearAndWeek": 201745,
+    "quantity": 3,
+    "teuQuantity": 6.0,
+    "details": {
+      "customerKey": "customerKey1",
+      "customerName": "ABC",
+      "customerAlias": "MY_CUSTOMER_1",
+      "portOfLoad": {
+        "locationId": 304030,
+        "unlocCode": "USNYC",
+        "countryId": 2075,
+        "locationName": "New York",
+        "subdivisionName": "New York",
+        "countryName": "UNITED STATES"
+      },
+      "portOfDischarge": {
+        "locationId": 221930,
+        "unlocCode": "CNNGB",
+        "countryId": 1890,
+        "locationName": "Ningbo Lishe International Apt",
+        "subdivisionName": "Zhejiang",
+        "countryName": "CHINA"
+      },
+      "containerType": "42R1",
+      "containerTypeTeuSize": 0.0,
+      "comments": "some comments…",
+      "allocationPreferences": [
+        {
+          "rateType": "FAK",
+          "carrierParticipantId": 120,
+          "carrierName": "MAERSK LINE",
+          "serviceId": 242,
+          "serviceName": "Amazonia Caribbean Express - Southbound"
+        }
+      ]
+    },
+    "audit": {
+      "createdBy": "dev test",
+      "createdDateUtc": "2017-09-01T10:15:30",
+      "lastModifiedBy": "dev test",
+      "lastModifiedDateUtc": "2017-09-01T10:15:30"
+    },
+    "version": 1
+  },
+  {
+    "uniqueId": "5",
+    "globalParticipantId": 119,
+    "yearAndWeek": 201746,
+    "quantity": 4,
+    "teuQuantity": 8.0,
+    "details": {
+      "customerKey": "customerKey1",
+      "customerName": "ABC",
+      "customerAlias": "MY_CUSTOMER_1",
+      "portOfLoad": {
+        "locationId": 304030,
+        "unlocCode": "USNYC",
+        "countryId": 2075,
+        "locationName": "New York",
+        "subdivisionName": "New York",
+        "countryName": "UNITED STATES"
+      },
+      "portOfDischarge": {
+        "locationId": 221930,
+        "unlocCode": "CNNGB",
+        "countryId": 1890,
+        "locationName": "Ningbo Lishe International Apt",
+        "subdivisionName": "Zhejiang",
+        "countryName": "CHINA"
+      },
+      "containerType": "42R1",
+      "containerTypeTeuSize": 0.0,
+      "comments": "some comments…",
+      "allocationPreferences": [
+        {
+          "rateType": "FAK",
+          "carrierParticipantId": 120,
+          "carrierName": "MAERSK LINE",
+          "serviceId": 242,
+          "serviceName": "Amazonia Caribbean Express - Southbound"
+        }
+      ]
+    },
+    "audit": {
+      "createdBy": "dev test",
+      "createdDateUtc": "2017-09-01T10:15:30",
+      "lastModifiedBy": "dev test",
+      "lastModifiedDateUtc": "2017-09-01T10:15:30"
+    },
+    "version": 1
+  },
+  {
+    "uniqueId": "6",
+    "globalParticipantId": 119,
+    "yearAndWeek": 201747,
+    "quantity": 5,
+    "teuQuantity": 10.0,
+    "details": {
+      "customerKey": "customerKey1",
+      "customerName": "ABC",
+      "customerAlias": "MY_CUSTOMER_1",
+      "portOfLoad": {
+        "locationId": 304030,
+        "unlocCode": "USNYC",
+        "countryId": 2075,
+        "locationName": "New York",
+        "subdivisionName": "New York",
+        "countryName": "UNITED STATES"
+      },
+      "portOfDischarge": {
+        "locationId": 221930,
+        "unlocCode": "CNNGB",
+        "countryId": 1890,
+        "locationName": "Ningbo Lishe International Apt",
+        "subdivisionName": "Zhejiang",
+        "countryName": "CHINA"
+      },
+      "containerType": "42R1",
+      "containerTypeTeuSize": 0.0,
+      "comments": "some comments…",
+      "allocationPreferences": [
+        {
+          "rateType": "FAK",
+          "carrierParticipantId": 120,
+          "carrierName": "MAERSK LINE",
+          "serviceId": 242,
+          "serviceName": "Amazonia Caribbean Express - Southbound"
+        }
+      ]
+    },
+    "audit": {
+      "createdBy": "dev test",
+      "createdDateUtc": "2017-09-01T10:15:30",
+      "lastModifiedBy": "dev test",
+      "lastModifiedDateUtc": "2017-09-01T10:15:30"
+    },
+    "version": 1
+  },
+  {
+    "uniqueId": "7",
+    "globalParticipantId": 119,
+    "yearAndWeek": 201743,
+    "quantity": 5,
+    "teuQuantity": 5.0,
+    "details": {
+      "customerKey": "customerKey2",
+      "customerName": "ABC",
+      "customerAlias": "MY_CUSTOMER_2",
+      "portOfLoad": {
+        "locationId": 304030,
+        "unlocCode": "USNYC",
+        "countryId": 2075,
+        "locationName": "New York",
+        "subdivisionName": "New York",
+        "countryName": "UNITED STATES"
+      },
+      "portOfDischarge": {
+        "locationId": 221930,
+        "unlocCode": "CNNGB",
+        "countryId": 1890,
+        "locationName": "Ningbo Lishe International Apt",
+        "subdivisionName": "Zhejiang",
+        "countryName": "CHINA"
+      },
+      "containerType": "22U0",
+      "containerTypeTeuSize": 0.0,
+      "comments": "again some comments…",
+      "allocationPreferences": [
+        {
+          "rateType": "NAC",
+          "carrierParticipantId": 124,
+          "contractId": "119|123456789111111|17444|17810",
+          "contractNumber": "123456789111111",
+          "serviceId": 4,
+          "serviceName": "AAX ANL"
+        },
+        {
+          "rateType": "FAK",
+          "carrierParticipantId": 120,
+          "carrierName": "MAERSK LINE",
+          "serviceId": 242,
+          "serviceName": "Amazonia Caribbean Express - Southbound"
+        },
+        {
+          "rateType": "FAK"
+        }
+      ]
+    },
+    "audit": {
+      "createdBy": "dev test",
+      "createdDateUtc": "2017-09-01T10:15:30",
+      "lastModifiedBy": "dev test",
+      "lastModifiedDateUtc": "2017-09-01T10:15:30"
+    },
+    "version": 1
+  },
+  {
+    "uniqueId": "8",
+    "globalParticipantId": 119,
+    "yearAndWeek": 201744,
+    "quantity": 4,
+    "teuQuantity": 4.0,
+    "details": {
+      "customerKey": "customerKey2",
+      "customerName": "ABC",
+      "customerAlias": "MY_CUSTOMER_2",
+      "portOfLoad": {
+        "locationId": 304030,
+        "unlocCode": "USNYC",
+        "countryId": 2075,
+        "locationName": "New York",
+        "subdivisionName": "New York",
+        "countryName": "UNITED STATES"
+      },
+      "portOfDischarge": {
+        "locationId": 221930,
+        "unlocCode": "CNNGB",
+        "countryId": 1890,
+        "locationName": "Ningbo Lishe International Apt",
+        "subdivisionName": "Zhejiang",
+        "countryName": "CHINA"
+      },
+      "containerType": "22U0",
+      "containerTypeTeuSize": 0.0,
+      "comments": "again some comments…",
+      "allocationPreferences": [
+        {
+          "rateType": "NAC",
+          "carrierParticipantId": 124,
+          "contractId": "119|123456789111111|17444|17810",
+          "contractNumber": "123456789111111",
+          "serviceId": 4,
+          "serviceName": "AAX ANL"
+        },
+        {
+          "rateType": "FAK",
+          "carrierParticipantId": 120,
+          "carrierName": "MAERSK LINE",
+          "serviceId": 242,
+          "serviceName": "Amazonia Caribbean Express - Southbound"
+        },
+        {
+          "rateType": "FAK"
+        }
+      ]
+    },
+    "audit": {
+      "createdBy": "dev test",
+      "createdDateUtc": "2017-09-01T10:15:30",
+      "lastModifiedBy": "dev test",
+      "lastModifiedDateUtc": "2017-09-01T10:15:30"
+    },
+    "version": 1
+  },
+  {
+    "uniqueId": "9",
+    "globalParticipantId": 119,
+    "yearAndWeek": 201745,
+    "quantity": 3,
+    "teuQuantity": 3.0,
+    "details": {
+      "customerKey": "customerKey2",
+      "customerName": "ABC",
+      "customerAlias": "MY_CUSTOMER_2",
+      "portOfLoad": {
+        "locationId": 304030,
+        "unlocCode": "USNYC",
+        "countryId": 2075,
+        "locationName": "New York",
+        "subdivisionName": "New York",
+        "countryName": "UNITED STATES"
+      },
+      "portOfDischarge": {
+        "locationId": 221930,
+        "unlocCode": "CNNGB",
+        "countryId": 1890,
+        "locationName": "Ningbo Lishe International Apt",
+        "subdivisionName": "Zhejiang",
+        "countryName": "CHINA"
+      },
+      "containerType": "22U0",
+      "containerTypeTeuSize": 0.0,
+      "comments": "again some comments…",
+      "allocationPreferences": [
+        {
+          "rateType": "NAC",
+          "carrierParticipantId": 124,
+          "contractId": "119|123456789111111|17444|17810",
+          "contractNumber": "123456789111111",
+          "serviceId": 4,
+          "serviceName": "AAX ANL"
+        },
+        {
+          "rateType": "FAK",
+          "carrierParticipantId": 120,
+          "carrierName": "MAERSK LINE",
+          "serviceId": 242,
+          "serviceName": "Amazonia Caribbean Express - Southbound"
+        },
+        {
+          "rateType": "FAK"
+        }
+      ]
+    },
+    "audit": {
+      "createdBy": "dev test",
+      "createdDateUtc": "2017-09-01T10:15:30",
+      "lastModifiedBy": "dev test",
+      "lastModifiedDateUtc": "2017-09-01T10:15:30"
+    },
+    "version": 1
+  }
+]

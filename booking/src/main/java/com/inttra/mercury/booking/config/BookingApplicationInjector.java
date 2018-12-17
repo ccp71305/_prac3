@@ -13,9 +13,6 @@ import com.google.inject.AbstractModule;
 import com.google.inject.Provides;
 import com.google.inject.Singleton;
 import com.google.inject.name.Names;
-import com.inttra.mercury.booking.common.event.DummyEventPublisher;
-import com.inttra.mercury.booking.common.event.EventPublisher;
-import com.inttra.mercury.booking.common.event.SNSEventPublisher;
 import com.inttra.mercury.booking.common.listener.Listener;
 import com.inttra.mercury.booking.common.listener.SQSListener;
 import com.inttra.mercury.booking.common.messaging.SQSClient;
@@ -23,24 +20,19 @@ import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.dynamodb.DynamoSupport;
 import com.inttra.mercury.booking.inbound.BookingProcessorTask;
 import com.inttra.mercury.booking.lambda.S3ArchiveHandler;
+import com.inttra.mercury.booking.networkservices.alias.ParticipantsAliasServiceCacheImpl;
+import com.inttra.mercury.booking.networkservices.alias.ParticipantsAliasService;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.geography.GeographyServiceCacheImpl;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceCacheImpl;
+import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
+import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataServiceCacheImpl;
 import com.inttra.mercury.booking.outbound.custom.CustomizationConfig;
-import com.inttra.mercury.booking.outbound.services.DummyOutboundService;
-import com.inttra.mercury.booking.outbound.services.OutboundService;
-import com.inttra.mercury.booking.outbound.services.OutboundServiceImpl;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.email.module.EmailSenderConfig;
-import com.inttra.mercury.module.JestModule;
-import com.palominolabs.metrics.guice.MetricsInstrumentationModule;
 
 import io.dropwizard.setup.Environment;
-import io.dropwizard.util.Duration;
-
-import java.util.concurrent.ArrayBlockingQueue;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.SynchronousQueue;
-import java.util.concurrent.ThreadPoolExecutor;
 
 public class BookingApplicationInjector extends AbstractModule {
 
@@ -73,10 +65,6 @@ public class BookingApplicationInjector extends AbstractModule {
     @Override
     public void configure() {
 
-    	install(new SystemUTCClockModule());
-    	
-        install(MetricsInstrumentationModule.builder().withMetricRegistry(environment.metrics()).build());
-
         AmazonDynamoDB client = DynamoSupport.newClient(bookingConfig.getDynamoDbConfig());
         bind(AmazonDynamoDB.class).toInstance(client);
 
@@ -92,9 +80,6 @@ public class BookingApplicationInjector extends AbstractModule {
                     .annotatedWith(Names.named(sd.getName()))
                     .toInstance(sd));
         }
-
-        install(new JestModule(bookingConfig.getElasticsearchConfig()));
-
 
         AmazonS3 s3 = AmazonS3ClientBuilder.defaultClient();
         bind(AmazonS3.class).toInstance(s3);
@@ -112,54 +97,13 @@ public class BookingApplicationInjector extends AbstractModule {
         CustomizationConfig customizationConfig = bookingConfig.getCustomizationConfig();
         bind(CustomizationConfig.class).toInstance(customizationConfig);
 
-        // Assume in worst case each record takes 10s to process, then within 30s it can process (30/10)*32 = 96 records
-        // So choose any number smaller than 96 for the queue size should be safe to finish within 30s, here we choose 60.
-        ArrayBlockingQueue outboundWorkQueue = new ArrayBlockingQueue<>(60);
-        ExecutorService outboundExecutor;
-        if (appianWayConfig.isOutboundEnabled()) {
-            outboundExecutor = environment.lifecycle().executorService("outbound")
-                    .minThreads(32)
-                    .maxThreads(32)
-                    .keepAliveTime(Duration.seconds(0))
-                    .workQueue(outboundWorkQueue)
-                    .shutdownTime(Duration.seconds(30))
-                    .rejectedExecutionHandler(new ThreadPoolExecutor.CallerRunsPolicy())
-                    .build();
-            bind(ExecutorService.class).annotatedWith(Names.named("outbound")).toInstance(outboundExecutor);
-            bind(OutboundService.class).to(OutboundServiceImpl.class);
-        	bind(EventPublisher.class).to(SNSEventPublisher.class);
-        	
-        } else {
-            //Reluctantly adding this as integration tests instantiate OutboundServiceImpl even though PR config 
-            //disables Outbound.
-            outboundExecutor = environment.lifecycle().executorService("outbound").maxThreads(1).build();
-            bind(ExecutorService.class).annotatedWith(Names.named("outbound")).toInstance(outboundExecutor);
-            bind(OutboundService.class).to(DummyOutboundService.class);
-            bind(EventPublisher.class).to(DummyEventPublisher.class);
-        }
-
-        // Manage processor service after outbound service into life cycle in order to be cleaned up first
-        SynchronousQueue processorWorkQueue = new SynchronousQueue<>();
-        ExecutorService processorExecutor = environment.lifecycle().executorService("processor")
-                .minThreads(8)
-                .maxThreads(8)
-                .keepAliveTime(Duration.seconds(0))
-                .workQueue(processorWorkQueue)
-                .shutdownTime(Duration.seconds(30))
-                .rejectedExecutionHandler(new ThreadPoolExecutor.CallerRunsPolicy())
-                .build();
-        bind(ExecutorService.class).annotatedWith(Names.named("processor")).toInstance(processorExecutor);
-
         BookingDetailDao bookingDetailDao = new BookingDetailDao(mapper, dynamoDBMapperConfig);
-        bind(S3ArchiveHandler.class).toInstance(new S3ArchiveHandler(bookingDetailDao, bookingConfig.getS3ArchiveBucket(), s3));
+        bind(S3ArchiveHandler.class).toInstance(new S3ArchiveHandler(bookingDetailDao, bookingConfig.getS3ArchiveBucket(), s3, null, null));
 
         bind(GeographyService.class).to(GeographyServiceCacheImpl.class);
-
-        environment.lifecycle().addLifeCycleListener(new BookingAppLifecycleListener(environment,
-            outboundExecutor, outboundWorkQueue, processorExecutor, processorWorkQueue));
+        bind(NetworkParticipantService.class).to(NetworkParticipantServiceCacheImpl.class);
+        bind(ReferenceDataService.class).to(ReferenceDataServiceCacheImpl.class);
+        bind(ParticipantsAliasService.class).to(ParticipantsAliasServiceCacheImpl.class);
     }
-    
-    
-
 
 }

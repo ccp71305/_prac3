@@ -3,17 +3,19 @@ package com.inttra.mercury.booking.model.Common.Artifacts;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.inttra.mercury.booking.model.Common.Types.VolumeType;
 
+import javax.validation.constraints.Size;
+
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
-import javax.validation.constraints.Size;
 
 
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
 @DynamoDBDocument
+@Builder
 public class Volume {
     public static final String ERROR_999990 = "999990";
 
@@ -23,7 +25,7 @@ public class Volume {
     private String volumeValue;
 
     // volume is invalid if precision exceeds 4 places, contains more than one decimal and contains commas
-    public boolean isInvalidVolume (String stringVolumeValue) {
-        return (stringVolumeValue.contains(",") || (stringVolumeValue.contains(".") && (stringVolumeValue.length() - stringVolumeValue.indexOf(".") - 1) > 3));
+    public static boolean isInvalidVolume (String stringVolumeValue) {
+        return (stringVolumeValue.contains(",") || (stringVolumeValue.contains(".") && (stringVolumeValue.length() - stringVolumeValue.indexOf(".") - 1) > 4));
     }
 }

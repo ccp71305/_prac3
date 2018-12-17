@@ -18,12 +18,14 @@ public class RetryerNPByCompanyIdClient implements NetworkParticipantByCompanyId
     private static final String RETRYER_MESSAGE = "Cannot get NetworkParticipant by inttraCompanyId";
 
     private final NetworkParticipantByCompanyIdClient networkParticipantClient;
-    private final Retryer<NetworkParticipant> retryer = RetryerFactory.httpRetryer(RETRYER_MESSAGE,
-            throwable -> throwable instanceof NetworkParticipantNotFoundException);
+    private final Retryer<NetworkParticipant> retryer;
 
     @Inject
-    public RetryerNPByCompanyIdClient(NetworkParticipantByCompanyIdClient networkParticipantClient) {
+    public RetryerNPByCompanyIdClient(NetworkParticipantByCompanyIdClient networkParticipantClient,
+                                      RetryerFactory retryerFactory) {
         this.networkParticipantClient = networkParticipantClient;
+        retryer = retryerFactory.httpRetryer(RETRYER_MESSAGE,
+                throwable -> throwable instanceof NetworkParticipantNotFoundException);
     }
 
     @Override

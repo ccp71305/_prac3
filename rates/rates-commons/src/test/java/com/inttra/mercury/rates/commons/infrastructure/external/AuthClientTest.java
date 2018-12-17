@@ -32,7 +32,7 @@ import static org.mockito.Mockito.verifyZeroInteractions;
 public class AuthClientTest {
 
     private static final String AUTH_PATH = "/some/uri";
-    public static final String EXPECTED_RETRY_EXCEPTION_MESSAGE = "com.github.rholder.retry.RetryException: Retrying failed to complete successfully after 3 attempts.";
+    public static final String EXPECTED_RETRY_EXCEPTION_MESSAGE = "com.github.rholder.retry.RetryException: Retrying failed to complete successfully after 2 attempts.";
 
     @Mock
     private Client client;

@@ -1,0 +1,1812 @@
+[
+  [
+    {
+      "eventId": "1",
+      "runId": "0",
+      "runTag": "cfastRun",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "parentWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "type": "startRun",
+      "eventContent": {
+        "messageId": "f25cc753-20e1-465f-b316-6dce05b0d60b",
+        "workflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+        "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+        "parentWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+        "bucket": "workspace-bucket",
+        "fileName": "/Cfast_Forecast/20180914/customers/mram5167/file.json",
+        "component": "router",
+        "exitStatus": "success",
+        "timestamp": "2018-09-10 09:59:10.33",
+        "projections": {
+          "pickupFileName": "/Cfast_Forecast/20180914/customers/mram5167/file.json",
+          "formatId": "128",
+          "mftId": "CA2000",
+          "s3EventCreationTime": "2018-09-10 09:59:08.94",
+          "dispatcherStartRunTime": "2018-09-10 09:59:09.07",
+          "contextCode": "publishCfast",
+          "integrationProfileId": "2",
+          "fileType": "CFast_Forecast",
+          "integrationProfileFormatId": "365",
+          "aw-uploads-company-id": "1000",
+          "aw-uploads-user-id": "10000",
+          "aw-uploads-tracking-id": "unique-upload-tracking-id-87897",
+          "aw-uploads-firstname": "dev",
+          "aw-uploads-surname": "test",
+          "aw-uploads-loginname": "devtest@inttra.com"
+        }
+      },
+      "tokens": {
+        "pickupQueue": "http://localhost:sqs/queue/test_file_queue"
+      }
+    }
+  ],
+  [
+    {
+      "eventId": "13",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "12",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "type": "startWorkflow",
+      "status": "success"
+    }
+  ],
+  [
+    {
+      "eventId": "17",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "16",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "type": "startWorkflow",
+      "status": "success"
+    }
+  ],
+  [
+    {
+      "eventId": "15",
+      "runId": "14",
+      "runTag": "cfastRun",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "12",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "type": "startRun",
+      "eventContent": {
+        "@type": "ForecastSaveCommand",
+        "workflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+        "parentWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+        "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+        "context": {
+          "globalParticipantId": 119,
+          "companyId": 1000,
+          "userId": 10000,
+          "firstName": "dev",
+          "surName": "test",
+          "shipper": false
+        },
+        "forecast": {
+          "uniqueId": "2",
+          "globalParticipantId": 0,
+          "yearAndWeek": 201743,
+          "quantity": 1,
+          "teuQuantity": 0.0,
+          "details": {
+            "customerKey": "customerKey1",
+            "customerName": "Customer Name 1",
+            "customerAlias": "MY_CUSTOMER_1",
+            "portOfLoad": {
+              "locationId": 304030,
+              "countryId": 0
+            },
+            "portOfDischarge": {
+              "locationId": 221930,
+              "countryId": 0
+            },
+            "containerType": "42R1",
+            "containerTypeTeuSize": 0.0,
+            "comments": "some comments…",
+            "allocationPreferences": [
+              {
+                "rateType": "FAK",
+                "carrierParticipantId": 120,
+                "carrierName": "MAERSK LINE",
+                "serviceId": 242,
+                "serviceName": "Amazonia Caribbean Express - Southbound"
+              }
+            ]
+          }
+        }
+      },
+      "tokens": {
+        "pickupQueue": "http://localhost:sqs/queue/test_dynamo_queue"
+      }
+    }
+  ],
+  [
+    {
+      "eventId": "19",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "18",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "type": "startWorkflow",
+      "status": "success"
+    }
+  ],
+  [
+    {
+      "eventId": "21",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "20",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "type": "startWorkflow",
+      "status": "success"
+    }
+  ],
+  [
+    {
+      "eventId": "23",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "22",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "type": "startWorkflow",
+      "status": "success"
+    }
+  ],
+  [
+    {
+      "eventId": "25",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "24",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "type": "startWorkflow",
+      "status": "success"
+    }
+  ],
+  [
+    {
+      "eventId": "27",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "26",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "type": "startWorkflow",
+      "status": "success"
+    }
+  ],
+  [
+    {
+      "eventId": "29",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "28",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "type": "startWorkflow",
+      "status": "success"
+    }
+  ],
+  [
+    {
+      "eventId": "31",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "30",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "type": "startWorkflow",
+      "status": "success"
+    }
+  ],
+  [
+    {
+      "eventId": "34",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "33",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "type": "startWorkflow",
+      "status": "success"
+    }
+  ],
+  [
+    {
+      "eventId": "32",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "12",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "type": "closeWorkflow",
+      "status": "success"
+    }
+  ],
+  [
+    {
+      "eventId": "35",
+      "runId": "14",
+      "runTag": "cfastRun",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "12",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "endTimestamp": "2017-09-01 10:15:30.00",
+      "type": "closeRun",
+      "status": "success",
+      "eventContent": {
+        "@type": "ForecastSaveCommand",
+        "workflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+        "parentWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+        "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+        "context": {
+          "globalParticipantId": 119,
+          "companyId": 1000,
+          "userId": 10000,
+          "firstName": "dev",
+          "surName": "test",
+          "shipper": false
+        },
+        "forecast": {
+          "uniqueId": "2",
+          "globalParticipantId": 0,
+          "yearAndWeek": 201743,
+          "quantity": 1,
+          "teuQuantity": 0.0,
+          "details": {
+            "customerKey": "customerKey1",
+            "customerName": "Customer Name 1",
+            "customerAlias": "MY_CUSTOMER_1",
+            "portOfLoad": {
+              "locationId": 304030,
+              "countryId": 0
+            },
+            "portOfDischarge": {
+              "locationId": 221930,
+              "countryId": 0
+            },
+            "containerType": "42R1",
+            "containerTypeTeuSize": 0.0,
+            "comments": "some comments…",
+            "allocationPreferences": [
+              {
+                "rateType": "FAK",
+                "carrierParticipantId": 120,
+                "carrierName": "MAERSK LINE",
+                "serviceId": 242,
+                "serviceName": "Amazonia Caribbean Express - Southbound"
+              }
+            ]
+          }
+        }
+      },
+      "tokens": {
+        "aw-uploads-tracking-unit": "unique-upload-tracking-id-87897"
+      }
+    }
+  ],
+  [
+    {
+      "eventId": "36",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "parentWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "type": "closeWorkflow",
+      "status": "success"
+    }
+  ],
+  [
+    {
+      "eventId": "37",
+      "runId": "0",
+      "runTag": "cfastRun",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "parentWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "endTimestamp": "2017-09-01 10:15:30.00",
+      "type": "closeRun",
+      "status": "success",
+      "eventContent": {
+        "messageId": "f25cc753-20e1-465f-b316-6dce05b0d60b",
+        "workflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+        "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+        "parentWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+        "bucket": "workspace-bucket",
+        "fileName": "/Cfast_Forecast/20180914/customers/mram5167/file.json",
+        "component": "router",
+        "exitStatus": "success",
+        "timestamp": "2018-09-10 09:59:10.33",
+        "projections": {
+          "pickupFileName": "/Cfast_Forecast/20180914/customers/mram5167/file.json",
+          "formatId": "128",
+          "mftId": "CA2000",
+          "s3EventCreationTime": "2018-09-10 09:59:08.94",
+          "dispatcherStartRunTime": "2018-09-10 09:59:09.07",
+          "contextCode": "publishCfast",
+          "integrationProfileId": "2",
+          "fileType": "CFast_Forecast",
+          "integrationProfileFormatId": "365",
+          "aw-uploads-company-id": "1000",
+          "aw-uploads-user-id": "10000",
+          "aw-uploads-tracking-id": "unique-upload-tracking-id-87897",
+          "aw-uploads-firstname": "dev",
+          "aw-uploads-surname": "test",
+          "aw-uploads-loginname": "devtest@inttra.com"
+        }
+      },
+      "tokens": {
+        "cfast-batch-size": "10",
+        "aw-uploads-tracking-id": "unique-upload-tracking-id-87897",
+        "dropOffQueue": "http://localhost:sqs/queue/test_dynamo_queue"
+      }
+    }
+  ],
+  [
+    {
+      "eventId": "39",
+      "runId": "38",
+      "runTag": "cfastRun",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "16",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "type": "startRun",
+      "eventContent": {
+        "@type": "ForecastSaveCommand",
+        "workflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+        "parentWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+        "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+        "context": {
+          "globalParticipantId": 119,
+          "companyId": 1000,
+          "userId": 10000,
+          "firstName": "dev",
+          "surName": "test",
+          "shipper": false
+        },
+        "forecast": {
+          "uniqueId": "3",
+          "globalParticipantId": 0,
+          "yearAndWeek": 201744,
+          "quantity": 2,
+          "teuQuantity": 0.0,
+          "details": {
+            "customerKey": "customerKey1",
+            "customerName": "Customer Name 1",
+            "customerAlias": "MY_CUSTOMER_1",
+            "portOfLoad": {
+              "locationId": 304030,
+              "countryId": 0
+            },
+            "portOfDischarge": {
+              "locationId": 221930,
+              "countryId": 0
+            },
+            "containerType": "42R1",
+            "containerTypeTeuSize": 0.0,
+            "comments": "some comments…",
+            "allocationPreferences": [
+              {
+                "rateType": "FAK",
+                "carrierParticipantId": 120,
+                "carrierName": "MAERSK LINE",
+                "serviceId": 242,
+                "serviceName": "Amazonia Caribbean Express - Southbound"
+              }
+            ]
+          }
+        }
+      },
+      "tokens": {
+        "pickupQueue": "http://localhost:sqs/queue/test_dynamo_queue"
+      }
+    }
+  ],
+  [
+    {
+      "eventId": "40",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "16",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "type": "closeWorkflow",
+      "status": "success"
+    }
+  ],
+  [
+    {
+      "eventId": "41",
+      "runId": "38",
+      "runTag": "cfastRun",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "16",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "endTimestamp": "2017-09-01 10:15:30.00",
+      "type": "closeRun",
+      "status": "success",
+      "eventContent": {
+        "@type": "ForecastSaveCommand",
+        "workflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+        "parentWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+        "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+        "context": {
+          "globalParticipantId": 119,
+          "companyId": 1000,
+          "userId": 10000,
+          "firstName": "dev",
+          "surName": "test",
+          "shipper": false
+        },
+        "forecast": {
+          "uniqueId": "3",
+          "globalParticipantId": 0,
+          "yearAndWeek": 201744,
+          "quantity": 2,
+          "teuQuantity": 0.0,
+          "details": {
+            "customerKey": "customerKey1",
+            "customerName": "Customer Name 1",
+            "customerAlias": "MY_CUSTOMER_1",
+            "portOfLoad": {
+              "locationId": 304030,
+              "countryId": 0
+            },
+            "portOfDischarge": {
+              "locationId": 221930,
+              "countryId": 0
+            },
+            "containerType": "42R1",
+            "containerTypeTeuSize": 0.0,
+            "comments": "some comments…",
+            "allocationPreferences": [
+              {
+                "rateType": "FAK",
+                "carrierParticipantId": 120,
+                "carrierName": "MAERSK LINE",
+                "serviceId": 242,
+                "serviceName": "Amazonia Caribbean Express - Southbound"
+              }
+            ]
+          }
+        }
+      },
+      "tokens": {
+        "aw-uploads-tracking-unit": "unique-upload-tracking-id-87897"
+      }
+    }
+  ],
+  [
+    {
+      "eventId": "43",
+      "runId": "42",
+      "runTag": "cfastRun",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "18",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "type": "startRun",
+      "eventContent": {
+        "@type": "ForecastSaveCommand",
+        "workflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+        "parentWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+        "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+        "context": {
+          "globalParticipantId": 119,
+          "companyId": 1000,
+          "userId": 10000,
+          "firstName": "dev",
+          "surName": "test",
+          "shipper": false
+        },
+        "forecast": {
+          "uniqueId": "4",
+          "globalParticipantId": 0,
+          "yearAndWeek": 201745,
+          "quantity": 3,
+          "teuQuantity": 0.0,
+          "details": {
+            "customerKey": "customerKey1",
+            "customerName": "Customer Name 1",
+            "customerAlias": "MY_CUSTOMER_1",
+            "portOfLoad": {
+              "locationId": 304030,
+              "countryId": 0
+            },
+            "portOfDischarge": {
+              "locationId": 221930,
+              "countryId": 0
+            },
+            "containerType": "42R1",
+            "containerTypeTeuSize": 0.0,
+            "comments": "some comments…",
+            "allocationPreferences": [
+              {
+                "rateType": "FAK",
+                "carrierParticipantId": 120,
+                "carrierName": "MAERSK LINE",
+                "serviceId": 242,
+                "serviceName": "Amazonia Caribbean Express - Southbound"
+              }
+            ]
+          }
+        }
+      },
+      "tokens": {
+        "pickupQueue": "http://localhost:sqs/queue/test_dynamo_queue"
+      }
+    }
+  ],
+  [
+    {
+      "eventId": "44",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "18",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "type": "closeWorkflow",
+      "status": "success"
+    }
+  ],
+  [
+    {
+      "eventId": "45",
+      "runId": "42",
+      "runTag": "cfastRun",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "18",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "endTimestamp": "2017-09-01 10:15:30.00",
+      "type": "closeRun",
+      "status": "success",
+      "eventContent": {
+        "@type": "ForecastSaveCommand",
+        "workflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+        "parentWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+        "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+        "context": {
+          "globalParticipantId": 119,
+          "companyId": 1000,
+          "userId": 10000,
+          "firstName": "dev",
+          "surName": "test",
+          "shipper": false
+        },
+        "forecast": {
+          "uniqueId": "4",
+          "globalParticipantId": 0,
+          "yearAndWeek": 201745,
+          "quantity": 3,
+          "teuQuantity": 0.0,
+          "details": {
+            "customerKey": "customerKey1",
+            "customerName": "Customer Name 1",
+            "customerAlias": "MY_CUSTOMER_1",
+            "portOfLoad": {
+              "locationId": 304030,
+              "countryId": 0
+            },
+            "portOfDischarge": {
+              "locationId": 221930,
+              "countryId": 0
+            },
+            "containerType": "42R1",
+            "containerTypeTeuSize": 0.0,
+            "comments": "some comments…",
+            "allocationPreferences": [
+              {
+                "rateType": "FAK",
+                "carrierParticipantId": 120,
+                "carrierName": "MAERSK LINE",
+                "serviceId": 242,
+                "serviceName": "Amazonia Caribbean Express - Southbound"
+              }
+            ]
+          }
+        }
+      },
+      "tokens": {
+        "aw-uploads-tracking-unit": "unique-upload-tracking-id-87897"
+      }
+    }
+  ],
+  [
+    {
+      "eventId": "47",
+      "runId": "46",
+      "runTag": "cfastRun",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "20",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "type": "startRun",
+      "eventContent": {
+        "@type": "ForecastSaveCommand",
+        "workflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+        "parentWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+        "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+        "context": {
+          "globalParticipantId": 119,
+          "companyId": 1000,
+          "userId": 10000,
+          "firstName": "dev",
+          "surName": "test",
+          "shipper": false
+        },
+        "forecast": {
+          "uniqueId": "5",
+          "globalParticipantId": 0,
+          "yearAndWeek": 201746,
+          "quantity": 4,
+          "teuQuantity": 0.0,
+          "details": {
+            "customerKey": "customerKey1",
+            "customerName": "Customer Name 1",
+            "customerAlias": "MY_CUSTOMER_1",
+            "portOfLoad": {
+              "locationId": 304030,
+              "countryId": 0
+            },
+            "portOfDischarge": {
+              "locationId": 221930,
+              "countryId": 0
+            },
+            "containerType": "42R1",
+            "containerTypeTeuSize": 0.0,
+            "comments": "some comments…",
+            "allocationPreferences": [
+              {
+                "rateType": "FAK",
+                "carrierParticipantId": 120,
+                "carrierName": "MAERSK LINE",
+                "serviceId": 242,
+                "serviceName": "Amazonia Caribbean Express - Southbound"
+              }
+            ]
+          }
+        }
+      },
+      "tokens": {
+        "pickupQueue": "http://localhost:sqs/queue/test_dynamo_queue"
+      }
+    }
+  ],
+  [
+    {
+      "eventId": "48",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "20",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "type": "closeWorkflow",
+      "status": "success"
+    }
+  ],
+  [
+    {
+      "eventId": "49",
+      "runId": "46",
+      "runTag": "cfastRun",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "20",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "endTimestamp": "2017-09-01 10:15:30.00",
+      "type": "closeRun",
+      "status": "success",
+      "eventContent": {
+        "@type": "ForecastSaveCommand",
+        "workflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+        "parentWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+        "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+        "context": {
+          "globalParticipantId": 119,
+          "companyId": 1000,
+          "userId": 10000,
+          "firstName": "dev",
+          "surName": "test",
+          "shipper": false
+        },
+        "forecast": {
+          "uniqueId": "5",
+          "globalParticipantId": 0,
+          "yearAndWeek": 201746,
+          "quantity": 4,
+          "teuQuantity": 0.0,
+          "details": {
+            "customerKey": "customerKey1",
+            "customerName": "Customer Name 1",
+            "customerAlias": "MY_CUSTOMER_1",
+            "portOfLoad": {
+              "locationId": 304030,
+              "countryId": 0
+            },
+            "portOfDischarge": {
+              "locationId": 221930,
+              "countryId": 0
+            },
+            "containerType": "42R1",
+            "containerTypeTeuSize": 0.0,
+            "comments": "some comments…",
+            "allocationPreferences": [
+              {
+                "rateType": "FAK",
+                "carrierParticipantId": 120,
+                "carrierName": "MAERSK LINE",
+                "serviceId": 242,
+                "serviceName": "Amazonia Caribbean Express - Southbound"
+              }
+            ]
+          }
+        }
+      },
+      "tokens": {
+        "aw-uploads-tracking-unit": "unique-upload-tracking-id-87897"
+      }
+    }
+  ],
+  [
+    {
+      "eventId": "51",
+      "runId": "50",
+      "runTag": "cfastRun",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "22",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "type": "startRun",
+      "eventContent": {
+        "@type": "ForecastSaveCommand",
+        "workflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+        "parentWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+        "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+        "context": {
+          "globalParticipantId": 119,
+          "companyId": 1000,
+          "userId": 10000,
+          "firstName": "dev",
+          "surName": "test",
+          "shipper": false
+        },
+        "forecast": {
+          "uniqueId": "6",
+          "globalParticipantId": 0,
+          "yearAndWeek": 201747,
+          "quantity": 5,
+          "teuQuantity": 0.0,
+          "details": {
+            "customerKey": "customerKey1",
+            "customerName": "Customer Name 1",
+            "customerAlias": "MY_CUSTOMER_1",
+            "portOfLoad": {
+              "locationId": 304030,
+              "countryId": 0
+            },
+            "portOfDischarge": {
+              "locationId": 221930,
+              "countryId": 0
+            },
+            "containerType": "42R1",
+            "containerTypeTeuSize": 0.0,
+            "comments": "some comments…",
+            "allocationPreferences": [
+              {
+                "rateType": "FAK",
+                "carrierParticipantId": 120,
+                "carrierName": "MAERSK LINE",
+                "serviceId": 242,
+                "serviceName": "Amazonia Caribbean Express - Southbound"
+              }
+            ]
+          }
+        }
+      },
+      "tokens": {
+        "pickupQueue": "http://localhost:sqs/queue/test_dynamo_queue"
+      }
+    }
+  ],
+  [
+    {
+      "eventId": "52",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "22",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "type": "closeWorkflow",
+      "status": "success"
+    }
+  ],
+  [
+    {
+      "eventId": "53",
+      "runId": "50",
+      "runTag": "cfastRun",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "22",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "endTimestamp": "2017-09-01 10:15:30.00",
+      "type": "closeRun",
+      "status": "success",
+      "eventContent": {
+        "@type": "ForecastSaveCommand",
+        "workflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+        "parentWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+        "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+        "context": {
+          "globalParticipantId": 119,
+          "companyId": 1000,
+          "userId": 10000,
+          "firstName": "dev",
+          "surName": "test",
+          "shipper": false
+        },
+        "forecast": {
+          "uniqueId": "6",
+          "globalParticipantId": 0,
+          "yearAndWeek": 201747,
+          "quantity": 5,
+          "teuQuantity": 0.0,
+          "details": {
+            "customerKey": "customerKey1",
+            "customerName": "Customer Name 1",
+            "customerAlias": "MY_CUSTOMER_1",
+            "portOfLoad": {
+              "locationId": 304030,
+              "countryId": 0
+            },
+            "portOfDischarge": {
+              "locationId": 221930,
+              "countryId": 0
+            },
+            "containerType": "42R1",
+            "containerTypeTeuSize": 0.0,
+            "comments": "some comments…",
+            "allocationPreferences": [
+              {
+                "rateType": "FAK",
+                "carrierParticipantId": 120,
+                "carrierName": "MAERSK LINE",
+                "serviceId": 242,
+                "serviceName": "Amazonia Caribbean Express - Southbound"
+              }
+            ]
+          }
+        }
+      },
+      "tokens": {
+        "aw-uploads-tracking-unit": "unique-upload-tracking-id-87897"
+      }
+    }
+  ],
+  [
+    {
+      "eventId": "55",
+      "runId": "54",
+      "runTag": "cfastRun",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "24",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "type": "startRun",
+      "eventContent": {
+        "@type": "ForecastSaveCommand",
+        "workflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+        "parentWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+        "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+        "context": {
+          "globalParticipantId": 119,
+          "companyId": 1000,
+          "userId": 10000,
+          "firstName": "dev",
+          "surName": "test",
+          "shipper": false
+        },
+        "forecast": {
+          "uniqueId": "7",
+          "globalParticipantId": 0,
+          "yearAndWeek": 201743,
+          "quantity": 5,
+          "teuQuantity": 0.0,
+          "details": {
+            "customerKey": "customerKey2",
+            "customerName": "Customer Name 2",
+            "customerAlias": "MY_CUSTOMER_2",
+            "portOfLoad": {
+              "locationId": 304030,
+              "countryId": 0
+            },
+            "portOfDischarge": {
+              "locationId": 221930,
+              "countryId": 0
+            },
+            "containerType": "22U0",
+            "containerTypeTeuSize": 0.0,
+            "comments": "again some comments…",
+            "allocationPreferences": [
+              {
+                "rateType": "NAC",
+                "carrierParticipantId": 124,
+                "carrierName": "CMA CGM",
+                "contractId": "119|123456789111111|17444|17810",
+                "contractNumber": "123456789111111",
+                "serviceId": 4,
+                "serviceName": "AAX ANL"
+              },
+              {
+                "rateType": "FAK",
+                "carrierParticipantId": 120,
+                "carrierName": "MAERSK LINE",
+                "serviceId": 242,
+                "serviceName": "Amazonia Caribbean Express - Southbound"
+              },
+              {
+                "rateType": "FAK"
+              }
+            ]
+          }
+        }
+      },
+      "tokens": {
+        "pickupQueue": "http://localhost:sqs/queue/test_dynamo_queue"
+      }
+    }
+  ],
+  [
+    {
+      "eventId": "56",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "24",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "type": "closeWorkflow",
+      "status": "success"
+    }
+  ],
+  [
+    {
+      "eventId": "57",
+      "runId": "54",
+      "runTag": "cfastRun",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "24",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "endTimestamp": "2017-09-01 10:15:30.00",
+      "type": "closeRun",
+      "status": "success",
+      "eventContent": {
+        "@type": "ForecastSaveCommand",
+        "workflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+        "parentWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+        "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+        "context": {
+          "globalParticipantId": 119,
+          "companyId": 1000,
+          "userId": 10000,
+          "firstName": "dev",
+          "surName": "test",
+          "shipper": false
+        },
+        "forecast": {
+          "uniqueId": "7",
+          "globalParticipantId": 0,
+          "yearAndWeek": 201743,
+          "quantity": 5,
+          "teuQuantity": 0.0,
+          "details": {
+            "customerKey": "customerKey2",
+            "customerName": "Customer Name 2",
+            "customerAlias": "MY_CUSTOMER_2",
+            "portOfLoad": {
+              "locationId": 304030,
+              "countryId": 0
+            },
+            "portOfDischarge": {
+              "locationId": 221930,
+              "countryId": 0
+            },
+            "containerType": "22U0",
+            "containerTypeTeuSize": 0.0,
+            "comments": "again some comments…",
+            "allocationPreferences": [
+              {
+                "rateType": "NAC",
+                "carrierParticipantId": 124,
+                "carrierName": "CMA CGM",
+                "contractId": "119|123456789111111|17444|17810",
+                "contractNumber": "123456789111111",
+                "serviceId": 4,
+                "serviceName": "AAX ANL"
+              },
+              {
+                "rateType": "FAK",
+                "carrierParticipantId": 120,
+                "carrierName": "MAERSK LINE",
+                "serviceId": 242,
+                "serviceName": "Amazonia Caribbean Express - Southbound"
+              },
+              {
+                "rateType": "FAK"
+              }
+            ]
+          }
+        }
+      },
+      "tokens": {
+        "aw-uploads-tracking-unit": "unique-upload-tracking-id-87897"
+      }
+    }
+  ],
+  [
+    {
+      "eventId": "59",
+      "runId": "58",
+      "runTag": "cfastRun",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "26",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "type": "startRun",
+      "eventContent": {
+        "@type": "ForecastSaveCommand",
+        "workflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+        "parentWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+        "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+        "context": {
+          "globalParticipantId": 119,
+          "companyId": 1000,
+          "userId": 10000,
+          "firstName": "dev",
+          "surName": "test",
+          "shipper": false
+        },
+        "forecast": {
+          "uniqueId": "8",
+          "globalParticipantId": 0,
+          "yearAndWeek": 201744,
+          "quantity": 4,
+          "teuQuantity": 0.0,
+          "details": {
+            "customerKey": "customerKey2",
+            "customerName": "Customer Name 2",
+            "customerAlias": "MY_CUSTOMER_2",
+            "portOfLoad": {
+              "locationId": 304030,
+              "countryId": 0
+            },
+            "portOfDischarge": {
+              "locationId": 221930,
+              "countryId": 0
+            },
+            "containerType": "22U0",
+            "containerTypeTeuSize": 0.0,
+            "comments": "again some comments…",
+            "allocationPreferences": [
+              {
+                "rateType": "NAC",
+                "carrierParticipantId": 124,
+                "carrierName": "CMA CGM",
+                "contractId": "119|123456789111111|17444|17810",
+                "contractNumber": "123456789111111",
+                "serviceId": 4,
+                "serviceName": "AAX ANL"
+              },
+              {
+                "rateType": "FAK",
+                "carrierParticipantId": 120,
+                "carrierName": "MAERSK LINE",
+                "serviceId": 242,
+                "serviceName": "Amazonia Caribbean Express - Southbound"
+              },
+              {
+                "rateType": "FAK"
+              }
+            ]
+          }
+        }
+      },
+      "tokens": {
+        "pickupQueue": "http://localhost:sqs/queue/test_dynamo_queue"
+      }
+    }
+  ],
+  [
+    {
+      "eventId": "60",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "26",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "type": "closeWorkflow",
+      "status": "success"
+    }
+  ],
+  [
+    {
+      "eventId": "61",
+      "runId": "58",
+      "runTag": "cfastRun",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "26",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "endTimestamp": "2017-09-01 10:15:30.00",
+      "type": "closeRun",
+      "status": "success",
+      "eventContent": {
+        "@type": "ForecastSaveCommand",
+        "workflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+        "parentWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+        "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+        "context": {
+          "globalParticipantId": 119,
+          "companyId": 1000,
+          "userId": 10000,
+          "firstName": "dev",
+          "surName": "test",
+          "shipper": false
+        },
+        "forecast": {
+          "uniqueId": "8",
+          "globalParticipantId": 0,
+          "yearAndWeek": 201744,
+          "quantity": 4,
+          "teuQuantity": 0.0,
+          "details": {
+            "customerKey": "customerKey2",
+            "customerName": "Customer Name 2",
+            "customerAlias": "MY_CUSTOMER_2",
+            "portOfLoad": {
+              "locationId": 304030,
+              "countryId": 0
+            },
+            "portOfDischarge": {
+              "locationId": 221930,
+              "countryId": 0
+            },
+            "containerType": "22U0",
+            "containerTypeTeuSize": 0.0,
+            "comments": "again some comments…",
+            "allocationPreferences": [
+              {
+                "rateType": "NAC",
+                "carrierParticipantId": 124,
+                "carrierName": "CMA CGM",
+                "contractId": "119|123456789111111|17444|17810",
+                "contractNumber": "123456789111111",
+                "serviceId": 4,
+                "serviceName": "AAX ANL"
+              },
+              {
+                "rateType": "FAK",
+                "carrierParticipantId": 120,
+                "carrierName": "MAERSK LINE",
+                "serviceId": 242,
+                "serviceName": "Amazonia Caribbean Express - Southbound"
+              },
+              {
+                "rateType": "FAK"
+              }
+            ]
+          }
+        }
+      },
+      "tokens": {
+        "aw-uploads-tracking-unit": "unique-upload-tracking-id-87897"
+      }
+    }
+  ],
+  [
+    {
+      "eventId": "63",
+      "runId": "62",
+      "runTag": "cfastRun",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "28",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "type": "startRun",
+      "eventContent": {
+        "@type": "ForecastSaveCommand",
+        "workflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+        "parentWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+        "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+        "context": {
+          "globalParticipantId": 119,
+          "companyId": 1000,
+          "userId": 10000,
+          "firstName": "dev",
+          "surName": "test",
+          "shipper": false
+        },
+        "forecast": {
+          "uniqueId": "9",
+          "globalParticipantId": 0,
+          "yearAndWeek": 201745,
+          "quantity": 3,
+          "teuQuantity": 0.0,
+          "details": {
+            "customerKey": "customerKey2",
+            "customerName": "Customer Name 2",
+            "customerAlias": "MY_CUSTOMER_2",
+            "portOfLoad": {
+              "locationId": 304030,
+              "countryId": 0
+            },
+            "portOfDischarge": {
+              "locationId": 221930,
+              "countryId": 0
+            },
+            "containerType": "22U0",
+            "containerTypeTeuSize": 0.0,
+            "comments": "again some comments…",
+            "allocationPreferences": [
+              {
+                "rateType": "NAC",
+                "carrierParticipantId": 124,
+                "carrierName": "CMA CGM",
+                "contractId": "119|123456789111111|17444|17810",
+                "contractNumber": "123456789111111",
+                "serviceId": 4,
+                "serviceName": "AAX ANL"
+              },
+              {
+                "rateType": "FAK",
+                "carrierParticipantId": 120,
+                "carrierName": "MAERSK LINE",
+                "serviceId": 242,
+                "serviceName": "Amazonia Caribbean Express - Southbound"
+              },
+              {
+                "rateType": "FAK"
+              }
+            ]
+          }
+        }
+      },
+      "tokens": {
+        "pickupQueue": "http://localhost:sqs/queue/test_dynamo_queue"
+      }
+    }
+  ],
+  [
+    {
+      "eventId": "64",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "28",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "type": "closeWorkflow",
+      "status": "success"
+    }
+  ],
+  [
+    {
+      "eventId": "65",
+      "runId": "62",
+      "runTag": "cfastRun",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "28",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "endTimestamp": "2017-09-01 10:15:30.00",
+      "type": "closeRun",
+      "status": "success",
+      "eventContent": {
+        "@type": "ForecastSaveCommand",
+        "workflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+        "parentWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+        "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+        "context": {
+          "globalParticipantId": 119,
+          "companyId": 1000,
+          "userId": 10000,
+          "firstName": "dev",
+          "surName": "test",
+          "shipper": false
+        },
+        "forecast": {
+          "uniqueId": "9",
+          "globalParticipantId": 0,
+          "yearAndWeek": 201745,
+          "quantity": 3,
+          "teuQuantity": 0.0,
+          "details": {
+            "customerKey": "customerKey2",
+            "customerName": "Customer Name 2",
+            "customerAlias": "MY_CUSTOMER_2",
+            "portOfLoad": {
+              "locationId": 304030,
+              "countryId": 0
+            },
+            "portOfDischarge": {
+              "locationId": 221930,
+              "countryId": 0
+            },
+            "containerType": "22U0",
+            "containerTypeTeuSize": 0.0,
+            "comments": "again some comments…",
+            "allocationPreferences": [
+              {
+                "rateType": "NAC",
+                "carrierParticipantId": 124,
+                "carrierName": "CMA CGM",
+                "contractId": "119|123456789111111|17444|17810",
+                "contractNumber": "123456789111111",
+                "serviceId": 4,
+                "serviceName": "AAX ANL"
+              },
+              {
+                "rateType": "FAK",
+                "carrierParticipantId": 120,
+                "carrierName": "MAERSK LINE",
+                "serviceId": 242,
+                "serviceName": "Amazonia Caribbean Express - Southbound"
+              },
+              {
+                "rateType": "FAK"
+              }
+            ]
+          }
+        }
+      },
+      "tokens": {
+        "aw-uploads-tracking-unit": "unique-upload-tracking-id-87897"
+      }
+    }
+  ],
+  [
+    {
+      "eventId": "67",
+      "runId": "66",
+      "runTag": "cfastRun",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "30",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "type": "startRun",
+      "eventContent": {
+        "@type": "ForecastSaveCommand",
+        "workflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+        "parentWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+        "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+        "context": {
+          "globalParticipantId": 119,
+          "companyId": 1000,
+          "userId": 10000,
+          "firstName": "dev",
+          "surName": "test",
+          "shipper": false
+        },
+        "forecast": {
+          "uniqueId": "10",
+          "globalParticipantId": 0,
+          "yearAndWeek": 201746,
+          "quantity": 2,
+          "teuQuantity": 0.0,
+          "details": {
+            "customerKey": "customerKey2",
+            "customerName": "Customer Name 2",
+            "customerAlias": "MY_CUSTOMER_2",
+            "portOfLoad": {
+              "locationId": 304030,
+              "countryId": 0
+            },
+            "portOfDischarge": {
+              "locationId": 221930,
+              "countryId": 0
+            },
+            "containerType": "22U0",
+            "containerTypeTeuSize": 0.0,
+            "comments": "again some comments…",
+            "allocationPreferences": [
+              {
+                "rateType": "NAC",
+                "carrierParticipantId": 124,
+                "carrierName": "CMA CGM",
+                "contractId": "119|123456789111111|17444|17810",
+                "contractNumber": "123456789111111",
+                "serviceId": 4,
+                "serviceName": "AAX ANL"
+              },
+              {
+                "rateType": "FAK",
+                "carrierParticipantId": 120,
+                "carrierName": "MAERSK LINE",
+                "serviceId": 242,
+                "serviceName": "Amazonia Caribbean Express - Southbound"
+              },
+              {
+                "rateType": "FAK"
+              }
+            ]
+          }
+        }
+      },
+      "tokens": {
+        "pickupQueue": "http://localhost:sqs/queue/test_dynamo_queue"
+      }
+    }
+  ],
+  [
+    {
+      "eventId": "68",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "30",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "type": "closeWorkflow",
+      "status": "success"
+    }
+  ],
+  [
+    {
+      "eventId": "69",
+      "runId": "66",
+      "runTag": "cfastRun",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "30",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "endTimestamp": "2017-09-01 10:15:30.00",
+      "type": "closeRun",
+      "status": "success",
+      "eventContent": {
+        "@type": "ForecastSaveCommand",
+        "workflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+        "parentWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+        "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+        "context": {
+          "globalParticipantId": 119,
+          "companyId": 1000,
+          "userId": 10000,
+          "firstName": "dev",
+          "surName": "test",
+          "shipper": false
+        },
+        "forecast": {
+          "uniqueId": "10",
+          "globalParticipantId": 0,
+          "yearAndWeek": 201746,
+          "quantity": 2,
+          "teuQuantity": 0.0,
+          "details": {
+            "customerKey": "customerKey2",
+            "customerName": "Customer Name 2",
+            "customerAlias": "MY_CUSTOMER_2",
+            "portOfLoad": {
+              "locationId": 304030,
+              "countryId": 0
+            },
+            "portOfDischarge": {
+              "locationId": 221930,
+              "countryId": 0
+            },
+            "containerType": "22U0",
+            "containerTypeTeuSize": 0.0,
+            "comments": "again some comments…",
+            "allocationPreferences": [
+              {
+                "rateType": "NAC",
+                "carrierParticipantId": 124,
+                "carrierName": "CMA CGM",
+                "contractId": "119|123456789111111|17444|17810",
+                "contractNumber": "123456789111111",
+                "serviceId": 4,
+                "serviceName": "AAX ANL"
+              },
+              {
+                "rateType": "FAK",
+                "carrierParticipantId": 120,
+                "carrierName": "MAERSK LINE",
+                "serviceId": 242,
+                "serviceName": "Amazonia Caribbean Express - Southbound"
+              },
+              {
+                "rateType": "FAK"
+              }
+            ]
+          }
+        }
+      },
+      "tokens": {
+        "aw-uploads-tracking-unit": "unique-upload-tracking-id-87897"
+      }
+    }
+  ],
+  [
+    {
+      "eventId": "71",
+      "runId": "70",
+      "runTag": "cfastRun",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "33",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "type": "startRun",
+      "eventContent": {
+        "@type": "ForecastSaveCommand",
+        "workflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+        "parentWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+        "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+        "context": {
+          "globalParticipantId": 119,
+          "companyId": 1000,
+          "userId": 10000,
+          "firstName": "dev",
+          "surName": "test",
+          "shipper": false
+        },
+        "forecast": {
+          "uniqueId": "11",
+          "globalParticipantId": 0,
+          "yearAndWeek": 201747,
+          "quantity": 1,
+          "teuQuantity": 0.0,
+          "details": {
+            "customerKey": "customerKey2",
+            "customerName": "Customer Name 2",
+            "customerAlias": "MY_CUSTOMER_2",
+            "portOfLoad": {
+              "locationId": 304030,
+              "countryId": 0
+            },
+            "portOfDischarge": {
+              "locationId": 221930,
+              "countryId": 0
+            },
+            "containerType": "22U0",
+            "containerTypeTeuSize": 0.0,
+            "comments": "again some comments…",
+            "allocationPreferences": [
+              {
+                "rateType": "NAC",
+                "carrierParticipantId": 124,
+                "carrierName": "CMA CGM",
+                "contractId": "119|123456789111111|17444|17810",
+                "contractNumber": "123456789111111",
+                "serviceId": 4,
+                "serviceName": "AAX ANL"
+              },
+              {
+                "rateType": "FAK",
+                "carrierParticipantId": 120,
+                "carrierName": "MAERSK LINE",
+                "serviceId": 242,
+                "serviceName": "Amazonia Caribbean Express - Southbound"
+              },
+              {
+                "rateType": "FAK"
+              }
+            ]
+          }
+        }
+      },
+      "tokens": {
+        "pickupQueue": "http://localhost:sqs/queue/test_dynamo_queue"
+      }
+    }
+  ],
+  [
+    {
+      "eventId": "72",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "33",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "type": "closeWorkflow",
+      "status": "success"
+    }
+  ],
+  [
+    {
+      "eventId": "73",
+      "runId": "70",
+      "runTag": "cfastRun",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "33",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "endTimestamp": "2017-09-01 10:15:30.00",
+      "type": "closeRun",
+      "status": "success",
+      "eventContent": {
+        "@type": "ForecastSaveCommand",
+        "workflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+        "parentWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+        "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+        "context": {
+          "globalParticipantId": 119,
+          "companyId": 1000,
+          "userId": 10000,
+          "firstName": "dev",
+          "surName": "test",
+          "shipper": false
+        },
+        "forecast": {
+          "uniqueId": "11",
+          "globalParticipantId": 0,
+          "yearAndWeek": 201747,
+          "quantity": 1,
+          "teuQuantity": 0.0,
+          "details": {
+            "customerKey": "customerKey2",
+            "customerName": "Customer Name 2",
+            "customerAlias": "MY_CUSTOMER_2",
+            "portOfLoad": {
+              "locationId": 304030,
+              "countryId": 0
+            },
+            "portOfDischarge": {
+              "locationId": 221930,
+              "countryId": 0
+            },
+            "containerType": "22U0",
+            "containerTypeTeuSize": 0.0,
+            "comments": "again some comments…",
+            "allocationPreferences": [
+              {
+                "rateType": "NAC",
+                "carrierParticipantId": 124,
+                "carrierName": "CMA CGM",
+                "contractId": "119|123456789111111|17444|17810",
+                "contractNumber": "123456789111111",
+                "serviceId": 4,
+                "serviceName": "AAX ANL"
+              },
+              {
+                "rateType": "FAK",
+                "carrierParticipantId": 120,
+                "carrierName": "MAERSK LINE",
+                "serviceId": 242,
+                "serviceName": "Amazonia Caribbean Express - Southbound"
+              },
+              {
+                "rateType": "FAK"
+              }
+            ]
+          }
+        }
+      },
+      "tokens": {
+        "aw-uploads-tracking-unit": "unique-upload-tracking-id-87897"
+      }
+    }
+  ]
+]

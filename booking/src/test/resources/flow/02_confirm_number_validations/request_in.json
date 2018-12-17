@@ -1,0 +1,296 @@
+{
+  "bookingState": "REQUEST",
+  "senderID": null,
+  "payloadID": null,
+  "messageDate": {
+    "dateValue": "201809121309",
+    "dateFormat": "CCYYMMDDHHMM"
+  },
+  "creationDate": {
+    "dateValue": "201809121309",
+    "dateFormat": "CCYYMMDDHHMM"
+  },
+  "transactionContact": {
+    "name": "Test user",
+    "contactType": "InformationContact",
+    "phones": [
+      "+1 (973) 973 9730"
+    ],
+    "faxes": [],
+    "emails": [
+      "parul.bhardwaj@inttra.com"
+    ]
+  },
+  "contractVersion": null,
+  "totalEquipmentCount": null,
+  "totalPackageCount": null,
+  "totalGrossWeight": null,
+  "totalGrossVolume": null,
+  "cargoHazardousIndicator": null,
+  "cargoControlledEnvironmentIndicator": null,
+  "cargoEnvironmentalPollutantIndicator": null,
+  "cargoOutofGaugeIndicator": null,
+  "moveType": "PortToPort",
+  "serviceType": null,
+  "complianceDetails": {
+    "filer": "Carrier",
+    "filerID": null
+  },
+  "generalComments": [
+    "EMAIL"
+  ],
+  "customerChangeSummary": [],
+  "routingInstructions": [],
+  "transactionLocations": [
+    {
+      "locationType": "PlaceOfReceipt",
+      "identifierType": "UNLOC",
+      "identifierValue": "USNYC",
+      "city": "New York",
+      "subdivision": "New York",
+      "country": {
+        "countryCodeType": "ISO",
+        "countryCodeValue": "US",
+        "countryName": "UNITED STATES"
+      },
+      "locationSystemLiteral": null,
+      "locationDates": [
+        {
+          "dateValue": "20180912",
+          "dateFormat": "CCYYMMDD",
+          "type": "EarliestDepartureDate"
+        }
+      ],
+      "locationResolvedAlias": null
+    },
+    {
+      "locationType": "PlaceOfDelivery",
+      "identifierType": "UNLOC",
+      "identifierValue": "HKHKG",
+      "city": "Hong Kong",
+      "subdivision": null,
+      "country": {
+        "countryCodeType": "ISO",
+        "countryCodeValue": "HK",
+        "countryName": "HONG KONG"
+      },
+      "locationSystemLiteral": null,
+      "locationDates": null,
+      "locationResolvedAlias": null
+    },
+    {
+      "locationType": "BookingOffice",
+      "identifierType": "UNLOC",
+      "identifierValue": "USPPY",
+      "city": "Parsippany",
+      "subdivision": "New Jersey",
+      "country": {
+        "countryCodeType": "ISO",
+        "countryCodeValue": "US",
+        "countryName": "UNITED STATES"
+      },
+      "locationSystemLiteral": null,
+      "locationDates": null,
+      "locationResolvedAlias": null
+    }
+  ],
+  "references": [
+    {
+      "referenceType": "ContractNumber",
+      "dateFormat": null,
+      "issueDate": null,
+      "expiryDate": null,
+      "referenceValue": "ww"
+    }
+  ],
+  "parties": [
+    {
+      "partyRole": "Booker",
+      "partyINTTRACompanyId": "909094",
+      "partyAlias": null,
+      "partyName1": "QATest-Booking-Booker1",
+      "partyName2": "(New jersey)",
+      "dunsNumber": null,
+      "passThroughCode": null,
+      "address": {
+        "unstructuredAddress01": "1 Upper Pond Rd",
+        "unstructuredAddress02": null,
+        "unstructuredAddress03": null,
+        "unstructuredAddress04": null,
+        "street01": null,
+        "street02": null,
+        "city": "Parsippany",
+        "state": "New Jersey",
+        "postalCode": null,
+        "country": {
+          "countryCodeType": null,
+          "countryCodeValue": null,
+          "countryName": "USA"
+        }
+      },
+      "contacts": [
+        {
+          "name": "Test user",
+          "contactType": "InformationContact",
+          "phones": [
+            "+1 (973) 973 9730"
+          ],
+          "faxes": [],
+          "emails": [
+            "parul.bhardwaj@inttra.com"
+          ]
+        }
+      ],
+      "requestedDocuments": [],
+      "charges": [],
+      "partyResolvedAlias": null,
+      "partyName": "QATest-Booking-Booker1(New jersey)"
+    },
+    {
+      "partyRole": "Carrier",
+      "partyINTTRACompanyId": "909091",
+      "partyName1": "QATest-Booking-Carrier1",
+      "partyName2": null,
+      "dunsNumber": null,
+      "passThroughCode": null,
+      "address": null,
+      "contacts": [],
+      "requestedDocuments": [],
+      "charges": [],
+      "partyResolvedAlias": null,
+      "partyName": "QATest-Booking-Carrier1"
+    },
+    {
+      "partyRole": "Shipper",
+      "partyINTTRACompanyId": "909094",
+      "partyAlias": null,
+      "partyName1": "QATest-Booking-Booker1",
+      "partyName2": "(New jersey)",
+      "dunsNumber": null,
+      "passThroughCode": null,
+      "address": {
+        "unstructuredAddress01": null,
+        "unstructuredAddress02": null,
+        "unstructuredAddress03": null,
+        "unstructuredAddress04": null,
+        "street01": null,
+        "street02": null,
+        "city": "Parsippany",
+        "state": null,
+        "postalCode": null,
+        "country": {
+          "countryCodeType": null,
+          "countryCodeValue": null,
+          "countryName": "USA"
+        }
+      },
+      "contacts": [],
+      "requestedDocuments": [],
+      "charges": [],
+      "partyResolvedAlias": null,
+      "partyName": "QATest-Booking-Booker1(New jersey)"
+    }
+  ],
+  "transportLegs": [
+    {
+      "sequenceNumber": null,
+      "stage": "MainCarriage",
+      "carrierScac": null,
+      "mode": null,
+      "means": null,
+      "vesselName": null,
+      "lloydsCode": null,
+      "vesselFlagCountry": null,
+      "serviceName": null,
+      "conveyanceNumber": null,
+      "startLocation": {
+        "locationType": "PlaceOfLoad",
+        "identifierType": "UNLOC",
+        "identifierValue": "USNYC",
+        "city": "New York",
+        "subdivision": "New York",
+        "country": {
+          "countryCodeType": "ISO",
+          "countryCodeValue": "US",
+          "countryName": "UNITED STATES"
+        },
+        "locationSystemLiteral": null,
+        "locationDates": null,
+        "locationResolvedAlias": null
+      },
+      "endLocation": {
+        "locationType": "PlaceOfDischarge",
+        "identifierType": "UNLOC",
+        "identifierValue": "HKHKG",
+        "city": "Hong Kong",
+        "subdivision": null,
+        "country": {
+          "countryCodeType": "ISO",
+          "countryCodeValue": "HK",
+          "countryName": "HONG KONG"
+        },
+        "locationSystemLiteral": null,
+        "locationDates": null,
+        "locationResolvedAlias": null
+      },
+      "meansDescription": null
+    }
+  ],
+  "cargoLines": [
+    {
+      "lineNumber": 1,
+      "outerPackage": {
+        "packageDetails": {
+          "count": null,
+          "typeCode": null,
+          "typeValue": null,
+          "typeDescription": null,
+          "goodsDescription": "Meat; of bovine animals, carcasses and half-carcasses, fresh or chilled",
+          "goodsClassificationType": "WCO",
+          "goodsClassificationValue": "020110",
+          "goodsGrossWeight": {
+            "weightType": "KGM",
+            "weightValue": "12"
+          },
+          "goodsGrossVolume": null,
+          "goodsReferences": [],
+          "marks": [],
+          "outOfGaugeDetails": null,
+          "splitGoodsDetailsList": []
+        }
+      }
+    }
+  ],
+  "equipments": [
+    {
+      "count": 1,
+      "identifierIsActual": false,
+      "identifierValue": null,
+      "equipmentSizeCode": {
+        "sizeCodeType": "ISO",
+        "sizeCodeValue": "22B0",
+        "sizeCodeDescription": "20 Dry Bulk (22B0)"
+      },
+      "supplierType": "CarrierSupplied",
+      "serviceType": "FCLFCL",
+      "fullIndicator": null,
+      "netWeight": null,
+      "netVolume": null,
+      "airFlow": null,
+      "atmosphere": null,
+      "nonActiveReefer": false,
+      "temperature": null,
+      "reeferHandling": null,
+      "references": [],
+      "comments": [],
+      "specialServices": null,
+      "equipmentOutOfGaugeDetails": null,
+      "haulage": {
+        "arrangement": "MerchantMerchant",
+        "points": []
+      }
+    }
+  ],
+  "perContainerReleaseFlag": false,
+  "notifyMe": false
+}

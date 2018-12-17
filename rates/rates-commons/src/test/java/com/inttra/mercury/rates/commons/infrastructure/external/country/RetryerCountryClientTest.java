@@ -1,6 +1,8 @@
 package com.inttra.mercury.rates.commons.infrastructure.external.country;
 
 import com.inttra.mercury.rates.commons.infrastructure.CountryClient;
+import com.inttra.mercury.rates.commons.infrastructure.retryer.RetryerFactory;
+import com.inttra.mercury.rates.commons.infrastructure.retryer.TokenInvalidatingRetryListener;
 import lombok.SneakyThrows;
 import org.assertj.core.api.Assertions;
 import org.junit.Before;
@@ -26,11 +28,17 @@ public class RetryerCountryClientTest {
     @Mock
     private CountryClient countryClient;
 
+    @Mock
+    private TokenInvalidatingRetryListener tokenInvalidaingListener;
+
+    private RetryerFactory retryerFactory;
+
     private CountryClient retryerCountryClient;
 
     @Before
     public void setUp() {
-        retryerCountryClient = new RetryerCountryClient(countryClient);
+        retryerFactory = new RetryerFactory(tokenInvalidaingListener);
+        retryerCountryClient = new RetryerCountryClient(countryClient, retryerFactory);
     }
 
     @Test

@@ -5,6 +5,7 @@ import com.google.common.base.Strings;
 import com.google.common.collect.Lists;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
 import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.alias.AliasServiceImpl;
@@ -69,6 +70,8 @@ public class ExportService implements Serializable {
     private final static int SPARK_PORT_PAIR_GROUP = 999;
     private final S3WorkspaceService s3WorkspaceService;
     private final static String KEY_DELIMITER = "_";
+    private final static int LLOYDS_CHARACTER_LIMIT = 7;
+    private final InformationLogger informationLogger;
 
     @Inject
     public ExportService(OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration,
@@ -77,7 +80,8 @@ public class ExportService implements Serializable {
                          SQSClient sqsClient,
                          AliasServiceImpl aliasServiceImpl,
                          NetworkParticipantServiceImpl networkParticipantServiceImpl,
-                         S3WorkspaceService s3WorkspaceService) {
+                         S3WorkspaceService s3WorkspaceService,
+                         InformationLogger informationLogger) {
         this.oceanSchedulesOutboundProcessorConfiguration = oceanSchedulesOutboundProcessorConfiguration;
         this.subscriptionServiceImpl = subscriptionServiceImpl;
         this.preferenceResolver = preferenceResolver;
@@ -85,6 +89,7 @@ public class ExportService implements Serializable {
         this.aliasServiceImpl = aliasServiceImpl;
         this.networkParticipantServiceImpl = networkParticipantServiceImpl;
         this.s3WorkspaceService = s3WorkspaceService;
+        this.informationLogger = informationLogger;
 
         sparkConf = new SparkConf().setAppName("OsOutboundProcess").setMaster("yarn");
         sparkConf.set("spark.executor.instances", oceanSchedulesOutboundProcessorConfiguration.getSparkConfig().getExecutorInstances());
@@ -102,7 +107,7 @@ public class ExportService implements Serializable {
             Set<Subscription> subscriptions = findSubscriptions(inttraCompanyIds);
             Set<ScheduleExportSummary> exportSummaries = preferenceResolver.buildScheduleExportSummaries(scac, subscriptions, outboundProcessingDate);
             loadOsData(exportSummaries, scac, processDate, deltaExists, outboundProcessingDate);
-            log.info("Process Completed");
+            informationLogger.addInfoLog("Process Completed");
         } else {
             throw new IllegalArgumentException("ExportService -> exportCarrierScheduleData -> Missing scac or processDate");
         }
@@ -110,21 +115,22 @@ public class ExportService implements Serializable {
 
     private void loadOsData(Set<ScheduleExportSummary> scheduleExportSummaries, String scac, String processDate, boolean deltaExists, String outboundProcessingDate) {
         if (scheduleExportSummaries == null || scheduleExportSummaries.isEmpty()) {
-            log.info("Missing Schedule Export Summaries to Process Data");
+            informationLogger.addInfoLog("Missing Schedule Export Summaries to Process Data");
             return;
         }
         jsc = JavaSparkContext.fromSparkContext(SparkContext.getOrCreate(sparkConf));
         spark = SparkSession.builder().sparkContext(jsc.sc()).getOrCreate();
         javaRDD = getJavaRdd(oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3Bucket(), oceanSchedulesOutboundProcessorConfiguration.
                 getS3Config().getS3InputPath(), scac, processDate);
-        log.info("count of total current port pairs - " + javaRDD.count());
+        informationLogger.addInfoLog("count of total current port pairs - " + javaRDD.count());
         if (deltaExists) {
             deltaJavaRDD = getDeltaJavaRDD(oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3Bucket(), oceanSchedulesOutboundProcessorConfiguration.
                     getS3Config().getS3DeltaPath(), scac, processDate);
-            log.info("count of total delta port pairs - " + deltaJavaRDD.count());
+            informationLogger.addInfoLog("count of total delta port pairs - " + deltaJavaRDD.count());
         }
-        for (ScheduleExportSummary scheduleExportSummary : scheduleExportSummaries) {
-            log.info("Processing Company - " + scheduleExportSummary.getLogContext().getInttraCompanyId());
+        scheduleExportSummaries.parallelStream().forEach((ScheduleExportSummary scheduleExportSummary) -> {
+            String inttraCompanyId = scheduleExportSummary.getLogContext().getInttraCompanyId();
+            informationLogger.addInfoLog("Processing Company - " + inttraCompanyId);
             List<Predicate<DeltaPortPairSchedule>> preferenceValidator = new ExportPreferenceValidatorBuilder(scheduleExportSummary).buildPreferenceValidator();
             String alias = resolveAlias(scheduleExportSummary);
             Broadcast<String> aliasBroadcast = jsc.broadcast(alias);
@@ -149,43 +155,47 @@ public class ExportService implements Serializable {
                 if (deltaExists) {
                     JavaRDD<DeltaPortPairSchedule> sparkPortPairScheduleJavaRDDFiltered = deltaJavaRDD.map(createSparkPortPairSchedule).filter(Objects::nonNull);
                     JavaRDD<DeltaPortPairSchedule> sparkPortPairScheduleJavaRDD = groupSchedulesByKey(sparkPortPairScheduleJavaRDDFiltered);
-                    log.info("count of filtered port pairs - " + sparkPortPairScheduleJavaRDD.count());
+                    informationLogger.addInfoLog(inttraCompanyId + ": count of filtered port pairs - " + sparkPortPairScheduleJavaRDD.count());
                     if (sparkPortPairScheduleJavaRDD.count() != 0) {
                         saveToS3(sparkPortPairScheduleJavaRDD, scheduleExportSummary, outboundProcessingDate);
                     } else {
-                        log.info("No filtered port pairs to write");
+                        informationLogger.addInfoLog(inttraCompanyId + ": No filtered port pairs to write");
                     }
                 } else {
-                    log.error("Delta requested but no delta file found");
+                    informationLogger.addErrorLog(inttraCompanyId + ": Delta requested but no delta file found");
                 }
             } else {
                 JavaRDD<DeltaPortPairSchedule> sparkPortPairScheduleJavaRDDFiltered = javaRDD.map(createSparkPortPairSchedule).filter(Objects::nonNull);
                 JavaRDD<DeltaPortPairSchedule> sparkPortPairScheduleJavaRDD = groupSchedulesByKey(sparkPortPairScheduleJavaRDDFiltered);
-                log.info("count of filtered port pairs - " + sparkPortPairScheduleJavaRDD.count());
+                informationLogger.addInfoLog(inttraCompanyId + ": count of filtered port pairs - " + sparkPortPairScheduleJavaRDD.count());
                 if (sparkPortPairScheduleJavaRDD.count() != 0) {
                     saveToS3(sparkPortPairScheduleJavaRDD, scheduleExportSummary, outboundProcessingDate);
                 } else {
-                    log.info("No filtered port pairs to write");
+                    informationLogger.addInfoLog(inttraCompanyId + ": No filtered port pairs to write");
                 }
             }
-        }
+        });
     }
 
     private Set<Subscription> findSubscriptions(Set<String> inttraCompanyIds) {
         Set<Subscription> subscriptions;
         if (inttraCompanyIds == null || inttraCompanyIds.isEmpty()) {
-            subscriptions = subscriptionServiceImpl.getAllSubscriptions();
+            subscriptions = subscriptionServiceImpl.getAllSubscriptions()
+                    .stream()
+                    .filter(subscription -> subscription.getActiveFlag())
+                    .collect(Collectors.toSet());
         } else {
             subscriptions = inttraCompanyIds.stream()
                     .map((String inttraCompanyId) -> {
-                        return subscriptionServiceImpl.getIndividualSubscription(inttraCompanyId);
+                        return subscriptionServiceImpl.getIndividualSubscription(inttraCompanyId.trim());
                     })
                     .filter(Objects::nonNull)
                     .flatMap((Set<Subscription> subscriptionSets) -> subscriptionSets.stream())
+                    .filter(subscription -> subscription.getActiveFlag())
                     .collect(Collectors.toSet());
         }
         if (subscriptions == null || subscriptions.isEmpty()) {
-            log.info("Subscriptions List is Empty");
+            informationLogger.addInfoLog("Subscriptions List is Empty");
         }
         return subscriptions;
     }
@@ -235,7 +245,6 @@ public class ExportService implements Serializable {
         String inttraCompanyId = scheduleExportSummary.getLogContext().getInttraCompanyId();
         String outputFileName = oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3OutputPath() + BACK_SLASH + outboundProcessingDate + BACK_SLASH +
                 inttraCompanyId + BACK_SLASH + scac + BACK_SLASH;
-        String bucketName = oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3OutputBucket();
         String transformerBucketName = oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3TransformerBucket();
         List<List<List<DeltaPortPairSchedule>>> sparkPortPairScheduleGroupList = new ArrayList<>();
         List<List<DeltaPortPairSchedule>> sparkPortPairScheduleList = new ArrayList<>();
@@ -255,14 +264,14 @@ public class ExportService implements Serializable {
                     listMap = new HashMap<>();
                     count = 0;
                     if (sparkPortPairScheduleGroupList.size() == transactionsPerFile) {
-                        writeToS3AndSendSQSMessage(transformerBucketName, sparkPortPairScheduleGroupList, scheduleExportSummary, bucketName, outputFileName);
+                        writeToS3AndSendSQSMessage(transformerBucketName, sparkPortPairScheduleGroupList, scheduleExportSummary, outputFileName, inttraCompanyId);
                         sparkPortPairScheduleGroupList.clear();
                     }
                 }
             }
             if (count != 0) {
                 addToScheduleGroupList(listMap, sparkPortPairScheduleList, sparkPortPairScheduleGroupList);
-                writeToS3AndSendSQSMessage(transformerBucketName, sparkPortPairScheduleGroupList, scheduleExportSummary, bucketName, outputFileName);
+                writeToS3AndSendSQSMessage(transformerBucketName, sparkPortPairScheduleGroupList, scheduleExportSummary, outputFileName, inttraCompanyId);
             }
         } else {
             while (iterator.hasNext()) {
@@ -279,7 +288,7 @@ public class ExportService implements Serializable {
             }
             if (count != 0) {
                 addToScheduleGroupList(listMap, sparkPortPairScheduleList, sparkPortPairScheduleGroupList);
-                writeToS3LargeFileAndSendSQSMessage(transformerBucketName, sparkPortPairScheduleGroupList, scheduleExportSummary, bucketName, outputFileName);
+                writeToS3LargeFileAndSendSQSMessage(transformerBucketName, sparkPortPairScheduleGroupList, scheduleExportSummary, outputFileName, inttraCompanyId);
             }
         }
 
@@ -297,15 +306,15 @@ public class ExportService implements Serializable {
         return outboundPortPairs.javaRDD();
     }
 
-    private void createMetaDataAndSendSQSMessage(ScheduleExportSummary scheduleExportSummary, String transformerOutputFileName) {
+    private void createMetaDataAndSendSQSMessage(ScheduleExportSummary scheduleExportSummary, String transformerOutputFileName, String inttraCompanyId) {
         try {
             MetaData metaData = buildMetaData(scheduleExportSummary, transformerOutputFileName);
             String content = OBJECT_MAPPER.writeValueAsString(metaData);
-            log.info("Metadata - " + content);
+            informationLogger.addInfoLog(inttraCompanyId + ": Metadata - " + content);
             sqsClient.sendMessage(oceanSchedulesOutboundProcessorConfiguration.getOutQueueUrl(), content);
-            log.info("Submitted message to Transformer");
+            informationLogger.addInfoLog(inttraCompanyId + ": Submitted message to Transformer");
         } catch (Exception ex) {
-            log.error("SQS Message Failure due to ", ex);
+            informationLogger.addErrorLog(String.format(inttraCompanyId + ": SQS Message Failure due to %s", ex));
         }
     }
 
@@ -338,10 +347,11 @@ public class ExportService implements Serializable {
                 Optional<Alias> aliasOptional = aliasServiceImpl.findAlias(participantId, ownerId);
                 if (aliasOptional.isPresent()) {
                     Alias alias = aliasOptional.get();
+                    scheduleExportSummary.getLogContext().setScac(alias.getAlias());
                     return alias.getAlias();
                 }
             }
-            log.info("Alias requested but cannot be resolved");
+            informationLogger.addInfoLog("Alias requested but cannot be resolved");
         }
         return null;
     }
@@ -351,7 +361,7 @@ public class ExportService implements Serializable {
         if (networkParticipantScacOptional.isPresent()) {
             return networkParticipantScacOptional.get().getId();
         }
-        log.info("No Network Participant found for given scac");
+        informationLogger.addInfoLog("No Network Participant found for given scac");
         return null;
     }
 
@@ -360,28 +370,28 @@ public class ExportService implements Serializable {
         if (networkParticipantInttraCompanyIdOptional.isPresent()) {
             return networkParticipantInttraCompanyIdOptional.get().getId();
         }
-        log.info("No Network Participant found for given inttra company id");
+        informationLogger.addInfoLog("No Network Participant found for given inttra company id");
         return null;
     }
 
-    private void writeToS3(String bucketName, String transformerOutputFileName, List<List<List<DeltaPortPairSchedule>>> sparkPortPairScheduleGroupList) throws Exception {
-        log.info("Output File: " + transformerOutputFileName);
+    private void writeToS3(String bucketName, String transformerOutputFileName, List<List<List<DeltaPortPairSchedule>>> sparkPortPairScheduleGroupList, String inttraCompanyId) throws Exception {
+        informationLogger.addInfoLog(inttraCompanyId + ": Output File: " + transformerOutputFileName);
         String content = OBJECT_MAPPER.writeValueAsString(sparkPortPairScheduleGroupList);
         s3WorkspaceService.putObject(bucketName, transformerOutputFileName, content);
-        log.info("File Written to Transformer");
+        informationLogger.addInfoLog(inttraCompanyId + ": File Written to Transformer");
     }
 
-    private void writeToS3LargeFile(String bucketName, String fileName, List<List<List<DeltaPortPairSchedule>>> sparkPortPairScheduleGroupList) throws Exception {
-        log.info("Output File: " + fileName);
+    private void writeToS3LargeFile(String bucketName, String fileName, List<List<List<DeltaPortPairSchedule>>> sparkPortPairScheduleGroupList, String inttraCompanyId) throws Exception {
+        informationLogger.addInfoLog(inttraCompanyId + ": Output File: " + fileName);
         OBJECT_MAPPER.writeValue(new File("/tmp/test.txt"), sparkPortPairScheduleGroupList);
-        log.info("File Written to local directory");
+        informationLogger.addInfoLog(inttraCompanyId + ": File Written to local directory");
         File file = new File("/tmp/test.txt");
         s3WorkspaceService.multiPartUpload(bucketName, fileName, file);
-        log.info("File Written");
+        informationLogger.addInfoLog(inttraCompanyId + ": File Written");
         if (file.delete()) {
-            log.info("File successully deleted");
+            informationLogger.addInfoLog(inttraCompanyId + ": File successully deleted");
         } else {
-            log.info("File delete failed");
+            informationLogger.addInfoLog(inttraCompanyId + ": File delete failed");
         }
     }
 
@@ -389,40 +399,29 @@ public class ExportService implements Serializable {
     private void writeToS3AndSendSQSMessage(String transformerBucketName,
                                             List<List<List<DeltaPortPairSchedule>>> sparkPortPairScheduleGroupList,
                                             ScheduleExportSummary scheduleExportSummary,
-                                            String targetBucket,
-                                            String targetFileName) {
+                                            String targetFileName,
+                                            String inttraCompanyId) {
         try {
-            String transformerOutputFileName = UUID.randomUUID().toString() + BACK_SLASH + UUID.randomUUID().toString() + ".json";
-            writeToS3(transformerBucketName, transformerOutputFileName, sparkPortPairScheduleGroupList);
-            createMetaDataAndSendSQSMessage(scheduleExportSummary, transformerOutputFileName);
-            copyToS3(transformerBucketName, transformerOutputFileName, targetBucket, targetFileName);
+            String transformerOutputFileName = targetFileName + UUID.randomUUID().toString() + ".json";
+            writeToS3(transformerBucketName, transformerOutputFileName, sparkPortPairScheduleGroupList, inttraCompanyId);
+            createMetaDataAndSendSQSMessage(scheduleExportSummary, transformerOutputFileName, inttraCompanyId);
         } catch (Exception ex) {
-            log.error("Exception due to ", ex);
+            informationLogger.addErrorLog(String.format(inttraCompanyId + ": Exception due to %s", ex));
         }
     }
 
     private void writeToS3LargeFileAndSendSQSMessage(String transformerBucketName,
                                                      List<List<List<DeltaPortPairSchedule>>> sparkPortPairScheduleGroupList,
                                                      ScheduleExportSummary scheduleExportSummary,
-                                                     String targetBucket,
-                                                     String targetFileName) {
+                                                     String targetFileName,
+                                                     String inttraCompanyId) {
         try {
-            String transformerOutputFileName = UUID.randomUUID().toString() + BACK_SLASH + UUID.randomUUID().toString() + ".json";
-            writeToS3LargeFile(transformerBucketName, transformerOutputFileName, sparkPortPairScheduleGroupList);
-            createMetaDataAndSendSQSMessage(scheduleExportSummary, transformerOutputFileName);
-            writeToS3LargeFile(targetBucket, targetFileName + UUID.randomUUID().toString() + ".json", sparkPortPairScheduleGroupList);
+            String transformerOutputFileName = targetFileName + UUID.randomUUID().toString() + ".json";
+            writeToS3LargeFile(transformerBucketName, transformerOutputFileName, sparkPortPairScheduleGroupList, inttraCompanyId);
+            createMetaDataAndSendSQSMessage(scheduleExportSummary, transformerOutputFileName, inttraCompanyId);
         } catch (Exception ex) {
-            log.error("Exception due to ", ex);
+            informationLogger.addErrorLog(String.format(inttraCompanyId + ": Exception due to %s", ex));
         }
-    }
-
-    private void copyToS3(String sourceBucket,
-                          String sourceFileName,
-                          String targetBucket,
-                          String targetFileName) {
-        String outputFileName = targetFileName + UUID.randomUUID().toString() + ".json";
-        s3WorkspaceService.copyObject(sourceBucket, sourceFileName, targetBucket, outputFileName);
-        log.info("File Written to Outbound");
     }
 
     private int groupScheduleToMap(DeltaPortPairSchedule deltaPortPairSchedule,
@@ -467,7 +466,7 @@ public class ExportService implements Serializable {
 
     private static Boolean checkLloydsCodeValid(DeltaPortPairSchedule deltaPortPairSchedule) {
         String lloydsCode = deltaPortPairSchedule.getLloydsNumber();
-        if (!Strings.isNullOrEmpty(lloydsCode)) {
+        if (!Strings.isNullOrEmpty(lloydsCode) && lloydsCode.length() == LLOYDS_CHARACTER_LIMIT) {
             int sum = 0;
             char[] chars = lloydsCode.toCharArray();
             int size = chars.length;

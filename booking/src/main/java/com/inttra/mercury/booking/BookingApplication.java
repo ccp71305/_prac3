@@ -2,13 +2,20 @@ package com.inttra.mercury.booking;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.google.inject.Injector;
+import com.google.inject.Key;
+import com.google.inject.name.Names;
 import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.booking.carrierrule.resource.ConfigurationResource;
 import com.inttra.mercury.booking.common.listener.Listener;
 import com.inttra.mercury.booking.common.listener.support.ListenerManager;
 import com.inttra.mercury.booking.config.AppianWayConfig;
+import com.inttra.mercury.booking.config.BookingAppLifecycleListener;
 import com.inttra.mercury.booking.config.BookingApplicationInjector;
 import com.inttra.mercury.booking.config.BookingConfig;
+import com.inttra.mercury.booking.config.InboundServiceModule;
+import com.inttra.mercury.booking.config.LocalCacheModule;
+import com.inttra.mercury.booking.config.OutboundServiceModule;
+import com.inttra.mercury.booking.config.SystemUTCClockModule;
 import com.inttra.mercury.booking.dynamodb.CreateTables;
 import com.inttra.mercury.booking.dynamodb.DeleteTables;
 import com.inttra.mercury.booking.dynamodb.S3Archive;
@@ -31,24 +38,9 @@ import com.inttra.mercury.containertracking.athena.ExtractEvents;
 import com.inttra.mercury.containertracking.athena.ImportEvents;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 import com.inttra.mercury.email.module.EmailSenderModule;
+import com.inttra.mercury.module.JestModule;
 import com.inttra.mercury.util.CollectionSupport;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
-import java.util.stream.Collectors;
-
-import javax.ws.rs.ForbiddenException;
-import javax.ws.rs.NotFoundException;
-import javax.ws.rs.core.Response;
-import javax.ws.rs.ext.ExceptionMapper;
-
-import org.eclipse.jetty.http.HttpStatus;
-import org.glassfish.jersey.server.ResourceConfig;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
+import com.palominolabs.metrics.guice.MetricsInstrumentationModule;
 import io.dropwizard.assets.AssetsBundle;
 import io.dropwizard.bundles.redirect.PathRedirect;
 import io.dropwizard.bundles.redirect.RedirectBundle;
@@ -61,6 +53,22 @@ import io.swagger.converter.ModelConverters;
 import io.swagger.jaxrs.config.SwaggerContextService;
 import io.swagger.models.Info;
 import io.swagger.models.Swagger;
+import org.eclipse.jetty.http.HttpStatus;
+import org.glassfish.jersey.server.ResourceConfig;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import javax.ws.rs.ForbiddenException;
+import javax.ws.rs.NotFoundException;
+import javax.ws.rs.core.Response;
+import javax.ws.rs.ext.ExceptionMapper;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.Queue;
+import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.stream.Collectors;
 
 public class BookingApplication {
 
@@ -186,14 +194,21 @@ public class BookingApplication {
 				.bundle(new MultiPartBundle()) // Include Asset Bundle
 				.exceptionMappers(getExceptionMappers()) // Custom Exception Mappers
 				.configurationClass(BookingConfig.class)
+                .moduleGenerator((c, e) -> new LocalCacheModule(e))
+                .moduleGenerator((c, e) -> MetricsInstrumentationModule.builder().withMetricRegistry(e.metrics()).build())
+                .moduleGenerator((c, e) -> new JestModule(c.getElasticsearchConfig()))
+				.moduleGenerator((c, e) -> new SystemUTCClockModule())
 				.moduleGenerator((c, e) -> new EmailSenderModule(c.getEmailSenderConfig(), e))
+				.moduleGenerator((c, e) -> new OutboundServiceModule(c.getAppianWayConfig(), e))
+                .moduleGenerator((c, e) -> new InboundServiceModule(e)) // Manage processor service after outbound service into life cycle in order to be cleaned up first
 				.resources(CollectionSupport.list(
-						BookingResource.class, 
+						BookingResource.class,
 						ConfigurationResource.class,
 						SearchResource.class,
 						OutboundResource.class,
                         RapidReservationResource.class,
                         TemplateResource.class)) // Jersey Resources
+				.postSetupHook(BookingApplication::configureLifecycle)
 				.postSetupHook(BookingApplication::configureSwagger)
 				.postSetupHook(BookingApplication::startListener)
 				.build();
@@ -275,6 +290,16 @@ public class BookingApplication {
 		}
 
 	}
+
+	private static void configureLifecycle(BookingConfig bookingConfig, Environment environment, Injector injector) {
+		environment.lifecycle().addLifeCycleListener(new BookingAppLifecycleListener(
+				environment,
+				injector.getInstance(Key.get(ExecutorService.class, Names.named(OutboundServiceModule.NAME))),
+				injector.getInstance(Key.get(Queue.class, Names.named(OutboundServiceModule.NAME))),
+				injector.getInstance(Key.get(ExecutorService.class, Names.named("processor"))),
+				injector.getInstance(Key.get(Queue.class, Names.named("processor")))));
+	}
+
 
 	public static void main(final String[] args) throws Exception {
 		logger.info("Cores available: " + Runtime.getRuntime().availableProcessors());

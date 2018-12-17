@@ -4,7 +4,7 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
-import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.template.model.Template;
 import com.inttra.mercury.booking.template.model.TemplateSummary;
 import com.inttra.mercury.booking.template.persistence.TemplateDao;
@@ -25,13 +25,13 @@ public class TemplateService {
 	
 	private TemplateSummaryDao templateSummaryDao;
 	
-	private NetworkParticipantServiceImpl networkParticipantService;
+	private NetworkParticipantService networkParticipantService;
 	
 	private GeographyService geographyService;
 	
 	@Inject
 	public TemplateService(TemplateDao templateDao, TemplateSummaryDao templateSummaryDao,
-			NetworkParticipantServiceImpl networkParticipantService,
+			NetworkParticipantService networkParticipantService,
 			GeographyService geographyService) {
 		this.templateDao = templateDao;
 		this.templateSummaryDao = templateSummaryDao;

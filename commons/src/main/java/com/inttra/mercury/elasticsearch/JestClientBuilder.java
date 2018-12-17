@@ -1,9 +1,11 @@
 package com.inttra.mercury.elasticsearch;
 
-import io.searchbox.client.JestClient;
-import io.searchbox.client.config.HttpClientConfig;
+import org.apache.http.client.HttpRequestRetryHandler;
 import org.apache.http.impl.client.HttpClientBuilder;
 import org.apache.http.impl.nio.client.HttpAsyncClientBuilder;
+
+import io.searchbox.client.JestClient;
+import io.searchbox.client.config.HttpClientConfig;
 import vc.inreach.aws.request.AWSSigningRequestInterceptor;
 
 
@@ -11,10 +13,16 @@ public class JestClientBuilder {
 
     private final AWSSigningRequestInterceptor requestInterceptor;
     private final String endpointURL;
+    private final HttpRequestRetryHandler retryHandler;
 
-    public JestClientBuilder(AWSSigningRequestInterceptor requestInterceptor, String endpointURL){
+    public JestClientBuilder(AWSSigningRequestInterceptor requestInterceptor, String endpointURL) {
+    	this(requestInterceptor, endpointURL, null);
+    }
+
+    public JestClientBuilder(AWSSigningRequestInterceptor requestInterceptor, String endpointURL, HttpRequestRetryHandler retryHandler){
         this.requestInterceptor = requestInterceptor;
         this.endpointURL = endpointURL;
+        this.retryHandler = retryHandler;
     }
 
     public JestClient getJestClient() {
@@ -22,6 +30,9 @@ public class JestClientBuilder {
             @Override
             protected HttpClientBuilder configureHttpClient(HttpClientBuilder builder) {
                 builder.addInterceptorLast(requestInterceptor);
+                if (retryHandler != null) {
+                	builder.setRetryHandler(retryHandler);
+                }
                 return builder;
             }
 

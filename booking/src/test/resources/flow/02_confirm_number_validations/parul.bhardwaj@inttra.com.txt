@@ -1,0 +1,97 @@
+INTTRA is sending you this message because you requested it or because a party to the shipment asked INTTRA to notify you about this shipment. Please see the end of this message for how to unsubscribe.
+
+Greetings,
+
+Thank you for using INTTRA's Booking 2.0 product.
+
+The following error(s) occurred when processing a Booking 2.0 transaction received by INTTRA on {{ now }}.
+
+--------------------------------------------------
+ERROR MESSAGES:  (LOG ID: d23f47ff-1886-4ab0-8cd9-e9a88fea4a4f)
+--------------------------------------------------
+
+    Error 444444: Invalid Integer '4,2' provided for either package count, cargo line number or equipment count. Only whole non-decimal numbers are allowed.
+
+    Error 444444: Invalid Integer 'a' provided for either package count, cargo line number or equipment count. Only whole non-decimal numbers are allowed.
+
+    Error 444444: Invalid Integer '6.2' provided for either package count, cargo line number or equipment count. Only whole non-decimal numbers are allowed.
+
+    Error 444444: Invalid Integer '1.5' provided for either package count, cargo line number or equipment count. Only whole non-decimal numbers are allowed.
+
+    Error 444444: Invalid Integer 'one' provided for either package count, cargo line number or equipment count. Only whole non-decimal numbers are allowed.
+
+    Error 333333: Invalid BookingResponseType 'Ap' provided.
+
+--------------------------------------------------
+TRANSACTION SUMMARY:
+--------------------------------------------------
+
+    Status:  Confirmed
+
+    Format:  IFTMBC_D99B_IN_V1
+
+    Carrier Booking Number: B123030945736706
+    Bill of Lading Numbers: BOL3, BOL2
+    Shipper's Reference Numbers: Reference numberReferencenumberAN35, Reference numberReferencenumberAN35, Shippers identifying number
+    Freight Forwarders Reference Numbers: Freight forwarders reference numbe
+
+    INTTRA Reference Number:  {{ inttraReferenceNumber }}
+    EDI Details:
+        EDI Message Creation Date:  2018-05-22 07:05
+        Sender EDI ID:  CABK001
+        Sender Company Name:  CABK001mftFTP
+        Interchange Control Number:  00000000000001
+        Document Control Number:  00000000000001
+        FTP ID:  CA987
+        Actual File Name:  301_IFTMBC/20181019/carriers/CA987/909091- Validate-NUMBVALIDATIONS.txt
+
+    MESSAGE CONTACT(S)
+        Name: Carrier Contact NameNAN35
+        Email Address:  parul.bhardwaj@inttra.com, parul.bhardwaj@inttra.com, appianway@inttra.com
+        Phone Number:  123 456 7890 123 456 7890 123 456 7890 123 456 7d, 123 456 7890 123 456 7890 123 456 7890 123 456 7d, 123 456 7890 123 456 7890 123 456 7890 123 456 7d
+        Fax Number:  123 456 7890 123 456 7890 123 456 7890 123 456 7d, 123 456 7890 123 456 7890 123 456 7890 123 456 7d, 123 456 7890 123 456 7890 123 456 7890 123 456 7dsa890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7San6 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 12345 123 456 7890 123 456 7890 123 456 7890 123 456 7dsa890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7San6 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 12345 123 456 7890 123 456 7890 123 456 7890 123 456 23 456 7890 123 456
+
+--------------------------------------------------
+PARTIES:
+--------------------------------------------------
+
+    BOOKER
+        Company (INTTRA):  819749
+        Company Name: BOK1
+
+    CARRIER
+        Company (INTTRA):  909091
+        Company Name: CAR
+
+--------------------------------------------------
+INTTRA, INC. TERMS AND CONDITIONS
+--------------------------------------------------
+
+This booking response/confirmation, or other booking related message, is expressly  subject to the following terms and conditions:
+
+   1. The carrier reserves the right to substitute the named and/or performing
+vessel(s) with another vessel or vessels, at any time.
+   2. Booking response/confirmation is subject to space and equipment availability.
+   3. All schedules, and all dates/times for arrival, berthing, departure, cut off and transit are estimated only, are provided without guarantee, and are subject to change without prior notice.
+   4. Bookings, booking response/confirmations, and shipment/carriage are each subject to the carrier's terms, conditions and exceptions applicable to bookings and to the terms, conditions and exceptions of the carrier's contract of carriage. These terms, conditions and exceptions are available upon request from the carrier or its representative, and may be accessible on the carrier's website.
+   5. For bookings involving cargo destined for or carried/transshipped via the USA:
+Booking confirmations are given subject to customer providing the correct cargo description in accordance with US Customs requirements as described in the United States Customs Service Regulations, 19 CFR Parts 4, 113 and 178 of October 31, 2002.
+   6. This booking response/confirmation, any other transport messages, and all related services are subject to the INTTRA Legal Terms and Conditions which are accessible on the INTTRA website at www.inttra.com/legal.
+
+If you are not currently registered with INTTRA, please click on the URL below to learn more about our products and solutions:
+http://www.inttra.com
+
+Thank you for using INTTRA.
+
+Kind regards,
+
+INTTRA Support Center
+
+For further assistance, please go to:
+https://www.inttra.com/services/customer-service/
+
+To be unsubscribed from these business transactional emails please forward this email to service@inttra.com with Subject: Unsubscribe Me.
+
+INTTRA Inc., 1 Upper Pond Rd., Morris Corporate Center 2, Building D, Parsippany, NJ 07054 USA
+Legal Terms & Conditions at https://www.inttra.com/legal
+Privacy Policy at https://www.inttra.com/privacy

@@ -73,7 +73,7 @@ public class Booking {
 		if (details != null && !details.isEmpty()) {
 			TransactionParty booker = null;
 			return details.get(0).getEnrichedAttributes().getResolvedParty(PartyRole.Booker);
-		} 
+		}
 		throw new IllegalStateException("Cannot find Booker on a valid Booking!");
 	}
 
@@ -624,7 +624,7 @@ public class Booking {
 	}
 	
 	public Integer calcNumContainers() {
-		return calcEquipment().stream().collect(Collectors.summingInt(x -> x.getCount() != null ? x.getCount() : 0));
+		return Optional.ofNullable(calcEquipment()).orElse(Collections.emptyList()).stream().collect(Collectors.summingInt(x -> x.getCount() != null ? x.getCount() : 0));
 	}
 	
 	public Date calcFullContainerDropoffLocationCutoffDate() {
@@ -718,7 +718,7 @@ public class Booking {
 	
 	public Set<String> calcAllCompanyIdsWithAccess() {
 				
-		final Set<BookingState> states = CollectionSupport.set(BookingState.REQUEST, BookingState.PENDING, BookingState.CONFIRM, BookingState.AMEND);
+		final Set<BookingState> states = CollectionSupport.set(BookingState.REQUEST, BookingState.PENDING, BookingState.CONFIRM, BookingState.AMEND, BookingState.DECLINE);
 		Set<String> allCompaniesAccess = details.stream()
 		.map(BookingDetail::getPayload)
 		.filter(x -> states.contains(x.getBookingStateValue()))
@@ -809,5 +809,8 @@ public class Booking {
         return false;
     }
 
+	public boolean isNonInttraBooking() {
+		return CollectionSupport.firstOrNull(details, x -> x.isNonInttraBooking());
+	}
 
 }

@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.service;
 
 import com.google.common.base.Strings;
+import com.google.common.collect.Lists;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.common.event.EventLogger;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
@@ -32,6 +33,7 @@ import lombok.extern.slf4j.Slf4j;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
@@ -183,15 +185,15 @@ public class BookingService {
     }
 
     BookingDetail newBookingDetail(Contract contract, EnrichedAttributes enrichedAttributes, ValidationContext context,
-    		BookingState to, String bookingId, String inttraReferenceNumber, Date expiresOn, Audit a, Channel channel) {
+    		BookingState to, String bookingId, String inttraReferenceNumber, Date expiresOn, Audit a, Channel channel, boolean nonInttraBooking) {
     	
-    	return newBookingDetail(contract, enrichedAttributes, context, to, bookingId, inttraReferenceNumber, expiresOn, a, channel, null);
+    	return newBookingDetail(contract, enrichedAttributes, context, to, bookingId, inttraReferenceNumber, expiresOn, a, channel, null, nonInttraBooking);
     	
     }
 
     BookingDetail newBookingDetail(Contract contract, EnrichedAttributes enrichedAttributes, ValidationContext context,
     		BookingState to, String bookingId, String inttraReferenceNumber, Date expiresOn, Audit a, Channel channel,
-    		String originalInttraReferenceNumber) {
+    		String originalInttraReferenceNumber, boolean nonInttraBooking) {
     	
     	contract.setInttraReference(inttraReferenceNumber);
     	
@@ -204,10 +206,22 @@ public class BookingService {
         detail.setCarrierId(context.getCarrier().getPartyId());
         detail.setCarrierName(context.getCarrier().getPartyName());
         detail.setCarrierScac(context.getCarrier().getPartyScac());
-        detail.setBookerId(context.getBooking() == null ? context.getBooker().getPartyId() : context.getBooking().getBookerId());
         detail.setBookerName(context.getBooker() == null ? null : context.getBooker().getPartyName());
         detail.setCarrierReferenceNumber(contract.getCarrierReferenceNumber());
         detail.setOriginalInttraReferenceNumber(originalInttraReferenceNumber);
+        detail.setNonInttraBooking(nonInttraBooking);
+
+        if (context.getBooking() != null) {
+            detail.setBookerId(context.getBooking().getBookerId());
+        } else {
+            if (context.getBooker() != null) {
+                detail.setBookerId(context.getBooker().getPartyId());
+            } else {
+                // For Non-Inttra Only - Temp Patch to Stop NPE.
+                detail.setBookerId("-1");
+            }
+        }
+
 
         if (!contract.getBookingStateValue().isCarrierStatus()) {
             detail.setShipmentId(contract.getShipmentId());
@@ -246,18 +260,21 @@ public class BookingService {
     	
     	log.debug("Creating booking in state {}", to);
         Audit a = new Audit(context.getActor());
-        String inttraReferenceNumber = idGenerator.getUniqueId();
+        String inttraReferenceNumber = idGenerator.getUniqueId(context.getCarrier() == null ? null : context.getCarrier().getPartyId());
         contract.setInttraReference(inttraReferenceNumber);
         BookingDetail detail = newBookingDetail(contract, attributes, context, to, calcBookingId(),
-                inttraReferenceNumber, calcExpiresOn(a.getCreatedDateUtc()), a, channel);
+                inttraReferenceNumber, calcExpiresOn(a.getCreatedDateUtc()), a, channel, to != BookingState.REQUEST);
         Booking booking = new Booking(detail);
         relay.bookingWasCreated(booking, context);
         log.info("Created new booking {} in state {}", booking.getInttraReferenceNumber(), to);
 
         return new BookingResult(booking, detail);
     }
-
     BookingResult update(Contract contract, EnrichedAttributes attributes, ValidationContext context, BookingState to, Channel channel) {
+    	return update(contract, attributes, context, to, channel, context.getBooking().getOriginalInttraReferenceNumber());
+    }
+
+    BookingResult update(Contract contract, EnrichedAttributes attributes, ValidationContext context, BookingState to, Channel channel, String originalInttraReferenceNumber) {
 
         Booking booking = context.getBooking();
     	if (booking.isEquivalent(contract)) {
@@ -270,7 +287,7 @@ public class BookingService {
 	        String inttraReferenceNumber = booking.getInttraReferenceNumber();
 	        contract.setInttraReference(inttraReferenceNumber);
 	        BookingDetail detail = newBookingDetail(contract, attributes, context, to, booking.getBookingId(),
-	                inttraReferenceNumber, booking.getExpiresOn(), a, channel, booking.getOriginalInttraReferenceNumber());
+	                inttraReferenceNumber, booking.getExpiresOn(), a, channel, originalInttraReferenceNumber, booking.isNonInttraBooking());
 	        booking.addDetail(detail);
 	        relay.bookingWasUpdated(booking, context);
 	        log.info("Applied action {} to booking {}, current state is {}", contract.getBookingStateValue(),
@@ -304,7 +321,7 @@ public class BookingService {
 
     		String originalInttraReferenceNumber = original.getInttraReferenceNumber();
     		
-    		String inttraReferenceNumber = idGenerator.getUniqueId();
+    		String inttraReferenceNumber = idGenerator.getUniqueId(context.getCarrier() == null ? null : context.getCarrier().getPartyId());
     		Audit a = new Audit(actor);
     		contract.setInttraReference(inttraReferenceNumber);
 
@@ -314,7 +331,7 @@ public class BookingService {
     				.filter(x -> x.getState().isActive())
     				.map(x -> newBookingDetail(x.getPayload(), x.getEnrichedAttributes(), context, x.getState(), splitBookingId,
     						inttraReferenceNumber, calcExpiresOn(a.getCreatedDateUtc()), x.getAudit(), x.getChannel(), 
-    						originalInttraReferenceNumber))
+    						x.getOriginalInttraReferenceNumber(), original.isNonInttraBooking()))
     				.peek(x -> x.setCarrierReferenceNumber(contract.getCarrierReferenceNumber()))
     				.peek(x -> x.setInttraReferenceNumber(inttraReferenceNumber))
     				.collect(Collectors.toList());
@@ -323,7 +340,7 @@ public class BookingService {
 
     		context.setBooking(split);
 
-    		BookingResult bookingResult = update(contract, attributes, context, contract.getBookingStateValue(), channel);
+    		BookingResult bookingResult = update(contract, attributes, context, contract.getBookingStateValue(), channel, originalInttraReferenceNumber);
 
     		if (bookingResult.getDisposition() == BookingDisposition.APPLIED
     				|| bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
@@ -362,6 +379,7 @@ public class BookingService {
         }
 
         Booking booking = context.getBooking();
+        BookingResult bookingResult;
         if (booking != null) {
             Optional<BookingState> to =
                     BookingState.calcTransition(
@@ -370,16 +388,15 @@ public class BookingService {
                             contract.getBookingStateValue(),
                             contract,
                             attributes);
-            BookingResult bookingResult =  update(contract, attributes, context, to.get(), channel);
-            if (bookingResult.getDisposition() == BookingDisposition.APPLIED
+            bookingResult =  update(contract, attributes, context, to.get(), channel);
+        } else {
+            bookingResult =  create(contract, attributes, context, BookingState.CONFIRM, channel);
+        }
+        if (bookingResult.getDisposition() == BookingDisposition.APPLIED
                 || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
                 outboundService.processOutbound(bookingResult.getBooking(), metaData);
-            }
-            return bookingResult;
-        } else {
-            //Ignore non-inttra bookings for now. 
-            return ignore(BookingState.CONFIRM, booking);
         }
+        return bookingResult;
     }
     
     public BookingResult pending(InttraPrincipal actor, ConfirmPendingMessage contract, Channel channel, MetaData metaData) {
@@ -405,6 +422,7 @@ public class BookingService {
         }
 
         Booking booking = context.getBooking();
+        BookingResult bookingResult;
         if (booking != null) {
             Optional<BookingState> to =
                     BookingState.calcTransition(
@@ -413,15 +431,15 @@ public class BookingService {
                             contract.getBookingStateValue(),
                             contract,
                             attributes);
-            BookingResult bookingResult = update(contract, attributes, context, to.get(), channel);
-            if (bookingResult.getDisposition() == BookingDisposition.APPLIED
-                || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
-                outboundService.processOutbound(bookingResult.getBooking(), metaData);
-            }
-            return bookingResult;
+            bookingResult = update(contract, attributes, context, to.get(), channel);
         } else {
-            return ignore(BookingState.PENDING, booking);
+            bookingResult = create(contract, attributes, context, BookingState.PENDING, channel);
         }
+	if (bookingResult.getDisposition() == BookingDisposition.APPLIED
+	    || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
+	    outboundService.processOutbound(bookingResult.getBooking(), metaData);
+	}
+	return bookingResult;
     }
             
     public BookingResult decline(InttraPrincipal actor, DeclineReplaceMessage contract, Channel channel, MetaData metaData) {
@@ -447,6 +465,7 @@ public class BookingService {
         }
 
         Booking booking = context.getBooking();
+	BookingResult bookingResult;
         if (booking != null) {
             BookingState state = booking.calcState();
             if (state == BookingState.DECLINE
@@ -460,16 +479,16 @@ public class BookingService {
                         		contract.getBookingStateValue(),
                         		contract,
                         		attributes);
-                BookingResult bookingResult = update(contract, attributes, context, to.get(), channel);
-                if (bookingResult.getDisposition() == BookingDisposition.APPLIED
-                    || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
-                    outboundService.processOutbound(bookingResult.getBooking(), metaData);
-                }
-                return bookingResult;
+                bookingResult = update(contract, attributes, context, to.get(), channel);
             }
         } else {
-            return ignore(BookingState.DECLINE, booking);
+            bookingResult =  create(contract, attributes, context, BookingState.DECLINE, channel);
         }
+	if (bookingResult.getDisposition() == BookingDisposition.APPLIED
+	    || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
+	    outboundService.processOutbound(bookingResult.getBooking(), metaData);
+	}
+	return bookingResult;
     }
 
     public BookingResult amend(InttraPrincipal actor, BookingRequestContract contract, Channel channel, MetaData metaData) {
@@ -502,15 +521,13 @@ public class BookingService {
 
         if (channel == Channel.WEB) {
             final Booking booking = bookingLocator.findByInttraReferenceNumber(cancelMessage.getInttraReference());
-
             BookingDetail detail = booking.getDetails().stream().findFirst().get();
-            cancelMessage.setParties(detail.getPayload().getTransactionParties());
-        }
-
-        //Ignore All other parties except Booker and Carrier
-        if(cancelMessage.getTransactionParties() != null && cancelMessage.getTransactionParties().size() > 0) {
-            cancelMessage.setParties(cancelMessage.getTransactionParties().stream().filter(x -> x.getPartyRole().equals(PartyRole.Booker.name()) ||
-                    x.getPartyRole().equals(PartyRole.Carrier.name())).collect(Collectors.toList()));
+            cancelMessage.setParties(filterBookerAndCarrier(detail));
+        } else {
+            String bookerId = actor.getCompanyId().toString();
+            final Booking booking = bookingLocator.findBookingForRequesterMessage(bookerId, cancelMessage);
+            BookingDetail detail = booking.getDetails().stream().findFirst().get();
+            cancelMessage.setParties(filterBookerAndCarrier(detail));
         }
 
         ValidationContext context = validationService.validate(actor, cancelMessage, channel);
@@ -653,6 +670,15 @@ public class BookingService {
     public List<String> s3Archive(InttraPrincipal actor, String inttraReferenceNumber) {
     	Booking booking = bookingLocator.findByInttraReferenceNumber(inttraReferenceNumber);
     	return s3ArchiveHandler.writeToS3(booking.getDetails());
+    }
+
+    private List<TransactionParty> filterBookerAndCarrier(BookingDetail bookingDetail) {
+        return  bookingDetail.getPayload()
+                .getTransactionParties()
+                .stream()
+                .filter(x -> x.getPartyRole().equals(PartyRole.Booker.name())
+                        || x.getPartyRole().equals(PartyRole.Carrier.name()))
+                .collect(Collectors.toList());
     }
     
 }

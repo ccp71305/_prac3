@@ -1,0 +1,27 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/network/carrier/service/?participantid=120&name=Amazonia+Caribbean+Express+-+Southbound",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/json"
+      },
+      "Authorization": {
+        "equalTo": "Bearer {{app_access_token}}"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": [
+      {
+        "id": 242,
+        "name": "Amazonia Caribbean Express - Southbound",
+        "carrierParticipantId": 120
+      }
+    ]
+  }
+}

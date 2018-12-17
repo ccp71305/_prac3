@@ -43,7 +43,7 @@ public class PartyValidationsTest {
         Assert.assertEquals(errors.size(), 0);
     }
 
-    @Test
+    @Test(enabled = false)
     public void inValidIdentifiers() {
         List<TransactionParty> pcTransactionParties = new ArrayList<>();
         TransactionParty shipper = new TransactionParty();
@@ -57,7 +57,7 @@ public class PartyValidationsTest {
         Assert.assertEquals(errors.get(0).getCode(), "215066");
     }
 
-    @Test
+    @Test(enabled = false)
     public void bookerPartyNoAliasOrId() {
         List<TransactionParty> pcTransactionParties = new ArrayList<>();
         TransactionParty booker = new TransactionParty();

@@ -37,7 +37,7 @@ public class S3ArchiveHandlerTest {
 
 		AmazonS3 s3 = Mockito.mock(AmazonS3.class);
 
-		S3ArchiveHandler handler = new S3ArchiveHandler(bookingDetailDao, "S3ArchiveHandlerTest", s3);
+		S3ArchiveHandler handler = new S3ArchiveHandler(bookingDetailDao, "S3ArchiveHandlerTest", s3, "", "");
 		handler.handle(sqsEvent);
 
 		Mockito.verify(bookingDetailDao).findByBookingId(Mockito.eq("BOOKING_1naHIlb"));
@@ -73,7 +73,7 @@ public class S3ArchiveHandlerTest {
 
 		AmazonS3 s3 = Mockito.mock(AmazonS3.class);
 
-		S3ArchiveHandler handler = new S3ArchiveHandler(bookingDetailDao, "S3ArchiveHandlerTest", s3);
+		S3ArchiveHandler handler = new S3ArchiveHandler(bookingDetailDao, "S3ArchiveHandlerTest", s3, "", "");
 		handler.handle(sqsEvent);
 
 		Mockito.verify(bookingDetailDao).findByBookingId(Mockito.eq("BOOKING_1naHIlb"));
@@ -109,7 +109,7 @@ public class S3ArchiveHandlerTest {
 
 		AmazonS3 s3 = Mockito.mock(AmazonS3.class);
 
-		S3ArchiveHandler handler = new S3ArchiveHandler(bookingDetailDao, "S3ArchiveHandlerTest", s3);
+		S3ArchiveHandler handler = new S3ArchiveHandler(bookingDetailDao, "S3ArchiveHandlerTest", s3, "", "");
 		boolean result = handler.handle(sqsEvent);
 		
 		Assert.assertTrue(result);
@@ -133,7 +133,7 @@ public class S3ArchiveHandlerTest {
 
 		AmazonS3 s3 = Mockito.mock(AmazonS3.class);
 
-		S3ArchiveHandler handler = new S3ArchiveHandler(bookingDetailDao, "S3ArchiveHandlerTest", s3);
+		S3ArchiveHandler handler = new S3ArchiveHandler(bookingDetailDao, "S3ArchiveHandlerTest", s3, "", "");
 
 		BookingDetail bookingDetail = new BookingDetail();
 		
@@ -143,7 +143,7 @@ public class S3ArchiveHandlerTest {
 		
 		handler.writeToS3(bookingDetail);
 		
-		Mockito.verify(s3).putObject(Mockito.eq("S3ArchiveHandlerTest"), Mockito.anyString(), Mockito.eq("{\"audit\":{\"createdDateUtc\":\"2018-09-24T11:53:00.000+0000\"}}"));
+		Mockito.verify(s3).putObject(Mockito.eq("S3ArchiveHandlerTest"), Mockito.anyString(), Mockito.eq("{\"audit\":{\"createdDateUtc\":\"2018-09-24T11:53:00.000+0000\"},\"nonInttraBooking\":false}"));
 		
 		Mockito.verifyNoMoreInteractions(bookingDetailDao, s3);
 		

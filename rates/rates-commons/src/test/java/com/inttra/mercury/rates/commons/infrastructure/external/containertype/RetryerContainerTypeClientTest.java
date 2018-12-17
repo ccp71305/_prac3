@@ -1,6 +1,8 @@
 package com.inttra.mercury.rates.commons.infrastructure.external.containertype;
 
 import com.inttra.mercury.rates.commons.infrastructure.ContainerTypeClient;
+import com.inttra.mercury.rates.commons.infrastructure.retryer.RetryerFactory;
+import com.inttra.mercury.rates.commons.infrastructure.retryer.TokenInvalidatingRetryListener;
 import lombok.SneakyThrows;
 import org.assertj.core.api.Assertions;
 import org.junit.Before;
@@ -28,9 +30,15 @@ public class RetryerContainerTypeClientTest {
 
     private ContainerTypeClient retryerContainerClient;
 
+    @Mock
+    private TokenInvalidatingRetryListener tokenInvalidaingListener;
+
+    private RetryerFactory retryerFactory;
+
     @Before
     public void setUp() {
-        retryerContainerClient = new RetryerContainerTypeClient(containerClient);
+        retryerFactory = new RetryerFactory(tokenInvalidaingListener);
+        retryerContainerClient = new RetryerContainerTypeClient(containerClient, retryerFactory);
     }
 
     @Test

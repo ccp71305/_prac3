@@ -32,7 +32,7 @@ public class LocationEnrichmentTest extends AbstractIntegrationTest {
   @Test
   public void testEnrich() throws Exception {
       //removed booker resolution code, since booker should be resolved initially
-      NetworkParticipantServiceImpl participantService = Mockito.mock(NetworkParticipantServiceImpl.class);
+      NetworkParticipantService participantService = Mockito.mock(NetworkParticipantServiceImpl.class);
       GeographyService geographyService =  Mockito.mock(GeographyService.class);
 
       String uncLocationCode = "ABC123";

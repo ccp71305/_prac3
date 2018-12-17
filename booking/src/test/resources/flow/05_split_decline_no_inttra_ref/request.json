@@ -1,0 +1,280 @@
+{
+  "bookingState": "REQUEST",
+  "cargoControlledEnvironmentIndicator": null,
+  "cargoEnvironmentalPollutantIndicator": null,
+  "cargoHazardousIndicator": null,
+  "cargoLines": [
+    {
+      "lineNumber": 1,
+      "outerPackage": {
+        "packageDetails": {
+          "count": null,
+          "goodsClassificationType": null,
+          "goodsClassificationValue": null,
+          "goodsDescription": "QAAA",
+          "goodsGrossVolume": null,
+          "goodsGrossWeight": null,
+          "goodsReferences": [],
+          "marks": [],
+          "outOfGaugeDetails": null,
+          "splitGoodsDetailsList": [],
+          "typeCode": null,
+          "typeDescription": null,
+          "typeValue": null
+        }
+      }
+    }
+  ],
+  "cargoOutofGaugeIndicator": null,
+  "carrierReferenceNumber": "93BOOKER2061QA",
+  "complianceDetails": {
+    "filer": "Carrier",
+    "filerID": null
+  },
+  "contractVersion": null,
+  "creationDate": {
+    "dateFormat": "CCYYMMDDHHMM",
+    "dateValue": "201809270941"
+  },
+  "customerChangeSummary": [],
+  "equipments": [
+    {
+      "comments": [],
+      "count": 1,
+      "equipmentOutOfGaugeDetails": null,
+      "equipmentSizeCode": {
+        "sizeCodeType": "ISO",
+        "sizeCodeValue": "22B0",
+        "sizeCodeDescription": "20 Dry Bulk (22B0)"
+      },
+      "fullIndicator": null,
+      "haulage": {
+        "arrangement": "MerchantMerchant",
+        "points": []
+      },
+      "identifierIsActual": false,
+      "identifierValue": null,
+      "netVolume": null,
+      "netWeight": null,
+      "references": [],
+      "serviceType": "FCLFCL",
+      "specialServices": null,
+      "supplierType": "CarrierSupplied"
+    }
+  ],
+  "generalComments": [],
+  "messageDate": {
+    "dateFormat": "CCYYMMDDHHMM",
+    "dateValue": "201809270941"
+  },
+  "moveType": "PortToPort",
+  "notifyMe": true,
+  "parties": [
+    {
+      "address": {
+        "city": "Parsippany",
+        "country": {
+          "countryCodeType": null,
+          "countryCodeValue": null,
+          "countryName": "USA"
+        },
+        "postalCode": null,
+        "state": "New Jersey",
+        "street01": null,
+        "street02": null,
+        "unstructuredAddress01": "1 Upper Pond Rd",
+        "unstructuredAddress02": null,
+        "unstructuredAddress03": null,
+        "unstructuredAddress04": null
+      },
+      "charges": [],
+      "contacts": [
+        {
+          "contactType": "InformationContact",
+          "emails": [
+            "appianway@inttra.com"
+          ],
+          "faxes": [],
+          "name": "Test user",
+          "phones": [
+            "(973) 973 9730"
+          ]
+        }
+      ],
+      "dunsNumber": null,
+      "partyAlias": null,
+      "partyINTTRACompanyId": "909093",
+      "partyName1": "QATest-Booking-Shipper",
+      "partyName2": "(New jersey)",
+      "partyResolvedAlias": null,
+      "partyRole": "Booker",
+      "passThroughCode": null,
+      "requestedDocuments": [],
+      "partyName": "QATest-Booking-Shipper(New jersey)"
+    },
+    {
+      "address": null,
+      "charges": [],
+      "contacts": [],
+      "dunsNumber": null,
+      "partyAlias": "TCA1",
+      "partyINTTRACompanyId": "909091",
+      "partyName1": "QATest-Booking-Carrier1",
+      "partyName2": "(Germany)",
+      "partyResolvedAlias": null,
+      "partyRole": "Carrier",
+      "passThroughCode": null,
+      "requestedDocuments": [],
+      "partyName": "QATest-Booking-Carrier1(Germany)"
+    },
+    {
+      "address": {
+        "city": "Parsippany",
+        "country": {
+          "countryCodeType": null,
+          "countryCodeValue": null,
+          "countryName": "USA"
+        },
+        "postalCode": null,
+        "state": null,
+        "street01": null,
+        "street02": null,
+        "unstructuredAddress01": null,
+        "unstructuredAddress02": null,
+        "unstructuredAddress03": null,
+        "unstructuredAddress04": null
+      },
+      "charges": [],
+      "contacts": [],
+      "dunsNumber": null,
+      "partyAlias": null,
+      "partyINTTRACompanyId": "909093",
+      "partyName1": "QATest-Booking-Shipper",
+      "partyName2": "(New jersey)",
+      "partyResolvedAlias": null,
+      "partyRole": "Shipper",
+      "passThroughCode": null,
+      "requestedDocuments": [],
+      "partyName": "QATest-Booking-Shipper(New jersey)"
+    }
+  ],
+  "payloadID": null,
+  "perContainerReleaseFlag": false,
+  "routingInstructions": [],
+  "senderID": null,
+  "serviceType": null,
+  "shipmentId": null,
+  "totalEquipmentCount": null,
+  "totalGrossVolume": null,
+  "totalGrossWeight": null,
+  "totalPackageCount": null,
+  "transactionContact": {
+    "contactType": "InformationContact",
+    "emails": [
+      "appianway@inttra.com"
+    ],
+    "faxes": [],
+    "name": "Test user",
+    "phones": [
+      "(973) 973 9730"
+    ]
+  },
+  "transactionLocations": [
+    {
+      "locationType": "PlaceOfReceipt",
+      "identifierType": "UNLOC",
+      "identifierValue": "SGSIN",
+      "city": "Singapore",
+      "subdivision": null,
+      "country": {
+        "countryCodeType": "ISO",
+        "countryCodeValue": "SG",
+        "countryName": "SINGAPORE"
+      },
+      "locationSystemLiteral": null,
+      "locationDates": [
+        {
+          "dateFormat": "CCYYMMDD",
+          "dateValue": "20180927",
+          "type": "EarliestDepartureDate"
+        }
+      ],
+      "locationResolvedAlias": null
+    },
+    {
+      "locationType": "PlaceOfDelivery",
+      "identifierType": "UNLOC",
+      "identifierValue": "INNMB",
+      "city": "Navi Mumbai",
+      "subdivision": "Maharashtra",
+      "country": {
+        "countryCodeType": "ISO",
+        "countryCodeValue": "IN",
+        "countryName": "INDIA"
+      },
+      "locationSystemLiteral": null,
+      "locationDates": null,
+      "locationResolvedAlias": null
+    },
+    {
+      "locationType": "BookingOffice",
+      "identifierType": "UNLOC",
+      "identifierValue": "HKHKC",
+      "city": "Ha Kwai Chung",
+      "subdivision": null,
+      "country": {
+        "countryCodeType": "ISO",
+        "countryCodeValue": "HK",
+        "countryName": "HONG KONG"
+      },
+      "locationSystemLiteral": null,
+      "locationDates": null,
+      "locationResolvedAlias": null
+    }
+  ],
+  "transportLegs": [
+    {
+      "sequenceNumber": null,
+      "stage": "MainCarriage",
+      "carrierScac": null,
+      "mode": null,
+      "means": null,
+      "vesselName": null,
+      "lloydsCode": null,
+      "vesselFlagCountry": null,
+      "serviceName": null,
+      "conveyanceNumber": null,
+      "startLocation": {
+        "locationType": "PlaceOfLoad",
+        "identifierType": "UNLOC",
+        "identifierValue": "SGSIN",
+        "city": "Singapore",
+        "subdivision": null,
+        "country": {
+          "countryCodeType": "ISO",
+          "countryCodeValue": "SG",
+          "countryName": "SINGAPORE"
+        },
+        "locationSystemLiteral": null,
+        "locationDates": null,
+        "locationResolvedAlias": null
+      },
+      "endLocation": {
+        "locationType": "PlaceOfDischarge",
+        "identifierType": "UNLOC",
+        "identifierValue": "INNMB",
+        "city": "Navi Mumbai",
+        "subdivision": "Maharashtra",
+        "country": {
+          "countryCodeType": "ISO",
+          "countryCodeValue": "IN",
+          "countryName": "INDIA"
+        },
+        "locationSystemLiteral": null,
+        "locationDates": null,
+        "locationResolvedAlias": null
+      },
+      "meansDescription": null
+    }
+  ]
+}

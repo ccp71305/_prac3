@@ -5,12 +5,13 @@ s3Config:
   s3OutputPath: os/outbound
   s3DeltaPath: os/delta
   s3TransformerBucket: inttra-int-workspace
+  s3LogPath: os/logs/outbound
 
 sparkConfig:
-  executorInstances: 1
+  executorInstances: 3
   executorCores: 5
-  executorMemory: 10g
-  driverMaxResultSize: 15g
+  executorMemory: 19g
+  driverMaxResultSize: 55g
   dynamicAllocation: false
 
 

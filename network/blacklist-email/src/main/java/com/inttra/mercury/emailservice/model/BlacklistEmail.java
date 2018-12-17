@@ -28,7 +28,7 @@ import org.hibernate.validator.constraints.NotEmpty;
 @Builder
 @JsonIgnoreProperties(ignoreUnknown = true)
 @DynamoDBTable(tableName = "blacklisted_email")
-public class BlacklistEmail implements DynamoHashKey<String> {
+public class BlacklistEmail implements Expires, DynamoHashKey<String> {
 
     @DynamoDBAttribute
     @NotNull
@@ -41,6 +41,22 @@ public class BlacklistEmail implements DynamoHashKey<String> {
     @NotEmpty
     private List<String> emailMessageStorageLink = new ArrayList<>();
 
+    @DynamoDBAttribute
+    @Valid
+    private String type;
+
+    @DynamoDBAttribute
+    @Valid
+    private String subType;
+
+    @DynamoDBAttribute
+    @Valid
+    private Date createdOn;
+
+    @DynamoDBAttribute
+    @Valid
+    private Date expiresOn;
+
     @JsonIgnore
     @DynamoDBHashKey(attributeName = "hashKey")
     @Override
@@ -52,5 +68,4 @@ public class BlacklistEmail implements DynamoHashKey<String> {
     public void setHashKey(String hashKey) {
         this.emailAddress = hashKey;
     }
-
 }

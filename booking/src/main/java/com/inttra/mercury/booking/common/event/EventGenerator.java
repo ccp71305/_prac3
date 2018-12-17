@@ -8,6 +8,7 @@ import com.inttra.mercury.booking.util.MetaData;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
@@ -43,6 +44,7 @@ public class EventGenerator {
     public static final String TOKEN_CARRIER_NAME = "carrierName";
     public static final String TOKEN_CHANNEL = "channel";
     public static final String TOKEN_USER = "user";
+    public static final String TOKEN_STATE = "state";
 
     public static final String TOKEN_SUBSCRIPTION = "subscription";
     public static final String TOKEN_SUBSCRIPTION_EDI = "subscriptionEdi";
@@ -94,7 +96,12 @@ public class EventGenerator {
     public Event getStartRunEvent(final WorkflowAware workflowAware,
                                   final String runId,
                                   final String content,
-                                  final String componentName) {
+                                  final String componentName,
+                                  final String queueUrl) {
+
+        HashMap tokens = new HashMap<>();
+        tokens.put(PICK_UP_QUEUE, queueUrl);
+
         return eventFromWorkflowAware(workflowAware)
                 .setCategory(SYSTEM)
                 .setComponent(componentName)
@@ -103,6 +110,7 @@ public class EventGenerator {
                 .setRunId(runId)
                 .setEventContentFromJsonString(content)
                 .setStartTimestamp(LocalDateTime.now(clock))
+                .setTokens(tokens)
                 .build();
     }
 

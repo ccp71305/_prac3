@@ -1,0 +1,61 @@
+defaults:
+  subscriptions:
+    - inttraCompanyId: 909091
+      actions:
+        - actionType: ERROR_EMAIL
+          refId: carrier@909091.com
+  networkParticipants:
+    - inttraCompanyId: 909091
+      name1: QATest-Booking-Carrier1
+    - inttraCompanyId: 819749
+      name1: ROSE CONTAINERLINE
+    - inttraCompanyId: 909093
+      name1: QATest-Booking-Shipper
+    - inttraCompanyId: 909092
+      name1: QATest-Booking-Carrier2
+    - inttraCompanyId: 909094
+      name1: QATest-Booking-Booker1(New jersey)
+    - inttraCompanyId: 909095
+      name1: QATest-Booking-Booker2
+    - inttraCompanyId: 909097
+      name1: QATest-Booking-BoookerHQ
+  integrationProfiles:
+    - integrationProfileId: 18
+      name: CABK001mftFTP
+  formats:
+    - id: 18
+      description: IFTMBC_D99B_IN_V1
+  connections:
+    - sourceInttraCompanyId: 909094
+      targetInttraCompanyId: 909091
+      connectionType: CARRIER
+
+steps:
+  - action: REQUEST
+    channel: WEB
+    resource: request_in.json
+    expectedDisposition: APPLIED
+  - action: CONFIRM
+    channel: EDI
+    resource: confirm_in.txt
+    expectedDisposition: REJECTED
+    metaData:
+      workflowId: fd97e522-1779-449e-b0d3-9131d992b9ee
+      projections:
+        formatId: 18
+        integrationProfileId: 18
+        ediId: CABK001
+        mftId: CA987
+        pickupFileName: 301_IFTMBC/20181019/carriers/CA987/Confirm_Length-909091.txt
+        documentControlNumber: 1
+        interchangeControlReferenceNumber: 10001
+    expectedErrors:
+      - 777770
+      - 215235
+      - 999990
+      - 200615
+      - 206809
+      - 215184
+    expectedEmailOutputs:
+      - to: carrier@909091.com
+        textResource: carrier@909091.com.txt

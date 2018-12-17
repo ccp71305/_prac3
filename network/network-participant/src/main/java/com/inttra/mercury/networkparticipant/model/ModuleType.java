@@ -13,7 +13,8 @@ public enum ModuleType {
     ShippingInstruction("shipping-instruction"),
     Network("network"),
     Pipeline("pipeline"),
-    Rates("rates");
+    Rates("rates"),
+    Uploads("uploads");
 
     @Getter
     private String code;
@@ -48,6 +49,8 @@ public enum ModuleType {
                 return Pipeline;
             case "rates":
                 return Rates;
+            case "uploads":
+                return Uploads;
             default:
                 try {
                     return valueOf(code);

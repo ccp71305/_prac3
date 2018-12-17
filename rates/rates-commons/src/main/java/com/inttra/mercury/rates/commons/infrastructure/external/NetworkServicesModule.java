@@ -26,6 +26,8 @@ import com.inttra.mercury.rates.commons.infrastructure.external.networkparticipa
 import com.inttra.mercury.rates.commons.infrastructure.external.networkparticipant.scac.NetworkParticipantByScacServiceClient;
 import com.inttra.mercury.rates.commons.infrastructure.external.networkparticipant.scac.RetryerNPByScacClient;
 import com.inttra.mercury.rates.commons.infrastructure.metrics.CacheMetrics;
+import com.inttra.mercury.rates.commons.infrastructure.retryer.RetryerFactory;
+import com.inttra.mercury.rates.commons.infrastructure.retryer.TokenInvalidatingRetryListener;
 
 public class NetworkServicesModule extends AbstractModule {
 
@@ -46,8 +48,9 @@ public class NetworkServicesModule extends AbstractModule {
     @Provides
     @Singleton
     @Bindings.Retryer
-    GeographyClient getRetryerGeographyClient(@Bindings.Raw GeographyClient geographyClient) {
-        return new RetryerGeographyClient(geographyClient);
+    GeographyClient getRetryerGeographyClient(@Bindings.Raw GeographyClient geographyClient,
+                                              RetryerFactory retryerFactory) {
+        return new RetryerGeographyClient(geographyClient, retryerFactory);
     }
 
     @Provides
@@ -61,8 +64,8 @@ public class NetworkServicesModule extends AbstractModule {
     @Provides
     @Singleton
     @Bindings.Retryer
-    CountryClient getRetryerCountryClient(@Bindings.Raw CountryClient countryClient) {
-        return new RetryerCountryClient(countryClient);
+    CountryClient getRetryerCountryClient(@Bindings.Raw CountryClient countryClient, RetryerFactory retryerFactory) {
+        return new RetryerCountryClient(countryClient, retryerFactory);
     }
 
     @Provides
@@ -76,8 +79,9 @@ public class NetworkServicesModule extends AbstractModule {
     @Provides
     @Singleton
     @Bindings.Retryer
-    NetworkParticipantByScacClient getCachedNPByScacClient(@Bindings.Raw NetworkParticipantByScacClient npByScacClient) {
-        return new RetryerNPByScacClient(npByScacClient);
+    NetworkParticipantByScacClient getCachedNPByScacClient(@Bindings.Raw NetworkParticipantByScacClient npByScacClient,
+                                                           RetryerFactory retryerFactory) {
+        return new RetryerNPByScacClient(npByScacClient, retryerFactory);
     }
 
     @Provides
@@ -92,8 +96,8 @@ public class NetworkServicesModule extends AbstractModule {
     @Singleton
     @Bindings.Retryer
     NetworkParticipantByCompanyIdClient getRetryerNPByCompanyIdClient(
-            @Bindings.Raw NetworkParticipantByCompanyIdClient npByContryIdClient) {
-        return new RetryerNPByCompanyIdClient(npByContryIdClient);
+            @Bindings.Raw NetworkParticipantByCompanyIdClient npByContryIdClient, RetryerFactory retryerFactory) {
+        return new RetryerNPByCompanyIdClient(npByContryIdClient, retryerFactory);
     }
 
     @Provides
@@ -108,8 +112,9 @@ public class NetworkServicesModule extends AbstractModule {
     @Provides
     @Singleton
     @Bindings.Retryer
-    ContainerTypeClient getRetryerContainerTypeClient(@Bindings.Raw ContainerTypeClient containerTypeClient) {
-        return new RetryerContainerTypeClient(containerTypeClient);
+    ContainerTypeClient getRetryerContainerTypeClient(@Bindings.Raw ContainerTypeClient containerTypeClient,
+                                                      RetryerFactory retryerFactory) {
+        return new RetryerContainerTypeClient(containerTypeClient, retryerFactory);
     }
 
     @Provides

@@ -1,0 +1,112 @@
+package com.inttra.mercury.cfast.batch
+
+import com.amazonaws.services.dynamodbv2.model.ScanRequest
+import com.inttra.atlantida.appianway.event.Event
+import com.inttra.atlantida.utils.TestUtil
+import com.inttra.atlantida.utils.TestUtil.readFile
+import com.inttra.atlantida.utils.awaitUntilAsserted
+import com.inttra.atlantida.utils.fromJson
+import com.inttra.atlantida.utils.shouldBe
+import com.inttra.atlantida.utils.toJson
+import com.inttra.mercury.cam.contract.model.Contract
+import com.inttra.mercury.cam.contract.persistence.ContractDao
+import com.inttra.mercury.cam.customer.model.Customer
+import com.inttra.mercury.cam.customer.persistence.CustomerDao
+import com.inttra.mercury.cam.forecast.model.Forecast
+import jdk.internal.org.objectweb.asm.TypeReference
+import org.assertj.core.api.Assertions.assertThat
+import org.junit.Rule
+import org.junit.Test
+import java.time.LocalDate
+
+class ForecastImportBBTest {
+    @get:Rule
+    var rule = CfastBatchBBRule()
+
+    @Test
+    fun `receive message from appian way`() {
+        rule.embeddedS3Rule.s3Client.putObject("workspace-bucket", "/Cfast_Forecast/20180914/customers/mram5167/file.json",
+                readFile("forecast-success-import-input.json", javaClass))
+        rule.embeddedSQSRule.sqsClient.sendMessage("queue/test_file_queue", """
+            {
+                "messageId": "f25cc753-20e1-465f-b316-6dce05b0d60b",
+                "workflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+                "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+                "parentWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+                "bucket": "workspace-bucket",
+                "fileName": "/Cfast_Forecast/20180914/customers/mram5167/file.json",
+                "component": "router",
+                "exitStatus": "success",
+                "timestamp": "2018-09-10 09:59:10.33",
+                "projections": {
+                    "pickupFileName": "/Cfast_Forecast/20180914/customers/mram5167/file.json",
+                    "formatId": "128",
+                    "mftId": "CA2000",
+                    "s3EventCreationTime": "2018-09-10 09:59:08.94",
+                    "dispatcherStartRunTime": "2018-09-10 09:59:09.07",
+                    "contextCode": "publishCfast",
+                    "integrationProfileId": "2",
+                    "fileType": "CFast_Forecast",
+                    "integrationProfileFormatId": "365",
+                    "aw-uploads-company-id": "1000",
+                    "aw-uploads-user-id": "10000",
+                    "aw-uploads-tracking-id": "unique-upload-tracking-id-87897",
+                    "aw-uploads-firstname": "dev",
+                    "aw-uploads-surname": "test",
+                    "aw-uploads-loginname": "devtest@inttra.com"
+                }
+            }
+        """)
+        setUpRefData()
+
+        val importedForecastsExpected = TestUtil.readFile("forecast-success-imported.json", javaClass).trimIndent()
+        awaitUntilAsserted {
+            val scanResult = rule.embeddedDynamoDBRule.dynamoDbClient.scan(ScanRequest()
+                    .withTableName(rule.tablesPrefix + Forecast.TABLE_NAME))
+            assertThat(scanResult.count).isGreaterThan(0)
+
+            val forecastTableModel = rule.dynamoDbMapper.getTableModel(Forecast::class.java)
+            scanResult.items
+                    .map { forecastTableModel.unconvert(it) }
+                    .sortedBy { it.uniqueId }
+                    .toJson() shouldBe importedForecastsExpected
+        }
+
+        //events
+        val eventsLogExpected = TestUtil.readFile("forecast-success-event-log.json", javaClass)
+                .fromJson(List::class.java).size
+        awaitUntilAsserted {
+            assertThat(rule.snsLogRule.getSnsLog().fromJson(List::class.java).size)
+                    .isEqualTo(eventsLogExpected)
+            println("SNS LOG>>>" + rule.snsLogRule.getSnsLog())
+        }
+    }
+
+    private fun setUpRefData() {
+        val customerDao = CustomerDao(rule.dynamoDbMapper)
+
+        val customer1 = Customer()
+        customer1.customerKey = "customerKey1"
+        customer1.alias = "MY_CUSTOMER_1"
+        customer1.globalManagingParticipantId = 119
+        customer1.name = "ABC"
+        customerDao.save(customer1)
+
+        val customer2 = Customer()
+        customer2.customerKey = "customerKey2"
+        customer2.alias = "MY_CUSTOMER_2"
+        customer2.globalManagingParticipantId = 119
+        customer2.name = "ABC"
+        customerDao.save(customer2)
+
+        val contractDao = ContractDao(rule.dynamoDbMapper)
+        val contract = Contract()
+        contract.globalParticipantId = 119
+        contract.contractNumber = "123456789111111"
+        contract.effectiveFrom = LocalDate.of(2017, 10, 5)
+        contract.effectiveUntil = LocalDate.of(2018, 10, 6)
+        contract.carrierParticipantId = 124
+        contract.uniqueId = contract.constructPrimaryKey()
+        contractDao.save(contract)
+    }
+}

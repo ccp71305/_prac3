@@ -15,6 +15,7 @@ import com.inttra.mercury.booking.networkservices.geography.model.Country;
 import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifier;
 import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifierType;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.booking.networkservices.participant.model.Address;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
@@ -48,7 +49,7 @@ public class RapidReservationServiceTest {
   private RapidReservationService rapidReservationService;
   private InttraPrincipal actor;
   private GeographyService geographyService;
-  private NetworkParticipantServiceImpl networkParticipantService;
+  private NetworkParticipantService networkParticipantService;
 
   @BeforeMethod
   public void setUp() {

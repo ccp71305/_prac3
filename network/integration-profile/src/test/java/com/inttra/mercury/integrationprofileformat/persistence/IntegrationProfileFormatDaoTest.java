@@ -178,7 +178,7 @@ public class IntegrationProfileFormatDaoTest {
     public void getAllIntegrationProfileFormats() throws Exception {
         List<IntegrationProfileFormat> integrationProfileList = persistenceLayer.getAllIntegrationProfileFormats();
         //TODO Improve brittle test, depends on tables being empty prior to test suite. and before deleteIntegrationProfileFormat
-        assertEquals(2, integrationProfileList.size());
+        assertEquals(4, integrationProfileList.size());
     }
 
     @Test

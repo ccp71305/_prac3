@@ -27,5 +27,8 @@ public class S3Config implements Serializable {
     @JsonProperty
     private String s3TransformerBucket;
 
+    @JsonProperty
+    private String s3LogPath;
+
 
 }

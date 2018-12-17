@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.carrierrule.service;
 
+import com.google.common.base.Strings;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.carrierrule.model.CarrierRule;
 import com.inttra.mercury.booking.carrierrule.persistence.CarrierRuleDao;
@@ -9,22 +10,22 @@ import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Condition;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
-import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
-import com.inttra.mercury.booking.validation.ValidationPlanFactory;
+import com.inttra.mercury.booking.validation.OptionalValidations;
+import com.inttra.mercury.booking.validation.ValidationRuleInfo;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
-import javax.inject.Inject;
 import java.time.Clock;
 import java.time.OffsetDateTime;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
+import javax.inject.Inject;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class ConfigurationService {
 
@@ -36,27 +37,31 @@ public class ConfigurationService {
 
     private CarrierRuleDao carrierRuleDao;
 
-    private ValidationPlanFactory validationPlanFactory;
-
     @Inject
     public ConfigurationService(
-        NetworkParticipantServiceImpl networkParticipantService,
+        NetworkParticipantService networkParticipantService,
         GeographyService geographyService,
-        CarrierRuleDao carrierRuleDao,
-        ValidationPlanFactory validationPlanFactory) {
+        CarrierRuleDao carrierRuleDao) {
 
         this.networkParticipantService = networkParticipantService;
         this.geographyService = geographyService;
         this.carrierRuleDao = carrierRuleDao;
-        this.validationPlanFactory = validationPlanFactory;
     }
 
     public Set<String> getOptionalValidationRuleNames() {
-        return validationPlanFactory.getOptionalValidationRuleNames();
+    return Arrays.stream(OptionalValidations.class.getMethods())
+        .flatMap(x -> Arrays.stream(x.getAnnotationsByType(ValidationRuleInfo.class)))
+        .map(x -> x.ruleName()).filter(val -> !Strings.isNullOrEmpty(val))
+        .collect(Collectors.toSet());
     }
 
     public List<CarrierRule> getCarrierRules(String carrierId) {
         return carrierRuleDao.findByCarrierId(carrierId);
+    }
+
+    public List<String> listCarrierRules(String carrierId) {
+        return carrierRuleDao.findByCarrierId(carrierId).stream()
+            .map(CarrierRule::getRuleName).collect(Collectors.toList());
     }
 
     Audit newAudit(InttraPrincipal actor) {

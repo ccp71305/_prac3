@@ -30,4 +30,5 @@ public class UnresolvedRateKey {
     private String carrier;
     private String containerType;
     private boolean isNonOperatingReefer;
+    private String tradeCode;
 }

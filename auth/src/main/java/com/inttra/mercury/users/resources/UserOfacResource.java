@@ -148,7 +148,7 @@ public class UserOfacResource {
                 userService.unsuspendUser(user.getLoginName());
             }
         } else if (user.getUserStatus().equals(USER_STATUS_STAGED)) {
-            userService.sendActivationEmail(user);
+            userService.sendActivationEmail(user, false);
         }
     }
 }

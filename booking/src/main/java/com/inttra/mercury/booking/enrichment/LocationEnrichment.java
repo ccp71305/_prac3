@@ -16,7 +16,6 @@ import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentif
 import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifierType;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
-import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -31,7 +30,7 @@ public class LocationEnrichment {
     private NetworkParticipantService networkParticipantService;
 
     @Inject
-    public LocationEnrichment(GeographyService geographyService, NetworkParticipantServiceImpl participantService) {
+    public LocationEnrichment(GeographyService geographyService, NetworkParticipantService participantService) {
         this.geographyService = geographyService;
         this.networkParticipantService = participantService;
     }

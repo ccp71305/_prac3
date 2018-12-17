@@ -1,5 +1,8 @@
 package com.inttra.mercury.rates.integrationtests.rates
 
+import com.github.tomakehurst.wiremock.http.RequestMethod
+import com.github.tomakehurst.wiremock.matching.RequestPatternBuilder
+import com.github.tomakehurst.wiremock.matching.UrlPattern
 import com.inttra.mercury.rates.integrationtests.functions.RatesFunctions
 import com.inttra.mercury.rates.integrationtests.rules.RatesBBRule
 import com.inttra.mercury.rates.integrationtests.utils.S3ClientFactory
@@ -71,6 +74,7 @@ class MaerskIngestionBBTest {
                     "containerTypeDescription": "40 High Cube Dry (4EG0)",
                     "containerDisplayCategory":"General Purpose",
                     "serviceId": 0,
+                    "tradeLane":"EUROPE (MEDITERRANEAN) - FAR EAST",
                     "moveType": "PORT_TO_PORT",
                     "moveTypeDescription": "Port To Port",
                     "totalRate": {
@@ -319,6 +323,8 @@ class MaerskIngestionBBTest {
                 fail("S3 bucket log has not been created", ex)
             }
         }
+
+        assertAuthRequestsCount()
     }
 
     @Test
@@ -374,6 +380,7 @@ class MaerskIngestionBBTest {
                     "containerTypeDescription": "40 High Cube Dry (4EG0)",
                     "containerDisplayCategory": "General Purpose",
                     "serviceId": 0,
+                    "tradeLane":"EUROPE (MEDITERRANEAN) - FAR EAST",
                     "moveType": "PORT_TO_PORT",
                     "moveTypeDescription": "Port To Port",
                     "totalRate": {
@@ -625,6 +632,20 @@ class MaerskIngestionBBTest {
                 fail("S3 bucket log has not been created", ex)
             }
         }
+
+        assertAuthRequestsCount()
+    }
+
+    private fun assertAuthRequestsCount() {
+        val countRequestsMatching = bbRule.wireMockRule.countRequestsMatching(
+                RequestPatternBuilder.newRequestPattern(RequestMethod.GET,
+                        UrlPattern.fromOneOf("/auth", null, "/auth", null)).build())
+        val ratesBatchAuthCallsCount = 1
+        val ratesApiAuthCallsCount = 1
+        val carrierScacSafmUnauthorized = 1
+        val totalAuthTokenRequests = ratesBatchAuthCallsCount + ratesApiAuthCallsCount + carrierScacSafmUnauthorized
+
+        assertThat(countRequestsMatching.count).isEqualTo(totalAuthTokenRequests)
     }
 
     private fun createNotification(bucket: String, fileName: String): String {

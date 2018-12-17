@@ -62,7 +62,7 @@
         itemLinkUrl: http://inttra.force.com/liveagent
       - itemName: customerService
         itemLabel: ${langBundle['header.label.customer.service.center']}
-        itemLinkUrl: https://na8.salesforce.com/home/home.jsp
+        itemLinkUrl: https://www.inttra.com/services/customer-service
   - itemName: profile<#if switchedContext>Switched</#if>
     itemLabel: ${(userName)!}
     childItems: 

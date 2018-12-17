@@ -96,7 +96,7 @@ public class UserResource {
         User newUser = userService.createUser(user);
 
         userService.checkOFACHit(newUser, loggedInUser.getId());
-        userService.sendActivationEmail(newUser);
+        userService.sendActivationEmail(newUser, false);
         log.info("User Created : " + newUser);
 
         if (user.getLinkedCompanies() != null && user.getLinkedCompanies().size() > 0) {
@@ -135,8 +135,7 @@ public class UserResource {
 
         if (!userService.checkOFACHit(updatedUser, loggedInUser.getId())) {
             if (USER_STATUS_STAGED.equals(updatedUser.getUserStatus())) {
-                tokenService.invalidateActiveOTTForUser(user.getUserId());
-                userService.sendActivationEmail(updatedUser);
+                userService.sendActivationEmail(updatedUser, true);
             }
             if (USER_STATUS_SUSPENDED.equals(updatedUser.getUserStatus())) {
                 unsuspendUser(securityContext, updatedUser);
@@ -206,7 +205,7 @@ public class UserResource {
         userToMigrate.setUserType(MIGRATED_USER);
         userToMigrate.setLoginName(migrateUserRequest.getNewLoginName());
         userToMigrate.setPassword(migrateUserRequest.getNewPassword());
-        userToMigrate.setRoles(userService.getRolesForMigratedUser(userToMigrate.getCompanyId()));
+        userToMigrate.setRoles(userService.getRolesForMigratedUser(userToMigrate.getCompanyId(), userToMigrate.isLegacyAdmin()));
         userToMigrate.setCreatedDateUtc(new Date());
         userToMigrate.setCreatedBy(loggedInUser.getId());
 
@@ -220,7 +219,7 @@ public class UserResource {
 
         User newUser = userService.createInttraUser(userToMigrate);
         ptuiUserService.mergeUser(newUser, legacyUserIdToMigrate);
-        userService.sendMigrationEmail(newUser);
+        userService.sendMigrationEmail(newUser, false);
         log.info("User Migrated : " + newUser);
     }
 
@@ -341,11 +340,10 @@ public class UserResource {
         }
         User user = userService.getUserByLogin(changePasswordRequest.getLoginName());
         if ((!Strings.isNullOrEmpty(user.getUserStatus())) && user.getUserStatus().equals(USER_STATUS_STAGED)){
-            tokenService.invalidateActiveOTTForUser(user.getUserId());
             if (MIGRATED_USER.equals(user.getUserType())) {
-                userService.sendMigrationEmail(user);
+                userService.sendMigrationEmail(user, true);
             } else {
-                userService.sendActivationEmail(user);
+                userService.sendActivationEmail(user, true);
             }
         } else {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
@@ -362,8 +360,7 @@ public class UserResource {
         }
         User user = userService.getUserByLogin(migrateUserRequest.getLoginName());
         if ((!Strings.isNullOrEmpty(user.getUserStatus())) && user.getUserStatus().equals(USER_STATUS_STAGED)){
-            tokenService.invalidateActiveOTTForUser(user.getUserId());
-            userService.sendMigrationEmail(user);
+            userService.sendMigrationEmail(user, true);
         } else {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
@@ -503,7 +500,7 @@ public class UserResource {
         }
 
         userList.sort(Comparator.comparing(user -> user.getFirstName() + user.getSurName(), Comparator.nullsFirst(Comparator.naturalOrder())));
-        return userList.stream().limit(250).collect(Collectors.toList());
+        return userList.stream().limit(400).collect(Collectors.toList());
     }
 
     @GET

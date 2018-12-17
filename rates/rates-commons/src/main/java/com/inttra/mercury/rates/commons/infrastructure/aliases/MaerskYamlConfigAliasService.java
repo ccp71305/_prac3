@@ -52,4 +52,9 @@ public class MaerskYamlConfigAliasService implements MaerskAliasService {
         String rateBasisUpperCase = rateBasis.toUpperCase();
         return Optional.ofNullable(config.getRateBasisToInttraRateBasis().get(rateBasisUpperCase));
     }
+
+    @Override
+    public Optional<String> getTradeCodeName(String tradeLaneCode) {
+        return Optional.ofNullable(config.getRouteCodeToTradeLaneName().get(tradeLaneCode));
+    }
 }

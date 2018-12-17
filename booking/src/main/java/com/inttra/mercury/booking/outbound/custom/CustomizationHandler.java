@@ -2,23 +2,21 @@ package com.inttra.mercury.booking.outbound.custom;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.booking.model.Booking;
+import com.inttra.mercury.booking.model.BookingDetail;
+import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
-import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
-import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.util.MetaData;
 import com.mysql.jdbc.StringUtils;
-import lombok.extern.slf4j.Slf4j;
 
 import java.util.Collections;
 import java.util.Map;
 import java.util.Optional;
+
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * Catch all class for custom changes requested by customers (carriers & shippers). Simplistic to meet current needs
@@ -30,13 +28,13 @@ public class CustomizationHandler {
     
     static final String DEFAULT = "DEFAULT";
     
-    private NetworkParticipantServiceImpl networkParticipantService;
+    private NetworkParticipantService networkParticipantService;
     
     private Map<Integer, Map<String, String>> regionCustomizations;
     private Map<Integer, Map<String, String>> globalIds;
     
     @Inject
-    public CustomizationHandler(CustomizationConfig config, NetworkParticipantServiceImpl networkParticipantService) {
+    public CustomizationHandler(CustomizationConfig config, NetworkParticipantService networkParticipantService) {
         regionCustomizations = (config.getRegionConfig() == null) ? Collections.EMPTY_MAP : config.getRegionConfig();
         globalIds = (config.getGlobalIdConfig() == null) ? Collections.EMPTY_MAP : config.getGlobalIdConfig();
         this.networkParticipantService = networkParticipantService;
@@ -44,14 +42,16 @@ public class CustomizationHandler {
     
     
     public void customize(Integer subscriptTargetInttraCompanyId, 
-                                 Contract contract, 
-                                 Booking booking, 
-                                 MetaData metaData) {
-        
-        EnrichedAttributes customerAttributes = booking.getLatestCustomerBookingDetail().getEnrichedAttributes();
-        
-        applyRegionFileToken(subscriptTargetInttraCompanyId, customerAttributes, metaData);
-        applyGlobalId(subscriptTargetInttraCompanyId, contract, booking);
+    		Contract contract, 
+    		Booking booking, 
+    		MetaData metaData) {
+
+    	BookingDetail latestCustomerBookingDetail = booking.getLatestCustomerBookingDetail();
+    	if (latestCustomerBookingDetail != null) {
+    		EnrichedAttributes customerAttributes = latestCustomerBookingDetail.getEnrichedAttributes();
+    		applyRegionFileToken(subscriptTargetInttraCompanyId, customerAttributes, metaData);
+    	}
+    	applyGlobalId(subscriptTargetInttraCompanyId, contract, booking);
     }
     
 

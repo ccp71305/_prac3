@@ -5,6 +5,7 @@ import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
 import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Contract;
 
 import org.testng.Assert;
@@ -75,6 +76,22 @@ public class ContractTypeConverterTest {
 		} catch (ClassCastException e) {
 			Assert.assertTrue(false);
 		}
+	}
+
+	@Test
+	public void testDeserializeRequestWithOldStateEnum() throws Exception {
+		String s = TestSupport.getResourceAsString("request_old_state_enum.json");
+		BookingRequestContract request = (BookingRequestContract)new ContractTypeConverter().unconvert(s);
+		Assert.assertNotNull(request);
+		Assert.assertEquals(request.getBookingState(), BookingState.REQUEST);
+	}
+	
+	@Test
+	public void testDeserializeAmendWithOldStateEnum() throws Exception {
+		String s = TestSupport.getResourceAsString("amend_old_state_enum.json");
+		BookingRequestContract amend = (BookingRequestContract)new ContractTypeConverter().unconvert(s);
+		Assert.assertNotNull(amend);
+		Assert.assertEquals(amend.getBookingState(), BookingState.AMEND);
 	}
 
 }

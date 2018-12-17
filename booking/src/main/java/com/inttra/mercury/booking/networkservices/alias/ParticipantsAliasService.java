@@ -1,37 +1,12 @@
 package com.inttra.mercury.booking.networkservices.alias;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
-import com.inttra.mercury.booking.externalwrapper.guice.annotation.ExternalCall;
-import com.inttra.mercury.booking.model.Common.Artifacts.Alias;
-import com.inttra.mercury.booking.networkservices.NetworkServiceClient;
-import com.inttra.mercury.config.ServiceDefinition;
-import lombok.extern.slf4j.Slf4j;
+import com.inttra.mercury.booking.networkservices.alias.model.Alias;
 
-import javax.inject.Named;
-import javax.ws.rs.NotFoundException;
-import javax.ws.rs.core.MultivaluedHashMap;
 import java.util.Optional;
 
-@Slf4j
-@Singleton
-public class ParticipantsAliasService {
-    private static final String PARTICIPANTS_ALIAES_SERVICE_KEY = "participants-alias";
-    private final NetworkServiceClient client;
-    private final ServiceDefinition serviceDefinition;
+public interface ParticipantsAliasService {
 
-    @Inject
-    public ParticipantsAliasService(@Named(PARTICIPANTS_ALIAES_SERVICE_KEY) ServiceDefinition serviceDefinition,
-                                        NetworkServiceClient client) {
-        this.client = client;
-        this.serviceDefinition = serviceDefinition;
-    }
+    Optional<Alias> getByAliasName(String aliasName, int aliasOwnerId);
 
-    @ExternalCall
-    public Optional<Alias> getByAliasName(String aliasName, int aliasOwnerId) {
-        final MultivaluedHashMap<String, Object> params = new MultivaluedHashMap<>(1);
-        params.putSingle("participantId", aliasOwnerId);
-        Optional<Alias> alias = client.get(serviceDefinition.getUri() + "/" + aliasName, params, Alias.class);
-        return alias;
-    }
+    Optional<Alias> getByParticipantId(int participantId, int aliasOwnerId);
 }

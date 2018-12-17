@@ -15,6 +15,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.booking.common.event.Event;
 import com.inttra.mercury.booking.common.event.EventLogger;
 import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
 import com.inttra.mercury.booking.exceptions.AuthorizationException;
@@ -52,6 +53,7 @@ import javax.ws.rs.core.MultivaluedHashMap;
 import java.io.IOException;
 import java.nio.charset.Charset;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -106,9 +108,9 @@ public class BookingProcessorTask {
 
     boolean shouldProcess(ConfirmPendingMessage carrierRequest) {
         if (carrierRequest.getInttraReference() == null) {
-            return false;
+            return true;
         }
-        else if (carrierRequest.getInttraReference().length() < 14) {
+        else if (carrierRequest.getInttraReference().length() < 11) {
             // exit for legacy bookings
         	log.info(String.format("Ignoring legacy booking with INTTRA reference %s", carrierRequest.getInttraReference()));
         	return false;
@@ -122,12 +124,16 @@ public class BookingProcessorTask {
         if (messages != null && !messages.isEmpty()) {
             for (Message message : messages) {
                 MetaData metaData = null;
+                Event inbound = null;
+                boolean success = true;
                 try {
                     metaData = Json.fromJsonString(message.getBody(), MetaData.class);
                     String bucketName = metaData.getBucket();
                     String fileName = metaData.getFileName();
                     String responseString;
                     String annotations = "";
+
+                    inbound = eventLogger.logStartRunEvent(metaData,"-inbound");
 
                     log.debug("Metadata: " + Json.toJsonString(metaData));
                     String contextCode = metaData.getProjections().get(MetaData.Projection.CONTEXT_CODE);
@@ -169,7 +175,6 @@ public class BookingProcessorTask {
 
                             // exit for legacy bookings
                             if (!migrationLogic.isRACMigrated(customerRequest)) {
-                                successCallback.accept(message);
                                 continue;
                             }
 
@@ -204,9 +209,6 @@ public class BookingProcessorTask {
                                         throw new StructuralValidationException(responseString, annotations, cancelMessage);
                                     }
 
-                                    if (!errors.isEmpty()) {
-                                        throw new BookingValidationException(responseString, errors, cancelMessage, null);
-                                    }
                                     applyService(cancelMessage, PartyRole.Booker, bookingService::cancel, BookingState.CANCEL, metaData);
                                     break;
                                 default:
@@ -219,7 +221,6 @@ public class BookingProcessorTask {
                             ConfirmPendingMessage carrierRequest = customDeserialize(ConfirmPendingMessage.class, responseString, errors);
 
                             if (!shouldProcess(carrierRequest)) {
-                        		successCallback.accept(message);
                         		continue;
                             }
                             
@@ -281,7 +282,6 @@ public class BookingProcessorTask {
                         default:
                             throw new InternalException(("Unrecognized context code: " + responseString));
                     }
-                    successCallback.accept(message);
                 } catch (StructuralValidationException e) {
                     log.error("Edi Validation Exception occurred in processing message: ", e);
                     outboundService.processBusinessErrors(e.getContract(), null, e.parseErrors(), metaData);
@@ -303,14 +303,18 @@ public class BookingProcessorTask {
                     outboundService.processBusinessErrors(e.getContract(), e.getEnrichedAttributes(), codedToResponse(e), metaData);
                 } catch (InternalException e) {
                     log.error(e.getMessage());
+                    success = false;
                     outboundService.processInternalError(e.getContract(), e, metaData);
                 } catch (Exception e) {
                     log.error("Unexpected exception occurred", e);
+                    success = false;
                     InternalException internalException = new InternalException("Unexpected exception occurred.", e);
                     outboundService.processInternalError(null, internalException, metaData);
+                } finally {
+                    eventLogger.logCloseRunEvent(inbound, metaData, success, Collections.emptyMap());
+                    // Errors count as processed, no reason to retry message.
+                    successCallback.accept(message);
                 }
-                // Errors count as processed, no reason to retry message.
-                successCallback.accept(message);
             }
         }
 
@@ -347,14 +351,14 @@ public class BookingProcessorTask {
         BookingResult accept(InttraPrincipal t, T u, Channel v, MetaData m);
     }
 
-    private <T extends CodedException> MultivaluedHashMap<String, String> codedToResponse(CodedException coded) {
+    public static <T extends CodedException> MultivaluedHashMap<String, String> codedToResponse(CodedException coded) {
         MultivaluedHashMap<String, String> errors = new MultivaluedHashMap<>(1);
 
         errors.putSingle(coded.getCode(), coded.getMessage());
         return errors;
     }
 
-    private MultivaluedHashMap<String, String> validationErrorsToResponse(List<ValidationError> validationErrors) {
+    public static MultivaluedHashMap<String, String> validationErrorsToResponse(List<ValidationError> validationErrors) {
         MultivaluedHashMap<String, String> errors = new MultivaluedHashMap<>();
         for (ValidationError error: validationErrors) {
             errors.add(error.getCode(), error.getMessage());
@@ -362,7 +366,7 @@ public class BookingProcessorTask {
         return errors;
     }
 
-    public <T> T customDeserialize(Class<T> contractType, @NotNull String receivedMessage, List<ValidationError> errors) throws IOException {
+public static <T> T customDeserialize(Class<T> contractType, @NotNull String receivedMessage, List<ValidationError> errors) throws IOException {
         // TODO : Optimize object mapper instantiation since it is a heavy object
         JsonFactory factory = new JsonFactory();
         ObjectMapper mapper = new ObjectMapper();

@@ -1,0 +1,102 @@
+server:
+  type: default
+  rootPath: /cfast/batch
+  applicationContextPath: /
+  adminContextPath: /admin
+  applicationConnectors:
+    - type: http
+      port: 8080
+  adminConnectors:
+    - type: http
+      port: 8081
+  detailedJsonProcessingExceptionMapper: true
+
+logging:
+  level: INFO
+  loggers:
+    "org.eclipse.jetty":
+      level: INFO
+    "org.apache.http":
+      level: INFO
+    "org.coursera.metrics.datadog.transport":
+      level: INFO
+
+jerseyClient:
+  minThreads: 32
+  maxThreads: 128
+  workQueueSize: 8
+  gzipEnabled: false
+  gzipEnabledForRequests: false
+  chunkedEncodingEnabled: false
+  timeout: 2s
+
+securityResources:
+  oauthTokenValidationUri: https://api-test.inttra.com/auth/validate
+  userInfoUri: https://api-test.inttra.com/auth/validate-user
+  userPrincipalUri: https://api-test.inttra.com/auth/principal
+
+serviceDefinitions:
+  - name: auth
+    uri: https://api-test.inttra.com
+    clientId: CAM_APP
+    clientSecret: ${awsps:/inttra2/cvt/cam/mercuryservices/authclientsecret}
+  - name: network-participant
+    uri: https://api-test.inttra.com
+  - name: geography
+    uri: https://api-test.inttra.com
+  - name: carrier-service
+    uri: https://api-test.inttra.com
+  - name: reference-data-service
+    uri: https://api-test.inttra.com
+
+fileQueueConfig:
+  queueName: inttra2_cv_sqs_cfast_batch_inbound
+  deadLetterQueueName: inttra2_cv_sqs_cfast_batch_inbound_dlq
+  maxMessagesPerPoll: 1
+  visibilityTimeoutSeconds: 600
+  pollWaitTimeSeconds: 5
+
+dynamoBackpressureQueueConfig:
+  queueName: inttra2_cv_sqs_cfast_batch_dynamo
+  deadLetterQueueName: inttra2_cv_sqs_cfast_batch_dynamo_dlq
+  maxMessagesPerPoll: 10
+  visibilityTimeoutSeconds: 60
+  pollWaitTimeSeconds: 5
+
+dynamoDbOptions:
+  tablesPrefix: inttra2_test_cfast_
+
+cachingConfigs:
+  - name: GeographyClient
+    cacheMaxSize: 1000
+    invalidationTimeInSeconds: 7200
+  - name: CountryClient
+    cacheMaxSize: 250
+    invalidationTimeInSeconds: 7200
+  - name: NPByScacClient
+    cacheMaxSize: 5
+    invalidationTimeInSeconds: 7200
+  - name: NPByCompanyIdClient
+    cacheMaxSize: 10
+    invalidationTimeInSeconds: 7200
+  - name: ContainerTypeClient
+    cacheMaxSize: 20
+    invalidationTimeInSeconds: 7200
+
+appianWayConfig:
+  componentName: cfast
+  snsTopicARN: arn:aws:sns:us-east-1:642960533737:inttra2_cv_sns_event
+
+podConfiguration:
+  numberOfApplicationInstances: 2
+
+metrics:
+  frequency: 5 second                       # Default is 1 second.
+  reporters:
+    - type: datadog
+      host: https://app.datadoghq.com/api/  # Optional with UDP Transport
+      tags:
+        - cfast-batch:cvt                      # Optional. Defaults to (empty)
+      transport:
+        type: http
+        apiKey: 6e7a9baece7a210a6b377b816338620a

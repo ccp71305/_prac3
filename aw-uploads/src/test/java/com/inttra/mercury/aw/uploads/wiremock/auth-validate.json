@@ -1,0 +1,36 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/auth/validate",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/json"
+      },
+      "Authorization": {
+        "equalTo": "Bearer {{user_access_token}}"
+      },
+      "rootPath": {
+        "equalTo": "uploads"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "tokenGeneratedUtc": "2018-02-16 08:11:02",
+      "tokenLastAccessUtc": "2018-04-01 17:36:44",
+      "user_id": 100000,
+      "access_token": "{{app_access_token}}",
+      "token_type": "Bearer",
+      "grant_type": "password",
+      "token_expiry_type": "InactivityTimeout",
+      "token_ttl": 2147483647,
+      "scope": "NETWORK_USER"
+    }
+  }
+}
+
+

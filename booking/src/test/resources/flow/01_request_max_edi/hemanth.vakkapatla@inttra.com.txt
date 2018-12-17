@@ -1,0 +1,657 @@
+INTTRA is sending you this message because you requested it or because a party to the shipment asked INTTRA to notify you about this shipment. Please see the end of this message for how to unsubscribe.
+
+BOOKING REQUEST
+--------------------------------------------------
+The following Booking Request was processed by INTTRA on Friday, Oct 19, 2018 at 17:16 GMT
+
+--------------------------------------------------
+1. BOOKING SUMMARY:
+--------------------------------------------------
+
+Provided Via:  INTTRA EDI
+
+Customer Shipment ID:  S_20181019_Tww0OX
+INTTRA Reference Number:  30495081960961
+Carrier/NVOCC/Booking Agent:  Beluga Ocean Logistics 
+First Main Carriage (Vessel):   VVESSELVVESSELVVESSEL NAME NAMEAN35
+First Main Carriage (Voyage):  VOYAGENUMBER AN17
+
+BOOKING OFFICE
+    City:  INBOM/MUMBAI CITY
+    Country:  IN/MY COUNTRY
+
+PLACE OF RECEIPT
+    City:  HKHKG/ROTTERDAM  ROTTERDAM ROTTERDAM ROTTERDAM ROTTERDAM ROTTERDAM ROTTERDAM ROTTERDAM  ROTTERDAM ROTTERDAM ROTTERDAM ROTTERDAM ROTTERDAM ROTTERDAM ROTTERDAM  ROTTERDAM ROTTERDAM ROTTERDAM ROTTERDAM ROTTERDAM ROTTERDAM ROTTERDAM  ROTTERDAM ROTTERDAM ROTTERDAM RO
+    Country:  NL/NETHERLANDS COUNTRY NETHERLANDS COUNTRY NETHERLANDS COUNTRY AN70  AN70
+
+    EARLIEST DEPARTURE DATE
+       2018-01-11
+
+PLACE OF DELIVERY
+    City:  INBOM/NEWYORK NEWYORK NEWYORKNEWYORK NEWYORK NEWYORK NEWYORK NEWYORK NEWYORK NEWYORK NEWYORK NEWYORK NEWYORK NEWYORK NEWYORK NEWYORK NEWYORK NEWYORK NEWYORK NEWYORK NEWYORK NEWYORK NEWYORK NEWYORK NEWYORK NEWYORK NEWYORK NEWYORK NEWYORK NEWYORK NEWYORK NEWYORK N
+    Country:  US/
+
+    LATEST DELIVERY DATE
+       2018-01-11
+
+BOOKER
+    Company:  999999/Cormorant Inc.
+
+    BOOKER INFORMATION CONTACT
+       Not Provided
+
+
+--------------------------------------------------
+2. GENERAL INFORMATION:
+--------------------------------------------------
+Move Type:  Door To Door
+Unique Consignment Number:  UCN_3746578
+Cargo Control Number:  CCN_3746578
+Customer Transaction Assembled Date:  2018-01-11
+NVOCC Filing US Customs AMS:  ABC
+
+CUSTOMER PREFERENCES
+   Per Container Release Requested
+   Customer to Perform AMS Filing
+
+CUSTOMER COMMENTS
+   FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 10 FREE FORM TEXT 1 FREE FORM TEXT 1FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 10 FREE FORM TEXT 1 FREE FORM TEXT 1FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 10 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT   1FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 10 FREE FORM TEXT 1 FREE FORM TEXT 1FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 10 FREE FORM TEXT 1 FREE FORM TEXT 1FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 10 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT   1
+   FREE FORM TEXT 2 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 10 FREE FORM TEXT 1 FREE FORM TEXT 1FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 10 FREE FORM TEXT 1 FREE FORM TEXT 1FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 10 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT   1FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 10 FREE FORM TEXT 1 FREE FORM TEXT 1FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 10 FREE FORM TEXT 1 FREE FORM TEXT 1FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 10 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT   2
+   FREE FORM TEXT 3 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 10 FREE FORM TEXT 1 FREE FORM TEXT 1FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 10 FREE FORM TEXT 1 FREE FORM TEXT 1FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 10 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT   1FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 10 FREE FORM TEXT 1 FREE FORM TEXT 1FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 10 FREE FORM TEXT 1 FREE FORM TEXT 1FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 10 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT   3
+
+--------------------------------------------------
+BOOKING OFFICE
+   UNLOC:  INBOM
+   Name:  MUMBAI CITY
+   Country Code:  IN
+   Subdivision Name:  STATE NAME 123
+--------------------------------------------------
+PLACE OF RECEIPT
+   UNLOC:  HKHKG
+   Name:  ROTTERDAM  ROTTERDAM ROTTERDAM ROTTERDAM ROTTERDAM ROTTERDAM ROTTERDAM ROTTERDAM  ROTTERDAM ROTTERDAM ROTTERDAM ROTTERDAM ROTTERDAM ROTTERDAM ROTTERDAM  ROTTERDAM ROTTERDAM ROTTERDAM ROTTERDAM ROTTERDAM ROTTERDAM ROTTERDAM  ROTTERDAM ROTTERDAM ROTTERDAM RO
+   Country Code:  NL
+   Subdivision Name:  NETHERLANDS COUNTRY AN70
+
+   EARLIEST DEPARTURE DATE
+      2018-01-11
+
+--------------------------------------------------
+PLACE OF DELIVERY
+   UNLOC:  INBOM
+   Name:  NEWYORK NEWYORK NEWYORKNEWYORK NEWYORK NEWYORK NEWYORK NEWYORK NEWYORK NEWYORK NEWYORK NEWYORK NEWYORK NEWYORK NEWYORK NEWYORK NEWYORK NEWYORK NEWYORK NEWYORK NEWYORK NEWYORK NEWYORK NEWYORK NEWYORK NEWYORK NEWYORK NEWYORK NEWYORK NEWYORK NEWYORK NEWYORK N
+   Country Code:  US
+   Subdivision Name:  STATE NAME OF THE UNITED STAES OF AMERICA STARTS WITH ALLTHE CHARACTER
+
+   LATEST DELIVERY DATE
+      2018-01-11
+
+--------------------------------------------------
+3. REFERENCE NUMBERS:
+--------------------------------------------------
+INTTRA Reference Number:  30495081960961
+Contract Number:  CT NUMBER NUMBERNUMBAN35 CHARS LONG
+Agent's Reference Number:  AGENTS REFERENCE AN35 CHARS LONG345
+Export License Number:  EXPORT NUMBER NUMBERAN35 CHARS LONG
+   Issue Date:  2018-12-12
+   Expiry Date:  2019-01-02
+
+--------------------------------------------------
+CONTRACT PARTY REFERENCE NUMBER(S)
+CONTRACT PARTY AN35 CHARS LONG12345, CONTRACT PARTY AN35 CHARS LONG12345
+
+BILL OF LADING NUMBER(S)
+BILL 1309BKALL001 CHARS CHLONG12345, BILL OF LADING AN35 CHARS LONG12345
+
+CONSIGNEE'S REFERENCE NUMBER(S)
+CONSIGNEE REFAN35 CHARS LONG1234345, CONSIGNEE REFAN35 CHARS LONG1234345
+
+FREIGHT FORWARDER'S REFERENCE NUMBER(S)
+FREIGHT FREIGHTFW AN35 CHARS LONG45, FREIGHT FREIGHTFW AN35 CHARS LONG45
+
+SHIPPER'S REFERENCE NUMBER(S)
+SR_20181019_jF8O443Nx
+
+PURCHASE ORDER NUMBER(S)
+PO NUMBER NUMBERNUMBAN35 CHARS LONG, PO NUMBER NUMBERNUMBAN35 CHARS LONG
+
+VEHICLE IDENTIFICATION NUMBER(S)
+VIN VEHICLE ID NOAN35 CHARS LONG345, VIN VEHICLE ID NOAN35 CHARS LONG345
+
+
+--------------------------------------------------
+4. TRANSPORT PLAN DETAILS:
+--------------------------------------------------
+
+--------------------------------------------------
+PRE CARRIAGE:
+--------------------------------------------------
+   Transport Mode:  Maritime Transport
+   Conveyance Type:  Container Ship
+   Conveyance Type Description:  CONTAINERSHIPAN17
+   Carrier:  CA20
+   Lloyds Code:  LLOYDSCOD
+   Vessel Name:  VVESSELVVESSELVVESSEL NAME NAMEAN35
+   Vessel Flag Country Code:  US
+   Voyage Number:  VOYAGENUMBER AN17
+
+   START LOCATION
+      UNLOC:  USNYC
+      Name:  NEWYORK ANNEWYORK ANNEWYORK ANNEWYORK ANNEWYORK ANNEWYORK ANNEWYORK ANNEWYORK ANNEWYORK ANNEWYORK ANNEWYORK ANNEWYORK ANNEWYORK ANNEWYORK ANNEWYORK ANNEWYORK ANNEWYORK ANNEWYORK ANNEWYORK ANNEWYORK ANNEWYORK ANNEWYORKNEWYwORK ANEWYOwRK ANNNEWYORK AN AN 256
+      Country Code:  US
+      Country Name:  UNITED STATES OF AMERICAUNITED STATES OF AMERICAES OF AMERICA1234 AN70
+      Subdivision Name:  UNITED STATES OF AMERICAUNITED STATES OF AMERICAES OF AMERICA1234 AN70
+
+      ESTIMATED DEPARTURE DATE
+         2018-01-11
+
+   END LOCATION
+      UNLOC:  NLRTM
+      Name:  ROTTERDAMROTTERDAMMROTTERDAMROTTERDAMROTTERDAMROTTERDAMROTTERDAMROTTERDAMROTTERDAMROTTERDAMROTTERDAMROTTERDAMROTTERDAMROTTERDAMRORDAMROTTERDAMROTTERDAMROTTERDAMROTTERDAMROTTERDAMROTTERDAMROTTERDAMROTTERDAMROTTERDAMROTTERDAMROTTERDAMROTTERDAMROTTERDAMAN 256
+      Country Code:  US
+      Country Name:  NETHERLANDS COUNTRYNETHERLANDS COUNTRYNETHERLANDS COUNTRYCOUNTRY  AN70
+      Subdivision Name:  ROTTERDAM CITY ROTTERDAM CITY ROTTERDAM CITYROTTERDAM CITY TERDAM AN70
+
+      ESTIMATED ARRIVAL DATE
+         2018-01-12
+
+--------------------------------------------------
+MAIN CARRIAGE:
+--------------------------------------------------
+   Transport Mode:  Rail Transport
+   Conveyance Type:  Ocean Vessel
+   Conveyance Type Description:  CONTAINERSHIPAN17
+   Carrier:  CA20
+   Lloyds Code:  LLOYDSCOD
+   Vessel Name:  VVESSELVVESSELVVESSEL NAME NAMEAN35
+   Vessel Flag Country Code:  US
+   Voyage Number:  VOYAGENUMBER AN17
+
+   START LOCATION
+      UNLOC:  USNYC
+      Name:  NEWYORK ANNEWYORK ANNEWYORK ANNEWYORK ANNEWYORK ANNEWYORK ANNEWYORK ANNEWYORK ANNEWYORK ANNEWYORK ANNEWYORK ANNEWYORK ANNEWYORK ANNEWYORK ANNEWYORK ANNEWYORK ANNEWYORK ANNEWYORK ANNEWYORK ANNEWYORK ANNEWYORK ANNEWYORKNEWYwORK ANEWYOwRK ANNNEWYORK AN AN 256
+      Country Code:  US
+      Country Name:  UNITED STATES OF AMERICAUNITED STATES OF AMERICAES OF AMERICA1234 AN70
+      Subdivision Name:  UNITED STATES OF AMERICAUNITED STATES OF AMERICAES OF AMERICA1234 AN70
+
+      ESTIMATED DEPARTURE DATE
+         2018-01-11
+
+   END LOCATION
+      UNLOC:  NLRTM
+      Name:  ROTTERDAMROTTERDAMMROTTERDAMROTTERDAMROTTERDAMROTTERDAMROTTERDAMROTTERDAMROTTERDAMROTTERDAMROTTERDAMROTTERDAMROTTERDAMROTTERDAMRORDAMROTTERDAMROTTERDAMROTTERDAMROTTERDAMROTTERDAMROTTERDAMROTTERDAMROTTERDAMROTTERDAMROTTERDAMROTTERDAMROTTERDAMROTTERDAMAN 256
+      Country Code:  US
+      Country Name:  NETHERLANDS COUNTRYNETHERLANDS COUNTRYNETHERLANDS COUNTRYCOUNTRY  AN70
+      Subdivision Name:  ROTTERDAM CITY ROTTERDAM CITY ROTTERDAM CITYROTTERDAM CITY TERDAM AN70
+
+      ESTIMATED ARRIVAL DATE
+         2018-01-12
+
+--------------------------------------------------
+ON CARRIAGE:
+--------------------------------------------------
+   Transport Mode:  Road Transport
+   Conveyance Type:  Ship
+   Conveyance Type Description:  CONTAINERSHIPAN17
+   Carrier:  CA20
+   Lloyds Code:  LLOYDSCOD
+   Vessel Name:  VVESSELVVESSELVVESSEL NAME NAMEAN35
+   Vessel Flag Country Code:  US
+   Voyage Number:  VOYAGENUMBER AN17
+
+   START LOCATION
+      UNLOC:  USNYC
+      Name:  NEWYORK ANNEWYORK ANNEWYORK ANNEWYORK ANNEWYORK ANNEWYORK ANNEWYORK ANNEWYORK ANNEWYORK ANNEWYORK ANNEWYORK ANNEWYORK ANNEWYORK ANNEWYORK ANNEWYORK ANNEWYORK ANNEWYORK ANNEWYORK ANNEWYORK ANNEWYORK ANNEWYORK ANNEWYORKNEWYwORK ANEWYOwRK ANNNEWYORK AN AN 256
+      Country Code:  US
+      Country Name:  UNITED STATES OF AMERICAUNITED STATES OF AMERICAES OF AMERICA1234 AN70
+      Subdivision Name:  UNITED STATES OF AMERICAUNITED STATES OF AMERICAES OF AMERICA1234 AN70
+
+      ESTIMATED DEPARTURE DATE
+         2018-01-11
+
+   END LOCATION
+      UNLOC:  NLRTM
+      Name:  ROTTERDAMROTTERDAMMROTTERDAMROTTERDAMROTTERDAMROTTERDAMROTTERDAMROTTERDAMROTTERDAMROTTERDAMROTTERDAMROTTERDAMROTTERDAMROTTERDAMRORDAMROTTERDAMROTTERDAMROTTERDAMROTTERDAMROTTERDAMROTTERDAMROTTERDAMROTTERDAMROTTERDAMROTTERDAMROTTERDAMROTTERDAMROTTERDAMAN 256
+      Country Code:  US
+      Country Name:  NETHERLANDS COUNTRYNETHERLANDS COUNTRYNETHERLANDS COUNTRYCOUNTRY  AN70
+      Subdivision Name:  ROTTERDAM CITY ROTTERDAM CITY ROTTERDAM CITYROTTERDAM CITY TERDAM AN70
+
+      ESTIMATED ARRIVAL DATE
+         2018-01-12
+--------------------------------------------------
+PROHIBITED TRANSSHIPMENT PORT
+   UNLOC:  NLRTM
+   Name:  ROTTERDAM  ROTTERDAM ROTTERDAM ROTTERDAM ROTTERDAM ROTTERDAM ROTTERDAM ROTTERDAM  ROTTERDAM ROTTERDAM ROTTERDAM ROTTERDAM ROTTERDAM ROTTERDAM ROTTERDAM  ROTTERDAM ROTTERDAM ROTTERDAM ROTTERDAM ROTTERDAM ROTTERDAM ROTTERDAM  ROTTERDAM ROTTERDAM ROTTERDAM RO
+   Country Code:  NL
+   Subdivision Name:  NETHERLANDS COUNTRY NETHERLANDS COUNTRY NETHERLANDS COUNTRY AN70  AN70
+--------------------------------------------------
+REQUESTED TRANSSHIPMENT PORT
+   UNLOC:  NLRTM
+   Name:  ROTTERDAM  ROTTERDAM ROTTERDAM ROTTERDAM ROTTERDAM ROTTERDAM ROTTERDAM ROTTERDAM  ROTTERDAM ROTTERDAM ROTTERDAM ROTTERDAM ROTTERDAM ROTTERDAM ROTTERDAM  ROTTERDAM ROTTERDAM ROTTERDAM ROTTERDAM ROTTERDAM ROTTERDAM ROTTERDAM  ROTTERDAM ROTTERDAM ROTTERDAM RO
+   Country Code:  NL
+   Subdivision Name:  NETHERLANDS COUNTRY NETHERLANDS COUNTRY NETHERLANDS COUNTRY AN70  AN70
+
+--------------------------------------------------
+5. CARGO DETAILS:
+--------------------------------------------------
+
+--------------------------------------------------
+OUTER PACK 1 DETAILS:
+--------------------------------------------------
+   Cargo Item:  1
+   Number of Packages:  1
+   Harmonized Code:  010190500
+
+   --------------------------------------------------
+   CARGO DESCRIPTION (OUTER PACK 1):
+   --------------------------------------------------
+   GOODS DESCRIPTION GOODS DESCRIPTIONFree-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form TeGOODS DESCRIPTION GOODS DESCRIPTIONFree-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Te
+
+   --------------------------------------------------
+   Cargo Weight (Excluding Tare):  99991111111199.123 Kilograms
+   Gross Volume:  9999111111118.1234 CubicMeters
+   Vehicle Identification Number(s):  VIN1NUMBER AN35NUMBER AN35NUMBEAN35, VIN2NUMBER AN35NUMBER AN35NUMBEAN35
+   Unique Consignment Number:  GOODS DESCRIPTION  GOODS  GOODS DES
+   Purchase Order Number(s):  PO1111111 REFERENCE 11REFERENCEAN35, PO1111112 REFERENCE 11REFERENCEAN35
+   Export License Number:  EXPORT LICENSE NUMBER AN35
+      Issue Date:  2018-01-11
+      Expiry Date:  2019-01-11
+   SKU Number:  SKU1NUMBER AN35NUMBER AN35NUMBEAN35, SKU2NUMBER AN35NUMBER AN35NUMBEAN35
+   Canadian Cargo Control Number:  GOODS DESCRIPTION  GOODS  GOODS DES
+
+   OUT OF GAUGE CARGO DIMENSIONS
+      Cargo Length:  99999999999.111 Meter
+      Cargo Width:  88888888888.222 Meter
+      Cargo Height:  77777777777.333 Meter
+
+
+--------------------------------------------------
+OUTER PACK 2 DETAILS:
+--------------------------------------------------
+   Cargo Item:  2
+   Number of Packages:  99999999
+   Package Type:  PACKAGE TYPE AN35 PACKAGE TYPE AN35
+   Schedule B Number:  010190511
+
+   --------------------------------------------------
+   CARGO DESCRIPTION (OUTER PACK 2):
+   --------------------------------------------------
+   GOODS DESCRIPTION GOODS DESCRIPTIONFree-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form TeGOODS DESCRIPTION GOODS DESCRIPTIONFree-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Te
+
+   --------------------------------------------------
+   Cargo Weight (Excluding Tare):  99991111111199.123 Pounds
+   Gross Volume:  9999111111118.1234 CubicFeet
+   Vehicle Identification Number(s):  VIN1NUMBER AN35NUMBER AN35NUMBEAN35, VIN2NUMBER AN35NUMBER AN35NUMBEAN35
+   Unique Consignment Number:  GOODS DESCRIPTION  GOODS  GOODS DES
+   Purchase Order Number(s):  PO1111111 REFERENCE 11REFERENCEAN35, PO1111112 REFERENCE 11REFERENCEAN35
+   Export License Number:  EXPORT LICENSE NUMBER AN35
+      Issue Date:  2018-01-11
+      Expiry Date:  2019-01-11
+   SKU Number:  SKU1NUMBER AN35NUMBER AN35NUMBEAN35, SKU2NUMBER AN35NUMBER AN35NUMBEAN35
+   Canadian Cargo Control Number:  GOODS DESCRIPTION  GOODS  GOODS DES
+
+   OUT OF GAUGE CARGO DIMENSIONS
+      Cargo Length:  99999999999.111 Feet
+      Cargo Width:  88888888888.222 Feet
+      Cargo Height:  77777777777.333 Feet
+
+
+
+--------------------------------------------------
+6. CONTAINER DETAILS:
+--------------------------------------------------
+
+--------------------------------------------------
+Container Number:  1 (Logical)
+--------------------------------------------------
+   Size/Type Code:  22G0
+
+   Number of Containers:  1
+   Net Weight:  99991111111199.999 Kilograms
+   Net Volume:  9999111111118.8888 CubicMeters
+   Equipment Supplier:  Carrier Supplied
+   Service Arrangement:  FCL/LCL
+   Haulage Arrangement:  Carrier haulage at Origin, Carrier haulage at Destination (CC)
+
+   --------------------------------------------------
+   OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
+      Excess Length:  99999999999.999 Meter
+      Excess Width:  88888888888.888 Meter
+      Excess Height:  77777777777.777 Meter
+
+   --------------------------------------------------
+   ADDITIONAL CONTAINER PREFERENCES
+      Above Deck
+      Food Grade Container Requested
+      Fumigation Requested
+      Garment On Hangers Requested
+      Heavy Weight Tested Requested
+      Swept Container Requested
+      Clean Container Requested
+
+   ADDITIONAL CONTAINER REFERENCES
+      Vehicle Identification Number(s):  VIN1111111REFERENCE 11REFERENCEAN35, VIN2222222REFERENCE 11REFERENCEAN35
+      Unique Consignment Number:  GOODS DESCRIPTION GOODS DESCRIP UCN
+      Purchase Order Number(s):  PO1111111 REFERENCE 11REFERENCEAN35, PO1111111 REFERENCE 11REFERENCEAN35
+      Customer Load Reference(s):  CUSTOMER LOAD 1111111REFERENCE AN35, CUSTOMER LOAD 2222222REFERENCE AN35
+      Canadian Cargo Control Number:  GOODS DESCRIPTION GOODS DESCRIP CCN
+
+   CONTAINER COMMENTS
+   EQUIP DESCRIPTION GOODS DESCRIPTIONFree-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form TeGOODS DESCRIPTION GOODS DESCRIPTIONFree-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Text Free-Form Te
+
+
+   --------------------------------------------------
+   EMPTY CONTAINER PICK-UP LOCATION
+      Company Name:  CKName and Adreess Name and Adreess
+
+      COMPANY ADDRESS
+         Name and Adreess Name and Adreessna
+         Name and Adreess Name and Adreessna
+         Name and Adreess Name and Adreessna
+         Name and Adreess Name and Adreessna
+
+
+      EMPTY CONTAINER PICK-UP CONTACT
+
+         Name:  EQUIPMENT CONTACTCONTACTCONTACTAN35
+         Email Address:  hemanth.vakkapatla@inttra.com
+
+      EMPTY CONTAINER REQUESTED PICK-UP DATE
+         2018-01-11 23:45
+
+--------------------------------------------------
+Container Number:  ABCD1234567 (Actual)
+--------------------------------------------------
+   Size/Type Code:  42R1
+   Size/Type Description:  CONTAINER DESCRIPTION DESCRIPTIAN35 (42R1)
+
+   Number of Containers:  1
+   Net Weight:  99991111111199.999 Pounds
+   Net Volume:  9999111111118.8888 CubicFeet
+   Equipment Supplier:  Shipper Supplied
+   Empty/Full:  Full
+   Service Arrangement:  FCL/FCL
+   Haulage Arrangement:  Carrier haulage at Origin, Carrier haulage at Destination (CC)
+
+   --------------------------------------------------
+   REEFER SETTINGS:
+   --------------------------------------------------
+      Temperature:  -05.5 Fahrenheit
+
+   --------------------------------------------------
+   OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
+      Not Provided
+
+   --------------------------------------------------
+
+   CONTAINER COMMENTS
+   Not Provided
+
+
+--------------------------------------------------
+7. PARTIES:
+--------------------------------------------------
+
+--------------------------------------------------
+CONSIGNEE
+   Company ID (INTTRA):  909093
+   Company Name:  Name and Address 35 charactersfield
+
+   COMPANY ADDRESS
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Street and number 35 characterfield
+      Street and number 35 characterfield
+
+      Postal Code:  Postal code inden
+      Country Code:  US
+
+   CONSIGNEE INFORMATION CONTACT
+      Name:  PARTY CONTACT NAME 1 35  characters
+      Email Address:  hemanth.vakkapatla@inttra.com
+      Phone Number:  123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 12345
+      Fax Number:  123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 12345
+
+--------------------------------------------------
+CONTRACT PARTY
+   Company ID (INTTRA):  909093
+   Company Name:  Name and Address 35 charactersfield
+
+   COMPANY ADDRESS
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Street and number 35 characterfield
+      Street and number 35 characterfield
+
+      Postal Code:  Postal code inden
+      Country Code:  US
+
+   CONTRACT PARTY INFORMATION CONTACT
+      Name:  PARTY CONTACT NAME 1 35  characters
+      Email Address:  hemanth.vakkapatla@inttra.com
+      Phone Number:  123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 12345
+      Fax Number:  123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 12345
+
+--------------------------------------------------
+MESSAGE RECIPIENT
+   Company ID (INTTRA):  909093
+   Company Name:  MRMR and Address 35 charactersfield
+
+   COMPANY ADDRESS
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Street and number 35 characterfield
+      Street and number 35 characterfield
+
+      Postal Code:  Postal code inden
+      Country Code:  US
+
+   MESSAGE RECIPIENT INFORMATION CONTACT
+      Name:  PARTY CONTACT NAME 1 35  characters
+      Phone Number:  123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 12345
+
+--------------------------------------------------
+FORWARDER
+   Company DUNS Number:  DNSNBMR
+   Company Name:  Name and Address 35 charactersfield
+
+   COMPANY ADDRESS
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Street and number 35 characterfield
+      Street and number 35 characterfield
+
+      Postal Code:  Postal code inden
+      Country Code:  US
+
+   FORWARDER INFORMATION CONTACT
+      Name:  PARTY CONTACT NAME 1 35  characters
+      Email Address:  hemanth.vakkapatla@inttra.com
+      Phone Number:  123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 12345
+      Fax Number:  123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 12345
+
+--------------------------------------------------
+SECOND ADDITIONAL NOTIFY PARTY
+   Company Pass Through Code:  909093
+   Company Name:  Name and Address 35 charactersfield
+
+   COMPANY ADDRESS
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Street and number 35 characterfield
+      Street and number 35 characterfield
+
+      Postal Code:  Postal code inden
+      Country Code:  US
+
+   SECOND ADDITIONAL NOTIFY PARTY INFORMATION CONTACT
+      Name:  PARTY CONTACT NAME 1 35  characters
+      Email Address:  hemanth.vakkapatla@inttra.com
+      Phone Number:  123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 12345
+      Fax Number:  123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 12345
+
+--------------------------------------------------
+FIRST ADDITIONAL NOTIFY PARTY
+   Company ID (INTTRA):  909093
+   Company Name:  Name and Address 35 charactersfield
+
+   COMPANY ADDRESS
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Street and number 35 characterfield
+      Street and number 35 characterfield
+
+      Postal Code:  Postal code inden
+      Country Code:  US
+
+   FIRST ADDITIONAL NOTIFY PARTY INFORMATION CONTACT
+      Name:  PARTY CONTACT NAME 1 35  characters
+      Email Address:  hemanth.vakkapatla@inttra.com
+      Phone Number:  123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 12345
+      Fax Number:  123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 12345
+
+--------------------------------------------------
+MAIN NOTIFY PARTY
+   Company ID (INTTRA):  909093
+   Company Name:  Name and Address 35 charactersfield
+
+   COMPANY ADDRESS
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Street and number 35 characterfield
+      Street and number 35 characterfield
+
+      Postal Code:  Postal code inden
+      Country Code:  US
+
+   MAIN NOTIFY PARTY INFORMATION CONTACT
+      Name:  PARTY CONTACT NAME 1 35  characters
+      Email Address:  hemanth.vakkapatla@inttra.com
+      Phone Number:  123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 12345
+      Fax Number:  123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 12345
+
+--------------------------------------------------
+FreightPayer
+   Company ID (INTTRA):  909093
+   Company Name:  Name and Address 35 charactersfield
+
+   COMPANY ADDRESS
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Street and number 35 characterfield
+      Street and number 35 characterfield
+
+      Postal Code:  Postal code inden
+      Country Code:  US
+
+   FreightPayer INFORMATION CONTACT
+      Name:  PARTY CONTACT NAME 1 35  characters
+      Email Address:  hemanth.vakkapatla@inttra.com
+      Phone Number:  123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 12345
+      Fax Number:  123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 12345
+
+--------------------------------------------------
+CARRIER
+   Company ID (INTTRA):  888999
+   Company Name:  Beluga Ocean Logistics
+
+   COMPANY ADDRESS
+      Not Provided
+
+   CARRIER INFORMATION CONTACT
+   Not Provided
+
+--------------------------------------------------
+SHIPPER
+   Company ID (INTTRA):  999999
+   Company Name:  Cormorant Inc.
+
+   COMPANY ADDRESS
+      Not Provided
+
+   SHIPPER INFORMATION CONTACT
+   Not Provided
+
+--------------------------------------------------
+BOOKER
+   Company ID (INTTRA):  999999
+   Company Name:  Cormorant Inc.
+
+   COMPANY ADDRESS
+      Not Provided
+
+   BOOKER INFORMATION CONTACT
+   Not Provided
+
+--------------------------------------------------
+8. CHARGES:
+--------------------------------------------------
+    ----------------------------------------------
+    CHARGE DETAILS:
+    ----------------------------------------------
+        Charge Type:  Destination Port Charges
+        Payment Term:  Payable Elsewhere
+        Payer: CONSIGNEE
+        PAYMENT LOCATION: New York City Province 1 70 Characters long 70 characters long 70 char
+    ----------------------------------------------
+    CHARGE DETAILS:
+    ----------------------------------------------
+        Charge Type:  Origin Haulage Charges
+        Payment Term:  Payable Elsewhere
+        Payer: FORWARDER
+        PAYMENT LOCATION: New York City 1 this city can be 256 characters long New York City 1 t
+    ----------------------------------------------
+    CHARGE DETAILS:
+    ----------------------------------------------
+        Charge Type:  Origin Port Charges
+        Payment Term:  Pre-paid
+        Payer: FreightPayer
+        PAYMENT LOCATION: New York City 1 this city can be 256 characters long New York City 1 t
+
+--------------------------------------------------
+INTTRA, INC. TERMS AND CONDITIONS
+--------------------------------------------------
+
+This booking response/confirmation, or other booking related message, is expressly  subject to the following terms and conditions:
+
+   1. The carrier reserves the right to substitute the named and/or performing
+vessel(s) with another vessel or vessels, at any time.
+   2. Booking response/confirmation is subject to space and equipment availability.
+   3. All schedules, and all dates/times for arrival, berthing, departure, cut off and transit are estimated only, are provided without guarantee, and are subject to change without prior notice.
+   4. Bookings, booking response/confirmations, and shipment/carriage are each subject to the carrier's terms, conditions and exceptions applicable to bookings and to the terms, conditions and exceptions of the carrier's contract of carriage. These terms, conditions and exceptions are available upon request from the carrier or its representative, and may be accessible on the carrier's website.
+   5. For bookings involving cargo destined for or carried/transshipped via the USA:
+Booking confirmations are given subject to customer providing the correct cargo description in accordance with US Customs requirements as described in the United States Customs Service Regulations, 19 CFR Parts 4, 113 and 178 of October 31, 2002.
+   6. This booking response/confirmation, any other transport messages, and all related services are subject to the INTTRA Legal Terms and Conditions which are accessible on the INTTRA website at www.inttra.com/legal.
+
+If you are not currently registered with INTTRA, please click on the URL below to learn more about our products and solutions:
+http://www.inttra.com
+
+Thank you for using INTTRA.
+
+Kind regards,
+
+INTTRA Support Center
+
+For further assistance, please go to:
+https://www.inttra.com/services/customer-service/
+
+To be unsubscribed from these business transactional emails please forward this email to service@inttra.com with Subject: Unsubscribe Me.
+
+INTTRA Inc., 1 Upper Pond Rd., Morris Corporate Center 2, Building D, Parsippany, NJ 07054 USA
+Legal Terms & Conditions at https://www.inttra.com/legal
+Privacy Policy at https://www.inttra.com/privacy

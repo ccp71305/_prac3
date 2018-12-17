@@ -8,8 +8,9 @@ import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.networkservices.alias.ParticipantsAliasService;
 import com.inttra.mercury.booking.networkservices.alias.model.Alias;
-import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.outbound.services.ServiceHelper;
 import com.mysql.jdbc.StringUtils;
@@ -19,12 +20,14 @@ import java.util.Optional;
 
 public class PartyEnrichment {
 
-    private NetworkParticipantServiceImpl networkParticipantService;
+    private NetworkParticipantService networkParticipantService;
+    private ParticipantsAliasService participantsAliasService;
     final String STR_EMPTY = "";
 
     @Inject
-    public PartyEnrichment(NetworkParticipantServiceImpl networkParticipantService) {
+    public PartyEnrichment(NetworkParticipantService networkParticipantService, ParticipantsAliasService participantsAliasService) {
         this.networkParticipantService = networkParticipantService;
+        this.participantsAliasService = participantsAliasService;
     }
 
     public void enrichTransactionParties(
@@ -103,7 +106,7 @@ public class PartyEnrichment {
     private String getPartyAlias(Party party, Integer ownerNetworkId) {
         Optional<NetworkParticipant> participant = networkParticipantService.getByInttraCompanyId(party.getPartyId());
         if(participant.isPresent()) {
-            Optional<Alias> alias = networkParticipantService.findAlias(participant.get().getId(), ownerNetworkId);
+            Optional<Alias> alias = participantsAliasService.getByParticipantId(participant.get().getId(), ownerNetworkId);
             if(alias.isPresent()) {
                 return alias.get().getAlias();
             }//TODO remove this by updatiing outbound map. 

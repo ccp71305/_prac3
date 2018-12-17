@@ -12,4 +12,5 @@ public class AliasConfig {
     private Map<String, String> containerCodeToInttraCode;
     private Map<String, String> moveTypeToInttraMoveType;
     private Map<String, String> rateBasisToInttraRateBasis;
+    private Map<String, String> routeCodeToTradeLaneName;
 }

@@ -1,5 +1,11 @@
 package com.inttra.mercury.booking;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
+import com.fasterxml.jackson.dataformat.yaml.YAMLGenerator;
+import com.inttra.mercury.InttraServer;
+import com.inttra.mercury.booking.config.BookingConfig;
+
 import java.io.File;
 
 import org.slf4j.Logger;
@@ -8,14 +14,9 @@ import org.testng.SkipException;
 import org.testng.annotations.AfterGroups;
 import org.testng.annotations.BeforeGroups;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
-import com.fasterxml.jackson.dataformat.yaml.YAMLGenerator;
-import com.inttra.mercury.InttraServer;
-import com.inttra.mercury.booking.config.BookingConfig;
-
 import io.dropwizard.jetty.HttpConnectorFactory;
 import io.dropwizard.server.DefaultServerFactory;
+import io.dropwizard.setup.Environment;
 
 /**
  * Base class for tests that initializes DynamoDB and Mercury clients via Guice and a Dropwizard
@@ -28,6 +29,8 @@ public class AbstractIntegrationTest {
     private static ServerSupport serverSupport;
     
     private static InttraServer<BookingConfig> bookingServer;
+    
+    private static BookingConfig serverConfig;
     
     protected static <T> T getInstance(Class<T> clazz) {
         return bookingServer.getInjector().getInstance(clazz);
@@ -50,12 +53,12 @@ public class AbstractIntegrationTest {
         
         ObjectMapper om = io.dropwizard.jackson.Jackson.newObjectMapper(f);
 
-        BookingConfig config = om.readValue(new File(filename), BookingConfig.class);
+        serverConfig = om.readValue(new File(filename), BookingConfig.class);
         
         // run the started server on random ports so it doesn't
         // conflict with another server we might have running locally
         
-        DefaultServerFactory serverFactory = (DefaultServerFactory)config.getServerFactory();
+        DefaultServerFactory serverFactory = (DefaultServerFactory)serverConfig.getServerFactory();
         serverFactory.getAdminConnectors().forEach(x -> ((HttpConnectorFactory)x).setPort(ServerSupport.getAvailablePort()));
         serverFactory.getApplicationConnectors().forEach(x -> ((HttpConnectorFactory)x).setPort(ServerSupport.getAvailablePort()));
 
@@ -64,18 +67,18 @@ public class AbstractIntegrationTest {
         	// update the config to use the servers started in ServerSupport
         	// if we are not running against live servers
         	
-        	config.getDynamoDbConfig().setRegionEndpoint(String.format("http://localhost:%d", serverSupport.getDynamoServerPort()));
-        	config.getDynamoDbConfig().setSigningRegion("us-west-2");
-        	config.getDynamoDbConfig().setEnvironment("AbstractIntegrationTest");
+        	serverConfig.getDynamoDbConfig().setRegionEndpoint(String.format("http://localhost:%d", serverSupport.getDynamoServerPort()));
+        	serverConfig.getDynamoDbConfig().setSigningRegion("us-west-2");
+        	serverConfig.getDynamoDbConfig().setEnvironment("AbstractIntegrationTest");
 
-        	config.getElasticsearchConfig().setEndpointUrl(String.format("http://localhost:%d", serverSupport.getElasticsearchHttpPort()));
-        	config.getElasticsearchConfig().setIndexingEnabled(true);
+        	serverConfig.getElasticsearchConfig().setEndpointUrl(String.format("http://localhost:%d", serverSupport.getElasticsearchHttpPort()));
+        	serverConfig.getElasticsearchConfig().setIndexingEnabled(true);
         	
         }
         
         File tmp = File.createTempFile("config", ".yaml");
         tmp.deleteOnExit();
-        om.writeValue(tmp, config);
+        om.writeValue(tmp, serverConfig);
         
         logger.info(String.format("Reading properties from %s", tmp.getAbsoluteFile()));
         
@@ -122,5 +125,13 @@ public class AbstractIntegrationTest {
     			}
     		}
     	}
+    }
+    
+    public static BookingConfig getServerConfig() {
+    	return bookingServer.getConfiguration(); // get the config from InttraServer so it will be processed for ${awsps} substitutions
+    }
+    
+    public static Environment getServerEnvironment() {
+    	return bookingServer.getEnvironment();
     }
 }

@@ -1,8 +1,8 @@
 package com.inttra.mercury.booking.networkservices.alias;
 
 import com.inttra.mercury.booking.AbstractIntegrationTest;
-import com.inttra.mercury.booking.model.Common.Artifacts.Alias;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
+import com.inttra.mercury.booking.networkservices.alias.model.Alias;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import org.testng.Assert;
 import org.testng.annotations.Test;

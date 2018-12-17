@@ -1,0 +1,91 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/network/reference/participants/124",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/json"
+      },
+      "Authorization": {
+        "equalTo": "Bearer {{app_access_token}}"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "id": 124,
+      "name": "CMA CGM",
+      "name1": "CMA CGM",
+      "registered": true,
+      "headquarter": true,
+      "address": [
+        {
+          "id": 96772,
+          "type": "Primary",
+          "street1": "4, Quai d'Arenc ",
+          "postalCode": "13002",
+          "city": "MARSEILLE ",
+          "subdivision": "CEDEX 02 ",
+          "country": "FRANCE",
+          "lastModifiedDateUtc": "2018-07-11 21:41:24",
+          "lastModifiedBy": "Migration"
+        }
+      ],
+      "identifier": [
+        {
+          "type": "carrierId",
+          "value": "6",
+          "effectiveFromUtc": "2018-07-11 00:00:00",
+          "lastModifiedDateUtc": "2017-08-18 12:00:00",
+          "lastModifiedBy": "Migration"
+        },
+        {
+          "type": "inttraCompanyId",
+          "value": "800388",
+          "effectiveFromUtc": "2018-07-11 00:00:00",
+          "lastModifiedDateUtc": "2017-08-18 12:00:00",
+          "lastModifiedBy": "Migration"
+        },
+        {
+          "type": "scacCode",
+          "value": "CMDU",
+          "effectiveFromUtc": "2018-07-11 00:00:00",
+          "lastModifiedDateUtc": "2017-08-18 12:00:00",
+          "lastModifiedBy": "Migration"
+        }
+      ],
+      "networkFunction": [
+        {
+          "functionCode": "Carrier_VO",
+          "lastModifiedDateUtc": "2018-07-11 21:41:24",
+          "lastModifiedBy": "Migration"
+        }
+      ],
+      "contact": {
+        "id": 69,
+        "firstName": "CMA",
+        "surname": "CGM",
+        "emailAddress": "technologyqateam@inttra.com",
+        "primaryPhone": "33.4.88.66.65.47",
+        "mobilePhone": "DELETE ",
+        "fax": "33.4.88.66.65.46",
+        "lastModifiedDateUtc": "2018-07-11 21:41:24",
+        "lastModifiedBy": "Migration"
+      },
+      "moduleStatus": [],
+      "status": "Active",
+      "createdDateUtc": "2017-08-18 12:00:00",
+      "createdBy": "Admin",
+      "lastModifiedDateUtc": "2018-07-11 21:41:24",
+      "lastModifiedBy": "Migration",
+      "inttraCompanyId": 800388,
+      "scacCode": "CMDU"
+    }
+  }
+}
+
+

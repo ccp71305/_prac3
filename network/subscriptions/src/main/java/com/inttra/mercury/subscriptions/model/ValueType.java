@@ -12,7 +12,8 @@ public enum ValueType {
     CONTEXT_CODE("Context Code"),
     PORT_PAIR_COMBINATION("Portpair Combination"),
     BOOKING_STATE("Booking State"),
-    BOOLEAN("Boolean");
+    BOOLEAN("Boolean"),
+    BOOKING_SOURCE("Booking Source");
 
     @Getter
     private String description;

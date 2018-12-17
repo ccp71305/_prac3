@@ -1,5 +1,7 @@
 package com.inttra.mercury.utils.email;
 
+import com.inttra.mercury.AuthServiceConfig;
+import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.email.model.EmailSendResult;
 import com.inttra.mercury.email.service.HandlebarsTemplateEmailSender;
 
@@ -15,41 +17,35 @@ public class EmailSender {
     public static final String ACTIVATE_USER_EMAIL_TEMPLATE_NAME = "ActivateUserEmailTemplate";
     public static final String MIGRATE_USER_EMAIL_TEMPLATE_NAME = "MigrateUserEmailTemplate";
     private final HandlebarsTemplateEmailSender emailSender;
+    private final String copyToEmailAddress;
 
     @Inject
-    public EmailSender(HandlebarsTemplateEmailSender handlebarsTemplateEmailSender) {
-        emailSender = handlebarsTemplateEmailSender;
+    public EmailSender(ApplicationConfiguration applicationConfiguration, HandlebarsTemplateEmailSender handlebarsTemplateEmailSender) {
+        this.emailSender = handlebarsTemplateEmailSender;
+        this.copyToEmailAddress = applicationConfiguration.getMailConfig().getCopyToEmailAddress();
     }
 
     public void sendResetPwdEmail(String firstName, String lastName, String loginName, String communicationEmail, String resetPasswordLink, String resetPasswordLinkExpiryTime, String fromEmail) {
         sendPasswordEmail(firstName, lastName, loginName, communicationEmail, resetPasswordLink, resetPasswordLinkExpiryTime, fromEmail, RESET_PASSWORD_EMAIL_TEMPLATE_NAME);
-
+        sendPasswordEmail(firstName, lastName, loginName, copyToEmailAddress, resetPasswordLink, resetPasswordLinkExpiryTime, fromEmail, RESET_PASSWORD_EMAIL_TEMPLATE_NAME);
         //TODO: Handle Message Send Failure
+    }
+
+    public void sendUserActivationEmail(String firstName, String lastName, String loginName, String communicationEmail, String resetPasswordLink, String resetPasswordLinkExpiryTime, String fromEmail) {
+        sendPasswordEmail(firstName, lastName, loginName, communicationEmail, resetPasswordLink, resetPasswordLinkExpiryTime, fromEmail, ACTIVATE_USER_EMAIL_TEMPLATE_NAME);
+        sendPasswordEmail(firstName, lastName, loginName, copyToEmailAddress, resetPasswordLink, resetPasswordLinkExpiryTime, fromEmail, ACTIVATE_USER_EMAIL_TEMPLATE_NAME);
     }
 
     public void sendChangePwdConfirmationEmail(String firstName, String lastName, String loginName, String communicationEmail, String fromEmail) {
         sendConfirmationEmail(firstName, lastName, loginName, communicationEmail, fromEmail, CHANGE_PASSWORD_CONF_EMAIL_TEMPLATE_NAME);
+        sendConfirmationEmail(firstName, lastName, loginName, copyToEmailAddress, fromEmail, CHANGE_PASSWORD_CONF_EMAIL_TEMPLATE_NAME);
         //TODO: Handle Message Send Failure
     }
 
     public void sendMigrationConfirmationEmail(String firstName, String lastName, String loginName, String communicationEmail, String fromEmail) {
         sendConfirmationEmail(firstName, lastName, loginName, communicationEmail, fromEmail, MIGRATION_CONF_EMAIL_TEMPLATE_NAME);
+        sendConfirmationEmail(firstName, lastName, loginName, copyToEmailAddress, fromEmail, MIGRATION_CONF_EMAIL_TEMPLATE_NAME);
         //TODO: Handle Message Send Failure
-    }
-
-    public void sendConfirmationEmail(String firstName, String lastName, String loginName, String communicationEmail, String fromEmail, String emailTemplateName) {
-        Map<String, Object> vars = new HashMap<>();
-        vars.put("firstName", firstName);
-        vars.put("lastName", lastName);
-        vars.put("loginName", loginName);
-        vars.put("communicationEmail", communicationEmail);
-        vars.put("fromEmail", fromEmail);
-
-        EmailSendResult result = emailSender.sendTemplateEmail(emailTemplateName, communicationEmail, firstName + " " + lastName, vars);
-    }
-
-    public void sendUserActivationEmail(String firstName, String lastName, String loginName, String communicationEmail, String resetPasswordLink, String resetPasswordLinkExpiryTime, String fromEmail) {
-        sendPasswordEmail(firstName, lastName, loginName, communicationEmail, resetPasswordLink, resetPasswordLinkExpiryTime, fromEmail, ACTIVATE_USER_EMAIL_TEMPLATE_NAME);
     }
 
     public void sendUserMigrationEmail(String firstName, String lastName, String loginName, String communicationEmail, String activateLink, String activateLinkExpiryTime, String fromEmail) {
@@ -62,7 +58,19 @@ public class EmailSender {
         vars.put("activateLinkExpiryTime", activateLinkExpiryTime);
         vars.put("fromEmail", fromEmail);
 
-        EmailSendResult result = emailSender.sendTemplateEmail(MIGRATE_USER_EMAIL_TEMPLATE_NAME, communicationEmail, firstName + " " + lastName, vars);
+        emailSender.sendTemplateEmail(MIGRATE_USER_EMAIL_TEMPLATE_NAME, communicationEmail, firstName + " " + lastName, vars);
+        emailSender.sendTemplateEmail(MIGRATE_USER_EMAIL_TEMPLATE_NAME, copyToEmailAddress, firstName + " " + lastName, vars);
+    }
+
+    private void sendConfirmationEmail(String firstName, String lastName, String loginName, String communicationEmail, String fromEmail, String emailTemplateName) {
+        Map<String, Object> vars = new HashMap<>();
+        vars.put("firstName", firstName);
+        vars.put("lastName", lastName);
+        vars.put("loginName", loginName);
+        vars.put("communicationEmail", communicationEmail);
+        vars.put("fromEmail", fromEmail);
+
+        emailSender.sendTemplateEmail(emailTemplateName, communicationEmail, firstName + " " + lastName, vars);
     }
 
     private void sendPasswordEmail(String firstName, String lastName, String loginName, String communicationEmail, String resetPasswordLink, String resetPasswordLinkExpiryTime, String fromEmail, String templateToUse) {
@@ -75,7 +83,7 @@ public class EmailSender {
         vars.put("resetPasswordLinkExpiryTime", resetPasswordLinkExpiryTime);
         vars.put("fromEmail", fromEmail);
 
-        EmailSendResult result = emailSender.sendTemplateEmail(templateToUse, communicationEmail, firstName + " " + lastName, vars);
+        emailSender.sendTemplateEmail(templateToUse, communicationEmail, firstName + " " + lastName, vars);
     }
 
 }

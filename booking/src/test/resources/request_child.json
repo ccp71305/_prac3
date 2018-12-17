@@ -528,7 +528,7 @@
     {
       "count": 1,
       "identifierIsActual": true,
-      "identifierValue": "IDENTIFIERVALUE_7XFJ0",
+      "identifierValue": "EQUIPMENTIDENT",
       "equipmentSizeCode": {
         "sizeCodeType": "ISO",
         "sizeCodeValue": "20A0",

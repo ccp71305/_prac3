@@ -66,7 +66,7 @@ public class TransformerService {
         return tokenAccumulator;
     }
 
-    private void sendToSqs(MetaData metaData,
+    public void sendToSqs(MetaData metaData,
                            String sqsUrl,
                            Action subscriptionAction) {
         try {
@@ -79,7 +79,7 @@ public class TransformerService {
         }
     }
 
-    private void sendToS3(String s3BucketName, String workspaceFileName, Object payload) {
+    public void sendToS3(String s3BucketName, String workspaceFileName, Object payload) {
         try {
             final String content = Json.toJsonString(payload);
             s3Service.putObject(s3BucketName, workspaceFileName, content);

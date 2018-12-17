@@ -1,0 +1,86 @@
+server:
+  type: default
+  rootPath: /uploads
+  applicationContextPath: /
+  adminContextPath: /admin
+  applicationConnectors:
+    - type: http
+      port: 8080
+  adminConnectors:
+    - type: http
+      port: 8081
+  detailedJsonProcessingExceptionMapper: true
+
+logging:
+  level: INFO
+  loggers:
+    "org.eclipse.jetty":
+      level: ERROR
+    "org.apache.http":
+      level: ERROR
+    "org.coursera.metrics.datadog.transport":
+      level: ERROR
+
+jerseyClient:
+  minThreads: 32
+  maxThreads: 128
+  workQueueSize: 8
+  gzipEnabled: false
+  gzipEnabledForRequests: false
+  chunkedEncodingEnabled: false
+  timeout: 2s
+
+securityResources:
+  oauthTokenValidationUri: https://api-test.inttra.com/auth/validate
+  userInfoUri: https://api-test.inttra.com/auth/validate-user
+  userPrincipalUri: https://api-test.inttra.com/auth/principal
+
+metrics:
+  frequency: 5 second                       # Default is 1 second.
+  reporters:
+    - type: datadog
+      host: https://app.datadoghq.com/api/  # Optional with UDP Transport
+      tags:
+        - aw-uploads:cvt                      # Optional. Defaults to (empty)
+      transport:
+        type: http
+        apiKey: 6e7a9baece7a210a6b377b816338620a
+
+maxUploadSizeInMB: 50
+
+swaggerEnabled: false
+
+uploadTypeConfigs:
+  configs:
+    - application: cfast
+      type: forecast
+      requiredRoles: [ FORECAST_EDIT ]
+      archiveFormatType: CFast_Forecast
+      mftId: CFast_UI_Submission
+    - application: cfast
+      type: supply
+      requiredRoles: [ SUPPLY_EDIT ]
+      archiveFormatType: CFast_Supply
+      mftId: CFast_UI_Submission
+
+cachingConfigs:
+  networkParticipantByCompanyIdConfig:
+    cacheMaxSize: 10
+    invalidationTimeInSeconds: 7200
+  networkParticipantByScacConfig:
+    cacheMaxSize: 10
+    invalidationTimeInSeconds: 7200
+
+networkServiceConfig:
+  uri: https://api-test.inttra.com
+
+authServiceConfig:
+  uri: https://api-test.inttra.com
+  clientId: ${awsps:/inttra2/cvt/awuploads/mercuryservices/authclientid}
+  clientSecret: ${awsps:/inttra2/cvt/awuploads/mercuryservices/authclientsecret}
+
+fileStorageConfig:
+  bucket: inttra2-cv-inbound-pickup
+
+dynamoDbConfig:
+  tablesPrefix: inttra2_cv_aw_uploads_

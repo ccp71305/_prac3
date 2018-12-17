@@ -21,7 +21,6 @@ import com.inttra.mercury.booking.model.Common.Types.ContactType;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
-import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.booking.service.BookingResult;
 import com.inttra.mercury.booking.service.BookingService;
 import com.inttra.mercury.booking.service.ValidationService;
@@ -80,7 +79,7 @@ public class BookingResource {
     @Inject
     public BookingResource(BookingService bookingService,
                            ValidationService validationService,
-                           NetworkParticipantServiceImpl networkParticipantService,
+                           NetworkParticipantService networkParticipantService,
                            ContainerTrackingService containerTrackingService) {
         this.bookingService = bookingService;
         this.validationService = validationService;

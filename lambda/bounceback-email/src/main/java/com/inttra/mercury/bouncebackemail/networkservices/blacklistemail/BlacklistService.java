@@ -1,5 +1,6 @@
 package com.inttra.mercury.bouncebackemail.networkservices.blacklistemail;
 
+import com.amazonaws.services.lambda.runtime.LambdaLogger;
 import com.amazonaws.util.StringUtils;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -26,8 +27,10 @@ public class BlacklistService {
 
     private Token token;
     private static final ObjectMapper om = new ObjectMapper();
+    private LambdaLogger logger;
 
-    public BlacklistService() throws Exception {
+    public BlacklistService(LambdaLogger logger) throws Exception {
+        this.logger = logger;
         if(StringUtils.isNullOrEmpty(NETWORK_SERVICE_URI)) {
             throw  new Exception("NETWORK_SERVICE_URI cannot be empty.");
         }
@@ -56,8 +59,9 @@ public class BlacklistService {
         String requestMessage =  "";
         try {
             requestMessage = om.writeValueAsString(blacklistEmail);
+            logger.log("Request message : " +  requestMessage);
             String responseMessage = request.post(Entity.entity(requestMessage,MediaType.APPLICATION_JSON), String.class);
-            System.out.println(responseMessage);
+            logger.log("Response Message : " + responseMessage);
             return om.readValue(responseMessage, BlacklistEmail.class);
         }
         catch (JsonProcessingException e) {
@@ -72,7 +76,6 @@ public class BlacklistService {
         if (token == null || !token.isValid()) {
             token = generateNewToken();
         }
-        System.out.println(JsonToString(token));
         return token;
     }
 

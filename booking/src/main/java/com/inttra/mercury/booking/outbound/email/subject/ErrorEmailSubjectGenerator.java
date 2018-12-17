@@ -53,8 +53,10 @@ public class ErrorEmailSubjectGenerator {
 
         // append
         if (contract != null && contract.getCarrier() != null && contract.getCarrier().getPartyScac() != null) {
-            subjectLine += (" " + contract.getCarrier().getPartyScac() + " Internal Email");
+            subjectLine += ("; " + contract.getCarrier().getPartyScac());
         }
+        
+        subjectLine += "; Internal Email";
         return subjectLine;
     }
 

@@ -504,7 +504,7 @@ public class BookingProcessorTaskTest {
     	Assert.assertFalse(processor.shouldProcess(confirm));
     }
 
-    @Test(enabled = false)
+    @Test(enabled = true)
     public void testShouldProcessNoInttraRef() {
     	ConfirmPendingMessage confirm = new ConfirmPendingMessage();
     	confirm.setBookingState(BookingState.CONFIRM);
@@ -532,6 +532,17 @@ public class BookingProcessorTaskTest {
         BookingRequestContract requestContract = processor.customDeserialize(BookingRequestContract.class, requestMessage, errorList);
         Assert.assertNotNull(errorList);
         Assert.assertEquals(errorList.size(), 1);
+    }
+
+    @Test
+    public void testInvalidEnumRequest() throws IOException {
+        String requestMessage = TestSupport.getResourceAsString("request_invalidEnum.json");
+        List<ValidationError> errorList = new ArrayList<>();
+        BookingRequestContract requestContract = processor.customDeserialize(BookingRequestContract.class, requestMessage, errorList);
+        Assert.assertNotNull(errorList);
+        Assert.assertEquals(errorList.size(), 1);
+        Assert.assertEquals("333333", errorList.get(0).getKey());
+        Assert.assertEquals("Invalid AtmosphereSettingType 'HMD_' provided.", errorList.get(0).getMessage());
     }
 
 }
