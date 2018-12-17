@@ -33,6 +33,8 @@ dynamoDbConfig:
 logging:
   level: INFO
   loggers:
+    "com.inttra.mercury":
+      level: INFO
     "org.eclipse.jetty":
       level: ERROR
     "org.apache.http":
