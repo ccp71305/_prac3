@@ -480,3 +480,5 @@ customizationConfig:
 inttraRefConfig:
   carrierCompanyIds:
     ["909091", "900395"]
+
+isNonInttraEnabled: "isNonInttraEnabled_Beta"

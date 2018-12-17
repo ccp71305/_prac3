@@ -472,3 +472,5 @@ customizationConfig:
 inttraRefConfig:
   carrierCompanyIds:
     ["850803", "900395"]
+
+isNonInttraEnabled: "isNonInttraEnabled_Prod"
