@@ -132,9 +132,8 @@ public class ValidationPlanFactory {
         List<ValidationRule<CancelMessage>> rules = new ArrayList<>();
         rules.add(ValidationSupport::mustBeJsr303Valid);
         rules.add(partyValidations::checkPartyRoleCountForCancel);
-        rules.add(partyValidations::checkPartyIdAliasForCancel);
         rules.add(carrierValidations::bookingMustExist);
-        rules.add(partyValidations::checkParties);
+        rules.add(partyValidations::checkPartiesForCancel);
         rules.add(partyValidations::checkForContactMaxOccurance);
 		rules.add(carrierValidations::matchCarrierOnRecord);
 		rules.add(bookerValidations::rejectIfNonInttra);
@@ -147,15 +146,13 @@ public class ValidationPlanFactory {
         // XXX the party and header location rules all attempt to cast
         // the Contract to BookingRequestContract and will fail if
         // a different object type is supplied
-        rules.add(partyValidations::checkPartyIdAlias);
-        rules.add(partyValidations::checkBookerExists);
-        rules.add(partyValidations::checkCarrierExists);
+		rules.add(partyValidations::checkParties);
         rules.add(partyValidations::checkPartyRoleCountForRequestAmend);
         rules.add(partyValidations::checkForContactMaxOccurance);
         rules.add(headerLocationValidations::executeHeaderLocationRules);
         rules.add(partyValidations::checkShipperFreightForwarderExists);
         rules.add(partyValidations::checkShipperFreightForwarderPartyId);
-        rules.add(partyValidations::checkParties);
+
         rules.add(requestLegValidations::executeRequestLegRules);
         rules.add(requestAmendReferenceValidations::checkNotBothExistContractNumberTarrifNumber);
         rules.add(requestAmendLocationValidations::checkForLocationDates);
