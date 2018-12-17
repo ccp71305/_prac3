@@ -16,6 +16,7 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.common.event.Event;
+import com.inttra.mercury.booking.common.event.EventGenerator;
 import com.inttra.mercury.booking.common.event.EventLogger;
 import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
 import com.inttra.mercury.booking.exceptions.AuthorizationException;
@@ -36,6 +37,7 @@ import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.networkservices.Status;
 import com.inttra.mercury.booking.outbound.services.OutboundService;
 import com.inttra.mercury.booking.service.BookingResult;
 import com.inttra.mercury.booking.service.BookingService;
@@ -54,7 +56,9 @@ import java.io.IOException;
 import java.nio.charset.Charset;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -126,6 +130,7 @@ public class BookingProcessorTask {
                 MetaData metaData = null;
                 Event inbound = null;
                 boolean success = true;
+                Map<String, String> tokens = new HashMap<>();
                 try {
                     metaData = Json.fromJsonString(message.getBody(), MetaData.class);
                     String bucketName = metaData.getBucket();
@@ -134,7 +139,6 @@ public class BookingProcessorTask {
                     String annotations = "";
 
                     inbound = eventLogger.logStartRunEvent(metaData,"-inbound");
-
                     log.debug("Metadata: " + Json.toJsonString(metaData));
                     String contextCode = metaData.getProjections().get(MetaData.Projection.CONTEXT_CODE);
                     log.debug("ContextCode: " + contextCode);
@@ -175,6 +179,8 @@ public class BookingProcessorTask {
 
                             // exit for legacy bookings
                             if (!migrationLogic.isRACMigrated(customerRequest)) {
+                                metaData.setExitStatus(Status;
+                                tokens.put(EventGenerator.TOKEN_IGNORED, "Customer Not Migrated");
                                 continue;
                             }
 
@@ -221,6 +227,7 @@ public class BookingProcessorTask {
                             ConfirmPendingMessage carrierRequest = customDeserialize(ConfirmPendingMessage.class, responseString, errors);
 
                             if (!shouldProcess(carrierRequest)) {
+                                tokens.put(EventGenerator.TOKEN_IGNORED, "Legacy or Non-Inttra Booking");
                         		continue;
                             }
                             
@@ -311,7 +318,7 @@ public class BookingProcessorTask {
                     InternalException internalException = new InternalException("Unexpected exception occurred.", e);
                     outboundService.processInternalError(null, internalException, metaData);
                 } finally {
-                    eventLogger.logCloseRunEvent(inbound, metaData, success, Collections.emptyMap());
+                    eventLogger.logCloseRunEvent(inbound, metaData, success, tokens);
                     // Errors count as processed, no reason to retry message.
                     successCallback.accept(message);
                 }

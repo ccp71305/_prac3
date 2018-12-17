@@ -349,6 +349,7 @@ public class OutboundServiceImpl implements OutboundService {
         tokenAccumulator.put(EventGenerator.TOKEN_CHANNEL, "" + booking.getChannel());
         tokenAccumulator.put(EventGenerator.TOKEN_USER, booking.calcCreatedBy());
         tokenAccumulator.put(EventGenerator.TOKEN_STATE, booking.calcState().getDisplayCode());
+        tokenAccumulator.put(EventGenerator.TOKEN_NON_INTTRA_BOOKING, "" + booking.isNonInttraBooking());
 
         return tokenAccumulator;
     }
@@ -668,7 +669,7 @@ public class OutboundServiceImpl implements OutboundService {
             tokenAccumalator.put(EventGenerator.TOKEN_CARRIER_ID, inputContract.getCarrierId());
             tokenAccumalator.put(EventGenerator.TOKEN_SHIPPER_ID, inputContract.getShipperId());
             tokenAccumalator.put(EventGenerator.TOKEN_STATE, (inputContract.getBookingStateValue() == null ? "" : inputContract.getBookingStateValue().getDisplayCode()));
-        }
+       }
         tokenAccumalator.put(EventGenerator.TOKEN_ERRORS, Json.toJsonString(errors));
         eventLogger.logCloseRunEvent(event, metaData, false, tokenAccumalator);
     }
