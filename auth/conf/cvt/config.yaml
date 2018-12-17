@@ -32,7 +32,7 @@ dynamoDbConfig:
   sseEnabled: true
 
 logging:
-  level: INFO
+  level: ERROR
   loggers:
     "com.inttra.mercury":
       level: INFO
