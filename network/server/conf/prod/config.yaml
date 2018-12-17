@@ -31,8 +31,10 @@ dynamoDbConfig:
   environment: inttra2_pr_network_service
 
 logging:
-  level: INFO
+  level: ERROR
   loggers:
+    "com.inttra.mercury":
+      level: INFO
     "org.eclipse.jetty":
       level: ERROR
     "org.apache.http":

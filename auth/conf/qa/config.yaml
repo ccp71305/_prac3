@@ -32,8 +32,10 @@ dynamoDbConfig:
   sseEnabled: false
 
 logging:
-  level: INFO
+  level: ERROR
   loggers:
+    "com.inttra.mercury":
+      level: INFO
     "org.eclipse.jetty":
       level: ERROR
     "org.apache.http":
