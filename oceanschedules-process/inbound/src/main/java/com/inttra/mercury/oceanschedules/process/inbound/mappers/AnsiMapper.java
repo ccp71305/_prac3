@@ -113,15 +113,15 @@ public class AnsiMapper extends InboundToCanonicalMapper {
             CanonicalPort port = new CanonicalPort();
             mapPortType(ansiPort.getPortTypeId(), port, ansiPortTypeMap);
             mapPortUnCode(ansiPort.getUnLocCode(), port);
-            mapAnsiPortDates(ansiPort.getDates(), port, canonicalSchedule);
+            mapAnsiPortDates(ansiPort.getDates(), port);
             canonicalPorts.add(port);
         }
         canonicalSchedule.setPorts(canonicalPorts);
     }
 
-    private void mapAnsiPortDates(List<AnsiDate> ansiPortDates, CanonicalPort canonicalPort, CanonicalSchedule canonicalSchedule) {
+    private void mapAnsiPortDates(List<AnsiDate> ansiPortDates, CanonicalPort canonicalPort) {
         if (ansiPortDates == null) {
-            canonicalSchedule.addError(String.format(PORT_DATES_MISSING, canonicalPort.getUnLocCode(), canonicalPort.getPortType()));
+            canonicalPort.addError(String.format(PORT_DATES_MISSING, canonicalPort.getUnLocCode(), canonicalPort.getPortType()));
             return;
         }
         if (ansiPortDates.size() > 2) {
@@ -129,7 +129,7 @@ public class AnsiMapper extends InboundToCanonicalMapper {
         }
         for(AnsiDate ansiPortDate: ansiPortDates) {
             if (ansiPortDate == null) {
-                canonicalSchedule.addError(String.format(PORT_DATE_MISSING, canonicalPort.getUnLocCode(), canonicalPort.getPortType()));
+                canonicalPort.addError(String.format(PORT_DATE_MISSING, canonicalPort.getUnLocCode(), canonicalPort.getPortType()));
                 continue;
             }
             mapPortDate(canonicalPort, ansiPortDate.getDateType(), ansiPortDate.getDateValue(), ansiDateTypeMap);

@@ -23,8 +23,8 @@ import java.util.stream.Collectors;
 @Singleton
 public class InboundScheduleGenerator {
 
-    private static final String IGNORE_DUPLICATE_CRN = "Conveyance reference number already exists. Ignoring this version";
-    private static final String REPLACE_DUPLICATE_CRN = "Newer version of conveyance reference number was found. Ignoring this version.";
+    private static final String IGNORE_DUPLICATE_CRN = "Conveyance reference number already exists. Ignoring duplicate version";
+    private static final String REPLACE_DUPLICATE_CRN = "Newer version of conveyance reference number was found. Ignoring older version.";
 
     private final EdifactMapper edifactMapper;
     private final AnsiMapper ansiMapper;
@@ -75,11 +75,14 @@ public class InboundScheduleGenerator {
             String key = scacCode + "_" + conveyanceReferenceNumber;
             if (uniqueCanonicalSchedule.containsKey(key)) {
                 CanonicalSchedule existingSchedule = uniqueCanonicalSchedule.get(key);
-                if (existingSchedule.getInterchangeTimestamp().isBefore(canonicalSchedule.getInterchangeTimestamp())) {
-                    existingSchedule.addError(REPLACE_DUPLICATE_CRN);
-                    uniqueCanonicalSchedule.replace(key, canonicalSchedule);
-                } else if (existingSchedule.getInterchangeTimestamp().isEqual(canonicalSchedule.getInterchangeTimestamp())) {
-                    canonicalSchedule.addError(IGNORE_DUPLICATE_CRN);
+                if (existingSchedule.getInterchangeTimestamp().isBefore(canonicalSchedule.getInterchangeTimestamp()) ||
+                        existingSchedule.getInterchangeTimestamp().isEqual(canonicalSchedule.getInterchangeTimestamp())) {
+                    if (canonicalSchedule.getErrors().size() == 0 || existingSchedule.getErrors().size() > 0 ) {
+                        existingSchedule.addError(REPLACE_DUPLICATE_CRN);
+                        uniqueCanonicalSchedule.put(key, canonicalSchedule);
+                    } else {
+                        canonicalSchedule.addError(IGNORE_DUPLICATE_CRN);
+                    }
                 } else if (existingSchedule.getInterchangeTimestamp().isAfter(canonicalSchedule.getInterchangeTimestamp())) {
                     canonicalSchedule.addError(REPLACE_DUPLICATE_CRN);
                 }

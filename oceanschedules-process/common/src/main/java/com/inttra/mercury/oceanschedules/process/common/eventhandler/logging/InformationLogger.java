@@ -123,7 +123,6 @@ public class InformationLogger {
 
     public void appendToReport(String content) throws IOException {
         reportWriter.append(content);
-        reportWriter.newLine();
     }
 
     public String closeReportAndSaveToS3(String s3Bucket, String s3Folder) throws IOException {

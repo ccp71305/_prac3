@@ -83,6 +83,7 @@ public abstract class InboundToCanonicalMapper {
     protected static final String ORIGIN_PORT_MISSING_DEPARTURE_DATE = "Origin Port %s does not have a departure date";
     protected static final String DESTINATION_PORT_MISSING_ARRIVAL_DATE = "Destination Port %s does not have an arrival date";
 
+    private static final String DEFAULT_VESSEL_OWNER = "";
     private static final String DEFAULT_LLOYDS_NUMBER = "9999999";
     private static final String DEFAULT_VESSEL_NAME = "TO BE DECIDED";
     private static final int SERVICE_NAME_LENGTH = 60;
@@ -199,6 +200,7 @@ public abstract class InboundToCanonicalMapper {
     protected void mapVesselOwner(String vesselOwner, CanonicalSchedule canonicalSchedule) {
         if (Strings.isNullOrEmpty(vesselOwner)) {
             log.warn(VESSEL_OWNER_MISSING);
+            canonicalSchedule.setVesselOwner(DEFAULT_VESSEL_OWNER);
         } else {
             canonicalSchedule.setVesselOwner(vesselOwner);
         }
