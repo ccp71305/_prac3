@@ -30,9 +30,9 @@ public class HeaderValidations {
         return validationHelper.checkForDateRange(declineReplaceMessage.getCreationDate(), messages, ERROR_206010);
     }
 
-    public List<ValidationError> mustExistMessageDate(DeclineReplaceMessage declineReplaceMessage, ValidationContext validationContext) {
+    public List<ValidationError> mustExistCreationDate(DeclineReplaceMessage declineReplaceMessage, ValidationContext validationContext) {
         List<ValidationError> errors = new ArrayList<>();
-        if (declineReplaceMessage.getMessageDate() == null) {
+        if (declineReplaceMessage.getCreationDate() == null) {
             errors.add(ValidationError.builder(messages, ERROR_206009).build());
         }
         return errors;

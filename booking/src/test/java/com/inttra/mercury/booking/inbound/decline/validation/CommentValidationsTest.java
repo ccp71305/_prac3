@@ -47,19 +47,19 @@ public class CommentValidationsTest {
     }
 
     @Test
-    public void testCheckMessageDateNotNull() {
-        declineReplaceMessage.setMessageDate(null);
+    public void testCheckCreationDateNotNull() {
+        declineReplaceMessage.setCreationDate(null);
         List<ValidationError> errors =
-                headerValidations.mustExistMessageDate(declineReplaceMessage, null);
+                headerValidations.mustExistCreationDate(declineReplaceMessage, null);
         Assert.assertNotNull(errors);
         errors = errors.stream().filter(p -> p.getCode().equals(HeaderValidations.ERROR_206009)).collect(Collectors.toList());
         Assert.assertEquals(errors.size(), 1);
     }
 
     @Test
-    public void testCheckMessageDateNotProvided() {
+    public void testCheckCreationDateNotProvided() {
         List<ValidationError> errors =
-                headerValidations.mustExistMessageDate(declineReplaceMessage, null);
+                headerValidations.mustExistCreationDate(declineReplaceMessage, null);
         Assert.assertNotNull(errors);
         errors = errors.stream().filter(p -> p.getCode().equals(HeaderValidations.ERROR_206009)).collect(Collectors.toList());
         Assert.assertEquals(errors.size(), 1);
