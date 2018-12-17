@@ -47,28 +47,6 @@ public class PartyValidationsTest {
     Mockito.when(validationContext.getLocale()).thenCallRealMethod();
   }
 
-  @Test
-  public void checkBookerExists() {
-    List<TransactionParty> brTransactionParties = new ArrayList<>();
-      TransactionParty shipper = new TransactionParty();
-    shipper.setRole(PartyRole.Shipper);
-    shipper.setPartyName1("TestBooker2");
-    brTransactionParties.add(shipper);
-
-      TransactionParty carrier = new TransactionParty();
-    carrier.setRole(PartyRole.Carrier);
-    carrier.setPartyName1("TestBooker1");
-    brTransactionParties.add(carrier);
-
-    bookingRequestContract.setParties(brTransactionParties);
-
-    List<ValidationError> errors =
-            validations.checkBookerExists(bookingRequestContract, validationContext);
-    Assert.assertNotNull(errors);
-    Assert.assertEquals(errors.size(), 1);
-    Assert.assertEquals(errors.get(0).getCode(), PartyValidations.ERROR_221033);
-  }
-
     @Test
     public void checkCharges() {
         TransactionParty freightParty = TestSupport.getTestTransactionParty();
@@ -83,28 +61,6 @@ public class PartyValidationsTest {
         Assert.assertEquals(errors.get(0).getCode(), PartyValidations.ERROR_214002);
         Assert.assertEquals(errors.get(2).getCode(), PartyValidations.ERROR_221039);
     }
-
-  @Test
-  public void checkCarrierExists() {
-    List<TransactionParty> brTransactionParties = new ArrayList<>();
-      TransactionParty shipper = new TransactionParty();
-    shipper.setRole(PartyRole.Shipper);
-    shipper.setPartyName1("TestBooker2");
-    brTransactionParties.add(shipper);
-
-      TransactionParty booker = new TransactionParty();
-    booker.setRole(PartyRole.Booker);
-    booker.setPartyName1("TestBooker1");
-    brTransactionParties.add(booker);
-
-    bookingRequestContract.setParties(brTransactionParties);
-
-    List<ValidationError> errors =
-            validations.checkCarrierExists(bookingRequestContract, validationContext);
-    Assert.assertNotNull(errors);
-    Assert.assertEquals(errors.size(), 1);
-    Assert.assertEquals(errors.get(0).getCode(), PartyValidations.ERROR_221032);
-  }
 
   @Test
   public void checkPartyRoleCount() {
