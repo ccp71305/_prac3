@@ -179,7 +179,6 @@ public class BookingProcessorTask {
 
                             // exit for legacy bookings
                             if (!migrationLogic.isRACMigrated(customerRequest)) {
-                                metaData.setExitStatus(Status;
                                 tokens.put(EventGenerator.TOKEN_IGNORED, "Customer Not Migrated");
                                 continue;
                             }
