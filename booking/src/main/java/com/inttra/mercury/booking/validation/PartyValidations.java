@@ -80,31 +80,6 @@ public class PartyValidations {
     private static final Set<PartyRole> haulagePartyRoleSet = CollectionSupport.set(PartyRole.EmptyPickUp,
         PartyRole.IntermediateStopOff, PartyRole.ReeferSubcontractor, PartyRole.ShipFrom, PartyRole.ShipTo);
 
-  public List<ValidationError> checkPartyIdAlias(BookingRequestContract contract, ValidationContext context) {
-    List<ValidationError> errors = new ArrayList<>();
-    List<Party> resolvedParties =
-        context
-            .getResolvedParties()
-            .values()
-            .stream()
-            .filter(p -> p.getPartyId() == null)
-            .collect(Collectors.toList());
-    if (resolvedParties != null && resolvedParties.size() > 0) {
-      List<TransactionParty> transactionParties = contract.getTransactionParties();
-      for (Party party : resolvedParties) {
-        errors.add(
-            constructResolutionsErrors(
-                Objects.requireNonNull(
-                    transactionParties
-                        .stream()
-                        .filter(f -> f.calcPartyRole() == party.calcPartyRole())
-                        .findFirst()
-                        .orElse(null))));
-      }
-    }
-    return errors;
-  }
-
   public List<ValidationError> checkForCharges(BookingRequestContract bookingRequestContract, ValidationContext validationContext) {
 
       List<ValidationError> validationErrorList = new ArrayList<>();
@@ -161,31 +136,6 @@ public class PartyValidations {
       return validationErrorList;
   }
 
-
-  private ValidationError constructResolutionsErrors(TransactionParty contractParty) {
-
-    if (StringUtils.isNotBlank(contractParty.getPartyId())) {
-      return ValidationError.builder(messages, ERROR_215067)
-          .partyRole(contractParty.calcPartyRole().getDescription())
-          .partyId(contractParty.getPartyId())
-          .build();
-
-    } else if (StringUtils.isNotBlank(contractParty.getPartyAlias())) {
-      if (contractParty.calcPartyRole() == Carrier) {
-        return ValidationError.builder(messages, ERROR_221036)
-            .partyRole(contractParty.calcPartyRole().getDescription())
-            .partyAlias(contractParty.getPartyAlias())
-            .build();
-      } else {
-        return ValidationError.builder(messages, ERROR_221037)
-            .partyRole(contractParty.calcPartyRole().getDescription())
-            .partyAlias(contractParty.getPartyAlias())
-            .build();
-      }
-    }
-    return null;
-  }
-
   // Rule - 215054 - Only one occurrence of the following PartyTypes is allowed per transaction
   public List<ValidationError> checkPartyRoleCountForRequestAmend(
       BookingRequestContract contract, ValidationContext context) {
@@ -227,29 +177,6 @@ public class PartyValidations {
     return errors;
   }
 
-  public List<ValidationError> checkPartyIdAliasForCancel(
-      CancelMessage contract, ValidationContext context) {
-    List<ValidationError> errors = new ArrayList<>();
-    Optional<TransactionParty> resolvedParties =
-        context
-            .getResolvedParties()
-            .values()
-            .stream()
-            .filter(p -> p.getPartyId() == null && p.calcPartyRole() == Carrier)
-            .findFirst();
-
-    if (resolvedParties.isPresent()) {
-      Optional<TransactionParty> transactionParty =
-          contract
-              .getTransactionParties()
-              .stream()
-              .filter(f -> f.calcPartyRole() == Carrier)
-              .findFirst();
-      errors.add(constructResolutionsErrors(transactionParty.get()));
-    }
-    return errors;
-  }
-
   private List<PartyRole> getPartyRolesWithMoreOccurances(Contract contract) {
     List<PartyRole> partyRoleList =
         contract
@@ -263,24 +190,6 @@ public class PartyValidations {
         .filter(i -> Collections.frequency(partyRoleList, i) > 1)
         .distinct()
         .collect(Collectors.toList());
-  }
-
-  // Rule - 221033 -- Booker  mandatory check
-  public List<ValidationError> checkBookerExists(BookingRequestContract contract, ValidationContext context) {
-    List<ValidationError> errors = new ArrayList<>();
-    if(context.getBooker() == null) {
-      errors.add(ValidationError.builder(messages, ERROR_221033).build());
-    }
-    return errors;
-  }
-
-  // Rule - 221032 - carrier mandatory check
-  public List<ValidationError> checkCarrierExists(BookingRequestContract contract, ValidationContext context) {
-    List<ValidationError> errors = new ArrayList<>();
-    if(context.getCarrier() == null) {
-      errors.add(ValidationError.builder(messages, ERROR_221032).build());
-    }
-    return errors;
   }
 
   // Rule - 200771 - Either Shipper or Freight Forwarder must be provided
@@ -349,16 +258,44 @@ public class PartyValidations {
 
     for (TransactionParty party : contract.getTransactionParties()) {
 
+      checkPartyResolution(party, context, errors);
+
       // Rule - 228003 - check party Enumeration
-      errors = checkPartyRole(party, errors, acceptedParties());
+      checkPartyRole(party, errors, acceptedParties());
 
       // validate party
-      errors = validateParty(party, errors, context);
+      validateParty(party, errors, context);
 
       // validate Contacts
-      errors = validateContacts(party, errors);
+      validateContacts(party, errors);
     }
     return errors;
+  }
+
+  private void checkPartyResolution(TransactionParty transactionParty, ValidationContext context,
+                                    List<ValidationError> errors) {
+      if (!transactionParty.isResolvedParty(transactionParty, context)) {
+        // party id is provided but it's not valid, so isResolved would be false.
+        if (transactionParty.getPartyId() != null) {
+          errors.add(ValidationError.builder(messages, ERROR_215067)
+                  .partyRole(transactionParty.calcPartyRole().getDescription())
+                  .partyId(transactionParty.getPartyId())
+                  .build());
+        }
+
+          if (transactionParty.getPartyId() == null && transactionParty.getPartyAlias() != null) {
+              if (transactionParty.calcPartyRole() == Carrier) {
+                  errors.add(ValidationError.builder(messages, ERROR_221036)
+                          .partyAlias(transactionParty.getPartyAlias())
+                          .build());
+              } else {
+                  errors.add(ValidationError.builder(messages, ERROR_221037)
+                          .partyRole(transactionParty.calcPartyRole().getDescription())
+                          .partyAlias(transactionParty.getPartyAlias())
+                          .build());
+              }
+          }
+      }
   }
 
   // set of accepted party types in Booking
@@ -380,7 +317,7 @@ public class PartyValidations {
   }
 
   // validate party
-  private List<ValidationError> validateParty(
+  private void validateParty(
       TransactionParty transactionParty, List<ValidationError> errors, ValidationContext context) {
 
     if (transactionParty.calcPartyRole() != Booker && transactionParty.calcPartyRole() != Carrier) {
@@ -395,8 +332,6 @@ public class PartyValidations {
     if (transactionParty.calcPartyRole() == MessageRecipient) {
       errors = checkMessageRecipientPartyNotificationContact(errors, transactionParty);
     }
-
-    return errors;
   }
 
   // Rule - 228003 -- validate party Enumeration
@@ -435,7 +370,7 @@ public class PartyValidations {
   }
 
   // iterate through contacts and add execute rules
-  private List<ValidationError> validateContacts(
+  private void validateContacts(
       TransactionParty party, List<ValidationError> errors) {
     List<Contact> contacts = party.getContacts();
 
@@ -475,7 +410,6 @@ public class PartyValidations {
 
       }
     }
-    return errors;
   }
 
   // Rule - 200133 & 200134
@@ -521,8 +455,8 @@ public class PartyValidations {
   }
 
   // Rule - 200138 , 200137
-  public List<ValidationError> checkFax(
-      List<ValidationError> errors, List<String> faxes, PartyRole partyRole, String name) {
+  private List<ValidationError> checkFax(
+          List<ValidationError> errors, List<String> faxes, PartyRole partyRole, String name) {
     for (String fax : faxes) {
 
       // Rule 200138 - Party Information Contact Fax numbers cannot consist entirely of dots ('.')
