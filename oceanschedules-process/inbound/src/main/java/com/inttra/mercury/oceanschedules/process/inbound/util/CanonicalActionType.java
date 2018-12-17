@@ -3,7 +3,7 @@ package com.inttra.mercury.oceanschedules.process.inbound.util;
 /**
  * This enum holds the different types of Actions
  */
-public enum ActionType {
+public enum CanonicalActionType {
 
     CANCELLATION("Cancellation"),
     REPLACE("Replace"),
@@ -12,7 +12,7 @@ public enum ActionType {
 
     private final String attribute;
 
-    private ActionType(String attribute) { this.attribute = attribute; }
+    private CanonicalActionType(String attribute) { this.attribute = attribute; }
 
     public String getAttribute() { return attribute; }
 }

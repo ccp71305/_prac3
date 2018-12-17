@@ -5,13 +5,15 @@ import lombok.NoArgsConstructor;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
- * Holds a Port Object POJO
+ * Holds a CanonicalPort Object POJO
  */
 @Data
 @NoArgsConstructor
-public class Port implements Serializable{
+public class CanonicalPort implements Serializable{
     private String portType;
     private String unLocCode;
     private Integer locationId;
@@ -20,6 +22,11 @@ public class Port implements Serializable{
     private Boolean actualDepartureIndicator;
     private LocalDateTime arrivalDate;
     private Boolean actualArrivalIndicator;
+    private List<String> errors = new ArrayList<>();
+
+    public void addError(String error) {
+        errors.add(error);
+    }
 }
 
 

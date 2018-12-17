@@ -8,19 +8,20 @@ import com.inttra.mercury.oceanschedules.process.common.networkservices.particip
 import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.oceanschedules.process.inbound.mappers.EdifactMapper;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
-import com.inttra.mercury.oceanschedules.process.inbound.tasks.SaveDeletedScheduleUtil;
 import mockit.Expectations;
 import mockit.Mocked;
+import mockit.integration.junit4.JMockit;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-
+@RunWith(JMockit.class)
 public class CanonicalScheduleResolverTest {
     private String responseString = "{\n" +
             "\"schedules\": [{\n" +
@@ -74,30 +75,23 @@ public class CanonicalScheduleResolverTest {
     private GeographyService geographyService;
 
     @Mocked
-    private SaveDeletedScheduleUtil saveDeletedScheduleUtil;
-
-    @Mocked
     private InformationLogger informationLogger;
 
     private EdifactMapper edifactMapper;
-    private CanonicalScheduleResolver canonicalScheduleResolver;
 
     private Optional<NetworkParticipant> networkParticipantOptional;
     private NetworkParticipant networkParticipant;
-    private static final String CARRIER_ID = "carrierId";
 
     private Optional<Geography> geographyOptional;
     private Geography geography;
 
-    private List<CanonicalSchedule> canonicalScheduleList;
+    private String CARRIER_ID = "carrierId";
     private Integer validCarrierId = 100;
     private Integer validGeographyId = 113;
 
     @Before
     public void setUp() throws IOException {
-        edifactMapper = new EdifactMapper(new EdifactCanonicalScheduleResolver(informationLogger), informationLogger, saveDeletedScheduleUtil);
-        canonicalScheduleResolver = new CanonicalScheduleResolver(networkParticipantServiceImpl, geographyService);
-        canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
+        edifactMapper = new EdifactMapper(networkParticipantServiceImpl, geographyService);
 
         networkParticipant = new NetworkParticipant();
         networkParticipant.setId(1);
@@ -111,26 +105,27 @@ public class CanonicalScheduleResolverTest {
 
         geography = new Geography();
         geography.setLocationId(validGeographyId);
+        geography.setLocationName("NAME");
         geographyOptional = Optional.of(geography);
-    }
 
-    @Test
-    public void resolveCanonicalScheduleSuccess()  {
         new Expectations() {{
-            networkParticipantServiceImpl.getByScacCode (anyString);
+            networkParticipantServiceImpl.getByScacCode(anyString);
             result = networkParticipantOptional;
 
-            geographyService.getByLocationCode (anyString);
+            geographyService.getByLocationCode(anyString);
             result = geographyOptional;
         }};
-        canonicalScheduleList.forEach(canonicalScheduleResolver.resolveCanonicalSchedule());
-        Assert.assertEquals(validCarrierId, canonicalScheduleList.get(0).getCarrierId());
-        Assert.assertEquals(validGeographyId, canonicalScheduleList.get(0).getPorts().get(0).getLocationId());
-
     }
 
     @Test
-    public void NoCarrierIdSuccess()  {
+    public void resolveCanonicalScheduleSuccess()  throws IOException {
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "ID");
+        Assert.assertEquals(validCarrierId, canonicalScheduleList.get(0).getCarrierId());
+        Assert.assertEquals(validGeographyId, canonicalScheduleList.get(0).getPorts().get(0).getLocationId());
+    }
+
+    @Test
+    public void NoCarrierIdSuccess() throws IOException {
         networkParticipant.getIdentifier().get(0).setType("OTHER");
         new Expectations() {{
             networkParticipantServiceImpl.getByScacCode (anyString);
@@ -139,13 +134,13 @@ public class CanonicalScheduleResolverTest {
             geographyService.getByLocationCode (anyString);
             result = geographyOptional;
         }};
-        canonicalScheduleList.forEach(canonicalScheduleResolver.resolveCanonicalSchedule());
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "ID");
         Assert.assertNull(canonicalScheduleList.get(0).getCarrierId());
 
     }
 
     @Test
-    public void NoGeogrpahySuccess()  {
+    public void NoGeogrpahySuccess() throws IOException {
         new Expectations() {{
             networkParticipantServiceImpl.getByScacCode (anyString);
             result = networkParticipantOptional;
@@ -153,7 +148,7 @@ public class CanonicalScheduleResolverTest {
             geographyService.getByLocationCode (anyString);
             result = Optional.empty();
         }};
-        canonicalScheduleList.forEach(canonicalScheduleResolver.resolveCanonicalSchedule());
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "ID");
         Assert.assertNull(canonicalScheduleList.get(0).getPorts().get(0).getLocationId());
 
     }

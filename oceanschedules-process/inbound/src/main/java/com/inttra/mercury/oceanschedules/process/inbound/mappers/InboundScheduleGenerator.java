@@ -4,21 +4,15 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
-import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
-import com.inttra.mercury.oceanschedules.process.inbound.resolver.CanonicalScheduleResolver;
+import com.inttra.mercury.oceanschedules.process.inbound.models.InboundReport;
 import com.inttra.mercury.oceanschedules.process.inbound.util.MessageType;
 import lombok.extern.slf4j.Slf4j;
 
-import static com.inttra.mercury.oceanschedules.process.inbound.tasks.CanonicalScheduleEnricher.enrichCanonicalSchedule;
-import static com.inttra.mercury.oceanschedules.process.inbound.predicates.CanonicalPredicates.buildCanonicalScheduleValidator;
-import static com.inttra.mercury.oceanschedules.process.inbound.predicates.PortPredicates.buildPortValidator;
-import static com.inttra.mercury.oceanschedules.process.inbound.predicates.FilterSchedules.filterCanonicalSchedules;
-
 import java.io.IOException;
-import java.lang.reflect.InvocationTargetException;
-import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
-import java.util.function.Predicate;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * This class maps the json file to a canonical schedule POJO
@@ -29,51 +23,87 @@ import java.util.function.Predicate;
 @Singleton
 public class InboundScheduleGenerator {
 
-    private final CanonicalScheduleResolver canonicalScheduleResolver;
+    private static final String IGNORE_DUPLICATE_CRN = "Conveyance reference number already exists. Ignoring duplicate version";
+    private static final String REPLACE_DUPLICATE_CRN = "Newer version of conveyance reference number was found. Ignoring older version.";
+
     private final EdifactMapper edifactMapper;
     private final AnsiMapper ansiMapper;
-    private final Predicate<CanonicalSchedule> canonicalSchedulePredicate;
-    private final Predicate<Port> portPredicate;
     private final InformationLogger informationLogger;
-    private final static String EDIFACT_FILE = "Processing Edifact file";
-    private final static String ANSI_FILE = "Processing Ansi file";
+    private final static String UNKNOWN_FILE_MESSAGE = "Unknown envelop type %s. Could not process file";
 
     @Inject
-    public InboundScheduleGenerator(CanonicalScheduleResolver canonicalScheduleResolver,
-                                    EdifactMapper edifactMapper,
+    public InboundScheduleGenerator(EdifactMapper edifactMapper,
                                     AnsiMapper ansiMapper,
                                     InformationLogger informationLogger) {
-        this.canonicalScheduleResolver = canonicalScheduleResolver;
         this.edifactMapper = edifactMapper;
         this.ansiMapper = ansiMapper;
         this.informationLogger = informationLogger;
-        canonicalSchedulePredicate = buildCanonicalScheduleValidator(informationLogger);
-        portPredicate = buildPortValidator(informationLogger);
     }
 
-    public List<CanonicalSchedule> getCanonicalObject(String responseString, String envelopeCode) throws IOException, IllegalAccessException, InvocationTargetException {
-        if (responseString != null) {
-            List<CanonicalSchedule> canonicalSchedules = new ArrayList<>();
-            if (MessageType.EDIFACT.getAttribute().equalsIgnoreCase(envelopeCode)) {
-                informationLogger.addInfoLog(EDIFACT_FILE);
-                canonicalSchedules = edifactMapper.getCanonicalSchedules(responseString);
-            } else if (MessageType.ANSI.getAttribute().equalsIgnoreCase(envelopeCode)) {
-                informationLogger.addInfoLog(ANSI_FILE);
-                canonicalSchedules = ansiMapper.getCanonicalSchedules(responseString);
-            }
-            if (canonicalSchedules != null) {
-                informationLogger.addInfoLog(String.format("Canonical Schedules before validation: %d", canonicalSchedules.size()));
-                canonicalSchedules.forEach(canonicalScheduleResolver.resolveCanonicalSchedule());
-                canonicalSchedules = filterCanonicalSchedules(canonicalSchedules, canonicalSchedulePredicate, portPredicate);
-                informationLogger.addInfoLog(String.format("Canonical Schedules after validation: %d", canonicalSchedules.size()));
-                if (!canonicalSchedules.isEmpty()) {
-                    canonicalSchedules.forEach(enrichCanonicalSchedule());
-                    return canonicalSchedules;
+    public List<CanonicalSchedule> getValidCanonicalSchedules(String processDate, String s3Content, String envelopeCode, String interchangeId) throws IOException {
+        List<CanonicalSchedule> canonicalSchedules = getCanonicalObject(s3Content, envelopeCode, interchangeId);
+        int mappedSize = canonicalSchedules.size();
+        log.info("Created {} canonical schedules from inbound schedules", mappedSize);
+        findDuplicates(canonicalSchedules);
+        int removedDuplicateSize = canonicalSchedules.size();
+        if (mappedSize != removedDuplicateSize) {
+            log.warn("Removed {} duplicate canonical schedules", (mappedSize - removedDuplicateSize));
+        }
+        List<CanonicalSchedule> validCanonicalSchedules = removeCanonicalSchedulesWithErrors(processDate, canonicalSchedules);
+        int validCanonicalSize = validCanonicalSchedules.size();
+        if (validCanonicalSize != removedDuplicateSize) {
+            log.warn("Removed {} failed canonical schedules", (removedDuplicateSize - validCanonicalSize));
+        }
+        return validCanonicalSchedules;
+    }
+
+    private List<CanonicalSchedule> getCanonicalObject(String s3Content, String envelopeCode, String interchangeId) throws IOException {
+        if (MessageType.EDIFACT.getAttribute().equalsIgnoreCase(envelopeCode)) {
+            return edifactMapper.mapStringToCanonical(s3Content, interchangeId);
+        } else if (MessageType.ANSI.getAttribute().equalsIgnoreCase(envelopeCode)) {
+            return ansiMapper.mapStringToCanonical(s3Content, interchangeId);
+        } else {
+            throw new IllegalArgumentException(UNKNOWN_FILE_MESSAGE);
+        }
+    }
+
+    private void findDuplicates(List<CanonicalSchedule> canonicalSchedules) {
+        Map<String, CanonicalSchedule> uniqueCanonicalSchedule = new HashMap<>();
+        for (CanonicalSchedule canonicalSchedule : canonicalSchedules) {
+            String scacCode = canonicalSchedule.getScacCode();
+            String conveyanceReferenceNumber = canonicalSchedule.getConveyanceReferenceNumber();
+            String key = scacCode + "_" + conveyanceReferenceNumber;
+            if (uniqueCanonicalSchedule.containsKey(key)) {
+                CanonicalSchedule existingSchedule = uniqueCanonicalSchedule.get(key);
+                if (existingSchedule.getInterchangeTimestamp().isBefore(canonicalSchedule.getInterchangeTimestamp()) ||
+                        existingSchedule.getInterchangeTimestamp().isEqual(canonicalSchedule.getInterchangeTimestamp())) {
+                    if (canonicalSchedule.getErrors().size() == 0 || existingSchedule.getErrors().size() > 0 ) {
+                        existingSchedule.addError(REPLACE_DUPLICATE_CRN);
+                        uniqueCanonicalSchedule.put(key, canonicalSchedule);
+                    } else {
+                        canonicalSchedule.addError(IGNORE_DUPLICATE_CRN);
+                    }
+                } else if (existingSchedule.getInterchangeTimestamp().isAfter(canonicalSchedule.getInterchangeTimestamp())) {
+                    canonicalSchedule.addError(REPLACE_DUPLICATE_CRN);
                 }
+            } else {
+                uniqueCanonicalSchedule.put(key, canonicalSchedule);
             }
         }
-        return null;
     }
+
+    private List<CanonicalSchedule> removeCanonicalSchedulesWithErrors(String processDate, List<CanonicalSchedule> canonicalSchedules) {
+        return canonicalSchedules.stream()
+                .filter(canonicalSchedule -> {
+                    if (canonicalSchedule.getErrors().size() == 0) {
+                        return true;
+                    }
+                    InboundReport.writeReport(processDate, canonicalSchedule, informationLogger);
+                    return false;
+                })
+                .collect(Collectors.toList());
+    }
+
 }
 
 

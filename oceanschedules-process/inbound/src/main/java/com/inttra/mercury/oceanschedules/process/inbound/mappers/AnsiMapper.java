@@ -1,29 +1,29 @@
 package com.inttra.mercury.oceanschedules.process.inbound.mappers;
 
-import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
-import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.geography.GeographyService;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.NetworkParticipantServiceImpl;
+import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalPort;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
-import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
 import com.inttra.mercury.oceanschedules.process.inbound.models.ansi.AnsiDate;
 import com.inttra.mercury.oceanschedules.process.inbound.models.ansi.AnsiPort;
 import com.inttra.mercury.oceanschedules.process.inbound.models.ansi.AnsiSchedule;
-import com.inttra.mercury.oceanschedules.process.inbound.models.ansi.AnsiScheduleWrapper;
-import com.inttra.mercury.oceanschedules.process.inbound.tasks.SaveDeletedScheduleUtil;
-import com.inttra.mercury.oceanschedules.process.inbound.util.ActionType;
+import com.inttra.mercury.oceanschedules.process.inbound.util.CanonicalActionType;
+import com.inttra.mercury.oceanschedules.process.inbound.util.CanonicalDateType;
 import com.inttra.mercury.oceanschedules.process.inbound.util.CanonicalPortType;
 import com.inttra.mercury.oceanschedules.process.inbound.util.ansi.AnsiActionType;
+
 import com.inttra.mercury.oceanschedules.process.inbound.util.ansi.AnsiDateTypeId;
 import com.inttra.mercury.oceanschedules.process.inbound.util.ansi.AnsiPortTypeId;
-
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.function.BiConsumer;
 
 /*
  * This class will be responsible for mapping JSON content into
@@ -31,190 +31,108 @@ import java.util.stream.Collectors;
  */
 @Slf4j
 @Singleton
-public class AnsiMapper extends BaseScheduleMapper implements InboundToCanonicalScheduleMapper {
+public class AnsiMapper extends InboundToCanonicalMapper {
 
-    private final InformationLogger informationLogger;
-    private final static String NO_CONTENT = "Content from ANSI to JSON Mapped file has no content";
-    private final static String NO_SCHEDULES = "No schedules were found in ANSI to JSON Mapped file";
-    private final static String NO_PORTS = "No ports found";
-    private final static String MULTIPLE_DEPARTURE_DATES = "Multiple departure dates were provided for one location %s.";
-    private final static String MULTIPLE_ARRIVAL_DATES = "Multiple arrival dates were provided for one location %s.";
-    private final static String INVALID_DATE_TYPE = "Invalid date type was received: %s";
-    private final static String INVALID_PORT_TYPE = "Invalid port type was received: %s";
-    private final static String INVALID_ACTION_TYPE = "Invalid action type was provided: %s";
-    private final SaveDeletedScheduleUtil saveDeletedScheduleUtil;
+    private final Map<String, String> ansiActionTypeMap = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+    private final Map<String, String> ansiPortTypeMap = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+    private final Map<String, String> ansiDateTypeMap = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
 
     @Inject
-    public AnsiMapper(InformationLogger informationLogger,
-                      SaveDeletedScheduleUtil saveDeletedScheduleUtil) {
-        super(informationLogger);
-        this.informationLogger = informationLogger;
-        this.saveDeletedScheduleUtil = saveDeletedScheduleUtil;
+    public AnsiMapper(NetworkParticipantServiceImpl networkParticipantServiceImpl,
+                      GeographyService geographyService) {
+        super(networkParticipantServiceImpl, geographyService);
+
+        ansiActionTypeMap.put(AnsiActionType.CANCELLATION.getAttribute(), CanonicalActionType.CANCELLATION.getAttribute());
+        ansiActionTypeMap.put(AnsiActionType.REPLACE.getAttribute(), CanonicalActionType.REPLACE.getAttribute());
+        ansiActionTypeMap.put(AnsiActionType.ORIGINAL.getAttribute(), CanonicalActionType.ORIGINAL.getAttribute());
+        ansiActionTypeMap.put(AnsiActionType.REISSUE.getAttribute(), CanonicalActionType.REISSUE.getAttribute());
+
+        ansiPortTypeMap.put(AnsiPortTypeId.PLACE_OF_RECEIPT.getAttribute(), CanonicalPortType.PLACE_OF_RECEIPT.getAttribute());
+        ansiPortTypeMap.put(AnsiPortTypeId.PORT_OF_LOAD.getAttribute(), CanonicalPortType.PORT_OF_LOAD.getAttribute());
+        ansiPortTypeMap.put(AnsiPortTypeId.PLACE_OF_DELIVERY.getAttribute(), CanonicalPortType.PLACE_OF_DELIVERY.getAttribute());
+        ansiPortTypeMap.put(AnsiPortTypeId.PORT_OF_DISCHARGE.getAttribute(), CanonicalPortType.PORT_OF_DISCHARGE.getAttribute());
+
+        ansiDateTypeMap.put(AnsiDateTypeId.ESTIMATED_ARRIVAL.getAttribute(), CanonicalDateType.ESTIMATED_ARRIVAL_DATE.name());
+        ansiDateTypeMap.put(AnsiDateTypeId.ACTUAL_ARRIVAL.getAttribute(), CanonicalDateType.ACTUAL_ARRIVAL_DATE.name());
+        ansiDateTypeMap.put(AnsiDateTypeId.ESTIMATED_DEPARTURE.getAttribute(), CanonicalDateType.ESTIMATED_DEPARTURE_DATE.name());
+        ansiDateTypeMap.put(AnsiDateTypeId.ACTUAL_DEPARTURE.getAttribute(), CanonicalDateType.ACTUAL_DEPARTURE_DATE.name());
     }
 
+
     /**
-     * Convenience method for generating Canonical Schedules from a string
+     * Maps string content, which contains a list of inbound Ansi schedules in JSON format.
+     * To a list of Canonical Schedules, applying all business validations and default values
+     * Mapping/validation errors will be added to CanonicalSchedule.errors element
      *
-     * @param content - String content containing ANSI formatted schedules
-     * @return - List of CanonicalSchedule (list may be empty)
+     * Each Ansi schedule will create a Canonical Schedule, unless an exception is thrown
+     *
+     * @param content - String in JSON format representing a map of a list of Ansi Schedules
+     * @param interchangeId - Interchange ID of inbound file
+     * @return - List of mapped Canonical Schedules
      */
     @Override
-    public List<CanonicalSchedule> getCanonicalSchedules(String content) throws IOException {
-        List<AnsiSchedule> ansiSchedules = getInboundSchedulesFromString(content);
-        return mapAnsiToCanonical(ansiSchedules);
-    }
+    public List<CanonicalSchedule> mapStringToCanonical(String content, String interchangeId) throws IOException {
+        List<AnsiSchedule> inboundSchedules = stringToInboundSchedules(content, AnsiSchedule.class);
 
-    /**
-     * This method will create list of inbound ANSI Schedules
-     * from the given content.
-     *
-     * @param content - JSON string representing a list of ANSI Schedules
-     * @return - List of AnsiSchedule (list may be empty)
-     */
-    private List<AnsiSchedule> getInboundSchedulesFromString(String content) throws IOException {
-        if (Strings.isNullOrEmpty(content)) {
-            informationLogger.addWarnLog(NO_CONTENT);
-            content = ObjectMapperUtil.EMPTY_OBJ;
-        }
-        AnsiScheduleWrapper ansiScheduleWrapper = OBJECT_MAPPER.readValue(content, AnsiScheduleWrapper.class);
-        if (ansiScheduleWrapper.getSchedules() != null) {
-            return ansiScheduleWrapper.getSchedules();
-        } else {
-            informationLogger.addWarnLog(NO_SCHEDULES);
-            return new ArrayList<>();
-        }
-    }
-
-    /**
-     * This method will convert ANSI schedules into Canonical Schedules
-     *
-     * @param ansiSchedules - List of ANSISchedule
-     * @return List of CanonicalSchedule
-     */
-    private List<CanonicalSchedule> mapAnsiToCanonical(List<AnsiSchedule> ansiSchedules) {
-        List<AnsiSchedule> schedulesMarkedForDelete = new ArrayList<>();
         List<CanonicalSchedule> canonicalSchedules = new ArrayList<>();
-        for (AnsiSchedule ansiSchedule : ansiSchedules) {
-            informationLogger.addInfoLog(String.format("Processing Conveyance Reference Number %s", ansiSchedule.getConveyanceReferenceNumber()));
-            if (ansiSchedule.getActionType() != null &&
-                    AnsiActionType.CANCELLATION.getAttribute().equalsIgnoreCase(ansiSchedule.getActionType())) {
-                schedulesMarkedForDelete.add(ansiSchedule);
-                continue;
+        for (AnsiSchedule ansiSchedule : inboundSchedules) {
+            CanonicalSchedule canonicalSchedule = new CanonicalSchedule();
+            canonicalSchedule.setInterchangeId(interchangeId);
+            mapInterchangeTimestamp(ansiSchedule.getInterchangeTimestamp(), canonicalSchedule);
+            mapActionType(ansiSchedule.getActionType(), canonicalSchedule, ansiActionTypeMap);
+            mapConveyanceReferenceNumber(ansiSchedule.getConveyanceReferenceNumber(), canonicalSchedule);
+            mapCarrier(ansiSchedule.getScacCode(), canonicalSchedule);
+
+            if (!CanonicalActionType.CANCELLATION.getAttribute().equalsIgnoreCase(canonicalSchedule.getActionType())) {
+                canonicalSchedule.setDocumentTimestamp(canonicalSchedule.getInterchangeTimestamp());
+                mapVesselOwner(ansiSchedule.getVesselOwner(), canonicalSchedule);
+                mapLloydsNumber(ansiSchedule.getLloydsNumber(), canonicalSchedule);
+                mapVesselName(ansiSchedule.getVesselName(), canonicalSchedule);
+                mapVoyageNumber(ansiSchedule.getVoyageNumber(), canonicalSchedule);
+                mapAlternateVoyageNumber(ansiSchedule.getAlternateVoyageNumber(), canonicalSchedule);
+                mapServiceName(ansiSchedule.getServiceName(), canonicalSchedule);
+                mapAnsiPorts(ansiSchedule.getPorts(), canonicalSchedule);
+                checkCanonicalPorts(canonicalSchedule);
             }
-            canonicalSchedules.add(createCanonicalSchedule(ansiSchedule));
-        }
-        if (schedulesMarkedForDelete.size() > 0) {
-            saveDeletedScheduleUtil.saveDeleteAnsiSchedule(schedulesMarkedForDelete);
+            canonicalSchedules.add(canonicalSchedule);
         }
         return canonicalSchedules;
     }
 
-    private CanonicalSchedule createCanonicalSchedule(AnsiSchedule ansiSchedule) {
-        CanonicalSchedule canonicalSchedule = new CanonicalSchedule();
-        canonicalSchedule.setInterchangeTimestamp(convertInterchangeTimestamp(ansiSchedule.getInterchangeTimestamp()));
-        canonicalSchedule.setDocumentTimestamp(canonicalSchedule.getInterchangeTimestamp());
-        canonicalSchedule.setActionType(getActionType(ansiSchedule.getActionType()));
-        canonicalSchedule.setScacCode(ansiSchedule.getScacCode());
-        canonicalSchedule.setConveyanceReferenceNumber(ansiSchedule.getConveyanceReferenceNumber());
-        canonicalSchedule.setVesselOwner(ansiSchedule.getVesselOwner());
-        canonicalSchedule.setLloydsNumber(ansiSchedule.getLloydsNumber());
-        canonicalSchedule.setVesselName(ansiSchedule.getVesselName());
-        canonicalSchedule.setVoyageNumber(ansiSchedule.getVoyageNumber());
-        canonicalSchedule.setAlternateVoyageNumber(ansiSchedule.getAlternateVoyageNumber());
-        canonicalSchedule.setServiceName(ansiSchedule.getServiceName());
-        canonicalSchedule.setPorts(mapAnsiPorts(ansiSchedule.getPorts()));
-
-        return canonicalSchedule;
-    }
-
-    private List<Port> mapAnsiPorts(List<AnsiPort> ports) {
-        if (ports == null) {
-            informationLogger.addWarnLog(NO_PORTS);
-            return null;
+    private void mapAnsiPorts(List<AnsiPort> ansiPorts, CanonicalSchedule canonicalSchedule) {
+        if (ansiPorts == null) {
+            canonicalSchedule.addError(PORTS_MISSING);
+            return;
         }
-        return ports.stream()
-                .map(this::createPort)
-                .collect(Collectors.toList());
-    }
-
-    private Port createPort(AnsiPort ansiPort) {
-        Port canonicalPort = new Port();
-        canonicalPort.setName(ansiPort.getName());
-        canonicalPort.setUnLocCode(ansiPort.getUnLocCode());
-        canonicalPort.setPortType(getCanonicalPortType(ansiPort.getPortTypeId()));
-        if (ansiPort.getDates() != null) {
-            List<AnsiDate> dates = ansiPort.getDates();
-            if (dates.size() > 2) {
-                dates.subList(2, dates.size()).clear();
+        List<CanonicalPort> canonicalPorts = new ArrayList<>();
+        for(AnsiPort ansiPort: ansiPorts) {
+            if (ansiPort == null) {
+                canonicalSchedule.addError(PORT_MISSING);
+                continue;
             }
-            for (AnsiDate ansiDate : dates) {
-                String dateType = ansiDate.getDateType();
-                if (AnsiDateTypeId.ESTIMATED_DEPARTURE.getAttribute().equalsIgnoreCase(dateType)) {
-                    if (canonicalPort.getDepartureDate() != null) {
-                        informationLogger.addWarnLog(String.format(MULTIPLE_DEPARTURE_DATES, ansiPort.getUnLocCode()));
-                        if (canonicalPort.getActualDepartureIndicator()) {
-                            continue;
-                        }
-                    }
-                    canonicalPort.setActualDepartureIndicator(false);
-                    canonicalPort.setDepartureDate(convertLocationDatetime(ansiDate.getDateValue()));
-                } else if (AnsiDateTypeId.ACTUAL_DEPARTURE.getAttribute().equalsIgnoreCase(dateType)) {
-                    if (canonicalPort.getDepartureDate() != null) {
-                        informationLogger.addWarnLog(String.format(MULTIPLE_DEPARTURE_DATES, ansiPort.getUnLocCode()));
-                    }
-                    canonicalPort.setActualDepartureIndicator(true);
-                    canonicalPort.setDepartureDate(convertLocationDatetime(ansiDate.getDateValue()));
-                } else if (AnsiDateTypeId.ESTIMATED_ARRIVAL.getAttribute().equalsIgnoreCase(dateType)) {
-                    if (canonicalPort.getArrivalDate() != null) {
-                        informationLogger.addWarnLog(String.format(MULTIPLE_ARRIVAL_DATES, ansiPort.getUnLocCode()));
+            CanonicalPort port = new CanonicalPort();
+            mapPortType(ansiPort.getPortTypeId(), port, ansiPortTypeMap);
+            mapPortUnCode(ansiPort.getUnLocCode(), port);
+            mapAnsiPortDates(ansiPort.getDates(), port);
+            canonicalPorts.add(port);
+        }
+        canonicalSchedule.setPorts(canonicalPorts);
+    }
 
-                        if (canonicalPort.getActualArrivalIndicator()) {
-                            continue;
-                        }
-                    }
-                    canonicalPort.setActualArrivalIndicator(false);
-                    canonicalPort.setArrivalDate(convertLocationDatetime(ansiDate.getDateValue()));
-                } else if (AnsiDateTypeId.ACTUAL_ARRIVAL.getAttribute().equalsIgnoreCase(dateType)) {
-                    if (canonicalPort.getArrivalDate() != null) {
-                        informationLogger.addWarnLog(String.format(MULTIPLE_ARRIVAL_DATES, ansiPort.getUnLocCode()));
-                    }
-                    canonicalPort.setActualArrivalIndicator(true);
-                    canonicalPort.setArrivalDate(convertLocationDatetime(ansiDate.getDateValue()));
-                } else {
-                    informationLogger.addWarnLog(String.format(INVALID_DATE_TYPE, dateType));
-                }
+    private void mapAnsiPortDates(List<AnsiDate> ansiPortDates, CanonicalPort canonicalPort) {
+        if (ansiPortDates == null) {
+            canonicalPort.addError(String.format(PORT_DATES_MISSING, canonicalPort.getUnLocCode(), canonicalPort.getPortType()));
+            return;
+        }
+        if (ansiPortDates.size() > 2) {
+            ansiPortDates.subList(2, ansiPortDates.size()).clear();
+        }
+        for(AnsiDate ansiPortDate: ansiPortDates) {
+            if (ansiPortDate == null) {
+                canonicalPort.addError(String.format(PORT_DATE_MISSING, canonicalPort.getUnLocCode(), canonicalPort.getPortType()));
+                continue;
             }
-        }
-        return canonicalPort;
-    }
-
-    private String getCanonicalPortType(String ansiPortType) {
-        if (AnsiPortTypeId.PORT_OF_LOAD.getAttribute().equalsIgnoreCase(ansiPortType)) {
-            return CanonicalPortType.PORT_OF_LOAD.getAttribute();
-        } else if (AnsiPortTypeId.PLACE_OF_RECEIPT.getAttribute().equalsIgnoreCase(ansiPortType)) {
-            return CanonicalPortType.PLACE_OF_RECEIPT.getAttribute();
-        } else if (AnsiPortTypeId.PORT_OF_DISCHARGE.getAttribute().equalsIgnoreCase(ansiPortType)) {
-            return CanonicalPortType.PORT_OF_DISCHARGE.getAttribute();
-        } else if (AnsiPortTypeId.PLACE_OF_DELIVERY.getAttribute().equalsIgnoreCase(ansiPortType)) {
-            return CanonicalPortType.PLACE_OF_DELIVERY.getAttribute();
-        } else {
-            informationLogger.addWarnLog(String.format(INVALID_PORT_TYPE, ansiPortType));
-            return null;
-        }
-    }
-
-    private String getActionType(String inboundActionType) {
-        if (AnsiActionType.CANCELLATION.getAttribute().equalsIgnoreCase(inboundActionType)) {
-            return ActionType.CANCELLATION.getAttribute();
-        } else if (AnsiActionType.REPLACE.getAttribute().equalsIgnoreCase(inboundActionType)) {
-            return ActionType.REPLACE.getAttribute();
-        } else if (AnsiActionType.ORIGINAL.getAttribute().equalsIgnoreCase(inboundActionType)) {
-            return ActionType.ORIGINAL.getAttribute();
-        } else if (AnsiActionType.REISSUE.getAttribute().equalsIgnoreCase(inboundActionType)) {
-            return ActionType.REISSUE.getAttribute();
-        } else {
-            informationLogger.addWarnLog(String.format(INVALID_ACTION_TYPE, inboundActionType));
-            return null;
+            mapPortDate(canonicalPort, ansiPortDate.getDateType(), ansiPortDate.getDateValue(), ansiDateTypeMap);
         }
     }
 

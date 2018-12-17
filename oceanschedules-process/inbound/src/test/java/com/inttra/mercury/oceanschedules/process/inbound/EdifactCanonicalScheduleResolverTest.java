@@ -1,11 +1,15 @@
 package com.inttra.mercury.oceanschedules.process.inbound;
 
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.geography.GeographyService;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.geography.model.Geography;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.NetworkParticipantServiceImpl;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.model.Identifier;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.oceanschedules.process.inbound.mappers.EdifactMapper;
+import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalPort;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
-import com.inttra.mercury.oceanschedules.process.inbound.models.Port;
-import com.inttra.mercury.oceanschedules.process.inbound.resolver.EdifactCanonicalScheduleResolver;
-import com.inttra.mercury.oceanschedules.process.inbound.tasks.SaveDeletedScheduleUtil;
+import com.inttra.mercury.oceanschedules.process.inbound.util.CanonicalActionType;
 import mockit.Expectations;
 import mockit.Mocked;
 import mockit.integration.junit4.JMockit;
@@ -16,7 +20,9 @@ import org.junit.runner.RunWith;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 
 @RunWith(JMockit.class)
@@ -28,11 +34,39 @@ public class EdifactCanonicalScheduleResolverTest {
     private InformationLogger informationLogger;
 
     @Mocked
-    private SaveDeletedScheduleUtil saveDeletedScheduleUtil;
+    private NetworkParticipantServiceImpl networkParticipantServiceImpl;
+
+    @Mocked
+    private GeographyService geographyService;
+
+    private Optional<NetworkParticipant> networkParticipantOptional;
+    private NetworkParticipant networkParticipant;
+
+    private Optional<Geography> geographyOptional;
+    private Geography geography;
+
+    private String CARRIER_ID = "carrierId";
+    private Integer validCarrierId = 100;
+    private Integer validGeographyId = 113;
 
     @Before
     public void setUp() {
-        edifactMapper = new EdifactMapper(new EdifactCanonicalScheduleResolver(informationLogger), informationLogger, saveDeletedScheduleUtil);
+        edifactMapper = new EdifactMapper(networkParticipantServiceImpl, geographyService);
+
+        networkParticipant = new NetworkParticipant();
+        networkParticipant.setId(1);
+        List<Identifier> identifiers = new ArrayList<>();
+        Identifier carrierId = new Identifier();
+        carrierId.setType(CARRIER_ID);
+        carrierId.setValue(validCarrierId.toString());
+        identifiers.add(carrierId);
+        networkParticipant.setIdentifier(identifiers);
+        networkParticipantOptional = Optional.of(networkParticipant);
+
+        geography = new Geography();
+        geography.setLocationId(validGeographyId);
+        geographyOptional = Optional.of(geography);
+
     }
 
     @Test
@@ -82,7 +116,7 @@ public class EdifactCanonicalScheduleResolverTest {
                 "\"lloydsResponsibleAgencyCode\": \"11\"\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "interchangeId");
         Assert.assertEquals("Expected Voyage Number to be 129AJS", "129AJS", canonicalScheduleList.get(0).getVoyageNumber());
     }
 
@@ -133,7 +167,7 @@ public class EdifactCanonicalScheduleResolverTest {
                 "\"lloydsResponsibleAgencyCode\": \"11\"\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "interchangeId");
         Assert.assertEquals("Expected Document Timestamp to be 2018-01-04T02:55", "2018-01-04T02:55", canonicalScheduleList.get(0).getDocumentTimestamp().toString());
     }
 
@@ -184,8 +218,8 @@ public class EdifactCanonicalScheduleResolverTest {
                 "\"lloydsResponsibleAgencyCode\": \"11\"\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
-        List<Port> ports = canonicalScheduleList.get(0).getPorts();
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "interchangeId");
+        List<CanonicalPort> ports = canonicalScheduleList.get(0).getPorts();
         Assert.assertEquals("Expected Arrival Date to be 2018-02-07T00:00", "2018-02-07T00:00", ports.get(1).getArrivalDate().toString());
     }
 
@@ -236,8 +270,8 @@ public class EdifactCanonicalScheduleResolverTest {
                 "\"lloydsResponsibleAgencyCode\": \"11\"\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
-        List<Port> ports = canonicalScheduleList.get(0).getPorts();
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "interchangeId");
+        List<CanonicalPort> ports = canonicalScheduleList.get(0).getPorts();
         Assert.assertTrue("Expected Actual Arrival Indicator to be true", ports.get(1).getActualArrivalIndicator());
     }
 
@@ -288,8 +322,8 @@ public class EdifactCanonicalScheduleResolverTest {
                 "\"lloydsResponsibleAgencyCode\": \"11\"\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
-        List<Port> ports = canonicalScheduleList.get(0).getPorts();
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "interchangeId");
+        List<CanonicalPort> ports = canonicalScheduleList.get(0).getPorts();
         Assert.assertEquals("Expected Arrival Date to be 2018-02-07T00:00", "2018-02-07T00:00", ports.get(1).getArrivalDate().toString());
     }
 
@@ -340,8 +374,8 @@ public class EdifactCanonicalScheduleResolverTest {
                 "\"lloydsResponsibleAgencyCode\": \"11\"\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
-        List<Port> ports = canonicalScheduleList.get(0).getPorts();
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "interchangeId");
+        List<CanonicalPort> ports = canonicalScheduleList.get(0).getPorts();
         Assert.assertNull("Expected Departure Date to be null", ports.get(0).getDepartureDate());
     }
 
@@ -395,7 +429,7 @@ public class EdifactCanonicalScheduleResolverTest {
                 "\"lloydsResponsibleAgencyCode\": \"11\"\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "interchangeId");
         Assert.assertEquals("Expected Alternate Voyage Number to be " + expectedValue, expectedValue, canonicalScheduleList.get(0).getAlternateVoyageNumber());
     }
 
@@ -449,7 +483,7 @@ public class EdifactCanonicalScheduleResolverTest {
                 "\"lloydsResponsibleAgencyCode\": \"11\"\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "interchangeId");
         Assert.assertNull("Expected Alternate Voyage Number to be null", canonicalScheduleList.get(0).getAlternateVoyageNumber());
     }
 
@@ -499,8 +533,8 @@ public class EdifactCanonicalScheduleResolverTest {
                 "\"lloydsResponsibleAgencyCode\": \"11\"\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
-        List<Port> ports = canonicalScheduleList.get(0).getPorts();
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "interchangeId");
+        List<CanonicalPort> ports = canonicalScheduleList.get(0).getPorts();
         LocalDateTime expecteDate = LocalDateTime.parse("2018-01-06T00:00:00");
         Assert.assertTrue("Expected Actual Departure Date", ports.get(0).getActualDepartureIndicator());
         Assert.assertEquals("Expected Actual Departure Date to be 20180106", expecteDate, ports.get(0).getDepartureDate());
@@ -552,8 +586,8 @@ public class EdifactCanonicalScheduleResolverTest {
                 "\"lloydsResponsibleAgencyCode\": \"11\"\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
-        List<Port> ports = canonicalScheduleList.get(0).getPorts();
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "interchangeId");
+        List<CanonicalPort> ports = canonicalScheduleList.get(0).getPorts();
         Assert.assertTrue("Expected Actual Departure Date", ports.get(0).getActualDepartureIndicator());
         Assert.assertNull("Expected Actual Departure Date to be null", ports.get(0).getDepartureDate());
     }
@@ -604,7 +638,7 @@ public class EdifactCanonicalScheduleResolverTest {
                 "\"lloydsResponsibleAgencyCode\": \"11\"\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "interchangeId");
         Assert.assertNull("Expected Action Type to be null", canonicalScheduleList.get(0).getActionType());
     }
 
@@ -655,7 +689,7 @@ public class EdifactCanonicalScheduleResolverTest {
                 "\"lloydsResponsibleAgencyCode\": \"11\"\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "interchangeId");
         Assert.assertEquals("Expected Schedule size to be 1", 1, canonicalScheduleList.size());
     }
 
@@ -688,7 +722,7 @@ public class EdifactCanonicalScheduleResolverTest {
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"102\",\n" +
                 "\"dateType\": \"186\",\n" +
-                "\"dateValue\": \"20185506\"\n" +
+                "\"dateValue\": \"20180506\"\n" +
                 "}]\n" +
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
@@ -706,8 +740,17 @@ public class EdifactCanonicalScheduleResolverTest {
                 "\"lloydsResponsibleAgencyCode\": \"11\"\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
-        Assert.assertEquals("Expected Schedule size to be 0", 0, canonicalScheduleList.size());
+        new Expectations() {{
+            networkParticipantServiceImpl.getByScacCode(anyString);
+            result = networkParticipantOptional;
+
+            geographyService.getByLocationCode(anyString);
+            result = geographyOptional;
+        }};
+
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "interchangeId");
+        Assert.assertEquals("Expected Schedule size to be 1", 1, canonicalScheduleList.size());
+        Assert.assertEquals("Expected Error count to be 1", 1, canonicalScheduleList.get(0).getErrors().size());
     }
 
     @Test
@@ -758,7 +801,7 @@ public class EdifactCanonicalScheduleResolverTest {
                 "\"lloydsResponsibleAgencyCode\": \"11\"\n" +
                 "}]\n" +
                 "}";
-        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "interchangeId");
         Assert.assertEquals("Expected Ports size to be 2", 2, canonicalScheduleList.get(0).getPorts().size());
     }
 
@@ -773,11 +816,8 @@ public class EdifactCanonicalScheduleResolverTest {
                 "\"conveyanceReferenceNumber\": \"NGBLST129AJS\"\n" +
                 "}]\n" +
                 "}";
-        new Expectations() {{
-            saveDeletedScheduleUtil.saveDeleteEdifactSchedule((List)any);
-            times = 1;
-        }};
-        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.getCanonicalSchedules(responseString);
-        Assert.assertEquals("Expected No schedules", 0, canonicalScheduleList.size());
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "interchangeId");
+        Assert.assertEquals("Expected 1 schedules", 1, canonicalScheduleList.size());
+        Assert.assertEquals("Expected Cancel Status", CanonicalActionType.CANCELLATION.getAttribute(), canonicalScheduleList.get(0).getActionType());
     }
 }
