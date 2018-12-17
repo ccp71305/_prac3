@@ -5,6 +5,7 @@ import com.inttra.mercury.booking.AbstractIntegrationTest;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.common.event.EventLogger;
 import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
+import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.exceptions.InternalException;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
@@ -43,6 +44,7 @@ public class BookingProcessorTaskIntegrationTest extends AbstractIntegrationTest
     private PartyLocator partyLocator;
     private OutboundService outboundService;
     private MigrationLogic migrationLogic;
+    private BookingConfig bookingConfig;
 
     @Test(groups = {"integration"})
     public void testConfirmBooking() {
@@ -53,9 +55,10 @@ public class BookingProcessorTaskIntegrationTest extends AbstractIntegrationTest
             outboundService = getInstance(DummyOutboundService.class);
             migrationLogic = mock(MigrationLogic.class);
             when(migrationLogic.isRACMigrated(any())).thenReturn(true);
+            when(bookingConfig.getIsNonInttraEnabled()).thenReturn("isNonInttraEnabled_Int");
 
             processor = new BookingProcessorTask(s3WorkspaceService, service, partyLocator, outboundService,
-                mock(EventLogger.class), migrationLogic);
+                mock(EventLogger.class), migrationLogic, bookingConfig);
 
             //Given
             Map<String, String> projections = new HashMap<>();
@@ -88,7 +91,7 @@ public class BookingProcessorTaskIntegrationTest extends AbstractIntegrationTest
             when(migrationLogic.isRACMigrated(any())).thenReturn(true);
             outboundService = getInstance(DummyOutboundService.class);
             
-            processor = new BookingProcessorTask(s3WorkspaceService, service, partyLocator, outboundService, mock(EventLogger.class), migrationLogic);
+            processor = new BookingProcessorTask(s3WorkspaceService, service, partyLocator, outboundService, mock(EventLogger.class), migrationLogic, bookingConfig);
 
             ValidationPlan<ConfirmPendingMessage> plan = spy(ValidationPlan.class);
             
@@ -129,7 +132,7 @@ public class BookingProcessorTaskIntegrationTest extends AbstractIntegrationTest
             outboundService = getInstance(DummyOutboundService.class);
 
             processor = new BookingProcessorTask(s3WorkspaceService, service, partyLocator,
-                outboundService, mock(EventLogger.class), migrationLogic);
+                outboundService, mock(EventLogger.class), migrationLogic, bookingConfig);
             
             //Given
             Map<String, String> projections = new HashMap<>();
@@ -167,7 +170,7 @@ public class BookingProcessorTaskIntegrationTest extends AbstractIntegrationTest
             outboundService = getInstance(DummyOutboundService.class);
 
             processor = new BookingProcessorTask(s3WorkspaceService, service, partyLocator,
-                outboundService, mock(EventLogger.class), migrationLogic);
+                outboundService, mock(EventLogger.class), migrationLogic, bookingConfig);
 
             //Given
             Map<String, String> projections = new HashMap<>();

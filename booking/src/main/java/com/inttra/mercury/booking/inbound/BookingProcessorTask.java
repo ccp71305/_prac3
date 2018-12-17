@@ -18,6 +18,7 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.common.event.Event;
 import com.inttra.mercury.booking.common.event.EventLogger;
 import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
+import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.exceptions.AuthorizationException;
 import com.inttra.mercury.booking.exceptions.BookingNotFoundException;
 import com.inttra.mercury.booking.exceptions.CodedException;
@@ -72,7 +73,6 @@ public class BookingProcessorTask {
     protected static final String EDI_CLIENT = "BOOKING_ADMIN";
     private static final String INTTRA_ID = "1000";
     private static final Charset CHARSET_UTF8 = Charset.forName("UTF-8");
-    private static final String NONINTTRA_ENABLED = "isNonInttraEnabled";
 
     private S3WorkspaceService s3WorkspaceService;
     private BookingService bookingService;
@@ -81,19 +81,20 @@ public class BookingProcessorTask {
     private MigrationLogic migrationLogic;
     private EventLogger eventLogger;
     final ExecutorService executor;
+    private BookingConfig config;
 
     //Convenience for tests.
     public BookingProcessorTask(S3WorkspaceService s3WorkspaceService, BookingService bookingService,
                                 PartyLocator partyLocator, OutboundService outboundService,
-                                EventLogger eventLogger, MigrationLogic migrationLogic) {
+                                EventLogger eventLogger, MigrationLogic migrationLogic, BookingConfig config) {
         this(s3WorkspaceService, bookingService, partyLocator, outboundService, eventLogger,
-            Executors.newSingleThreadExecutor(), migrationLogic);
+            Executors.newSingleThreadExecutor(), migrationLogic, config);
     }
 
     @Inject
     public BookingProcessorTask(S3WorkspaceService s3WorkspaceService, BookingService bookingService,
                                 PartyLocator partyLocator, OutboundService outboundService, EventLogger eventLogger,
-                                @Named("processor") ExecutorService executorService, MigrationLogic migrationLogic) {
+                                @Named("processor") ExecutorService executorService, MigrationLogic migrationLogic, BookingConfig config) {
         this.s3WorkspaceService = s3WorkspaceService;
         this.bookingService = bookingService;
         this.partyLocator = partyLocator;
@@ -101,6 +102,7 @@ public class BookingProcessorTask {
         this.eventLogger = eventLogger;
         this.executor = executorService;
         this.migrationLogic = migrationLogic;
+        this.config = config;
     }
 
     @Timed
@@ -121,8 +123,14 @@ public class BookingProcessorTask {
     }
 
     private boolean isNonInttraProcessingEnabled() {
+        String paramStoreKey = null;
+        if (config != null && config.getIsNonInttraEnabled() != null) {
+            paramStoreKey = config.getIsNonInttraEnabled();
+        } else {
+            return false;
+        }
         ParameterStoreLookup parameterStoreLookup = new ParameterStoreLookup();
-        String flag = parameterStoreLookup.lookup(NONINTTRA_ENABLED);
+        String flag = parameterStoreLookup.lookup(paramStoreKey);
         if (!StringUtils.isBlank(flag)) {
             return Boolean.valueOf(flag);
         } else {
