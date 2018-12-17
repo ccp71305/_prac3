@@ -72,7 +72,7 @@ public class BookingProcessorTask {
     protected static final String EDI_CLIENT = "BOOKING_ADMIN";
     private static final String INTTRA_ID = "1000";
     private static final Charset CHARSET_UTF8 = Charset.forName("UTF-8");
-    public static final String NONINTTRA_ENABLED = "isNonInttraEnabled";
+    private static final String NONINTTRA_ENABLED = "isNonInttraEnabled";
 
     private S3WorkspaceService s3WorkspaceService;
     private BookingService bookingService;

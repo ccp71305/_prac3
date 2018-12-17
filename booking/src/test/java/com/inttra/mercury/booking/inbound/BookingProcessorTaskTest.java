@@ -24,6 +24,8 @@ import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.booking.validation.ValidationError;
 import java.util.ArrayList;
 import java.util.List;
+
+import com.inttra.mercury.config.ParameterStoreLookup;
 import lombok.extern.slf4j.Slf4j;
 import org.codehaus.jackson.JsonNode;
 import org.codehaus.jackson.map.ObjectMapper;
@@ -509,6 +511,7 @@ public class BookingProcessorTaskTest {
     	ConfirmPendingMessage confirm = new ConfirmPendingMessage();
     	confirm.setBookingState(BookingState.CONFIRM);
 
+    	ParameterStoreLookup parameterStoreLookup = mock(ParameterStoreLookup.class);
     	Assert.assertTrue(processor.shouldProcess(confirm));
     	
     	Mockito.verifyNoMoreInteractions(bookingService);
