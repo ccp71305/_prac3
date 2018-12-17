@@ -23,6 +23,7 @@ public final class UploadStatusMapper {
                 .type(uploadStatus.getType())
                 .uploadedBy(uploadStatus.getUploadedBy())
                 .uploadDate(uploadStatus.getUploadDate())
+                .lastUpdateDateTime(uploadStatus.getLastUpdateDateTime())
                 .uploadTrackingId(uploadStatus.getUploadTrackingId())
                 .version(uploadStatus.getVersion())
                 .searchByAppHashKey(uploadStatusDynamoDBKeyFactory

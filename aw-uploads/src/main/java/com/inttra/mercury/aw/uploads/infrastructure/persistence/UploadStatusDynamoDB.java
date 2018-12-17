@@ -38,6 +38,8 @@ public class UploadStatusDynamoDB {
     @DynamoDBTypeConverted(converter = LocalDateTimeTypeConverter.class)
     @DynamoDBIndexRangeKey(globalSecondaryIndexNames = {SEARCH_BY_APP_INDEX, SEARCH_BY_APP_AND_TYPE_INDEX})
     private LocalDateTime uploadDate;
+    @DynamoDBTypeConverted(converter = LocalDateTimeTypeConverter.class)
+    private LocalDateTime lastUpdateDateTime;
     private Integer globalParticipantId;
     private String uploadedBy;
     @DynamoDBIndexHashKey(globalSecondaryIndexName = SEARCH_BY_APP_INDEX)

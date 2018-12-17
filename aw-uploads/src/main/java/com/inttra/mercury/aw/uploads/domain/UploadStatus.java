@@ -8,6 +8,7 @@ import com.inttra.mercury.aw.uploads.infrastructure.tenancy.TenantSpecific;
 import lombok.Getter;
 import org.apache.commons.lang3.StringUtils;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -20,6 +21,8 @@ public final class UploadStatus implements TenantSpecific {
     private String uploadTrackingId;
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private LocalDateTime uploadDate;
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
+    private LocalDateTime lastUpdateDateTime;
     private int globalParticipantId;
     private String uploadedBy;
 
@@ -54,6 +57,7 @@ public final class UploadStatus implements TenantSpecific {
         this.type = type;
         this.uploadTrackingId = uploadTrackingId;
         this.uploadDate = uploadDate;
+        this.lastUpdateDateTime = uploadDate;
         this.globalParticipantId = globalParticipantId;
         this.uploadedBy = uploadedBy;
         this.statusType = uploadStatusType;
@@ -74,5 +78,9 @@ public final class UploadStatus implements TenantSpecific {
 
     public void markTimeout() {
         this.statusType = StatusType.TIMEOUT;
+    }
+
+    public void registerStatusCheck(LocalDateTime lastUpdateDateTime) {
+        this.lastUpdateDateTime = lastUpdateDateTime;
     }
 }

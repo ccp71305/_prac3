@@ -1,0 +1,108 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/network/carrier/service/4",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/json"
+      },
+      "Authorization": {
+        "equalTo": "Bearer {{app_access_token}}"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "id": 4,
+      "name": "AAX ANL",
+      "carrierParticipantId": 124,
+      "ports": [
+        {
+          "serviceId": 4,
+          "countryId": 2040,
+          "locationId": 288557,
+          "direction": "S",
+          "portOrder": 1,
+          "transitTime": 0,
+          "continent": "AS"
+        },
+        {
+          "serviceId": 4,
+          "countryId": 2000,
+          "locationId": 277414,
+          "direction": "S",
+          "portOrder": 2,
+          "transitTime": 1,
+          "continent": "AS"
+        },
+        {
+          "serviceId": 4,
+          "countryId": 1856,
+          "locationId": 209179,
+          "direction": "S",
+          "portOrder": 3,
+          "transitTime": 9,
+          "continent": "OC"
+        },
+        {
+          "serviceId": 4,
+          "countryId": 1856,
+          "locationId": 210471,
+          "direction": "S",
+          "portOrder": 4,
+          "transitTime": 15,
+          "continent": "OC"
+        },
+        {
+          "serviceId": 4,
+          "countryId": 1856,
+          "locationId": 210471,
+          "direction": "N",
+          "portOrder": 5,
+          "transitTime": 15,
+          "continent": "OC"
+        },
+        {
+          "serviceId": 4,
+          "countryId": 1856,
+          "locationId": 209747,
+          "direction": "N",
+          "portOrder": 6,
+          "transitTime": 18,
+          "continent": "OC"
+        },
+        {
+          "serviceId": 4,
+          "countryId": 1856,
+          "locationId": 208391,
+          "direction": "N",
+          "portOrder": 7,
+          "transitTime": 21,
+          "continent": "OC"
+        },
+        {
+          "serviceId": 4,
+          "countryId": 1856,
+          "locationId": 209179,
+          "direction": "N",
+          "portOrder": 8,
+          "transitTime": 26,
+          "continent": "OC"
+        },
+        {
+          "serviceId": 4,
+          "countryId": 2040,
+          "locationId": 288557,
+          "direction": "N",
+          "portOrder": 9,
+          "transitTime": 34,
+          "continent": "AS"
+        }
+      ]
+    }
+  }
+}

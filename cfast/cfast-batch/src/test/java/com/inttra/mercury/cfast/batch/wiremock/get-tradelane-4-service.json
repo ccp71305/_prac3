@@ -1,0 +1,26 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/network/tradelanes/matching/4",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/json"
+      },
+      "Authorization": {
+        "equalTo": "Bearer {{app_access_token}}"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "key": "AS-AS",
+      "title": "Intra-Asia"
+    }
+  }
+}
+
+

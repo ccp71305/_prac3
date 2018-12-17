@@ -1,6 +1,7 @@
 package com.inttra.mercury.cam.supply.service;
 
 import com.google.common.collect.ImmutableList;
+import com.inttra.atlantida.id.RandomIdFactory;
 import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.contract.service.ContractService;
 import com.inttra.mercury.cam.contract.service.ContractTrackerService;
@@ -66,15 +67,15 @@ public class SupplyServiceTest {
     @Before
     public void before() {
         given(tenantContext.test(any())).willReturn(true);
+        SupplyFactory supplyFactory = new SupplyFactory(auditFactory, collector, validator, new RandomIdFactory());
         supplyService = new SupplyService(
                 supplyDao,
                 networkParticipantServiceClient,
-                collector,
-                validator,
-                new SupplyFactory(auditServiceMock),
                 supplyEnricher,
                 contractTrackerService,
-                contractService, auditServiceMock, auditFactory);
+                contractService,
+                auditServiceMock, auditFactory,
+                new SupplySaveService(supplyDao, supplyFactory, contractTrackerService));
     }
 
     @Test

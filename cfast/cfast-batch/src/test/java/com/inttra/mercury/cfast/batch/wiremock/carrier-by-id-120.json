@@ -1,0 +1,92 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/network/reference/participants/120",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/json"
+      },
+      "Authorization": {
+        "equalTo": "Bearer {{app_access_token}}"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "id": 120,
+      "globalId": "50600",
+      "name": "MAERSK LINE",
+      "name1": "MAERSK LINE",
+      "registered": true,
+      "headquarter": true,
+      "globalParentId": 200,
+      "address": [
+        {
+          "id": 96766,
+          "type": "Primary",
+          "street1": "Esplanaden 50",
+          "postalCode": "1098 K",
+          "city": "KOBENHAVN",
+          "subdivision": "12345678910121",
+          "country": "DJIBOUTI",
+          "lastModifiedDateUtc": "2018-07-11 21:41:14",
+          "lastModifiedBy": "Migration"
+        }
+      ],
+      "identifier": [
+        {
+          "type": "carrierId",
+          "value": "1",
+          "effectiveFromUtc": "2018-07-11 00:00:00",
+          "lastModifiedDateUtc": "2017-08-18 12:00:00",
+          "lastModifiedBy": "Migration"
+        },
+        {
+          "type": "inttraCompanyId",
+          "value": "800000",
+          "effectiveFromUtc": "2018-07-11 00:00:00",
+          "lastModifiedDateUtc": "2017-08-18 12:00:00",
+          "lastModifiedBy": "Migration"
+        },
+        {
+          "type": "scacCode",
+          "value": "MAEU",
+          "effectiveFromUtc": "2018-07-11 00:00:00",
+          "lastModifiedDateUtc": "2017-08-18 12:00:00",
+          "lastModifiedBy": "Migration"
+        }
+      ],
+      "networkFunction": [
+        {
+          "functionCode": "Carrier_VO",
+          "lastModifiedDateUtc": "2018-07-11 21:41:14",
+          "lastModifiedBy": "Migration"
+        }
+      ],
+      "contact": {
+        "id": 63,
+        "firstName": "MSL",
+        "surname": "MSL",
+        "emailAddress": "technologyqateam@inttra.com",
+        "primaryPhone": "+45 33633363",
+        "mobilePhone": "DELETE ",
+        "lastModifiedDateUtc": "2018-07-11 21:41:14",
+        "lastModifiedBy": "Migration"
+      },
+      "moduleStatus": [],
+      "status": "Active",
+      "createdDateUtc": "2017-08-18 12:00:00",
+      "createdBy": "Admin",
+      "lastModifiedDateUtc": "2018-07-11 21:41:14",
+      "lastModifiedBy": "Migration",
+      "inttraCompanyId": 800000,
+      "scacCode": "MAEU"
+    }
+  }
+}
+
+

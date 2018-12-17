@@ -219,6 +219,7 @@ public class AllocationServiceFunctionalTest extends TestDataContext {
 
     private Supply createNewSupply() {
         return Supply.builder()
+                .uniqueId(new RandomIdFactory().get())
                 .port(new Seaport(1))
                 .rateType(RateType.FAK)
                 .teuQuantity(100)

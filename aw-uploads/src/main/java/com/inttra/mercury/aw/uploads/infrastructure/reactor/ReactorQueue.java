@@ -1,9 +1,11 @@
 package com.inttra.mercury.aw.uploads.infrastructure.reactor;
 
+import com.inttra.mercury.aw.uploads.infrastructure.utils.Result;
+
 public interface ReactorQueue<T> {
-    T peek() throws InterruptedException;
+    Result<T> take();
 
     void ack(T item);
 
-    void put(T item) throws InterruptedException;
+    Result<Void> put(T item);
 }

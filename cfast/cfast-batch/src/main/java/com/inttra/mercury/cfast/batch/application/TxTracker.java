@@ -69,7 +69,7 @@ public class TxTracker {
                                          String content) {
         Map<String, String> map = Maps.newHashMap();
         metaData.getUploadTrackingId().ifPresent(uploadTrackingId ->
-                map.put(AppianWayConstants.Projection.UPLOAD_TRACKING_UNIT, uploadTrackingId)
+                map.put(AppianWayConstants.Token.UPLOAD_TRACKING_SUCCESS, uploadTrackingId)
         );
         eventLogger.logCloseRunEvent(metaData, startRunEvent, content, true, buildTokens(map));
     }
@@ -78,7 +78,7 @@ public class TxTracker {
         Map<String, String> map = Maps.newHashMap();
         map.put(AppianWayConstants.Token.ERROR_MESSAGE, error);
         metaData.getUploadTrackingId().ifPresent(uploadTrackingId ->
-                map.put(AppianWayConstants.Projection.UPLOAD_TRACKING_UNIT, uploadTrackingId)
+                map.put(AppianWayConstants.Token.UPLOAD_TRACKING_FAILURE, uploadTrackingId)
         );
         eventLogger.logCloseRunEvent(metaData, startRunEvent, content, false, buildTokens(map));
     }

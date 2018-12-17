@@ -26,7 +26,7 @@ class ForecastImportBBTest {
     @Test
     fun `receive message from appian way`() {
         rule.embeddedS3Rule.s3Client.putObject("workspace-bucket", "/Cfast_Forecast/20180914/customers/mram5167/file.json",
-                readFile("success-import-forecasts-input.json", javaClass))
+                readFile("forecast-success-import-input.json", javaClass))
         rule.embeddedSQSRule.sqsClient.sendMessage("queue/test_file_queue", """
             {
                 "messageId": "f25cc753-20e1-465f-b316-6dce05b0d60b",
@@ -59,7 +59,7 @@ class ForecastImportBBTest {
         """)
         setUpRefData()
 
-        val importedForecastsExpected = TestUtil.readFile("success-imported-forecasts.json", javaClass).trimIndent()
+        val importedForecastsExpected = TestUtil.readFile("forecast-success-imported.json", javaClass).trimIndent()
         awaitUntilAsserted {
             val scanResult = rule.embeddedDynamoDBRule.dynamoDbClient.scan(ScanRequest()
                     .withTableName(rule.tablesPrefix + Forecast.TABLE_NAME))
@@ -73,7 +73,7 @@ class ForecastImportBBTest {
         }
 
         //events
-        val eventsLogExpected = TestUtil.readFile("success-forecast-event-log.json", javaClass)
+        val eventsLogExpected = TestUtil.readFile("forecast-success-event-log.json", javaClass)
                 .fromJson(List::class.java).size
         awaitUntilAsserted {
             assertThat(rule.snsLogRule.getSnsLog().fromJson(List::class.java).size)

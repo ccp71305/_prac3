@@ -1,7 +1,9 @@
 package com.inttra.atlantida.network.txtracking;
 
-public interface TxTrackingWorkflow {
-    String getRootWorkflowId();
+import com.inttra.atlantida.appianway.WorkflowAware;
 
-    String getWorkflowId();
+public interface TxTrackingWorkflow extends WorkflowAware {
+    String getErrorMessage();
+    Integer getBatchSize();
+    String getStatus();
 }

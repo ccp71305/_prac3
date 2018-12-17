@@ -75,7 +75,7 @@ public class ForecastMappingProcessor {
             rowErrors.forEach(err -> processFailure(metaData, err));
             log.info("Done logging cfast forecasts import errors.");
             return BatchWorkResult.builder()
-                    .isSuccessful(true)
+                    .isSuccessful(false)
                     .batchSize(rowErrors.size())
                     .build();
         }
@@ -105,9 +105,6 @@ public class ForecastMappingProcessor {
         QueueCommand.ForecastSaveCommand saveCommand = QueueCommand.ForecastSaveCommand.builder()
                 .context(tenantContext)
                 .forecast(forecast)
-                .rootWorkflowId(workflow.getRootWorkflowId())
-                .parentWorkflowId(workflow.getParentWorkflowId())
-                .workflowId(workflow.getWorkflowId())
                 .build();
         sendToQueue(dynamoMetadata, saveCommand);
     }
@@ -122,15 +119,15 @@ public class ForecastMappingProcessor {
         txTracker.logStartDynamoWorkflow(dynamoMetadata);
         String metaDataJson = toJson(dynamoMetadata);
         String pickUpQueue = metaData.getProjections().getOrDefault(AppianWayConstants.Token.PICK_UP_QUEUE, "");
-        Event startRunEvent = txTracker.logStartRunEvent(metaData, pickUpQueue, metaDataJson);
-        txTracker.logFailCloseDynamoWorkflow(metaData);
-        txTracker.logDynamoFailCloseRun(metaData, startRunEvent, metaDataJson, error);
+        Event startRunEvent = txTracker.logStartRunEvent(dynamoMetadata, pickUpQueue, metaDataJson);
+        txTracker.logFailCloseDynamoWorkflow(dynamoMetadata);
+        txTracker.logDynamoFailCloseRun(dynamoMetadata, startRunEvent, metaDataJson, error);
     }
 
     private void sendToQueue(MetaData dynamoMetadata, QueueCommand command) {
         try {
             String commandJson = objectMapper.writeValueAsString(command);
-            dynamoMetadata.getProjections().put(AppianWayConstants.Projection.COMMAND, commandJson);
+            dynamoMetadata.getProjections().put(QueueCommand.COMMAND, commandJson);
             String metaData = objectMapper.writeValueAsString(dynamoMetadata);
             dynamoDropOffQueue.put(ImmutableQueueMessage.builder()
                     .body(metaData)

@@ -1,0 +1,126 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/network/carrier/service/242",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/json"
+      },
+      "Authorization": {
+        "equalTo": "Bearer {{app_access_token}}"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "id": 242,
+      "name": "Amazonia Caribbean Express - Southbound",
+      "carrierParticipantId": 120,
+      "ports": [
+        {
+          "serviceId": 242,
+          "countryId": 1954,
+          "locationId": 272171,
+          "direction": "S",
+          "portOrder": 1,
+          "transitTime": 0,
+          "continent": "NA"
+        },
+        {
+          "serviceId": 242,
+          "countryId": 1891,
+          "locationId": 222716,
+          "direction": "S",
+          "portOrder": 2,
+          "transitTime": 3,
+          "continent": "SA"
+        },
+        {
+          "serviceId": 242,
+          "countryId": 2015,
+          "locationId": 281316,
+          "direction": "S",
+          "portOrder": 3,
+          "transitTime": 6,
+          "continent": "NA"
+        },
+        {
+          "serviceId": 242,
+          "countryId": 1874,
+          "locationId": 214590,
+          "direction": "S",
+          "portOrder": 4,
+          "transitTime": 17,
+          "continent": "SA"
+        },
+        {
+          "serviceId": 242,
+          "countryId": 1874,
+          "locationId": 215707,
+          "direction": "S",
+          "portOrder": 5,
+          "transitTime": 26,
+          "continent": "SA"
+        },
+        {
+          "serviceId": 242,
+          "countryId": 1874,
+          "locationId": 215300,
+          "direction": "S",
+          "portOrder": 6,
+          "transitTime": 28,
+          "continent": "SA"
+        },
+        {
+          "serviceId": 242,
+          "countryId": 1874,
+          "locationId": 214748,
+          "direction": "S",
+          "portOrder": 7,
+          "transitTime": 30,
+          "continent": "SA"
+        },
+        {
+          "serviceId": 242,
+          "countryId": 1874,
+          "locationId": 214886,
+          "direction": "S",
+          "portOrder": 8,
+          "transitTime": 31,
+          "continent": "SA"
+        },
+        {
+          "serviceId": 242,
+          "countryId": 1874,
+          "locationId": 215300,
+          "direction": "S",
+          "portOrder": 9,
+          "transitTime": 33,
+          "continent": "SA"
+        },
+        {
+          "serviceId": 242,
+          "countryId": 1874,
+          "locationId": 215148,
+          "direction": "S",
+          "portOrder": 10,
+          "transitTime": 34,
+          "continent": "SA"
+        },
+        {
+          "serviceId": 242,
+          "countryId": 1874,
+          "locationId": 215203,
+          "direction": "S",
+          "portOrder": 11,
+          "transitTime": 36,
+          "continent": "SA"
+        }
+      ]
+    }
+  }
+}

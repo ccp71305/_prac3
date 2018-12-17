@@ -2,8 +2,10 @@ package com.inttra.mercury.cam.supply.service;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.atlantida.id.IdFactory;
 import com.inttra.mercury.cam.core.model.Seaport;
-import com.inttra.mercury.cam.core.service.AuditService;
+import com.inttra.mercury.cam.core.service.AuditFactory;
+import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.supply.model.MultiSupply;
 import com.inttra.mercury.cam.supply.model.MultiSupplyExternalData;
 import com.inttra.mercury.cam.supply.model.RatedWeeklyQuantity;
@@ -17,15 +19,22 @@ import java.util.stream.Collectors;
 
 @Singleton
 public class SupplyFactory {
-
-    private final AuditService auditService;
+    private final AuditFactory auditFactory;
+    private final SupplyExternalDataCollector supplyExternalDataCollector;
+    private final SupplyExternalDataValidator supplyExternalDataValidator;
+    private final IdFactory idFactory;
 
     @Inject
-    public SupplyFactory(AuditService auditService) {
-        this.auditService = auditService;
+    public SupplyFactory(AuditFactory auditFactory, SupplyExternalDataCollector supplyExternalDataCollector, SupplyExternalDataValidator supplyExternalDataValidator, IdFactory idFactory) {
+        this.auditFactory = auditFactory;
+        this.supplyExternalDataCollector = supplyExternalDataCollector;
+        this.supplyExternalDataValidator = supplyExternalDataValidator;
+        this.idFactory = idFactory;
     }
 
-    public List<Supply> createSupplies(MultiSupply multiSupply, MultiSupplyExternalData externalData) {
+    public List<Supply> createSupplies(TenantContext tenantContext, MultiSupply multiSupply) {
+        final MultiSupplyExternalData externalData = supplyExternalDataCollector.collectData(tenantContext, multiSupply);
+        supplyExternalDataValidator.validate(multiSupply, externalData);
         List<RatedWeeklyQuantity> weeklyQuantities = multiSupply.getSupplies();
         SupplyDetails details = multiSupply.getDetails();
         details.setCarrierName(externalData.getCarrier().getName());
@@ -33,6 +42,8 @@ public class SupplyFactory {
         details.setContractNumber(externalData.getContract().getContractNumber());
         return weeklyQuantities.stream()
                 .map(weeklyQty -> createSupply(details, externalData, weeklyQty))
+                .peek(supply -> auditFactory.populate(tenantContext, supply))
+                .peek(supply -> supply.setUniqueId(idFactory.get()))
                 .collect(Collectors.toList());
     }
 

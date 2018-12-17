@@ -3,7 +3,6 @@ package com.inttra.mercury.cfast.batch.application;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.atlantida.appianway.AppianWayConstants;
 import com.inttra.atlantida.appianway.MetaData;
 import com.inttra.atlantida.appianway.event.Event;
 import com.inttra.atlantida.queue.PickUpQueue;
@@ -41,7 +40,7 @@ public class CfastBatchDynamoWriter implements QueueMessagesHandler {
 
     private void handleMessage(PickUpQueue sourceQueue, QueueMessage message) {
         MetaData metaData = getMetaData(message);
-        String command = metaData.getProjections().get(AppianWayConstants.Projection.COMMAND);
+        String command = metaData.getProjections().get(QueueCommand.COMMAND);
         Event startRunEvent = txTracker.logStartRunEvent(metaData, sourceQueue.toString(), command);
         try {
             QueueCommand queueCommand = objectMapper.readValue(command, QueueCommand.class);

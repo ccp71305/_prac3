@@ -50,11 +50,16 @@ public class StatusResource {
     public Optional<UploadStatus> statusById(
             @NotNull @Context SecurityContext securityContext,
             @NotBlank @PathParam("id") String id) {
-        Result<TenantContext> tenantContextOrError = tenantContextFactory.from(securityContext.getUserPrincipal());
-        if (tenantContextOrError.isFailure()) {
-            throw new WebApplicationException(tenantContextOrError.getErrorString(), Response.Status.BAD_REQUEST);
+        try {
+            Result<TenantContext> tenantContextOrError = tenantContextFactory.from(securityContext.getUserPrincipal());
+            if (tenantContextOrError.isFailure()) {
+                throw new WebApplicationException(tenantContextOrError.getErrorString(), Response.Status.BAD_REQUEST);
+            }
+            return statusService.statusById(id, tenantContextOrError.get());
+        } catch (Exception ex) {
+            log.error("statusById", ex);
+            throw ex;
         }
-        return statusService.statusById(id, tenantContextOrError.get());
     }
 
     @GET
@@ -65,17 +70,22 @@ public class StatusResource {
             @NotBlank @PathParam("application") String application,
             @QueryParam("size") Integer pageSize,
             @QueryParam("cursor") String pageCursor) {
-        if (pageCursor != null && pageSize == null) {
-            throw new WebApplicationException("Page size has to be specified when using pagination", Response.Status.BAD_REQUEST);
-        }
+        try {
+            if (pageCursor != null && pageSize == null) {
+                throw new WebApplicationException("Page size has to be specified when using pagination", Response.Status.BAD_REQUEST);
+            }
 
-        Result<TenantContext> tenantContextOrError = tenantContextFactory.from(securityContext.getUserPrincipal());
-        if (tenantContextOrError.isFailure()) {
-            throw new WebApplicationException(tenantContextOrError.getErrorString(), Response.Status.BAD_REQUEST);
-        }
+            Result<TenantContext> tenantContextOrError = tenantContextFactory.from(securityContext.getUserPrincipal());
+            if (tenantContextOrError.isFailure()) {
+                throw new WebApplicationException(tenantContextOrError.getErrorString(), Response.Status.BAD_REQUEST);
+            }
 
-        return statusService.statusByApplication(
-                application, tenantContextOrError.get(), Optional.ofNullable(pageSize), Optional.ofNullable(pageCursor));
+            return statusService.statusByApplication(
+                    application, tenantContextOrError.get(), Optional.ofNullable(pageSize), Optional.ofNullable(pageCursor));
+        } catch (Exception ex) {
+            log.error("statusByApplication", ex);
+            throw ex;
+        }
     }
 
     @GET
@@ -87,16 +97,21 @@ public class StatusResource {
             @NotBlank @PathParam("type") String type,
             @QueryParam("size") @DefaultValue("10") Integer pageSize,
             @QueryParam("cursor") String pageCursor) {
-        if (pageCursor != null && pageSize == null) {
-            throw new WebApplicationException("Page size has to be specified when using pagination", Response.Status.BAD_REQUEST);
-        }
+        try {
+            if (pageCursor != null && pageSize == null) {
+                throw new WebApplicationException("Page size has to be specified when using pagination", Response.Status.BAD_REQUEST);
+            }
 
-        Result<TenantContext> tenantContextOrError = tenantContextFactory.from(securityContext.getUserPrincipal());
-        if (tenantContextOrError.isFailure()) {
-            throw new WebApplicationException(tenantContextOrError.getErrorString(), Response.Status.BAD_REQUEST);
-        }
+            Result<TenantContext> tenantContextOrError = tenantContextFactory.from(securityContext.getUserPrincipal());
+            if (tenantContextOrError.isFailure()) {
+                throw new WebApplicationException(tenantContextOrError.getErrorString(), Response.Status.BAD_REQUEST);
+            }
 
-        return statusService.statusByApplicationAndType(
-                application, type, tenantContextOrError.get(), Optional.ofNullable(pageSize), Optional.ofNullable(pageCursor));
+            return statusService.statusByApplicationAndType(
+                    application, type, tenantContextOrError.get(), Optional.ofNullable(pageSize), Optional.ofNullable(pageCursor));
+        } catch (Exception ex) {
+            log.error("statusByApplicationAndType", ex);
+            throw ex;
+        }
     }
 }

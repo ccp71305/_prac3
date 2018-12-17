@@ -3,6 +3,7 @@ package com.inttra.mercury.cam.supply.persistence;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTableMapper;
 import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughput;
+import com.inttra.atlantida.id.RandomIdFactory;
 import com.inttra.mercury.cam.allocation.persistence.AllocationDao;
 import com.inttra.mercury.cam.core.model.Audit;
 import com.inttra.mercury.cam.core.model.RateType;
@@ -84,6 +85,7 @@ public class SupplyDaoTest {
 
     private Supply createSupply() {
         Supply supply = new Supply();
+        supply.setUniqueId(new RandomIdFactory().get());
         SupplyDetails details = new SupplyDetails();
         details.setCarrierParticipantId(119);
         details.setContractId("New Contract Id|from|to");

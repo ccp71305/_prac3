@@ -2,7 +2,6 @@ package com.inttra.mercury.cam.supply.service;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.core.service.message.ErrorMessagesService;
 import com.inttra.mercury.cam.core.service.message.ErrorString;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
@@ -41,7 +40,7 @@ public class SupplyImportService {
         this.errorMessagesService = errorMessagesService;
     }
 
-    public ImportResult importSupplies(ExcelWorkbook workbook, User user, TenantContext context) {
+    public ImportResult importSupplies(ExcelWorkbook workbook, TenantContext context) {
         ExcelWorksheet excelWorksheet = workbook.getWorksheets().get(0);
         List<ExcelRow> excelRows = fromWorksheet(excelWorksheet);
 
@@ -59,7 +58,7 @@ public class SupplyImportService {
             return new ImportResult(workbook.getUniqueId(), rowErrors);
         }
 
-        List<ProcessedRecord<MultiSupply>> convertedMultiSupplies = convertToMultiSupplies(user, parsedRecordsList);
+        List<ProcessedRecord<MultiSupply>> convertedMultiSupplies = convertToMultiSupplies(context, parsedRecordsList);
         rowErrors = collectRowErrors(context, convertedMultiSupplies);
         if (!rowErrors.isEmpty()) {
             return new ImportResult(workbook.getUniqueId(), rowErrors);
@@ -69,9 +68,9 @@ public class SupplyImportService {
         return new ImportResult(workbook.getUniqueId(), rowErrors);
     }
 
-    private List<ProcessedRecord<MultiSupply>> convertToMultiSupplies(User user, List<ProcessedRecord<SupplyExcelRow>> parsedRecordsList) {
+    private List<ProcessedRecord<MultiSupply>> convertToMultiSupplies(TenantContext tenantContext, List<ProcessedRecord<SupplyExcelRow>> parsedRecordsList) {
         return parsedRecordsList.stream()
-                .map(record -> rowToSupplyMapper.convert(user, record))
+                .map(record -> rowToSupplyMapper.convert(tenantContext, record))
                 .collect(toList());
     }
 
@@ -85,7 +84,7 @@ public class SupplyImportService {
         Map<Integer, List<String>> rowErrors;
         convertedMultiSupplies.forEach(record -> {
             try {
-                supplyService.save(record.getBean());
+                supplyService.save(context, record.getBean());
             } catch (ValidationException v) {
                 record.getErrors().addAll(v.getErrors().stream()
                         .map(ErrorString::wrap)

@@ -1,0 +1,1392 @@
+[
+  [
+    {
+      "eventId": "1",
+      "runId": "0",
+      "runTag": "cfastRun",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "parentWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "type": "startRun",
+      "eventContent": {
+        "messageId": "f25cc753-20e1-465f-b316-6dce05b0d60b",
+        "workflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+        "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+        "parentWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+        "bucket": "workspace-bucket",
+        "fileName": "/Cfast_Supply/20180914/customers/mram5167/file.json",
+        "component": "router",
+        "exitStatus": "success",
+        "timestamp": "2018-09-10 09:59:10.33",
+        "projections": {
+          "pickupFileName": "/Cfast_Supply/20180914/customers/mram5167/file.json",
+          "formatId": "128",
+          "mftId": "CA2000",
+          "s3EventCreationTime": "2018-09-10 09:59:08.94",
+          "dispatcherStartRunTime": "2018-09-10 09:59:09.07",
+          "contextCode": "publishCfast",
+          "integrationProfileId": "2",
+          "fileType": "CFast_Supply",
+          "integrationProfileFormatId": "365",
+          "aw-uploads-company-id": "1000",
+          "aw-uploads-user-id": "10000",
+          "aw-uploads-tracking-id": "unique-upload-tracking-id-87897",
+          "aw-uploads-firstname": "dev",
+          "aw-uploads-surname": "test",
+          "aw-uploads-loginname": "devtest@inttra.com"
+        }
+      },
+      "tokens": {
+        "pickupQueue": "http://localhost:sqs/queue/test_file_queue"
+      }
+    }
+  ],
+  [
+    {
+      "eventId": "11",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "10",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "type": "startWorkflow",
+      "status": "success"
+    }
+  ],
+  [
+    {
+      "eventId": "13",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "12",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "type": "startWorkflow",
+      "status": "success"
+    }
+  ],
+  [
+    {
+      "eventId": "17",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "16",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "type": "startWorkflow",
+      "status": "success"
+    }
+  ],
+  [
+    {
+      "eventId": "19",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "18",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "type": "startWorkflow",
+      "status": "success"
+    }
+  ],
+  [
+    {
+      "eventId": "15",
+      "runId": "14",
+      "runTag": "cfastRun",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "10",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "type": "startRun",
+      "eventContent": {
+        "@type": "SupplySaveCommand",
+        "context": {
+          "globalParticipantId": 119,
+          "companyId": 1000,
+          "userId": 10000,
+          "firstName": "dev",
+          "surName": "test",
+          "shipper": false
+        },
+        "supply": {
+          "uniqueId": "2",
+          "globalParticipantId": 119,
+          "yearAndWeek": 201748,
+          "details": {
+            "carrierParticipantId": 124,
+            "carrierName": "CMA CGM",
+            "contractId": "119|123||",
+            "contractNumber": "123",
+            "contractFrom": null,
+            "contractUntil": null,
+            "tradeLane": "AS-AS",
+            "serviceId": 4,
+            "serviceName": "AAX ANL",
+            "supplyBy": "SERVICE",
+            "comments": "No comments"
+          },
+          "rateType": "FAK",
+          "teuQuantity": 100,
+          "port": null,
+          "audit": {
+            "createdBy": "dev test",
+            "createdDateUtc": "2017-09-01T10:15:30",
+            "lastModifiedBy": "dev test",
+            "lastModifiedDateUtc": "2017-09-01T10:15:30"
+          },
+          "version": null,
+          "allocations": null,
+          "portsOfLoad": null,
+          "bookings": null,
+          "teuBooked": 0,
+          "teuAllocated": 0
+        }
+      },
+      "tokens": {
+        "pickupQueue": "http://localhost:sqs/queue/test_dynamo_queue"
+      }
+    }
+  ],
+  [
+    {
+      "eventId": "21",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "20",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "type": "startWorkflow",
+      "status": "success"
+    }
+  ],
+  [
+    {
+      "eventId": "23",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "22",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "type": "startWorkflow",
+      "status": "success"
+    }
+  ],
+  [
+    {
+      "eventId": "25",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "24",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "type": "startWorkflow",
+      "status": "success"
+    }
+  ],
+  [
+    {
+      "eventId": "27",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "26",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "type": "startWorkflow",
+      "status": "success"
+    }
+  ],
+  [
+    {
+      "eventId": "28",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "10",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "type": "closeWorkflow",
+      "status": "success"
+    }
+  ],
+  [
+    {
+      "eventId": "30",
+      "runId": "14",
+      "runTag": "cfastRun",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "10",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "endTimestamp": "2017-09-01 10:15:30.00",
+      "type": "closeRun",
+      "status": "success",
+      "eventContent": {
+        "@type": "SupplySaveCommand",
+        "context": {
+          "globalParticipantId": 119,
+          "companyId": 1000,
+          "userId": 10000,
+          "firstName": "dev",
+          "surName": "test",
+          "shipper": false
+        },
+        "supply": {
+          "uniqueId": "2",
+          "globalParticipantId": 119,
+          "yearAndWeek": 201748,
+          "details": {
+            "carrierParticipantId": 124,
+            "carrierName": "CMA CGM",
+            "contractId": "119|123||",
+            "contractNumber": "123",
+            "contractFrom": null,
+            "contractUntil": null,
+            "tradeLane": "AS-AS",
+            "serviceId": 4,
+            "serviceName": "AAX ANL",
+            "supplyBy": "SERVICE",
+            "comments": "No comments"
+          },
+          "rateType": "FAK",
+          "teuQuantity": 100,
+          "port": null,
+          "audit": {
+            "createdBy": "dev test",
+            "createdDateUtc": "2017-09-01T10:15:30",
+            "lastModifiedBy": "dev test",
+            "lastModifiedDateUtc": "2017-09-01T10:15:30"
+          },
+          "version": null,
+          "allocations": null,
+          "portsOfLoad": null,
+          "bookings": null,
+          "teuBooked": 0,
+          "teuAllocated": 0
+        }
+      },
+      "tokens": {
+        "aw-uploads-tracking-success": "unique-upload-tracking-id-87897"
+      }
+    }
+  ],
+  [
+    {
+      "eventId": "29",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "parentWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "type": "closeWorkflow",
+      "status": "success"
+    }
+  ],
+  [
+    {
+      "eventId": "31",
+      "runId": "0",
+      "runTag": "cfastRun",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "parentWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "endTimestamp": "2017-09-01 10:15:30.00",
+      "type": "closeRun",
+      "status": "success",
+      "eventContent": {
+        "messageId": "f25cc753-20e1-465f-b316-6dce05b0d60b",
+        "workflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+        "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+        "parentWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+        "bucket": "workspace-bucket",
+        "fileName": "/Cfast_Supply/20180914/customers/mram5167/file.json",
+        "component": "router",
+        "exitStatus": "success",
+        "timestamp": "2018-09-10 09:59:10.33",
+        "projections": {
+          "pickupFileName": "/Cfast_Supply/20180914/customers/mram5167/file.json",
+          "formatId": "128",
+          "mftId": "CA2000",
+          "s3EventCreationTime": "2018-09-10 09:59:08.94",
+          "dispatcherStartRunTime": "2018-09-10 09:59:09.07",
+          "contextCode": "publishCfast",
+          "integrationProfileId": "2",
+          "fileType": "CFast_Supply",
+          "integrationProfileFormatId": "365",
+          "aw-uploads-company-id": "1000",
+          "aw-uploads-user-id": "10000",
+          "aw-uploads-tracking-id": "unique-upload-tracking-id-87897",
+          "aw-uploads-firstname": "dev",
+          "aw-uploads-surname": "test",
+          "aw-uploads-loginname": "devtest@inttra.com"
+        }
+      },
+      "tokens": {
+        "aw-uploads-tracking-id": "unique-upload-tracking-id-87897",
+        "dropOffQueue": "http://localhost:sqs/queue/test_dynamo_queue",
+        "aw-uploads-batch-size": "8"
+      }
+    }
+  ],
+  [
+    {
+      "eventId": "33",
+      "runId": "32",
+      "runTag": "cfastRun",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "12",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "type": "startRun",
+      "eventContent": {
+        "@type": "SupplySaveCommand",
+        "context": {
+          "globalParticipantId": 119,
+          "companyId": 1000,
+          "userId": 10000,
+          "firstName": "dev",
+          "surName": "test",
+          "shipper": false
+        },
+        "supply": {
+          "uniqueId": "3",
+          "globalParticipantId": 119,
+          "yearAndWeek": 201748,
+          "details": {
+            "carrierParticipantId": 124,
+            "carrierName": "CMA CGM",
+            "contractId": "119|123||",
+            "contractNumber": "123",
+            "contractFrom": null,
+            "contractUntil": null,
+            "tradeLane": "AS-AS",
+            "serviceId": 4,
+            "serviceName": "AAX ANL",
+            "supplyBy": "SERVICE",
+            "comments": "No comments"
+          },
+          "rateType": "NAC",
+          "teuQuantity": 200,
+          "port": null,
+          "audit": {
+            "createdBy": "dev test",
+            "createdDateUtc": "2017-09-01T10:15:30",
+            "lastModifiedBy": "dev test",
+            "lastModifiedDateUtc": "2017-09-01T10:15:30"
+          },
+          "version": null,
+          "allocations": null,
+          "portsOfLoad": null,
+          "bookings": null,
+          "teuBooked": 0,
+          "teuAllocated": 0
+        }
+      },
+      "tokens": {
+        "pickupQueue": "http://localhost:sqs/queue/test_dynamo_queue"
+      }
+    }
+  ],
+  [
+    {
+      "eventId": "34",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "12",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "type": "closeWorkflow",
+      "status": "success"
+    }
+  ],
+  [
+    {
+      "eventId": "35",
+      "runId": "32",
+      "runTag": "cfastRun",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "12",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "endTimestamp": "2017-09-01 10:15:30.00",
+      "type": "closeRun",
+      "status": "success",
+      "eventContent": {
+        "@type": "SupplySaveCommand",
+        "context": {
+          "globalParticipantId": 119,
+          "companyId": 1000,
+          "userId": 10000,
+          "firstName": "dev",
+          "surName": "test",
+          "shipper": false
+        },
+        "supply": {
+          "uniqueId": "3",
+          "globalParticipantId": 119,
+          "yearAndWeek": 201748,
+          "details": {
+            "carrierParticipantId": 124,
+            "carrierName": "CMA CGM",
+            "contractId": "119|123||",
+            "contractNumber": "123",
+            "contractFrom": null,
+            "contractUntil": null,
+            "tradeLane": "AS-AS",
+            "serviceId": 4,
+            "serviceName": "AAX ANL",
+            "supplyBy": "SERVICE",
+            "comments": "No comments"
+          },
+          "rateType": "NAC",
+          "teuQuantity": 200,
+          "port": null,
+          "audit": {
+            "createdBy": "dev test",
+            "createdDateUtc": "2017-09-01T10:15:30",
+            "lastModifiedBy": "dev test",
+            "lastModifiedDateUtc": "2017-09-01T10:15:30"
+          },
+          "version": null,
+          "allocations": null,
+          "portsOfLoad": null,
+          "bookings": null,
+          "teuBooked": 0,
+          "teuAllocated": 0
+        }
+      },
+      "tokens": {
+        "aw-uploads-tracking-success": "unique-upload-tracking-id-87897"
+      }
+    }
+  ],
+  [
+    {
+      "eventId": "37",
+      "runId": "36",
+      "runTag": "cfastRun",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "16",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "type": "startRun",
+      "eventContent": {
+        "@type": "SupplySaveCommand",
+        "context": {
+          "globalParticipantId": 119,
+          "companyId": 1000,
+          "userId": 10000,
+          "firstName": "dev",
+          "surName": "test",
+          "shipper": false
+        },
+        "supply": {
+          "uniqueId": "4",
+          "globalParticipantId": 119,
+          "yearAndWeek": 201749,
+          "details": {
+            "carrierParticipantId": 124,
+            "carrierName": "CMA CGM",
+            "contractId": "119|123||",
+            "contractNumber": "123",
+            "contractFrom": null,
+            "contractUntil": null,
+            "tradeLane": "AS-AS",
+            "serviceId": 4,
+            "serviceName": "AAX ANL",
+            "supplyBy": "SERVICE",
+            "comments": "No comments"
+          },
+          "rateType": "FAK",
+          "teuQuantity": 300,
+          "port": null,
+          "audit": {
+            "createdBy": "dev test",
+            "createdDateUtc": "2017-09-01T10:15:30",
+            "lastModifiedBy": "dev test",
+            "lastModifiedDateUtc": "2017-09-01T10:15:30"
+          },
+          "version": null,
+          "allocations": null,
+          "portsOfLoad": null,
+          "bookings": null,
+          "teuBooked": 0,
+          "teuAllocated": 0
+        }
+      },
+      "tokens": {
+        "pickupQueue": "http://localhost:sqs/queue/test_dynamo_queue"
+      }
+    }
+  ],
+  [
+    {
+      "eventId": "38",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "16",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "type": "closeWorkflow",
+      "status": "success"
+    }
+  ],
+  [
+    {
+      "eventId": "39",
+      "runId": "36",
+      "runTag": "cfastRun",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "16",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "endTimestamp": "2017-09-01 10:15:30.00",
+      "type": "closeRun",
+      "status": "success",
+      "eventContent": {
+        "@type": "SupplySaveCommand",
+        "context": {
+          "globalParticipantId": 119,
+          "companyId": 1000,
+          "userId": 10000,
+          "firstName": "dev",
+          "surName": "test",
+          "shipper": false
+        },
+        "supply": {
+          "uniqueId": "4",
+          "globalParticipantId": 119,
+          "yearAndWeek": 201749,
+          "details": {
+            "carrierParticipantId": 124,
+            "carrierName": "CMA CGM",
+            "contractId": "119|123||",
+            "contractNumber": "123",
+            "contractFrom": null,
+            "contractUntil": null,
+            "tradeLane": "AS-AS",
+            "serviceId": 4,
+            "serviceName": "AAX ANL",
+            "supplyBy": "SERVICE",
+            "comments": "No comments"
+          },
+          "rateType": "FAK",
+          "teuQuantity": 300,
+          "port": null,
+          "audit": {
+            "createdBy": "dev test",
+            "createdDateUtc": "2017-09-01T10:15:30",
+            "lastModifiedBy": "dev test",
+            "lastModifiedDateUtc": "2017-09-01T10:15:30"
+          },
+          "version": null,
+          "allocations": null,
+          "portsOfLoad": null,
+          "bookings": null,
+          "teuBooked": 0,
+          "teuAllocated": 0
+        }
+      },
+      "tokens": {
+        "aw-uploads-tracking-success": "unique-upload-tracking-id-87897"
+      }
+    }
+  ],
+  [
+    {
+      "eventId": "41",
+      "runId": "40",
+      "runTag": "cfastRun",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "18",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "type": "startRun",
+      "eventContent": {
+        "@type": "SupplySaveCommand",
+        "context": {
+          "globalParticipantId": 119,
+          "companyId": 1000,
+          "userId": 10000,
+          "firstName": "dev",
+          "surName": "test",
+          "shipper": false
+        },
+        "supply": {
+          "uniqueId": "5",
+          "globalParticipantId": 119,
+          "yearAndWeek": 201749,
+          "details": {
+            "carrierParticipantId": 124,
+            "carrierName": "CMA CGM",
+            "contractId": "119|123||",
+            "contractNumber": "123",
+            "contractFrom": null,
+            "contractUntil": null,
+            "tradeLane": "AS-AS",
+            "serviceId": 4,
+            "serviceName": "AAX ANL",
+            "supplyBy": "SERVICE",
+            "comments": "No comments"
+          },
+          "rateType": "NAC",
+          "teuQuantity": 400,
+          "port": null,
+          "audit": {
+            "createdBy": "dev test",
+            "createdDateUtc": "2017-09-01T10:15:30",
+            "lastModifiedBy": "dev test",
+            "lastModifiedDateUtc": "2017-09-01T10:15:30"
+          },
+          "version": null,
+          "allocations": null,
+          "portsOfLoad": null,
+          "bookings": null,
+          "teuBooked": 0,
+          "teuAllocated": 0
+        }
+      },
+      "tokens": {
+        "pickupQueue": "http://localhost:sqs/queue/test_dynamo_queue"
+      }
+    }
+  ],
+  [
+    {
+      "eventId": "42",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "18",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "type": "closeWorkflow",
+      "status": "success"
+    }
+  ],
+  [
+    {
+      "eventId": "43",
+      "runId": "40",
+      "runTag": "cfastRun",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "18",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "endTimestamp": "2017-09-01 10:15:30.00",
+      "type": "closeRun",
+      "status": "success",
+      "eventContent": {
+        "@type": "SupplySaveCommand",
+        "context": {
+          "globalParticipantId": 119,
+          "companyId": 1000,
+          "userId": 10000,
+          "firstName": "dev",
+          "surName": "test",
+          "shipper": false
+        },
+        "supply": {
+          "uniqueId": "5",
+          "globalParticipantId": 119,
+          "yearAndWeek": 201749,
+          "details": {
+            "carrierParticipantId": 124,
+            "carrierName": "CMA CGM",
+            "contractId": "119|123||",
+            "contractNumber": "123",
+            "contractFrom": null,
+            "contractUntil": null,
+            "tradeLane": "AS-AS",
+            "serviceId": 4,
+            "serviceName": "AAX ANL",
+            "supplyBy": "SERVICE",
+            "comments": "No comments"
+          },
+          "rateType": "NAC",
+          "teuQuantity": 400,
+          "port": null,
+          "audit": {
+            "createdBy": "dev test",
+            "createdDateUtc": "2017-09-01T10:15:30",
+            "lastModifiedBy": "dev test",
+            "lastModifiedDateUtc": "2017-09-01T10:15:30"
+          },
+          "version": null,
+          "allocations": null,
+          "portsOfLoad": null,
+          "bookings": null,
+          "teuBooked": 0,
+          "teuAllocated": 0
+        }
+      },
+      "tokens": {
+        "aw-uploads-tracking-success": "unique-upload-tracking-id-87897"
+      }
+    }
+  ],
+  [
+    {
+      "eventId": "45",
+      "runId": "44",
+      "runTag": "cfastRun",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "20",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "type": "startRun",
+      "eventContent": {
+        "@type": "SupplySaveCommand",
+        "context": {
+          "globalParticipantId": 119,
+          "companyId": 1000,
+          "userId": 10000,
+          "firstName": "dev",
+          "surName": "test",
+          "shipper": false
+        },
+        "supply": {
+          "uniqueId": "6",
+          "globalParticipantId": 119,
+          "yearAndWeek": 201748,
+          "details": {
+            "carrierParticipantId": 120,
+            "carrierName": "MAERSK LINE",
+            "contractId": "119|43254546||",
+            "contractNumber": "43254546",
+            "contractFrom": null,
+            "contractUntil": null,
+            "tradeLane": "NA-SA",
+            "serviceId": 242,
+            "serviceName": "Amazonia Caribbean Express - Southbound",
+            "supplyBy": "PORT",
+            "comments": "Maersk supply"
+          },
+          "rateType": "FAK",
+          "teuQuantity": 7,
+          "port": {
+            "locationId": 272171,
+            "unlocCode": "JMKIN",
+            "countryId": 1954,
+            "locationName": "Kingston",
+            "countryName": "JAMAICA"
+          },
+          "audit": {
+            "createdBy": "dev test",
+            "createdDateUtc": "2017-09-01T10:15:30",
+            "lastModifiedBy": "dev test",
+            "lastModifiedDateUtc": "2017-09-01T10:15:30"
+          },
+          "version": null,
+          "allocations": null,
+          "portsOfLoad": null,
+          "bookings": null,
+          "teuBooked": 0,
+          "teuAllocated": 0
+        }
+      },
+      "tokens": {
+        "pickupQueue": "http://localhost:sqs/queue/test_dynamo_queue"
+      }
+    }
+  ],
+  [
+    {
+      "eventId": "46",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "20",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "type": "closeWorkflow",
+      "status": "success"
+    }
+  ],
+  [
+    {
+      "eventId": "47",
+      "runId": "44",
+      "runTag": "cfastRun",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "20",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "endTimestamp": "2017-09-01 10:15:30.00",
+      "type": "closeRun",
+      "status": "success",
+      "eventContent": {
+        "@type": "SupplySaveCommand",
+        "context": {
+          "globalParticipantId": 119,
+          "companyId": 1000,
+          "userId": 10000,
+          "firstName": "dev",
+          "surName": "test",
+          "shipper": false
+        },
+        "supply": {
+          "uniqueId": "6",
+          "globalParticipantId": 119,
+          "yearAndWeek": 201748,
+          "details": {
+            "carrierParticipantId": 120,
+            "carrierName": "MAERSK LINE",
+            "contractId": "119|43254546||",
+            "contractNumber": "43254546",
+            "contractFrom": null,
+            "contractUntil": null,
+            "tradeLane": "NA-SA",
+            "serviceId": 242,
+            "serviceName": "Amazonia Caribbean Express - Southbound",
+            "supplyBy": "PORT",
+            "comments": "Maersk supply"
+          },
+          "rateType": "FAK",
+          "teuQuantity": 7,
+          "port": {
+            "locationId": 272171,
+            "unlocCode": "JMKIN",
+            "countryId": 1954,
+            "locationName": "Kingston",
+            "countryName": "JAMAICA"
+          },
+          "audit": {
+            "createdBy": "dev test",
+            "createdDateUtc": "2017-09-01T10:15:30",
+            "lastModifiedBy": "dev test",
+            "lastModifiedDateUtc": "2017-09-01T10:15:30"
+          },
+          "version": null,
+          "allocations": null,
+          "portsOfLoad": null,
+          "bookings": null,
+          "teuBooked": 0,
+          "teuAllocated": 0
+        }
+      },
+      "tokens": {
+        "aw-uploads-tracking-success": "unique-upload-tracking-id-87897"
+      }
+    }
+  ],
+  [
+    {
+      "eventId": "49",
+      "runId": "48",
+      "runTag": "cfastRun",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "22",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "type": "startRun",
+      "eventContent": {
+        "@type": "SupplySaveCommand",
+        "context": {
+          "globalParticipantId": 119,
+          "companyId": 1000,
+          "userId": 10000,
+          "firstName": "dev",
+          "surName": "test",
+          "shipper": false
+        },
+        "supply": {
+          "uniqueId": "7",
+          "globalParticipantId": 119,
+          "yearAndWeek": 201748,
+          "details": {
+            "carrierParticipantId": 120,
+            "carrierName": "MAERSK LINE",
+            "contractId": "119|43254546||",
+            "contractNumber": "43254546",
+            "contractFrom": null,
+            "contractUntil": null,
+            "tradeLane": "NA-SA",
+            "serviceId": 242,
+            "serviceName": "Amazonia Caribbean Express - Southbound",
+            "supplyBy": "PORT",
+            "comments": "Maersk supply"
+          },
+          "rateType": "NAC",
+          "teuQuantity": 9,
+          "port": {
+            "locationId": 272171,
+            "unlocCode": "JMKIN",
+            "countryId": 1954,
+            "locationName": "Kingston",
+            "countryName": "JAMAICA"
+          },
+          "audit": {
+            "createdBy": "dev test",
+            "createdDateUtc": "2017-09-01T10:15:30",
+            "lastModifiedBy": "dev test",
+            "lastModifiedDateUtc": "2017-09-01T10:15:30"
+          },
+          "version": null,
+          "allocations": null,
+          "portsOfLoad": null,
+          "bookings": null,
+          "teuBooked": 0,
+          "teuAllocated": 0
+        }
+      },
+      "tokens": {
+        "pickupQueue": "http://localhost:sqs/queue/test_dynamo_queue"
+      }
+    }
+  ],
+  [
+    {
+      "eventId": "50",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "22",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "type": "closeWorkflow",
+      "status": "success"
+    }
+  ],
+  [
+    {
+      "eventId": "51",
+      "runId": "48",
+      "runTag": "cfastRun",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "22",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "endTimestamp": "2017-09-01 10:15:30.00",
+      "type": "closeRun",
+      "status": "success",
+      "eventContent": {
+        "@type": "SupplySaveCommand",
+        "context": {
+          "globalParticipantId": 119,
+          "companyId": 1000,
+          "userId": 10000,
+          "firstName": "dev",
+          "surName": "test",
+          "shipper": false
+        },
+        "supply": {
+          "uniqueId": "7",
+          "globalParticipantId": 119,
+          "yearAndWeek": 201748,
+          "details": {
+            "carrierParticipantId": 120,
+            "carrierName": "MAERSK LINE",
+            "contractId": "119|43254546||",
+            "contractNumber": "43254546",
+            "contractFrom": null,
+            "contractUntil": null,
+            "tradeLane": "NA-SA",
+            "serviceId": 242,
+            "serviceName": "Amazonia Caribbean Express - Southbound",
+            "supplyBy": "PORT",
+            "comments": "Maersk supply"
+          },
+          "rateType": "NAC",
+          "teuQuantity": 9,
+          "port": {
+            "locationId": 272171,
+            "unlocCode": "JMKIN",
+            "countryId": 1954,
+            "locationName": "Kingston",
+            "countryName": "JAMAICA"
+          },
+          "audit": {
+            "createdBy": "dev test",
+            "createdDateUtc": "2017-09-01T10:15:30",
+            "lastModifiedBy": "dev test",
+            "lastModifiedDateUtc": "2017-09-01T10:15:30"
+          },
+          "version": null,
+          "allocations": null,
+          "portsOfLoad": null,
+          "bookings": null,
+          "teuBooked": 0,
+          "teuAllocated": 0
+        }
+      },
+      "tokens": {
+        "aw-uploads-tracking-success": "unique-upload-tracking-id-87897"
+      }
+    }
+  ],
+  [
+    {
+      "eventId": "53",
+      "runId": "52",
+      "runTag": "cfastRun",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "24",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "type": "startRun",
+      "eventContent": {
+        "@type": "SupplySaveCommand",
+        "context": {
+          "globalParticipantId": 119,
+          "companyId": 1000,
+          "userId": 10000,
+          "firstName": "dev",
+          "surName": "test",
+          "shipper": false
+        },
+        "supply": {
+          "uniqueId": "8",
+          "globalParticipantId": 119,
+          "yearAndWeek": 201749,
+          "details": {
+            "carrierParticipantId": 120,
+            "carrierName": "MAERSK LINE",
+            "contractId": "119|43254546||",
+            "contractNumber": "43254546",
+            "contractFrom": null,
+            "contractUntil": null,
+            "tradeLane": "NA-SA",
+            "serviceId": 242,
+            "serviceName": "Amazonia Caribbean Express - Southbound",
+            "supplyBy": "PORT",
+            "comments": "Maersk supply"
+          },
+          "rateType": "FAK",
+          "teuQuantity": 78,
+          "port": {
+            "locationId": 272171,
+            "unlocCode": "JMKIN",
+            "countryId": 1954,
+            "locationName": "Kingston",
+            "countryName": "JAMAICA"
+          },
+          "audit": {
+            "createdBy": "dev test",
+            "createdDateUtc": "2017-09-01T10:15:30",
+            "lastModifiedBy": "dev test",
+            "lastModifiedDateUtc": "2017-09-01T10:15:30"
+          },
+          "version": null,
+          "allocations": null,
+          "portsOfLoad": null,
+          "bookings": null,
+          "teuBooked": 0,
+          "teuAllocated": 0
+        }
+      },
+      "tokens": {
+        "pickupQueue": "http://localhost:sqs/queue/test_dynamo_queue"
+      }
+    }
+  ],
+  [
+    {
+      "eventId": "54",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "24",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "type": "closeWorkflow",
+      "status": "success"
+    }
+  ],
+  [
+    {
+      "eventId": "55",
+      "runId": "52",
+      "runTag": "cfastRun",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "24",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "endTimestamp": "2017-09-01 10:15:30.00",
+      "type": "closeRun",
+      "status": "success",
+      "eventContent": {
+        "@type": "SupplySaveCommand",
+        "context": {
+          "globalParticipantId": 119,
+          "companyId": 1000,
+          "userId": 10000,
+          "firstName": "dev",
+          "surName": "test",
+          "shipper": false
+        },
+        "supply": {
+          "uniqueId": "8",
+          "globalParticipantId": 119,
+          "yearAndWeek": 201749,
+          "details": {
+            "carrierParticipantId": 120,
+            "carrierName": "MAERSK LINE",
+            "contractId": "119|43254546||",
+            "contractNumber": "43254546",
+            "contractFrom": null,
+            "contractUntil": null,
+            "tradeLane": "NA-SA",
+            "serviceId": 242,
+            "serviceName": "Amazonia Caribbean Express - Southbound",
+            "supplyBy": "PORT",
+            "comments": "Maersk supply"
+          },
+          "rateType": "FAK",
+          "teuQuantity": 78,
+          "port": {
+            "locationId": 272171,
+            "unlocCode": "JMKIN",
+            "countryId": 1954,
+            "locationName": "Kingston",
+            "countryName": "JAMAICA"
+          },
+          "audit": {
+            "createdBy": "dev test",
+            "createdDateUtc": "2017-09-01T10:15:30",
+            "lastModifiedBy": "dev test",
+            "lastModifiedDateUtc": "2017-09-01T10:15:30"
+          },
+          "version": null,
+          "allocations": null,
+          "portsOfLoad": null,
+          "bookings": null,
+          "teuBooked": 0,
+          "teuAllocated": 0
+        }
+      },
+      "tokens": {
+        "aw-uploads-tracking-success": "unique-upload-tracking-id-87897"
+      }
+    }
+  ],
+  [
+    {
+      "eventId": "57",
+      "runId": "56",
+      "runTag": "cfastRun",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "26",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "type": "startRun",
+      "eventContent": {
+        "@type": "SupplySaveCommand",
+        "context": {
+          "globalParticipantId": 119,
+          "companyId": 1000,
+          "userId": 10000,
+          "firstName": "dev",
+          "surName": "test",
+          "shipper": false
+        },
+        "supply": {
+          "uniqueId": "9",
+          "globalParticipantId": 119,
+          "yearAndWeek": 201749,
+          "details": {
+            "carrierParticipantId": 120,
+            "carrierName": "MAERSK LINE",
+            "contractId": "119|43254546||",
+            "contractNumber": "43254546",
+            "contractFrom": null,
+            "contractUntil": null,
+            "tradeLane": "NA-SA",
+            "serviceId": 242,
+            "serviceName": "Amazonia Caribbean Express - Southbound",
+            "supplyBy": "PORT",
+            "comments": "Maersk supply"
+          },
+          "rateType": "NAC",
+          "teuQuantity": 323,
+          "port": {
+            "locationId": 272171,
+            "unlocCode": "JMKIN",
+            "countryId": 1954,
+            "locationName": "Kingston",
+            "countryName": "JAMAICA"
+          },
+          "audit": {
+            "createdBy": "dev test",
+            "createdDateUtc": "2017-09-01T10:15:30",
+            "lastModifiedBy": "dev test",
+            "lastModifiedDateUtc": "2017-09-01T10:15:30"
+          },
+          "version": null,
+          "allocations": null,
+          "portsOfLoad": null,
+          "bookings": null,
+          "teuBooked": 0,
+          "teuAllocated": 0
+        }
+      },
+      "tokens": {
+        "pickupQueue": "http://localhost:sqs/queue/test_dynamo_queue"
+      }
+    }
+  ],
+  [
+    {
+      "eventId": "58",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "26",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "type": "closeWorkflow",
+      "status": "success"
+    }
+  ],
+  [
+    {
+      "eventId": "59",
+      "runId": "56",
+      "runTag": "cfastRun",
+      "category": "system",
+      "component": "cfast",
+      "timestamp": "2017-09-01 10:15:30.00",
+      "workflowId": "26",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2017-09-01 10:15:30.00",
+      "endTimestamp": "2017-09-01 10:15:30.00",
+      "type": "closeRun",
+      "status": "success",
+      "eventContent": {
+        "@type": "SupplySaveCommand",
+        "context": {
+          "globalParticipantId": 119,
+          "companyId": 1000,
+          "userId": 10000,
+          "firstName": "dev",
+          "surName": "test",
+          "shipper": false
+        },
+        "supply": {
+          "uniqueId": "9",
+          "globalParticipantId": 119,
+          "yearAndWeek": 201749,
+          "details": {
+            "carrierParticipantId": 120,
+            "carrierName": "MAERSK LINE",
+            "contractId": "119|43254546||",
+            "contractNumber": "43254546",
+            "contractFrom": null,
+            "contractUntil": null,
+            "tradeLane": "NA-SA",
+            "serviceId": 242,
+            "serviceName": "Amazonia Caribbean Express - Southbound",
+            "supplyBy": "PORT",
+            "comments": "Maersk supply"
+          },
+          "rateType": "NAC",
+          "teuQuantity": 323,
+          "port": {
+            "locationId": 272171,
+            "unlocCode": "JMKIN",
+            "countryId": 1954,
+            "locationName": "Kingston",
+            "countryName": "JAMAICA"
+          },
+          "audit": {
+            "createdBy": "dev test",
+            "createdDateUtc": "2017-09-01T10:15:30",
+            "lastModifiedBy": "dev test",
+            "lastModifiedDateUtc": "2017-09-01T10:15:30"
+          },
+          "version": null,
+          "allocations": null,
+          "portsOfLoad": null,
+          "bookings": null,
+          "teuBooked": 0,
+          "teuAllocated": 0
+        }
+      },
+      "tokens": {
+        "aw-uploads-tracking-success": "unique-upload-tracking-id-87897"
+      }
+    }
+  ]
+]

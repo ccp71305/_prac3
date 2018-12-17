@@ -83,6 +83,7 @@ public class SupplyBestMatchFunctionalTest extends TestDataContext {
 
     private Supply createSupply(RateType rateType, Integer serviceId, Integer carrierId, String contractId) {
         Supply supply = new Supply();
+        supply.setUniqueId(new RandomIdFactory().get());
         supply.setDetails(new SupplyDetails());
 
         supply.setYearAndWeek(YEARANDWEEK);

@@ -25,17 +25,20 @@ public interface AppianWayConstants {
         String PICK_UP_QUEUE = "pickupQueue";
         String DROP_OFF_QUEUE = "dropOffQueue";
         String S3_DELIVERY_FILE_NAME_TOKEN = "s3DeliveryFileName";
-        String ERROR_MESSAGE = "errorMessage";
-        String UPLOAD_BATCH_SIZE = "cfast-batch-size";
+
+        String ERROR_MESSAGE = "aw-uploads-error-message";
+        String UPLOAD_BATCH_SIZE = "aw-uploads-batch-size";
+        String UPLOAD_TRACKING_SUCCESS = "aw-uploads-tracking-success";
+        String UPLOAD_TRACKING_FAILURE = "aw-uploads-tracking-failure";
     }
 
     interface Projection {
         String PICKUP_FILENAME = "pickupFileName";
         String REPORT_PATH = "reportFileName";
         String REPORT_BUCKET = "reportBucket";
-        String COMMAND = "cfast-batch-command";
+
+        // derived from s3 metadata, which is lowercase
         String UPLOAD_TRACKING_ID = "aw-uploads-tracking-id";
-        String UPLOAD_TRACKING_UNIT = "aw-uploads-tracking-unit";
         String INTTRA_COMPANY_ID = "aw-uploads-company-id";
         String USER_ID_ATTRIBUTE = "aw-uploads-user-id";
         String LOGIN_NAME_ATTRIBUTE = "aw-uploads-loginname";

@@ -94,9 +94,10 @@ public class SupplyResource {
     @POST
     @Timed
     @RolesAllowed({"SUPPLY_EDIT"})
-    public List<Supply> saveSupplies(@Valid MultiSupply multiSupply) throws NetworkParticipantNotFoundException {
+    public List<Supply> saveSupplies(@Context SecurityContext securityContext, @Valid MultiSupply multiSupply) throws NetworkParticipantNotFoundException {
+        TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());
         try {
-            return supplyService.save(multiSupply);
+            return supplyService.save(tenantContext, multiSupply);
         } catch (NetworkParticipantNotFoundException e) {
             throw new WebApplicationException(e, Response.Status.BAD_REQUEST);
         } catch (ValidationException e) {
@@ -141,7 +142,7 @@ public class SupplyResource {
         final User user = (User) securityContext.getUserPrincipal();
         TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());
         try {
-            ImportResult importResult = supplyImportService.importSupplies(workbook, user, tenantContext);
+            ImportResult importResult = supplyImportService.importSupplies(workbook, tenantContext);
             if (importResult.getValidationErrors().isEmpty()) {
                 return Response.status(Response.Status.OK).entity(importResult).build();
             }

@@ -9,8 +9,8 @@ import com.inttra.atlantida.network.NetworkServiceConfig;
 import com.inttra.atlantida.network.auth.AuthClient;
 import com.inttra.atlantida.network.txtracking.id.RetryingTxTrackingByIdClient;
 import com.inttra.atlantida.network.txtracking.id.TxTrackingByIdServiceClient;
-import com.inttra.atlantida.network.txtracking.text.RetryingTxTrackingByTextClient;
-import com.inttra.atlantida.network.txtracking.text.TxTrackingByTextServiceClient;
+import com.inttra.atlantida.network.txtracking.keyvalue.RetryingTxTrackingByKeyValueClient;
+import com.inttra.atlantida.network.txtracking.keyvalue.TxTrackingByKeyValueServiceClient;
 
 import javax.ws.rs.client.Client;
 
@@ -26,8 +26,8 @@ public class TxTrackingModule extends AbstractModule {
         bind(TxTrackingByIdClient.class).annotatedWith(Bindings.Retryer.class).to(RetryingTxTrackingByIdClient.class);
         bind(TxTrackingByIdClient.class).to(Key.get(TxTrackingByIdClient.class, Bindings.Retryer.class));
 
-        bind(TxTrackingByTextClient.class).annotatedWith(Bindings.Retryer.class).to(RetryingTxTrackingByTextClient.class);
-        bind(TxTrackingByTextClient.class).to(Key.get(TxTrackingByTextClient.class, Bindings.Retryer.class));
+        bind(TxTrackingByKeyValueClient.class).annotatedWith(Bindings.Retryer.class).to(RetryingTxTrackingByKeyValueClient.class);
+        bind(TxTrackingByKeyValueClient.class).to(Key.get(TxTrackingByKeyValueClient.class, Bindings.Retryer.class));
     }
 
     @Provides
@@ -40,7 +40,7 @@ public class TxTrackingModule extends AbstractModule {
     @Provides
     @Singleton
     @Bindings.Raw
-    TxTrackingByTextClient createRawTxTrackingByTextClient(Client jerseyClient, AuthClient authClient) {
-        return new TxTrackingByTextServiceClient(jerseyClient, authClient, networkServiceConfig);
+    TxTrackingByKeyValueClient createRawTxTrackingByTextClient(Client jerseyClient, AuthClient authClient) {
+        return new TxTrackingByKeyValueServiceClient(jerseyClient, authClient, networkServiceConfig);
     }
 }

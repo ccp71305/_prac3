@@ -129,10 +129,18 @@ public abstract class Result<T> {
         }
     }
 
-    public void ifSuccess(Consumer<? super T> consumer) {
+    public Result<T> ifSuccess(Consumer<? super T> consumer) {
         if (isPresent()) {
             consumer.accept(value);
         }
+        return this;
+    }
+
+    public Result<T> ifFailure(Consumer<String> consumer) {
+        if (isFailure()) {
+            consumer.accept(getErrorString());
+        }
+        return this;
     }
 
     public static class SuccessfulResult<T> extends Result<T> {

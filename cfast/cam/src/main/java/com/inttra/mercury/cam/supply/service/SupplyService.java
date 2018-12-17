@@ -34,36 +34,31 @@ import java.util.Optional;
 public class SupplyService implements OnSupplyMatched, OnSupplyMatchConfirmed, OnSupplyMatchReleased, SupplyFinder {
     private final SupplyDao supplyDao;
     private final NetworkParticipantServiceClient networkParticipantServiceClient;
-    private final SupplyExternalDataCollector supplyExternalDataCollector;
-    private final SupplyExternalDataValidator supplyExternalDataValidator;
-    private final SupplyFactory supplyFactory;
     private final ContractTrackerService contractTrackerService;
     private final ContractService contractService;
     private final Enricher<Supply> supplyOutboundEnricher;
     private final AuditService auditService;
     private final AuditFactory auditFactory;
+    private final SupplySaveService supplySaveService;
     private final WithEventualConsistencyRetry<Optional<Supply>> versionCheckFailedRetry = new WithEventualConsistencyRetry<>();
 
     @Inject
     public SupplyService(SupplyDao supplyDao,
                          NetworkParticipantServiceClient networkParticipantServiceClient,
-                         SupplyExternalDataCollector supplyExternalDataCollector,
-                         SupplyExternalDataValidator supplyExternalDataValidator,
-                         SupplyFactory supplyFactory,
                          SupplyOutboundEnricher supplyOutboundEnricher,
                          ContractTrackerService contractTrackerService,
-                         ContractService contractService, AuditService auditService, AuditFactory auditFactory) {
+                         ContractService contractService,
+                         AuditService auditService, AuditFactory auditFactory,
+                         SupplySaveService supplySaveService) {
 
         this.supplyDao = supplyDao;
         this.networkParticipantServiceClient = networkParticipantServiceClient;
-        this.supplyExternalDataCollector = supplyExternalDataCollector;
-        this.supplyExternalDataValidator = supplyExternalDataValidator;
-        this.supplyFactory = supplyFactory;
         this.supplyOutboundEnricher = supplyOutboundEnricher;
         this.contractTrackerService = contractTrackerService;
         this.contractService = contractService;
         this.auditService = auditService;
         this.auditFactory = auditFactory;
+        this.supplySaveService = supplySaveService;
     }
 
     @Override
@@ -104,17 +99,8 @@ public class SupplyService implements OnSupplyMatched, OnSupplyMatchConfirmed, O
         return find(inttraCompanyId, week, week);
     }
 
-    public List<Supply> save(MultiSupply multiSupply) throws ValidationException, NetworkParticipantNotFoundException {
-        final MultiSupplyExternalData collectedData = supplyExternalDataCollector.collectData(multiSupply);
-        supplyExternalDataValidator.validate(multiSupply, collectedData);
-
-        final List<Supply> supplies = supplyFactory.createSupplies(multiSupply, collectedData);
-        supplies.forEach(auditService::fillAuditInfo);
-        final List<Supply> savedSupplies = supplyDao.saveAll(supplies);
-
-        // Execute after save to wait for supplyId generated
-        contractTrackerService.saveAllSupplyTrackers(savedSupplies);
-        return savedSupplies;
+    public List<Supply> save(TenantContext tenantContext, MultiSupply multiSupply) throws ValidationException, NetworkParticipantNotFoundException {
+        return supplySaveService.save(tenantContext, multiSupply);
     }
 
     // TODO: make more specific for allocations use only

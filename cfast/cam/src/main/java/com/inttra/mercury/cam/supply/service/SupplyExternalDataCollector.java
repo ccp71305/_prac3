@@ -2,7 +2,7 @@ package com.inttra.mercury.cam.supply.service;
 
 import com.google.common.collect.ImmutableList;
 import com.inttra.mercury.cam.contract.model.Contract;
-import com.inttra.mercury.cam.contract.service.ContractService;
+import com.inttra.mercury.cam.contract.service.ContractByIdFinder;
 import com.inttra.mercury.cam.core.InttraSecurityContext;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.model.CarrierService;
@@ -12,6 +12,7 @@ import com.inttra.mercury.cam.core.model.Seaport;
 import com.inttra.mercury.cam.core.service.external.CarrierServiceServiceClient;
 import com.inttra.mercury.cam.core.service.external.GeographyClient;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
+import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.supply.model.MultiSupply;
 import com.inttra.mercury.cam.supply.model.MultiSupplyExternalData;
 import com.inttra.mercury.cam.supply.model.RatedWeeklyQuantity;
@@ -28,26 +29,25 @@ import java.util.Optional;
 public class SupplyExternalDataCollector {
     private final NetworkParticipantServiceClient networkParticipantServiceClient;
     private final CarrierServiceServiceClient serviceServiceClient;
-    private final ContractService contractService;
+    private final ContractByIdFinder contractByIdFinder;
     private final GeographyClient geographyClient;
-    private final InttraSecurityContext userContext;
 
     @Inject
-    public SupplyExternalDataCollector(NetworkParticipantServiceClient networkParticipantServiceClient, CarrierServiceServiceClient serviceServiceClient, ContractService contractService, GeographyClient geographyClient, InttraSecurityContext userContext) {
+    public SupplyExternalDataCollector(NetworkParticipantServiceClient networkParticipantServiceClient,
+                                       CarrierServiceServiceClient serviceServiceClient,
+                                       ContractByIdFinder contractByIdFinder,
+                                       GeographyClient geographyClient) {
         this.networkParticipantServiceClient = networkParticipantServiceClient;
         this.serviceServiceClient = serviceServiceClient;
-        this.contractService = contractService;
+        this.contractByIdFinder = contractByIdFinder;
         this.geographyClient = geographyClient;
-        this.userContext = userContext;
     }
 
-    public MultiSupplyExternalData collectData(MultiSupply multiSupply) throws NetworkParticipantNotFoundException {
+    public MultiSupplyExternalData collectData(TenantContext tenantContext, MultiSupply multiSupply) throws NetworkParticipantNotFoundException {
         SupplyDetails details = multiSupply.getDetails();
         MultiSupplyExternalData data = new MultiSupplyExternalData();
 
-        Integer companyId = userContext.getCompanyId();
-
-        final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(companyId);
+        final Integer globalParticipantId = tenantContext.getGlobalParticipantId();
         data.setGlobalParticipantId(globalParticipantId);
 
         collectCarrier(details, data);
@@ -67,10 +67,12 @@ public class SupplyExternalDataCollector {
     }
 
     private void populateSeaport(Integer portLocationId, List<Seaport> seaports) {
-        Optional<Geography> geographyOptional = geographyClient.getGeographyById(portLocationId);
-        geographyOptional.ifPresent(geography -> {
-            seaports.add(new Seaport(geography));
-        });
+        if (portLocationId != null) {
+            Optional<Geography> geographyOptional = geographyClient.getGeographyById(portLocationId);
+            geographyOptional.ifPresent(geography -> {
+                seaports.add(new Seaport(geography));
+            });
+        }
     }
 
     private void collectCarrierService(SupplyDetails details, MultiSupplyExternalData data) {
@@ -79,7 +81,7 @@ public class SupplyExternalDataCollector {
     }
 
     private void collectContract(SupplyDetails details, MultiSupplyExternalData data) {
-        List<Contract> contractsByIds = contractService.getContractsByIds(ImmutableList.of(details.getContractId()));
+        List<Contract> contractsByIds = contractByIdFinder.getContractsByIds(ImmutableList.of(details.getContractId()));
         Optional<Contract> contractOptional = contractsByIds.stream().findFirst();
         contractOptional.ifPresent(data::setContract);
     }

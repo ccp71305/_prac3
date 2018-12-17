@@ -1,10 +1,11 @@
 package com.inttra.mercury.aw.uploads.infrastructure.reactor;
 
 import com.google.inject.Inject;
+import com.inttra.mercury.aw.uploads.infrastructure.utils.Result;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
-public final class Reactor<T> implements Runnable {
+public class Reactor<T> implements Runnable {
     private final ReactorQueue<T> queue;
     private final CommandHandler<T> commandHandler;
 
@@ -22,13 +23,19 @@ public final class Reactor<T> implements Runnable {
         log.info("Started reactor for queue {}", queue);
         while (mustGoOn()) {
             try {
-                T item = queue.peek();
-                commandHandler.handle(item);
-                queue.ack(item);
-            } catch (InterruptedException e) {
-                log.error("Reactor thread interrupted.", e);
-                Thread.currentThread().interrupt();
-                done = true;
+                log.debug("Reactor is waiting for a command.");
+                Result<T> itemOrError = queue.take();
+                log.debug("Reactor got a command", itemOrError);
+                itemOrError
+                        .ifSuccess(item -> {
+                            commandHandler.handle(item);
+                            queue.ack(item);
+                        })
+                        .ifFailure(error -> {
+                            log.error("Reactor thread interrupted: " + error);
+                            Thread.currentThread().interrupt();
+                            done = true;
+                        });
             } catch (Exception e) {
                 log.error("Error processing message", e);
             }
@@ -38,10 +45,9 @@ public final class Reactor<T> implements Runnable {
     }
 
     public void put(T item) {
-        try {
-            queue.put(item);
-        } catch (InterruptedException e) {
-            log.error("Could not schedule UpdateStatusCommand", e);
+        Result<Void> result = queue.put(item);
+        if (result.isFailure()) {
+            log.error(result.getErrorString());
         }
     }
 

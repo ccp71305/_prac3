@@ -33,18 +33,20 @@ public class CfastBatchFileDispatcher implements QueueMessagesHandler {
     private final TenantContextFactory tenantContextFactory;
     private final TxTracker txTracker;
     private final ForecastMappingProcessor forecastProcessor;
+    private final SupplyMappingProcessor supplyProcessor;
 
     @Inject
     public CfastBatchFileDispatcher(ObjectMapper objectMapper,
                                     FileStorageReader fileStorageReader,
                                     TenantContextFactory tenantContextFactory,
                                     TxTracker txTracker,
-                                    ForecastMappingProcessor forecastProcessor) {
+                                    ForecastMappingProcessor forecastProcessor, SupplyMappingProcessor supplyProcessor) {
         this.objectMapper = objectMapper;
         this.fileStorageReader = fileStorageReader;
         this.tenantContextFactory = tenantContextFactory;
         this.txTracker = txTracker;
         this.forecastProcessor = forecastProcessor;
+        this.supplyProcessor = supplyProcessor;
     }
 
     @Override
@@ -83,7 +85,7 @@ public class CfastBatchFileDispatcher implements QueueMessagesHandler {
                     batchWorkResult = forecastProcessor.forecastsBatchWork(metaData, tenantContext, workbook);
                     break;
                 case CFAST_SUPPLY:
-                    //TODO: import supplies
+                    batchWorkResult = supplyProcessor.supplyBatchWork(metaData, tenantContext, workbook);
                     break;
                 default:
                     throw new RuntimeException("File type " + fileType + " is not supported.");

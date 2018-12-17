@@ -9,6 +9,7 @@ import com.inttra.mercury.aw.uploads.application.upload.UploadService;
 import com.inttra.mercury.aw.uploads.infrastructure.authorization.AuthorizationService;
 import com.inttra.mercury.aw.uploads.infrastructure.tenancy.TenantContext;
 import com.inttra.mercury.aw.uploads.infrastructure.tenancy.TenantContextFactory;
+import com.inttra.mercury.aw.uploads.infrastructure.utils.JsonValidator;
 import com.inttra.mercury.aw.uploads.infrastructure.utils.Result;
 import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
@@ -37,15 +38,18 @@ public final class UploadResource {
     private final UploadService uploadService;
     private final AuthorizationService authorizationService;
     private final TenantContextFactory tenantContextFactory;
+    private final JsonValidator jsonValidator;
 
     @Inject
     public UploadResource(
             UploadService uploadService,
             AuthorizationService authorizationService,
-            TenantContextFactory tenantContextFactory) {
+            TenantContextFactory tenantContextFactory,
+            JsonValidator jsonValidator) {
         this.uploadService = uploadService;
         this.authorizationService = authorizationService;
         this.tenantContextFactory = tenantContextFactory;
+        this.jsonValidator = jsonValidator;
     }
 
     @POST
@@ -58,17 +62,26 @@ public final class UploadResource {
             @NotBlank @PathParam("type") String type,
             @NotBlank @QueryParam("fileName") String fileName,
             @NotBlank String content) {
-        if (!authorizationService.isAuthorized(securityContext, application, type)) {
-            throw new WebApplicationException(Response.Status.FORBIDDEN);
-        }
+        try {
+            if (!authorizationService.isAuthorized(securityContext, application, type)) {
+                throw new WebApplicationException(Response.Status.FORBIDDEN);
+            }
 
-        Result<TenantContext> tenantContextOrError = tenantContextFactory.from(securityContext.getUserPrincipal());
-        if (tenantContextOrError.isFailure()) {
-            throw new WebApplicationException(tenantContextOrError.getErrorString(), Response.Status.BAD_REQUEST);
-        }
+            if (!jsonValidator.isValidJson(content)) {
+                throw new WebApplicationException("Body is no valid json.", Response.Status.BAD_REQUEST);
+            }
 
-        return uploadService.uploadJson(
-                new UploadJsonCommand(application, type, fileName, content, tenantContextOrError.get()));
+            Result<TenantContext> tenantContextOrError = tenantContextFactory.from(securityContext.getUserPrincipal());
+            if (tenantContextOrError.isFailure()) {
+                throw new WebApplicationException(tenantContextOrError.getErrorString(), Response.Status.BAD_REQUEST);
+            }
+
+            return uploadService.uploadJson(
+                    new UploadJsonCommand(application, type, fileName, content, tenantContextOrError.get()));
+        } catch (Exception ex) {
+            log.error("uploadJson", ex);
+            throw ex;
+        }
     }
 
     @POST
@@ -81,17 +94,21 @@ public final class UploadResource {
             @NotBlank @PathParam("type") String type,
             @NotBlank @QueryParam("fileName") String fileName,
             @NotNull @FormDataParam("file") InputStream content) {
-        if (!authorizationService.isAuthorized(securityContext, application, type)) {
-            throw new WebApplicationException(Response.Status.FORBIDDEN);
+        try {
+            if (!authorizationService.isAuthorized(securityContext, application, type)) {
+                throw new WebApplicationException(Response.Status.FORBIDDEN);
+            }
+
+            Result<TenantContext> tenantContextOrError = tenantContextFactory.from(securityContext.getUserPrincipal());
+            if (tenantContextOrError.isFailure()) {
+                throw new WebApplicationException(tenantContextOrError.getErrorString(), Response.Status.BAD_REQUEST);
+            }
+
+            return uploadService.uploadFile(
+                    new UploadFileCommand(application, type, fileName, content, tenantContextOrError.get()));
+        } catch (Exception ex) {
+            log.error("uploadFile", ex);
+            throw ex;
         }
-
-        Result<TenantContext> tenantContextOrError = tenantContextFactory.from(securityContext.getUserPrincipal());
-        if (tenantContextOrError.isFailure()) {
-            throw new WebApplicationException(tenantContextOrError.getErrorString(), Response.Status.BAD_REQUEST);
-        }
-
-        return uploadService.uploadFile(
-                new UploadFileCommand(application, type, fileName, content, tenantContextOrError.get()));
-
     }
 }

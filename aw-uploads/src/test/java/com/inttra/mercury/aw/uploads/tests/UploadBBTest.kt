@@ -41,9 +41,9 @@ class UploadBBTest {
                         entry("aw-uploads-firstname", "dev"),
                         entry("aw-uploads-loginname", "devtest@inttra.com"),
                         entry("aw-uploads-surname", "test"),
-                        entry("aw-uploads-upload-tracking-id", "0"),
+                        entry("aw-uploads-tracking-id", "0"),
                         entry("aw-uploads-user-id", "100000"),
-                        entry("aw-uploads-pickupFileName", fileName)
+                        entry("pickupFileName", fileName)
                 )
     }
 

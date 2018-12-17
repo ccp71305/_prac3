@@ -1,0 +1,246 @@
+[
+  {
+    "uniqueId": "2",
+    "globalParticipantId": 119,
+    "yearAndWeek": 201748,
+    "details": {
+      "carrierParticipantId": 124,
+      "carrierName": "CMA CGM",
+      "contractId": "119|123||",
+      "contractNumber": "123",
+      "tradeLane": "AS-AS",
+      "serviceId": 4,
+      "serviceName": "AAX ANL",
+      "supplyBy": "SERVICE",
+      "comments": "No comments"
+    },
+    "rateType": "FAK",
+    "teuQuantity": 100,
+    "audit": {
+      "createdBy": "dev test",
+      "createdDateUtc": "2017-09-01T10:15:30",
+      "lastModifiedBy": "dev test",
+      "lastModifiedDateUtc": "2017-09-01T10:15:30"
+    },
+    "version": 1,
+    "teuAllocated": 0,
+    "teuBooked": 0
+  },
+  {
+    "uniqueId": "3",
+    "globalParticipantId": 119,
+    "yearAndWeek": 201748,
+    "details": {
+      "carrierParticipantId": 124,
+      "carrierName": "CMA CGM",
+      "contractId": "119|123||",
+      "contractNumber": "123",
+      "tradeLane": "AS-AS",
+      "serviceId": 4,
+      "serviceName": "AAX ANL",
+      "supplyBy": "SERVICE",
+      "comments": "No comments"
+    },
+    "rateType": "NAC",
+    "teuQuantity": 200,
+    "audit": {
+      "createdBy": "dev test",
+      "createdDateUtc": "2017-09-01T10:15:30",
+      "lastModifiedBy": "dev test",
+      "lastModifiedDateUtc": "2017-09-01T10:15:30"
+    },
+    "version": 1,
+    "teuAllocated": 0,
+    "teuBooked": 0
+  },
+  {
+    "uniqueId": "4",
+    "globalParticipantId": 119,
+    "yearAndWeek": 201749,
+    "details": {
+      "carrierParticipantId": 124,
+      "carrierName": "CMA CGM",
+      "contractId": "119|123||",
+      "contractNumber": "123",
+      "tradeLane": "AS-AS",
+      "serviceId": 4,
+      "serviceName": "AAX ANL",
+      "supplyBy": "SERVICE",
+      "comments": "No comments"
+    },
+    "rateType": "FAK",
+    "teuQuantity": 300,
+    "audit": {
+      "createdBy": "dev test",
+      "createdDateUtc": "2017-09-01T10:15:30",
+      "lastModifiedBy": "dev test",
+      "lastModifiedDateUtc": "2017-09-01T10:15:30"
+    },
+    "version": 1,
+    "teuAllocated": 0,
+    "teuBooked": 0
+  },
+  {
+    "uniqueId": "5",
+    "globalParticipantId": 119,
+    "yearAndWeek": 201749,
+    "details": {
+      "carrierParticipantId": 124,
+      "carrierName": "CMA CGM",
+      "contractId": "119|123||",
+      "contractNumber": "123",
+      "tradeLane": "AS-AS",
+      "serviceId": 4,
+      "serviceName": "AAX ANL",
+      "supplyBy": "SERVICE",
+      "comments": "No comments"
+    },
+    "rateType": "NAC",
+    "teuQuantity": 400,
+    "audit": {
+      "createdBy": "dev test",
+      "createdDateUtc": "2017-09-01T10:15:30",
+      "lastModifiedBy": "dev test",
+      "lastModifiedDateUtc": "2017-09-01T10:15:30"
+    },
+    "version": 1,
+    "teuAllocated": 0,
+    "teuBooked": 0
+  },
+  {
+    "uniqueId": "6",
+    "globalParticipantId": 119,
+    "yearAndWeek": 201748,
+    "details": {
+      "carrierParticipantId": 120,
+      "carrierName": "MAERSK LINE",
+      "contractId": "119|43254546||",
+      "contractNumber": "43254546",
+      "tradeLane": "NA-SA",
+      "serviceId": 242,
+      "serviceName": "Amazonia Caribbean Express - Southbound",
+      "supplyBy": "PORT",
+      "comments": "Maersk supply"
+    },
+    "rateType": "FAK",
+    "teuQuantity": 7,
+    "port": {
+      "locationId": 272171,
+      "unlocCode": "JMKIN",
+      "countryId": 1954,
+      "locationName": "Kingston",
+      "countryName": "JAMAICA"
+    },
+    "audit": {
+      "createdBy": "dev test",
+      "createdDateUtc": "2017-09-01T10:15:30",
+      "lastModifiedBy": "dev test",
+      "lastModifiedDateUtc": "2017-09-01T10:15:30"
+    },
+    "version": 1,
+    "teuAllocated": 0,
+    "teuBooked": 0
+  },
+  {
+    "uniqueId": "7",
+    "globalParticipantId": 119,
+    "yearAndWeek": 201748,
+    "details": {
+      "carrierParticipantId": 120,
+      "carrierName": "MAERSK LINE",
+      "contractId": "119|43254546||",
+      "contractNumber": "43254546",
+      "tradeLane": "NA-SA",
+      "serviceId": 242,
+      "serviceName": "Amazonia Caribbean Express - Southbound",
+      "supplyBy": "PORT",
+      "comments": "Maersk supply"
+    },
+    "rateType": "NAC",
+    "teuQuantity": 9,
+    "port": {
+      "locationId": 272171,
+      "unlocCode": "JMKIN",
+      "countryId": 1954,
+      "locationName": "Kingston",
+      "countryName": "JAMAICA"
+    },
+    "audit": {
+      "createdBy": "dev test",
+      "createdDateUtc": "2017-09-01T10:15:30",
+      "lastModifiedBy": "dev test",
+      "lastModifiedDateUtc": "2017-09-01T10:15:30"
+    },
+    "version": 1,
+    "teuAllocated": 0,
+    "teuBooked": 0
+  },
+  {
+    "uniqueId": "8",
+    "globalParticipantId": 119,
+    "yearAndWeek": 201749,
+    "details": {
+      "carrierParticipantId": 120,
+      "carrierName": "MAERSK LINE",
+      "contractId": "119|43254546||",
+      "contractNumber": "43254546",
+      "tradeLane": "NA-SA",
+      "serviceId": 242,
+      "serviceName": "Amazonia Caribbean Express - Southbound",
+      "supplyBy": "PORT",
+      "comments": "Maersk supply"
+    },
+    "rateType": "FAK",
+    "teuQuantity": 78,
+    "port": {
+      "locationId": 272171,
+      "unlocCode": "JMKIN",
+      "countryId": 1954,
+      "locationName": "Kingston",
+      "countryName": "JAMAICA"
+    },
+    "audit": {
+      "createdBy": "dev test",
+      "createdDateUtc": "2017-09-01T10:15:30",
+      "lastModifiedBy": "dev test",
+      "lastModifiedDateUtc": "2017-09-01T10:15:30"
+    },
+    "version": 1,
+    "teuAllocated": 0,
+    "teuBooked": 0
+  },
+  {
+    "uniqueId": "9",
+    "globalParticipantId": 119,
+    "yearAndWeek": 201749,
+    "details": {
+      "carrierParticipantId": 120,
+      "carrierName": "MAERSK LINE",
+      "contractId": "119|43254546||",
+      "contractNumber": "43254546",
+      "tradeLane": "NA-SA",
+      "serviceId": 242,
+      "serviceName": "Amazonia Caribbean Express - Southbound",
+      "supplyBy": "PORT",
+      "comments": "Maersk supply"
+    },
+    "rateType": "NAC",
+    "teuQuantity": 323,
+    "port": {
+      "locationId": 272171,
+      "unlocCode": "JMKIN",
+      "countryId": 1954,
+      "locationName": "Kingston",
+      "countryName": "JAMAICA"
+    },
+    "audit": {
+      "createdBy": "dev test",
+      "createdDateUtc": "2017-09-01T10:15:30",
+      "lastModifiedBy": "dev test",
+      "lastModifiedDateUtc": "2017-09-01T10:15:30"
+    },
+    "version": 1,
+    "teuAllocated": 0,
+    "teuBooked": 0
+  }
+]

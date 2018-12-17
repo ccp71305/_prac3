@@ -25,15 +25,19 @@ public class S3FileStorageReader implements FileStorageReader {
 
     @Override
     public FileItem read(FileAddress fileAddress) {
-        S3Object s3Object = s3Client.getObject(fileAddress.getBucket(), fileAddress.getPath());
-        if (s3Object == null) {
-            throw new UnableReadFileItemException();
+        try {
+            S3Object s3Object = s3Client.getObject(fileAddress.getBucket(), fileAddress.getPath());
+            if (s3Object == null) {
+                throw new UnableReadFileItemException("Cannot read file from storage");
+            }
+            return ImmutableFileItem.builder()
+                    .address(fileAddress)
+                    .content(readToString(s3Object.getObjectContent()))
+                    .metaData(readMeta(s3Object.getObjectMetadata()))
+                    .build();
+        } catch (Exception e) {
+            throw new UnableReadFileItemException("Cannot read file from storage");
         }
-        return ImmutableFileItem.builder()
-                .address(fileAddress)
-                .content(readToString(s3Object.getObjectContent()))
-                .metaData(readMeta(s3Object.getObjectMetadata()))
-                .build();
     }
 
     private FileMetaData readMeta(ObjectMetadata objectMetadata) {
@@ -57,7 +61,7 @@ public class S3FileStorageReader implements FileStorageReader {
             return IOUtils.toString(input);
         } catch (Exception ex) {
             log.info("Unable to read input stream to string", ex);
-            throw new UnableReadFileItemException();
+            throw new UnableReadFileItemException("Unable to read input stream to string");
         }
     }
 }

@@ -12,6 +12,7 @@ import com.inttra.mercury.cam.core.service.external.CarrierServiceServiceClient;
 import com.inttra.mercury.cam.core.service.external.GeographyClient;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.core.service.message.ErrorString;
+import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.excel.ExcelErrorMessages;
 import com.inttra.mercury.cam.excel.ProcessedRecord;
 import com.inttra.mercury.cam.supply.model.MultiSupply;
@@ -49,12 +50,12 @@ public class ExcelRowToSupplyMapper {
         this.geographyClient = geographyClient;
     }
 
-    public ProcessedRecord<MultiSupply> convert(InttraPrincipal inttraPrincipal, ProcessedRecord<SupplyExcelRow> supplyRow) {
+    public ProcessedRecord<MultiSupply> convert(TenantContext context, ProcessedRecord<SupplyExcelRow> supplyRow) {
         MultiSupply multiSupply = new MultiSupply();
         SupplyDetails details = new SupplyDetails();
         List<ErrorString> errors = new ArrayList<>();
 
-        final Integer globalParticipantId = networkParticipantClient.getGlobalParticipantId(inttraPrincipal.getCompanyId());
+        final Integer globalParticipantId = context.getGlobalParticipantId();
 
         SupplyExcelRow supplyExcelRow = supplyRow.getBean();
         setCarrier(supplyExcelRow, details, errors);
