@@ -228,7 +228,7 @@ public class ValidationPlanFactory {
 		rules.add(ValidationSupport::mustBeJsr303Valid);
         rules.add(declineCommentValidations::carrierCommentsMustExist);
         rules.add(declineHeaderValidations::checkForMessageDate);
-        rules.add(declineHeaderValidations::mustExistMessageDate);
+        rules.add(declineHeaderValidations::mustExistCreationDate);
         rules.add(bookerValidations::checkForBookerParty);
         rules.add(partyValidations::checkForContactMaxOccurance);
 		return new ValidationPlan(rules);
