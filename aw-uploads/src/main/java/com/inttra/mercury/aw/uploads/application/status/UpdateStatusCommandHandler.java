@@ -22,7 +22,7 @@ import static java.util.Collections.emptyList;
 @Slf4j
 public final class UpdateStatusCommandHandler implements CommandHandler<UpdateStatusCommand> {
     private static final int NO_BATCH_SIZE = -1;
-    private static final String SIZE = "size";
+    private static final String SIZE_KEY_NAME = "size";
     private static final int SIZE1 = 1;
     private static final int MAX_WORKFLOWS_DEPTH = 50;
     private final TxTrackingByKeyValueClient txTrackingByKeyValueClient;
@@ -41,17 +41,19 @@ public final class UpdateStatusCommandHandler implements CommandHandler<UpdateSt
 
     @Override
     public void handle(UpdateStatusCommand command) {
-        Optional<UploadStatus> uploadStatus = uploadStatusRepository.getById(command.getUploadTrackingId(), command.getTenantContext());
-        if (!uploadStatus.isPresent()) {
+        Optional<UploadStatus> uploadStatusOrEmpty = uploadStatusRepository.getById(
+                command.getUploadTrackingId(), command.getTenantContext());
+        if (!uploadStatusOrEmpty.isPresent()) {
             log.info("Requested status update for non existing status {} for this tenant {}.",
                     command.getUploadTrackingId(), command.getTenantContext().getGlobalParticipantId());
             return;
         }
-        if (!uploadStatus.filter(needsUpdate).isPresent()) {
+        if (!uploadStatusOrEmpty.filter(needsUpdate).isPresent()) {
             log.info("Status update is not needed for status {} with state {}.",
-                    command.getUploadTrackingId(), uploadStatus.get().getStatusType());
+                    command.getUploadTrackingId(), uploadStatusOrEmpty.get().getStatusType());
             return;
         }
+        UploadStatus uploadStatus = uploadStatusOrEmpty.get();
 
         TxTrackingWorkflowList rootWorkflow = getTx(AppianWayConstants.Projection.UPLOAD_TRACKING_ID,
                 command.getUploadTrackingId(), MAX_WORKFLOWS_DEPTH);
@@ -61,7 +63,7 @@ public final class UpdateStatusCommandHandler implements CommandHandler<UpdateSt
                 .findFirst();
 
         if (failedRootTxError.isPresent()) {
-            statusUpdateService.markFailed(command, ImmutableList.of(failedRootTxError.get()));
+            statusUpdateService.markFailed(uploadStatus, ImmutableList.of(failedRootTxError.get()));
             return;
         }
 
@@ -76,10 +78,10 @@ public final class UpdateStatusCommandHandler implements CommandHandler<UpdateSt
                     .findAny();
             if (failedWorkflow.isPresent()) {
                 String errorMessage = failedWorkflow.get().getErrorMessage();
-                statusUpdateService.markFailed(command,
+                statusUpdateService.markFailed(uploadStatus,
                         errorMessage != null ? ImmutableList.of(errorMessage) : ImmutableList.of());
             } else {
-                statusUpdateService.statusChecked(command);
+                statusUpdateService.statusChecked(uploadStatus);
             }
             return;
         }
@@ -87,14 +89,14 @@ public final class UpdateStatusCommandHandler implements CommandHandler<UpdateSt
                 command.getUploadTrackingId(), SIZE1);
         if (successWorkflows.getTotal() == batchSize) {
             // even if there are failures - retry attempt was successful
-            statusUpdateService.markSuccessful(command);
+            statusUpdateService.markSuccessful(uploadStatus);
         } else {
             TxTrackingWorkflowList failedWorkflows = getTx(AppianWayConstants.Token.UPLOAD_TRACKING_FAILURE,
                     command.getUploadTrackingId(), SIZE1);
             if (failedWorkflows.getTotal() >= batchSize) {
-                statusUpdateService.markFailed(command, emptyList());
+                statusUpdateService.markFailed(uploadStatus, emptyList());
             } else {
-                statusUpdateService.statusChecked(command);
+                statusUpdateService.statusChecked(uploadStatus);
             }
         }
     }
@@ -102,7 +104,7 @@ public final class UpdateStatusCommandHandler implements CommandHandler<UpdateSt
     private TxTrackingWorkflowList getTx(String field, String uploadTrackingId, int size) {
         ImmutableMap<String, String> queryParams = ImmutableMap.of(
                 field, uploadTrackingId,
-                SIZE, String.valueOf(size));
+                SIZE_KEY_NAME, String.valueOf(size));
         return txTrackingByKeyValueClient.workflowsByKeyValue(queryParams);
     }
 

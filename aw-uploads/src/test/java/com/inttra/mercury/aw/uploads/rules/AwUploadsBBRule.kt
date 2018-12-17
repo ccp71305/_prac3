@@ -11,10 +11,10 @@ import org.junit.runner.Description
 import org.junit.runners.model.Statement
 
 class AwUploadsBBRule : TestRule {
-    private val wireMockServerRule = WireMockServerRule(
-            "src/test/java/com/inttra/mercury/aw/uploads/wiremock")
-
     private val awUploadsAppRuleFactory = AwUploadsAppRuleFactory()
+
+    val wireMockServerRule = WireMockServerRule(
+            "src/test/java/com/inttra/mercury/aw/uploads/wiremock")
 
     val tablePrefix = "bb_test_"
 

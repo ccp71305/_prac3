@@ -13,7 +13,7 @@ import org.junit.runners.model.Statement
 class WireMockServerRule(pathStartingWithSrc: String) : ExternalResource() {
     val port = SocketUtils.findFreePort()
 
-    private val rule = WireMockRule(
+    val rule = WireMockRule(
             WireMockConfiguration.wireMockConfig()
                     .mappingSource(JsonFileMappingsSource(SingleRootFileSource(pathStartingWithSrc)))
                     .notifier(ConsoleNotifier(true))

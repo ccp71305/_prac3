@@ -8,7 +8,6 @@ import com.inttra.mercury.aw.uploads.infrastructure.persistence.UploadStatusRepo
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Optional;
 
 @Singleton
 public final class StatusUpdateService {
@@ -22,34 +21,21 @@ public final class StatusUpdateService {
         this.clock = clock;
     }
 
-    public void markSuccessful(UpdateStatusCommand command) {
-        Optional<UploadStatus> uploadStatusOptional = uploadStatusRepository.getById(
-                command.getUploadTrackingId(), command.getTenantContext());
-        uploadStatusOptional.ifPresent(status -> {
-            status.markSuccessful();
-            status.registerStatusCheck(LocalDateTime.now(clock));
-            uploadStatusRepository.save(status);
-        });
+    public void markSuccessful(UploadStatus status) {
+        status.markSuccessful();
+        status.registerStatusCheck(LocalDateTime.now(clock));
+        uploadStatusRepository.save(status);
     }
 
-    public void markFailed(UpdateStatusCommand command, List<String> errors) {
-        Optional<UploadStatus> uploadStatusOptional = uploadStatusRepository.getById(
-                command.getUploadTrackingId(), command.getTenantContext());
-        uploadStatusOptional.ifPresent(status -> {
-            status.markFailed(errors);
-            status.registerStatusCheck(LocalDateTime.now(clock));
-            uploadStatusRepository.save(status);
-        });
+    public void markFailed(UploadStatus status, List<String> errors) {
+        status.markFailed(errors);
+        status.registerStatusCheck(LocalDateTime.now(clock));
+        uploadStatusRepository.save(status);
     }
 
-    public void statusChecked(UpdateStatusCommand command) {
-        Optional<UploadStatus> uploadStatusOptional = uploadStatusRepository.getById(
-                command.getUploadTrackingId(), command.getTenantContext());
-        uploadStatusOptional
-                .map(new StatusTimeOutFunction(LocalDateTime.now(clock), SECONDS_IN_DAY))
-                .ifPresent(status -> {
-                    status.registerStatusCheck(LocalDateTime.now(clock));
-                    uploadStatusRepository.save(status);
-                });
+    public void statusChecked(UploadStatus status) {
+        UploadStatus updatedStatus = new StatusTimeOutFunction(LocalDateTime.now(clock), SECONDS_IN_DAY).apply(status);
+        updatedStatus.registerStatusCheck(LocalDateTime.now(clock));
+        uploadStatusRepository.save(updatedStatus);
     }
 }

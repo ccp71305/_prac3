@@ -71,10 +71,6 @@ public class StatusResource {
             @QueryParam("size") Integer pageSize,
             @QueryParam("cursor") String pageCursor) {
         try {
-            if (pageCursor != null && pageSize == null) {
-                throw new WebApplicationException("Page size has to be specified when using pagination", Response.Status.BAD_REQUEST);
-            }
-
             Result<TenantContext> tenantContextOrError = tenantContextFactory.from(securityContext.getUserPrincipal());
             if (tenantContextOrError.isFailure()) {
                 throw new WebApplicationException(tenantContextOrError.getErrorString(), Response.Status.BAD_REQUEST);
@@ -98,10 +94,6 @@ public class StatusResource {
             @QueryParam("size") @DefaultValue("10") Integer pageSize,
             @QueryParam("cursor") String pageCursor) {
         try {
-            if (pageCursor != null && pageSize == null) {
-                throw new WebApplicationException("Page size has to be specified when using pagination", Response.Status.BAD_REQUEST);
-            }
-
             Result<TenantContext> tenantContextOrError = tenantContextFactory.from(securityContext.getUserPrincipal());
             if (tenantContextOrError.isFailure()) {
                 throw new WebApplicationException(tenantContextOrError.getErrorString(), Response.Status.BAD_REQUEST);

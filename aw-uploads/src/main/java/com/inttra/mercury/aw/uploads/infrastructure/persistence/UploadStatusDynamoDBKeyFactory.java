@@ -4,13 +4,13 @@ import com.google.inject.Singleton;
 
 @Singleton
 public class UploadStatusDynamoDBKeyFactory {
-    private static final String SEPERATOR = "|";
+    private static final String SEPARATOR = "|";
 
     public String searchByAppHashKey(Integer globalParticipantId, String application) {
-        return globalParticipantId + SEPERATOR + application;
+        return globalParticipantId + SEPARATOR + application;
     }
 
     public String searchByAppAndTypeHashKey(Integer globalParticipantId, String application, String type) {
-        return globalParticipantId + SEPERATOR + application + SEPERATOR + type;
+        return globalParticipantId + SEPARATOR + application + SEPARATOR + type;
     }
 }
