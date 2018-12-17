@@ -35,10 +35,10 @@ public class MigrationLogic {
     public boolean isRACMigrated(BookingRequestContract request) {
         boolean isParticipantMigrated = isParticipantMigrated(request);
         if (isParticipantMigrated) {
-             if (request.getInttraReference() != null && request.getInttraReference().length() < 14) {
+             if (request.getInttraReference() != null && request.getInttraReference().length() < 11) {
                 log.info("Dropping old booking reference {}", request.getInttraReference());
                 return false;
-            } else if (request.getInttraReference() != null && request.getInttraReference().length() >= 14) {
+            } else if (request.getInttraReference() != null && request.getInttraReference().length() >= 11) {
                 return true;
             } else {  /// reference is null
                 return request.getBookingStateValue() == BookingState.REQUEST || isBookerShipperExistsForAmendCancel(request);
