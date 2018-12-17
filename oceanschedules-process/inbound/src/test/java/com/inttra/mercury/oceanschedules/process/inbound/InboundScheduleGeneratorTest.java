@@ -908,8 +908,8 @@ public class InboundScheduleGeneratorTest {
                 new Class<?>[] { List.class },
                 canonicalSchedules);
 
-        Assert.assertEquals("Expect existing canonical to have 0 errors", 0, existingCanonicalSchedule.getErrors().size());
-        Assert.assertEquals("Expect next canonical to have 1 error", 1, nextCanonicalSchedule.getErrors().size());
+        Assert.assertEquals("Expect existing canonical to have 1 errors", 1, existingCanonicalSchedule.getErrors().size());
+        Assert.assertEquals("Expect next canonical to have 0 error", 0, nextCanonicalSchedule.getErrors().size());
     }
 
     @Test

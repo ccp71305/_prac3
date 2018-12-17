@@ -65,7 +65,7 @@ public class InboundReport {
                     inboundReport.setErrorMessage(error);
                     return inboundReport.toString();
                 })
-                .collect(Collectors.joining("\n"));
+                .collect(Collectors.joining(""));
     }
 
     public static void writeReport(String processDate, CanonicalSchedule canonicalSchedule, InformationLogger informationLogger, String... errors) {
