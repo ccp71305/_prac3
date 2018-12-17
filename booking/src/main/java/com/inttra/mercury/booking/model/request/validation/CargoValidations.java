@@ -249,21 +249,21 @@ public class CargoValidations {
     
     // enforce rules for package details related to DGS cargo
     public void checkDgsPackageDetails(PackageDetails packageDetails, List<ValidationError> errors) {
-    	if (packageDetails.getCount() == null) {
-    		errors.add(ValidationError.builder(messages, ERROR_996004).build());
-    	}
-    	else if (packageDetails.getCount() < 1 || packageDetails.getCount() > 99999999) {
-    		errors.add(ValidationError.builder(messages, ERROR_996003).build());
-    	}
-    	if (StringUtils.isBlank(packageDetails.getTypeValue()) && StringUtils.isBlank(packageDetails.getTypeDescription())) {
-    		errors.add(ValidationError.builder(messages, ERROR_996005).build());
-    	}
-    	else if(StringUtils.isNotBlank(packageDetails.getTypeValue())) {
-    		Optional<PackageType> packageType = referenceDataService.getPackageType(packageDetails.calcPackageTypeCodeType(), packageDetails.getTypeValue());
-    		if (!packageType.isPresent()) {
-    			errors.add(ValidationError.builder(messages, ERROR_996006).build());
-    		}
-    	}
+        if(!(packageDetails.getCount() == null && packageDetails.getTypeCode() == null && packageDetails.getTypeValue() == null) ) {
+            if (packageDetails.getCount() == null) {
+                errors.add(ValidationError.builder(messages, ERROR_996004).build());
+            } else if (packageDetails.getCount() < 1 || packageDetails.getCount() > 99999999) {
+                errors.add(ValidationError.builder(messages, ERROR_996003).build());
+            }
+            if (StringUtils.isBlank(packageDetails.getTypeValue()) && StringUtils.isBlank(packageDetails.getTypeDescription())) {
+                errors.add(ValidationError.builder(messages, ERROR_996005).build());
+            } else if (StringUtils.isNotBlank(packageDetails.getTypeValue())) {
+                Optional<PackageType> packageType = referenceDataService.getPackageType(packageDetails.calcPackageTypeCodeType(), packageDetails.getTypeValue());
+                if (!packageType.isPresent()) {
+                    errors.add(ValidationError.builder(messages, ERROR_996006).build());
+                }
+            }
+        }
     }
     
     public static void checkDgsNetNetWeight(Weight weight, List<ValidationError> errors) {
