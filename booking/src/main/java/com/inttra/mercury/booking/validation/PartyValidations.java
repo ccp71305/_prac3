@@ -249,7 +249,7 @@ public class PartyValidations {
   }
 
   // check party rules
-  public List<ValidationError> checkParties(BookingRequestContract contract, ValidationContext context) {
+  public List<ValidationError> checkParties(Contract contract, ValidationContext context) {
     List<ValidationError> errors = new ArrayList<>();
     List<TransactionParty> validParties = new ArrayList<>();
     for (TransactionParty party : contract.getTransactionParties()) {
@@ -265,34 +265,11 @@ public class PartyValidations {
       // validate Contacts
       validateContacts(party, errors);
     }
-    contract.setParties(validParties);
-    return errors;
-  }
-
-  // check party rules
-  public List<ValidationError> checkPartiesForCancel(CancelMessage contract, ValidationContext context) {
-    List<ValidationError> errors = new ArrayList<>();
-    List<TransactionParty> validParties = new ArrayList<>();
-    for (TransactionParty party : contract.getTransactionParties()) {
-
-      checkPartyResolution(party, context, errors, validParties);
-
-      // Rule - 228003 - check party Enumeration
-      checkPartyRole(party, errors, acceptedParties());
-
-      // validate party
-      validateParty(party, errors, context);
-
-      // validate Contacts
-      validateContacts(party, errors);
-    }
-    contract.setParties(validParties);
     return errors;
   }
 
   private void checkPartyResolution(TransactionParty transactionParty, ValidationContext context,
                                     List<ValidationError> errors, List<TransactionParty> validParties) {
-    if (transactionParty.calcPartyRole() == Carrier) {
       if (!transactionParty.isResolvedParty(transactionParty, context)) {
         // party id is provided but it's not valid, so isResolved would be false.
         if (transactionParty.getPartyId() != null) {
@@ -302,19 +279,21 @@ public class PartyValidations {
                   .build());
         }
 
-        if (transactionParty.getPartyId() == null && transactionParty.getPartyAlias() != null) {
-          errors.add(ValidationError.builder(messages, ERROR_221037)
-                  .partyRole(transactionParty.calcPartyRole().getDescription())
-                  .partyAlias(transactionParty.getPartyAlias())
-                  .build());
-        }
+          if (transactionParty.getPartyId() == null && transactionParty.getPartyAlias() != null) {
+              if (transactionParty.calcPartyRole() == Carrier) {
+                  errors.add(ValidationError.builder(messages, ERROR_221036)
+                          .partyAlias(transactionParty.getPartyAlias())
+                          .build());
+              } else {
+                  errors.add(ValidationError.builder(messages, ERROR_221037)
+                          .partyRole(transactionParty.calcPartyRole().getDescription())
+                          .partyAlias(transactionParty.getPartyAlias())
+                          .build());
+              }
+          }
       } else {
         validParties.add(transactionParty);
       }
-    } else if (transactionParty.calcPartyRole() != Carrier &&
-            transactionParty.isResolvedParty(transactionParty, context)) {
-      validParties.add(transactionParty);
-    }
   }
 
   // set of accepted party types in Booking

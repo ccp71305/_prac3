@@ -133,7 +133,7 @@ public class ValidationPlanFactory {
         rules.add(ValidationSupport::mustBeJsr303Valid);
         rules.add(partyValidations::checkPartyRoleCountForCancel);
         rules.add(carrierValidations::bookingMustExist);
-        rules.add(partyValidations::checkPartiesForCancel);
+        rules.add(partyValidations::checkParties);
         rules.add(partyValidations::checkForContactMaxOccurance);
 		rules.add(carrierValidations::matchCarrierOnRecord);
 		rules.add(bookerValidations::rejectIfNonInttra);
