@@ -44,6 +44,7 @@ import com.inttra.mercury.booking.service.PartyLocator;
 import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.booking.validation.ValidationError;
+import com.inttra.mercury.config.ParameterStoreLookup;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
@@ -71,6 +72,7 @@ public class BookingProcessorTask {
     protected static final String EDI_CLIENT = "BOOKING_ADMIN";
     private static final String INTTRA_ID = "1000";
     private static final Charset CHARSET_UTF8 = Charset.forName("UTF-8");
+    public static final String NONINTTRA_ENABLED = "isNonInttraEnabled";
 
     private S3WorkspaceService s3WorkspaceService;
     private BookingService bookingService;
@@ -108,7 +110,7 @@ public class BookingProcessorTask {
 
     boolean shouldProcess(ConfirmPendingMessage carrierRequest) {
         if (carrierRequest.getInttraReference() == null) {
-            return true;
+            return isNonInttraProcessingEnabled();
         }
         else if (carrierRequest.getInttraReference().length() < 11) {
             // exit for legacy bookings
@@ -117,7 +119,17 @@ public class BookingProcessorTask {
         }
         return true;
     }
-    
+
+    private boolean isNonInttraProcessingEnabled() {
+        ParameterStoreLookup parameterStoreLookup = new ParameterStoreLookup();
+        String flag = parameterStoreLookup.lookup(NONINTTRA_ENABLED);
+        if (!StringUtils.isBlank(flag)) {
+            return Boolean.valueOf(flag);
+        } else {
+            return false;
+        }
+    }
+
     @Timed
     private void execute(List<Message> messages, Consumer<Message> successCallback) {
         log.debug("Processing Messages: ");
