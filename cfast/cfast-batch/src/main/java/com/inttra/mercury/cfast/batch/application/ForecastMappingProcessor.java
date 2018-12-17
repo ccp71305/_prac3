@@ -20,6 +20,7 @@ import com.inttra.mercury.cfast.batch.infrastructure.configs.AppianWayConfig;
 import com.inttra.mercury.cfast.batch.infrastructure.modules.Bindings;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.Comparator;
 import java.util.List;
 
 import static com.inttra.atlantida.appianway.AppianWayConstants.Events;
@@ -86,6 +87,7 @@ public class ForecastMappingProcessor {
                                                  List<ProcessedRecord<MultiForecast>> processedMultiforecasts) {
         return processedMultiforecasts.stream()
                 .filter(it -> !it.isValid())
+                .sorted(Comparator.comparingInt(ProcessedRecord::getRowIndex))
                 .flatMap(processedRecord ->
                         processedRecord.getErrors().stream()
                                 .map(message -> errorMessagesService.formatError(tenantContext, message))

@@ -40,7 +40,7 @@ public class StatusCheckSchedulerTest {
         scheduler.schedule(createCommand("middle"), LocalDateTime.now(systemUTC).plusSeconds(2));
         scheduler.schedule(createCommand("first"), LocalDateTime.now(systemUTC).plusSeconds(1));
 
-        await().atMost(4, TimeUnit.SECONDS).untilAsserted(() -> {
+        await().atMost(5, TimeUnit.SECONDS).untilAsserted(() -> {
             InOrder inOrderVerifier = inOrder(reactorMock);
             inOrderVerifier.verify(reactorMock).put(eq(createCommand("first")));
             inOrderVerifier.verify(reactorMock).put(eq(createCommand("middle")));

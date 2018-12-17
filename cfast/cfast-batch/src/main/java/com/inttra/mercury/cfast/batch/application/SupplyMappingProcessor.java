@@ -21,7 +21,6 @@ import com.inttra.mercury.cam.excel.ProcessedRecord;
 import com.inttra.mercury.cam.excel.supply.ExcelRowToSupplyMapper;
 import com.inttra.mercury.cam.excel.supply.SupplyExcelRow;
 import com.inttra.mercury.cam.excel.supply.SupplyRecordParser;
-import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.supply.model.MultiSupply;
 import com.inttra.mercury.cam.supply.model.Supply;
 import com.inttra.mercury.cam.supply.service.SupplyFactory;
@@ -29,7 +28,7 @@ import com.inttra.mercury.cfast.batch.infrastructure.configs.AppianWayConfig;
 import com.inttra.mercury.cfast.batch.infrastructure.modules.Bindings;
 import lombok.extern.slf4j.Slf4j;
 
-import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -81,13 +80,9 @@ public class SupplyMappingProcessor {
         List<ExcelRow> multiSupplyRows = excelRows.subList(2, excelRows.size());
 
         List<ProcessedRecord<SupplyExcelRow>> parsedRecordsList = parseRows(weeksRow, headersRow, multiSupplyRows);
-        List<String> rowErrors = collectRowErrors(tenantContext, parsedRecordsList);
-        if (!rowErrors.isEmpty()) {
-            rowErrors.forEach(error -> processFailure(metaData, error));
-        }
 
         List<ProcessedRecord<Supply>> convertedMultiSupplies = toSupplies(tenantContext, parsedRecordsList);
-        rowErrors = collectRowErrors(tenantContext, convertedMultiSupplies);
+        List<String> rowErrors = collectRowErrors(tenantContext, convertedMultiSupplies);
         if (rowErrors.isEmpty()) {
             List<Supply> supplyList = convertedMultiSupplies.stream()
                     .map(ProcessedRecord::getBean)
@@ -178,11 +173,12 @@ public class SupplyMappingProcessor {
                         List<Supply> supplies = supplyFactory.createSupplies(tenantContext, bean);
                         return supplies.stream().
                                 map(supply ->
-                                        new ProcessedRecord<>(multiRecord.getRowIndex(), supply, Collections.emptyList()));
+                                        new ProcessedRecord<>(multiRecord.getRowIndex(), supply, multiRecord.getErrors()));
                     } catch (ValidationException e) {
                         List<ErrorString> errorStrings = e.getErrors().stream()
                                 .map(ErrorString::wrap)
                                 .collect(Collectors.toList());
+                        errorStrings.addAll(multiRecord.getErrors());
                         return Stream.of(new ProcessedRecord<Supply>(multiRecord.getRowIndex(), null, errorStrings));
                     }
                 })
@@ -198,6 +194,7 @@ public class SupplyMappingProcessor {
     private <T> List<String> collectRowErrors(TenantContext context, List<ProcessedRecord<T>> parsedRecordsList) {
         return parsedRecordsList.stream()
                 .filter(record -> !record.isValid())
+                .sorted(Comparator.comparingInt(ProcessedRecord::getRowIndex))
                 .flatMap(processedRecord ->
                         processedRecord.getErrors().stream()
                                 .map(message -> errorMessagesService.formatError(context, message))

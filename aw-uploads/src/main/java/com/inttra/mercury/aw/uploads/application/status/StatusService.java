@@ -14,7 +14,7 @@ import com.inttra.mercury.aw.uploads.infrastructure.persistence.UploadStatusRepo
 import com.inttra.mercury.aw.uploads.infrastructure.reactor.Reactor;
 import com.inttra.mercury.aw.uploads.infrastructure.tenancy.TenantContext;
 
-import java.time.Clock;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -66,6 +66,7 @@ public final class StatusService {
                     TxTrackingWorkflowList txTrackingWorkflowList = txTrackingByKeyValueClient.workflowsByKeyValue(queryParams);
                     if (txTrackingWorkflowList.getWorkflows() != null) {
                         List<String> errors = txTrackingWorkflowList.getWorkflows().stream()
+                                .sorted(Comparator.comparing(TxTrackingWorkflow::getEndTimestamp))
                                 .map(TxTrackingWorkflow::getErrorMessage)
                                 .distinct()
                                 .collect(Collectors.toList());

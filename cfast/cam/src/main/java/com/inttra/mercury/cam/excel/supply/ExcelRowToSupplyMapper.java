@@ -53,7 +53,7 @@ public class ExcelRowToSupplyMapper {
     public ProcessedRecord<MultiSupply> convert(TenantContext context, ProcessedRecord<SupplyExcelRow> supplyRow) {
         MultiSupply multiSupply = new MultiSupply();
         SupplyDetails details = new SupplyDetails();
-        List<ErrorString> errors = new ArrayList<>();
+        List<ErrorString> errors = supplyRow.getErrors();
 
         final Integer globalParticipantId = context.getGlobalParticipantId();
 
