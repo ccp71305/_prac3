@@ -87,12 +87,14 @@ public class S3ArchiveHandler {
 					logger.debug(String.format("versionId for this record is %d", versionId));
 					bookingDetail.setUniqueVersionId(versionId);
 					writeToS3(bookingDetail);
-					if (TNT_ENABLED && !StringUtils.isBlank(tntAPI) && !StringUtils.isBlank(tokenEnv)) {
-						writeToTrackAndTrace(bookingDetail, tntAPI, tokenEnv);
-						logger.debug(String.format("Sent booking version %d to track and trace", versionId));
-					} else {
-						logger.info(String.format("tntAPI: %s , tokenEnv: %s .", tntAPI, tokenEnv));
-						logger.error("Please configure environment variables for track and trace");
+					if (TNT_ENABLED) {
+						if (!StringUtils.isBlank(tntAPI) && !StringUtils.isBlank(tokenEnv)) {
+							writeToTrackAndTrace(bookingDetail, tntAPI, tokenEnv);
+							logger.debug(String.format("Sent booking version %d to track and trace", versionId));
+						} else {
+							logger.info(String.format("tntAPI: %s , tokenEnv: %s .", tntAPI, tokenEnv));
+							logger.error("Please configure environment variables for track and trace");
+						}
 					}
 				} else {
 					throw new IllegalArgumentException(String.format("Can't find detail %s for booking %s", sequenceNumber, bookingId));
