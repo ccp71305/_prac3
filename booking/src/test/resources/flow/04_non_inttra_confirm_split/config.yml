@@ -54,3 +54,4 @@ steps:
     expectedEmailOutputs:
       - to: shipper@909093.com
         textResource: shipper@909093.com_split.txt
+        subject: "Your Split Booking Confirmed, IR={{ inttraReferenceNumber}}, REV=2, CARR=800541, BN=NEWBN1412, POL=GBLGP, POD=PAMIT, VES=CALLAO EXPRESS, VOY=850S, MT=DP, SH=MSL UK LTD"

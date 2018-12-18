@@ -379,6 +379,13 @@ public abstract class FlowStep<E extends Contract> {
 				Assert.assertNotNull(actualEmailContent);
 				
 				Map<String, Object> vars = getTemplateContext();
+				
+				if (expectedOutput.getSubject() != null) {
+					Template subjectTemplate = handlebars.compileInline(expectedOutput.getSubject());
+					String actualSubject = actualEmailContent.getSubject();
+					String expectedSubject = subjectTemplate.apply(vars).trim();
+					Assert.assertEquals(actualSubject, expectedSubject);
+				}
 
 				if (expectedOutput.getTextResource() != null) {
 					Template textTemplate = handlebars.compileInline(TestSupport.getResourceAsString(String.format("flow/%s/%s", test.getName(), expectedOutput.getTextResource().trim())));
