@@ -192,7 +192,7 @@ public class BookingProcessorTask {
 
                             // exit for legacy bookings
                             if (!migrationLogic.isRACMigrated(customerRequest)) {
-                                tokens.put(EventGenerator.TOKEN_IGNORED, "Customer Not Migrated");
+                                tokens.put(EventGenerator.TOKEN_STATE, "ignored");
                                 continue;
                             }
 
@@ -239,7 +239,7 @@ public class BookingProcessorTask {
                             ConfirmPendingMessage carrierRequest = customDeserialize(ConfirmPendingMessage.class, responseString, errors);
 
                             if (!shouldProcess(carrierRequest)) {
-                                tokens.put(EventGenerator.TOKEN_IGNORED, "Legacy or Non-Inttra Booking");
+                                tokens.put(EventGenerator.TOKEN_STATE, "ignored");
                         		continue;
                             }
                             
