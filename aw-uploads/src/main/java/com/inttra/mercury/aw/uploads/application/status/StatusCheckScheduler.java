@@ -25,7 +25,13 @@ public class StatusCheckScheduler extends AbstractScheduledService {
         this.clock = clock;
     }
 
-    public synchronized void schedule(UpdateStatusCommand command, LocalDateTime plannedAt) {
+    public synchronized void schedule(UpdateStatusCommand command, LocalDateTime... plannedAtDates) {
+        for (LocalDateTime plannedAt : plannedAtDates) {
+            schedule(command, plannedAt);
+        }
+    }
+
+    private void schedule(UpdateStatusCommand command, LocalDateTime plannedAt) {
         if (commandsQueue.size() < MAX_SCHEDULED) {
             ScheduledUpdateStatusCommand scheduledUpdateStatusCommand = ScheduledUpdateStatusCommand.builder()
                     .updateStatusCommand(command)

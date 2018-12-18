@@ -81,9 +81,16 @@ public final class UploadService {
                 .uploadTrackingId(uploadTrackingId)
                 .build();
         LocalDateTime now = LocalDateTime.now(clock);
-        statusCheckScheduler.schedule(statusCommand, now.plusMinutes(1));
-        statusCheckScheduler.schedule(statusCommand, now.plusMinutes(5));
-        statusCheckScheduler.schedule(statusCommand, now.plusMinutes(10));
-        statusCheckScheduler.schedule(statusCommand, now.plusMinutes(30));
+        statusCheckScheduler.schedule(statusCommand,
+                now.plusSeconds(5),
+                now.plusSeconds(10),
+                now.plusSeconds(20),
+                now.plusSeconds(40),
+                now.plusSeconds(80),
+                now.plusSeconds(160),
+                now.plusSeconds(320),
+                now.plusSeconds(640),
+                now.plusSeconds(1280),
+                now.plusSeconds(2560));
     }
 }
