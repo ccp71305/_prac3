@@ -4,6 +4,7 @@ import com.amazonaws.services.sqs.model.Message;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.common.event.EventLogger;
 import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
+import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.exceptions.BookingNotFoundException;
 import com.inttra.mercury.booking.exceptions.StateTransitionException;
 import com.inttra.mercury.booking.exceptions.StructuralValidationException;
@@ -24,6 +25,8 @@ import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.booking.validation.ValidationError;
 import java.util.ArrayList;
 import java.util.List;
+
+import com.inttra.mercury.config.ParameterStoreLookup;
 import lombok.extern.slf4j.Slf4j;
 import org.codehaus.jackson.JsonNode;
 import org.codehaus.jackson.map.ObjectMapper;
@@ -60,6 +63,7 @@ public class BookingProcessorTaskTest {
     private BookingProcessorTask processor;
     private OutboundService outboundService;
     private MigrationLogic migrationLogic;
+    private BookingConfig bookingConfig;
 
     @BeforeClass
     public void setup() {
@@ -68,10 +72,12 @@ public class BookingProcessorTaskTest {
         partyLocator = mock(PartyLocator.class);
         outboundService = mock(OutboundService.class);
         migrationLogic = mock(MigrationLogic.class);
+        bookingConfig = mock(BookingConfig.class);
         when(migrationLogic.isRACMigrated(any())).thenReturn(true);
+        when(bookingConfig.getNonInttraEnabled()).thenReturn("true");
 
         processor = new BookingProcessorTask(s3WorkspaceService, bookingService, 
-                partyLocator,outboundService, Mockito.mock(EventLogger.class), migrationLogic);
+                partyLocator,outboundService, Mockito.mock(EventLogger.class), migrationLogic, bookingConfig);
     }
 
     @BeforeMethod
@@ -509,6 +515,7 @@ public class BookingProcessorTaskTest {
     	ConfirmPendingMessage confirm = new ConfirmPendingMessage();
     	confirm.setBookingState(BookingState.CONFIRM);
 
+    	ParameterStoreLookup parameterStoreLookup = mock(ParameterStoreLookup.class);
     	Assert.assertTrue(processor.shouldProcess(confirm));
     	
     	Mockito.verifyNoMoreInteractions(bookingService);

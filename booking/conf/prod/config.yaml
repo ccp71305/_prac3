@@ -146,6 +146,8 @@ containerEventsConfig:
   environment: inttra2_pr_booking
   queryResultsBucket: inttra2-pr-s3-booking-container-tracking-query-results
 
+nonInttraEnabled: ${awsps:/inttra2/prod/booking/config/noninttra}
+
 customizationConfig:
   regionConfig:
     #Zim

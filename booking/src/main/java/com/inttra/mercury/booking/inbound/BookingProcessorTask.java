@@ -19,6 +19,7 @@ import com.inttra.mercury.booking.common.event.Event;
 import com.inttra.mercury.booking.common.event.EventGenerator;
 import com.inttra.mercury.booking.common.event.EventLogger;
 import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
+import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.exceptions.AuthorizationException;
 import com.inttra.mercury.booking.exceptions.BookingNotFoundException;
 import com.inttra.mercury.booking.exceptions.CodedException;
@@ -83,19 +84,20 @@ public class BookingProcessorTask {
     private MigrationLogic migrationLogic;
     private EventLogger eventLogger;
     final ExecutorService executor;
+    private BookingConfig config;
 
     //Convenience for tests.
     public BookingProcessorTask(S3WorkspaceService s3WorkspaceService, BookingService bookingService,
                                 PartyLocator partyLocator, OutboundService outboundService,
-                                EventLogger eventLogger, MigrationLogic migrationLogic) {
+                                EventLogger eventLogger, MigrationLogic migrationLogic, BookingConfig config) {
         this(s3WorkspaceService, bookingService, partyLocator, outboundService, eventLogger,
-            Executors.newSingleThreadExecutor(), migrationLogic);
+            Executors.newSingleThreadExecutor(), migrationLogic, config);
     }
 
     @Inject
     public BookingProcessorTask(S3WorkspaceService s3WorkspaceService, BookingService bookingService,
                                 PartyLocator partyLocator, OutboundService outboundService, EventLogger eventLogger,
-                                @Named("processor") ExecutorService executorService, MigrationLogic migrationLogic) {
+                                @Named("processor") ExecutorService executorService, MigrationLogic migrationLogic, BookingConfig config) {
         this.s3WorkspaceService = s3WorkspaceService;
         this.bookingService = bookingService;
         this.partyLocator = partyLocator;
@@ -103,6 +105,7 @@ public class BookingProcessorTask {
         this.eventLogger = eventLogger;
         this.executor = executorService;
         this.migrationLogic = migrationLogic;
+        this.config = config;
     }
 
     @Timed
@@ -112,7 +115,7 @@ public class BookingProcessorTask {
 
     boolean shouldProcess(ConfirmPendingMessage carrierRequest) {
         if (carrierRequest.getInttraReference() == null) {
-            return true;
+            return isNonInttraProcessingEnabled();
         }
         else if (carrierRequest.getInttraReference().length() < 11) {
             // exit for legacy bookings
@@ -121,7 +124,17 @@ public class BookingProcessorTask {
         }
         return true;
     }
-    
+
+    private boolean isNonInttraProcessingEnabled() {
+        if (config != null) {
+
+            return Boolean.valueOf(config.getNonInttraEnabled());
+        } else {
+            log.info("Please configure a valid choice for non-Inttra processing.");
+            return false;
+        }
+    }
+
     @Timed
     private void execute(List<Message> messages, Consumer<Message> successCallback) {
         log.debug("Processing Messages: ");
