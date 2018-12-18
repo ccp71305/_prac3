@@ -1,0 +1,79 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/network/reference/geography/BDCGP",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/json"
+      },
+      "Authorization": {
+        "equalTo": "Bearer {{app_access_token}}"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": [
+      {
+        "locationId": 210996,
+        "locationName": "Chittagong",
+        "countryId": 1862,
+        "countryName": "BANGLADESH",
+        "unLocode": "BDCGP",
+        "identifiers": [
+          {
+            "id": 1184475,
+            "type": "UNLOCODE",
+            "value": "BDCGP",
+            "effectiveFromUtc": "2016-01-01 00:00:00",
+            "createdDateUtc": "2017-06-23 19:03:10",
+            "createdBy": "admin",
+            "lastModifiedDateUtc": "2017-06-23 19:03:10",
+            "lastModifiedBy": "admin"
+          }
+        ],
+        "identifierAssociations": [],
+        "aka": [],
+        "functions": [
+          {
+            "id": 270323,
+            "functionCode": "port",
+            "createdDateUtc": "2017-06-23 19:03:10",
+            "createdBy": "admin",
+            "lastModifiedDateUtc": "2017-06-23 19:03:10",
+            "lastModifiedBy": "admin"
+          },
+          {
+            "id": 270324,
+            "functionCode": "airport",
+            "createdDateUtc": "2017-06-23 19:03:10",
+            "createdBy": "admin",
+            "lastModifiedDateUtc": "2017-06-23 19:03:10",
+            "lastModifiedBy": "admin"
+          },
+          {
+            "id": 270325,
+            "functionCode": "postExchangeOffice",
+            "createdDateUtc": "2017-06-23 19:03:10",
+            "createdBy": "admin",
+            "lastModifiedDateUtc": "2017-06-23 19:03:10",
+            "lastModifiedBy": "admin"
+          },
+          {
+            "id": 403149,
+            "functionCode": "seaport",
+            "createdDateUtc": "2017-09-13 16:47:05",
+            "createdBy": "admin",
+            "lastModifiedDateUtc": "2017-09-13 16:47:05",
+            "lastModifiedBy": "admin"
+          }
+        ]
+      }
+    ]
+  }
+}
+
+

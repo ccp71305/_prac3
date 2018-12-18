@@ -1,0 +1,72 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/network/reference/geography/CATOR",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/json"
+      },
+      "Authorization": {
+        "equalTo": "Bearer {{app_access_token}}"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": [
+      {
+        "locationId": 218644,
+        "locationName": "Toronto",
+        "subdivisionName": "Ontario",
+        "countryId": 1880,
+        "countryName": "CANADA",
+        "unLocode": "CATOR",
+        "identifiers": [
+          {
+            "id": 1192123,
+            "type": "UNLOCODE",
+            "value": "CATOR",
+            "effectiveFromUtc": "2016-01-01 00:00:00",
+            "createdDateUtc": "2017-06-23 19:05:09",
+            "createdBy": "admin",
+            "lastModifiedDateUtc": "2017-06-23 19:05:09",
+            "lastModifiedBy": "admin"
+          }
+        ],
+        "identifierAssociations": [],
+        "aka": [],
+        "functions": [
+          {
+            "id": 280171,
+            "functionCode": "port",
+            "createdDateUtc": "2017-06-23 19:05:09",
+            "createdBy": "admin",
+            "lastModifiedDateUtc": "2017-06-23 19:05:09",
+            "lastModifiedBy": "admin"
+          },
+          {
+            "id": 280172,
+            "functionCode": "airport",
+            "createdDateUtc": "2017-06-23 19:05:09",
+            "createdBy": "admin",
+            "lastModifiedDateUtc": "2017-06-23 19:05:09",
+            "lastModifiedBy": "admin"
+          },
+          {
+            "id": 280173,
+            "functionCode": "postExchangeOffice",
+            "createdDateUtc": "2017-06-23 19:05:09",
+            "createdBy": "admin",
+            "lastModifiedDateUtc": "2017-06-23 19:05:09",
+            "lastModifiedBy": "admin"
+          }
+        ]
+      }
+    ]
+  }
+}
+
+

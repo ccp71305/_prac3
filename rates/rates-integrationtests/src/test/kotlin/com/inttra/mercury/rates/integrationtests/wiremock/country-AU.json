@@ -1,0 +1,66 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/network/reference/country/1856",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/json"
+      },
+      "Authorization": {
+        "equalTo": "Bearer {{app_access_token}}"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "id": 1856,
+      "standardName": "AUSTRALIA",
+      "identifiers": [
+        {
+          "id": 5530,
+          "type": "ISOAlpha2",
+          "value": "AU",
+          "effectiveFromUtc": "2017-08-15 16:02:04",
+          "createdDateUtc": "2017-08-15 20:02:05",
+          "createdBy": "admin",
+          "lastModifiedDateUtc": "2017-08-15 20:02:05",
+          "lastModifiedBy": "admin"
+        },
+        {
+          "id": 5531,
+          "type": "ISOAlpha3",
+          "value": "AUS",
+          "effectiveFromUtc": "2017-08-15 16:02:04",
+          "createdDateUtc": "2017-08-15 20:02:05",
+          "createdBy": "admin",
+          "lastModifiedDateUtc": "2017-08-15 20:02:05",
+          "lastModifiedBy": "admin"
+        },
+        {
+          "id": 5532,
+          "type": "ISONumericUNM49",
+          "value": "036",
+          "effectiveFromUtc": "2017-08-15 16:02:04",
+          "createdDateUtc": "2017-08-15 20:02:06",
+          "createdBy": "admin",
+          "lastModifiedDateUtc": "2017-08-15 20:02:06",
+          "lastModifiedBy": "admin"
+        }
+      ],
+      "aka": [],
+      "status": "active",
+      "statusDateUtc": "2017-08-15 16:02:04",
+      "statusBy": "admin",
+      "createdDateUtc": "2017-08-15 20:02:04",
+      "createdBy": "admin",
+      "lastModifiedDateUtc": "2017-08-15 20:02:04",
+      "lastModifiedBy": "admin"
+    }
+  }
+}
+
+

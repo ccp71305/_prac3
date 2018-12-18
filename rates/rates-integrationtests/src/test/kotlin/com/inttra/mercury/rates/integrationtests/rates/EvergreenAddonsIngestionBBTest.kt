@@ -29,57 +29,67 @@ class EvergreenAddonsIngestionBBTest {
             val rates = AddonsFunctions.searchAddons("AUFRE", "BEZEE", "2018-07-01", "2018-09-30")
             rates.toJson() shouldBe """
             {
-              "addons" : [ {
-                "addOnLocation" : {
-                  "locationId" : 0,
-                  "unloCode" : "AUFRE",
-                  "countryId" : 0
-                },
-                "portLocation" : {
-                  "locationId" : 0,
-                  "unloCode" : "BEZEE",
-                  "countryId" : 0
-                },
-                "containerType" : "22G0",
-                "charges" : [ {
-                  "name" : "Bunker Charge",
-                  "code" : "BUC",
-                  "cost" : {
-                    "amount" : 320.0,
-                    "currency" : "EUR"
-                  },
-                  "rateBasis" : "PER_CONTAINER",
-                  "fxRate" : 1.1699418031543471,
-                  "baseCurrencyCost" : {
-                    "amount" : 374.3813770093911,
-                    "currency" : "USD"
-                  },
-                  "included" : false,
-                  "applicable" : true
-                } ],
-                "serviceMode" : "RAMP",
-                "transMode" : "RAIL",
-                "tradeLane" : "EU-NA-EU",
-                "effectiveFrom" : "2018-01-01",
-                "effectiveUntil" : "2018-12-31",
-                "audit" : {
-                  "changeLog" : [ {
-                    "dateTimeUtc" : "2018-08-06T10:15:30",
-                    "updateTrigger" : "FILE",
-                    "byFilename" : "FORWARDING_EGLV_201909221325.xml"
-                  } ],
-                  "createdUtc" : "2018-08-06T10:15:30",
-                  "lastUpdatedUtc" : "2018-08-06T10:15:30"
-                },
-                "totalRate" : {
-                  "amount" : 374.3813770093911,
-                  "currency" : "USD"
-                },
-                "hashKey" : "002",
-                "searchHashKey" : "AUFRE|BEZEE",
-                "searchRangeKey" : "2018-12-31",
-                "version" : 1
-              } ]
+               "addons":[
+                  {
+                     "addOnLocation":{
+                        "locationId":0,
+                        "unloCode":"AUFRE",
+                        "countryId":0
+                     },
+                     "portLocation":{
+                        "locationId":0,
+                        "unloCode":"BEZEE",
+                        "countryId":0
+                     },
+                     "containerType":"22G0",
+                     "charges":[
+                        {
+                           "name":"Bunker Charge",
+                           "code":"BUC",
+                           "cost":{
+                              "amount":320.0,
+                              "currency":"EUR"
+                           },
+                           "rateBasis":"PER_CONTAINER",
+                           "fxRate":1.1699418031543471,
+                           "baseCurrencyCost":{
+                              "amount":374.3813770093911,
+                              "currency":"USD"
+                           },
+                           "included":false,
+                           "applicable":true
+                        }
+                     ],
+                     "serviceMode":"RAMP",
+                     "transMode":"RAIL",
+                     "tradeLane":"EU-NA-EU",
+                     "effectiveFrom":"2018-01-01",
+                     "effectiveUntil":"2018-12-31",
+                     "audit":{
+                        "changeLog":[
+                           {
+                              "dateTimeUtc":"2018-08-06T10:15:30",
+                              "updateTrigger":"FILE",
+                              "byFilename":"FORWARDING_EGLV_201909221325.xml"
+                           }
+                        ],
+                        "lastUpdatedUtc":"2018-08-06T10:15:30",
+                        "createdUtc":"2018-08-06T10:15:30"
+                     },
+                     "totalRate":{
+                        "amount":374.3813770093911,
+                        "currency":"USD"
+                     },
+                     "hashKey":"002",
+                     "searchHashKey":"AUFRE|BEZEE",
+                     "searchRangeKey":"2018-12-31",
+                     "hashAddonLocationKey":"AUFRE",
+                     "searchAddonLocationKey":"2018-12-31",
+                     "hashPortLocationKey":"BEZEE",
+                     "searchPortLocationKey":"2018-12-31",
+                     "version":1
+                  }
+               ]
             }
             """.trimIndent()
         }

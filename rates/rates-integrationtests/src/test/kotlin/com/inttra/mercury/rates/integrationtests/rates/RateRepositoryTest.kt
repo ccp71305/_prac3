@@ -88,6 +88,32 @@ class RateRepositoryTest {
     }
 
     @Test
+    fun shouldFindSavedEvergreenRateByUpperRange() {
+        //given
+        val context = mock(RateOwnerContext::class.java)
+        given(context.globalRateOwnerId).willReturn(119)
+        given(context.test(any())).willReturn(true)
+        val rateMin = createCanonicalRate(LocalDate.MIN, LocalDate.MIN, "EGLV")
+
+        val date = LocalDate.of(2018, 8, 2)
+        val rateLate = createCanonicalRate(LocalDate.MIN, date, "EGLV")
+
+        rateRepository.saveBatch(arrayListOf(rateMin, rateLate))
+
+        //when
+        val ratesRangeFromMinDate = rateRepository.findEvergreenUnexpired(context, "CNHGH", "USLAX", LocalDate.MIN)
+
+        val ratesRangeFromLateDate = rateRepository.findEvergreenUnexpired(context, "CNHGH", "USLAX", date)
+
+        //then
+        assertThat(ratesRangeFromMinDate).isNotEmpty
+                .contains(rateMin, rateLate)
+
+        assertThat(ratesRangeFromLateDate).isNotEmpty
+                .contains(rateLate)
+    }
+
+    @Test
     fun shouldCareAboutVersion() {
         //given
         val canonicalRate = createCanonicalRate(LocalDate.of(2018, 8, 2), LocalDate.of(2018, 8, 2))
@@ -103,12 +129,13 @@ class RateRepositoryTest {
     }
 
     private fun createCanonicalRate(effectiveFrom: LocalDate,
-                                    effectiveUntil: LocalDate): CanonicalRate {
+                                    effectiveUntil: LocalDate,
+                                    scac: String = "MAEU"): CanonicalRate {
         return CanonicalRate.builder()
                 .rateOwner(RateOwner.builder()
                         .globalParentId(119)
                         .build())
-                .carrier(Carrier.builder().scac("MAEU").build())
+                .carrier(Carrier.builder().scac(scac).build())
                 .origin(CanonicalLocation.builder()
                         .unloCode("CNHGH")
                         .build())

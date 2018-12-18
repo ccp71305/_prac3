@@ -1,0 +1,71 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/network/reference/geography/AOCAB",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/json"
+      },
+      "Authorization": {
+        "equalTo": "Bearer {{app_access_token}}"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": [
+      {
+        "locationId": 206353,
+        "locationName": "Cabinda",
+        "countryId": 1851,
+        "countryName": "ANGOLA",
+        "unLocode": "AOCAB",
+        "identifiers": [
+          {
+            "id": 1179832,
+            "type": "UNLOCODE",
+            "value": "AOCAB",
+            "effectiveFromUtc": "2016-01-01 00:00:00",
+            "createdDateUtc": "2017-06-23 19:02:00",
+            "createdBy": "admin",
+            "lastModifiedDateUtc": "2017-06-23 19:02:00",
+            "lastModifiedBy": "admin"
+          }
+        ],
+        "identifierAssociations": [],
+        "aka": [],
+        "functions": [
+          {
+            "id": 264540,
+            "functionCode": "port",
+            "createdDateUtc": "2017-06-23 19:02:00",
+            "createdBy": "admin",
+            "lastModifiedDateUtc": "2017-06-23 19:02:00",
+            "lastModifiedBy": "admin"
+          },
+          {
+            "id": 264541,
+            "functionCode": "airport",
+            "createdDateUtc": "2017-06-23 19:02:00",
+            "createdBy": "admin",
+            "lastModifiedDateUtc": "2017-06-23 19:02:00",
+            "lastModifiedBy": "admin"
+          },
+          {
+            "id": 403250,
+            "functionCode": "seaport",
+            "createdDateUtc": "2017-09-13 16:47:05",
+            "createdBy": "admin",
+            "lastModifiedDateUtc": "2017-09-13 16:47:05",
+            "lastModifiedBy": "admin"
+          }
+        ]
+      }
+    ]
+  }
+}
+
+

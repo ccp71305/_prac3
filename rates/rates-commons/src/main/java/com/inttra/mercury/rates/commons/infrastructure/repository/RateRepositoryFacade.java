@@ -55,4 +55,12 @@ public class RateRepositoryFacade implements RateRepository {
                                              LocalDate sinceDate) {
         return unexpiredRateFinder.findUnexpiredRates(context, originUnloc, destinationUnloc, sinceDate);
     }
+
+    @Override
+    public List<CanonicalRate> findEvergreenUnexpired(RateOwnerContext context,
+                                             String originUnloc,
+                                             String destinationUnloc,
+                                             LocalDate sinceDate) {
+        return unexpiredRateFinder.findEvergreenUnexpiredRates(context, originUnloc, destinationUnloc, sinceDate);
+    }
 }

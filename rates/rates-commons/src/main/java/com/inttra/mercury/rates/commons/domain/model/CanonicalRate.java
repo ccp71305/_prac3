@@ -30,6 +30,7 @@ import java.util.List;
 @DynamoDBTable(tableName = "rate")
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class CanonicalRate implements RateOwnerSpecific, HasKey {
+    private static final String EVERGREEN_SCAC = "EGLV";
 
     private String carrierRateId;
 
@@ -115,6 +116,12 @@ public class CanonicalRate implements RateOwnerSpecific, HasKey {
     @DynamoDBIndexRangeKey(globalSecondaryIndexName = "search-index")
     private String searchRangeKey;
 
+    @DynamoDBIndexHashKey(globalSecondaryIndexName = "evergreen-search-index")
+    private String evergreenSearchHashKey;
+
+    @DynamoDBIndexRangeKey(globalSecondaryIndexName = "evergreen-search-index")
+    private String evergreenSearchRangeKey;
+
     @DynamoDBVersionAttribute
     private Integer version;
 
@@ -142,6 +149,11 @@ public class CanonicalRate implements RateOwnerSpecific, HasKey {
         hashKey = rateKeyFactory.createHashKey(this);
         searchHashKey = rateKeyFactory.createSearchHashKey(this);
         searchRangeKey = rateKeyFactory.createSearchRangeKey(this);
+
+        if (carrier.getScac().equals(EVERGREEN_SCAC)) {
+            evergreenSearchHashKey = rateKeyFactory.createEvergreenSearchHashKey(this);
+            evergreenSearchRangeKey = rateKeyFactory.createEvergreenSearchRangeKey(this);
+        }
     }
 
     public void updateAuditLog(UpdateLogItem auditItem) {

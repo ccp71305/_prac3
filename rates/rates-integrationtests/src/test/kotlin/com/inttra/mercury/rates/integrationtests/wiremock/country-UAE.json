@@ -1,0 +1,66 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/network/reference/country/1845",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/json"
+      },
+      "Authorization": {
+        "equalTo": "Bearer {{app_access_token}}"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "id": 1845,
+      "standardName": "UNITED ARAB EMIRATES",
+      "identifiers": [
+        {
+          "id": 5497,
+          "type": "ISOAlpha2",
+          "value": "AE",
+          "effectiveFromUtc": "2017-08-15 16:01:06",
+          "createdDateUtc": "2017-08-15 20:01:08",
+          "createdBy": "admin",
+          "lastModifiedDateUtc": "2017-08-15 20:01:08",
+          "lastModifiedBy": "admin"
+        },
+        {
+          "id": 5498,
+          "type": "ISOAlpha3",
+          "value": "ARE",
+          "effectiveFromUtc": "2017-08-15 16:01:06",
+          "createdDateUtc": "2017-08-15 20:01:08",
+          "createdBy": "admin",
+          "lastModifiedDateUtc": "2017-08-15 20:01:08",
+          "lastModifiedBy": "admin"
+        },
+        {
+          "id": 5499,
+          "type": "ISONumericUNM49",
+          "value": "784",
+          "effectiveFromUtc": "2017-08-15 16:01:06",
+          "createdDateUtc": "2017-08-15 20:01:09",
+          "createdBy": "admin",
+          "lastModifiedDateUtc": "2017-08-15 20:01:09",
+          "lastModifiedBy": "admin"
+        }
+      ],
+      "aka": [],
+      "status": "active",
+      "statusDateUtc": "2017-08-15 16:01:06",
+      "statusBy": "admin",
+      "createdDateUtc": "2017-08-15 20:01:07",
+      "createdBy": "admin",
+      "lastModifiedDateUtc": "2017-08-15 20:01:07",
+      "lastModifiedBy": "admin"
+    }
+  }
+}
+
+

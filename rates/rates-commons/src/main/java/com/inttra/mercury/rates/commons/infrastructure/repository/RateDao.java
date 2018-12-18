@@ -68,7 +68,24 @@ class RateDao {
                 .withConsistentRead(false)
                 .withKeyConditionExpression("searchHashKey = :hashKey and searchRangeKey >= :rangeKey")
                 .withExpressionAttributeValues(eav);
+        return findRates(queryExpression);
+    }
 
+    List<CanonicalRate> findEvergreenUpperRange(String hashKey, RangeKeyEffectiveUntil startingRangeKey) {
+        final Map<String, AttributeValue> eav = new HashMap<>();
+        eav.put(":hashKey", new AttributeValue().withS(hashKey));
+        eav.put(":rangeKey", new AttributeValue().withS(startingRangeKey.getRangeKey()));
+
+        DynamoDBQueryExpression<CanonicalRate> queryExpression = new DynamoDBQueryExpression<CanonicalRate>()
+                .withIndexName("evergreen-search-index")
+                .withConsistentRead(false)
+                .withKeyConditionExpression("evergreenSearchHashKey = :hashKey and evergreenSearchRangeKey >= :rangeKey")
+                .withExpressionAttributeValues(eav);
+
+        return findRates(queryExpression);
+    }
+
+    private List<CanonicalRate> findRates(DynamoDBQueryExpression<CanonicalRate> queryExpression) {
         PaginatedQueryList<CanonicalRate> queryList = dynamoDBMapper.query(CanonicalRate.class, queryExpression);
         queryList.loadAllResults();
         return tableMapper.batchLoad(new ArrayList<>(queryList));

@@ -40,7 +40,7 @@ public class EvergreenAddonBatchJob implements BatchJob {
                 postParsingAddonHandler.handle(canonicalAddon, spy, fileStorageItem);
             }
         } catch (Exception ex) {
-            spy.obtainErrorData("Error processing rates", ex);
+            spy.obtainErrorData("Error processing addons", ex);
         }
     }
 

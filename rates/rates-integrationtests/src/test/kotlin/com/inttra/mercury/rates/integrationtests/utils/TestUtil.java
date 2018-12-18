@@ -6,6 +6,8 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
+import com.google.common.base.Charsets;
+import com.google.common.io.Resources;
 import com.google.inject.Guice;
 import com.inttra.mercury.rates.commons.infrastructure.xml.XmlMapperModule;
 import io.dropwizard.jackson.Jackson;
@@ -75,5 +77,10 @@ public class TestUtil {
     @SneakyThrows(IOException.class)
     public static <T> T fromJson(File file, Class<T> classOfT) {
         return JSON_MAPPER.readValue(file, classOfT);
+    }
+
+    @SneakyThrows(IOException.class)
+    public static String readFile(String pathToFile) {
+        return Resources.toString(Resources.getResource(pathToFile), Charsets.UTF_8);
     }
 }

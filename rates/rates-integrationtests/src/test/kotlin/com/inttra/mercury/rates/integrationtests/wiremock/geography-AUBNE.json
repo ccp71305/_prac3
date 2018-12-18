@@ -1,0 +1,96 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/network/reference/geography/AUBNE",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/json"
+      },
+      "Authorization": {
+        "equalTo": "Bearer {{app_access_token}}"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": [
+      {
+        "locationId": 208697,
+        "locationName": "Brisbane",
+        "subdivisionName": "Queensland",
+        "countryId": 1856,
+        "countryName": "AUSTRALIA",
+        "unLocode": "AUBNE",
+        "identifiers": [
+          {
+            "id": 1182176,
+            "type": "UNLOCODE",
+            "value": "AUBNE",
+            "effectiveFromUtc": "2016-01-01 00:00:00",
+            "createdDateUtc": "2017-06-23 19:02:34",
+            "createdBy": "admin",
+            "lastModifiedDateUtc": "2017-06-23 19:02:34",
+            "lastModifiedBy": "admin"
+          }
+        ],
+        "identifierAssociations": [],
+        "aka": [],
+        "functions": [
+          {
+            "id": 267483,
+            "functionCode": "port",
+            "createdDateUtc": "2017-06-23 19:02:34",
+            "createdBy": "admin",
+            "lastModifiedDateUtc": "2017-06-23 19:02:34",
+            "lastModifiedBy": "admin"
+          },
+          {
+            "id": 267484,
+            "functionCode": "railTerminal",
+            "createdDateUtc": "2017-06-23 19:02:34",
+            "createdBy": "admin",
+            "lastModifiedDateUtc": "2017-06-23 19:02:34",
+            "lastModifiedBy": "admin"
+          },
+          {
+            "id": 267485,
+            "functionCode": "roadTerminal",
+            "createdDateUtc": "2017-06-23 19:02:34",
+            "createdBy": "admin",
+            "lastModifiedDateUtc": "2017-06-23 19:02:34",
+            "lastModifiedBy": "admin"
+          },
+          {
+            "id": 267486,
+            "functionCode": "airport",
+            "createdDateUtc": "2017-06-23 19:02:34",
+            "createdBy": "admin",
+            "lastModifiedDateUtc": "2017-06-23 19:02:34",
+            "lastModifiedBy": "admin"
+          },
+          {
+            "id": 267487,
+            "functionCode": "postExchangeOffice",
+            "createdDateUtc": "2017-06-23 19:02:34",
+            "createdBy": "admin",
+            "lastModifiedDateUtc": "2017-06-23 19:02:34",
+            "lastModifiedBy": "admin"
+          },
+          {
+            "id": 402980,
+            "functionCode": "seaport",
+            "createdDateUtc": "2017-09-13 16:47:05",
+            "createdBy": "admin",
+            "lastModifiedDateUtc": "2017-09-13 16:47:05",
+            "lastModifiedBy": "admin"
+          }
+        ]
+      }
+    ]
+  }
+}
+
+

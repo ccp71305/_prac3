@@ -1,0 +1,66 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/network/reference/country/1862",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/json"
+      },
+      "Authorization": {
+        "equalTo": "Bearer {{app_access_token}}"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "id": 1862,
+      "standardName": "BANGLADESH",
+      "identifiers": [
+        {
+          "id": 5548,
+          "type": "ISOAlpha2",
+          "value": "BD",
+          "effectiveFromUtc": "2017-08-15 16:02:34",
+          "createdDateUtc": "2017-08-15 20:02:36",
+          "createdBy": "admin",
+          "lastModifiedDateUtc": "2017-08-15 20:02:36",
+          "lastModifiedBy": "admin"
+        },
+        {
+          "id": 5549,
+          "type": "ISOAlpha3",
+          "value": "BGD",
+          "effectiveFromUtc": "2017-08-15 16:02:34",
+          "createdDateUtc": "2017-08-15 20:02:36",
+          "createdBy": "admin",
+          "lastModifiedDateUtc": "2017-08-15 20:02:36",
+          "lastModifiedBy": "admin"
+        },
+        {
+          "id": 5550,
+          "type": "ISONumericUNM49",
+          "value": "050",
+          "effectiveFromUtc": "2017-08-15 16:02:34",
+          "createdDateUtc": "2017-08-15 20:02:37",
+          "createdBy": "admin",
+          "lastModifiedDateUtc": "2017-08-15 20:02:37",
+          "lastModifiedBy": "admin"
+        }
+      ],
+      "aka": [],
+      "status": "active",
+      "statusDateUtc": "2017-08-15 16:02:34",
+      "statusBy": "admin",
+      "createdDateUtc": "2017-08-15 20:02:35",
+      "createdBy": "admin",
+      "lastModifiedDateUtc": "2017-08-15 20:02:35",
+      "lastModifiedBy": "admin"
+    }
+  }
+}
+
+

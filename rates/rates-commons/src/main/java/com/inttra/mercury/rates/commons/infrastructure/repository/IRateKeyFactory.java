@@ -10,4 +10,10 @@ public interface IRateKeyFactory {
     String createSearchHashKey(Integer globalParentId, String originUnloCode, String destinationUnloCode);
 
     String createSearchRangeKey(CanonicalRate canonicalRate);
+
+    String createEvergreenSearchHashKey(CanonicalRate canonicalRate);
+
+    String createEvergreenSearchHashKey(Integer globalParentId, String originUnloCode, String destinationUnloCode);
+
+    String createEvergreenSearchRangeKey(CanonicalRate canonicalRate);
 }

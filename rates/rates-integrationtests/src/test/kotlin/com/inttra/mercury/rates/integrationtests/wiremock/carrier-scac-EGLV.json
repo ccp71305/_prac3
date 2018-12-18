@@ -1,0 +1,70 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/network/reference/participants?scacCode=EGLV",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/json"
+      },
+      "Authorization": {
+        "equalTo": "Bearer {{app_access_token}}"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": [
+      {
+        "id": 170,
+        "name": "EVERGREEN LINE",
+        "name1": "EVERGREEN LINE",
+        "registered": true,
+        "headquarter": false,
+        "address": [],
+        "identifier": [
+          {
+            "type": "carrierId",
+            "value": "78",
+            "effectiveFromUtc": "2017-01-01 12:00:00",
+            "lastModifiedDateUtc": "2017-08-18 12:00:00",
+            "lastModifiedBy": "Admin"
+          },
+          {
+            "type": "inttraCompanyId",
+            "value": "842655",
+            "effectiveFromUtc": "2017-01-01 12:00:00",
+            "lastModifiedDateUtc": "2017-08-18 12:00:00",
+            "lastModifiedBy": "Admin"
+          },
+          {
+            "type": "scacCode",
+            "value": "EGLV",
+            "effectiveFromUtc": "2017-01-01 12:00:00",
+            "lastModifiedDateUtc": "2017-08-18 12:00:00",
+            "lastModifiedBy": "Admin"
+          }
+        ],
+        "networkFunction": [
+          {
+            "functionCode": "Carrier_VO",
+            "lastModifiedDateUtc": "2017-08-18 12:00:00",
+            "lastModifiedBy": "Admin"
+          }
+        ],
+        "moduleStatus": [],
+        "status": "Active",
+        "createdDateUtc": "2017-08-18 12:00:00",
+        "createdBy": "Admin",
+        "lastModifiedDateUtc": "2017-08-18 12:00:00",
+        "lastModifiedBy": "Admin",
+        "inttraCompanyId": 842655,
+        "scacCode": "EGLV"
+      }
+    ]
+  }
+}
+
+

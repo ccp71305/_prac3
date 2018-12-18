@@ -16,11 +16,14 @@ import java.util.stream.Collectors;
 public class RateSearchService {
     private final RateRepository rateRepository;
     private final RateOutboundEnricher outboundEnricher;
+    private final EvergreenSearchComponent evergreenSearchComponent;
 
     @Inject
-    public RateSearchService(RateRepository rateRepository, RateOutboundEnricher outboundEnricher) {
+    public RateSearchService(RateRepository rateRepository, RateOutboundEnricher outboundEnricher,
+                             EvergreenSearchComponent evergreenSearchComponent) {
         this.rateRepository = rateRepository;
         this.outboundEnricher = outboundEnricher;
+        this.evergreenSearchComponent = evergreenSearchComponent;
     }
 
     public List<CanonicalRate> search(RateOwnerContext context,
@@ -31,11 +34,15 @@ public class RateSearchService {
 
         List<CanonicalRate> unexpired = rateRepository.findUnexpired(context, originUnloc, destinationUnloc, dateFrom);
         Comparator<CanonicalRate> sortingByPriceAsc = Comparator.comparingDouble(rate -> rate.getTotalRate().getAmount());
-        return unexpired.stream()
+        List<CanonicalRate> rates = unexpired.stream()
                 .filter(CanonicalRate::isValid)
                 .filter(new DateRangeOverlapPredicate(dateFrom, dateTo))
                 .peek(outboundEnricher::enrich)
                 .sorted(sortingByPriceAsc)
                 .collect(Collectors.toList());
+
+        rates.addAll(evergreenSearchComponent.findEvergreenRates(context, originUnloc, destinationUnloc, dateFrom));
+
+        return rates;
     }
 }

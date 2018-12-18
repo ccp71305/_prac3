@@ -1,0 +1,66 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/network/reference/country/1880",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/json"
+      },
+      "Authorization": {
+        "equalTo": "Bearer {{app_access_token}}"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "id": 1880,
+      "standardName": "CANADA",
+      "identifiers": [
+        {
+          "id": 5602,
+          "type": "ISOAlpha2",
+          "value": "CA",
+          "effectiveFromUtc": "2017-08-15 16:03:50",
+          "createdDateUtc": "2017-08-15 20:03:50",
+          "createdBy": "admin",
+          "lastModifiedDateUtc": "2017-08-15 20:03:50",
+          "lastModifiedBy": "admin"
+        },
+        {
+          "id": 5603,
+          "type": "ISOAlpha3",
+          "value": "CAN",
+          "effectiveFromUtc": "2017-08-15 16:03:50",
+          "createdDateUtc": "2017-08-15 20:03:51",
+          "createdBy": "admin",
+          "lastModifiedDateUtc": "2017-08-15 20:03:51",
+          "lastModifiedBy": "admin"
+        },
+        {
+          "id": 5604,
+          "type": "ISONumericUNM49",
+          "value": "124",
+          "effectiveFromUtc": "2017-08-15 16:03:50",
+          "createdDateUtc": "2017-08-15 20:03:52",
+          "createdBy": "admin",
+          "lastModifiedDateUtc": "2017-08-15 20:03:52",
+          "lastModifiedBy": "admin"
+        }
+      ],
+      "aka": [],
+      "status": "active",
+      "statusDateUtc": "2017-08-15 16:03:50",
+      "statusBy": "admin",
+      "createdDateUtc": "2017-08-15 20:03:50",
+      "createdBy": "admin",
+      "lastModifiedDateUtc": "2017-08-15 20:03:50",
+      "lastModifiedBy": "admin"
+    }
+  }
+}
+
+

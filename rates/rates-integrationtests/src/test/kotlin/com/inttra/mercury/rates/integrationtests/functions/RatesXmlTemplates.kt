@@ -1,5 +1,7 @@
 package com.inttra.mercury.rates.integrationtests.functions
 
+import com.inttra.mercury.rates.integrationtests.utils.TestUtil
+
 object RatesXmlTemplates {
 
     fun createRates(from: String = "BEANR",
@@ -93,5 +95,13 @@ object RatesXmlTemplates {
             </RateItem>
         </Rates>
         """
+    }
+
+    fun createConnectedRates(): String {
+        return TestUtil.readFile("xml/templates/maersk-ingestion-connected-rates.xml")
+    }
+
+    fun createConnectedAddons(): String {
+        return TestUtil.readFile("xml/templates/maersk-ingestion-connected-addons.xml")
     }
 }

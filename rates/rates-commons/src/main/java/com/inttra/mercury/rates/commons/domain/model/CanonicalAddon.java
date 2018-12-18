@@ -62,6 +62,18 @@ public class CanonicalAddon implements HasKey {
     @DynamoDBIndexRangeKey(globalSecondaryIndexName = "search-index")
     private String searchRangeKey;
 
+    @DynamoDBIndexHashKey(globalSecondaryIndexName = "search-addon-index")
+    private String hashAddonLocationKey;
+
+    @DynamoDBIndexRangeKey(globalSecondaryIndexName = "search-addon-index")
+    private String searchAddonLocationKey;
+
+    @DynamoDBIndexHashKey(globalSecondaryIndexName = "search-port-index")
+    private String hashPortLocationKey;
+
+    @DynamoDBIndexRangeKey(globalSecondaryIndexName = "search-port-index")
+    private String searchPortLocationKey;
+
     @DynamoDBVersionAttribute
     private Integer version;
 
@@ -77,6 +89,10 @@ public class CanonicalAddon implements HasKey {
 
     public void assignKeys(IAddonKeyFactory addonKeyFactory) {
         hashKey = addonKeyFactory.createHashKey(this);
+        searchAddonLocationKey = addonKeyFactory.createSearchAddonKey(this);
+        hashAddonLocationKey = addonKeyFactory.createHashAddonKey(this);
+        searchPortLocationKey = addonKeyFactory.createSearchPortKey(this);
+        hashPortLocationKey = addonKeyFactory.createHashPortKey(this);
         searchHashKey = addonKeyFactory.createSearchHashKey(this);
         searchRangeKey = addonKeyFactory.createSearchRangeKey(this);
     }

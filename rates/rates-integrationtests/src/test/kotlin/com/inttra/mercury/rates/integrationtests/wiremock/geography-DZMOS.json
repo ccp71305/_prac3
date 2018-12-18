@@ -1,0 +1,63 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/network/reference/geography/DZMOS",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/json"
+      },
+      "Authorization": {
+        "equalTo": "Bearer {{app_access_token}}"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": [
+      {
+        "locationId": 235428,
+        "locationName": "Mostaganem",
+        "countryId": 1904,
+        "countryName": "ALGERIA",
+        "unLocode": "DZMOS",
+        "identifiers": [
+          {
+            "id": 1208907,
+            "type": "UNLOCODE",
+            "value": "DZMOS",
+            "effectiveFromUtc": "2016-01-01 00:00:00",
+            "createdDateUtc": "2017-06-23 19:09:31",
+            "createdBy": "admin",
+            "lastModifiedDateUtc": "2017-06-23 19:09:31",
+            "lastModifiedBy": "admin"
+          }
+        ],
+        "identifierAssociations": [],
+        "aka": [],
+        "functions": [
+          {
+            "id": 302615,
+            "functionCode": "port",
+            "createdDateUtc": "2017-06-23 19:09:31",
+            "createdBy": "admin",
+            "lastModifiedDateUtc": "2017-06-23 19:09:31",
+            "lastModifiedBy": "admin"
+          },
+          {
+            "id": 402807,
+            "functionCode": "seaport",
+            "createdDateUtc": "2017-09-13 16:47:05",
+            "createdBy": "admin",
+            "lastModifiedDateUtc": "2017-09-13 16:47:05",
+            "lastModifiedBy": "admin"
+          }
+        ]
+      }
+    ]
+  }
+}
+
+

@@ -19,4 +19,9 @@ public interface RateRepository {
                                       String originUnloc,
                                       String destinationUnloc,
                                       LocalDate sinceDate);
+
+    List<CanonicalRate> findEvergreenUnexpired(RateOwnerContext context,
+                                      String originUnloc,
+                                      String destinationUnloc,
+                                      LocalDate sinceDate);
 }

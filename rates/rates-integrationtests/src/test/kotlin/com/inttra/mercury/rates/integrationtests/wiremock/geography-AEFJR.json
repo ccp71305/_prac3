@@ -1,0 +1,72 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/network/reference/geography/AEFJR",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/json"
+      },
+      "Authorization": {
+        "equalTo": "Bearer {{app_access_token}}"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": [
+      {
+        "locationId": 206169,
+        "locationName": "Al Fujayrah",
+        "subdivisionName": "Al Fujayrah",
+        "countryId": 1845,
+        "countryName": "UNITED ARAB EMIRATES",
+        "unLocode": "AEFJR",
+        "identifiers": [
+          {
+            "id": 1179648,
+            "type": "UNLOCODE",
+            "value": "AEFJR",
+            "effectiveFromUtc": "2016-01-01 00:00:00",
+            "createdDateUtc": "2017-06-23 19:01:57",
+            "createdBy": "admin",
+            "lastModifiedDateUtc": "2017-06-23 19:01:57",
+            "lastModifiedBy": "admin"
+          }
+        ],
+        "identifierAssociations": [],
+        "aka": [],
+        "functions": [
+          {
+            "id": 264314,
+            "functionCode": "port",
+            "createdDateUtc": "2017-06-23 19:01:57",
+            "createdBy": "admin",
+            "lastModifiedDateUtc": "2017-06-23 19:01:57",
+            "lastModifiedBy": "admin"
+          },
+          {
+            "id": 264315,
+            "functionCode": "airport",
+            "createdDateUtc": "2017-06-23 19:01:57",
+            "createdBy": "admin",
+            "lastModifiedDateUtc": "2017-06-23 19:01:57",
+            "lastModifiedBy": "admin"
+          },
+          {
+            "id": 403021,
+            "functionCode": "seaport",
+            "createdDateUtc": "2017-09-13 16:47:05",
+            "createdBy": "admin",
+            "lastModifiedDateUtc": "2017-09-13 16:47:05",
+            "lastModifiedBy": "admin"
+          }
+        ]
+      }
+    ]
+  }
+}
+
+

@@ -15,5 +15,9 @@ public interface AddonRepository {
 
     Optional<CanonicalAddon> loadOne(String hashKey);
 
-    List<CanonicalAddon> findUnexpired(String originUnloc, String destinationUnloc, LocalDate sinceDate);
+    List<CanonicalAddon> findUnexpired(String addonUnloc, String portUnloc, LocalDate sinceDate);
+
+    List<CanonicalAddon> findLandUnexpired(String addonUnlgoc, LocalDate sinceDate);
+
+    List<CanonicalAddon> findPortUnexpired(String portUnloc, LocalDate sinceDate);
 }

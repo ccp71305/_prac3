@@ -1,0 +1,66 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/network/reference/country/1851",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/json"
+      },
+      "Authorization": {
+        "equalTo": "Bearer {{app_access_token}}"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "id": 1851,
+      "standardName": "ANGOLA",
+      "identifiers": [
+        {
+          "id": 5515,
+          "type": "ISOAlpha2",
+          "value": "AO",
+          "effectiveFromUtc": "2017-08-15 16:01:36",
+          "createdDateUtc": "2017-08-15 20:01:38",
+          "createdBy": "admin",
+          "lastModifiedDateUtc": "2017-08-15 20:01:38",
+          "lastModifiedBy": "admin"
+        },
+        {
+          "id": 5516,
+          "type": "ISOAlpha3",
+          "value": "AGO",
+          "effectiveFromUtc": "2017-08-15 16:01:36",
+          "createdDateUtc": "2017-08-15 20:01:38",
+          "createdBy": "admin",
+          "lastModifiedDateUtc": "2017-08-15 20:01:38",
+          "lastModifiedBy": "admin"
+        },
+        {
+          "id": 5517,
+          "type": "ISONumericUNM49",
+          "value": "024",
+          "effectiveFromUtc": "2017-08-15 16:01:36",
+          "createdDateUtc": "2017-08-15 20:01:39",
+          "createdBy": "admin",
+          "lastModifiedDateUtc": "2017-08-15 20:01:39",
+          "lastModifiedBy": "admin"
+        }
+      ],
+      "aka": [],
+      "status": "active",
+      "statusDateUtc": "2017-08-15 16:01:36",
+      "statusBy": "admin",
+      "createdDateUtc": "2017-08-15 20:01:36",
+      "createdBy": "admin",
+      "lastModifiedDateUtc": "2017-08-15 20:01:36",
+      "lastModifiedBy": "admin"
+    }
+  }
+}
+
+

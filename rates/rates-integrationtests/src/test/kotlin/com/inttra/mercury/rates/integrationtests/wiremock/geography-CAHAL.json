@@ -1,0 +1,72 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/network/reference/geography/CAHAL",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/json"
+      },
+      "Authorization": {
+        "equalTo": "Bearer {{app_access_token}}"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": [
+      {
+        "locationId": 216901,
+        "locationName": "Halifax",
+        "subdivisionName": "Nova Scotia",
+        "countryId": 1880,
+        "countryName": "CANADA",
+        "unLocode": "CAHAL",
+        "identifiers": [
+          {
+            "id": 1190380,
+            "type": "UNLOCODE",
+            "value": "CAHAL",
+            "effectiveFromUtc": "2016-01-01 00:00:00",
+            "createdDateUtc": "2017-06-23 19:04:42",
+            "createdBy": "admin",
+            "lastModifiedDateUtc": "2017-06-23 19:04:42",
+            "lastModifiedBy": "admin"
+          }
+        ],
+        "identifierAssociations": [],
+        "aka": [],
+        "functions": [
+          {
+            "id": 277738,
+            "functionCode": "port",
+            "createdDateUtc": "2017-06-23 19:04:42",
+            "createdBy": "admin",
+            "lastModifiedDateUtc": "2017-06-23 19:04:42",
+            "lastModifiedBy": "admin"
+          },
+          {
+            "id": 277739,
+            "functionCode": "airport",
+            "createdDateUtc": "2017-06-23 19:04:42",
+            "createdBy": "admin",
+            "lastModifiedDateUtc": "2017-06-23 19:04:42",
+            "lastModifiedBy": "admin"
+          },
+          {
+            "id": 402688,
+            "functionCode": "seaport",
+            "createdDateUtc": "2017-09-13 16:47:05",
+            "createdBy": "admin",
+            "lastModifiedDateUtc": "2017-09-13 16:47:05",
+            "lastModifiedBy": "admin"
+          }
+        ]
+      }
+    ]
+  }
+}
+
+

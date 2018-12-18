@@ -44,8 +44,8 @@ public class RateSearchResource {
     @Timed
     public RatesSearchResponse search(
             @Context SecurityContext securityContext,
-            @NotNull @QueryParam("origin") String originUnloc,
-            @NotNull @QueryParam("destination") String destinationUnloc,
+            @QueryParam("origin") String originUnloc,
+            @QueryParam("destination") String destinationUnloc,
             @QueryParam("effectiveFrom") LocalDateParam effectiveFrom,
             @QueryParam("effectiveUntil") LocalDateParam effectiveUntil) {
         if (effectiveFrom == null || effectiveUntil == null) {

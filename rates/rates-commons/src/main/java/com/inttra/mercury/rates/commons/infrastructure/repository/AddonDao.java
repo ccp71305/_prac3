@@ -73,4 +73,20 @@ class AddonDao {
         queryList.loadAllResults();
         return tableMapper.batchLoad(new ArrayList<>(queryList));
     }
+
+    List<CanonicalAddon> findLandUpperRange(String hashKey, RangeKeyEffectiveUntil startingRangeKey) {
+        final Map<String, AttributeValue> eav = new HashMap<>();
+        eav.put(":hashKey", new AttributeValue().withS(hashKey));
+        eav.put(":rangeKey", new AttributeValue().withS(startingRangeKey.getRangeKey()));
+
+        DynamoDBQueryExpression<CanonicalAddon> queryExpression = new DynamoDBQueryExpression<CanonicalAddon>()
+                .withIndexName("search-addon-index")
+                .withConsistentRead(false)
+                .withKeyConditionExpression("hashAddonLocationKey = :hashKey and searchAddonLocationKey >= :rangeKey")
+                .withExpressionAttributeValues(eav);
+
+        PaginatedQueryList<CanonicalAddon> queryList = dynamoDBMapper.query(CanonicalAddon.class, queryExpression);
+        queryList.loadAllResults();
+        return tableMapper.batchLoad(new ArrayList<>(queryList));
+    }
 }

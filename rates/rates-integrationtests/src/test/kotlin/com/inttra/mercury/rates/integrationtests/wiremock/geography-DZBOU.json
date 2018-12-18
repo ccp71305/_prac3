@@ -1,0 +1,56 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/network/reference/geography/DZBOU",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/json"
+      },
+      "Authorization": {
+        "equalTo": "Bearer {{app_access_token}}"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": [
+      {
+        "locationId": 235368,
+        "locationName": "Boumerdas",
+        "subdivisionName": "Boumerdès",
+        "countryId": 1904,
+        "countryName": "ALGERIA",
+        "unLocode": "DZBOU",
+        "identifiers": [
+          {
+            "id": 1208847,
+            "type": "UNLOCODE",
+            "value": "DZBOU",
+            "effectiveFromUtc": "2016-01-01 00:00:00",
+            "createdDateUtc": "2017-06-23 19:09:30",
+            "createdBy": "admin",
+            "lastModifiedDateUtc": "2017-06-23 19:09:30",
+            "lastModifiedBy": "admin"
+          }
+        ],
+        "identifierAssociations": [],
+        "aka": [],
+        "functions": [
+          {
+            "id": 302542,
+            "functionCode": "roadTerminal",
+            "createdDateUtc": "2017-06-23 19:09:30",
+            "createdBy": "admin",
+            "lastModifiedDateUtc": "2017-06-23 19:09:30",
+            "lastModifiedBy": "admin"
+          }
+        ]
+      }
+    ]
+  }
+}
+
+

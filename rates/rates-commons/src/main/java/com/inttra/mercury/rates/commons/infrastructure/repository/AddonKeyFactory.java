@@ -35,12 +35,42 @@ class AddonKeyFactory implements IAddonKeyFactory {
     }
 
     @Override
-    public String createSearchHashKey(String originUnloCode, String destinationUnlocCode) {
-        return Joiner.on(SEPARATOR).useForNull(NO_VALUE).join(originUnloCode, destinationUnlocCode);
+    public String createSearchHashKey(String addonUnloCode, String portUnloCode) {
+        return Joiner.on(SEPARATOR).useForNull(NO_VALUE).join(addonUnloCode, portUnloCode);
     }
 
     @Override
     public String createSearchRangeKey(CanonicalAddon canonicalAddon) {
+        return new RangeKeyEffectiveUntil(canonicalAddon.getEffectiveUntil()).getRangeKey();
+    }
+
+    @Override
+    public String createHashAddonKey(CanonicalAddon canonicalAddon) {
+        return canonicalAddon.getAddOnLocation().getUnloCode();
+    }
+
+    @Override
+    public String createHashAddonKey(String addonUnloc) {
+        return addonUnloc;
+    }
+
+    @Override
+    public String createSearchAddonKey(CanonicalAddon canonicalAddon) {
+        return new RangeKeyEffectiveUntil(canonicalAddon.getEffectiveUntil()).getRangeKey();
+    }
+
+    @Override
+    public String createHashPortKey(CanonicalAddon canonicalAddon) {
+        return canonicalAddon.getPortLocation().getUnloCode();
+    }
+
+    @Override
+    public String createHashPortKey(String portUnloc) {
+        return portUnloc;
+    }
+
+    @Override
+    public String createSearchPortKey(CanonicalAddon canonicalAddon) {
         return new RangeKeyEffectiveUntil(canonicalAddon.getEffectiveUntil()).getRangeKey();
     }
 }

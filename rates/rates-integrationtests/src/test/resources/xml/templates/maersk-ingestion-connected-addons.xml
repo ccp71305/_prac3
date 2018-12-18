@@ -1,0 +1,315 @@
+<Addons>
+    <AddonItem>
+        <AmendmentVersion>2</AmendmentVersion>
+        <AddOnLocation>
+            <UNLOCODE>AEFJR</UNLOCODE>
+            <LocationName>Fujairah ,AE</LocationName>
+        </AddOnLocation>
+        <PortLocation>
+            <UNLOCODE>BDCGP</UNLOCODE>
+            <LocationName>Chittagong ,BD</LocationName>
+        </PortLocation>
+        <ContainerType>4EG0</ContainerType>
+        <Cost>345</Cost>
+        <Currency>USD</Currency>
+        <ServiceModeLocation>Port</ServiceModeLocation>
+        <TransMode>Rail</TransMode>
+        <TradeLane>NA-EU</TradeLane>
+        <Charges>
+            <Item>
+                <Name>Congestion Fee Origin</Name>
+                <Code>CFO</Code>
+                <Cost>310</Cost>
+                <IsIncluded>true</IsIncluded>
+                <IsApplicable>true</IsApplicable>
+                <CurrencyCode>USD</CurrencyCode>
+                <RateBasis>PerContainer</RateBasis>
+            </Item>
+        </Charges>
+        <EffectiveFrom>2018-09-01</EffectiveFrom>
+        <EffectiveUntil>2018-10-01</EffectiveUntil>
+    </AddonItem>
+
+    <AddonItem>
+        <AmendmentVersion>1</AmendmentVersion>
+        <AddOnLocation>
+            <UNLOCODE>AOCAB</UNLOCODE>
+            <LocationName>Cabinda ,AO</LocationName>
+        </AddOnLocation>
+        <PortLocation>
+            <UNLOCODE>BDCGP</UNLOCODE>
+            <LocationName>Chittagong ,BD</LocationName>
+        </PortLocation>
+        <ContainerType>4EG0</ContainerType>
+        <Cost>200</Cost>
+        <Currency>USD</Currency>
+        <ServiceModeLocation>Door</ServiceModeLocation>
+        <TransMode>Truck</TransMode>
+        <TradeLane>NA-EU</TradeLane>
+        <Charges>
+            <Item>
+                <Name>Peak Season Surcharge</Name>
+                <Code>PSS</Code>
+                <Cost>250</Cost>
+                <IsIncluded>true</IsIncluded>
+                <IsApplicable>true</IsApplicable>
+                <CurrencyCode>USD</CurrencyCode>
+                <RateBasis>PerContainer</RateBasis>
+            </Item>
+        </Charges>
+        <EffectiveFrom>2018-09-01</EffectiveFrom>
+        <EffectiveUntil>2018-10-01</EffectiveUntil>
+    </AddonItem>
+
+    <AddonItem>
+        <AmendmentVersion>1</AmendmentVersion>
+        <AddOnLocation>
+            <UNLOCODE>AOCAB</UNLOCODE>
+            <LocationName>Cabinda ,AO</LocationName>
+        </AddOnLocation>
+        <PortLocation>
+            <UNLOCODE>BEZEE</UNLOCODE>
+            <LocationName>Zeebrugge ,BE</LocationName>
+        </PortLocation>
+        <ContainerType>4EG0</ContainerType>
+        <Cost>600</Cost>
+        <Currency>USD</Currency>
+        <ServiceModeLocation>Door</ServiceModeLocation>
+        <TransMode>Rail</TransMode>
+        <TradeLane>NA-EU</TradeLane>
+        <Charges>
+            <Item>
+                <Name>Congestion Fee Origin</Name>
+                <Code>CFO</Code>
+                <Cost>310</Cost>
+                <IsIncluded>true</IsIncluded>
+                <IsApplicable>true</IsApplicable>
+                <CurrencyCode>USD</CurrencyCode>
+                <RateBasis>PerContainer</RateBasis>
+            </Item>
+        </Charges>
+        <EffectiveFrom>2018-09-01</EffectiveFrom>
+        <EffectiveUntil>2018-10-01</EffectiveUntil>
+    </AddonItem>
+
+    <AddonItem>
+        <AddOnLocation>
+            <UNLOCODE>AUBNE</UNLOCODE>
+            <LocationName>Brisbane ,AU</LocationName>
+        </AddOnLocation>
+        <PortLocation>
+            <UNLOCODE>BEZEE</UNLOCODE>
+            <LocationName>Zeebrugge ,BE</LocationName>
+        </PortLocation>
+        <ContainerType>4EG0</ContainerType>
+        <Cost>150</Cost>
+        <Currency>USD</Currency>
+        <ServiceModeLocation>Port</ServiceModeLocation>
+        <TransMode>Truck</TransMode>
+        <TradeLane>NA-EU</TradeLane>
+        <Charges>
+            <Item>
+                <Name>Congestion Fee Origin</Name>
+                <Code>CFO</Code>
+                <Cost>310</Cost>
+                <IsIncluded>true</IsIncluded>
+                <IsApplicable>true</IsApplicable>
+                <CurrencyCode>USD</CurrencyCode>
+                <RateBasis>PerContainer</RateBasis>
+            </Item>
+        </Charges>
+        <EffectiveFrom>2018-09-01</EffectiveFrom>
+        <EffectiveUntil>2018-10-01</EffectiveUntil>
+    </AddonItem>
+
+    <AddonItem>
+        <AddOnLocation>
+            <UNLOCODE>AUFRE</UNLOCODE>
+            <LocationName>Fremantle ,AU</LocationName>
+        </AddOnLocation>
+        <PortLocation>
+            <UNLOCODE>BEZEE</UNLOCODE>
+        </PortLocation>
+        <ContainerType>4EG0</ContainerType>
+        <Cost>320</Cost>
+        <Currency>USD</Currency>
+        <ServiceModeLocation>Ramp</ServiceModeLocation>
+        <TransMode>Rail</TransMode>
+        <TradeLane>NA-EU</TradeLane>
+        <Charges>
+            <Item>
+                <Name>Documentation Fee Origin</Name>
+                <Code>ODF</Code>
+                <Cost>420</Cost>
+                <IsIncluded>true</IsIncluded>
+                <IsApplicable>true</IsApplicable>
+                <CurrencyCode>USD</CurrencyCode>
+                <RateBasis>PerContainer</RateBasis>
+            </Item>
+        </Charges>
+        <EffectiveFrom>2018-09-01</EffectiveFrom>
+        <EffectiveUntil>2018-10-01</EffectiveUntil>
+    </AddonItem>
+
+    <AddonItem>
+        <AddOnLocation>
+            <UNLOCODE>DZBOU</UNLOCODE>
+        </AddOnLocation>
+        <PortLocation>
+            <UNLOCODE>CAHAL</UNLOCODE>
+            <LocationName>Halifax ,CA</LocationName>
+        </PortLocation>
+        <ContainerType>4EG0</ContainerType>
+        <Cost>145</Cost>
+        <Currency>USD</Currency>
+        <ServiceModeLocation>Port</ServiceModeLocation>
+        <TransMode>Truck</TransMode>
+        <TradeLane>NA-EU</TradeLane>
+        <Charges>
+            <Item>
+                <Name>Documentation Fee Origin</Name>
+                <Code>ODF</Code>
+                <Cost>420</Cost>
+                <IsIncluded>true</IsIncluded>
+                <IsApplicable>true</IsApplicable>
+                <CurrencyCode>USD</CurrencyCode>
+                <RateBasis>PerContainer</RateBasis>
+            </Item>
+            <Item>
+                <Name>Peak Season Surcharge</Name>
+                <Code>PSS</Code>
+                <Cost>250</Cost>
+                <IsIncluded>true</IsIncluded>
+                <IsApplicable>true</IsApplicable>
+                <CurrencyCode>USD</CurrencyCode>
+                <RateBasis>PerContainer</RateBasis>
+            </Item>
+        </Charges>
+        <EffectiveFrom>2018-09-01</EffectiveFrom>
+        <EffectiveUntil>2018-10-01</EffectiveUntil>
+    </AddonItem>
+
+    <AddonItem>
+        <AddOnLocation>
+            <UNLOCODE>DZBOU</UNLOCODE>
+        </AddOnLocation>
+        <PortLocation>
+            <UNLOCODE>CAPRG</UNLOCODE>
+            <LocationName>Prince George ,CA</LocationName>
+        </PortLocation>
+        <ContainerType>4EG0</ContainerType>
+        <Cost>260</Cost>
+        <Currency>USD</Currency>
+        <ServiceModeLocation>Ramp</ServiceModeLocation>
+        <TransMode>Rail+Truck</TransMode>
+        <TradeLane>NA-EU</TradeLane>
+        <Charges>
+            <Item>
+                <Name>Peak Season Surcharge</Name>
+                <Code>PSS</Code>
+                <Cost>250</Cost>
+                <IsIncluded>true</IsIncluded>
+                <IsApplicable>true</IsApplicable>
+                <CurrencyCode>USD</CurrencyCode>
+                <RateBasis>PerContainer</RateBasis>
+            </Item>
+        </Charges>
+        <EffectiveFrom>2018-09-01</EffectiveFrom>
+        <EffectiveUntil>2018-10-01</EffectiveUntil>
+    </AddonItem>
+
+    <AddonItem>
+        <AddOnLocation>
+            <UNLOCODE>DZMOS</UNLOCODE>
+        </AddOnLocation>
+        <PortLocation>
+            <UNLOCODE>CAHAL</UNLOCODE>
+        </PortLocation>
+        <ContainerType>4EG0</ContainerType>
+        <Cost>580</Cost>
+        <Currency>USD</Currency>
+        <ServiceModeLocation>Port</ServiceModeLocation>
+        <TransMode>Rail</TransMode>
+        <TradeLane>NA-EU</TradeLane>
+        <Charges>
+            <Item>
+                <Name>Peak Season Surcharge</Name>
+                <Code>PSS</Code>
+                <Cost>250</Cost>
+                <IsIncluded>true</IsIncluded>
+                <IsApplicable>true</IsApplicable>
+                <CurrencyCode>USD</CurrencyCode>
+                <RateBasis>PerContainer</RateBasis>
+            </Item>
+        </Charges>
+        <EffectiveFrom>2018-09-01</EffectiveFrom>
+        <EffectiveUntil>2018-10-01</EffectiveUntil>
+    </AddonItem>
+
+    <AddonItem>
+        <AddOnLocation>
+            <UNLOCODE>DZMOS</UNLOCODE>
+        </AddOnLocation>
+        <PortLocation>
+            <UNLOCODE>CAPRG</UNLOCODE>
+        </PortLocation>
+        <ContainerType>4EG0</ContainerType>
+        <Cost>420</Cost>
+        <Currency>USD</Currency>
+        <ServiceModeLocation>Door</ServiceModeLocation>
+        <TransMode>Rail+Truck</TransMode>
+        <TradeLane>NA-EU</TradeLane>
+        <Charges>
+            <Item>
+                <Name>Documentation Fee Origin</Name>
+                <Code>ODF</Code>
+                <Cost>420</Cost>
+                <IsIncluded>true</IsIncluded>
+                <IsApplicable>true</IsApplicable>
+                <CurrencyCode>USD</CurrencyCode>
+                <RateBasis>PerContainer</RateBasis>
+            </Item>
+        </Charges>
+        <EffectiveFrom>2018-09-01</EffectiveFrom>
+        <EffectiveUntil>2018-09-18</EffectiveUntil>
+    </AddonItem>
+
+    <AddonItem>
+        <AddOnLocation>
+            <UNLOCODE>DZSKI</UNLOCODE>
+            <LocationName>Skikda ,DZ</LocationName>
+        </AddOnLocation>
+        <PortLocation>
+            <UNLOCODE>CATOR</UNLOCODE>
+            <LocationName>Toronto ,CA</LocationName>
+        </PortLocation>
+        <ContainerType>4EG0</ContainerType>
+        <Cost>210</Cost>
+        <Currency>USD</Currency>
+        <ServiceModeLocation>Ramp</ServiceModeLocation>
+        <TransMode>Rail</TransMode>
+        <TradeLane>NA-EU</TradeLane>
+        <Charges>
+            <Item>
+                <Name>Congestion Fee Origin</Name>
+                <Code>CFO</Code>
+                <Cost>310</Cost>
+                <IsIncluded>true</IsIncluded>
+                <IsApplicable>true</IsApplicable>
+                <CurrencyCode>USD</CurrencyCode>
+                <RateBasis>PerContainer</RateBasis>
+            </Item>
+            <Item>
+                <Name>Peak Season Surcharge</Name>
+                <Code>PSS</Code>
+                <Cost>250</Cost>
+                <IsIncluded>true</IsIncluded>
+                <IsApplicable>true</IsApplicable>
+                <CurrencyCode>USD</CurrencyCode>
+                <RateBasis>PerContainer</RateBasis>
+            </Item>
+        </Charges>
+        <EffectiveFrom>2018-09-01</EffectiveFrom>
+        <EffectiveUntil>2018-10-01</EffectiveUntil>
+    </AddonItem>
+</Addons>

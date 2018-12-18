@@ -44,12 +44,39 @@ class RateKeyFactory implements IRateKeyFactory {
         return createSearchHashKey(globalParentId, originUnloCode, destinationUnloCode);
     }
 
+    @Override
     public String createSearchHashKey(Integer globalParentId, String originUnloCode, String destinationUnloCode) {
         return Joiner.on(SEPARATOR).useForNull(NO_VALUE).join(globalParentId, originUnloCode, destinationUnloCode);
     }
 
     @Override
     public String createSearchRangeKey(CanonicalRate canonicalRate) {
+        return new RangeKeyEffectiveUntil(canonicalRate.getEffectiveUntil()).getRangeKey();
+    }
+
+    @Override
+    public String createEvergreenSearchHashKey(CanonicalRate canonicalRate) {
+        Integer globalParentId = Optional.ofNullable(canonicalRate.getRateOwner())
+                .map(RateOwner::getGlobalParentId)
+                .orElse(null);
+        String originUnloCode = Optional.ofNullable(canonicalRate.getOrigin())
+                .map(CanonicalLocation::getUnloCode)
+                .orElse(null);
+        String destinationUnloCode = Optional.ofNullable(canonicalRate.getDestination())
+                .map(CanonicalLocation::getUnloCode)
+                .orElse(null);
+
+        return createEvergreenSearchHashKey(globalParentId, originUnloCode, destinationUnloCode);
+    }
+
+    @Override
+    public String createEvergreenSearchHashKey(Integer globalParentId, String originUnloCode,
+                                               String destinationUnloCode) {
+        return Joiner.on(SEPARATOR).useForNull(NO_VALUE).join(globalParentId, originUnloCode, destinationUnloCode);
+    }
+
+    @Override
+    public String createEvergreenSearchRangeKey(CanonicalRate canonicalRate) {
         return new RangeKeyEffectiveUntil(canonicalRate.getEffectiveUntil()).getRangeKey();
     }
 }
