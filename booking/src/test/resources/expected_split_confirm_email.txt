@@ -1,0 +1,893 @@
+INTTRA is sending you this message because you requested it or because a party to the shipment asked INTTRA to notify you about this shipment. Please see the end of this message for how to unsubscribe.
+
+SPLIT BOOKING CONFIRMATION
+--------------------------------------------------
+The following Split Booking Confirmation was processed by INTTRA on Friday, Apr 20, 2018 at 20:03 GMT
+
+--------------------------------------------------
+1. BOOKING SUMMARY:
+--------------------------------------------------
+
+Booking Status:  Confirmed
+Carrier Response Type:  Confirmed - Conditional Accepted
+
+
+INTTRA Reference Number:  133478191894533
+Carrier Booking Number:  BN-Split0822
+Parent Booking Number:  CarrierSorce Booking Number
+Carrier/NVOCC/Booking Agent:  TESTqaCARRIER EDIF address1
+First Main Carriage (Vessel):   VE20-1
+First Main Carriage (Voyage):  VO20-1
+
+--------------------------------------------------
+CHANGE SUMMARY:
+--------------------------------------------------
+   CARRIER CHANGE SUMMARY
+   CarrierAmend
+
+--------------------------------------------------
+PENDING SUMMARY:
+--------------------------------------------------
+   PENDING REASON
+   Charge Verification
+   Equipment
+   Hazardous
+   Slots
+
+   PENDING COMMENTS
+   FreeACD
+
+--------------------------------------------------
+SPLIT SUMMARY:
+--------------------------------------------------
+   SPLIT REASON
+   Not Provided
+   
+
+   SPLIT COMMENTS
+   Not Provided
+
+   SPLIT SPECIFICS
+   Not Provided
+
+--------------------------------------------------
+BOOKING OFFICE
+Not Provided
+
+--------------------------------------------------
+CARRIER
+   Company ID (INTTRA):  888999
+   Company Name:  TESTqaCARRIER EDIF
+   COMPANY ADDRESS
+      address1
+      address2
+      address3
+      address4
+      Street and number 35 characterfield
+
+   Postal Code:  07054
+   Country Code:  US
+
+   CARRIER INFORMATION CONTACT
+      Name:  PARTY CONTACT NAME 1 35  characters
+      Email Address:  test@inttra.com, parul.bhardwaj@inttra.com
+      Phone Number:  123 456 7890 123 456, 123 456 7890 123 456
+      Fax Number:  123 456 7890 123 456, 123 456 7890 123 456, 123 456 7890 123 456
+
+MESSAGE CONTACT(S)
+   Name:  Parul Bhardwaj
+   Email Address:  parul.bhardwaj@inttra.com, appianway@inttra.com
+   Phone Number:  123 456 7890 123 456 7890 123 456 7890 123 456 7d, 123 456 7890 123 456 7890 123 456 7890 123 456 7d, 123 456 7890 123 456 7890 123 456 7890 123 456 7d
+   Fax Number:  123 456 7890 123 456 7890 123 456 7890 123 456 7d, 123 456 7890 123 456 7890 123 456 7890 123 456 7d, 123 456 7890 123 456 7890 123 456 7890 123 456 7dsa890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7San6 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 12345 123 456 7890 123 456 7890 123 456 7890 123 456 7dsa890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7San6 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 12345 123 456 7890 123 456 7890 123 456 7890 123 456 23 456 7890 123 456
+
+
+--------------------------------------------------
+2. GENERAL INFORMATION:
+--------------------------------------------------
+Move Type:  Door To Door
+Unique Consignment Number:  UCN
+Cargo Control Number:  Canadian Cargo Control Number23
+Carrier Response Date:  2018-05-22 07:05
+VGM Cut-Off Date:  2018-05-24 07:05
+SI Document Due Date:  2018-05-23
+
+NATURE OF CARGO
+   Out of Gauge Cargo
+
+VESSEL RATE OF EXCHANGE
+VesselRate
+
+CARRIER COMMENTS
+Free Text1
+
+--------------------------------------------------
+AMS FILING INFORMATION:
+--------------------------------------------------
+   Customer Filing:  Customer to Perform AMS Filing
+   NVOCC Filing US Customs AMS:  NVOS
+
+   --------------------------------------------------
+   FOREIGN PLACE/PORT OF ACCEPTANCE
+   UNLOC:  USEWR
+   Name:  ELIZABETH
+   Country Code:  US
+   Country Name:  United States
+
+   --------------------------------------------------
+   LAST NON-US PORT VISITED
+   UNLOC:  USNYC
+   Name:  New York
+   Country Code:  US
+   Country Name:  United States
+
+   --------------------------------------------------
+   FINAL FOREIGN PORT OF ACCEPTANCE
+   UNLOC:  HKHKG
+   Name:  Hong Kong
+   Country Code:  HK
+   Country Name:  Hong Kong
+
+   AMS FILING DUE DATE
+      2018-06-02
+
+   --------------------------------------------------
+   FIRST US PORT VISITED
+   UNLOC:  INCOK
+   Name:  Cochin
+   Country Code:  IN
+   Country Name:  INDIA
+
+   ARRIVAL DATE AT US FIRST US PORT
+      2018-06-22
+
+--------------------------------------------------
+3. REFERENCE NUMBERS:
+--------------------------------------------------
+Tariff Number:  Frieght Tarrif NuberAN35
+Contract Number:  Reference numberReferencenumberAN35
+Contract Line Item Number:  Contract Line Item Number1
+INTTRA Reference Number:  133478191894533
+Agent's Reference Number:  Outbound Booking Agent AN35
+Carrier Booking Number:  BN-Split0822
+Carrier Source Booking Number:  CarrierSorce Booking NumberExport License Number:  Export License Number
+   Issue Date:  2018-12-12
+   Expiry Date:  2019-01-02
+
+--------------------------------------------------
+CONTRACT PARTY REFERENCE NUMBER(S)
+Contract party reference number1
+
+BILL OF LADING NUMBER(S)
+BOL3, BOL2
+
+CONSIGNEE'S REFERENCE NUMBER(S)
+Consignees reference
+
+FREIGHT FORWARDER'S REFERENCE NUMBER(S)
+3
+
+SHIPPER'S REFERENCE NUMBER(S)
+2
+
+PURCHASE ORDER NUMBER(S)
+Ordre numberAN35
+
+VEHICLE IDENTIFICATION NUMBER(S)
+Vehicle Identification NumAN35
+
+LOCAL BOOKING NUMBER(S)
+Local Booking Number, Local Booking Number1
+
+
+--------------------------------------------------
+4. TRANSPORT PLAN DETAILS:
+--------------------------------------------------
+
+--------------------------------------------------
+PRE CARRIAGE:
+--------------------------------------------------
+   Transport Mode:  Maritime Transport
+   Conveyance Type:  Ocean Vessel
+   Conveyance Type Description:  OCEAN VESSEL OCEA
+   Carrier:  SCAC
+   Lloyds Code:  LLOYDS CD
+   Vessel Name:  VESSEL1-1
+   Vessel Flag Country Code:  DE
+   Voyage Number:  VOYAGE1-1
+
+   START LOCATION
+      UNLOC:  MZMPM
+      Name:  Maputo
+      Country Code:  MZ
+      Country Name:  Mozimabuq
+
+      CLOSING DATE
+         2018-03-24
+
+      ESTIMATED DEPARTURE DATE
+         2018-03-24
+
+   END LOCATION
+      UNLOC:  SGCHG
+      Name:  Singpore
+      Country Code:  SG
+      Country Name:  Singapore
+      Subdivision Name:  Changi
+
+      ESTIMATED ARRIVAL DATE
+         2018-04-13
+
+--------------------------------------------------
+PRE CARRIAGE:
+--------------------------------------------------
+   Transport Mode:  Rail Transport
+   Conveyance Type:  Rail Express
+   Conveyance Type Description:  Rail Express
+   Carrier:  SCAC
+   Vessel Name:  VESSEL1-2
+   Vessel Flag Country Code:  DE
+   Voyage Number:  VOYAGE10-2
+
+   START LOCATION
+      UNLOC:  SGCHG
+      Name:  singapore
+      Country Code:  SG
+      Country Name:  SINGAPORE
+      Subdivision Name:  Singapore
+
+      CLOSING DATE
+         2018-04-01
+
+      ESTIMATED DEPARTURE DATE
+         2018-04-01
+
+   END LOCATION
+      UNLOC:  SGTGA
+      Name:  Tengah
+      Country Code:  SG
+      Country Name:  Singapore
+      Subdivision Name:  Tengah
+
+      ESTIMATED ARRIVAL DATE
+         2018-04-05
+
+--------------------------------------------------
+MAIN CARRIAGE:
+--------------------------------------------------
+   Transport Mode:  Maritime Transport
+   Conveyance Type:  Ocean Vessel
+   Conveyance Type Description:  OCEAN VESSEL OCEA
+   Carrier:  SCAC
+   Lloyds Code:  LLOYDS CD
+   Vessel Name:  VE20-1
+   Vessel Flag Country Code:  DE
+   Voyage Number:  VO20-1
+
+   START LOCATION
+      UNLOC:  BSBIM
+
+      CLOSING DATE
+         2018-04-10
+
+      ESTIMATED DEPARTURE DATE
+         2018-04-10
+
+   END LOCATION
+      UNLOC:  INCOK
+      Name:  Cochin
+      Country Code:  IN
+      Country Name:  INDIA
+      Subdivision Name:  COCHIN-INDIA
+
+      ESTIMATED ARRIVAL DATE
+         2018-04-15
+
+--------------------------------------------------
+MAIN CARRIAGE:
+--------------------------------------------------
+   Transport Mode:  Maritime Transport
+   Conveyance Type:  Ocean Vessel
+   Conveyance Type Description:  OCEAN VESSEL OCEA
+   Carrier:  SCAC
+   Lloyds Code:  LLOYDS CD
+   Vessel Name:  V20-2
+   Vessel Flag Country Code:  DE
+   Voyage Number:  V20-2
+
+   START LOCATION
+      UNLOC:  INCOK
+      Name:  singapore
+      Country Code:  SG
+      Country Name:  SINGAPORE
+      Subdivision Name:  Singapore
+
+      CLOSING DATE
+         2018-04-10
+
+      ESTIMATED DEPARTURE DATE
+         2018-04-10
+
+   END LOCATION
+      UNLOC:  AUCUY
+      Name:  Aus
+      Country Code:  AU
+      Country Name:  AUSTRALIA
+      Subdivision Name:  AUS
+
+      ESTIMATED ARRIVAL DATE
+         2018-04-15
+
+--------------------------------------------------
+ON CARRIAGE:
+--------------------------------------------------
+   Transport Mode:  Maritime Transport
+   Conveyance Type:  Ocean Vessel
+   Conveyance Type Description:  OCEAN VESSEL OCEA
+   Carrier:  SCAC
+   Lloyds Code:  LLOYDS CD
+   Vessel Name:  VESSEL 30-1
+   Vessel Flag Country Code:  DE
+   Voyage Number:  VOYAGE30-1
+
+   START LOCATION
+      UNLOC:  AUCUY
+      Name:  Aus
+      Country Code:  AU
+      Country Name:  AUSTRALIA
+      Subdivision Name:  AUS
+
+      CLOSING DATE
+         2018-04-16
+
+      ESTIMATED DEPARTURE DATE
+         2018-09-16
+
+   END LOCATION
+      UNLOC:  NZGOR
+      Name:  NEWZEA
+      Country Code:  NZ
+      Country Name:  UnitedStates
+      Subdivision Name:  UnitedStates
+
+      ESTIMATED ARRIVAL DATE
+         2018-04-20
+
+--------------------------------------------------
+ON CARRIAGE:
+--------------------------------------------------
+   Transport Mode:  Road Transport
+   Conveyance Type:  Truck
+   Conveyance Type Description:  OCEAN VESSEL OCEA
+   Carrier:  SCAC
+   Lloyds Code:  LLOYDS CD
+   Vessel Name:  VESSEL30-2
+   Vessel Flag Country Code:  DE
+   Voyage Number:  VOYAGE 30-2
+
+   START LOCATION
+      UNLOC:  SGSIN
+      Name:  New York City
+      Country Code:  US
+      Country Name:  UnitedStates
+      Subdivision Name:  UnitedStates
+
+      CLOSING DATE
+         2018-04-20
+
+      ESTIMATED DEPARTURE DATE
+         2018-04-20
+
+   END LOCATION
+      UNLOC:  INBOM
+      Name:  MUMBAI
+      Country Code:  IN
+      Country Name:  INDIA
+      Subdivision Name:  INDIA
+
+      ESTIMATED ARRIVAL DATE
+         2018-04-26
+
+--------------------------------------------------
+5. CARGO DETAILS:
+--------------------------------------------------
+
+--------------------------------------------------
+OUTER PACK 1 DETAILS:
+--------------------------------------------------
+   Cargo Item:  1
+   Number of Packages:  5690
+   Package Type:  TYPEVALUE_Sy12345
+   Schedule B Number:  GOODSCLASSIFICATIONVALUE_B1LooD8wx
+
+   --------------------------------------------------
+   CARGO DESCRIPTION (OUTER PACK 1):
+   --------------------------------------------------
+   GOODSDESCRIPTION_myKOrRPX
+
+   --------------------------------------------------
+   Cargo Weight (Excluding Tare):  152.319 Pounds
+   Gross Volume:  208.053 Cubic Feet
+   Vehicle Identification Number(s):  VALUE_PHcOt
+   Export License Number:  VALUE_C0wDiekax
+      Issue Date:  2018-05-04
+      Expiry Date:  2018-10-14
+
+   OUT OF GAUGE CARGO DIMENSIONS
+      Cargo Length:  232.31989892135 Meter
+      Cargo Width:  251.21209229183 Feet
+      Cargo Height:  334.12309783238 Meter
+
+   --------------------------------------------------
+   EQUIPMENTIDENT (OUTER PACK 1):
+   --------------------------------------------------
+      Number of Packages:  1957
+      Cargo Weight (Excluding Tare):  273.436 Kilograms
+      Gross Volume:  216.7213 Cubic Meters
+   --------------------------------------------------
+   EQUIPMENTIDENT (OUTER PACK 1):
+   --------------------------------------------------
+      Number of Packages:  4984
+      Cargo Weight (Excluding Tare):  772.785 Pounds
+      Gross Volume:  506.9144 Cubic Feet
+--------------------------------------------------
+OUTER PACK 2 DETAILS:
+--------------------------------------------------
+   Cargo Item:  2
+   Number of Packages:  2888
+   Package Type:  TYPEVALUE_Sy12345
+   Schedule B Number:  GOODSCLASSIFICATIONVALUE_zmLrS
+
+   --------------------------------------------------
+   CARGO DESCRIPTION (OUTER PACK 2):
+   --------------------------------------------------
+   GOODSDESCRIPTION_kh4oRzSpo
+
+   --------------------------------------------------
+   Cargo Weight (Excluding Tare):  617.094 Pounds
+   Gross Volume:  504.3678 Cubic Feet
+   Export License Number:  VALUE_aY2lPWm
+      Issue Date:  2018-05-04
+      Expiry Date:  2018-10-14
+   SKU Number:  VALUE_KBwOD9uFR
+
+   OUT OF GAUGE CARGO DIMENSIONS
+      Cargo Length:  863.61046897852 Feet
+      Cargo Width:  545.76940348122 Feet
+      Cargo Height:  348.72886982739 Feet
+
+   --------------------------------------------------
+   EQUIPMENTIDENT (OUTER PACK 2):
+   --------------------------------------------------
+      Number of Packages:  4601
+      Cargo Weight (Excluding Tare):  669.526 Pounds
+      Gross Volume:  45.3454 Cubic Feet
+   --------------------------------------------------
+   EQUIPMENTIDENT (OUTER PACK 2):
+   --------------------------------------------------
+      Number of Packages:  3334
+      Cargo Weight (Excluding Tare):  752.234 Pounds
+      Gross Volume:  489.6932 Cubic Feet
+CARRIER CARGO SUMMARY
+First
+
+CARRIER HAZARDOUS SUMMARY
+IMO
+
+--------------------------------------------------
+6. CONTAINER DETAILS:
+--------------------------------------------------
+
+--------------------------------------------------
+Container Number:  Not Provided
+--------------------------------------------------
+   Size/Type Code:  22G0
+
+   Number of Containers:  1
+   Net Weight:  999911111111.99 Kilograms
+   Net Volume:  999911111111.99 Cubic Feet
+   Equipment Supplier:  Shipper Supplied
+   Service Arrangement:  FCL/FCL
+   Haulage Arrangement:  Merchant haulage at Origin, Merchant haulage at Destination (MM)
+
+   --------------------------------------------------
+   OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
+      Not Provided
+
+   --------------------------------------------------
+   ADDITIONAL CONTAINER PREFERENCES
+      Below Deck
+      Food Grade Container Requested
+      Fumigation Requested
+      Garment On Hangers Requested
+      Heavy Weight Tested Requested
+      Swept Container Requested
+      Clean Container Requested
+      Equipment Substituted
+
+   ADDITIONAL CONTAINER REFERENCES
+      Logical Container Number:  CONTAINER RE
+      Unique Consignment Number:  EQDCUS
+      Customer Load Reference(s):  CONTAINER RE, CONTAINER RE
+      Canadian Cargo Control Number:  EQDCCN1
+      Container Release Number:  Release CONTAINER E
+
+   CONTAINER COMMENTS
+   EQD
+   AGKSUB
+
+
+   --------------------------------------------------
+   SHIP FROM
+      Company Pass Thru Code:  HY790
+      Company Name:  SHIP TO NAME1 AN35
+
+      COMPANY ADDRESS
+         SHIP FROM NAME2 AN35
+         SHIP FROM NAME3 AN35
+         SHIP FROM NAME4 AN35
+         SHIP FROM NAME5 AN35
+         STREET NUMBER1 AN35
+         STREET NUMBER2 AN35
+
+      Postal Code:  582037
+      Country Code:  US
+
+      SHIP FROM CONTACT
+       Not Provided
+
+      REQUESTED EMPTY POSITIONING DATE
+         2018-01-11 00:00
+
+      REQUESTED FULL PICK-UP DATE
+         2018-01-11 00:00
+
+   --------------------------------------------------
+   SHIP TO
+      Company Pass Thru Code:  HY790
+      Company Name:  SHIP TO NAME1 AN35
+
+      COMPANY ADDRESS
+         SHIP TO NAME2 AN35
+         SHIP TO NAME3 AN35
+         SHIP TO NAME4 AN35
+         SHIP TO NAME5 AN35
+         STREET NUMBER1 AN35
+         STREET NUMBER2 AN35
+
+      Postal Code:  582037
+      Country Code:  US
+
+      SHIP TO CONTACT
+       Not Provided
+
+      ESTIMATED DELIVERY DATE
+         2018-01-11 00:00
+
+   --------------------------------------------------
+   EMPTY CONTAINER PICK-UP LOCATION
+      Company ID (INTTRA):  909091
+      Company Name:  HaulageOne
+
+      COMPANY ADDRESS
+         Name and Adreess Name and Adreessna
+         Name and Adreess Name and Adreessna
+         Name and Adreess Name and Adreessna
+         Name and Adreess Name and Adreessna
+
+
+      EMPTY CONTAINER PICK-UP CONTACT
+       Not Provided
+
+      EMPTY PICK-UP DATE
+         2018-04-11 23:45
+
+   --------------------------------------------------
+   INTERMEDIATE EXPORT STOP OFF LOCATION
+      Company Name:  Name and Adreess Name and Adreessna
+
+      COMPANY ADDRESS
+         Name and Adreess Name and Adreessna
+         Name and Adreess Name and Adreessna
+         Name and Adreess Name and Adreessna
+         Name and Adreess Name and Adreessna
+         Name and Adreess Name and Adreessna
+         Name and Adreess Name and Adreessna
+
+
+      INTERMEDIATE EXPORT STOP OFF CONTACT
+       Not Provided
+
+      STOP-OFF POSITIONING DATE
+         2018-01-11 00:00
+
+   --------------------------------------------------
+      Company Pass Thru Code:  77847667
+      Company Name:  CONTAINER TERMINAL TTT
+
+      COMPANY ADDRESS
+         CONTACT HANS
+
+
+      FULL CONTAINER DROP-OFF LOCATION
+       Not Provided
+
+      EARLIEST DROP-OFF DATE
+         2018-04-12 14:00
+
+      CLOSING DATE
+         2018-04-13 09:00
+
+   --------------------------------------------------
+      Company Name:  Name and Adreess Name and Adreessna
+
+      COMPANY ADDRESS
+         Name and Adreess Name and Adreessna
+         Name and Adreess Name and Adreessna
+         Name and Adreess Name and Adreessna
+         Name and Adreess Name and Adreessna
+
+
+      REEFER SUB CONTRACTOR
+       Not Provided
+
+--------------------------------------------------
+Container Number:  ABCDE1234567 (Actual)
+--------------------------------------------------
+   Size/Type Code:  22B0
+
+   Number of Containers:  1
+   Net Weight:  999911111111.99 Kilograms
+   Net Volume:  999911111111.99 Cubic Feet
+   Equipment Supplier:  Carrier Supplied
+   Service Arrangement:  FCL/FCL
+   Haulage Arrangement:  Merchant haulage at Origin, Merchant haulage at Destination (MM)
+
+   --------------------------------------------------
+   OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
+      Not Provided
+
+   --------------------------------------------------
+   ADDITIONAL CONTAINER PREFERENCES
+      Above Deck
+      Food Grade Container Requested
+      Fumigation Requested
+      Garment On Hangers Requested
+      Heavy Weight Tested Requested
+      Swept Container Requested
+      Clean Container Requested
+      Equipment Substituted
+
+   ADDITIONAL CONTAINER REFERENCES
+      Unique Consignment Number:  EQDCUS2
+      Customer Load Reference(s):  CUSTOMER LOAD 1111111REFERENCE AN35
+      Canadian Cargo Control Number:  EQDCCN2
+
+   CONTAINER COMMENTS
+   EQD2
+   AGKSUB2
+
+
+   --------------------------------------------------
+   SHIP FROM
+      Company Pass Thru Code:  HY790
+      Company Name:  SHIP TO NAME1 AN35
+
+      COMPANY ADDRESS
+         SHIP FROM NAME2 AN35
+         SHIP FROM NAME3 AN35
+         SHIP FROM NAME4 AN35
+         SHIP FROM NAME5 AN35
+         STREET NUMBER1 AN35
+         STREET NUMBER2 AN35
+
+      Postal Code:  582037
+      Country Code:  US
+
+      SHIP FROM CONTACT
+       Not Provided
+
+      REQUESTED EMPTY POSITIONING DATE
+         2018-01-11 00:00
+
+      REQUESTED FULL PICK-UP DATE
+         2018-01-11 00:00
+
+   --------------------------------------------------
+   SHIP TO
+      Company Pass Thru Code:  HY790
+      Company Name:  SHIP TO NAME1 AN35
+
+      COMPANY ADDRESS
+         SHIP TO NAME2 AN35
+         SHIP TO NAME3 AN35
+         SHIP TO NAME4 AN35
+         SHIP TO NAME5 AN35
+         STREET NUMBER1 AN35
+         STREET NUMBER2 AN35
+
+      Postal Code:  582037
+      Country Code:  US
+
+      SHIP TO CONTACT
+       Not Provided
+
+      ESTIMATED DELIVERY DATE
+         2018-01-11 00:00
+
+   --------------------------------------------------
+   EMPTY CONTAINER PICK-UP LOCATION
+      Company Name:  Name and Adreess Name and Adreessna
+
+      COMPANY ADDRESS
+         Name and Adreess Name and Adreessna
+         Name and Adreess Name and Adreessna
+         Name and Adreess Name and Adreessna
+         Name and Adreess Name and Adreessna
+
+
+      EMPTY CONTAINER PICK-UP CONTACT
+       Not Provided
+
+      EMPTY PICK-UP DATE
+         2018-01-11 23:45
+
+   --------------------------------------------------
+   INTERMEDIATE EXPORT STOP OFF LOCATION
+      Company Name:  Name and Adreess Name and Adreessna
+
+      COMPANY ADDRESS
+         Name and Adreess Name and Adreessna
+         Name and Adreess Name and Adreessna
+         Name and Adreess Name and Adreessna
+         Name and Adreess Name and Adreessna
+         Name and Adreess Name and Adreessna
+         Name and Adreess Name and Adreessna
+
+
+      INTERMEDIATE EXPORT STOP OFF CONTACT
+       Not Provided
+
+      STOP-OFF POSITIONING DATE
+         2018-01-11 00:00
+
+   --------------------------------------------------
+      Company Name:  Name and Adreess Name and Adreessna
+
+      COMPANY ADDRESS
+         Name and Adreess Name and Adreessna
+         Name and Adreess Name and Adreessna
+         Name and Adreess Name and Adreessna
+         Name and Adreess Name and Adreessna
+
+
+      REEFER SUB CONTRACTOR
+       Not Provided
+
+--------------------------------------------------
+7. PARTIES:
+--------------------------------------------------
+
+--------------------------------------------------
+CARRIER
+   Company ID (INTTRA):  888999
+   Company Name:  TESTqaCARRIER EDIF
+
+   COMPANY ADDRESS
+      address1
+      address2
+      address3
+      address4
+      Street and number 35 characterfield
+
+      Postal Code:  07054
+      Country Code:  US
+
+   CARRIER INFORMATION CONTACT
+      Name:  PARTY CONTACT NAME 1 35  characters
+      Email Address:  test@inttra.com, parul.bhardwaj@inttra.com
+      Phone Number:  123 456 7890 123 456, 123 456 7890 123 456
+      Fax Number:  123 456 7890 123 456, 123 456 7890 123 456, 123 456 7890 123 456
+
+--------------------------------------------------
+BOOKER
+   Company ID (INTTRA):  999999
+   Company Name:  Migration TestShipper
+
+   COMPANY ADDRESS
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Street and number 35 characterfield
+      Street and number 35 characterfield
+
+      Postal Code:  Postal code inden
+      Country Code:  US
+
+   BOOKER INFORMATION CONTACT
+      Name:  Parul Bhardwaj
+      Email Address:  parul.bhardwaj@inttra.com
+      Phone Number:  123 456 7890 123 456
+      Fax Number:  123 456 7890 123 456
+
+--------------------------------------------------
+SHIPPER
+   Company ID (INTTRA):  999999
+   Company Name:  Ship
+
+   COMPANY ADDRESS
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Name and Address 35 charactersfield
+      Street and number 35 characterfield
+      Street and number 35 characterfield
+
+      Postal Code:  Postal code inden
+      Country Code:  US
+
+   SHIPPER INFORMATION CONTACT
+      Name:  PARTY CONTACT NAME 1 35  characters
+      Email Address:  parul.bhardwaj@inttra.com
+      Phone Number:  123 456 7890 123 456
+      Fax Number:  123 456 7890 123 456
+
+--------------------------------------------------
+8. CHARGES:
+--------------------------------------------------
+
+CHARGE ACKNOWLEDGEMENTS
+   Charge Type:  Additional Charges
+   Charge Note:  ADDITIONAL CHARGE INFOAN26
+
+   Charge Type:  Basic Freight
+   Charge Note:  ADDITIONAL CHARGE INFOAN26
+
+   Charge Type:  Destination Haulage Charges
+   Charge Note:  ADDITIONAL CHARGE INFOAN26
+
+   Charge Type:  Destination Port Charges
+   Charge Note:  ADDITIONAL CHARGE INFOAN26
+
+   Charge Type:  Origin Port Charges
+   Charge Note:  ADDITIONAL CHARGE INFOAN26
+
+   Charge Type:  Origin Haulage Charges
+   Charge Note:  ADDITIONAL CHARGE INFOAN26
+
+CARRIER TERMS AND CONDITIONS
+--------------------------------------------------
+T&C1
+
+--------------------------------------------------
+INTTRA, INC. TERMS AND CONDITIONS
+--------------------------------------------------
+
+This booking response/confirmation, or other booking related message, is expressly  subject to the following terms and conditions:
+
+   1. The carrier reserves the right to substitute the named and/or performing
+vessel(s) with another vessel or vessels, at any time.
+   2. Booking response/confirmation is subject to space and equipment availability.
+   3. All schedules, and all dates/times for arrival, berthing, departure, cut off and transit are estimated only, are provided without guarantee, and are subject to change without prior notice.
+   4. Bookings, booking response/confirmations, and shipment/carriage are each subject to the carrier's terms, conditions and exceptions applicable to bookings and to the terms, conditions and exceptions of the carrier's contract of carriage. These terms, conditions and exceptions are available upon request from the carrier or its representative, and may be accessible on the carrier's website.
+   5. For bookings involving cargo destined for or carried/transshipped via the USA:
+Booking confirmations are given subject to customer providing the correct cargo description in accordance with US Customs requirements as described in the United States Customs Service Regulations, 19 CFR Parts 4, 113 and 178 of October 31, 2002.
+   6. This booking response/confirmation, any other transport messages, and all related services are subject to the INTTRA Legal Terms and Conditions which are accessible on the INTTRA website at www.inttra.com/legal.
+
+If you are not currently registered with INTTRA, please click on the URL below to learn more about our products and solutions:
+http://www.inttra.com
+
+Thank you for using INTTRA.
+
+Kind regards,
+
+INTTRA Support Center
+
+For further assistance, please go to:
+https://www.inttra.com/services/customer-service/
+
+To be unsubscribed from these business transactional emails please forward this email to service@inttra.com with Subject: Unsubscribe Me.
+
+INTTRA Inc., 1 Upper Pond Rd., Morris Corporate Center 2, Building D, Parsippany, NJ 07054 USA
+Legal Terms & Conditions at https://www.inttra.com/legal
+Privacy Policy at https://www.inttra.com/privacy
