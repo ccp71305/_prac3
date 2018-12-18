@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.outbound.services;
 
+import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
@@ -95,6 +96,22 @@ public class SubscriptionConditionEvaluatorTest {
         resultSubscriptionList = subscriptionConditionEvaluator.evaluateSubscriptionConditions(Arrays.asList(testSubscription), booking, a -> true);
         Assert.assertNotNull(resultSubscriptionList);
         Assert.assertEquals(resultSubscriptionList.size(),0);
+
+    }
+
+    @Test
+    public void testForBookerInttraCompanyId() {
+        String bookerId = TestSupport.genRandomString("BOOKER_");
+        Mockito.when(booking.getBookerId()).thenReturn(bookerId);
+
+        Condition bookerInttraCompanyIdCondition = getCondition(TargetType.BOOKER, Operator.EQ,
+            ValueType.INTTRA_COMPANY_ID, Arrays.asList(bookerId));
+        Subscription testSubscription = Subscription.builder().conditions(Arrays.asList(bookerInttraCompanyIdCondition))
+            .actions(Collections.emptyList()).build();
+
+        List<Subscription> resultSubscriptionList = subscriptionConditionEvaluator.evaluateSubscriptionConditions(Arrays.asList(testSubscription), booking, a -> true);
+        Assert.assertNotNull(resultSubscriptionList);
+        Assert.assertEquals(resultSubscriptionList.size(),1);
 
     }
 }

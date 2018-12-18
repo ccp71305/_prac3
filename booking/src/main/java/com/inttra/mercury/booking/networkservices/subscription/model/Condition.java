@@ -78,6 +78,10 @@ public class Condition {
                 result = ConditionEvaluator.bookingSourceEvaluation(sourceValue, operator, values);
                 break;
 
+            case ConditionEvaluator.CONDITION_BOOKER_INTTRACOMPANYID:
+                result = ConditionEvaluator.bookerInttraCompanyIdEvaluation(sourceValue, operator, values);
+                break;
+
             default:
                 result = false;
                 break;

@@ -157,6 +157,9 @@ public class SubscriptionConditionEvaluator {
         // Booking Source.
         valuesMap.put(ConditionEvaluator.CONDITION_BOOKING_SOURCE, booking.isNonInttraBooking() ? BookingSource.NON_INTTRA.toString() : BookingSource.INTTRA.toString());
 
+        //BookerId
+        valuesMap.put(ConditionEvaluator.CONDITION_BOOKER_INTTRACOMPANYID, booking.getBookerId());
+
         return valuesMap;
 
     }
