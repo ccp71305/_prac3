@@ -279,7 +279,7 @@ public class BookingService {
         Booking booking = context.getBooking();
     	if (booking.isEquivalent(contract)) {
     		log.info("Ignoring action {} on booking {}, previous message is equivalent, current state is {}", contract.getBookingStateValue(),
-	                booking.getBookingId(), booking.calcState());
+	                booking.getInttraReferenceNumber(), booking.calcState());
     		return ignore(to, booking);
     	}
     	else {
@@ -291,7 +291,7 @@ public class BookingService {
 	        booking.addDetail(detail);
 	        relay.bookingWasUpdated(booking, context);
 	        log.info("Applied action {} to booking {}, current state is {}", contract.getBookingStateValue(),
-	                booking.getBookingId(), booking.calcState());
+	                booking.getInttraReferenceNumber(), booking.calcState());
 	
 	        return new BookingResult(booking, booking.getDetails());
     	}
@@ -299,7 +299,7 @@ public class BookingService {
 
     BookingResult ignore(BookingState state, Booking booking) {
         if (booking != null) {
-            log.info("Ignoring action {} on booking {} in state {}", state, booking.getBookingId(), booking.calcState());
+            log.info("Ignoring action {} on booking {} in state {}", state, booking.getInttraReferenceNumber(), booking.calcState());
             return new BookingResult();
         } else {
             log.info("Ignoring action {} on non-existent booking", state);
