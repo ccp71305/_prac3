@@ -559,6 +559,7 @@
                                 <title>Trireme Customer API</title>
                                 <version>1.0</version>
                             </info>
+                            <jsonExampleValues>true</jsonExampleValues>
                             <swaggerDirectory>${basedir}/generated/swagger-ui</swaggerDirectory>
                             <swaggerFileName>booking-customer-2.0</swaggerFileName>
                             <swaggerApiReader>com.github.kongchen.swagger.docgen.reader.SwaggerReader</swaggerApiReader>
