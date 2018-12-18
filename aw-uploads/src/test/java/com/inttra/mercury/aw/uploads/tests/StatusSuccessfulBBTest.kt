@@ -139,7 +139,7 @@ class StatusSuccessfulBBTest {
                 "integrationProfileName": "CFast_UI_Submission",
                 "mftId": "CFast_UI_Submission",
                 "parentWorkflowId": "c97f7e7d-65a3-44cb-a258-bea35310fd36",
-                "pickupfilename": "forecasts20181011.xlsx",
+                "pickupfilename": "Zm9yZWNhc3RzMjAxODEwMTEueGxzeA==",
                 "rootWorkflowId": "c97f7e7d-65a3-44cb-a258-bea35310fd36",
                 "startTimestamp": "2018-12-14 15:43:55.72",
                 "type": "root",

@@ -6,6 +6,9 @@ import com.inttra.atlantida.filestorage.ImmutableFileItemMetaAttribute;
 import com.inttra.atlantida.filestorage.ImmutableFileMetaData;
 import com.inttra.mercury.aw.uploads.infrastructure.tenancy.TenantContext;
 
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
+
 import static com.inttra.atlantida.appianway.AppianWayConstants.Projection;
 import static java.util.Arrays.asList;
 
@@ -15,7 +18,7 @@ public final class StorageItemMetaDataBuilder {
         return ImmutableFileMetaData.builder()
                 .addAllMetaData(asList(
                         fileItemMetaAttribute(Projection.UPLOAD_TRACKING_ID, uniqueId),
-                        fileItemMetaAttribute(Projection.PICKUP_FILENAME, fileName),
+                        fileItemMetaAttribute(Projection.PICKUP_FILENAME, encodeAsAscii(fileName)),
                         fileItemMetaAttribute(Projection.INTTRA_COMPANY_ID, tenantContext.getCompanyId().toString()),
                         fileItemMetaAttribute(Projection.USER_ID_ATTRIBUTE, tenantContext.getUserId().toString()),
                         fileItemMetaAttribute(Projection.LOGIN_NAME_ATTRIBUTE, tenantContext.getLoginName()),
@@ -30,5 +33,9 @@ public final class StorageItemMetaDataBuilder {
                 .attribute(attribute)
                 .value(value)
                 .build();
+    }
+
+    private String encodeAsAscii(String data) {
+        return Base64.getEncoder().encodeToString(data.getBytes(StandardCharsets.UTF_8));
     }
 }

@@ -32,14 +32,14 @@ public final class StorageItemAddressResolver {
         this.clock = clock;
     }
 
-    public FileAddress resolve(String application, String type, String fileName, String uniqueId) {
+    public FileAddress resolve(String application, String type, String uniqueId) {
         Optional<UploadTypeConfig> uploadTypeConfigOrEmpty = uploadTypeConfigs.lookup(application, type);
         UploadTypeConfig uploadTypeConfig = uploadTypeConfigOrEmpty.orElseThrow(() -> new RuntimeException(
                 "Could not locate the corresponding uploadTypeConfig for " + application + "/" + type));
 
         String currentDate = LocalDateTime.now(clock.get()).format(dateTimeFormatter);
         String path = uploadTypeConfig.getArchiveFormatType() + "/" + currentDate + "/internal/"
-                + uploadTypeConfig.getMftId() + "/" + fileName + "_" + uniqueId;
+                + uploadTypeConfig.getMftId() + "/" + uniqueId;
 
         return ImmutableFileAddress.builder()
                 .bucket(fileStorageConfig.getBucket())

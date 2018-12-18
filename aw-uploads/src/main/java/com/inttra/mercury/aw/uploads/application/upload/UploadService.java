@@ -48,7 +48,7 @@ public final class UploadService {
                 command.getFileName(), command.getApplication(),
                 command.getType(), command.getTenantContext());
         FileAddress address = storageItemAddressResolver.resolve(
-                command.getApplication(), command.getType(), command.getFileName(), uploadStatus.getUploadTrackingId());
+                command.getApplication(), command.getType(), uploadStatus.getUploadTrackingId());
         FileMetaData metaData = storageItemMetaDataBuilder.create(
                 command.getFileName(), uploadStatus.getUploadTrackingId(), command.getTenantContext());
 
@@ -64,7 +64,7 @@ public final class UploadService {
                 command.getFileName(), command.getApplication(),
                 command.getType(), command.getTenantContext());
         FileAddress address = storageItemAddressResolver.resolve(
-                command.getApplication(), command.getType(), command.getFileName(), uploadStatus.getUploadTrackingId());
+                command.getApplication(), command.getType(), uploadStatus.getUploadTrackingId());
         FileMetaData metaData = storageItemMetaDataBuilder.create(
                 command.getFileName(), uploadStatus.getUploadTrackingId(), command.getTenantContext());
 
