@@ -7,7 +7,6 @@ import com.inttra.mercury.booking.exceptions.InternalException;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Contract;
@@ -311,12 +310,7 @@ public class OutboundEmailSender {
         if (latestCustomerContract != null) {
             // Use last customer version to generate subject
             Map<String, Object> subjectVars = requestAmendEmailVariablesConverter.convert(latestCustomerContract, channel, version);
-            if (currentContract.isSplit()) {
-            	subjectVars.put("SubjectTitle", BookingState.REPLACE.getEmailSubject());
-            }
-            else {
-            	subjectVars.put("SubjectTitle", currentContract.getBookingStateValue().getEmailSubject());
-            }
+            subjectVars.put("SubjectTitle", currentContract.getBookingStateValue().getEmailSubject());
             if (currentContract.getCarrierReferenceNumber() != null) {
                 vars.put("CarrierBookingNumber", currentContract.getCarrierReferenceNumber());
             } else if (latestCarrierContract != null) {
