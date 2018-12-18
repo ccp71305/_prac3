@@ -30,6 +30,7 @@ import lombok.Getter;
 public class S3ArchiveHandler {
 	
 	private static final Logger logger = LoggerFactory.getLogger(S3ArchiveHandler.class);
+	private static final boolean TNT_ENABLED = false;
 
 	static {
 		HandlerSupport.configureLogging();
@@ -86,7 +87,7 @@ public class S3ArchiveHandler {
 					logger.debug(String.format("versionId for this record is %d", versionId));
 					bookingDetail.setUniqueVersionId(versionId);
 					writeToS3(bookingDetail);
-					if (!StringUtils.isBlank(tntAPI) && !StringUtils.isBlank(tokenEnv)) {
+					if (TNT_ENABLED && !StringUtils.isBlank(tntAPI) && !StringUtils.isBlank(tokenEnv)) {
 						writeToTrackAndTrace(bookingDetail, tntAPI, tokenEnv);
 						logger.debug(String.format("Sent booking version %d to track and trace", versionId));
 					} else {
