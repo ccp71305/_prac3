@@ -720,12 +720,14 @@ public class Booking {
 				
 		final Set<BookingState> states = CollectionSupport.set(BookingState.REQUEST, BookingState.PENDING, BookingState.CONFIRM, BookingState.AMEND, BookingState.DECLINE);
 		Set<String> allCompaniesAccess = details.stream()
-		.map(BookingDetail::getPayload)
-		.filter(x -> states.contains(x.getBookingStateValue()))
-		.map(Contract::getTransactionParties)
-		.flatMap(List::stream)
-				.filter(p -> p.calcPartyRole() != PartyRole.Carrier)
-		.map(Party::getPartyId)
+		.filter(x -> states.contains(x.getState()))
+		.map(x -> x.getEnrichedAttributes())
+		.filter(x -> x != null)
+		.map(x -> x.getTransactionPartyList())
+		.filter(x -> x != null)
+		.flatMap(x -> x.stream())
+		.filter(x -> !String.valueOf(PartyRole.Carrier).equals(x.getPartyRole()))
+		.map(x -> x.getPartyINTTRACompanyId())
 		.filter(x -> x != null)
 		.collect(Collectors.toSet());
 		
