@@ -30,6 +30,7 @@ public class SubscriptionHelper {
         conditionRuleNames.put(String.format(keyNameFormat, TargetType.IS_DGS_BOOKING, ValueType.BOOLEAN), ConditionEvaluator.CONDITION_IS_DGS_BOOKING);
         conditionRuleNames.put(String.format(keyNameFormat, TargetType.BOOKING_STATE, ValueType.BOOKING_STATE), ConditionEvaluator.CONDITION_BOOKING_STATE);
         conditionRuleNames.put(String.format(keyNameFormat, TargetType.BOOKING_SOURCE, ValueType.BOOKING_SOURCE), ConditionEvaluator.CONDITION_BOOKING_SOURCE);
+        conditionRuleNames.put(String.format(keyNameFormat, TargetType.BOOKER, ValueType.INTTRA_COMPANY_ID), ConditionEvaluator.CONDITION_BOOKER_INTTRACOMPANYID);
         return conditionRuleNames;
     }
 
