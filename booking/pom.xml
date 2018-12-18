@@ -537,11 +537,30 @@
                             </locations>
                             <basePath>/booking</basePath>
                             <info>
-                                <title>Trireme API</title>
+                                <title>Trireme Full API</title>
+                                <version>1.0</version>
+                            </info>
+                            <jsonExampleValues>true</jsonExampleValues>
+                            <swaggerDirectory>${basedir}/generated/swagger-ui</swaggerDirectory>
+                            <swaggerFileName>booking-2.0</swaggerFileName>
+                            <swaggerApiReader>com.github.kongchen.swagger.docgen.reader.SwaggerReader</swaggerApiReader>
+                            <modelConverters>com.inttra.mercury.booking.resources.BookingModelConverter</modelConverters>
+                        </apiSource>
+
+                        <!-- Generate the customer side api swagger json file-->
+                        <apiSource>
+                            <springmvc>false</springmvc>
+                            <locations>
+                                <location>com.inttra.mercury.booking.resources.BookingResource</location>
+                                <location>com.inttra.mercury.booking.resources.SearchResource</location>
+                            </locations>
+                            <basePath>/booking</basePath>
+                            <info>
+                                <title>Trireme Customer API</title>
                                 <version>1.0</version>
                             </info>
                             <swaggerDirectory>${basedir}/generated/swagger-ui</swaggerDirectory>
-                            <swaggerFileName>booking-2.0</swaggerFileName>
+                            <swaggerFileName>booking-customer-2.0</swaggerFileName>
                             <swaggerApiReader>com.github.kongchen.swagger.docgen.reader.SwaggerReader</swaggerApiReader>
                             <modelConverters>com.inttra.mercury.booking.resources.BookingModelConverter</modelConverters>
                         </apiSource>
