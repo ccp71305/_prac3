@@ -9,4 +9,5 @@ public class ExpectedEmailOutput {
 	private String to;
 	private String textResource;
 	private String htmlResource;
+	private String subject;
 }

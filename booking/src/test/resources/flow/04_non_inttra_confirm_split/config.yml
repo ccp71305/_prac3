@@ -1,0 +1,57 @@
+defaults:
+  subscriptions:
+    - inttraCompanyId: 800541
+      actions:
+        - actionType: EDI
+          refId: 8
+        - actionType: ERROR_EMAIL
+          refId: carrier@800541.com
+    - inttraCompanyId: 909093
+      actions:
+        - actionType: EMAIL
+          refId: shipper@909093.com
+  networkParticipants:
+    - inttraCompanyId: 800541
+      name1: Hamburg Sud
+      moduleStatus:
+        - module: Booking
+          migrated: true
+          migratedDate: 2018-12-01 00:00:00
+    - inttraCompanyId: 909093
+      name1: QATest-Booking-Shipper
+      moduleStatus:
+        - module: Booking
+          migrated: true
+          migratedDate: 2018-12-01 00:00:00
+  integrationProfiles:
+    - integrationProfileId: 18
+      name: CABK001mftFTP
+  formats:
+    - id: 18
+      description: IFTMBC_D99B_IN_V1
+  connections:
+    - sourceInttraCompanyId: 909093
+      targetInttraCompanyId: 800541
+      connectionType: CARRIER
+  integrationProfileFormats:
+    - integrationProfileFormatId: 8
+      transformer: JSON_to_IFTMBF
+      integrationProfileId: 18
+      
+steps:
+  - action: CONFIRM
+    channel: EDI
+    resource: MSC_Confirm_NonINTTRA.txt
+    expectedDisposition: APPLIED
+    expectedState: CONFIRM
+    inttraReferenceNumberDefaulted: false
+  - action: CONFIRM
+    channel: EDI
+    resource: WITHOUT_IR.txt
+    expectedDisposition: APPLIED
+    expectedState: CONFIRM
+    inttraReferenceNumberDefaulted: false
+    expectedEmailOutputs:
+      - to: shipper@909093.com
+        textResource: shipper@909093.com_split.txt
+        subject: "Your Split Booking Confirmed, IR={{ inttraReferenceNumber}}, REV=2, CARR=800541, BN=NEWBN1412, POL=GBLGP, POD=PAMIT, VES=CALLAO EXPRESS, VOY=850S, MT=DP, SH=MSL UK LTD"

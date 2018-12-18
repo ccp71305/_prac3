@@ -233,6 +233,26 @@ public class OutBoundEmailSenderTest {
             expectedEmailHtmlContent, expectedEmailContent));
     }
 
+    @Test
+    public void testSplitConfirmEmail() throws Exception {
+        // expected
+        EmailReferences emailReferences = new EmailReferences("1", "2", "3");
+        Channel channel = Channel.WEB;
+        String expectedEmailContent = loadExpectedEmailContent("expected_split_confirm_email.txt");
+        String expectedEmailHtmlContent = loadExpectedEmailContent("expected_split_confirm_email.html");
+
+        // Send email
+        ConfirmPendingMessage confirm = TestSupport.getJsonResource("split.json", ConfirmPendingMessage.class);
+        outboundEmailSender.sendSuccessEmail(confirm, null, null,
+            Collections.singletonList("xin.wang@inttra.com"), channel, emailReferences, null, 2);
+
+        // verify
+        verify(rawEmailSender).sendEmail(new EmailContent(new String[]{"xin.wang@inttra.com"},
+        		"no-reply@booking-alpha.inttra.com", "Your Split Booking Confirmed, IR=133478191894533, " +
+        				"REV=2, CARR=888999, BN=BN-Split0822, SID=1, SR=2, FFR=3, BPC=999999, POL=BSBIM, POD=AUCUY, VES=VE20-1, " +
+        				"VOY=VO20-1, MT=DD, SH=Ship, BP=Migration TestShipper",
+        				expectedEmailHtmlContent, expectedEmailContent));
+    }
 
     @Test
     public void testPushNotificationConfirmEmail() throws Exception {
