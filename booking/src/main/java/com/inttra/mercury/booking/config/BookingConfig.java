@@ -49,6 +49,6 @@ public class BookingConfig extends ApplicationConfiguration {
 	private Map<String, List<String>> inttraRefConfig;
 
 	@NotNull
-	private String isNonInttraEnabled;
+	private String nonInttraEnabled;
 
 }

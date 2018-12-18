@@ -152,6 +152,8 @@ containerEventsConfig:
   environment: inttra2_qa_booking
   queryResultsBucket: inttra2-qa-s3-booking-container-tracking-query-results
 
+nonInttraEnabled: ${awsps:/inttra2/qa/booking/config/noninttra}
+
 customizationConfig:
   regionConfig:
     #Zim 850803:
@@ -480,5 +482,3 @@ customizationConfig:
 inttraRefConfig:
   carrierCompanyIds:
     ["909091", "900395"]
-
-isNonInttraEnabled: "isNonInttraEnabled_Beta"

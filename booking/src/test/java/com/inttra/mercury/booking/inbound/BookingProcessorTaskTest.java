@@ -74,7 +74,7 @@ public class BookingProcessorTaskTest {
         migrationLogic = mock(MigrationLogic.class);
         bookingConfig = mock(BookingConfig.class);
         when(migrationLogic.isRACMigrated(any())).thenReturn(true);
-        when(bookingConfig.getIsNonInttraEnabled()).thenReturn("isNonInttraEnabled_Int");
+        when(bookingConfig.getNonInttraEnabled()).thenReturn("true");
 
         processor = new BookingProcessorTask(s3WorkspaceService, bookingService, 
                 partyLocator,outboundService, Mockito.mock(EventLogger.class), migrationLogic, bookingConfig);

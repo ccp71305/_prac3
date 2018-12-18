@@ -45,7 +45,6 @@ import com.inttra.mercury.booking.service.PartyLocator;
 import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.booking.validation.ValidationError;
-import com.inttra.mercury.config.ParameterStoreLookup;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
@@ -123,18 +122,11 @@ public class BookingProcessorTask {
     }
 
     private boolean isNonInttraProcessingEnabled() {
-        String paramStoreKey = null;
-        if (config != null && config.getIsNonInttraEnabled() != null) {
-            paramStoreKey = config.getIsNonInttraEnabled();
+        if (config != null) {
+
+            return Boolean.valueOf(config.getNonInttraEnabled());
         } else {
-            return false;
-        }
-        ParameterStoreLookup parameterStoreLookup = new ParameterStoreLookup();
-        String flag = parameterStoreLookup.lookup(paramStoreKey);
-        if (!StringUtils.isBlank(flag)) {
-            return Boolean.valueOf(flag);
-        } else {
-            log.info(String.format("Please configure a valid choice for non-Inttra processing. Provided value: %s", flag));
+            log.info("Please configure a valid choice for non-Inttra processing.");
             return false;
         }
     }

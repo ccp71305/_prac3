@@ -242,4 +242,4 @@ inttraRefConfig:
   carrierCompanyIds:
     ["850803"]
 
-isNonInttraEnabled: "isNonInttraEnabled_Int"
+nonInttraEnabled: ${awsps:/inttra/int/booking/config/noninttra}

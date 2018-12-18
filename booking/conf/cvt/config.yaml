@@ -149,7 +149,9 @@ containerEventsConfig:
   # will be used as the Athena DB name
   environment: inttra2_cv_booking
   queryResultsBucket: inttra2-cv-s3-booking-container-tracking-query-results
-  
+
+nonInttraEnabled: ${awsps:/inttra2/cvt/booking/config/noninttra}
+
 customizationConfig:
   regionConfig:
     #Zim
@@ -476,5 +478,3 @@ customizationConfig:
 inttraRefConfig:
   carrierCompanyIds:
     ["850803", "900395"]
-
-isNonInttraEnabled: "isNonInttraEnabled_Gamma"
