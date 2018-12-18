@@ -144,6 +144,7 @@ public class BookingProcessorTask {
                 Event inbound = null;
                 boolean success = true;
                 Map<String, String> tokens = new HashMap<>();
+                tokens.put(EventGenerator.TOKEN_IGNORED, "false");
                 try {
                     metaData = Json.fromJsonString(message.getBody(), MetaData.class);
                     String bucketName = metaData.getBucket();
@@ -192,7 +193,7 @@ public class BookingProcessorTask {
 
                             // exit for legacy bookings
                             if (!migrationLogic.isRACMigrated(customerRequest)) {
-                                tokens.put(EventGenerator.TOKEN_STATE, "ignored");
+                                tokens.put(EventGenerator.TOKEN_IGNORED, "true");
                                 continue;
                             }
 
@@ -239,7 +240,7 @@ public class BookingProcessorTask {
                             ConfirmPendingMessage carrierRequest = customDeserialize(ConfirmPendingMessage.class, responseString, errors);
 
                             if (!shouldProcess(carrierRequest)) {
-                                tokens.put(EventGenerator.TOKEN_STATE, "ignored");
+                                tokens.put(EventGenerator.TOKEN_IGNORED, "true");
                         		continue;
                             }
                             

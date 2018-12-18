@@ -60,6 +60,8 @@ public class EventGenerator {
     public static final String TOKEN_OUTBOUND_JSON_FILE = "outboundJsonFile";
     public static final String TOKEN_INTEGRATION_PROFILE_FORMAT_ID = "integrationProfileFormatId";
     
+    public static final String TOKEN_IGNORED = "ignored";
+    
     public static final String TOKEN_NON_INTTRA_BOOKING = "nonInttraBooking";
 
 
