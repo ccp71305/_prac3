@@ -78,7 +78,7 @@ public class RebuildIndex extends ConfiguredCommand<BookingConfig> {
 				indexer.index(booking);
 				count++;
 			} catch (Exception e) {
-				logger.error(String.format("Unable to reindex booking %s: %s", booking.getBookingId(), e.getMessage()), e);
+				logger.error(String.format("Unable to reindex booking %s: %s", booking.getInttraReferenceNumber(), e.getMessage()), e);
     			failed++;
 			}
 			details.clear();
