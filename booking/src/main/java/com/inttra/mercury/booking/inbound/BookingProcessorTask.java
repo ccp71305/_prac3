@@ -134,7 +134,7 @@ public class BookingProcessorTask {
         if (!StringUtils.isBlank(flag)) {
             return Boolean.valueOf(flag);
         } else {
-            log.info(String.format("Please configure choice for non-Inttra processing. Provided value: %s", flag));
+            log.info(String.format("Please configure a valid choice for non-Inttra processing. Provided value: %s", flag));
             return false;
         }
     }

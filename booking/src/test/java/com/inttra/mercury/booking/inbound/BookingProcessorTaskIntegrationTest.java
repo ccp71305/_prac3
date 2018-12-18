@@ -54,6 +54,7 @@ public class BookingProcessorTaskIntegrationTest extends AbstractIntegrationTest
             service = getInstance(BookingService.class);
             outboundService = getInstance(DummyOutboundService.class);
             migrationLogic = mock(MigrationLogic.class);
+            bookingConfig = mock(BookingConfig.class);
             when(migrationLogic.isRACMigrated(any())).thenReturn(true);
             when(bookingConfig.getIsNonInttraEnabled()).thenReturn("isNonInttraEnabled_Int");
 
