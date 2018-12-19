@@ -12,6 +12,7 @@ import com.inttra.mercury.cam.core.model.Seaport;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.core.validation.ErrorMessages;
 import com.inttra.mercury.cam.core.validation.ValidationException;
+import com.inttra.mercury.cam.excel.ExcelErrorMessages;
 import com.inttra.mercury.cam.forecast.validator.ContractValidator;
 import com.inttra.mercury.cam.supply.model.MultiSupply;
 import com.inttra.mercury.cam.supply.model.MultiSupplyExternalData;
@@ -83,7 +84,7 @@ public class SupplyExternalDataValidatorTest {
                 .isInstanceOf(ValidationException.class)
                 .hasMessageContaining(SupplyExternalDataValidator.NO_CARRIER)
                 .hasMessageContaining(SupplyExternalDataValidator.NO_CARRIER_SERVICE)
-                .hasMessageContaining(SupplyExternalDataValidator.CONTRACT_NOT_FOUND);
+                .hasMessageContaining(ExcelErrorMessages.CONTRACT_NOT_FOUND);
     }
 
     @Test

@@ -5,6 +5,7 @@ public interface ExcelErrorMessages {
     String TOO_MANY_RECORDS = "File contains %s rows. No more than %s can be imported at once.";
     String WEEK_YEAR_HEADER_INVALID = "Invalid week header format: %s";
     String CONTRACT_NUMBER_INVALID = "Invalid Contract Number format: %s";
+    String CONTRACT_NOT_FOUND = "Contract is not found";
     String CARRIER_SCAC_INVALID = "Carrier %s is invalid.";
     String RATE_TYPE_INVALID = "Rate Type must be FAK or NAC.";
     String EFFECTIVE_FROM_INVALID = "Invalid Effective From date format: %s";

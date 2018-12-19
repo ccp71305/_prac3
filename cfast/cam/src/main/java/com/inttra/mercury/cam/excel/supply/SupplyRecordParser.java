@@ -84,6 +84,10 @@ public class SupplyRecordParser {
     }
 
     private void setContract(SupplyExcelRow row, String contractNumberAndDates, List<ErrorString> errors) {
+        if (isBlank(contractNumberAndDates)) {
+            errors.add(wrap(ExcelErrorMessages.CONTRACT_NOT_FOUND));
+            return;
+        }
         try {
             ContractNumber contractNumber = ExcelDataParseUtil.parseContract(contractNumberAndDates);
 

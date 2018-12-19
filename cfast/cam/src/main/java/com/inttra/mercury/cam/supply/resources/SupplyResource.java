@@ -139,7 +139,6 @@ public class SupplyResource {
     @RolesAllowed({"SUPPLY_EDIT"})
     public Response importSupplies(@Context SecurityContext securityContext,
                                    @Valid ExcelWorkbook workbook) {
-        final User user = (User) securityContext.getUserPrincipal();
         TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());
         try {
             ImportResult importResult = supplyImportService.importSupplies(workbook, tenantContext);

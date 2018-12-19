@@ -10,6 +10,7 @@ import com.inttra.mercury.cam.core.model.Seaport;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.core.validation.ErrorMessages;
 import com.inttra.mercury.cam.core.validation.ValidationException;
+import com.inttra.mercury.cam.excel.ExcelErrorMessages;
 import com.inttra.mercury.cam.forecast.validator.ContractValidator;
 import com.inttra.mercury.cam.supply.model.MultiSupply;
 import com.inttra.mercury.cam.supply.model.MultiSupplyExternalData;
@@ -30,7 +31,7 @@ public class SupplyExternalDataValidator {
 
     public static final String NOT_CONNECTED_CARRIER = "The carrier is not connected to your company";
     public static final String NO_CARRIER = "The carrier does not exist";
-    public static final String CONTRACT_NOT_FOUND = "Contract is not found";
+
     public static final String CONTRACT_NOT_FOR_CARRIER = "Contract does not reference the carrier";
     public static final String NO_CARRIER_SERVICE = "Carrier service not found";
     public static final String CARRIER_SERVICE_NOT_OF_CARRIER = "Carrier Service does not belong to the Carrier";
@@ -71,7 +72,7 @@ public class SupplyExternalDataValidator {
         }
 
         if (collectedData.getContract() == null) {
-            errors.add(CONTRACT_NOT_FOUND);
+            errors.add(ExcelErrorMessages.CONTRACT_NOT_FOUND);
         }
 
         final CarrierService carrierService = collectedData.getCarrierService();
