@@ -43,7 +43,7 @@ class UploadBBTest {
                         entry("aw-uploads-surname", "test"),
                         entry("aw-uploads-tracking-id", "0"),
                         entry("aw-uploads-user-id", "100000"),
-                        entry("pickupFileName", "Zm9yZWNhc3RzMjAxODEwMTEueGxzeA==")
+                        entry("base64PickupFileName", "Zm9yZWNhc3RzMjAxODEwMTEueGxzeA==")
                 )
     }
 
@@ -72,7 +72,7 @@ class UploadBBTest {
                         entry("aw-uploads-surname", "test"),
                         entry("aw-uploads-tracking-id", "0"),
                         entry("aw-uploads-user-id", "100000"),
-                        entry("pickupFileName", "Zm9yZWNhc3QgcHJvZCB0ZW1wbGF0ZXMg54mH5Luu5ZCNLCDjgYvjgZ/jgYvjgao" +
+                        entry("base64PickupFileName", "Zm9yZWNhc3QgcHJvZCB0ZW1wbGF0ZXMg54mH5Luu5ZCNLCDjgYvjgZ/jgYvjgao" +
                                 "gLSB3aXRoIG1vcmUgdGhhbiA1MCBlcnJvcnMgLSBDb3B5Lnhsc3g=")
                 )
     }

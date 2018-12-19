@@ -18,7 +18,7 @@ public final class StorageItemMetaDataBuilder {
         return ImmutableFileMetaData.builder()
                 .addAllMetaData(asList(
                         fileItemMetaAttribute(Projection.UPLOAD_TRACKING_ID, uniqueId),
-                        fileItemMetaAttribute(Projection.PICKUP_FILENAME, encodeAsAscii(fileName)),
+                        fileItemMetaAttribute(Projection.BASE64_PICKUP_FILENAME, base64Encode(fileName)),
                         fileItemMetaAttribute(Projection.INTTRA_COMPANY_ID, tenantContext.getCompanyId().toString()),
                         fileItemMetaAttribute(Projection.USER_ID_ATTRIBUTE, tenantContext.getUserId().toString()),
                         fileItemMetaAttribute(Projection.LOGIN_NAME_ATTRIBUTE, tenantContext.getLoginName()),
@@ -35,7 +35,7 @@ public final class StorageItemMetaDataBuilder {
                 .build();
     }
 
-    private String encodeAsAscii(String data) {
+    private String base64Encode(String data) {
         return Base64.getEncoder().encodeToString(data.getBytes(StandardCharsets.UTF_8));
     }
 }

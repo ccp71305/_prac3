@@ -38,7 +38,7 @@ class SupplyImportBBTest {
                 "exitStatus": "success",
                 "timestamp": "2018-09-10 09:59:10.33",
                 "projections": {
-                    "pickupFileName": "/Cfast_Supply/20180914/customers/mram5167/file.json",
+                    "base64PickupFileName": "/Cfast_Supply/20180914/customers/mram5167/file.json",
                     "formatId": "128",
                     "mftId": "CA2000",
                     "s3EventCreationTime": "2018-09-10 09:59:08.94",
