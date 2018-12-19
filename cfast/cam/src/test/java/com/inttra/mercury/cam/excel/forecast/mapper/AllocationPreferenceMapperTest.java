@@ -6,7 +6,6 @@ import com.inttra.mercury.cam.core.model.CarrierService;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.service.external.CarrierServiceServiceClient;
-import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.excel.Cell;
 import com.inttra.mercury.cam.excel.ExcelRow;
@@ -32,8 +31,10 @@ import static com.inttra.mercury.cam.core.model.RateType.NAC;
 import static com.inttra.mercury.cam.core.service.message.ErrorString.wrap;
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.CONTRACT_EXPIRED;
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.CONTRACT_NUMBER_IS_INVALID;
+import static com.inttra.mercury.cam.core.validation.ErrorMessages.CONTRACT_WITHOUT_CARRIER;
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.INVALID_RATE_TYPE_PREFERENCE;
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.SERVICE_DOESNT_BELONG_TO_CARRIER;
+import static com.inttra.mercury.cam.core.validation.ErrorMessages.SERVICE_WITHOUT_CARRIER;
 import static java.util.Collections.emptyList;
 import static java.util.Collections.singletonList;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -59,8 +60,6 @@ public class AllocationPreferenceMapperTest {
 
     @Mock
     private ContractByIdFinder contractByIdFinder;
-    @Mock
-    private NetworkParticipantServiceClient networkParticipantClientMock;
     @Mock
     private CarrierServiceServiceClient carrierServiceClientMock;
     @Mock
@@ -251,6 +250,40 @@ public class AllocationPreferenceMapperTest {
         assertThat(actual.isPresent()).isTrue();
         assertThat(actual.get().getServiceId()).isNull();
         assertThat(actual.get().getServiceName()).isNull();
+    }
+
+    @Test
+    public void shouldNotAcceptContractWithoutCarrier() {
+        //given
+        given(carrierMapperMock.map(any(), eq(userMock))).willReturn(Result.success());
+
+        ExcelRow row = createEmptyRow();
+        row = fillPreference(row, FIRST_PREFERENCE,
+                NAC.name(), null, CONTRACT_NUMBER + " (18-Dec-2017-19-Dec-2017)", null);
+
+        //when
+        Result<AllocationPreference> actual = mapper.map(FIRST_PREFERENCE, row, userMock);
+
+        //then
+        assertThat(actual.isPresent()).isFalse();
+        assertThat(actual.getErrors()).contains(wrap(CONTRACT_WITHOUT_CARRIER));
+    }
+
+    @Test
+    public void shouldNotAcceptServiceWithoutCarrier() {
+        //given
+        given(carrierMapperMock.map(any(), eq(userMock))).willReturn(Result.success());
+
+        ExcelRow row = createEmptyRow();
+        row = fillPreference(row, FIRST_PREFERENCE,
+                NAC.name(), null, null, CARRIER_SERVICE_NAME);
+
+        //when
+        Result<AllocationPreference> actual = mapper.map(FIRST_PREFERENCE, row, userMock);
+
+        //then
+        assertThat(actual.isPresent()).isFalse();
+        assertThat(actual.getErrors()).contains(wrap(SERVICE_WITHOUT_CARRIER));
     }
 
     private void verifyMappedPreference(Result<AllocationPreference> actual) {

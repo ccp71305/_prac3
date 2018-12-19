@@ -37,4 +37,6 @@ public interface ErrorMessages {
     String PARENT_CUSTOMER_ALIAS_INVALID = "Global Parent Alias is invalid.";
     String INCORRECT_WORKSHEET = "Invalid template.";
     String BOTH_MQCS_PROVIDED = "Contract MQC and Term MQC values provided. A contract cannot be imported with both.";
+    String CONTRACT_WITHOUT_CARRIER = "A contract can only be specified if a carrier is specified.";
+    String SERVICE_WITHOUT_CARRIER = "A service can only be specified if a carrier is specified.";
 }

@@ -223,7 +223,6 @@ public class ForecastFunctionalTest extends TestDataContext {
         assertThat(forecastDao.findAll()).isEmpty();
     }
 
-
     private Contract createCmaContract() {
         Contract contract = new Contract();
         contract.setGlobalParticipantId(GLOBAL_PARTICIPANT_ID);
