@@ -558,9 +558,7 @@ public class OutboundServiceImpl implements OutboundService {
             } else {
                 outboundEmailSender.sendValidationErrorEmail(inputContract, errors, transactionContact.getEmails(), metaData, format, profile);
             }
-            if (transactionContact.getEmails() == null && !transactionContact.getEmails().isEmpty()) {
-                errorEmailList.addAll(transactionContact.getEmails());
-            }
+            errorEmailList.addAll(transactionContact.getEmails());
         }
         
         if (party != null) {
