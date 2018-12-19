@@ -1,10 +1,7 @@
 package com.inttra.mercury.aw.uploads.tests
 
-import com.github.tomakehurst.wiremock.client.WireMock.aResponse
 import com.github.tomakehurst.wiremock.client.WireMock.equalTo
-import com.github.tomakehurst.wiremock.client.WireMock.get
 import com.github.tomakehurst.wiremock.client.WireMock.matching
-import com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo
 import com.inttra.atlantida.appianway.AppianWayConstants.Projection
 import com.inttra.atlantida.appianway.AppianWayConstants.Token
 import com.inttra.atlantida.utils.awaitUntilAsserted
@@ -22,7 +19,7 @@ class StatusSuccessfulBBTest {
     @get:Rule
     val bbRule = AwUploadsBBRule()
 
-    private val wireMock = bbRule.wireMockServerRule.rule
+    private val wireMockFunctions = TxWorkflowMockFunctions(bbRule.wireMockServerRule.rule)
 
     @Test
     fun `should update upload status to successful eventually`() {
@@ -33,10 +30,15 @@ class StatusSuccessfulBBTest {
         val type = "forecast"
         val uniqueId = "0"
 
-        mockWorkflows(Projection.UPLOAD_TRACKING_ID, uniqueId, workflowsByIdResponse)
-        mockWorkflows(Token.UPLOAD_TRACKING_SUCCESS, uniqueId, workflowsBySuccessResponse)
-        mockWorkflows(Token.UPLOAD_TRACKING_FAILURE, uniqueId, workflowsByFailureResponse)
-
+        wireMockFunctions.mock(workflowsByIdResponse, mapOf(
+                Projection.UPLOAD_TRACKING_ID to equalTo(uniqueId),
+                "size" to matching("\\d+")))
+        wireMockFunctions.mock(workflowsBySuccessResponse, mapOf(
+                Token.UPLOAD_TRACKING_SUCCESS to equalTo(uniqueId),
+                "size" to matching("\\d+")))
+        wireMockFunctions.mock(workflowsByFailureResponse, mapOf(
+                Token.UPLOAD_TRACKING_FAILURE to equalTo(uniqueId),
+                "size" to equalTo("0")))
         //when/then
         UploadFunctions.uploadJson(json, application, type, fileName) {
             statusCode(Response.Status.OK.statusCode)
@@ -98,15 +100,6 @@ class StatusSuccessfulBBTest {
                     }]
                 }""".trimIndent()
         }
-    }
-
-    private fun mockWorkflows(searchKey: String, uniqueId: String, response: String) {
-        wireMock.givenThat(get(urlPathEqualTo("/network/utility/tx-tracking/workflow"))
-                .withQueryParam(searchKey, equalTo(uniqueId))
-                .withQueryParam("size", matching("\\d+"))
-                .willReturn(aResponse()
-                        .withHeader("Content-Type", "application/json")
-                        .withBody(response)))
     }
 
     private val workflowsByIdResponse = """{

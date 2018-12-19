@@ -23,7 +23,7 @@ import static java.util.Collections.emptyList;
 public final class UpdateStatusCommandHandler implements CommandHandler<UpdateStatusCommand> {
     private static final int NO_BATCH_SIZE = -1;
     private static final String SIZE_KEY_NAME = "size";
-    private static final int SIZE1 = 1;
+    private static final int SIZE0 = 0;
     private static final int MAX_WORKFLOWS_DEPTH = 50;
     private final TxTrackingByKeyValueClient txTrackingByKeyValueClient;
     private final StatusUpdateService statusUpdateService;
@@ -86,13 +86,13 @@ public final class UpdateStatusCommandHandler implements CommandHandler<UpdateSt
             return;
         }
         TxTrackingWorkflowList successWorkflows = getTx(AppianWayConstants.Token.UPLOAD_TRACKING_SUCCESS,
-                command.getUploadTrackingId(), SIZE1);
+                command.getUploadTrackingId(), SIZE0);
         if (successWorkflows.getTotal() == batchSize) {
             // even if there are failures - retry attempt was successful
             statusUpdateService.markSuccessful(uploadStatus);
         } else {
             TxTrackingWorkflowList failedWorkflows = getTx(AppianWayConstants.Token.UPLOAD_TRACKING_FAILURE,
-                    command.getUploadTrackingId(), SIZE1);
+                    command.getUploadTrackingId(), SIZE0);
             if (failedWorkflows.getTotal() >= batchSize) {
                 statusUpdateService.markFailed(uploadStatus, emptyList());
             } else {
