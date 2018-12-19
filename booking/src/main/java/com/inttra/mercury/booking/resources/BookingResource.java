@@ -245,6 +245,22 @@ public class BookingResource {
                                  DeclineReplaceMessage contract) {
         contract.setInttraReference(inttraReference);
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
+        try {
+            SimpleDateFormat simpleDateFormat = new SimpleDateFormat(DateFormat.CCYYMMDDHHMM.toString());
+            contract.setMessageDate(new com.inttra.mercury.booking.model.Common.Artifacts.Date(
+                    simpleDateFormat.parse(contract.getCreationDate().getDateValue()).toString() ,
+                    DateFormat.CCYYMMDDHHMM));
+        } catch (Exception e) {
+            contract.setMessageDate(new com.inttra.mercury.booking.model.Common.Artifacts.Date(
+                    DateFormat.CCYYMMDDHHMM.toString(LocalDateTime.now()),
+                    DateFormat.CCYYMMDDHHMM));
+        }
+        contract.setTransactionContact(new Contact(actor.calcFullName(),
+                ContactType.InformationContact,
+                ((User) actor).getPrimaryPhone() != null ? Collections.singletonList(((User) actor).getPrimaryPhone()) : Collections.emptyList(),
+                ((User) actor).getFax() != null ? Collections.singletonList(((User) actor).getFax()) : Collections.emptyList(),
+                ((User) actor).getEmailAddress() != null ? Collections.singletonList(((User) actor).getEmailAddress()) : Collections.emptyList()));
+
         return calcResponse(bookingService.decline(actor, contract, calcDefaultChannel(actor), null));
     }
 

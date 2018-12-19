@@ -518,20 +518,19 @@ public class BookingService {
     }
 
     public BookingResult cancel(InttraPrincipal actor, CancelMessage cancelMessage, Channel channel, MetaData metaData) {
-
-        if (channel == Channel.WEB) {
-            final Booking booking = bookingLocator.findByInttraReferenceNumber(cancelMessage.getInttraReference());
-            BookingDetail detail = booking.getDetails().stream().findFirst().get();
-            cancelMessage.setParties(filterBookerAndCarrier(detail));
+        Booking booking = null;
+        if (cancelMessage.getInttraReference() != null) {
+            booking = bookingLocator.findByInttraReferenceNumber(cancelMessage.getInttraReference());
         } else {
             String bookerId = actor.getCompanyId().toString();
-            final Booking booking = bookingLocator.findBookingForRequesterMessage(bookerId, cancelMessage);
+            booking = bookingLocator.findBookingForRequesterMessage(bookerId, cancelMessage);
+        }
+        if (booking != null) {
             BookingDetail detail = booking.getDetails().stream().findFirst().get();
             cancelMessage.setParties(filterBookerAndCarrier(detail));
         }
-
         ValidationContext context = validationService.validate(actor, cancelMessage, channel);
-        Booking booking = context.getBooking();
+        booking = context.getBooking();
         EnrichedAttributes attributes = getEnrichedAttributes(context);
 
         if (context.hasValidationError()) {
@@ -542,11 +541,11 @@ public class BookingService {
         BookingState state = booking.calcState();
         Optional<BookingState> to =
                 BookingState.calcTransition(
-                		state, 
-                		PartyRole.Carrier_CounterParty, 
-                		cancelMessage.getBookingStateValue(),
-                		cancelMessage,
-                		attributes);
+                        state,
+                        PartyRole.Carrier_CounterParty,
+                        cancelMessage.getBookingStateValue(),
+                        cancelMessage,
+                        attributes);
 
         if (state == BookingState.CANCEL
                 || state == BookingState.DECLINE
