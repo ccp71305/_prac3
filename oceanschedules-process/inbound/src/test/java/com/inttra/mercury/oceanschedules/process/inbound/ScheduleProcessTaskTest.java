@@ -13,7 +13,7 @@ import com.inttra.mercury.oceanschedules.process.common.networkservices.format.F
 import com.inttra.mercury.oceanschedules.process.common.networkservices.format.model.Format;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.inbound.config.OceanSchedulesInboundProcessorConfiguration;
-import com.inttra.mercury.oceanschedules.process.inbound.mappers.InboundScheduleGenerator;
+import com.inttra.mercury.oceanschedules.process.inbound.tasks.InboundScheduleGenerator;
 import com.inttra.mercury.oceanschedules.process.inbound.tasks.PortPairGenerator;
 import com.inttra.mercury.oceanschedules.process.inbound.tasks.ScheduleProcessorTask;
 import java.io.IOException;

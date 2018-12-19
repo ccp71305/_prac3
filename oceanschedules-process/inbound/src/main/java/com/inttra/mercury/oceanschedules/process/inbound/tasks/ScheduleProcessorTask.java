@@ -18,10 +18,8 @@ import com.inttra.mercury.oceanschedules.process.common.networkservices.format.F
 import com.inttra.mercury.oceanschedules.process.common.networkservices.format.model.Format;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.inbound.config.OceanSchedulesInboundProcessorConfiguration;
-import com.inttra.mercury.oceanschedules.process.inbound.mappers.InboundScheduleGenerator;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.MDC;
 
 import java.io.IOException;
@@ -116,7 +114,7 @@ public class ScheduleProcessorTask {
                 informationLogger.startReport(pickupFilename.replaceAll("\\.", "_").concat("_").concat(processDateTime).concat(".rpt"));
 
                 String s3Content = getS3FileContent(bucketName, fileName);
-                List<CanonicalSchedule> canonicalSchedules = inboundScheduleGenerator.getValidCanonicalSchedules(processDate, s3Content, envelopeCode, interchangeId);
+                List<CanonicalSchedule> canonicalSchedules = inboundScheduleGenerator.getCanonicalSchedules(s3Content, envelopeCode, interchangeId);
                 portPairGenerator.createAndSavePortPairs(processDate, canonicalSchedules);
                 log.info("SUCCESSFULLY PROCESSED MESSAGE");
                 result = true;

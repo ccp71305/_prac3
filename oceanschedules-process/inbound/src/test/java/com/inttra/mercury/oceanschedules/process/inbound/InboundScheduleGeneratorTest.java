@@ -11,7 +11,7 @@ import com.inttra.mercury.oceanschedules.process.common.networkservices.particip
 import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.oceanschedules.process.inbound.mappers.AnsiMapper;
 import com.inttra.mercury.oceanschedules.process.inbound.mappers.EdifactMapper;
-import com.inttra.mercury.oceanschedules.process.inbound.mappers.InboundScheduleGenerator;
+import com.inttra.mercury.oceanschedules.process.inbound.tasks.InboundScheduleGenerator;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalPort;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.edifact.EdifactSchedule;

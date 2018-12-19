@@ -1,8 +1,10 @@
-package com.inttra.mercury.oceanschedules.process.inbound.mappers;
+package com.inttra.mercury.oceanschedules.process.inbound.tasks;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
+import com.inttra.mercury.oceanschedules.process.inbound.mappers.AnsiMapper;
+import com.inttra.mercury.oceanschedules.process.inbound.mappers.EdifactMapper;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.InboundReport;
 import com.inttra.mercury.oceanschedules.process.inbound.util.MessageType;
@@ -40,21 +42,12 @@ public class InboundScheduleGenerator {
         this.informationLogger = informationLogger;
     }
 
-    public List<CanonicalSchedule> getValidCanonicalSchedules(String processDate, String s3Content, String envelopeCode, String interchangeId) throws IOException {
+    public List<CanonicalSchedule> getCanonicalSchedules(String s3Content, String envelopeCode, String interchangeId) throws IOException {
         List<CanonicalSchedule> canonicalSchedules = getCanonicalObject(s3Content, envelopeCode, interchangeId);
         int mappedSize = canonicalSchedules.size();
         log.info("Created {} canonical schedules from inbound schedules", mappedSize);
         findDuplicates(canonicalSchedules);
-        int removedDuplicateSize = canonicalSchedules.size();
-        if (mappedSize != removedDuplicateSize) {
-            log.warn("Removed {} duplicate canonical schedules", (mappedSize - removedDuplicateSize));
-        }
-        List<CanonicalSchedule> validCanonicalSchedules = removeCanonicalSchedulesWithErrors(processDate, canonicalSchedules);
-        int validCanonicalSize = validCanonicalSchedules.size();
-        if (validCanonicalSize != removedDuplicateSize) {
-            log.warn("Removed {} failed canonical schedules", (removedDuplicateSize - validCanonicalSize));
-        }
-        return validCanonicalSchedules;
+        return canonicalSchedules;
     }
 
     private List<CanonicalSchedule> getCanonicalObject(String s3Content, String envelopeCode, String interchangeId) throws IOException {

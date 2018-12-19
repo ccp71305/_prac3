@@ -62,15 +62,17 @@ public class PortPairGenerator {
                 .forEach( canonicalSchedule -> {
                     String scacCode = canonicalSchedule.getScacCode();
                     String key = scacCode + "_" + canonicalSchedule.getConveyanceReferenceNumber();
-                    List<PortPairSchedule> portPairs = portPairsByScac.getOrDefault(scacCode, new ArrayList<>());
+                    List<PortPairSchedule> portPairs = new ArrayList<>();
+                    //List<PortPairSchedule> portPairs = portPairsByScac.getOrDefault(scacCode, new ArrayList<>());
                     try {
-                        int currentPortPairCount = portPairs.size();
+                        //int currentPortPairCount = portPairs.size();
                         if (CanonicalActionType.CANCELLATION.getAttribute().equalsIgnoreCase(canonicalSchedule.getActionType())) {
                             portPairs.add(createCancelledPortPair(canonicalSchedule));
                         } else {
                             List<PortPairSchedule> portPairList = createPortPairs(canonicalSchedule, processDate, portPairScheduleValidator);
                             portPairs.addAll(portPairList);
                         }
+
                         int newPortPairCount = portPairs.size();
                         log.info("Created {} port pairs from Conveyance Reference Number {}", (newPortPairCount - currentPortPairCount), key);
                         if (portPairs.size() >= schedulesPerFileLimit) {
@@ -128,14 +130,23 @@ public class PortPairGenerator {
                                                    BiPredicate<CanonicalSchedule, PortPairSchedule> portPairScheduleValidator) throws IllegalAccessException, InvocationTargetException {
         List<CanonicalPort> loadPorts = new ArrayList<>();
         List<CanonicalPort> destinationPorts = new ArrayList<>();
-        getCanonicalPortsByType(canonicalSchedule, loadPorts, destinationPorts, processDate);
-        return new ArrayList<>(buildPortPairSchedules(canonicalSchedule, loadPorts, destinationPorts, portPairScheduleValidator));
+        getCanonicalPortsByType(canonicalSchedule, loadPorts, destinationPorts);
+        return new ArrayList<>(buildPortPairSchedules(canonicalSchedule, loadPorts, destinationPorts, processDate, portPairScheduleValidator));
     }
 
     private Set<PortPairSchedule> buildPortPairSchedules(CanonicalSchedule canonicalSchedule,
                                                          List<CanonicalPort> loadPorts,
                                                          List<CanonicalPort> destinationPorts,
+                                                         String processDate,
                                                          BiPredicate<CanonicalSchedule, PortPairSchedule> portPairScheduleValidator) throws IllegalAccessException, InvocationTargetException {
+        if (loadPorts.size() == 0 && destinationPorts.size() == 0) {
+            InboundReport.writeReport(processDate, canonicalSchedule, informationLogger, "No origin or destination ports were found");
+        } else if (loadPorts.size() == 0 && destinationPorts.size() > 0) {
+            for (CanonicalPort destination : destinationPorts) {
+                
+                InboundReport.writeReport(processDate, canonicalSchedule, informationLogger, "No origin or destination ports were found");
+            }
+        }
         //Copies all properties with same name from Canonical Schedule to Port Pair Schedule
         PortPairSchedule portPairSchedule = new PortPairSchedule();
         BeanUtils.copyProperties(portPairSchedule, canonicalSchedule);
@@ -188,20 +199,15 @@ public class PortPairGenerator {
 
     private void getCanonicalPortsByType(CanonicalSchedule canonicalSchedule,
                                          List<CanonicalPort> loadPorts,
-                                         List<CanonicalPort> destinationPorts,
-                                         String processDate) {
+                                         List<CanonicalPort> destinationPorts) {
         canonicalSchedule.getPorts().forEach( port -> {
-            if (port.getErrors().size() > 0) {
-                InboundReport.writeReport(processDate, canonicalSchedule, informationLogger, port.getErrors().toArray(new String[0]));
-            } else {
-                String portType = port.getPortType();
-                if (CanonicalPortType.PLACE_OF_RECEIPT.getAttribute().equalsIgnoreCase(portType) ||
-                        CanonicalPortType.PORT_OF_LOAD.getAttribute().equalsIgnoreCase(portType)) {
-                    loadPorts.add(port);
-                } else if (CanonicalPortType.PLACE_OF_DELIVERY.getAttribute().equalsIgnoreCase(portType) ||
-                        CanonicalPortType.PORT_OF_DISCHARGE.getAttribute().equalsIgnoreCase(portType)) {
-                    destinationPorts.add(port);
-                }
+            String portType = port.getPortType();
+            if (CanonicalPortType.PLACE_OF_RECEIPT.getAttribute().equalsIgnoreCase(portType) ||
+                CanonicalPortType.PORT_OF_LOAD.getAttribute().equalsIgnoreCase(portType)) {
+                loadPorts.add(port);
+            } else if (CanonicalPortType.PLACE_OF_DELIVERY.getAttribute().equalsIgnoreCase(portType) ||
+                       CanonicalPortType.PORT_OF_DISCHARGE.getAttribute().equalsIgnoreCase(portType)) {
+                destinationPorts.add(port);
             }
         });
     }
