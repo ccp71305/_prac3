@@ -8,6 +8,8 @@ import com.fasterxml.jackson.databind.ObjectWriter;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateTimeDeserializer;
+import org.apache.commons.lang3.exception.ExceptionUtils;
+
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.time.LocalDateTime;
@@ -97,4 +99,11 @@ public class ObjectMapperUtil {
         }
     }
 
+    public static String removeLineBreaks(String content) {
+        return content.replaceAll("[\r\n]", "");
+    }
+
+    public static String removeLineBreaks(Exception e) {
+        return removeLineBreaks(ExceptionUtils.getStackTrace(e));
+    }
 }

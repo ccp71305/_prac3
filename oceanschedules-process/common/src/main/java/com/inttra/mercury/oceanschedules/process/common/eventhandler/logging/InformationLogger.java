@@ -33,6 +33,7 @@ public class InformationLogger {
     public static final String WARN_TAG = "WARNING";
     public static final String ERROR_TAG = "ERROR";
     private static final String TAG_DELIMETER = ":";
+    private final static String S3_PREFIX = "s3://";
     private final S3WorkspaceService s3WorkspaceService;
     private final List<String> messages = new ArrayList<>();
     private final DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS");
@@ -140,6 +141,6 @@ public class InformationLogger {
         String s3Filename = s3Folder + S3WorkspaceService.S3_PATH_DELIMITER + reportFile.getName();
         s3WorkspaceService.multiPartUpload(s3Bucket, s3Filename, reportFile);
         reportFile.delete();
-        return s3Filename;
+        return S3_PREFIX + s3Bucket + S3WorkspaceService.S3_PATH_DELIMITER + s3Filename;
     }
 }
