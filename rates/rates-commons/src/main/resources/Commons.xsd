@@ -42,6 +42,7 @@
             <xs:enumeration value="PerContainer"/>
             <xs:enumeration value="PerDocument"/>
             <xs:enumeration value="PerTon"/>
+            <xs:enumeration value="PerOceanFreight"/>
         </xs:restriction>
     </xs:simpleType>
 

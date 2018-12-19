@@ -6,7 +6,8 @@ import lombok.Getter;
 public enum ChargeRateBasis {
     PER_CONTAINER("Per Container"),
     PER_DOCUMENT("Per Document"),
-    PER_TON("Per Ton");
+    PER_TON("Per Ton"),
+    PER_OCEAN_FREIGHT("Per Ocean Freight");
 
     private final String description;
 

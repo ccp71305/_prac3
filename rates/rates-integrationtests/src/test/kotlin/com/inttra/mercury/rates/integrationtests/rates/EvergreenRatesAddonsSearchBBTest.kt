@@ -359,10 +359,9 @@ class EvergreenRatesAddonsSearchBBTest {
                            "name":"Congestion Fee Origin",
                            "code":"CFO",
                            "cost":{
-                              "amount":310.0,
-                              "currency":"USD"
+                              "amount":0.0
                            },
-                           "rateBasis":"PER_CONTAINER",
+                           "rateBasis":"PER_OCEAN_FREIGHT",
                            "fxRate":0.0,
                            "included":true,
                            "applicable":true

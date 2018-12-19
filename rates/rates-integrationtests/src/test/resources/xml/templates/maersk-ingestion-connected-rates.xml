@@ -25,11 +25,9 @@
             <Item>
                 <Name>Congestion Fee Origin</Name>
                 <Code>CFO</Code>
-                <Cost>310</Cost>
                 <IsIncluded>true</IsIncluded>
                 <IsApplicable>true</IsApplicable>
-                <CurrencyCode>USD</CurrencyCode>
-                <RateBasis>PerContainer</RateBasis>
+                <RateBasis>PerOceanFreight</RateBasis>
             </Item>
         </Charges>
         <LocationTo>

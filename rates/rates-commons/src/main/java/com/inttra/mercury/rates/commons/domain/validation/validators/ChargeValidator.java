@@ -20,11 +20,13 @@ public class ChargeValidator implements Validator<CanonicalCharge, Void> {
 
     @Override
     public Result<Void> validate(CanonicalCharge value) {
-        Result<Void> moneyValidationResult = moneyValidator.validate(value.getCost());
+        Result<Void> moneyValidationResult = value.isIncluded() ? Result.success() : moneyValidator.validate(value.getCost());
         Result<Void> rateBasisResult = rateBasisValidator.validate(value.getRateBasis());
+
         if (moneyValidationResult.isSuccess() && rateBasisResult.isSuccess()) {
             return Result.success();
         }
+
         return Result.failure(ImmutableList.<String>builder()
                 .addAll(moneyValidationResult.getErrors())
                 .addAll(rateBasisResult.getErrors())

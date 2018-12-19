@@ -77,6 +77,8 @@ public class AddonToCanonicalMapper implements Function<Addon, CanonicalAddon> {
                 return ChargeRateBasis.PER_CONTAINER.name();
             case PER_TON:
                 return ChargeRateBasis.PER_TON.name();
+            case PER_OCEAN_FREIGHT:
+                return ChargeRateBasis.PER_OCEAN_FREIGHT.name();
             default:
                 return null;
         }
