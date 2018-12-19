@@ -1,6 +1,7 @@
 package com.inttra.mercury.aw.uploads.application.status;
 
 import com.google.inject.Inject;
+import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import com.inttra.mercury.aw.uploads.domain.UploadStatus;
 import com.inttra.mercury.aw.uploads.infrastructure.persistence.UploadStatusRepository;
@@ -13,29 +14,30 @@ import java.util.List;
 public final class StatusUpdateService {
     public static final int SECONDS_IN_DAY = 60 * 60 * 24;
     private final UploadStatusRepository uploadStatusRepository;
-    private final Clock clock;
+    private final Provider<Clock> clock;
 
     @Inject
-    public StatusUpdateService(UploadStatusRepository uploadStatusRepository, Clock clock) {
+    public StatusUpdateService(UploadStatusRepository uploadStatusRepository, Provider<Clock> clock) {
         this.uploadStatusRepository = uploadStatusRepository;
         this.clock = clock;
     }
 
     public void markSuccessful(UploadStatus status) {
         status.markSuccessful();
-        status.registerStatusCheck(LocalDateTime.now(clock));
+        status.registerStatusCheck(LocalDateTime.now(clock.get()));
         uploadStatusRepository.save(status);
     }
 
     public void markFailed(UploadStatus status, List<String> errors) {
         status.markFailed(errors);
-        status.registerStatusCheck(LocalDateTime.now(clock));
+        status.registerStatusCheck(LocalDateTime.now(clock.get()));
         uploadStatusRepository.save(status);
     }
 
     public void statusChecked(UploadStatus status) {
-        UploadStatus updatedStatus = new StatusTimeOutFunction(LocalDateTime.now(clock), SECONDS_IN_DAY).apply(status);
-        updatedStatus.registerStatusCheck(LocalDateTime.now(clock));
+        LocalDateTime now = LocalDateTime.now(clock.get());
+        UploadStatus updatedStatus = new StatusTimeOutFunction(now, SECONDS_IN_DAY).apply(status);
+        updatedStatus.registerStatusCheck(now);
         uploadStatusRepository.save(updatedStatus);
     }
 }

@@ -45,6 +45,7 @@ public final class UploadStatusMapper {
                 uploadStatusDynamoDB.getType(),
                 uploadStatusDynamoDB.getUploadTrackingId(),
                 uploadStatusDynamoDB.getUploadDate(),
+                uploadStatusDynamoDB.getLastUpdateDateTime(),
                 uploadStatusDynamoDB.getGlobalParticipantId(),
                 uploadStatusDynamoDB.getUploadedBy(),
                 uploadStatusDynamoDB.getStatusType(),

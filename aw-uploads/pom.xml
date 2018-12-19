@@ -381,6 +381,16 @@
                     </execution>
                 </executions>
             </plugin>
+
+            <!--include bb tests when clock is controlled-->
+            <plugin>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <excludes>
+                        <exclude>**/*BBTest.java</exclude>
+                    </excludes>
+                </configuration>
+            </plugin>
         </plugins>
     </build>
 </project>

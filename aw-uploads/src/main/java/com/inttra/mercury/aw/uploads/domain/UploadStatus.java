@@ -39,6 +39,7 @@ public final class UploadStatus implements TenantSpecific {
             String type,
             String uploadTrackingId,
             LocalDateTime uploadDate,
+            LocalDateTime lastUpdateDateTime,
             int globalParticipantId,
             String uploadedBy,
             StatusType uploadStatusType,
@@ -59,7 +60,7 @@ public final class UploadStatus implements TenantSpecific {
         this.type = type;
         this.uploadTrackingId = uploadTrackingId;
         this.uploadDate = uploadDate;
-        this.lastUpdateDateTime = uploadDate;
+        this.lastUpdateDateTime = lastUpdateDateTime;
         this.globalParticipantId = globalParticipantId;
         this.uploadedBy = uploadedBy;
         this.statusType = uploadStatusType;

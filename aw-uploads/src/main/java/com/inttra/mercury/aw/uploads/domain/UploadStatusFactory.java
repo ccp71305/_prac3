@@ -26,12 +26,14 @@ public class UploadStatusFactory {
             String dataApplication,
             String type,
             TenantContext tenantContext) {
+        LocalDateTime now = LocalDateTime.now(clock.get());
         return new UploadStatus(
                 fileName,
                 dataApplication,
                 type,
                 idFactory.get(),
-                LocalDateTime.now(clock.get()),
+                now,
+                now,
                 tenantContext.getGlobalParticipantId(),
                 tenantContext.getUserName(),
                 StatusType.PROCESSING,
