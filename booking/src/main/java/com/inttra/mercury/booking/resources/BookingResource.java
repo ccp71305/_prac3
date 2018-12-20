@@ -6,7 +6,7 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.common.event.EventLogger;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
-import com.inttra.mercury.booking.inbound.decline.WebDecline;
+import com.inttra.mercury.booking.inbound.decline.DeclineRequest;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
@@ -21,7 +21,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Types.ContactType;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
-import com.inttra.mercury.booking.model.WebCancel;
+import com.inttra.mercury.booking.model.CancelRequest;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.service.BookingResult;
 import com.inttra.mercury.booking.service.BookingService;
@@ -200,11 +200,11 @@ public class BookingResource {
     @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
     public Response cancel(@Context SecurityContext sc,
                                 @NotNull @NotEmpty @PathParam("inttraReferenceId") String inttraReference,
-                                WebCancel contract) {
+                                CancelRequest contract) {
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
         CancelMessage cancelMessage = new CancelMessage();
         cancelMessage.setInttraReference(inttraReference);
-        cancelMessage.setGeneralComments(contract.getGeneralComments());
+        cancelMessage.setGeneralComments(Collections.singletonList(contract.getGeneralComments()).toArray());
         try {
             SimpleDateFormat simpleDateFormat = new SimpleDateFormat(DateFormat.CCYYMMDDHHMM.toString());
             cancelMessage.setMessageDate(new com.inttra.mercury.booking.model.Common.Artifacts.Date(
@@ -246,10 +246,10 @@ public class BookingResource {
     @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
     public Response decline(@Context SecurityContext sc,
                                  @NotNull @NotEmpty @PathParam("inttraReferenceId") String inttraReference,
-                            WebDecline contract) {
+                            DeclineRequest contract) {
         DeclineReplaceMessage declineReplaceMessage = new DeclineReplaceMessage();
         declineReplaceMessage.setInttraReference(inttraReference);
-        declineReplaceMessage.setGeneralComments(contract.getGeneralComments());
+        declineReplaceMessage.setGeneralComments(Collections.singletonList(contract.getGeneralComments()).toArray());
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
         try {
             SimpleDateFormat simpleDateFormat = new SimpleDateFormat(DateFormat.CCYYMMDDHHMM.toString());

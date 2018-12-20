@@ -7,8 +7,8 @@ import java.util.Optional;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 
-import com.inttra.mercury.booking.inbound.decline.WebDecline;
-import com.inttra.mercury.booking.model.WebCancel;
+import com.inttra.mercury.booking.inbound.decline.DeclineRequest;
+import com.inttra.mercury.booking.model.CancelRequest;
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
@@ -61,8 +61,8 @@ public class BookingResourceTest {
 				resource.request(securityContext, Mockito.mock(BookingRequestContract.class)),
 				resource.acknowledge(securityContext, TestSupport.genRandomString("INTTRA_REF_"), Mockito.mock(ConfirmPendingMessage.class)),
 				resource.confirm(securityContext, TestSupport.genRandomString("INTTRA_REF_"), Mockito.mock(ConfirmPendingMessage.class)),
-				resource.cancel(securityContext, TestSupport.genRandomString("INTTRA_REF_"), Mockito.mock(WebCancel.class)),
-				resource.decline(securityContext, TestSupport.genRandomString("INTTRA_REF_"), Mockito.mock(WebDecline.class)),
+				resource.cancel(securityContext, TestSupport.genRandomString("INTTRA_REF_"), Mockito.mock(CancelRequest.class)),
+				resource.decline(securityContext, TestSupport.genRandomString("INTTRA_REF_"), Mockito.mock(DeclineRequest.class)),
 				resource.amend(securityContext, TestSupport.genRandomString("INTTRA_REF_"), Mockito.mock(BookingRequestContract.class)),
 				resource.replace(securityContext, TestSupport.genRandomString("INTTRA_REF_"), Mockito.mock(DeclineReplaceMessage.class))
 		);
