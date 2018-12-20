@@ -80,7 +80,7 @@ public class CancelMessage implements Contract {
 
     @JsonIgnore
     @DynamoDBIgnore
-    private TransactionParty getSingleParty(PartyRole partyRole){
+    public TransactionParty getSingleParty(PartyRole partyRole){
         return this.parties.stream()
             .filter(party -> party.calcPartyRole().equals(partyRole))
             .findFirst()

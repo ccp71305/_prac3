@@ -28,6 +28,7 @@ import com.inttra.mercury.booking.rapidreservation.service.RapidReservationServi
 import com.inttra.mercury.booking.util.IdGenerator;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.booking.validation.ValidationContext;
+import com.inttra.mercury.util.CollectionSupport;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
@@ -523,11 +524,10 @@ public class BookingService {
             booking = bookingLocator.findByInttraReferenceNumber(cancelMessage.getInttraReference());
         } else {
             String bookerId = actor.getCompanyId().toString();
-            booking = bookingLocator.findBookingForRequesterMessage(bookerId, cancelMessage);
+            booking = bookingLocator.getBooking(null, bookerId, cancelMessage);
         }
         if (booking != null) {
-            BookingDetail detail = booking.getDetails().stream().findFirst().get();
-            cancelMessage.setParties(filterBookerAndCarrier(detail));
+            cancelMessage.setParties(filterBookerAndCarrier(booking, cancelMessage));
         }
         ValidationContext context = validationService.validate(actor, cancelMessage, channel);
         booking = context.getBooking();
@@ -671,13 +671,10 @@ public class BookingService {
     	return s3ArchiveHandler.writeToS3(booking.getDetails());
     }
 
-    private List<TransactionParty> filterBookerAndCarrier(BookingDetail bookingDetail) {
-        return  bookingDetail.getPayload()
-                .getTransactionParties()
-                .stream()
-                .filter(x -> x.getPartyRole().equals(PartyRole.Booker.name())
-                        || x.getPartyRole().equals(PartyRole.Carrier.name()))
-                .collect(Collectors.toList());
+    private List<TransactionParty> filterBookerAndCarrier(Booking booking, CancelMessage cancelMessage) {
+    	TransactionParty booker = booking.calcBooker() != null ? booking.calcBooker() : cancelMessage.getSingleParty(PartyRole.Booker);
+    	TransactionParty carrier = booking.calcCarrier();
+    	return CollectionSupport.list(booker, carrier);
     }
     
 }
