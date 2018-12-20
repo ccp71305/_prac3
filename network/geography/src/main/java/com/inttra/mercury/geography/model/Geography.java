@@ -28,7 +28,7 @@ public class Geography implements Searchable {
 
     @Getter(AccessLevel.NONE)
     @Setter(AccessLevel.NONE)
-    private static final Pattern Braces_CHARS = Pattern.compile("[()]");
+    private static final Pattern BRACES_CHARS = Pattern.compile("[()]");
 
     private int locationId;
 
@@ -62,7 +62,7 @@ public class Geography implements Searchable {
     public String getSearchString() {
         String result = "|" + this.unLocode + "|" + this.locationName + "|" + this.countryName + "|" + this.subdivisionName;
         String resultString = result + "|" + WHITE_SPACE_CHARS.matcher(result).replaceAll("|");
-        resultString = Braces_CHARS.matcher(resultString).replaceAll("");
+        resultString = BRACES_CHARS.matcher(resultString).replaceAll("");
         return resultString.toUpperCase();
     }
 
