@@ -519,16 +519,11 @@ public class BookingService {
     }
 
     public BookingResult cancel(InttraPrincipal actor, CancelMessage cancelMessage, Channel channel, MetaData metaData) {
-        Booking booking = null;
-        if (cancelMessage.getInttraReference() != null) {
-            booking = bookingLocator.findByInttraReferenceNumber(cancelMessage.getInttraReference());
-        } else {
-            String bookerId = actor.getCompanyId().toString();
-            booking = bookingLocator.getBooking(null, bookerId, cancelMessage);
-        }
+        Booking booking = bookingLocator.getBooking(null, cancelMessage.getBookerId(), cancelMessage);
         if (booking != null) {
             cancelMessage.setParties(filterBookerAndCarrier(booking, cancelMessage));
         }
+        
         ValidationContext context = validationService.validate(actor, cancelMessage, channel);
         booking = context.getBooking();
         EnrichedAttributes attributes = getEnrichedAttributes(context);
