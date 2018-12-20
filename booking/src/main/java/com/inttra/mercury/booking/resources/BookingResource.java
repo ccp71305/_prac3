@@ -6,6 +6,7 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.common.event.EventLogger;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
+import com.inttra.mercury.booking.inbound.decline.WebDecline;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
@@ -20,6 +21,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Types.ContactType;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.model.WebCancel;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.service.BookingResult;
 import com.inttra.mercury.booking.service.BookingService;
@@ -198,26 +200,28 @@ public class BookingResource {
     @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
     public Response cancel(@Context SecurityContext sc,
                                 @NotNull @NotEmpty @PathParam("inttraReferenceId") String inttraReference,
-                                CancelMessage contract) {
+                                WebCancel contract) {
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
-        contract.setInttraReference(inttraReference);
+        CancelMessage cancelMessage = new CancelMessage();
+        cancelMessage.setInttraReference(inttraReference);
+        cancelMessage.setGeneralComments(contract.getGeneralComments());
         try {
             SimpleDateFormat simpleDateFormat = new SimpleDateFormat(DateFormat.CCYYMMDDHHMM.toString());
-            contract.setMessageDate(new com.inttra.mercury.booking.model.Common.Artifacts.Date(
-                    simpleDateFormat.parse(contract.getCreationDate().getDateValue()).toString() ,
+            cancelMessage.setMessageDate(new com.inttra.mercury.booking.model.Common.Artifacts.Date(
+                    simpleDateFormat.parse(cancelMessage.getCreationDate().getDateValue()).toString() ,
                     DateFormat.CCYYMMDDHHMM));
         } catch (Exception e) {
-            contract.setMessageDate(new com.inttra.mercury.booking.model.Common.Artifacts.Date(
+            cancelMessage.setMessageDate(new com.inttra.mercury.booking.model.Common.Artifacts.Date(
                     DateFormat.CCYYMMDDHHMM.toString(LocalDateTime.now()),
                     DateFormat.CCYYMMDDHHMM));
         }
-        contract.setTransactionContact(new Contact(actor.calcFullName(),
+        cancelMessage.setTransactionContact(new Contact(actor.calcFullName(),
                 ContactType.InformationContact,
                 ((User) actor).getPrimaryPhone() != null ? Collections.singletonList(((User) actor).getPrimaryPhone()) : Collections.emptyList(),
                 ((User) actor).getFax() != null ? Collections.singletonList(((User) actor).getFax()) : Collections.emptyList(),
                 ((User) actor).getEmailAddress() != null ? Collections.singletonList(((User) actor).getEmailAddress()) : Collections.emptyList()));
 
-        return calcResponse(bookingService.cancel(actor, contract, calcDefaultChannel(actor), null));
+        return calcResponse(bookingService.cancel(actor, cancelMessage, calcDefaultChannel(actor), null));
     }
 
     @Timed
@@ -242,26 +246,28 @@ public class BookingResource {
     @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
     public Response decline(@Context SecurityContext sc,
                                  @NotNull @NotEmpty @PathParam("inttraReferenceId") String inttraReference,
-                                 DeclineReplaceMessage contract) {
-        contract.setInttraReference(inttraReference);
+                            WebDecline contract) {
+        DeclineReplaceMessage declineReplaceMessage = new DeclineReplaceMessage();
+        declineReplaceMessage.setInttraReference(inttraReference);
+        declineReplaceMessage.setGeneralComments(contract.getGeneralComments());
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
         try {
             SimpleDateFormat simpleDateFormat = new SimpleDateFormat(DateFormat.CCYYMMDDHHMM.toString());
-            contract.setMessageDate(new com.inttra.mercury.booking.model.Common.Artifacts.Date(
-                    simpleDateFormat.parse(contract.getCreationDate().getDateValue()).toString() ,
+            declineReplaceMessage.setMessageDate(new com.inttra.mercury.booking.model.Common.Artifacts.Date(
+                    simpleDateFormat.parse(declineReplaceMessage.getCreationDate().getDateValue()).toString() ,
                     DateFormat.CCYYMMDDHHMM));
         } catch (Exception e) {
-            contract.setMessageDate(new com.inttra.mercury.booking.model.Common.Artifacts.Date(
+            declineReplaceMessage.setMessageDate(new com.inttra.mercury.booking.model.Common.Artifacts.Date(
                     DateFormat.CCYYMMDDHHMM.toString(LocalDateTime.now()),
                     DateFormat.CCYYMMDDHHMM));
         }
-        contract.setTransactionContact(new Contact(actor.calcFullName(),
+        declineReplaceMessage.setTransactionContact(new Contact(actor.calcFullName(),
                 ContactType.InformationContact,
                 ((User) actor).getPrimaryPhone() != null ? Collections.singletonList(((User) actor).getPrimaryPhone()) : Collections.emptyList(),
                 ((User) actor).getFax() != null ? Collections.singletonList(((User) actor).getFax()) : Collections.emptyList(),
                 ((User) actor).getEmailAddress() != null ? Collections.singletonList(((User) actor).getEmailAddress()) : Collections.emptyList()));
 
-        return calcResponse(bookingService.decline(actor, contract, calcDefaultChannel(actor), null));
+        return calcResponse(bookingService.decline(actor, declineReplaceMessage, calcDefaultChannel(actor), null));
     }
 
     @Timed
