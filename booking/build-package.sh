@@ -28,6 +28,7 @@ jar_s3_key=inttra-deployment/${app}/${RELEASER}/build/${rel_name}.jar.gz
 
 # copy swagger json
 cp ${app_dir}/generated/swagger-ui/booking-2.0.json /app/booking-2.0.json
+cp ${app_dir}/generated/swagger-ui/booking-customer-2.0.json /app/booking-customer-2.0.json
 
 mv ${app_dir}/target/${app_dir}-1.0.jar ${bld_dir}/${rel_name}.jar
 
