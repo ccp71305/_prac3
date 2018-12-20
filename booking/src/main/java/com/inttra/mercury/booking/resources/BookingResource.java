@@ -204,7 +204,7 @@ public class BookingResource {
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
         CancelMessage cancelMessage = new CancelMessage();
         cancelMessage.setInttraReference(inttraReference);
-        cancelMessage.setGeneralComments(Collections.singletonList(contract.getGeneralComments()).toArray());
+        cancelMessage.setGeneralComments(Collections.singletonList(contract.getGeneralComments()));
         try {
             SimpleDateFormat simpleDateFormat = new SimpleDateFormat(DateFormat.CCYYMMDDHHMM.toString());
             cancelMessage.setMessageDate(new com.inttra.mercury.booking.model.Common.Artifacts.Date(
@@ -249,7 +249,7 @@ public class BookingResource {
                             DeclineRequest contract) {
         DeclineReplaceMessage declineReplaceMessage = new DeclineReplaceMessage();
         declineReplaceMessage.setInttraReference(inttraReference);
-        declineReplaceMessage.setGeneralComments(Collections.singletonList(contract.getGeneralComments()).toArray());
+        declineReplaceMessage.setGeneralComments(Collections.singletonList(contract.getGeneralComments()));
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
         try {
             SimpleDateFormat simpleDateFormat = new SimpleDateFormat(DateFormat.CCYYMMDDHHMM.toString());
