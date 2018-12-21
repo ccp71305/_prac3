@@ -18,7 +18,9 @@ public class CancelFlowStep extends FlowStep<CancelMessage> {
 	
 	@Override
 	public void applyDefaults(CancelMessage message) {
-		message.setInttraReference(test.getInttraReferenceNumber());
+		if (config.isInttraReferenceNumberDefaulted()) {
+			message.setInttraReference(test.getInttraReferenceNumber());
+		}
 	}
 
 	@Override

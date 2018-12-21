@@ -25,6 +25,7 @@ import com.inttra.mercury.booking.inbound.BookingProcessorTask;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.networkservices.integrationprofileformat.IntegrationProfileFormat;
 import com.inttra.mercury.booking.networkservices.integrationprofileformat.IntegrationProfileFormatService;
 import com.inttra.mercury.booking.networkservices.subscription.model.Action;
@@ -35,6 +36,7 @@ import com.inttra.mercury.booking.outbound.services.TransformerService;
 import com.inttra.mercury.booking.service.BookingDisposition;
 import com.inttra.mercury.booking.service.BookingResult;
 import com.inttra.mercury.booking.service.BookingValidationException;
+import com.inttra.mercury.booking.service.PartyLocator;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.email.model.EmailContent;
@@ -196,16 +198,9 @@ public abstract class FlowStep<E extends Contract> {
 	
 	public InttraPrincipal calcActor(E message) {
 		if (config.getChannel() == Channel.EDI) {
-			if (config.getAction().isCarrierStatus()) {
-				String carrierId = message.getCarrierId();
-				if (carrierId == null) {
-					carrierId = "1000";
-				}
-				return TestSupport.genRandomClient(Integer.parseInt(carrierId), "BOOKING_CPD");
-			}
-			else {
-				return TestSupport.genRandomClient(Integer.parseInt(message.getShipperId()), "BOOKING_RAC");
-			}
+			return BookingProcessorTask.calcPrincipal(injector.getInstance(PartyLocator.class), 
+					config.getAction().isCarrierStatus() ? PartyRole.Carrier : PartyRole.Booker, 
+					message);
 		}
 		else {
 			if (config.getAction().isCarrierStatus()) {

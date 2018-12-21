@@ -519,7 +519,7 @@ public class BookingService {
     }
 
     public BookingResult cancel(InttraPrincipal actor, CancelMessage cancelMessage, Channel channel, MetaData metaData) {
-        Booking booking = bookingLocator.getBooking(null, cancelMessage.getBookerId(), cancelMessage);
+        Booking booking = bookingLocator.getBooking(null, String.valueOf(actor.getCompanyId()), cancelMessage);
         if (booking != null) {
             cancelMessage.setParties(filterBookerAndCarrier(booking, cancelMessage));
         }

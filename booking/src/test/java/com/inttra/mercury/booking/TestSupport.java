@@ -445,6 +445,7 @@ public final class TestSupport {
 		client.setClientName(client.getClientId());
 		client.setId(client.getClientId());
 		client.setRoles(Arrays.stream(role).collect(Collectors.toSet()));
+		client.setCompanyId(companyId);
 		return client;
 	}
 	

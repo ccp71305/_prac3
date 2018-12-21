@@ -1,0 +1,72 @@
+defaults:
+  subscriptions:
+    - inttraCompanyId: 800541
+      actions:
+        - actionType: EDI
+          refId: 8
+    - inttraCompanyId: 909093
+      actions:
+        - actionType: EMAIL
+          refId: shipper@909093.com
+  networkParticipants:
+    - inttraCompanyId: 800541
+      name1: QATest-Booking-Carrier1
+      id: 96884
+    - inttraCompanyId: 909093
+      name1: QATest-Booking-Shipper
+      id: 96902
+    - inttraCompanyId: 1000
+      id: 119
+      name1: INTTRA
+  integrationProfiles:
+    - integrationProfileId: 18
+      name: CABK001mftFTP
+  formats:
+    - id: 18
+      description: IFTMBC_D99B_IN_V1
+  connections:
+    - sourceInttraCompanyId: 909093
+      targetInttraCompanyId: 800541
+      connectionType: CARRIER
+  integrationProfileFormats:
+    - integrationProfileFormatId: 8
+      transformer: JSON_to_IFTMBF
+      integrationProfileId: 18
+  aliases:
+    - ownerId: 96884
+      alias: ShipperAlias
+      refId: 96902
+      refType: PARTICIPANT
+    - ownerId: 119
+      refId: 96884
+      alias: TCA1Alias
+      refType: PARTICIPANT
+    - ownerId: 119
+      refId: 96902
+      refType: PARTICIPANT
+      alias: BookerAlias
+    - ownerId: 96902
+      refId: 96884
+      refType: PARTICIPANT
+      alias: CarrierAlias
+    - ownerId: 96902
+      refId: 96884
+      refType: PARTICIPANT
+      alias: Fred
+
+steps:
+  - action: REQUEST
+    channel: WEB
+    resource: request.json
+    expectedState: REQUEST
+  - action: CONFIRM
+    channel: EDI
+    resource: confirm.txt
+    expectedDisposition: APPLIED
+    expectedState: CONFIRM
+  - action: CANCEL
+    channel: EDI
+    resource: cancel.txt
+    expectedDisposition: APPLIED
+    expectedState: CANCEL
+    inttraReferenceNumberDefaulted: false # use shipment ID
