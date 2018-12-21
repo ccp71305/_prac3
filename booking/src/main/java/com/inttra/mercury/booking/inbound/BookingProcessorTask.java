@@ -340,8 +340,7 @@ public class BookingProcessorTask {
 
     }
 
-    private <T extends Contract> void applyService(T message, PartyRole role,
-                                                   BookingServiceFunction<T> service, BookingState validState, MetaData metaData) {
+    public static <T extends Contract> Client calcPrincipal(PartyLocator partyLocator, PartyRole role, T message) {
         Client principal = Client.builder().clientId(EDI_CLIENT).build();
 
         if (message.getTransactionContact() != null) {
@@ -359,6 +358,12 @@ public class BookingProcessorTask {
         }
         principal.setCompanyId(Integer.parseInt(party.getPartyId()));
         principal.setCompanyName(party.getPartyName());
+        return principal;
+    }
+    
+    private <T extends Contract> void applyService(T message, PartyRole role,
+                                                   BookingServiceFunction<T> service, BookingState validState, MetaData metaData) {
+    	Client principal = calcPrincipal(partyLocator, role, message);
         final BookingResult result = service.accept(principal, message, Channel.EDI, metaData);
     }
 

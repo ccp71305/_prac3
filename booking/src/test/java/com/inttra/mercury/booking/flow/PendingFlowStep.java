@@ -55,7 +55,6 @@ public class PendingFlowStep extends FlowStep<ConfirmPendingMessage> {
 		Assert.assertNotNull(booking.getBookingId());
 		if (!booking.isNonInttraBooking()) {
 			Assert.assertNotNull(booking.getBookerId());
-			Assert.assertEquals(booking.getBookerId(), message.getBookerId());
 			Assert.assertNotNull(booking.getBookerName());
 		}
 		Assert.assertNotNull(booking.getCarrierId());

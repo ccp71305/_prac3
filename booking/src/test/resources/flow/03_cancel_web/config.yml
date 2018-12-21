@@ -11,8 +11,18 @@ defaults:
   networkParticipants:
     - inttraCompanyId: 909091
       name1: QATest-Booking-Carrier1
+      name2: (Germany)
+      name: QATest-Booking-Carrier1(Germany)
     - inttraCompanyId: 819749
       name1: ROSE CONTAINERLINE
+      address:
+        - street1: "259 West 30th Street"
+          postalCode: 11223
+          country: "UNITED STATES"
+      contact:
+        firstName: "ROSE CONTAINER"
+        emailAddress: appianway@inttra.com
+        primaryPhone: 4545478454
     - inttraCompanyId: 909093
       name1: QATest-Booking-Shipper
     - inttraCompanyId: 909092
