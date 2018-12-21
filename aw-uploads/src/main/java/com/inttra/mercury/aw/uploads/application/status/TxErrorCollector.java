@@ -15,7 +15,7 @@ import java.util.stream.Collectors;
 
 @Singleton
 public final class TxErrorCollector {
-    private static final int ERRORS_COUNT_MAX = 50;
+    private static final int ERRORS_COUNT_MAX = 1000;
     private static final String SIZE_KEY = "size";
     private static final String FROM_KEY = "from";
 

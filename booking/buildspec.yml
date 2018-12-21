@@ -16,5 +16,6 @@ artifacts:
   files:
     - /app/*.gz
     - /app/booking-2.0.json
+    - /app/booking-customer-2.0.json
   discard-paths: yes
 
