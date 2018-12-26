@@ -52,19 +52,20 @@ public class BookingResourceTest {
 		
 		ContainerTrackingService containerTrackingService = Mockito.mock(ContainerTrackingService.class);
 
-		BookingResource resource = new BookingResource(bookingService, validationService, networkParticipantService, containerTrackingService);
-		
+		CarrierBookingResource carrierResource = new CarrierBookingResource(bookingService, validationService, containerTrackingService);
+		CustomerBookingResource customerResource = new CustomerBookingResource(bookingService, validationService, networkParticipantService);
+
 		SecurityContext securityContext = Mockito.mock(SecurityContext.class);
 		Mockito.when(securityContext.getUserPrincipal()).thenReturn(user);
 		
 		List<Response> responses = CollectionSupport.list(
-				resource.request(securityContext, Mockito.mock(BookingRequestContract.class)),
-				resource.acknowledge(securityContext, TestSupport.genRandomString("INTTRA_REF_"), Mockito.mock(ConfirmPendingMessage.class)),
-				resource.confirm(securityContext, TestSupport.genRandomString("INTTRA_REF_"), Mockito.mock(ConfirmPendingMessage.class)),
-				resource.cancel(securityContext, TestSupport.genRandomString("INTTRA_REF_"), Mockito.mock(CancelRequest.class)),
-				resource.decline(securityContext, TestSupport.genRandomString("INTTRA_REF_"), Mockito.mock(DeclineRequest.class)),
-				resource.amend(securityContext, TestSupport.genRandomString("INTTRA_REF_"), Mockito.mock(BookingRequestContract.class)),
-				resource.replace(securityContext, TestSupport.genRandomString("INTTRA_REF_"), Mockito.mock(DeclineReplaceMessage.class))
+				customerResource.request(securityContext, Mockito.mock(BookingRequestContract.class)),
+				customerResource.cancel(securityContext, TestSupport.genRandomString("INTTRA_REF_"), Mockito.mock(CancelRequest.class)),
+				customerResource.amend(securityContext, TestSupport.genRandomString("INTTRA_REF_"), Mockito.mock(BookingRequestContract.class)),
+				carrierResource.decline(securityContext, TestSupport.genRandomString("INTTRA_REF_"), Mockito.mock(DeclineRequest.class)),
+				carrierResource.acknowledge(securityContext, TestSupport.genRandomString("INTTRA_REF_"), Mockito.mock(ConfirmPendingMessage.class)),
+				carrierResource.confirm(securityContext, TestSupport.genRandomString("INTTRA_REF_"), Mockito.mock(ConfirmPendingMessage.class)),
+				carrierResource.replace(securityContext, TestSupport.genRandomString("INTTRA_REF_"), Mockito.mock(DeclineReplaceMessage.class))
 		);
 		
 		for (Response response : responses) {

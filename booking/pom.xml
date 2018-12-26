@@ -534,6 +534,8 @@
                             <locations>
                                 <location>com.inttra.mercury.booking.carrierrule.resource</location>
                                 <location>com.inttra.mercury.booking.resources</location>
+                                <location>com.inttra.mercury.booking.template.TemplateResource</location>
+                                <location>com.inttra.mercury.booking.carrierrule.resource.ConfigurationResource</location>
                             </locations>
                             <basePath>/booking</basePath>
                             <info>
@@ -551,7 +553,7 @@
                         <apiSource>
                             <springmvc>false</springmvc>
                             <locations>
-                                <location>com.inttra.mercury.booking.resources.BookingResource</location>
+                                <location>com.inttra.mercury.booking.resources.CustomerBookingResource</location>
                                 <location>com.inttra.mercury.booking.resources.SearchResource</location>
                             </locations>
                             <basePath>/booking</basePath>
