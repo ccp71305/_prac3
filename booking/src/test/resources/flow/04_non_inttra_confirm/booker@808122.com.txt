@@ -478,7 +478,7 @@ Container Number:  FCIU2365543 (Actual)
    Haulage Arrangement:  Carrier haulage at Origin, Merchant haulage at Destination (CM)
 
    --------------------------------------------------
-   OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
+   OUT OF GAUGE CONTAINER EXCESS DIMENSIONS
       Not Provided
 
    --------------------------------------------------
@@ -528,7 +528,7 @@ Container Number:  MSCU6551141 (Actual)
    Haulage Arrangement:  Carrier haulage at Origin, Merchant haulage at Destination (CM)
 
    --------------------------------------------------
-   OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
+   OUT OF GAUGE CONTAINER EXCESS DIMENSIONS
       Not Provided
 
    --------------------------------------------------
@@ -578,7 +578,7 @@ Container Number:  GLDU5077109 (Actual)
    Haulage Arrangement:  Carrier haulage at Origin, Merchant haulage at Destination (CM)
 
    --------------------------------------------------
-   OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
+   OUT OF GAUGE CONTAINER EXCESS DIMENSIONS
       Not Provided
 
    --------------------------------------------------
@@ -628,7 +628,7 @@ Container Number:  TGHU3519039 (Actual)
    Haulage Arrangement:  Carrier haulage at Origin, Merchant haulage at Destination (CM)
 
    --------------------------------------------------
-   OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
+   OUT OF GAUGE CONTAINER EXCESS DIMENSIONS
       Not Provided
 
    --------------------------------------------------
@@ -678,7 +678,7 @@ Container Number:  Not Provided
    Haulage Arrangement:  Carrier haulage at Origin, Merchant haulage at Destination (CM)
 
    --------------------------------------------------
-   OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
+   OUT OF GAUGE CONTAINER EXCESS DIMENSIONS
       Not Provided
 
    --------------------------------------------------
@@ -728,7 +728,7 @@ Container Number:  Not Provided
    Haulage Arrangement:  Carrier haulage at Origin, Merchant haulage at Destination (CM)
 
    --------------------------------------------------
-   OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
+   OUT OF GAUGE CONTAINER EXCESS DIMENSIONS
       Not Provided
 
    --------------------------------------------------
@@ -778,7 +778,7 @@ Container Number:  Not Provided
    Haulage Arrangement:  Carrier haulage at Origin, Merchant haulage at Destination (CM)
 
    --------------------------------------------------
-   OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
+   OUT OF GAUGE CONTAINER EXCESS DIMENSIONS
       Not Provided
 
    --------------------------------------------------
@@ -828,7 +828,7 @@ Container Number:  Not Provided
    Haulage Arrangement:  Carrier haulage at Origin, Merchant haulage at Destination (CM)
 
    --------------------------------------------------
-   OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
+   OUT OF GAUGE CONTAINER EXCESS DIMENSIONS
       Not Provided
 
    --------------------------------------------------
@@ -878,7 +878,7 @@ Container Number:  Not Provided
    Haulage Arrangement:  Carrier haulage at Origin, Merchant haulage at Destination (CM)
 
    --------------------------------------------------
-   OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
+   OUT OF GAUGE CONTAINER EXCESS DIMENSIONS
       Not Provided
 
    --------------------------------------------------
@@ -928,7 +928,7 @@ Container Number:  Not Provided
    Haulage Arrangement:  Carrier haulage at Origin, Merchant haulage at Destination (CM)
 
    --------------------------------------------------
-   OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
+   OUT OF GAUGE CONTAINER EXCESS DIMENSIONS
       Not Provided
 
    --------------------------------------------------
@@ -978,7 +978,7 @@ Container Number:  Not Provided
    Haulage Arrangement:  Carrier haulage at Origin, Merchant haulage at Destination (CM)
 
    --------------------------------------------------
-   OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
+   OUT OF GAUGE CONTAINER EXCESS DIMENSIONS
       Not Provided
 
    --------------------------------------------------
@@ -1028,7 +1028,7 @@ Container Number:  Not Provided
    Haulage Arrangement:  Carrier haulage at Origin, Merchant haulage at Destination (CM)
 
    --------------------------------------------------
-   OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
+   OUT OF GAUGE CONTAINER EXCESS DIMENSIONS
       Not Provided
 
    --------------------------------------------------
@@ -1078,7 +1078,7 @@ Container Number:  Not Provided
    Haulage Arrangement:  Carrier haulage at Origin, Merchant haulage at Destination (CM)
 
    --------------------------------------------------
-   OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
+   OUT OF GAUGE CONTAINER EXCESS DIMENSIONS
       Not Provided
 
    --------------------------------------------------
@@ -1128,7 +1128,7 @@ Container Number:  Not Provided
    Haulage Arrangement:  Carrier haulage at Origin, Merchant haulage at Destination (CM)
 
    --------------------------------------------------
-   OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
+   OUT OF GAUGE CONTAINER EXCESS DIMENSIONS
       Not Provided
 
    --------------------------------------------------
@@ -1178,7 +1178,7 @@ Container Number:  Not Provided
    Haulage Arrangement:  Carrier haulage at Origin, Merchant haulage at Destination (CM)
 
    --------------------------------------------------
-   OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
+   OUT OF GAUGE CONTAINER EXCESS DIMENSIONS
       Not Provided
 
    --------------------------------------------------
@@ -1228,7 +1228,7 @@ Container Number:  Not Provided
    Haulage Arrangement:  Carrier haulage at Origin, Merchant haulage at Destination (CM)
 
    --------------------------------------------------
-   OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
+   OUT OF GAUGE CONTAINER EXCESS DIMENSIONS
       Not Provided
 
    --------------------------------------------------

@@ -273,7 +273,7 @@ Container Number:  HLCU1234567 (Actual)
    Haulage Arrangement:  Carrier haulage at Origin, Carrier haulage at Destination (CC)
 
    --------------------------------------------------
-   OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
+   OUT OF GAUGE CONTAINER EXCESS DIMENSIONS
       Excess Length:  773.5853379704 Meter
       Excess Width:  36.594794484288 Feet
       Excess Height:  51.097016075608 Feet
@@ -372,7 +372,7 @@ Container Number:  HLCU1234568 (Actual)
    Haulage Arrangement:  Carrier haulage at Origin, Carrier haulage at Destination (CC)
 
    --------------------------------------------------
-   OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
+   OUT OF GAUGE CONTAINER EXCESS DIMENSIONS
       Excess Length:  255.38335219987 Meter
       Excess Width:  670.79029130077 Feet
       Excess Height:  211.24247592447 Feet
