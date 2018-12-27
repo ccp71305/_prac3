@@ -1,6 +1,5 @@
 package com.inttra.mercury.aw.uploads.tests
 
-import com.inttra.atlantida.utils.awaitUntilAsserted
 import com.inttra.atlantida.utils.shouldBe
 import com.inttra.atlantida.utils.toJson
 import com.inttra.mercury.aw.uploads.functions.StatusFunctions
@@ -37,8 +36,8 @@ class StatusProcessingBBTest {
                         "dataApplication": "cfast",
                         "type": "forecast",
                         "uploadTrackingId": "0",
-                        "uploadDate": "2018-11-19 13:15:30",
-                        "lastUpdateDateTime": "2018-11-19 13:15:30",
+                        "uploadDate": "2018-11-19 10:15:30",
+                        "lastUpdateDateTime": "2018-11-19 10:15:30",
                         "globalParticipantId": 119,
                         "uploadedBy": "dev test",
                         "statusType": "PROCESSING",
@@ -54,8 +53,8 @@ class StatusProcessingBBTest {
                             "dataApplication": "cfast",
                             "type": "forecast",
                             "uploadTrackingId": "0",
-                            "uploadDate": "2018-11-19 13:15:30",
-                            "lastUpdateDateTime": "2018-11-19 15:15:30",
+                            "uploadDate": "2018-11-19 10:15:30",
+                            "lastUpdateDateTime": "2018-11-19 10:15:30",
                             "globalParticipantId": 119,
                             "uploadedBy": "dev test",
                             "statusType": "PROCESSING",
@@ -71,8 +70,8 @@ class StatusProcessingBBTest {
                         "dataApplication": "cfast",
                         "type": "forecast",
                         "uploadTrackingId": "0",
-                        "uploadDate": "2018-11-19 13:15:30",
-                        "lastUpdateDateTime": "2018-11-19 16:15:30",
+                        "uploadDate": "2018-11-19 10:15:30",
+                        "lastUpdateDateTime": "2018-11-19 10:15:30",
                         "globalParticipantId": 119,
                         "uploadedBy": "dev test",
                         "statusType": "PROCESSING",

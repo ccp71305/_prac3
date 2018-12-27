@@ -2,6 +2,7 @@ package com.inttra.mercury.aw.uploads.rules
 
 import com.inttra.atlantida.rules.EmbeddedDynamoDBRule
 import com.inttra.atlantida.rules.EmbeddedS3Rule
+import com.inttra.atlantida.rules.FileBasedClockRule
 import com.inttra.atlantida.rules.RestAssuredRule
 import com.inttra.atlantida.rules.WireMockServerRule
 import com.inttra.mercury.aw.uploads.infrastructure.persistence.TableCreator
@@ -20,6 +21,8 @@ class AwUploadsBBRule : TestRule {
 
     val fileStorageBucket = "bb-test-bucket"
 
+    val clockRule = FileBasedClockRule("2018-11-19T10:15:30.00Z")
+
     val embeddedDynamoDBRule = EmbeddedDynamoDBRule {
         TableCreator.createFrom(this, tablePrefix).run()
     }
@@ -31,9 +34,10 @@ class AwUploadsBBRule : TestRule {
     private val ruleChain = RuleChain
             .outerRule(wireMockServerRule)
             .around(embeddedDynamoDBRule)
+            .around(clockRule)
             .around(embeddedS3Rule)
             .around(awUploadsAppRuleFactory.create(wireMockServerRule.port, embeddedS3Rule.port,
-                    embeddedDynamoDBRule.port, tablePrefix, fileStorageBucket))
+                    embeddedDynamoDBRule.port, tablePrefix, fileStorageBucket, clockRule.fileName))
             .around(RestAssuredRule(awUploadsAppRuleFactory.appPort))
 
     override fun apply(base: Statement?, description: Description?): Statement {

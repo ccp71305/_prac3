@@ -14,7 +14,8 @@ class AwUploadsAppRuleFactory {
     val adminAppPort = SocketUtils.findFreePort()
 
     fun create(wiremockPort: Int, s3Port: Int, dynamoPort: Int, tablePrefix: String,
-               fileStorageBucket: String): TestRule {
+               fileStorageBucket: String,
+               clockFilePath: String): TestRule {
         val wireMockEndpoint = "http://127.0.0.1:$wiremockPort"
         return DropwizardAppRule<AwUploadsApplicationConfiguration>(AwUploadsApplication::class.java, configPath, Optional.empty<String>(),
                 ConfigOverride.config("securityResources.oauthTokenValidationUri", wireMockEndpoint + "/auth/validate"),
@@ -26,6 +27,7 @@ class AwUploadsAppRuleFactory {
                 ConfigOverride.config("authServiceConfig.uri", wireMockEndpoint),
                 ConfigOverride.config("testingPurposeConfig.s3AWSEndpoint.serviceEndpoint", "http://localhost:$s3Port"),
                 ConfigOverride.config("testingPurposeConfig.dynamoAWSEndpoint.serviceEndpoint", "http://localhost:$dynamoPort"),
+                ConfigOverride.config("testingPurposeConfig.clockFilePath", clockFilePath),
                 ConfigOverride.config("fileStorageConfig.bucket", fileStorageBucket),
                 ConfigOverride.config("dynamoDbConfig.tablesPrefix", tablePrefix))
     }

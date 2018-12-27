@@ -6,6 +6,7 @@ import lombok.Data;
 @Data
 public class TestingPurposeConfig {
     private String clockTime;
+    private String clockFilePath;
     private boolean useIntegerIdGenerator;
 
     private SimpleAWSEndpointConfig sqsAWSEndpoint;

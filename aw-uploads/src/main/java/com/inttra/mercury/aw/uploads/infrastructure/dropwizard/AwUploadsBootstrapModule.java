@@ -69,7 +69,7 @@ public final class AwUploadsBootstrapModule extends AbstractModule {
     private Provider<Clock> clockProvider() {
         final TestingPurposeConfig testingPurposeConfig = configuration.getTestingPurposeConfig();
         return testingPurposeConfig != null
-                ? new DeterministicClockProvider(Instant.parse(testingPurposeConfig.getClockTime()))
+                ? new DeterministicClockProvider(testingPurposeConfig.getClockFilePath())
                 : Clock::systemUTC;
     }
 

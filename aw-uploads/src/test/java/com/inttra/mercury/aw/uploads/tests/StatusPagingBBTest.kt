@@ -27,10 +27,12 @@ class StatusPagingBBTest {
             statusCode(Response.Status.OK.statusCode)
             body(Matchers.equalTo("""{"uploadTrackingId":"0"}"""))
         }
+        bbRule.clockRule.tickHour()
         UploadFunctions.uploadJson(json, application, type, fileName) {
             statusCode(Response.Status.OK.statusCode)
             body(Matchers.equalTo("""{"uploadTrackingId":"1"}"""))
         }
+        bbRule.clockRule.tickHour()
         UploadFunctions.uploadJson(json, application, type, fileName) {
             statusCode(Response.Status.OK.statusCode)
             body(Matchers.equalTo("""{"uploadTrackingId":"2"}"""))
@@ -47,8 +49,8 @@ class StatusPagingBBTest {
                             "dataApplication": "cfast",
                             "type": "forecast",
                             "uploadTrackingId": "2",
-                            "uploadDate": "2018-11-19 17:15:30",
-                            "lastUpdateDateTime": "2018-11-19 17:15:30",
+                            "uploadDate": "2018-11-19 12:15:30",
+                            "lastUpdateDateTime": "2018-11-19 12:15:30",
                             "globalParticipantId": 119,
                             "uploadedBy": "dev test",
                             "statusType": "PROCESSING",
@@ -65,8 +67,8 @@ class StatusPagingBBTest {
                             "dataApplication": "cfast",
                             "type": "forecast",
                             "uploadTrackingId": "1",
-                            "uploadDate": "2018-11-19 15:15:30",
-                            "lastUpdateDateTime": "2018-11-19 15:15:30",
+                            "uploadDate": "2018-11-19 11:15:30",
+                            "lastUpdateDateTime": "2018-11-19 11:15:30",
                             "globalParticipantId": 119,
                             "uploadedBy": "dev test",
                             "statusType": "PROCESSING",
@@ -83,8 +85,8 @@ class StatusPagingBBTest {
                             "dataApplication": "cfast",
                             "type": "forecast",
                             "uploadTrackingId": "0",
-                            "uploadDate": "2018-11-19 13:15:30",
-                            "lastUpdateDateTime": "2018-11-19 13:15:30",
+                            "uploadDate": "2018-11-19 10:15:30",
+                            "lastUpdateDateTime": "2018-11-19 10:15:30",
                             "globalParticipantId": 119,
                             "uploadedBy": "dev test",
                             "statusType": "PROCESSING",
