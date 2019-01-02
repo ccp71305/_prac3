@@ -68,17 +68,17 @@ public class InboundReport {
                 .collect(Collectors.joining(""));
     }
 
-    public static void writeReport(String processDate, CanonicalSchedule canonicalSchedule, InformationLogger informationLogger, String... errors) {
-        String reportLines;
-        if (errors == null || errors.length == 0) {
-            reportLines = createReport(processDate, canonicalSchedule, canonicalSchedule.getErrors());
-        } else {
-            reportLines = createReport(processDate, canonicalSchedule, Arrays.asList(errors));
+    public static void writeReport(String processDate, CanonicalSchedule canonicalSchedule, InformationLogger informationLogger, String errors) {
+        if (errors != null ) {
+            writeReport(processDate, canonicalSchedule, informationLogger, Arrays.asList(errors));
         }
+    }
+
+    public static void writeReport(String processDate, CanonicalSchedule canonicalSchedule, InformationLogger informationLogger, List<String> errors) {
         try {
-            informationLogger.appendToReport(reportLines);
+            informationLogger.appendToReport(createReport(processDate, canonicalSchedule, errors));
         } catch (IOException e) {
-            log.error("Could not write to log file", e);
+            log.error("Could not write to log file", ObjectMapperUtil.removeLineBreaks(e));
         }
     }
 
@@ -87,7 +87,7 @@ public class InboundReport {
         try {
             return csvReportWriter.writeValueAsString(this);
         } catch (JsonProcessingException e) {
-            log.error("Error creating CSV report line for {}", this, e);
+            log.error("Error creating CSV report line for {}", this, ObjectMapperUtil.removeLineBreaks(e));
             return "ERROR CREATING CSV REPORT LINE";
         }
     }

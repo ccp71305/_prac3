@@ -30,16 +30,13 @@ public class InboundScheduleGenerator {
 
     private final EdifactMapper edifactMapper;
     private final AnsiMapper ansiMapper;
-    private final InformationLogger informationLogger;
     private final static String UNKNOWN_FILE_MESSAGE = "Unknown envelop type %s. Could not process file";
 
     @Inject
     public InboundScheduleGenerator(EdifactMapper edifactMapper,
-                                    AnsiMapper ansiMapper,
-                                    InformationLogger informationLogger) {
+                                    AnsiMapper ansiMapper) {
         this.edifactMapper = edifactMapper;
         this.ansiMapper = ansiMapper;
-        this.informationLogger = informationLogger;
     }
 
     public List<CanonicalSchedule> getCanonicalSchedules(String s3Content, String envelopeCode, String interchangeId) throws IOException {
@@ -84,19 +81,6 @@ public class InboundScheduleGenerator {
             }
         }
     }
-
-    private List<CanonicalSchedule> removeCanonicalSchedulesWithErrors(String processDate, List<CanonicalSchedule> canonicalSchedules) {
-        return canonicalSchedules.stream()
-                .filter(canonicalSchedule -> {
-                    if (canonicalSchedule.getErrors().size() == 0) {
-                        return true;
-                    }
-                    InboundReport.writeReport(processDate, canonicalSchedule, informationLogger);
-                    return false;
-                })
-                .collect(Collectors.toList());
-    }
-
 }
 
 

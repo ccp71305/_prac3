@@ -499,7 +499,11 @@ public class PortPairGeneratorTest {
                 "\"dateType\": \"132\",\n" +
                 "\"dateValue\": \"20180207000000\"\n" +
                 "}]\n" +
-                "}]\n" +
+                "}],\n" +
+                "\"nadCodeQualifier\": \"CA\",\n" +
+                "\"nadIdentificationCode\": \"160\",\n" +
+                "\"nadResponsibleAgencyCode\": \"87\",\n" +
+                "\"lloydsResponsibleAgencyCode\": \"11\"\n" +
                 "},\n" +
                 "{\n" +
                 "\"interchangeTimestamp\": \"1801040255\",\n" +
@@ -553,6 +557,7 @@ public class PortPairGeneratorTest {
                 "\"lloydsResponsibleAgencyCode\": \"11\"\n" +
                 "}]\n" +
                 "}";
+        addLookups();
         List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "id");
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
         CanonicalSchedule schedule = canonicalScheduleList.get(0);
@@ -571,8 +576,8 @@ public class PortPairGeneratorTest {
         Set<PortPairSchedule> result = Deencapsulation.invoke(
                 portPairGenerator,
                 "buildPortPairSchedules",
-                new Class<?>[] { CanonicalSchedule.class, List.class, List.class, BiPredicate.class},
-                schedule, loadPorts, destinationPorts, portPairScheduleValidator);
+                new Class<?>[] { CanonicalSchedule.class, List.class, List.class, String.class, BiPredicate.class},
+                schedule, loadPorts, destinationPorts, "2018-11-01", portPairScheduleValidator);
         Assert.assertEquals(2, result.size());
     }
 
@@ -692,8 +697,8 @@ public class PortPairGeneratorTest {
         Deencapsulation.invoke(
                 portPairGenerator,
                 "getCanonicalPortsByType",
-                new Class<?>[] { CanonicalSchedule.class, List.class, List.class, String.class },
-                schedule, loadPorts, destinationPorts, "2018-11-11");
+                new Class<?>[] { CanonicalSchedule.class, List.class, List.class },
+                schedule, loadPorts, destinationPorts);
 
         Assert.assertEquals(1, loadPorts.size());
         Assert.assertEquals(2, destinationPorts.size());
