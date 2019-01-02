@@ -313,7 +313,7 @@ Container Number:  1 (Logical)
    Haulage Arrangement:  Carrier haulage at Origin, Carrier haulage at Destination (CC)
 
    --------------------------------------------------
-   OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
+   OUT OF GAUGE CONTAINER EXCESS DIMENSIONS
       Excess Length:  99999999999.999 Meter
       Excess Width:  88888888888.888 Meter
       Excess Height:  77777777777.777 Meter
@@ -378,7 +378,7 @@ Container Number:  ABCD1234567 (Actual)
       Temperature:  -05.5 Fahrenheit
 
    --------------------------------------------------
-   OUT OF GAUGE COMMODITY EXCESS DIMENSIONS
+   OUT OF GAUGE CONTAINER EXCESS DIMENSIONS
       Not Provided
 
    --------------------------------------------------
