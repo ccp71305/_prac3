@@ -444,7 +444,7 @@ public class BookingService {
     }
             
     public BookingResult decline(InttraPrincipal actor, DeclineReplaceMessage declineReplaceMessage, Channel channel, MetaData metaData) {
-        Booking booking = bookingLocator.getBooking(null, String.valueOf(actor.getCompanyId()), declineReplaceMessage);
+        Booking booking = bookingLocator.getBooking( String.valueOf(actor.getCompanyId()), null, declineReplaceMessage);
         if (booking != null) {
             declineReplaceMessage.setParties(filterBookerAndCarrier(booking, declineReplaceMessage));
         }
@@ -676,8 +676,8 @@ public class BookingService {
     }
 
     private List<TransactionParty> filterBookerAndCarrier(Booking booking, DeclineReplaceMessage declineReplaceMessage) {
-        TransactionParty booker = booking.calcBooker();
-        TransactionParty carrier = booking.calcCarrier();
+        TransactionParty booker = booking.calcBooker() != null ? booking.calcBooker() : declineReplaceMessage.getSingleParty(PartyRole.Booker);
+        TransactionParty carrier = booking.calcCarrier() !=null ? booking.calcCarrier() : declineReplaceMessage.getSingleParty(PartyRole.Carrier);
         return CollectionSupport.list(booker, carrier);
     }
     
