@@ -31,6 +31,7 @@ import lombok.NoArgsConstructor;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 import static java.util.stream.Collectors.toList;
 
@@ -88,6 +89,7 @@ public class Allocation implements Auditable, TenantSpecific, TypedEntity, Versi
         }
         return bookings.stream()
                 .map(AllocationBooking::getFFReferenceNumber)
+                .filter(Objects::nonNull)
                 .distinct()
                 .collect(toList());
     }
@@ -134,7 +136,6 @@ public class Allocation implements Auditable, TenantSpecific, TypedEntity, Versi
                 .matchId(allocationMatched.getUniqueMatchId())
                 .allocationId(allocationMatched.getAllocationId())
                 .bookingRequestId(allocationMatched.getParentBookingRequestId())
-                .fFReferenceNumber(allocationMatched.getFreightForwarderReference())
                 .build();
 
         if (bookings == null) {
