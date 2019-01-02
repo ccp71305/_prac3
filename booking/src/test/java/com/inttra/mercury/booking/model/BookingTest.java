@@ -1434,4 +1434,52 @@ public class BookingTest {
         Assert.assertFalse(booking1.hasDangerousGoods());
 
     }
+
+    @Test
+    public void testCalcLatestShipperReferenceNumber() {
+    	
+        String bookingId = TestSupport.genRandomString("BOOKING_");
+        String inttraReferenceNumber = TestSupport.genRandomString("INTTRA_REFERENCE_");
+
+    	String shipperReferenceNumberReq = TestSupport.genRandomString("SHIPPER_REF_");
+    	String shipperReferenceNumberPending = TestSupport.genRandomString("SHIPPER_REF_");
+    	String shipperReferenceNumberConfirm = TestSupport.genRandomString("SHIPPER_REF_");
+    	String shipperReferenceNumberAmend = TestSupport.genRandomString("SHIPPER_REF_");
+
+    	BookingRequestContract req = new BookingRequestContract();
+    	req.setBookingState(BookingState.REQUEST);
+    	req.addReference(new BRReference(BRReferenceType.ShipperReferenceNumber, shipperReferenceNumberReq));
+    	BookingDetail detailReq = new BookingDetail(bookingId, inttraReferenceNumber, req, new java.util.Date());
+
+    	ConfirmPendingMessage pending = new ConfirmPendingMessage();
+    	pending.setBookingState(BookingState.PENDING);
+    	pending.addReference(new BCReference(BCReferenceType.ShipperReferenceNumber, shipperReferenceNumberPending));
+    	BookingDetail detailPending = new BookingDetail(bookingId, inttraReferenceNumber, pending, new java.util.Date());
+
+    	ConfirmPendingMessage confirm = new ConfirmPendingMessage();
+    	confirm.setBookingState(BookingState.PENDING);
+    	confirm.addReference(new BCReference(BCReferenceType.ShipperReferenceNumber, shipperReferenceNumberConfirm));
+    	BookingDetail detailConfirm = new BookingDetail(bookingId, inttraReferenceNumber, confirm, new java.util.Date());
+
+    	BookingRequestContract amend = new BookingRequestContract();
+    	amend.setBookingState(BookingState.AMEND);
+    	amend.addReference(new BRReference(BRReferenceType.ShipperReferenceNumber, shipperReferenceNumberAmend));
+    	BookingDetail detailAmend = new BookingDetail(bookingId, inttraReferenceNumber, amend, new java.util.Date());
+
+    	Booking booking = new Booking(CollectionSupport.list(detailReq, detailPending, detailConfirm, detailAmend));
+    	
+    	List<String> shipperReferenceNumbers = booking.calcShipperReferenceNumbers();
+    	
+    	Assert.assertNotNull(shipperReferenceNumbers);
+    	Assert.assertEquals(shipperReferenceNumbers.size(), 4);
+    	Assert.assertTrue(shipperReferenceNumbers.contains(shipperReferenceNumberReq));
+    	Assert.assertTrue(shipperReferenceNumbers.contains(shipperReferenceNumberPending));
+    	Assert.assertTrue(shipperReferenceNumbers.contains(shipperReferenceNumberConfirm));
+    	Assert.assertTrue(shipperReferenceNumbers.contains(shipperReferenceNumberAmend));
+    	
+    	String latestShipperReferenceNumber = booking.calcLatestShipperReferenceNumber();
+    	
+    	Assert.assertNotNull(latestShipperReferenceNumber);
+    	Assert.assertEquals(latestShipperReferenceNumber, shipperReferenceNumberAmend);
+    }
 }

@@ -160,6 +160,7 @@ public class IndexerTest extends AbstractIntegrationTest {
 		Assert.assertNotNull(indexedBooking1.getPortOfDischargeLatestDeliveryDateAsSubmittedFormat());
 		Assert.assertTrue(indexedBooking1.isPortOfDischargeLatestDeliveryDateAsSubmittedHasTimeComponent());
 		Assert.assertFalse(indexedBooking1.isNonInttraBooking());
+		Assert.assertNotNull(indexedBooking1.getLatestShipperReferenceNumber());
 		
 		Assert.assertEquals(indexedBooking1, indexedBooking0);
 		

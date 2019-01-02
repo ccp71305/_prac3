@@ -206,6 +206,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 
 		OffsetDateTime now = OffsetDateTime.now();
 
+		List<String> shipperReferenceNumbers = TestSupport.genRandomStrings("SHIPPER_REFERENCE_NUMBER_", TestSupport.genRandomInt(1,3));
 
 		Booking booking = Mockito.mock(Booking.class);
 		Mockito.when(booking.getExpiresOn()).thenReturn(java.util.Date.from(now.plusDays(400).toInstant()));
@@ -226,7 +227,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		Mockito.when(booking.getBookingId()).thenReturn(bookingId);
 		Mockito.when(booking.getCarrierReferenceNumber()).thenReturn(TestSupport.genRandomString("CARRIER_REFERENCE_NUMBER_"));
 		Mockito.when(booking.calcContractNumber()).thenReturn(TestSupport.genRandomString("CONTRACT_NUMBER_"));
-		Mockito.when(booking.calcShipperReferenceNumbers()).thenReturn(TestSupport.genRandomStrings("SHIPPER_REFERENCE_NUMBER_", TestSupport.genRandomInt(1,3)));
+		Mockito.when(booking.calcShipperReferenceNumbers()).thenReturn(shipperReferenceNumbers);
 		Mockito.when(booking.calcForwarderReferenceNumbers()).thenReturn(TestSupport.genRandomStrings("FORWARDER_REFERENCE_NUMBER_", TestSupport.genRandomInt(1,3)));
 		Mockito.when(booking.calcPurchaseOrderNumbers()).thenReturn(TestSupport.genRandomStrings("PURCHASE_ORDER_", TestSupport.genRandomInt(1,3)));
 		Mockito.when(booking.calcBillOfLadingNumbers()).thenReturn(TestSupport.genRandomStrings("BILL_OF_LADING_", TestSupport.genRandomInt(1,3)));
@@ -278,6 +279,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		Mockito.when(booking.calcPortOfDischargeEstimatedArrivalDate()).thenReturn(new LocationDate(LocationDateType.EstimatedArrivalDate, now.plusDays(TestSupport.genRandomInt(10, 20)).toLocalDateTime()));
 		Mockito.when(booking.calcPortOfDischargeLatestDeliveryDate()).thenReturn(new LocationDate(LocationDateType.LatestDeliveryDate, now.plusDays(TestSupport.genRandomInt(10, 20)).toLocalDateTime()));
 		Mockito.when(booking.isNonInttraBooking()).thenReturn(false);
+		Mockito.when(booking.calcLatestShipperReferenceNumber()).thenReturn(shipperReferenceNumbers.get(0));
 		
 		return booking;
 	}

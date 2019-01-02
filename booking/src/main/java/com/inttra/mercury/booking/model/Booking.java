@@ -814,5 +814,9 @@ public class Booking {
 	public boolean isNonInttraBooking() {
 		return CollectionSupport.firstOrNull(details, x -> x.isNonInttraBooking());
 	}
+	
+	public String calcLatestShipperReferenceNumber() {
+		return calcLastReferenceValue(x -> String.valueOf(BRReferenceType.ShipperReferenceNumber).equals(x.calcReferenceType()));
+	}
 
 }

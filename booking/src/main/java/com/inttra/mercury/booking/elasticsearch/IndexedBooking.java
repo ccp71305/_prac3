@@ -215,6 +215,8 @@ public class IndexedBooking implements Record {
 	private boolean portOfDischargeLatestDeliveryDateAsSubmittedHasTimeComponent;
 	
 	private boolean nonInttraBooking = false;
+	
+	private String latestShipperReferenceNumber;
 
 	public IndexedBooking(Booking booking) {
 		
@@ -400,6 +402,8 @@ public class IndexedBooking implements Record {
 		}
 		
 		nonInttraBooking = booking.isNonInttraBooking();
+		
+		latestShipperReferenceNumber = booking.calcLatestShipperReferenceNumber();
 
 	}
 	
