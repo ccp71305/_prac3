@@ -227,7 +227,7 @@ public class PortPairGeneratorTest {
         for (CanonicalSchedule canonicalSchedule : canonicalScheduleList) {
             portPairSchedules.addAll(Deencapsulation.invoke(
                     portPairGenerator,
-                    "createPortPairs",
+                    "createPortPairList",
                     new Class<?>[] { CanonicalSchedule.class, String.class, BiPredicate.class},
                     canonicalSchedule, processDate, portPairScheduleValidator));
         }
@@ -347,7 +347,7 @@ public class PortPairGeneratorTest {
         for (CanonicalSchedule canonicalSchedule : canonicalScheduleList) {
             portPairSchedules.addAll(Deencapsulation.invoke(
                     portPairGenerator,
-                    "createPortPairs",
+                    "createPortPairList",
                     new Class<?>[] { CanonicalSchedule.class, String.class, BiPredicate.class},
                     canonicalSchedule, processDate, portPairScheduleValidator));
         }
@@ -415,7 +415,7 @@ public class PortPairGeneratorTest {
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
         List<PortPairSchedule> portPairSchedules = Deencapsulation.invoke(
                 portPairGenerator,
-                "createPortPairs",
+                "createPortPairList",
                 new Class<?>[] { CanonicalSchedule.class, String.class, BiPredicate.class},
                 canonicalScheduleList.get(0), processDate, portPairScheduleValidator);
 
