@@ -7,6 +7,7 @@ import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeService;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
 import lombok.AllArgsConstructor;
 import lombok.Value;
+import org.apache.commons.lang.StringUtils;
 
 import java.io.InputStream;
 import java.time.LocalDateTime;
@@ -91,6 +92,7 @@ public class BookingNoticeReportService {
 
         return Stream.of(bookingNoticesByDate, relatedBookingNotices)
                 .flatMap(Collection::stream)
+                .filter(bookingNotice -> StringUtils.isNotBlank(bookingNotice.getFreightForwarderReference()))
                 .distinct()
                 .collect(toList());
     }
