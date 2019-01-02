@@ -509,6 +509,9 @@
 	"inttraBooking" : {
 	    "type" : "boolean"
 	},
+	"latestShipperReferenceNumber" : {
+	    "type" : "keyword"
+	},
 	"simple" : {
 	    "type" : "text",
 	    "analyzer" : "text_field_analyzer",
