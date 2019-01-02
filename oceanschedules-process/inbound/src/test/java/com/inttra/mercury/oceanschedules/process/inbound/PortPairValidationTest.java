@@ -163,7 +163,7 @@ public class PortPairValidationTest {
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
         List<PortPairSchedule> result = Deencapsulation.invoke(
                 portPairGenerator,
-                "createPortPairs",
+                "createPortPairList",
                 new Class<?>[] { CanonicalSchedule.class, String.class, BiPredicate.class},
                 canonicalScheduleList.get(0), processDate, portPairScheduleValidator);
         Assert.assertEquals("Expect Port Pair Schedules List size to be 1", 1, result.size());
@@ -222,7 +222,7 @@ public class PortPairValidationTest {
         canonicalScheduleList.get(0).getPorts().get(0).setLocationId(1);
         List<PortPairSchedule> result = Deencapsulation.invoke(
                 portPairGenerator,
-                "createPortPairs",
+                "createPortPairList",
                 new Class<?>[] { CanonicalSchedule.class, String.class, BiPredicate.class},
                 canonicalScheduleList.get(0), processDate, portPairScheduleValidator);
 
@@ -281,7 +281,7 @@ public class PortPairValidationTest {
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
         List<PortPairSchedule> result = Deencapsulation.invoke(
                 portPairGenerator,
-                "createPortPairs",
+                "createPortPairList",
                 new Class<?>[] { CanonicalSchedule.class, String.class, BiPredicate.class},
                 canonicalScheduleList.get(0), processDate, portPairScheduleValidator);
         Assert.assertEquals("Expect Port Pair Schedules List to be Empty", 0, result.size());
@@ -339,7 +339,7 @@ public class PortPairValidationTest {
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
         List<PortPairSchedule> result = Deencapsulation.invoke(
                 portPairGenerator,
-                "createPortPairs",
+                "createPortPairList",
                 new Class<?>[] { CanonicalSchedule.class, String.class, BiPredicate.class},
                 canonicalScheduleList.get(0), processDate, portPairScheduleValidator);
         Assert.assertEquals("Expect Port Pair Schedules List to be Empty", 0, result.size());
@@ -397,7 +397,7 @@ public class PortPairValidationTest {
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
         List<PortPairSchedule> result = Deencapsulation.invoke(
                 portPairGenerator,
-                "createPortPairs",
+                "createPortPairList",
                 new Class<?>[] { CanonicalSchedule.class, String.class, BiPredicate.class},
                 canonicalScheduleList.get(0), processDate, portPairScheduleValidator);
 
@@ -456,7 +456,7 @@ public class PortPairValidationTest {
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
         List<PortPairSchedule> result = Deencapsulation.invoke(
                 portPairGenerator,
-                "createPortPairs",
+                "createPortPairList",
                 new Class<?>[] { CanonicalSchedule.class, String.class, BiPredicate.class},
                 canonicalScheduleList.get(0), processDate, portPairScheduleValidator);
 

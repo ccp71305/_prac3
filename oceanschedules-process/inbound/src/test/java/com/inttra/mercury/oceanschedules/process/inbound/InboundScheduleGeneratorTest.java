@@ -11,7 +11,7 @@ import com.inttra.mercury.oceanschedules.process.common.networkservices.particip
 import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.oceanschedules.process.inbound.mappers.AnsiMapper;
 import com.inttra.mercury.oceanschedules.process.inbound.mappers.EdifactMapper;
-import com.inttra.mercury.oceanschedules.process.inbound.mappers.InboundScheduleGenerator;
+import com.inttra.mercury.oceanschedules.process.inbound.tasks.InboundScheduleGenerator;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalPort;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.edifact.EdifactSchedule;
@@ -66,7 +66,7 @@ public class InboundScheduleGeneratorTest {
     public void setUp() {
         edifactMapper = new EdifactMapper(networkParticipantServiceImpl, geographyService);
         AnsiMapper ansiMapper = new AnsiMapper(networkParticipantServiceImpl, geographyService);
-        inboundScheduleGenerator = new InboundScheduleGenerator(edifactMapper, ansiMapper, informationLogger);
+        inboundScheduleGenerator = new InboundScheduleGenerator(edifactMapper, ansiMapper);
 
         networkParticipant = new NetworkParticipant();
         networkParticipant.setId(1);
@@ -912,33 +912,4 @@ public class InboundScheduleGeneratorTest {
         Assert.assertEquals("Expect next canonical to have 0 error", 0, nextCanonicalSchedule.getErrors().size());
     }
 
-    @Test
-    public void testRemoveCanonicalSchedulesWithErrors1Error() {
-        System.out.println("testRemoveCanonicalSchedulesWithErrors1Error");
-        LocalDateTime interchangeDatetime = LocalDateTime.of(2018, 11, 11, 10, 10, 10, 0);
-
-        CanonicalSchedule existingCanonicalSchedule = new CanonicalSchedule();
-        existingCanonicalSchedule.setScacCode("SCAC-A");
-        existingCanonicalSchedule.setInterchangeTimestamp(interchangeDatetime);
-        existingCanonicalSchedule.setConveyanceReferenceNumber("CRN-1");
-
-        CanonicalSchedule nextCanonicalSchedule = new CanonicalSchedule();
-        nextCanonicalSchedule.setScacCode("SCAC-A");
-        nextCanonicalSchedule.setInterchangeTimestamp(interchangeDatetime);
-        nextCanonicalSchedule.setConveyanceReferenceNumber("CRN-1");
-        nextCanonicalSchedule.addError("DUPLICATE");
-
-        List<CanonicalSchedule> canonicalSchedules = new ArrayList<>();
-        canonicalSchedules.add(existingCanonicalSchedule);
-        canonicalSchedules.add(nextCanonicalSchedule);
-
-        String processDate = "2018-11-11";
-        List<CanonicalSchedule>  reducedSchedules = Deencapsulation.invoke(
-                inboundScheduleGenerator,
-                "removeCanonicalSchedulesWithErrors",
-                new Class<?>[] { String.class, List.class },
-                processDate, canonicalSchedules);
-
-        Assert.assertEquals("Expect 1 schedule to be remaining", 1, reducedSchedules.size());
-    }
 }

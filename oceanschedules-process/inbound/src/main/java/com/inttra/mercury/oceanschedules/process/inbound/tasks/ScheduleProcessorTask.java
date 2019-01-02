@@ -18,7 +18,6 @@ import com.inttra.mercury.oceanschedules.process.common.networkservices.format.F
 import com.inttra.mercury.oceanschedules.process.common.networkservices.format.model.Format;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.inbound.config.OceanSchedulesInboundProcessorConfiguration;
-import com.inttra.mercury.oceanschedules.process.inbound.mappers.InboundScheduleGenerator;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;
@@ -57,7 +56,6 @@ public class ScheduleProcessorTask {
     private final static String INTERCHANGE_ID = "interchangeControlReferenceNumber";
     private final static String INBOUND = "inbound";
     private final static String INBOUND_PROCESS = "inboundProcess";
-    private final static String S3_PREFIX = "s3://";
 
     @Inject
     public ScheduleProcessorTask(ExceptionEventHandler exceptionEventHandler,
@@ -101,7 +99,7 @@ public class ScheduleProcessorTask {
                 metaData = getMetaData(message);
                 String rootWorkflowId = getRootWorkflowId(metaData);
                 MDC.put(MDC_TAG.ID.getValue(), rootWorkflowId);
-                log.info("Processing message: {}", message);
+                log.info("Processing message: {}", ObjectMapperUtil.removeLineBreaks(message.toString()));
 
                 runId = UUID.randomUUID().toString();
                 startRunEvent = publishStartRunEvent(metaData, message, runId);
@@ -116,12 +114,12 @@ public class ScheduleProcessorTask {
                 informationLogger.startReport(pickupFilename.replaceAll("\\.", "_").concat("_").concat(processDateTime).concat(".rpt"));
 
                 String s3Content = getS3FileContent(bucketName, fileName);
-                List<CanonicalSchedule> canonicalSchedules = inboundScheduleGenerator.getValidCanonicalSchedules(processDate, s3Content, envelopeCode, interchangeId);
+                List<CanonicalSchedule> canonicalSchedules = inboundScheduleGenerator.getCanonicalSchedules(s3Content, envelopeCode, interchangeId);
                 portPairGenerator.createAndSavePortPairs(processDate, canonicalSchedules);
                 log.info("SUCCESSFULLY PROCESSED MESSAGE");
                 result = true;
             } catch (Exception ex) {
-                log.error("FAILED TO PROCESS MESSAGE: ", ex);
+                log.error("FAILED TO PROCESS MESSAGE due to exception: {}", ObjectMapperUtil.removeLineBreaks(ex));
                 exceptionEventHandler.handle(new ExceptionEvent(message, ex.getMessage()));
             } finally {
                 String s3LogFile = closeReportAndGetS3LogFilename(ediId, processDate);
@@ -279,9 +277,9 @@ public class ScheduleProcessorTask {
                              processDate + S3WorkspaceService.S3_PATH_DELIMITER + ediId;
         String s3LogFile;
         try {
-            s3LogFile = S3_PREFIX + s3Bucket + S3WorkspaceService.S3_PATH_DELIMITER + informationLogger.closeReportAndSaveToS3(s3Bucket, s3LogFolder);
+            s3LogFile = informationLogger.closeReportAndSaveToS3(s3Bucket, s3LogFolder);
         } catch (IOException e) {
-            log.warn("Failure while closing error report: ", e);
+            log.warn("Failure while closing error report: ", ObjectMapperUtil.removeLineBreaks(e));
             s3LogFile = "ERROR - REPORT FILE NOT AVAILABLE";
         }
         return s3LogFile;

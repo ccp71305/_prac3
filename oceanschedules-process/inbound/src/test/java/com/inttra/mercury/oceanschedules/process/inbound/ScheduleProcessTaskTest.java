@@ -13,7 +13,7 @@ import com.inttra.mercury.oceanschedules.process.common.networkservices.format.F
 import com.inttra.mercury.oceanschedules.process.common.networkservices.format.model.Format;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.inbound.config.OceanSchedulesInboundProcessorConfiguration;
-import com.inttra.mercury.oceanschedules.process.inbound.mappers.InboundScheduleGenerator;
+import com.inttra.mercury.oceanschedules.process.inbound.tasks.InboundScheduleGenerator;
 import com.inttra.mercury.oceanschedules.process.inbound.tasks.PortPairGenerator;
 import com.inttra.mercury.oceanschedules.process.inbound.tasks.ScheduleProcessorTask;
 import java.io.IOException;
@@ -197,6 +197,10 @@ public class ScheduleProcessTaskTest {
         };
         System.out.println("testProcessSuccess");
         format.setEnvelopeCode("EDIFACT");
+        new Expectations() {{
+            informationLogger.closeReportAndSaveToS3(anyString,anyString);
+            result = "s3File";
+        }};
         scheduleProcessorTask.process(Lists.newArrayList(message));
     }
 
@@ -225,6 +229,10 @@ public class ScheduleProcessTaskTest {
             }
         }).getMockInstance();
 
+        new Expectations() {{
+            informationLogger.closeReportAndSaveToS3(anyString,anyString);
+            result = "s3File";
+        }};
         format.setEnvelopeCode("ANSI");
         scheduleProcessorTask.process(Lists.newArrayList(message));
     }
