@@ -17,7 +17,7 @@ class TrackAndTraceService {
                 .request(MediaType.APPLICATION_JSON_TYPE);
         ParameterStoreLookup parameterStoreLookup = new ParameterStoreLookup();
         String token = parameterStoreLookup.lookup(tokenEnv);
-        Cookie cookie = Cookie.valueOf(token);
+        Cookie cookie = new Cookie("TOKEN", token);
         request.cookie(cookie);
 
         // retry 3 times , then throw exception
