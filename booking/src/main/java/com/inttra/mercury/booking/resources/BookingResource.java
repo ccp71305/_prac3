@@ -10,6 +10,7 @@ import com.inttra.mercury.booking.inbound.decline.DeclineRequest;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Party;
@@ -207,11 +208,11 @@ public class BookingResource {
         cancelMessage.setGeneralComments(Collections.singletonList(contract.getGeneralComments()));
         try {
             SimpleDateFormat simpleDateFormat = new SimpleDateFormat(DateFormat.CCYYMMDDHHMM.toString());
-            cancelMessage.setMessageDate(new com.inttra.mercury.booking.model.Common.Artifacts.Date(
+            cancelMessage.setCreationDate(new com.inttra.mercury.booking.model.Common.Artifacts.Date(
                     simpleDateFormat.parse(cancelMessage.getCreationDate().getDateValue()).toString() ,
                     DateFormat.CCYYMMDDHHMM));
         } catch (Exception e) {
-            cancelMessage.setMessageDate(new com.inttra.mercury.booking.model.Common.Artifacts.Date(
+            cancelMessage.setCreationDate(new com.inttra.mercury.booking.model.Common.Artifacts.Date(
                     DateFormat.CCYYMMDDHHMM.toString(LocalDateTime.now()),
                     DateFormat.CCYYMMDDHHMM));
         }
@@ -249,15 +250,16 @@ public class BookingResource {
                             DeclineRequest contract) {
         DeclineReplaceMessage declineReplaceMessage = new DeclineReplaceMessage();
         declineReplaceMessage.setInttraReference(inttraReference);
+        declineReplaceMessage.setBookingState(BookingState.DECLINE);
         declineReplaceMessage.setGeneralComments(Collections.singletonList(contract.getGeneralComments()));
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
         try {
             SimpleDateFormat simpleDateFormat = new SimpleDateFormat(DateFormat.CCYYMMDDHHMM.toString());
-            declineReplaceMessage.setMessageDate(new com.inttra.mercury.booking.model.Common.Artifacts.Date(
+            declineReplaceMessage.setCreationDate(new com.inttra.mercury.booking.model.Common.Artifacts.Date(
                     simpleDateFormat.parse(declineReplaceMessage.getCreationDate().getDateValue()).toString() ,
                     DateFormat.CCYYMMDDHHMM));
         } catch (Exception e) {
-            declineReplaceMessage.setMessageDate(new com.inttra.mercury.booking.model.Common.Artifacts.Date(
+            declineReplaceMessage.setCreationDate(new com.inttra.mercury.booking.model.Common.Artifacts.Date(
                     DateFormat.CCYYMMDDHHMM.toString(LocalDateTime.now()),
                     DateFormat.CCYYMMDDHHMM));
         }

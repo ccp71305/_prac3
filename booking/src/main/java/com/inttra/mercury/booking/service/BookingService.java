@@ -443,15 +443,18 @@ public class BookingService {
 	return bookingResult;
     }
             
-    public BookingResult decline(InttraPrincipal actor, DeclineReplaceMessage contract, Channel channel, MetaData metaData) {
-
-        final ValidationContext context = validationService.validate(actor, contract, channel);
+    public BookingResult decline(InttraPrincipal actor, DeclineReplaceMessage declineReplaceMessage, Channel channel, MetaData metaData) {
+        Booking booking = bookingLocator.getBooking(null, String.valueOf(actor.getCompanyId()), declineReplaceMessage);
+        if (booking != null) {
+            declineReplaceMessage.setParties(filterBookerAndCarrier(booking, declineReplaceMessage));
+        }
+        final ValidationContext context = validationService.validate(actor, declineReplaceMessage, channel);
         
-        if (contract.isSplit()) {
-        	return doSplit(actor, contract, channel, metaData, context);
+        if (declineReplaceMessage.isSplit()) {
+        	return doSplit(actor, declineReplaceMessage, channel, metaData, context);
         }
         else {
-        	return doDecline(actor, contract, channel, metaData, context);
+        	return doDecline(actor, declineReplaceMessage, channel, metaData, context);
         }
         
     }
@@ -670,6 +673,12 @@ public class BookingService {
     	TransactionParty booker = booking.calcBooker() != null ? booking.calcBooker() : cancelMessage.getSingleParty(PartyRole.Booker);
     	TransactionParty carrier = booking.calcCarrier();
     	return CollectionSupport.list(booker, carrier);
+    }
+
+    private List<TransactionParty> filterBookerAndCarrier(Booking booking, DeclineReplaceMessage declineReplaceMessage) {
+        TransactionParty booker = booking.calcBooker();
+        TransactionParty carrier = booking.calcCarrier();
+        return CollectionSupport.list(booker, carrier);
     }
     
 }
