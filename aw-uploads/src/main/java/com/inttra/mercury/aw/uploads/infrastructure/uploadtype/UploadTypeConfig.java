@@ -13,7 +13,7 @@ public class UploadTypeConfig {
     @NotBlank
     private String type;
     @NotNull
-    private List<String> requiredRoles;
+    private List<String> allowedRoles;
     @NotBlank
     private String archiveFormatType;
     @NotBlank

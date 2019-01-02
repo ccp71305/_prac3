@@ -65,7 +65,6 @@ swaggerEnabled: true
 
 testingPurposeConfig:
   useIntegerIdGenerator: true
-  clockTime: 2018-11-19T10:15:30.00Z
   s3AWSEndpoint:
     serviceEndpoint: http://127.0.0.1:514857574 # to be changed
   dynamoAWSEndpoint:
@@ -75,12 +74,12 @@ uploadTypeConfigs:
   configs:
     - application: cfast
       type: forecast
-      requiredRoles: [ FORECAST_EDIT ]
+      allowedRoles: [ FORECAST_EDIT, FORECAST_SUPER ]
       archiveFormatType: CFast_Forecast
       mftId: CFast_UI_Submission
     - application: cfast
       type: supply
-      requiredRoles: [ SUPPLY_EDIT ]
+      allowedRoles: [ SUPPLY_EDIT, SUPPLY_SUPER ]
       archiveFormatType: CFast_Supply
       mftId: CFast_UI_Submission
 

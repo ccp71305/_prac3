@@ -54,12 +54,12 @@ uploadTypeConfigs:
   configs:
     - application: cfast
       type: forecast
-      requiredRoles: [ FORECAST_EDIT ]
+      allowedRoles: [ FORECAST_EDIT, FORECAST_SUPER ]
       archiveFormatType: CFast_Forecast
       mftId: CFast_UI_Submission
     - application: cfast
       type: supply
-      requiredRoles: [ SUPPLY_EDIT ]
+      allowedRoles: [ SUPPLY_EDIT, SUPPLY_SUPER ]
       archiveFormatType: CFast_Supply
       mftId: CFast_UI_Submission
 

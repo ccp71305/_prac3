@@ -19,15 +19,15 @@ public class AuthorizationService {
     }
 
     public boolean isAuthorized(SecurityContext securityContext, String application, String type) {
-        List<String> requiredRoles = requiredRoles(application, type);
-        return requiredRoles.stream()
-                .allMatch(securityContext::isUserInRole);
+        List<String> allowedRoles = allowedRoles(application, type);
+        return allowedRoles.stream()
+                .anyMatch(securityContext::isUserInRole);
     }
 
-    private List<String> requiredRoles(String application, String type) {
+    private List<String> allowedRoles(String application, String type) {
         Optional<UploadTypeConfig> uploadTypeConfigOrEmpty = uploadTypeConfigs.lookup(application, type);
         return uploadTypeConfigOrEmpty
-                .map(UploadTypeConfig::getRequiredRoles)
+                .map(UploadTypeConfig::getAllowedRoles)
                 .orElseThrow(() -> new RuntimeException(
                         "Could not locate the required roles for " + application + "/" + type));
     }
