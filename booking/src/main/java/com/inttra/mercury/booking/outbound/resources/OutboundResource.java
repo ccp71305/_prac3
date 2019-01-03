@@ -3,9 +3,9 @@ package com.inttra.mercury.booking.outbound.resources;
 import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.model.BookingDetail;
-import com.inttra.mercury.booking.networkservices.subscription.model.Action;
 import com.inttra.mercury.booking.outbound.services.OutboundService;
 
+import com.inttra.mercury.subscription.model.Action;
 import java.util.List;
 
 import javax.annotation.security.RolesAllowed;
@@ -60,9 +60,9 @@ public class OutboundResource {
 	@RolesAllowed({"BOOKING_ADMIN"})
 	@ApiOperation(value = "Reprocess the outbound messages for indicated booking message, returning the actions that were performed")
 	@ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
-	public List<Action> reprocessOutbound(@Context SecurityContext sc, 
-			@NotNull @NotEmpty @PathParam("inttraReferenceNumber") String inttraReferenceNumber, 
-			@Valid ReprocessOutboundRequest request) {
+	public List<Action> reprocessOutbound(@Context SecurityContext sc,
+                                          @NotNull @NotEmpty @PathParam("inttraReferenceNumber") String inttraReferenceNumber,
+                                          @Valid ReprocessOutboundRequest request) {
 		return outboundService.reprocessOutbound(inttraReferenceNumber, 
 				request.getSequenceNumber(), 
 				request.getSubscriptionHashKey(),

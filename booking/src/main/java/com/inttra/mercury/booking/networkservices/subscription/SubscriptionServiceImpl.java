@@ -5,9 +5,9 @@ import com.google.inject.Singleton;
 import com.google.inject.name.Named;
 import com.inttra.mercury.booking.externalwrapper.guice.annotation.ExternalCall;
 import com.inttra.mercury.booking.networkservices.NetworkServiceClient;
-import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.config.ServiceDefinition;
 
+import com.inttra.mercury.subscription.model.Subscription;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;

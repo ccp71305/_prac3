@@ -16,7 +16,7 @@ import com.inttra.mercury.booking.networkservices.integrationprofileformat.Integ
 import com.inttra.mercury.booking.networkservices.integrationprofileformat.IntegrationProfileFormatService;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.booking.networkservices.subscription.SubscriptionServiceImpl;
-import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
+import com.inttra.mercury.subscription.model.Subscription;
 
 import java.util.List;
 import java.util.Map;

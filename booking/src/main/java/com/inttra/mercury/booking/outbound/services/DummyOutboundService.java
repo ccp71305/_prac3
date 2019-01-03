@@ -5,7 +5,7 @@ import com.inttra.mercury.booking.exceptions.InternalException;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.networkservices.subscription.model.Action;
+import com.inttra.mercury.subscription.model.Action;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.util.MetaData;
 
