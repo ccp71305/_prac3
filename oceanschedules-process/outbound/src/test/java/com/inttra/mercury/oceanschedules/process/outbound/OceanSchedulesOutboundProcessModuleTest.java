@@ -65,7 +65,6 @@ public class OceanSchedulesOutboundProcessModuleTest {
 
         new Expectations() {
             {
-                //new SQSListener(Matchers.any(), anyInt, anyInt, anyString, Matchers.any());
                 new SQSListener(sqsClient, anyInt, anyInt, anyString, Matchers.any(), anyBoolean);
                 times = 1;
             }
