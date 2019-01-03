@@ -87,8 +87,9 @@ public class OutboundProcessorTask {
             MetaData metaData = null;
             Event startRunEvent = null;
             boolean result = false;
+            String processDate = ZonedDateTime.now(ZoneId.of("UTC")).toLocalDate().toString();
             try {
-                log.info("Processing SQS Message: {}", message);
+                informationLogger.addInfoLog(String.format("Processing SQS Message: %s", message));
                 metaData = getMetaData(message);
                 String rootWorkflowId = getRootWorkflowId(metaData);
                 MDC.put(MDC_TAG.ID.getValue(), rootWorkflowId);
@@ -99,22 +100,29 @@ public class OutboundProcessorTask {
 
                 Set<String> inttraCompanyIds = DataFormatter.extractCommaSeparatedValueFromMap(projections, INTTRA_COMPANY_ID);
                 String sourceDateFolder = extractSourceDateFolder(projections, scac);
-                String processDate = ZonedDateTime.now(ZoneId.of("UTC")).toLocalDate().toString();
                 boolean deltaExists = checkDeltaExists(scac, processDate);
 
                 runId = UUID.randomUUID().toString();
                 startRunEvent = publishStartRunEvent(metaData, message, runId);
-                log.info(String.format("Published Start Event with RunID: %s", runId));
+                informationLogger.addInfoLog(String.format("Published Start Event with RunID: %s", runId));
 
                 exportService.exportCarrierScheduleData(scac, inttraCompanyIds, sourceDateFolder, deltaExists);
                 result = true;
             } catch (Exception ex) {
-                log.error("FAILED TO PROCESS MESSAGE due to exception: {}", ObjectMapperUtil.removeLineBreaks(ex));
+                informationLogger.addErrorLog(String.format("FAILED TO PROCESS MESSAGE due to exception: %s", ObjectMapperUtil.removeLineBreaks(ex)));
                 exceptionEventHandler.handle(new ExceptionEvent(message, ex.getMessage()));
             } finally {
                 if (metaData != null && startRunEvent != null) {
-                    publishCloseRunEvent(metaData, message, startRunEvent, result, scac);
-                    log.info(String.format("Published Close Event with RunID: %s", runId));
+                    informationLogger.addInfoLog(String.format("Published Close Event with RunID: %s", runId));
+                    String bucket = oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3OutputBucket();
+                    String folder = oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3LogPath() +
+                            BACK_SLASH +
+                            scac +
+                            BACK_SLASH +
+                            processDate;
+                    String key = informationLogger.saveToS3(bucket, folder, true);
+                    log.info("Log file written - " + key);
+                    publishCloseRunEvent(metaData, message, startRunEvent, result, scac, key);
                 }
             }
         }
@@ -170,7 +178,7 @@ public class OutboundProcessorTask {
         String folder = oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3DeltaPath() + BACK_SLASH + scac;
         List<String> subFolders = s3WorkspaceService.listSubFolders(bucket, folder);
         if (subFolders == null || subFolders.size() < 1) {
-            log.warn("No Delta found in location");
+            informationLogger.addWarnLog("No Delta found in location");
             return false;
         }
         String processDeltaDate = getLatestProcessDate(subFolders);
@@ -201,7 +209,8 @@ public class OutboundProcessorTask {
                                       final Message message,
                                       final Event startRunEvent,
                                       final boolean result,
-                                      final String scac) {
+                                      final String scac,
+                                      final String key) {
         String status;
         if (result) {
             status = SUCCESS;
@@ -212,6 +221,7 @@ public class OutboundProcessorTask {
                 .put("scac", scac)
                 .put("osComponent", OUTBOUND)
                 .put("osOutboundStatus", status)
+                .put("osOutboundLogPath", key)
                 .build();
         eventLogger.logCloseRunEvent(
                 metaData,
