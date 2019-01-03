@@ -43,5 +43,6 @@
         <module>shipment</module>
         <module>rates</module>
         <module>aw-uploads</module>
+        <module>libs/subscriptionhelper</module>
     </modules>
 </project>
