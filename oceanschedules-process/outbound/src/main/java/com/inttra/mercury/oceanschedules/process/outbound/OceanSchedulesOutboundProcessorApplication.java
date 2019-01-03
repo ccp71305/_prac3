@@ -24,7 +24,7 @@ public class OceanSchedulesOutboundProcessorApplication {
 
     public static void main(String[] args) {
         if (args == null || args.length != 1 || Strings.isNullOrEmpty(args[0])) {
-            throw new IllegalArgumentException("Must provide at most one configuration file");
+            throw new IllegalArgumentException("Must provide environment label of configuration file");
         }
         try {
             oceanSchedulesOutboundProcessorConfiguration = loadConfig(args[0]);
@@ -42,6 +42,9 @@ public class OceanSchedulesOutboundProcessorApplication {
     private static OceanSchedulesOutboundProcessorConfiguration loadConfig(String env) throws IOException {
         String configPath = "/conf/" + env + "/config.yaml";
         InputStream in = OceanSchedulesOutboundProcessorApplication.class.getResourceAsStream(configPath);
+        if (in == null) {
+            throw new NullPointerException("Could not find resource file: " + configPath);
+        }
         File file = new File("config.yaml");
         FileUtils.copyInputStreamToFile(in, file);
         log.info("Mapping YAML to Config Object");
@@ -49,7 +52,7 @@ public class OceanSchedulesOutboundProcessorApplication {
             final ObjectMapper mapper = new ObjectMapper(new YAMLFactory());
             return mapper.readValue(file, OceanSchedulesOutboundProcessorConfiguration.class);
         } else {
-            throw new FileNotFoundException("Could not find file :" + configPath);
+            throw new FileNotFoundException("Could not find file: " + configPath);
         }
     }
 

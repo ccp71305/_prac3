@@ -41,7 +41,7 @@ public class OutboundProcessorTask {
 
     private final ExportService exportService;
     private final static String SCAC = "scac";
-    private final static String PROCESS_DATE = "processDate";
+    private final static String SOURCE_DATE_FOLDER = "sourceDateFolder";
     private final static String INTTRA_COMPANY_ID = "inttraCompanyIds";
     private final S3WorkspaceService s3WorkspaceService;
     private final OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration;
@@ -88,55 +88,54 @@ public class OutboundProcessorTask {
             Event startRunEvent = null;
             boolean result = false;
             try {
+                log.info("Processing SQS Message: {}", message);
                 metaData = getMetaData(message);
-                MDC.put(MDC_TAG.ID.getValue(), metaData.getRootWorkflowId());
-                informationLogger.addInfoLog(String.format("Processing message: %s", message));
+                String rootWorkflowId = getRootWorkflowId(metaData);
+                MDC.put(MDC_TAG.ID.getValue(), rootWorkflowId);
+
                 Map<String, String> projections = extractProjections(metaData);
                 scac = extractScac(projections);
-                MDC.put(MDC_TAG.ID.getValue(), metaData.getRootWorkflowId() + ";" + scac);
+                MDC.put(MDC_TAG.ID.getValue(), rootWorkflowId + ";" + scac);
+
                 Set<String> inttraCompanyIds = DataFormatter.extractCommaSeparatedValueFromMap(projections, INTTRA_COMPANY_ID);
-                String processDate = extractProcessDate(projections, scac);
+                String sourceDateFolder = extractSourceDateFolder(projections, scac);
+                String processDate = ZonedDateTime.now(ZoneId.of("UTC")).toLocalDate().toString();
+                boolean deltaExists = checkDeltaExists(scac, processDate);
+
                 runId = UUID.randomUUID().toString();
                 startRunEvent = publishStartRunEvent(metaData, message, runId);
-                informationLogger.addInfoLog(String.format("Published Start Event with RunID: %s", runId));
-                boolean deltaExists = checkDeltaExists(scac);
-                exportService.exportCarrierScheduleData(scac, inttraCompanyIds, processDate, deltaExists);
+                log.info(String.format("Published Start Event with RunID: %s", runId));
+
+                exportService.exportCarrierScheduleData(scac, inttraCompanyIds, sourceDateFolder, deltaExists);
                 result = true;
             } catch (Exception ex) {
-                informationLogger.addErrorLog(String.format("Failure due to %s", ex));
+                log.error("FAILED TO PROCESS MESSAGE due to exception: {}", ObjectMapperUtil.removeLineBreaks(ex));
                 exceptionEventHandler.handle(new ExceptionEvent(message, ex.getMessage()));
             } finally {
                 if (metaData != null && startRunEvent != null) {
-                    informationLogger.addInfoLog(String.format("Published Close Event with RunID: %s", runId));
-                    String bucket = oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3OutputBucket();
-                    String folder = oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3LogPath() +
-                                    BACK_SLASH +
-                                    scac +
-                                    BACK_SLASH +
-                                    ZonedDateTime.now(ZoneId.of("UTC")).toLocalDate().toString();
-                    String key = informationLogger.saveToS3(bucket, folder, true);
-                    log.info("Log file written - " + key);
-                    publishCloseRunEvent(metaData, message, startRunEvent, result, scac, key);
+                    publishCloseRunEvent(metaData, message, startRunEvent, result, scac);
+                    log.info(String.format("Published Close Event with RunID: %s", runId));
                 }
             }
         }
     }
 
     private MetaData getMetaData(Message message) throws IOException {
-        if (Strings.isNullOrEmpty(message.getBody())) {
-            throw new IllegalArgumentException("No Message Body found");
+        String body = message.getBody();
+        if (Strings.isNullOrEmpty(body)) {
+            throw new IllegalArgumentException(String.format("Body content is null or missing from SQS Message. Could not process SQS message ID %s" , message.getMessageId()));
         }
         SNSNotification snsNotification = OBJECT_MAPPER.readValue(message.getBody(), SNSNotification.class);
         if (Strings.isNullOrEmpty(snsNotification.getMessage())) {
-            throw new IllegalArgumentException("No Metadata found in message");
+            throw new IllegalArgumentException(String.format("No Metadata found in SNS message. Could not process SQS message ID %s" , message.getMessageId()));
         }
         return OBJECT_MAPPER.readValue(snsNotification.getMessage(), MetaData.class);
     }
 
     private String extractScac(Map<String, String> projections) {
-        String scac = null;
-        if (projections.containsKey(SCAC)) {
-            scac = projections.get(SCAC);
+        String scac = projections.get(SCAC);
+        if (Strings.isNullOrEmpty(scac)) {
+            throw new IllegalArgumentException("SCAC code not found in projections");
         }
         return scac;
     }
@@ -152,30 +151,26 @@ public class OutboundProcessorTask {
         return projections;
     }
 
-    private String extractProcessDate(Map<String, String> projections, String scac) {
-        String processDate = null;
-        if (projections.containsKey(PROCESS_DATE)) {
-            processDate = projections.get(PROCESS_DATE);
-        } else {
+    private String extractSourceDateFolder(Map<String, String> projections, String scac) {
+        String sourceDateFolder = projections.get(SOURCE_DATE_FOLDER);
+        if (Strings.isNullOrEmpty(sourceDateFolder)) {
             String bucket = oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3Bucket();
             String folder = oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3InputPath() + BACK_SLASH + scac;
             List<String> subFolders = s3WorkspaceService.listSubFolders(bucket, folder);
             if (subFolders == null || subFolders.size() < 1) {
-                informationLogger.addInfoLog("No Subfolder found in location");
-                return null;
+                throw new IllegalArgumentException(String.format("No date folder found in S3 location %s", folder));
             }
-            processDate = getLatestProcessDate(subFolders);
+            sourceDateFolder = getLatestProcessDate(subFolders);
         }
-        return processDate;
+        return sourceDateFolder;
     }
 
-    private boolean checkDeltaExists(String scac) {
-        String processDate = ZonedDateTime.now(ZoneId.of("UTC")).toLocalDate().toString();
+    private boolean checkDeltaExists(String scac, String processDate) {
         String bucket = oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3Bucket();
         String folder = oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3DeltaPath() + BACK_SLASH + scac;
         List<String> subFolders = s3WorkspaceService.listSubFolders(bucket, folder);
         if (subFolders == null || subFolders.size() < 1) {
-            informationLogger.addInfoLog("No Delta found in location");
+            log.warn("No Delta found in location");
             return false;
         }
         String processDeltaDate = getLatestProcessDate(subFolders);
@@ -189,8 +184,7 @@ public class OutboundProcessorTask {
         Collections.sort(subFolders);
         String latestSubFolder = subFolders.get(subFolders.size() - 1);
         String[] subFolderSplit = latestSubFolder.split(BACK_SLASH);
-        String processDate = subFolderSplit[subFolderSplit.length - 1];
-        return processDate;
+        return subFolderSplit[subFolderSplit.length - 1];
     }
 
     private Event publishStartRunEvent(final MetaData metaData, final Message message, final String runId) {
@@ -207,8 +201,7 @@ public class OutboundProcessorTask {
                                       final Message message,
                                       final Event startRunEvent,
                                       final boolean result,
-                                      final String scac,
-                                      final String key) {
+                                      final String scac) {
         String status;
         if (result) {
             status = SUCCESS;
@@ -219,7 +212,7 @@ public class OutboundProcessorTask {
                 .put("scac", scac)
                 .put("osComponent", OUTBOUND)
                 .put("osOutboundStatus", status)
-                .put("osOutboundLogPath", key).build();
+                .build();
         eventLogger.logCloseRunEvent(
                 metaData,
                 startRunEvent,
@@ -229,5 +222,13 @@ public class OutboundProcessorTask {
                 result,
                 tokens
         );
+    }
+
+    private String getRootWorkflowId(MetaData metaData) {
+        String rootWorkFlowId = metaData.getRootWorkflowId();
+        if (Strings.isNullOrEmpty(rootWorkFlowId)) {
+            throw new NullPointerException("Root Work Flow Id was not provided");
+        }
+        return rootWorkFlowId;
     }
 }
