@@ -8,6 +8,7 @@ import com.google.inject.AbstractModule;
 import com.inttra.mercury.oceanschedules.process.common.listener.SQSListener;
 import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
 import com.inttra.mercury.oceanschedules.process.outbound.config.OceanSchedulesOutboundProcessorConfiguration;
+import com.inttra.mercury.oceanschedules.process.outbound.module.OceanSchedulesOutboundProcessModule;
 import io.dropwizard.setup.Environment;
 import junit.framework.Assert;
 import mockit.Deencapsulation;
@@ -23,45 +24,30 @@ import org.mockito.Matchers;
  *
  */
 @RunWith(JMockit.class)
-public class OceanSchedulesOutboundProcessInjectorTest {
+public class OceanSchedulesOutboundProcessModuleTest {
 
-    public OceanSchedulesOutboundProcessInjectorTest() {
+    public OceanSchedulesOutboundProcessModuleTest() {
     }
 
     /**
-     * Test of OceanSchedulesOutboundProcessInjector method, of class OceanSchedulesOutboundProcessInjector.
+     * Test of OceanSchedulesOutboundProcessModule method, of class OceanSchedulesOutboundProcessModule.
      *
      * @param oceanSchedulesOutboundProcessorConfiguration mocked object
      * @param environment mocked object
      */
     @Test
-    public void testOceanSchedulesOutboundProcessInjectorSuccessConfig(
+    public void testOceanSchedulesOutboundProcessModuleSuccessConfig(
             @Mocked OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration,
             @Mocked Environment environment) {
-        System.out.println("testOceanSchedulesOutboundProcessInjectorSuccessConfig");
-        OceanSchedulesOutboundProcessInjector instance = new OceanSchedulesOutboundProcessInjector(oceanSchedulesOutboundProcessorConfiguration, environment);
-        OceanSchedulesOutboundProcessorConfiguration setConfiguration = Deencapsulation.getField(instance, "configuration");
+        System.out.println("testOceanSchedulesOutboundProcessModuleSuccessConfig");
+        OceanSchedulesOutboundProcessModule instance = new OceanSchedulesOutboundProcessModule(oceanSchedulesOutboundProcessorConfiguration);
+        OceanSchedulesOutboundProcessorConfiguration setConfiguration = Deencapsulation.getField(instance, "oceanSchedulesOutboundProcessorConfiguration");
         Assert.assertEquals(oceanSchedulesOutboundProcessorConfiguration, setConfiguration);
     }
 
-    /**
-     * Test of OceanSchedulesOutboundProcessInjector method, of class OceanSchedulesOutboundProcessInjector.
-     *
-     * @param oceanSchedulesOutboundProcessorConfiguration mocked object
-     * @param environment mocked object
-     */
-    @Test
-    public void testOceanSchedulesOutboundProcessInjectorSuccessEnvironment(
-            @Mocked OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration,
-            @Mocked Environment environment) {
-        System.out.println("testOceanSchedulesOutboundProcessInjectorSuccessEnvironment");
-        OceanSchedulesOutboundProcessInjector instance = new OceanSchedulesOutboundProcessInjector(oceanSchedulesOutboundProcessorConfiguration, environment);
-        Environment setEnvironment = Deencapsulation.getField(instance, "environment");
-        Assert.assertEquals(environment, setEnvironment);
-    }
 
     /**
-     * Test of sqsListener method, of class OceanSchedulesOutboundProcessInjector
+     * Test of sqsListener method, of class OceanSchedulesOutboundProcessModule
      *
      * @param oceanSchedulesOutboundProcessorConfiguration
      * @param sqsClient
@@ -75,19 +61,20 @@ public class OceanSchedulesOutboundProcessInjectorTest {
             @Mocked OutboundProcessorTask task,
             @Mocked SQSListener sqsListener) {
         System.out.println("testSQSListener");
-        OceanSchedulesOutboundProcessInjector instance = new OceanSchedulesOutboundProcessInjector(oceanSchedulesOutboundProcessorConfiguration, null);
+        OceanSchedulesOutboundProcessModule instance = new OceanSchedulesOutboundProcessModule(oceanSchedulesOutboundProcessorConfiguration);
 
         new Expectations() {
             {
-                new SQSListener(Matchers.any(), anyInt, anyInt, anyString, Matchers.any());
+                //new SQSListener(Matchers.any(), anyInt, anyInt, anyString, Matchers.any());
+                new SQSListener(sqsClient, anyInt, anyInt, anyString, Matchers.any(), anyBoolean);
                 times = 1;
             }
         };
-        instance.sqsListener(sqsClient, task);
+        instance.getSqsListener(sqsClient, task);
     }
 
     /**
-     * Test of configure method, of class OceanSchedulesOutboundProcessInjector
+     * Test of configure method, of class OceanSchedulesOutboundProcessModule
      * new OutboundProcessorTask
      *
      * @param clientConfiguration mock object
@@ -106,7 +93,7 @@ public class OceanSchedulesOutboundProcessInjectorTest {
             @Mocked AmazonSQSClientBuilder sqsClientBuilder,
             @Mocked AmazonSNSClientBuilder snsClientBuilder) {
         System.out.println("testConfigureNewScheduleProcessorTask");
-        OceanSchedulesOutboundProcessInjector instance = new OceanSchedulesOutboundProcessInjector(osClientConfiguration, null);
+        OceanSchedulesOutboundProcessModule instance = new OceanSchedulesOutboundProcessModule(osClientConfiguration);
 
         new Expectations() {
             {
@@ -114,11 +101,11 @@ public class OceanSchedulesOutboundProcessInjectorTest {
                 times = 1;
             }
         };
-        instance.configure();
+        Deencapsulation.invoke(instance, "configure");
     }
 
     /**
-     * Test of configure method, of class OceanSchedulesOutboundProcessInjector
+     * Test of configure method, of class OceanSchedulesOutboundProcessModule
      * new ClientConfiguration
      *
      * @param task mock object
@@ -137,7 +124,7 @@ public class OceanSchedulesOutboundProcessInjectorTest {
             @Mocked AmazonSQSClientBuilder sqsClientBuilder,
             @Mocked AmazonSNSClientBuilder snsClientBuilder) {
         System.out.println("testConfigureNewScheduleProcessorTask");
-        OceanSchedulesOutboundProcessInjector instance = new OceanSchedulesOutboundProcessInjector(osClientConfiguration, null);
+        OceanSchedulesOutboundProcessModule instance = new OceanSchedulesOutboundProcessModule(osClientConfiguration);
 
         new Expectations() {
             {
@@ -145,6 +132,6 @@ public class OceanSchedulesOutboundProcessInjectorTest {
                 times = 1;
             }
         };
-        instance.configure();
+        Deencapsulation.invoke(instance, "configure");
     }
 }
