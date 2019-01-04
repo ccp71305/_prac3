@@ -166,8 +166,14 @@ public class OutboundProcessorTask {
         return projections;
     }
 
-    // Get maximum source date from user, provided in projections
-    // If nothing is provided, default to current system date
+    /**
+     * Get maximum source date from user, provided in projections
+     * If nothing is provided, default to current system date
+     *
+     * @param projections Map from Metadata object
+     * @param processDate Current processing date (system date)
+     * @return Returns a string representing the source date in yyyy-MM-dd format
+     */
     private String extractSourceDate(Map<String, String> projections, String processDate) {
         String message = "Date for delta and full source folders provided in projections: %s";
         String sourceDate = projections.get(SOURCE_DATE);
@@ -179,10 +185,16 @@ public class OutboundProcessorTask {
         return sourceDate;
     }
 
-    // Get the date folder of the most recent port-pairs for the given carrier, not to exceed to maxDate
-    // This allows someone to recreate an extract for any given day.
-    // For example, assuming today is 2018-12-15 and the projections contained a source date of 2018-10-10
-    // The resulting date folder would be 2018-10-10 or prior
+    /**
+     * Get the date folder of the most recent port-pairs for the given carrier, not to exceed to maxDate
+     * This allows someone to recreate an extract for any given day.
+     * For example, assuming today is 2018-12-15 and the projections contained a source date of 2018-10-10
+     * The resulting date folder would be 2018-10-10 or prior
+     *
+     * @param maxDate Maximum date for a date subfolder
+     * @param scac Carrier SCAC code
+     * @return Returns a string representing the date folder with the ost recent port-pairs, up to maximum date
+     */
     private String getFolderForFullDataset(LocalDate maxDate, String scac) {
         String folder = oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3InputPath() + BACK_SLASH + scac;
         String dateFolder = getDateFolder(folder, maxDate, true);
@@ -192,18 +204,30 @@ public class OutboundProcessorTask {
         return dateFolder;
     }
 
-    // Get the date folder of which exactly matches the maxDate
-    // This allows someone to recreate an extract for any given day.
-    // For example, assuming today is 2018-12-15 and the projections contained a source date of 2018-10-10
-    // The resulting date folder would be 2018-10-10 or null.
-    // If no delta files were created on that day, then the result would be null
+    /**
+     * Get the date folder of which exactly matches the maxDate
+     * This allows someone to recreate an extract for any given day.
+     * For example, assuming today is 2018-12-15 and the projections contained a source date of 2018-10-10
+     * The resulting date folder would be 2018-10-10 or null.
+     * If no delta files were created on that day, then the result would be null
+     *
+     * @param maxDate Maximum date for a date subfolder
+     * @param scac Carrier SCAC code
+     * @return Returns a string representing the maximum date or null
+     */
     private String getFolderForDeltaDataset(LocalDate maxDate, String scac) {
         String folder = oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3DeltaPath() + BACK_SLASH + scac;
         return getDateFolder(folder, maxDate, false);
     }
 
-    // For full data, find the date subfolders which is <= maximum date
-    // For delta data, find the date subfolders which is = maximum date
+    /**
+     * For full data, find the date subfolders which is <= maximum date
+     * For delta data, find the date subfolders which is = maximum date
+     * @param folder S3 path to search for date subfolders
+     * @param maxDate Maximum date a subfolder can be
+     * @param isForFull Indicator for search full or delta S3 folders
+     * @return Returns a date string (yyyy-MM-dd format) of the subfolder with data to be used for outbound processing
+     */
     private String getDateFolder(String folder, LocalDate maxDate, boolean isForFull) {
         List<String> subFolders = getSubFolder(folder);
         Collections.sort(subFolders);
