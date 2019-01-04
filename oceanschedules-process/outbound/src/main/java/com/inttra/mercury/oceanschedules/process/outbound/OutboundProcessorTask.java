@@ -230,7 +230,7 @@ public class OutboundProcessorTask {
      */
     private String getDateFolder(String folder, LocalDate maxDate, boolean isForFull) {
         List<String> subFolders = getSubFolder(folder);
-        Collections.sort(subFolders);
+        subFolders.sort(Collections.reverseOrder());
         for(String subfolder: subFolders) {
             String[] subFolderSplit = subfolder.split(BACK_SLASH);
             String dateFolder = subFolderSplit[subFolderSplit.length - 1];
