@@ -101,32 +101,29 @@ public class ExportService implements Serializable {
         LogManager.getLogger("akka").setLevel(Level.ERROR);
     }
 
-    public void exportCarrierScheduleData(String scac, Set<String> inttraCompanyIds, String processDate, boolean deltaExists) throws Exception {
-        if (!Strings.isNullOrEmpty(scac) && !Strings.isNullOrEmpty(processDate)) {
-            String outboundProcessingDate = ZonedDateTime.now(ZoneId.of("UTC")).toLocalDate().toString();
-            Set<Subscription> subscriptions = findSubscriptions(inttraCompanyIds);
-            Set<ScheduleExportSummary> exportSummaries = preferenceResolver.buildScheduleExportSummaries(scac, subscriptions, outboundProcessingDate);
-            loadOsData(exportSummaries, scac, processDate, deltaExists, outboundProcessingDate);
-            informationLogger.addInfoLog("Process Completed");
-        } else {
-            throw new IllegalArgumentException("ExportService -> exportCarrierScheduleData -> Missing scac or processDate");
-        }
+    public void exportCarrierScheduleData(String scac, Set<String> inttraCompanyIds, String outboundProcessingDate, String fullDateFolder, String deltaDateFolder) throws Exception {
+        Set<Subscription> subscriptions = findSubscriptions(inttraCompanyIds);
+        Set<ScheduleExportSummary> exportSummaries = preferenceResolver.buildScheduleExportSummaries(scac, subscriptions, outboundProcessingDate);
+        loadOsData(exportSummaries, scac, fullDateFolder, deltaDateFolder, outboundProcessingDate);
+        informationLogger.addInfoLog("Process Completed");
     }
 
-    private void loadOsData(Set<ScheduleExportSummary> scheduleExportSummaries, String scac, String processDate, boolean deltaExists, String outboundProcessingDate) {
+    private void loadOsData(Set<ScheduleExportSummary> scheduleExportSummaries, String scac, String fullDateFolder, String deltaDateFolder, String outboundProcessingDate) {
         if (scheduleExportSummaries == null || scheduleExportSummaries.isEmpty()) {
             informationLogger.addInfoLog("Missing Schedule Export Summaries to Process Data");
             return;
         }
         jsc = JavaSparkContext.fromSparkContext(SparkContext.getOrCreate(sparkConf));
         spark = SparkSession.builder().sparkContext(jsc.sc()).getOrCreate();
-        javaRDD = getJavaRdd(oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3Bucket(), oceanSchedulesOutboundProcessorConfiguration.
-                getS3Config().getS3InputPath(), scac, processDate);
-        informationLogger.addInfoLog("count of total current port pairs - " + javaRDD.count());
-        if (deltaExists) {
-            deltaJavaRDD = getDeltaJavaRDD(oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3Bucket(), oceanSchedulesOutboundProcessorConfiguration.
-                    getS3Config().getS3DeltaPath(), scac, processDate);
-            informationLogger.addInfoLog("count of total delta port pairs - " + deltaJavaRDD.count());
+        javaRDD = getJavaRdd(oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3Bucket(),
+                oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3InputPath(), scac, fullDateFolder);
+        informationLogger.addInfoLog("Count of Full Dataset port pairs - " + javaRDD.count());
+        if (deltaDateFolder != null) {
+            deltaJavaRDD = getDeltaJavaRDD(oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3Bucket(),
+                    oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3DeltaPath(), scac, deltaDateFolder);
+            informationLogger.addInfoLog("Count of Delta Dataset port pairs - " + deltaJavaRDD.count());
+        } else {
+            informationLogger.addWarnLog("Date for delta folder was not provided");
         }
         scheduleExportSummaries.parallelStream().forEach((ScheduleExportSummary scheduleExportSummary) -> {
             String inttraCompanyId = scheduleExportSummary.getLogContext().getInttraCompanyId();
@@ -152,7 +149,7 @@ public class ExportService implements Serializable {
             };
             Boolean delta = scheduleExportSummary.getScheduleExportRequest().getReceiveDeltaSchedules();
             if (delta != null && delta) {
-                if (deltaExists) {
+                if (deltaDateFolder != null) {
                     JavaRDD<DeltaPortPairSchedule> sparkPortPairScheduleJavaRDDFiltered = deltaJavaRDD.map(createSparkPortPairSchedule).filter(Objects::nonNull);
                     JavaRDD<DeltaPortPairSchedule> sparkPortPairScheduleJavaRDD = groupSchedulesByKey(sparkPortPairScheduleJavaRDDFiltered);
                     informationLogger.addInfoLog(inttraCompanyId + ": count of filtered port pairs - " + sparkPortPairScheduleJavaRDD.count());

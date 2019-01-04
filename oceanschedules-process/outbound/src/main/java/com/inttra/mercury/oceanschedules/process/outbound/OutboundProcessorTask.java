@@ -20,8 +20,11 @@ import com.inttra.mercury.oceanschedules.process.outbound.formatter.DataFormatte
 import com.inttra.mercury.oceanschedules.process.outbound.service.ExportService;
 
 import java.io.IOException;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -38,10 +41,11 @@ import org.slf4j.MDC;
 public class OutboundProcessorTask {
 
     protected final static ObjectMapper OBJECT_MAPPER = ObjectMapperUtil.getDefaultMapper();
+    private final static DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern( "yyyy-MM-dd" );
 
     private final ExportService exportService;
     private final static String SCAC = "scac";
-    private final static String SOURCE_DATE_FOLDER = "sourceDateFolder";
+    private final static String SOURCE_DATE = "sourceDate";
     private final static String INTTRA_COMPANY_ID = "inttraCompanyIds";
     private final S3WorkspaceService s3WorkspaceService;
     private final OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration;
@@ -99,14 +103,16 @@ public class OutboundProcessorTask {
                 MDC.put(MDC_TAG.ID.getValue(), rootWorkflowId + ";" + scac);
 
                 Set<String> inttraCompanyIds = DataFormatter.extractCommaSeparatedValueFromMap(projections, INTTRA_COMPANY_ID);
-                String sourceDateFolder = extractSourceDateFolder(projections, scac);
-                boolean deltaExists = checkDeltaExists(scac, processDate);
+                String sourceDate = extractSourceDate(projections, processDate);
+                LocalDate maxDate = LocalDate.parse(sourceDate, dateFormatter);
+                String fullDateFolder = getFolderForFullDataset(maxDate, scac);
+                String deltaDateFolder = getFolderForDeltaDataset(maxDate, scac);
 
                 runId = UUID.randomUUID().toString();
                 startRunEvent = publishStartRunEvent(metaData, message, runId);
                 informationLogger.addInfoLog(String.format("Published Start Event with RunID: %s", runId));
 
-                exportService.exportCarrierScheduleData(scac, inttraCompanyIds, sourceDateFolder, deltaExists);
+                exportService.exportCarrierScheduleData(scac, inttraCompanyIds, processDate, fullDateFolder, deltaDateFolder);
                 result = true;
             } catch (Exception ex) {
                 informationLogger.addErrorLog(String.format("FAILED TO PROCESS MESSAGE due to exception: %s", ObjectMapperUtil.removeLineBreaks(ex)));
@@ -159,40 +165,57 @@ public class OutboundProcessorTask {
         return projections;
     }
 
-    private String extractSourceDateFolder(Map<String, String> projections, String scac) {
-        String sourceDateFolder = projections.get(SOURCE_DATE_FOLDER);
-        if (Strings.isNullOrEmpty(sourceDateFolder)) {
-            String bucket = oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3Bucket();
-            String folder = oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3InputPath() + BACK_SLASH + scac;
-            List<String> subFolders = s3WorkspaceService.listSubFolders(bucket, folder);
-            if (subFolders == null || subFolders.size() < 1) {
-                throw new IllegalArgumentException(String.format("No date folder found in S3 location %s", folder));
-            }
-            sourceDateFolder = getLatestProcessDate(subFolders);
+    private String extractSourceDate(Map<String, String> projections, String processDate) {
+        String message = "Date for delta and full source folders provided in projections: %s";
+        String sourceDate = projections.get(SOURCE_DATE);
+        if (Strings.isNullOrEmpty(sourceDate)) {
+            sourceDate = processDate;
+            message = "Date for delta and full source folders was not provided in projections. Defaulting to system date: %s";
         }
-        return sourceDateFolder;
+        informationLogger.addInfoLog(String.format(message, sourceDate));
+        return sourceDate;
     }
 
-    private boolean checkDeltaExists(String scac, String processDate) {
-        String bucket = oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3Bucket();
+    private String getFolderForFullDataset(LocalDate maxDate, String scac) {
+        String folder = oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3InputPath() + BACK_SLASH + scac;
+        String dateFolder = getDateFolder(folder, maxDate, true);
+        if (dateFolder == null) {
+            throw new IllegalArgumentException(String.format("Could not find a date folder in %s, with a date = %s", folder, maxDate.toString()));
+        }
+        return dateFolder;
+    }
+
+    private String getFolderForDeltaDataset(LocalDate maxDate, String scac) {
         String folder = oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3DeltaPath() + BACK_SLASH + scac;
-        List<String> subFolders = s3WorkspaceService.listSubFolders(bucket, folder);
-        if (subFolders == null || subFolders.size() < 1) {
-            informationLogger.addWarnLog("No Delta found in location");
-            return false;
-        }
-        String processDeltaDate = getLatestProcessDate(subFolders);
-        if (!processDeltaDate.equalsIgnoreCase(processDate)) {
-            return false;
-        }
-        return true;
+        return getDateFolder(folder, maxDate, false);
     }
 
-    private String getLatestProcessDate(List<String> subFolders) {
+    private String getDateFolder(String folder, LocalDate maxDate, boolean isForFull) {
+        List<String> subFolders = getSubFolder(folder);
         Collections.sort(subFolders);
-        String latestSubFolder = subFolders.get(subFolders.size() - 1);
-        String[] subFolderSplit = latestSubFolder.split(BACK_SLASH);
-        return subFolderSplit[subFolderSplit.length - 1];
+        for(String subfolder: subFolders) {
+            String[] subFolderSplit = subfolder.split(BACK_SLASH);
+            String dateFolder = subFolderSplit[subFolderSplit.length - 1];
+            LocalDate subfolderDate = LocalDate.parse(dateFolder, dateFormatter);
+            if (subfolderDate.isEqual(maxDate) || (isForFull && subfolderDate.isBefore(maxDate)) ) {
+                if (isForFull) {
+                    informationLogger.addInfoLog(String.format("Found folder for full dataset: %s", subfolder));
+                } else {
+                    informationLogger.addInfoLog(String.format("Found folder for delta dataset: %s", subfolder));
+                }
+                return dateFolder;
+            }
+        }
+        return null;
+    }
+
+    private List<String> getSubFolder(String s3Path) {
+        String bucket = oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3Bucket();
+        List<String> subFolders = s3WorkspaceService.listSubFolders(bucket, s3Path);
+        if (subFolders == null || subFolders.size() < 1) {
+            throw new IllegalArgumentException(String.format("No date folders found in S3 location %s", s3Path));
+        }
+        return subFolders;
     }
 
     private Event publishStartRunEvent(final MetaData metaData, final Message message, final String runId) {
