@@ -118,8 +118,7 @@ public class ExportService implements Serializable {
 
     private void loadOsData(Set<ScheduleExportSummary> scheduleExportSummaries, String scac, String fullDateFolder, String deltaDateFolder, String outboundProcessingDate) {
         if (scheduleExportSummaries == null || scheduleExportSummaries.isEmpty()) {
-            informationLogger.addInfoLog("Missing Schedule Export Summaries to Process Data");
-            return;
+            throw new IllegalArgumentException(String.format("Could not convert any OS Subscriptions to Schedule Export Summaries. Could not process data for this SCAC %s", scac));
         }
         jsc = JavaSparkContext.fromSparkContext(SparkContext.getOrCreate(sparkConf));
         spark = SparkSession.builder().sparkContext(jsc.sc()).getOrCreate();
@@ -201,7 +200,7 @@ public class ExportService implements Serializable {
                     .collect(Collectors.toSet());
         }
         if (subscriptions == null || subscriptions.isEmpty()) {
-            informationLogger.addInfoLog("Subscriptions List is Empty");
+            throw new IllegalArgumentException("OS Subscriptions could not be found");
         }
         return subscriptions;
     }

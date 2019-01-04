@@ -1,6 +1,8 @@
 package com.inttra.mercury.oceanschedules.process.outbound.service;
 
 import com.google.common.base.Strings;
+import com.google.inject.Inject;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.model.Action;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.model.Condition;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.model.Subscription;
@@ -17,6 +19,7 @@ import java.io.Serializable;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.Map;
@@ -46,11 +49,18 @@ import static com.inttra.mercury.oceanschedules.process.outbound.preference.mode
  */
 @Slf4j
 public class PreferenceResolver implements Serializable {
+    private final InformationLogger informationLogger;
+
+    @Inject
+    public PreferenceResolver(InformationLogger informationLogger) {
+        this.informationLogger = informationLogger;
+    }
 
     public Set<ScheduleExportSummary> buildScheduleExportSummaries(String scac, Set<Subscription> subscriptions, String processDate) {
-        return subscriptions.stream().map((Subscription subscription) -> {
-            return buildScheduleExportSummary(scac, subscription, processDate);
-        }).filter(Objects::nonNull).collect(Collectors.toSet());
+        return subscriptions.stream()
+                .map((Subscription subscription) -> buildScheduleExportSummary(scac, subscription, processDate))
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
     }
 
     public ScheduleExportSummary buildScheduleExportSummary(String scac, Subscription subscription, String processDate) {
@@ -58,19 +68,12 @@ public class PreferenceResolver implements Serializable {
             return null;
         }
         Map<String, String> preferencesMap = subscription.getPreferences();
-        if (preferencesMap == null || !isRequiredProcessDay(subscription, preferencesMap, processDate)) {
+        if (preferencesMap == null || preferencesMap.isEmpty() || !isRequiredProcessDay(subscription, preferencesMap, processDate)) {
             return null;
         }
-        Set<String> excludedCarriers = null;
-        if (preferencesMap.containsKey(OSOB_EXCLUDED_CARRIERS.getName())) {
-            excludedCarriers = DataFormatter.extractCommaSeparatedValueFromMap(preferencesMap, OSOB_EXCLUDED_CARRIERS.getName());
-            if (excludedCarriers != null && !excludedCarriers.isEmpty()) {
-                String excludedCarrierFound = excludedCarriers.stream().filter((outBoundCarrier) -> scac.equalsIgnoreCase(outBoundCarrier)).findFirst().
-                        orElse(null);
-                if (excludedCarrierFound != null) {
-                    return null;
-                }
-            }
+        Set<String> excludedCarriers = DataFormatter.extractCommaSeparatedValueFromMap(preferencesMap, OSOB_EXCLUDED_CARRIERS.getName());
+        if (excludeCurrentCarrier(excludedCarriers, scac)) {
+            return null;
         }
         String integrationProfileFormatId = resolveIntegrationProfileFormatId(subscription);
         if (integrationProfileFormatId == null) {
@@ -79,7 +82,7 @@ public class PreferenceResolver implements Serializable {
         ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary(
                 populateScheduleExportRequest(excludedCarriers, preferencesMap, processDate, subscription));
         scheduleExportSummary.setLogContext(buildLogContext(subscription, scac));
-        scheduleExportSummary.setExportStartTime(ZonedDateTime.now());
+        scheduleExportSummary.setExportStartTime(ZonedDateTime.now(ZoneId.of("UTC")));
         scheduleExportSummary.setIntegrationProfileFormatId(integrationProfileFormatId);
         return scheduleExportSummary;
     }
@@ -128,30 +131,36 @@ public class PreferenceResolver implements Serializable {
     }
 
     private boolean isRequiredProcessDay(Subscription subscription, Map<String, String> preferencesMap, String processDate) {
-        if (preferencesMap.containsKey(OSOB_EXPORT_TIME_TABLE.getName())) {
-            String exportTimeTable = preferencesMap.get(OSOB_EXPORT_TIME_TABLE.getName());
-            if (exportTimeTable == null) {
-                return false;
-            }
-            exportTimeTable = exportTimeTable.toLowerCase();
-            if (daily.toString().equals(exportTimeTable)) {
+        Integer inttraCompanyId = subscription.getInttraCompanyId();
+        String exportTimeTablePreference = OSOB_EXPORT_TIME_TABLE.getName();
+        String exportTimeTableValue = preferencesMap.get(exportTimeTablePreference);
+        if (!Strings.isNullOrEmpty(exportTimeTableValue)) {
+            exportTimeTableValue = exportTimeTableValue.toLowerCase();
+            if (daily.toString().equals(exportTimeTableValue)) {
                 return true;
-            } else if (weekly.toString().equals(exportTimeTable)) {
+            } else if (weekly.toString().equals(exportTimeTableValue)) {
                 Boolean delta = DataFormatter.extractBooleanValue(preferencesMap, OSOB_RECEIVE_DELTA_SCHEDULES.getName());
-                if (delta != null && delta) {
-                    return false;
-                }
-                if (preferencesMap.containsKey(OSOB_EXPORT_DAY_OF_THE_WEEK.getName())) {
+                if (delta == null || !delta) {
                     String dayOfWeekPreference = preferencesMap.get(OSOB_EXPORT_DAY_OF_THE_WEEK.getName());
-                    LocalDate parsedDate = LocalDate.parse(processDate, DataFormatter.getExportPreferenceDateTimeFormatter());
-                    DayOfWeek parsedDayOfWeek = parsedDate.getDayOfWeek();
-                    if (dayOfWeekPreference.equalsIgnoreCase(parsedDayOfWeek.toString())) {
-                        return true;
+                    if (!Strings.isNullOrEmpty(dayOfWeekPreference)) {
+                        LocalDate parsedDate = LocalDate.parse(processDate, DataFormatter.getExportPreferenceDateTimeFormatter());
+                        DayOfWeek parsedDayOfWeek = parsedDate.getDayOfWeek();
+                        if (dayOfWeekPreference.equalsIgnoreCase(parsedDayOfWeek.toString())) {
+                            return true;
+                        } else {
+                            informationLogger.addInfoLog(String.format("Delta Outbound does not need to be processed for Company %s today", inttraCompanyId));
+                        }
                     } else {
-                        log.info("Outbound does not need to be processed for Company - " + subscription.getInttraCompanyId() + " today");
+                        informationLogger.addErrorLog(String.format("Missing preference %s for Company %s", OSOB_EXPORT_DAY_OF_THE_WEEK.getName(), inttraCompanyId));
                     }
+                } else {
+                    informationLogger.addErrorLog(String.format("Invalid preferences for Company %s. Cannot have delta exports on a weekly basis", inttraCompanyId));
                 }
+            } else {
+                informationLogger.addErrorLog(String.format("Unknown preference value '%s' for preference %s, for Company %s", exportTimeTableValue, exportTimeTablePreference, inttraCompanyId));
             }
+        } else {
+            informationLogger.addErrorLog(String.format("Missing preference %s for Company %s", exportTimeTablePreference, inttraCompanyId));
         }
         return false;
     }
@@ -160,13 +169,28 @@ public class PreferenceResolver implements Serializable {
         List<Action> actions = subscription.getActions();
         if (actions != null && actions.size() > 0) {
             if (actions.size() > 1) {
-                log.info("More than 1 Integration Profile Formats Found");
+                informationLogger.addWarnLog(String.format("More than 1 Integration Profile Formats Found for Company %s. Select first Integration Profile Format", subscription.getInttraCompanyId()));
             }
             String refId = actions.get(0).getRefId();
             if (!Strings.isNullOrEmpty(refId)) {
                 return refId;
+            } else {
+                informationLogger.addErrorLog(String.format("Integration Profile Format was missing for Company %s. Select first Integration Profile Format", subscription.getInttraCompanyId()));
             }
+        } else {
+            informationLogger.addErrorLog(String.format("OS Preferences for Company %s is missing Actions element", subscription.getInttraCompanyId()));
         }
         return null;
+    }
+
+    private boolean excludeCurrentCarrier(Set<String> excludedCarriers, String scac) {
+        if (excludedCarriers != null && !excludedCarriers.isEmpty()) {
+            String excludedCarrierFound = excludedCarriers.stream()
+                    .filter(scac::equalsIgnoreCase)
+                    .findFirst()
+                    .orElse(null);
+            return excludedCarrierFound != null;
+        }
+        return false;
     }
 }

@@ -2,6 +2,7 @@ package com.inttra.mercury.oceanschedules.process.outbound.preference.logger;
 
 import com.inttra.mercury.oceanschedules.process.outbound.preference.model.ScheduleExportRequest;
 import java.io.Serializable;
+import java.time.ZoneId;
 import java.time.ZonedDateTime;
 
 /**
@@ -17,7 +18,7 @@ public class ScheduleExportSummary implements Serializable {
 
     public ScheduleExportSummary(ScheduleExportRequest scheduleExportRequest) {
         this.scheduleExportRequest = scheduleExportRequest;
-        exportStartTime = ZonedDateTime.now();
+        exportStartTime = ZonedDateTime.now(ZoneId.of("UTC"));
     }
 
     public ZonedDateTime getExportStartTime() {
