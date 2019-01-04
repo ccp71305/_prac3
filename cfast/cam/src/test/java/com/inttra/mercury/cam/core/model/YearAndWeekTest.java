@@ -2,6 +2,11 @@ package com.inttra.mercury.cam.core.model;
 
 import org.junit.Test;
 
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.catchThrowable;
@@ -86,5 +91,23 @@ public class YearAndWeekTest {
                 .isEqualTo(201710);
         assertThat(new YearAndWeek(2017, 52).toInt())
                 .isEqualTo(201752);
+    }
+
+    @Test
+    public void shouldBeIsoWeek01() {
+        Clock clock = Clock.fixed(Instant.parse("2018-12-31T10:15:30.00Z"), ZoneId.of("UTC"));
+        YearAndWeek yearAndWeek = new YearAndWeek(LocalDateTime.now(clock));
+
+        assertThat(yearAndWeek.getWeek()).isEqualTo(1);
+        assertThat(yearAndWeek.getYear()).isEqualTo(2019);
+    }
+
+    @Test
+    public void shouldBeIsoWeek53() {
+        Clock clock = Clock.fixed(Instant.parse("2020-12-28T10:15:30.00Z"), ZoneId.of("UTC"));
+        YearAndWeek yearAndWeek = new YearAndWeek(LocalDateTime.now(clock));
+
+        assertThat(yearAndWeek.getWeek()).isEqualTo(53);
+        assertThat(yearAndWeek.getYear()).isEqualTo(2020);
     }
 }

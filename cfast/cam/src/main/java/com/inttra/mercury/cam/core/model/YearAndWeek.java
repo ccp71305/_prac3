@@ -10,6 +10,7 @@ import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.Year;
+import java.time.temporal.IsoFields;
 import java.time.temporal.WeekFields;
 import java.util.regex.Pattern;
 
@@ -40,13 +41,13 @@ public final class YearAndWeek {
     }
 
     public YearAndWeek(LocalDateTime localDateTime) {
-        this.week = localDateTime.get(WeekFields.ISO.weekOfYear());
-        this.year = localDateTime.getYear();
+        this.week = localDateTime.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR);
+        this.year = localDateTime.get(IsoFields.WEEK_BASED_YEAR);
     }
 
     public YearAndWeek(LocalDate localDate) {
-        this.week = localDate.get(WeekFields.ISO.weekOfYear());
-        this.year = localDate.getYear();
+        this.week = localDate.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR);
+        this.year = localDate.get(IsoFields.WEEK_BASED_YEAR);
     }
 
     public static YearAndWeek valueOf(Integer yearAndWeek) {
