@@ -22,8 +22,6 @@ import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.Sche
 
 import java.io.Serializable;
 import java.io.File;
-import java.time.ZoneId;
-import java.time.ZonedDateTime;
 import java.util.*;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
@@ -55,7 +53,7 @@ public class ExportService implements Serializable {
     private final static String S3_Prefix = "s3://";
     private SparkSession spark;
     private JavaSparkContext jsc;
-    private JavaRDD<Row> javaRDD;
+    private JavaRDD<Row> fullJavaRDD;
     private JavaRDD<Row> deltaJavaRDD;
     private final SQSClient sqsClient;
     private final static String TARGET_ID = "targetId";
@@ -115,9 +113,9 @@ public class ExportService implements Serializable {
         }
         jsc = JavaSparkContext.fromSparkContext(SparkContext.getOrCreate(sparkConf));
         spark = SparkSession.builder().sparkContext(jsc.sc()).getOrCreate();
-        javaRDD = getJavaRdd(oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3Bucket(),
+        fullJavaRDD = getJavaRdd(oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3Bucket(),
                 oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3InputPath(), scac, fullDateFolder);
-        informationLogger.addInfoLog("Count of Full Dataset port pairs - " + javaRDD.count());
+        informationLogger.addInfoLog("Count of Full Dataset port pairs - " + fullJavaRDD.count());
         if (deltaDateFolder != null) {
             deltaJavaRDD = getDeltaJavaRDD(oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3Bucket(),
                     oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3DeltaPath(), scac, deltaDateFolder);
@@ -162,7 +160,7 @@ public class ExportService implements Serializable {
                     informationLogger.addErrorLog(inttraCompanyId + ": Delta requested but no delta file found");
                 }
             } else {
-                JavaRDD<DeltaPortPairSchedule> sparkPortPairScheduleJavaRDDFiltered = javaRDD.map(createSparkPortPairSchedule).filter(Objects::nonNull);
+                JavaRDD<DeltaPortPairSchedule> sparkPortPairScheduleJavaRDDFiltered = fullJavaRDD.map(createSparkPortPairSchedule).filter(Objects::nonNull);
                 JavaRDD<DeltaPortPairSchedule> sparkPortPairScheduleJavaRDD = groupSchedulesByKey(sparkPortPairScheduleJavaRDDFiltered);
                 informationLogger.addInfoLog(inttraCompanyId + ": count of filtered port pairs - " + sparkPortPairScheduleJavaRDD.count());
                 if (sparkPortPairScheduleJavaRDD.count() != 0) {
