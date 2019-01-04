@@ -4,6 +4,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.rates.batch.application.parsing.maersk.CsvReader;
 import com.inttra.mercury.rates.batch.application.parsing.maersk.CsvReaderFactory;
+import com.inttra.mercury.rates.batch.application.parsing.maersk.TradeLaneExtractor;
 import com.inttra.mercury.rates.batch.application.parsing.maersk.UnresolvedRate;
 import com.inttra.mercury.rates.batch.application.parsing.maersk.UnresolvedRateKey;
 import com.inttra.mercury.rates.batch.application.parsing.maersk.UnresolvedRateToCanonicalRateMapper;
@@ -21,13 +22,15 @@ public class MaerskBatchJob implements BatchJob {
     private final FileStorage fileStorage;
     private final UnresolvedRateToCanonicalRateMapper unresolvedRateToCanonicalRateMapper;
     private final PostParsingRateHandler postParsingRateHandler;
+    private final TradeLaneExtractor tradeLaneExtractor;
 
     @Inject
     public MaerskBatchJob(FileStorage fileStorage, UnresolvedRateToCanonicalRateMapper unresolvedRateToCanonicalRateMapper,
-                          PostParsingRateHandler postParsingRateHandler) {
+                          PostParsingRateHandler postParsingRateHandler, TradeLaneExtractor tradeLaneExtractor) {
         this.fileStorage = fileStorage;
         this.unresolvedRateToCanonicalRateMapper = unresolvedRateToCanonicalRateMapper;
         this.postParsingRateHandler = postParsingRateHandler;
+        this.tradeLaneExtractor = tradeLaneExtractor;
     }
 
     @Override
@@ -42,7 +45,8 @@ public class MaerskBatchJob implements BatchJob {
             while (csvReader.hasNext()) {
                 UnresolvedRate unresolvedRate = csvReader.next();
 
-                Optional<String> optionalTradeCode = getTradeCodeFromFileName(fileStorageItem.getOriginalFileName());
+                Optional<String> optionalTradeCode = tradeLaneExtractor
+                        .extractTradeLaneFromFileName(fileStorageItem.getOriginalFileName());
                 optionalTradeCode.ifPresent(unresolvedRate.getKey()::setTradeCode);
 
                 objectCounter.register(unresolvedRate.getKey());
@@ -60,14 +64,6 @@ public class MaerskBatchJob implements BatchJob {
             }
         } catch (Exception ex) {
             spy.obtainErrorData("Error during processing", ex);
-        }
-    }
-
-    private Optional<String> getTradeCodeFromFileName(String fileName) {
-        try {
-            return Optional.of(fileName.split("_")[2]);
-        } catch (Exception ex) {
-            return Optional.empty();
         }
     }
 }
