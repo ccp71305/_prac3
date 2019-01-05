@@ -1385,6 +1385,16 @@ public class BookingTest {
     }
     
     @Test
+    public void testIsEquivalentConfirm() throws Exception {
+    	ConfirmPendingMessage p0 = TestSupport.getJsonResource("duplicate_confirm0.json", ConfirmPendingMessage.class);
+    	BookingDetail detail0 = new BookingDetail(null, null, p0, new java.util.Date());
+
+    	ConfirmPendingMessage p230 = TestSupport.getJsonResource("duplicate_confirm230.json", ConfirmPendingMessage.class);
+    	
+    	Assert.assertTrue(detail0.isEquivalent(p230));
+    }
+    
+    @Test
     public void testIsEquivalent() throws Exception {
     	
     	String bookingId = TestSupport.genRandomString("BOOKING_");

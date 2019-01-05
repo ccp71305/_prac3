@@ -278,6 +278,10 @@ public class BookingService {
     BookingResult update(Contract contract, EnrichedAttributes attributes, ValidationContext context, BookingState to, Channel channel, String originalInttraReferenceNumber) {
 
         Booking booking = context.getBooking();
+        // need to set this value before testing equivalence, since
+        // the prior message will already have been modified
+        String inttraReferenceNumber = booking.getInttraReferenceNumber();
+        contract.setInttraReference(inttraReferenceNumber);
     	if (booking.isEquivalent(contract)) {
     		log.info("Ignoring action {} on booking {}, previous message is equivalent, current state is {}", contract.getBookingStateValue(),
 	                booking.getInttraReferenceNumber(), booking.calcState());
@@ -285,8 +289,6 @@ public class BookingService {
     	}
     	else {
 	        Audit a = new Audit(context.getActor());
-	        String inttraReferenceNumber = booking.getInttraReferenceNumber();
-	        contract.setInttraReference(inttraReferenceNumber);
 	        BookingDetail detail = newBookingDetail(contract, attributes, context, to, booking.getBookingId(),
 	                inttraReferenceNumber, booking.getExpiresOn(), a, channel, originalInttraReferenceNumber, booking.isNonInttraBooking());
 	        booking.addDetail(detail);
