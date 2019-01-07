@@ -20,6 +20,7 @@ import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.config.InboundServiceModule;
 import com.inttra.mercury.booking.config.LocalCacheModule;
 import com.inttra.mercury.booking.exceptions.BookingNotFoundException;
+import com.inttra.mercury.booking.exceptions.ResolutionException;
 import com.inttra.mercury.booking.exceptions.StructuralValidationException;
 import com.inttra.mercury.booking.inbound.BookingProcessorTask;
 import com.inttra.mercury.booking.model.BookingState;
@@ -252,6 +253,12 @@ public abstract class FlowStep<E extends Contract> {
 			injector.getInstance(OutboundService.class).processBusinessErrors(e.getContract(), e.getEnrichedAttributes(), BookingProcessorTask.validationErrorsToResponse(e.getErrors()), metaData);
 		}
 		catch (BookingNotFoundException e) {
+			Assert.assertEquals(BookingDisposition.REJECTED, config.getExpectedDisposition(), String.valueOf(e));
+			verifyErrors(CollectionSupport.set(e.getCode()));
+			verifyMessageRejected(actor, message);
+			injector.getInstance(OutboundService.class).processBusinessErrors(e.getContract(), e.getEnrichedAttributes(), BookingProcessorTask.codedToResponse(e), metaData);
+		}
+		catch (ResolutionException e) {
 			Assert.assertEquals(BookingDisposition.REJECTED, config.getExpectedDisposition(), String.valueOf(e));
 			verifyErrors(CollectionSupport.set(e.getCode()));
 			verifyMessageRejected(actor, message);
