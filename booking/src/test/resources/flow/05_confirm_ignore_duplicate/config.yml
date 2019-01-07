@@ -1,0 +1,48 @@
+defaults:
+  integrationProfiles:
+    - integrationProfileId: 18
+      name: CABK001mftFTP
+  formats:
+    - id: 18
+      description: IFTMBC_D99B_IN_V1
+  connections:
+    - sourceInttraCompanyId: 808122
+      targetInttraCompanyId: 888999
+      connectionType: CARRIER
+  integrationProfileFormats:
+    - integrationProfileFormatId: 8
+      transformer: JSON_to_IFTMBF
+      integrationProfileId: 18
+
+steps:
+  - action: CONFIRM
+    channel: EDI
+    resource: bb08a6ef-77c6-4de5-9d52-a8cfecfda6d2.txt
+    expectedDisposition: APPLIED
+    expectedState: CONFIRM
+    metaData:
+      workflowId: bb08a6ef-77c6-4de5-9d52-a8cfecfda6d2
+      projections:
+        formatId: 18
+        integrationProfileId: 18
+    inttraReferenceNumberDefaulted: false
+  - action: CONFIRM
+    channel: EDI
+    resource: 3ccaadc6-bd7d-4ffd-b8e3-63fc70b5c5a5.txt
+    expectedDisposition: IGNORED
+    expectedState: CONFIRM
+    metaData:
+      workflowId: 3ccaadc6-bd7d-4ffd-b8e3-63fc70b5c5a5
+      formatId: 18
+      integrationProfileId: 18
+    inttraReferenceNumberDefaulted: false
+  - action: CONFIRM
+    channel: EDI
+    resource: adb8cb6b-69d8-4a33-a0c9-aa244f36cc8e.txt
+    expectedDisposition: IGNORED
+    expectedState: CONFIRM
+    metaData:
+      workflowId: adb8cb6b-69d8-4a33-a0c9-aa244f36cc8e.txt
+      formatId: 18
+      integrationProfileId: 18
+    inttraReferenceNumberDefaulted: false
