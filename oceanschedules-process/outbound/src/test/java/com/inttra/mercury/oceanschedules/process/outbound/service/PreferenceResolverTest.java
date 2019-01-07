@@ -1,0 +1,76 @@
+package com.inttra.mercury.oceanschedules.process.outbound.service;
+
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.model.Action;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.model.ActionType;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.model.Subscription;
+import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
+import mockit.Mocked;
+import org.junit.Assert;
+import org.junit.Before;
+import org.junit.Test;
+
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
+
+public class PreferenceResolverTest {
+
+    private PreferenceResolver preferenceResolver;
+
+    @Mocked
+    InformationLogger informationLogger;
+
+    @Before
+    public void setUp() {
+        preferenceResolver = new PreferenceResolver(informationLogger);
+    }
+
+    @Test
+    public void testBuildScheduleExportSummaryValidSummary() {
+        Set<Subscription> subscriptions = new HashSet<>();
+        Subscription subscription = createSubscription();
+        subscriptions.add(subscription);
+        Set<ScheduleExportSummary> scheduleExportSummaries = preferenceResolver.buildScheduleExportSummaries("CA25", subscriptions, "2018-12-12");
+        assertEquals(1, scheduleExportSummaries.size());
+    }
+
+    @Test
+    public void testBuildScheduleExportSummaryMissingPreference() {
+        Set<Subscription> subscriptions = new HashSet<>();
+        Subscription subscription = createSubscription();
+        subscription.setPreferences(null);
+        subscriptions.add(subscription);
+        Set<ScheduleExportSummary> scheduleExportSummaries = preferenceResolver.buildScheduleExportSummaries("CA25", subscriptions, "2018-12-12");
+        assertEquals(0, scheduleExportSummaries.size());
+    }
+
+    private Subscription createSubscription() {
+        Map<String, String> preferences = new HashMap<>();
+        preferences.put("OS_Outbound_Accept_Shortened_Schedule_Id", "true");
+        preferences.put("OS_Outbound_Receive_Delta_Schedule", "false");
+        preferences.put("OS_Outbound_Transactions_Per_File", "2");
+        preferences.put("OS_Outbound_Future_Arrival_Date", "true");
+        preferences.put("OS_Outbound_Accept_Single_Voyage_Number_Only", "false");
+        preferences.put("OS_Outbound_Export_Time_Table", "daily");
+        preferences.put("OS_Outbound_Future_Departure_Date_Weeks_Out", "8");
+        preferences.put("OS_Outbound_Future_Departure_Date", "false");
+
+        List<Action> actions = Arrays.asList(new Action(ActionType.EDI, "101"));
+        Subscription subscription = new Subscription();
+        subscription.setHashKey("hashKey");
+        subscription.setInttraCompanyId(802441);
+        subscription.setActiveFlag(true);
+        subscription.setActions(actions);
+        subscription.setModuleType("OceanSchedule");
+        subscription.setPreferences(preferences);
+        return subscription;
+    }
+
+}
