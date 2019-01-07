@@ -31,6 +31,7 @@ import java.util.stream.Collectors;
 import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_ACCEPT_ALIAS;
 import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_ACCEPT_SHORTENED_SCHEDULE_ID;
 import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_ACCEPT_SINGLE_VOYAGE_NUMBER_ONLY;
+import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_CUSTOM_ADAPTER;
 import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_EXCLUDED_CARRIERS;
 import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_EXPORT_DAY_OF_THE_WEEK;
 import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_EXPORT_TIME_TABLE;
@@ -101,15 +102,16 @@ public class PreferenceResolver implements Serializable {
         scheduleExportRequest.setScheduleProcessingStartTime(LocalDateTime.parse(processDate, DataFormatter.getExportPreferenceDateTimeFormatter()));
         scheduleExportRequest.setExcludeCarrierScacs(excludedCarriers);
         scheduleExportRequest.setAcceptFutureDepartureDate(DataFormatter.extractBooleanValue(preferencesMap, OSOB_FUTURE_DEPARTURE_DATE.getName()));
-        scheduleExportRequest.setFutureDepartureDateWeeksOut(DataFormatter.extractWeeksOut(preferencesMap, OSOB_FUTURE_DEPARTURE_DATE_WEEKS_OUT.getName()));
+        scheduleExportRequest.setFutureDepartureDateWeeksOut(DataFormatter.extractWeeksOut(preferencesMap, OSOB_FUTURE_DEPARTURE_DATE_WEEKS_OUT.getName(), informationLogger));
         scheduleExportRequest.setAcceptFutureArrivalDate(DataFormatter.extractBooleanValue(preferencesMap, OSOB_FUTURE_ARRIVAL_DATE.getName()));
         scheduleExportRequest.setAcceptSingleVoyageNumber(DataFormatter.extractBooleanValue(preferencesMap, OSOB_ACCEPT_SINGLE_VOYAGE_NUMBER_ONLY.getName()));
         scheduleExportRequest.setAcceptOnlyShortenedScheduleIds(DataFormatter.extractBooleanValue(preferencesMap, OSOB_ACCEPT_SHORTENED_SCHEDULE_ID.getName()));
         scheduleExportRequest.setIncludePortCombinations(extractAllowedPortCombinations(subscription.getConditions()));
         scheduleExportRequest.setReceiveDeltaSchedules(DataFormatter.extractBooleanValue(preferencesMap, OSOB_RECEIVE_DELTA_SCHEDULES.getName()));
-        scheduleExportRequest.setTransactionsPerFile(DataFormatter.extractTransactionsPerFile(preferencesMap, OSOB_TRANSACTIONS_PER_FILE.getName()));
+        scheduleExportRequest.setTransactionsPerFile(DataFormatter.extractTransactionsPerFile(preferencesMap, OSOB_TRANSACTIONS_PER_FILE.getName(), informationLogger));
         scheduleExportRequest.setAcceptAlias(DataFormatter.extractBooleanValue(preferencesMap, OSOB_ACCEPT_ALIAS.getName()));
         scheduleExportRequest.setAcceptEstimatedDate(DataFormatter.extractBooleanValue(preferencesMap, OSOB_ACCEPT_ESTIMATED_DATE.getName()));
+        scheduleExportRequest.setCustomAdapter(DataFormatter.extractCustomAdapter(preferencesMap, OSOB_CUSTOM_ADAPTER.getName()));
         return scheduleExportRequest;
     }
 

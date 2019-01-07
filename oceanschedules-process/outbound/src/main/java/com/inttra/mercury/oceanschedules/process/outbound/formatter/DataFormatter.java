@@ -2,8 +2,11 @@ package com.inttra.mercury.oceanschedules.process.outbound.formatter;
 
 import com.google.common.base.Strings;
 import com.google.common.collect.Sets;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.PortCombination;
+import com.inttra.mercury.oceanschedules.process.outbound.preference.model.CustomAdapters;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.EnumUtils;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -84,21 +87,21 @@ public class DataFormatter {
         return null;
     }
 
-    public static Integer extractWeeksOut(Map<String, String> preferencesMap, String key) {
+    public static Integer extractWeeksOut(Map<String, String> preferencesMap, String key, InformationLogger informationLogger) {
         if (preferencesMap.containsKey(key)) {
             String weeksOut = preferencesMap.get(key);
             if (weeksOut != null) {
                 int weeksOutCount = Integer.parseInt(preferencesMap.get(key));
                 if (weeksOutCount % 2 != 0) {
-                    log.info("Weeks Out cannot be odd, setting it to closest even number");
+                    informationLogger.addWarnLog("Weeks Out cannot be odd, setting it to closest even number");
                     weeksOutCount = weeksOutCount + 1;
                 }
                 if (weeksOutCount < MIN_WEEKS_OUT) {
-                    log.info("Weeks Out is less than min limit, setting it to min limit");
+                    informationLogger.addWarnLog("Weeks Out is less than min limit, setting it to min limit");
                     weeksOutCount = MIN_WEEKS_OUT;
                 }
                 if (weeksOutCount > MAX_WEEKS_OUT) {
-                    log.info("Weeks Out is greater than max limit, setting it to max limit");
+                    informationLogger.addWarnLog("Weeks Out is greater than max limit, setting it to max limit");
                     weeksOutCount = MAX_WEEKS_OUT;
                 }
                 return weeksOutCount;
@@ -107,21 +110,29 @@ public class DataFormatter {
         return MAX_WEEKS_OUT;
     }
 
-    public static Integer extractTransactionsPerFile(Map<String, String> preferencesMap, String key) {
+    public static Integer extractTransactionsPerFile(Map<String, String> preferencesMap, String key, InformationLogger informationLogger) {
         if (preferencesMap.containsKey(key)) {
             String transactionsPerFile = preferencesMap.get(key);
             if (transactionsPerFile != null) {
                 int transactionCount = Integer.parseInt(transactionsPerFile);
                 if (transactionCount < MIN_LIMIT) {
-                    log.info("Transactions Per File less than min limit, setting it to min limit");
+                    informationLogger.addWarnLog("Transactions Per File less than min limit, setting it to min limit");
                     transactionCount = MIN_LIMIT;
                 }
                 if (transactionCount > MAX_LIMIT) {
-                    log.info("Transactions Per File greater than max limit, setting it to max limit");
+                    informationLogger.addWarnLog("Transactions Per File greater than max limit, setting it to max limit");
                     transactionCount = MAX_LIMIT;
                 }
                 return transactionCount;
             }
+        }
+        return null;
+    }
+
+    public static CustomAdapters extractCustomAdapter(Map<String, String> preferencesMap, String key) {
+        String customAdapter = preferencesMap.get(key);
+        if (customAdapter != null) {
+            return EnumUtils.getEnum(CustomAdapters.class, customAdapter.toLowerCase());
         }
         return null;
     }

@@ -5,6 +5,7 @@ import com.inttra.mercury.oceanschedules.process.common.networkservices.subscrip
 import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.model.ActionType;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
+import com.inttra.mercury.oceanschedules.process.outbound.preference.model.CustomAdapters;
 import mockit.Mocked;
 import org.junit.Assert;
 import org.junit.Before;
@@ -18,6 +19,7 @@ import java.util.Map;
 import java.util.Set;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 public class PreferenceResolverTest {
@@ -51,6 +53,46 @@ public class PreferenceResolverTest {
         assertEquals(0, scheduleExportSummaries.size());
     }
 
+    @Test
+    public void testCustomAdapterNullValue() {
+        Set<Subscription> subscriptions = new HashSet<>();
+        Subscription subscription = createSubscription();
+        subscription.getPreferences().remove("OS_Outbound_Custom_Adapter");
+        subscriptions.add(subscription);
+        Set<ScheduleExportSummary> scheduleExportSummaries = preferenceResolver.buildScheduleExportSummaries("CA25", subscriptions, "2018-12-12");
+        assertNull(scheduleExportSummaries.iterator().next().getScheduleExportRequest().getCustomAdapter());
+    }
+
+    @Test
+    public void testCustomAdapterEmptyValue() {
+        Set<Subscription> subscriptions = new HashSet<>();
+        Subscription subscription = createSubscription();
+        subscription.getPreferences().put("OS_Outbound_Custom_Adapter", "");
+        subscriptions.add(subscription);
+        Set<ScheduleExportSummary> scheduleExportSummaries = preferenceResolver.buildScheduleExportSummaries("CA25", subscriptions, "2018-12-12");
+        assertNull(scheduleExportSummaries.iterator().next().getScheduleExportRequest().getCustomAdapter());
+    }
+
+    @Test
+    public void testCustomAdapterInvalidValue() {
+        Set<Subscription> subscriptions = new HashSet<>();
+        Subscription subscription = createSubscription();
+        subscription.getPreferences().put("OS_Outbound_Custom_Adapter", "test");
+        subscriptions.add(subscription);
+        Set<ScheduleExportSummary> scheduleExportSummaries = preferenceResolver.buildScheduleExportSummaries("CA25", subscriptions, "2018-12-12");
+        assertNull(scheduleExportSummaries.iterator().next().getScheduleExportRequest().getCustomAdapter());
+    }
+
+    @Test
+    public void testCustomAdapterValidValue() {
+        Set<Subscription> subscriptions = new HashSet<>();
+        Subscription subscription = createSubscription();
+        subscription.getPreferences().put("OS_Outbound_Custom_Adapter", "One_File_Export");
+        subscriptions.add(subscription);
+        Set<ScheduleExportSummary> scheduleExportSummaries = preferenceResolver.buildScheduleExportSummaries("CA25", subscriptions, "2018-12-12");
+        assertEquals(CustomAdapters.one_file_export, scheduleExportSummaries.iterator().next().getScheduleExportRequest().getCustomAdapter());
+    }
+
     private Subscription createSubscription() {
         Map<String, String> preferences = new HashMap<>();
         preferences.put("OS_Outbound_Accept_Shortened_Schedule_Id", "true");
@@ -61,6 +103,7 @@ public class PreferenceResolverTest {
         preferences.put("OS_Outbound_Export_Time_Table", "daily");
         preferences.put("OS_Outbound_Future_Departure_Date_Weeks_Out", "8");
         preferences.put("OS_Outbound_Future_Departure_Date", "false");
+        preferences.put("OS_Outbound_Custom_Adapter", "one_file_export");
 
         List<Action> actions = Arrays.asList(new Action(ActionType.EDI, "101"));
         Subscription subscription = new Subscription();
