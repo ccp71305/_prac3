@@ -23,6 +23,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import lombok.NoArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -231,7 +232,7 @@ public class LegValidations extends DateValidations {
                             .build());
                   }
                 }
-                if (location.getCountry() != null && !location.isResolvedCountry(location, validationContext)) {
+                if (location.getCountry() != null && StringUtils.isNotBlank(location.getCountry().getCountryCodeValue()) && !location.isResolvedCountry(location, validationContext)) {
                   validationErrorList.add(ValidationError.builder(messages, ERROR_215050)
                           .locationType(location.getLocationType() == null ? "" : location.getLocationType().getDescription())
                           .identifierValue((location.getCountry() == null || location.getCountry().getCountryCodeValue() == null) ? "" : location.getCountry().getCountryCodeValue())
