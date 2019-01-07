@@ -12,11 +12,13 @@ import com.inttra.mercury.aw.uploads.domain.UploadStatusFactory;
 import com.inttra.mercury.aw.uploads.infrastructure.persistence.UploadStatusRepository;
 import com.inttra.mercury.aw.uploads.infrastructure.tenancy.TenantContext;
 import com.inttra.mercury.aw.uploads.infrastructure.utils.StringUtils;
+import lombok.extern.slf4j.Slf4j;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
 
 @Singleton
+@Slf4j
 public final class UploadService {
     private final FileStorageWriter fileStorageWriter;
     private final StorageItemAddressResolver storageItemAddressResolver;
@@ -52,8 +54,8 @@ public final class UploadService {
         FileMetaData metaData = storageItemMetaDataBuilder.create(
                 command.getFileName(), uploadStatus.getUploadTrackingId(), command.getTenantContext());
 
-        uploadStatusRepository.save(uploadStatus);
         fileStorageWriter.put(address, metaData, StringUtils.toInputStream(command.getContent()));
+        trySaveUploadStatus(uploadStatus);
         scheduleStatusChecks(command.getTenantContext(), uploadStatus.getUploadTrackingId());
 
         return new UploadResponse(uploadStatus.getUploadTrackingId());
@@ -68,11 +70,20 @@ public final class UploadService {
         FileMetaData metaData = storageItemMetaDataBuilder.create(
                 command.getFileName(), uploadStatus.getUploadTrackingId(), command.getTenantContext());
 
-        uploadStatusRepository.save(uploadStatus);
         fileStorageWriter.put(address, metaData, command.getContent());
+        trySaveUploadStatus(uploadStatus);
         scheduleStatusChecks(command.getTenantContext(), uploadStatus.getUploadTrackingId());
 
         return new UploadResponse(uploadStatus.getUploadTrackingId());
+    }
+
+    private void trySaveUploadStatus(UploadStatus uploadStatus) {
+        try {
+            uploadStatusRepository.save(uploadStatus);
+        } catch (Exception ex) {
+            log.warn("Unable to save upload status with id " + uploadStatus.getUploadTrackingId()
+                    + " to the repository.", ex);
+        }
     }
 
     private void scheduleStatusChecks(TenantContext tenantContext, String uploadTrackingId) {

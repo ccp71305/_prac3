@@ -2,9 +2,11 @@ package com.inttra.mercury.aw.uploads.resources;
 
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
+import com.inttra.mercury.aw.uploads.application.status.InitTrackingCommand;
 import com.inttra.mercury.aw.uploads.application.status.SearchResponse;
 import com.inttra.mercury.aw.uploads.application.status.StatusService;
 import com.inttra.mercury.aw.uploads.domain.UploadStatus;
+import com.inttra.mercury.aw.uploads.infrastructure.authorization.AuthorizationService;
 import com.inttra.mercury.aw.uploads.infrastructure.tenancy.TenantContext;
 import com.inttra.mercury.aw.uploads.infrastructure.tenancy.TenantContextFactory;
 import com.inttra.mercury.aw.uploads.infrastructure.utils.Result;
@@ -13,9 +15,11 @@ import lombok.extern.slf4j.Slf4j;
 import org.hibernate.validator.constraints.NotBlank;
 
 import javax.validation.constraints.NotNull;
+import javax.ws.rs.BeanParam;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.DefaultValue;
 import javax.ws.rs.GET;
+import javax.ws.rs.PUT;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
@@ -35,13 +39,43 @@ import java.util.Optional;
 public class StatusResource {
     private final StatusService statusService;
     private final TenantContextFactory tenantContextFactory;
+    private final AuthorizationService authorizationService;
 
     @Inject
     public StatusResource(
             StatusService statusService,
-            TenantContextFactory tenantContextFactory) {
+            TenantContextFactory tenantContextFactory,
+            AuthorizationService authorizationService) {
         this.statusService = statusService;
         this.tenantContextFactory = tenantContextFactory;
+        this.authorizationService = authorizationService;
+    }
+
+    @PUT
+    @Path("/{application}/{type}/init/{id}")
+    @Timed
+    public Response initTracking(
+            @NotNull @Context SecurityContext securityContext,
+            @NotNull @BeanParam InitTrackingCommand initTrackingCommand) {
+        try {
+            Result<TenantContext> tenantContextOrError = tenantContextFactory
+                    .from(initTrackingCommand.getInttraCompanyId());
+            if (!tenantContextOrError.isPresent()) {
+                throw new WebApplicationException("InttraCompanyId not found", Response.Status.BAD_REQUEST);
+            }
+
+            boolean appAndTypeExist = authorizationService
+                    .exists(initTrackingCommand.getApplication(), initTrackingCommand.getType());
+            if (!appAndTypeExist) {
+                throw new WebApplicationException("Application/type not found", Response.Status.BAD_REQUEST);
+            }
+
+            statusService.initTracking(initTrackingCommand, tenantContextOrError.get());
+            return Response.ok().build();
+        } catch (Exception ex) {
+            log.error("initializeTracking", ex);
+            throw ex;
+        }
     }
 
     @GET

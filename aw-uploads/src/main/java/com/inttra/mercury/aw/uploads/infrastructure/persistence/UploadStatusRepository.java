@@ -5,11 +5,13 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBQueryExpression;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTableMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.QueryResultPage;
 import com.amazonaws.services.dynamodbv2.model.AttributeValue;
+import com.amazonaws.services.dynamodbv2.model.ConditionalCheckFailedException;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.aw.uploads.application.status.SearchResponse;
 import com.inttra.mercury.aw.uploads.domain.UploadStatus;
 import com.inttra.mercury.aw.uploads.infrastructure.tenancy.TenantContext;
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.Collections;
 import java.util.Comparator;
@@ -21,6 +23,7 @@ import static java.util.Comparator.comparing;
 import static java.util.stream.Collectors.toList;
 
 @Singleton
+@Slf4j
 public class UploadStatusRepository {
     private final DynamoDBMapper dynamoDBMapper;
     private final DynamoDBTableMapper<UploadStatusDynamoDB, String, ?> tableMapper;
@@ -42,8 +45,19 @@ public class UploadStatusRepository {
         this.pageCursorEncoder = pageCursorEncoder;
     }
 
+    public void saveIfNotExists(UploadStatus uploadStatus) {
+        try {
+            UploadStatusDynamoDB uploadStatusDynamoDB = uploadStatusMapper
+                    .toUploadStatusDynamoDB(uploadStatus);
+            tableMapper.saveIfNotExists(uploadStatusDynamoDB);
+        } catch (ConditionalCheckFailedException ex) {
+            log.debug("UploadStatus with id " + uploadStatus.getUploadTrackingId() + " already exists.", ex);
+        }
+    }
+
     public void save(UploadStatus uploadStatus) {
-        UploadStatusDynamoDB uploadStatusDynamoDB = uploadStatusMapper.toUploadStatusDynamoDB(uploadStatus);
+        UploadStatusDynamoDB uploadStatusDynamoDB = uploadStatusMapper
+                .toUploadStatusDynamoDB(uploadStatus);
         dynamoDBMapper.save(uploadStatusDynamoDB);
     }
 

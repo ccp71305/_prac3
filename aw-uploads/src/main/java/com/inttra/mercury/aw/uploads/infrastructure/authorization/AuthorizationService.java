@@ -18,6 +18,11 @@ public class AuthorizationService {
         this.uploadTypeConfigs = uploadTypeConfigs;
     }
 
+    public boolean exists(String application, String type) {
+        Optional<UploadTypeConfig> uploadTypeConfigOrEmpty = uploadTypeConfigs.lookup(application, type);
+        return uploadTypeConfigOrEmpty.isPresent();
+    }
+
     public boolean isAuthorized(SecurityContext securityContext, String application, String type) {
         List<String> allowedRoles = allowedRoles(application, type);
         return allowedRoles.stream()

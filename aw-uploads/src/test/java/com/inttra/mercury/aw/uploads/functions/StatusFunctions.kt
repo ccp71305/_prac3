@@ -10,6 +10,25 @@ import javax.ws.rs.core.HttpHeaders
 object StatusFunctions {
     private val userAccessToken = "Bearer {{user_access_token}}"
 
+    fun initTracking(
+            uploadTrackingId: String,
+            application: String,
+            type: String,
+            fileName: String,
+            inttraCompanyId: Int,
+            assertBlock: ValidatableResponse.() -> Unit = {}) {
+        val then = RestAssured.given()
+                .contentType(ContentType.JSON)
+                .header(HttpHeaders.AUTHORIZATION, userAccessToken)
+                .`when`()
+                .queryParam("fileName", fileName)
+                .queryParam("inttraCompanyId", inttraCompanyId)
+                .put("/uploads/status/$application/$type/init/$uploadTrackingId")
+                .then()
+
+        then.apply(assertBlock)
+    }
+
     fun statusById(id: String, assertBlock: ValidatableResponse.() -> Unit = {}): UploadStatus? {
         val then = RestAssured.given()
                 .contentType(ContentType.JSON)

@@ -24,13 +24,21 @@ class EmbeddedDynamoDBRule(val setUpBlock: AmazonDynamoDB.() -> Unit) : External
     }
 
     override fun before() {
+        start()
+    }
+
+    override fun after() {
+        stop()
+    }
+
+    fun start() {
         val localArgs = arrayOf("-inMemory", "-sharedDb", "-port", port.toString())
         dynamoDBProxyServer = ServerRunner.createServerFromCommandLineArgs(localArgs)
         dynamoDBProxyServer.start()
         dynamoDbClient.apply(setUpBlock)
     }
 
-    override fun after() {
+    fun stop() {
         dynamoDBProxyServer.stop()
     }
 

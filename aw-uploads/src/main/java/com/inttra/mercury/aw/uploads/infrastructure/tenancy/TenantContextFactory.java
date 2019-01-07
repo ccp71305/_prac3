@@ -30,12 +30,13 @@ public class TenantContextFactory {
         if (participantOrError.isFailure()) {
             return Result.failure(participantOrError.getErrors());
         }
+        NetworkParticipant networkParticipant = participantOrError.get();
 
-        int globalParticipantId = getGlobalParticipantId(participantOrError.get());
+        int globalParticipantId = getGlobalParticipantId(networkParticipant);
         TenantContext.TenantContextBuilder tenantContextBuilder = TenantContext.builder()
                 .globalParticipantId(globalParticipantId)
-                .networkParticipantId(inttraPrincipal.getNetworkParticipantId())
-                .loginName(inttraPrincipal.getName())
+                .networkParticipantId(networkParticipant.getId())
+                .loginName(networkParticipant.getName())
                 .companyId(inttraCompanyId);
 
         if (inttraPrincipal instanceof User) {
@@ -45,6 +46,26 @@ public class TenantContextFactory {
                     .firstName(user.getFirstName())
                     .surName(user.getSurName());
         }
+        return Result.success(
+                tenantContextBuilder
+                        .build()
+        );
+    }
+
+    public Result<TenantContext> from(Integer inttraCompanyId) {
+        Result<NetworkParticipant> participantOrError = networkParticipantByInttraCompanyId(inttraCompanyId);
+        if (participantOrError.isFailure()) {
+            return Result.failure(participantOrError.getErrors());
+        }
+        NetworkParticipant networkParticipant = participantOrError.get();
+
+        int globalParticipantId = getGlobalParticipantId(networkParticipant);
+        TenantContext.TenantContextBuilder tenantContextBuilder = TenantContext.builder()
+                .globalParticipantId(globalParticipantId)
+                .networkParticipantId(networkParticipant.getId())
+                .loginName(networkParticipant.getName())
+                .companyId(inttraCompanyId);
+
         return Result.success(
                 tenantContextBuilder
                         .build()

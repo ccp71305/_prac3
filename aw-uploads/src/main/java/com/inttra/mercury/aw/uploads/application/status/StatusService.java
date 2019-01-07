@@ -5,6 +5,7 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.aw.uploads.domain.FailedStatusSpecification;
 import com.inttra.mercury.aw.uploads.domain.NeedsUpdateSpecification;
 import com.inttra.mercury.aw.uploads.domain.UploadStatus;
+import com.inttra.mercury.aw.uploads.domain.UploadStatusFactory;
 import com.inttra.mercury.aw.uploads.infrastructure.persistence.UploadStatusRepository;
 import com.inttra.mercury.aw.uploads.infrastructure.reactor.Reactor;
 import com.inttra.mercury.aw.uploads.infrastructure.tenancy.TenantContext;
@@ -17,16 +18,30 @@ public final class StatusService {
     private static final FailedStatusSpecification failedSpecification = new FailedStatusSpecification();
 
     private final UploadStatusRepository uploadStatusRepository;
+    private final UploadStatusFactory uploadStatusFactory;
     private final Reactor<UpdateStatusCommand> reactor;
     private final TxErrorCollector txErrorCollector;
 
     @Inject
     public StatusService(UploadStatusRepository uploadStatusRepository,
+                         UploadStatusFactory uploadStatusFactory,
                          Reactor<UpdateStatusCommand> reactor,
                          TxErrorCollector txErrorCollector) {
         this.uploadStatusRepository = uploadStatusRepository;
+        this.uploadStatusFactory = uploadStatusFactory;
         this.reactor = reactor;
         this.txErrorCollector = txErrorCollector;
+    }
+
+    public void initTracking(InitTrackingCommand initTrackingCommand, TenantContext tenantContext) {
+        UploadStatus uploadStatus = uploadStatusFactory.createForNewUpload(
+                initTrackingCommand.getUploadTrackingId(),
+                initTrackingCommand.getFileName(),
+                initTrackingCommand.getApplication(),
+                initTrackingCommand.getType(),
+                tenantContext
+        );
+        uploadStatusRepository.saveIfNotExists(uploadStatus);
     }
 
     public Optional<UploadStatus> statusById(String id,

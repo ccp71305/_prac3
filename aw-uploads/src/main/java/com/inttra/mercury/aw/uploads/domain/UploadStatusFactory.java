@@ -22,6 +22,7 @@ public class UploadStatusFactory {
     }
 
     public UploadStatus createForNewUpload(
+            String uploadTrackingId,
             String fileName,
             String dataApplication,
             String type,
@@ -31,7 +32,7 @@ public class UploadStatusFactory {
                 fileName,
                 dataApplication,
                 type,
-                idFactory.get(),
+                uploadTrackingId,
                 now,
                 now,
                 tenantContext.getGlobalParticipantId(),
@@ -39,6 +40,20 @@ public class UploadStatusFactory {
                 StatusType.PROCESSING,
                 null,
                 Collections.emptyList()
+        );
+    }
+
+    public UploadStatus createForNewUpload(
+            String fileName,
+            String dataApplication,
+            String type,
+            TenantContext tenantContext) {
+        return createForNewUpload(
+                idFactory.get(),
+                fileName,
+                dataApplication,
+                type,
+                tenantContext
         );
     }
 }
