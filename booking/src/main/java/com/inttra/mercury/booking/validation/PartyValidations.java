@@ -76,7 +76,7 @@ public class PartyValidations {
 
   private final String dotRegex = "^[\\.]*$"; // checks if only '.' and spaces.
 
-    private static final List<PaymentTermType> freightTypeAcceptedList = Arrays.asList(PaymentTermType.PayableElsewhere, PaymentTermType.Prepaid, PaymentTermType.Collect);
+    private static final List<PaymentTermType> freightTypeAcceptedList = Arrays.asList(PaymentTermType.PayableElsewhere, PaymentTermType.Prepaid, PaymentTermType.Collect, PaymentTermType.ThirdPartyToPay);
     private static final Set<PartyRole> haulagePartyRoleSet = CollectionSupport.set(PartyRole.EmptyPickUp,
         PartyRole.IntermediateStopOff, PartyRole.ReeferSubcontractor, PartyRole.ShipFrom, PartyRole.ShipTo);
 
