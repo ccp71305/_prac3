@@ -79,7 +79,7 @@
       <#if showSwitchCompanyLink>
       - itemName: switchCompanyLink
         itemLabel: Switch Company
-        itemLinkUrl: ${environmentConfig.myAccountPortalURL}/openSwitchCompanyModal=true&redirect_url=ORIGIN_BASE_64
+        itemLinkUrl: ${environmentConfig.myAccountPortalURL}?openSwitchCompanyModal=true&redirect_url=ORIGIN_BASE_64
       </#if>
       - itemName: logout
         itemLabel: ${langBundle['header.label.log.out']}
