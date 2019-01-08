@@ -8,6 +8,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIndexRangeKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBVersionAttribute;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.bookingnotice.events.BookingEvent;
@@ -43,16 +44,23 @@ public class Supply implements TenantSpecific, Versioned, Auditable,
         OnSupplyMatched, OnSupplyMatchConfirmed, OnSupplyMatchReleased {
     public static final String TABLE_NAME = "supply";
 
+    public static final String SEARCH_BY_HEADER_INDEX = "search-by-header-index";
+    public static final String SEARCH_BY_GLOBALPARTICIPANTID_INDEX = "globalParticipantId-index";
+
     @DynamoDBHashKey(attributeName = "uniqueId")
     private String uniqueId;
 
-    @DynamoDBIndexHashKey(attributeName = "globalParticipantId", globalSecondaryIndexName = "globalParticipantId-index")
+    @DynamoDBIndexHashKey(attributeName = "globalParticipantId", globalSecondaryIndexName = SEARCH_BY_GLOBALPARTICIPANTID_INDEX)
     private int globalParticipantId;
+
+    @DynamoDBIndexHashKey(globalSecondaryIndexName = SEARCH_BY_HEADER_INDEX)
+    @JsonIgnore
+    private String searchByHeaderHashKey;
 
     /**
      * Represents year and week in format YYYYWW, e.g 201701, 201752
      */
-    @DynamoDBIndexRangeKey(globalSecondaryIndexName = "globalParticipantId-index")
+    @DynamoDBIndexRangeKey(globalSecondaryIndexNames = {SEARCH_BY_GLOBALPARTICIPANTID_INDEX, SEARCH_BY_HEADER_INDEX})
     private int yearAndWeek;
 
     @DynamoDBAttribute
