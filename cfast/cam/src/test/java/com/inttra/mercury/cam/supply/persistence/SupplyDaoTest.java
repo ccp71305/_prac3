@@ -34,7 +34,7 @@ public class SupplyDaoTest {
 
     private AllocationDao allocationDao = mock(AllocationDao.class);
 
-    private SupplyDao supplyDao = new SupplyDao(mapper, allocationDao);
+    private SupplyDao supplyDao = new SupplyDao(mapper, allocationDao, new SupplyHeaderKeyFactory());
 
     @Before
     public void setUp() throws Exception {

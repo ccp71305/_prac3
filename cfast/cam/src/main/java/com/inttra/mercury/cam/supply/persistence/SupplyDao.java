@@ -19,13 +19,36 @@ import java.util.stream.Collectors;
 
 @Singleton
 public class SupplyDao extends AbstractDynamoDBRepository<Supply, String> {
-
-    final private AllocationDao allocationDao;
+    private final AllocationDao allocationDao;
+    private final SupplyHeaderKeyFactory supplyHeaderKeyFactory;
 
     @Inject
-    public SupplyDao(final DynamoDBMapper dynamoDBMapper, AllocationDao allocationDao) {
+    public SupplyDao(
+            DynamoDBMapper dynamoDBMapper,
+            AllocationDao allocationDao,
+            SupplyHeaderKeyFactory supplyHeaderKeyFactory) {
         super(dynamoDBMapper.newTableMapper(Supply.class));
+
         this.allocationDao = allocationDao;
+        this.supplyHeaderKeyFactory = supplyHeaderKeyFactory;
+    }
+
+    @Override
+    public List<Supply> saveAll(List<Supply> supplies) {
+        for (Supply supply : supplies) {
+            supply.setSearchByHeaderHashKey(
+                    supplyHeaderKeyFactory.createHeaderHashKey(supply)
+            );
+        }
+        return super.saveAll(supplies);
+    }
+
+    @Override
+    public Supply save(Supply supply) {
+        supply.setSearchByHeaderHashKey(
+                supplyHeaderKeyFactory.createHeaderHashKey(supply)
+        );
+        return super.save(supply);
     }
 
     @Override

@@ -1,5 +1,6 @@
 package com.inttra.mercury.cam.forecast.persistence;
 
+import com.google.inject.Singleton;
 import com.inttra.mercury.cam.core.repository.HeaderKeyFactory;
 import com.inttra.mercury.cam.forecast.model.AllocationPreference;
 import com.inttra.mercury.cam.forecast.model.Forecast;
@@ -16,6 +17,7 @@ import static java.util.Collections.emptyList;
 import static java.util.stream.Collectors.joining;
 import static java.util.stream.Collectors.toList;
 
+@Singleton
 public class ForecastHeaderKeyFactory implements HeaderKeyFactory<Forecast> {
     private static final String SEPARATOR = "|";
 

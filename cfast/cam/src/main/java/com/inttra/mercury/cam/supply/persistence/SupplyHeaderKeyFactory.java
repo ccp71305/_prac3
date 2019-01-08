@@ -1,5 +1,6 @@
 package com.inttra.mercury.cam.supply.persistence;
 
+import com.google.inject.Singleton;
 import com.inttra.mercury.cam.core.repository.HeaderKeyFactory;
 import com.inttra.mercury.cam.supply.model.Supply;
 import com.inttra.mercury.cam.supply.model.SupplyDetails;
@@ -11,6 +12,7 @@ import java.util.Optional;
 import static java.util.Arrays.asList;
 import static java.util.stream.Collectors.joining;
 
+@Singleton
 public class SupplyHeaderKeyFactory implements HeaderKeyFactory<Supply> {
     private static final String SEPARATOR = "|";
 

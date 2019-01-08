@@ -43,7 +43,7 @@ public class ForecastDaoTest {
 
     private AllocationDao allocationDao = mock(AllocationDao.class);
 
-    private ForecastDao forecastDao = new ForecastDao(mapper, allocationDao);
+    private ForecastDao forecastDao = new ForecastDao(mapper, allocationDao, new ForecastHeaderKeyFactory());
 
     private List<Forecast> forecasts;
 

@@ -22,14 +22,38 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 public class ForecastDao extends AbstractDynamoDBRepository<Forecast, String> {
-    private AllocationDao allocationDao;
-    private DynamoDBMapper dynamoDBMapper;
+    private final AllocationDao allocationDao;
+    private final DynamoDBMapper dynamoDBMapper;
+    private final ForecastHeaderKeyFactory forecastHeaderKeyFactory;
 
     @Inject
-    public ForecastDao(final DynamoDBMapper dynamoDBMapper, final AllocationDao allocationDao) {
+    public ForecastDao(
+            DynamoDBMapper dynamoDBMapper,
+            AllocationDao allocationDao,
+            ForecastHeaderKeyFactory forecastHeaderKeyFactory) {
         super(dynamoDBMapper.newTableMapper(Forecast.class));
+
         this.allocationDao = allocationDao;
         this.dynamoDBMapper = dynamoDBMapper;
+        this.forecastHeaderKeyFactory = forecastHeaderKeyFactory;
+    }
+
+    @Override
+    public List<Forecast> saveAll(List<Forecast> forecasts) {
+        for (Forecast forecast : forecasts) {
+            forecast.setSearchByHeaderHashKey(
+                    forecastHeaderKeyFactory.createHeaderHashKey(forecast)
+            );
+        }
+        return super.saveAll(forecasts);
+    }
+
+    @Override
+    public Forecast save(Forecast forecast) {
+        forecast.setSearchByHeaderHashKey(
+                forecastHeaderKeyFactory.createHeaderHashKey(forecast)
+        );
+        return super.save(forecast);
     }
 
     @Override
