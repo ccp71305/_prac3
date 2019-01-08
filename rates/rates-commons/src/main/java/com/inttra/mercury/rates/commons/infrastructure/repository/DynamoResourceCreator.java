@@ -2,6 +2,7 @@ package com.inttra.mercury.rates.commons.infrastructure.repository;
 
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.amazonaws.services.dynamodbv2.model.CreateTableRequest;
 import com.amazonaws.services.dynamodbv2.model.GlobalSecondaryIndex;
 import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughput;
@@ -11,6 +12,7 @@ import com.google.inject.Injector;
 import com.google.inject.Module;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalAddon;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
+import com.inttra.mercury.rates.commons.infrastructure.utils.DynamoDbUtilities;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.tuple.ImmutablePair;
 
@@ -40,7 +42,7 @@ public class DynamoResourceCreator {
                     String tableName = createTableRequest.getTableName();
 
                     if (created) {
-                        if (waitTableReady(dynamoDB, tableName)) {
+                        if (DynamoDbUtilities.waitTableReady(dynamoDB, tableName)) {
                             log.info(tableName + " created.");
                         }
                     }
@@ -50,20 +52,12 @@ public class DynamoResourceCreator {
 
         log.info("Create table results: " + tableNameToCreated);
 
-        return injector;
-    }
+        DynamoDBMapperConfig dynamoDBMapperConfig = injector.getInstance(DynamoDBMapperConfig.class);
+        DynamoDbUtilities.addGsiIfNotExists(CanonicalRate.class, "evergreen-search-index", dynamoDB, dynamoDBMapper, dynamoDBMapperConfig);
+        DynamoDbUtilities.addGsiIfNotExists(CanonicalAddon.class, "search-addon-index", dynamoDB, dynamoDBMapper, dynamoDBMapperConfig);
+        DynamoDbUtilities.addGsiIfNotExists(CanonicalAddon.class, "search-port-index",  dynamoDB, dynamoDBMapper, dynamoDBMapperConfig);
 
-    private boolean waitTableReady(
-            AmazonDynamoDB client,
-            String tableName) {
-        try {
-            TableUtils.waitUntilExists(client, tableName);
-            TableUtils.waitUntilActive(client, tableName);
-        } catch (InterruptedException e) {
-            log.error(tableName + " - Unable to wait for table creation", e);
-            return false;
-        }
-        return true;
+        return injector;
     }
 
     private CreateTableRequest createTableRequest(
