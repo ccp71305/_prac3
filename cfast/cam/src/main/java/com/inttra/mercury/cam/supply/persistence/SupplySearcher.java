@@ -1,0 +1,45 @@
+package com.inttra.mercury.cam.supply.persistence;
+
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBQueryExpression;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTableMapper;
+import com.amazonaws.services.dynamodbv2.datamodeling.QueryResultPage;
+import com.amazonaws.services.dynamodbv2.model.AttributeValue;
+import com.google.common.collect.ImmutableMap;
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
+import com.inttra.mercury.cam.supply.model.Supply;
+
+import java.util.List;
+
+@Singleton
+public final class SupplySearcher {
+    private final DynamoDBTableMapper<Supply, String, ?> tableMapper;
+    private final SupplyHeaderKeyFactory supplyHeaderKeyFactory;
+
+    @Inject
+    public SupplySearcher(
+            DynamoDBTableMapper<Supply, String, ?> tableMapper,
+            SupplyHeaderKeyFactory supplyHeaderKeyFactory) {
+        this.tableMapper = tableMapper;
+        this.supplyHeaderKeyFactory = supplyHeaderKeyFactory;
+    }
+
+    public List<Supply> suppliesByHeaderAndWeekRange(Supply supply, Integer yearAndWeekFrom, Integer yearAndWeekTo) {
+        String headerHashKey = supplyHeaderKeyFactory.createHeaderHashKey(supply);
+
+        DynamoDBQueryExpression<Supply> queryExpression = new DynamoDBQueryExpression<Supply>()
+                .withIndexName(Supply.HEADER_INDEX)
+                .withConsistentRead(false)
+                .withKeyConditionExpression("headerHashKey = :hashKey and yearAndWeek between :rangeKeyFrom and :rangeKeyTo")
+                .withExpressionAttributeValues(
+                        ImmutableMap.of(
+                                ":hashKey", new AttributeValue().withS(headerHashKey),
+                                ":rangeKeyFrom", new AttributeValue().withN(yearAndWeekFrom.toString()),
+                                ":rangeKeyTo", new AttributeValue().withN(yearAndWeekTo.toString())
+                        )
+                );
+
+        QueryResultPage<Supply> queryResultPage = tableMapper.queryPage(queryExpression);
+        return tableMapper.batchLoad(queryResultPage.getResults());
+    }
+}

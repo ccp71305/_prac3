@@ -44,23 +44,23 @@ public class Supply implements TenantSpecific, Versioned, Auditable,
         OnSupplyMatched, OnSupplyMatchConfirmed, OnSupplyMatchReleased {
     public static final String TABLE_NAME = "supply";
 
-    public static final String SEARCH_BY_HEADER_INDEX = "search-by-header-index";
-    public static final String SEARCH_BY_GLOBALPARTICIPANTID_INDEX = "globalParticipantId-index";
+    public static final String HEADER_INDEX = "header-index";
+    public static final String GLOBALPARTICIPANTID_INDEX = "globalParticipantId-index";
 
     @DynamoDBHashKey(attributeName = "uniqueId")
     private String uniqueId;
 
-    @DynamoDBIndexHashKey(attributeName = "globalParticipantId", globalSecondaryIndexName = SEARCH_BY_GLOBALPARTICIPANTID_INDEX)
+    @DynamoDBIndexHashKey(attributeName = "globalParticipantId", globalSecondaryIndexName = GLOBALPARTICIPANTID_INDEX)
     private int globalParticipantId;
 
-    @DynamoDBIndexHashKey(globalSecondaryIndexName = SEARCH_BY_HEADER_INDEX)
+    @DynamoDBIndexHashKey(globalSecondaryIndexName = HEADER_INDEX)
     @JsonIgnore
-    private String searchByHeaderHashKey;
+    private String headerHashKey;
 
     /**
      * Represents year and week in format YYYYWW, e.g 201701, 201752
      */
-    @DynamoDBIndexRangeKey(globalSecondaryIndexNames = {SEARCH_BY_GLOBALPARTICIPANTID_INDEX, SEARCH_BY_HEADER_INDEX})
+    @DynamoDBIndexRangeKey(globalSecondaryIndexNames = {GLOBALPARTICIPANTID_INDEX, HEADER_INDEX})
     private int yearAndWeek;
 
     @DynamoDBAttribute

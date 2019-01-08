@@ -41,7 +41,7 @@ public class ForecastDao extends AbstractDynamoDBRepository<Forecast, String> {
     @Override
     public List<Forecast> saveAll(List<Forecast> forecasts) {
         for (Forecast forecast : forecasts) {
-            forecast.setSearchByHeaderHashKey(
+            forecast.setHeaderHashKey(
                     forecastHeaderKeyFactory.createHeaderHashKey(forecast)
             );
         }
@@ -50,7 +50,7 @@ public class ForecastDao extends AbstractDynamoDBRepository<Forecast, String> {
 
     @Override
     public Forecast save(Forecast forecast) {
-        forecast.setSearchByHeaderHashKey(
+        forecast.setHeaderHashKey(
                 forecastHeaderKeyFactory.createHeaderHashKey(forecast)
         );
         return super.save(forecast);

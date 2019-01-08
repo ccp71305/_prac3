@@ -394,6 +394,12 @@
             <version>${kotlin.version}</version>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <groupId>com.inttra.atlantida</groupId>
+            <artifactId>atlantida-bbtests</artifactId>
+            <version>1.0</version>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
     <build>
         <finalName>cam-${project.version}</finalName>

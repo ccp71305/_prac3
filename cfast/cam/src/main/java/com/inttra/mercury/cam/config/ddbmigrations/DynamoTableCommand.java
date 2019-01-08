@@ -126,6 +126,11 @@ public class DynamoTableCommand extends ConfiguredCommand<ContainerAllocationCon
 
         log.info("Create table results: " + tableNameToCreated);
 
+        DynamoDbUtilities.addGsiIfNotExists(Forecast.class, Forecast.HEADER_INDEX, dynamoDB,
+                dynamoDBMapper, dynamoDbConfig.getDynamoDBMapperConfig());
+        DynamoDbUtilities.addGsiIfNotExists(Supply.class, Supply.HEADER_INDEX, dynamoDB,
+                dynamoDBMapper, dynamoDbConfig.getDynamoDBMapperConfig());
+
         String workerLockTableName = (dynamoDbConfig.getResourcePrefix() == null ? "" : dynamoDbConfig.getResourcePrefix()) + CustomerStreamWorkerConfig.LOCK_TABLE_NAME;
         String lockTableName = (dynamoDbConfig.getResourcePrefix() == null ? "" : dynamoDbConfig.getResourcePrefix()) + LockClient.LOCK_TABLE;
 

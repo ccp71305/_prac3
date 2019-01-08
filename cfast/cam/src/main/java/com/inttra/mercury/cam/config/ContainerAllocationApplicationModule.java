@@ -9,6 +9,7 @@ import com.amazonaws.services.dynamodbv2.AmazonDynamoDBLockClientOptions;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDBStreams;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDBStreamsClientBuilder;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTableMapper;
 import com.amazonaws.services.dynamodbv2.document.DynamoDB;
 import com.amazonaws.services.dynamodbv2.streamsadapter.AmazonDynamoDBStreamsAdapterClient;
 import com.amazonaws.services.kinesis.clientlibrary.lib.worker.InitialPositionInStream;
@@ -20,6 +21,7 @@ import com.coreoz.wisp.Job;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.AbstractModule;
 import com.google.inject.Singleton;
+import com.google.inject.TypeLiteral;
 import com.google.inject.servlet.GuiceFilter;
 import com.inttra.atlantida.id.CompactIntegerIdFactory;
 import com.inttra.atlantida.id.IdFactory;
@@ -31,8 +33,10 @@ import com.inttra.mercury.cam.bookingnotice.LockClient;
 import com.inttra.mercury.cam.bookingnotice.report.ReportPresenterFactory;
 import com.inttra.mercury.cam.bookingnotice.report.excel.ExcelReportPresenterFactory;
 import com.inttra.mercury.cam.customer.model.Customer;
+import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.redshift.MyBatisRedshiftModule;
 import com.inttra.mercury.cam.redshift.mapper.BookingRepository;
+import com.inttra.mercury.cam.supply.model.Supply;
 import com.inttra.mercury.module.JestModule;
 import io.dropwizard.setup.Environment;
 import org.glassfish.jersey.media.multipart.MultiPartFeature;
@@ -101,8 +105,13 @@ public class ContainerAllocationApplicationModule extends AbstractModule {
         bind(DynamoDB.class).toInstance(new DynamoDB(dynamoDbClient));
         bind(DynamoDbConfig.class).toInstance(dynamoDbConfig);
         bind(AmazonS3.class).toInstance(s3Client);
+        bind(new TypeLiteral<DynamoDBTableMapper<Forecast, String, ?>>() {})
+                .toInstance(mapper.newTableMapper(Forecast.class));
+        bind(new TypeLiteral<DynamoDBTableMapper<Supply, String, ?>>() {})
+                .toInstance(mapper.newTableMapper(Supply.class));
         bind(DynamoDBMapper.class).toInstance(mapper);
         bind(AmazonDynamoDBLockClient.class).toInstance(dynamoDBLockClient);
+
         bind(Executor.class).toInstance(executorService);
         bind(ExecutorService.class).toInstance(executorService);
         bind(Clock.class).toInstance(initClock());

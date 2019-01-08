@@ -36,7 +36,7 @@ public class SupplyDao extends AbstractDynamoDBRepository<Supply, String> {
     @Override
     public List<Supply> saveAll(List<Supply> supplies) {
         for (Supply supply : supplies) {
-            supply.setSearchByHeaderHashKey(
+            supply.setHeaderHashKey(
                     supplyHeaderKeyFactory.createHeaderHashKey(supply)
             );
         }
@@ -45,7 +45,7 @@ public class SupplyDao extends AbstractDynamoDBRepository<Supply, String> {
 
     @Override
     public Supply save(Supply supply) {
-        supply.setSearchByHeaderHashKey(
+        supply.setHeaderHashKey(
                 supplyHeaderKeyFactory.createHeaderHashKey(supply)
         );
         return super.save(supply);

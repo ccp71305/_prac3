@@ -3,12 +3,14 @@ package com.inttra.mercury.cam.config;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
+import lombok.Getter;
 
 import static com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig.TableNameOverride.withTableNamePrefix;
 
 public class DynamoDbConfig {
     private final AmazonDynamoDB client;
 
+    @Getter
     private final DynamoDBMapperConfig dynamoDBMapperConfig;
 
     private final String resourcePrefix;

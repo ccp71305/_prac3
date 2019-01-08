@@ -2,6 +2,7 @@ package com.inttra.mercury.cam.config.ddbmigrations;
 
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperTableModel;
 import com.amazonaws.services.dynamodbv2.model.AttributeDefinition;
 import com.amazonaws.services.dynamodbv2.model.AttributeValue;
@@ -19,11 +20,11 @@ import com.amazonaws.services.dynamodbv2.model.ScanResult;
 import com.amazonaws.services.dynamodbv2.model.TableDescription;
 import com.amazonaws.services.dynamodbv2.model.UpdateTableRequest;
 import com.amazonaws.services.dynamodbv2.model.UpdateTableResult;
+import com.amazonaws.services.dynamodbv2.util.TableUtils;
 import com.google.common.util.concurrent.RateLimiter;
 import com.google.common.util.concurrent.Uninterruptibles;
 import com.inttra.mercury.cam.config.DynamoDbConfig;
 import com.inttra.mercury.cam.core.model.TypedEntity;
-import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
@@ -34,7 +35,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
-import java.util.stream.Stream;
 
 import static java.util.stream.Collectors.toList;
 
@@ -107,19 +107,35 @@ public final class DynamoDbUtilities {
         return floor == 0 ? 1 : floor;
     }
 
-    public static <T> void addGsiIfNotExists(Class<T> entityClass, String gsiName, String attributeName, @NonNull AmazonDynamoDB client, @NonNull DynamoDbConfig config) {
-        DynamoDBMapperTableModel<T> tableModel = config.createMapper().getTableModel(entityClass);
-        final String tableName = config.getTableName(Customer.class);
+    public static <T> void addGsiIfNotExists(Class<T> entityClass, String gsiName, @NonNull AmazonDynamoDB client,
+                                             DynamoDBMapper dynamoDBMapper, @NonNull DynamoDBMapperConfig config) {
+        DynamoDBMapperTableModel<T> tableModel = dynamoDBMapper.getTableModel(entityClass);
+
+        final String tableName = new DynamoDBMapperConfig.DefaultTableNameResolver().getTableName(entityClass, config);
 
         if (getGsiIndex(gsiName, client, tableName).isPresent()) {
             log.info(tableName + "." + gsiName + " already exists.");
             return;
         }
 
+        waitTableReady(client, tableName);
+
         GlobalSecondaryIndex gsi = tableModel.globalSecondaryIndex(gsiName);
         CreateGlobalSecondaryIndexAction createRequest = createIndexRequestFromModel(gsi);
-        boolean indexActive = updateTable(client, tableName, tableModel, createRequest, gsiName, attributeName);
+        boolean indexActive = updateTable(client, tableName, tableModel, createRequest, gsiName);
         log.info("Index is active: " + indexActive);
+    }
+
+
+    public static boolean waitTableReady(AmazonDynamoDB client, String tableName) {
+        try {
+            TableUtils.waitUntilExists(client, tableName);
+            TableUtils.waitUntilActive(client, tableName);
+        } catch (InterruptedException e) {
+            log.error(tableName + " - Unable to wait for table ready", e);
+            return false;
+        }
+        return true;
     }
 
     private static CreateGlobalSecondaryIndexAction createIndexRequestFromModel(GlobalSecondaryIndex gsi) {
@@ -130,21 +146,20 @@ public final class DynamoDbUtilities {
                 .withProvisionedThroughput(new ProvisionedThroughput(10L, 5L));
     }
 
-    private static <T> boolean updateTable(AmazonDynamoDB client, String tableName, DynamoDBMapperTableModel<T> model, CreateGlobalSecondaryIndexAction createRequest, String gsiName, String attributeName) {
+    private static <T> boolean updateTable(AmazonDynamoDB client, String tableName, DynamoDBMapperTableModel<T> model,
+                                           CreateGlobalSecondaryIndexAction createRequest, String gsiName) {
         try {
-            List<AttributeDefinition> attributeDefinitions = Stream.of(
-                    model.field(attributeName)
-            ).map(field -> new AttributeDefinition()
-                    .withAttributeType(ScalarAttributeType.valueOf(field.attributeType().name()))
-                    .withAttributeName(field.name())
-            ).collect(toList());
+            List<AttributeDefinition> attributeDefinitions = createRequest.getKeySchema().stream()
+                    .map(keySchemaElement -> model.field(keySchemaElement.getAttributeName()))
+                    .map(field -> new AttributeDefinition()
+                            .withAttributeType(ScalarAttributeType.valueOf(field.attributeType().name()))
+                            .withAttributeName(field.name()))
+                    .collect(toList());
 
             UpdateTableRequest updateTableRequest = new UpdateTableRequest()
                     .withTableName(tableName)
                     .withAttributeDefinitions(attributeDefinitions)
-                    .withGlobalSecondaryIndexUpdates(new GlobalSecondaryIndexUpdate()
-                            .withCreate(createRequest));
-
+                    .withGlobalSecondaryIndexUpdates(new GlobalSecondaryIndexUpdate().withCreate(createRequest));
 
             UpdateTableResult updateTableResult = client.updateTable(updateTableRequest);
 
@@ -159,8 +174,7 @@ public final class DynamoDbUtilities {
     }
 
     private static boolean awaitIndexActive(AmazonDynamoDB client, String tableName, String gsiName) {
-        for (int i = 0; i < 40; i++) { //try for 40*30sec = 20min max
-
+        for (int i = 0; i < 40; i++) {
             Optional<GlobalSecondaryIndexDescription> allocatedForecastsIdx = getGsiIndex(gsiName, client, tableName);
             if (allocatedForecastsIdx.isPresent()) {
                 GlobalSecondaryIndexDescription idx = allocatedForecastsIdx.get();
@@ -179,10 +193,13 @@ public final class DynamoDbUtilities {
         return false;
     }
 
-
     private static Optional<GlobalSecondaryIndexDescription> getGsiIndex(String gsiName, AmazonDynamoDB client, String tableName) {
         DescribeTableResult describeTableResult = client.describeTable(tableName);
-        return describeTableResult.getTable().getGlobalSecondaryIndexes().stream()
-                .filter(index -> gsiName.equals(index.getIndexName())).findFirst();
+        if (describeTableResult.getTable().getGlobalSecondaryIndexes() != null) {
+            return describeTableResult.getTable().getGlobalSecondaryIndexes().stream()
+                    .filter(index -> gsiName.equals(index.getIndexName())).findFirst();
+        }
+
+        return Optional.empty();
     }
 }
