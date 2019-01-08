@@ -83,7 +83,7 @@ public class LegValidationsTest {
 
         com.inttra.mercury.booking.model.Common.Artifacts.Country country =
             com.inttra.mercury.booking.model.Common.Artifacts.Country.builder().countryCodeType(CountryCodeType.ISO)
-                .countryCodeValue("").build();
+                .countryCodeValue("XY").build();
         context.getTransactionLocationAddInfoList()
             .add(LocationAdditionalInfo.builder().locationType(LocationType.PlaceOfLoad)
                 .identifierValue(locationIdentifier).build());

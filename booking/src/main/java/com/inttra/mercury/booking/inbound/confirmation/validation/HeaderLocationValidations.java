@@ -14,6 +14,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import lombok.NoArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
 
 @NoArgsConstructor
 public class HeaderLocationValidations {
@@ -50,7 +51,7 @@ public class HeaderLocationValidations {
                             .identifierValue(location.getIdentifierValue())
                             .build());
                 }
-                if (location.getCountry() != null && !location.isResolvedCountry(location, context)) {
+                if (location.getCountry() != null && StringUtils.isNotBlank(location.getCountry().getCountryCodeValue()) && !location.isResolvedCountry(location, context)) {
                     String errorKey = ERROR_215023;
                     errors.add(ValidationError.builder(messages, errorKey)
                             .locationType(location.getLocationType() == null ? "" : location.getLocationType().getDescription())
