@@ -15,6 +15,7 @@ import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 
@@ -35,7 +36,7 @@ public class InformationLogger {
     private static final String TAG_DELIMETER = ":";
     private final static String S3_PREFIX = "s3://";
     private final S3WorkspaceService s3WorkspaceService;
-    private final List<String> messages = new ArrayList<>();
+    private final List<String> messages = Collections.synchronizedList(new ArrayList<>());
     private final DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS");
 
     private static final String localTempFolder = "/tmp";
