@@ -189,7 +189,11 @@ public class GeographyDaoTest {
             Location loc = locations.get(geo.getLocationId());
             assertNotNull(loc);
             assertEquals(loc.getId(), geo.getLocationId());
-            assertEquals(loc.getStandardName(), geo.getLocationName());
+            String locationName = loc.getStandardName();
+            if (loc.getAka() != null && loc.getAka().size() > 0) {
+               locationName = locationName + " (" + loc.getAka().get(0).getValue() + ")";
+            }
+            assertEquals(locationName , geo.getLocationName());
             assertEquals(testSubDiv.getStandardName(), geo.getSubdivisionName());
             assertEquals(testCountry.getStandardName(), geo.getCountryName());
             assertEquals(loc.getIdentifiers().size(), geo.getIdentifiers().size());

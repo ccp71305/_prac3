@@ -45,6 +45,7 @@ public class GeographyDao {
         enrichGeoWithPortsOfEquivalence(collect);
         enrichWithContinent(collect);
         enrichWithLocationFunctions(collect);
+        enrichLocationNameWithAKA(collect);
         return collect;
     }
 
@@ -183,5 +184,23 @@ public class GeographyDao {
         Map<Integer, Continent> countryToContinent = countryToContinentMapper.getCountryToContinentMapping()
                 .stream().collect(toMap(CountryToContinent::getCountryId, CountryToContinent::getContinentCode));
         collect.forEach(geo -> geo.setContinent(countryToContinent.get(geo.getCountryId())));
+    }
+
+
+    private void enrichLocationNameWithAKA(List<Geography> collect) {
+        collect.forEach(geo -> {
+            if (geo.getAka() != null && geo.getAka().size() > 0) {
+                StringBuilder akaString = new StringBuilder();
+                akaString.append(" (");
+                geo.getAka().forEach(aka -> {
+                    if (akaString.length() > 2) {
+                        akaString.append(", ");
+                    }
+                    akaString.append(aka.getValue());
+                });
+                akaString.append(")");
+                geo.setLocationName(geo.getLocationName() + akaString);
+            }
+        });
     }
 }
