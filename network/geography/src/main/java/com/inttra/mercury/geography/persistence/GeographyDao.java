@@ -191,7 +191,14 @@ public class GeographyDao {
         collect.forEach(geo -> {
             if (geo.getAka() != null && geo.getAka().size() > 0) {
                 StringBuilder akaString = new StringBuilder();
-                geo.getAka().forEach(aka -> akaString.append(" (" + aka.getValue() + ")"));
+                akaString.append(" (");
+                geo.getAka().forEach(aka -> {
+                    if (akaString.length() > 2) {
+                        akaString.append(", ");
+                    }
+                    akaString.append(aka.getValue());
+                });
+                akaString.append(")");
                 geo.setLocationName(geo.getLocationName() + akaString);
             }
         });

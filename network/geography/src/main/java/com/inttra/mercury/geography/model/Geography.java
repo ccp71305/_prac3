@@ -63,6 +63,13 @@ public class Geography implements Searchable {
         String result = "|" + this.unLocode + "|" + this.locationName + "|" + this.countryName + "|" + this.subdivisionName;
         String resultString = result + "|" + WHITE_SPACE_CHARS.matcher(result).replaceAll("|");
         resultString = BRACES_CHARS.matcher(resultString).replaceAll("");
+
+        if (this.aka != null && this.aka.size() > 0) {
+            StringBuilder akaString = new StringBuilder();
+            this.getAka().forEach(aka -> akaString.append("|" + aka.getValue()));
+            resultString = resultString + akaString.toString();
+        }
+
         return resultString.toUpperCase();
     }
 
