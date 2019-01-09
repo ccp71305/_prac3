@@ -40,7 +40,9 @@ public class CommodityCategoryValidatorTest {
     public void shouldValidateNAC() {
         //given
         CanonicalRate rate = createRate(NAC);
-        Customer customer = Customer.builder().build();
+        Customer customer = Customer.builder()
+                .name("name")
+                .build();
         rate.setNacCustomer(customer);
 
         //when
@@ -85,6 +87,21 @@ public class CommodityCategoryValidatorTest {
         //then
         assertThat(result.isFailure()).isTrue();
         assertThat(result.getErrors()).contains("Rate cannot be null");
+    }
+
+    @Test
+    public void shouldFailOnEmptyName() {
+        //given
+        CanonicalRate rate = createRate(NAC);
+        Customer customer = Customer.builder().build();
+        rate.setNacCustomer(customer);
+
+        //when
+        Result<Void> result = validator.validate(rate);
+
+        //then
+        assertThat(result.isFailure()).isTrue();
+        assertThat(result.getErrors()).contains("NAC customer is missing");
     }
 
     private CanonicalRate createRate(String commodityCategory) {
