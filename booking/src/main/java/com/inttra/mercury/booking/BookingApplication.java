@@ -30,7 +30,8 @@ import com.inttra.mercury.booking.outbound.resources.OutboundResource;
 import com.inttra.mercury.booking.rapidreservation.resource.RapidReservationResource;
 import com.inttra.mercury.booking.resources.BookingExceptionMapper;
 import com.inttra.mercury.booking.resources.BookingModelConverter;
-import com.inttra.mercury.booking.resources.BookingResource;
+import com.inttra.mercury.booking.resources.CarrierBookingResource;
+import com.inttra.mercury.booking.resources.CustomerBookingResource;
 import com.inttra.mercury.booking.resources.SearchResource;
 import com.inttra.mercury.booking.service.BookingValidationException;
 import com.inttra.mercury.booking.template.TemplateResource;
@@ -202,7 +203,8 @@ public class BookingApplication {
 				.moduleGenerator((c, e) -> new OutboundServiceModule(c.getAppianWayConfig(), e))
                 .moduleGenerator((c, e) -> new InboundServiceModule(e)) // Manage processor service after outbound service into life cycle in order to be cleaned up first
 				.resources(CollectionSupport.list(
-						BookingResource.class,
+						CarrierBookingResource.class,
+						CustomerBookingResource.class,
 						ConfigurationResource.class,
 						SearchResource.class,
 						OutboundResource.class,
