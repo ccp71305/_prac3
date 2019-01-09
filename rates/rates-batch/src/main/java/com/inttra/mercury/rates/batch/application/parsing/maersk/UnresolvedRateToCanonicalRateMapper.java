@@ -75,6 +75,7 @@ public class UnresolvedRateToCanonicalRateMapper {
                             .destination(destination.get())
                             .reeferDryUseIndicator(key.isNonOperatingReefer())
                             .tradeLane(tradeCodeName.get())
+                            .tradeLaneDescription(tradeCodeNameDescriptionFrom(key.getTradeCode()))
                             .build()
             );
         }
@@ -121,10 +122,11 @@ public class UnresolvedRateToCanonicalRateMapper {
             return Result.failure("Cannot resolve trade code from file name");
         }
 
-        String tradeCodeName = aliasService.getTradeCodeName(tradeCode)
-                .orElse(tradeCode);
+        return Result.success(tradeCode);
+    }
 
-        return Result.success(tradeCodeName);
+    private String tradeCodeNameDescriptionFrom(String tradeCode) {
+        return aliasService.getTradeCodeName(tradeCode).orElse(tradeCode);
     }
 
     private Result<CanonicalLocation> locationFrom(String unloCodeAlias) {

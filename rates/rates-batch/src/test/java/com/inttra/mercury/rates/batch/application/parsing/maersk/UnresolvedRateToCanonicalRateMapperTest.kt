@@ -74,7 +74,8 @@ class UnresolvedRateToCanonicalRateMapperTest {
             "effectiveUntil": "2018-07-31",
             "containerType": "22G0",
             "serviceId": 0,
-            "tradeLane":"EUROPE (MEDITERRANEAN) - FAR EAST",
+            "tradeLane":"E2E",
+            "tradeLaneDescription":"EUROPE (MEDITERRANEAN) - FAR EAST",
             "moveType": "PORT_TO_PORT",
             "charges": [{
                 "name": "Basic Ocean Freight",

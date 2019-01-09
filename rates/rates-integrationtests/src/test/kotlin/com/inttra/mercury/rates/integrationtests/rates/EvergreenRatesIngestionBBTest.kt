@@ -74,6 +74,146 @@ class EvergreenRatesIngestionBBTest {
                         "serviceId": 0,
                         "serviceName": "TA1",
                         "tradeLane":"EU-NA",
+                        "tradeLaneDescription":"EU-NA",
+                        "moveType": "PORT_TO_PORT",
+                        "moveTypeDescription": "Port To Port",
+                        "transitTimeInDays": 21,
+                        "transshipments": [],
+                        "totalRate": {
+                            "amount": 2374.381377009391,
+                            "currency": "USD"
+                        },
+                        "charges": [
+                            {
+                                "name": "Base Ocean Freight",
+                                "code": "BAS",
+                                "cost": {
+                                    "amount": 2000.0,
+                                    "currency": "USD"
+                                },
+                                "rateBasis": "PER_CONTAINER",
+                                "fxRate": 1.0,
+                                "baseCurrencyCost": {
+                                    "amount": 2000.0,
+                                    "currency": "USD"
+                                },
+                                "included": false,
+                                "applicable": true
+                            },
+                            {
+                                "name": "Bunker Charge",
+                                "code": "BUC",
+                                "cost": {
+                                    "amount": 320.0,
+                                    "currency": "EUR"
+                                },
+                                "rateBasis": "PER_CONTAINER",
+                                "fxRate": 1.1699418031543471,
+                                "baseCurrencyCost": {
+                                    "amount": 374.3813770093911,
+                                    "currency": "USD"
+                                },
+                                "included": false,
+                                "applicable": true
+                            }
+                        ],
+                        "dangerousGoodsIndicator": false,
+                        "reeferDryUseIndicator": false,
+                        "calculationType": "FIXED",
+                        "commodityCategory": "FAK",
+                        "nacCustomer": {
+                            "name": "Siemex Solutions HQ"
+                        },
+                        "includedCommodities": [
+                            "Boats",
+                            "Clay",
+                            "Cotton"
+                        ],
+                        "excludedCommodities": [
+                            "Hazardous Fertilizers"
+                        ],
+                        "comments": "string",
+                        "audit": {
+                            "changeLog": [
+                                {
+                                    "dateTimeUtc": "2018-08-06T10:15:30",
+                                    "updateTrigger": "FILE",
+                                    "byFilename": "FORWARDING_EGLV_201909221322.xml"
+                                }
+                            ],
+                            "createdUtc": "2018-08-06T10:15:30",
+                            "lastUpdatedUtc": "2018-08-06T10:15:30"
+                        },
+                        "hashKey": "002",
+                        "searchHashKey": "119|BEANR|USNYC",
+                        "searchRangeKey": "2018-12-31",
+                        "version": 1,
+                        "amountOfTransshipments": 0
+                    }
+                ]
+            }
+            """.trimIndent()
+        }
+    }
+
+    @Test
+    fun `should ingest evergreen rate with replaced tradelane name`() {
+        //given
+        val fileName = "FORWARDING_EGLV_201909221322.xml"
+        val ratesXml = RatesXmlTemplates.createRates(tradeLane = "603")
+        val notification = createNotification(bbRule.configuration.s3.bucket, fileName)
+
+        //when
+        s3Client.putObject(bbRule.configuration.s3.bucket, fileName, ratesXml)
+        sqsClient.sendMessage("queue/${bbRule.configuration.sqs.inboundQueueName}", notification)
+
+        //then
+        awaitUntilAsserted {
+            val rates = RatesFunctions.searchRates("BEANR", "USNYC", "2018-07-01", "2018-09-30")
+            rates.toJson() shouldBe """
+            {
+                "rates": [
+                    {
+                        "rateOwner": {
+                            "id": 119,
+                            "globalParentId": 119,
+                            "name": "INTTRA",
+                            "inttraCompanyId": 1000
+                        },
+                        "carrier": {
+                            "id": 125,
+                            "name": "MSC",
+                            "inttraCompanyId": 800541,
+                            "scac": "MSCU"
+                        },
+                        "origin": {
+                            "locationId": 211076,
+                            "unloCode": "BEANR",
+                            "countryId": 1863,
+                            "locationName": "Antwerpen",
+                            "subdivisionName": "Antwerpen",
+                            "countryName": "BELGIUM",
+                            "countryCode": "BE"
+                        },
+                        "destination": {
+                            "locationId": 304030,
+                            "unloCode": "USNYC",
+                            "countryId": 2075,
+                            "locationName": "New York",
+                            "subdivisionName": "New York",
+                            "countryName": "UNITED STATES",
+                            "countryCode": "US"
+                        },
+                        "contractNumber": "12345",
+                        "effectiveFrom": "2018-01-01",
+                        "effectiveUntil": "2018-12-31",
+                        "containerType": "22G0",
+                        "containerTypeDescription": "20 Standard Dry (22G0)",
+                        "containerDisplayCategory":"General Purpose",
+                        "serviceId": 0,
+                        "serviceName": "TA1",
+                        "tradeLane": "603",
+                        "tradeLaneDescription": "USA, PUERTO RICO TO FAR EAST & I.S.C.",
                         "moveType": "PORT_TO_PORT",
                         "moveTypeDescription": "Port To Port",
                         "transitTimeInDays": 21,

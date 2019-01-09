@@ -1,5 +1,6 @@
 package com.inttra.mercury.rates.commons.application;
 
+import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.rates.commons.api.v1.Addon;
 import com.inttra.mercury.rates.commons.api.v1.RateBasis;
@@ -8,6 +9,7 @@ import com.inttra.mercury.rates.commons.domain.model.CanonicalCharge;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalLocation;
 import com.inttra.mercury.rates.commons.domain.model.ChargeRateBasis;
 import com.inttra.mercury.rates.commons.domain.model.Money;
+import com.inttra.mercury.rates.commons.infrastructure.EvergreenTradeLaneDescriptionService;
 
 import java.util.Collections;
 import java.util.List;
@@ -17,6 +19,12 @@ import java.util.stream.Collectors;
 
 @Singleton
 public class AddonToCanonicalMapper implements Function<Addon, CanonicalAddon> {
+    private final EvergreenTradeLaneDescriptionService aliasService;
+
+    @Inject
+    public AddonToCanonicalMapper(EvergreenTradeLaneDescriptionService aliasService) {
+        this.aliasService = aliasService;
+    }
 
     @Override
     public CanonicalAddon apply(Addon addon) {
@@ -25,6 +33,7 @@ public class AddonToCanonicalMapper implements Function<Addon, CanonicalAddon> {
                 .effectiveFrom(addon.getEffectiveFrom())
                 .effectiveUntil(addon.getEffectiveUntil())
                 .tradeLane(addon.getTradeLane())
+                .tradeLaneDescription(tradeLaneDescriptionFrom(addon.getTradeLane()))
                 .serviceMode(asString(addon.getServiceModeLocation()))
                 .transMode(asString(addon.getTransMode()))
                 .containerType(addon.getContainerType())
@@ -82,6 +91,10 @@ public class AddonToCanonicalMapper implements Function<Addon, CanonicalAddon> {
             default:
                 return null;
         }
+    }
+
+    private String tradeLaneDescriptionFrom(String tradeLane) {
+        return aliasService.getTradeLaneDestription(tradeLane).orElse(tradeLane);
     }
 
     private static String asString(Enum<?> enm) {

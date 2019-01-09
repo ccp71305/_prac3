@@ -5,7 +5,7 @@ import lombok.Data;
 import java.util.Map;
 
 @Data
-public class AliasConfig {
+public class MaerskAliasConfig {
     private Map<String, Integer> companyNameToId;
     private Map<String, String> locationToUnlocCode;
     private Map<String, String> chargeCodeToDescription;

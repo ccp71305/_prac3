@@ -70,6 +70,7 @@ class EvergreenRatesAddonsSearchBBTest {
                      "containerDisplayCategory":"General Purpose",
                      "serviceId":0,
                      "tradeLane":"NA-EU",
+                     "tradeLaneDescription":"NA-EU",
                      "moveType":"PORT to RAMP",
                      "moveTypeDescription":"PORT to RAMP",
                      "transshipments":[
@@ -229,6 +230,7 @@ class EvergreenRatesAddonsSearchBBTest {
                      "containerDisplayCategory":"General Purpose",
                      "serviceId":0,
                      "tradeLane":"NA-EU",
+                     "tradeLaneDescription":"NA-EU",
                      "moveType":"PORT to RAMP",
                      "moveTypeDescription":"PORT to RAMP",
                      "transshipments":[
@@ -349,6 +351,7 @@ class EvergreenRatesAddonsSearchBBTest {
                      "containerDisplayCategory":"General Purpose",
                      "serviceId":0,
                      "tradeLane":"NA-EU",
+                     "tradeLaneDescription":"NA-EU",
                      "moveType":"PORT to PORT",
                      "moveTypeDescription":"PORT to PORT",
                      "transshipments":[
@@ -485,6 +488,7 @@ class EvergreenRatesAddonsSearchBBTest {
                      "containerDisplayCategory":"General Purpose",
                      "serviceId":0,
                      "tradeLane":"NA-EU",
+                     "tradeLaneDescription":"NA-EU",
                      "moveType":"RAMP to DOOR",
                      "moveTypeDescription":"RAMP to DOOR",
                      "transshipments":[

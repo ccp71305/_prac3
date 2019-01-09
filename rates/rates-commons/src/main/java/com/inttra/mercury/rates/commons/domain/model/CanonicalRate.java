@@ -60,6 +60,7 @@ public class CanonicalRate implements RateOwnerSpecific, HasKey {
     private String serviceName;
 
     private String tradeLane;
+    private String tradeLaneDescription;
 
     private String moveType;
     private String moveTypeDescription;

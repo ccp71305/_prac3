@@ -11,10 +11,10 @@ import java.util.Optional;
 @Singleton
 public class MaerskYamlConfigAliasService implements MaerskAliasService {
     private static final String WHITESPACE_REGEX = "\\s+";
-    private AliasConfig config;
+    private MaerskAliasConfig config;
 
     @Inject
-    public MaerskYamlConfigAliasService(@CarrierBindings.MaerskSpecific AliasConfig config) {
+    public MaerskYamlConfigAliasService(@CarrierBindings.MaerskSpecific MaerskAliasConfig config) {
         this.config = config;
     }
 

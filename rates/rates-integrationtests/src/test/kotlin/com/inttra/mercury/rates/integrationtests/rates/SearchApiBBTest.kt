@@ -68,6 +68,7 @@ class SearchApiBBTest {
               "serviceId": 0,
               "serviceName": "string",
               "tradeLane":"string",
+              "tradeLaneDescription":"string",
               "moveType": "PORT_TO_PORT",
               "moveTypeDescription":"Port To Port",
               "totalRate": {

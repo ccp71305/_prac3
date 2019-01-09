@@ -28,21 +28,26 @@ import java.util.List;
 @DynamoDBTable(tableName = "addon")
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class CanonicalAddon implements HasKey {
-
-
     private CanonicalLocation addOnLocation;
     private CanonicalLocation portLocation;
+
     private String containerType;
+
     private List<CanonicalCharge> charges;
+
     private String serviceMode;
     private String transMode;
+
     private String tradeLane;
+    private String tradeLaneDescription;
+
     @DynamoDBTypeConverted(converter = LocalDateTypeConverter.class)
     @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDate effectiveFrom;
     @DynamoDBTypeConverted(converter = LocalDateTypeConverter.class)
     @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDate effectiveUntil;
+
     private String comments;
     private List<String> rejectionReasons;
     private Audit audit;

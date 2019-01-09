@@ -63,6 +63,7 @@ class EvergreenAddonsIngestionBBTest {
                      "serviceMode":"RAMP",
                      "transMode":"RAIL",
                      "tradeLane":"EU-NA-EU",
+                     "tradeLaneDescription":"EU-NA-EU",
                      "effectiveFrom":"2018-01-01",
                      "effectiveUntil":"2018-12-31",
                      "audit":{

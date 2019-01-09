@@ -16,6 +16,7 @@ import com.inttra.mercury.rates.commons.domain.model.Money;
 import com.inttra.mercury.rates.commons.domain.model.RateOwner;
 import com.inttra.mercury.rates.commons.infrastructure.CarrierBindings;
 import com.inttra.mercury.rates.commons.infrastructure.CompanyToIdLookup;
+import com.inttra.mercury.rates.commons.infrastructure.EvergreenTradeLaneDescriptionService;
 
 import java.util.Collections;
 import java.util.List;
@@ -26,10 +27,13 @@ import java.util.stream.Collectors;
 @Singleton
 public class RateToCanonicalMapper implements Function<Rate, CanonicalRate> {
     private final CompanyToIdLookup companyToIdLookup;
+    private final EvergreenTradeLaneDescriptionService aliasService;
 
     @Inject
-    public RateToCanonicalMapper(@CarrierBindings.EvergreenSpecific CompanyToIdLookup companyToIdLookup) {
+    public RateToCanonicalMapper(@CarrierBindings.EvergreenSpecific CompanyToIdLookup companyToIdLookup,
+                                 EvergreenTradeLaneDescriptionService aliasService) {
         this.companyToIdLookup = companyToIdLookup;
+        this.aliasService = aliasService;
     }
 
     @Override
@@ -44,6 +48,7 @@ public class RateToCanonicalMapper implements Function<Rate, CanonicalRate> {
                 .transitTimeInDays(rate.getTransitTimeInDays())
                 .contractNumber(rate.getContractNumber())
                 .tradeLane(rate.getTradeLaneName())
+                .tradeLaneDescription(tradeLaneDescriptionFrom(rate.getTradeLaneName()))
                 .serviceName(rate.getServiceName())
                 .reeferDryUseIndicator(rate.isReeferDryUseIndicator())
                 .moveType(asString(rate.getServiceMode()))
@@ -147,6 +152,10 @@ public class RateToCanonicalMapper implements Function<Rate, CanonicalRate> {
             default:
                 return null;
         }
+    }
+
+    private String tradeLaneDescriptionFrom(String tradeLane) {
+        return aliasService.getTradeLaneDestription(tradeLane).orElse(tradeLane);
     }
 
     private static String asString(Enum<?> enm) {
