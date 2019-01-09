@@ -12,6 +12,7 @@ import com.inttra.mercury.cam.core.rules.LocalDynamoDBCreationRule;
 import com.inttra.mercury.cam.supply.model.Supply;
 import com.inttra.mercury.cam.supply.model.SupplyBy;
 import com.inttra.mercury.cam.supply.model.SupplyDetails;
+import com.inttra.mercury.cam.supply.model.SupplyHeaderMapper;
 import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Test;
@@ -34,7 +35,7 @@ public class SupplyDaoTest {
 
     private AllocationDao allocationDao = mock(AllocationDao.class);
 
-    private SupplyDao supplyDao = new SupplyDao(mapper, allocationDao, new SupplyHeaderKeyFactory());
+    private SupplyDao supplyDao = new SupplyDao(mapper, allocationDao, new SupplyHeaderKeyFactory(), new SupplyHeaderMapper());
 
     @Before
     public void setUp() throws Exception {

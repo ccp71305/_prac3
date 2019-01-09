@@ -18,6 +18,7 @@ import com.inttra.mercury.cam.core.rules.LocalDynamoDBCreationRule;
 import com.inttra.mercury.cam.forecast.model.AllocationPreference;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.model.ForecastDetails;
+import com.inttra.mercury.cam.forecast.model.ForecastHeaderMapper;
 import com.inttra.mercury.cam.forecast.model.MultiForecast;
 import com.inttra.mercury.cam.forecast.model.WeeklyQuantity;
 import org.junit.After;
@@ -43,7 +44,7 @@ public class ForecastDaoTest {
 
     private AllocationDao allocationDao = mock(AllocationDao.class);
 
-    private ForecastDao forecastDao = new ForecastDao(mapper, allocationDao, new ForecastHeaderKeyFactory());
+    private ForecastDao forecastDao = new ForecastDao(mapper, allocationDao, new ForecastHeaderKeyFactory(), new ForecastHeaderMapper());
 
     private List<Forecast> forecasts;
 
@@ -174,11 +175,11 @@ public class ForecastDaoTest {
         forecast.setYearAndWeek(yearAndWeek);
         forecast.setQuantity(quantity);
         forecast.setAudit(Audit.builder()
-                                  .createdBy("Admin")
-                                  .createdDateUtc(LocalDateTime.now())
-                                  .lastModifiedBy("Admin")
-                                  .lastModifiedDateUtc(LocalDateTime.now())
-                                  .build());
+                .createdBy("Admin")
+                .createdDateUtc(LocalDateTime.now())
+                .lastModifiedBy("Admin")
+                .lastModifiedDateUtc(LocalDateTime.now())
+                .build());
 
         final AllocationPreference allocationPreference = AllocationPreference.builder()
                 .carrierName("MSCU")
@@ -190,28 +191,28 @@ public class ForecastDaoTest {
                 .serviceName("A3C ANL")
                 .build();
         forecast.setDetails(ForecastDetails.builder()
-                                    .portOfLoad(Seaport.builder()
-                                            .locationId(1234324)
-                                            .unlocCode("USNGG")
-                                            .locationName("Gulfport")
-                                            .subdivisionName("Mississippi")
-                                            .countryName("UNITED STATES")
-                                            .countryId(1)
-                                            .continent("AS")
-                                            .build())
-                                    .portOfDischarge(Seaport.builder()
-                                            .locationId(12335465)
-                                            .unlocCode("CNNNG")
-                                            .locationName("Newport News")
-                                            .subdivisionName("Virginia")
-                                            .countryName("UNITED STATES")
-                                            .countryId(1)
-                                            .continent("AS")
-                                            .build())
-                                    .comments("No comments.")
-                                    .containerType("P5G0")
-                                    .allocationPreferences(ImmutableList.of(allocationPreference))
-                                    .build());
+                .portOfLoad(Seaport.builder()
+                        .locationId(1234324)
+                        .unlocCode("USNGG")
+                        .locationName("Gulfport")
+                        .subdivisionName("Mississippi")
+                        .countryName("UNITED STATES")
+                        .countryId(1)
+                        .continent("AS")
+                        .build())
+                .portOfDischarge(Seaport.builder()
+                        .locationId(12335465)
+                        .unlocCode("CNNNG")
+                        .locationName("Newport News")
+                        .subdivisionName("Virginia")
+                        .countryName("UNITED STATES")
+                        .countryId(1)
+                        .continent("AS")
+                        .build())
+                .comments("No comments.")
+                .containerType("P5G0")
+                .allocationPreferences(ImmutableList.of(allocationPreference))
+                .build());
         return forecast;
     }
 }

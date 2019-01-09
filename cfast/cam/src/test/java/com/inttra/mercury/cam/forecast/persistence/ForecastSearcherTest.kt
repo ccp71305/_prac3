@@ -7,9 +7,11 @@ import com.inttra.mercury.cam.config.DynamoDbConfig
 import com.inttra.mercury.cam.config.ddbmigrations.DynamoTableCommand
 import com.inttra.mercury.cam.core.model.RateType
 import com.inttra.mercury.cam.core.model.Seaport
+import com.inttra.mercury.cam.core.tenant.TenantContext
 import com.inttra.mercury.cam.forecast.model.AllocationPreference
 import com.inttra.mercury.cam.forecast.model.Forecast
 import com.inttra.mercury.cam.forecast.model.ForecastDetails
+import com.inttra.mercury.cam.forecast.model.ForecastHeaderMapper
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.Rule
 import org.junit.Test
@@ -35,11 +37,17 @@ class ForecastSearcherTest {
                     dynamoDBMapper,
                     DynamoDB(embeddedDynamoDBRule.dynamoDbClient),
                     DynamoDbConfig(embeddedDynamoDBRule.dynamoDbClient, tablePrefix)),
-            ForecastHeaderKeyFactory())
+            ForecastHeaderKeyFactory(),
+            ForecastHeaderMapper())
+
+    private val forecastHeaderMapper = ForecastHeaderMapper()
 
     @Test
     fun `should search for forecast using header index`() {
         //given
+        val tenantContext = TenantContext.builder()
+                .globalParticipantId(123)
+                .build()
         val forecast = Forecast.builder()
                 .globalParticipantId(123)
                 .uniqueId("45sd4sdds45")
@@ -63,10 +71,15 @@ class ForecastSearcherTest {
                         ))
                         .build())
                 .build()
-        forecastDao.save(forecast)
+        forecastDao.save(tenantContext, forecast)
 
         //when
-        val forecasts = forecastSearcher.forecastsByHeaderAndWeekRange(forecast, 201805, 201905)
+        val forecasts = forecastSearcher.forecastsByHeaderAndWeekRange(
+                tenantContext,
+                forecastHeaderMapper.toHeader(forecast),
+                201805,
+                201905
+        )
 
         //then
         assertThat(forecasts).containsExactly(

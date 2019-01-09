@@ -7,9 +7,11 @@ import com.inttra.mercury.cam.config.DynamoDbConfig
 import com.inttra.mercury.cam.config.ddbmigrations.DynamoTableCommand
 import com.inttra.mercury.cam.core.model.RateType
 import com.inttra.mercury.cam.core.model.Seaport
+import com.inttra.mercury.cam.core.tenant.TenantContext
 import com.inttra.mercury.cam.supply.model.Supply
 import com.inttra.mercury.cam.supply.model.SupplyBy
 import com.inttra.mercury.cam.supply.model.SupplyDetails
+import com.inttra.mercury.cam.supply.model.SupplyHeaderMapper
 import org.assertj.core.api.Assertions
 import org.junit.Rule
 import org.junit.Test
@@ -34,11 +36,17 @@ class SupplySearcherTest {
                     dynamoDBMapper,
                     DynamoDB(embeddedDynamoDBRule.dynamoDbClient),
                     DynamoDbConfig(embeddedDynamoDBRule.dynamoDbClient, tablePrefix)),
-            SupplyHeaderKeyFactory())
+            SupplyHeaderKeyFactory(),
+            SupplyHeaderMapper())
+
+    private val supplyHeaderMapper = SupplyHeaderMapper()
 
     @Test
     fun `should search for supply using header index`() {
         //given
+        val tenantContext = TenantContext.builder()
+                .globalParticipantId(4542)
+                .build()
         val supply = Supply.builder()
                 .globalParticipantId(4542)
                 .rateType(RateType.NAC)
@@ -53,10 +61,14 @@ class SupplySearcherTest {
                         .supplyBy(SupplyBy.PORT)
                         .build())
                 .build()
-        supplyDao.save(supply)
+        supplyDao.save(tenantContext, supply)
 
         //when
-        val supplies = supplySearcher.suppliesByHeaderAndWeekRange(supply, 201805, 201905)
+        val supplies = supplySearcher.suppliesByHeaderAndWeekRange(
+                tenantContext,
+                supplyHeaderMapper.toHeader(supply),
+                201805,
+                201905)
 
         //then
         Assertions.assertThat(supplies).containsExactly(

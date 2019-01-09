@@ -7,7 +7,9 @@ import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.allocation.persistence.AllocationDao;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.repository.AbstractDynamoDBRepository;
+import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.supply.model.Supply;
+import com.inttra.mercury.cam.supply.model.SupplyHeaderMapper;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -21,34 +23,39 @@ import java.util.stream.Collectors;
 public class SupplyDao extends AbstractDynamoDBRepository<Supply, String> {
     private final AllocationDao allocationDao;
     private final SupplyHeaderKeyFactory supplyHeaderKeyFactory;
+    private final SupplyHeaderMapper supplyHeaderMapper;
 
     @Inject
     public SupplyDao(
             DynamoDBMapper dynamoDBMapper,
             AllocationDao allocationDao,
-            SupplyHeaderKeyFactory supplyHeaderKeyFactory) {
+            SupplyHeaderKeyFactory supplyHeaderKeyFactory,
+            SupplyHeaderMapper supplyHeaderMapper) {
         super(dynamoDBMapper.newTableMapper(Supply.class));
 
         this.allocationDao = allocationDao;
         this.supplyHeaderKeyFactory = supplyHeaderKeyFactory;
+        this.supplyHeaderMapper = supplyHeaderMapper;
     }
 
-    @Override
-    public List<Supply> saveAll(List<Supply> supplies) {
+    public List<Supply> saveAll(TenantContext tenantContext, List<Supply> supplies) {
         for (Supply supply : supplies) {
-            supply.setHeaderHashKey(
-                    supplyHeaderKeyFactory.createHeaderHashKey(supply)
-            );
+            populateHeaderHashKey(tenantContext, supply);
         }
         return super.saveAll(supplies);
     }
 
-    @Override
-    public Supply save(Supply supply) {
-        supply.setHeaderHashKey(
-                supplyHeaderKeyFactory.createHeaderHashKey(supply)
-        );
+    public Supply save(TenantContext tenantContext, Supply supply) {
+        populateHeaderHashKey(tenantContext, supply);
         return super.save(supply);
+    }
+
+    private void populateHeaderHashKey(TenantContext tenantContext, Supply supply) {
+        supply.setHeaderHashKey(
+                supplyHeaderKeyFactory.createHeaderHashKey(
+                        tenantContext, supplyHeaderMapper.toHeader(supply)
+                )
+        );
     }
 
     @Override

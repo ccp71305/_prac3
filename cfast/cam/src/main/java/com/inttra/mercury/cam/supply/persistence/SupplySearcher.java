@@ -7,7 +7,9 @@ import com.amazonaws.services.dynamodbv2.model.AttributeValue;
 import com.google.common.collect.ImmutableMap;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.supply.model.Supply;
+import com.inttra.mercury.cam.supply.model.SupplyHeader;
 
 import java.util.List;
 
@@ -24,8 +26,12 @@ public final class SupplySearcher {
         this.supplyHeaderKeyFactory = supplyHeaderKeyFactory;
     }
 
-    public List<Supply> suppliesByHeaderAndWeekRange(Supply supply, Integer yearAndWeekFrom, Integer yearAndWeekTo) {
-        String headerHashKey = supplyHeaderKeyFactory.createHeaderHashKey(supply);
+    public List<Supply> suppliesByHeaderAndWeekRange(
+            TenantContext tenantContext,
+            SupplyHeader header,
+            Integer yearAndWeekFrom,
+            Integer yearAndWeekTo) {
+        String headerHashKey = supplyHeaderKeyFactory.createHeaderHashKey(tenantContext, header);
 
         DynamoDBQueryExpression<Supply> queryExpression = new DynamoDBQueryExpression<Supply>()
                 .withIndexName(Supply.HEADER_INDEX)

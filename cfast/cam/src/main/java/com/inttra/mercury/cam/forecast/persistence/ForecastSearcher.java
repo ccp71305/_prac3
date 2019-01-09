@@ -8,7 +8,9 @@ import com.google.common.collect.ImmutableMap;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.cam.core.model.TypedEntity;
+import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.forecast.model.Forecast;
+import com.inttra.mercury.cam.forecast.model.ForecastHeader;
 
 import java.util.List;
 
@@ -25,8 +27,12 @@ public final class ForecastSearcher {
         this.forecastHeaderKeyFactory = forecastHeaderKeyFactory;
     }
 
-    public List<Forecast> forecastsByHeaderAndWeekRange(Forecast forecast, Integer yearAndWeekFrom, Integer yearAndWeekTo) {
-        String headerHashKey = forecastHeaderKeyFactory.createHeaderHashKey(forecast);
+    public List<Forecast> forecastsByHeaderAndWeekRange(
+            TenantContext tenantContext,
+            ForecastHeader header,
+            Integer yearAndWeekFrom,
+            Integer yearAndWeekTo) {
+        String headerHashKey = forecastHeaderKeyFactory.createHeaderHashKey(tenantContext, header);
 
         DynamoDBQueryExpression<Forecast> queryExpression = new DynamoDBQueryExpression<Forecast>()
                 .withIndexName(Forecast.HEADER_INDEX)

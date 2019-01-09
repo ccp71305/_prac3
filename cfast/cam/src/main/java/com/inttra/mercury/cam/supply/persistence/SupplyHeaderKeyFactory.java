@@ -2,32 +2,29 @@ package com.inttra.mercury.cam.supply.persistence;
 
 import com.google.inject.Singleton;
 import com.inttra.mercury.cam.core.repository.HeaderKeyFactory;
-import com.inttra.mercury.cam.supply.model.Supply;
-import com.inttra.mercury.cam.supply.model.SupplyDetails;
+import com.inttra.mercury.cam.core.tenant.TenantContext;
+import com.inttra.mercury.cam.supply.model.SupplyHeader;
 import org.apache.commons.lang.StringUtils;
 
 import java.util.List;
-import java.util.Optional;
 
 import static java.util.Arrays.asList;
 import static java.util.stream.Collectors.joining;
 
 @Singleton
-public class SupplyHeaderKeyFactory implements HeaderKeyFactory<Supply> {
+public class SupplyHeaderKeyFactory implements HeaderKeyFactory<SupplyHeader> {
     private static final String SEPARATOR = "|";
 
-    public String createHeaderHashKey(Supply supply) {
-        SupplyDetails details = Optional.ofNullable(supply.getDetails()).orElse(new SupplyDetails());
-
+    public String createHeaderHashKey(TenantContext tenantContext, SupplyHeader header) {
         List<?> key = asList(
-                supply.getGlobalParticipantId(),
-                details.getCarrierParticipantId(),
-                details.getContractId(),
-                details.getTradeLane(),
-                details.getServiceId(),
-                details.getSupplyBy(),
-                supply.getRateType(),
-                supply.getPort() != null ? supply.getPort().getLocationId() : null
+                tenantContext.getGlobalParticipantId(),
+                header.getCarrierParticipantId(),
+                header.getContractId(),
+                header.getTradeLane(),
+                header.getServiceId(),
+                header.getSupplyBy(),
+                header.getRateType(),
+                header.getPortId()
         );
 
         return hashKey(key);
