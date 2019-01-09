@@ -691,7 +691,8 @@ class MaerskIngestionBBTest {
                     "containerTypeDescription": "40 High Cube Dry (4EG0)",
                     "containerDisplayCategory":"General Purpose",
                     "serviceId": 0,
-                    "tradeLane":"EUROPE (MEDITERRANEAN) - FAR EAST",
+                    "tradeLane":"E2E",
+                    "tradeLaneDescription":"EUROPE (MEDITERRANEAN) - FAR EAST",
                     "moveType": "PORT_TO_PORT",
                     "moveTypeDescription": "Port To Port",
                     "totalRate": {
