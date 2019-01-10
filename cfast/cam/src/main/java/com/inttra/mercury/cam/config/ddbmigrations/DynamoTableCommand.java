@@ -126,7 +126,8 @@ public class DynamoTableCommand extends ConfiguredCommand<ContainerAllocationCon
 
         log.info("Create table results: " + tableNameToCreated);
 
-        DynamoDbUtilities.addGsiIfNotExists(Forecast.class, Forecast.HEADER_INDEX, dynamoDB,
+        // Allocation and Forecast use the same table, But Allocation only is used for init idx
+        DynamoDbUtilities.addGsiIfNotExists(Allocation.class, Forecast.HEADER_INDEX, dynamoDB,
                 dynamoDBMapper, dynamoDbConfig.getDynamoDBMapperConfig());
         DynamoDbUtilities.addGsiIfNotExists(Supply.class, Supply.HEADER_INDEX, dynamoDB,
                 dynamoDBMapper, dynamoDbConfig.getDynamoDBMapperConfig());

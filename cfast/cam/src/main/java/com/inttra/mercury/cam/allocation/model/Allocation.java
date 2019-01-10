@@ -101,15 +101,20 @@ public class Allocation implements Auditable, TenantSpecific, TypedEntity, Versi
     /**
      * Attributes used for index
      */
-    @DynamoDBIndexHashKey(attributeName = "globalParticipantId", globalSecondaryIndexName = "globalParticipantId-index")
+    @DynamoDBIndexHashKey(attributeName = "globalParticipantId", globalSecondaryIndexName = Forecast.GLOBALPARTICIPANTID_INDEX)
     private int globalParticipantId;
 
     @ValidYearAndWeek
-    @DynamoDBIndexRangeKey(attributeName = "yearAndWeek", globalSecondaryIndexNames = {"globalParticipantId-index"})
+    @DynamoDBIndexRangeKey(attributeName = "yearAndWeek",
+            globalSecondaryIndexNames = {Forecast.GLOBALPARTICIPANTID_INDEX, Forecast.HEADER_INDEX})
     private int yearAndWeek;
 
     @DynamoDBRangeKey
     private String distinguishedName;
+
+    @DynamoDBIndexHashKey(globalSecondaryIndexName = Forecast.HEADER_INDEX)
+    @JsonIgnore
+    private String headerHashKey;
 
     public String getDistinguishedName() {
         if (distinguishedName != null) {
