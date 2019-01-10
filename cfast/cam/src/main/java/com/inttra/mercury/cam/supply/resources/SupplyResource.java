@@ -8,21 +8,19 @@ import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.core.tenant.TenantContextFactory;
 import com.inttra.mercury.cam.core.validation.ValidYearAndWeek;
 import com.inttra.mercury.cam.core.validation.ValidationException;
-import com.inttra.mercury.cam.excel.ExcelRowsThresholdExceeded;
-import com.inttra.mercury.cam.excel.ExcelWorkbook;
-import com.inttra.mercury.cam.excel.ImportResult;
 import com.inttra.mercury.cam.supply.model.MultiSupply;
 import com.inttra.mercury.cam.supply.model.Supply;
-import com.inttra.mercury.cam.supply.service.SupplyImportService;
+import com.inttra.mercury.cam.supply.model.SupplyHeader;
+import com.inttra.mercury.cam.supply.service.SupplyHeaderSearchService;
 import com.inttra.mercury.cam.supply.service.SupplyService;
-import com.inttra.mercury.resources.HttpStatus;
 import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.annotation.security.RolesAllowed;
 import javax.inject.Inject;
 import javax.validation.Valid;
-import javax.ws.rs.BadRequestException;
+import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.DELETE;
 import javax.ws.rs.GET;
@@ -46,17 +44,17 @@ import java.util.Optional;
 @Produces(MediaType.APPLICATION_JSON)
 @Api(value = "Supply API")
 public class SupplyResource {
-    private final SupplyService supplyService;
-    private final SupplyImportService supplyImportService;
     private final TenantContextFactory tenantContextFactory;
+    private final SupplyService supplyService;
+    private final SupplyHeaderSearchService supplyHeaderSearchService;
 
     @Inject
     public SupplyResource(SupplyService supplyService,
-                          SupplyImportService supplyImportService,
-                          TenantContextFactory tenantContextFactory) {
+                          TenantContextFactory tenantContextFactory,
+                          SupplyHeaderSearchService supplyHeaderSearchService) {
         this.supplyService = supplyService;
-        this.supplyImportService = supplyImportService;
         this.tenantContextFactory = tenantContextFactory;
+        this.supplyHeaderSearchService = supplyHeaderSearchService;
     }
 
     @GET
@@ -136,20 +134,18 @@ public class SupplyResource {
     }
 
     @POST
-    @Path("/import")
-    @RolesAllowed({"SUPPLY_EDIT"})
-    public Response importSupplies(@Context SecurityContext securityContext,
-                                   @Valid ExcelWorkbook workbook) {
+    @Path("/equivalent")
+    @RolesAllowed({"SUPPLY_VIEW"})
+    @ApiOperation("Returns equivalent supplies by given header and week range")
+    public List<Supply> bulkLoadEquivalentSupplies(@Context SecurityContext securityContext,
+                                                    @NotNull SupplyHeader supplyHeader,
+                                                    @ValidYearAndWeek @QueryParam("from") Integer from,
+                                                    @ValidYearAndWeek @QueryParam("to") Integer to) {
         TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());
-        try {
-            ImportResult importResult = supplyImportService.importSupplies(workbook, tenantContext);
-            if (importResult.getValidationErrors().isEmpty()) {
-                return Response.status(Response.Status.OK).entity(importResult).build();
-            }
-            return Response.status(HttpStatus.UNPROCESSABLE_ENTITY).entity(importResult).build();
-
-        } catch (NetworkParticipantNotFoundException | ExcelRowsThresholdExceeded e) {
-            throw new BadRequestException(e.getMessage(), e);
+        if (from > to) {
+            throw new WebApplicationException("Range bounds are invalid, from is greater then to.", Response.Status.BAD_REQUEST);
         }
+        return supplyHeaderSearchService.findSupplies(tenantContext, supplyHeader,
+                YearAndWeek.valueOf(from), YearAndWeek.valueOf(to));
     }
 }

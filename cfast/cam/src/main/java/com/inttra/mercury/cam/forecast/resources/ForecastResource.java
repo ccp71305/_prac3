@@ -16,6 +16,7 @@ import com.inttra.mercury.cam.forecast.service.ForecastHeaderSearchService;
 import com.inttra.mercury.cam.forecast.service.ForecastService;
 import com.inttra.mercury.cam.forecast.service.ForecastUpdater;
 import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.annotation.security.RolesAllowed;
@@ -130,8 +131,9 @@ public class ForecastResource {
     }
 
     @POST
-    @Path("/bulk/equivalent")
+    @Path("/equivalent")
     @RolesAllowed({"FORECAST_VIEW"})
+    @ApiOperation("Returns equivalent forecasts by given header and week range")
     public List<Forecast> bulkLoadEquivalentForecasts(@Context SecurityContext securityContext,
                                                       @NotNull ForecastHeader forecastHeader,
                                                       @ValidYearAndWeek @QueryParam("from") Integer from,
