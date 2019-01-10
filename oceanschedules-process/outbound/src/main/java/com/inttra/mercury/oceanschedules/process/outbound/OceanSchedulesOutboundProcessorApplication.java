@@ -5,25 +5,17 @@ import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import com.google.common.base.Strings;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
-import com.inttra.mercury.config.ParameterStoreLookup;
 import com.inttra.mercury.oceanschedules.process.common.listener.Listener;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.auth.AuthUtil;
 import com.inttra.mercury.oceanschedules.process.outbound.config.OceanSchedulesOutboundProcessorConfiguration;
 import com.inttra.mercury.oceanschedules.process.outbound.module.OceanSchedulesOutboundProcessModule;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
-import java.net.URL;
-import java.nio.file.Files;
-import java.nio.file.Paths;
-import java.util.Properties;
 
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
-import org.apache.log4j.LogManager;
-import org.apache.log4j.PropertyConfigurator;
 
 @Slf4j
 public class OceanSchedulesOutboundProcessorApplication {

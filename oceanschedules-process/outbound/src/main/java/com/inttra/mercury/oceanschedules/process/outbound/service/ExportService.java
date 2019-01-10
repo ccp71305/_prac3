@@ -346,8 +346,8 @@ public class ExportService implements Serializable {
     private String resolveAlias(ScheduleExportSummary scheduleExportSummary) {
         Boolean acceptAlias = scheduleExportSummary.getScheduleExportRequest().getAcceptAlias();
         if (acceptAlias != null && acceptAlias) {
-            String inttraCompanyOd = scheduleExportSummary.getLogContext().getInttraCompanyId();
-            Integer participantId = extractParticipantId(scheduleExportSummary.getLogContext().getScac(), inttraCompanyOd);
+            String inttraCompanyId = scheduleExportSummary.getLogContext().getInttraCompanyId();
+            Integer participantId = extractParticipantId(scheduleExportSummary.getLogContext().getScac(), inttraCompanyId);
             Integer ownerId = extractOwnerId(scheduleExportSummary.getLogContext().getInttraCompanyId());
             if (participantId != null && ownerId != null) {
                 Optional<Alias> aliasOptional = aliasServiceImpl.findAlias(participantId, ownerId);
@@ -357,7 +357,7 @@ public class ExportService implements Serializable {
                     return alias.getAlias();
                 }
             }
-            informationLogger.addErrorLog(String.format("%s - Alias requested but cannot be resolved", inttraCompanyOd));
+            informationLogger.addErrorLog(String.format("%s - Alias requested but cannot be resolved", inttraCompanyId));
         }
         return null;
     }
