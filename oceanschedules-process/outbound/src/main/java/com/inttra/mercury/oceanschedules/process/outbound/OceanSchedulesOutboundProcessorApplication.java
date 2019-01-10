@@ -16,17 +16,39 @@ import java.io.IOException;
 import java.io.InputStream;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
+import org.apache.log4j.PropertyConfigurator;
 
 @Slf4j
 public class OceanSchedulesOutboundProcessorApplication {
 
     private static OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration;
 
+    private static void setLogging() {
+        try {
+            PropertyConfigurator.configure(OceanSchedulesOutboundProcessorApplication.class.getClass().getClassLoader().getResource("log4j.properties"));
+        } catch (Exception e) {
+            System.out.println("log4j.properties");
+            e.printStackTrace();
+            try {
+                PropertyConfigurator.configure(OceanSchedulesOutboundProcessorApplication.class.getClass().getClassLoader().getResource("/log4j.properties"));
+            } catch (Exception e1) {
+                System.out.println("/log4j.properties");
+                e1.printStackTrace();
+                try {
+                    PropertyConfigurator.configure(OceanSchedulesOutboundProcessorApplication.class.getClass().getClassLoader().getResource("./log4j.properties"));
+                } catch (Exception e2) {
+                    System.out.println("./log4j.properties");
+                    e2.printStackTrace();
+                }
+            }
+        }
+    }
     public static void main(String[] args) {
         if (args == null || args.length != 1 || Strings.isNullOrEmpty(args[0])) {
             throw new IllegalArgumentException("Must provide environment label of configuration file");
         }
         try {
+            setLogging();
             oceanSchedulesOutboundProcessorConfiguration = loadConfig(args[0]);
             AuthUtil.setClientIdAndClientSecret(oceanSchedulesOutboundProcessorConfiguration.getServiceDefinitions(), AuthUtil.DEFAULT_AUTH_SERVICE_NAME);
             final Injector injector = Guice.createInjector(new OceanSchedulesOutboundProcessModule(oceanSchedulesOutboundProcessorConfiguration));

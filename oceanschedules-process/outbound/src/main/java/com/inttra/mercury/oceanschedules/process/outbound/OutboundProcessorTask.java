@@ -106,14 +106,7 @@ public class OutboundProcessorTask {
                 // Maximum date for source data
                 LocalDate maxDate = LocalDate.parse(extractSourceDate(projections, processDate), dateFormatter);
                 String fullDateFolder = getFolderForFullDataset(maxDate, scac);
-                informationLogger.addInfoLog(String.format("Full dataset folder: %s", fullDateFolder));
-
                 String deltaDateFolder = getFolderForDeltaDataset(maxDate, scac);
-                if (deltaDateFolder != null) {
-                    informationLogger.addInfoLog(String.format("Delta dataset folder: %s", deltaDateFolder));
-                } else {
-                    informationLogger.addWarnLog("No delta folder was found");
-                }
 
                 runId = UUID.randomUUID().toString();
                 startRunEvent = publishStartRunEvent(metaData, message, runId);
@@ -223,7 +216,11 @@ public class OutboundProcessorTask {
      */
     private String getFolderForDeltaDataset(LocalDate maxDate, String scac) {
         String folder = oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3DeltaPath() + BACK_SLASH + scac;
-        return getDateFolder(folder, maxDate, false);
+        String dateFolder = getDateFolder(folder, maxDate, false);
+        if (dateFolder == null) {
+            informationLogger.addWarnLog("No delta folder was found");
+        }
+        return dateFolder;
     }
 
     /**
