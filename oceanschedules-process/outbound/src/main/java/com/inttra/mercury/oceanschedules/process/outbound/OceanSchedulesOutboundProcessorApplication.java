@@ -48,6 +48,11 @@ public class OceanSchedulesOutboundProcessorApplication {
         return true;
     }
 
+    private static void getResource(String filename) {
+        URL url = OceanSchedulesOutboundProcessorApplication.class.getClass().getClassLoader().getResource(filename);
+        System.err.println("File = " + filename + " Url = " + url);
+    }
+
     private static void setLogging() {
         try {
             String userDir = System.getProperty("user.dir");
@@ -58,6 +63,15 @@ public class OceanSchedulesOutboundProcessorApplication {
             File currentDirectory = new File(new File(".").getAbsolutePath());
             System.err.println(currentDirectory.getCanonicalPath());
             System.err.println(currentDirectory.getAbsolutePath());
+
+            getResource("resources/log4j.properties");
+            getResource("/resources/log4j.properties");
+            getResource("./resources/log4j.properties");
+            getResource("log4j.properties");
+            getResource("/log4j.properties");
+            getResource("./log4j.properties");
+
+
         } catch (Exception e) {
             e.printStackTrace();
         }
