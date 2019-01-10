@@ -8,7 +8,7 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.contract.service.ContractTrackerService;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
-import com.inttra.mercury.cam.core.service.AuditService;
+import com.inttra.mercury.cam.core.service.AuditFactory;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.core.validation.ValidationException;
@@ -28,7 +28,6 @@ import javax.ws.rs.NotAuthorizedException;
 import javax.ws.rs.NotFoundException;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.QUANTITIES_FOR_PAST_PERIOD_ARE_NOT_ALLOWED;
 import static java.util.Collections.singletonList;
@@ -36,7 +35,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
@@ -51,11 +49,11 @@ import static org.mockito.Mockito.verifyZeroInteractions;
 public class ForecastServiceTest {
 
     private static final Integer INTTRA_COMPANY_ID = 12;
-    
+
     @Mock
     private ForecastDao forecastDao;
     @Mock
-    private AuditService auditService;
+    private AuditFactory auditFactory;
     @Mock
     private NetworkParticipantServiceClient networkParticipantServiceClient;
     @Mock
@@ -83,7 +81,7 @@ public class ForecastServiceTest {
         given(idFactory.get()).willReturn(new RandomIdFactory().get());
         given(forecastValidatorMock.isValidPeriod(any(Integer.class))).willReturn(true);
     }
-    
+
     @Test
     public void find_shouldCallDatabase_withGlobalParticipantId() throws Exception {
         // given
@@ -137,7 +135,7 @@ public class ForecastServiceTest {
         verify(forecastExternalDataReceiver).getForecastExternalData(any(), any());
         verify(forecastExternalDataValidator).validate(any(), eq(externalData));
         verify(forecastEnricher, times(2)).enrichWithExternalData(any(), eq(externalData));
-        verify(forecastDao).saveAll(any());
+        verify(forecastDao).saveAll(any(), any());
         verify(forecastOutboundEnricher).enrich(anyList());
     }
 
@@ -156,7 +154,7 @@ public class ForecastServiceTest {
 
         // then
         verifyZeroInteractions(forecastExternalDataValidator);
-        verifyZeroInteractions(auditService);
+        verifyZeroInteractions(auditFactory);
         verifyZeroInteractions(forecastEnricher);
         verifyZeroInteractions(forecastDao);
     }
@@ -177,7 +175,7 @@ public class ForecastServiceTest {
 
         // then
         verifyZeroInteractions(forecastEnricher);
-        verifyZeroInteractions(auditService);
+        verifyZeroInteractions(auditFactory);
         verifyZeroInteractions(forecastDao);
     }
 

@@ -13,9 +13,12 @@ import com.inttra.mercury.cam.excel.ExcelRowsThresholdExceeded;
 import com.inttra.mercury.cam.excel.ExcelWorkbook;
 import com.inttra.mercury.cam.excel.ImportResult;
 import com.inttra.mercury.cam.forecast.model.Forecast;
+import com.inttra.mercury.cam.forecast.model.ForecastHeader;
 import com.inttra.mercury.cam.forecast.model.MultiForecast;
+import com.inttra.mercury.cam.forecast.service.ForecastHeaderSearchService;
 import com.inttra.mercury.cam.forecast.service.ForecastImportService;
 import com.inttra.mercury.cam.forecast.service.ForecastService;
+import com.inttra.mercury.cam.forecast.service.ForecastUpdater;
 import com.inttra.mercury.resources.HttpStatus;
 import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
@@ -23,6 +26,7 @@ import lombok.extern.slf4j.Slf4j;
 import javax.annotation.security.RolesAllowed;
 import javax.inject.Inject;
 import javax.validation.Valid;
+import javax.validation.constraints.NotNull;
 import javax.ws.rs.BadRequestException;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.DELETE;
@@ -49,15 +53,19 @@ import java.util.List;
 @Api(value = "Forecast API")
 public class ForecastResource {
     private final ForecastService forecastService;
+    private final ForecastUpdater forecastUpdater;
     private final ForecastImportService forecastImportService;
     private final TenantContextFactory tenantContextFactory;
+    private final ForecastHeaderSearchService forecastHeaderSearchService;
 
     @Inject
     public ForecastResource(ForecastService forecastService,
-                            ForecastImportService forecastImportService, TenantContextFactory tenantContextFactory) {
+                            ForecastUpdater forecastUpdater, ForecastImportService forecastImportService, TenantContextFactory tenantContextFactory, ForecastHeaderSearchService forecastHeaderSearchService) {
         this.forecastService = forecastService;
+        this.forecastUpdater = forecastUpdater;
         this.forecastImportService = forecastImportService;
         this.tenantContextFactory = tenantContextFactory;
+        this.forecastHeaderSearchService = forecastHeaderSearchService;
     }
 
     @GET
@@ -101,7 +109,7 @@ public class ForecastResource {
         TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());
         try {
             forecast.setUniqueId(uniqueId);
-            return forecastService.update(tenantContext, forecast);
+            return forecastUpdater.update(tenantContext, forecast);
         } catch (NetworkParticipantNotFoundException e) {
             throw new WebApplicationException(e, Response.Status.BAD_REQUEST);
         } catch (ValidationException e) {
@@ -116,7 +124,7 @@ public class ForecastResource {
     @Timed
     @RolesAllowed({"FORECAST_EDIT"})
     public void deleteForecasts(@Context SecurityContext securityContext,
-                                    @PathParam("uniqueId") String uniqueId) {
+                                @PathParam("uniqueId") String uniqueId) {
         final User user = (User) securityContext.getUserPrincipal();
         try {
             forecastService.delete(user, uniqueId);
@@ -143,5 +151,20 @@ public class ForecastResource {
         } catch (ExcelRowsThresholdExceeded e) {
             throw new BadRequestException(e.getMessage(), e);
         }
+    }
+
+    @POST
+    @Path("/bulk/equivalent")
+    @RolesAllowed({"FORECAST_VIEW"})
+    public List<Forecast> bulkLoadEquivalentForecasts(@Context SecurityContext securityContext,
+                                                      @NotNull ForecastHeader forecastHeader,
+                                                      @ValidYearAndWeek @QueryParam("from") Integer from,
+                                                      @ValidYearAndWeek @QueryParam("to") Integer to) {
+        TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());
+        if (from > to) {
+            throw new WebApplicationException("Range bounds are invalid, from is greater then to.", Response.Status.BAD_REQUEST);
+        }
+        return forecastHeaderSearchService.findForecasts(tenantContext, forecastHeader,
+                YearAndWeek.valueOf(from), YearAndWeek.valueOf(to));
     }
 }

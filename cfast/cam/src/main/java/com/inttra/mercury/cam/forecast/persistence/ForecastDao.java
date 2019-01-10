@@ -14,6 +14,7 @@ import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.model.ForecastHeaderMapper;
 
 import javax.inject.Inject;
+import javax.inject.Singleton;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -22,6 +23,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+@Singleton
 public class ForecastDao extends AbstractDynamoDBRepository<Forecast, String> {
     private final AllocationDao allocationDao;
     private final DynamoDBMapper dynamoDBMapper;

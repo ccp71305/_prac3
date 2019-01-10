@@ -3,6 +3,7 @@ package com.inttra.mercury.cam.guice;
 import com.amazonaws.auth.DefaultAWSCredentialsProviderChain;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDBStreams;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTableMapper;
 import com.amazonaws.services.dynamodbv2.document.DynamoDB;
 import com.amazonaws.services.dynamodbv2.streamsadapter.AmazonDynamoDBStreamsAdapterClient;
 import com.amazonaws.services.kinesis.clientlibrary.lib.worker.InitialPositionInStream;
@@ -12,6 +13,7 @@ import com.github.tomakehurst.wiremock.core.Options;
 import com.google.common.collect.ImmutableMap;
 import com.google.inject.AbstractModule;
 import com.google.inject.Singleton;
+import com.google.inject.TypeLiteral;
 import com.inttra.atlantida.id.CompactIntegerIdFactory;
 import com.inttra.atlantida.id.IdFactory;
 import com.inttra.mercury.auth.model.Token;
@@ -26,6 +28,8 @@ import com.inttra.mercury.cam.core.service.external.AuthClient;
 import com.inttra.mercury.cam.core.service.external.CarrierServiceServiceClient;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.customer.model.Customer;
+import com.inttra.mercury.cam.forecast.model.Forecast;
+import com.inttra.mercury.cam.supply.model.Supply;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.rest.ServiceLocator;
 import org.mockito.Mock;
@@ -87,6 +91,12 @@ public class GuiceTestModule extends AbstractModule {
         bind(ExecutorService.class).toInstance(executorService);
         bind(InttraSecurityContext.class).toInstance(new InttraSecurityContext(() -> currentUser));
         bind(DynamoDBMapper.class).toInstance(dbMapper);
+        bind(new TypeLiteral<DynamoDBTableMapper<Forecast, String, ?>>() {
+        })
+                .toInstance(dbMapper.newTableMapper(Forecast.class));
+        bind(new TypeLiteral<DynamoDBTableMapper<Supply, String, ?>>() {
+        })
+                .toInstance(dbMapper.newTableMapper(Supply.class));
         bind(MutableClock.class).toInstance(clock);
         bind(Clock.class).toInstance(clock);
         bind(IdFactory.class).to(CompactIntegerIdFactory.class).in(Singleton.class);
