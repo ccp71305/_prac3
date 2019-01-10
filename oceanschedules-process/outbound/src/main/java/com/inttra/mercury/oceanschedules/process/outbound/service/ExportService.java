@@ -113,7 +113,7 @@ public class ExportService implements Serializable {
         Set<Subscription> subscriptions = findSubscriptions(inttraCompanyIds);
         Set<ScheduleExportSummary> exportSummaries = preferenceResolver.buildScheduleExportSummaries(scac, subscriptions, outboundProcessingDate);
         loadOsData(exportSummaries, scac, fullDateFolder, deltaDateFolder, outboundProcessingDate);
-        informationLogger.addInfoLog("Process Completed");
+        informationLogger.addInfoLog(String.format("Customer exports completed for scac %s", scac));
     }
 
     private void loadOsData(Set<ScheduleExportSummary> scheduleExportSummaries, String scac, String fullDateFolder, String deltaDateFolder, String outboundProcessingDate) {
@@ -138,7 +138,7 @@ public class ExportService implements Serializable {
 
     private void loadOsDataPerCustomer(ScheduleExportSummary scheduleExportSummary, String deltaDateFolder, String outboundProcessingDate) {
         String inttraCompanyId = scheduleExportSummary.getLogContext().getInttraCompanyId();
-        informationLogger.addInfoLog("Processing Company - " + inttraCompanyId);
+        informationLogger.addInfoLog(String.format("%s - Start Company Export", inttraCompanyId));
         List<Predicate<DeltaPortPairSchedule>> preferenceValidator = new ExportPreferenceValidatorBuilder(scheduleExportSummary).buildPreferenceValidator();
         String alias = resolveAlias(scheduleExportSummary);
         Broadcast<String> aliasBroadcast = jsc.broadcast(alias);
@@ -164,7 +164,7 @@ public class ExportService implements Serializable {
                 JavaRDD<DeltaPortPairSchedule> sparkPortPairScheduleJavaRDDFiltered = deltaJavaRDD.map(createSparkPortPairSchedule).filter(Objects::nonNull);
                 groupAndSaveDataset(sparkPortPairScheduleJavaRDDFiltered, inttraCompanyId, scheduleExportSummary, outboundProcessingDate);
             } else {
-                informationLogger.addErrorLog(inttraCompanyId + ": Delta requested but no delta file found");
+                informationLogger.addErrorLog(String.format("%s - Delta export requested but no delta file found", inttraCompanyId));
             }
         } else {
             JavaRDD<DeltaPortPairSchedule> sparkPortPairScheduleJavaRDDFiltered = fullJavaRDD.map(createSparkPortPairSchedule).filter(Objects::nonNull);
@@ -174,11 +174,11 @@ public class ExportService implements Serializable {
 
     private void groupAndSaveDataset(JavaRDD<DeltaPortPairSchedule> sparkPortPairScheduleJavaRDDFiltered, String inttraCompanyId, ScheduleExportSummary scheduleExportSummary, String outboundProcessingDate) {
         JavaRDD<DeltaPortPairSchedule> sparkPortPairScheduleJavaRDD = groupSchedulesByKey(sparkPortPairScheduleJavaRDDFiltered);
-        informationLogger.addInfoLog(inttraCompanyId + ": count of filtered port pairs - " + sparkPortPairScheduleJavaRDD.count());
+        informationLogger.addInfoLog(String.format("%s - count of filtered port pairs - %s", inttraCompanyId, sparkPortPairScheduleJavaRDD.count()));
         if (sparkPortPairScheduleJavaRDD.count() != 0) {
             saveToS3(sparkPortPairScheduleJavaRDD, scheduleExportSummary, outboundProcessingDate);
         } else {
-            informationLogger.addInfoLog(inttraCompanyId + ": No filtered port pairs to write");
+            informationLogger.addWarnLog(String.format("%s - No filtered port pairs to write", inttraCompanyId));
         }
     }
 
@@ -315,11 +315,11 @@ public class ExportService implements Serializable {
         try {
             MetaData metaData = buildMetaData(scheduleExportSummary, transformerOutputFileName);
             String content = OBJECT_MAPPER.writeValueAsString(metaData);
-            informationLogger.addInfoLog(inttraCompanyId + ": Metadata - " + content);
+            informationLogger.addInfoLog(String.format("%s - Metadata - %s", inttraCompanyId, content));
             sqsClient.sendMessage(oceanSchedulesOutboundProcessorConfiguration.getOutQueueUrl(), content);
-            informationLogger.addInfoLog(inttraCompanyId + ": Submitted message to Transformer");
+            informationLogger.addInfoLog(String.format("%s - Submitted message to Transformer", inttraCompanyId));
         } catch (Exception ex) {
-            informationLogger.addErrorLog(String.format(inttraCompanyId + ": SQS Message Failure due to %s", ex));
+            informationLogger.addErrorLog(String.format("%s - SQS Message Failure due to %s", inttraCompanyId, ex));
         }
     }
 
@@ -346,7 +346,8 @@ public class ExportService implements Serializable {
     private String resolveAlias(ScheduleExportSummary scheduleExportSummary) {
         Boolean acceptAlias = scheduleExportSummary.getScheduleExportRequest().getAcceptAlias();
         if (acceptAlias != null && acceptAlias) {
-            Integer participantId = extractParticipantId(scheduleExportSummary.getLogContext().getScac());
+            String inttraCompanyOd = scheduleExportSummary.getLogContext().getInttraCompanyId();
+            Integer participantId = extractParticipantId(scheduleExportSummary.getLogContext().getScac(), inttraCompanyOd);
             Integer ownerId = extractOwnerId(scheduleExportSummary.getLogContext().getInttraCompanyId());
             if (participantId != null && ownerId != null) {
                 Optional<Alias> aliasOptional = aliasServiceImpl.findAlias(participantId, ownerId);
@@ -356,17 +357,17 @@ public class ExportService implements Serializable {
                     return alias.getAlias();
                 }
             }
-            informationLogger.addInfoLog("Alias requested but cannot be resolved");
+            informationLogger.addErrorLog(String.format("%s - Alias requested but cannot be resolved", inttraCompanyOd));
         }
         return null;
     }
 
-    private Integer extractParticipantId(String scac) {
+    private Integer extractParticipantId(String scac, String inttraCompanyId) {
         Optional<NetworkParticipant> networkParticipantScacOptional = networkParticipantServiceImpl.getByScacCode(scac);
         if (networkParticipantScacOptional.isPresent()) {
             return networkParticipantScacOptional.get().getId();
         }
-        informationLogger.addInfoLog("No Network Participant found for given scac");
+        informationLogger.addErrorLog(String.format("%s - No Network Participant found for given scac %s", inttraCompanyId, scac));
         return null;
     }
 
@@ -375,28 +376,29 @@ public class ExportService implements Serializable {
         if (networkParticipantInttraCompanyIdOptional.isPresent()) {
             return networkParticipantInttraCompanyIdOptional.get().getId();
         }
-        informationLogger.addInfoLog("No Network Participant found for given inttra company id");
+        informationLogger.addErrorLog(String.format("%s - No Network Participant found for given inttra company id", inttraCompanyId));
         return null;
     }
 
     private void writeToS3(String bucketName, String transformerOutputFileName, List<List<List<DeltaPortPairSchedule>>> sparkPortPairScheduleGroupList, String inttraCompanyId) throws Exception {
-        informationLogger.addInfoLog(inttraCompanyId + ": Output File: " + transformerOutputFileName);
+        informationLogger.addInfoLog(String.format("%s - Output Filename: %s", inttraCompanyId, transformerOutputFileName));
         String content = OBJECT_MAPPER.writeValueAsString(sparkPortPairScheduleGroupList);
         s3WorkspaceService.putObject(bucketName, transformerOutputFileName, content);
-        informationLogger.addInfoLog(inttraCompanyId + ": File Written to Transformer");
+        informationLogger.addInfoLog(String.format("%s - File Written to S3", inttraCompanyId));
     }
 
     private void writeToS3LargeFile(String bucketName, String fileName, List<List<List<DeltaPortPairSchedule>>> sparkPortPairScheduleGroupList, String inttraCompanyId) throws Exception {
-        informationLogger.addInfoLog(inttraCompanyId + ": Output File: " + fileName);
-        OBJECT_MAPPER.writeValue(new File("/tmp/test.txt"), sparkPortPairScheduleGroupList);
-        informationLogger.addInfoLog(inttraCompanyId + ": File Written to local directory");
-        File file = new File("/tmp/test.txt");
+        informationLogger.addInfoLog(String.format("%s - Output Filename: %s", inttraCompanyId, fileName));
+        String tempFilename = String.format("/tmp/%s.txt", UUID.randomUUID().toString());
+        OBJECT_MAPPER.writeValue(new File(tempFilename), sparkPortPairScheduleGroupList);
+        informationLogger.addInfoLog(String.format("%s - File Written to local directory: %s", inttraCompanyId, tempFilename));
+        File file = new File(tempFilename);
         s3WorkspaceService.multiPartUpload(bucketName, fileName, file);
-        informationLogger.addInfoLog(inttraCompanyId + ": File Written");
+        informationLogger.addInfoLog(String.format("%s - File Written to S3", inttraCompanyId));
         if (file.delete()) {
-            informationLogger.addInfoLog(inttraCompanyId + ": File successully deleted");
+            informationLogger.addInfoLog(String.format("%s - Successfully deleted temp file", inttraCompanyId));
         } else {
-            informationLogger.addInfoLog(inttraCompanyId + ": File delete failed");
+            informationLogger.addWarnLog(String.format("%s - Failed to delete temp file", inttraCompanyId));
         }
     }
 
@@ -411,7 +413,7 @@ public class ExportService implements Serializable {
             writeToS3(transformerBucketName, transformerOutputFileName, sparkPortPairScheduleGroupList, inttraCompanyId);
             createMetaDataAndSendSQSMessage(scheduleExportSummary, transformerOutputFileName, inttraCompanyId);
         } catch (Exception ex) {
-            informationLogger.addErrorLog(String.format(inttraCompanyId + ": Exception due to %s", ex));
+            informationLogger.addErrorLog(String.format("%s - Exception due to %s", inttraCompanyId, ex));
         }
     }
 
@@ -425,7 +427,7 @@ public class ExportService implements Serializable {
             writeToS3LargeFile(transformerBucketName, transformerOutputFileName, sparkPortPairScheduleGroupList, inttraCompanyId);
             createMetaDataAndSendSQSMessage(scheduleExportSummary, transformerOutputFileName, inttraCompanyId);
         } catch (Exception ex) {
-            informationLogger.addErrorLog(String.format(inttraCompanyId + ": Exception due to %s", ex));
+            informationLogger.addErrorLog(String.format("%s - Exception due to %s", inttraCompanyId, ex));
         }
     }
 

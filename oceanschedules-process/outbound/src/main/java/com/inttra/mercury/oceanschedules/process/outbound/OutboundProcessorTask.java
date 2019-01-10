@@ -21,7 +21,6 @@ import com.inttra.mercury.oceanschedules.process.outbound.service.ExportService;
 
 import java.io.IOException;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
@@ -107,7 +106,14 @@ public class OutboundProcessorTask {
                 // Maximum date for source data
                 LocalDate maxDate = LocalDate.parse(extractSourceDate(projections, processDate), dateFormatter);
                 String fullDateFolder = getFolderForFullDataset(maxDate, scac);
+                informationLogger.addInfoLog(String.format("Full dataset folder: %s", fullDateFolder));
+
                 String deltaDateFolder = getFolderForDeltaDataset(maxDate, scac);
+                if (deltaDateFolder != null) {
+                    informationLogger.addInfoLog(String.format("Delta dataset folder: %s", deltaDateFolder));
+                } else {
+                    informationLogger.addWarnLog("No delta folder was found");
+                }
 
                 runId = UUID.randomUUID().toString();
                 startRunEvent = publishStartRunEvent(metaData, message, runId);
@@ -175,11 +181,11 @@ public class OutboundProcessorTask {
      * @return Returns a string representing the source date in yyyy-MM-dd format
      */
     private String extractSourceDate(Map<String, String> projections, String processDate) {
-        String message = "Date for delta and full source folders provided in projections: %s";
+        String message = "Source date was provided in projections: %s";
         String sourceDate = projections.get(SOURCE_DATE);
         if (Strings.isNullOrEmpty(sourceDate)) {
             sourceDate = processDate;
-            message = "Date for delta and full source folders was not provided in projections. Defaulting to system date: %s";
+            message = "Source date was not provided in projections. Defaulting to system date: %s";
         }
         informationLogger.addInfoLog(String.format(message, sourceDate));
         return sourceDate;

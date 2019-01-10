@@ -102,13 +102,13 @@ public class PreferenceResolver implements Serializable {
         scheduleExportRequest.setScheduleProcessingStartTime(LocalDateTime.parse(processDate, DataFormatter.getExportPreferenceDateTimeFormatter()));
         scheduleExportRequest.setExcludeCarrierScacs(excludedCarriers);
         scheduleExportRequest.setAcceptFutureDepartureDate(DataFormatter.extractBooleanValue(preferencesMap, OSOB_FUTURE_DEPARTURE_DATE.getName()));
-        scheduleExportRequest.setFutureDepartureDateWeeksOut(DataFormatter.extractWeeksOut(preferencesMap, OSOB_FUTURE_DEPARTURE_DATE_WEEKS_OUT.getName(), informationLogger));
+        scheduleExportRequest.setFutureDepartureDateWeeksOut(DataFormatter.extractWeeksOut(preferencesMap, OSOB_FUTURE_DEPARTURE_DATE_WEEKS_OUT.getName(), informationLogger, subscription.getInttraCompanyId()));
         scheduleExportRequest.setAcceptFutureArrivalDate(DataFormatter.extractBooleanValue(preferencesMap, OSOB_FUTURE_ARRIVAL_DATE.getName()));
         scheduleExportRequest.setAcceptSingleVoyageNumber(DataFormatter.extractBooleanValue(preferencesMap, OSOB_ACCEPT_SINGLE_VOYAGE_NUMBER_ONLY.getName()));
         scheduleExportRequest.setAcceptOnlyShortenedScheduleIds(DataFormatter.extractBooleanValue(preferencesMap, OSOB_ACCEPT_SHORTENED_SCHEDULE_ID.getName()));
         scheduleExportRequest.setIncludePortCombinations(extractAllowedPortCombinations(subscription.getConditions()));
         scheduleExportRequest.setReceiveDeltaSchedules(DataFormatter.extractBooleanValue(preferencesMap, OSOB_RECEIVE_DELTA_SCHEDULES.getName()));
-        scheduleExportRequest.setTransactionsPerFile(DataFormatter.extractTransactionsPerFile(preferencesMap, OSOB_TRANSACTIONS_PER_FILE.getName(), informationLogger));
+        scheduleExportRequest.setTransactionsPerFile(DataFormatter.extractTransactionsPerFile(preferencesMap, OSOB_TRANSACTIONS_PER_FILE.getName(), informationLogger, subscription.getInttraCompanyId()));
         scheduleExportRequest.setAcceptAlias(DataFormatter.extractBooleanValue(preferencesMap, OSOB_ACCEPT_ALIAS.getName()));
         scheduleExportRequest.setAcceptEstimatedDate(DataFormatter.extractBooleanValue(preferencesMap, OSOB_ACCEPT_ESTIMATED_DATE.getName()));
         scheduleExportRequest.setCustomAdapter(DataFormatter.extractCustomAdapter(preferencesMap, OSOB_CUSTOM_ADAPTER.getName()));
@@ -150,19 +150,19 @@ public class PreferenceResolver implements Serializable {
                         if (dayOfWeekPreference.equalsIgnoreCase(parsedDayOfWeek.toString())) {
                             return true;
                         } else {
-                            informationLogger.addInfoLog(String.format("Delta Outbound does not need to be processed for Company %s today", inttraCompanyId));
+                            informationLogger.addInfoLog(String.format("%s - Delta Day OF Week %s does not match today", inttraCompanyId, dayOfWeekPreference));
                         }
                     } else {
-                        informationLogger.addErrorLog(String.format("Missing preference %s for Company %s", OSOB_EXPORT_DAY_OF_THE_WEEK.getName(), inttraCompanyId));
+                        informationLogger.addErrorLog(String.format("%s - Missing preference %s ", inttraCompanyId, OSOB_EXPORT_DAY_OF_THE_WEEK.getName()));
                     }
                 } else {
-                    informationLogger.addErrorLog(String.format("Invalid preferences for Company %s. Cannot have delta exports on a weekly basis", inttraCompanyId));
+                    informationLogger.addErrorLog(String.format("%s - %s cannot be set to true when %s is set to %s", inttraCompanyId, OSOB_RECEIVE_DELTA_SCHEDULES.getName(), OSOB_EXPORT_TIME_TABLE.getName(), weekly.toString()));
                 }
             } else {
-                informationLogger.addErrorLog(String.format("Unknown preference value '%s' for preference %s, for Company %s", exportTimeTableValue, exportTimeTablePreference, inttraCompanyId));
+                informationLogger.addErrorLog(String.format("%s - Unknown preference value '%s' for preference %s", inttraCompanyId, exportTimeTableValue, exportTimeTablePreference));
             }
         } else {
-            informationLogger.addErrorLog(String.format("Missing preference %s for Company %s", exportTimeTablePreference, inttraCompanyId));
+            informationLogger.addErrorLog(String.format("%s - Missing preference %s", inttraCompanyId, exportTimeTablePreference));
         }
         return false;
     }
@@ -170,17 +170,17 @@ public class PreferenceResolver implements Serializable {
     private String resolveIntegrationProfileFormatId(Subscription subscription) {
         List<Action> actions = subscription.getActions();
         if (actions != null && actions.size() > 0) {
-            if (actions.size() > 1) {
-                informationLogger.addWarnLog(String.format("More than 1 Integration Profile Formats Found for Company %s. Select first Integration Profile Format", subscription.getInttraCompanyId()));
-            }
             String refId = actions.get(0).getRefId();
+            if (actions.size() > 1) {
+                informationLogger.addWarnLog(String.format("%s - Found more than 1 Integration Profile Formats. Using first value %s", subscription.getInttraCompanyId(), refId));
+            }
             if (!Strings.isNullOrEmpty(refId)) {
                 return refId;
             } else {
-                informationLogger.addErrorLog(String.format("Integration Profile Format was missing for Company %s. Select first Integration Profile Format", subscription.getInttraCompanyId()));
+                informationLogger.addErrorLog(String.format("%s - Integration Profile Format is missing.", subscription.getInttraCompanyId()));
             }
         } else {
-            informationLogger.addErrorLog(String.format("OS Preferences for Company %s is missing Actions element", subscription.getInttraCompanyId()));
+            informationLogger.addErrorLog(String.format("%s - OS Preferences is missing a list of Actions", subscription.getInttraCompanyId()));
         }
         return null;
     }
