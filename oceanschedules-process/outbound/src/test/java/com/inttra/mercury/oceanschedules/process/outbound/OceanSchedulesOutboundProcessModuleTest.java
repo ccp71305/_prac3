@@ -9,7 +9,6 @@ import com.inttra.mercury.oceanschedules.process.common.listener.SQSListener;
 import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
 import com.inttra.mercury.oceanschedules.process.outbound.config.OceanSchedulesOutboundProcessorConfiguration;
 import com.inttra.mercury.oceanschedules.process.outbound.module.OceanSchedulesOutboundProcessModule;
-import io.dropwizard.setup.Environment;
 import junit.framework.Assert;
 import mockit.Deencapsulation;
 import mockit.Expectations;
@@ -33,12 +32,10 @@ public class OceanSchedulesOutboundProcessModuleTest {
      * Test of OceanSchedulesOutboundProcessModule method, of class OceanSchedulesOutboundProcessModule.
      *
      * @param oceanSchedulesOutboundProcessorConfiguration mocked object
-     * @param environment mocked object
      */
     @Test
     public void testOceanSchedulesOutboundProcessModuleSuccessConfig(
-            @Mocked OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration,
-            @Mocked Environment environment) {
+            @Mocked OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration){
         System.out.println("testOceanSchedulesOutboundProcessModuleSuccessConfig");
         OceanSchedulesOutboundProcessModule instance = new OceanSchedulesOutboundProcessModule(oceanSchedulesOutboundProcessorConfiguration);
         OceanSchedulesOutboundProcessorConfiguration setConfiguration = Deencapsulation.getField(instance, "oceanSchedulesOutboundProcessorConfiguration");
