@@ -21,7 +21,6 @@ import com.inttra.mercury.oceanschedules.process.outbound.service.ExportService;
 
 import java.io.IOException;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
@@ -175,11 +174,11 @@ public class OutboundProcessorTask {
      * @return Returns a string representing the source date in yyyy-MM-dd format
      */
     private String extractSourceDate(Map<String, String> projections, String processDate) {
-        String message = "Date for delta and full source folders provided in projections: %s";
+        String message = "Source date was provided in projections: %s";
         String sourceDate = projections.get(SOURCE_DATE);
         if (Strings.isNullOrEmpty(sourceDate)) {
             sourceDate = processDate;
-            message = "Date for delta and full source folders was not provided in projections. Defaulting to system date: %s";
+            message = "Source date was not provided in projections. Defaulting to system date: %s";
         }
         informationLogger.addInfoLog(String.format(message, sourceDate));
         return sourceDate;
@@ -217,7 +216,11 @@ public class OutboundProcessorTask {
      */
     private String getFolderForDeltaDataset(LocalDate maxDate, String scac) {
         String folder = oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3DeltaPath() + BACK_SLASH + scac;
-        return getDateFolder(folder, maxDate, false);
+        String dateFolder = getDateFolder(folder, maxDate, false);
+        if (dateFolder == null) {
+            informationLogger.addWarnLog("No delta folder was found");
+        }
+        return dateFolder;
     }
 
     /**
