@@ -1,9 +1,8 @@
 package com.inttra.mercury.cam.forecast.service;
 
-import com.inttra.atlantida.id.IdFactory;
-import com.inttra.atlantida.id.RandomIdFactory;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.cam.contract.service.ContractTrackerService;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
@@ -11,8 +10,6 @@ import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.model.ForecastDetails;
 import com.inttra.mercury.cam.forecast.persistence.ForecastDao;
-import com.inttra.mercury.cam.forecast.validator.ForecastValidator;
-import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
@@ -24,7 +21,6 @@ import javax.ws.rs.NotFoundException;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
@@ -45,20 +41,12 @@ public class ForecastServiceTest {
     @Mock
     private ForecastOutboundEnricher forecastOutboundEnricher;
     @Mock
-    private ForecastValidator forecastValidatorMock;
-    @Mock
-    private IdFactory idFactory;
+    private ContractTrackerService contractTrackerService;
 
     @InjectMocks
     private ForecastService forecastService;
 
     private TenantContext user = TenantContext.builder().companyId(INTTRA_COMPANY_ID).build();
-
-    @Before
-    public void setUp() {
-        given(idFactory.get()).willReturn(new RandomIdFactory().get());
-        given(forecastValidatorMock.isValidPeriod(any(Integer.class))).willReturn(true);
-    }
 
     @Test
     public void find_shouldCallDatabase_withGlobalParticipantId() throws Exception {
