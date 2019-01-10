@@ -49,11 +49,23 @@ public class OceanSchedulesOutboundProcessorApplication {
     }
 
     private static void getResource(String filename) {
-        URL url = OceanSchedulesOutboundProcessorApplication.class.getClass().getClassLoader().getResource(filename);
-        System.err.println("File = " + filename + " Url = " + url);
+        try {
+            URL url = OceanSchedulesOutboundProcessorApplication.class.getClass().getClassLoader().getResource(filename);
+            System.err.println("File = " + filename + " Url = " + url);
+        } catch (Exception e) {
+            System.err.println("Error with file = " + filename);
+            e.printStackTrace();
+        }
     }
 
     private static void setLogging() {
+        getResource("resources/log4j.properties");
+        getResource("/resources/log4j.properties");
+        getResource("./resources/log4j.properties");
+        getResource("log4j.properties");
+        getResource("/log4j.properties");
+        getResource("./log4j.properties");
+
         try {
             String userDir = System.getProperty("user.dir");
             System.err.println("user dir = " + userDir);
@@ -63,14 +75,6 @@ public class OceanSchedulesOutboundProcessorApplication {
             File currentDirectory = new File(new File(".").getAbsolutePath());
             System.err.println(currentDirectory.getCanonicalPath());
             System.err.println(currentDirectory.getAbsolutePath());
-
-            getResource("resources/log4j.properties");
-            getResource("/resources/log4j.properties");
-            getResource("./resources/log4j.properties");
-            getResource("log4j.properties");
-            getResource("/log4j.properties");
-            getResource("./log4j.properties");
-
 
         } catch (Exception e) {
             e.printStackTrace();
