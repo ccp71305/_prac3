@@ -11,11 +11,17 @@ import com.inttra.mercury.oceanschedules.process.common.networkservices.auth.Aut
 import com.inttra.mercury.oceanschedules.process.outbound.config.OceanSchedulesOutboundProcessorConfiguration;
 import com.inttra.mercury.oceanschedules.process.outbound.module.OceanSchedulesOutboundProcessModule;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.Properties;
+
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
+import org.apache.log4j.LogManager;
 import org.apache.log4j.PropertyConfigurator;
 
 @Slf4j
@@ -23,24 +29,31 @@ public class OceanSchedulesOutboundProcessorApplication {
 
     private static OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration;
 
-    private static void setLogging() {
+    private static boolean loadLogProp(String filename) {
         try {
-            PropertyConfigurator.configure(OceanSchedulesOutboundProcessorApplication.class.getClass().getClassLoader().getResource("log4j.properties"));
-        } catch (Exception e) {
-            System.out.println("log4j.properties");
-            e.printStackTrace();
-            try {
-                PropertyConfigurator.configure(OceanSchedulesOutboundProcessorApplication.class.getClass().getClassLoader().getResource("/log4j.properties"));
-            } catch (Exception e1) {
-                System.out.println("/log4j.properties");
-                e1.printStackTrace();
-                try {
-                    PropertyConfigurator.configure(OceanSchedulesOutboundProcessorApplication.class.getClass().getClassLoader().getResource("./log4j.properties"));
-                } catch (Exception e2) {
-                    System.out.println("./log4j.properties");
-                    e2.printStackTrace();
-                }
+            if (!Files.exists(Paths.get(filename))) {
+                System.err.println(filename + "Doesn't exist");
+                return false;
             }
+            Properties properties = new Properties();
+            properties.load(new FileInputStream(filename));
+            LogManager.resetConfiguration();
+            PropertyConfigurator.configure(properties);
+        } catch (Exception e) {
+            System.err.println(filename);
+            e.printStackTrace();
+            return false;
+        }
+        return true;
+    }
+
+    private static void setLogging() {
+        if ( loadLogProp("log4j.properties") ||
+                loadLogProp("/log4j.properties") ||
+                loadLogProp("./log4j.properties")) {
+            System.err.println("Loaded prop file");
+        } else {
+            System.err.println("Failed to load prop file");
         }
     }
     public static void main(String[] args) {
