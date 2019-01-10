@@ -1,5 +1,6 @@
 package com.inttra.mercury.cam.excel.forecast.mapper;
 
+import com.inttra.atlantida.helper.Result;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.service.ContractByIdFinder;
 import com.inttra.mercury.cam.core.model.CarrierService;
@@ -9,7 +10,6 @@ import com.inttra.mercury.cam.core.service.external.CarrierServiceServiceClient;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.excel.Cell;
 import com.inttra.mercury.cam.excel.ExcelRow;
-import com.inttra.mercury.cam.excel.Result;
 import com.inttra.mercury.cam.excel.forecast.ExcelColumn;
 import com.inttra.mercury.cam.forecast.model.AllocationPreference;
 import com.inttra.mercury.cam.forecast.validator.ContractValidator;
@@ -27,8 +27,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import static com.inttra.atlantida.helper.ErrorString.wrap;
 import static com.inttra.mercury.cam.core.model.RateType.NAC;
-import static com.inttra.mercury.cam.core.service.message.ErrorString.wrap;
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.CONTRACT_EXPIRED;
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.CONTRACT_NUMBER_IS_INVALID;
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.CONTRACT_WITHOUT_CARRIER;

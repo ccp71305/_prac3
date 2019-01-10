@@ -1,7 +1,7 @@
 package com.inttra.mercury.cam.excel.contract;
 
+import com.inttra.atlantida.helper.ErrorString;
 import com.inttra.mercury.cam.core.model.RateType;
-import com.inttra.mercury.cam.core.service.message.ErrorString;
 import com.inttra.mercury.cam.excel.ExcelDataParseUtil;
 import com.inttra.mercury.cam.excel.ExcelErrorMessages;
 import com.inttra.mercury.cam.excel.ExcelRow;
@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
 
-import static com.inttra.mercury.cam.core.service.message.ErrorString.wrap;
+import static com.inttra.atlantida.helper.ErrorString.wrap;
 
 public class CommitmentRecordParser {
     private static final String ACCOUNT_ALIASES_DELIMITER = "\\s*~\\s*";

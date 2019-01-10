@@ -1,8 +1,9 @@
 package com.inttra.mercury.cam.supply.resources;
 
 import com.codahale.metrics.annotation.Timed;
-import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
+import com.inttra.mercury.cam.core.tenant.TenantContext;
+import com.inttra.mercury.cam.core.tenant.TenantContextFactory;
 import com.inttra.mercury.cam.forecast.model.AllocationPreference;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.service.ForecastService;
@@ -37,11 +38,15 @@ import java.util.Optional;
 @Produces(MediaType.APPLICATION_JSON)
 @Api(value = "Supply Best Match API")
 public class SupplyBestMatchResource {
+    private final TenantContextFactory tenantContextFactory;
     private final SupplyBestMatchService supplyBestMatchService;
     private final ForecastService forecastService;
 
     @Inject
-    public SupplyBestMatchResource(SupplyBestMatchService supplyBestMatchService, ForecastService forecastService) {
+    public SupplyBestMatchResource(TenantContextFactory tenantContextFactory,
+                                   SupplyBestMatchService supplyBestMatchService,
+                                   ForecastService forecastService) {
+        this.tenantContextFactory = tenantContextFactory;
         this.supplyBestMatchService = supplyBestMatchService;
         this.forecastService = forecastService;
     }
@@ -52,13 +57,14 @@ public class SupplyBestMatchResource {
     @RolesAllowed({"SUPPLY_VIEW"})
     public MatchedSupply search(@Context SecurityContext securityContext,
                                 @QueryParam("forecastUniqueId") String forecastUniqueId) {
-        final User user = (User) securityContext.getUserPrincipal();
+        TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());
         try {
-            final Optional<Forecast> optionalForecast = forecastService.findOne(user.getCompanyId(), forecastUniqueId);
+            final Optional<Forecast> optionalForecast = forecastService.findOne(tenantContext, forecastUniqueId);
 
             return optionalForecast
                     .map(forecast -> {
-                        Map<AllocationPreference, List<Supply>> matchingSupplies = supplyBestMatchService.findMatchingSupplies(user.getCompanyId(), forecast);
+                        Map<AllocationPreference, List<Supply>> matchingSupplies = supplyBestMatchService
+                                .findMatchingSupplies(tenantContext, forecast);
                         List<List<Supply>> supplies = new ArrayList<>(matchingSupplies.values());
                         return MatchedSupply.builder().allocationPreferenceMatches(supplies).build();
                     })

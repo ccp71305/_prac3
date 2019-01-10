@@ -2,6 +2,7 @@ package com.inttra.mercury.cam.core.service.message;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.atlantida.helper.ErrorString;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
 import lombok.extern.slf4j.Slf4j;
 

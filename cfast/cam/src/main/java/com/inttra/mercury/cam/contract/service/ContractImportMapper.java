@@ -2,6 +2,7 @@ package com.inttra.mercury.cam.contract.service;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.atlantida.helper.ErrorString;
 import com.inttra.mercury.cam.contract.model.Account;
 import com.inttra.mercury.cam.contract.model.Commitment;
 import com.inttra.mercury.cam.contract.model.Contract;
@@ -10,7 +11,6 @@ import com.inttra.mercury.cam.core.model.MqcType;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.service.external.CachingCompanyToParticipantResolver;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
-import com.inttra.mercury.cam.core.service.message.ErrorString;
 import com.inttra.mercury.cam.core.validation.ErrorMessages;
 import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.customer.service.CustomerService;
@@ -29,7 +29,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import static com.inttra.mercury.cam.core.service.message.ErrorString.wrap;
+import static com.inttra.atlantida.helper.ErrorString.wrap;
 
 @Singleton
 @Slf4j

@@ -101,18 +101,6 @@ public class ForecastService implements ForecastFinder {
         return forecasts;
     }
 
-    /**
-     * Use @{TenantContext}
-     */
-    @Deprecated
-    public Optional<Forecast> findOne(final int inttraCompanyId, final String forecastId) {
-        final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(inttraCompanyId);
-        Optional<Forecast> forecast = forecastDao.findOne(forecastId)
-                .filter(s -> s.getGlobalParticipantId() == globalParticipantId);
-        forecast.ifPresent(forecastOutboundEnricher::enrich);
-        return forecast;
-    }
-
     public List<Forecast> save(TenantContext tenantContext,
                                List<Forecast> forecasts) throws NetworkParticipantNotFoundException, ValidationException {
         Preconditions.checkArgument(!forecasts.isEmpty(), "forecasts");

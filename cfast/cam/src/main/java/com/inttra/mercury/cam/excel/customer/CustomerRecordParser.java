@@ -1,7 +1,7 @@
 package com.inttra.mercury.cam.excel.customer;
 
 import com.google.inject.Singleton;
-import com.inttra.mercury.cam.core.service.message.ErrorString;
+import com.inttra.atlantida.helper.ErrorString;
 import com.inttra.mercury.cam.customer.model.Address;
 import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.excel.ExcelErrorMessages;
@@ -12,7 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import static com.inttra.mercury.cam.core.service.message.ErrorString.wrap;
+import static com.inttra.atlantida.helper.ErrorString.wrap;
 import static org.apache.commons.lang3.StringUtils.trimToNull;
 
 @Singleton

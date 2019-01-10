@@ -9,17 +9,12 @@ import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.core.tenant.TenantContextFactory;
 import com.inttra.mercury.cam.core.validation.ValidYearAndWeek;
 import com.inttra.mercury.cam.core.validation.ValidationException;
-import com.inttra.mercury.cam.excel.ExcelRowsThresholdExceeded;
-import com.inttra.mercury.cam.excel.ExcelWorkbook;
-import com.inttra.mercury.cam.excel.ImportResult;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.model.ForecastHeader;
 import com.inttra.mercury.cam.forecast.model.MultiForecast;
 import com.inttra.mercury.cam.forecast.service.ForecastHeaderSearchService;
-import com.inttra.mercury.cam.forecast.service.ForecastImportService;
 import com.inttra.mercury.cam.forecast.service.ForecastService;
 import com.inttra.mercury.cam.forecast.service.ForecastUpdater;
-import com.inttra.mercury.resources.HttpStatus;
 import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
 
@@ -27,7 +22,6 @@ import javax.annotation.security.RolesAllowed;
 import javax.inject.Inject;
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
-import javax.ws.rs.BadRequestException;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.DELETE;
 import javax.ws.rs.GET;
@@ -54,16 +48,16 @@ import java.util.List;
 public class ForecastResource {
     private final ForecastService forecastService;
     private final ForecastUpdater forecastUpdater;
-    private final ForecastImportService forecastImportService;
     private final TenantContextFactory tenantContextFactory;
     private final ForecastHeaderSearchService forecastHeaderSearchService;
 
     @Inject
     public ForecastResource(ForecastService forecastService,
-                            ForecastUpdater forecastUpdater, ForecastImportService forecastImportService, TenantContextFactory tenantContextFactory, ForecastHeaderSearchService forecastHeaderSearchService) {
+                            ForecastUpdater forecastUpdater,
+                            TenantContextFactory tenantContextFactory,
+                            ForecastHeaderSearchService forecastHeaderSearchService) {
         this.forecastService = forecastService;
         this.forecastUpdater = forecastUpdater;
-        this.forecastImportService = forecastImportService;
         this.tenantContextFactory = tenantContextFactory;
         this.forecastHeaderSearchService = forecastHeaderSearchService;
     }
@@ -132,24 +126,6 @@ public class ForecastResource {
             throw new WebApplicationException(e, Response.Status.UNAUTHORIZED);
         } catch (NotFoundException e) {
             throw new WebApplicationException(e, Response.Status.NOT_FOUND);
-        }
-    }
-
-    @POST
-    @Path("/import")
-    @RolesAllowed({"FORECAST_EDIT"})
-    public Response importForecasts(@Context SecurityContext securityContext,
-                                    @Valid ExcelWorkbook workbook) {
-        TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());
-        try {
-            ImportResult importResult = forecastImportService.importForecasts(workbook, tenantContext);
-            if (importResult.getValidationErrors().isEmpty()) {
-                return Response.status(Response.Status.OK).entity(importResult).build();
-            }
-            return Response.status(HttpStatus.UNPROCESSABLE_ENTITY).entity(importResult).build();
-
-        } catch (ExcelRowsThresholdExceeded e) {
-            throw new BadRequestException(e.getMessage(), e);
         }
     }
 

@@ -32,7 +32,6 @@ import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceCli
 import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.customer.service.CustomerByKeysLoader;
-import com.inttra.mercury.cam.customer.service.CustomerService;
 import com.inttra.mercury.cam.forecast.validator.ConnectionType;
 import com.inttra.mercury.cam.supply.model.Supply;
 import lombok.extern.slf4j.Slf4j;
@@ -213,9 +212,9 @@ public class ContractService implements OnSupplyMatchConfirmed, OnSupplyMatchRel
     }
 
     static String createContractId(final String contractNumber,
-                                    final LocalDate effectiveFrom,
-                                    final LocalDate effectiveUntil,
-                                    final int globalParticipantId) {
+                                   final LocalDate effectiveFrom,
+                                   final LocalDate effectiveUntil,
+                                   final int globalParticipantId) {
         final Contract contract = Contract.builder()
                 .contractNumber(contractNumber)
                 .effectiveFrom(effectiveFrom)

@@ -1,6 +1,6 @@
 package com.inttra.mercury.cam.excel.contract;
 
-import com.inttra.mercury.cam.core.service.message.ErrorString;
+import com.inttra.atlantida.helper.ErrorString;
 import com.inttra.mercury.cam.excel.Cell;
 import com.inttra.mercury.cam.excel.ExcelDataParseUtil;
 import com.inttra.mercury.cam.excel.ExcelErrorMessages;
@@ -13,7 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import static com.inttra.mercury.cam.core.service.message.ErrorString.wrap;
+import static com.inttra.atlantida.helper.ErrorString.wrap;
 
 public class ContractRecordParser {
     private CommitmentRecordParser commitmentRecordParser = new CommitmentRecordParser();
@@ -29,7 +29,7 @@ public class ContractRecordParser {
         getContractNumber(contractNumber, errors).ifPresent(contractExcelRecord::setContractId);
 
         Cell effectiveFromCell = excelRow.getCell(ContractExcelRecord.Column.EFFECTIVE_FROM);
-        ExcelDataParseUtil.getLocalDate(effectiveFromCell, ExcelErrorMessages.EFFECTIVE_FROM_INVALID , errors).ifPresent(contractExcelRecord::setEffectiveFrom);
+        ExcelDataParseUtil.getLocalDate(effectiveFromCell, ExcelErrorMessages.EFFECTIVE_FROM_INVALID, errors).ifPresent(contractExcelRecord::setEffectiveFrom);
 
         Cell effectiveUntilCell = excelRow.getCell(ContractExcelRecord.Column.EFFECTIVE_UNTIL);
         ExcelDataParseUtil.getLocalDate(effectiveUntilCell, ExcelErrorMessages.EFFECTIVE_UNTIL_INVALID, errors).ifPresent(contractExcelRecord::setEffectiveUntil);

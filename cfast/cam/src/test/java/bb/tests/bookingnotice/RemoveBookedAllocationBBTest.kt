@@ -57,8 +57,8 @@ class RemoveBookedAllocationBBTest {
                 "accounts" : [ ]
             } ],
             "bookings" : [ {
-                "matchId" : "4",
-                "bookingRequestId" : "3",
+                "matchId" : "5",
+                "bookingRequestId" : "4",
                 "allocationId" : "${allocation?.allocationId}",
                 "bookedTeu" : 5,
                 "ffreferenceNumber" : "FFREF1"

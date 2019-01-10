@@ -1,6 +1,7 @@
 package com.inttra.mercury.cam.supply.service;
 
 import com.inttra.mercury.cam.core.model.YearAndWeek;
+import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.forecast.model.AllocationPreference;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.supply.model.Supply;
@@ -33,10 +34,10 @@ public class SupplyBestMatchService {
         this.sortingComparator = sortingComparator;
     }
 
-    public Map<AllocationPreference, List<Supply>> findMatchingSupplies(int inttraCompanyId, Forecast forecast) {
+    public Map<AllocationPreference, List<Supply>> findMatchingSupplies(TenantContext tenantContext, Forecast forecast) {
         final YearAndWeek yearAndWeek = YearAndWeek.valueOf(forecast.getYearAndWeek());
 
-        final List<Supply> supplies = supplyService.find(inttraCompanyId, yearAndWeek);
+        final List<Supply> supplies = supplyService.findRange(tenantContext, yearAndWeek, yearAndWeek);
         final List<Supply> filteredByPortOfLoad = filterByPortOfLoad(forecast, supplies);
 
         final List<AllocationPreference> allocationPreferences = forecast.getDetails().getAllocationPreferences();

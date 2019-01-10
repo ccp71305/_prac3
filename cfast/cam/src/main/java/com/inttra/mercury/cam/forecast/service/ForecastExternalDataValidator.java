@@ -34,7 +34,6 @@ public class ForecastExternalDataValidator {
     static final String POL_IS_NOT_WATERPORT = "locationId provided as port of load is not a water port";
     static final String CONTRACT_NOT_FOUND = "Contract with given id=%s does not exists";
     static final String NOT_CARRIER_CONTRACT = "Contract with id=%s does not belong to the carrier with id=%d";
-    static final String CONTRACT_NOT_ACTIVE = "Contract with id=%s is not active";
     static final String SERVICE_DOESNT_BELONG_TO_CARRIER = "Service id=%d does not belong to carrier id=%d";
     static final String INVALID_CARRIER = "You do not do business with carrier with id=%d";
     static final String CARRIER_CANT_BE_NULL_FOR_NAC = "Carrier must be specified for NAC rate types";

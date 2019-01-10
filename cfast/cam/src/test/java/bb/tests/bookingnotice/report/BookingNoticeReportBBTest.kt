@@ -121,8 +121,6 @@ class BookingNoticeReportBBTest {
     @Test
     fun `should return error on empty date`() {
         //when
-        val callable: () -> Unit = { BookingNoticeReportFunctions.excel("") }
-
         //then
         assertThatThrownBy({ BookingNoticeReportFunctions.excel("") })
                 .isInstanceOf(BadRequest400Exception::class.java)

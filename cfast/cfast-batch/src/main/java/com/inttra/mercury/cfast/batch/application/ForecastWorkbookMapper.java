@@ -2,13 +2,12 @@ package com.inttra.mercury.cfast.batch.application;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.atlantida.appianway.MetaData;
+import com.inttra.atlantida.helper.Result;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.excel.ExcelRow;
 import com.inttra.mercury.cam.excel.ExcelWorkbook;
 import com.inttra.mercury.cam.excel.ExcelWorksheet;
 import com.inttra.mercury.cam.excel.ProcessedRecord;
-import com.inttra.mercury.cam.excel.Result;
 import com.inttra.mercury.cam.excel.forecast.mapper.MultiForecastMapper;
 import com.inttra.mercury.cam.forecast.model.MultiForecast;
 

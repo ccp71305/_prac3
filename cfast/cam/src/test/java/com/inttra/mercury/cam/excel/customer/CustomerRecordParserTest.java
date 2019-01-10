@@ -12,7 +12,7 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
-import static com.inttra.mercury.cam.core.service.message.ErrorString.wrap;
+import static com.inttra.atlantida.helper.ErrorString.wrap;
 import static com.inttra.mercury.cam.excel.ExcelErrorMessages.ADDRESS_CITY_BLANK;
 import static com.inttra.mercury.cam.excel.ExcelErrorMessages.ADDRESS_COUNTRY_BLANK;
 import static com.inttra.mercury.cam.excel.ExcelErrorMessages.ADDRESS_STATE_BLANK;

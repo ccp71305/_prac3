@@ -2,7 +2,6 @@ package com.inttra.mercury.cam.contract.service;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.core.service.message.ErrorMessagesService;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
@@ -21,7 +20,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import static com.inttra.mercury.cam.core.service.message.ErrorString.wrap;
+import static com.inttra.atlantida.helper.ErrorString.wrap;
 import static com.inttra.mercury.cam.excel.ExcelRow.fromWorksheet;
 import static java.util.Collections.singletonList;
 import static java.util.Collections.singletonMap;

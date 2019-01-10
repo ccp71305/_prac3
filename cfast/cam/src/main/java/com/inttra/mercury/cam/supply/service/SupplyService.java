@@ -20,7 +20,6 @@ import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.core.validation.ValidationException;
 import com.inttra.mercury.cam.supply.api.SupplyFinder;
 import com.inttra.mercury.cam.supply.model.MultiSupply;
-import com.inttra.mercury.cam.supply.model.MultiSupplyExternalData;
 import com.inttra.mercury.cam.supply.model.Supply;
 import com.inttra.mercury.cam.supply.persistence.SupplyDao;
 
@@ -76,29 +75,6 @@ public class SupplyService implements OnSupplyMatched, OnSupplyMatchConfirmed, O
         return supplies;
     }
 
-    /**
-     * Use {@link TenantContext}
-     */
-    @Deprecated
-    public Optional<Supply> findOne(Integer inttraCompanyId, String supplyId) {
-        final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(inttraCompanyId);
-        Optional<Supply> supplyOptional = supplyDao.findOne(supplyId)
-                .filter(s -> s.getGlobalParticipantId() == globalParticipantId);
-        supplyOptional.ifPresent(supplyOutboundEnricher::enrich);
-        return supplyOptional;
-    }
-
-    public List<Supply> find(Integer inttraCompanyId, YearAndWeek from, YearAndWeek to) throws NetworkParticipantNotFoundException {
-        final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(inttraCompanyId);
-        List<Supply> supplies = supplyDao.findSupplies(globalParticipantId, from, to);
-        supplyOutboundEnricher.enrich(supplies);
-        return supplies;
-    }
-
-    public List<Supply> find(Integer inttraCompanyId, YearAndWeek week) throws NetworkParticipantNotFoundException {
-        return find(inttraCompanyId, week, week);
-    }
-
     public List<Supply> save(TenantContext tenantContext, MultiSupply multiSupply) throws ValidationException, NetworkParticipantNotFoundException {
         return supplySaveService.save(tenantContext, multiSupply);
     }
@@ -109,8 +85,9 @@ public class SupplyService implements OnSupplyMatched, OnSupplyMatchConfirmed, O
         return supplyDao.save(supply);
     }
 
-    public Supply update(String supplyId, Supply changedSupply) throws CannotEditSupplyException {
-        Optional<Supply> supplyOptional = supplyDao.findOne(supplyId);
+    public Supply update(TenantContext tenantContext, String supplyId, Supply changedSupply) throws CannotEditSupplyException {
+        Optional<Supply> supplyOptional = supplyDao.findOne(supplyId)
+                .filter(tenantContext);
         if (supplyOptional.isPresent()) {
             Supply supply = supplyOptional.get();
             validateQuantity(changedSupply, supply);

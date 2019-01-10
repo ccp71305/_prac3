@@ -53,7 +53,7 @@ public class SupplyMatchCommandHandler extends AbstractBookingCommandHandler<Boo
                     .created(LocalDateTime.now(clock))
                     .build();
 
-            Optional<Supply> supplyOptional = supplyMatcher.findSupply(tenantContext.getCompanyId(), bookingNotice, matchPredicate);
+            Optional<Supply> supplyOptional = supplyMatcher.findSupply(tenantContext, bookingNotice, matchPredicate);
             if (supplyOptional.isPresent()) {
                 Supply supply = supplyOptional.get();
                 log.info("Found best match supply ffRef {} -> {}", bookingNotice.getFreightForwarderReference(), supply);

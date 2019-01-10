@@ -121,7 +121,7 @@ public class SupplyServiceTest {
     @Test
     public void shouldEnrichSearchWithPortsIfSupplyIsByService() {
         //when
-        supplyService.find(100,
+        supplyService.findRange(tenantContext,
                 YearAndWeek.valueOf(201740), YearAndWeek.valueOf(201742));
 
         //then
@@ -135,7 +135,7 @@ public class SupplyServiceTest {
                 .uniqueId("hash").build()));
 
         //when
-        supplyService.findOne(100, "hash");
+        supplyService.findOne(tenantContext, "hash");
 
         //then
         verify(supplyEnricher).enrich(any(Supply.class));

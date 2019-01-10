@@ -2,6 +2,7 @@ package com.inttra.mercury.cam.supply.service;
 
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
+import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.forecast.model.AllocationPreference;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.model.ForecastDetails;
@@ -25,11 +26,11 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.willAnswer;
+import static org.mockito.Mockito.mock;
 
 @RunWith(MockitoJUnitRunner.class)
 public class SupplyBestMatchServiceTest {
 
-    private static final int INTTRA_COMPANY_ID = 1000;
     private static final Integer YEAR_AND_WEEK_VAL = 201742;
     private static final YearAndWeek YEAR_AND_WEEK = YearAndWeek.valueOf(YEAR_AND_WEEK_VAL);
     private static final Integer PORT_OF_LOAD = 1;
@@ -52,11 +53,13 @@ public class SupplyBestMatchServiceTest {
     private Supply supply1 = createSupply("1");
     private Supply supply2 = createSupply("2");
 
+    private TenantContext tenantContext;
+
     @Before
     public void setUp() {
         initLocationHelperMock();
-
-        given(supplyServiceMock.find(INTTRA_COMPANY_ID, YEAR_AND_WEEK)).willReturn(asList(supply2, supply1));
+        tenantContext = mock(TenantContext.class);
+        given(supplyServiceMock.findRange(eq(tenantContext), eq(YEAR_AND_WEEK), eq(YEAR_AND_WEEK))).willReturn(asList(supply2, supply1));
     }
 
     private void initLocationHelperMock() {
@@ -76,7 +79,7 @@ public class SupplyBestMatchServiceTest {
         given(supplyMatcherMock.isMatching(eq(widePreference), any(Supply.class))).willReturn(true);
 
         //when
-        Map<AllocationPreference, List<Supply>> matchingSupplies = testInstance.findMatchingSupplies(INTTRA_COMPANY_ID, forecast);
+        Map<AllocationPreference, List<Supply>> matchingSupplies = testInstance.findMatchingSupplies(tenantContext, forecast);
 
         //then
         assertThat(matchingSupplies).containsOnlyKeys(narrowPreference, widePreference);
@@ -94,7 +97,7 @@ public class SupplyBestMatchServiceTest {
         given(supplyMatcherMock.isMatching(any(), any())).willReturn(true);
 
         //when
-        Map<AllocationPreference, List<Supply>> matchingSupplies = testInstance.findMatchingSupplies(INTTRA_COMPANY_ID, forecast);
+        Map<AllocationPreference, List<Supply>> matchingSupplies = testInstance.findMatchingSupplies(tenantContext, forecast);
 
         //then
         assertThat(matchingSupplies).containsOnlyKeys(preference);
@@ -117,7 +120,7 @@ public class SupplyBestMatchServiceTest {
         Forecast forecast = createForecast(preference);
 
         //when
-        Map<AllocationPreference, List<Supply>> matchingSupplies = testInstance.findMatchingSupplies(INTTRA_COMPANY_ID, forecast);
+        Map<AllocationPreference, List<Supply>> matchingSupplies = testInstance.findMatchingSupplies(tenantContext, forecast);
 
         //then
         assertThat(matchingSupplies).containsOnlyKeys(preference);

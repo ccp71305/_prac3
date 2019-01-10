@@ -1,7 +1,6 @@
 package com.inttra.mercury.cam.supply.resources;
 
 import com.codahale.metrics.annotation.Timed;
-import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.exceptions.StaleDataException;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
@@ -66,9 +65,9 @@ public class SupplyResource {
     @RolesAllowed({"SUPPLY_VIEW"})
     public Optional<Supply> getSupply(@Context SecurityContext securityContext,
                                       @PathParam("id") String supplyId) {
-        final User user = (User) securityContext.getUserPrincipal();
+        TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());
         try {
-            return supplyService.findOne(user.getCompanyId(), supplyId);
+            return supplyService.findOne(tenantContext, supplyId);
         } catch (NetworkParticipantNotFoundException e) {
             throw new WebApplicationException(e, Response.Status.BAD_REQUEST);
         }
@@ -80,12 +79,12 @@ public class SupplyResource {
     public List<Supply> getSupplies(@Context SecurityContext securityContext,
                                     @ValidYearAndWeek @QueryParam("from") Integer from,
                                     @ValidYearAndWeek @QueryParam("to") Integer to) {
+        TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());
         if (from > to) {
             throw new WebApplicationException("Range bounds are invalid, from is greater then to.", Response.Status.BAD_REQUEST);
         }
-        final User user = (User) securityContext.getUserPrincipal();
         try {
-            return supplyService.find(user.getCompanyId(), YearAndWeek.valueOf(from), YearAndWeek.valueOf(to));
+            return supplyService.findRange(tenantContext, YearAndWeek.valueOf(from), YearAndWeek.valueOf(to));
         } catch (NetworkParticipantNotFoundException e) {
             throw new WebApplicationException(e, Response.Status.BAD_REQUEST);
         }
@@ -109,10 +108,12 @@ public class SupplyResource {
     @Path("/{id}")
     @Timed
     @RolesAllowed({"SUPPLY_EDIT"})
-    public Supply update(@PathParam("id") String supplyId,
+    public Supply update(@Context SecurityContext securityContext,
+                         @PathParam("id") String supplyId,
                          @Valid Supply supply) {
+        TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());
         try {
-            return supplyService.update(supplyId, supply);
+            return supplyService.update(tenantContext, supplyId, supply);
         } catch (SupplyService.CannotEditSupplyException e) {
             throw new WebApplicationException(e, Response.Status.BAD_REQUEST);
         } catch (StaleDataException e) {

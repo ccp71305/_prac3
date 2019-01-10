@@ -1,10 +1,9 @@
 package com.inttra.mercury.cam.excel.forecast.mapper;
 
-import com.inttra.mercury.auth.model.User;
+import com.inttra.atlantida.helper.Result;
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.excel.ExcelRow;
-import com.inttra.mercury.cam.excel.Result;
 import com.inttra.mercury.cam.forecast.model.AllocationPreference;
 import com.inttra.mercury.cam.forecast.validator.AllocationPreferenceValidator;
 import org.junit.Before;
@@ -16,7 +15,7 @@ import org.mockito.junit.MockitoJUnitRunner;
 
 import java.util.List;
 
-import static com.inttra.mercury.cam.core.service.message.ErrorString.wrap;
+import static com.inttra.atlantida.helper.ErrorString.wrap;
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.CARRIER_AND_CONTRACT_REQUIRED_FOR_NAC;
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.NAC_AFTER_FAK_NOT_ALLOWED;
 import static java.util.Collections.emptyList;
@@ -101,7 +100,7 @@ public class AllocationPreferenceListMapperTest {
 
         AllocationPreference preference = new AllocationPreference();
         preference.setRateType(RateType.NAC);
-        
+
         given(allocationPreferenceMapperMock.map(eq(0), any(), eq(userMock))).willReturn(Result.success(preference));
         given(allocationPreferenceMapperMock.map(eq(1), any(), eq(userMock))).willReturn(Result.success(new AllocationPreference()));
         given(allocationPreferenceMapperMock.map(eq(2), any(), eq(userMock))).willReturn(Result.success(new AllocationPreference()));

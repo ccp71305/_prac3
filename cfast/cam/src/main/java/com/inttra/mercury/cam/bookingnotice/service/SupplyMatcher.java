@@ -10,6 +10,7 @@ import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.service.external.CarrierServiceServiceClient;
 import com.inttra.mercury.cam.core.service.external.GeographyClient;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
+import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.redshift.model.ReferenceType;
 import com.inttra.mercury.cam.supply.model.Supply;
 import com.inttra.mercury.cam.supply.model.SupplyBooking;
@@ -81,7 +82,7 @@ public class SupplyMatcher {
                 .build();
     }
 
-    public Optional<Supply> findSupply(Integer inttraCompanyId, BookingNotice bookingNotice, SupplyMatchPredicate supplyMatchPredicate) {
+    public Optional<Supply> findSupply(TenantContext tenantContext, BookingNotice bookingNotice, SupplyMatchPredicate supplyMatchPredicate) {
 
         final Set<Integer> loadPorts = ImmutableSet.<Integer>builder()
                 .add(supplyMatchPredicate.getPortOfLoadId())
@@ -98,7 +99,9 @@ public class SupplyMatcher {
                 bookingNotice.getFreightForwarderReference(),
                 "predicate: " + supplyMatchPredicate);
 
-        List<Supply> weekSupplies = supplyService.find(inttraCompanyId, supplyMatchPredicate.getYearAndWeek());
+        List<Supply> weekSupplies = supplyService.findRange(tenantContext,
+                supplyMatchPredicate.getYearAndWeek(),
+                supplyMatchPredicate.getYearAndWeek());
         List<Supply> supplies = filterSupplies(weekSupplies, supplyMatchPredicate.getCarrierParticipantId(), bookingNotice.getFreightForwarderReference(),
                 contractNumber, availableServices, loadPorts);
 

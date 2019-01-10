@@ -6,11 +6,8 @@ import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.excel.ExcelErrorMessages;
 import org.junit.Test;
 
-import java.util.Optional;
-
-import static com.inttra.mercury.cam.core.service.message.ErrorString.wrap;
+import static com.inttra.atlantida.helper.ErrorString.wrap;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.BDDMockito.given;
 
 public class ErrorMessageServiceTest {
     private TenantContext defaultTenantContext = TenantContext.builder()

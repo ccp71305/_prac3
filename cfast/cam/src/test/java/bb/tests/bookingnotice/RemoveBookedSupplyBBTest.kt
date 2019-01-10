@@ -60,7 +60,7 @@ class RemoveBookedSupplyBBTest {
                 "accounts" : [ ]
             } ],
             "supplyBookings" : [ {
-                "bookingRequestId" : "1",
+                "bookingRequestId" : "2",
                 "supplyId" : "${supply.uniqueId}",
                 "bookedTeu" : 5,
                 "ffreferenceNumber" : "FFREF1"

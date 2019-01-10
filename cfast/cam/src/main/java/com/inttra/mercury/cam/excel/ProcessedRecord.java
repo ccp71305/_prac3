@@ -1,6 +1,6 @@
 package com.inttra.mercury.cam.excel;
 
-import com.inttra.mercury.cam.core.service.message.ErrorString;
+import com.inttra.atlantida.helper.ErrorString;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 

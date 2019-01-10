@@ -1,7 +1,7 @@
 package com.inttra.mercury.cam.excel.contract;
 
+import com.inttra.atlantida.helper.ErrorString;
 import com.inttra.mercury.cam.core.model.RateType;
-import com.inttra.mercury.cam.core.service.message.ErrorString;
 import com.inttra.mercury.cam.core.validation.ErrorMessages;
 import com.inttra.mercury.cam.excel.Cell;
 import com.inttra.mercury.cam.excel.ExcelDataParseUtil;
@@ -17,12 +17,12 @@ import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import static com.inttra.mercury.cam.core.service.message.ErrorString.wrap;
+import static com.inttra.atlantida.helper.ErrorString.wrap;
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class ContractRecordParserTest {
     private static final String SCAC = "MAEU";
-    
+
     private final ContractRecordParser parser = new ContractRecordParser();
     private final int rowIndex = 2;
 
@@ -112,7 +112,7 @@ public class ContractRecordParserTest {
         setCell(cells.get(ContractExcelRecord.Column.CONTRACT_ID), contractNumber);
         setCell(cells.get(ContractExcelRecord.Column.CARRIER_SCAC), "");
         ExcelRow excelRow = new ExcelRow(rowIndex, cells);
-        
+
         //when
         ProcessedRecord<ContractExcelRecord> processedRecord = parser.parse(excelRow);
 

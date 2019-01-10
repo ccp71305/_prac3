@@ -1,7 +1,7 @@
 package com.inttra.mercury.cam.excel.forecast;
 
+import com.inttra.atlantida.helper.Result;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
-import com.inttra.mercury.cam.excel.Result;
 import com.inttra.mercury.cam.excel.forecast.mapper.ForecastDetailsMapper;
 import com.inttra.mercury.cam.excel.forecast.mapper.MultiForecastMapper;
 import com.inttra.mercury.cam.excel.forecast.mapper.QuantitiesMapper;
@@ -13,7 +13,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
-import static com.inttra.mercury.cam.core.service.message.ErrorString.wrap;
+import static com.inttra.atlantida.helper.ErrorString.wrap;
 import static java.util.Collections.emptyList;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;

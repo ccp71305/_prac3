@@ -1,18 +1,18 @@
 package com.inttra.mercury.cam.excel.forecast.mapper;
 
 import com.google.inject.Inject;
+import com.inttra.atlantida.helper.ErrorString;
+import com.inttra.atlantida.helper.Result;
 import com.inttra.mercury.cam.core.model.RateType;
-import com.inttra.mercury.cam.core.service.message.ErrorString;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.excel.ExcelRow;
-import com.inttra.mercury.cam.excel.Result;
 import com.inttra.mercury.cam.forecast.model.AllocationPreference;
 import com.inttra.mercury.cam.forecast.validator.AllocationPreferenceValidator;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import static com.inttra.mercury.cam.core.service.message.ErrorString.wrap;
+import static com.inttra.atlantida.helper.ErrorString.wrap;
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.CARRIER_AND_CONTRACT_REQUIRED_FOR_NAC;
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.NAC_AFTER_FAK_NOT_ALLOWED;
 import static java.util.Arrays.asList;

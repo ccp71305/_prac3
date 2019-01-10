@@ -1,4 +1,4 @@
-package com.inttra.mercury.cam.core.service.message;
+package com.inttra.atlantida.helper;
 
 
 import lombok.Value;

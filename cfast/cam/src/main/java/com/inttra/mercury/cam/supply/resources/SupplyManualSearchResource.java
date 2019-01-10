@@ -1,10 +1,11 @@
 package com.inttra.mercury.cam.supply.resources;
 
 import com.codahale.metrics.annotation.Timed;
-import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
+import com.inttra.mercury.cam.core.tenant.TenantContext;
+import com.inttra.mercury.cam.core.tenant.TenantContextFactory;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.service.ForecastService;
 import com.inttra.mercury.cam.supply.model.Supply;
@@ -37,12 +38,17 @@ import java.util.Optional;
 @Produces(MediaType.APPLICATION_JSON)
 @Api(value = "Supply Manual Search API")
 public class SupplyManualSearchResource {
+    private final TenantContextFactory tenantContextFactory;
     private final SupplyService supplyService;
     private final ForecastService forecastService;
     private final SupplyManualSearchService manualSearchService;
 
     @Inject
-    public SupplyManualSearchResource(SupplyService supplyService, ForecastService forecastService, SupplyManualSearchService manualSearchService) {
+    public SupplyManualSearchResource(TenantContextFactory tenantContextFactory,
+                                      SupplyService supplyService,
+                                      ForecastService forecastService,
+                                      SupplyManualSearchService manualSearchService) {
+        this.tenantContextFactory = tenantContextFactory;
         this.supplyService = supplyService;
         this.forecastService = forecastService;
         this.manualSearchService = manualSearchService;
@@ -59,14 +65,14 @@ public class SupplyManualSearchResource {
                                @QueryParam("carrierId") Integer carrierId,
                                @QueryParam("contractId") String contractId,
                                @QueryParam("carrierServiceId") Integer carrierServiceId) {
-        final User user = (User) securityContext.getUserPrincipal();
+        TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());
         try {
-            final Optional<Forecast> optionalForecast = forecastService.findOne(user.getCompanyId(), forecastId);
+            final Optional<Forecast> optionalForecast = forecastService.findOne(tenantContext, forecastId);
 
             if (optionalForecast.isPresent()) {
                 Forecast forecast = optionalForecast.get();
                 YearAndWeek yearAndWeek = YearAndWeek.valueOf(forecast.getYearAndWeek());
-                List<Supply> sameWeekSupplies = supplyService.find(user.getCompanyId(), yearAndWeek, yearAndWeek);
+                List<Supply> sameWeekSupplies = supplyService.findRange(tenantContext, yearAndWeek, yearAndWeek);
 
                 ManualSearchCriteria searchCriteria = ManualSearchCriteria.builder()
                         .portOfLoadLocationId(portOfLoadLocationId)
