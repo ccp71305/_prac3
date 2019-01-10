@@ -6,6 +6,7 @@ import com.inttra.atlantida.id.IdFactory;
 import com.inttra.mercury.cam.contract.service.ContractTrackerService;
 import com.inttra.mercury.cam.core.enricher.Enricher;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
+import com.inttra.mercury.cam.core.validation.ValidationException;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.model.ForecastDetails;
 import com.inttra.mercury.cam.forecast.model.ForecastExternalData;
@@ -13,12 +14,16 @@ import com.inttra.mercury.cam.forecast.model.ForecastHeader;
 import com.inttra.mercury.cam.forecast.model.ForecastHeaderMapper;
 import com.inttra.mercury.cam.forecast.model.MultiForecast;
 import com.inttra.mercury.cam.forecast.persistence.ForecastHeaderKeyFactory;
+import com.inttra.mercury.cam.forecast.validator.ForecastValidator;
 
 import java.util.List;
 import java.util.stream.Collectors;
 
+import static com.inttra.mercury.cam.core.validation.ErrorMessages.QUANTITIES_FOR_PAST_PERIOD_ARE_NOT_ALLOWED;
+import static java.util.Collections.singletonList;
+
 @Singleton
-public final class ForecastSaverService {
+public final class ForecastSaveService {
     private final ForecastSaver forecastSaver;
     private final ForecastExternalDataReceiver forecastExternalDataReceiver;
     private final ForecastExternalDataValidator forecastExternalDataValidator;
@@ -26,11 +31,12 @@ public final class ForecastSaverService {
     private final ForecastHeaderMapper forecastHeaderMapper;
     private final ForecastHeaderKeyFactory forecastHeaderKeyFactory;
     private final ForecastEnricher forecastEnricher;
-    private final Enricher<Forecast> forecastOutboundEnricher;
+    private final ForecastOutboundEnricher forecastOutboundEnricher;
     private final ContractTrackerService contractTrackerService;
+    private final ForecastValidator forecastValidator;
 
     @Inject
-    public ForecastSaverService(
+    public ForecastSaveService(
             ForecastSaver forecastSaver,
             ForecastExternalDataReceiver forecastExternalDataReceiver,
             ForecastExternalDataValidator forecastExternalDataValidator,
@@ -38,8 +44,9 @@ public final class ForecastSaverService {
             ForecastHeaderMapper forecastHeaderMapper,
             ForecastHeaderKeyFactory forecastHeaderKeyFactory,
             ForecastEnricher forecastEnricher,
-            Enricher<Forecast> forecastOutboundEnricher,
-            ContractTrackerService contractTrackerService) {
+            ForecastOutboundEnricher forecastOutboundEnricher,
+            ContractTrackerService contractTrackerService,
+            ForecastValidator forecastValidator) {
         this.forecastSaver = forecastSaver;
         this.forecastExternalDataReceiver = forecastExternalDataReceiver;
         this.forecastExternalDataValidator = forecastExternalDataValidator;
@@ -49,6 +56,7 @@ public final class ForecastSaverService {
         this.forecastEnricher = forecastEnricher;
         this.forecastOutboundEnricher = forecastOutboundEnricher;
         this.contractTrackerService = contractTrackerService;
+        this.forecastValidator = forecastValidator;
     }
 
     public List<Forecast> saveOrUpdateQuantity(TenantContext tenantContext, MultiForecast multiForecast) {
@@ -77,6 +85,7 @@ public final class ForecastSaverService {
             TenantContext tenantContext,
             Forecast forecast,
             ForecastExternalData externalData) {
+        validateYearAndWeek(forecast);
         assignKeys(tenantContext, forecast);
         forecastEnricher.enrichWithExternalData(forecast, externalData);
 
@@ -92,10 +101,15 @@ public final class ForecastSaverService {
         if (forecast.getUniqueId() == null) {
             forecast.setUniqueId(idFactory.get());
         }
-        if (forecast.getHeaderHashKey() == null) {
-            ForecastHeader header = forecastHeaderMapper.toHeader(forecast);
-            forecast.setHeaderHashKey(
+
+        ForecastHeader header = forecastHeaderMapper.toHeader(forecast);
+        forecast.setHeaderHashKey(
                     forecastHeaderKeyFactory.createHeaderHashKey(tenantContext, header));
+    }
+
+    private void validateYearAndWeek(Forecast forecast) {
+        if (!forecastValidator.isValidPeriod(forecast.getYearAndWeek())) {
+            throw new ValidationException(singletonList(QUANTITIES_FOR_PAST_PERIOD_ARE_NOT_ALLOWED));
         }
     }
 }

@@ -1,23 +1,16 @@
 package com.inttra.mercury.cam.forecast.service;
 
 
-import com.google.common.base.Preconditions;
-import com.inttra.atlantida.id.IdFactory;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.cam.contract.service.ContractTrackerService;
 import com.inttra.mercury.cam.core.enricher.Enricher;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
-import com.inttra.mercury.cam.core.service.AuditFactory;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
-import com.inttra.mercury.cam.core.validation.ValidationException;
 import com.inttra.mercury.cam.forecast.api.ForecastFinder;
 import com.inttra.mercury.cam.forecast.model.Forecast;
-import com.inttra.mercury.cam.forecast.model.ForecastDetails;
-import com.inttra.mercury.cam.forecast.model.ForecastExternalData;
 import com.inttra.mercury.cam.forecast.persistence.ForecastDao;
-import com.inttra.mercury.cam.forecast.validator.ForecastValidator;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -26,44 +19,24 @@ import javax.ws.rs.NotFoundException;
 import java.util.List;
 import java.util.Optional;
 
-import static com.inttra.mercury.cam.core.validation.ErrorMessages.QUANTITIES_FOR_PAST_PERIOD_ARE_NOT_ALLOWED;
 import static java.util.Collections.emptyList;
-import static java.util.Collections.singletonList;
 
 @Singleton
 public class ForecastService implements ForecastFinder {
     private final ForecastDao forecastDao;
-    private final AuditFactory auditFactory;
     private final NetworkParticipantServiceClient networkParticipantServiceClient;
-    private final ForecastExternalDataReceiver forecastExternalDataReceiver;
-    private final ForecastExternalDataValidator forecastExternalDataValidator;
-    private final ForecastEnricher forecastEnricher;
     private final Enricher<Forecast> forecastOutboundEnricher;
     private final ContractTrackerService contractTrackerService;
-    private final ForecastValidator forecastValidator;
-    private final IdFactory idFactory;
 
     @Inject
-    public ForecastService(final ForecastDao forecastDao,
-                           final AuditFactory auditFactory,
-                           final NetworkParticipantServiceClient networkParticipantServiceClient,
-                           final ForecastExternalDataReceiver forecastExternalDataReceiver,
-                           final ForecastExternalDataValidator forecastExternalDataValidator,
-                           final ForecastEnricher forecastEnricher,
-                           final ForecastOutboundEnricher forecastOutboundEnricher,
-                           final ContractTrackerService contractTrackerService,
-                           final ForecastValidator forecastValidator,
-                           IdFactory idFactory) {
+    public ForecastService(ForecastDao forecastDao,
+                           NetworkParticipantServiceClient networkParticipantServiceClient,
+                           ForecastOutboundEnricher forecastOutboundEnricher,
+                           ContractTrackerService contractTrackerService) {
         this.forecastDao = forecastDao;
-        this.auditFactory = auditFactory;
         this.networkParticipantServiceClient = networkParticipantServiceClient;
-        this.forecastExternalDataReceiver = forecastExternalDataReceiver;
-        this.forecastExternalDataValidator = forecastExternalDataValidator;
-        this.forecastEnricher = forecastEnricher;
         this.forecastOutboundEnricher = forecastOutboundEnricher;
         this.contractTrackerService = contractTrackerService;
-        this.forecastValidator = forecastValidator;
-        this.idFactory = idFactory;
     }
 
     public List<Forecast> find(final int inttraCompanyId,
@@ -101,31 +74,6 @@ public class ForecastService implements ForecastFinder {
         return forecasts;
     }
 
-    public List<Forecast> save(TenantContext tenantContext,
-                               List<Forecast> forecasts) throws NetworkParticipantNotFoundException, ValidationException {
-        Preconditions.checkArgument(!forecasts.isEmpty(), "forecasts");
-        validateWeekYear(forecasts);
-
-        ForecastDetails forecastDetails = forecasts.get(0).getDetails();
-        final ForecastExternalData externalData = forecastExternalDataReceiver.getForecastExternalData(tenantContext, forecastDetails);
-        forecastExternalDataValidator.validate(forecastDetails, externalData);
-        forecastExternalDataValidator.validateOnExpiration(forecastDetails.getAllocationPreferences(), externalData.getContracts());
-
-        forecasts.forEach(forecast -> {
-            if (forecast.getUniqueId() == null) {
-                forecast.setUniqueId(idFactory.get());
-            }
-            forecastEnricher.enrichWithExternalData(forecast, externalData);
-            auditFactory.populate(tenantContext, forecast);
-        });
-        final List<Forecast> savedForecasts = forecastDao.saveAll(forecasts);
-
-        // Execute after save to wait for forecastId generated
-        savedForecasts.forEach(contractTrackerService::updateForecastTrackers);
-        forecastOutboundEnricher.enrich(savedForecasts);
-        return savedForecasts;
-    }
-
     public void delete(final InttraPrincipal inttraPrincipal, final String uniqueId) {
         int inttraCompanyId = inttraPrincipal.getCompanyId();
         final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(inttraCompanyId);
@@ -140,14 +88,5 @@ public class ForecastService implements ForecastFinder {
 
         forecastDao.delete(forecast.getUniqueId());
         contractTrackerService.deleteByForecastId(forecast.getUniqueId());
-    }
-
-    private void validateWeekYear(List<Forecast> forecasts) {
-        boolean invalidEntryPresent = forecasts.stream()
-                .anyMatch(forecast -> !forecastValidator.isValidPeriod(forecast.getYearAndWeek()));
-
-        if (invalidEntryPresent) {
-            throw new ValidationException(singletonList(QUANTITIES_FOR_PAST_PERIOD_ARE_NOT_ALLOWED));
-        }
     }
 }

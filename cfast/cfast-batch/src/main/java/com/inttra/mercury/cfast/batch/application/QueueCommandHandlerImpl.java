@@ -2,24 +2,24 @@ package com.inttra.mercury.cfast.batch.application;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.cam.forecast.service.ForecastPersistenceHelper;
+import com.inttra.mercury.cam.forecast.service.ForecastSaveService;
 import com.inttra.mercury.cam.supply.service.SupplySaveService;
 
 @Singleton
 public class QueueCommandHandlerImpl implements QueueCommandHandler {
-    private final ForecastPersistenceHelper forecastPersistenceHelper;
+    private final ForecastSaveService forecastSaveService;
     private final SupplySaveService supplySaveService;
 
     @Inject
-    public QueueCommandHandlerImpl(ForecastPersistenceHelper forecastPersistenceHelper,
+    public QueueCommandHandlerImpl(ForecastSaveService forecastSaveService,
                                    SupplySaveService supplySaveService) {
-        this.forecastPersistenceHelper = forecastPersistenceHelper;
+        this.forecastSaveService = forecastSaveService;
         this.supplySaveService = supplySaveService;
     }
 
     @Override
     public void onForecastSaveCommand(QueueCommand.ForecastSaveCommand command) {
-        forecastPersistenceHelper.store(command.getForecast(), command.getContext());
+        forecastSaveService.saveOrUpdateQuantity(command.getContext(), command.getForecast());
     }
 
     @Override

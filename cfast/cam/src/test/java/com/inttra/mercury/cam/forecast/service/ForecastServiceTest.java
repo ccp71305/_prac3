@@ -1,20 +1,15 @@
 package com.inttra.mercury.cam.forecast.service;
 
-import com.google.common.collect.ImmutableList;
 import com.inttra.atlantida.id.IdFactory;
 import com.inttra.atlantida.id.RandomIdFactory;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.cam.contract.service.ContractTrackerService;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
-import com.inttra.mercury.cam.core.service.AuditFactory;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
-import com.inttra.mercury.cam.core.validation.ValidationException;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.model.ForecastDetails;
-import com.inttra.mercury.cam.forecast.model.ForecastExternalData;
 import com.inttra.mercury.cam.forecast.persistence.ForecastDao;
 import com.inttra.mercury.cam.forecast.validator.ForecastValidator;
 import org.junit.Before;
@@ -26,21 +21,14 @@ import org.mockito.junit.MockitoJUnitRunner;
 
 import javax.ws.rs.NotAuthorizedException;
 import javax.ws.rs.NotFoundException;
-import java.util.List;
 import java.util.Optional;
 
-import static com.inttra.mercury.cam.core.validation.ErrorMessages.QUANTITIES_FOR_PAST_PERIOD_ARE_NOT_ALLOWED;
-import static java.util.Collections.singletonList;
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
-import static org.mockito.BDDMockito.willThrow;
 import static org.mockito.Mockito.only;
-import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.verifyZeroInteractions;
@@ -53,17 +41,7 @@ public class ForecastServiceTest {
     @Mock
     private ForecastDao forecastDao;
     @Mock
-    private AuditFactory auditFactory;
-    @Mock
     private NetworkParticipantServiceClient networkParticipantServiceClient;
-    @Mock
-    private ForecastExternalDataReceiver forecastExternalDataReceiver;
-    @Mock
-    private ForecastExternalDataValidator forecastExternalDataValidator;
-    @Mock
-    private ForecastEnricher forecastEnricher;
-    @Mock
-    private ContractTrackerService contractTrackerService;
     @Mock
     private ForecastOutboundEnricher forecastOutboundEnricher;
     @Mock
@@ -116,98 +94,6 @@ public class ForecastServiceTest {
 
         // then
         verifyZeroInteractions(forecastDao);
-    }
-
-    @Test
-    public void save_shouldFetchForExternalForecastData_andValidateItBeforeSave() throws Exception {
-        // given
-        final ForecastExternalData externalData = ForecastExternalData.builder().build();
-        final Forecast f1 = createForecast();
-        final Forecast f2 = createForecast();
-        final List<Forecast> forecasts = ImmutableList.of(f1, f2);
-        given(forecastExternalDataReceiver.getForecastExternalData(any(), any()))
-                .willReturn(externalData);
-
-        // when
-        forecastService.save(user, forecasts);
-
-        // then
-        verify(forecastExternalDataReceiver).getForecastExternalData(any(), any());
-        verify(forecastExternalDataValidator).validate(any(), eq(externalData));
-        verify(forecastEnricher, times(2)).enrichWithExternalData(any(), eq(externalData));
-        verify(forecastDao).saveAll(any());
-        verify(forecastOutboundEnricher).enrich(anyList());
-    }
-
-    @Test
-    public void save_shouldNotSaveForecast_ifErrorWhileGettingExternalData() throws Exception {
-        // given
-        final Forecast f1 = createForecast();
-        final Forecast f2 = createForecast();
-        final List<Forecast> forecasts = ImmutableList.of(f1, f2);
-        given(forecastExternalDataReceiver.getForecastExternalData(any(), any()))
-                .willThrow(NetworkParticipantNotFoundException.class);
-
-        // when
-        assertThatThrownBy(() -> forecastService.save(user, forecasts))
-                .isExactlyInstanceOf(NetworkParticipantNotFoundException.class);
-
-        // then
-        verifyZeroInteractions(forecastExternalDataValidator);
-        verifyZeroInteractions(auditFactory);
-        verifyZeroInteractions(forecastEnricher);
-        verifyZeroInteractions(forecastDao);
-    }
-
-    @Test
-    public void save_shouldNotSaveForecast_ifValidationExceptionsFound() throws Exception {
-        // given
-        final Forecast f1 = createForecast();
-        final Forecast f2 = createForecast();
-        final List<Forecast> forecasts = ImmutableList.of(f1, f2);
-        given(forecastExternalDataReceiver.getForecastExternalData(any(), any()))
-                .willReturn(ForecastExternalData.builder().build());
-        willThrow(ValidationException.class).given(forecastExternalDataValidator).validate(any(), any());
-
-        // when
-        assertThatThrownBy(() -> forecastService.save(user, forecasts))
-                .isExactlyInstanceOf(ValidationException.class);
-
-        // then
-        verifyZeroInteractions(forecastEnricher);
-        verifyZeroInteractions(auditFactory);
-        verifyZeroInteractions(forecastDao);
-    }
-
-    @Test
-    public void save_shouldNotSaveForecast_ifValidationPeriodIsInvalid() throws Exception {
-        // given
-        given(forecastValidatorMock.isValidPeriod(any(Integer.class))).willReturn(false);
-
-        // when
-        Throwable throwable = catchThrowable(() -> forecastService.save(user, singletonList(createForecast())));
-
-        // then
-        assertThat(throwable.getMessage()).contains(QUANTITIES_FOR_PAST_PERIOD_ARE_NOT_ALLOWED);
-        verifyZeroInteractions(forecastDao);
-    }
-
-    @Test
-    public void save_shouldNotSaveForecast_ifContractHasExpired() {
-        //given
-        willThrow(new ValidationException(ImmutableList.of())).given(forecastExternalDataValidator).validateOnExpiration(any(), any());
-
-        final ForecastExternalData externalData = ForecastExternalData.builder().build();
-        given(forecastExternalDataReceiver.getForecastExternalData(any(), any()))
-                .willReturn(externalData);
-
-        //when
-        Throwable throwable = catchThrowable(() -> forecastService.save(user, singletonList(createForecast())));
-
-        //then
-        assertThat(throwable).isInstanceOf(ValidationException.class);
-        verifyZeroInteractions(forecastDao);
-        verify(forecastExternalDataValidator).validateOnExpiration(any(), any());
     }
 
     @Test

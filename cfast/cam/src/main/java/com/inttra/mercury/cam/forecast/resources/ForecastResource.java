@@ -13,6 +13,7 @@ import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.model.ForecastHeader;
 import com.inttra.mercury.cam.forecast.model.MultiForecast;
 import com.inttra.mercury.cam.forecast.service.ForecastHeaderSearchService;
+import com.inttra.mercury.cam.forecast.service.ForecastSaveService;
 import com.inttra.mercury.cam.forecast.service.ForecastService;
 import com.inttra.mercury.cam.forecast.service.ForecastUpdater;
 import io.swagger.annotations.Api;
@@ -49,16 +50,19 @@ import java.util.List;
 public class ForecastResource {
     private final ForecastService forecastService;
     private final ForecastUpdater forecastUpdater;
+    private final ForecastSaveService forecastSaveService;
     private final TenantContextFactory tenantContextFactory;
     private final ForecastHeaderSearchService forecastHeaderSearchService;
 
     @Inject
     public ForecastResource(ForecastService forecastService,
                             ForecastUpdater forecastUpdater,
+                            ForecastSaveService forecastSaveService,
                             TenantContextFactory tenantContextFactory,
                             ForecastHeaderSearchService forecastHeaderSearchService) {
         this.forecastService = forecastService;
         this.forecastUpdater = forecastUpdater;
+        this.forecastSaveService = forecastSaveService;
         this.tenantContextFactory = tenantContextFactory;
         this.forecastHeaderSearchService = forecastHeaderSearchService;
     }
@@ -86,7 +90,7 @@ public class ForecastResource {
     public List<Forecast> saveForecasts(@Context SecurityContext securityContext, @Valid MultiForecast multiForecast) throws NetworkParticipantNotFoundException {
         TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());
         try {
-            return forecastService.save(tenantContext, multiForecast.toSingleWeekForecasts());
+            return forecastSaveService.saveOrUpdateQuantity(tenantContext, multiForecast);
         } catch (NetworkParticipantNotFoundException e) {
             throw new WebApplicationException(e, Response.Status.BAD_REQUEST);
         } catch (ValidationException e) {

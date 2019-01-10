@@ -1,7 +1,6 @@
 package com.inttra.mercury.cam.allocation;
 
 import com.fasterxml.jackson.core.type.TypeReference;
-import com.google.common.collect.ImmutableList;
 import com.inttra.atlantida.id.RandomIdFactory;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.HttpResponse;
@@ -18,7 +17,7 @@ import com.inttra.mercury.cam.customer.service.CustomerService;
 import com.inttra.mercury.cam.forecast.model.AllocationPreference;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.model.ForecastDetails;
-import com.inttra.mercury.cam.forecast.service.ForecastService;
+import com.inttra.mercury.cam.forecast.service.ForecastSaveService;
 import com.inttra.mercury.cam.supply.model.Supply;
 import com.inttra.mercury.cam.supply.model.SupplyBy;
 import com.inttra.mercury.cam.supply.model.SupplyDetails;
@@ -39,7 +38,6 @@ import static com.inttra.mercury.cam.CarrierServiceResourceStubs.MAERSK_PARTICIP
 import static com.inttra.mercury.cam.CarrierServiceResourceStubs.MAERSK_SERVICE_ID;
 import static com.inttra.mercury.cam.NetworkParticipantResourceStubs.CUSTOMER_1_NAME;
 import static com.inttra.mercury.cam.NetworkParticipantResourceStubs.GLOBAL_PARTICIPANT_ID;
-import static com.inttra.mercury.cam.NetworkParticipantResourceStubs.PARTICIPANT_2_ID;
 import static com.inttra.mercury.cam.TestUtil.executeRequest;
 import static com.inttra.mercury.cam.TestUtil.fromJson;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -57,7 +55,7 @@ public class AllocationServiceFunctionalTest extends TestDataContext {
             .addResource(injector.getInstance(AllocationResource.class))
             .build();
 
-    private ForecastService forecastService = injector.getInstance(ForecastService.class);
+    private ForecastSaveService forecastSaveService = injector.getInstance(ForecastSaveService.class);
     private SupplyService supplyService = injector.getInstance(SupplyService.class);
     private CustomerService customerService = injector.getInstance(CustomerService.class);
 
@@ -70,12 +68,12 @@ public class AllocationServiceFunctionalTest extends TestDataContext {
     @Test
     public void shouldAllocateAndRetrieveAllocations() throws Exception {
         //given
-        Forecast forecast1 = createNewForecast();
-        Forecast forecast2 = createNewForecast();
-        Forecast forecast3 = createNewForecast();
-        forecastService.save(tenant, ImmutableList.of(forecast1));
-        forecastService.save(tenant, ImmutableList.of(forecast2));
-        forecastService.save(tenant, ImmutableList.of(forecast3));
+        Forecast forecast1 = createNewForecast("42R1");
+        Forecast forecast2 = createNewForecast("45G0");
+        Forecast forecast3 = createNewForecast("22U0");
+        forecastSaveService.saveOrUpdateQuantity(tenant, forecast1);
+        forecastSaveService.saveOrUpdateQuantity(tenant, forecast2);
+        forecastSaveService.saveOrUpdateQuantity(tenant, forecast3);
 
         Supply supply1 = createNewSupply();
         Supply supply2 = createNewSupply();
@@ -130,8 +128,8 @@ public class AllocationServiceFunctionalTest extends TestDataContext {
     @Test
     public void shouldUpdateAllocation() throws Exception {
         //given
-        Forecast forecast1 = createNewForecast();
-        forecastService.save(tenant, ImmutableList.of(forecast1));
+        Forecast forecast1 = createNewForecast("42R1");
+        forecastSaveService.saveOrUpdateQuantity(tenant, forecast1);
 
         Supply supply1 = createNewSupply();
         supplyService.save(supply1);
@@ -174,8 +172,8 @@ public class AllocationServiceFunctionalTest extends TestDataContext {
     @Test
     public void shouldDeleteAllocation() throws Exception {
         //given
-        Forecast forecast1 = createNewForecast();
-        forecastService.save(tenant, ImmutableList.of(forecast1));
+        Forecast forecast1 = createNewForecast("42R1");
+        forecastSaveService.saveOrUpdateQuantity(tenant, forecast1);
 
         Supply supply1 = createNewSupply();
         supplyService.save(supply1);
@@ -235,14 +233,14 @@ public class AllocationServiceFunctionalTest extends TestDataContext {
                 .build();
     }
 
-    private Forecast createNewForecast() {
+    private Forecast createNewForecast(String containerType) {
         return Forecast.builder()
                 .uniqueId(new RandomIdFactory().get())
                 .yearAndWeek(YEARANDWEEK)
                 .globalParticipantId(GLOBAL_PARTICIPANT_ID)
                 .quantity(10)
                 .details(ForecastDetails.builder()
-                        .containerType("42R1")
+                        .containerType(containerType)
                         .portOfLoad(new Seaport(1))
                         .portOfDischarge(new Seaport(2))
                         .customerKey(CUSTOMER_1_KEY)
