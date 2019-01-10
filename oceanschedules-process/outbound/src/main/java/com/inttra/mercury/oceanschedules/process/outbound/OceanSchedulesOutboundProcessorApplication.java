@@ -15,6 +15,7 @@ import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.Properties;
@@ -48,14 +49,20 @@ public class OceanSchedulesOutboundProcessorApplication {
     }
 
     private static void setLogging() {
-        if ( loadLogProp("log4j.properties") ||
-                loadLogProp("/log4j.properties") ||
-                loadLogProp("./log4j.properties")) {
-            System.err.println("Loaded prop file");
-        } else {
-            System.err.println("Failed to load prop file");
+        try {
+            String userDir = System.getProperty("user.dir");
+            System.err.println("user dir = " + userDir);
+            URL location = OceanSchedulesOutboundProcessorApplication.class.getProtectionDomain().getCodeSource().getLocation();
+            System.err.println("Url = " + location.getFile());
+
+            File currentDirectory = new File(new File(".").getAbsolutePath());
+            System.err.println(currentDirectory.getCanonicalPath());
+            System.err.println(currentDirectory.getAbsolutePath());
+        } catch (Exception e) {
+            e.printStackTrace();
         }
     }
+
     public static void main(String[] args) {
         if (args == null || args.length != 1 || Strings.isNullOrEmpty(args[0])) {
             throw new IllegalArgumentException("Must provide environment label of configuration file");
