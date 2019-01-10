@@ -36,11 +36,10 @@ class ForecastSearcherTest {
             AllocationDao(
                     dynamoDBMapper,
                     DynamoDB(embeddedDynamoDBRule.dynamoDbClient),
-                    DynamoDbConfig(embeddedDynamoDBRule.dynamoDbClient, tablePrefix)),
-            ForecastHeaderKeyFactory(),
-            ForecastHeaderMapper())
+                    DynamoDbConfig(embeddedDynamoDBRule.dynamoDbClient, tablePrefix)))
 
     private val forecastHeaderMapper = ForecastHeaderMapper()
+    private val forecastHeaderKeyFactory = ForecastHeaderKeyFactory()
 
     @Test
     fun `should search for forecast using header index`() {
@@ -71,12 +70,14 @@ class ForecastSearcherTest {
                         ))
                         .build())
                 .build()
-        forecastDao.save(tenantContext, forecast)
+        val header = forecastHeaderMapper.toHeader(forecast)
+        forecast.headerHashKey = forecastHeaderKeyFactory.createHeaderHashKey(tenantContext, header)
+        forecastDao.save(forecast)
 
         //when
         val forecasts = forecastSearcher.forecastsByHeaderAndWeekRange(
                 tenantContext,
-                forecastHeaderMapper.toHeader(forecast),
+                header,
                 201805,
                 201905
         )

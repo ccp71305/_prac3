@@ -56,7 +56,7 @@ public abstract class TestDataContext {
     protected final DynamoDBMapper dbMapper = createDynamoDBMapper();
 
     protected AllocationDao allocationDao = new AllocationDao(dbMapper, dynamoDB.getDynamoDB(), dynamoDB.getDynamoDbConfig());
-    protected ForecastDao forecastDao = new ForecastDao(dbMapper, allocationDao, new ForecastHeaderKeyFactory(), new ForecastHeaderMapper());
+    protected ForecastDao forecastDao = new ForecastDao(dbMapper, allocationDao);
     protected SupplyDao supplyDao = new SupplyDao(dbMapper, allocationDao, new SupplyHeaderKeyFactory(), new SupplyHeaderMapper());
     protected ContractDao contractDao = new ContractDao(dbMapper);
     protected ContractTrackerDao contractTrackerDao = new ContractTrackerDao(dbMapper);

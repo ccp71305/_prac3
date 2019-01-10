@@ -80,7 +80,7 @@ public class ForecastUpdater {
         checkForecastIsUniqueByHeader(tenantContext, forecast);
 
         try {
-            Forecast forecastSaved = forecastDao.save(tenantContext, forecast);
+            Forecast forecastSaved = forecastDao.save(forecast);
             contractTrackerService.updateForecastTrackers(forecast);
             forecastOutboundEnricher.enrich(forecastSaved);
             return forecastSaved;

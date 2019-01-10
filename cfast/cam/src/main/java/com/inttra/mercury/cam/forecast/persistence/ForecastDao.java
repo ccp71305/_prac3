@@ -4,14 +4,15 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBQueryExpression;
 import com.amazonaws.services.dynamodbv2.datamodeling.PaginatedQueryList;
 import com.amazonaws.services.dynamodbv2.model.AttributeValue;
+import com.amazonaws.services.dynamodbv2.model.ConditionalCheckFailedException;
 import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.allocation.persistence.AllocationDao;
+import com.inttra.mercury.cam.core.exceptions.StaleDataException;
 import com.inttra.mercury.cam.core.model.TypedEntity;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.repository.AbstractDynamoDBRepository;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.forecast.model.Forecast;
-import com.inttra.mercury.cam.forecast.model.ForecastHeaderMapper;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -25,43 +26,29 @@ import java.util.stream.Collectors;
 
 @Singleton
 public class ForecastDao extends AbstractDynamoDBRepository<Forecast, String> {
+    private static final String STALE_FORECAST_MESSAGE
+            = "Failed to save the forecast due to trying to update a stale version of the forecast.";
+
     private final AllocationDao allocationDao;
     private final DynamoDBMapper dynamoDBMapper;
-    private final ForecastHeaderKeyFactory forecastHeaderKeyFactory;
-    private final ForecastHeaderMapper forecastHeaderMapper;
 
     @Inject
     public ForecastDao(
             DynamoDBMapper dynamoDBMapper,
-            AllocationDao allocationDao,
-            ForecastHeaderKeyFactory forecastHeaderKeyFactory,
-            ForecastHeaderMapper forecastHeaderMapper) {
+            AllocationDao allocationDao) {
         super(dynamoDBMapper.newTableMapper(Forecast.class));
 
         this.allocationDao = allocationDao;
         this.dynamoDBMapper = dynamoDBMapper;
-        this.forecastHeaderKeyFactory = forecastHeaderKeyFactory;
-        this.forecastHeaderMapper = forecastHeaderMapper;
     }
 
-    public List<Forecast> saveAll(TenantContext tenantContext, List<Forecast> forecasts) {
-        for (Forecast forecast : forecasts) {
-            populateHeaderHashKey(tenantContext, forecast);
+    @Override
+    public Forecast save(Forecast forecast) {
+        try {
+            return super.save(forecast);
+        } catch (ConditionalCheckFailedException ex) {
+            throw new StaleDataException(STALE_FORECAST_MESSAGE);
         }
-        return super.saveAll(forecasts);
-    }
-
-    public Forecast save(TenantContext tenantContext, Forecast forecast) {
-        populateHeaderHashKey(tenantContext, forecast);
-        return super.save(forecast);
-    }
-
-    private void populateHeaderHashKey(TenantContext tenantContext, Forecast forecast) {
-        forecast.setHeaderHashKey(
-                forecastHeaderKeyFactory.createHeaderHashKey(
-                        tenantContext, forecastHeaderMapper.toHeader(forecast)
-                )
-        );
     }
 
     @Override

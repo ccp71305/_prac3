@@ -130,7 +130,7 @@ public class ForecastService implements ForecastFinder {
             forecastEnricher.enrichWithExternalData(forecast, externalData);
             auditFactory.populate(tenantContext, forecast);
         });
-        final List<Forecast> savedForecasts = forecastDao.saveAll(tenantContext, forecasts);
+        final List<Forecast> savedForecasts = forecastDao.saveAll(forecasts);
 
         // Execute after save to wait for forecastId generated
         savedForecasts.forEach(contractTrackerService::updateForecastTrackers);
