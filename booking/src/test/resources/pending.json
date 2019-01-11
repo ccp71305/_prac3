@@ -190,7 +190,7 @@
           ]
         }
       ],
-      "role": "Booker"
+      "partyRole": "Booker"
     },
     {
       "partyINTTRACompanyId": "888999",
@@ -248,7 +248,7 @@
           ]
         }
       ],
-      "role": "Carrier"
+      "partyRole": "Carrier"
     }
   ],
   "transportLegs": [
@@ -638,7 +638,7 @@
                   ]
                 }
               ],
-              "role": "IntermediateStopOff"
+              "partyRole": "IntermediateStopOff"
             },
             "dates": [
               {
@@ -705,7 +705,7 @@
                   ]
                 }
               ],
-              "role": "IntermediateStopOff"
+              "partyRole": "IntermediateStopOff"
             },
             "dates": [
               {
@@ -836,7 +836,7 @@
                   ]
                 }
               ],
-              "role": "ShipTo"
+              "partyRole": "ShipTo"
             },
             "dates": [
               {
@@ -903,7 +903,7 @@
                   ]
                 }
               ],
-              "role": "ShipFrom"
+              "partyRole": "ShipFrom"
             },
             "dates": [
               {

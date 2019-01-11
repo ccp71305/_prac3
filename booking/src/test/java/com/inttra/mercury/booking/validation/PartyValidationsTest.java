@@ -185,6 +185,25 @@ public class PartyValidationsTest {
     Assert.assertEquals(errors.get(0).getCode(), PartyValidations.ERROR_228003);
   }
 
+
+  @Test
+  public void TestPartyRole() {
+      List<ValidationError> errors = new ArrayList<>();
+      TransactionParty party1 = TestSupport.getTestTransactionParty();
+      party1.setPartyRole("Booker");
+
+      errors = ValidationSupport.mustBeJsr303Valid(party1, validationContext);
+      Assert.assertNotNull(errors);
+      Assert.assertTrue(errors.isEmpty());
+
+      TransactionParty party2 = TestSupport.getTestTransactionParty();
+      party2.setPartyRole("Booker1");
+      errors = ValidationSupport.mustBeJsr303Valid(party2, validationContext);
+      Assert.assertNotNull(errors);
+      Assert.assertFalse(errors.isEmpty());
+      Assert.assertEquals(errors.get(0).getCode(), "555555");
+  }
+
   private Set<PartyRole> acceptedParties() {
     Set<PartyRole> acceptedPartyRoles = new HashSet<>();
     acceptedPartyRoles.add(Carrier);

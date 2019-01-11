@@ -118,7 +118,7 @@ public class ValidationService {
     private Set<TransactionParty> collectParties(Contract contract, TransactionParty resolvedOwnerParty) {
         // Get parties in parallel
         Set<TransactionParty> resolvedParties = contract.getParties().stream()
-                .filter(p -> p != null && p.calcPartyRole() != resolvedOwnerParty.calcPartyRole())
+                .filter(p -> p != null && p.calcPartyRole() != null && p.calcPartyRole() != resolvedOwnerParty.calcPartyRole())
                 .map(p -> partyLocator.resolveParty(p, resolvedOwnerParty.getPartyId()))
                 .filter(p -> p != null && p.getPartyId() != null)
                 .collect(Collectors.toSet());

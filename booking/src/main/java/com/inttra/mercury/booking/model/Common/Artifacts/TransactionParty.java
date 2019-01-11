@@ -9,6 +9,7 @@ import com.inttra.mercury.booking.model.Common.Types.ContactType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Document;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.util.EnumValidator;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -26,8 +27,10 @@ import lombok.Data;
 @DynamoDBDocument
 public class TransactionParty implements Party {
     public static final String ERROR_999990 = "999990";
+    public static final String ERROR_555555 = "555555";
 
     @JsonProperty
+    @EnumValidator(enumType = PartyRole.class, message = ERROR_555555)
     private String partyRole;
 
     @Size(max = 35, message = ERROR_999990)
