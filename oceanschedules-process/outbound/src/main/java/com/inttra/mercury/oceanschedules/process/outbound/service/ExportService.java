@@ -36,7 +36,9 @@ import java.util.UUID;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
+import com.inttra.mercury.oceanschedules.process.outbound.preference.model.CustomAdapters;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.EnumUtils;
 import org.apache.log4j.Level;
 import org.apache.log4j.LogManager;
 import org.apache.spark.SparkConf;
@@ -269,6 +271,12 @@ public class ExportService implements Serializable {
                     listMap = new HashMap<>();
                     count = 0;
                     if (sparkPortPairScheduleGroupList.size() == transactionsPerFile) {
+                        String customAdapter = scheduleExportSummary.getScheduleExportRequest().getCustomAdapter().name();
+                        if (customAdapter.equalsIgnoreCase("cng_csv_export")) {
+                            CSVWrite.writeCSVFiles(sparkPortPairScheduleGroupList);
+                            sparkPortPairScheduleGroupList.clear();
+                            continue;
+                        }
                         writeToS3AndSendSQSMessage(transformerBucketName, sparkPortPairScheduleGroupList, scheduleExportSummary, outputFileName, inttraCompanyId);
                         sparkPortPairScheduleGroupList.clear();
                     }
