@@ -32,7 +32,7 @@ import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceCli
 import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.customer.service.CustomerByKeysLoader;
-import com.inttra.mercury.cam.forecast.validator.ConnectionType;
+import com.inttra.mercury.cam.core.service.external.ConnectionType;
 import com.inttra.mercury.cam.supply.model.Supply;
 import lombok.extern.slf4j.Slf4j;
 

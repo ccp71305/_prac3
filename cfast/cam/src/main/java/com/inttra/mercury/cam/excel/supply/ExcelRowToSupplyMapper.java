@@ -28,8 +28,8 @@ import java.util.Optional;
 import java.util.Set;
 
 import static com.inttra.atlantida.helper.ErrorString.wrap;
-import static com.inttra.mercury.cam.excel.supply.SupplyRecordParser.CANNOT_GET_TRADE_LANE;
-import static com.inttra.mercury.cam.excel.supply.SupplyRecordParser.INVALID_CARRIER_SERVICE;
+import static com.inttra.mercury.cam.core.validation.ErrorMessages.PORT_NOT_IN_SERVICE;
+import static com.inttra.mercury.cam.core.validation.ErrorMessages.INVALID_CARRIER_SERVICE;
 import static java.util.stream.Collectors.toList;
 
 @Singleton
@@ -129,7 +129,7 @@ public class ExcelRowToSupplyMapper {
             if (tradeLaneOptional.isPresent()) {
                 details.setTradeLane(tradeLaneOptional.get().getKey());
             } else {
-                errors.add(wrap(CANNOT_GET_TRADE_LANE, supplyExcelRow.getPortOfLoadCode(), supplyExcelRow.getCarrierServiceName()));
+                errors.add(wrap(PORT_NOT_IN_SERVICE, supplyExcelRow.getPortOfLoadCode(), supplyExcelRow.getCarrierServiceName()));
             }
         } else {
             errors.add(wrap(INVALID_CARRIER_SERVICE, supplyExcelRow.getCarrierScac()));

@@ -21,7 +21,6 @@ public interface ErrorMessages {
     String SERVICE_DOESNT_BELONG_TO_CARRIER = "'%s' is not a service of carrier '%s'.";
     String INVALID_RATE_TYPE_PREFERENCE = "Invalid rate type '%s', only FAK or NAC are allowed";
     String CARRIER_UNCONFIGURED = "C-FAST is not configured to use carrier '%s'.";
-    String CONTRACT_NOT_ACTIVE = "Contract '%s' is inactive.";
     String CONTRACT_EXPIRED = "Contract '%s' has expired.";
     String QUANTITIES_FOR_PAST_PERIOD_ARE_NOT_ALLOWED = "Quantities for the past period are not allowed.";
     String NAC_AFTER_FAK_NOT_ALLOWED = "Allocation preference with only FAK rate type invalidates subsequent preferences.";
@@ -39,4 +38,7 @@ public interface ErrorMessages {
     String BOTH_MQCS_PROVIDED = "Contract MQC and Term MQC values provided. A contract cannot be imported with both.";
     String CONTRACT_WITHOUT_CARRIER = "A contract can only be specified if a carrier is specified.";
     String SERVICE_WITHOUT_CARRIER = "A service can only be specified if a carrier is specified.";
+    String INVALID_CARRIER_SERVICE = "Invalid service for carrier '%s'.";
+    String PORT_NOT_IN_SERVICE = "Port '%s' is not in service '%s'.";
+    String INVALID_PORT = "Invalid port.";
 }

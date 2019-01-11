@@ -3,6 +3,7 @@ package com.inttra.mercury.cam.bookingnotice.report;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
+import com.inttra.mercury.cam.bookingnotice.model.BookingState;
 import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeService;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
 import lombok.AllArgsConstructor;
@@ -68,7 +69,8 @@ public class BookingNoticeReportService {
 
     private List<ReportItem> flattenGroups(List<ReportItemGroup> groups) {
         final Comparator<ReportItem> comparator = comparing(ReportItem::getFreightForwarderRef)
-                .thenComparing(comparing(ReportItem::getReceived).reversed());
+                .thenComparing(comparing(ReportItem::getReceived).reversed())
+                .thenComparing(reportItem -> BookingState.getByCode(reportItem.getStatus()).ordinal());
         return groups.stream()
                 .map(ReportItemGroup::getRelatedReportItems)
                 .flatMap(Collection::stream)

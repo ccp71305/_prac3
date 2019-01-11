@@ -1,6 +1,7 @@
 package com.inttra.mercury.cam.forecast.validator;
 
 import com.google.inject.Inject;
+import com.inttra.mercury.cam.core.service.external.ConnectionType;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 
 import java.util.Map;
