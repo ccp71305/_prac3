@@ -3,8 +3,7 @@ package com.inttra.mercury.cam.supply.persistence;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBQueryExpression;
 import com.amazonaws.services.dynamodbv2.model.AttributeValue;
-import com.inttra.mercury.cam.allocation.model.Allocation;
-import com.inttra.mercury.cam.allocation.persistence.AllocationDao;
+import com.inttra.mercury.cam.allocation.persistence.AllocationEnricher;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.repository.AbstractDynamoDBRepository;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
@@ -17,25 +16,23 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Singleton
 public class SupplyDao extends AbstractDynamoDBRepository<Supply, String> {
-    private final AllocationDao allocationDao;
     private final SupplyHeaderKeyFactory supplyHeaderKeyFactory;
     private final SupplyHeaderMapper supplyHeaderMapper;
+    private final AllocationEnricher allocationEnricher;
 
     @Inject
     public SupplyDao(
             DynamoDBMapper dynamoDBMapper,
-            AllocationDao allocationDao,
             SupplyHeaderKeyFactory supplyHeaderKeyFactory,
-            SupplyHeaderMapper supplyHeaderMapper) {
+            SupplyHeaderMapper supplyHeaderMapper,
+            AllocationEnricher allocationEnricher) {
         super(dynamoDBMapper.newTableMapper(Supply.class));
-
-        this.allocationDao = allocationDao;
         this.supplyHeaderKeyFactory = supplyHeaderKeyFactory;
         this.supplyHeaderMapper = supplyHeaderMapper;
+        this.allocationEnricher = allocationEnricher;
     }
 
     public List<Supply> saveAll(TenantContext tenantContext, List<Supply> supplies) {
@@ -61,7 +58,7 @@ public class SupplyDao extends AbstractDynamoDBRepository<Supply, String> {
     @Override
     public Optional<Supply> findOne(String supplyId) {
         Optional<Supply> optionalSupply = super.findOne(supplyId);
-        optionalSupply.ifPresent(s -> s.setAllocations(allocationDao.findAllocationsBySupplyId(supplyId)));
+        optionalSupply.ifPresent(allocationEnricher::enrichOne);
         return optionalSupply;
     }
 
@@ -77,24 +74,6 @@ public class SupplyDao extends AbstractDynamoDBRepository<Supply, String> {
                 .withKeyConditionExpression("globalParticipantId = :participantId and yearAndWeek between :from and :to")
                 .withExpressionAttributeValues(eav);
         List<Supply> supplies = query(queryExpression);
-        List<Allocation> allocations = allocationDao.findAllocations(globalParticipantId, from, to);
-        return enrichSupplyWithAllocations(supplies, allocations);
+        return allocationEnricher.enrichSupplies(supplies);
     }
-
-    private List<Supply> enrichSupplyWithAllocations(final List<Supply> supplies,
-                                                     final List<Allocation> allocations) {
-        final Map<String, List<Allocation>> groupedAllocations = groupBySupplyId(allocations);
-        return supplies.stream()
-                .peek(supply -> {
-                    if (groupedAllocations.containsKey(supply.getUniqueId())) {
-                        supply.setAllocations(groupedAllocations.get(supply.getUniqueId()));
-                    }
-                }).collect(Collectors.toList());
-    }
-
-    private Map<String, List<Allocation>> groupBySupplyId(final List<Allocation> allocations) {
-        return allocations.stream()
-                .collect(Collectors.groupingBy(Allocation::getSupplyId, Collectors.toList()));
-    }
-
 }

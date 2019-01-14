@@ -27,7 +27,7 @@ class ForecastUpdateBBTest {
 
 
     @Test
-    fun `should store forecast`() {
+    fun `should fail to update forecast to the existing header equivalent`() {
         val customerToSave = createCustomer()
         val savedCustomer = CustomerFunctions.save(customerToSave)
 

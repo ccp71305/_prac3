@@ -5,6 +5,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTableMapper;
 import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughput;
 import com.inttra.atlantida.id.RandomIdFactory;
 import com.inttra.mercury.cam.allocation.persistence.AllocationDao;
+import com.inttra.mercury.cam.allocation.persistence.AllocationEnricher;
 import com.inttra.mercury.cam.core.model.Audit;
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
@@ -35,7 +36,10 @@ public class SupplyDaoTest {
 
     private AllocationDao allocationDao = mock(AllocationDao.class);
 
-    private SupplyDao supplyDao = new SupplyDao(mapper, allocationDao, new SupplyHeaderKeyFactory(), new SupplyHeaderMapper());
+    private SupplyDao supplyDao = new SupplyDao(mapper,
+            new SupplyHeaderKeyFactory(),
+            new SupplyHeaderMapper(),
+            new AllocationEnricher(allocationDao));
 
     @Before
     public void setUp() throws Exception {

@@ -139,7 +139,7 @@ public class ForecastResource {
     @RolesAllowed({"FORECAST_VIEW"})
     @ApiOperation("Returns equivalent forecasts by given header and week range")
     public List<Forecast> bulkLoadEquivalentForecasts(@Context SecurityContext securityContext,
-                                                      @NotNull ForecastHeader forecastHeader,
+                                                      @NotNull @Valid ForecastHeader forecastHeader,
                                                       @ValidYearAndWeek @QueryParam("from") Integer from,
                                                       @ValidYearAndWeek @QueryParam("to") Integer to) {
         TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());

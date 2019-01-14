@@ -138,7 +138,7 @@ public class SupplyResource {
     @RolesAllowed({"SUPPLY_VIEW"})
     @ApiOperation("Returns equivalent supplies by given header and week range")
     public List<Supply> bulkLoadEquivalentSupplies(@Context SecurityContext securityContext,
-                                                    @NotNull SupplyHeader supplyHeader,
+                                                    @NotNull @Valid SupplyHeader supplyHeader,
                                                     @ValidYearAndWeek @QueryParam("from") Integer from,
                                                     @ValidYearAndWeek @QueryParam("to") Integer to) {
         TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());

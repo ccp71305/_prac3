@@ -25,9 +25,10 @@ class ForecastImportBBTest {
 
     @Test
     fun `receive message from appian way`() {
-        rule.embeddedS3Rule.s3Client.putObject("workspace-bucket", "/Cfast_Forecast/20180914/customers/mram5167/file.json",
-                readFile("forecast-success-import-input.json", javaClass))
-        rule.embeddedSQSRule.sqsClient.sendMessage("queue/test_file_queue", """
+        try {
+            rule.embeddedS3Rule.s3Client.putObject("workspace-bucket", "/Cfast_Forecast/20180914/customers/mram5167/file.json",
+                    readFile("forecast-success-import-input.json", javaClass))
+            rule.embeddedSQSRule.sqsClient.sendMessage("queue/test_file_queue", """
             {
                 "messageId": "f25cc753-20e1-465f-b316-6dce05b0d60b",
                 "workflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
@@ -57,27 +58,29 @@ class ForecastImportBBTest {
                 }
             }
         """)
-        setUpRefData()
+            setUpRefData()
 
-        val importedForecastsExpected = TestUtil.readFile("forecast-success-imported.json", javaClass).trimIndent()
-        awaitUntilAsserted {
-            val scanResult = rule.embeddedDynamoDBRule.dynamoDbClient.scan(ScanRequest()
-                    .withTableName(rule.tablesPrefix + Forecast.TABLE_NAME))
-            assertThat(scanResult.count).isGreaterThan(0)
+            val importedForecastsExpected = TestUtil.readFile("forecast-success-imported.json", javaClass).trimIndent()
+            awaitUntilAsserted {
+                val scanResult = rule.embeddedDynamoDBRule.dynamoDbClient.scan(ScanRequest()
+                        .withTableName(rule.tablesPrefix + Forecast.TABLE_NAME))
+                assertThat(scanResult.count).isGreaterThan(0)
 
-            val forecastTableModel = rule.dynamoDbMapper.getTableModel(Forecast::class.java)
-            scanResult.items
-                    .map { forecastTableModel.unconvert(it) }
-                    .sortedBy { it.uniqueId }
-                    .toJson() shouldBe importedForecastsExpected
-        }
+                val forecastTableModel = rule.dynamoDbMapper.getTableModel(Forecast::class.java)
+                scanResult.items
+                        .map { forecastTableModel.unconvert(it) }
+                        .sortedBy { it.uniqueId }
+                        .toJson() shouldBe importedForecastsExpected
+            }
 
-        //events
-        val eventsLogExpected = TestUtil.readFile("forecast-success-event-log.json", javaClass)
-                .fromJson(List::class.java).size
-        awaitUntilAsserted {
-            assertThat(rule.snsLogRule.getSnsLog().fromJson(List::class.java).size)
-                    .isEqualTo(eventsLogExpected)
+            //events
+            val eventsLogExpected = TestUtil.readFile("forecast-success-event-log.json", javaClass)
+                    .fromJson(List::class.java).size
+            awaitUntilAsserted {
+                assertThat(rule.snsLogRule.getSnsLog().fromJson(List::class.java).size)
+                        .isEqualTo(eventsLogExpected)
+            }
+        } finally {
             println("SNS LOG>>>" + rule.snsLogRule.getSnsLog())
         }
     }
