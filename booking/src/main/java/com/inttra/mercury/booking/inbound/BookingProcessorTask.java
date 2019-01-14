@@ -345,7 +345,7 @@ public class BookingProcessorTask {
             		execute(message, successCallback);
             	}
             	catch (Exception e) {
-            		log.error("Error handling message {} with receipt handle {}, continuing.", message.getMessageId(), message.getReceiptHandle());
+            		log.error(String.format("Error handling message %s with receipt handle %s: %s", message.getMessageId(), message.getReceiptHandle(), e.toString()), e);
             	}
             }
         }
