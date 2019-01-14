@@ -10,6 +10,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @Builder
 public class Action {
-    private ActionType actionType;
+    private String actionType;
     private String refId;
 }
