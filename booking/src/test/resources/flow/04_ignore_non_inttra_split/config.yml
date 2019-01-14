@@ -1,13 +1,23 @@
 defaults:
   networkParticipants:
+    - inttraCompanyId: 800000
+      name1: MAERSK LINE
+      id: 120
+      scacCode: MAEU
+      moduleStatus:
+        - module: Booking
+          migrated: true
+          migratedDate: 2018-12-01 00:00:00
     - inttraCompanyId: 800541
       name1: Hamburg Sud
+      id: 667
       moduleStatus:
         - module: Booking
           migrated: true
           migratedDate: 2018-12-01 00:00:00
     - inttraCompanyId: 909093
       name1: QATest-Booking-Shipper
+      id: 666
       moduleStatus:
         - module: Booking
           migrated: true
@@ -22,10 +32,18 @@ defaults:
     - sourceInttraCompanyId: 909093
       targetInttraCompanyId: 800541
       connectionType: CARRIER
+    - sourceInttraCompanyId: 909093
+      targetInttraCompanyId: 800000
+      connectionType: CARRIER
   integrationProfileFormats:
     - integrationProfileFormatId: 8
       transformer: JSON_to_IFTMBF
       integrationProfileId: 18
+  aliases:
+    - ownerId: 120
+      alias: 40602732446
+      refId: 666
+      refType: PARTICIPANT
 
 steps:
   - action: CONFIRM
@@ -49,6 +67,16 @@ steps:
     inttraReferenceNumberDefaulted: false
     metaData:
       workflowId: 67c03fb4-f5ad-4917-bec7-57d19aff4601
+      projections:
+        formatId: 18
+        integrationProfileId: 18
+  - action: CONFIRM
+    channel: EDI
+    resource: 70cc8764-bdf2-4d57-a35f-538407170e14.txt
+    expectedDisposition: IGNORED
+    inttraReferenceNumberDefaulted: false
+    metaData:
+      workflowId: 70cc8764-bdf2-4d57-a35f-538407170e14
       projections:
         formatId: 18
         integrationProfileId: 18
