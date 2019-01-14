@@ -14,8 +14,10 @@ import com.inttra.mercury.cam.forecast.exception.CannotEditForecastException;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.model.ForecastDetails;
 import com.inttra.mercury.cam.forecast.model.ForecastExternalData;
+import com.inttra.mercury.cam.forecast.model.ForecastHeader;
 import com.inttra.mercury.cam.forecast.model.ForecastHeaderMapper;
 import com.inttra.mercury.cam.forecast.persistence.ForecastDao;
+import com.inttra.mercury.cam.forecast.persistence.ForecastHeaderKeyFactory;
 import com.inttra.mercury.cam.forecast.validator.ForecastValidator;
 import lombok.extern.slf4j.Slf4j;
 
@@ -39,6 +41,7 @@ public class ForecastUpdater {
     private final ForecastValidator forecastValidator;
     private final ForecastHeaderSearchService forecastHeaderSearchService;
     private final ForecastHeaderMapper forecastHeaderMapper;
+    private final ForecastHeaderKeyFactory forecastHeaderKeyFactory;
 
     @Inject
     public ForecastUpdater(final ForecastDao forecastDao,
@@ -50,7 +53,7 @@ public class ForecastUpdater {
                            final ContractTrackerService contractTrackerService,
                            final ForecastValidator forecastValidator,
                            ForecastHeaderSearchService forecastHeaderSearchService,
-                           ForecastHeaderMapper forecastHeaderMapper) {
+                           ForecastHeaderMapper forecastHeaderMapper, ForecastHeaderKeyFactory forecastHeaderKeyFactory) {
         this.forecastDao = forecastDao;
         this.auditFactory = auditFactory;
         this.forecastExternalDataReceiver = forecastExternalDataReceiver;
@@ -61,6 +64,7 @@ public class ForecastUpdater {
         this.forecastValidator = forecastValidator;
         this.forecastHeaderSearchService = forecastHeaderSearchService;
         this.forecastHeaderMapper = forecastHeaderMapper;
+        this.forecastHeaderKeyFactory = forecastHeaderKeyFactory;
     }
 
     public Forecast update(TenantContext tenantContext, Forecast forecast) {
@@ -80,6 +84,7 @@ public class ForecastUpdater {
         checkForecastIsUniqueByHeader(tenantContext, forecast);
 
         try {
+            assignKeys(tenantContext, forecast);
             Forecast forecastSaved = forecastDao.save(forecast);
             contractTrackerService.updateForecastTrackers(forecast);
             forecastOutboundEnricher.enrich(forecastSaved);
@@ -87,6 +92,11 @@ public class ForecastUpdater {
         } catch (ConditionalCheckFailedException ex) {
             throw new StaleDataException("Forecast has been modified in the meantime.");
         }
+    }
+
+    private void assignKeys(TenantContext tenantContext, Forecast forecast) {
+        ForecastHeader header = forecastHeaderMapper.toHeader(forecast);
+        forecast.setHeaderHashKey(forecastHeaderKeyFactory.createHeaderHashKey(tenantContext, header));
     }
 
     private void checkForecastIsUniqueByHeader(TenantContext tenantContext, Forecast forecast) {
