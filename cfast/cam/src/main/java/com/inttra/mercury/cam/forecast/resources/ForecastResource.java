@@ -112,6 +112,9 @@ public class ForecastResource {
         } catch (NetworkParticipantNotFoundException e) {
             throw new WebApplicationException(e, Response.Status.BAD_REQUEST);
         } catch (ValidationException e) {
+            if (e.getErrors() != null && e.getErrors().size() == 1) {
+                throw new WebApplicationException(e.getErrors().get(0), Response.Status.BAD_REQUEST);
+            }
             throw new WebApplicationException(e.getMessage(), Response.Status.BAD_REQUEST);
         } catch (StaleDataException e) {
             throw new WebApplicationException(e.getMessage(), Response.Status.CONFLICT);

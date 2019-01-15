@@ -71,7 +71,7 @@ public class ForecastUpdater {
         boolean matchingHeaderExists = forecastsByHeader.stream().map(Forecast::getUniqueId)
                 .anyMatch(uniqueIdByHeader -> !uniqueIdByHeader.equals(forecast.getUniqueId()));
         if (matchingHeaderExists) {
-            throw new ValidationException(ImmutableList.of("Forecast with the same header already exists"));
+            throw new ValidationException(ImmutableList.of("Forecast with the same data already exists."));
         }
     }
 }

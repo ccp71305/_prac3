@@ -91,7 +91,7 @@ class ForecastUpdateBBTest {
 
         forecast1.details.containerType = savedForecasts2.first().details.containerType
         ForecastFunctions.update(forecast1) {
-            assertThat(extract().body().asString()).contains("Forecast with the same header already exists")
+            assertThat(extract().body().asString()).contains("Forecast with the same data already exists.")
         }
     }
 
