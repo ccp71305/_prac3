@@ -5,11 +5,11 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.MapperFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.module.SimpleModule;
-import com.github.luben.zstd.Zstd;
 import com.inttra.mercury.booking.inbound.decline.DeclineMessage;
 import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.util.GZip;
 import java.nio.charset.Charset;
 import java.util.Base64;
 
@@ -31,15 +31,14 @@ public class ContractTypeConverter implements DynamoDBTypeConverter<String, Cont
     	try {
     		String[] parts = s.split(":", 2);
             Class<?> clazz;
-            Integer dataSize;
             String dataStr;
     		if(parts[0].contains("|")) {
     		    // data is compressed.
                 String[] arr = parts[0].split("\\|");
                 clazz = Class.forName(arr[1]);
-                dataSize = Integer.parseInt(arr[0]);
+                Integer dataSize = Integer.parseInt(arr[0]);
                 byte[] tmpCompressedByteArr = Base64.getDecoder().decode(parts[1]);
-                dataStr = new String(Zstd.decompress(tmpCompressedByteArr, dataSize), CHARSET_UTF8);
+                dataStr = new String(GZip.decompress(tmpCompressedByteArr), CHARSET_UTF8);
             }
             else{
                 clazz = Class.forName(parts[0]);
@@ -64,7 +63,7 @@ public class ContractTypeConverter implements DynamoDBTypeConverter<String, Cont
     	    String contractStr = om.writeValueAsString(contract);
     	    byte[] contractByteArr = contractStr.getBytes(CHARSET_UTF8);
     	    if(contractByteArr.length > MAX_CONTRACT_SIZE) {
-                byte[] compressedArr = Zstd.compress(contractByteArr);
+                byte[] compressedArr = GZip.compress(contractByteArr);
                 contractStr = Base64.getEncoder().encodeToString(compressedArr);
                 return String.format("%s|%s:%s", contractByteArr.length, contract.getClass().getName(), contractStr);
             }

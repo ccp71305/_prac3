@@ -363,8 +363,7 @@
     "conveyanceNumber" : null,
     "startLocation" : null,
     "endLocation" : null,
-    "meansDescription" : null,
-    "SequenceNumber" : null
+    "meansDescription" : null
   }, {
     "sequenceNumber" : "2",
     "stage" : "MainCarriage",
@@ -378,8 +377,7 @@
     "conveyanceNumber" : null,
     "startLocation" : null,
     "endLocation" : null,
-    "meansDescription" : null,
-    "SequenceNumber" : null
+    "meansDescription" : null
   } ],
   "globalId" : null,
   "packageDetails" : [ {
