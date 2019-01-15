@@ -30,6 +30,7 @@ import javax.ws.rs.Produces;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
+import javax.ws.rs.QueryParam;
 import java.io.IOException;
 import java.util.Date;
 import java.util.HashSet;
@@ -145,17 +146,46 @@ public class ClientResource {
     public Client getClient(@PathParam("clientId") String clientId) {
         Client client = persistenceLayer.getClient(clientId);
 
+        this.enrichClientWithEntitlementsAndRoles(client);
+
+        return client;
+    }
+
+    /**
+     * get client details based off inttra company id
+     */
+    @GET
+    @Timed
+    @RolesAllowed({"NETWORK_ADMIN"})
+    public List<Client> getClientDetailsByInttraCompanyId(@QueryParam("inttraCompanyId") Integer inttraCompanyId) {
+        if (inttraCompanyId == null || inttraCompanyId.equals(0)) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
+        // Get all clients based off inttra company id. Non-inttra companies should only have one; inttra multiple
+        List<Client> clients = persistenceLayer.getClientbyCompanyId(inttraCompanyId);
+
+        // For each client, add associated entitlements and roles
+        for (Client client: clients) {
+            this.enrichClientWithEntitlementsAndRoles(client);
+        }
+
+        return clients;
+    }
+
+    /**
+     * enriches client with entitlements and roles
+     */
+    private void enrichClientWithEntitlementsAndRoles(Client client) {
         List<Entitlement> entitlements = entitlementsService.getEntitlements(client.getNetworkParticipantId());
         if (entitlements != null) {
             client.setEntitlements(entitlements.stream().map(Entitlement::getModule).collect(Collectors.toSet()));
         }
 
-        List<ClientRole> clientRoles = persistenceLayer.getClientRoles(clientId);
+        List<ClientRole> clientRoles = persistenceLayer.getClientRoles(client.getClientId());
         if (clientRoles != null) {
             client.setRoles(clientRoles.stream().map(ClientRole::getRole).collect(Collectors.toSet()));
         }
-
-        return client;
     }
 
     @POST
