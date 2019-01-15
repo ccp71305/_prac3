@@ -25,6 +25,8 @@ import static org.mockito.Mockito.mock;
 
 import javax.ws.rs.WebApplicationException;
 import java.util.*;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static org.junit.Assert.*;
 
@@ -46,6 +48,8 @@ public class ClientResourceTest {
     private static ClientResource instance;
 
     private static Client expectedClientResult;
+
+    private static Client expectInttraClientResult;
 
     private static Client expectedClientResultForRole;
 
@@ -72,6 +76,10 @@ public class ClientResourceTest {
         instance = new ClientResource(clientDao, new CryptoLib(), new EmailValidator(), emailClient, new TemplateEngine(), databaseRule.getInstance(EntitlementsService.class));
         expectedClientResult = Client.builder().clientId("4").clientName("Test").clientSecret(CLIENT_SECRET)
                 .companyId(1000).clientType("Application").status("Active").callbackUrl("https://inttra.com").domain("*.inttra.com").build();
+        expectInttraClientResult = expectedClientResult = Client.builder().clientId("4").clientName("Test").clientSecret(CLIENT_SECRET)
+                .companyId(1000).clientType("Application").status("Active").callbackUrl("https://inttra.com")
+                .domain("*.inttra.com").networkParticipantId(119).roles(Collections.emptySet())
+                .entitlements(Stream.of("Rates", "ContainerAllocationManagement", "Network", "Booking", "OceanSchedule").collect(Collectors.toSet())).build();
         expectedClientResultForRole = Client.builder().clientId("2").clientName("Test").clientSecret("Secret").clientType("Application").companyId(1000).status("Active").build();
         clientIds = new ArrayList<>();
 
@@ -198,6 +206,21 @@ public class ClientResourceTest {
         }
     }
 
+    @Test
+    public void getClientDetailsByInttraCompanyId() {
+        expectInttraClientResult.setClientId("test7");
+
+        Client client = instance.addClient(expectInttraClientResult);
+        clientIds.add(expectInttraClientResult.getClientId());
+
+        Client client1 = instance.getClient(client.getClientId());
+
+        assertEquals(
+                Stream.of(expectedClientResult).collect(Collectors.toList()),
+                Stream.of(client1).collect(Collectors.toList())
+        );
+    }
+
     @AfterClass
     public static void after() {
         for (String clientId : clientIds) {
@@ -205,5 +228,4 @@ public class ClientResourceTest {
             instance.deleteClient(clientId);
         }
     }
-
 }
