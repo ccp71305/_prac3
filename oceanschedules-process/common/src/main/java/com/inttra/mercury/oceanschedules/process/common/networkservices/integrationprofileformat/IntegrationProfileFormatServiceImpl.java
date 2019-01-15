@@ -2,6 +2,7 @@ package com.inttra.mercury.oceanschedules.process.common.networkservices.integra
 
 import com.google.inject.Inject;
 import com.google.inject.name.Named;
+import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.oceanschedules.process.common.externalwrapper.guice.annotation.ExternalCall;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.NetworkServiceClient;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.NetworkServicesException;
@@ -13,13 +14,13 @@ import java.util.List;
 @Slf4j
 public class IntegrationProfileFormatServiceImpl implements IntegrationProfileFormatService {
     private final NetworkServiceClient client;
-    private final String path;
+    private final ServiceDefinition serviceDefinition;
 
     @Inject
-    public IntegrationProfileFormatServiceImpl(@Named(PATH_KEY) final String path,
+    public IntegrationProfileFormatServiceImpl(@Named(PATH_KEY) final ServiceDefinition serviceDefinition,
                                                final NetworkServiceClient client) {
         this.client = client;
-        this.path = path;
+        this.serviceDefinition = serviceDefinition;
     }
 
     @Override
@@ -32,7 +33,7 @@ public class IntegrationProfileFormatServiceImpl implements IntegrationProfileFo
         paramsMap.putSingle("envelopeVersion", params.getEnvelopeVersion());
         paramsMap.putSingle("active", params.isActive());
 
-        IntegrationProfileFormatList ret = client.get(path,
+        IntegrationProfileFormatList ret = client.get(serviceDefinition.getUri(),
                 paramsMap, IntegrationProfileFormatList.class);
         return ret.getIntegrationProfileFormats();
     }
@@ -40,6 +41,6 @@ public class IntegrationProfileFormatServiceImpl implements IntegrationProfileFo
     @Override
     @ExternalCall
     public IntegrationProfileFormat getIntegrationProfileFormat(String id) {
-        return client.get(path + "/" + id, null, IntegrationProfileFormat.class);
+        return client.get(serviceDefinition.getUri() + "/" + id, null, IntegrationProfileFormat.class);
     }
 }

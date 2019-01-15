@@ -2,14 +2,7 @@ package com.inttra.mercury.oceanschedules.process.common.s3;
 
 import com.amazonaws.SdkClientException;
 import com.amazonaws.services.s3.AmazonS3;
-import com.amazonaws.services.s3.model.DeleteObjectRequest;
-import com.amazonaws.services.s3.model.GetObjectRequest;
-import com.amazonaws.services.s3.model.ListObjectsRequest;
-import com.amazonaws.services.s3.model.ObjectListing;
-import com.amazonaws.services.s3.model.PutObjectRequest;
-import com.amazonaws.services.s3.model.PutObjectResult;
-import com.amazonaws.services.s3.model.S3Object;
-import com.amazonaws.services.s3.model.S3ObjectSummary;
+import com.amazonaws.services.s3.model.*;
 import com.amazonaws.services.s3.transfer.TransferManager;
 import com.amazonaws.services.s3.transfer.TransferManagerBuilder;
 import com.amazonaws.services.s3.transfer.Upload;
@@ -89,6 +82,24 @@ public class S3WorkspaceService implements WorkspaceService {
     public PutObjectResult putObject(String bucket, String fileName, File sourceFile) {
         try {
             PutObjectRequest putObjectRequest = new PutObjectRequest(bucket, fileName, sourceFile);
+            return s3Client.putObject(putObjectRequest);
+        } catch (SdkClientException ex) {
+            throw new RecoverableException(ex);
+        }
+    }
+
+    /**
+     *
+     * @param bucket
+     * @param fileName
+     * @param sourceFile
+     * @return
+     */
+    @Override
+    public PutObjectResult putObject(String bucket, String fileName, File sourceFile, ObjectMetadata metadata) {
+        try {
+            PutObjectRequest putObjectRequest = new PutObjectRequest(bucket, fileName, sourceFile);
+            putObjectRequest.setMetadata(metadata);
             return s3Client.putObject(putObjectRequest);
         } catch (SdkClientException ex) {
             throw new RecoverableException(ex);

@@ -20,6 +20,7 @@ import com.inttra.mercury.oceanschedules.process.outbound.model.DeltaPortPairSch
 import com.inttra.mercury.oceanschedules.process.outbound.preference.ExportPreferenceValidatorBuilder;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
 
+import java.io.IOException;
 import java.io.Serializable;
 import java.io.File;
 import java.util.ArrayList;
@@ -82,6 +83,7 @@ public class ExportService implements Serializable {
     private final static String KEY_DELIMITER = "_";
     private final static int LLOYDS_CHARACTER_LIMIT = 7;
     private final InformationLogger informationLogger;
+    private final CSVWrite csvWrite;
 
     @Inject
     public ExportService(OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration,
@@ -91,7 +93,8 @@ public class ExportService implements Serializable {
                          AliasServiceImpl aliasServiceImpl,
                          NetworkParticipantServiceImpl networkParticipantServiceImpl,
                          S3WorkspaceService s3WorkspaceService,
-                         InformationLogger informationLogger) {
+                         InformationLogger informationLogger,
+                         CSVWrite csvWrite) {
         this.oceanSchedulesOutboundProcessorConfiguration = oceanSchedulesOutboundProcessorConfiguration;
         this.subscriptionServiceImpl = subscriptionServiceImpl;
         this.preferenceResolver = preferenceResolver;
@@ -100,6 +103,7 @@ public class ExportService implements Serializable {
         this.networkParticipantServiceImpl = networkParticipantServiceImpl;
         this.s3WorkspaceService = s3WorkspaceService;
         this.informationLogger = informationLogger;
+        this.csvWrite = csvWrite;
 
         sparkConf = new SparkConf().setAppName("OsOutboundProcess").setMaster("yarn");
         sparkConf.set("spark.executor.instances", oceanSchedulesOutboundProcessorConfiguration.getSparkConfig().getExecutorInstances());
@@ -273,18 +277,22 @@ public class ExportService implements Serializable {
                     if (sparkPortPairScheduleGroupList.size() == transactionsPerFile) {
                         String customAdapter = scheduleExportSummary.getScheduleExportRequest().getCustomAdapter().name();
                         if (customAdapter.equalsIgnoreCase("cng_csv_export")) {
-                            CSVWrite.writeCSVFiles(sparkPortPairScheduleGroupList);
-                            sparkPortPairScheduleGroupList.clear();
-                            continue;
+                            csvWrite.writeCSVFiles(sparkPortPairScheduleGroupList, scheduleExportSummary);
+                        } else {
+                            writeToS3AndSendSQSMessage(transformerBucketName, sparkPortPairScheduleGroupList, scheduleExportSummary, outputFileName, inttraCompanyId);
                         }
-                        writeToS3AndSendSQSMessage(transformerBucketName, sparkPortPairScheduleGroupList, scheduleExportSummary, outputFileName, inttraCompanyId);
                         sparkPortPairScheduleGroupList.clear();
                     }
                 }
             }
             if (count != 0) {
                 addToScheduleGroupList(listMap, sparkPortPairScheduleList, sparkPortPairScheduleGroupList);
-                writeToS3AndSendSQSMessage(transformerBucketName, sparkPortPairScheduleGroupList, scheduleExportSummary, outputFileName, inttraCompanyId);
+                String customAdapter = scheduleExportSummary.getScheduleExportRequest().getCustomAdapter().name();
+                if (customAdapter.equalsIgnoreCase("cng_csv_export")) {
+                    csvWrite.writeCSVFiles(sparkPortPairScheduleGroupList, scheduleExportSummary);
+                } else {
+                    writeToS3AndSendSQSMessage(transformerBucketName, sparkPortPairScheduleGroupList, scheduleExportSummary, outputFileName, inttraCompanyId);
+                }
             }
         } else {
             while (iterator.hasNext()) {

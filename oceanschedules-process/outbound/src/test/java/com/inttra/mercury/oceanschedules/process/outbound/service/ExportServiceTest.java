@@ -78,6 +78,9 @@ public class ExportServiceTest {
     @Mocked
     SparkSession spark;
 
+    @Mocked
+    CSVWrite csvWrite;
+
     @Mocked Dataset<Row> dataset;
 
     @Mocked JavaRDD<Row> javaRDD;
@@ -90,7 +93,8 @@ public class ExportServiceTest {
                 aliasServiceImpl,
                 networkParticipantServiceImpl,
                 s3WorkspaceService,
-                informationLogger);
+                informationLogger,
+                csvWrite);
     }
 
     @Test(expected = IllegalArgumentException.class)

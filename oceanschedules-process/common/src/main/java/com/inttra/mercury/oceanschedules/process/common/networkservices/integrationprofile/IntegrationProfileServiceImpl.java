@@ -2,6 +2,7 @@ package com.inttra.mercury.oceanschedules.process.common.networkservices.integra
 
 import com.google.inject.Inject;
 import com.google.inject.name.Named;
+import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.oceanschedules.process.common.externalwrapper.guice.annotation.ExternalCall;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.NetworkServiceClient;
 import lombok.extern.slf4j.Slf4j;
@@ -39,13 +40,13 @@ import java.util.Optional;
 @Slf4j
 public class IntegrationProfileServiceImpl implements IntegrationProfileService {
     private final NetworkServiceClient client;
-    private final String path;
+    private final ServiceDefinition serviceDefinition;
 
     @Inject
-    public IntegrationProfileServiceImpl(@Named(PATH_KEY) final String path,
+    public IntegrationProfileServiceImpl(@Named(PATH_KEY) final ServiceDefinition serviceDefinition,
                                          final NetworkServiceClient client) {
         this.client = client;
-        this.path = path;
+        this.serviceDefinition = serviceDefinition;
     }
 
     @Override
@@ -59,7 +60,7 @@ public class IntegrationProfileServiceImpl implements IntegrationProfileService 
         paramsMap.putSingle("ediId", params.getEdiId());
         paramsMap.putSingle("status", params.getStatus());
 
-        IntegrationProfileList profileList = client.get(path, paramsMap, IntegrationProfileList.class);
+        IntegrationProfileList profileList = client.get(serviceDefinition.getUri(), paramsMap, IntegrationProfileList.class);
 
         log.debug("got response from the Network service");
         List<IntegrationProfile> profiles = profileList.getIntegrationProfiles();
@@ -72,6 +73,6 @@ public class IntegrationProfileServiceImpl implements IntegrationProfileService 
     @Override
     @ExternalCall
     public IntegrationProfile getIntegrationProfileById(String id) {
-        return client.get(path + "/" + id, null, IntegrationProfile.class);
+        return client.get(serviceDefinition.getUri() + "/" + id, null, IntegrationProfile.class);
     }
 }
