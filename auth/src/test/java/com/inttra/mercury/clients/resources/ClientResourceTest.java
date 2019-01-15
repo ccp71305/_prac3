@@ -216,7 +216,7 @@ public class ClientResourceTest {
         Client client1 = instance.getClient(client.getClientId());
 
         assertEquals(
-                Stream.of(expectedClientResult).collect(Collectors.toList()),
+                Stream.of(expectInttraClientResult).collect(Collectors.toList()),
                 Stream.of(client1).collect(Collectors.toList())
         );
     }
