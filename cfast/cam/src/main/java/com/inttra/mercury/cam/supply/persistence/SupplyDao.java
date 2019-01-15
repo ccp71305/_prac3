@@ -3,12 +3,12 @@ package com.inttra.mercury.cam.supply.persistence;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBQueryExpression;
 import com.amazonaws.services.dynamodbv2.model.AttributeValue;
+import com.amazonaws.services.dynamodbv2.model.ConditionalCheckFailedException;
 import com.inttra.mercury.cam.allocation.persistence.AllocationEnricher;
+import com.inttra.mercury.cam.core.exceptions.StaleDataException;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.repository.AbstractDynamoDBRepository;
-import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.supply.model.Supply;
-import com.inttra.mercury.cam.supply.model.SupplyHeaderMapper;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -19,40 +19,26 @@ import java.util.Optional;
 
 @Singleton
 public class SupplyDao extends AbstractDynamoDBRepository<Supply, String> {
-    private final SupplyHeaderKeyFactory supplyHeaderKeyFactory;
-    private final SupplyHeaderMapper supplyHeaderMapper;
+    private static final String STALE_SUPPLY_MESSAGE
+            = "Failed to save the supply due to trying to update a stale version of the supply.";
+
     private final AllocationEnricher allocationEnricher;
 
     @Inject
     public SupplyDao(
             DynamoDBMapper dynamoDBMapper,
-            SupplyHeaderKeyFactory supplyHeaderKeyFactory,
-            SupplyHeaderMapper supplyHeaderMapper,
             AllocationEnricher allocationEnricher) {
         super(dynamoDBMapper.newTableMapper(Supply.class));
-        this.supplyHeaderKeyFactory = supplyHeaderKeyFactory;
-        this.supplyHeaderMapper = supplyHeaderMapper;
         this.allocationEnricher = allocationEnricher;
     }
 
-    public List<Supply> saveAll(TenantContext tenantContext, List<Supply> supplies) {
-        for (Supply supply : supplies) {
-            populateHeaderHashKey(tenantContext, supply);
+    @Override
+    public Supply save(Supply supply) {
+        try {
+            return super.save(supply);
+        } catch (ConditionalCheckFailedException ex) {
+            throw new StaleDataException(STALE_SUPPLY_MESSAGE);
         }
-        return super.saveAll(supplies);
-    }
-
-    public Supply save(TenantContext tenantContext, Supply supply) {
-        populateHeaderHashKey(tenantContext, supply);
-        return super.save(supply);
-    }
-
-    private void populateHeaderHashKey(TenantContext tenantContext, Supply supply) {
-        supply.setHeaderHashKey(
-                supplyHeaderKeyFactory.createHeaderHashKey(
-                        tenantContext, supplyHeaderMapper.toHeader(supply)
-                )
-        );
     }
 
     @Override

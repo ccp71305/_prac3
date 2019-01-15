@@ -1,15 +1,13 @@
 package com.inttra.mercury.cam.supply.service;
 
 import com.google.common.collect.ImmutableList;
-import com.inttra.atlantida.id.RandomIdFactory;
 import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.contract.service.ContractService;
 import com.inttra.mercury.cam.contract.service.ContractTrackerService;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.service.AuditFactory;
-import com.inttra.mercury.cam.core.service.AuditService;
-import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
+import com.inttra.mercury.cam.supply.exceptions.CannotDeleteSupplyException;
 import com.inttra.mercury.cam.supply.model.Supply;
 import com.inttra.mercury.cam.supply.model.SupplyDetails;
 import com.inttra.mercury.cam.supply.persistence.SupplyDao;
@@ -31,21 +29,11 @@ import static org.mockito.Mockito.when;
 
 @RunWith(MockitoJUnitRunner.class)
 public class SupplyServiceTest {
-
-    @Mock
-    private NetworkParticipantServiceClient networkParticipantServiceClient;
-
     @Mock
     private SupplyDao supplyDao;
 
     @Mock
     private ContractService contractService;
-
-    @Mock
-    private SupplyExternalDataCollector collector;
-
-    @Mock
-    private SupplyExternalDataValidator validator;
 
     @Mock
     private TenantContext tenantContext;
@@ -57,9 +45,6 @@ public class SupplyServiceTest {
     private ContractTrackerService contractTrackerService;
 
     @Mock
-    private AuditService auditServiceMock;
-
-    @Mock
     private AuditFactory auditFactory;
 
     private SupplyService supplyService;
@@ -67,15 +52,12 @@ public class SupplyServiceTest {
     @Before
     public void before() {
         given(tenantContext.test(any())).willReturn(true);
-        SupplyFactory supplyFactory = new SupplyFactory(auditFactory, collector, validator, new RandomIdFactory());
         supplyService = new SupplyService(
                 supplyDao,
-                networkParticipantServiceClient,
                 supplyEnricher,
                 contractTrackerService,
                 contractService,
-                auditServiceMock, auditFactory,
-                new SupplySaveService(supplyDao, supplyFactory, contractTrackerService));
+                auditFactory);
     }
 
     @Test
@@ -97,7 +79,7 @@ public class SupplyServiceTest {
     @Test
     public void shouldNotDeleteNonExistingSupply() throws Exception {
         //when/then
-        assertThatThrownBy(() -> supplyService.delete(tenantContext,"non-existing-supply-id"))
+        assertThatThrownBy(() -> supplyService.delete(tenantContext, "non-existing-supply-id"))
                 .isInstanceOf(NotFoundException.class);
     }
 
@@ -115,7 +97,7 @@ public class SupplyServiceTest {
 
         //then
         assertThatThrownBy(() -> supplyService.delete(tenantContext, supplyId))
-                .isInstanceOf(SupplyService.CannotDeleteSupplyException.class);
+                .isInstanceOf(CannotDeleteSupplyException.class);
     }
 
     @Test
@@ -140,5 +122,4 @@ public class SupplyServiceTest {
         //then
         verify(supplyEnricher).enrich(any(Supply.class));
     }
-
 }

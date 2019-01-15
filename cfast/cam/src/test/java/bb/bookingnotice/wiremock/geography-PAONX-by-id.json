@@ -1,0 +1,88 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/network/reference/geography/search/281269",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/json"
+      },
+      "Authorization": {
+        "equalTo": "Bearer {{app_access_token}}"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "locationId": 281269,
+      "locationName": "Colon",
+      "subdivisionName": "Colón",
+      "countryId": 2015,
+      "countryCode": "PA",
+      "countryName": "PANAMA",
+      "unLocode": "PAONX",
+      "identifiers": [
+        {
+          "id": 1254748,
+          "type": "UNLOCODE",
+          "value": "PAONX",
+          "effectiveFromUtc": "2016-01-01 00:00:00",
+          "createdDateUtc": "2017-06-23 19:21:23",
+          "createdBy": "admin",
+          "lastModifiedDateUtc": "2017-06-23 19:21:23",
+          "lastModifiedBy": "admin"
+        }
+      ],
+      "identifierAssociations": [],
+      "aka": [],
+      "functions": [
+        {
+          "id": 359901,
+          "functionCode": "port",
+          "createdDateUtc": "2017-06-23 19:21:23",
+          "createdBy": "admin",
+          "lastModifiedDateUtc": "2017-06-23 19:21:23",
+          "lastModifiedBy": "admin"
+        },
+        {
+          "id": 359902,
+          "functionCode": "roadTerminal",
+          "createdDateUtc": "2017-06-23 19:21:23",
+          "createdBy": "admin",
+          "lastModifiedDateUtc": "2017-06-23 19:21:23",
+          "lastModifiedBy": "admin"
+        },
+        {
+          "id": 359903,
+          "functionCode": "airport",
+          "createdDateUtc": "2017-06-23 19:21:23",
+          "createdBy": "admin",
+          "lastModifiedDateUtc": "2017-06-23 19:21:23",
+          "lastModifiedBy": "admin"
+        },
+        {
+          "id": 359904,
+          "functionCode": "postExchangeOffice",
+          "createdDateUtc": "2017-06-23 19:21:23",
+          "createdBy": "admin",
+          "lastModifiedDateUtc": "2017-06-23 19:21:23",
+          "lastModifiedBy": "admin"
+        },
+        {
+          "id": 402662,
+          "functionCode": "seaport",
+          "createdDateUtc": "2017-09-13 16:47:05",
+          "createdBy": "admin",
+          "lastModifiedDateUtc": "2017-09-13 16:47:05",
+          "lastModifiedBy": "admin"
+        }
+      ],
+      "portsOfEquivalence": []
+    }
+  }
+}
+
+

@@ -8,11 +8,15 @@ import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.core.tenant.TenantContextFactory;
 import com.inttra.mercury.cam.core.validation.ValidYearAndWeek;
 import com.inttra.mercury.cam.core.validation.ValidationException;
+import com.inttra.mercury.cam.supply.exceptions.CannotDeleteSupplyException;
+import com.inttra.mercury.cam.supply.exceptions.CannotEditSupplyException;
 import com.inttra.mercury.cam.supply.model.MultiSupply;
 import com.inttra.mercury.cam.supply.model.Supply;
 import com.inttra.mercury.cam.supply.model.SupplyHeader;
 import com.inttra.mercury.cam.supply.service.SupplyHeaderSearchService;
+import com.inttra.mercury.cam.supply.service.SupplySaveService;
 import com.inttra.mercury.cam.supply.service.SupplyService;
+import com.inttra.mercury.cam.supply.service.SupplyUpdater;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
@@ -46,15 +50,21 @@ import java.util.Optional;
 public class SupplyResource {
     private final TenantContextFactory tenantContextFactory;
     private final SupplyService supplyService;
+    private final SupplySaveService supplySaveService;
     private final SupplyHeaderSearchService supplyHeaderSearchService;
+    private final SupplyUpdater supplyUpdater;
 
     @Inject
     public SupplyResource(SupplyService supplyService,
                           TenantContextFactory tenantContextFactory,
-                          SupplyHeaderSearchService supplyHeaderSearchService) {
+                          SupplySaveService supplySaveService,
+                          SupplyHeaderSearchService supplyHeaderSearchService,
+                          SupplyUpdater supplyUpdater) {
         this.supplyService = supplyService;
         this.tenantContextFactory = tenantContextFactory;
+        this.supplySaveService = supplySaveService;
         this.supplyHeaderSearchService = supplyHeaderSearchService;
+        this.supplyUpdater = supplyUpdater;
     }
 
     @GET
@@ -94,7 +104,7 @@ public class SupplyResource {
     public List<Supply> saveSupplies(@Context SecurityContext securityContext, @Valid MultiSupply multiSupply) throws NetworkParticipantNotFoundException {
         TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());
         try {
-            return supplyService.save(tenantContext, multiSupply);
+            return supplySaveService.saveOrUpdateQuantity(tenantContext, multiSupply);
         } catch (NetworkParticipantNotFoundException e) {
             throw new WebApplicationException(e, Response.Status.BAD_REQUEST);
         } catch (ValidationException e) {
@@ -111,11 +121,12 @@ public class SupplyResource {
                          @Valid Supply supply) {
         TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());
         try {
-            return supplyService.update(tenantContext, supplyId, supply);
-        } catch (SupplyService.CannotEditSupplyException e) {
-            throw new WebApplicationException(e, Response.Status.BAD_REQUEST);
-        } catch (StaleDataException e) {
-            throw new WebApplicationException(e.getMessage(), Response.Status.CONFLICT);
+            supply.setUniqueId(supplyId);
+            return supplyUpdater.update(tenantContext, supply);
+        } catch (CannotEditSupplyException ex) {
+            throw new WebApplicationException(ex, Response.Status.BAD_REQUEST);
+        } catch (StaleDataException ex) {
+            throw new WebApplicationException(ex.getMessage(), Response.Status.CONFLICT);
         }
     }
 
@@ -128,8 +139,8 @@ public class SupplyResource {
         final TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());
         try {
             supplyService.delete(tenantContext, supplyId);
-        } catch (SupplyService.CannotDeleteSupplyException e) {
-            throw new WebApplicationException(e, Response.Status.BAD_REQUEST);
+        } catch (CannotDeleteSupplyException ex) {
+            throw new WebApplicationException(ex, Response.Status.BAD_REQUEST);
         }
     }
 
@@ -138,9 +149,9 @@ public class SupplyResource {
     @RolesAllowed({"SUPPLY_VIEW"})
     @ApiOperation("Returns equivalent supplies by given header and week range")
     public List<Supply> bulkLoadEquivalentSupplies(@Context SecurityContext securityContext,
-                                                    @NotNull @Valid SupplyHeader supplyHeader,
-                                                    @ValidYearAndWeek @QueryParam("from") Integer from,
-                                                    @ValidYearAndWeek @QueryParam("to") Integer to) {
+                                                   @NotNull @Valid SupplyHeader supplyHeader,
+                                                   @ValidYearAndWeek @QueryParam("from") Integer from,
+                                                   @ValidYearAndWeek @QueryParam("to") Integer to) {
         TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());
         if (from > to) {
             throw new WebApplicationException("Range bounds are invalid, from is greater then to.", Response.Status.BAD_REQUEST);

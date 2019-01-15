@@ -1,47 +1,51 @@
 package com.inttra.mercury.cam.supply.service;
 
-import com.google.common.collect.ImmutableList;
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
 import com.inttra.mercury.cam.contract.service.ContractTrackerService;
-import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
-import com.inttra.mercury.cam.core.validation.ValidationException;
 import com.inttra.mercury.cam.supply.model.MultiSupply;
 import com.inttra.mercury.cam.supply.model.Supply;
-import com.inttra.mercury.cam.supply.persistence.SupplyDao;
 
-import javax.inject.Inject;
-import javax.inject.Singleton;
 import java.util.List;
 
+import static java.util.Collections.singletonList;
+import static java.util.stream.Collectors.toList;
+
 @Singleton
-public class SupplySaveService {
-    private final SupplyDao supplyDao;
-    private final SupplyFactory supplyFactory;
+public final class SupplySaveService {
+    private final SupplySaver supplySaver;
     private final ContractTrackerService contractTrackerService;
+    private final SupplyFactory supplyFactory;
+    private final SupplyOutboundEnricher supplyOutboundEnricher;
 
     @Inject
-    public SupplySaveService(SupplyDao supplyDao,
+    public SupplySaveService(SupplySaver supplySaver,
+                             ContractTrackerService contractTrackerService,
                              SupplyFactory supplyFactory,
-                             ContractTrackerService contractTrackerService) {
-
-        this.supplyDao = supplyDao;
-        this.supplyFactory = supplyFactory;
+                             SupplyOutboundEnricher supplyOutboundEnricher) {
+        this.supplySaver = supplySaver;
         this.contractTrackerService = contractTrackerService;
+        this.supplyFactory = supplyFactory;
+        this.supplyOutboundEnricher = supplyOutboundEnricher;
     }
 
-    public List<Supply> save(TenantContext tenantContext, MultiSupply multiSupply) throws ValidationException, NetworkParticipantNotFoundException {
-        final List<Supply> supplies = supplyFactory.createSupplies(tenantContext, multiSupply);
-
-        final List<Supply> savedSupplies = supplyDao.saveAll(supplies);
-
-        contractTrackerService.saveAllSupplyTrackers(savedSupplies);
-        return savedSupplies;
+    public List<Supply> saveOrUpdateQuantity(TenantContext tenantContext, MultiSupply multiSupply) {
+        List<Supply> supplies = supplyFactory.createSupplies(tenantContext, multiSupply);
+        return supplies.stream()
+                .map(supply -> saveAndPostProcess(tenantContext, supply))
+                .collect(toList());
     }
 
-    public Supply save(TenantContext tenantContext, Supply supply) throws ValidationException, NetworkParticipantNotFoundException {
-        final Supply savedSupply = supplyDao.save(supply);
+    public Supply saveOrUpdateQuantity(TenantContext tenantContext, Supply supply) {
+        Supply supplyToSave = supplyFactory.createSupply(tenantContext, supply);
+        return saveAndPostProcess(tenantContext, supplyToSave);
+    }
 
-        contractTrackerService.saveAllSupplyTrackers(ImmutableList.of(savedSupply));
+    private Supply saveAndPostProcess(TenantContext tenantContext, Supply supply) {
+        Supply savedSupply = supplySaver.saveOrUpdateQuantity(tenantContext, supply);
+        contractTrackerService.saveAllSupplyTrackers(singletonList(savedSupply));
+        supplyOutboundEnricher.enrich(savedSupply);
         return savedSupply;
     }
 }

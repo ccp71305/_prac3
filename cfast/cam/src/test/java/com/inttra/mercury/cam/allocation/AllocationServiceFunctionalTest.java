@@ -21,7 +21,7 @@ import com.inttra.mercury.cam.forecast.service.ForecastSaveService;
 import com.inttra.mercury.cam.supply.model.Supply;
 import com.inttra.mercury.cam.supply.model.SupplyBy;
 import com.inttra.mercury.cam.supply.model.SupplyDetails;
-import com.inttra.mercury.cam.supply.service.SupplyService;
+import com.inttra.mercury.cam.supply.service.SupplySaveService;
 import io.dropwizard.auth.AuthValueFactoryProvider;
 import io.dropwizard.auth.oauth.OAuthCredentialAuthFilter;
 import io.dropwizard.testing.junit.ResourceTestRule;
@@ -56,7 +56,7 @@ public class AllocationServiceFunctionalTest extends TestDataContext {
             .build();
 
     private ForecastSaveService forecastSaveService = injector.getInstance(ForecastSaveService.class);
-    private SupplyService supplyService = injector.getInstance(SupplyService.class);
+    private SupplySaveService supplySaveService = injector.getInstance(SupplySaveService.class);
     private CustomerService customerService = injector.getInstance(CustomerService.class);
 
     @Before
@@ -75,12 +75,12 @@ public class AllocationServiceFunctionalTest extends TestDataContext {
         forecastSaveService.saveOrUpdateQuantity(tenant, forecast2);
         forecastSaveService.saveOrUpdateQuantity(tenant, forecast3);
 
-        Supply supply1 = createNewSupply();
-        Supply supply2 = createNewSupply();
-        Supply supply3 = createNewSupply();
-        supplyService.save(supply1);
-        supplyService.save(supply2);
-        supplyService.save(supply3);
+        Supply supply1 = createNewSupply("EU-NA");
+        Supply supply2 = createNewSupply("NA-AF");
+        Supply supply3 = createNewSupply("AF-EU");
+        supplySaveService.saveOrUpdateQuantity(tenant, supply1);
+        supplySaveService.saveOrUpdateQuantity(tenant, supply2);
+        supplySaveService.saveOrUpdateQuantity(tenant, supply3);
 
         final int quantity = 100;
 
@@ -131,8 +131,8 @@ public class AllocationServiceFunctionalTest extends TestDataContext {
         Forecast forecast1 = createNewForecast("42R1");
         forecastSaveService.saveOrUpdateQuantity(tenant, forecast1);
 
-        Supply supply1 = createNewSupply();
-        supplyService.save(supply1);
+        Supply supply1 = createNewSupply("EU-NA");
+        supplySaveService.saveOrUpdateQuantity(tenant, supply1);
 
         //when
         HttpResponse createAllocationResponse = updateAllocations(100, forecast1.getUniqueId(), supply1.getUniqueId());
@@ -175,8 +175,8 @@ public class AllocationServiceFunctionalTest extends TestDataContext {
         Forecast forecast1 = createNewForecast("42R1");
         forecastSaveService.saveOrUpdateQuantity(tenant, forecast1);
 
-        Supply supply1 = createNewSupply();
-        supplyService.save(supply1);
+        Supply supply1 = createNewSupply("EU-NA");
+        supplySaveService.saveOrUpdateQuantity(tenant, supply1);
 
         //when
         HttpResponse createAllocationResponse = updateAllocations(100, forecast1.getUniqueId(), supply1.getUniqueId());
@@ -215,7 +215,7 @@ public class AllocationServiceFunctionalTest extends TestDataContext {
                 .put(Entity.json("")));
     }
 
-    private Supply createNewSupply() {
+    private Supply createNewSupply(String tradeLane) {
         return Supply.builder()
                 .uniqueId(new RandomIdFactory().get())
                 .port(new Seaport(1))
@@ -228,7 +228,7 @@ public class AllocationServiceFunctionalTest extends TestDataContext {
                         .contractId("190|123||")
                         .serviceId(MAERSK_SERVICE_ID)
                         .carrierParticipantId(MAERSK_PARTICIPANT_ID)
-                        .tradeLane("AS-AF")
+                        .tradeLane(tradeLane)
                         .build())
                 .build();
     }

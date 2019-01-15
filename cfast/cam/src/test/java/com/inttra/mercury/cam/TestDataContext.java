@@ -30,9 +30,7 @@ import com.inttra.mercury.cam.forecast.model.ForecastDetails;
 import com.inttra.mercury.cam.forecast.persistence.ForecastDao;
 import com.inttra.mercury.cam.guice.ElasticSearchStubModule;
 import com.inttra.mercury.cam.guice.GuiceTestModule;
-import com.inttra.mercury.cam.supply.model.SupplyHeaderMapper;
 import com.inttra.mercury.cam.supply.persistence.SupplyDao;
-import com.inttra.mercury.cam.supply.persistence.SupplyHeaderKeyFactory;
 import org.junit.After;
 import org.junit.Before;
 
@@ -57,7 +55,7 @@ public abstract class TestDataContext {
     protected AllocationDao allocationDao = new AllocationDao(dbMapper, dynamoDB.getDynamoDB(), dynamoDB.getDynamoDbConfig());
     private final AllocationEnricher allocationEnricher = new AllocationEnricher(allocationDao);
     protected ForecastDao forecastDao = new ForecastDao(allocationDao, dbMapper, allocationEnricher);
-    protected SupplyDao supplyDao = new SupplyDao(dbMapper, new SupplyHeaderKeyFactory(), new SupplyHeaderMapper(), allocationEnricher);
+    protected SupplyDao supplyDao = new SupplyDao(dbMapper, allocationEnricher);
     protected ContractDao contractDao = new ContractDao(dbMapper);
     protected ContractTrackerDao contractTrackerDao = new ContractTrackerDao(dbMapper);
     protected CustomerDao customerDao = new CustomerDao(dbMapper);

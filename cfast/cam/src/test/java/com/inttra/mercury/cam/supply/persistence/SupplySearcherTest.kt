@@ -38,11 +38,10 @@ class SupplySearcherTest {
 
     private val supplyDao = SupplyDao(
             dynamoDBMapper,
-            SupplyHeaderKeyFactory(),
-            SupplyHeaderMapper(),
             AllocationEnricher(allocationDao))
 
     private val supplyHeaderMapper = SupplyHeaderMapper()
+    private val supplyHeaderKeyFactory = SupplyHeaderKeyFactory()
 
     @Test
     fun `should search for supply using header index`() {
@@ -64,12 +63,14 @@ class SupplySearcherTest {
                         .supplyBy(SupplyBy.PORT)
                         .build())
                 .build()
-        supplyDao.save(tenantContext, supply)
+        val header = supplyHeaderMapper.toHeader(supply)
+        supply.headerHashKey = supplyHeaderKeyFactory.createHeaderHashKey(tenantContext, header)
+        supplyDao.save(supply)
 
         //when
         val supplies = supplySearcher.suppliesByHeaderAndWeekRange(
                 tenantContext,
-                supplyHeaderMapper.toHeader(supply),
+                header,
                 201805,
                 201905)
 

@@ -1,7 +1,5 @@
 package com.inttra.mercury.cam.supply.service;
 
-import com.amazonaws.services.dynamodbv2.model.ConditionalCheckFailedException;
-import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.bookingnotice.events.BookingEvent;
 import com.inttra.mercury.cam.bookingnotice.events.OnSupplyMatchConfirmed;
 import com.inttra.mercury.cam.bookingnotice.events.OnSupplyMatchReleased;
@@ -9,17 +7,12 @@ import com.inttra.mercury.cam.bookingnotice.events.OnSupplyMatched;
 import com.inttra.mercury.cam.contract.service.ContractService;
 import com.inttra.mercury.cam.contract.service.ContractTrackerService;
 import com.inttra.mercury.cam.core.enricher.Enricher;
-import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
-import com.inttra.mercury.cam.core.exceptions.StaleDataException;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.service.AuditFactory;
-import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.service.WithEventualConsistencyRetry;
-import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
-import com.inttra.mercury.cam.core.validation.ValidationException;
 import com.inttra.mercury.cam.supply.api.SupplyFinder;
-import com.inttra.mercury.cam.supply.model.MultiSupply;
+import com.inttra.mercury.cam.supply.exceptions.CannotDeleteSupplyException;
 import com.inttra.mercury.cam.supply.model.Supply;
 import com.inttra.mercury.cam.supply.persistence.SupplyDao;
 
@@ -32,32 +25,23 @@ import java.util.Optional;
 @Singleton
 public class SupplyService implements OnSupplyMatched, OnSupplyMatchConfirmed, OnSupplyMatchReleased, SupplyFinder {
     private final SupplyDao supplyDao;
-    private final NetworkParticipantServiceClient networkParticipantServiceClient;
     private final ContractTrackerService contractTrackerService;
     private final ContractService contractService;
     private final Enricher<Supply> supplyOutboundEnricher;
-    private final AuditService auditService;
     private final AuditFactory auditFactory;
-    private final SupplySaveService supplySaveService;
     private final WithEventualConsistencyRetry<Optional<Supply>> versionCheckFailedRetry = new WithEventualConsistencyRetry<>();
 
     @Inject
     public SupplyService(SupplyDao supplyDao,
-                         NetworkParticipantServiceClient networkParticipantServiceClient,
                          SupplyOutboundEnricher supplyOutboundEnricher,
                          ContractTrackerService contractTrackerService,
                          ContractService contractService,
-                         AuditService auditService, AuditFactory auditFactory,
-                         SupplySaveService supplySaveService) {
-
+                         AuditFactory auditFactory) {
         this.supplyDao = supplyDao;
-        this.networkParticipantServiceClient = networkParticipantServiceClient;
         this.supplyOutboundEnricher = supplyOutboundEnricher;
         this.contractTrackerService = contractTrackerService;
         this.contractService = contractService;
-        this.auditService = auditService;
         this.auditFactory = auditFactory;
-        this.supplySaveService = supplySaveService;
     }
 
     @Override
@@ -73,39 +57,6 @@ public class SupplyService implements OnSupplyMatched, OnSupplyMatchConfirmed, O
         List<Supply> supplies = supplyDao.findSupplies(context.getGlobalParticipantId(), from, to);
         supplyOutboundEnricher.enrich(supplies);
         return supplies;
-    }
-
-    public List<Supply> save(TenantContext tenantContext, MultiSupply multiSupply) throws ValidationException, NetworkParticipantNotFoundException {
-        return supplySaveService.save(tenantContext, multiSupply);
-    }
-
-    // TODO: make more specific for allocations use only
-    public Supply save(Supply supply) {
-        auditService.fillAuditInfo(supply);
-        return supplyDao.save(supply);
-    }
-
-    public Supply update(TenantContext tenantContext, String supplyId, Supply changedSupply) throws CannotEditSupplyException {
-        Optional<Supply> supplyOptional = supplyDao.findOne(supplyId)
-                .filter(tenantContext);
-        if (supplyOptional.isPresent()) {
-            Supply supply = supplyOptional.get();
-            validateQuantity(changedSupply, supply);
-            supply.setTeuQuantity(changedSupply.getTeuQuantity());
-            if (changedSupply.getDetails() != null) {
-                supply.getDetails().setComments(changedSupply.getDetails().getComments());
-            }
-            supply.setVersion(changedSupply.getVersion());
-            auditService.fillAuditInfo(supply);
-            try {
-                Supply supplySaved = supplyDao.save(supply);
-                supplyOutboundEnricher.enrich(supplySaved);
-                return supplySaved;
-            } catch (ConditionalCheckFailedException ex) {
-                throw new StaleDataException("Supply has been modified in the meantime.");
-            }
-        }
-        throw new CannotEditSupplyException("Supply not found");
     }
 
     public void delete(TenantContext tenantContext, String supplyId) {
@@ -164,27 +115,5 @@ public class SupplyService implements OnSupplyMatched, OnSupplyMatchConfirmed, O
             }
             return supplyOptional;
         });
-    }
-
-    private void validateQuantity(Supply changedSupply, Supply supply) {
-        if (supply.getAllocations() != null) {
-            final int allocatedQuantity = supply.getAllocations().stream()
-                    .mapToInt(Allocation::getQuantity).sum();
-            if (changedSupply.getTeuQuantity() < allocatedQuantity) {
-                throw new CannotEditSupplyException("Cannot reduce containerQuantity below total allocated containerQuantity.");
-            }
-        }
-    }
-
-    public static class CannotEditSupplyException extends RuntimeException {
-        public CannotEditSupplyException(String message) {
-            super(message);
-        }
-    }
-
-    public static class CannotDeleteSupplyException extends RuntimeException {
-        public CannotDeleteSupplyException(String message) {
-            super(message);
-        }
     }
 }
