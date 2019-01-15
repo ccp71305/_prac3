@@ -76,7 +76,7 @@ public class ClientResourceTest {
         instance = new ClientResource(clientDao, new CryptoLib(), new EmailValidator(), emailClient, new TemplateEngine(), databaseRule.getInstance(EntitlementsService.class));
         expectedClientResult = Client.builder().clientId("4").clientName("Test").clientSecret(CLIENT_SECRET)
                 .companyId(1000).clientType("Application").status("Active").callbackUrl("https://inttra.com").domain("*.inttra.com").build();
-        expectInttraClientResult = expectedClientResult = Client.builder().clientId("4").clientName("Test").clientSecret(CLIENT_SECRET)
+        expectInttraClientResult = Client.builder().clientId("7").clientName("Test").clientSecret(CLIENT_SECRET)
                 .companyId(1000).clientType("Application").status("Active").callbackUrl("https://inttra.com")
                 .domain("*.inttra.com").networkParticipantId(119).roles(Collections.emptySet())
                 .entitlements(Stream.of("Rates", "ContainerAllocationManagement", "Network", "Booking", "OceanSchedule").collect(Collectors.toSet())).build();
