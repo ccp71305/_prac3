@@ -7,6 +7,7 @@ import com.amazonaws.services.dynamodbv2.model.AttributeValue;
 import com.amazonaws.services.dynamodbv2.model.ConditionalCheckFailedException;
 import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.allocation.persistence.AllocationDao;
+import com.inttra.mercury.cam.allocation.persistence.AllocationEnricher;
 import com.inttra.mercury.cam.core.exceptions.StaleDataException;
 import com.inttra.mercury.cam.core.model.TypedEntity;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
@@ -30,15 +31,16 @@ public class ForecastDao extends AbstractDynamoDBRepository<Forecast, String> {
             = "Failed to save the forecast due to trying to update a stale version of the forecast.";
 
     private final AllocationDao allocationDao;
+    private final AllocationEnricher allocationEnricher;
     private final DynamoDBMapper dynamoDBMapper;
 
     @Inject
     public ForecastDao(
-            DynamoDBMapper dynamoDBMapper,
-            AllocationDao allocationDao) {
+            AllocationDao allocationDao, DynamoDBMapper dynamoDBMapper,
+            AllocationEnricher allocationEnricher) {
         super(dynamoDBMapper.newTableMapper(Forecast.class));
-
         this.allocationDao = allocationDao;
+        this.allocationEnricher = allocationEnricher;
         this.dynamoDBMapper = dynamoDBMapper;
     }
 
@@ -55,8 +57,7 @@ public class ForecastDao extends AbstractDynamoDBRepository<Forecast, String> {
     public Optional<Forecast> findOne(final String forecastId) {
         Forecast forecast = dynamoDBMapper.load(Forecast.class, forecastId, TypedEntity.MAIN_ENTITY_TYPE);
         Optional<Forecast> optionalForecast = Optional.ofNullable(forecast);
-        List<Allocation> allocations = allocationDao.findAllocationsByForecastId(forecastId);
-        optionalForecast.ifPresent(f -> f.setAllocations(allocations));
+        optionalForecast.ifPresent(allocationEnricher::enrichOne);
         return optionalForecast;
     }
 
@@ -88,9 +89,8 @@ public class ForecastDao extends AbstractDynamoDBRepository<Forecast, String> {
                 .withExpressionAttributeValues(eav);
 
         final List<Forecast> forecasts = this.query(queryExpression);
-        final List<Allocation> allocations = this.allocationDao.findAllocations(globalParticipantId, from, to);
 
-        return this.enrichForecastWithAllocations(forecasts, allocations);
+        return allocationEnricher.enrichForecasts(forecasts);
     }
 
     public List<Forecast> findAllocatedForecasts(final int globalParticipantId, final YearAndWeek from, final YearAndWeek to) {
@@ -103,25 +103,8 @@ public class ForecastDao extends AbstractDynamoDBRepository<Forecast, String> {
                 })
                 .collect(Collectors.toSet());
         final List<Forecast> forecasts = tableMapper.batchLoad(forecastToLoad);
-        return enrichForecastWithAllocations(forecasts, allocations);
-    }
-
-    private List<Forecast> enrichForecastWithAllocations(final List<Forecast> forecasts,
-                                                         final List<Allocation> allocations) {
-        final Map<String, List<Allocation>> groupedAllocations = this.groupByForecastId(allocations);
-        return forecasts.stream()
-                .filter(forecast -> forecast.getDistinguishedName().startsWith(TypedEntity.MAIN_ENTITY_TYPE))
-                .map(forecast -> {
-                    if (groupedAllocations.containsKey(forecast.getUniqueId())) {
-                        forecast.setAllocations(groupedAllocations.get(forecast.getUniqueId()));
-                    }
-                    return forecast;
-                }).collect(Collectors.toList());
-    }
-
-    private Map<String, List<Allocation>> groupByForecastId(final List<Allocation> allocations) {
-        return allocations.stream()
-                .collect(Collectors.groupingBy(Allocation::getForecastId, Collectors.toList()));
+        allocationEnricher.enrichForecastWithAllocations(forecasts, allocations);
+        return forecasts;
     }
 
     public List<Forecast> findBatch(TenantContext tenantContext, List<String> forecastIds) {

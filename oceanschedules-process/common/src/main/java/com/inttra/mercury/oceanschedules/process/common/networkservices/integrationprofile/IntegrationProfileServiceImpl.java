@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.process.common.networkservices.integrationprofile;
 
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.name.Named;
 import com.inttra.mercury.config.ServiceDefinition;
@@ -41,26 +42,33 @@ import java.util.Optional;
 public class IntegrationProfileServiceImpl implements IntegrationProfileService {
     private final NetworkServiceClient client;
     private final ServiceDefinition serviceDefinition;
+    private final String path;
 
     @Inject
     public IntegrationProfileServiceImpl(@Named(PATH_KEY) final ServiceDefinition serviceDefinition,
                                          final NetworkServiceClient client) {
         this.client = client;
         this.serviceDefinition = serviceDefinition;
+        this.path = this.serviceDefinition.getUri();
     }
 
     @Override
     @ExternalCall
     public Optional<IntegrationProfile> getIntegrationProfile(IntegrationProfileRequestParams params) {
-        log.debug("before calling the Network service");
 
         final MultivaluedHashMap<String, Object> paramsMap = new MultivaluedHashMap<>();
 
-        paramsMap.putSingle("mftId", params.getMtfId());
-        paramsMap.putSingle("ediId", params.getEdiId());
-        paramsMap.putSingle("status", params.getStatus());
+        if (!Strings.isNullOrEmpty(params.getMtfId())) {
+            paramsMap.putSingle("mftId", params.getMtfId());
+        }
+        if (!Strings.isNullOrEmpty(params.getEdiId())) {
+            paramsMap.putSingle("ediId", params.getEdiId());
+        }
+        if (params.getStatus() != null) {
+            paramsMap.putSingle("status", params.getStatus());
+        }
 
-        IntegrationProfileList profileList = client.get(serviceDefinition.getUri(), paramsMap, IntegrationProfileList.class);
+        IntegrationProfileList profileList = client.get(path, paramsMap, IntegrationProfileList.class);
 
         log.debug("got response from the Network service");
         List<IntegrationProfile> profiles = profileList.getIntegrationProfiles();
@@ -73,6 +81,6 @@ public class IntegrationProfileServiceImpl implements IntegrationProfileService 
     @Override
     @ExternalCall
     public IntegrationProfile getIntegrationProfileById(String id) {
-        return client.get(serviceDefinition.getUri() + "/" + id, null, IntegrationProfile.class);
+        return client.get(path + "/" + id, null, IntegrationProfile.class);
     }
 }

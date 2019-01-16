@@ -1,7 +1,6 @@
-package com.inttra.mercury.cam.forecast.validator;
+package com.inttra.mercury.cam.core.service.external;
 
 public enum ConnectionType {
-    CUSTOMER("customer"),
     CARRIER("carrier");
 
     private final String type;

@@ -48,6 +48,8 @@ serviceDefinitions:
     uri: https://api-beta.inttra.com
   - name: reference-data-service
     uri: https://api-beta.inttra.com
+  - name: upload
+    uri: https://upload-beta.inttra.com
 
 fileQueueConfig:
   queueName: inttra2_qa_sqs_cfast_batch_inbound

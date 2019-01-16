@@ -13,15 +13,19 @@ import java.util.List;
 @Singleton
 public class SupplyHeaderSearchService {
     private final SupplySearcher supplySearcher;
+    private final SupplyOutboundEnricher supplyOutboundEnricher;
 
     @Inject
-    public SupplyHeaderSearchService(SupplySearcher supplySearcher) {
+    public SupplyHeaderSearchService(SupplySearcher supplySearcher, SupplyOutboundEnricher supplyOutboundEnricher) {
         this.supplySearcher = supplySearcher;
+        this.supplyOutboundEnricher = supplyOutboundEnricher;
     }
 
     public List<Supply> findSupplies(TenantContext tenantContext,
                                      SupplyHeader supplyHeader,
                                      YearAndWeek from, YearAndWeek to) {
-        return supplySearcher.suppliesByHeaderAndWeekRange(tenantContext, supplyHeader, from.toInt(), to.toInt());
+        List<Supply> supplies = supplySearcher.suppliesByHeaderAndWeekRange(tenantContext, supplyHeader, from.toInt(), to.toInt());
+        supplyOutboundEnricher.enrich(supplies);
+        return supplies;
     }
 }

@@ -1,7 +1,7 @@
 package com.inttra.mercury.cam.forecast.service.validator;
 
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
-import com.inttra.mercury.cam.forecast.validator.ConnectionType;
+import com.inttra.mercury.cam.core.service.external.ConnectionType;
 import com.inttra.mercury.cam.forecast.validator.PartnershipValidator;
 import org.junit.Test;
 import org.junit.runner.RunWith;

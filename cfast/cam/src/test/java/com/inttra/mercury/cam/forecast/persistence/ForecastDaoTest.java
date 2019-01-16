@@ -10,6 +10,7 @@ import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughput;
 import com.google.common.collect.ImmutableList;
 import com.inttra.atlantida.id.RandomIdFactory;
 import com.inttra.mercury.cam.allocation.persistence.AllocationDao;
+import com.inttra.mercury.cam.allocation.persistence.AllocationEnricher;
 import com.inttra.mercury.cam.core.model.Audit;
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.model.Seaport;
@@ -18,7 +19,6 @@ import com.inttra.mercury.cam.core.rules.LocalDynamoDBCreationRule;
 import com.inttra.mercury.cam.forecast.model.AllocationPreference;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.model.ForecastDetails;
-import com.inttra.mercury.cam.forecast.model.ForecastHeaderMapper;
 import com.inttra.mercury.cam.forecast.model.MultiForecast;
 import com.inttra.mercury.cam.forecast.model.WeeklyQuantity;
 import org.junit.After;
@@ -44,7 +44,7 @@ public class ForecastDaoTest {
 
     private AllocationDao allocationDao = mock(AllocationDao.class);
 
-    private ForecastDao forecastDao = new ForecastDao(mapper, allocationDao);
+    private ForecastDao forecastDao = new ForecastDao(allocationDao, mapper, new AllocationEnricher(allocationDao));
 
     private List<Forecast> forecasts;
 

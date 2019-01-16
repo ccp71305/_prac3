@@ -182,6 +182,7 @@ public class PartyValidations {
         contract
             .getTransactionParties()
             .stream()
+            .filter(party -> party.calcPartyRole() != null)
             .map(party -> party.calcPartyRole())
             .collect(Collectors.toList());
 
@@ -276,14 +277,14 @@ public class PartyValidations {
                                     List<ValidationError> errors) {
       if (!transactionParty.isResolvedParty(transactionParty, context)) {
         // party id is provided but it's not valid, so isResolved would be false.
-        if (transactionParty.getPartyId() != null) {
+        if (transactionParty.getPartyId() != null && transactionParty.calcPartyRole() != null) {
           errors.add(ValidationError.builder(messages, ERROR_215067)
                   .partyRole(transactionParty.calcPartyRole().getDescription())
                   .partyId(transactionParty.getPartyId())
                   .build());
         }
 
-          if (transactionParty.getPartyId() == null && transactionParty.getPartyAlias() != null) {
+          if (transactionParty.getPartyId() == null && transactionParty.getPartyAlias() != null && transactionParty.calcPartyRole() != null) {
               if (transactionParty.calcPartyRole() == Carrier) {
                   errors.add(ValidationError.builder(messages, ERROR_221036)
                           .partyAlias(transactionParty.getPartyAlias())
@@ -340,7 +341,7 @@ public class PartyValidations {
       List<ValidationError> errors,
       Set<PartyRole> acceptedPartyRoles) {
 
-    if (!acceptedPartyRoles.contains(transactionParty.calcPartyRole())) {
+    if (!acceptedPartyRoles.contains(transactionParty.calcPartyRole()) && transactionParty.calcPartyRole() != null) {
       errors.add(
           ValidationError.builder(messages, ERROR_228003)
               .partyRole(transactionParty.calcPartyRole().getDescription())
@@ -359,7 +360,8 @@ public class PartyValidations {
         && (transactionParty.getDunsNumber() == null || transactionParty.getDunsNumber().isEmpty())
         && (transactionParty.getPassThroughCode() == null
             || transactionParty.getPassThroughCode().isEmpty())
-        && (transactionParty.getPartyName() == null || transactionParty.getPartyName().isEmpty())) {
+        && (transactionParty.getPartyName() == null || transactionParty.getPartyName().isEmpty())
+        && transactionParty.calcPartyRole() != null) {
 
         errors.add(ValidationError.builder(messages, ERROR_215066)
                 .partyRole(transactionParty.calcPartyRole().getDescription())
@@ -615,7 +617,8 @@ public class PartyValidations {
   public List<ValidationError> checkForContactMaxOccurance(Contract contract, ValidationContext validationContext) {
       List<ValidationError> errorList = new ArrayList<>();
       if(contract != null && contract.getTransactionParties() != null) {
-        contract.getTransactionParties().stream().filter(Objects::nonNull).forEach(transactionParty -> {
+        contract.getTransactionParties().stream().filter(Objects::nonNull).filter(tParty -> tParty.calcPartyRole() != null)
+            .forEach(transactionParty -> {
             transactionParty.getContacts().stream().filter(Objects::nonNull).forEach(contact -> {
                 int commsCount = (contact.getEmails() != null ? contact.getEmails().size(): 0) +
                     (contact.getPhones() != null ? contact.getPhones().size(): 0)  +

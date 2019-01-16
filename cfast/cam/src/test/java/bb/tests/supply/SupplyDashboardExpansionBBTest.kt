@@ -134,7 +134,7 @@ class SupplyDashboardExpansionBBTest {
                     {
                         "derivedFrom": "BOOKING",
                         "supplyId": "${savedSupplies.first().uniqueId}",
-                        "bookingRequestId": "2",
+                        "bookingRequestId": "3",
                         "customer": {
                             "customerKey": "${savedCustomer.customerKey}",
                             "name": "John The Consignor",
@@ -195,7 +195,7 @@ class SupplyDashboardExpansionBBTest {
                     {
                         "derivedFrom": "BOOKING",
                         "supplyId": "${savedSupplies.first().uniqueId}",
-                        "bookingRequestId": "1",
+                        "bookingRequestId": "2",
                         "customer": {
                             "customerKey": "${savedCustomer.customerKey}",
                             "name": "John The Consignor",

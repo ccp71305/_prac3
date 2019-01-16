@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.validation;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.google.common.base.Strings;
 import com.inttra.mercury.booking.util.MessageSupport;
 import lombok.Builder;
 import lombok.Getter;
@@ -213,6 +214,29 @@ public class ValidationError<T> {
 		}
 	}
 
+	String calcFieldName() {
+        if (constraintViolation != null) {
+            return ((PathImpl)constraintViolation.getPropertyPath()).getLeafNode().getName();
+        }
+        else {
+            return null;
+        }
+    }
+
+    String calcExpectedValues() {
+        if (constraintViolation != null) {
+            Object value = ((ConstraintViolationImpl) constraintViolation).getExpressionVariables().get("expectedValues");
+            if (value != null) {
+                return value.toString();
+            } else {
+                return null;
+            }
+        }
+        else {
+            return null;
+        }
+    }
+
 	String calcListInvalidValue() {
 		if (constraintViolation != null) {
 			Object value = ((ConstraintViolationImpl) constraintViolation).getExpressionVariables().get("invalidValue");
@@ -294,13 +318,15 @@ public class ValidationError<T> {
 								"equipmentSizeCodeType",
 								equipmentSizeCodeType,
 								"invalidFieldName",
-								invalidFieldName,
+                                Strings.isNullOrEmpty(invalidFieldName) ? calcFieldName() : invalidFieldName ,
 								"invalidFieldValue",
 								invalidFieldValue,
 								"invalidListValue",
 								 calcListInvalidValue(),
 								 "equipmentLineNumber",
-								 equipmentLineNumber),
+								 equipmentLineNumber,
+						         "expectedValues",
+                                 calcExpectedValues()),
 						context.getLocale());
 	}
 

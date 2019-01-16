@@ -7,6 +7,7 @@ import com.amazonaws.services.dynamodbv2.model.AttributeValue;
 import com.google.common.collect.ImmutableMap;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.cam.allocation.persistence.AllocationEnricher;
 import com.inttra.mercury.cam.core.model.TypedEntity;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.forecast.model.Forecast;
@@ -18,13 +19,15 @@ import java.util.List;
 public final class ForecastSearcher {
     private final DynamoDBTableMapper<Forecast, String, ?> tableMapper;
     private final ForecastHeaderKeyFactory forecastHeaderKeyFactory;
+    private final AllocationEnricher allocationEnricher;
 
     @Inject
     public ForecastSearcher(
             DynamoDBTableMapper<Forecast, String, ?> tableMapper,
-            ForecastHeaderKeyFactory forecastHeaderKeyFactory) {
+            ForecastHeaderKeyFactory forecastHeaderKeyFactory, AllocationEnricher allocationEnricher) {
         this.tableMapper = tableMapper;
         this.forecastHeaderKeyFactory = forecastHeaderKeyFactory;
+        this.allocationEnricher = allocationEnricher;
     }
 
     public List<Forecast> forecastsByHeaderAndWeekRange(
@@ -49,6 +52,7 @@ public final class ForecastSearcher {
                 );
 
         QueryResultPage<Forecast> queryResultPage = tableMapper.queryPage(queryExpression);
-        return tableMapper.batchLoad(queryResultPage.getResults());
+        List<Forecast> forecasts = tableMapper.batchLoad(queryResultPage.getResults());
+        return allocationEnricher.enrichForecasts(forecasts);
     }
 }

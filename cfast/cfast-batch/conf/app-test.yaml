@@ -48,6 +48,8 @@ serviceDefinitions:
     uri: http://localhost
   - name: reference-data-service
     uri: http://localhost
+  - name: upload
+    uri: http://localhost
 
 dynamoDbOptions:
   tablesPrefix: test_cfast_

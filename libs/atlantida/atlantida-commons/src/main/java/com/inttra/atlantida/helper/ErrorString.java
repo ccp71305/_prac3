@@ -11,4 +11,8 @@ public class ErrorString {
     public static ErrorString wrap(String errorMessageKey, Object... payload) {
         return new ErrorString(errorMessageKey, payload);
     }
+
+    public String asString() {
+        return String.format(errorMessageKey, payload);
+    }
 }

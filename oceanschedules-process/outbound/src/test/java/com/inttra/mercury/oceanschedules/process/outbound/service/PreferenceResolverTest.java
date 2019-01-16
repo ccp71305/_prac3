@@ -105,7 +105,7 @@ public class PreferenceResolverTest {
         preferences.put("OS_Outbound_Future_Departure_Date", "false");
         preferences.put("OS_Outbound_Custom_Adapter", "one_file_export");
 
-        List<Action> actions = Arrays.asList(new Action(ActionType.EDI, "101"));
+        List<Action> actions = Arrays.asList(new Action(ActionType.EDI.name(), "101"));
         Subscription subscription = new Subscription();
         subscription.setHashKey("hashKey");
         subscription.setInttraCompanyId(802441);

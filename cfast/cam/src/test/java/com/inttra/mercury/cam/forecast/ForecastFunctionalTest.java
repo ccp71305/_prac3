@@ -4,7 +4,6 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.HttpResponse;
 import com.inttra.mercury.cam.TestDataContext;
-import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.core.SocketUtils;
 import com.inttra.mercury.cam.core.model.Audit;
 import com.inttra.mercury.cam.customer.model.Address;
@@ -12,6 +11,8 @@ import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.customer.service.CustomerService;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.resources.ForecastResource;
+import com.inttra.mercury.cam.forecast.service.ForecastSaveResult;
+import com.inttra.mercury.cam.forecast.service.MultiForecastSaveResult;
 import io.dropwizard.auth.AuthValueFactoryProvider;
 import io.dropwizard.auth.oauth.OAuthCredentialAuthFilter;
 import io.dropwizard.testing.junit.ResourceTestRule;
@@ -21,18 +22,17 @@ import org.junit.Test;
 
 import javax.ws.rs.client.Entity;
 import java.time.Duration;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
-import static com.inttra.mercury.cam.CarrierServiceResourceStubs.CMA_PARTICIPANT_ID;
 import static com.inttra.mercury.cam.NetworkParticipantResourceStubs.CUSTOMER_1_NAME;
-import static com.inttra.mercury.cam.NetworkParticipantResourceStubs.GLOBAL_PARTICIPANT_ID;
 import static com.inttra.mercury.cam.TestUtil.executeRequest;
 import static com.inttra.mercury.cam.TestUtil.fromJson;
 import static com.inttra.mercury.cam.TestUtil.readFile;
 import static com.inttra.mercury.cam.TestUtil.toJson;
+import static java.util.stream.Collectors.toList;
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class ForecastFunctionalTest extends TestDataContext {
@@ -68,8 +68,9 @@ public class ForecastFunctionalTest extends TestDataContext {
         //then
         assertThat(response.getStatus()).isEqualTo(200);
 
-        List<Forecast> actual = fromJson(response.getBody(), new TypeReference<List<Forecast>>() {
-        });
+        MultiForecastSaveResult multiForecastSaveResult = fromJson(response.getBody(), MultiForecastSaveResult.class);
+        List<Forecast> actual = multiForecastSaveResult.getResults().stream()
+                .map(ForecastSaveResult::getForecast).collect(toList());
 
         actual = ignoreUniqueIds(actual);
         assertThat(toJson(actual)).isEqualTo(expectedResponse);

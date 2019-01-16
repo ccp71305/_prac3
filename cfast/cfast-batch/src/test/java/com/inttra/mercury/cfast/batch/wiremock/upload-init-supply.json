@@ -1,0 +1,31 @@
+{
+  "request": {
+    "method": "PUT",
+    "url": "/uploads/status/cfast/supply/init/unique-upload-tracking-id-87897",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/json"
+      },
+      "Authorization": {
+        "equalTo": "Bearer {{app_access_token}}"
+      }
+    },
+    "bodyPatterns": [
+      {
+        "equalToJson": {
+          "fileName": "mram5167/supply.json",
+          "inttraCompanyId": 1000,
+          "userLoginName": null,
+          "userName": "dev",
+          "userSurname": "test"
+        }
+      }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    }
+  }
+}

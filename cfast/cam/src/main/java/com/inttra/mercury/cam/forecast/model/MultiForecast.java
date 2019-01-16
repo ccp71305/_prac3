@@ -1,6 +1,9 @@
 package com.inttra.mercury.cam.forecast.model;
 
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 import org.hibernate.validator.constraints.NotEmpty;
 
 import javax.validation.Valid;
@@ -9,6 +12,9 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Data
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
 public class MultiForecast {
     @Valid
     @NotEmpty

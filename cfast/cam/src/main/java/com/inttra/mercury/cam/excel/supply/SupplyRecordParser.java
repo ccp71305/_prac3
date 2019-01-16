@@ -17,6 +17,7 @@ import java.util.Optional;
 
 import static com.inttra.atlantida.helper.ErrorString.wrap;
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.INTERNAL_ERROR;
+import static com.inttra.mercury.cam.core.validation.ErrorMessages.INVALID_CARRIER_SERVICE;
 import static com.inttra.mercury.cam.excel.ExcelDataParseUtil.parseYearAndWeek;
 import static org.apache.commons.lang3.StringUtils.isBlank;
 import static org.apache.commons.lang3.StringUtils.isNotBlank;
@@ -24,8 +25,6 @@ import static org.apache.commons.lang3.StringUtils.trim;
 import static org.apache.commons.lang3.StringUtils.trimToNull;
 
 public class SupplyRecordParser {
-    public static final String INVALID_CARRIER_SERVICE = "Invalid service for carrier '%s'.";
-    public static final String CANNOT_GET_TRADE_LANE = "Port '%s' is not in service '%s'.";
 
     public ProcessedRecord<SupplyExcelRow> parse(ExcelRow weekHeader, ExcelRow fieldHeader, ExcelRow valueRow) {
         final SupplyExcelRow row = new SupplyExcelRow();

@@ -2,11 +2,14 @@ package com.inttra.mercury.cam.supply.service;
 
 import com.google.common.collect.ImmutableList;
 import com.google.inject.Singleton;
+import com.inttra.atlantida.helper.ErrorString;
+import com.inttra.atlantida.helper.Result;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.core.model.CarrierService;
 import com.inttra.mercury.cam.core.model.CarrierServicePort;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.model.Seaport;
+import com.inttra.mercury.cam.core.service.external.ConnectionType;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.core.validation.ErrorMessages;
 import com.inttra.mercury.cam.core.validation.ValidationException;
@@ -22,23 +25,18 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import static com.inttra.atlantida.helper.ErrorString.wrap;
+import static com.inttra.mercury.cam.core.validation.ErrorMessages.INVALID_CARRIER_SERVICE;
+import static com.inttra.mercury.cam.core.validation.ErrorMessages.INVALID_PORT;
+import static com.inttra.mercury.cam.core.validation.ErrorMessages.PORT_NOT_IN_SERVICE;
+import static java.util.Arrays.asList;
+
 @Singleton
 public class SupplyExternalDataValidator {
-    public static final String CONNECTION_TYPE_CARRIER = "carrier";
-
-    public static final String NOT_CONNECTED_CARRIER = "The carrier is not connected to your company";
-    public static final String NO_CARRIER = "The carrier does not exist";
-
-    public static final String CONTRACT_NOT_FOR_CARRIER = "Contract does not reference the carrier";
-    public static final String NO_CARRIER_SERVICE = "Carrier service not found";
-    public static final String CARRIER_SERVICE_NOT_OF_CARRIER = "Carrier Service does not belong to the Carrier";
-    public static final String NO_PORT = "Port id = %d is not found";
-    public static final String PORT_NOT_OF_CARRIER_SERVICE = "Port %d does not belong to carrier service";
-    public static final String CARRIER_SERVICE_NO_PORTS = "Invalid Carrier service: no ports in the service";
-
     private final NetworkParticipantServiceClient networkParticipantServiceClient;
     private final ContractValidator contractValidator;
 
@@ -55,83 +53,112 @@ public class SupplyExternalDataValidator {
             throw new ValidationException(nullChecks);
         }
 
-        final List<String> errors = new ArrayList<>();
-        validateCarrier(data.getCarrier(), data.getGlobalParticipantId(), errors);
-        validateContract(data.getContract(), data.getCarrier(), data.getGlobalParticipantId(), errors);
-        validateCarrierService(multiSupply, data.getCarrierService(), data.getCarrier(), errors);
+        Result<Void> carrierConnected = validateCarrier(data.getCarrier(), data.getGlobalParticipantId());
+        Result<Void> contractValid = validateContract(data.getContract(), data.getCarrier());
+        Result<Void> validateCarrierService = validateCarrierService(multiSupply,
+                data.getCarrierService(),
+                data.getCarrier(),
+                data.getSeaports());
+        Result<Void> validation = Result.collectErrors(asList(carrierConnected, contractValid, validateCarrierService));
 
-        if (!errors.isEmpty()) {
+        if (validation.isFailure()) {
+            List<String> errors = validation.getErrors().stream()
+                    .map(ErrorString::asString)
+                    .distinct()
+                    .collect(Collectors.toList());
             throw new ValidationException(errors);
         }
     }
 
     private List<String> validateNoData(MultiSupplyExternalData collectedData, MultiSupply multiSupply) {
-        List<String> errors = new ArrayList<>();
-        if (collectedData.getCarrier() == null) {
-            errors.add(NO_CARRIER);
+        List<ErrorString> errors = new ArrayList<>();
+        NetworkParticipant carrier = collectedData.getCarrier();
+        if (carrier == null) {
+            errors.add(wrap(ErrorMessages.CARRIER_INVALID));
         }
 
         if (collectedData.getContract() == null) {
-            errors.add(ExcelErrorMessages.CONTRACT_NOT_FOUND);
+            errors.add(wrap(ExcelErrorMessages.CONTRACT_NOT_FOUND));
         }
 
         final CarrierService carrierService = collectedData.getCarrierService();
 
-        if (carrierService == null) {
-            errors.add(NO_CARRIER_SERVICE);
-        } else if (carrierService.getPorts() == null) {
-            errors.add(CARRIER_SERVICE_NO_PORTS);
+        if (carrier != null) {
+            if (carrierService == null) {
+                errors.add(wrap(INVALID_CARRIER_SERVICE, carrier.getScacCode()));
+            } else if (carrierService.getPorts() == null) {
+                errors.add(wrap(INVALID_CARRIER_SERVICE, carrier.getScacCode()));
+            }
         }
 
         final List<Seaport> seaports = collectedData.getSeaports();
         if (SupplyBy.PORT.equals(multiSupply.getDetails().getSupplyBy())) {
-            validatePorts(multiSupply.getSupplies(), seaports, errors);
+            validatePorts(multiSupply.getSupplies(), seaports)
+                    .ifFailure(errors::addAll);
         }
-        return errors;
+        return errors.stream()
+                .map(ErrorString::asString)
+                .collect(Collectors.toList());
     }
 
-    private void validatePorts(List<RatedWeeklyQuantity> supplies, List<Seaport> seaports, List<String> errors) {
-        Set<Integer> portLocationIds = seaports.stream().map(Seaport::getLocationId)
+    private Result<Void> validatePorts(List<RatedWeeklyQuantity> supplies, List<Seaport> seaports) {
+        Set<Integer> portLocationIds = seaports.stream()
+                .map(Seaport::getLocationId)
                 .collect(Collectors.toSet());
-        supplies.forEach(supply -> {
+        List<Result<?>> collect = supplies.stream().map(supply -> {
             if (!portLocationIds.contains(supply.getPortLocationId())) {
-                errors.add(String.format(NO_PORT, supply.getPortLocationId()));
+                return Result.failure(wrap(INVALID_PORT));
             }
-        });
+            return Result.success();
+        }).collect(Collectors.toList());
+        return Result.collectErrors(collect);
     }
 
-    private void validateCarrierService(MultiSupply multiSupply, CarrierService carrierService, NetworkParticipant carrier, List<String> errors) {
+    private Result<Void> validateCarrierService(MultiSupply multiSupply, CarrierService carrierService,
+                                                NetworkParticipant carrier, List<Seaport> seaports) {
         if (!Objects.equals(carrierService.getCarrierParticipantId(), carrier.getId())) {
-            errors.add(CARRIER_SERVICE_NOT_OF_CARRIER);
+            return Result.failure(wrap(ErrorMessages.SERVICE_DOESNT_BELONG_TO_CARRIER,
+                    carrierService.getName(), carrier.getScacCode()));
         } else if (SupplyBy.PORT.equals(multiSupply.getDetails().getSupplyBy())) {
-            validatePortsBelongToCarrierService(multiSupply.getSupplies(), carrierService.getPorts(), errors);
+            return validatePortsBelongToCarrierService(multiSupply.getSupplies(), carrierService, seaports);
         }
+        return Result.success();
     }
 
-    private void validatePortsBelongToCarrierService(List<RatedWeeklyQuantity> supplies, List<CarrierServicePort> carrierServicePorts, List<String> errors) {
-        Set<Integer> servicePortsLocationIds = carrierServicePorts.stream().map(CarrierServicePort::getLocationId)
+    private Result<Void> validatePortsBelongToCarrierService(List<RatedWeeklyQuantity> supplies,
+                                                             CarrierService carrierService,
+                                                             List<Seaport> seaports) {
+        Set<Integer> servicePortsLocationIds = carrierService.getPorts().stream()
+                .map(CarrierServicePort::getLocationId)
                 .collect(Collectors.toSet());
-        for (RatedWeeklyQuantity each : supplies) {
-            if (!servicePortsLocationIds.contains(each.getPortLocationId())) {
-                errors.add(String.format(PORT_NOT_OF_CARRIER_SERVICE, each.getPortLocationId()));
+        List<Result<?>> collect = supplies.stream().map(each -> {
+            Optional<Seaport> seaportOptional = seaports.stream()
+                    .filter(seaport -> Objects.equals(seaport.getLocationId(), each.getPortLocationId()))
+                    .findFirst();
+            if (!servicePortsLocationIds.contains(each.getPortLocationId()) && seaportOptional.isPresent()) {
+                return Result.failure(wrap(PORT_NOT_IN_SERVICE, seaportOptional.get().getUnlocCode(), carrierService.getName()));
             }
-        }
+            return Result.success();
+        }).collect(Collectors.toList());
+        return Result.collectErrors(collect);
     }
 
-    private void validateContract(Contract contract, NetworkParticipant carrier, Integer globalParticipantId, List<String> errors) {
+    private Result<Void> validateContract(Contract contract, NetworkParticipant carrier) {
         if (!Objects.equals(contract.getCarrierParticipantId(), carrier.getId())) {
-            errors.add(CONTRACT_NOT_FOR_CARRIER);
+            return Result.failure(wrap(ErrorMessages.CONTRACT_NUMBER_IS_INVALID, contract.getContractNumber()));
         } else if (contractValidator.hasExpired(contract)) {
-            errors.add(String.format(ErrorMessages.CONTRACT_EXPIRED, contract.getUniqueId()));
+            return Result.failure(wrap(ErrorMessages.CONTRACT_EXPIRED, contract.getContractNumber()));
         }
+        return Result.success();
     }
 
-    private void validateCarrier(NetworkParticipant carrier, Integer globalParticipantId, List<String> errors) {
+    private Result<Void> validateCarrier(NetworkParticipant carrier, Integer globalParticipantId) {
         Map<Integer, Boolean> idToFlag = networkParticipantServiceClient.verifyConnectionBetweenParticipants(globalParticipantId,
-                CONNECTION_TYPE_CARRIER, ImmutableList.of(carrier.getId()));
+                ConnectionType.CARRIER.getType(), ImmutableList.of(carrier.getId()));
         Boolean isValid = idToFlag.getOrDefault(carrier.getId(), false);
         if (!isValid) {
-            errors.add(NOT_CONNECTED_CARRIER);
+            return Result.failure(wrap(ErrorMessages.CARRIER_UNCONFIGURED, carrier.getScacCode()));
         }
+        return Result.success();
     }
 }

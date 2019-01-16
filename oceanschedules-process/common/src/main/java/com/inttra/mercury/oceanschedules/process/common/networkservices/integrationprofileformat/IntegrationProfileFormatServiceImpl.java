@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.process.common.networkservices.integrationprofileformat;
 
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.name.Named;
 import com.inttra.mercury.config.ServiceDefinition;
@@ -15,12 +16,14 @@ import java.util.List;
 public class IntegrationProfileFormatServiceImpl implements IntegrationProfileFormatService {
     private final NetworkServiceClient client;
     private final ServiceDefinition serviceDefinition;
+    private final String path;
 
     @Inject
     public IntegrationProfileFormatServiceImpl(@Named(PATH_KEY) final ServiceDefinition serviceDefinition,
                                                final NetworkServiceClient client) {
         this.client = client;
         this.serviceDefinition = serviceDefinition;
+        this.path = this.serviceDefinition.getUri();
     }
 
     @Override
@@ -28,12 +31,18 @@ public class IntegrationProfileFormatServiceImpl implements IntegrationProfileFo
     public List<IntegrationProfileFormat> getIntegrationProfileFormat(IntegrationProfileFormatRequestParams params) throws NetworkServicesException {
         final MultivaluedHashMap<String, Object> paramsMap = new MultivaluedHashMap<>();
 
-        paramsMap.putSingle("integrationProfileId", params.getIntegrationProfileId());
-        paramsMap.putSingle("format", params.getFormat());
-        paramsMap.putSingle("envelopeVersion", params.getEnvelopeVersion());
-        paramsMap.putSingle("active", params.isActive());
+        if (params.getIntegrationProfileId() != null) {
+            paramsMap.putSingle("integrationProfileId", params.getIntegrationProfileId());
+        }
+        if (!Strings.isNullOrEmpty(params.getFormat())) {
+            paramsMap.putSingle("format", params.getFormat());
+        }
+        if (!Strings.isNullOrEmpty(params.getEnvelopeVersion())) {
+            paramsMap.putSingle("envelopeVersion", params.getEnvelopeVersion());
+        }
+         paramsMap.putSingle("active", params.isActive());
 
-        IntegrationProfileFormatList ret = client.get(serviceDefinition.getUri(),
+        IntegrationProfileFormatList ret = client.get(path,
                 paramsMap, IntegrationProfileFormatList.class);
         return ret.getIntegrationProfileFormats();
     }
@@ -41,6 +50,6 @@ public class IntegrationProfileFormatServiceImpl implements IntegrationProfileFo
     @Override
     @ExternalCall
     public IntegrationProfileFormat getIntegrationProfileFormat(String id) {
-        return client.get(serviceDefinition.getUri() + "/" + id, null, IntegrationProfileFormat.class);
+        return client.get(path + "/" + id, null, IntegrationProfileFormat.class);
     }
 }

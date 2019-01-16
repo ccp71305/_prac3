@@ -112,6 +112,10 @@
                     <artifactId>metrics-json</artifactId>
                 </exclusion>
                 <exclusion>
+                    <groupId>io.dropwizard.metrics</groupId>
+                    <artifactId>dropwizard-validation</artifactId>
+                </exclusion>
+                <exclusion>
                     <groupId>org.glassfish.jersey.core</groupId>
                     <artifactId>jersey-client</artifactId>
                 </exclusion>

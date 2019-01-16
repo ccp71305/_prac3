@@ -3,6 +3,7 @@ package com.inttra.mercury.cam.supply.persistence
 import com.amazonaws.services.dynamodbv2.document.DynamoDB
 import com.inttra.atlantida.rules.EmbeddedDynamoDBRule
 import com.inttra.mercury.cam.allocation.persistence.AllocationDao
+import com.inttra.mercury.cam.allocation.persistence.AllocationEnricher
 import com.inttra.mercury.cam.config.DynamoDbConfig
 import com.inttra.mercury.cam.config.ddbmigrations.DynamoTableCommand
 import com.inttra.mercury.cam.core.model.RateType
@@ -26,20 +27,21 @@ class SupplySearcherTest {
 
     private val dynamoDBMapper = embeddedDynamoDBRule.createDynamoDbMapper(tablePrefix)
 
+    private val allocationDao = AllocationDao(dynamoDBMapper,
+            DynamoDB(embeddedDynamoDBRule.dynamoDbClient),
+            DynamoDbConfig(embeddedDynamoDBRule.dynamoDbClient, tablePrefix))
+
     private val supplySearcher = SupplySearcher(
             dynamoDBMapper.newTableMapper<Supply, String, String>(Supply::class.java),
-            SupplyHeaderKeyFactory())
+            SupplyHeaderKeyFactory(),
+            AllocationEnricher(allocationDao))
 
     private val supplyDao = SupplyDao(
             dynamoDBMapper,
-            AllocationDao(
-                    dynamoDBMapper,
-                    DynamoDB(embeddedDynamoDBRule.dynamoDbClient),
-                    DynamoDbConfig(embeddedDynamoDBRule.dynamoDbClient, tablePrefix)),
-            SupplyHeaderKeyFactory(),
-            SupplyHeaderMapper())
+            AllocationEnricher(allocationDao))
 
     private val supplyHeaderMapper = SupplyHeaderMapper()
+    private val supplyHeaderKeyFactory = SupplyHeaderKeyFactory()
 
     @Test
     fun `should search for supply using header index`() {
@@ -61,12 +63,14 @@ class SupplySearcherTest {
                         .supplyBy(SupplyBy.PORT)
                         .build())
                 .build()
-        supplyDao.save(tenantContext, supply)
+        val header = supplyHeaderMapper.toHeader(supply)
+        supply.headerHashKey = supplyHeaderKeyFactory.createHeaderHashKey(tenantContext, header)
+        supplyDao.save(supply)
 
         //when
         val supplies = supplySearcher.suppliesByHeaderAndWeekRange(
                 tenantContext,
-                supplyHeaderMapper.toHeader(supply),
+                header,
                 201805,
                 201905)
 

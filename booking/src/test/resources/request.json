@@ -224,7 +224,7 @@
     }
     ]
   }, {
-    "role": "Booker",
+    "partyRole": "Booker",
     "partyINTTRACompanyId": "999999",
     "partyAlias": "PARTYALIAS_sHoGxh6",
     "partyName1": "PARTYNAME_eXVJEU",
@@ -273,7 +273,7 @@
     }
     ]
   }, {
-    "role": "Shipper",
+    "partyRole": "Shipper",
     "partyINTTRACompanyId": "999999",
     "partyAlias": "PARTYALIAS_sHoGxh6",
     "partyName1": "PARTYNAME_eXVJEU",
@@ -603,7 +603,7 @@
             "emails": ["_HUGTAmai", "_e5XZLo8A"]
           }
           ],
-          "role": "EmptyPickUp"
+          "partyRole": "EmptyPickUp"
         },
         "dates": [{
           "dateValue": "20180104",
@@ -652,7 +652,7 @@
             "emails": ["_wxCpBMn", "_8TsPHzp6O"]
           }
           ],
-          "role": "ShipTo"
+          "partyRole": "ShipTo"
         },
         "dates": [{
           "dateValue": "20180104",
@@ -763,7 +763,7 @@
             "emails": ["_OmSSAwL", "_wz5tBYVJe"]
           }
           ],
-          "role": "IntermediateStopOff"
+          "partyRole": "IntermediateStopOff"
         },
         "dates": [{
           "dateValue": "20180104",
@@ -816,7 +816,7 @@
             "emails": ["_n7ACRA", "_2O5g41uQ"]
           }
           ],
-          "role": "ShipFrom"
+          "partyRole": "ShipFrom"
         },
         "dates": [{
           "dateValue": "20180104",

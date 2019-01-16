@@ -3,6 +3,7 @@ package com.inttra.mercury.cam.forecast.persistence
 import com.amazonaws.services.dynamodbv2.document.DynamoDB
 import com.inttra.atlantida.rules.EmbeddedDynamoDBRule
 import com.inttra.mercury.cam.allocation.persistence.AllocationDao
+import com.inttra.mercury.cam.allocation.persistence.AllocationEnricher
 import com.inttra.mercury.cam.config.DynamoDbConfig
 import com.inttra.mercury.cam.config.ddbmigrations.DynamoTableCommand
 import com.inttra.mercury.cam.core.model.RateType
@@ -27,16 +28,19 @@ class ForecastSearcherTest {
 
     private val dynamoDBMapper = embeddedDynamoDBRule.createDynamoDbMapper(tablePrefix)
 
+    private val allocationDao = AllocationDao(dynamoDBMapper,
+            DynamoDB(embeddedDynamoDBRule.dynamoDbClient),
+            DynamoDbConfig(embeddedDynamoDBRule.dynamoDbClient, tablePrefix))
+
     private val forecastSearcher = ForecastSearcher(
             dynamoDBMapper.newTableMapper<Forecast, String, String>(Forecast::class.java),
-            ForecastHeaderKeyFactory())
+            ForecastHeaderKeyFactory(),
+            AllocationEnricher(allocationDao))
 
     private val forecastDao = ForecastDao(
+            allocationDao,
             dynamoDBMapper,
-            AllocationDao(
-                    dynamoDBMapper,
-                    DynamoDB(embeddedDynamoDBRule.dynamoDbClient),
-                    DynamoDbConfig(embeddedDynamoDBRule.dynamoDbClient, tablePrefix)))
+            AllocationEnricher(allocationDao))
 
     private val forecastHeaderMapper = ForecastHeaderMapper()
     private val forecastHeaderKeyFactory = ForecastHeaderKeyFactory()

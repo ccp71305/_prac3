@@ -27,18 +27,14 @@ import org.mockito.junit.MockitoJUnitRunner;
 import java.util.Collections;
 import java.util.Optional;
 
+import static com.inttra.mercury.cam.core.validation.ErrorMessages.CARRIER_UNCONFIGURED;
+import static com.inttra.mercury.cam.core.validation.ErrorMessages.INVALID_PORT;
 import static com.inttra.mercury.cam.forecast.service.ForecastExternalDataValidator.CARRIER_CANT_BE_NULL_FOR_NAC;
-import static com.inttra.mercury.cam.forecast.service.ForecastExternalDataValidator.CONTRACT_NOT_FOUND;
 import static com.inttra.mercury.cam.forecast.service.ForecastExternalDataValidator.CUSTOMER_NOT_FOUND;
-import static com.inttra.mercury.cam.forecast.service.ForecastExternalDataValidator.INVALID_CARRIER;
+import static com.inttra.mercury.cam.forecast.service.ForecastExternalDataValidator.INVALID_CARRIER_SERVICE;
 import static com.inttra.mercury.cam.forecast.service.ForecastExternalDataValidator.INVALID_CONTAINER_TYPE;
-import static com.inttra.mercury.cam.forecast.service.ForecastExternalDataValidator.INVALID_POD;
-import static com.inttra.mercury.cam.forecast.service.ForecastExternalDataValidator.INVALID_POL;
-import static com.inttra.mercury.cam.forecast.service.ForecastExternalDataValidator.NOT_CARRIER_CONTRACT;
+import static com.inttra.mercury.cam.forecast.service.ForecastExternalDataValidator.INVALID_CONTRACT;
 import static com.inttra.mercury.cam.forecast.service.ForecastExternalDataValidator.ONLY_ONE_FAK_RATE_WO_CARRIER_ALLOWED;
-import static com.inttra.mercury.cam.forecast.service.ForecastExternalDataValidator.POD_IS_NOT_WATERPORT;
-import static com.inttra.mercury.cam.forecast.service.ForecastExternalDataValidator.POL_IS_NOT_WATERPORT;
-import static com.inttra.mercury.cam.forecast.service.ForecastExternalDataValidator.SERVICE_DOESNT_BELONG_TO_CARRIER;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -89,7 +85,7 @@ public class ForecastExternalDataValidatorTest {
     }
 
     @Test
-    public void validate_shouldReturnNoValidationErrors() throws Exception {
+    public void validate_shouldReturnNoValidationErrors() {
         // given
         forecastExternalData = createValidExternalData();
 
@@ -137,8 +133,7 @@ public class ForecastExternalDataValidatorTest {
         // when / then
         assertThatThrownBy(() -> validator.validate(forecastDetails, forecastExternalData))
                 .isExactlyInstanceOf(ValidationException.class)
-                .hasMessageContaining(INVALID_POL)
-                .hasMessageContaining(INVALID_POD);
+                .hasMessageContaining(INVALID_PORT);
     }
 
     @Test
@@ -154,8 +149,8 @@ public class ForecastExternalDataValidatorTest {
         // when / then
         assertThatThrownBy(() -> validator.validate(forecastDetails, forecastExternalData))
                 .isExactlyInstanceOf(ValidationException.class)
-                .hasMessageContaining(POL_IS_NOT_WATERPORT)
-                .hasMessageContaining(POD_IS_NOT_WATERPORT);
+                .hasMessageContaining(ErrorMessages.POL_IS_NOT_SEAPORT)
+                .hasMessageContaining(ErrorMessages.POD_IS_NOT_SEAPORT);
     }
 
     @Test
@@ -173,7 +168,7 @@ public class ForecastExternalDataValidatorTest {
         // when / then
         assertThatThrownBy(() -> validator.validate(forecastDetails, forecastExternalData))
                 .isExactlyInstanceOf(ValidationException.class)
-                .hasMessageContaining(String.format(CONTRACT_NOT_FOUND, preference.getContractId()));
+                .hasMessageContaining(INVALID_CONTRACT);
     }
 
     @Test
@@ -193,7 +188,7 @@ public class ForecastExternalDataValidatorTest {
         // when / then
         assertThatThrownBy(() -> validator.validate(forecastDetails, forecastExternalData))
                 .isExactlyInstanceOf(ValidationException.class)
-                .hasMessageContaining(String.format(NOT_CARRIER_CONTRACT, contractId, carrierParticipantId));
+                .hasMessageContaining(INVALID_CONTRACT);
     }
 
     @Test
@@ -211,7 +206,7 @@ public class ForecastExternalDataValidatorTest {
         // when / then
         assertThatThrownBy(() -> validator.validate(forecastDetails, forecastExternalData))
                 .isExactlyInstanceOf(ValidationException.class)
-                .hasMessageContaining(String.format(INVALID_CARRIER, carrierId));
+                .hasMessageContaining(String.format(CARRIER_UNCONFIGURED, 101));
     }
 
     @Test
@@ -278,7 +273,7 @@ public class ForecastExternalDataValidatorTest {
         // then
         assertThat(throwable)
                 .isInstanceOf(ValidationException.class)
-                .hasMessageContaining(String.format(SERVICE_DOESNT_BELONG_TO_CARRIER, 6, 102));
+                .hasMessageContaining(INVALID_CARRIER_SERVICE);
     }
 
     @Test

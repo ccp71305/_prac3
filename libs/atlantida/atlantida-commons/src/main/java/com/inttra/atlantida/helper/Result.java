@@ -1,7 +1,6 @@
 package com.inttra.atlantida.helper;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -66,8 +65,8 @@ public abstract class Result<T> {
         return Result.failure(errorMessages);
     }
 
-    public static Result<Void> collectErrors(Result<?>... results) {
-        List<Result<?>> failedResults = Arrays.stream(results)
+    public static Result<Void> collectErrors(Collection<Result<?>> results) {
+        List<Result<?>> failedResults = results.stream()
                 .filter(Result::isFailure)
                 .collect(toList());
 

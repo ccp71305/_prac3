@@ -31,7 +31,7 @@ import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.customer.model.CustomerUnit;
 import com.inttra.mercury.cam.customer.service.CustomerService;
-import com.inttra.mercury.cam.forecast.validator.ConnectionType;
+import com.inttra.mercury.cam.core.service.external.ConnectionType;
 import lombok.AllArgsConstructor;
 import lombok.Value;
 import org.apache.commons.lang.StringUtils;

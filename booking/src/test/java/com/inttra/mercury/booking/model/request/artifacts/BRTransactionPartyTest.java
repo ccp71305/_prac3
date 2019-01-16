@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.model.request.artifacts;
 
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import org.junit.After;
 import org.junit.Assert;
 import org.junit.Before;
@@ -30,6 +31,7 @@ public class BRTransactionPartyTest {
   @Test
   public void getPartyINTTRACompanyId() {
     TransactionParty brTransactionParty = new TransactionParty();
+    brTransactionParty.setPartyRole(PartyRole.Shipper.toString());
     brTransactionParty.setPartyINTTRACompanyId(TestSupport.genRandomString("",36));
     Set<ConstraintViolation<TransactionParty>> constraintViolations = validator.validate(brTransactionParty);
     Assert.assertEquals(1,constraintViolations.size());
@@ -39,6 +41,7 @@ public class BRTransactionPartyTest {
   @Test
   public void getPartyAlias() {
       TransactionParty brTransactionParty = new TransactionParty();
+      brTransactionParty.setPartyRole(PartyRole.Shipper.toString());
       brTransactionParty.setPartyAlias(TestSupport.genRandomString("",36));
       Set<ConstraintViolation<TransactionParty>> constraintViolations = validator.validate(brTransactionParty);
       Assert.assertEquals(1,constraintViolations.size());
@@ -48,6 +51,7 @@ public class BRTransactionPartyTest {
   @Test
   public void getPartyName() {
       TransactionParty brTransactionParty = new TransactionParty();
+      brTransactionParty.setPartyRole(PartyRole.Shipper.toString());
       brTransactionParty.setPartyName1(TestSupport.genRandomString("",36));
       Set<ConstraintViolation<TransactionParty>> constraintViolations = validator.validate(brTransactionParty);
       Assert.assertEquals(1,constraintViolations.size());
@@ -57,6 +61,7 @@ public class BRTransactionPartyTest {
   @Test
   public void getDunsNumber() {
       TransactionParty brTransactionParty = new TransactionParty();
+      brTransactionParty.setPartyRole(PartyRole.Shipper.toString());
       brTransactionParty.setDunsNumber(TestSupport.genRandomString("",36));
       Set<ConstraintViolation<TransactionParty>> constraintViolations = validator.validate(brTransactionParty);
       Assert.assertEquals(1,constraintViolations.size());
@@ -66,6 +71,7 @@ public class BRTransactionPartyTest {
   @Test
   public void getPassThroughCode() {
       TransactionParty brTransactionParty = new TransactionParty();
+      brTransactionParty.setPartyRole(PartyRole.Shipper.toString());
       brTransactionParty.setPassThroughCode(TestSupport.genRandomString("",36));
       Set<ConstraintViolation<TransactionParty>> constraintViolations = validator.validate(brTransactionParty);
       Assert.assertEquals(1,constraintViolations.size());

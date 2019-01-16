@@ -24,6 +24,6 @@ public class QueueCommandHandlerImpl implements QueueCommandHandler {
 
     @Override
     public void onSupplySaveCommand(QueueCommand.SupplySaveCommand command) {
-        supplySaveService.save(command.getContext(), command.getSupply());
+        supplySaveService.saveOrUpdateQuantity(command.getContext(), command.getSupply());
     }
 }

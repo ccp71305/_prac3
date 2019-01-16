@@ -16,13 +16,23 @@ object StatusFunctions {
             type: String,
             fileName: String,
             inttraCompanyId: Int,
+            userLoginName: String = "Jas",
+            userName: String = "John",
+            userSurname: String = "Connor",
             assertBlock: ValidatableResponse.() -> Unit = {}) {
         val then = RestAssured.given()
                 .contentType(ContentType.JSON)
                 .header(HttpHeaders.AUTHORIZATION, userAccessToken)
                 .`when`()
-                .queryParam("fileName", fileName)
-                .queryParam("inttraCompanyId", inttraCompanyId)
+                .body("""
+                    {
+                        "fileName": "$fileName",
+                        "inttraCompanyId": "$inttraCompanyId",
+                        "userLoginName": "$userLoginName",
+                        "userName": "$userName",
+                        "userSurname": "$userSurname"
+                    }
+                """.trimIndent())
                 .put("/uploads/status/$application/$type/init/$uploadTrackingId")
                 .then()
 
