@@ -97,11 +97,12 @@ public class S3WorkspaceService implements WorkspaceService {
     }
 
     /**
+     * Create a file in a bucket
      *
-     * @param bucket
-     * @param fileName
-     * @param sourceFile
-     * @return
+     * @param bucket - Bucket location of S3 object
+     * @param fileName - File name to be given to S3 object
+     * @param sourceFile - File to be uploaded to S3
+     * @param metadata - Metadata to be added to the file
      */
     @Override
     public PutObjectResult putObject(String bucket, String fileName, File sourceFile, ObjectMetadata metadata) {
