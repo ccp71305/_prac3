@@ -13,6 +13,8 @@ import com.inttra.mercury.oceanschedules.process.outbound.config.OceanSchedulesO
 import com.inttra.mercury.oceanschedules.process.outbound.config.S3Config;
 import com.inttra.mercury.oceanschedules.process.outbound.config.SparkConfig;
 import com.inttra.mercury.oceanschedules.process.outbound.module.OceanSchedulesOutboundProcessModule;
+import com.inttra.mercury.oceanschedules.process.outbound.service.CSVWrite;
+import com.inttra.mercury.oceanschedules.process.outbound.service.EdifactControlNumGenerator;
 import mockit.Mocked;
 import mockit.integration.junit4.JMockit;
 import org.junit.Assert;
@@ -41,6 +43,12 @@ public class ExportAdapterFactoryTest {
     @Mocked
     SQSClient sqsClient;
 
+    @Mocked
+    CSVWrite csvWrite;
+
+    @Mocked
+    EdifactControlNumGenerator edifactControlNumGenerator;
+
     DefaultExportAdapter defaultExportAdapter;
     ExportAdapterForAgility adapterForAgility;
     ExportAdapterForCng adapterForCng;
@@ -51,7 +59,7 @@ public class ExportAdapterFactoryTest {
         OceanSchedulesOutboundProcessorConfiguration config = createConfig();
         defaultExportAdapter = new DefaultExportAdapter(integrationProfileServiceImpl, integrationProfileFormatServiceImpl, informationLogger, config, s3WorkspaceService, sqsClient);
         adapterForAgility = new ExportAdapterForAgility(integrationProfileServiceImpl, integrationProfileFormatServiceImpl, informationLogger, config, s3WorkspaceService, sqsClient);
-        adapterForCng = new ExportAdapterForCng(integrationProfileServiceImpl, integrationProfileFormatServiceImpl, informationLogger, config, s3WorkspaceService, sqsClient);
+        adapterForCng = new ExportAdapterForCng(integrationProfileServiceImpl, integrationProfileFormatServiceImpl, informationLogger, config, s3WorkspaceService, sqsClient, csvWrite, edifactControlNumGenerator);
     }
 
     private OceanSchedulesOutboundProcessorConfiguration createConfig() {
