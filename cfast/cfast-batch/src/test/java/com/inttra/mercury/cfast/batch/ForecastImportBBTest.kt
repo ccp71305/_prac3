@@ -1,7 +1,6 @@
 package com.inttra.mercury.cfast.batch
 
 import com.amazonaws.services.dynamodbv2.model.ScanRequest
-import com.inttra.atlantida.appianway.event.Event
 import com.inttra.atlantida.utils.TestUtil
 import com.inttra.atlantida.utils.TestUtil.readFile
 import com.inttra.atlantida.utils.awaitUntilAsserted
@@ -13,11 +12,11 @@ import com.inttra.mercury.cam.contract.persistence.ContractDao
 import com.inttra.mercury.cam.customer.model.Customer
 import com.inttra.mercury.cam.customer.persistence.CustomerDao
 import com.inttra.mercury.cam.forecast.model.Forecast
-import jdk.internal.org.objectweb.asm.TypeReference
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.Rule
 import org.junit.Test
 import java.time.LocalDate
+import java.util.Base64
 
 class ForecastImportBBTest {
     @get:Rule
@@ -26,6 +25,8 @@ class ForecastImportBBTest {
     @Test
     fun `receive message from appian way`() {
         try {
+            val fileName = "mram5167/forecast.json"
+            val fileNameBase64 = String(Base64.getEncoder().encode(fileName.toByteArray()))
             rule.embeddedS3Rule.s3Client.putObject("workspace-bucket", "/Cfast_Forecast/20180914/customers/mram5167/file.json",
                     readFile("forecast-success-import-input.json", javaClass))
             rule.embeddedSQSRule.sqsClient.sendMessage("queue/test_file_queue", """
@@ -40,7 +41,7 @@ class ForecastImportBBTest {
                 "exitStatus": "success",
                 "timestamp": "2018-09-10 09:59:10.33",
                 "projections": {
-                    "base64PickupFileName": "/Cfast_Forecast/20180914/customers/mram5167/file.json",
+                    "base64PickupFileName": "$fileNameBase64",
                     "formatId": "128",
                     "mftId": "CA2000",
                     "s3EventCreationTime": "2018-09-10 09:59:08.94",

@@ -2,6 +2,8 @@ package com.inttra.mercury.aw.uploads.resources;
 
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
+import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.aw.uploads.application.status.InitTrackingBody;
 import com.inttra.mercury.aw.uploads.application.status.InitTrackingCommand;
 import com.inttra.mercury.aw.uploads.application.status.SearchResponse;
 import com.inttra.mercury.aw.uploads.application.status.StatusService;
@@ -14,8 +16,8 @@ import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
 import org.hibernate.validator.constraints.NotBlank;
 
+import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
-import javax.ws.rs.BeanParam;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.DefaultValue;
 import javax.ws.rs.GET;
@@ -55,21 +57,34 @@ public class StatusResource {
     @Path("/{application}/{type}/init/{id}")
     @Timed
     public Response initTracking(
-            @NotNull @Context SecurityContext securityContext,
-            @NotNull @BeanParam InitTrackingCommand initTrackingCommand) {
+            @Context SecurityContext securityContext,
+            @NotBlank @PathParam("id") String uploadTrackingId,
+            @NotBlank @PathParam("application") String application,
+            @NotBlank @PathParam("type") String type,
+            @NotNull @Valid InitTrackingBody initTrackingBody) {
         try {
-            Result<TenantContext> tenantContextOrError = tenantContextFactory
-                    .from(initTrackingCommand.getInttraCompanyId());
+            User user = User.builder()
+                    .companyId(initTrackingBody.getInttraCompanyId())
+                    .loginName(initTrackingBody.getUserLoginName())
+                    .firstName(initTrackingBody.getUserName())
+                    .surName(initTrackingBody.getUserSurname())
+                    .build();
+            Result<TenantContext> tenantContextOrError = tenantContextFactory.from(user);
             if (!tenantContextOrError.isPresent()) {
                 throw new WebApplicationException("InttraCompanyId not found", Response.Status.BAD_REQUEST);
             }
 
-            boolean appAndTypeExist = authorizationService
-                    .exists(initTrackingCommand.getApplication(), initTrackingCommand.getType());
+            boolean appAndTypeExist = authorizationService.exists(application, type);
             if (!appAndTypeExist) {
                 throw new WebApplicationException("Application/type not found", Response.Status.BAD_REQUEST);
             }
 
+            InitTrackingCommand initTrackingCommand = InitTrackingCommand.builder()
+                    .application(application)
+                    .type(type)
+                    .uploadTrackingId(uploadTrackingId)
+                    .fileName(initTrackingBody.getFileName())
+                    .build();
             statusService.initTracking(initTrackingCommand, tenantContextOrError.get());
             return Response.ok().build();
         } catch (Exception ex) {
