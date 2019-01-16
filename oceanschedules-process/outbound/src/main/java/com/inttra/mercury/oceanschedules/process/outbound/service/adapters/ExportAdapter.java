@@ -90,7 +90,7 @@ public abstract class ExportAdapter implements Serializable {
         throw new Exception(String.format("%s - EDI ID Attribute cannot be found for Integration Profile ID %s", inttraCompanyId, integrationProfile.getIntegrationProfileId()));
     }
 
-    public IntegrationProfileFormat getIntegrationProfileFormatById(String inttraCompanyId, String integrationProfileFormatId) throws Exception {
+    protected IntegrationProfileFormat getIntegrationProfileFormatById(String inttraCompanyId, String integrationProfileFormatId) throws Exception {
         IntegrationProfileFormat ipf = integrationProfileFormatServiceImpl.getIntegrationProfileFormat(integrationProfileFormatId);
         if (ipf == null) {
             throw new Exception(String.format("%s - has an invalid Integration Profile Format Id %s", inttraCompanyId, integrationProfileFormatId) );
@@ -98,7 +98,7 @@ public abstract class ExportAdapter implements Serializable {
         return ipf;
     }
 
-    public IntegrationProfile getIntegrationProfileById(String inttraCompanyId, String integrationProfileId) throws Exception {
+    protected IntegrationProfile getIntegrationProfileById(String inttraCompanyId, String integrationProfileId) throws Exception {
         IntegrationProfile ip = integrationProfileServiceImpl.getIntegrationProfileById(integrationProfileId);
         if (ip == null) {
             throw new Exception(String.format("%s - has an invalid Integration Profile %s", inttraCompanyId, integrationProfileId) );
@@ -106,7 +106,7 @@ public abstract class ExportAdapter implements Serializable {
         return ip;
     }
 
-    public String generateControlNumber() {
+    protected String generateControlNumber() {
         return edifactControlNumGenerator.getUniqueId();
     }
 
@@ -135,7 +135,7 @@ public abstract class ExportAdapter implements Serializable {
         sparkPortPairScheduleGroupList.add(sparkPortPairScheduleList);
     }
 
-    public String getMftId(String inttraCompanyId, IntegrationProfile ip) throws Exception {
+    protected String getMftId(String inttraCompanyId, IntegrationProfile ip) throws Exception {
         List<IntegrationProfileAttribute> ipAttributes = ip.getIntegrationProfileAttributes();
         if (ipAttributes == null || ipAttributes.size() == 0) {
             throw new Exception(String.format("%s - MFT ID Attribute cannot be found for Integration Profile ID %s", inttraCompanyId, ip.getIntegrationProfileId()));
@@ -148,7 +148,7 @@ public abstract class ExportAdapter implements Serializable {
         throw new Exception(String.format("%s - MFT ID Attribute cannot be found for Integration Profile ID %s", inttraCompanyId, ip.getIntegrationProfileId()));
     }
 
-    public String getIntegrationProfileFormatAttribute(String inttraCompanyId, IntegrationProfileFormat ipf, String attribute) throws Exception {
+    protected String getIntegrationProfileFormatAttribute(String inttraCompanyId, IntegrationProfileFormat ipf, String attribute) throws Exception {
         List<IntegrationProfileFormatAttribute> ipfAttributes = ipf.getIntegrationProfileFormatAttributes();
         if (ipfAttributes == null || ipfAttributes.size() == 0) {
             throw new Exception(String.format("%s - %s Attribute cannot be found for Integration Profile Format ID %s", inttraCompanyId, attribute, ipf.getIntegrationProfileFormatId()));
@@ -161,16 +161,16 @@ public abstract class ExportAdapter implements Serializable {
         throw new Exception(String.format("%s - %s Attribute cannot be found for Integration Profile Format ID %s", inttraCompanyId, attribute, ipf.getIntegrationProfileFormatId()));
     }
 
-    public String replacePattern(String value, String pattern, String replacement) {
+    protected String replacePattern(String value, String pattern, String replacement) {
         String token = "[" + pattern + "]";
         return value.replace(token, replacement);
     }
 
-    public String generateRandomNumber() {
+    protected String generateRandomNumber() {
         return RandomStringUtils.randomNumeric(10);
     }
 
-    public int getCount(List<List<List<DeltaPortPairSchedule>>> sparkPortPairScheduleGroupList) {
+    protected int getCount(List<List<List<DeltaPortPairSchedule>>> sparkPortPairScheduleGroupList) {
         int count = 0;
         int size = sparkPortPairScheduleGroupList.size();
         if (size > 1) {
@@ -183,16 +183,7 @@ public abstract class ExportAdapter implements Serializable {
         return count;
     }
 
-    public ObjectMetadata createMetaData(String rootworkflowId, ScheduleExportSummary scheduleExportSummary) {
-        ObjectMetadata metadata = new ObjectMetadata();
-        metadata.addUserMetadata("parentworkflowid", rootworkflowId);
-        metadata.addUserMetadata("rootworkflowid", rootworkflowId);
-        metadata.addUserMetadata("workflowid", UUID.randomUUID().toString());
-        metadata.addUserMetadata("outboundintegrationprofileformatid", scheduleExportSummary.getIntegrationProfileFormatId());
-        return metadata;
-    }
-
-    public String generateDate(String DATE_FORMAT) {
+    protected String generateDate(String DATE_FORMAT) {
         ZonedDateTime zonedDateTime = ZonedDateTime.now(ZoneId.of("UTC"));
         String date = DateTimeFormatter.ofPattern(DATE_FORMAT).format(zonedDateTime);
         return date;

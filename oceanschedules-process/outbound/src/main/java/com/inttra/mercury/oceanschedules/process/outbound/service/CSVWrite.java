@@ -5,13 +5,10 @@ import com.amazonaws.services.s3.model.ObjectMetadata;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
-import com.inttra.mercury.oceanschedules.process.common.networkservices.integrationprofile.IntegrationProfile;
-import com.inttra.mercury.oceanschedules.process.common.networkservices.integrationprofileformat.IntegrationProfileFormat;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.outbound.config.OceanSchedulesOutboundProcessorConfiguration;
 import com.inttra.mercury.oceanschedules.process.outbound.model.DeltaPortPairSchedule;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
-import com.inttra.mercury.oceanschedules.process.outbound.service.adapters.ExportAdapter;
 import com.opencsv.CSVWriter;
 import org.apache.parquet.Strings;
 
@@ -19,6 +16,9 @@ import java.io.File;
 import java.io.FileWriter;
 import java.io.Serializable;
 import java.text.SimpleDateFormat;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -27,11 +27,6 @@ import java.util.UUID;
 @Singleton
 public class CSVWrite implements Serializable {
 
-    private final static String RECEIVER_ID_ATTRIBUTE = "receiverEDIId";
-    private final static String FILE_DELIVERY_PATH_ATTRIBUTE = "fileDeliveryPath";
-    private final static String FILE_ARCHIVE_PATH_ATTRIBUTE = "fileArchivePath";
-    private final static String DATE_PATTERN = "YYYYMMDD";
-    private final static String MFT_ID_ATTRIBUTE = "mftId";
     private final static String[] sqlCommand = new String[]{"EXEC SQL ALTER SESSION SET NLS_DATE_FORMAT = 'YYYYMMDDHH24MISS'"};
 
 
@@ -43,32 +38,41 @@ public class CSVWrite implements Serializable {
     private String inttraCompanyId;
     private String bucketName;
     private String fileName;
-    private String mftId;
     private String receiverId;
     private String fileDeliveryPath;
     private String fileArchivePath;
-    private ExportAdapter exportAdapter;
+    private int count;
+    private String controlNumber;
 
 
     @Inject
     public CSVWrite(S3WorkspaceService s3WorkspaceService,
                     OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration,
-                    InformationLogger informationLogger,
-                    ExportAdapter exportAdapter) {
+                    InformationLogger informationLogger) {
         this.s3WorkspaceService = s3WorkspaceService;
         this.oceanSchedulesOutboundProcessorConfiguration = oceanSchedulesOutboundProcessorConfiguration;
         this.informationLogger = informationLogger;
-        this.exportAdapter = exportAdapter;
     }
 
-    public void writeCSVFiles(List<List<List<DeltaPortPairSchedule>>> sparkPortPairScheduleGroupList, ScheduleExportSummary scheduleExportSummary) {
+    public void writeCSVFiles(List<List<List<DeltaPortPairSchedule>>> sparkPortPairScheduleGroupList,
+                              ScheduleExportSummary scheduleExportSummary,
+                              String receiverId,
+                              String fileDeliveryPath,
+                              String fileArchivePath,
+                              String fileName,
+                              int count,
+                              String controlNumber) {
         try {
             rootworkflowId = UUID.randomUUID().toString();
             this.scheduleExportSummary = scheduleExportSummary;
             this.inttraCompanyId = scheduleExportSummary.getLogContext().getInttraCompanyId();
             bucketName = oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3BridgeBucket();
-            fileName = generateFileName();
-            setFileDetails();
+            this.fileName = fileName;
+            this.receiverId = receiverId;
+            this.fileDeliveryPath = fileDeliveryPath;
+            this.fileArchivePath = fileArchivePath;
+            this.count = count;
+            this.controlNumber = controlNumber;
             generateFirstCSVFile(sparkPortPairScheduleGroupList);
             generateSecondCSVFile(sparkPortPairScheduleGroupList);
             generateThirdCSVFile(sparkPortPairScheduleGroupList);
@@ -84,14 +88,13 @@ public class CSVWrite implements Serializable {
             FileWriter sw = new FileWriter(new File(filepath));
             CSVWriter writer = new CSVWriter(sw);
             String DATE_FORMAT = "yyyyMMddHH:mm";
-            String date = exportAdapter.generateDate(DATE_FORMAT);
+            String date = generateDate(DATE_FORMAT);
             String[] headers = new String[]{"Sender_ID", "Receiver_ID", "Message_Version", "Message_Function_Type", "Message_ID", "Message_Date", "Total_Number_Of_Records"};
             writer.writeNext(headers);
             writer.writeNext(sqlCommand);
             String deltaFlag = sparkPortPairScheduleGroupList.get(0).get(0).get(0).getDeltaFlag();
             String messageFunctionType = !Strings.isNullOrEmpty(deltaFlag) ? "DELTA" : "REISSUE";
-            int count = exportAdapter.getCount(sparkPortPairScheduleGroupList);
-            String[] dataRow = new String[]{"INTTRA", receiverId, "1.0", messageFunctionType, exportAdapter.generateControlNumber(), date, String.valueOf(count)};
+            String[] dataRow = new String[]{"INTTRA", receiverId, "1.0", messageFunctionType, controlNumber, date, String.valueOf(count)};
             writer.writeNext(dataRow);
             writer.close();
             writeToS3(filepath, "1");
@@ -192,18 +195,9 @@ public class CSVWrite implements Serializable {
         }
     }
 
-    private String generateFileName() {
-        String randomNumberFirst = exportAdapter.generateRandomNumber();
-        String randomNumberSecond = exportAdapter.generateRandomNumber();
-        String DATE_FORMAT = "yyyyMMddHHmmss";
-        String date = exportAdapter.generateDate(DATE_FORMAT);
-        String fileName = randomNumberFirst + "_" + randomNumberSecond + "_" + date + ".csv";
-        return fileName;
-    }
-
     private void writeToS3(String filepath, String fileIndex) {
         File file = new File(filepath);
-        ObjectMetadata metadata = exportAdapter.createMetaData(rootworkflowId, scheduleExportSummary);
+        ObjectMetadata metadata = createMetaData();
         String sourceFileName = fileDeliveryPath + fileIndex + "." + fileName;
         String targetFileName = fileArchivePath + fileIndex + "." + fileName;
         s3WorkspaceService.putObject(bucketName, sourceFileName, file, metadata);
@@ -216,15 +210,18 @@ public class CSVWrite implements Serializable {
         }
     }
 
-    private void setFileDetails() throws Exception {
-        IntegrationProfileFormat ipf = exportAdapter.getIntegrationProfileFormatById(inttraCompanyId, scheduleExportSummary.getIntegrationProfileFormatId());
-        receiverId = exportAdapter.getIntegrationProfileFormatAttribute(inttraCompanyId, ipf, RECEIVER_ID_ATTRIBUTE);
-        fileDeliveryPath = exportAdapter.getIntegrationProfileFormatAttribute(inttraCompanyId, ipf, FILE_DELIVERY_PATH_ATTRIBUTE);
-        fileArchivePath = exportAdapter.getIntegrationProfileFormatAttribute(inttraCompanyId, ipf, FILE_ARCHIVE_PATH_ATTRIBUTE);
-        IntegrationProfile ip = exportAdapter.getIntegrationProfileById(inttraCompanyId, ipf.getIntegrationProfileId().toString());
-        mftId = exportAdapter.getMftId(inttraCompanyId, ip);
-        fileDeliveryPath = exportAdapter.replacePattern(fileDeliveryPath, MFT_ID_ATTRIBUTE, mftId);
-        fileArchivePath = exportAdapter.replacePattern(fileArchivePath, MFT_ID_ATTRIBUTE, mftId);
-        fileArchivePath = exportAdapter.replacePattern(fileArchivePath, DATE_PATTERN, exportAdapter.generateDate(DATE_PATTERN));
+    private String generateDate(String DATE_FORMAT) {
+        ZonedDateTime zonedDateTime = ZonedDateTime.now(ZoneId.of("UTC"));
+        String date = DateTimeFormatter.ofPattern(DATE_FORMAT).format(zonedDateTime);
+        return date;
+    }
+
+    private ObjectMetadata createMetaData() {
+        ObjectMetadata metadata = new ObjectMetadata();
+        metadata.addUserMetadata("parentworkflowid", rootworkflowId);
+        metadata.addUserMetadata("rootworkflowid", rootworkflowId);
+        metadata.addUserMetadata("workflowid", UUID.randomUUID().toString());
+        metadata.addUserMetadata("outboundintegrationprofileformatid", scheduleExportSummary.getIntegrationProfileFormatId());
+        return metadata;
     }
 }
