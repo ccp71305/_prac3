@@ -27,6 +27,9 @@ public class ExportAdapterFactory  implements Serializable {
         ExportAdapter adapter = null;
         if (adapterClassName != null) {
             adapter = adapterMap.get(adapterClassName.toLowerCase());
+            if (adapter == null) {
+                log.error("Unknown export adapter name was provided: {}. Using default adapter");
+            }
         }
         if (adapter == null) {
             adapter = this.defaultExportAdapter;
