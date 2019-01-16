@@ -158,7 +158,9 @@ public class CustomerBookingResource {
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
         CancelMessage cancelMessage = new CancelMessage();
         cancelMessage.setInttraReference(inttraReference);
-        cancelMessage.setGeneralComments(Collections.singletonList(contract.getGeneralComments()));
+        if (contract != null) {
+            cancelMessage.setGeneralComments(Collections.singletonList(contract.getGeneralComments()));
+        }
         try {
             SimpleDateFormat simpleDateFormat = new SimpleDateFormat(DateFormat.CCYYMMDDHHMM.toString());
             cancelMessage.setCreationDate(new com.inttra.mercury.booking.model.Common.Artifacts.Date(
