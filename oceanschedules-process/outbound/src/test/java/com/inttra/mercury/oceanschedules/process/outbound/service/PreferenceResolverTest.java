@@ -39,7 +39,7 @@ public class PreferenceResolverTest {
         Set<Subscription> subscriptions = new HashSet<>();
         Subscription subscription = createSubscription();
         subscriptions.add(subscription);
-        Set<ScheduleExportSummary> scheduleExportSummaries = preferenceResolver.buildScheduleExportSummaries("CA25", subscriptions, "2018-12-12");
+        Set<ScheduleExportSummary> scheduleExportSummaries = preferenceResolver.buildScheduleExportSummaries("CA25", subscriptions, "2018-12-12", "");
         assertEquals(1, scheduleExportSummaries.size());
     }
 
@@ -49,7 +49,7 @@ public class PreferenceResolverTest {
         Subscription subscription = createSubscription();
         subscription.setPreferences(null);
         subscriptions.add(subscription);
-        Set<ScheduleExportSummary> scheduleExportSummaries = preferenceResolver.buildScheduleExportSummaries("CA25", subscriptions, "2018-12-12");
+        Set<ScheduleExportSummary> scheduleExportSummaries = preferenceResolver.buildScheduleExportSummaries("CA25", subscriptions, "2018-12-12", "");
         assertEquals(0, scheduleExportSummaries.size());
     }
 
@@ -59,7 +59,7 @@ public class PreferenceResolverTest {
         Subscription subscription = createSubscription();
         subscription.getPreferences().remove("OS_Outbound_Custom_Adapter");
         subscriptions.add(subscription);
-        Set<ScheduleExportSummary> scheduleExportSummaries = preferenceResolver.buildScheduleExportSummaries("CA25", subscriptions, "2018-12-12");
+        Set<ScheduleExportSummary> scheduleExportSummaries = preferenceResolver.buildScheduleExportSummaries("CA25", subscriptions, "2018-12-12", "");
         assertNull(scheduleExportSummaries.iterator().next().getScheduleExportRequest().getCustomAdapter());
     }
 
@@ -69,7 +69,7 @@ public class PreferenceResolverTest {
         Subscription subscription = createSubscription();
         subscription.getPreferences().put("OS_Outbound_Custom_Adapter", "");
         subscriptions.add(subscription);
-        Set<ScheduleExportSummary> scheduleExportSummaries = preferenceResolver.buildScheduleExportSummaries("CA25", subscriptions, "2018-12-12");
+        Set<ScheduleExportSummary> scheduleExportSummaries = preferenceResolver.buildScheduleExportSummaries("CA25", subscriptions, "2018-12-12", "");
         assertNull(scheduleExportSummaries.iterator().next().getScheduleExportRequest().getCustomAdapter());
     }
 
@@ -79,7 +79,7 @@ public class PreferenceResolverTest {
         Subscription subscription = createSubscription();
         subscription.getPreferences().put("OS_Outbound_Custom_Adapter", "test");
         subscriptions.add(subscription);
-        Set<ScheduleExportSummary> scheduleExportSummaries = preferenceResolver.buildScheduleExportSummaries("CA25", subscriptions, "2018-12-12");
+        Set<ScheduleExportSummary> scheduleExportSummaries = preferenceResolver.buildScheduleExportSummaries("CA25", subscriptions, "2018-12-12", "");
         assertNull(scheduleExportSummaries.iterator().next().getScheduleExportRequest().getCustomAdapter());
     }
 
@@ -89,7 +89,7 @@ public class PreferenceResolverTest {
         Subscription subscription = createSubscription();
         subscription.getPreferences().put("OS_Outbound_Custom_Adapter", "One_File_Export");
         subscriptions.add(subscription);
-        Set<ScheduleExportSummary> scheduleExportSummaries = preferenceResolver.buildScheduleExportSummaries("CA25", subscriptions, "2018-12-12");
+        Set<ScheduleExportSummary> scheduleExportSummaries = preferenceResolver.buildScheduleExportSummaries("CA25", subscriptions, "2018-12-12", "");
         assertEquals(CustomAdapters.one_file_export, scheduleExportSummaries.iterator().next().getScheduleExportRequest().getCustomAdapter());
     }
 
