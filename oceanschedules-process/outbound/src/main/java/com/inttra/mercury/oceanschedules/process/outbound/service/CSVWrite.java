@@ -61,9 +61,10 @@ public class CSVWrite implements Serializable {
                               String fileArchivePath,
                               String fileName,
                               int count,
-                              String controlNumber) {
+                              String controlNumber,
+                              String rootworkflowId) {
         try {
-            rootworkflowId = UUID.randomUUID().toString();
+            this.rootworkflowId = rootworkflowId;
             this.scheduleExportSummary = scheduleExportSummary;
             this.inttraCompanyId = scheduleExportSummary.getLogContext().getInttraCompanyId();
             bucketName = oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3BridgeBucket();

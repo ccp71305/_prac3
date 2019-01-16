@@ -56,14 +56,14 @@ public class PreferenceResolver implements Serializable {
         this.informationLogger = informationLogger;
     }
 
-    public Set<ScheduleExportSummary> buildScheduleExportSummaries(String scac, Set<Subscription> subscriptions, String processDate) {
+    public Set<ScheduleExportSummary> buildScheduleExportSummaries(String scac, Set<Subscription> subscriptions, String processDate, String rootWorkflowId) {
         return subscriptions.stream()
-                .map((Subscription subscription) -> buildScheduleExportSummary(scac, subscription, processDate))
+                .map((Subscription subscription) -> buildScheduleExportSummary(scac, subscription, processDate, rootWorkflowId))
                 .filter(Objects::nonNull)
                 .collect(Collectors.toSet());
     }
 
-    public ScheduleExportSummary buildScheduleExportSummary(String scac, Subscription subscription, String processDate) {
+    public ScheduleExportSummary buildScheduleExportSummary(String scac, Subscription subscription, String processDate, String rootWorkflowId) {
         if (subscription == null || processDate == null || scac == null) {
             return null;
         }
@@ -81,17 +81,17 @@ public class PreferenceResolver implements Serializable {
         }
         ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary(
                 populateScheduleExportRequest(excludedCarriers, preferencesMap, processDate, subscription));
-        scheduleExportSummary.setLogContext(buildLogContext(subscription, scac));
+        scheduleExportSummary.setLogContext(buildLogContext(subscription, scac, rootWorkflowId));
         scheduleExportSummary.setExportStartTime(ZonedDateTime.now(ZoneId.of("UTC")));
         scheduleExportSummary.setIntegrationProfileFormatId(integrationProfileFormatId);
         return scheduleExportSummary;
     }
 
-    private LogContext buildLogContext(Subscription subscription, String scac) {
+    private LogContext buildLogContext(Subscription subscription, String scac, String rootWorkflowId) {
         LogContext logContext = new LogContext();
         logContext.setInttraCompanyId(subscription.getInttraCompanyId().toString());
         logContext.setScac(scac);
-        logContext.setWorkflowId(UUID.randomUUID().toString());
+        logContext.setWorkflowId(rootWorkflowId);
         return logContext;
     }
 

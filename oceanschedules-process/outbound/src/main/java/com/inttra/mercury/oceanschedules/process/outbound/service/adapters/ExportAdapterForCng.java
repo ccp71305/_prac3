@@ -63,6 +63,7 @@ public class ExportAdapterForCng extends ExportAdapter implements Serializable {
         try {
             this.scheduleExportSummary = scheduleExportSummary;
             this.inttraCompanyId = scheduleExportSummary.getLogContext().getInttraCompanyId();
+            String rootWorkflowId = scheduleExportSummary.getLogContext().getWorkflowId();
             setFileDetails();
             List<List<List<DeltaPortPairSchedule>>> sparkPortPairScheduleGroupList = new ArrayList<>();
             List<List<DeltaPortPairSchedule>> sparkPortPairScheduleList = new ArrayList<>();
@@ -85,7 +86,7 @@ public class ExportAdapterForCng extends ExportAdapter implements Serializable {
                             fileName = generateFileName();
                             int countOfSchedules = getCount(sparkPortPairScheduleGroupList);
                             String controlNumber = generateControlNumber();
-                            csvWrite.writeCSVFiles(sparkPortPairScheduleGroupList, scheduleExportSummary, receiverId, fileDeliveryPath, fileArchivePath, fileName, countOfSchedules, controlNumber);
+                            csvWrite.writeCSVFiles(sparkPortPairScheduleGroupList, scheduleExportSummary, receiverId, fileDeliveryPath, fileArchivePath, fileName, countOfSchedules, controlNumber, rootWorkflowId);
                             sparkPortPairScheduleGroupList.clear();
                         }
                     }
@@ -95,7 +96,7 @@ public class ExportAdapterForCng extends ExportAdapter implements Serializable {
                     fileName = generateFileName();
                     int countOfSchedules = getCount(sparkPortPairScheduleGroupList);
                     String controlNumber = generateControlNumber();
-                    csvWrite.writeCSVFiles(sparkPortPairScheduleGroupList, scheduleExportSummary, receiverId, fileDeliveryPath, fileArchivePath, fileName, countOfSchedules, controlNumber);
+                    csvWrite.writeCSVFiles(sparkPortPairScheduleGroupList, scheduleExportSummary, receiverId, fileDeliveryPath, fileArchivePath, fileName, countOfSchedules, controlNumber, rootWorkflowId);
                 }
             } else {
                 informationLogger.addErrorLog(String.format("%s - Transactions per file cannot be null", inttraCompanyId));
