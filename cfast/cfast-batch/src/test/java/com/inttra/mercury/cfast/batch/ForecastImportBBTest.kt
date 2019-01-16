@@ -41,7 +41,7 @@ class ForecastImportBBTest {
                 "exitStatus": "success",
                 "timestamp": "2018-09-10 09:59:10.33",
                 "projections": {
-                    "base64PickupFileName": "$fileNameBase64",
+                    "base64-pickup-filename": "$fileNameBase64",
                     "formatId": "128",
                     "mftId": "CA2000",
                     "s3EventCreationTime": "2018-09-10 09:59:08.94",
