@@ -13,6 +13,7 @@ import com.inttra.mercury.cam.supply.exceptions.CannotEditSupplyException;
 import com.inttra.mercury.cam.supply.model.MultiSupply;
 import com.inttra.mercury.cam.supply.model.Supply;
 import com.inttra.mercury.cam.supply.model.SupplyHeader;
+import com.inttra.mercury.cam.supply.service.MultiSupplySaveResult;
 import com.inttra.mercury.cam.supply.service.SupplyHeaderSearchService;
 import com.inttra.mercury.cam.supply.service.SupplySaveService;
 import com.inttra.mercury.cam.supply.service.SupplyService;
@@ -101,7 +102,7 @@ public class SupplyResource {
     @POST
     @Timed
     @RolesAllowed({"SUPPLY_EDIT"})
-    public List<Supply> saveSupplies(@Context SecurityContext securityContext, @Valid MultiSupply multiSupply) throws NetworkParticipantNotFoundException {
+    public MultiSupplySaveResult saveSupplies(@Context SecurityContext securityContext, @Valid MultiSupply multiSupply) throws NetworkParticipantNotFoundException {
         TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());
         try {
             return supplySaveService.saveOrUpdateQuantity(tenantContext, multiSupply);

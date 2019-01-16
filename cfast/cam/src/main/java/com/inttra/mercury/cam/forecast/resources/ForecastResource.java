@@ -16,6 +16,7 @@ import com.inttra.mercury.cam.forecast.service.ForecastHeaderSearchService;
 import com.inttra.mercury.cam.forecast.service.ForecastSaveService;
 import com.inttra.mercury.cam.forecast.service.ForecastService;
 import com.inttra.mercury.cam.forecast.service.ForecastUpdater;
+import com.inttra.mercury.cam.forecast.service.MultiForecastSaveResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
@@ -87,7 +88,7 @@ public class ForecastResource {
     @POST
     @Timed
     @RolesAllowed({"FORECAST_EDIT"})
-    public List<Forecast> saveForecasts(@Context SecurityContext securityContext, @Valid MultiForecast multiForecast) throws NetworkParticipantNotFoundException {
+    public MultiForecastSaveResult saveForecasts(@Context SecurityContext securityContext, @Valid MultiForecast multiForecast) throws NetworkParticipantNotFoundException {
         TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());
         try {
             return forecastSaveService.saveOrUpdateQuantity(tenantContext, multiForecast);

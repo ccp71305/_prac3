@@ -30,11 +30,13 @@ public final class SupplySaveService {
         this.supplyOutboundEnricher = supplyOutboundEnricher;
     }
 
-    public List<Supply> saveOrUpdateQuantity(TenantContext tenantContext, MultiSupply multiSupply) {
+    public MultiSupplySaveResult saveOrUpdateQuantity(TenantContext tenantContext, MultiSupply multiSupply) {
         List<Supply> supplies = supplyFactory.createSupplies(tenantContext, multiSupply);
-        return supplies.stream()
+        List<SupplySaveResult> supplySaveResults = supplies.stream()
                 .map(supply -> saveAndPostProcess(tenantContext, supply))
+                .map(savedSupply -> SupplySaveResult.success(savedSupply.getYearAndWeek(), savedSupply))
                 .collect(toList());
+        return MultiSupplySaveResult.success(supplySaveResults);
     }
 
     public Supply saveOrUpdateQuantity(TenantContext tenantContext, Supply supply) {

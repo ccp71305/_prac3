@@ -50,7 +50,47 @@ class SupplyHeaderSearchBBTest {
         val supplyHeader = SupplyHeaderMapper().toHeader(savedSupplies.first())
         SupplyFunctions.equivalent(supplyHeader, 201820, 201820) {
             extract().body().asString() shouldBe """
-               []
+               [{
+                "uniqueId": "3",
+                "globalParticipantId": 119,
+                "yearAndWeek": 201820,
+                "details": {
+                    "carrierParticipantId": 171,
+                    "carrierName": "COSCO",
+                    "contractId": "119|CONTRACT100|17600|17975",
+                    "contractNumber": "CONTRACT100",
+                    "contractFrom": "2018-03-10",
+                    "contractUntil": "2019-03-20",
+                    "tradeLane": "AS-AS",
+                    "serviceId": 1827,
+                    "serviceName": "AWE1",
+                    "supplyBy": "PORT",
+                    "comments": null
+                },
+                "rateType": "FAK",
+                "teuQuantity": 3,
+                "port": {
+                    "locationId": 222100,
+                    "unlocCode": "CNSGH",
+                    "countryId": 1890,
+                    "locationName": "Shanghai",
+                    "subdivisionName": "Shanghai",
+                    "countryName": "CHINA"
+                },
+                "audit": {
+                    "createdBy": "dev test",
+                    "createdDateUtc": "2018-04-09T10:15:30",
+                    "lastModifiedBy": "dev test",
+                    "lastModifiedDateUtc": "2018-04-09T10:15:30"
+                },
+                "version": 1,
+                "allocations": null,
+                "portsOfLoad": null,
+                "bookings": null,
+                "teuBooked": 0,
+                "teuAllocated": 0,
+                "allocatedQuantity": null
+            }]
                 """
         }
     }

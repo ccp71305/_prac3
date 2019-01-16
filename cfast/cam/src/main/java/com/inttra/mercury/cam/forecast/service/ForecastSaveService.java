@@ -8,7 +8,8 @@ import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.model.MultiForecast;
 
 import java.util.List;
-import java.util.stream.Collectors;
+
+import static java.util.stream.Collectors.toList;
 
 @Singleton
 public final class ForecastSaveService {
@@ -29,11 +30,13 @@ public final class ForecastSaveService {
         this.forecastFactory = forecastFactory;
     }
 
-    public List<Forecast> saveOrUpdateQuantity(TenantContext tenantContext, MultiForecast multiForecast) {
+    public MultiForecastSaveResult saveOrUpdateQuantity(TenantContext tenantContext, MultiForecast multiForecast) {
         List<Forecast> forecasts = forecastFactory.createForecasts(tenantContext, multiForecast);
-        return forecasts.stream()
+        List<ForecastSaveResult> forecastSaveResults = forecasts.stream()
                 .map(forecast -> saveAndPostProcess(tenantContext, forecast))
-                .collect(Collectors.toList());
+                .map(savedForecast -> ForecastSaveResult.success(savedForecast.getYearAndWeek(), savedForecast))
+                .collect(toList());
+        return MultiForecastSaveResult.success(forecastSaveResults);
     }
 
     public Forecast saveOrUpdateQuantity(TenantContext tenantContext, Forecast forecast) {
