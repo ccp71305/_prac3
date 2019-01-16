@@ -93,7 +93,8 @@ public class ExportServiceTest {
                 aliasServiceImpl,
                 networkParticipantServiceImpl,
                 s3WorkspaceService,
-                informationLogger);
+                informationLogger,
+                exportAdapterFactory);
     }
 
     @Test(expected = IllegalArgumentException.class)
