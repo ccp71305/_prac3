@@ -1,0 +1,48 @@
+package com.inttra.mercury.auth.lambda;
+
+import com.amazonaws.services.lambda.runtime.Context;
+import com.amazonaws.services.lambda.runtime.LambdaLogger;
+import com.amazonaws.services.lambda.runtime.RequestHandler;
+import com.amazonaws.services.lambda.runtime.events.DynamodbEvent;
+import com.amazonaws.services.lambda.runtime.events.DynamodbEvent.DynamodbStreamRecord;
+import com.amazonaws.services.sns.AmazonSNS;
+import com.amazonaws.services.sns.AmazonSNSClientBuilder;
+import com.amazonaws.services.sns.model.PublishRequest;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import java.util.List;
+
+public class AuthTokenDynamoStreamProcessor implements RequestHandler<DynamodbEvent, DynamodbEvent> {
+
+    public final String topicArn;
+    AmazonSNS snsClient;
+    private ObjectMapper jsonMapper;
+
+    public AuthTokenDynamoStreamProcessor() {
+        snsClient = AmazonSNSClientBuilder.defaultClient();
+        jsonMapper = JsonHelper.newObjectMapper();
+        topicArn = System.getenv("snsTopicArn");
+    }
+
+    @Override
+    public DynamodbEvent handleRequest(DynamodbEvent dynamodbEvent, Context context) {
+        LambdaLogger logger = context.getLogger();
+        final List<DynamodbEvent.DynamodbStreamRecord> records = dynamodbEvent.getRecords();
+
+        try {
+            for (DynamodbStreamRecord record : records) {
+                PublishRequest publishReq = new PublishRequest().withTopicArn(topicArn).withMessage(JsonHelper.toJson(jsonMapper, record));
+                snsClient.publish(publishReq);
+                logger.log("Record Published: " + record.toString());
+            }
+        } catch (Exception e) {
+            logger.log("Cannot send notification to SNS service");
+        } finally {
+            logger.log("Webhook runner terminated");
+        }
+        logger.log("exit");
+
+        return null;
+    }
+
+}
