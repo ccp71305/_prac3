@@ -6,26 +6,19 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.integrationprofile.IntegrationProfile;
-import com.inttra.mercury.oceanschedules.process.common.networkservices.integrationprofile.IntegrationProfileAttribute;
-import com.inttra.mercury.oceanschedules.process.common.networkservices.integrationprofile.IntegrationProfileServiceImpl;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.integrationprofileformat.IntegrationProfileFormat;
-import com.inttra.mercury.oceanschedules.process.common.networkservices.integrationprofileformat.IntegrationProfileFormatAttribute;
-import com.inttra.mercury.oceanschedules.process.common.networkservices.integrationprofileformat.IntegrationProfileFormatServiceImpl;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.outbound.config.OceanSchedulesOutboundProcessorConfiguration;
 import com.inttra.mercury.oceanschedules.process.outbound.model.DeltaPortPairSchedule;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
+import com.inttra.mercury.oceanschedules.process.outbound.service.adapters.ExportAdapter;
 import com.opencsv.CSVWriter;
-import org.apache.commons.lang3.RandomStringUtils;
 import org.apache.parquet.Strings;
 
 import java.io.File;
 import java.io.FileWriter;
 import java.io.Serializable;
 import java.text.SimpleDateFormat;
-import java.time.ZoneId;
-import java.time.ZonedDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -33,6 +26,14 @@ import java.util.UUID;
 
 @Singleton
 public class CSVWrite implements Serializable {
+
+    private final static String RECEIVER_ID_ATTRIBUTE = "receiverEDIId";
+    private final static String FILE_DELIVERY_PATH_ATTRIBUTE = "fileDeliveryPath";
+    private final static String FILE_ARCHIVE_PATH_ATTRIBUTE = "fileArchivePath";
+    private final static String DATE_PATTERN = "YYYYMMDD";
+    private final static String MFT_ID_ATTRIBUTE = "mftId";
+    private final static String[] sqlCommand = new String[]{"EXEC SQL ALTER SESSION SET NLS_DATE_FORMAT = 'YYYYMMDDHH24MISS'"};
+
 
     private S3WorkspaceService s3WorkspaceService;
     private OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration;
@@ -42,35 +43,22 @@ public class CSVWrite implements Serializable {
     private String inttraCompanyId;
     private String bucketName;
     private String fileName;
-    private EdifactControlNumGenerator edifactControlNumGenerator;
-    private final static String MFT_ID_ATTRIBUTE = "mftId";
     private String mftId;
-    private IntegrationProfileFormatServiceImpl integrationProfileFormatServiceImpl;
-    private IntegrationProfileServiceImpl integrationProfileServiceImpl;
     private String receiverId;
-    private final static String RECEIVER_ID_ATTRIBUTE = "receiverEDIId";
-    private final static String FILE_DELIVERY_PATH_ATTRIBUTE = "fileDeliveryPath";
-    private final static String FILE_ARCHIVE_PATH_ATTRIBUTE = "fileArchivePath";
     private String fileDeliveryPath;
     private String fileArchivePath;
-    private final static String DATE_PATTERN = "YYYYMMDD";
+    private ExportAdapter exportAdapter;
 
 
     @Inject
     public CSVWrite(S3WorkspaceService s3WorkspaceService,
                     OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration,
                     InformationLogger informationLogger,
-                    EdifactControlNumGenerator edifactControlNumGenerator,
-                    IntegrationProfileFormatServiceImpl integrationProfileFormatServiceImpl,
-                    IntegrationProfileServiceImpl integrationProfileServiceImpl) {
+                    ExportAdapter exportAdapter) {
         this.s3WorkspaceService = s3WorkspaceService;
         this.oceanSchedulesOutboundProcessorConfiguration = oceanSchedulesOutboundProcessorConfiguration;
         this.informationLogger = informationLogger;
-        this.edifactControlNumGenerator = edifactControlNumGenerator;
-        this.integrationProfileFormatServiceImpl = integrationProfileFormatServiceImpl;
-        this.integrationProfileServiceImpl = integrationProfileServiceImpl;
-
-
+        this.exportAdapter = exportAdapter;
     }
 
     public void writeCSVFiles(List<List<List<DeltaPortPairSchedule>>> sparkPortPairScheduleGroupList, ScheduleExportSummary scheduleExportSummary) {
@@ -80,15 +68,7 @@ public class CSVWrite implements Serializable {
             this.inttraCompanyId = scheduleExportSummary.getLogContext().getInttraCompanyId();
             bucketName = oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3BridgeBucket();
             fileName = generateFileName();
-            IntegrationProfileFormat ipf = getIntegrationProfileFormatById(inttraCompanyId, scheduleExportSummary.getIntegrationProfileFormatId());
-            receiverId = getIntegrationProfileFormatAttribute(inttraCompanyId, ipf, RECEIVER_ID_ATTRIBUTE);
-            fileDeliveryPath = getIntegrationProfileFormatAttribute(inttraCompanyId, ipf, FILE_DELIVERY_PATH_ATTRIBUTE);
-            fileArchivePath = getIntegrationProfileFormatAttribute(inttraCompanyId, ipf, FILE_ARCHIVE_PATH_ATTRIBUTE);
-            IntegrationProfile ip = getIntegrationProfileById(inttraCompanyId, ipf.getIntegrationProfileId().toString());
-            mftId = getMftId(inttraCompanyId, ip);
-            fileDeliveryPath = replacePattern(fileDeliveryPath, MFT_ID_ATTRIBUTE, mftId);
-            fileArchivePath = replacePattern(fileArchivePath, MFT_ID_ATTRIBUTE, mftId);
-            fileArchivePath = replacePattern(fileArchivePath, DATE_PATTERN, generateDate(DATE_PATTERN));
+            setFileDetails();
             generateFirstCSVFile(sparkPortPairScheduleGroupList);
             generateSecondCSVFile(sparkPortPairScheduleGroupList);
             generateThirdCSVFile(sparkPortPairScheduleGroupList);
@@ -104,21 +84,19 @@ public class CSVWrite implements Serializable {
             FileWriter sw = new FileWriter(new File(filepath));
             CSVWriter writer = new CSVWriter(sw);
             String DATE_FORMAT = "yyyyMMddHH:mm";
-            ZonedDateTime zonedDateTime = ZonedDateTime.now(ZoneId.of("UTC"));
-            String date = DateTimeFormatter.ofPattern(DATE_FORMAT).format(zonedDateTime);
+            String date = exportAdapter.generateDate(DATE_FORMAT);
             String[] headers = new String[]{"Sender_ID", "Receiver_ID", "Message_Version", "Message_Function_Type", "Message_ID", "Message_Date", "Total_Number_Of_Records"};
             writer.writeNext(headers);
-            String[] sqlCommand = new String[]{"EXEC SQL ALTER SESSION SET NLS_DATE_FORMAT = 'YYYYMMDDHH24MISS'"};
             writer.writeNext(sqlCommand);
             String deltaFlag = sparkPortPairScheduleGroupList.get(0).get(0).get(0).getDeltaFlag();
             String messageFunctionType = !Strings.isNullOrEmpty(deltaFlag) ? "DELTA" : "REISSUE";
-            int count = getCount(sparkPortPairScheduleGroupList);
-            String[] dataRow = new String[]{"INTTRA", receiverId, "1.0", messageFunctionType, generateControlNumber(), date, String.valueOf(count)};
+            int count = exportAdapter.getCount(sparkPortPairScheduleGroupList);
+            String[] dataRow = new String[]{"INTTRA", receiverId, "1.0", messageFunctionType, exportAdapter.generateControlNumber(), date, String.valueOf(count)};
             writer.writeNext(dataRow);
             writer.close();
             writeToS3(filepath, "1");
         } catch (Exception ex) {
-            ex.printStackTrace();
+            informationLogger.addErrorLog(String.format("%s - CSV Write Failure for file index 1 due to %s", inttraCompanyId, ex));
         }
 
     }
@@ -131,7 +109,6 @@ public class CSVWrite implements Serializable {
             writer.writeNext(new String[]{"VESSEL"});
             String[] headers = new String[]{"VESSEL_GID", "VESSEL_XID", "Message_Version", "VESSEL_NAME", "IMO_NUMBER", "IS_IN_SERVICE", "DOMAIN_NAME"};
             writer.writeNext(headers);
-            String[] sqlCommand = new String[]{"EXEC SQL ALTER SESSION SET NLS_DATE_FORMAT = 'YYYYMMDDHH24MISS'"};
             writer.writeNext(sqlCommand);
             List<String[]> dataRows = new ArrayList<>();
             for (List<List<DeltaPortPairSchedule>> deltaPortPairScheduleList : sparkPortPairScheduleGroupList) {
@@ -146,7 +123,7 @@ public class CSVWrite implements Serializable {
             writer.close();
             writeToS3(filepath, "2");
         } catch (Exception ex) {
-            ex.printStackTrace();
+            informationLogger.addErrorLog(String.format("%s - CSV Write Failure for file index 2 due to %s", inttraCompanyId, ex));
         }
     }
 
@@ -158,7 +135,6 @@ public class CSVWrite implements Serializable {
             writer.writeNext(new String[]{"VOYAGE"});
             String[] headers = new String[]{"VOYAGE_GID", "VOYAGE_XID", "SERVPROV_GID", "VOYAGE_SERVICE_TYPE_GID", "VESSEL_GID", "VOYAGE_NAME", "DEP_DATE", "DATA_SOURCE_PARTITION_KEY", "DOMAIN_NAME"};
             writer.writeNext(headers);
-            String[] sqlCommand = new String[]{"EXEC SQL ALTER SESSION SET NLS_DATE_FORMAT = 'YYYYMMDDHH24MISS'"};
             writer.writeNext(sqlCommand);
             String DATE_FORMAT = "yyyyMMddHHmmss";
             SimpleDateFormat simpleDateFormat = new SimpleDateFormat(DATE_FORMAT);
@@ -178,7 +154,7 @@ public class CSVWrite implements Serializable {
             writer.close();
             writeToS3(filepath, "3");
         } catch (Exception ex) {
-            ex.printStackTrace();
+            informationLogger.addErrorLog(String.format("%s - CSV Write Failure for file index 3 due to %s", inttraCompanyId, ex));
         }
     }
 
@@ -190,7 +166,6 @@ public class CSVWrite implements Serializable {
             writer.writeNext(new String[]{"VOYLOC"});
             String[] headers = new String[]{"VOYAGE_GID", "SEQ_NO", "LOCATION_GID", "D_OR_A", "D_OR_A_DATE", "DATA_SOURCE_PARTITION_KEY", "DOMAIN_NAME"};
             writer.writeNext(headers);
-            String[] sqlCommand = new String[]{"EXEC SQL ALTER SESSION SET NLS_DATE_FORMAT = 'YYYYMMDDHH24MISS'"};
             writer.writeNext(sqlCommand);
             String DATE_FORMAT = "yyyyMMddHHmmss";
             SimpleDateFormat simpleDateFormat = new SimpleDateFormat(DATE_FORMAT);
@@ -213,45 +188,22 @@ public class CSVWrite implements Serializable {
             writer.close();
             writeToS3(filepath, "4");
         } catch (Exception ex) {
-            ex.printStackTrace();
+            informationLogger.addErrorLog(String.format("%s - CSV Write Failure for file index 4 due to %s", inttraCompanyId, ex));
         }
     }
 
-    private ObjectMetadata createMetaData() {
-        ObjectMetadata metadata = new ObjectMetadata();
-        metadata.addUserMetadata("parentworkflowid", rootworkflowId);
-        metadata.addUserMetadata("rootworkflowid", rootworkflowId);
-        metadata.addUserMetadata("workflowid", UUID.randomUUID().toString());
-        metadata.addUserMetadata("outboundintegrationprofileformatid", scheduleExportSummary.getIntegrationProfileFormatId());
-        return metadata;
-    }
-
-    private String generateControlNumber() {
-        return edifactControlNumGenerator.getUniqueId();
-    }
-
-    private String generateRandomNumber() {
-        return RandomStringUtils.randomNumeric(10);
-    }
-
-    private String generateDate(String DATE_FORMAT) {
-        ZonedDateTime zonedDateTime = ZonedDateTime.now(ZoneId.of("UTC"));
-        String date = DateTimeFormatter.ofPattern(DATE_FORMAT).format(zonedDateTime);
-        return date;
-    }
-
     private String generateFileName() {
-        String randomNumberFirst = generateRandomNumber();
-        String randomNumberSecond = generateRandomNumber();
+        String randomNumberFirst = exportAdapter.generateRandomNumber();
+        String randomNumberSecond = exportAdapter.generateRandomNumber();
         String DATE_FORMAT = "yyyyMMddHHmmss";
-        String date = generateDate(DATE_FORMAT);
+        String date = exportAdapter.generateDate(DATE_FORMAT);
         String fileName = randomNumberFirst + "_" + randomNumberSecond + "_" + date + ".csv";
         return fileName;
     }
 
     private void writeToS3(String filepath, String fileIndex) {
         File file = new File(filepath);
-        ObjectMetadata metadata = createMetaData();
+        ObjectMetadata metadata = exportAdapter.createMetaData(rootworkflowId, scheduleExportSummary);
         String sourceFileName = fileDeliveryPath + fileIndex + "." + fileName;
         String targetFileName = fileArchivePath + fileIndex + "." + fileName;
         s3WorkspaceService.putObject(bucketName, sourceFileName, file, metadata);
@@ -264,63 +216,15 @@ public class CSVWrite implements Serializable {
         }
     }
 
-    private int getCount(List<List<List<DeltaPortPairSchedule>>> sparkPortPairScheduleGroupList) {
-        int count = 0;
-        int size = sparkPortPairScheduleGroupList.size();
-        if (size > 1) {
-            count = (size - 1) * 999;
-        }
-        List<List<DeltaPortPairSchedule>> deltaList = sparkPortPairScheduleGroupList.get(size - 1);
-        for (List<DeltaPortPairSchedule> deltaPortPairScheduleList : deltaList) {
-            count += deltaPortPairScheduleList.size();
-        }
-        return count;
-    }
-
-    private IntegrationProfileFormat getIntegrationProfileFormatById(String inttraCompanyId, String integrationProfileFormatId) throws Exception {
-        IntegrationProfileFormat ipf = integrationProfileFormatServiceImpl.getIntegrationProfileFormat(integrationProfileFormatId);
-        if (ipf == null) {
-            throw new Exception(String.format("%s - has an invalid Integration Profile Format Id %s", inttraCompanyId, integrationProfileFormatId));
-        }
-        return ipf;
-    }
-
-    private IntegrationProfile getIntegrationProfileById(String inttraCompanyId, String integrationProfileId) throws Exception {
-        IntegrationProfile ip = integrationProfileServiceImpl.getIntegrationProfileById(integrationProfileId);
-        if (ip == null) {
-            throw new Exception(String.format("%s - has an invalid Integration Profile %s", inttraCompanyId, integrationProfileId));
-        }
-        return ip;
-    }
-
-    private String getMftId(String inttraCompanyId, IntegrationProfile ip) throws Exception {
-        List<IntegrationProfileAttribute> ipAttributes = ip.getIntegrationProfileAttributes();
-        if (ipAttributes == null || ipAttributes.size() == 0) {
-            throw new Exception(String.format("%s - MFT ID Attribute cannot be found for Integration Profile ID %s", inttraCompanyId, ip.getIntegrationProfileId()));
-        }
-        for (IntegrationProfileAttribute ipAttribute : ipAttributes) {
-            if (MFT_ID_ATTRIBUTE.equalsIgnoreCase(ipAttribute.getCode()) && !Strings.isNullOrEmpty(ipAttribute.getValue())) {
-                return ipAttribute.getValue();
-            }
-        }
-        throw new Exception(String.format("%s - MFT ID Attribute cannot be found for Integration Profile ID %s", inttraCompanyId, ip.getIntegrationProfileId()));
-    }
-
-    private String getIntegrationProfileFormatAttribute(String inttraCompanyId, IntegrationProfileFormat ipf, String attribute) throws Exception {
-        List<IntegrationProfileFormatAttribute> ipfAttributes = ipf.getIntegrationProfileFormatAttributes();
-        if (ipfAttributes == null || ipfAttributes.size() == 0) {
-            throw new Exception(String.format("%s - %s Attribute cannot be found for Integration Profile Format ID %s", inttraCompanyId, attribute, ipf.getIntegrationProfileFormatId()));
-        }
-        for (IntegrationProfileFormatAttribute ipfAttribute : ipfAttributes) {
-            if (attribute.equalsIgnoreCase(ipfAttribute.getCode()) && !Strings.isNullOrEmpty(ipfAttribute.getValue())) {
-                return ipfAttribute.getValue();
-            }
-        }
-        throw new Exception(String.format("%s - %s Attribute cannot be found for Integration Profile Format ID %s", inttraCompanyId, attribute, ipf.getIntegrationProfileFormatId()));
-    }
-
-    private String replacePattern(String value, String pattern, String replacement) {
-        String token = "[" + pattern + "]";
-        return value.replace(token, replacement);
+    private void setFileDetails() throws Exception {
+        IntegrationProfileFormat ipf = exportAdapter.getIntegrationProfileFormatById(inttraCompanyId, scheduleExportSummary.getIntegrationProfileFormatId());
+        receiverId = exportAdapter.getIntegrationProfileFormatAttribute(inttraCompanyId, ipf, RECEIVER_ID_ATTRIBUTE);
+        fileDeliveryPath = exportAdapter.getIntegrationProfileFormatAttribute(inttraCompanyId, ipf, FILE_DELIVERY_PATH_ATTRIBUTE);
+        fileArchivePath = exportAdapter.getIntegrationProfileFormatAttribute(inttraCompanyId, ipf, FILE_ARCHIVE_PATH_ATTRIBUTE);
+        IntegrationProfile ip = exportAdapter.getIntegrationProfileById(inttraCompanyId, ipf.getIntegrationProfileId().toString());
+        mftId = exportAdapter.getMftId(inttraCompanyId, ip);
+        fileDeliveryPath = exportAdapter.replacePattern(fileDeliveryPath, MFT_ID_ATTRIBUTE, mftId);
+        fileArchivePath = exportAdapter.replacePattern(fileArchivePath, MFT_ID_ATTRIBUTE, mftId);
+        fileArchivePath = exportAdapter.replacePattern(fileArchivePath, DATE_PATTERN, exportAdapter.generateDate(DATE_PATTERN));
     }
 }

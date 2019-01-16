@@ -6,6 +6,7 @@ s3Config:
   s3DeltaPath: os/delta
   s3TransformerBucket: inttra2-st-workspace
   s3LogPath: os/logs/outbound
+  s3BridgeBucket: inttra2-st-outbound-delivery
 
 sparkConfig:
   executorInstances: 1
@@ -29,6 +30,10 @@ serviceDefinitions:
     uri: https://api-gamma.inttra.com/network/reference/participants
   - name: alias
     uri: https://api-gamma.inttra.com/network/participants
+  - name: integrationProfileFormat
+    uri: https://api-gamma.inttra.com/network/participant/integrationProfile/format
+  - name: integrationProfile
+    uri: https://api-gamma.inttra.com/network/participant/integrationProfile
 
 inQueueUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_st_sqs_os_outbound
 waitTimeSeconds: 20
