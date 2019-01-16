@@ -129,16 +129,6 @@ public class ExportAdapterFactoryTest {
     }
 
     @Test
-    public void testInjection() {
-        OceanSchedulesOutboundProcessorConfiguration configuration = createConfig();
-        final Injector injector = Guice.createInjector(new OceanSchedulesOutboundProcessModule(configuration));
-        ExportAdapterFactory exportAdapterFactory = injector.getInstance(ExportAdapterFactory.class);
-        ExportAdapter exportAdapter = exportAdapterFactory.getAdapter("ExportAdapterForAgility");
-        Assert.assertNotNull(exportAdapter);
-    }
-
-
-    @Test
     public void testUnknownAdapter() {
         ExportAdapterFactory exportAdapterFactory = new ExportAdapterFactory(defaultExportAdapter, adapterForAgility, adapterForCng);
         ExportAdapter exportAdapter = exportAdapterFactory.getAdapter("UNKNOWN");

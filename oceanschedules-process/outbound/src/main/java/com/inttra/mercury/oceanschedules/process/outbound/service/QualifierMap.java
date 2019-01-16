@@ -1,21 +1,15 @@
 package com.inttra.mercury.oceanschedules.process.outbound.service;
 
 import com.google.common.base.Strings;
-
-import java.util.Collections;
-import java.util.Map;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
+import com.google.common.collect.ImmutableMap;
 
 public class QualifierMap {
-    private static final Map<String, String> canonicalPortTypeToEdifactQualifier = Stream.of(new String[][] {
-            { "Place of Delivery".toLowerCase(), "7" },
-            { "Port of Load".toLowerCase(), "9"},
-            { "Place of Receipt".toLowerCase(), "88"},
-            { "Port of Discharge".toLowerCase(), "11"}
-    }).collect(Collectors.collectingAndThen(
-            Collectors.toMap(data -> data[0], data -> data[1]),
-            Collections::unmodifiableMap));
+    private static final ImmutableMap<String,String> canonicalPortTypeToEdifactQualifier = ImmutableMap.<String, String>builder()
+        .put("Place of Delivery".toLowerCase(), "7")
+        .put("Port of Load".toLowerCase(), "9")
+        .put("Place of Receipt".toLowerCase(), "88")
+        .put("Port of Discharge".toLowerCase(), "11")
+        .build();
 
     public static String getEdifactLocationQualifier(String portType) {
         if (Strings.isNullOrEmpty(portType)) {
