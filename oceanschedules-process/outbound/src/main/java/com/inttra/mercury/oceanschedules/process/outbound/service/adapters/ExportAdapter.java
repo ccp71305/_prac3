@@ -21,7 +21,6 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.UUID;
 
-@Getter
 public abstract class ExportAdapter implements Serializable {
     protected final static String BACK_SLASH = "/";
     protected final static int SPARK_PORT_PAIR_GROUP = 999;
@@ -38,12 +37,12 @@ public abstract class ExportAdapter implements Serializable {
     protected final static String INTEGRATION_PROFILE_FORMAT = "IntegrationProfileFormat";
     protected final static String SCAC = "fileNameToken.scac";
 
-    private final IntegrationProfileServiceImpl integrationProfileServiceImpl;
-    private final IntegrationProfileFormatServiceImpl integrationProfileFormatServiceImpl;
-    private final InformationLogger informationLogger;
-    private final OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration;
-    private final S3WorkspaceService s3WorkspaceService;
-    private final SQSClient sqsClient;
+    protected final IntegrationProfileServiceImpl integrationProfileServiceImpl;
+    protected final IntegrationProfileFormatServiceImpl integrationProfileFormatServiceImpl;
+    protected final InformationLogger informationLogger;
+    protected final OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration;
+    protected final S3WorkspaceService s3WorkspaceService;
+    protected final SQSClient sqsClient;
 
 
     public ExportAdapter(IntegrationProfileServiceImpl integrationProfileServiceImpl,
