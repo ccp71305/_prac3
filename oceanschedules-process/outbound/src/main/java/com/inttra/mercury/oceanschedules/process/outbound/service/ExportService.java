@@ -36,6 +36,7 @@ import java.util.UUID;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
+import com.inttra.mercury.oceanschedules.process.outbound.service.adapters.ExportAdapterFactory;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.log4j.Level;
 import org.apache.log4j.LogManager;
@@ -80,6 +81,7 @@ public class ExportService implements Serializable {
     private final static String KEY_DELIMITER = "_";
     private final static int LLOYDS_CHARACTER_LIMIT = 7;
     private final InformationLogger informationLogger;
+    private final ExportAdapterFactory exportAdapterFactory;
 
     @Inject
     public ExportService(OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration,
@@ -89,7 +91,8 @@ public class ExportService implements Serializable {
                          AliasServiceImpl aliasServiceImpl,
                          NetworkParticipantServiceImpl networkParticipantServiceImpl,
                          S3WorkspaceService s3WorkspaceService,
-                         InformationLogger informationLogger) {
+                         InformationLogger informationLogger,
+                         ExportAdapterFactory exportAdapterFactory) {
         this.oceanSchedulesOutboundProcessorConfiguration = oceanSchedulesOutboundProcessorConfiguration;
         this.subscriptionServiceImpl = subscriptionServiceImpl;
         this.preferenceResolver = preferenceResolver;
@@ -98,6 +101,7 @@ public class ExportService implements Serializable {
         this.networkParticipantServiceImpl = networkParticipantServiceImpl;
         this.s3WorkspaceService = s3WorkspaceService;
         this.informationLogger = informationLogger;
+        this.exportAdapterFactory = exportAdapterFactory;
 
         sparkConf = new SparkConf().setAppName("OsOutboundProcess").setMaster("yarn");
         sparkConf.set("spark.executor.instances", oceanSchedulesOutboundProcessorConfiguration.getSparkConfig().getExecutorInstances());
