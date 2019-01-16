@@ -7,13 +7,13 @@ import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.alias.AliasServiceImpl;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.SubscriptionServiceImpl;
-import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.outbound.config.OceanSchedulesOutboundProcessorConfiguration;
 import com.inttra.mercury.oceanschedules.process.outbound.formatter.DataFormatter;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.LogContext;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.model.ScheduleExportRequest;
+import com.inttra.mercury.oceanschedules.process.outbound.service.adapters.ExportAdapterFactory;
 import mockit.Deencapsulation;
 import mockit.Expectations;
 import mockit.Mocked;
@@ -31,7 +31,6 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
@@ -81,6 +80,10 @@ public class ExportServiceTest {
     @Mocked Dataset<Row> dataset;
 
     @Mocked JavaRDD<Row> javaRDD;
+
+    @Mocked
+    ExportAdapterFactory exportAdapterFactory;
+
     @Before
     public void setUp() {
         exportService = new ExportService(oceanSchedulesOutboundProcessorConfiguration,

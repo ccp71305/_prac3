@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.process.outbound.service.adapters;
 
+import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.integrationprofile.IntegrationProfileServiceImpl;
@@ -11,20 +12,18 @@ import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.Sche
 import lombok.extern.slf4j.Slf4j;
 import org.apache.spark.api.java.JavaRDD;
 
-import com.google.inject.Inject;
-
 import java.io.Serializable;
 
 @Slf4j
-public class ExportForAgility extends ExportAdapter implements Serializable {
+public class ExportAdapterForAgility extends ExportAdapter implements Serializable {
 
     @Inject
-    public ExportForAgility(IntegrationProfileServiceImpl integrationProfileServiceImpl,
-                            IntegrationProfileFormatServiceImpl integrationProfileFormatServiceImpl,
-                            InformationLogger informationLogger,
-                            OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration,
-                            S3WorkspaceService s3WorkspaceService,
-                            SQSClient sqsClient) {
+    public ExportAdapterForAgility(IntegrationProfileServiceImpl integrationProfileServiceImpl,
+                                   IntegrationProfileFormatServiceImpl integrationProfileFormatServiceImpl,
+                                   InformationLogger informationLogger,
+                                   OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration,
+                                   S3WorkspaceService s3WorkspaceService,
+                                   SQSClient sqsClient) {
         super(integrationProfileServiceImpl, integrationProfileFormatServiceImpl,
                 informationLogger, oceanSchedulesOutboundProcessorConfiguration, s3WorkspaceService,
                 sqsClient);

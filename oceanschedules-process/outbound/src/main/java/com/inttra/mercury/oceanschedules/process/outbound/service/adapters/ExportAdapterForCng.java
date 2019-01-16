@@ -15,15 +15,15 @@ import org.apache.spark.api.java.JavaRDD;
 import java.io.Serializable;
 
 @Slf4j
-public class ExportForCng extends  ExportAdapter implements Serializable {
+public class ExportAdapterForCng extends  ExportAdapter implements Serializable {
 
     @Inject
-    public ExportForCng(IntegrationProfileServiceImpl integrationProfileServiceImpl,
-                        IntegrationProfileFormatServiceImpl integrationProfileFormatServiceImpl,
-                        InformationLogger informationLogger,
-                        OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration,
-                        S3WorkspaceService s3WorkspaceService,
-                        SQSClient sqsClient) {
+    public ExportAdapterForCng(IntegrationProfileServiceImpl integrationProfileServiceImpl,
+                               IntegrationProfileFormatServiceImpl integrationProfileFormatServiceImpl,
+                               InformationLogger informationLogger,
+                               OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration,
+                               S3WorkspaceService s3WorkspaceService,
+                               SQSClient sqsClient) {
         super(integrationProfileServiceImpl, integrationProfileFormatServiceImpl,
                 informationLogger, oceanSchedulesOutboundProcessorConfiguration, s3WorkspaceService,
                 sqsClient);
