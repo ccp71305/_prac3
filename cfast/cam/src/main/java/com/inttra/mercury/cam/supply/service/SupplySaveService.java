@@ -31,23 +31,38 @@ public final class SupplySaveService {
     }
 
     public MultiSupplySaveResult saveOrUpdateQuantity(TenantContext tenantContext, MultiSupply multiSupply) {
-        List<Supply> supplies = supplyFactory.createSupplies(tenantContext, multiSupply);
-        List<SupplySaveResult> supplySaveResults = supplies.stream()
-                .map(supply -> saveAndPostProcess(tenantContext, supply))
-                .map(savedSupply -> SupplySaveResult.success(savedSupply.getYearAndWeek(), savedSupply))
-                .collect(toList());
-        return MultiSupplySaveResult.success(supplySaveResults);
+        try {
+            List<Supply> suppliesToSave = supplyFactory.createSupplies(tenantContext, multiSupply);
+            return MultiSupplySaveResult.success(
+                    suppliesToSave.stream()
+                            .map(supplyToSave -> saveAndPostProcess(tenantContext, supplyToSave))
+                            .collect(toList())
+            );
+        } catch (Exception ex) {
+            return MultiSupplySaveResult.failure(singletonList(ex.getMessage()));
+        }
     }
 
-    public Supply saveOrUpdateQuantity(TenantContext tenantContext, Supply supply) {
-        Supply supplyToSave = supplyFactory.createSupply(tenantContext, supply);
-        return saveAndPostProcess(tenantContext, supplyToSave);
+    public SupplySaveResult saveOrUpdateQuantity(TenantContext tenantContext, Supply supply) {
+        try {
+            Supply supplyToSave = supplyFactory.createSupply(tenantContext, supply);
+            return saveAndPostProcess(tenantContext, supplyToSave);
+        } catch (Exception ex) {
+            return SupplySaveResult.failure(supply.getYearAndWeek(), supply.getRateType(),
+                    supply.getPort().getLocationId(), singletonList(ex.getMessage()));
+        }
     }
 
-    private Supply saveAndPostProcess(TenantContext tenantContext, Supply supply) {
-        Supply savedSupply = supplySaver.saveOrUpdateQuantity(tenantContext, supply);
-        contractTrackerService.saveAllSupplyTrackers(singletonList(savedSupply));
-        supplyOutboundEnricher.enrich(savedSupply);
-        return savedSupply;
+    private SupplySaveResult saveAndPostProcess(TenantContext tenantContext, Supply supply) {
+        try {
+            Supply savedSupply = supplySaver.saveOrUpdateQuantity(tenantContext, supply);
+            contractTrackerService.saveAllSupplyTrackers(singletonList(savedSupply));
+            supplyOutboundEnricher.enrich(savedSupply);
+            return SupplySaveResult.success(supply.getYearAndWeek(), supply.getRateType(),
+                    supply.getPort().getLocationId(), savedSupply);
+        } catch (Exception ex) {
+            return SupplySaveResult.failure(supply.getYearAndWeek(), supply.getRateType(),
+                    supply.getPort().getLocationId(), singletonList(ex.getMessage()));
+        }
     }
 }

@@ -9,9 +9,8 @@ import io.restassured.response.ValidatableResponse
 import javax.ws.rs.core.HttpHeaders
 
 object ForecastFunctions {
-
-    fun save(forecasts: MultiForecast): Array<Forecast> {
-        val multiForecastSaveResult = RestAssured.given()
+    fun saveExtended(forecasts: MultiForecast): MultiForecastSaveResult {
+        return RestAssured.given()
                 .contentType("application/json")
                 .header(HttpHeaders.AUTHORIZATION, userAccessToken)
                 .body(forecasts)
@@ -19,7 +18,11 @@ object ForecastFunctions {
                 .post("/cam/forecasts")
                 .then()
                 .extract().body().`as`(MultiForecastSaveResult::class.java)
-        return multiForecastSaveResult.results.map { result -> result.forecast }.toTypedArray()
+    }
+
+    fun save(forecasts: MultiForecast): Array<Forecast> {
+        return saveExtended(forecasts).results
+                .map { result -> result.forecast }.toTypedArray()
     }
 
     fun update(forecast: Forecast, assertBlock: ValidatableResponse.() -> Unit = {}) {

@@ -9,9 +9,8 @@ import io.restassured.response.ValidatableResponse
 import javax.ws.rs.core.HttpHeaders
 
 object SupplyFunctions {
-
-    fun save(supplies: MultiSupply): Array<Supply> {
-        val multiSupplySaveResult = RestAssured.given()
+    fun saveExtended(supplies: MultiSupply): MultiSupplySaveResult {
+        return RestAssured.given()
                 .contentType("application/json")
                 .header(HttpHeaders.AUTHORIZATION, userAccessToken)
                 .body(supplies)
@@ -19,7 +18,11 @@ object SupplyFunctions {
                 .post("/cam/supplies")
                 .then()
                 .extract().body().`as`(MultiSupplySaveResult::class.java)
-        return multiSupplySaveResult.results.map { result -> result.supply }.toTypedArray()
+    }
+
+    fun save(supplies: MultiSupply): Array<Supply> {
+        return saveExtended(supplies).results
+                .map { result -> result.supply }.toTypedArray()
     }
 
     fun findByWeekRange(yearAndWeekFrom: Int, yearAndWeekTo: Int): Array<Supply> {

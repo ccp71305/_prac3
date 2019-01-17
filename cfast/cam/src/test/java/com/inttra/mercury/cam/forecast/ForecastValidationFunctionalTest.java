@@ -43,7 +43,7 @@ public class ForecastValidationFunctionalTest extends TestDataContext {
                 .post(Entity.json(request)));
 
         //then
-        assertThat(response.getStatus()).isEqualTo(400);
+        assertThat(response.getStatus()).isEqualTo(200);
         assertThat(prettify(response.getBody())).contains("Customer is invalid.");
     }
 }

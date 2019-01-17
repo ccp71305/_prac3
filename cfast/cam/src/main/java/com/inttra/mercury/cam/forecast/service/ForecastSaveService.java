@@ -9,6 +9,7 @@ import com.inttra.mercury.cam.forecast.model.MultiForecast;
 
 import java.util.List;
 
+import static java.util.Collections.singletonList;
 import static java.util.stream.Collectors.toList;
 
 @Singleton
@@ -31,23 +32,35 @@ public final class ForecastSaveService {
     }
 
     public MultiForecastSaveResult saveOrUpdateQuantity(TenantContext tenantContext, MultiForecast multiForecast) {
-        List<Forecast> forecasts = forecastFactory.createForecasts(tenantContext, multiForecast);
-        List<ForecastSaveResult> forecastSaveResults = forecasts.stream()
-                .map(forecast -> saveAndPostProcess(tenantContext, forecast))
-                .map(savedForecast -> ForecastSaveResult.success(savedForecast.getYearAndWeek(), savedForecast))
-                .collect(toList());
-        return MultiForecastSaveResult.success(forecastSaveResults);
+        try {
+            List<Forecast> forecastsToSave = forecastFactory.createForecasts(tenantContext, multiForecast);
+            return MultiForecastSaveResult.success(
+                    forecastsToSave.stream()
+                            .map(forecastToSave -> saveAndPostProcess(tenantContext, forecastToSave))
+                            .collect(toList())
+            );
+        } catch (Exception ex) {
+            return MultiForecastSaveResult.failure(singletonList(ex.getMessage()));
+        }
     }
 
-    public Forecast saveOrUpdateQuantity(TenantContext tenantContext, Forecast forecast) {
-        Forecast forecastToSave = forecastFactory.createForecast(tenantContext, forecast);
-        return saveAndPostProcess(tenantContext, forecastToSave);
+    public ForecastSaveResult saveOrUpdateQuantity(TenantContext tenantContext, Forecast forecast) {
+        try {
+            Forecast forecastToSave = forecastFactory.createForecast(tenantContext, forecast);
+            return saveAndPostProcess(tenantContext, forecastToSave);
+        } catch (Exception ex) {
+            return ForecastSaveResult.failure(forecast.getYearAndWeek(), singletonList(ex.getMessage()));
+        }
     }
 
-    private Forecast saveAndPostProcess(TenantContext tenantContext, Forecast forecast) {
-        Forecast savedForecast = forecastSaver.saveOrUpdateQuantity(tenantContext, forecast);
-        contractTrackerService.updateForecastTrackers(savedForecast);
-        forecastOutboundEnricher.enrich(savedForecast);
-        return savedForecast;
+    private ForecastSaveResult saveAndPostProcess(TenantContext tenantContext, Forecast forecast) {
+        try {
+            Forecast savedForecast = forecastSaver.saveOrUpdateQuantity(tenantContext, forecast);
+            contractTrackerService.updateForecastTrackers(savedForecast);
+            forecastOutboundEnricher.enrich(savedForecast);
+            return ForecastSaveResult.success(forecast.getYearAndWeek(), savedForecast);
+        } catch (Exception ex) {
+            return ForecastSaveResult.failure(forecast.getYearAndWeek(), singletonList(ex.getMessage()));
+        }
     }
 }
