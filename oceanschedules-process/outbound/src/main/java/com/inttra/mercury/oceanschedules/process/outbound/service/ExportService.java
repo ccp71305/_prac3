@@ -113,9 +113,9 @@ public class ExportService implements Serializable {
         LogManager.getLogger("akka").setLevel(Level.ERROR);
     }
 
-    public void exportCarrierScheduleData(String scac, Set<String> inttraCompanyIds, String outboundProcessingDate, String fullDateFolder, String deltaDateFolder) throws Exception {
+    public void exportCarrierScheduleData(String scac, Set<String> inttraCompanyIds, String outboundProcessingDate, String fullDateFolder, String deltaDateFolder, String rootWorkflowId) throws Exception {
         Set<Subscription> subscriptions = findSubscriptions(inttraCompanyIds);
-        Set<ScheduleExportSummary> exportSummaries = preferenceResolver.buildScheduleExportSummaries(scac, subscriptions, outboundProcessingDate);
+        Set<ScheduleExportSummary> exportSummaries = preferenceResolver.buildScheduleExportSummaries(scac, subscriptions, outboundProcessingDate, rootWorkflowId);
         loadOsData(exportSummaries, scac, fullDateFolder, deltaDateFolder, outboundProcessingDate);
         informationLogger.addInfoLog(String.format("Customer exports completed for scac %s", scac));
     }

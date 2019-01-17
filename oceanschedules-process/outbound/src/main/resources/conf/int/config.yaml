@@ -6,6 +6,7 @@ s3Config:
   s3DeltaPath: os/delta
   s3TransformerBucket: inttra-int-workspace
   s3LogPath: os/logs/outbound
+  s3BridgeBucket: inttra-int-outbound-delivery
 
 sparkConfig:
   executorInstances: 3

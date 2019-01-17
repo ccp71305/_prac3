@@ -77,6 +77,9 @@ public class ExportServiceTest {
     @Mocked
     SparkSession spark;
 
+    @Mocked
+    CSVWrite csvWrite;
+
     @Mocked Dataset<Row> dataset;
 
     @Mocked JavaRDD<Row> javaRDD;

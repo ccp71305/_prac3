@@ -9,6 +9,7 @@ import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.outbound.config.OceanSchedulesOutboundProcessorConfiguration;
 import com.inttra.mercury.oceanschedules.process.outbound.model.DeltaPortPairSchedule;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
+import com.inttra.mercury.oceanschedules.process.outbound.service.EdifactControlNumGenerator;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.spark.api.java.JavaRDD;
 
@@ -23,10 +24,11 @@ public class DefaultExportAdapter extends  ExportAdapter implements Serializable
                                 InformationLogger informationLogger,
                                 OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration,
                                 S3WorkspaceService s3WorkspaceService,
-                                SQSClient sqsClient) {
+                                SQSClient sqsClient,
+                                EdifactControlNumGenerator edifactControlNumGenerator) {
         super(integrationProfileServiceImpl, integrationProfileFormatServiceImpl,
                 informationLogger, oceanSchedulesOutboundProcessorConfiguration, s3WorkspaceService,
-                sqsClient);
+                sqsClient, edifactControlNumGenerator);
     }
 
 

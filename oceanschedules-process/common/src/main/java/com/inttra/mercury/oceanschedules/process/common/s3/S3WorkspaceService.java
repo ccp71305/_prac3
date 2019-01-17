@@ -10,6 +10,7 @@ import com.amazonaws.services.s3.model.PutObjectRequest;
 import com.amazonaws.services.s3.model.PutObjectResult;
 import com.amazonaws.services.s3.model.S3Object;
 import com.amazonaws.services.s3.model.S3ObjectSummary;
+import com.amazonaws.services.s3.model.ObjectMetadata;
 import com.amazonaws.services.s3.transfer.TransferManager;
 import com.amazonaws.services.s3.transfer.TransferManagerBuilder;
 import com.amazonaws.services.s3.transfer.Upload;
@@ -89,6 +90,25 @@ public class S3WorkspaceService implements WorkspaceService {
     public PutObjectResult putObject(String bucket, String fileName, File sourceFile) {
         try {
             PutObjectRequest putObjectRequest = new PutObjectRequest(bucket, fileName, sourceFile);
+            return s3Client.putObject(putObjectRequest);
+        } catch (SdkClientException ex) {
+            throw new RecoverableException(ex);
+        }
+    }
+
+    /**
+     * Create a file in a bucket
+     *
+     * @param bucket - Bucket location of S3 object
+     * @param fileName - File name to be given to S3 object
+     * @param sourceFile - File to be uploaded to S3
+     * @param metadata - Metadata to be added to the file
+     */
+    @Override
+    public PutObjectResult putObject(String bucket, String fileName, File sourceFile, ObjectMetadata metadata) {
+        try {
+            PutObjectRequest putObjectRequest = new PutObjectRequest(bucket, fileName, sourceFile);
+            putObjectRequest.setMetadata(metadata);
             return s3Client.putObject(putObjectRequest);
         } catch (SdkClientException ex) {
             throw new RecoverableException(ex);
