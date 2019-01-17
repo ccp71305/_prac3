@@ -20,7 +20,7 @@ class EvergreenRatesIngestionBBTest {
     @Test
     fun `should ingest evergreen xml correctly`() {
         //given
-        val fileName = "FORWARDING_EGLV_201909221322.xml"
+        val fileName = "INTTRA_EGLV_201909221322.xml"
         val ratesXml = RatesXmlTemplates.createRates()
         val notification = createNotification(bbRule.configuration.s3.bucket, fileName)
 
@@ -138,7 +138,7 @@ class EvergreenRatesIngestionBBTest {
                                 {
                                     "dateTimeUtc": "2018-08-06T10:15:30",
                                     "updateTrigger": "FILE",
-                                    "byFilename": "FORWARDING_EGLV_201909221322.xml"
+                                    "byFilename": "INTTRA_EGLV_201909221322.xml"
                                 }
                             ],
                             "createdUtc": "2018-08-06T10:15:30",
@@ -159,7 +159,7 @@ class EvergreenRatesIngestionBBTest {
     @Test
     fun `should ingest evergreen rate with replaced tradelane name`() {
         //given
-        val fileName = "FORWARDING_EGLV_201909221322.xml"
+        val fileName = "INTTRA_EGLV_201909221322.xml"
         val ratesXml = RatesXmlTemplates.createRates(tradeLane = "603")
         val notification = createNotification(bbRule.configuration.s3.bucket, fileName)
 
@@ -277,7 +277,7 @@ class EvergreenRatesIngestionBBTest {
                                 {
                                     "dateTimeUtc": "2018-08-06T10:15:30",
                                     "updateTrigger": "FILE",
-                                    "byFilename": "FORWARDING_EGLV_201909221322.xml"
+                                    "byFilename": "INTTRA_EGLV_201909221322.xml"
                                 }
                             ],
                             "createdUtc": "2018-08-06T10:15:30",

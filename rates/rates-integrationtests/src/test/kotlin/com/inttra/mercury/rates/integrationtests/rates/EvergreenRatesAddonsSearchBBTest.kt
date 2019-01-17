@@ -20,7 +20,7 @@ class EvergreenRatesAddonsSearchBBTest {
     @Test
     fun `should return correctly combined rate with addons`() {
         //given
-        val ratesFileName = "FORWARDING_EGLV_201909221322.xml"
+        val ratesFileName = "INTTRA_EGLV_201909221322.xml"
         val addonsFileName = "SEKO_EGLV_201909221789.xml"
         val ratesXml = RatesXmlTemplates.createConnectedRates()
         val addonsXml = RatesXmlTemplates.createConnectedAddons()
@@ -157,7 +157,7 @@ class EvergreenRatesAddonsSearchBBTest {
                            {
                               "dateTimeUtc":"2018-08-06T10:15:30",
                               "updateTrigger":"FILE",
-                              "byFilename":"FORWARDING_EGLV_201909221322.xml"
+                              "byFilename":"INTTRA_EGLV_201909221322.xml"
                            }
                         ],
                         "lastUpdatedUtc":"2018-08-06T10:15:30",
@@ -180,7 +180,7 @@ class EvergreenRatesAddonsSearchBBTest {
     @Test
     fun `should return correctly two combined rates`() {
         //given
-        val ratesFileName = "FORWARDING_EGLV_201909221322.xml"
+        val ratesFileName = "INTTRA_EGLV_201909221322.xml"
         val addonsFileName = "SEKO_EGLV_201909221789.xml"
         val ratesXml = RatesXmlTemplates.createConnectedRates()
         val addonsXml = RatesXmlTemplates.createConnectedAddons()
@@ -306,7 +306,7 @@ class EvergreenRatesAddonsSearchBBTest {
                            {
                               "dateTimeUtc":"2018-08-06T10:15:30",
                               "updateTrigger":"FILE",
-                              "byFilename":"FORWARDING_EGLV_201909221322.xml"
+                              "byFilename":"INTTRA_EGLV_201909221322.xml"
                            }
                         ],
                         "lastUpdatedUtc":"2018-08-06T10:15:30",
@@ -415,7 +415,7 @@ class EvergreenRatesAddonsSearchBBTest {
                            {
                               "dateTimeUtc":"2018-08-06T10:15:30",
                               "updateTrigger":"FILE",
-                              "byFilename":"FORWARDING_EGLV_201909221322.xml"
+                              "byFilename":"INTTRA_EGLV_201909221322.xml"
                            }
                         ],
                         "lastUpdatedUtc":"2018-08-06T10:15:30",
@@ -438,7 +438,7 @@ class EvergreenRatesAddonsSearchBBTest {
     @Test
     fun `should return rate without addons`() {
         //given
-        val ratesFileName = "FORWARDING_EGLV_201909221322.xml"
+        val ratesFileName = "INTTRA_EGLV_201909221322.xml"
         val ratesXml = RatesXmlTemplates.createConnectedRates()
         val ratesNtification = createNotification(bbRule.configuration.s3.bucket, ratesFileName)
 
@@ -522,7 +522,7 @@ class EvergreenRatesAddonsSearchBBTest {
                            {
                               "dateTimeUtc":"2018-08-06T10:15:30",
                               "updateTrigger":"FILE",
-                              "byFilename":"FORWARDING_EGLV_201909221322.xml"
+                              "byFilename":"INTTRA_EGLV_201909221322.xml"
                            }
                         ],
                         "lastUpdatedUtc":"2018-08-06T10:15:30",
@@ -545,7 +545,7 @@ class EvergreenRatesAddonsSearchBBTest {
     @Test
     fun `should return correctly combined rate with corrected effective dates`() {
         //given
-        val ratesFileName = "FORWARDING_EGLV_201909221322.xml"
+        val ratesFileName = "INTTRA_EGLV_201909221322.xml"
         val addonsFileName = "SEKO_EGLV_201909221789.xml"
         val ratesXml = RatesXmlTemplates.createConnectedRates()
         val addonsXml = RatesXmlTemplates.createConnectedAddons()
@@ -659,7 +659,7 @@ class EvergreenRatesAddonsSearchBBTest {
                            {
                               "dateTimeUtc":"2018-08-06T10:15:30",
                               "updateTrigger":"FILE",
-                              "byFilename":"FORWARDING_EGLV_201909221322.xml"
+                              "byFilename":"INTTRA_EGLV_201909221322.xml"
                            }
                         ],
                         "lastUpdatedUtc":"2018-08-06T10:15:30",
@@ -682,7 +682,7 @@ class EvergreenRatesAddonsSearchBBTest {
     @Test
     fun `should ignore maersk rates and return empty list`() {
         //given
-        val ratesFileName = "FORWARDING_EGLV_201909221322.xml"
+        val ratesFileName = "INTTRA_EGLV_201909221322.xml"
         val addonsFileName = "SEKO_EGLV_201909221789.xml"
         val addonsXml = RatesXmlTemplates.createConnectedAddons()
         val maerskRatesXml = RatesXmlTemplates.createRates(from = "BDCGP", to = "CAHAL", effectiveFrom = "2018-09-01",

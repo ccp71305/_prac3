@@ -3,6 +3,7 @@ package com.inttra.mercury.rates.batch.application.parsing;
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.rates.batch.application.parsing.evergreen.CompanyNameExtractor;
 import com.inttra.mercury.rates.batch.infrastructure.FileStorage;
 import com.inttra.mercury.rates.batch.infrastructure.Spy;
 import com.inttra.mercury.rates.batch.infrastructure.filestorage.FileStorageItem;
@@ -21,14 +22,16 @@ public class EvergreenRateBatchJob implements BatchJob {
     private final XmlMapper xmlMapper;
     private final RateToCanonicalMapper rateToCanonicalMapper;
     private final PostParsingRateHandler postParsingRateHandler;
+    private final CompanyNameExtractor companyNameExtractor;
 
     @Inject
     public EvergreenRateBatchJob(FileStorage fileStorage, XmlMapper xmlMapper, RateToCanonicalMapper rateToCanonicalMapper,
-                                 PostParsingRateHandler postParsingRateHandler) {
+                                 PostParsingRateHandler postParsingRateHandler, CompanyNameExtractor companyNameExtractor) {
         this.fileStorage = fileStorage;
         this.xmlMapper = xmlMapper;
         this.rateToCanonicalMapper = rateToCanonicalMapper;
         this.postParsingRateHandler = postParsingRateHandler;
+        this.companyNameExtractor = companyNameExtractor;
     }
 
     @Override
@@ -50,7 +53,12 @@ public class EvergreenRateBatchJob implements BatchJob {
             spy.obtainDebugData("File download: " + fileStorageItem);
             String ratesXml = fileStorage.get(fileStorageItem.getBucket(), fileStorageItem.getPath());
             Rates rates = xmlMapper.readValue(ratesXml, Rates.class);
+            String filename = fileStorageItem.getOriginalFileName();
             return rates.getRateItem().stream()
+                    .map(rate -> {
+                        rate.getRateOwner().setName(companyNameExtractor.extractCompanyNameFromFileName(filename).orElse(""));
+                        return rate;
+                    })
                     .map(rateToCanonicalMapper)
                     .collect(Collectors.toList());
         } catch (IOException ex) {

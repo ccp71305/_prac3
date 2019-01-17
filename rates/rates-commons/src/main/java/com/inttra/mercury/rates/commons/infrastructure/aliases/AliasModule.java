@@ -27,8 +27,8 @@ public class AliasModule extends AbstractModule {
     @Provides
     @Singleton
     @CarrierBindings.MaerskSpecific
-    CompanyToIdLookup getMaerskConfig(@CarrierBindings.MaerskSpecific CompanyNameToIdConfig companyNameToIdConfig) {
-        return new InclusionCompanyLookup(companyNameToIdConfig);
+    CompanyToIdLookup getMaerskConfig(CompanyNameToIdConfig companyNameToIdConfig) {
+        return new InclusionCompanyLookup(companyNameToIdConfig.getMaerskCompanyNameToId());
     }
 
     @Provides
@@ -41,9 +41,7 @@ public class AliasModule extends AbstractModule {
     @Provides
     @Singleton
     @CarrierBindings.EvergreenSpecific
-    CompanyToIdLookup getEvergreenConfig(YamlConfigReader configReader) throws IOException {
-        CompanyNameToIdConfig companyNameToIdConfig = configReader.readConfig("aliases/EvergreenCompanyLookup.yaml",
-                CompanyNameToIdConfig.class);
-        return new InclusionCompanyLookup(companyNameToIdConfig);
+    CompanyToIdLookup getEvergreenConfig(CompanyNameToIdConfig companyNameToIdConfig) {
+        return new InclusionCompanyLookup(companyNameToIdConfig.getEvergreenCompanyNameToId());
     }
 }

@@ -74,7 +74,7 @@ cachingConfigs:
     invalidationTimeInSeconds: 7200
 
 companyNameToIdConfig:
-  companyNameToId:
+  maerskCompanyNameToId:
     inttra: 1000
     crane: 804892
     jas: 834286
@@ -83,6 +83,14 @@ companyNameToIdConfig:
     hillebrand: 802549
     agility: 803789
     seko: 804907
+  evergreenCompanyNameToId:
+    inttra: 1000
+    crane: 804892       # Crane Worldwide (804892)
+    jas: 834286         # Jas Forwarding (834286)
+    savino: 804422      # Savino del Bene (804422)
+    kerry: 803350       # Kerry Logistics (803350)
+    hillebrand: 802549 # JF Hillebrand (802549)
+    rim: 970304         # Rim Logistics (970304)
 
 metrics:
   frequency: 5 second                       # Default is 1 second.

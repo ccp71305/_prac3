@@ -13,9 +13,8 @@ import static org.apache.commons.lang3.StringUtils.isBlank;
 public class InclusionCompanyLookup implements CompanyToIdLookup {
     private final Map<String, Integer> nameToIdConfig;
 
-    InclusionCompanyLookup(CompanyNameToIdConfig companyNameToIdConfig) {
-        nameToIdConfig = companyNameToIdConfig.getCompanyNameToId()
-                .entrySet().stream()
+    InclusionCompanyLookup(Map<String, Integer> companyNameToId) {
+        this.nameToIdConfig = companyNameToId.entrySet().stream()
                 .map(entry -> Pair.of(entry.getKey().toLowerCase(), entry.getValue()))
                 .collect(toMap(Pair::getKey, Pair::getValue));
     }
