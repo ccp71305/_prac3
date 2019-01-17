@@ -8,12 +8,14 @@ import com.inttra.mercury.rest.ServiceLocator;
 import lombok.Builder;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.http.HttpStatus;
 
 import javax.ws.rs.client.Client;
 import javax.ws.rs.client.Entity;
 import javax.ws.rs.client.Invocation;
 import javax.ws.rs.core.HttpHeaders;
 import javax.ws.rs.core.MediaType;
+import javax.ws.rs.core.Response;
 
 @Slf4j
 @Singleton
@@ -48,10 +50,14 @@ public class UploadClient {
                 .header(HttpHeaders.AUTHORIZATION, token.getTokenType() + " " + token.getAccessToken());
 
         try {
-            request.put(Entity.entity(body, MediaType.APPLICATION_JSON_TYPE));
+            Response response = request.put(Entity.entity(body, MediaType.APPLICATION_JSON_TYPE));
+            if (response.getStatus() != HttpStatus.SC_OK) {
+                throw new UnableToInitUploadTrackingException("Cannot init upload " + uploadTrackingId + ". Status: " + response.getStatus());
+            }
+            log.info("Successfully initialized upload item {}.", uploadTrackingId);
         } catch (Exception ex) {
-            log.error("Cannot init upload.", ex);
-            throw ex;
+            log.error("Exception on init upload " + uploadTrackingId + ".", ex);
+            throw new UnableToInitUploadTrackingException(ex.getMessage());
         }
     }
 
@@ -63,6 +69,12 @@ public class UploadClient {
         private String userLoginName;
         private String userName;
         private String userSurname;
+    }
+
+    public static class UnableToInitUploadTrackingException extends RuntimeException {
+        public UnableToInitUploadTrackingException(String message) {
+            super(message);
+        }
     }
 
 }

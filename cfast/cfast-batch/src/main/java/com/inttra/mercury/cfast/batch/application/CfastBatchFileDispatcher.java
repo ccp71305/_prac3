@@ -114,6 +114,8 @@ public class CfastBatchFileDispatcher implements QueueMessagesHandler {
             }
 
             sourceQueue.ack(message.getReceiptHandle());
+        } catch (UploadClient.UnableToInitUploadTrackingException ex) {
+            log.error("File has to be registered as upload to proceed. Retrying.", ex);
         } catch (Exception ex) {
             log.error("Error importing data", ex);
             txTracker.logSplitterFailCloseWorkflow(metaData);
