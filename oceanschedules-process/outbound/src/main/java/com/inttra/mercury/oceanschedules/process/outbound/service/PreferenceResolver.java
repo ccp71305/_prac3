@@ -13,6 +13,7 @@ import com.inttra.mercury.oceanschedules.process.outbound.preference.PortCombina
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.LogContext;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.model.ScheduleExportRequest;
+import com.inttra.mercury.oceanschedules.process.outbound.service.adapters.ExportAdapterFactory;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.Serializable;
@@ -25,7 +26,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_ACCEPT_ALIAS;
@@ -50,10 +50,12 @@ import static com.inttra.mercury.oceanschedules.process.outbound.preference.mode
 @Slf4j
 public class PreferenceResolver implements Serializable {
     private final InformationLogger informationLogger;
+    private final ExportAdapterFactory exportAdapterFactory;
 
     @Inject
-    public PreferenceResolver(InformationLogger informationLogger) {
+    public PreferenceResolver(InformationLogger informationLogger, ExportAdapterFactory exportAdapterFactory) {
         this.informationLogger = informationLogger;
+        this.exportAdapterFactory = exportAdapterFactory;
     }
 
     public Set<ScheduleExportSummary> buildScheduleExportSummaries(String scac, Set<Subscription> subscriptions, String processDate, String rootWorkflowId) {
@@ -69,6 +71,11 @@ public class PreferenceResolver implements Serializable {
         }
         Map<String, String> preferencesMap = subscription.getPreferences();
         if (preferencesMap == null || preferencesMap.isEmpty() || !isRequiredProcessDay(subscription, preferencesMap, processDate)) {
+            return null;
+        }
+        String exportAdapterName =  preferencesMap.get(OSOB_CUSTOM_ADAPTER.getName());
+        if (!exportAdapterFactory.isValidAdapter(exportAdapterName)) {
+            informationLogger.addErrorLog(String.format("%s - Subscription has invalid Export Adapter %s .", subscription.getInttraCompanyId(), exportAdapterName));
             return null;
         }
         Set<String> excludedCarriers = DataFormatter.extractCommaSeparatedValueFromMap(preferencesMap, OSOB_EXCLUDED_CARRIERS.getName());
@@ -110,7 +117,7 @@ public class PreferenceResolver implements Serializable {
         scheduleExportRequest.setTransactionsPerFile(DataFormatter.extractTransactionsPerFile(preferencesMap, OSOB_TRANSACTIONS_PER_FILE.getName(), informationLogger, subscription.getInttraCompanyId()));
         scheduleExportRequest.setAcceptAlias(DataFormatter.extractBooleanValue(preferencesMap, OSOB_ACCEPT_ALIAS.getName()));
         scheduleExportRequest.setAcceptEstimatedDate(DataFormatter.extractBooleanValue(preferencesMap, OSOB_ACCEPT_ESTIMATED_DATE.getName()));
-        scheduleExportRequest.setCustomAdapter(DataFormatter.extractCustomAdapter(preferencesMap, OSOB_CUSTOM_ADAPTER.getName()));
+        scheduleExportRequest.setCustomAdapter(preferencesMap.get(OSOB_CUSTOM_ADAPTER.getName()));
         return scheduleExportRequest;
     }
 

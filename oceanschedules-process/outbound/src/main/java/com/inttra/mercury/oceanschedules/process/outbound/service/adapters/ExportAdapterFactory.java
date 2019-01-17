@@ -21,6 +21,7 @@ public class ExportAdapterFactory  implements Serializable {
         adapterMap = new HashMap<>();
         adapterMap.put("ExportAdapterForAgility".toLowerCase(), exportAdapterForAgility);
         adapterMap.put("ExportAdapterForCng".toLowerCase(), exportAdapterForCng);
+        adapterMap.put("DefaultExportAdapter".toLowerCase(), defaultExportAdapter);
     }
 
     public ExportAdapter getAdapter(String adapterClassName) {
@@ -28,12 +29,16 @@ public class ExportAdapterFactory  implements Serializable {
         if (adapterClassName != null) {
             adapter = adapterMap.get(adapterClassName.toLowerCase());
             if (adapter == null) {
-                log.error("Unknown export adapter name was provided: {}. Using default adapter");
+                log.error("Unknown export adapter name was provided: {}. Using default adapter", adapterClassName);
             }
         }
         if (adapter == null) {
             adapter = this.defaultExportAdapter;
         }
         return adapter;
+    }
+
+    public boolean isValidAdapter(String adapterClassName) {
+        return adapterClassName == null || adapterMap.containsKey(adapterClassName.toLowerCase());
     }
 }
