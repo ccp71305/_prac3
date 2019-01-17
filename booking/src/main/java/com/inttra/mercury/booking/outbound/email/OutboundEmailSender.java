@@ -315,10 +315,17 @@ public class OutboundEmailSender {
             Map<String, Object> customerSubjectVars = requestAmendEmailVariablesConverter.convert(latestCustomerContract, channel, version);
             mergeVars(subjectVars, customerSubjectVars);
         }
-
         if (latestCarrierContract != null) {
             Map<String, Object> carrierSubjectVars = confirmPendingEmailVariablesConverter.convert(latestCarrierContract, channel, emailReferences, null, version);
             mergeVars(subjectVars, carrierSubjectVars);
+        }
+
+        if (currentContract instanceof DeclineReplaceMessage) {
+            Map<String, Object> declineSubjectVars = declineReplaceEmailVariablesConverter.convert((DeclineReplaceMessage)currentContract, channel, emailReferences, version);
+            mergeVars(subjectVars, declineSubjectVars);
+        } else if (currentContract instanceof CancelMessage) {
+            Map<String, Object> cancelSubjectVars = cancelEmailVariablesConverter.convert((CancelMessage) currentContract, channel, emailReferences, version);
+            mergeVars(subjectVars, cancelSubjectVars);
         }
 
         subjectVars.put("SubjectTitle", currentContract.getBookingStateValue().getEmailSubject());
