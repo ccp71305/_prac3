@@ -24,9 +24,14 @@ public class AuthTokenDynamoStreamProcessor implements RequestHandler<DynamodbEv
         topicArn = System.getenv("snsTopicArn");
     }
 
+    /**
+     * Captures Dynamo Streams from the token auth token table and writes to SNS
+     */
     @Override
     public DynamodbEvent handleRequest(DynamodbEvent dynamodbEvent, Context context) {
         LambdaLogger logger = context.getLogger();
+        logger.log("Webhook runner started");
+
         final List<DynamodbEvent.DynamodbStreamRecord> records = dynamodbEvent.getRecords();
 
         try {
@@ -40,7 +45,6 @@ public class AuthTokenDynamoStreamProcessor implements RequestHandler<DynamodbEv
         } finally {
             logger.log("Webhook runner terminated");
         }
-        logger.log("exit");
 
         return null;
     }

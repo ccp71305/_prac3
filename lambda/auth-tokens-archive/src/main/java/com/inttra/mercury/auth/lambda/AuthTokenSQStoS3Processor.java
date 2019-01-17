@@ -31,19 +31,34 @@ public class AuthTokenSQStoS3Processor {
         S3_ARCHIVE_BUCKET_PROPERTY = System.getenv("s3BucketName");
     }
 
+    /**
+     * Listens to SQS, gets Dynamo Records from SQS and writes to S3 - token hashKey is the S3 file name
+     */
     public boolean handle(SQSEvent sqsEvent, Context context) {
         LambdaLogger logger = context.getLogger();
-        for (SQSMessage sqsMessage : sqsEvent.getRecords()) {
-            SNS sns = extractSns(objectMapper, sqsMessage);
-            DynamodbStreamRecord dynamodbStreamRecord = extractDynamoDbRecord(objectMapper, sns);
-            Map<String, AttributeValue> keys = dynamodbStreamRecord.getDynamodb().getKeys();
-            String tokenKey = keys.get("hashKey").getS();
-            String s3URL = writeToS3(tokenKey, JsonHelper.toJson(objectMapper, dynamodbStreamRecord));
-            logger.log("Message Recorded" + s3URL);
+        logger.log("Webhook runner started");
+
+        try {
+            for (SQSMessage sqsMessage : sqsEvent.getRecords()) {
+                SNS sns = extractSns(objectMapper, sqsMessage);
+                DynamodbStreamRecord dynamodbStreamRecord = extractDynamoDbRecord(objectMapper, sns);
+
+                Map<String, AttributeValue> keys = dynamodbStreamRecord.getDynamodb().getKeys();
+                String s3URL = writeToS3(keys.get("hashKey").getS(), JsonHelper.toJson(objectMapper, dynamodbStreamRecord));
+
+                logger.log("Message Recorded" + s3URL);
+            }
+        } catch (Exception e) {
+            logger.log("Failure to read SQS and Publish to S3" + e.getMessage());
+        } finally {
+            logger.log("Webhook runner terminated");
         }
         return true;
     }
 
+    /**
+     * Writes to S3 - Key = yyyy/mm/dd/hashKey (nested folders)
+     */
     public String writeToS3(String hashKey, String dynamoRecord) {
         String key = getDate() + "/" + hashKey;
         s3.putObject(S3_ARCHIVE_BUCKET_PROPERTY, key, dynamoRecord);
