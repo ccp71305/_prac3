@@ -30,7 +30,7 @@ import lombok.Getter;
 public class S3ArchiveHandler {
 	
 	private static final Logger logger = LoggerFactory.getLogger(S3ArchiveHandler.class);
-	private static final boolean TNT_ENABLED = true;
+	private static final boolean TNT_ENABLED = false;
 
 	static {
 		HandlerSupport.configureLogging();
