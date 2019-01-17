@@ -19,7 +19,7 @@ import java.util.Map;
 
 public class AuthTokenSQStoS3Processor {
 
-    private final String s3BucketName;
+    public String s3BucketName;
     private ObjectMapper objectMapper;
     private AmazonS3 s3;
 
