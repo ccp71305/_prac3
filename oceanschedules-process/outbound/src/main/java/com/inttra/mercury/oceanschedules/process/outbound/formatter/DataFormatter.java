@@ -129,11 +129,4 @@ public class DataFormatter {
         return null;
     }
 
-    public static CustomAdapters extractCustomAdapter(Map<String, String> preferencesMap, String key) {
-        String customAdapter = preferencesMap.get(key);
-        if (customAdapter != null) {
-            return EnumUtils.getEnum(CustomAdapters.class, customAdapter.toLowerCase());
-        }
-        return null;
-    }
 }

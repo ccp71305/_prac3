@@ -4,12 +4,20 @@ import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.Inf
 import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.model.Action;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.model.ActionType;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.model.Subscription;
+import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.model.CustomAdapters;
+import com.inttra.mercury.oceanschedules.process.outbound.service.adapters.DefaultExportAdapter;
+import com.inttra.mercury.oceanschedules.process.outbound.service.adapters.ExportAdapterFactory;
+import com.inttra.mercury.oceanschedules.process.outbound.service.adapters.ExportAdapterForAgility;
+import com.inttra.mercury.oceanschedules.process.outbound.service.adapters.ExportAdapterForCng;
+import mockit.MockUp;
 import mockit.Mocked;
+import mockit.integration.junit4.JMockit;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 
 import java.util.Arrays;
 import java.util.HashMap;
@@ -22,6 +30,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
+@RunWith(JMockit.class)
 public class PreferenceResolverTest {
 
     private PreferenceResolver preferenceResolver;
@@ -29,9 +38,21 @@ public class PreferenceResolverTest {
     @Mocked
     InformationLogger informationLogger;
 
+    @Mocked
+    DefaultExportAdapter defaultExportAdapter;
+
+    @Mocked
+    ExportAdapterForAgility exportAdapterForAgility;
+
+    @Mocked
+    ExportAdapterForCng exportAdapterForCng;
+
+    ExportAdapterFactory exportAdapterFactory;
+
     @Before
     public void setUp() {
-        preferenceResolver = new PreferenceResolver(informationLogger);
+        exportAdapterFactory = new ExportAdapterFactory(defaultExportAdapter, exportAdapterForAgility, exportAdapterForCng);
+        preferenceResolver = new PreferenceResolver(informationLogger, exportAdapterFactory);
     }
 
     @Test
@@ -70,7 +91,7 @@ public class PreferenceResolverTest {
         subscription.getPreferences().put("OS_Outbound_Custom_Adapter", "");
         subscriptions.add(subscription);
         Set<ScheduleExportSummary> scheduleExportSummaries = preferenceResolver.buildScheduleExportSummaries("CA25", subscriptions, "2018-12-12", "");
-        assertNull(scheduleExportSummaries.iterator().next().getScheduleExportRequest().getCustomAdapter());
+        assertEquals(0, scheduleExportSummaries.size());
     }
 
     @Test
@@ -80,17 +101,16 @@ public class PreferenceResolverTest {
         subscription.getPreferences().put("OS_Outbound_Custom_Adapter", "test");
         subscriptions.add(subscription);
         Set<ScheduleExportSummary> scheduleExportSummaries = preferenceResolver.buildScheduleExportSummaries("CA25", subscriptions, "2018-12-12", "");
-        assertNull(scheduleExportSummaries.iterator().next().getScheduleExportRequest().getCustomAdapter());
+        assertEquals(0, scheduleExportSummaries.size());
     }
 
     @Test
     public void testCustomAdapterValidValue() {
         Set<Subscription> subscriptions = new HashSet<>();
         Subscription subscription = createSubscription();
-        subscription.getPreferences().put("OS_Outbound_Custom_Adapter", "One_File_Export");
         subscriptions.add(subscription);
         Set<ScheduleExportSummary> scheduleExportSummaries = preferenceResolver.buildScheduleExportSummaries("CA25", subscriptions, "2018-12-12", "");
-        assertEquals(CustomAdapters.one_file_export, scheduleExportSummaries.iterator().next().getScheduleExportRequest().getCustomAdapter());
+        assertEquals("DefaultExportAdapter", scheduleExportSummaries.iterator().next().getScheduleExportRequest().getCustomAdapter());
     }
 
     private Subscription createSubscription() {
@@ -103,7 +123,7 @@ public class PreferenceResolverTest {
         preferences.put("OS_Outbound_Export_Time_Table", "daily");
         preferences.put("OS_Outbound_Future_Departure_Date_Weeks_Out", "8");
         preferences.put("OS_Outbound_Future_Departure_Date", "false");
-        preferences.put("OS_Outbound_Custom_Adapter", "one_file_export");
+        preferences.put("OS_Outbound_Custom_Adapter", "DefaultExportAdapter");
 
         List<Action> actions = Arrays.asList(new Action(ActionType.EDI.name(), "101"));
         Subscription subscription = new Subscription();
