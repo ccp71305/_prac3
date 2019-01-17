@@ -144,19 +144,18 @@ public class ExportService implements Serializable {
         String inttraCompanyId = scheduleExportSummary.getLogContext().getInttraCompanyId();
         informationLogger.addInfoLog(String.format("%s - Start Company Export", inttraCompanyId));
         List<Predicate<DeltaPortPairSchedule>> preferenceValidator = new ExportPreferenceValidatorBuilder(scheduleExportSummary).buildPreferenceValidator();
-        String alias = resolveAlias(scheduleExportSummary);
-        Broadcast<String> aliasBroadcast = jsc.broadcast(alias);
+        String aliasOrScac = resolveAlias(scheduleExportSummary);
+        if (aliasOrScac == null) {
+            aliasOrScac = scheduleExportSummary.getLogContext().getScac();
+        }
+        Broadcast<String> aliasOrScacBroadcast = jsc.broadcast(aliasOrScac);
         Broadcast<List<Predicate<DeltaPortPairSchedule>>> predicateBroadcast = jsc.broadcast(preferenceValidator);
         Function createSparkPortPairSchedule = (Function<Row, DeltaPortPairSchedule> & Serializable) row -> {
-            DeltaPortPairSchedule portPair = setSparkPortPairSchedule(row);
-            portPair.setValidLloydsCode(checkLloydsCodeValid(portPair));
+            DeltaPortPairSchedule portPair = setSparkPortPairSchedule(row, aliasOrScacBroadcast.value());
             Predicate<DeltaPortPairSchedule> finalPredicate = predicateBroadcast.value()
                     .stream().reduce(Predicate::and).orElse(t -> false);
             boolean withinPreferences = finalPredicate.test(portPair);
             if (withinPreferences) {
-                if (!Strings.isNullOrEmpty(aliasBroadcast.value())) {
-                    portPair.setScacCode(aliasBroadcast.value());
-                }
                 return portPair;
             } else {
                 return null;
@@ -209,14 +208,14 @@ public class ExportService implements Serializable {
         return subscriptions;
     }
 
-    private static DeltaPortPairSchedule setSparkPortPairSchedule(Row row) {
+    private static DeltaPortPairSchedule setSparkPortPairSchedule(Row row, String aliasOrScac) {
         DeltaPortPairSchedule sparkPortPairSchedule = new DeltaPortPairSchedule();
         sparkPortPairSchedule.setShortenedScheduleId(row.getAs("shortenedScheduleId"));
         sparkPortPairSchedule.setHashString(row.getAs("hashString"));
         sparkPortPairSchedule.setInterchangeTimestamp(row.getAs("interchangeTimestamp"));
         sparkPortPairSchedule.setActionType(row.getAs("actionType"));
         sparkPortPairSchedule.setDocumentTimestamp(row.getAs("documentTimestamp"));
-        sparkPortPairSchedule.setScacCode(row.getAs("scacCode"));
+        sparkPortPairSchedule.setScacCode(aliasOrScac);
         sparkPortPairSchedule.setNetworkParticipantId(row.getAs("networkParticipantId"));
         sparkPortPairSchedule.setCarrierId(row.getAs("carrierId"));
         sparkPortPairSchedule.setCompanyName(row.getAs("companyName"));
@@ -244,6 +243,7 @@ public class ExportService implements Serializable {
         sparkPortPairSchedule.setDestinationPortArrivalDate(row.getAs("destinationPortArrivalDate"));
         sparkPortPairSchedule.setDestinationPortActualArrivalIndicator(row.getAs("destinationPortActualArrivalIndicator"));
         sparkPortPairSchedule.setDeltaFlag(row.getAs("deltaFlag"));
+        sparkPortPairSchedule.setValidLloydsCode(checkLloydsCodeValid(sparkPortPairSchedule.getLloydsNumber()));
         return sparkPortPairSchedule;
     }
 
@@ -475,8 +475,7 @@ public class ExportService implements Serializable {
         });
     }
 
-    private static Boolean checkLloydsCodeValid(DeltaPortPairSchedule deltaPortPairSchedule) {
-        String lloydsCode = deltaPortPairSchedule.getLloydsNumber();
+    private static Boolean checkLloydsCodeValid(String lloydsCode) {
         if (!Strings.isNullOrEmpty(lloydsCode) && lloydsCode.length() == LLOYDS_CHARACTER_LIMIT) {
             int sum = 0;
             char[] chars = lloydsCode.toCharArray();
