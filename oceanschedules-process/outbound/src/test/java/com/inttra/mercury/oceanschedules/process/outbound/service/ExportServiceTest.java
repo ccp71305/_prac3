@@ -92,10 +92,8 @@ public class ExportServiceTest {
         exportService = new ExportService(oceanSchedulesOutboundProcessorConfiguration,
                 subscriptionServiceImpl,
                 preferenceResolver,
-                sqsClient,
                 aliasServiceImpl,
                 networkParticipantServiceImpl,
-                s3WorkspaceService,
                 informationLogger,
                 exportAdapterFactory);
     }

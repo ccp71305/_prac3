@@ -67,18 +67,8 @@ public class ExportService implements Serializable {
     private JavaSparkContext jsc;
     private JavaRDD<Row> fullJavaRDD;
     private JavaRDD<Row> deltaJavaRDD;
-    private final SQSClient sqsClient;
-    private final static String TARGET_ID = "targetId";
-    private final static String CONTEXT_CODE = "contextCode";
-    private final static String PUBLISH_SCHEDULE = "publishSchedule";
-    private final static String TARGET_TYPE = "targetType";
-    private final static String INTEGRATION_PROFILE_FORMAT = "IntegrationProfileFormat";
-    private final static String SCAC = "fileNameToken.scac";
-    private final static ObjectMapper OBJECT_MAPPER = ObjectMapperUtil.getDefaultMapper();
     private final AliasServiceImpl aliasServiceImpl;
     private final NetworkParticipantServiceImpl networkParticipantServiceImpl;
-    private final static int SPARK_PORT_PAIR_GROUP = 999;
-    private final S3WorkspaceService s3WorkspaceService;
     private final static String KEY_DELIMITER = "_";
     private final static int LLOYDS_CHARACTER_LIMIT = 7;
     private final InformationLogger informationLogger;
@@ -88,19 +78,15 @@ public class ExportService implements Serializable {
     public ExportService(OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration,
                          SubscriptionServiceImpl subscriptionServiceImpl,
                          PreferenceResolver preferenceResolver,
-                         SQSClient sqsClient,
                          AliasServiceImpl aliasServiceImpl,
                          NetworkParticipantServiceImpl networkParticipantServiceImpl,
-                         S3WorkspaceService s3WorkspaceService,
                          InformationLogger informationLogger,
                          ExportAdapterFactory exportAdapterFactory) {
         this.oceanSchedulesOutboundProcessorConfiguration = oceanSchedulesOutboundProcessorConfiguration;
         this.subscriptionServiceImpl = subscriptionServiceImpl;
         this.preferenceResolver = preferenceResolver;
-        this.sqsClient = sqsClient;
         this.aliasServiceImpl = aliasServiceImpl;
         this.networkParticipantServiceImpl = networkParticipantServiceImpl;
-        this.s3WorkspaceService = s3WorkspaceService;
         this.informationLogger = informationLogger;
         this.exportAdapterFactory = exportAdapterFactory;
 
