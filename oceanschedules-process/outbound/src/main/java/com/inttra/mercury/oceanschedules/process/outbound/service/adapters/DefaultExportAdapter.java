@@ -163,10 +163,10 @@ public class DefaultExportAdapter extends  ExportAdapter implements Serializable
         projections.put(CONTEXT_CODE, PUBLISH_SCHEDULE);
         projections.put(TARGET_TYPE, INTEGRATION_PROFILE_FORMAT);
         projections.put(SCAC, scheduleExportSummary.getLogContext().getScac());
-        String rootWorkflowId = UUID.randomUUID().toString();
+        String rootWorkflowId = scheduleExportSummary.getLogContext().getWorkflowId();
         return new MetaData(
                 UUID.randomUUID().toString(),
-                rootWorkflowId,
+                UUID.randomUUID().toString(),
                 rootWorkflowId,
                 rootWorkflowId,
                 oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3TransformerBucket(),
