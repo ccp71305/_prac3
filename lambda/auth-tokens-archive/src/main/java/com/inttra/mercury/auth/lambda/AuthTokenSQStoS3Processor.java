@@ -19,16 +19,14 @@ import java.util.Map;
 
 public class AuthTokenSQStoS3Processor {
 
-    public final String S3_ARCHIVE_BUCKET_PROPERTY;
-
+    private final String s3BucketName;
     private ObjectMapper objectMapper;
-
     private AmazonS3 s3;
 
     public AuthTokenSQStoS3Processor() {
         this.s3 = AmazonS3ClientBuilder.standard().build();
         objectMapper = JsonHelper.newObjectMapper();
-        S3_ARCHIVE_BUCKET_PROPERTY = System.getenv("s3BucketName");
+        s3BucketName = System.getenv("s3BucketName");
     }
 
     /**
@@ -61,8 +59,8 @@ public class AuthTokenSQStoS3Processor {
      */
     public String writeToS3(String hashKey, String dynamoRecord) {
         String key = getDate() + "/" + hashKey;
-        s3.putObject(S3_ARCHIVE_BUCKET_PROPERTY, key, dynamoRecord);
-        String url = String.format("s3://%s/%s", S3_ARCHIVE_BUCKET_PROPERTY, key);
+        s3.putObject(s3BucketName, key, dynamoRecord);
+        String url = String.format("s3://%s/%s", s3BucketName, key);
         return url;
     }
 

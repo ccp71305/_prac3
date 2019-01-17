@@ -14,8 +14,8 @@ import java.util.List;
 
 public class AuthTokenDynamoStreamProcessor implements RequestHandler<DynamodbEvent, DynamodbEvent> {
 
-    public final String topicArn;
-    AmazonSNS snsClient;
+    private final String topicArn;
+    private AmazonSNS snsClient;
     private ObjectMapper jsonMapper;
 
     public AuthTokenDynamoStreamProcessor() {
