@@ -34,10 +34,11 @@ public class MoneyCalculator {
         if (canonicalCharges != null) {
             double totalBaseCurrencyAmount = 0;
             for (CanonicalCharge canonicalCharge : canonicalCharges) {
-                Optional<Double> fxRate = canonicalCharge.getCost() == null || StringUtils.isBlank(canonicalCharge.getCost().getCurrency())
-                        ? Optional.empty() : fxRatesConfig.getFxRate(Currency.valueOf(canonicalCharge.getCost().getCurrency()));
+                Money cost = canonicalCharge.getCost();
+                Optional<Double> fxRate = cost == null || StringUtils.isBlank(cost.getCurrency())
+                        ? Optional.empty() : fxRatesConfig.getFxRate(Currency.valueOf(cost.getCurrency()));
                 if (fxRate.isPresent()) {
-                    double amount = canonicalCharge.getCost().getAmount();
+                    double amount = cost.getAmount();
                     canonicalCharge.setFxRate(fxRate.get());
                     double baseCurrencyAmount = fxRate.get() * amount;
                     canonicalCharge.setBaseCurrencyCost(Money.builder()

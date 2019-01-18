@@ -13,6 +13,7 @@ import com.inttra.mercury.rates.commons.domain.validation.Result;
 import com.inttra.mercury.rates.commons.infrastructure.CarrierBindings;
 import com.inttra.mercury.rates.commons.infrastructure.CompanyToIdLookup;
 import com.inttra.mercury.rates.commons.infrastructure.MaerskAliasService;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
 import java.time.LocalDate;
@@ -24,6 +25,7 @@ import java.util.Optional;
 
 import static java.util.stream.Collectors.toList;
 
+@Slf4j
 @Singleton
 public class UnresolvedRateToCanonicalRateMapper {
     private static final DateTimeFormatter DATE_TIME_FORMATTER = new DateTimeFormatterBuilder()
@@ -166,7 +168,10 @@ public class UnresolvedRateToCanonicalRateMapper {
     private Result<CanonicalCharge> chargeFrom(CsvCharge csvCharge, List<String> inclusiveSurcharges) {
         String chargeCodeDescription = aliasService
                 .getChargeCodeDescription(csvCharge.getChargeCode())
-                .orElse(null);
+                .orElseGet(() -> {
+                    log.info("Unknown charge code: '{}'", csvCharge.getChargeCode());
+                    return null;
+                });
 
         boolean isIncluded = inclusiveSurcharges.stream()
                 .anyMatch(inclusiveSurcharge ->
