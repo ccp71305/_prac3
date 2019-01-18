@@ -98,14 +98,14 @@ public class OutboundEmailSender {
             case DECLINE: case REPLACE:
                 DeclineReplaceMessage declineReplace = (DeclineReplaceMessage) contract;
                 vars = declineReplaceEmailVariablesConverter.convert(declineReplace, channel, emailReferences, version);
-                populateDataFromLastVersion(contract, latestCustomerContract, latestCarrierContract, channel, version, vars);
+                populateDataFromLastVersion(contract, latestCustomerContract, latestCarrierContract, emailReferences, channel, version, vars);
                 templateEmailSender.sendTemplateEmail("DeclineReplaceTemplate", recipients, vars);
                 break;
 
             case CANCEL:
                 CancelMessage cancel = (CancelMessage) contract;
                 vars = cancelEmailVariablesConverter.convert(cancel, channel, emailReferences, version);
-                populateDataFromLastVersion(contract, latestCustomerContract, latestCarrierContract, channel, version, vars);
+                populateDataFromLastVersion(contract, latestCustomerContract, latestCarrierContract, emailReferences, channel, version, vars);
                 templateEmailSender.sendTemplateEmail("CancelTemplate", recipients, vars);
                 break;
 
@@ -148,7 +148,7 @@ public class OutboundEmailSender {
                 DeclineReplaceMessage decline = (DeclineReplaceMessage) contract;
                 vars = declineReplaceEmailVariablesConverter.convert(decline, channel, emailReferences, version);
                 vars.put("PushNotification", true);
-                populateDataFromLastVersion(contract, latestCustomerContract, latestCarrierContract, channel, version, vars);
+                populateDataFromLastVersion(contract, latestCustomerContract, latestCarrierContract, emailReferences, channel, version, vars);
                 templateEmailSender.sendTemplateEmail("DeclineReplaceTemplate", recipients, vars);
                 break;
 
@@ -156,7 +156,7 @@ public class OutboundEmailSender {
                 CancelMessage cancel = (CancelMessage) contract;
                 vars = cancelEmailVariablesConverter.convert(cancel, channel, emailReferences, version);
                 vars.put("PushNotification", true);
-                populateDataFromLastVersion(contract, latestCustomerContract, latestCarrierContract, channel, version, vars);
+                populateDataFromLastVersion(contract, latestCustomerContract, latestCarrierContract, emailReferences, channel, version, vars);
                 templateEmailSender.sendTemplateEmail("CancelTemplate", recipients, vars);
                 break;
 
@@ -304,33 +304,59 @@ public class OutboundEmailSender {
     private void populateDataFromLastVersion(Contract currentContract,
                                              BookingRequestContract latestCustomerContract,
                                              ConfirmPendingMessage latestCarrierContract,
+                                             EmailReferences emailReferences,
                                              Channel channel,
                                              int version,
                                              Map<String, Object> vars) {
+
+        Map<String, Object> subjectVars = new HashMap<>();
+
         if (latestCustomerContract != null) {
-            // Use last customer version to generate subject
-            Map<String, Object> subjectVars = requestAmendEmailVariablesConverter.convert(latestCustomerContract, channel, version);
-            subjectVars.put("SubjectTitle", currentContract.getBookingStateValue().getEmailSubject());
-            if (currentContract.getCarrierReferenceNumber() != null) {
-                vars.put("CarrierBookingNumber", currentContract.getCarrierReferenceNumber());
-            } else if (latestCarrierContract != null) {
-                vars.put("CarrierBookingNumber", latestCarrierContract.getCarrierReferenceNumber());
-            }
+            Map<String, Object> customerSubjectVars = requestAmendEmailVariablesConverter.convert(latestCustomerContract, channel, version);
+            mergeVars(subjectVars, customerSubjectVars);
+        }
+        if (latestCarrierContract != null) {
+            Map<String, Object> carrierSubjectVars = confirmPendingEmailVariablesConverter.convert(latestCarrierContract, channel, emailReferences, null, version);
+            mergeVars(subjectVars, carrierSubjectVars);
+        }
 
-            subjectVars.put("Carrier", currentContract.getCarrier());
+        if (currentContract instanceof DeclineReplaceMessage) {
+            Map<String, Object> declineSubjectVars = declineReplaceEmailVariablesConverter.convert((DeclineReplaceMessage)currentContract, channel, emailReferences, version);
+            mergeVars(subjectVars, declineSubjectVars);
+        } else if (currentContract instanceof CancelMessage) {
+            Map<String, Object> cancelSubjectVars = cancelEmailVariablesConverter.convert((CancelMessage) currentContract, channel, emailReferences, version);
+            mergeVars(subjectVars, cancelSubjectVars);
+        }
 
-            boolean isPushNotification = vars.get("PushNotification") == null ? false : (boolean) vars.get("PushNotification");
-            if(isPushNotification) {
-                vars.put("Subject", successSubjectGenerator.generatePushNotificationSubject(subjectVars));
-            } else {
-                vars.put("Subject", successSubjectGenerator.generateSuccessSubject(subjectVars));
-            }
+        subjectVars.put("SubjectTitle", currentContract.getBookingStateValue().getEmailSubject());
 
-            // put all available value into current contract
-            for (Map.Entry<String, Object> entry : subjectVars.entrySet()) {
-                if (!vars.containsKey(entry.getKey()) || vars.get(entry.getKey()) == null) {
-                    vars.put(entry.getKey(), entry.getValue());
-                }
+        if (currentContract.getCarrierReferenceNumber() != null) {
+            vars.put("CarrierBookingNumber", currentContract.getCarrierReferenceNumber());
+        } else if (latestCarrierContract != null && latestCarrierContract.getCarrierReferenceNumber() != null) {
+            vars.put("CarrierBookingNumber", latestCarrierContract.getCarrierReferenceNumber());
+        } else if (latestCustomerContract != null && latestCustomerContract.getCarrierReferenceNumber() != null) {
+            vars.put("CarrierBookingNumber", latestCustomerContract.getCarrierReferenceNumber());
+        }
+
+        subjectVars.put("Carrier", currentContract.getCarrier());
+
+        boolean isPushNotification = vars.get("PushNotification") == null ? false : (boolean) vars.get("PushNotification");
+        if(isPushNotification) {
+            vars.put("Subject", successSubjectGenerator.generatePushNotificationSubject(subjectVars));
+        } else {
+            vars.put("Subject", successSubjectGenerator.generateSuccessSubject(subjectVars));
+        }
+
+        mergeVars(vars, subjectVars);
+    }
+
+    /**
+     * merge from input2 into input1 (not override)
+     */
+    private void mergeVars(Map<String, Object> input1, Map<String, Object> input2) {
+        for (Map.Entry<String, Object> entry : input2.entrySet()) {
+            if (!input1.containsKey(entry.getKey()) || input1.get(entry.getKey()) == null) {
+                input1.put(entry.getKey(), entry.getValue());
             }
         }
     }
