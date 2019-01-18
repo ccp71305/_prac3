@@ -1476,7 +1476,7 @@ public class BookingTest {
     	amend.addReference(new BRReference(BRReferenceType.ShipperReferenceNumber, shipperReferenceNumberAmend));
     	BookingDetail detailAmend = new BookingDetail(bookingId, inttraReferenceNumber, amend, new java.util.Date());
 
-    	Booking booking = new Booking(CollectionSupport.list(detailReq, detailPending, detailConfirm, detailAmend));
+    	Booking booking = new Booking(CollectionSupport.list(detailReq, detailPending, detailAmend, detailConfirm));
     	
     	List<String> shipperReferenceNumbers = booking.calcShipperReferenceNumbers();
     	
