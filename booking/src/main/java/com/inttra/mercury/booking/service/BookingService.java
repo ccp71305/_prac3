@@ -1,7 +1,6 @@
 package com.inttra.mercury.booking.service;
 
 import com.google.common.base.Strings;
-import com.google.common.collect.Lists;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.common.event.EventLogger;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
@@ -34,7 +33,6 @@ import lombok.extern.slf4j.Slf4j;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import java.time.OffsetDateTime;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
@@ -655,6 +653,8 @@ public class BookingService {
         EnrichedAttributes enrichedAttributes = new EnrichedAttributes();
         enrichedAttributes.setTransactionLocationInfoList(context.getTransactionLocationAddInfoList().stream().collect(Collectors.toList()));
         enrichedAttributes.setTransactionPartyList(context.getResolvedParties().entrySet().stream().map(entry -> entry.getValue()).collect(Collectors.toList()));
+        enrichedAttributes.setPackageTypeList(context.getPackageTypeSet().stream().collect(Collectors.toList()));
+        enrichedAttributes.setContainerTypeList(context.getContainerTypeSet().stream().collect(Collectors.toList()));
         return enrichedAttributes;
     }
 

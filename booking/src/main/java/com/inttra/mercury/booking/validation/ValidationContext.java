@@ -12,8 +12,11 @@ import com.inttra.mercury.booking.model.ConditionTarget;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageTypeCodeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
+import com.inttra.mercury.booking.networkservices.referencedata.model.PackageType;
 import com.inttra.mercury.util.CollectionSupport;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -62,15 +65,26 @@ public class ValidationContext {
 	@Getter
 	private Channel channel;
 
+	@Getter
+    @Setter
+    private Set<ContainerType> containerTypeSet = new HashSet<>();
+
+	@Getter
+    @Setter
+	private Set<PackageType> packageTypeSet = new HashSet<>();
+
+
     public ValidationContext(final InttraPrincipal actor, final Booking booking,
         final Set<TransactionParty> resolvedParties, final Set<LocationAdditionalInfo> transactionLocationAddInfoList,
-        final Channel channel) {
+        final Channel channel, final Set<PackageType> packageTypeSet, final Set<ContainerType> containerTypeSet) {
         this.actor = actor;
         this.booking = booking;
         this.resolvedParties = Optional.ofNullable(resolvedParties).orElse(Collections.emptySet())
                 .stream().collect(Collectors.toMap(Party::calcPartyRole, p -> p, (p1, p2) -> p1));
         this.transactionLocationAddInfoList = transactionLocationAddInfoList;
         this.channel = channel;
+        this.packageTypeSet = packageTypeSet;
+        this.containerTypeSet = containerTypeSet;
     }
 
     public Party getCarrier() {

@@ -44,7 +44,7 @@ import com.inttra.mercury.booking.model.request.validation.LocationValidations;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.geography.model.Country;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
-import com.inttra.mercury.booking.outbound.enrichment.PartyEnrichment;
+import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.outbound.services.OutboundServiceImpl;
 import com.inttra.mercury.booking.rapidreservation.service.RapidReservationService;
@@ -65,7 +65,6 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -187,6 +186,9 @@ public class BookingServiceTest {
     @Mock
     private RapidReservationService rapidReservationService;
 
+    @Mock
+    private ReferenceDataService referenceDataService;
+
     @BeforeMethod
     public void setup() {
         MockitoAnnotations.initMocks(this);
@@ -198,7 +200,7 @@ public class BookingServiceTest {
                 equipmentValidations, cargoValidations,confirmPendingHeaderValidations,declineHeaderValidations,
                 requestAmendEquipmentValidations, requestAmendCargoValidations, requestAmendLocationValidations);
         validationService = Mockito.spy(new ValidationService(bookingLocator, locationEnrichment,
-                partyLocator, bookingAuthorizer, validationPlanFactory, partyValidations));
+                partyLocator, bookingAuthorizer, validationPlanFactory, partyValidations, referenceDataService));
         idGenerator = new IdGenerator(taskIdGenerator, inttraRefConfig);
         EventLogger eventLogger = Mockito.mock(EventLogger.class);
 
