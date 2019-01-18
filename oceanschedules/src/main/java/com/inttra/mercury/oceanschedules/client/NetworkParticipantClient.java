@@ -3,7 +3,6 @@ package com.inttra.mercury.oceanschedules.client;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.client.inttraNetworkServices.NetworkParticipantServiceImpl;
-import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.domain.inttraNetworkServices.Identifier;
 import com.inttra.mercury.oceanschedules.domain.inttraNetworkServices.NetworkParticipant;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
@@ -12,9 +11,10 @@ import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.oceanschedules.util.CarrierDataField;
 
-import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapContainsKey;
-
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
