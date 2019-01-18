@@ -32,7 +32,7 @@ public class EnrichedAttributes {
     private List<LocationAdditionalInfo> transactionLocationInfoList = new ArrayList<>();
     private List<TransactionParty> transactionPartyList = new ArrayList<>();
     private List<PackageType> packageTypeList = new ArrayList<>();
-    private Set<ContainerType> containerTypeSet = new HashSet<>();
+    private List<ContainerType> containerTypeList = new ArrayList<>();
 
     public void addTransactionLocationInfo(LocationAdditionalInfo locationAdditionalInfo){
         if(this.transactionLocationInfoList == null){
