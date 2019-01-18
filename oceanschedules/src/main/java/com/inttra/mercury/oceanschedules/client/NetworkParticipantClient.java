@@ -1,35 +1,39 @@
 package com.inttra.mercury.oceanschedules.client;
 
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
+import com.inttra.mercury.oceanschedules.client.inttraNetworkServices.NetworkParticipantServiceImpl;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
+import com.inttra.mercury.oceanschedules.domain.inttraNetworkServices.Identifier;
+import com.inttra.mercury.oceanschedules.domain.inttraNetworkServices.NetworkParticipant;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.restclient.OceanSchedulesRestExchangeService;
 import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.oceanschedules.util.CarrierDataField;
+
 import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapContainsKey;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
  * this class calls and manages carrier data retrieved from network-participant
- *
  */
 public class NetworkParticipantClient {
 
     public final static String NETWORK_FUNCTION_CODE = "networkFunctionCode";
     private final OceanSchedulesRestExchangeService restExchangeService;
     private final ServiceLocator serviceLocator;
+    private NetworkParticipantServiceImpl networkParticipantServiceImpl;
 
     @Inject
     public NetworkParticipantClient(OceanSchedulesRestExchangeService restExchangeService,
-            ServiceLocator serviceLocator) {
+                                    ServiceLocator serviceLocator,
+                                    NetworkParticipantServiceImpl networkParticipantServiceImpl) {
         this.restExchangeService = restExchangeService;
         this.serviceLocator = serviceLocator;
+        this.networkParticipantServiceImpl = networkParticipantServiceImpl;
     }
 
     /**
@@ -41,23 +45,14 @@ public class NetworkParticipantClient {
      * @return
      */
     public List<CarrierData> getAllCarrierData() {
-        ServiceDiscoveryConfig inttraCarrierDataResourceConfig = serviceLocator.
-                getCarrierDataResource();
-        if (inttraCarrierDataResourceConfig == null) {
-            throw new MercuryOSServiceException(
-                    MercuryOSServiceException.MER_OSSVC_EX.INTTRA_CARRIER_DATA_RESOURCE_NOT_DEFINED);
-        }
-        if (inttraCarrierDataResourceConfig.getQueryParams() == null) {
-            inttraCarrierDataResourceConfig.setQueryParams(new HashMap<String, Object>());
-        }
         List<CarrierData> carrierData = new ArrayList<>();
         for (CarrierNetworkFunctionCode carrierNetworkFunctionCode : CarrierNetworkFunctionCode.
                 values()) {
-            inttraCarrierDataResourceConfig.getQueryParams().put(NETWORK_FUNCTION_CODE,
-                    carrierNetworkFunctionCode.getAttribute());
-            List<Map> carrierDataMap = restExchangeService.exchange(inttraCarrierDataResourceConfig,
-                    Map.class);
-            carrierData.addAll(buildCarrierData(carrierDataMap));
+            Optional<List<NetworkParticipant>> networkParticipants = networkParticipantServiceImpl.getByNetworkFunctionCode(carrierNetworkFunctionCode.getAttribute());
+            if (networkParticipants.isPresent()) {
+                List<NetworkParticipant> networkParticipantList = networkParticipants.get();
+                carrierData.addAll(buildCarrierData(networkParticipantList));
+            }
         }
 
         if (null != carrierData && !carrierData.isEmpty()) {
@@ -90,14 +85,14 @@ public class NetworkParticipantClient {
         }
     }
 
-    private List<CarrierData> buildCarrierData(List<Map> carrierDataMap) {
-        if (carrierDataMap == null) {
+    private List<CarrierData> buildCarrierData(List<NetworkParticipant> networkParticipants) {
+        if (networkParticipants == null) {
             return null;
         }
         List<CarrierData> carrierDataList = new ArrayList<>();
-        carrierDataMap.stream()
-                .forEach((Map carrierMap) -> {
-                    CarrierData carrierData = mapCarrierData(carrierMap);
+        networkParticipants.stream()
+                .forEach((NetworkParticipant networkParticipant) -> {
+                    CarrierData carrierData = mapCarrierData(networkParticipant);
                     if (null != carrierData) {
                         carrierDataList.add(carrierData);
                     }
@@ -105,41 +100,28 @@ public class NetworkParticipantClient {
         return carrierDataList;
     }
 
-    private CarrierData mapCarrierData(Map carrierMap) {
-        if (carrierMap == null) {
+    private CarrierData mapCarrierData(NetworkParticipant networkParticipant) {
+        if (networkParticipant == null) {
             return null;
         }
         CarrierData carrierData = new CarrierData();
-        if (mapContainsKey(carrierMap, CarrierDataField.ID.getField())) {
-            carrierData.setId(Integer.parseInt(carrierMap.get(CarrierDataField.ID.getField()).
-                    toString()));
+        carrierData.setId(networkParticipant.getId());
+        if (!Strings.isNullOrEmpty(networkParticipant.getGlobalId())) {
+            carrierData.setGlobalId(networkParticipant.getGlobalId());
         }
-        if (mapContainsKey(carrierMap, CarrierDataField.GLOBAL_ID.getField())) {
-            carrierData.
-                    setGlobalId(carrierMap.get(CarrierDataField.GLOBAL_ID.getField()).toString());
+        if (!Strings.isNullOrEmpty(networkParticipant.getName())) {
+            carrierData.setCarrierName(networkParticipant.getName());
         }
-        if (mapContainsKey(carrierMap, CarrierDataField.NAME.getField())) {
-            carrierData.setCarrierName(carrierMap.get(CarrierDataField.NAME.getField()).toString());
-        }
-        List<Map> identifier = (ArrayList) carrierMap.get(CarrierDataField.IDENTIFIER.getField());
-        if (null != identifier && !identifier.isEmpty()) {
-            identifier.stream()
-                    .forEach((Map identifierMap) -> {
-                        if (CarrierDataField.INTTRA_COMPANY_ID_TYPE.getField().equals(identifierMap.
-                                get(CarrierDataField.IDENTIFIER_TYPE.getField())) &&
-                                 mapContainsKey(identifierMap, CarrierDataField.VALUE.getField())) {
-                            carrierData.setInttraCompanyId(identifierMap.get(CarrierDataField.VALUE.
-                                    getField()).toString());
-                        } else if (CarrierDataField.CARRIER_ID_TYPE.getField().equals(identifierMap.
-                                get(CarrierDataField.IDENTIFIER_TYPE.getField())) &&
-                                 mapContainsKey(identifierMap, CarrierDataField.VALUE.getField())) {
-                            carrierData.setCarrierId(identifierMap.get(CarrierDataField.VALUE.
-                                    getField()).toString());
-                        } else if (CarrierDataField.SCAC_CODE_TYPE.getField().equals(identifierMap.
-                                get(CarrierDataField.IDENTIFIER_TYPE.getField())) &&
-                                 mapContainsKey(identifierMap, CarrierDataField.VALUE.getField())) {
-                            carrierData.setScacCode(identifierMap.get(CarrierDataField.VALUE.
-                                    getField()).toString());
+        List<Identifier> identifiers = networkParticipant.getIdentifier();
+        if (null != identifiers && !identifiers.isEmpty()) {
+            identifiers.stream()
+                    .forEach((Identifier identifier) -> {
+                        if (CarrierDataField.INTTRA_COMPANY_ID_TYPE.getField().equalsIgnoreCase(identifier.getType())) {
+                            carrierData.setInttraCompanyId(identifier.getValue());
+                        } else if (CarrierDataField.CARRIER_ID_TYPE.getField().equalsIgnoreCase(identifier.getType())) {
+                            carrierData.setCarrierId(identifier.getValue());
+                        } else if (CarrierDataField.SCAC_CODE_TYPE.getField().equalsIgnoreCase(identifier.getType())) {
+                            carrierData.setScacCode(identifier.getValue());
                         }
                     });
         }
