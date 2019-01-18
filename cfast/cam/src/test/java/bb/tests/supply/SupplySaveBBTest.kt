@@ -38,7 +38,7 @@ class SupplySaveBBTest {
     }
 
     @Test
-    fun `should save successfully`() {
+    fun `should save supply by port successfully`() {
         //given
         ContractFunctions.save(createContract())
         val details = SupplyDetails.builder()
@@ -99,6 +99,109 @@ class SupplySaveBBTest {
                         "version": 1,
                         "teuBooked": 0,
                         "teuAllocated": 0
+                    },
+                    "success": true
+                }]
+            }
+        """.trimIndent()
+    }
+
+    @Test
+    fun `should save supply by service properly`() {
+        //given
+        ContractFunctions.save(createContract())
+        val details = SupplyDetails.builder()
+                .contractId("119|CONTRACT100|17600|18341")
+                .tradeLane("AS-NA")
+                .carrierParticipantId(171)
+                .serviceId(1827)
+                .supplyBy(SupplyBy.SERVICE)
+                .build()
+        val multiSupply = MultiSupply.builder()
+                .details(details)
+                .supplies(listOf(
+                        RatedWeeklyQuantity.builder().rateType(RateType.FAK).teuQuantity(10).yearAndWeek(201901).build(),
+                        RatedWeeklyQuantity.builder().rateType(RateType.NAC).teuQuantity(5).yearAndWeek(201901).build()))
+                .build()
+
+        //when
+        val result = SupplyFunctions.saveExtended(multiSupply)
+
+        //then
+        result.toJson() shouldBe """
+            {
+                "hasGlobalErrors": false,
+                "results": [{
+                    "yearAndWeek": 201901,
+                    "rateType": "FAK",
+                    "supply": {
+                        "uniqueId": "0",
+                        "globalParticipantId": 119,
+                        "yearAndWeek": 201901,
+                        "details": {
+                            "carrierParticipantId": 171,
+                            "carrierName": "COSCO",
+                            "contractId": "119|CONTRACT100|17600|18341",
+                            "contractNumber": "CONTRACT100",
+                            "contractFrom": "2018-03-10",
+                            "contractUntil": "2020-03-20",
+                            "tradeLane": "AS-NA",
+                            "serviceId": 1827,
+                            "serviceName": "AWE1",
+                            "supplyBy": "SERVICE"
+                        },
+                        "rateType": "FAK",
+                        "teuQuantity": 10,
+                        "audit": {
+                            "createdBy": "dev test",
+                            "createdDateUtc": "2018-04-09T10:15:30",
+                            "lastModifiedBy": "dev test",
+                            "lastModifiedDateUtc": "2018-04-09T10:15:30"
+                        },
+                        "version": 1,
+                        "portsOfLoad": [221998,
+                        221929,
+                        222100,
+                        274446],
+                        "teuAllocated": 0,
+                        "teuBooked": 0
+                    },
+                    "success": true
+                },
+                {
+                    "yearAndWeek": 201901,
+                    "rateType": "NAC",
+                    "supply": {
+                        "uniqueId": "1",
+                        "globalParticipantId": 119,
+                        "yearAndWeek": 201901,
+                        "details": {
+                            "carrierParticipantId": 171,
+                            "carrierName": "COSCO",
+                            "contractId": "119|CONTRACT100|17600|18341",
+                            "contractNumber": "CONTRACT100",
+                            "contractFrom": "2018-03-10",
+                            "contractUntil": "2020-03-20",
+                            "tradeLane": "AS-NA",
+                            "serviceId": 1827,
+                            "serviceName": "AWE1",
+                            "supplyBy": "SERVICE"
+                        },
+                        "rateType": "NAC",
+                        "teuQuantity": 5,
+                        "audit": {
+                            "createdBy": "dev test",
+                            "createdDateUtc": "2018-04-09T10:15:30",
+                            "lastModifiedBy": "dev test",
+                            "lastModifiedDateUtc": "2018-04-09T10:15:30"
+                        },
+                        "version": 1,
+                        "portsOfLoad": [221998,
+                        221929,
+                        222100,
+                        274446],
+                        "teuAllocated": 0,
+                        "teuBooked": 0
                     },
                     "success": true
                 }]

@@ -49,7 +49,7 @@ public final class SupplySaveService {
             return saveAndPostProcess(tenantContext, supplyToSave);
         } catch (Exception ex) {
             return SupplySaveResult.failure(supply.getYearAndWeek(), supply.getRateType(),
-                    supply.getPort().getLocationId(), singletonList(ex.getMessage()));
+                    supply.getPort(), singletonList(ex.getMessage()));
         }
     }
 
@@ -59,10 +59,10 @@ public final class SupplySaveService {
             contractTrackerService.saveAllSupplyTrackers(singletonList(savedSupply));
             supplyOutboundEnricher.enrich(savedSupply);
             return SupplySaveResult.success(supply.getYearAndWeek(), supply.getRateType(),
-                    supply.getPort().getLocationId(), savedSupply);
+                    supply.getPort(), savedSupply);
         } catch (Exception ex) {
             return SupplySaveResult.failure(supply.getYearAndWeek(), supply.getRateType(),
-                    supply.getPort().getLocationId(), singletonList(ex.getMessage()));
+                    supply.getPort(), singletonList(ex.getMessage()));
         }
     }
 }
