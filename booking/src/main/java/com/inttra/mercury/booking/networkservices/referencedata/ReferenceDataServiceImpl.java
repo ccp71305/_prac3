@@ -45,6 +45,11 @@ public class ReferenceDataServiceImpl implements ReferenceDataService {
 	@Override
 	public Optional<PackageType> getPackageType(PackageTypeCodeType packageTypeCodeType,
 			String packageTypeCodeValue) {
+
+	    if(packageTypeCodeType == null || Strings.isNullOrEmpty(packageTypeCodeValue)){
+	        return Optional.empty();
+        }
+
 		PackageTypeQuery packageTypeQuery = PackageTypeQuery.builder()
 				.packageTypeCodetype(packageTypeCodeType)
 				.packageTypeCodeValue(packageTypeCodeValue)

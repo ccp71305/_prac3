@@ -14,10 +14,17 @@ import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Channel;
+import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.EquipmentSizeCode;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentSizeCodeType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageTypeCodeType;
 import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
+import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
+import com.inttra.mercury.booking.networkservices.referencedata.model.PackageType;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.validation.PartyValidations;
 import com.inttra.mercury.booking.validation.ValidationContext;
@@ -44,21 +51,24 @@ public class ValidationService {
   private final ValidationPlanFactory validationPlanFactory;
   private final PartyValidations partyValidations;
   private static final String INTTRA_ALIAS_OWNER = "1000";
+  private final ReferenceDataService referenceDataService;
 
     @Inject
     public ValidationService(
-            final BookingLocator bookingLocator,
-            final LocationEnrichment locationEnrichment,
-            final PartyLocator partyLocator,
-            final BookingAuthorizer bookingAuthorizer,
-            final ValidationPlanFactory validationPlanFactory,
-            final PartyValidations partyValidations) {
+        final BookingLocator bookingLocator,
+        final LocationEnrichment locationEnrichment,
+        final PartyLocator partyLocator,
+        final BookingAuthorizer bookingAuthorizer,
+        final ValidationPlanFactory validationPlanFactory,
+        final PartyValidations partyValidations,
+        ReferenceDataService referenceDataService) {
         this.bookingLocator = bookingLocator;
         this.locationEnrichment = locationEnrichment;
         this.partyLocator = partyLocator;
         this.bookingAuthorizer = bookingAuthorizer;
         this.validationPlanFactory = validationPlanFactory;
         this.partyValidations = partyValidations;
+        this.referenceDataService = referenceDataService;
     }
 
     public ValidationContext buildValidationContext(final InttraPrincipal actor,
@@ -92,6 +102,9 @@ public class ValidationService {
         final List<LocationAdditionalInfo> locationAdditionalInfos = this.locationEnrichment
                 .enrichTransactionLocation(contract, ownerResolvedParty.getPartyId());
 
+        final Set<PackageType> packageTypeSet = this.collectPackageTypes(contract);
+        final Set<ContainerType> containerTypeSet =  this.collectContainerTypes(contract);
+
         String carrierPartyId = resolvedParties.stream()
                 .filter(p -> p.calcPartyRole() == Carrier)
                 .map(Party::getPartyId).findFirst().orElse(null);
@@ -101,7 +114,8 @@ public class ValidationService {
 
         try {
             final Booking booking = bookingLocator.getBooking(carrierPartyId, bookerPartyId, contract);
-            return new ValidationContext(actor, booking, resolvedParties, new HashSet<>(locationAdditionalInfos), channel);
+            return new ValidationContext(actor, booking, resolvedParties, new HashSet<>(locationAdditionalInfos)
+                , channel, packageTypeSet, containerTypeSet);
         } catch (ResolutionException e) {
             throw new ResolutionException(e.getCode(),
                     e.getMessage(),
@@ -138,6 +152,24 @@ public class ValidationService {
                     }
                 });
         return resolvedParties;
+    }
+
+    private Set<PackageType> collectPackageTypes(Contract contract) {
+       return contract.calcPackageDetails().stream().filter(Objects::nonNull)
+                .map(packageDetail -> referenceDataService.getPackageType(packageDetail.calcPackageTypeCodeType(), packageDetail.getTypeValue()))
+                .filter(pkDet -> pkDet.isPresent())
+                .map(pkDet -> pkDet.get())
+                .collect(Collectors.toSet());
+    }
+
+    private Set<ContainerType> collectContainerTypes(Contract contract) {
+        return contract.calcEquipment().stream().filter(Objects::nonNull)
+            .map(Equipment::getEquipmentSizeCode).filter(Objects::nonNull)
+            .filter(equipmentSizeCode -> EquipmentSizeCodeType.ISO.equals(equipmentSizeCode.getSizeCodeType()))
+            .map(equipmentSizeCode -> referenceDataService.getContainerGroupType(equipmentSizeCode.getSizeCodeValue()))
+            .filter(containerType -> containerType.isPresent())
+            .map(containerType -> containerType.get())
+            .collect(Collectors.toSet());
     }
 
 

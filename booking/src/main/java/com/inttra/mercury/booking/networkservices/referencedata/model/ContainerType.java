@@ -1,7 +1,9 @@
 package com.inttra.mercury.booking.networkservices.referencedata.model;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.inttra.mercury.booking.networkservices.Status;
 import java.util.Date;
 import lombok.AllArgsConstructor;
@@ -14,6 +16,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @Builder
 @DynamoDBDocument
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class ContainerType {
 	
 	public static final String TYPE_CATEGORY_REEFER = "Reefer";
@@ -56,6 +59,7 @@ public class ContainerType {
 
     private String displayCategory;
 
+    @DynamoDBTypeConvertedEnum
     private Status statusCode;
 
     private double teu;
