@@ -3,15 +3,20 @@ package com.inttra.mercury.cam.supply.model;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.inttra.mercury.cam.core.validation.ErrorMessages;
 import io.dropwizard.validation.ValidationMethod;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 import org.hibernate.validator.constraints.NotEmpty;
 
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 import java.util.List;
-import java.util.stream.Stream;
 
 @Data
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
 public class MultiSupply {
     @NotNull
     @Valid

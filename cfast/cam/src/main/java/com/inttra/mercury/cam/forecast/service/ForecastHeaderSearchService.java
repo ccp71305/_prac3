@@ -15,14 +15,19 @@ import java.util.List;
 @Singleton
 public class ForecastHeaderSearchService {
     private final ForecastSearcher forecastSearcher;
+    private final ForecastOutboundEnricher forecastOutboundEnricher;
 
     @Inject
-    public ForecastHeaderSearchService(ForecastSearcher forecastSearcher) {
+    public ForecastHeaderSearchService(ForecastSearcher forecastSearcher, ForecastOutboundEnricher forecastOutboundEnricher) {
         this.forecastSearcher = forecastSearcher;
+        this.forecastOutboundEnricher = forecastOutboundEnricher;
     }
 
     public List<Forecast> findForecasts(TenantContext tenantContext, ForecastHeader forecastHeader,
                                         YearAndWeek from, YearAndWeek to) {
-        return forecastSearcher.forecastsByHeaderAndWeekRange(tenantContext, forecastHeader, from.toInt(), to.toInt());
+        List<Forecast> forecasts = forecastSearcher.forecastsByHeaderAndWeekRange(tenantContext,
+                forecastHeader, from.toInt(), to.toInt());
+        forecastOutboundEnricher.enrich(forecasts);
+        return forecasts;
     }
 }

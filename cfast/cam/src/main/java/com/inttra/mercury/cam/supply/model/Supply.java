@@ -101,6 +101,20 @@ public class Supply implements TenantSpecific, Versioned, Auditable,
     @DynamoDBIgnore
     private List<Allocation> allocations;
 
+    @DynamoDBIgnore
+    public Integer getAllocatedQuantity() {
+        if (allocations != null) {
+            return allocations.stream()
+                    .mapToInt(Allocation::getQuantity)
+                    .sum();
+        }
+        return null;
+    }
+
+    public void setAllocatedQuantity(Integer allocatedQuantity) {
+        // ignore
+    }
+
     /**
      * Keeps list of ports of load for when supply is "by service"
      */

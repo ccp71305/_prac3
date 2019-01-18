@@ -50,6 +50,7 @@
             <xs:element name="TransMode" type="commons:TransModeType" minOccurs="1"/>
             <!-- Transport mode for the AddOn rate, required-->
             <xs:element name="TradeLane" type="xs:string" minOccurs="1"/>
+            <xs:element name="ServiceName" type="xs:string" minOccurs="0"/>
             <xs:element name="Charges" type="commons:Charges" minOccurs="0"/>
             <xs:element name="EffectiveFrom" type="xs:date" minOccurs="1"/>
             <!-- effective start date yyyy-mm-dd of the addon -->

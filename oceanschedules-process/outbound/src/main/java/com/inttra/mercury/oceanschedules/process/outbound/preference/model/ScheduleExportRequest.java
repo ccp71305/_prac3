@@ -33,6 +33,6 @@ public class ScheduleExportRequest implements Serializable {
     private Integer transactionsPerFile;
     private Boolean acceptAlias;
     private Boolean acceptEstimatedDate;
-    private CustomAdapters customAdapter;
+    private String customAdapter;
 
 }

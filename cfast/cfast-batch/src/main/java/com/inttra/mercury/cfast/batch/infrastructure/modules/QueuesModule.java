@@ -1,24 +1,17 @@
 package com.inttra.mercury.cfast.batch.infrastructure.modules;
 
-import com.amazonaws.auth.AWSCredentialsProvider;
-import com.amazonaws.auth.AWSStaticCredentialsProvider;
-import com.amazonaws.auth.BasicAWSCredentials;
-import com.amazonaws.client.builder.AwsClientBuilder;
 import com.amazonaws.services.sqs.AmazonSQS;
-import com.amazonaws.services.sqs.AmazonSQSClientBuilder;
 import com.google.inject.AbstractModule;
 import com.google.inject.Provides;
 import com.google.inject.Singleton;
-import com.inttra.atlantida.bbtests.TestingPurposeConfig;
 import com.inttra.atlantida.queue.DropOffQueue;
 import com.inttra.atlantida.queue.PickUpQueue;
-import com.inttra.atlantida.queue.SQSClientModule;
-import com.inttra.mercury.cfast.batch.infrastructure.configs.CfastBatchApplicationConfig;
-import com.inttra.mercury.cfast.batch.application.CfastBatchDynamoWriter;
-import com.inttra.mercury.cfast.batch.application.CfastBatchFileDispatcher;
 import com.inttra.atlantida.queue.QueueReactor;
 import com.inttra.atlantida.queue.SQSDropOffQueue;
 import com.inttra.atlantida.queue.SQSPickUpQueue;
+import com.inttra.mercury.cfast.batch.application.CfastBatchDynamoWriter;
+import com.inttra.mercury.cfast.batch.application.CfastBatchFileDispatcher;
+import com.inttra.mercury.cfast.batch.infrastructure.configs.CfastBatchApplicationConfig;
 
 public class QueuesModule extends AbstractModule {
     @Override

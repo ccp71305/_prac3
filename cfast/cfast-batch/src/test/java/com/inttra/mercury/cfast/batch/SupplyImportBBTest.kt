@@ -15,6 +15,7 @@ import com.inttra.mercury.cam.supply.model.Supply
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.Rule
 import org.junit.Test
+import java.util.Base64
 
 class SupplyImportBBTest {
     @get:Rule
@@ -24,6 +25,8 @@ class SupplyImportBBTest {
 
     @Test
     fun `receive message from appian way`() {
+        val fileName = "mram5167/supply.json"
+        val fileNameBase64 = String(Base64.getEncoder().encode(fileName.toByteArray()))
         rule.embeddedS3Rule.s3Client.putObject("workspace-bucket", "/Cfast_Supply/20180914/customers/mram5167/file.json",
                 readFile("supply-success-import-input.json", javaClass))
         rule.embeddedSQSRule.sqsClient.sendMessage("queue/test_file_queue", """
@@ -38,7 +41,7 @@ class SupplyImportBBTest {
                 "exitStatus": "success",
                 "timestamp": "2018-09-10 09:59:10.33",
                 "projections": {
-                    "base64PickupFileName": "/Cfast_Supply/20180914/customers/mram5167/file.json",
+                    "base64-pickup-filename": "$fileNameBase64",
                     "formatId": "128",
                     "mftId": "CA2000",
                     "s3EventCreationTime": "2018-09-10 09:59:08.94",

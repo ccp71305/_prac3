@@ -20,7 +20,7 @@ class EvergreenRatesAddonsSearchBBTest {
     @Test
     fun `should return correctly combined rate with addons`() {
         //given
-        val ratesFileName = "FORWARDING_EGLV_201909221322.xml"
+        val ratesFileName = "INTTRA_EGLV_201909221322.xml"
         val addonsFileName = "SEKO_EGLV_201909221789.xml"
         val ratesXml = RatesXmlTemplates.createConnectedRates()
         val addonsXml = RatesXmlTemplates.createConnectedAddons()
@@ -157,7 +157,7 @@ class EvergreenRatesAddonsSearchBBTest {
                            {
                               "dateTimeUtc":"2018-08-06T10:15:30",
                               "updateTrigger":"FILE",
-                              "byFilename":"FORWARDING_EGLV_201909221322.xml"
+                              "byFilename":"INTTRA_EGLV_201909221322.xml"
                            }
                         ],
                         "lastUpdatedUtc":"2018-08-06T10:15:30",
@@ -180,7 +180,7 @@ class EvergreenRatesAddonsSearchBBTest {
     @Test
     fun `should return correctly two combined rates`() {
         //given
-        val ratesFileName = "FORWARDING_EGLV_201909221322.xml"
+        val ratesFileName = "INTTRA_EGLV_201909221322.xml"
         val addonsFileName = "SEKO_EGLV_201909221789.xml"
         val ratesXml = RatesXmlTemplates.createConnectedRates()
         val addonsXml = RatesXmlTemplates.createConnectedAddons()
@@ -306,7 +306,7 @@ class EvergreenRatesAddonsSearchBBTest {
                            {
                               "dateTimeUtc":"2018-08-06T10:15:30",
                               "updateTrigger":"FILE",
-                              "byFilename":"FORWARDING_EGLV_201909221322.xml"
+                              "byFilename":"INTTRA_EGLV_201909221322.xml"
                            }
                         ],
                         "lastUpdatedUtc":"2018-08-06T10:15:30",
@@ -415,7 +415,114 @@ class EvergreenRatesAddonsSearchBBTest {
                            {
                               "dateTimeUtc":"2018-08-06T10:15:30",
                               "updateTrigger":"FILE",
-                              "byFilename":"FORWARDING_EGLV_201909221322.xml"
+                              "byFilename":"INTTRA_EGLV_201909221322.xml"
+                           }
+                        ],
+                        "lastUpdatedUtc":"2018-08-06T10:15:30",
+                        "createdUtc":"2018-08-06T10:15:30"
+                     },
+                     "hashKey":"002",
+                     "searchHashKey":"119|BDCGP|CAHAL",
+                     "searchRangeKey":"2018-10-01",
+                     "evergreenSearchHashKey":"119|BDCGP|CAHAL",
+                     "evergreenSearchRangeKey":"2018-10-01",
+                     "version":1,
+                     "amountOfTransshipments":0
+                  }
+               ]
+            }
+            """.trimIndent()
+        }
+    }
+
+    @Test
+    fun `should return rate without addons`() {
+        //given
+        val ratesFileName = "INTTRA_EGLV_201909221322.xml"
+        val ratesXml = RatesXmlTemplates.createConnectedRates()
+        val ratesNtification = createNotification(bbRule.configuration.s3.bucket, ratesFileName)
+
+        //when
+        s3Client.putObject(bbRule.configuration.s3.bucket, ratesFileName, ratesXml)
+        sqsClient.sendMessage("queue/${bbRule.configuration.sqs.inboundQueueName}", ratesNtification)
+
+        //then
+        awaitUntilAsserted {
+            val rates = RatesFunctions.searchRates("BDCGP", "CAHAL", "2018-09-01", "2018-10-01")
+            rates.toJson() shouldBe """
+            {
+               "rates":[
+                  {
+                     "rateOwner":{
+                        "id":119,
+                        "globalParentId":119,
+                        "name":"INTTRA",
+                        "inttraCompanyId":1000
+                     },
+                     "carrier":{
+                        "id":170,
+                        "name":"EVERGREEN LINE",
+                        "inttraCompanyId":842655,
+                        "scac":"EGLV"
+                     },
+                     "origin":{
+                        "locationId":210996,
+                        "unloCode":"BDCGP",
+                        "countryId":1862,
+                        "locationName":"Chittagong",
+                        "countryName":"BANGLADESH",
+                        "countryCode":"BD"
+                     },
+                     "destination":{
+                        "locationId":216901,
+                        "unloCode":"CAHAL",
+                        "countryId":1880,
+                        "locationName":"Halifax",
+                        "subdivisionName":"Nova Scotia",
+                        "countryName":"CANADA",
+                        "countryCode":"CA"
+                     },
+                     "contractNumber":"7720006",
+                     "effectiveFrom":"2018-09-01",
+                     "effectiveUntil":"2018-10-01",
+                     "containerType":"4EG0",
+                     "containerTypeDescription":"40 High Cube Dry (4EG0)",
+                     "containerDisplayCategory":"General Purpose",
+                     "serviceId":0,
+                     "tradeLane":"NA-EU",
+                     "tradeLaneDescription":"NA-EU",
+                     "moveType":"PORT_TO_PORT",
+                     "moveTypeDescription":"Port To Port",
+                     "transshipments":[
+
+                     ],
+                     "totalRate":{
+                        "amount":0.0,
+                        "currency":"USD"
+                     },
+                     "charges":[
+                        {
+                           "name":"Congestion Fee Origin",
+                           "code":"CFO",
+                           "cost":{
+                              "amount":0.0
+                           },
+                           "rateBasis":"PER_OCEAN_FREIGHT",
+                           "fxRate":0.0,
+                           "included":true,
+                           "applicable":true
+                        }
+                     ],
+                     "dangerousGoodsIndicator":false,
+                     "reeferDryUseIndicator":false,
+                     "calculationType":"TEU",
+                     "commodityCategory":"FAK",
+                     "audit":{
+                        "changeLog":[
+                           {
+                              "dateTimeUtc":"2018-08-06T10:15:30",
+                              "updateTrigger":"FILE",
+                              "byFilename":"INTTRA_EGLV_201909221322.xml"
                            }
                         ],
                         "lastUpdatedUtc":"2018-08-06T10:15:30",
@@ -438,7 +545,7 @@ class EvergreenRatesAddonsSearchBBTest {
     @Test
     fun `should return correctly combined rate with corrected effective dates`() {
         //given
-        val ratesFileName = "FORWARDING_EGLV_201909221322.xml"
+        val ratesFileName = "INTTRA_EGLV_201909221322.xml"
         val addonsFileName = "SEKO_EGLV_201909221789.xml"
         val ratesXml = RatesXmlTemplates.createConnectedRates()
         val addonsXml = RatesXmlTemplates.createConnectedAddons()
@@ -552,7 +659,7 @@ class EvergreenRatesAddonsSearchBBTest {
                            {
                               "dateTimeUtc":"2018-08-06T10:15:30",
                               "updateTrigger":"FILE",
-                              "byFilename":"FORWARDING_EGLV_201909221322.xml"
+                              "byFilename":"INTTRA_EGLV_201909221322.xml"
                            }
                         ],
                         "lastUpdatedUtc":"2018-08-06T10:15:30",
@@ -575,7 +682,7 @@ class EvergreenRatesAddonsSearchBBTest {
     @Test
     fun `should ignore maersk rates and return empty list`() {
         //given
-        val ratesFileName = "FORWARDING_EGLV_201909221322.xml"
+        val ratesFileName = "INTTRA_EGLV_201909221322.xml"
         val addonsFileName = "SEKO_EGLV_201909221789.xml"
         val addonsXml = RatesXmlTemplates.createConnectedAddons()
         val maerskRatesXml = RatesXmlTemplates.createRates(from = "BDCGP", to = "CAHAL", effectiveFrom = "2018-09-01",

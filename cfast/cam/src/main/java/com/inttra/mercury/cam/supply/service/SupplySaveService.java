@@ -1,47 +1,68 @@
 package com.inttra.mercury.cam.supply.service;
 
-import com.google.common.collect.ImmutableList;
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
 import com.inttra.mercury.cam.contract.service.ContractTrackerService;
-import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
-import com.inttra.mercury.cam.core.validation.ValidationException;
 import com.inttra.mercury.cam.supply.model.MultiSupply;
 import com.inttra.mercury.cam.supply.model.Supply;
-import com.inttra.mercury.cam.supply.persistence.SupplyDao;
 
-import javax.inject.Inject;
-import javax.inject.Singleton;
 import java.util.List;
 
+import static java.util.Collections.singletonList;
+import static java.util.stream.Collectors.toList;
+
 @Singleton
-public class SupplySaveService {
-    private final SupplyDao supplyDao;
-    private final SupplyFactory supplyFactory;
+public final class SupplySaveService {
+    private final SupplySaver supplySaver;
     private final ContractTrackerService contractTrackerService;
+    private final SupplyFactory supplyFactory;
+    private final SupplyOutboundEnricher supplyOutboundEnricher;
 
     @Inject
-    public SupplySaveService(SupplyDao supplyDao,
+    public SupplySaveService(SupplySaver supplySaver,
+                             ContractTrackerService contractTrackerService,
                              SupplyFactory supplyFactory,
-                             ContractTrackerService contractTrackerService) {
-
-        this.supplyDao = supplyDao;
-        this.supplyFactory = supplyFactory;
+                             SupplyOutboundEnricher supplyOutboundEnricher) {
+        this.supplySaver = supplySaver;
         this.contractTrackerService = contractTrackerService;
+        this.supplyFactory = supplyFactory;
+        this.supplyOutboundEnricher = supplyOutboundEnricher;
     }
 
-    public List<Supply> save(TenantContext tenantContext, MultiSupply multiSupply) throws ValidationException, NetworkParticipantNotFoundException {
-        final List<Supply> supplies = supplyFactory.createSupplies(tenantContext, multiSupply);
-
-        final List<Supply> savedSupplies = supplyDao.saveAll(supplies);
-
-        contractTrackerService.saveAllSupplyTrackers(savedSupplies);
-        return savedSupplies;
+    public MultiSupplySaveResult saveOrUpdateQuantity(TenantContext tenantContext, MultiSupply multiSupply) {
+        try {
+            List<Supply> suppliesToSave = supplyFactory.createSupplies(tenantContext, multiSupply);
+            return MultiSupplySaveResult.success(
+                    suppliesToSave.stream()
+                            .map(supplyToSave -> saveAndPostProcess(tenantContext, supplyToSave))
+                            .collect(toList())
+            );
+        } catch (Exception ex) {
+            return MultiSupplySaveResult.failure(singletonList(ex.getMessage()));
+        }
     }
 
-    public Supply save(TenantContext tenantContext, Supply supply) throws ValidationException, NetworkParticipantNotFoundException {
-        final Supply savedSupply = supplyDao.save(supply);
+    public SupplySaveResult saveOrUpdateQuantity(TenantContext tenantContext, Supply supply) {
+        try {
+            Supply supplyToSave = supplyFactory.createSupply(tenantContext, supply);
+            return saveAndPostProcess(tenantContext, supplyToSave);
+        } catch (Exception ex) {
+            return SupplySaveResult.failure(supply.getYearAndWeek(), supply.getRateType(),
+                    supply.getPort(), singletonList(ex.getMessage()));
+        }
+    }
 
-        contractTrackerService.saveAllSupplyTrackers(ImmutableList.of(savedSupply));
-        return savedSupply;
+    private SupplySaveResult saveAndPostProcess(TenantContext tenantContext, Supply supply) {
+        try {
+            Supply savedSupply = supplySaver.saveOrUpdateQuantity(tenantContext, supply);
+            contractTrackerService.saveAllSupplyTrackers(singletonList(savedSupply));
+            supplyOutboundEnricher.enrich(savedSupply);
+            return SupplySaveResult.success(supply.getYearAndWeek(), supply.getRateType(),
+                    supply.getPort(), savedSupply);
+        } catch (Exception ex) {
+            return SupplySaveResult.failure(supply.getYearAndWeek(), supply.getRateType(),
+                    supply.getPort(), singletonList(ex.getMessage()));
+        }
     }
 }

@@ -1,6 +1,8 @@
 package com.inttra.mercury.cfast.batch.infrastructure.modules;
 
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTableMapper;
 import com.amazonaws.services.sns.AmazonSNS;
 import com.amazonaws.services.sns.AmazonSNSClientBuilder;
 import com.codahale.metrics.MetricRegistry;
@@ -11,6 +13,7 @@ import com.google.inject.Singleton;
 import com.google.inject.name.Names;
 import com.google.inject.util.Providers;
 import com.inttra.atlantida.appianway.event.EventPublisher;
+import com.inttra.atlantida.appianway.event.LoggingDummyEventPublisher;
 import com.inttra.atlantida.bbtests.TestingPurposeConfig;
 import com.inttra.atlantida.filestorage.S3ClientModule;
 import com.inttra.atlantida.id.CompactIntegerIdFactory;
@@ -19,7 +22,8 @@ import com.inttra.atlantida.id.RandomIdFactory;
 import com.inttra.atlantida.persistence.DynamoClientModule;
 import com.inttra.atlantida.persistence.DynamoDbConfig;
 import com.inttra.atlantida.queue.SQSClientModule;
-import com.inttra.atlantida.appianway.event.LoggingDummyEventPublisher;
+import com.inttra.mercury.cam.forecast.model.Forecast;
+import com.inttra.mercury.cam.supply.model.Supply;
 import com.inttra.mercury.cfast.batch.infrastructure.SNSEventPublisher;
 import com.inttra.mercury.cfast.batch.infrastructure.configs.AppianWayConfig;
 import com.inttra.mercury.cfast.batch.infrastructure.configs.CachingConfig;
@@ -89,6 +93,17 @@ public final class CfastBatchBootstrapModule extends AbstractModule {
         return new com.inttra.mercury.cam.config.DynamoDbConfig(client, dynamoDbConfig.getTablesPrefix());
     }
 
+    @Provides
+    @Singleton
+    DynamoDBTableMapper<Forecast, String, ?> createDynamoTableMapperForecasts(DynamoDBMapper mapper) {
+        return mapper.newTableMapper(Forecast.class);
+    }
+
+    @Provides
+    @Singleton
+    DynamoDBTableMapper<Supply, String, ?> createDynamoTableMapperSupplies(DynamoDBMapper mapper) {
+        return mapper.newTableMapper(Supply.class);
+    }
 
     private Class<? extends IdFactory> getIdFactory() {
         TestingPurposeConfig testingPurposeConfig = config.getTestingPurposeConfig();

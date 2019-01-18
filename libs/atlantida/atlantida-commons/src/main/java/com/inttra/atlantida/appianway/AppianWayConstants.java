@@ -33,7 +33,7 @@ public interface AppianWayConstants {
     }
 
     interface Projection {
-        String BASE64_PICKUP_FILENAME = "base64PickupFileName";
+        String BASE64_PICKUP_FILENAME = "base64-pickup-filename";
         String REPORT_PATH = "reportFileName";
         String REPORT_BUCKET = "reportBucket";
 

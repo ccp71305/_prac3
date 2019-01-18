@@ -52,25 +52,6 @@ public class TenantContextFactory {
         );
     }
 
-    public Result<TenantContext> from(Integer inttraCompanyId) {
-        Result<NetworkParticipant> participantOrError = networkParticipantByInttraCompanyId(inttraCompanyId);
-        if (participantOrError.isFailure()) {
-            return Result.failure(participantOrError.getErrors());
-        }
-        NetworkParticipant networkParticipant = participantOrError.get();
-
-        int globalParticipantId = getGlobalParticipantId(networkParticipant);
-        TenantContext.TenantContextBuilder tenantContextBuilder = TenantContext.builder()
-                .globalParticipantId(globalParticipantId)
-                .networkParticipantId(networkParticipant.getId())
-                .loginName(networkParticipant.getName())
-                .companyId(inttraCompanyId);
-
-        return Result.success(
-                tenantContextBuilder
-                        .build()
-        );
-    }
 
     private Result<NetworkParticipant> networkParticipantByInttraCompanyId(Integer inttraCompanyId) {
         try {

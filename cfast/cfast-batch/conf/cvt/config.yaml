@@ -48,6 +48,8 @@ serviceDefinitions:
     uri: https://api-test.inttra.com
   - name: reference-data-service
     uri: https://api-test.inttra.com
+  - name: upload
+    uri: https://upload-test.inttra.com
 
 fileQueueConfig:
   queueName: inttra2_cv_sqs_cfast_batch_inbound

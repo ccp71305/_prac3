@@ -112,7 +112,7 @@ public class OutboundProcessorTask {
                 startRunEvent = publishStartRunEvent(metaData, message, runId);
                 informationLogger.addInfoLog(String.format("Published Start Event with RunID: %s", runId));
 
-                exportService.exportCarrierScheduleData(scac, inttraCompanyIds, processDate, fullDateFolder, deltaDateFolder);
+                exportService.exportCarrierScheduleData(scac, inttraCompanyIds, processDate, fullDateFolder, deltaDateFolder, rootWorkflowId);
                 result = true;
             } catch (Exception ex) {
                 informationLogger.addErrorLog(String.format("FAILED TO PROCESS MESSAGE due to exception: %s", ObjectMapperUtil.removeLineBreaks(ex)));

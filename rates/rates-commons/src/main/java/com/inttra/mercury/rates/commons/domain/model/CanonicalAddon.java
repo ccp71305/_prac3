@@ -36,6 +36,7 @@ public class CanonicalAddon implements HasKey {
     private List<CanonicalCharge> charges;
 
     private String serviceMode;
+    private String serviceName;
     private String transMode;
 
     private String tradeLane;

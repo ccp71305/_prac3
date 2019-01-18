@@ -27,7 +27,7 @@ class ForecastUpdateBBTest {
 
 
     @Test
-    fun `should store forecast`() {
+    fun `should fail to update forecast to the existing header equivalent`() {
         val customerToSave = createCustomer()
         val savedCustomer = CustomerFunctions.save(customerToSave)
 
@@ -91,7 +91,7 @@ class ForecastUpdateBBTest {
 
         forecast1.details.containerType = savedForecasts2.first().details.containerType
         ForecastFunctions.update(forecast1) {
-            assertThat(extract().body().asString()).contains("Forecast with the same header already exists")
+            assertThat(extract().body().asString()).contains("Forecast with the same data already exists.")
         }
     }
 

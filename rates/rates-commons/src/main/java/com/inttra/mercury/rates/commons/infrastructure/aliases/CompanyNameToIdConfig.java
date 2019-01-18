@@ -8,5 +8,6 @@ import java.util.Map;
 @Data
 @Builder
 public class CompanyNameToIdConfig {
-    private Map<String, Integer> companyNameToId;
+    private Map<String, Integer> maerskCompanyNameToId;
+    private Map<String, Integer> evergreenCompanyNameToId;
 }

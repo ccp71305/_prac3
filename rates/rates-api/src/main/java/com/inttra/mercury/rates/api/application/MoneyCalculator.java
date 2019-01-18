@@ -9,6 +9,7 @@ import com.inttra.mercury.rates.commons.domain.model.ChargeCodes;
 import com.inttra.mercury.rates.commons.domain.model.ChargeRateBasis;
 import com.inttra.mercury.rates.commons.domain.model.Currency;
 import com.inttra.mercury.rates.commons.domain.model.Money;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.List;
 import java.util.Optional;
@@ -33,9 +34,11 @@ public class MoneyCalculator {
         if (canonicalCharges != null) {
             double totalBaseCurrencyAmount = 0;
             for (CanonicalCharge canonicalCharge : canonicalCharges) {
-                double amount = canonicalCharge.getCost().getAmount();
-                Optional<Double> fxRate = fxRatesConfig.getFxRate(Currency.valueOf(canonicalCharge.getCost().getCurrency()));
+                Money cost = canonicalCharge.getCost();
+                Optional<Double> fxRate = cost == null || StringUtils.isBlank(cost.getCurrency())
+                        ? Optional.empty() : fxRatesConfig.getFxRate(Currency.valueOf(cost.getCurrency()));
                 if (fxRate.isPresent()) {
+                    double amount = cost.getAmount();
                     canonicalCharge.setFxRate(fxRate.get());
                     double baseCurrencyAmount = fxRate.get() * amount;
                     canonicalCharge.setBaseCurrencyCost(Money.builder()

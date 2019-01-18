@@ -38,7 +38,7 @@ class InitTrackingBBTest {
                         "uploadDate": "2018-11-19 10:15:30",
                         "lastUpdateDateTime": "2018-11-19 10:15:30",
                         "globalParticipantId": 119,
-                        "uploadedBy": "INTTRA",
+                        "uploadedBy": "John Connor",
                         "statusType": "PROCESSING",
                         "errors": []
                     }
@@ -54,6 +54,7 @@ class InitTrackingBBTest {
         val application = "cfast"
         val inttraCompanyId = 1000
         StatusFunctions.initTracking(uniqueId, application, type, fileName, inttraCompanyId) {
+            println(extract().body().asString())
             statusCode(Response.Status.OK.statusCode)
         }
 
@@ -72,7 +73,7 @@ class InitTrackingBBTest {
                         "uploadDate": "2018-11-19 10:15:30",
                         "lastUpdateDateTime": "2018-11-19 10:15:30",
                         "globalParticipantId": 119,
-                        "uploadedBy": "INTTRA",
+                        "uploadedBy": "John Connor",
                         "statusType": "PROCESSING",
                         "errors": []
                     }
@@ -146,7 +147,7 @@ class InitTrackingBBTest {
                         "uploadDate": "2018-11-19 10:15:30",
                         "lastUpdateDateTime": "2018-11-19 10:15:30",
                         "globalParticipantId": 119,
-                        "uploadedBy": "INTTRA",
+                        "uploadedBy": "John Connor",
                         "statusType": "PROCESSING",
                         "errors": []
                     }

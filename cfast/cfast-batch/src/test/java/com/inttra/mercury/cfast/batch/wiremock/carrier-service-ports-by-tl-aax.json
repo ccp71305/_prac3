@@ -1,0 +1,40 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/network/carrier/service/4/ports?polByTradeLane=AS-AS",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/json"
+      },
+      "Authorization": {
+        "equalTo": "Bearer {{app_access_token}}"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": [
+      {
+        "serviceId": 4,
+        "countryId": 2000,
+        "locationId": 277414,
+        "direction": "S",
+        "portOrder": 2,
+        "transitTime": 1,
+        "continent": "AS"
+      },
+      {
+        "serviceId": 4,
+        "countryId": 2040,
+        "locationId": 288557,
+        "direction": "N",
+        "portOrder": 9,
+        "transitTime": 34,
+        "continent": "AS"
+      }
+    ]
+  }
+}

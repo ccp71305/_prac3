@@ -32,7 +32,7 @@ public class Subscription implements Serializable {
 
     public List<Action> getEDIActions() {
         return actions.stream()
-                .filter(action -> action.getActionType().equals(ActionType.EDI))
+                .filter(action -> ActionType.EDI.name().equalsIgnoreCase(action.getActionType()))
                 .collect(Collectors.toList());
     }
 }

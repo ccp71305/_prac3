@@ -3,13 +3,13 @@ package bb.functions
 import com.inttra.mercury.cam.forecast.model.Forecast
 import com.inttra.mercury.cam.forecast.model.ForecastHeader
 import com.inttra.mercury.cam.forecast.model.MultiForecast
+import com.inttra.mercury.cam.forecast.service.MultiForecastSaveResult
 import io.restassured.RestAssured
 import io.restassured.response.ValidatableResponse
 import javax.ws.rs.core.HttpHeaders
 
 object ForecastFunctions {
-
-    fun save(forecasts: MultiForecast): Array<Forecast> {
+    fun saveExtended(forecasts: MultiForecast): MultiForecastSaveResult {
         return RestAssured.given()
                 .contentType("application/json")
                 .header(HttpHeaders.AUTHORIZATION, userAccessToken)
@@ -17,7 +17,12 @@ object ForecastFunctions {
                 .`when`()
                 .post("/cam/forecasts")
                 .then()
-                .extract().body().`as`(Array<Forecast>::class.java)
+                .extract().body().`as`(MultiForecastSaveResult::class.java)
+    }
+
+    fun save(forecasts: MultiForecast): Array<Forecast> {
+        return saveExtended(forecasts).results
+                .map { result -> result.forecast }.toTypedArray()
     }
 
     fun update(forecast: Forecast, assertBlock: ValidatableResponse.() -> Unit = {}) {

@@ -5,7 +5,7 @@ import com.inttra.mercury.oceanschedules.process.common.networkservices.NetworkS
 import java.util.List;
 
 public interface IntegrationProfileFormatService {
-    String PATH_KEY = "integrationProfileFormatServicePath";
+    String PATH_KEY = "integrationProfileFormat";
 
     List<IntegrationProfileFormat> getIntegrationProfileFormat(IntegrationProfileFormatRequestParams params) throws NetworkServicesException;
 

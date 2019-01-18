@@ -88,6 +88,20 @@ public class Forecast implements TenantSpecific, Versioned, Auditable, TypedEnti
     @DynamoDBIgnore
     private List<Allocation> allocations;
 
+    @DynamoDBIgnore
+    public Integer getAllocatedQuantity() {
+        if (allocations != null) {
+            return allocations.stream()
+                    .mapToInt(Allocation::getQuantity)
+                    .sum();
+        }
+        return null;
+    }
+
+    public void setAllocatedQuantity(Integer allocatedQuantity) {
+        // ignore
+    }
+
     @DynamoDBRangeKey
     private String distinguishedName;
 

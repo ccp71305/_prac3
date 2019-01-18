@@ -1,7 +1,9 @@
 package com.inttra.mercury.oceanschedules.process.common.networkservices.integrationprofile;
 
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.name.Named;
+import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.oceanschedules.process.common.externalwrapper.guice.annotation.ExternalCall;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.NetworkServiceClient;
 import lombok.extern.slf4j.Slf4j;
@@ -39,25 +41,32 @@ import java.util.Optional;
 @Slf4j
 public class IntegrationProfileServiceImpl implements IntegrationProfileService {
     private final NetworkServiceClient client;
+    private final ServiceDefinition serviceDefinition;
     private final String path;
 
     @Inject
-    public IntegrationProfileServiceImpl(@Named(PATH_KEY) final String path,
+    public IntegrationProfileServiceImpl(@Named(PATH_KEY) final ServiceDefinition serviceDefinition,
                                          final NetworkServiceClient client) {
         this.client = client;
-        this.path = path;
+        this.serviceDefinition = serviceDefinition;
+        this.path = this.serviceDefinition.getUri();
     }
 
     @Override
     @ExternalCall
     public Optional<IntegrationProfile> getIntegrationProfile(IntegrationProfileRequestParams params) {
-        log.debug("before calling the Network service");
 
         final MultivaluedHashMap<String, Object> paramsMap = new MultivaluedHashMap<>();
 
-        paramsMap.putSingle("mftId", params.getMtfId());
-        paramsMap.putSingle("ediId", params.getEdiId());
-        paramsMap.putSingle("status", params.getStatus());
+        if (!Strings.isNullOrEmpty(params.getMtfId())) {
+            paramsMap.putSingle("mftId", params.getMtfId());
+        }
+        if (!Strings.isNullOrEmpty(params.getEdiId())) {
+            paramsMap.putSingle("ediId", params.getEdiId());
+        }
+        if (params.getStatus() != null) {
+            paramsMap.putSingle("status", params.getStatus());
+        }
 
         IntegrationProfileList profileList = client.get(path, paramsMap, IntegrationProfileList.class);
 

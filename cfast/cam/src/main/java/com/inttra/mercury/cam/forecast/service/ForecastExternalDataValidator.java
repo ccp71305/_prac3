@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableList;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.cam.contract.model.Contract;
+import com.inttra.mercury.cam.core.model.CarrierService;
 import com.inttra.mercury.cam.core.model.Geography;
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.service.external.CarrierServiceServiceClient;
@@ -19,6 +20,8 @@ import com.inttra.mercury.cam.forecast.validator.PortValidator;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 import static java.util.Collections.emptyList;
@@ -27,16 +30,10 @@ import static java.util.Collections.emptyList;
 @Singleton
 public class ForecastExternalDataValidator {
 
-    static final String INVALID_POD = "Cannot find port of discharge for the given id";
-    static final String INVALID_POL = "Cannot find port of load for the given id";
-    static final String CUSTOMER_NOT_FOUND = "Provided customer does not exist";
-    static final String POD_IS_NOT_WATERPORT = "locationId provided as port of discharge is not a water port";
-    static final String POL_IS_NOT_WATERPORT = "locationId provided as port of load is not a water port";
-    static final String CONTRACT_NOT_FOUND = "Contract with given id=%s does not exists";
-    static final String NOT_CARRIER_CONTRACT = "Contract with id=%s does not belong to the carrier with id=%d";
-    static final String SERVICE_DOESNT_BELONG_TO_CARRIER = "Service id=%d does not belong to carrier id=%d";
-    static final String INVALID_CARRIER = "You do not do business with carrier with id=%d";
-    static final String CARRIER_CANT_BE_NULL_FOR_NAC = "Carrier must be specified for NAC rate types";
+    static final String CUSTOMER_NOT_FOUND = "Customer is invalid.";
+    static final String INVALID_CONTRACT = "Contract is invalid.";
+    static final String INVALID_CARRIER_SERVICE = "Invalid carrier service.";
+    static final String CARRIER_CANT_BE_NULL_FOR_NAC = "Carrier must be specified for NAC rate types.";
     static final String ONLY_ONE_FAK_RATE_WO_CARRIER_ALLOWED = "Only one preference without predefined carrier allowed, while %d were added";
     static final String INVALID_CONTAINER_TYPE = "Container type %s does not exist";
 
@@ -96,17 +93,16 @@ public class ForecastExternalDataValidator {
 
     private List<String> validateWaterPorts(final ForecastExternalData forecastExternalData) {
         final List<String> errors = new ArrayList<>();
-        errors.addAll(validatePort(forecastExternalData.getPortOfLoad(), INVALID_POL, POL_IS_NOT_WATERPORT));
-        errors.addAll(validatePort(forecastExternalData.getPortOfDischarge(), INVALID_POD, POD_IS_NOT_WATERPORT));
+        errors.addAll(validatePort(forecastExternalData.getPortOfLoad(), ErrorMessages.POL_IS_NOT_SEAPORT));
+        errors.addAll(validatePort(forecastExternalData.getPortOfDischarge(), ErrorMessages.POD_IS_NOT_SEAPORT));
         return errors;
     }
 
     private List<String> validatePort(final Geography port,
-                                      final String invalidPortMessage,
                                       final String notWaterPortMessage) {
         final List<String> errors = new ArrayList<>();
         if (port == null) {
-            errors.add(invalidPortMessage);
+            errors.add(ErrorMessages.INVALID_PORT);
         } else {
             if (!portValidator.isSeaPort(port)) {
                 errors.add(notWaterPortMessage);
@@ -134,9 +130,10 @@ public class ForecastExternalDataValidator {
     private List<String> validateService(Integer carrierParticipantId, Integer serviceId) {
         final List<String> errors = new ArrayList<>();
         if (serviceId != null) {
-            boolean serviceBelongsToCarrier = carrierServiceServiceClient.getServiceById(serviceId).isPresent();
-            if (!serviceBelongsToCarrier) {
-                errors.add(String.format(SERVICE_DOESNT_BELONG_TO_CARRIER, serviceId, carrierParticipantId));
+            Optional<CarrierService> carrierServiceOfCarrier = carrierServiceServiceClient.getServiceById(serviceId)
+                    .filter(carrierService -> Objects.equals(carrierService.getCarrierParticipantId(), carrierParticipantId));
+            if (!carrierServiceOfCarrier.isPresent()) {
+                errors.add(INVALID_CARRIER_SERVICE);
             }
         }
         return errors;
@@ -150,10 +147,10 @@ public class ForecastExternalDataValidator {
             final Integer contractCarrierId = allocationPreference.getCarrierParticipantId();
             final Contract contract = contracts.get(contractId);
             if (contract == null) {
-                errors.add(String.format(CONTRACT_NOT_FOUND, contractId));
+                errors.add(INVALID_CONTRACT);
             } else {
                 if (contractCarrierId != null && !contractCarrierId.equals(contract.getCarrierParticipantId())) {
-                    errors.add(String.format(NOT_CARRIER_CONTRACT, contractId, contractCarrierId));
+                    errors.add(INVALID_CONTRACT);
                 }
             }
         }
@@ -169,7 +166,7 @@ public class ForecastExternalDataValidator {
             }
         } else {
             if (carriersValidity == null || !carriersValidity.getOrDefault(carrierParticipantId, false)) {
-                return ImmutableList.of(String.format(INVALID_CARRIER, carrierParticipantId));
+                return ImmutableList.of(String.format(ErrorMessages.CARRIER_UNCONFIGURED, carrierParticipantId));
             }
         }
         return emptyList();
@@ -185,7 +182,7 @@ public class ForecastExternalDataValidator {
     }
 
     private List<String> validateAllocationPreferencesList(List<AllocationPreference> allocationPreferences) {
-        long lowPriorityPreferencesWithoutCarriers = countFAKpreferencesWithNoCarriers(allocationPreferences);
+        long lowPriorityPreferencesWithoutCarriers = countFAKPreferencesWithNoCarriers(allocationPreferences);
 
         if (lowPriorityPreferencesWithoutCarriers > 1) {
             return ImmutableList.of(String.format(ONLY_ONE_FAK_RATE_WO_CARRIER_ALLOWED, lowPriorityPreferencesWithoutCarriers));
@@ -193,7 +190,7 @@ public class ForecastExternalDataValidator {
         return emptyList();
     }
 
-    private long countFAKpreferencesWithNoCarriers(List<AllocationPreference> allocationPreferences) {
+    private long countFAKPreferencesWithNoCarriers(List<AllocationPreference> allocationPreferences) {
         return allocationPreferences.stream()
                 .filter(p -> p.getRateType() == RateType.FAK && p.getCarrierParticipantId() == null)
                 .count();

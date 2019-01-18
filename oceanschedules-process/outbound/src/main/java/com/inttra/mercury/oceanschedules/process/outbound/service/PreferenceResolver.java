@@ -4,6 +4,7 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.model.Action;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.model.ActionType;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.model.Condition;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.model.TargetType;
@@ -11,8 +12,8 @@ import com.inttra.mercury.oceanschedules.process.outbound.formatter.DataFormatte
 import com.inttra.mercury.oceanschedules.process.outbound.preference.PortCombination;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.LogContext;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
-
 import com.inttra.mercury.oceanschedules.process.outbound.preference.model.ScheduleExportRequest;
+import com.inttra.mercury.oceanschedules.process.outbound.service.adapters.ExportAdapterFactory;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.Serializable;
@@ -25,10 +26,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_ACCEPT_ALIAS;
+import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_ACCEPT_ESTIMATED_DATE;
 import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_ACCEPT_SHORTENED_SCHEDULE_ID;
 import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_ACCEPT_SINGLE_VOYAGE_NUMBER_ONLY;
 import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_CUSTOM_ADAPTER;
@@ -40,36 +41,41 @@ import static com.inttra.mercury.oceanschedules.process.outbound.preference.Ocea
 import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_FUTURE_DEPARTURE_DATE_WEEKS_OUT;
 import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_RECEIVE_DELTA_SCHEDULES;
 import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_TRANSACTIONS_PER_FILE;
-import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_ACCEPT_ESTIMATED_DATE;
 import static com.inttra.mercury.oceanschedules.process.outbound.preference.model.ExportTimeTable.daily;
 import static com.inttra.mercury.oceanschedules.process.outbound.preference.model.ExportTimeTable.weekly;
 
 /**
  *
- *
  */
 @Slf4j
 public class PreferenceResolver implements Serializable {
     private final InformationLogger informationLogger;
+    private final ExportAdapterFactory exportAdapterFactory;
 
     @Inject
-    public PreferenceResolver(InformationLogger informationLogger) {
+    public PreferenceResolver(InformationLogger informationLogger, ExportAdapterFactory exportAdapterFactory) {
         this.informationLogger = informationLogger;
+        this.exportAdapterFactory = exportAdapterFactory;
     }
 
-    public Set<ScheduleExportSummary> buildScheduleExportSummaries(String scac, Set<Subscription> subscriptions, String processDate) {
+    public Set<ScheduleExportSummary> buildScheduleExportSummaries(String scac, Set<Subscription> subscriptions, String processDate, String rootWorkflowId) {
         return subscriptions.stream()
-                .map((Subscription subscription) -> buildScheduleExportSummary(scac, subscription, processDate))
+                .map((Subscription subscription) -> buildScheduleExportSummary(scac, subscription, processDate, rootWorkflowId))
                 .filter(Objects::nonNull)
                 .collect(Collectors.toSet());
     }
 
-    public ScheduleExportSummary buildScheduleExportSummary(String scac, Subscription subscription, String processDate) {
+    public ScheduleExportSummary buildScheduleExportSummary(String scac, Subscription subscription, String processDate, String rootWorkflowId) {
         if (subscription == null || processDate == null || scac == null) {
             return null;
         }
         Map<String, String> preferencesMap = subscription.getPreferences();
         if (preferencesMap == null || preferencesMap.isEmpty() || !isRequiredProcessDay(subscription, preferencesMap, processDate)) {
+            return null;
+        }
+        String exportAdapterName =  preferencesMap.get(OSOB_CUSTOM_ADAPTER.getName());
+        if (!exportAdapterFactory.isValidAdapter(exportAdapterName)) {
+            informationLogger.addErrorLog(String.format("%s - Subscription has invalid Export Adapter %s .", subscription.getInttraCompanyId(), exportAdapterName));
             return null;
         }
         Set<String> excludedCarriers = DataFormatter.extractCommaSeparatedValueFromMap(preferencesMap, OSOB_EXCLUDED_CARRIERS.getName());
@@ -82,17 +88,17 @@ public class PreferenceResolver implements Serializable {
         }
         ScheduleExportSummary scheduleExportSummary = new ScheduleExportSummary(
                 populateScheduleExportRequest(excludedCarriers, preferencesMap, processDate, subscription));
-        scheduleExportSummary.setLogContext(buildLogContext(subscription, scac));
+        scheduleExportSummary.setLogContext(buildLogContext(subscription, scac, rootWorkflowId));
         scheduleExportSummary.setExportStartTime(ZonedDateTime.now(ZoneId.of("UTC")));
         scheduleExportSummary.setIntegrationProfileFormatId(integrationProfileFormatId);
         return scheduleExportSummary;
     }
 
-    private LogContext buildLogContext(Subscription subscription, String scac) {
+    private LogContext buildLogContext(Subscription subscription, String scac, String rootWorkflowId) {
         LogContext logContext = new LogContext();
         logContext.setInttraCompanyId(subscription.getInttraCompanyId().toString());
         logContext.setScac(scac);
-        logContext.setWorkflowId(UUID.randomUUID().toString());
+        logContext.setWorkflowId(rootWorkflowId);
         return logContext;
     }
 
@@ -111,7 +117,7 @@ public class PreferenceResolver implements Serializable {
         scheduleExportRequest.setTransactionsPerFile(DataFormatter.extractTransactionsPerFile(preferencesMap, OSOB_TRANSACTIONS_PER_FILE.getName(), informationLogger, subscription.getInttraCompanyId()));
         scheduleExportRequest.setAcceptAlias(DataFormatter.extractBooleanValue(preferencesMap, OSOB_ACCEPT_ALIAS.getName()));
         scheduleExportRequest.setAcceptEstimatedDate(DataFormatter.extractBooleanValue(preferencesMap, OSOB_ACCEPT_ESTIMATED_DATE.getName()));
-        scheduleExportRequest.setCustomAdapter(DataFormatter.extractCustomAdapter(preferencesMap, OSOB_CUSTOM_ADAPTER.getName()));
+        scheduleExportRequest.setCustomAdapter(preferencesMap.get(OSOB_CUSTOM_ADAPTER.getName()));
         return scheduleExportRequest;
     }
 
@@ -168,19 +174,27 @@ public class PreferenceResolver implements Serializable {
     }
 
     private String resolveIntegrationProfileFormatId(Subscription subscription) {
+        String inttraCompanyId = subscription.getInttraCompanyId().toString();
         List<Action> actions = subscription.getActions();
         if (actions != null && actions.size() > 0) {
-            String refId = actions.get(0).getRefId();
+            Action action = actions.get(0);
+            String refId = action.getRefId();
+            String actionType = action.getActionType();
+
             if (actions.size() > 1) {
-                informationLogger.addWarnLog(String.format("%s - Found more than 1 Integration Profile Formats. Using first value %s", subscription.getInttraCompanyId(), refId));
+                informationLogger.addWarnLog(String.format("%s - Found more than 1 Integration Profile Formats. Using first value %s", inttraCompanyId, refId));
             }
-            if (!Strings.isNullOrEmpty(refId)) {
-                return refId;
+            if (!Strings.isNullOrEmpty(actionType) && ActionType.EDI.name().equalsIgnoreCase(actionType)) {
+                if (!Strings.isNullOrEmpty(refId)) {
+                    return refId;
+                } else {
+                    informationLogger.addErrorLog(String.format("%s - Integration Profile Format is missing.", inttraCompanyId));
+                }
             } else {
-                informationLogger.addErrorLog(String.format("%s - Integration Profile Format is missing.", subscription.getInttraCompanyId()));
+                informationLogger.addErrorLog(String.format("%s - OS Preferences has an invalid or missing action type %s", inttraCompanyId, actionType));
             }
         } else {
-            informationLogger.addErrorLog(String.format("%s - OS Preferences is missing a list of Actions", subscription.getInttraCompanyId()));
+            informationLogger.addErrorLog(String.format("%s - OS Preferences is missing a list of Actions", inttraCompanyId));
         }
         return null;
     }

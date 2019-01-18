@@ -1,0 +1,58 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/network/carrier/service/1827/ports?polByTradeLane=AS-NA",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/json"
+      },
+      "Authorization": {
+        "equalTo": "Bearer {{app_access_token}}"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": [
+      {
+        "serviceId": 1827,
+        "countryId": 1890,
+        "locationId": 221998,
+        "direction": "E",
+        "portOrder": 1,
+        "transitTime": 0,
+        "continent": "AS"
+      },
+      {
+        "serviceId": 1827,
+        "countryId": 1890,
+        "locationId": 221929,
+        "direction": "E",
+        "portOrder": 2,
+        "transitTime": 3,
+        "continent": "AS"
+      },
+      {
+        "serviceId": 1827,
+        "countryId": 1890,
+        "locationId": 222100,
+        "direction": "E",
+        "portOrder": 3,
+        "transitTime": 5,
+        "continent": "AS"
+      },
+      {
+        "serviceId": 1827,
+        "countryId": 1964,
+        "locationId": 274446,
+        "direction": "E",
+        "portOrder": 4,
+        "transitTime": 7,
+        "continent": "AS"
+      }
+    ]
+  }
+}

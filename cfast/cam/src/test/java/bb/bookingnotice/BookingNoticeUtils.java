@@ -8,14 +8,19 @@ import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.model.MultiForecast;
+import com.inttra.mercury.cam.forecast.service.ForecastSaveResult;
+import com.inttra.mercury.cam.forecast.service.MultiForecastSaveResult;
 import com.inttra.mercury.cam.supply.model.MultiSupply;
 import com.inttra.mercury.cam.supply.model.Supply;
+import com.inttra.mercury.cam.supply.service.MultiSupplySaveResult;
+import com.inttra.mercury.cam.supply.service.SupplySaveResult;
 import io.restassured.RestAssured;
 
 import javax.ws.rs.core.HttpHeaders;
 import java.io.File;
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public final class BookingNoticeUtils {
     private final String payloadDir;
@@ -47,29 +52,32 @@ public final class BookingNoticeUtils {
     public List<Supply> saveSupplies(Contract contract, String supplyFile) {
         MultiSupply multiSupply = TestUtil.fromJson(new File(payloadDir + supplyFile), MultiSupply.class);
         multiSupply.getDetails().setContractId(contract.getUniqueId());
-        return Arrays.asList(
-                RestAssured.given()
-                        .contentType("application/json")
-                        .header(HttpHeaders.AUTHORIZATION, accessToken)
-                        .body(multiSupply)
-                        .when().post("/cam/supplies")
-                        .then().statusCode(200)
-                        .extract().body().as(Supply[].class)
-        );
+        MultiSupplySaveResult multiSupplySaveResult = RestAssured.given()
+                .contentType("application/json")
+                .header(HttpHeaders.AUTHORIZATION, accessToken)
+                .body(multiSupply)
+                .when().post("/cam/supplies")
+                .then().statusCode(200)
+                .extract().body().as(MultiSupplySaveResult.class);
+        return multiSupplySaveResult.getResults().stream()
+                .map(SupplySaveResult::getSupply)
+                .collect(Collectors.toList());
     }
 
     public List<Forecast> saveForecasts(Customer customer, String forecastFile) {
         MultiForecast multiForecast = TestUtil.fromJson(new File(payloadDir + forecastFile), MultiForecast.class);
         multiForecast.getDetails().setCustomerKey(customer.getCustomerKey());
-        return Arrays.asList(
-                RestAssured.given()
-                        .contentType("application/json")
-                        .header(HttpHeaders.AUTHORIZATION, accessToken)
-                        .body(multiForecast)
-                        .when().post("/cam/forecasts")
-                        .then().statusCode(200)
-                        .extract().body().as(Forecast[].class)
-        );
+
+        MultiForecastSaveResult multiForecastSaveResult = RestAssured.given()
+                .contentType("application/json")
+                .header(HttpHeaders.AUTHORIZATION, accessToken)
+                .body(multiForecast)
+                .when().post("/cam/forecasts")
+                .then().statusCode(200)
+                .extract().body().as(MultiForecastSaveResult.class);
+        return multiForecastSaveResult.getResults().stream()
+                .map(ForecastSaveResult::getForecast)
+                .collect(Collectors.toList());
     }
 
     public Allocation allocate(Forecast forecast, Supply supply, int teuQuantity) {

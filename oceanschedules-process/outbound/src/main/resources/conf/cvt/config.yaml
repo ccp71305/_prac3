@@ -6,6 +6,7 @@ s3Config:
   s3DeltaPath: os/delta
   s3TransformerBucket: inttra2-cv-workspace
   s3LogPath: os/logs/outbound
+  s3BridgeBucket: inttra2-cv-outbound-delivery
 
 sparkConfig:
   executorInstances: 3
@@ -29,6 +30,10 @@ serviceDefinitions:
     uri: https://api-test.inttra.com/network/reference/participants
   - name: alias
     uri: https://api-test.inttra.com/network/participants
+  - name: integrationProfileFormat
+    uri: https://api-test.inttra.com/network/participant/integrationProfile/format
+  - name: integrationProfile
+    uri: https://api-test.inttra.com/network/participant/integrationProfile
 
 inQueueUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_cv_sqs_os_outbound
 waitTimeSeconds: 20

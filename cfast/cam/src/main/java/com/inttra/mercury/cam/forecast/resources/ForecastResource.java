@@ -16,6 +16,7 @@ import com.inttra.mercury.cam.forecast.service.ForecastHeaderSearchService;
 import com.inttra.mercury.cam.forecast.service.ForecastSaveService;
 import com.inttra.mercury.cam.forecast.service.ForecastService;
 import com.inttra.mercury.cam.forecast.service.ForecastUpdater;
+import com.inttra.mercury.cam.forecast.service.MultiForecastSaveResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
@@ -87,7 +88,7 @@ public class ForecastResource {
     @POST
     @Timed
     @RolesAllowed({"FORECAST_EDIT"})
-    public List<Forecast> saveForecasts(@Context SecurityContext securityContext, @Valid MultiForecast multiForecast) throws NetworkParticipantNotFoundException {
+    public MultiForecastSaveResult saveForecasts(@Context SecurityContext securityContext, @Valid MultiForecast multiForecast) throws NetworkParticipantNotFoundException {
         TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());
         try {
             return forecastSaveService.saveOrUpdateQuantity(tenantContext, multiForecast);
@@ -112,6 +113,9 @@ public class ForecastResource {
         } catch (NetworkParticipantNotFoundException e) {
             throw new WebApplicationException(e, Response.Status.BAD_REQUEST);
         } catch (ValidationException e) {
+            if (e.getErrors() != null && e.getErrors().size() == 1) {
+                throw new WebApplicationException(e.getErrors().get(0), Response.Status.BAD_REQUEST);
+            }
             throw new WebApplicationException(e.getMessage(), Response.Status.BAD_REQUEST);
         } catch (StaleDataException e) {
             throw new WebApplicationException(e.getMessage(), Response.Status.CONFLICT);
@@ -139,7 +143,7 @@ public class ForecastResource {
     @RolesAllowed({"FORECAST_VIEW"})
     @ApiOperation("Returns equivalent forecasts by given header and week range")
     public List<Forecast> bulkLoadEquivalentForecasts(@Context SecurityContext securityContext,
-                                                      @NotNull ForecastHeader forecastHeader,
+                                                      @NotNull @Valid ForecastHeader forecastHeader,
                                                       @ValidYearAndWeek @QueryParam("from") Integer from,
                                                       @ValidYearAndWeek @QueryParam("to") Integer to) {
         TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());

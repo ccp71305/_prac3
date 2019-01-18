@@ -35,6 +35,7 @@ public class AddonToCanonicalMapper implements Function<Addon, CanonicalAddon> {
                 .tradeLane(addon.getTradeLane())
                 .tradeLaneDescription(tradeLaneDescriptionFrom(addon.getTradeLane()))
                 .serviceMode(asString(addon.getServiceModeLocation()))
+                .serviceName(addon.getServiceName())
                 .transMode(asString(addon.getTransMode()))
                 .containerType(addon.getContainerType())
                 .charges(canonicalCharges)

@@ -42,7 +42,9 @@ public class ConfirmPendingEmailVariablesConverter {
         vars.put("ProcessedTimeInGMT", VariablesConverterSupport.generateProcessedTime(clock));
         vars.put("Contract", contract);
         vars.put("Channel", channel);
-        vars.put("ReferenceNumberFromRequestAmend", referenceNumberFromRequestAmend);
+        if (referenceNumberFromRequestAmend != null) {
+            vars.put("ReferenceNumberFromRequestAmend", referenceNumberFromRequestAmend);
+        }
         vars.put("transactionContact", contract.getTransactionContact());
         vars.put("OriginalInttraReferenceNumber", originalInttraReferenceNumber);
         vars.put("Version", version);

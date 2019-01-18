@@ -49,6 +49,8 @@ class SupplyBBTest {
                     "carrierName" : "COSCO",
                     "contractId" : "119|CONTRACT100|17600|17975",
                     "contractNumber" : "CONTRACT100",
+                    "contractFrom": "2018-03-10",
+		            "contractUntil": "2019-03-20",
                     "tradeLane" : "AS-AS",
                     "serviceId" : 1827,
                     "serviceName" : "AWE1",
@@ -83,6 +85,8 @@ class SupplyBBTest {
                     "carrierName" : "COSCO",
                     "contractId" : "119|CONTRACT100|17600|17975",
                     "contractNumber" : "CONTRACT100",
+                    "contractFrom": "2018-03-10",
+		            "contractUntil": "2019-03-20",
                     "tradeLane" : "AS-AS",
                     "serviceId" : 1827,
                     "serviceName" : "AWE1",
@@ -172,8 +176,7 @@ class SupplyBBTest {
                   "tradeLane" : "AS-AS",
                   "serviceId" : 1827,
                   "serviceName" : "AWE1",
-                  "supplyBy" : "PORT",
-                  "comments" : ""
+                  "supplyBy" : "PORT"
                 },
                 "rateType" : "FAK",
                 "teuQuantity" : $TEU_QUANTITY,
@@ -194,7 +197,8 @@ class SupplyBBTest {
                 "version" : 2,
                 "allocations" : [ ],
                 "teuBooked" : 0,
-                "teuAllocated" : 0
+                "teuAllocated" : 0,
+                "allocatedQuantity" : 0
             }
             """
     }
