@@ -6,9 +6,7 @@ import com.inttra.mercury.oceanschedules.client.inttraNetworkServices.NetworkPar
 import com.inttra.mercury.oceanschedules.domain.inttraNetworkServices.Identifier;
 import com.inttra.mercury.oceanschedules.domain.inttraNetworkServices.NetworkParticipant;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
-import com.inttra.mercury.oceanschedules.restclient.OceanSchedulesRestExchangeService;
 import com.inttra.mercury.oceanschedules.rto.CarrierData;
-import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.oceanschedules.util.CarrierDataField;
 
 import java.util.ArrayList;
@@ -23,16 +21,10 @@ import java.util.stream.Collectors;
 public class NetworkParticipantClient {
 
     public final static String NETWORK_FUNCTION_CODE = "networkFunctionCode";
-    private final OceanSchedulesRestExchangeService restExchangeService;
-    private final ServiceLocator serviceLocator;
     private NetworkParticipantServiceImpl networkParticipantServiceImpl;
 
     @Inject
-    public NetworkParticipantClient(OceanSchedulesRestExchangeService restExchangeService,
-                                    ServiceLocator serviceLocator,
-                                    NetworkParticipantServiceImpl networkParticipantServiceImpl) {
-        this.restExchangeService = restExchangeService;
-        this.serviceLocator = serviceLocator;
+    public NetworkParticipantClient(NetworkParticipantServiceImpl networkParticipantServiceImpl) {
         this.networkParticipantServiceImpl = networkParticipantServiceImpl;
     }
 
