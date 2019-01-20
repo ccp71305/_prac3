@@ -30,7 +30,7 @@ import lombok.Getter;
 public class S3ArchiveHandler {
 	
 	private static final Logger logger = LoggerFactory.getLogger(S3ArchiveHandler.class);
-	private static final boolean TNT_ENABLED = false;
+	private static final boolean TNT_ENABLED = true;
 
 	static {
 		HandlerSupport.configureLogging();
@@ -106,7 +106,11 @@ public class S3ArchiveHandler {
 
 	public void writeToTrackAndTrace(BookingDetail bookingDetail, String tntAPI, String tokenEnv) {
 		String convertedPayload = JsonSupport.toS3Json(bookingDetail);
-		TrackAndTraceService.sendToTNT(convertedPayload, tntAPI, tokenEnv);
+		try {
+			TrackAndTraceService.sendToTNT(convertedPayload, tntAPI, tokenEnv);
+		} catch (Exception e) {
+			logger.error(String.format("Unexpected exception occurred  in track and trace call, %s", e.getMessage()));
+		}
 	}
 
 	public List<String> writeToS3(List<BookingDetail> details) {

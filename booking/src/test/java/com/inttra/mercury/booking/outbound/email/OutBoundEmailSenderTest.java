@@ -472,7 +472,7 @@ public class OutBoundEmailSenderTest {
 
         InttraPrincipal actor = User.builder().networkParticipantId(102).userId(10).companyId(400).build();
 
-        ValidationContext context = new ValidationContext(actor, null, null, null, Channel.WEB);
+        ValidationContext context = new ValidationContext(actor, null, null, null, Channel.WEB, null, null);
 
         error.calcMessage(confirmPendingMessage, context);
         error1.calcMessage(confirmPendingMessage, context);

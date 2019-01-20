@@ -1,6 +1,8 @@
 package com.inttra.mercury.booking.networkservices.referencedata.model;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.inttra.mercury.booking.networkservices.Status;
 import java.util.Date;
 import lombok.AllArgsConstructor;
@@ -12,7 +14,8 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@JsonInclude(JsonInclude.Include.NON_NULL)
+@JsonIgnoreProperties(ignoreUnknown = true)
+@DynamoDBDocument
 public class PackageType {
 
     private int id;
@@ -29,6 +32,7 @@ public class PackageType {
 
     private String xmlCode;
 
+    @DynamoDBTypeConvertedEnum
     private Status statusCode;
 
     private Date lastModifiedDateUtc;
