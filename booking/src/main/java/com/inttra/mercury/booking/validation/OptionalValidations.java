@@ -1,6 +1,5 @@
 package com.inttra.mercury.booking.validation;
 
-import com.amazonaws.http.RepeatableInputStreamRequestEntity;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
@@ -341,13 +340,13 @@ public class OptionalValidations {
 	@ValidationRuleInfo(ruleName = "basicFreightOriginAndDestinationChargesRequired")
 	public List<ValidationError<BookingRequestContract>> basicFreightOriginAndDestinationChargesRequired(BookingRequestContract request, ValidationContext context) {
 		List<ValidationError<BookingRequestContract>> errors = new ArrayList<ValidationError<BookingRequestContract>>();
-		String countryName = Optional.ofNullable(request.getTransactionLocations())
-				.orElse(Collections.emptyList())
+		String countryName = Optional.ofNullable(context.getTransactionLocationAddInfoList())
+				.orElse(Collections.emptySet())
 				.stream()
 				.filter(x -> x.getLocationType() == LocationType.PlaceOfReceipt)
 				.findFirst()
 				.flatMap(y -> Optional.ofNullable(y.getCountry()))
-				.map(z -> z.getCountryName())
+				.map(z -> z.getStandardName())
 				.orElse(null);
 		Set<ChargeType> charges = Optional.ofNullable(request.getAllCharges())
 				.orElse(Collections.emptyList())

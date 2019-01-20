@@ -20,6 +20,7 @@ import com.inttra.mercury.booking.model.Common.Types.TemperatureType;
 import com.inttra.mercury.booking.model.Common.Types.WeightType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.EquipmentSizeCode;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SplitGoodsDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ChargeType;
@@ -841,6 +842,11 @@ public class OptionalValidationsTest {
 		ValidationContext context = Mockito.mock(ValidationContext.class);
 		Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
 		Mockito.when(context.getCarrier()).thenReturn(carrier);
+		Mockito.when(context.getTransactionLocationAddInfoList()).thenReturn(
+				CollectionSupport.set(LocationAdditionalInfo.builder()
+						.locationType(LocationType.PlaceOfReceipt)
+						.country(com.inttra.mercury.booking.networkservices.geography.model.Country.builder().standardName("Brazil").build())
+						.build()));
 
 		OptionalValidations optional = new OptionalValidations(Mockito.mock(ReferenceDataService.class));
 		
