@@ -11,11 +11,15 @@ import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Condition;
 import com.inttra.mercury.booking.model.ConditionOperator;
 import com.inttra.mercury.booking.model.ConditionTarget;
+import com.inttra.mercury.booking.model.Common.Artifacts.Charge;
 import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
 import com.inttra.mercury.booking.model.Common.Artifacts.Temperature;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Types.TemperatureType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.ChargeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.service.BookingDisposition;
 import com.inttra.mercury.booking.service.BookingResult;
 import com.inttra.mercury.booking.service.BookingService;
@@ -264,6 +268,16 @@ public class OptionalValidationsIntegrationTest extends AbstractIntegrationTest 
 					PackageDetails packageDetails0 = request.getPackageDetails().get(0);
 					DangerousGoods dangerousGoods0 = new DangerousGoods();
 					packageDetails0.setDangerousGoods(CollectionSupport.list(dangerousGoods0));
+				});
+	}
+	
+	@Test(groups = { "integration" })
+	public void testRequestWithBasicFreightOriginAndDestinationChargesRequired() throws Exception {
+		testRequestValidAndInvalid("basicFreightOriginAndDestinationChargesRequired",
+				request -> {}, // no changes required, request has OriginTerminalHandling and DestinationTerminalHandling
+				request -> {
+					Optional<TransactionParty> shipper = request.getSinglePartyOfType(PartyRole.Shipper);
+					shipper.ifPresent(x -> x.getCharges().add(Charge.builder().chargeType(ChargeType.OceanFreight).build()));
 				});
 	}
 

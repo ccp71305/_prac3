@@ -3,7 +3,9 @@ package com.inttra.mercury.booking.validation;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.Common.Artifacts.Charge;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
+import com.inttra.mercury.booking.model.Common.Artifacts.Country;
 import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
@@ -17,8 +19,10 @@ import com.inttra.mercury.booking.model.Common.Types.HaulageDateType;
 import com.inttra.mercury.booking.model.Common.Types.TemperatureType;
 import com.inttra.mercury.booking.model.Common.Types.WeightType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.EquipmentSizeCode;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SplitGoodsDetails;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.ChargeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.GoodsClassificationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
@@ -796,6 +800,58 @@ public class OptionalValidationsTest {
 				Assert.assertNotEquals(message, defaultMessage, String.format("%s in %s", messageKey, locale));
 			}
 		}
+	}
+
+	@Test
+	public void testBasicFreightOriginAndDestinationChargesRequiredAllPresent() {
+
+		BookingRequestContract reqGood = new BookingRequestContract();
+		
+		List<Charge> charges = CollectionSupport.list(Charge.builder().chargeType(ChargeType.OceanFreight).build(),
+				Charge.builder().chargeType(ChargeType.OriginTerminalHandling).build(),
+				Charge.builder().chargeType(ChargeType.DestinationTerminalHandling).build());
+		
+		reqGood.addTransactionParty(TransactionParty.builder().charges(charges).build());
+		reqGood.addTransactionLocation(Location.builder().country(Country.builder().countryName("Brazil").build()).build());
+		
+		ValidationContext context = Mockito.mock(ValidationContext.class);
+		Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
+
+		OptionalValidations optional = new OptionalValidations(Mockito.mock(ReferenceDataService.class));
+		
+		List<ValidationError<BookingRequestContract>> errors = optional.basicFreightOriginAndDestinationChargesRequired(reqGood, context);
+		
+		Assert.assertNotNull(errors);
+		Assert.assertTrue(errors.isEmpty());
+	}
+	
+	@Test
+	public void testBasicFreightOriginAndDestinationChargesRequiredOneMissing() {
+
+		BookingRequestContract reqBad = new BookingRequestContract();
+		
+		TransactionParty carrier = TransactionParty.builder().partyRole(PartyRole.Carrier.toString()).partyName1("MSC").build();
+		
+		List<Charge> charges = CollectionSupport.list(Charge.builder().chargeType(ChargeType.OceanFreight).build(),
+				Charge.builder().chargeType(ChargeType.DestinationTerminalHandling).build());
+		
+		reqBad.addTransactionParty(TransactionParty.builder().partyRole(PartyRole.Booker.toString()).partyName1("ROSE CONTAINER").charges(charges).build());
+		reqBad.addTransactionLocation(Location.builder().locationType(LocationType.PlaceOfReceipt).country(Country.builder().countryName("Brazil").build()).build());
+		
+		ValidationContext context = Mockito.mock(ValidationContext.class);
+		Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
+		Mockito.when(context.getCarrier()).thenReturn(carrier);
+
+		OptionalValidations optional = new OptionalValidations(Mockito.mock(ReferenceDataService.class));
+		
+		List<ValidationError<BookingRequestContract>> errors = optional.basicFreightOriginAndDestinationChargesRequired(reqBad, context);
+		
+		Assert.assertNotNull(errors);
+		Assert.assertEquals(errors.size(), 1);
+		Assert.assertEquals(errors.get(0).getCode(), OptionalValidations.ERROR_230000);
+		errors.get(0).calcMessage(reqBad, context);
+		Assert.assertTrue(errors.get(0).getMessage().contains("Brazil"));
+		Assert.assertTrue(errors.get(0).getMessage().contains("MSC"));
 	}
 
 }

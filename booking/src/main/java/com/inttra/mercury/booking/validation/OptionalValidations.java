@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.validation;
 
+import com.amazonaws.http.RepeatableInputStreamRequestEntity;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
@@ -14,6 +15,7 @@ import com.inttra.mercury.booking.model.Common.Types.HaulageDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SplitGoodsDetails;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.ChargeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
@@ -23,7 +25,6 @@ import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.util.CollectionSupport;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -56,6 +57,8 @@ public class OptionalValidations {
 	static final String ERROR_201999 = "201999";
 	
 	static final String ERROR_201227 = "201227";
+	
+	static final String ERROR_230000 = "230000";
 
 	public static final String SMBN_RULENAME = "submitterBookingNumberAllowed";
 
@@ -331,6 +334,30 @@ public class OptionalValidations {
 					}
 				}
 			}
+		}
+		return errors;
+	}
+	
+	@ValidationRuleInfo(ruleName = "basicFreightOriginAndDestinationChargesRequired")
+	public List<ValidationError<BookingRequestContract>> basicFreightOriginAndDestinationChargesRequired(BookingRequestContract request, ValidationContext context) {
+		List<ValidationError<BookingRequestContract>> errors = new ArrayList<ValidationError<BookingRequestContract>>();
+		String countryName = Optional.ofNullable(request.getTransactionLocations())
+				.orElse(Collections.emptyList())
+				.stream()
+				.filter(x -> x.getLocationType() == LocationType.PlaceOfReceipt)
+				.findFirst()
+				.flatMap(y -> Optional.ofNullable(y.getCountry()))
+				.map(z -> z.getCountryName())
+				.orElse(null);
+		Set<ChargeType> charges = Optional.ofNullable(request.getAllCharges())
+				.orElse(Collections.emptyList())
+				.stream()
+				.map(x -> x.getChargeType())
+				.collect(Collectors.toSet());
+		if (!(charges.contains(ChargeType.OceanFreight) &&
+				charges.contains(ChargeType.OriginTerminalHandling) &&
+				charges.contains(ChargeType.DestinationTerminalHandling))) {
+			errors.add(ValidationError.builder(messages, ERROR_230000).placeOfReceiptCountryName(countryName).build());
 		}
 		return errors;
 	}

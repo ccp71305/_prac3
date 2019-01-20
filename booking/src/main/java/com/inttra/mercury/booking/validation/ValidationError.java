@@ -72,6 +72,9 @@ public class ValidationError<T> {
 	private Integer placeOfReceipt;
 
 	@JsonIgnore
+	private String placeOfReceiptCountryName;
+	
+	@JsonIgnore
 	private Integer placeOfDelivery;
 
 	@JsonIgnore
@@ -289,6 +292,8 @@ public class ValidationError<T> {
 								phoneNumber,
 								"PlaceOfReceipt",
 								placeOfReceipt,
+								"placeOfReceiptCountryName",
+								placeOfReceiptCountryName,
 								"PlaceOfDelivery",
 								placeOfDelivery,
 								"placeOfDischarge",
@@ -362,6 +367,8 @@ public class ValidationError<T> {
                 phoneNumber,
                 "PlaceOfReceipt",
                 placeOfReceipt,
+				"placeOfReceiptCountryName",
+				placeOfReceiptCountryName,
                 "PlaceOfDelivery",
                 placeOfDelivery,
                 "placeOfDischarge",
