@@ -7,14 +7,17 @@ import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
 import com.inttra.mercury.booking.model.Common.Artifacts.HaulagePoint;
+import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.Common.Artifacts.Temperature;
 import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
 import com.inttra.mercury.booking.model.Common.Types.ContactType;
 import com.inttra.mercury.booking.model.Common.Types.HaulageDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SplitGoodsDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ChargeType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
@@ -23,6 +26,9 @@ import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerT
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.util.CollectionSupport;
 
+import java.time.Clock;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -57,7 +63,9 @@ public class OptionalValidations {
 	
 	static final String ERROR_201227 = "201227";
 	
-	static final String ERROR_230000 = "230000";
+	static final String ERROR_233176 = "233176";
+	
+	static final String ERROR_233177 = "233177";
 
 	public static final String SMBN_RULENAME = "submitterBookingNumberAllowed";
 
@@ -65,9 +73,12 @@ public class OptionalValidations {
 	
 	private ReferenceDataService referenceDataService;
 	
+	private Clock clock;
+	
 	@Inject
-	public OptionalValidations(ReferenceDataService referenceDataService) {
+	public OptionalValidations(ReferenceDataService referenceDataService, Clock clock) {
 		this.referenceDataService = referenceDataService;
+		this.clock = clock;
 	}
 
     @ValidationRuleInfo(ruleName = SMBN_RULENAME)
@@ -356,7 +367,30 @@ public class OptionalValidations {
 		if (!(charges.contains(ChargeType.OceanFreight) &&
 				charges.contains(ChargeType.OriginTerminalHandling) &&
 				charges.contains(ChargeType.DestinationTerminalHandling))) {
-			errors.add(ValidationError.builder(messages, ERROR_230000).placeOfReceiptCountryName(countryName).build());
+			errors.add(ValidationError.builder(messages, ERROR_233176).placeOfReceiptCountryName(countryName).build());
+		}
+		return errors;
+	}
+	
+	@ValidationRuleInfo(ruleName = "departureDatesMustBeInTheFuture")
+	public List<ValidationError<BookingRequestContract>> departureDatesMustBeInTheFuture(BookingRequestContract request, ValidationContext context) {
+		OffsetDateTime now = OffsetDateTime.ofInstant(clock.instant(), ZoneOffset.UTC.normalized());
+		List<ValidationError<BookingRequestContract>> errors = new ArrayList<ValidationError<BookingRequestContract>>();
+		List<Leg> legs = request.getTransportLegs();
+		if (legs != null) {
+			for (Leg leg : legs) {
+				Location location = leg.getStartLocation();
+				if (location != null && location.getLocationDates() != null) {
+					for (LocationDate locationDate : location.getLocationDates()) {
+						LocationDateType locationDateType = locationDate.getType();
+						if (locationDate.getLocalDateTime().atOffset(ZoneOffset.UTC).isBefore(now) &&
+								(locationDateType == LocationDateType.EarliestDepartureDate || locationDateType == LocationDateType.EstimatedDepartureDate)) {
+							String invalidFieldName = locationDateType == LocationDateType.EstimatedDepartureDate ? "ETD" : "Earliest Departure Date";
+							errors.add(ValidationError.builder(messages, ERROR_233177).invalidFieldName(invalidFieldName).build());
+						}
+					}
+				}
+			}
 		}
 		return errors;
 	}

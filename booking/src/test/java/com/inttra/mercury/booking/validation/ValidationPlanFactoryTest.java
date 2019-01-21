@@ -13,6 +13,7 @@ import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataSer
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.util.CollectionSupport;
 
+import java.time.Clock;
 import java.util.List;
 import java.util.Set;
 
@@ -106,7 +107,7 @@ public class ValidationPlanFactoryTest {
 		CargoValidations cargoValidations = Mockito.mock(CargoValidations.class);
 		ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
     	
-    	OptionalValidations optionalValidations = new OptionalValidations(referenceDataService) {
+    	OptionalValidations optionalValidations = new OptionalValidations(referenceDataService, Clock.systemUTC()) {
     		@ValidationRuleInfo(ruleName = "testLookupValidationRule")
 			public List<ValidationError> testLookupValidationRule(Contract contract, ValidationContext context) {
     			return CollectionSupport.list(ValidationError.builder(Mockito.mock(MessageSupport.class), "code").build());
@@ -125,7 +126,7 @@ public class ValidationPlanFactoryTest {
     	Set<String> ruleNames = factory.getOptionalValidationRuleNames();
     	
     	Assert.assertNotNull(ruleNames);
-    	Assert.assertEquals(ruleNames.size(), 12);
+    	Assert.assertEquals(ruleNames.size(), 13);
     	Assert.assertTrue(ruleNames.contains("contractOrTariffNumberRequired"));
     	Assert.assertTrue(ruleNames.contains("testLookupValidationRule"));
     	Assert.assertTrue(ruleNames.contains("cargoWeightRequired"));
@@ -138,6 +139,7 @@ public class ValidationPlanFactoryTest {
     	Assert.assertTrue(ruleNames.contains("emergencyDangerousGoodsContactRequired"));
         Assert.assertTrue(ruleNames.contains(OptionalValidations.SMBN_RULENAME));
         Assert.assertTrue(ruleNames.contains("basicFreightOriginAndDestinationChargesRequired"));
+        Assert.assertTrue(ruleNames.contains("departureDatesMustBeInTheFuture"));
     }
     
     @Test
@@ -157,7 +159,7 @@ public class ValidationPlanFactoryTest {
     	RequestLegValidations requestLegValidations = Mockito.mock(RequestLegValidations.class);
     	ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
     	
-    	OptionalValidations optionalValidations = new OptionalValidations(referenceDataService) {
+    	OptionalValidations optionalValidations = new OptionalValidations(referenceDataService, Clock.systemUTC()) {
     		@ValidationRuleInfo(ruleName = "testLookupValidationRule")
 			public List<ValidationError> testLookupValidationRule(Contract contract, ValidationContext context) {
     			return CollectionSupport.list(ValidationError.builder(Mockito.mock(MessageSupport.class), "code").build());
