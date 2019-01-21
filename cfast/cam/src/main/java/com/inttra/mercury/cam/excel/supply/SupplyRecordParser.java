@@ -14,6 +14,7 @@ import com.inttra.mercury.cam.excel.ProcessedRecord;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalInt;
 
 import static com.inttra.atlantida.helper.ErrorString.wrap;
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.INTERNAL_ERROR;
@@ -62,14 +63,15 @@ public class SupplyRecordParser {
     }
 
     private Optional<SupplyExcelRow.RateTypeWeekQty> getTimetableItem(ExcelRow weekHeader, ExcelRow fieldHeader, ExcelRow valueRow, List<ErrorString> errors, int i) {
-        final Integer qty = getQty(trim(valueRow.getColumnValue(i)), errors);
-        if (qty > 0) {
+        OptionalInt qtyOpt = getQty(trim(valueRow.getColumnValue(i)), errors);
+        if (qtyOpt.isPresent()) {
             String rateTypeRaw = fieldHeader.getColumnValue(i);
             Optional<RateType> rateType = ExcelDataParseUtil.getRateType(rateTypeRaw);
             if (rateType.isPresent()) {
                 Optional<Integer> yearAndWeekOptional = getYearAndWeek(weekHeader, rateType.get(), i);
                 if (yearAndWeekOptional.isPresent()) {
-                    SupplyExcelRow.RateTypeWeekQty rateTypeWeekQty = new SupplyExcelRow.RateTypeWeekQty(rateType.get(), yearAndWeekOptional.get(), qty);
+                    SupplyExcelRow.RateTypeWeekQty rateTypeWeekQty = new SupplyExcelRow.RateTypeWeekQty(rateType.get(),
+                            yearAndWeekOptional.get(), qtyOpt.getAsInt());
                     return Optional.of(rateTypeWeekQty);
                 } else {
                     errors.add(wrap(INTERNAL_ERROR));
@@ -98,19 +100,22 @@ public class SupplyRecordParser {
         }
     }
 
-    private Integer getQty(String qty, List<ErrorString> errors) {
+    private OptionalInt getQty(String qty, List<ErrorString> errors) {
         if (isNotBlank(qty)) {
             try {
-                Integer quantity = Integer.valueOf(qty);
+                int quantity = Integer.parseInt(qty);
+                if (quantity == 0) {
+                    return OptionalInt.of(0); // deletion marker
+                }
                 if (quantity < ContainerQuantity.MIN || quantity > ContainerQuantity.MAX) {
                     errors.add(wrap(ErrorMessages.CONTAINER_QUANTITY_INVALID));
                 }
-                return quantity;
+                return OptionalInt.of(quantity);
             } catch (NumberFormatException e) {
                 errors.add(wrap(ErrorMessages.CONTAINER_QUANTITY_INVALID));
             }
         }
-        return 0;
+        return OptionalInt.empty();
     }
 
     private Optional<Integer> getYearAndWeek(ExcelRow weekHeader, RateType rateType, int i) {

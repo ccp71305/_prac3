@@ -104,11 +104,19 @@ public class ForecastMappingProcessor {
                 .setExitStatus(Events.STATUS_SUCCESS)
                 .build();
         txTracker.logStartDynamoWorkflow(dynamoMetadata);
-        QueueCommand.ForecastSaveCommand saveCommand = QueueCommand.ForecastSaveCommand.builder()
-                .context(tenantContext)
-                .forecast(forecast)
-                .build();
-        sendToQueue(dynamoMetadata, saveCommand);
+        if (forecast.getQuantity() == 0) {
+            QueueCommand.ForecastDeleteCommand deleteCommand = QueueCommand.ForecastDeleteCommand.builder()
+                    .context(tenantContext)
+                    .forecast(forecast)
+                    .build();
+            sendToQueue(dynamoMetadata, deleteCommand);
+        } else {
+            QueueCommand.ForecastSaveCommand saveCommand = QueueCommand.ForecastSaveCommand.builder()
+                    .context(tenantContext)
+                    .forecast(forecast)
+                    .build();
+            sendToQueue(dynamoMetadata, saveCommand);
+        }
     }
 
     private void processFailure(MetaData metaData, String error) {

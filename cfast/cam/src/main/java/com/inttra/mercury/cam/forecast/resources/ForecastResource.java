@@ -128,9 +128,9 @@ public class ForecastResource {
     @RolesAllowed({"FORECAST_EDIT"})
     public void deleteForecasts(@Context SecurityContext securityContext,
                                 @PathParam("uniqueId") String uniqueId) {
-        final User user = (User) securityContext.getUserPrincipal();
+        TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());
         try {
-            forecastService.delete(user, uniqueId);
+            forecastService.delete(tenantContext, uniqueId);
         } catch (NotAuthorizedException e) {
             throw new WebApplicationException(e, Response.Status.UNAUTHORIZED);
         } catch (NotFoundException e) {

@@ -85,7 +85,7 @@ public class ContractImportService {
             return new ImportResult(excelWorkbook.getUniqueId(), rowErrors);
         }
 
-        contractService.saveAll(contracts.stream().map(ProcessedRecord::getBean).collect(toList()));
+        contractService.saveAll(context, contracts.stream().map(ProcessedRecord::getBean).collect(toList()));
 
         return new ImportResult(excelWorkbook.getUniqueId(), rowErrors);
     }
