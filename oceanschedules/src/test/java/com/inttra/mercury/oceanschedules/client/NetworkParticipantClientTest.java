@@ -1,5 +1,7 @@
 package com.inttra.mercury.oceanschedules.client;
 
+import com.inttra.mercury.oceanschedules.client.inttraNetworkServices.NetworkParticipantServiceImpl;
+import com.inttra.mercury.oceanschedules.domain.inttraNetworkServices.NetworkParticipant;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.restclient.OceanSchedulesRestExchangeService;
 import com.inttra.mercury.oceanschedules.rto.CarrierData;
@@ -27,7 +29,7 @@ public class NetworkParticipantClientTest {
 
     private NetworkParticipantClient carrierDataService;
 
-    private List<Map> carrierDataResponseList;
+    private List<NetworkParticipant> carrierDataResponseList;
 
     @Mocked
     private OceanSchedulesRestExchangeService restExchangeService;
@@ -35,12 +37,15 @@ public class NetworkParticipantClientTest {
     @Mocked
     private ServiceLocator serviceLocator;
 
+    @Mocked
+    private NetworkParticipantServiceImpl networkParticipantServiceImpl;
+
     public NetworkParticipantClientTest() {
     }
 
     @Before
     public void setUp() {
-        carrierDataService = new NetworkParticipantClient(restExchangeService, serviceLocator);
+        carrierDataService = new NetworkParticipantClient(networkParticipantServiceImpl);
         carrierDataResponseList = new ArrayList<>();
         loadCarrierData();
     }
@@ -127,8 +132,8 @@ public class NetworkParticipantClientTest {
         } catch (MercuryOSServiceException ex) {
             errorCode = ex.getErrorCode();
         }
-        Assert.assertEquals("Expected exception type INTTRA_CARRIER_DATA_RESOURCE_NOT_DEFINED ",
-                MercuryOSServiceException.MER_OSSVC_EX.INTTRA_CARRIER_DATA_RESOURCE_NOT_DEFINED.
+        Assert.assertEquals("Expected exception type NO_CARRIER_DATA_FOUND ",
+                MercuryOSServiceException.MER_OSSVC_EX.NO_CARRIER_DATA_FOUND.
                         getErrorCode(), errorCode);
     }
 
@@ -148,8 +153,8 @@ public class NetworkParticipantClientTest {
         } catch (MercuryOSServiceException ex) {
             errorCode = ex.getErrorCode();
         }
-        Assert.assertEquals("Expected exception type INTTRA_CARRIER_DATA_RESOURCE_NOT_DEFINED ",
-                MercuryOSServiceException.MER_OSSVC_EX.INTTRA_CARRIER_DATA_RESOURCE_NOT_DEFINED.
+        Assert.assertEquals("Expected exception type NO_CARRIER_DATA_FOUND ",
+                MercuryOSServiceException.MER_OSSVC_EX.NO_CARRIER_DATA_FOUND.
                         getErrorCode(), errorCode);
     }
 
@@ -405,7 +410,7 @@ public class NetworkParticipantClientTest {
     public void testMapCarrierDataNullCarrierMap() {
         System.out.println("testMapCarrierDataNullCarrierMap");
         CarrierData result = Deencapsulation.invoke(carrierDataService, "mapCarrierData",
-                new Class<?>[]{Map.class},
+                new Class<?>[]{NetworkParticipant.class},
                 (Object) null);
         Assert.assertEquals("Expected result = null ", null, result);
     }
@@ -417,9 +422,9 @@ public class NetworkParticipantClientTest {
     @Test
     public void testMapCarrierDataEmptyCarrierMapCarrierIdMapping() {
         System.out.println("testMapCarrierDataEmptyCarrierMapCarrierIdMapping");
-        Map<String, Object> carrierMap = new HashMap<>();
+        NetworkParticipant carrierMap = new NetworkParticipant();
         CarrierData result = Deencapsulation.invoke(carrierDataService, "mapCarrierData",
-                new Class<?>[]{Map.class},
+                new Class<?>[]{NetworkParticipant.class},
                 carrierMap);
         Assert.assertEquals("Expected empty carrier id mapping ", null, result.getCarrierId());
     }
@@ -431,9 +436,9 @@ public class NetworkParticipantClientTest {
     @Test
     public void testMapCarrierDataEmptyCarrierMapCompanyNameMapping() {
         System.out.println("testMapCarrierDataEmptyCarrierMapCompanyNameMapping");
-        Map<String, Object> carrierMap = new HashMap<>();
+        NetworkParticipant carrierMap = new NetworkParticipant();
         CarrierData result = Deencapsulation.invoke(carrierDataService, "mapCarrierData",
-                new Class<?>[]{Map.class},
+                new Class<?>[]{NetworkParticipant.class},
                 carrierMap);
         Assert.assertEquals("Expected empty carrier companyName mapping ", null, result.
                 getCarrierName());
@@ -446,9 +451,9 @@ public class NetworkParticipantClientTest {
     @Test
     public void testMapCarrierDataEmptyCarrierMapGlobalIdMapping() {
         System.out.println("testMapCarrierDataEmptyCarrierMapGlobalIdMapping");
-        Map<String, Object> carrierMap = new HashMap<>();
+        NetworkParticipant carrierMap = new NetworkParticipant();
         CarrierData result = Deencapsulation.invoke(carrierDataService, "mapCarrierData",
-                new Class<?>[]{Map.class},
+                new Class<?>[]{NetworkParticipant.class},
                 carrierMap);
         Assert.assertEquals("Expected empty carrier globalId mapping ", null, result.getGlobalId());
     }
@@ -460,9 +465,9 @@ public class NetworkParticipantClientTest {
     @Test
     public void testMapCarrierDataEmptyCarrierMapIdMapping() {
         System.out.println("testMapCarrierDataEmptyCarrierMapIdMapping");
-        Map<String, Object> carrierMap = new HashMap<>();
+        NetworkParticipant carrierMap = new NetworkParticipant();
         CarrierData result = Deencapsulation.invoke(carrierDataService, "mapCarrierData",
-                new Class<?>[]{Map.class},
+                new Class<?>[]{NetworkParticipant.class},
                 carrierMap);
         Assert.assertEquals("Expected empty id mapping ", 0, result.getId());
     }
@@ -474,9 +479,9 @@ public class NetworkParticipantClientTest {
     @Test
     public void testMapCarrierDataEmptyCarrierMapInttraCompanyIdMapping() {
         System.out.println("testMapCarrierDataEmptyCarrierMapInttraCompanyIdMapping");
-        Map<String, Object> carrierMap = new HashMap<>();
+        NetworkParticipant carrierMap = new NetworkParticipant();
         CarrierData result = Deencapsulation.invoke(carrierDataService, "mapCarrierData",
-                new Class<?>[]{Map.class},
+                new Class<?>[]{NetworkParticipant.class},
                 carrierMap);
         Assert.assertEquals("Expected empty carrier inttraCompanyId mapping ", null, result.
                 getInttraCompanyId());
@@ -489,9 +494,9 @@ public class NetworkParticipantClientTest {
     @Test
     public void testMapCarrierDataEmptyCarrierMapScacCodeMapping() {
         System.out.println("testMapCarrierDataEmptyCarrierMapScacCodeMapping");
-        Map<String, Object> carrierMap = new HashMap<>();
+        NetworkParticipant carrierMap = new NetworkParticipant();
         CarrierData result = Deencapsulation.invoke(carrierDataService, "mapCarrierData",
-                new Class<?>[]{Map.class},
+                new Class<?>[]{NetworkParticipant.class},
                 carrierMap);
         Assert.assertEquals("Expected empty carrier scacCode mapping ", null, result.getScacCode());
     }
@@ -503,7 +508,7 @@ public class NetworkParticipantClientTest {
     public void testMapCarrierDataSuccess() {
         System.out.println("testMapCarrierDataSuccess");
         CarrierData result = Deencapsulation.invoke(carrierDataService, "mapCarrierData",
-                new Class<?>[]{Map.class},
+                new Class<?>[]{NetworkParticipant.class},
                 carrierDataResponseList.get(0));
         Assert.assertEquals("Expected result with carrierId = 3", "3", result.getCarrierId());
     }
@@ -588,8 +593,8 @@ public class NetworkParticipantClientTest {
                 "\"lastModifiedBy\": \"Admin\"" +
                 "}";
         try {
-            Map<String, Object> carrierDataResponseMap = carrierDataServiceMockUp.getObjectMapper().
-                    readValue(responseJsonString, Map.class);
+            NetworkParticipant carrierDataResponseMap = carrierDataServiceMockUp.getObjectMapper().
+                    readValue(responseJsonString, NetworkParticipant.class);
             carrierDataResponseList.add(carrierDataResponseMap);
         } catch (IOException ex) {
             throw new RuntimeException("Test initialization error.");
