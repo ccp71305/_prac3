@@ -1,1180 +1,1691 @@
 {
-    "AWSTemplateFormatVersion": "2010-09-09",
-    "Description": "Processes container event data",
-    "Parameters": {
-        "LogGroupRetentionInDays": {
-            "Description": "Retain Lambda logs for this many days",
-            "Type": "Number",
-            "Default": 14
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Processes container event data",
+  "Parameters": {
+    "LogGroupRetentionInDays": {
+      "Description": "Retain Lambda logs for this many days",
+      "Type": "Number",
+      "Default": 120
+    },
+    "AccountId": {
+      "Description": "Account Number, e.g. 081020446316, 642960533737",
+      "Type": "String",
+      "Default": "642960533737"
+    },
+    "Account": {
+      "Description": "Environment component for resource names in this stack, e.g. inttra, inttra2",
+      "Type": "String",
+      "Default": "inttra2"
+    },
+    "Environment": {
+      "Description": "Environment component for resource names in this stack, e.g. int, qa, st, cv, pr",
+      "Type": "String",
+      "Default": "pr"
+    },
+    "Application": {
+      "Description": "Application-specific component for resource names in this stack, e.g. booking_ContainerTrackingEvent",
+      "Type": "String",
+      "Default": "booking_ContainerTrackingEvent"
+    },
+    "CodeS3Bucket": {
+      "Description": "S3 bucket containing the code assets, e.g. inttra-deployment",
+      "Type": "String",
+      "Default": "inttra-deployment"
+    },
+    "CodeS3Key": {
+      "Description": "Name of the JAR file containing Lambda code, e.g. Booking/booking-1.0.jar",
+      "Type": "String",
+      "Default": "prod/Booking-18-08-20.1244.jar"
+    },
+    "Timeout": {
+      "Description": "Timeout for Lambda invocation",
+      "Type": "Number",
+      "Default": 300
+    },
+    "MemorySize": {
+      "Description": "Memory in MB for Lambda code",
+      "Type": "Number",
+      "Default": 512
+    },
+    "TablesBucketExpirationInDays": {
+      "Description": "Days before S3 objects in the TablesBucket are deleted",
+      "Type": "Number",
+      "Default": 30
+    },
+    "QueryResultsBucketExpirationInDays": {
+      "Description": "Days before S3 objects in the QueryResultsBucket are deleted",
+      "Type": "Number",
+      "Default": 1
+    },
+    "EventZipBucket": {
+      "Description": "Source bucket for file drops, e.g inttra-dp-dev, inttra2-dp",
+      "Type": "String",
+      "Default": "inttra2-dp"
+    },
+    "ImportEventsPipelineLogsBucketExpirationInDays": {
+      "Description": "Days before S3 objects in the ImportEventsPipelineLogBucket are deleted",
+      "Type": "Number",
+      "Default": 14
+    },
+    "EmrClusterCoreInstanceCount": {
+      "Description": "Number of instances in the EMR cluster that loads DynamoDB",
+      "Type": "Number",
+      "Default": 1
+    },
+    "EmrClusterCoreInstanceType": {
+      "Description": "Instance type for EMR cluster that loads DynamoDB",
+      "Type": "String",
+      "Default": "m3.xlarge"
+    },
+    "EmrClusterMasterInstanceType": {
+      "Description": "Instance type for EMR cluster that loads DynamoDB",
+      "Type": "String",
+      "Default": "m3.xlarge"
+    },
+    "WriteCapacityUnitsForLoad": {
+      "Description": "Write capacity units on table during load process",
+      "Type": "Number",
+      "Default": "300"
+    },
+    "ReadCapacityUnitsForLoad": {
+      "Description": "Write capacity units on table during load process",
+      "Type": "Number",
+      "Default": "10"
+    },
+    "DynamoDbEnvironment":{
+      "Description":"Prefix to attach to Dynamo DB table names, e.g. inttra_int_booking",
+      "Type":"String",
+      "Default": "inttra2_prod_booking"
+    },
+    "TerminateAfter" : {
+      "Description":"Terminate the Data Pipeline if it runs for longer than this amount of time",
+      "Type":"String",
+      "Default":"3 hours"
+    },
+    "S3SourceObjectKeyPattern" : {
+      "Description" : "Pattern for files accepted by ImportEventsLambda",
+      "Type" : "String",
+      "Default" : "(.*)(TT_)(.*)(\\.zip)"
+    },
+      "EmrClusterSubnetId": {
+	  "Description":"Run the EMR cluster in this subnet",
+	  "Type":"String"
+      },
+      "MaxActiveInstances": {
+	  "Description" : "Max number of Data Pipelines that can run concurrently",
+	  "Type" : "Number",
+	  "Default": "5"
+      }
+  },
+  "Resources": {
+    "S3UnzipLambdaLogGroup": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Sub": "/aws/lambda/${S3UnzipLambda}"
         },
-        "Environment": {
-            "Description": "Environment component for resource names in this stack, e.g. inttra_int",
-            "Type": "String"
+        "RetentionInDays": {
+          "Ref": "LogGroupRetentionInDays"
+        }
+      }
+    },
+    "CreateTablesLambdaLogGroup": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Sub": "/aws/lambda/${CreateTablesLambda}"
         },
-        "Application": {
-            "Description": "Application-specific component for resource names in this stack, e.g. booking_BookingDetail",
-            "Type": "String"
+        "RetentionInDays": {
+          "Ref": "LogGroupRetentionInDays"
+        }
+      }
+    },
+    "ExtractEventsLambdaLogGroup": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Sub": "/aws/lambda/${ExtractEventsLambda}"
         },
-        "CodeS3Bucket": {
-            "Description": "S3 bucket containing the code assets",
-            "Type": "String"
+        "RetentionInDays": {
+          "Ref": "LogGroupRetentionInDays"
+        }
+      }
+    },
+    "ImportEventsLambdaLogGroup": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Sub": "/aws/lambda/${ImportEventsLambda}"
         },
-        "CodeS3Key": {
-            "Description": "Name of the JAR file containing Lambda code",
-            "Type": "String",
-            "Default": "booking-1.0.jar"
+        "RetentionInDays": {
+          "Ref": "LogGroupRetentionInDays"
+        }
+      }
+    },
+    "S3UnzipLambdaRoleUCDash": {
+      "Type": "Custom::String",
+      "Properties": {
+        "ServiceToken": {
+          "Fn::Sub": "arn:aws:lambda:us-east-1:${AccountId}:function:String-Utils"
+        },
+        "input": {
+          "Fn::Sub": "${Account}_${Environment}_${Application}_S3UnzipLambda"
+        }
+      }
+    },
+    "S3UnzipLambdaPolicyUCDash": {
+      "Type": "Custom::String",
+      "Properties": {
+        "ServiceToken": {
+          "Fn::Sub": "arn:aws:lambda:us-east-1:${AccountId}:function:String-Utils"
+        },
+        "input": {
+          "Fn::Sub": "${Account}_${Environment}_${Application}_S3UnzipLambda"
+        }
+      }
+    },
+    "S3UnzipLambdaRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "RoleName": {
+          "Fn::GetAtt": [
+            "S3UnzipLambdaRoleUCDash",
+            "ucDash"
+          ]
+        },
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": [
+                  "lambda.amazonaws.com"
+                ]
+              },
+              "Action": [
+                "sts:AssumeRole"
+              ]
+            }
+          ]
+        },
+        "Path": "/",
+        "ManagedPolicyArns": [
+          "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+        ],
+        "Policies": [
+          {
+            "PolicyName": {
+              "Fn::GetAtt": [
+                "S3UnzipLambdaPolicyUCDash",
+                "ucDash"
+              ]
+            },
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "s3:ListAllMyBuckets",
+                  "Resource": "arn:aws:s3:::*"
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "s3:Get*",
+                    "s3:List*"
+                  ],
+                  "Resource": [
+                    {
+                      "Fn::Sub": "arn:aws:s3:::${EventZipBucket}/*"
+                    },
+                    {
+                      "Fn::Sub": "arn:aws:s3:::${EventZipBucket}"
+                    }
+                  ]
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "s3:PutObject"
+                  ],
+                  "Resource": [
+                    {
+                      "Fn::Sub": "arn:aws:s3:::${TablesBucket}/*"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "CreateTablesLambdaRoleUCDash": {
+      "Type": "Custom::String",
+      "Properties": {
+        "ServiceToken": {
+          "Fn::Sub": "arn:aws:lambda:us-east-1:${AccountId}:function:String-Utils"
+        },
+        "input": {
+          "Fn::Sub": "${Account}_${Environment}_${Application}_CreateTablesLambda"
+        }
+      }
+    },
+    "CreateTablesLambdaPolicyUCDash": {
+      "Type": "Custom::String",
+      "Properties": {
+        "ServiceToken": {
+          "Fn::Sub": "arn:aws:lambda:us-east-1:${AccountId}:function:String-Utils"
+        },
+        "input": {
+          "Fn::Sub": "${Account}_${Environment}_${Application}_CreateTablesLambda"
+        }
+      }
+    },
+    "CreateTablesLambdaRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "RoleName": {
+          "Fn::GetAtt": [
+            "CreateTablesLambdaRoleUCDash",
+            "ucDash"
+          ]
+        },
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": [
+                  "lambda.amazonaws.com"
+                ]
+              },
+              "Action": [
+                "sts:AssumeRole"
+              ]
+            }
+          ]
+        },
+        "Path": "/",
+        "ManagedPolicyArns": [
+          "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+        ],
+        "Policies": [
+          {
+            "PolicyName": {
+              "Fn::GetAtt": [
+                "CreateTablesLambdaPolicyUCDash",
+                "ucDash"
+              ]
+            },
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "s3:ListAllMyBuckets",
+                  "Resource": "arn:aws:s3:::*"
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "s3:GetBucketLocation",
+                    "s3:GetObject",
+                    "s3:ListBucket",
+                    "s3:ListBucketMultipartUploads",
+                    "s3:ListMultipartUploadParts",
+                    "s3:AbortMultipartUpload",
+                    "s3:CreateBucket",
+                    "s3:PutObject"
+                  ],
+                  "Resource": [
+                    {
+                      "Fn::Sub": "arn:aws:s3:::${TablesBucket}"
+                    },
+                    {
+                      "Fn::Sub": "arn:aws:s3:::${TablesBucket}/*"
+                    },
+                    {
+                      "Fn::Sub": "arn:aws:s3:::${QueryResultsBucket}"
+                    },
+                    {
+                      "Fn::Sub": "arn:aws:s3:::${QueryResultsBucket}/*"
+                    }
+                  ]
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "athena:StartQueryExecution",
+                    "athena:GetQueryExecution",
+                    "glue:Get*",
+                    "glue:Create*",
+                    "glue:BatchCreate*"
+                  ],
+                  "Resource": "*"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "ExtractEventsLambdaRoleUCDash": {
+      "Type": "Custom::String",
+      "Properties": {
+        "ServiceToken": {
+          "Fn::Sub": "arn:aws:lambda:us-east-1:${AccountId}:function:String-Utils"
+        },
+        "input": {
+          "Fn::Sub": "${Account}_${Environment}_${Application}_ExtractEventsLambda"
+        }
+      }
+    },
+    "ExtractEventsLambdaPolicyUCDash": {
+      "Type": "Custom::String",
+      "Properties": {
+        "ServiceToken": {
+          "Fn::Sub": "arn:aws:lambda:us-east-1:${AccountId}:function:String-Utils"
+        },
+        "input": {
+          "Fn::Sub": "${Account}_${Environment}_${Application}_ExtractEventsLambda"
+        }
+      }
+    },
+    "ExtractEventsLambdaRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "RoleName": {
+          "Fn::GetAtt": [
+            "ExtractEventsLambdaRoleUCDash",
+            "ucDash"
+          ]
+        },
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": [
+                  "lambda.amazonaws.com"
+                ]
+              },
+              "Action": [
+                "sts:AssumeRole"
+              ]
+            }
+          ]
+        },
+        "Path": "/",
+        "ManagedPolicyArns": [
+          "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+        ],
+        "Policies": [
+          {
+            "PolicyName": {
+              "Fn::GetAtt": [
+                "ExtractEventsLambdaPolicyUCDash",
+                "ucDash"
+              ]
+            },
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "s3:ListAllMyBuckets",
+                  "Resource": "arn:aws:s3:::*"
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "s3:Get*",
+                    "s3:List*"
+                  ],
+                  "Resource": [
+                    {
+                      "Fn::Sub": "arn:aws:s3:::${TablesBucket}/*"
+                    },
+                    {
+                      "Fn::Sub": "arn:aws:s3:::${TablesBucket}"
+                    }
+                  ]
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "s3:GetBucketLocation",
+                    "s3:GetObject",
+                    "s3:ListBucket",
+                    "s3:ListBucketMultipartUploads",
+                    "s3:ListMultipartUploadParts",
+                    "s3:AbortMultipartUpload",
+                    "s3:CreateBucket",
+                    "s3:PutObject"
+                  ],
+                  "Resource": [
+                    {
+                      "Fn::Sub": "arn:aws:s3:::${QueryResultsBucket}"
+                    },
+                    {
+                      "Fn::Sub": "arn:aws:s3:::${QueryResultsBucket}/*"
+                    }
+                  ]
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "athena:StartQueryExecution",
+                    "athena:GetQueryExecution",
+                    "glue:Get*",
+                    "glue:Create*",
+                    "glue:BatchCreate*"
+                  ],
+                  "Resource": "*"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "ImportEventsLambdaRoleUCDash": {
+      "Type": "Custom::String",
+      "Properties": {
+        "ServiceToken": {
+          "Fn::Sub": "arn:aws:lambda:us-east-1:${AccountId}:function:String-Utils"
+        },
+        "input": {
+          "Fn::Sub": "${Account}_${Environment}_${Application}_ImportEventsLambda"
+        }
+      }
+    },
+    "ImportEventsLambdaPolicyUCDash": {
+      "Type": "Custom::String",
+      "Properties": {
+        "ServiceToken": {
+          "Fn::Sub": "arn:aws:lambda:us-east-1:${AccountId}:function:String-Utils"
+        },
+        "input": {
+          "Fn::Sub": "${Account}_${Environment}_${Application}_ImportEventsLambda"
+        }
+      }
+    },
+    "ImportEventsLambdaRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "RoleName": {
+          "Fn::GetAtt": [
+            "ImportEventsLambdaRoleUCDash",
+            "ucDash"
+          ]
+        },
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": [
+                  "lambda.amazonaws.com"
+                ]
+              },
+              "Action": [
+                "sts:AssumeRole"
+              ]
+            }
+          ]
+        },
+        "Path": "/",
+        "ManagedPolicyArns": [
+          "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+        ],
+        "Policies": [
+          {
+            "PolicyName": {
+              "Fn::GetAtt": [
+                "ImportEventsLambdaPolicyUCDash",
+                "ucDash"
+              ]
+            },
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "datapipeline:ActivatePipeline"
+                  ],
+                  "Resource": "*"
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "iam:PassRole"
+                  ],
+                  "Resource": [
+                    {
+                      "Fn::GetAtt": [
+                        "ImportEventsPipelineRole",
+                        "Arn"
+                      ]
+                    },
+                    {
+                      "Fn::GetAtt": [
+                        "ImportEventsPipelineResourceRole",
+                        "Arn"
+                      ]
+                    },
+                    {
+                      "Fn::Sub": "arn:aws:iam::${AWS::AccountId}:role/${Account}_${Environment}_${Application}_ImportEventsPipelineInstanceProfile"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "TablesBucketLCDash": {
+      "Type": "Custom::String",
+      "Properties": {
+        "ServiceToken": {
+          "Fn::Sub": "arn:aws:lambda:us-east-1:${AccountId}:function:String-Utils"
+        },
+        "input": {
+          "Fn::Sub": "${Account}_${Environment}-s3-${Application}-tables"
+        }
+      }
+    },
+    "TablesBucket": {
+      "Type": "AWS::S3::Bucket",
+      "Properties": {
+        "BucketName": {
+          "Fn::GetAtt": [
+            "TablesBucketLCDash",
+            "lcDash"
+          ]
+        },
+        "BucketEncryption": {
+          "ServerSideEncryptionConfiguration": [
+            {
+              "ServerSideEncryptionByDefault": {
+                "SSEAlgorithm": "AES256"
+              }
+            }
+          ]
+        },
+        "LifecycleConfiguration": {
+          "Rules": [
+            {
+              "ExpirationInDays": {
+                "Ref": "TablesBucketExpirationInDays"
+              },
+              "Status": "Enabled"
+            }
+          ]
+        },
+        "LoggingConfiguration": {
+          "DestinationBucketName": "inttra2-logs",
+          "LogFilePrefix": {
+            "Fn::Sub": "s3/${Account}_${Environment}-s3-${Application}-container-tracking-tables/"
+          }
+        }
+      }
+    },
+    "QueryResultsBucketLCDash": {
+      "Type": "Custom::String",
+      "Properties": {
+        "ServiceToken": {
+          "Fn::Sub": "arn:aws:lambda:us-east-1:${AccountId}:function:String-Utils"
+        },
+        "input": {
+          "Fn::Sub": "${Account}_${Environment}-s3-${Application}-query-results"
+        }
+      }
+    },
+    "QueryResultsBucket": {
+      "Type": "AWS::S3::Bucket",
+      "Properties": {
+        "BucketName": {
+          "Fn::GetAtt": [
+            "QueryResultsBucketLCDash",
+            "lcDash"
+          ]
+        },
+        "BucketEncryption": {
+          "ServerSideEncryptionConfiguration": [
+            {
+              "ServerSideEncryptionByDefault": {
+                "SSEAlgorithm": "AES256"
+              }
+            }
+          ]
+        },
+        "LifecycleConfiguration": {
+          "Rules": [
+            {
+              "ExpirationInDays": {
+                "Ref": "QueryResultsBucketExpirationInDays"
+              },
+              "Status": "Enabled"
+            }
+          ]
+        },
+        "LoggingConfiguration": {
+          "DestinationBucketName": "inttra2-logs",
+          "LogFilePrefix": {
+            "Fn::Sub": "s3/${Account}_${Environment}-s3-${Application}-container-tracking-query-results/"
+          }
+        }
+      }
+    },
+    "DynamoDbImportBucketLCDash": {
+      "Type": "Custom::String",
+      "Properties": {
+        "ServiceToken": {
+          "Fn::Sub": "arn:aws:lambda:us-east-1:${AccountId}:function:String-Utils"
+        },
+        "input": {
+          "Fn::Sub": "${Account}_${Environment}-s3-${Application}-dynamodb-import"
+        }
+      }
+    },
+    "DynamoDbImportBucket": {
+      "Type": "AWS::S3::Bucket",
+      "Properties": {
+        "BucketName": {
+          "Fn::GetAtt": [
+            "DynamoDbImportBucketLCDash",
+            "lcDash"
+          ]
+        },
+        "BucketEncryption": {
+          "ServerSideEncryptionConfiguration": [
+            {
+              "ServerSideEncryptionByDefault": {
+                "SSEAlgorithm": "AES256"
+              }
+            }
+          ]
+        },
+        "LifecycleConfiguration": {
+          "Rules": [
+            {
+              "ExpirationInDays": {
+                "Ref": "QueryResultsBucketExpirationInDays"
+              },
+              "Status": "Enabled"
+            }
+          ]
+        },
+        "LoggingConfiguration": {
+          "DestinationBucketName": "inttra2-logs",
+          "LogFilePrefix": {
+            "Fn::Sub": "s3/${Account}_${Environment}-s3-${Application}-container-tracking-dynamodb-import/"
+          }
+        }
+      }
+    },
+    "S3UnzipLambda": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "FunctionName": {
+          "Fn::Sub": "${Account}_${Environment}_lambda_${Application}_S3Unzip"
+        },
+        "Description": "Extract files from ZIP archives in S3",
+        "Runtime": "java8",
+        "Handler": "com.inttra.mercury.containertracking.lambda.S3UnzipHandler::handle",
+        "Role": {
+          "Fn::GetAtt": [
+            "S3UnzipLambdaRole",
+            "Arn"
+          ]
         },
         "Timeout": {
-            "Description": "Timeout for Lambda invocation",
-            "Type": "Number",
-            "Default": 300
+          "Ref": "Timeout"
         },
         "MemorySize": {
-            "Description": "Memory in MB for Lambda code",
-            "Type": "Number",
-            "Default": 512
+          "Ref": "MemorySize"
         },
-	"TablesBucketExpirationInDays": {
-	    "Description": "Days before S3 objects in the TablesBucket are deleted",
-	    "Type":"Number",
-	    "Default" : 30
-	},
-	"QueryResultsBucketExpirationInDays" : {
-	    "Description": "Days before S3 objects in the QueryResultsBucket are deleted",
-	    "Type":"Number",
-	    "Default" : 1
-	},
-	"EventZipBucket" : {
-	    "Description" : "Source bucket for file drops",
-	    "Type" : "String"
-	},
-	"ImportEventsPipelineLogsBucketExpirationInDays" : {
-	    "Description": "Days before S3 objects in the ImportEventsPipelineLogBucket are deleted",
-	    "Type":"Number",
-	    "Default" : 14
-	},
-	"EmrClusterCoreInstanceCount" : {
-	    "Description" : "Number of instances in the EMR cluster that loads DynamoDB",
-	    "Type" : "Number",
-	    "Default" : 1
-	},
-	"EmrClusterCoreInstanceType" : {
-	    "Description" : "Instance type for EMR cluster that loads DynamoDB",
-	    "Type" : "String",
-	    "Default" : "m3.xlarge"
-	},
-	"EmrClusterMasterInstanceType" : {
-	    "Description" : "Instance type for EMR cluster that loads DynamoDB",
-	    "Type" : "String",
-	    "Default" : "m3.xlarge"
-	},
-	"WriteCapacityUnitsForLoad" : {
-	    "Description" : "Write capacity units on table during load process",
-	    "Type" : "Number",
-	    "Default" : "150"
-	},
-	"ReadCapacityUnitsForLoad" : {
-	    "Description" : "Write capacity units on table during load process",
-	    "Type" : "Number",
-	    "Default" : "100"
-	}
+        "Environment": {
+          "Variables": {
+            "environment": {
+              "Fn::Sub": "${Account}_${Environment}_${Application}"
+            },
+            "s3TargetBucket": {
+              "Ref": "TablesBucket"
+            },
+            "s3SourceBucket": {
+              "Ref": "EventZipBucket"
+            }
+          }
+        },
+        "Code": {
+          "S3Bucket": {
+            "Ref": "CodeS3Bucket"
+          },
+          "S3Key": {
+            "Ref": "CodeS3Key"
+          }
+        }
+      }
     },
-    "Resources": {
-	
-        "S3UnzipLambdaLogGroup": {
-            "Type": "AWS::Logs::LogGroup",
-            "Properties": {
-                "LogGroupName": {
-                    "Fn::Sub": "/aws/lambda/${S3UnzipLambda}"
-                },
-                "RetentionInDays": {
-                    "Ref": "LogGroupRetentionInDays"
-                }
-            }
+    "CreateTablesLambda": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "FunctionName": {
+          "Fn::Sub": "${Account}_${Environment}_lambda_${Application}_CreateTables"
         },
-	
-        "CreateTablesLambdaLogGroup": {
-            "Type": "AWS::Logs::LogGroup",
-            "Properties": {
-                "LogGroupName": {
-                    "Fn::Sub": "/aws/lambda/${CreateTablesLambda}"
-                },
-                "RetentionInDays": {
-                    "Ref": "LogGroupRetentionInDays"
-                }
-            }
+        "Description": "Create the Athena tables for processing container tracking events",
+        "Runtime": "java8",
+        "Handler": "com.inttra.mercury.containertracking.lambda.CreateTablesHandler::handle",
+        "Role": {
+          "Fn::GetAtt": [
+            "CreateTablesLambdaRole",
+            "Arn"
+          ]
         },
-	
-        "ExtractEventsLambdaLogGroup": {
-            "Type": "AWS::Logs::LogGroup",
-            "Properties": {
-                "LogGroupName": {
-                    "Fn::Sub": "/aws/lambda/${ExtractEventsLambda}"
-                },
-                "RetentionInDays": {
-                    "Ref": "LogGroupRetentionInDays"
-                }
-            }
+        "Timeout": {
+          "Ref": "Timeout"
         },
-
-        "ImportEventsLambdaLogGroup": {
-            "Type": "AWS::Logs::LogGroup",
-            "Properties": {
-                "LogGroupName": {
-                    "Fn::Sub": "/aws/lambda/${ImportEventsLambda}"
-                },
-                "RetentionInDays": {
-                    "Ref": "LogGroupRetentionInDays"
-                }
-            }
+        "MemorySize": {
+          "Ref": "MemorySize"
         },
-	
-        "S3UnzipLambdaRole": {
-            "Type": "AWS::IAM::Role",
-            "Properties": {
-                "RoleName": {
-                    "Fn::Sub": "${Environment}_${Application}_S3UnzipLambdaRole"
-                },
-                "AssumeRolePolicyDocument": {
-                    "Version": "2012-10-17",
-                    "Statement": [
-                        {
-                            "Effect": "Allow",
-                            "Principal": {
-                                "Service": [
-                                    "lambda.amazonaws.com"
-                                ]
-                            },
-                            "Action": [
-                                "sts:AssumeRole"
-                            ]
-                        }
-                    ]
-                },
-                "Path": "/",
-                "ManagedPolicyArns": [
-                    "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
-                ],
-                "Policies": [
-                    {
-                        "PolicyName": {
-                            "Fn::Sub": "${Environment}_${Application}_S3UnzipLambdaPolicy"
-                        },
-                        "PolicyDocument": {
-                            "Version": "2012-10-17",
-                            "Statement": [
-				{ 
-				    "Effect": "Allow",
-				    "Action": "s3:ListAllMyBuckets",
-				    "Resource": "arn:aws:s3:::*"
-				},
-                                {
-                                    "Effect": "Allow",
-                                    "Action": [
-                                        "s3:Get*",
-					"s3:List*"
-                                    ],
-                                    "Resource": [
-					{ "Fn::Sub": "arn:aws:s3:::${EventZipBucket}/*" },
-					{ "Fn::Sub": "arn:aws:s3:::${EventZipBucket}" }
-                                    ]
-                                },
-				{
-				    "Effect":"Allow",
-				    "Action":[
-					"s3:PutObject"
-				    ],
-				    "Resource": [
-					{ "Fn::Sub": "arn:aws:s3:::${TablesBucket}/*" }
-				    ]
-				}
-                            ]
-                        }
-                    }
-                ]
+        "Environment": {
+          "Variables": {
+            "environment": {
+              "Fn::Sub": "${Account}_${Environment}_${Application}"
+            },
+            "containerTrackingTablesBucket": {
+              "Ref": "TablesBucket"
+            },
+            "containerTrackingQueryResultsBucket": {
+              "Ref": "QueryResultsBucket"
             }
+          }
         },
-	
-        "CreateTablesLambdaRole": {
-            "Type": "AWS::IAM::Role",
-            "Properties": {
-                "RoleName": {
-                    "Fn::Sub": "${Environment}_${Application}_CreateTablesLambdaRole"
-                },
-                "AssumeRolePolicyDocument": {
-                    "Version": "2012-10-17",
-                    "Statement": [
-                        {
-                            "Effect": "Allow",
-                            "Principal": {
-                                "Service": [
-                                    "lambda.amazonaws.com"
-                                ]
-                            },
-                            "Action": [
-                                "sts:AssumeRole"
-                            ]
-                        }
-                    ]
-                },
-                "Path": "/",
-                "ManagedPolicyArns": [
-                    "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
-                ],
-                "Policies": [
-                    {
-                        "PolicyName": {
-                            "Fn::Sub": "${Environment}_${Application}_CreateTablesLambdaPolicy"
-                        },
-                        "PolicyDocument": {
-                            "Version": "2012-10-17",
-                            "Statement": [
-				{ 
-				    "Effect": "Allow",
-				    "Action": "s3:ListAllMyBuckets",
-				    "Resource": "arn:aws:s3:::*"
-				},
-                                {
-                                    "Effect": "Allow",
-                                    "Action": [
-					"s3:GetBucketLocation",
-					"s3:GetObject",
-					"s3:ListBucket",
-					"s3:ListBucketMultipartUploads",
-					"s3:ListMultipartUploadParts",
-					"s3:AbortMultipartUpload",
-					"s3:CreateBucket",
-					"s3:PutObject"
-                                    ],
-				    "Resource": [
-					{ "Fn::Sub": "arn:aws:s3:::${TablesBucket}" },
-					{ "Fn::Sub": "arn:aws:s3:::${TablesBucket}/*" },
-					{ "Fn::Sub": "arn:aws:s3:::${QueryResultsBucket}" },
-					{ "Fn::Sub": "arn:aws:s3:::${QueryResultsBucket}/*" }
-				    ]
-				},
-				{
-				    "Effect": "Allow",
-				    "Action" : [
-					"athena:StartQueryExecution",
-					"athena:GetQueryExecution",
-					"glue:Get*",
-					"glue:Create*",
-					"glue:BatchCreate*"
-				    ],
-				    "Resource": "*"
-				}
-                            ]
-                        }
-                    }
-                ]
-            }
-        },
-
-	"ExtractEventsLambdaRole": {
-            "Type": "AWS::IAM::Role",
-            "Properties": {
-                "RoleName": {
-                    "Fn::Sub": "${Environment}_${Application}_ExtractEventsLambdaRole"
-                },
-                "AssumeRolePolicyDocument": {
-                    "Version": "2012-10-17",
-                    "Statement": [
-                        {
-                            "Effect": "Allow",
-                            "Principal": {
-                                "Service": [
-                                    "lambda.amazonaws.com"
-                                ]
-                            },
-                            "Action": [
-                                "sts:AssumeRole"
-                            ]
-                        }
-                    ]
-                },
-                "Path": "/",
-                "ManagedPolicyArns": [
-                    "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
-                ],
-                "Policies": [
-                    {
-                        "PolicyName": {
-                            "Fn::Sub": "${Environment}_${Application}_ExtractEventsLambdaPolicy"
-                        },
-                        "PolicyDocument": {
-                            "Version": "2012-10-17",
-                            "Statement": [
-				{ 
-				    "Effect": "Allow",
-				    "Action": "s3:ListAllMyBuckets",
-				    "Resource": "arn:aws:s3:::*"
-				},
-                                {
-                                    "Effect": "Allow",
-                                    "Action": [
-                                        "s3:Get*",
-					"s3:List*"
-                                    ],
-                                    "Resource": [
-					{ "Fn::Sub": "arn:aws:s3:::${TablesBucket}/*" },
-					{ "Fn::Sub": "arn:aws:s3:::${TablesBucket}" }
-                                    ]
-                                },
-				{
-				    "Effect":"Allow",
-				    "Action":[
-					"s3:GetBucketLocation",
-					"s3:GetObject",
-					"s3:ListBucket",
-					"s3:ListBucketMultipartUploads",
-					"s3:ListMultipartUploadParts",
-					"s3:AbortMultipartUpload",
-					"s3:CreateBucket",
-					"s3:PutObject"
-				    ],
-				    "Resource": [
-					{ "Fn::Sub": "arn:aws:s3:::${QueryResultsBucket}" },
-					{ "Fn::Sub": "arn:aws:s3:::${QueryResultsBucket}/*" }
-				    ]
-				},
-				{
-				    "Effect": "Allow",
-				    "Action" : [
-					"athena:StartQueryExecution",
-					"athena:GetQueryExecution",
-					"glue:Get*",
-					"glue:Create*",
-					"glue:BatchCreate*"
-				    ],
-				    "Resource" : "*"
-				}
-                            ]
-                        }
-                    }
-                ]
-            }
-        },
-	
-	"ImportEventsLambdaRole": {
-            "Type": "AWS::IAM::Role",
-            "Properties": {
-                "RoleName": {
-                    "Fn::Sub": "${Environment}_${Application}_ImportEventsLambdaRole"
-                },
-                "AssumeRolePolicyDocument": {
-                    "Version": "2012-10-17",
-                    "Statement": [
-                        {
-                            "Effect": "Allow",
-                            "Principal": {
-                                "Service": [
-                                    "lambda.amazonaws.com"
-                                ]
-                            },
-                            "Action": [
-                                "sts:AssumeRole"
-                            ]
-                        }
-                    ]
-                },
-                "Path": "/",
-                "ManagedPolicyArns": [
-                    "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
-                ],
-                "Policies": [
-                    {
-                        "PolicyName": {
-                            "Fn::Sub": "${Environment}_${Application}_ImportEventsLambdaPolicy"
-                        },
-                        "PolicyDocument": {
-                            "Version": "2012-10-17",
-                            "Statement": [
-				{
-				    "Effect":"Allow",
-				    "Action":[
-					"datapipeline:ActivatePipeline"
-				    ],
-				    "Resource": "*"
-				},
-				{
-				    "Effect": "Allow",
-				    "Action" : [
-					"iam:PassRole"
-				    ],
-				    "Resource" : [
-					{ "Fn::GetAtt" : [ "ImportEventsPipelineRole", "Arn" ] },
-					{ "Fn::GetAtt" : [ "ImportEventsPipelineResourceRole", "Arn" ] },
-					{ "Fn::Sub" : "arn:aws:iam::${AWS::AccountId}:role/${Environment}_${Application}_ImportEventsPipelineInstanceProfile" }
-				    ]
-				}
-                            ]
-                        }
-                    }
-                ]
-            }
-        },
-
-	"TablesBucket":{
-            "Type":"AWS::S3::Bucket",
-            "Properties":{
-		"BucketName":{
-		    "Fn::Sub":"${Environment}-s3-${Application}-container-tracking-tables"
-		},
-		"BucketEncryption":{
-		    "ServerSideEncryptionConfiguration":[
-			{
-			    "ServerSideEncryptionByDefault":{
-				"SSEAlgorithm":"AES256"
-			    }
-			}
-		    ]
-		},
-		"LifecycleConfiguration":{
-		    "Rules":[
-			{
-			    "ExpirationInDays":{
-				"Ref":"TablesBucketExpirationInDays"
-			    },
-			    "Status":"Enabled"
-			}
-		    ]
-		}
-            }
-	},
-	
-	"QueryResultsBucket" : {
-            "Type":"AWS::S3::Bucket",
-            "Properties":{
-		"BucketName":{
-		    "Fn::Sub":"${Environment}-s3-${Application}-container-tracking-query-results"
-		},
-		"BucketEncryption":{
-		    "ServerSideEncryptionConfiguration":[
-			{
-			    "ServerSideEncryptionByDefault":{
-				"SSEAlgorithm":"AES256"
-			    }
-			}
-		    ]
-		},
-		"LifecycleConfiguration":{
-		    "Rules":[
-			{
-			    "ExpirationInDays":{
-				"Ref":"QueryResultsBucketExpirationInDays"
-			    },
-			    "Status":"Enabled"
-			}
-		    ]
-		}
-            }
-	},
-	
-	"DynamoDbImportBucket" : {
-            "Type":"AWS::S3::Bucket",
-            "Properties":{
-		"BucketName":{
-		    "Fn::Sub":"${Environment}-s3-${Application}-container-tracking-dynamodb-import"
-		},
-		"BucketEncryption":{
-		    "ServerSideEncryptionConfiguration":[
-			{
-			    "ServerSideEncryptionByDefault":{
-				"SSEAlgorithm":"AES256"
-			    }
-			}
-		    ]
-		},
-		"LifecycleConfiguration":{
-		    "Rules":[
-			{
-			    "ExpirationInDays":{
-				"Ref":"QueryResultsBucketExpirationInDays"
-			    },
-			    "Status":"Enabled"
-			}
-		    ]
-		}
-            }
-	},
-	
-        "S3UnzipLambda": {
-            "Type": "AWS::Lambda::Function",
-            "Properties": {
-                "FunctionName": {
-                    "Fn::Sub": "${Environment}_lambda_${Application}_S3UnzipLambda"
-                },
-		"Description" : "Extract files from ZIP archives in S3",
-                "Runtime": "java8",
-                "Handler": "com.inttra.mercury.containertracking.lambda.S3UnzipHandler::handle",
-                "Role": {
-                    "Fn::GetAtt": [
-                        "S3UnzipLambdaRole",
-                        "Arn"
-                    ]
-                },
-                "Timeout": {
-                    "Ref": "Timeout"
-                },
-                "MemorySize": {
-                    "Ref": "MemorySize"
-                },
-                "Environment": {
-                    "Variables": {
-			"environment" : {
-			    "Fn::Sub" : "${Environment}_${Application}"
-			},
-                        "s3TargetBucket": {
-                            "Ref": "TablesBucket"
-                        },
-			"s3SourceBucket" : {
-			    "Ref" : "EventZipBucket"
-			}
-                    }
-                },
-                "Code": {
-                    "S3Bucket": {
-                        "Ref": "CodeS3Bucket"
-                    },
-                    "S3Key": {
-                        "Ref": "CodeS3Key"
-                    }
-                }
-            }
-        },
-	
-	"CreateTablesLambda" : {
-            "Type": "AWS::Lambda::Function",
-            "Properties": {
-                "FunctionName": {
-                    "Fn::Sub": "${Environment}_lambda_${Application}_CreateTablesLambda"
-                },
-		"Description" : "Create the Athena tables for processing container tracking events",
-                "Runtime": "java8",
-                "Handler": "com.inttra.mercury.containertracking.lambda.CreateTablesHandler::handle",
-                "Role": {
-                    "Fn::GetAtt": [
-                        "CreateTablesLambdaRole",
-                        "Arn"
-                    ]
-                },
-                "Timeout": {
-                    "Ref": "Timeout"
-                },
-                "MemorySize": {
-                    "Ref": "MemorySize"
-                },
-                "Environment": {
-                    "Variables": {
-			"environment" : {
-			    "Fn::Sub" : "${Environment}_${Application}"
-			},
-                        "containerTrackingTablesBucket": {
-                            "Ref": "TablesBucket"
-                        },
-                        "containerTrackingQueryResultsBucket": {
-                            "Ref": "QueryResultsBucket"
-                        }
-                    }
-                },
-                "Code": {
-                    "S3Bucket": {
-                        "Ref": "CodeS3Bucket"
-                    },
-                    "S3Key": {
-                        "Ref": "CodeS3Key"
-                    }
-                }
-            }
-	},
-
-	"ExtractEventsLambda" : {
-            "Type": "AWS::Lambda::Function",
-            "Properties": {
-                "FunctionName": {
-                    "Fn::Sub": "${Environment}_lambda_${Application}_ExtractEventsLambda"
-                },
-		"Description" : "Query Athena tables for container tracking events",
-                "Runtime": "java8",
-                "Handler": "com.inttra.mercury.containertracking.lambda.ExtractEventsHandler::handle",
-                "Role": {
-                    "Fn::GetAtt": [
-                        "ExtractEventsLambdaRole",
-                        "Arn"
-                    ]
-                },
-                "Timeout": {
-                    "Ref": "Timeout"
-                },
-                "MemorySize": {
-                    "Ref": "MemorySize"
-                },
-                "Environment": {
-                    "Variables": {
-			"environment" : {
-			    "Fn::Sub" : "${Environment}_${Application}"
-			},
-                        "containerTrackingQueryResultsBucket": {
-                            "Ref": "QueryResultsBucket"
-                        }
-                    }
-                },
-                "Code": {
-                    "S3Bucket": {
-                        "Ref": "CodeS3Bucket"
-                    },
-                    "S3Key": {
-                        "Ref": "CodeS3Key"
-                    }
-                }
-            }
-	},
-
-	"ImportEventsLambda" : {
-            "Type": "AWS::Lambda::Function",
-            "Properties": {
-                "FunctionName": {
-                    "Fn::Sub": "${Environment}_lambda_${Application}_ImportEventsLambda"
-                },
-		"Description" : "Import container tracking events via Data Pipeline",
-                "Runtime": "java8",
-                "Handler": "com.inttra.mercury.containertracking.lambda.ImportEventsHandler::handle",
-                "Role": {
-                    "Fn::GetAtt": [
-                        "ImportEventsLambdaRole",
-                        "Arn"
-                    ]
-                },
-                "Timeout": {
-                    "Ref": "Timeout"
-                },
-                "MemorySize": {
-                    "Ref": "MemorySize"
-                },
-                "Environment": {
-                    "Variables": {
-			"dataPipelineId" : {
-			    "Ref" : "ImportEventsPipeline"
-			}
-                    }
-                },
-                "Code": {
-                    "S3Bucket": {
-                        "Ref": "CodeS3Bucket"
-                    },
-                    "S3Key": {
-                        "Ref": "CodeS3Key"
-                    }
-                }
-            }
-	},
-
-	"ImportEventsPipelineSuccessTopic": {
-            "Type": "AWS::SNS::Topic",
-            "Properties": {
-                "TopicName": {
-                    "Fn::Sub": "${Environment}_sns_${Application}_ImportEventsPipelineSuccessTopic"
-                }
-            }
-        },
-	
-	"ImportEventsPipelineFailureTopic": {
-            "Type": "AWS::SNS::Topic",
-            "Properties": {
-                "TopicName": {
-                    "Fn::Sub": "${Environment}_sns_${Application}_ImportEventsPipelineFailureTopic"
-                }
-            }
-        },
-
-	"ImportEventsPipelineLogsBucket" : {
-            "Type":"AWS::S3::Bucket",
-            "Properties":{
-		"BucketName":{
-		    "Fn::Sub":"${Environment}-s3-${Application}-container-tracking-datapipeline-logs"
-		},
-		"BucketEncryption":{
-		    "ServerSideEncryptionConfiguration":[
-			{
-			    "ServerSideEncryptionByDefault":{
-				"SSEAlgorithm":"AES256"
-			    }
-			}
-		    ]
-		},
-		"LifecycleConfiguration":{
-		    "Rules":[
-			{
-			    "ExpirationInDays":{
-				"Ref":"ImportEventsPipelineLogsBucketExpirationInDays"
-			    },
-			    "Status":"Enabled"
-			}
-		    ]
-		}
-            }
-	},
-
-	"ImportEventsPipelineRole": {
-            "Type": "AWS::IAM::Role",
-            "Properties": {
-                "RoleName": {
-                    "Fn::Sub": "${Environment}_${Application}_ImportEventsPipelineRole"
-                },
-                "AssumeRolePolicyDocument": {
-                    "Version": "2012-10-17",
-                    "Statement": [
-                        {
-                            "Effect": "Allow",
-                            "Principal": {
-                                "Service": [
-				    "elasticmapreduce.amazonaws.com",
-				    "datapipeline.amazonaws.com"
-                                ]
-                            },
-                            "Action": [
-                                "sts:AssumeRole"
-                            ]
-                        }
-                    ]
-                },
-                "Path": "/",
-                "ManagedPolicyArns": [
-		    "arn:aws:iam::aws:policy/service-role/AWSDataPipelineRole"
-                ],
-		"Policies" : [
-		    {
-			"PolicyName" : {
-			    "Fn::Sub": "${Environment}_${Application}_ImportEventsPipelineRole"
-			},
-			"PolicyDocument" : {
-			    "Version": "2012-10-17",
-			    "Statement": [
-				{
-				    "Effect" : "Allow",
-				    "Action": [ "sns:ListTopics" ],
-				    "Resource": "*"
-				},
-				{
-				    "Effect" : "Allow",
-				    "Action" : "sns:Publish",
-				    "Resource" : [ { "Ref" : "ImportEventsPipelineFailureTopic" },
-						   { "Ref" : "ImportEventsPipelineSuccessTopic" } ]
-				}
-			    ]
-			}
-		    }
-		]
-	    }
-	},
-
-	"ImportEventsPipelineResourceRole": {
-            "Type": "AWS::IAM::Role",
-            "Properties": {
-                "RoleName": {
-                    "Fn::Sub": "${Environment}_${Application}_ImportEventsPipelineResourceRole"
-                },
-                "AssumeRolePolicyDocument": {
-                    "Version": "2012-10-17",
-                    "Statement": [
-                        {
-                            "Effect": "Allow",
-                            "Principal": {
-                                "Service": [
-				    "ec2.amazonaws.com"
-                                ]
-                            },
-                            "Action": [
-                                "sts:AssumeRole"
-                            ]
-                        }
-                    ]
-                },
-                "Path": "/",
-                "ManagedPolicyArns": [
-		    "arn:aws:iam::aws:policy/service-role/AmazonEC2RoleforDataPipelineRole"
-                ],
-                "Policies": [
-                    {
-                        "PolicyName": {
-                            "Fn::Sub": "${Environment}_${Application}_ImportEventsPipelineResourcePolicy"
-                        },
-                        "PolicyDocument": {
-                            "Version": "2012-10-17",
-                            "Statement": [
-				{
-				    "Effect": "Allow",
-				    "Action": [ "lambda:InvokeFunction" ],
-				    "Resource" : [
-					{ "Fn::GetAtt" : [ "S3UnzipLambda", "Arn" ] },
-					{ "Fn::GetAtt" : [ "CreateTablesLambda", "Arn" ] },
-					{ "Fn::GetAtt" : [ "ExtractEventsLambda", "Arn" ] }
-				    ]
-				},
-				{
-				    "Effect": "Allow",
-				    "Action" : [ "dynamodb:UpdateTable" ],
-				    "Resource" : [
-					{ "Fn::Sub" : "arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${Environment}_${Application}_ContainerTrackingEvent" }
-				    ]
-				}
-			    ]
-			}
-		    }
-		]
-	    }
-	},
-
-	"ImportEventsPipelineInstanceProfile" : {
-	    "Type" : "AWS::IAM::InstanceProfile",
-	    "Properties" : {
-		"Roles" : [ { "Ref" : "ImportEventsPipelineResourceRole" } ],
-		"InstanceProfileName" : {
-		    "Fn::Sub" : "${Environment}_${Application}_ImportEventsPipelineInstanceProfile"
-		}
-	    }
-	},
-
-	"ImportEventsPipeline" : {
-	    "Type" : "AWS::DataPipeline::Pipeline",
-	    "Properties" : {
-		"Activate" : false,
-		"Description" : "Pipeline for importing container tracking events into DynamoDB",
-		"Name" : {
-		    "Fn::Sub" : "${Environment}_${Application}_ImportEventsPipeline"
-		},
-		"PipelineObjects" : [
-		    { "Id" : "Default",
-		      "Name" : "Default",
-		      "Fields" : [
-			  { "Key" : "type",
-			    "StringValue" : "Default"
-			  },
-			  { "Key" : "failureAndRerunMode",
-			    "StringValue" : "CASCADE"
-			  },
-			  { "Key" : "pipelineLogUri",
-			    "StringValue" : { "Fn::Sub" : "s3://${ImportEventsPipelineLogsBucket}" }
-			  },
-			  { "Key" : "scheduleType",
-			    "StringValue" : "ONDEMAND"
-			  }
-		      ]
-		    },
-		    { "Id" : "EmrClusterForLoad",
-		      "Name" : "EmrClusterForLoad",
-		      "Fields" : [
-			  { "Key" : "coreInstanceCount",
-			    "StringValue" : { "Ref" : "EmrClusterCoreInstanceCount" }
-			  },
-			  { "Key" : "coreInstanceType",
-			    "StringValue" : { "Ref" : "EmrClusterCoreInstanceType" }
-			  },
-			  { "Key" : "releaseLabel",
-			    "StringValue" : "emr-5.15.0"
-			  },
-			  { "Key" : "masterInstanceType",
-			    "StringValue" : { "Ref" : "EmrClusterMasterInstanceType" }
-			  },
-			  { "Key" : "region",
-			    "StringValue" : { "Ref" : "AWS::Region" }
-			  },
-			  { "Key" : "type",
-			    "StringValue" : "EmrCluster"
-			  },
-			  { "Key" : "terminateAfter",
-			    "StringValue" : "1 Hour"
-			  },
-			  { "Key" : "role",
-			    "StringValue" : { "Ref" : "ImportEventsPipelineRole" }
-			  },
-			  { "Key" : "resourceRole",
-			    "StringValue" : { "Ref" : "ImportEventsPipelineInstanceProfile" }
-			  },
-			  { "Key" : "maximumRetries",
-			    "StringValue" : "0"
-			  }
-		      ]
-		    },
-		    { "Id" : "TableLoadData",
-		      "Name" : "TableLoadData",
-		      "Fields" : [
-			  { "Key" : "type",
-			    "StringValue" : "S3DataNode"
-			  },
-			  { "Key" : "directoryPath",
-			    "StringValue" : { "Fn::Sub" : "s3://${DynamoDbImportBucket}/#{myEventZipKey}" }
-			  }
-		      ]
-		    },
-		    { "Id" : "AthenaQueryResults",
-		      "Name" :"AthenaQueryResults",
-		      "Fields" : [
-			  { "Key" : "type",
-			    "StringValue" : "S3DataNode"
-			  },
-			  { "Key" : "directoryPath",
-			    "StringValue" : { "Fn::Sub" : "s3://${QueryResultsBucket}/" }
-			  }
-		      ]
-		    },
-		    { "Id" : "UnzipEvents",
-		      "Name" : "UnzipEvents",
-		      "Fields" : [
-			  { "Key" : "type",
-			    "StringValue" : "ShellCommandActivity"
-			  },
-			  { "Key" : "runsOn",
-			    "RefValue" : "EmrClusterForLoad"
-			  },
-			  { "Key" : "command",
-			    "StringValue" : { "Fn::Sub" : "aws lambda invoke --cli-read-timeout 300 --function-name ${S3UnzipLambda} --payload '{\"Records\":[{\"eventTime\":\"1970-01-01T00:00:00.000Z\",\"s3\":{\"object\":{\"key\":\"#{myEventZipKey}\"},\"bucket\":{\"arn\":\"arn:aws:s3:::#{myEventZipBucket}\",\"name\":\"#{myEventZipBucket}\"},\"s3SchemaVersion\":\"1.0\"},\"eventName\": \"ObjectCreated:Put\"}]}' out.txt && cat out.txt" }
-			  },
-			  { "Key" : "maximumRetries",
-			    "StringValue" : "0"
-			  }
-		      ]
-		    },
-		    { "Id" : "CreateTables",
-		      "Name" : "CreateTables",
-		      "Fields" : [
-			  { "Key" : "type",
-			    "StringValue" : "ShellCommandActivity"
-			  },
-			  { "Key" : "dependsOn",
-			    "RefValue" : "UnzipEvents"
-			  },
-			  { "Key" : "runsOn",
-			    "RefValue" : "EmrClusterForLoad"
-			  },
-			  { "Key" : "command",
-			    "StringValue" : { "Fn::Sub" : "aws lambda invoke --cli-read-timeout 300 --function-name ${CreateTablesLambda} out.txt && cat out.txt" }
-			  },
-			  { "Key" : "maximumRetries",
-			    "StringValue" : "0"
-			  }
-		      ]
-		    },
-		    { "Id" : "ExtractEvents",
-		      "Name" : "ExtractEvents",
-		      "Fields" : [
-			  { "Key" : "type",
-			    "StringValue" : "ShellCommandActivity"
-			  },
-			  { "Key" : "dependsOn",
-			    "RefValue" : "CreateTables"
-			  },
-			  { "Key" : "runsOn",
-			    "RefValue" : "EmrClusterForLoad"
-			  },
-			  { "Key" : "command",
-			    "StringValue" : { "Fn::Sub" : "aws lambda invoke --cli-read-timeout 300 --function-name ${ExtractEventsLambda} --payload '\"#{myEventZipKey}\"' out.txt && cat out.txt" }
-			  },
-			  { "Key" : "maximumRetries",
-			    "StringValue" : "0"
-			  }
-		      ]
-		    },
-		    { "Id" : "QueryResultsTransformer",
-		      "Name" : "QueryResultsTransformer",
-		      "Fields" : [
-			  { "Key" : "type",
-			    "StringValue" : "ShellCommandActivity"
-			  },
-			  { "Key" : "dependsOn",
-			    "RefValue" : "ExtractEvents"
-			  },
-			  { "Key" : "runsOn",
-			    "RefValue" : "EmrClusterForLoad"
-			  },
-			  { "Key" : "stage",
-			    "StringValue" : "true"
-			  },
-			  { "Key" : "input",
-			    "RefValue" : "AthenaQueryResults"
-			  },
-			  { "Key" : "output",
-			    "RefValue" : "TableLoadData"
-			  },
-			  { "Key" : "command",
-			    "StringValue" : "python -c \"import csv\nimport json\nimport glob\nimport os\nimport sys\nimport time\n\nif __name__ == '__main__':\n    for arg in sys.argv[1:]:\n        with open(arg, 'r') as f:\n            expires_on = int(time.time()) + (60 * 60 * 24 * 400)\n            reader = csv.reader(f)\n            for row in reader:\n                ddb_record = {\n                    'hashKey' : { 's' : row[0] },\n                    'sortKey' : { 's' : row[1] },\n                    'equipmentId' : { 's' : row[2] },\n                    'carrierScac' : { 's' : row[3] },\n                    'carrierReferenceNumber' : { 's' : row[4] },\n                    'expiresOn' : { 'n' : expires_on },\n                    'payload' : { 's' : '^'.join(row) }\n                }\n                print(json.dumps(ddb_record))\n            \n\" ${INPUT1_STAGING_DIR}/#{myEventZipKey}/*.csv > `realpath ${OUTPUT1_STAGING_DIR}/#{myEventZipKey}.txt`"
-			  },
-			  { "Key" : "maximumRetries",
-			    "StringValue" : "0"
-			  }
-		      ]
-		    },
-		    { "Id" : "IncreaseTableCapacityForLoad",
-		      "Name" : "IncreaseTableCapacityForLoad",
-		      "Fields" : [
-			  { "Key" : "type",
-			    "StringValue" : "ShellCommandActivity"
-			  },
-			  { "Key" : "dependsOn",
-			    "RefValue" : "QueryResultsTransformer"
-			  },
-			  { "Key" : "runsOn",
-			    "RefValue" : "EmrClusterForLoad"
-			  },
-			  { "Key" : "command",
-			    "StringValue" : { "Fn::Sub" : "aws dynamodb update-table --table-name ${Environment}_${Application}_ContainerTrackingEvent --provisioned-throughput WriteCapacityUnits=${WriteCapacityUnitsForLoad},ReadCapacityUnits=${ReadCapacityUnitsForLoad}" }
-			  },
-			  { "Key" : "maximumRetries",
-			    "StringValue" : "0"
-			  }
-		      ]
-		    },
-		    { "Id" : "ContainerTrackingEventTable",
-		      "Name" : "ContainerTrackingEventTable",
-		      "Fields" : [
-			  { "Key" : "type",
-			    "StringValue" : "DynamoDBDataNode"
-			  },
-			  { "Key" : "writeThroughputPercent",
-			    "StringValue" : "1.0"
-			  },
-			  { "Key" : "readThroughputPercent",
-			    "StringValue": "0.75"
-			  },
-			  { "Key" : "tableName",
-			    "StringValue" : { "Fn::Sub" : "${Environment}_${Application}_ContainerTrackingEvent" }
-			  }
-		      ]
-		    },
-		    { "Id" : "TableLoadActivity",
-		      "Name" : "TableLoadActivity",
-		      "Fields" : [
-			  { "Key" : "type",
-			    "StringValue" : "EmrActivity"
-			  },
-			  { "Key" : "dependsOn",
-			    "RefValue" : "QueryResultsTransformer"
-			  },
-			  { "Key" : "runsOn",
-			    "RefValue" : "EmrClusterForLoad"
-			  },
-			  { "Key" : "input",
-			    "RefValue" : "TableLoadData"
-			  },
-			  { "Key" : "output",
-			    "RefValue" : "ContainerTrackingEventTable"
-			  },
-			  { "Key" : "resizeClusterBeforeRunning",
-			    "StringValue" : "true"
-			  },
-			  { "Key" : "step",
-			    "StringValue" : { "Fn::Sub" : "s3://dynamodb-emr-${AWS::Region}/emr-ddb-storage-handler/2.1.0/emr-ddb-2.1.0.jar,org.apache.hadoop.dynamodb.tools.DynamoDbImport,#{input.directoryPath},#{output.tableName},#{output.writeThroughputPercent}" }
-			  }
-		      ]
-		    },
-		    { "Id" : "RestoreTableCapacityForLoad",
-		      "Name" : "RestoreTableCapacityForLoad",
-		      "Fields" : [
-			  { "Key" : "type",
-			    "StringValue" : "ShellCommandActivity"
-			  },
-			  { "Key" : "dependsOn",
-			    "RefValue" : "TableLoadActivity"
-			  },
-			  { "Key" : "runsOn",
-			    "RefValue" : "EmrClusterForLoad"
-			  },
-			  { "Key" : "command",
-			    "StringValue" : { "Fn::Sub" : "aws dynamodb update-table --table-name ${Environment}_${Application}_ContainerTrackingEvent --provisioned-throughput WriteCapacityUnits=5,ReadCapacityUnits=15" }
-			  },
-			  { "Key" : "maximumRetries",
-			    "StringValue" : "0"
-			  },
-			  { "Key" : "onFail",
-			    "RefValue" : "FailureNotification"
-			  },
-			  { "Key" : "onSuccess",
-			    "RefValue" : "SuccessNotification"
-			  }
-		      ]
-		    },
-		    { "Id" : "SuccessNotification",
-		      "Name" : "SuccessNotification",
-		      "Fields" : [
-			  { "Key" : "type",
-			    "StringValue" : "SnsAlarm"
-			  },
-			  { "Key" : "topicArn",
-			    "StringValue" : { "Ref" : "ImportEventsPipelineSuccessTopic" }
-			  },
-			  { "Key" : "subject",
-			    "StringValue" : { "Fn::Sub" : "SUCCESS: ${Environment}_${Application}_ImportEventsPipeline" }
-			  },
-			  { "Key" : "message",
-			    "StringValue" :  { "Fn::Sub" : "Container tracking events were imported successfully into ${Environment}_${Application}_ContainerTrackingEvent" }
-			  },
-			  { "Key" : "role",
-			    "StringValue" : { "Ref" : "ImportEventsPipelineRole" }
-			  }
-		      ]
-		    },
-		    { "Id" : "FailureNotification",
-		      "Name" : "FailureNotification",
-		      "Fields" : [
-			  { "Key" : "type",
-			    "StringValue" : "SnsAlarm"
-			  },
-			  { "Key" : "topicArn",
-			    "StringValue" : { "Ref" : "ImportEventsPipelineFailureTopic" }
-			  },
-			  { "Key" : "subject",
-			    "StringValue" : { "Fn::Sub" : "FAILURE: ${Environment}_${Application}_ImportEventsPipeline" }
-			  },
-			  { "Key" : "message",
-			    "StringValue" : "Container tracking events were not imported successfully: #{node.errorMessage}\n\n#{node.errorStackTrace}\n\nPlease consult the logs at #{node.hadoopJobLog} for further information."
-			  },
-			  { "Key" : "role",
-			    "StringValue" : { "Ref" : "ImportEventsPipelineRole"}
-			  }
-		      ]
-		    }
-		],
-		"ParameterObjects" : [
-		    { "Id" : "myEventZipBucket",
-		      "Attributes" : [
-			  { "Key" : "type",
-			    "StringValue" : "String"
-			  }
-		      ]
-		    },
-		    { "Id" : "myEventZipKey",
-		      "Attributes" : [
-			  { "Key" : "type",
-			    "StringValue" : "String"
-			  }
-		      ]
-		    }
-		],
-		"ParameterValues" : [
-		    { "Id" : "myEventZipBucket",
-		      "StringValue" : { "Ref" : "EventZipBucket" }
-		    },
-		    { "Id" : "myEventZipKey",
-		      "StringValue" : "Ignore"
-		    }
-		]
-	    }
-	}
-
+        "Code": {
+          "S3Bucket": {
+            "Ref": "CodeS3Bucket"
+          },
+          "S3Key": {
+            "Ref": "CodeS3Key"
+          }
+        }
+      }
     },
-
-    "Outputs" : {
-
-	"ImportEventsPipelineSuccessTopicArn" : {
-	    "Description" : "SNS topic for notification of data pipeline executions",
-	    "Value" : { "Ref" : "ImportEventsPipelineSuccessTopic" }
-	},
-	
-	"ImportEventsPipelineFailureTopicArn" : {
-	    "Description" : "SNS Topic for notifications of data pipeline execution failures",
-	    "Value" : { "Ref" : "ImportEventsPipelineFailureTopic" }
-	}
-	
+    "ExtractEventsLambda": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "FunctionName": {
+          "Fn::Sub": "${Account}_${Environment}_lambda_${Application}_ExtractEvents"
+        },
+        "Description": "Query Athena tables for container tracking events",
+        "Runtime": "java8",
+        "Handler": "com.inttra.mercury.containertracking.lambda.ExtractEventsHandler::handle",
+        "Role": {
+          "Fn::GetAtt": [
+            "ExtractEventsLambdaRole",
+            "Arn"
+          ]
+        },
+        "Timeout": {
+          "Ref": "Timeout"
+        },
+        "MemorySize": {
+          "Ref": "MemorySize"
+        },
+        "Environment": {
+          "Variables": {
+            "environment": {
+              "Fn::Sub": "${Account}_${Environment}_${Application}"
+            },
+            "containerTrackingQueryResultsBucket": {
+              "Ref": "QueryResultsBucket"
+            }
+          }
+        },
+        "Code": {
+          "S3Bucket": {
+            "Ref": "CodeS3Bucket"
+          },
+          "S3Key": {
+            "Ref": "CodeS3Key"
+          }
+        }
+      }
+    },
+    "ImportEventsLambda": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "FunctionName": {
+          "Fn::Sub": "${Account}_${Environment}_lambda_${Application}_ImportEvents"
+        },
+        "Description": "Import container tracking events via Data Pipeline",
+        "Runtime": "java8",
+        "Handler": "com.inttra.mercury.containertracking.lambda.ImportEventsHandler::handle",
+        "Role": {
+          "Fn::GetAtt": [
+            "ImportEventsLambdaRole",
+            "Arn"
+          ]
+        },
+        "Timeout": {
+          "Ref": "Timeout"
+        },
+        "MemorySize": {
+          "Ref": "MemorySize"
+        },
+        "Environment": {
+          "Variables": {
+            "dataPipelineId": {
+              "Ref": "ImportEventsPipeline"
+            },
+	    "s3SourceObjectKeyPattern" : {
+              "Ref" : "S3SourceObjectKeyPattern"
+            }
+          }
+        },
+        "Code": {
+          "S3Bucket": {
+            "Ref": "CodeS3Bucket"
+          },
+          "S3Key": {
+            "Ref": "CodeS3Key"
+          }
+        }
+      }
+    },
+    "ImportEventsPipelineSuccessTopic": {
+      "Type": "AWS::SNS::Topic",
+      "Properties": {
+        "TopicName": {
+          "Fn::Sub": "${Account}_${Environment}_sns_${Application}_ImportEventsPipelineSuccessTopic"
+        }
+      }
+    },
+    "ImportEventsPipelineFailureTopic": {
+      "Type": "AWS::SNS::Topic",
+      "Properties": {
+        "TopicName": {
+          "Fn::Sub": "${Account}_${Environment}_sns_${Application}_ImportEventsPipelineFailureTopic"
+        }
+      }
+    },
+    "ImportEventsPipelineLogsBucketLCDash": {
+      "Type": "Custom::String",
+      "Properties": {
+        "ServiceToken": {
+          "Fn::Sub": "arn:aws:lambda:us-east-1:${AccountId}:function:String-Utils"
+        },
+        "input": {
+          "Fn::Sub": "${Account}_${Environment}-s3-${Application}-dpipeline-logs"
+        }
+      }
+    },
+    "ImportEventsPipelineLogsBucket": {
+      "Type": "AWS::S3::Bucket",
+      "Properties": {
+        "BucketName": {
+          "Fn::GetAtt": [
+            "ImportEventsPipelineLogsBucketLCDash",
+            "lcDash"
+          ]
+        },
+        "BucketEncryption": {
+          "ServerSideEncryptionConfiguration": [
+            {
+              "ServerSideEncryptionByDefault": {
+                "SSEAlgorithm": "AES256"
+              }
+            }
+          ]
+        },
+        "LifecycleConfiguration": {
+          "Rules": [
+            {
+              "ExpirationInDays": {
+                "Ref": "ImportEventsPipelineLogsBucketExpirationInDays"
+              },
+              "Status": "Enabled"
+            }
+          ]
+        },
+        "LoggingConfiguration": {
+          "DestinationBucketName": "inttra2-logs",
+          "LogFilePrefix": {
+            "Fn::Sub": "s3/${Account}_${Environment}-s3-${Application}-container-tracking-datapipeline-logs/"
+          }
+        }
+      }
+    },
+    "ImportEventsPipelineRoleUCDash": {
+      "Type": "Custom::String",
+      "Properties": {
+        "ServiceToken": {
+          "Fn::Sub": "arn:aws:lambda:us-east-1:${AccountId}:function:String-Utils"
+        },
+        "input": {
+          "Fn::Sub": "${Account}_${Environment}_${Application}_ImportEventsPL"
+        }
+      }
+    },
+    "ImportEventsPipelinePolicyUCDash": {
+      "Type": "Custom::String",
+      "Properties": {
+        "ServiceToken": {
+          "Fn::Sub": "arn:aws:lambda:us-east-1:${AccountId}:function:String-Utils"
+        },
+        "input": {
+          "Fn::Sub": "${Account}_${Environment}_${Application}_ImportEventsPL"
+        }
+      }
+    },
+    "ImportEventsPipelineRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "RoleName": {
+          "Fn::GetAtt": [
+            "ImportEventsPipelineRoleUCDash",
+            "ucDash"
+          ]
+        },
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": [
+                  "elasticmapreduce.amazonaws.com",
+                  "datapipeline.amazonaws.com"
+                ]
+              },
+              "Action": [
+                "sts:AssumeRole"
+              ]
+            }
+          ]
+        },
+        "Path": "/",
+        "ManagedPolicyArns": [
+          "arn:aws:iam::aws:policy/service-role/AWSDataPipelineRole"
+        ],
+        "Policies": [
+          {
+            "PolicyName": {
+              "Fn::GetAtt": [
+                "ImportEventsPipelinePolicyUCDash",
+                "ucDash"
+              ]
+            },
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "sns:ListTopics"
+                  ],
+                  "Resource": "*"
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": "sns:Publish",
+                  "Resource": [
+                    {
+                      "Ref": "ImportEventsPipelineFailureTopic"
+                    },
+                    {
+                      "Ref": "ImportEventsPipelineSuccessTopic"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "ImportEventsPipelineResourceRoleUCDash": {
+      "Type": "Custom::String",
+      "Properties": {
+        "ServiceToken": {
+          "Fn::Sub": "arn:aws:lambda:us-east-1:${AccountId}:function:String-Utils"
+        },
+        "input": {
+          "Fn::Sub": "${Account}_${Environment}_${Application}_ImportEventsPLResrc"
+        }
+      }
+    },
+    "ImportEventsPipelineResourcePolicyUCDash": {
+      "Type": "Custom::String",
+      "Properties": {
+        "ServiceToken": {
+          "Fn::Sub": "arn:aws:lambda:us-east-1:${AccountId}:function:String-Utils"
+        },
+        "input": {
+          "Fn::Sub": "${Account}_${Environment}_${Application}_ImportEventsPLResrc"
+        }
+      }
+    },
+    "ImportEventsPipelineResourceRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "RoleName": {
+          "Fn::GetAtt": [
+            "ImportEventsPipelineResourceRoleUCDash",
+            "ucDash"
+          ]
+        },
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": [
+                  "ec2.amazonaws.com"
+                ]
+              },
+              "Action": [
+                "sts:AssumeRole"
+              ]
+            }
+          ]
+        },
+        "Path": "/",
+        "ManagedPolicyArns": [
+          "arn:aws:iam::aws:policy/service-role/AmazonEC2RoleforDataPipelineRole"
+        ],
+        "Policies": [
+          {
+            "PolicyName": {
+              "Fn::GetAtt": [
+                "ImportEventsPipelineResourcePolicyUCDash",
+                "ucDash"
+              ]
+            },
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "lambda:InvokeFunction"
+                  ],
+                  "Resource": [
+                    {
+                      "Fn::GetAtt": [
+                        "S3UnzipLambda",
+                        "Arn"
+                      ]
+                    },
+                    {
+                      "Fn::GetAtt": [
+                        "CreateTablesLambda",
+                        "Arn"
+                      ]
+                    },
+                    {
+                      "Fn::GetAtt": [
+                        "ExtractEventsLambda",
+                        "Arn"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "dynamodb:UpdateTable"
+                  ],
+                  "Resource": [
+                    {
+                      "Fn::Sub": "arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${DynamoDbEnvironment}_ContainerTrackingEvent"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "ImportEventsPipelineInstanceProfileUCDash": {
+      "Type": "Custom::String",
+      "Properties": {
+        "ServiceToken": {
+          "Fn::Sub": "arn:aws:lambda:us-east-1:${AccountId}:function:String-Utils"
+        },
+        "input": {
+          "Fn::Sub": "${Account}_${Environment}_${Application}_ImportEventsPipelineInstanceProfile"
+        }
+      }
+    },
+    "ImportEventsPipelineInstanceProfile": {
+      "Type": "AWS::IAM::InstanceProfile",
+      "Properties": {
+        "Roles": [
+          {
+            "Ref": "ImportEventsPipelineResourceRole"
+          }
+        ],
+        "InstanceProfileName": {
+          "Fn::GetAtt": [
+            "ImportEventsPipelineInstanceProfileUCDash",
+            "ucDash"
+          ]
+        }
+      }
+    },
+    "ImportEventsPipeline": {
+      "Type": "AWS::DataPipeline::Pipeline",
+      "Properties": {
+        "Activate": false,
+        "Description": "Pipeline for importing container tracking events into DynamoDB",
+        "Name": {
+          "Fn::Sub": "${Account}_${Environment}_${Application}_ImportEventsPipeline"
+        },
+	  "PipelineTags" : [
+	      { "Key": "Name",
+		"Value" : {
+		    "Fn::Sub":"${Account}_${Environment}_${Application}_ImportEventsPipeline"
+		}
+	      },
+	      { "Key" : "application",
+		"Value" : "Booking"
+	      },
+	      { "Key" : "environment",
+		"Value": "Production"
+	      },
+	      { "Key" : "Monitoring",
+		"Value" : "Datadog"
+	      }
+	  ],
+        "PipelineObjects": [
+          {
+            "Id": "Default",
+            "Name": "Default",
+            "Fields": [
+              {
+                "Key": "type",
+                "StringValue": "Default"
+              },
+              {
+                "Key": "failureAndRerunMode",
+                "StringValue": "CASCADE"
+              },
+              {
+                "Key": "pipelineLogUri",
+                "StringValue": {
+                  "Fn::Sub": "s3://${ImportEventsPipelineLogsBucket}"
+                }
+              },
+              {
+                "Key": "scheduleType",
+                "StringValue": "ONDEMAND"
+              },
+		{ "Key" : "maxActiveInstances",
+		  "StringValue" : { "Ref" : "MaxActiveInstances" }
+		}
+            ]
+          },
+          {
+            "Id": "EmrClusterForLoad",
+            "Name": "EmrClusterForLoad",
+            "Fields": [
+              {
+                "Key": "coreInstanceCount",
+                "StringValue": {
+                  "Ref": "EmrClusterCoreInstanceCount"
+                }
+              },
+              {
+                "Key": "coreInstanceType",
+                "StringValue": {
+                  "Ref": "EmrClusterCoreInstanceType"
+                }
+              },
+              {
+                "Key": "releaseLabel",
+                "StringValue": "emr-5.15.0"
+              },
+              {
+                "Key": "masterInstanceType",
+                "StringValue": {
+                  "Ref": "EmrClusterMasterInstanceType"
+                }
+              },
+              {
+                "Key": "region",
+                "StringValue": {
+                  "Ref": "AWS::Region"
+                }
+              },
+              {
+                "Key": "type",
+                "StringValue": "EmrCluster"
+              },
+              {
+                "Key": "terminateAfter",
+                "StringValue": { "Ref" : "TerminateAfter" }
+              },
+              {
+                "Key": "role",
+                "StringValue": {
+                  "Ref": "ImportEventsPipelineRole"
+                }
+              },
+              {
+                "Key": "resourceRole",
+                "StringValue": {
+                  "Ref": "ImportEventsPipelineInstanceProfile"
+                }
+              },
+              {
+                "Key": "maximumRetries",
+                "StringValue": "0"
+              },
+		{
+		    "Key": "subnetId",
+		    "StringValue": { "Ref" : "EmrClusterSubnetId" }
+		}
+            ]
+          },
+          {
+            "Id": "TableLoadData",
+            "Name": "TableLoadData",
+            "Fields": [
+              {
+                "Key": "type",
+                "StringValue": "S3DataNode"
+              },
+              {
+                "Key": "directoryPath",
+                "StringValue": {
+                  "Fn::Sub": "s3://${DynamoDbImportBucket}/#{myEventZipKey}"
+                }
+              }
+            ]
+          },
+          {
+            "Id": "AthenaQueryResults",
+            "Name": "AthenaQueryResults",
+            "Fields": [
+              {
+                "Key": "type",
+                "StringValue": "S3DataNode"
+              },
+              {
+                "Key": "directoryPath",
+                "StringValue": {
+                  "Fn::Sub": "s3://${QueryResultsBucket}/"
+                }
+              }
+            ]
+          },
+          {
+            "Id": "UnzipEvents",
+            "Name": "UnzipEvents",
+            "Fields": [
+              {
+                "Key": "type",
+                "StringValue": "ShellCommandActivity"
+              },
+              {
+                "Key": "runsOn",
+                "RefValue": "EmrClusterForLoad"
+              },
+              {
+                "Key": "command",
+                "StringValue": {
+                  "Fn::Sub": "aws lambda invoke --cli-read-timeout ${Timeout} --function-name ${S3UnzipLambda} --payload '{\"Records\":[{\"eventTime\":\"1970-01-01T00:00:00.000Z\",\"s3\":{\"object\":{\"key\":\"#{myEventZipKey}\"},\"bucket\":{\"arn\":\"arn:aws:s3:::#{myEventZipBucket}\",\"name\":\"#{myEventZipBucket}\"},\"s3SchemaVersion\":\"1.0\"},\"eventName\": \"ObjectCreated:Put\"}]}' out.txt && cat out.txt"
+                }
+              },
+              {
+                "Key": "maximumRetries",
+                "StringValue": "0"
+              }
+            ]
+          },
+          {
+            "Id": "CreateTables",
+            "Name": "CreateTables",
+            "Fields": [
+              {
+                "Key": "type",
+                "StringValue": "ShellCommandActivity"
+              },
+              {
+                "Key": "dependsOn",
+                "RefValue": "UnzipEvents"
+              },
+              {
+                "Key": "runsOn",
+                "RefValue": "EmrClusterForLoad"
+              },
+              {
+                "Key": "command",
+                "StringValue": {
+                  "Fn::Sub": "aws lambda invoke --cli-read-timeout ${Timeout} --function-name ${CreateTablesLambda} out.txt && cat out.txt"
+                }
+              },
+              {
+                "Key": "maximumRetries",
+                "StringValue": "0"
+              }
+            ]
+          },
+          {
+            "Id": "ExtractEvents",
+            "Name": "ExtractEvents",
+            "Fields": [
+              {
+                "Key": "type",
+                "StringValue": "ShellCommandActivity"
+              },
+              {
+                "Key": "dependsOn",
+                "RefValue": "CreateTables"
+              },
+              {
+                "Key": "runsOn",
+                "RefValue": "EmrClusterForLoad"
+              },
+              {
+                "Key": "command",
+                "StringValue": {
+                  "Fn::Sub": "aws s3 rm --recursive s3://${QueryResultsBucket}/#{myEventZipKey} && aws lambda invoke --cli-read-timeout ${Timeout} --function-name ${ExtractEventsLambda} --payload '\"#{myEventZipKey}\"' out.txt && cat out.txt"
+                }
+              },
+              {
+                "Key": "maximumRetries",
+                "StringValue": "0"
+              }
+            ]
+          },
+          {
+            "Id": "QueryResultsTransformer",
+            "Name": "QueryResultsTransformer",
+            "Fields": [
+              {
+                "Key": "type",
+                "StringValue": "ShellCommandActivity"
+              },
+              {
+                "Key": "dependsOn",
+                "RefValue": "ExtractEvents"
+              },
+              {
+                "Key": "runsOn",
+                "RefValue": "EmrClusterForLoad"
+              },
+              {
+                "Key": "stage",
+                "StringValue": "true"
+              },
+              {
+                "Key": "input",
+                "RefValue": "AthenaQueryResults"
+              },
+              {
+                "Key": "output",
+                "RefValue": "TableLoadData"
+              },
+              {
+                "Key": "command",
+		"StringValue": "python -c \"import csv\nimport json\nimport glob\nimport os\nimport sys\nimport time\n\nif __name__ == '__main__':\n    for arg in sys.argv[1:]:\n        with open(arg, 'r') as f:\n            expires_on = int(time.time()) + (60 * 60 * 24 * 400)\n            reader = csv.reader(f)\n            for row in reader:\n                ddb_record = {\n                    'hashKey' : { 's' : row[0] },\n                    'sortKey' : { 's' : row[1] },\n                    'equipmentId' : { 's' : row[2] },\n                    'carrierScac' : { 's' : row[3] },\n                    'carrierReferenceNumber' : { 's' : row[4] },\n                    'expiresOn' : { 'n' : expires_on },\n                    'payload' : { 's' : '^'.join(row) }\n                }\n                print(json.dumps(ddb_record))\n            \n\" ${INPUT1_STAGING_DIR}/#{myEventZipKey}/*.csv > ${OUTPUT1_STAGING_DIR}/`basename #{myEventZipKey}`.txt"
+              },
+              {
+                "Key": "maximumRetries",
+                "StringValue": "0"
+              }
+            ]
+          },
+          {
+            "Id": "IncreaseTableCapacityForLoad",
+            "Name": "IncreaseTableCapacityForLoad",
+            "Fields": [
+              {
+                "Key": "type",
+                "StringValue": "ShellCommandActivity"
+              },
+              {
+                "Key": "dependsOn",
+                "RefValue": "QueryResultsTransformer"
+              },
+              {
+                "Key": "runsOn",
+                "RefValue": "EmrClusterForLoad"
+              },
+              {
+                "Key": "command",
+                "StringValue": {
+                  "Fn::Sub": "aws dynamodb update-table --table-name ${DynamoDbEnvironment}_ContainerTrackingEvent --provisioned-throughput WriteCapacityUnits=${WriteCapacityUnitsForLoad},ReadCapacityUnits=${ReadCapacityUnitsForLoad}"
+                }
+              },
+              {
+                "Key": "maximumRetries",
+                "StringValue": "0"
+              }
+            ]
+          },
+          {
+            "Id": "ContainerTrackingEventTable",
+            "Name": "ContainerTrackingEventTable",
+            "Fields": [
+              {
+                "Key": "type",
+                "StringValue": "DynamoDBDataNode"
+              },
+              {
+                "Key": "writeThroughputPercent",
+                "StringValue": "1.0"
+              },
+              {
+                "Key": "readThroughputPercent",
+                "StringValue": "0.75"
+              },
+              {
+                "Key": "tableName",
+                "StringValue": {
+                  "Fn::Sub": "${DynamoDbEnvironment}_ContainerTrackingEvent"
+                }
+              }
+            ]
+          },
+          {
+            "Id": "TableLoadActivity",
+            "Name": "TableLoadActivity",
+            "Fields": [
+              {
+                "Key": "type",
+                "StringValue": "EmrActivity"
+              },
+              {
+                "Key": "dependsOn",
+                "RefValue": "QueryResultsTransformer"
+              },
+              {
+                "Key": "runsOn",
+                "RefValue": "EmrClusterForLoad"
+              },
+              {
+                "Key": "input",
+                "RefValue": "TableLoadData"
+              },
+              {
+                "Key": "output",
+                "RefValue": "ContainerTrackingEventTable"
+              },
+              {
+                "Key": "resizeClusterBeforeRunning",
+                "StringValue": "true"
+              },
+              {
+                "Key": "step",
+                "StringValue": {
+                  "Fn::Sub": "s3://dynamodb-emr-${AWS::Region}/emr-ddb-storage-handler/2.1.0/emr-ddb-2.1.0.jar,org.apache.hadoop.dynamodb.tools.DynamoDbImport,#{input.directoryPath},#{output.tableName},#{output.writeThroughputPercent}"
+                }
+              }
+            ]
+          },
+          {
+            "Id": "RestoreTableCapacityForLoad",
+            "Name": "RestoreTableCapacityForLoad",
+            "Fields": [
+              {
+                "Key": "type",
+                "StringValue": "ShellCommandActivity"
+              },
+              {
+                "Key": "dependsOn",
+                "RefValue": "TableLoadActivity"
+              },
+              {
+                "Key": "runsOn",
+                "RefValue": "EmrClusterForLoad"
+              },
+              {
+                "Key": "command",
+                "StringValue": {
+                  "Fn::Sub": "aws dynamodb update-table --table-name ${DynamoDbEnvironment}_ContainerTrackingEvent --provisioned-throughput WriteCapacityUnits=5,ReadCapacityUnits=15"
+                }
+              },
+              {
+                "Key": "maximumRetries",
+                "StringValue": "0"
+              },
+              {
+                "Key": "onFail",
+                "RefValue": "FailureNotification"
+              },
+              {
+                "Key": "onSuccess",
+                "RefValue": "SuccessNotification"
+              }
+            ]
+          },
+          {
+            "Id": "SuccessNotification",
+            "Name": "SuccessNotification",
+            "Fields": [
+              {
+                "Key": "type",
+                "StringValue": "SnsAlarm"
+              },
+              {
+                "Key": "topicArn",
+                "StringValue": {
+                  "Ref": "ImportEventsPipelineSuccessTopic"
+                }
+              },
+              {
+                "Key": "subject",
+                "StringValue": {
+                  "Fn::Sub": "SUCCESS: ${Account}_${Environment}_${Application}_ImportEventsPipeline"
+                }
+              },
+              {
+                "Key": "message",
+                "StringValue": {
+                  "Fn::Sub": "Container tracking events were imported successfully into ${DynamoDbEnvironment}_ContainerTrackingEvent"
+                }
+              },
+              {
+                "Key": "role",
+                "StringValue": {
+                  "Ref": "ImportEventsPipelineRole"
+                }
+              }
+            ]
+          },
+          {
+            "Id": "FailureNotification",
+            "Name": "FailureNotification",
+            "Fields": [
+              {
+                "Key": "type",
+                "StringValue": "SnsAlarm"
+              },
+              {
+                "Key": "topicArn",
+                "StringValue": {
+                  "Ref": "ImportEventsPipelineFailureTopic"
+                }
+              },
+              {
+                "Key": "subject",
+                "StringValue": {
+                  "Fn::Sub": "FAILURE: ${Account}_${Environment}_${Application}_ImportEventsPipeline"
+                }
+              },
+              {
+                "Key": "message",
+                "StringValue": "Container tracking events were not imported successfully: #{node.errorMessage}\n\n#{node.errorStackTrace}\n\nPlease consult the logs at #{node.hadoopJobLog} for further information."
+              },
+              {
+                "Key": "role",
+                "StringValue": {
+                  "Ref": "ImportEventsPipelineRole"
+                }
+              }
+            ]
+          }
+        ],
+        "ParameterObjects": [
+          {
+            "Id": "myEventZipBucket",
+            "Attributes": [
+              {
+                "Key": "type",
+                "StringValue": "String"
+              }
+            ]
+          },
+          {
+            "Id": "myEventZipKey",
+            "Attributes": [
+              {
+                "Key": "type",
+                "StringValue": "String"
+              }
+            ]
+          }
+        ],
+        "ParameterValues": [
+          {
+            "Id": "myEventZipBucket",
+            "StringValue": {
+              "Ref": "EventZipBucket"
+            }
+          },
+          {
+            "Id": "myEventZipKey",
+            "StringValue": "Ignore"
+          }
+        ]
+      }
     }
+  },
+  "Outputs": {
+    "ImportEventsPipelineSuccessTopicArn": {
+      "Description": "SNS topic for notification of data pipeline executions",
+      "Value": {
+        "Ref": "ImportEventsPipelineSuccessTopic"
+      }
+    },
+    "ImportEventsPipelineFailureTopicArn": {
+      "Description": "SNS Topic for notifications of data pipeline execution failures",
+      "Value": {
+        "Ref": "ImportEventsPipelineFailureTopic"
+      }
+    }
+  }
 }
