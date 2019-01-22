@@ -1,18 +1,16 @@
-package com.inttra.mercury.booking.networkservices.subscription.model;
+package com.inttra.mercury.subscription.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
-import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
-
-import static com.inttra.mercury.booking.networkservices.subscription.BookingSubscriptionPreferences.CONVERTCONTAINERCODES;
+import static com.inttra.mercury.subscription.SubscriptionPreferences.CONVERTCONTAINERCODES;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 @Data

@@ -1,7 +1,7 @@
 package com.inttra.mercury.booking.networkservices.subscription;
 
 import com.inttra.mercury.booking.AbstractIntegrationTest;
-import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
+import com.inttra.mercury.subscription.model.Subscription;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 

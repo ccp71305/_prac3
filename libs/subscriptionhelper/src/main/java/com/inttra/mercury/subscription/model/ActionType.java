@@ -1,4 +1,4 @@
-package com.inttra.mercury.booking.networkservices.subscription.model;
+package com.inttra.mercury.subscription.model;
 
 public enum ActionType {
     EMAIL,

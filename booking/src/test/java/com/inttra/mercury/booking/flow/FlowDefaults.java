@@ -7,7 +7,7 @@ import com.inttra.mercury.booking.networkservices.alias.model.Alias;
 import com.inttra.mercury.booking.networkservices.format.model.Format;
 import com.inttra.mercury.booking.networkservices.integrationprofile.IntegrationProfile;
 import com.inttra.mercury.booking.networkservices.integrationprofileformat.IntegrationProfileFormat;
-import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
+import com.inttra.mercury.subscription.model.Subscription;
 
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
