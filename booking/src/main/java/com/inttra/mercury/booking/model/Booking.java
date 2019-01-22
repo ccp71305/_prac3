@@ -271,16 +271,25 @@ public class Booking {
 	}
 
 	public List<String> calcReferenceValues(Predicate<TransactionReference> filter) {
+		return calcReferenceValues(filter, x -> true);
+	}
+
+	public List<String> calcReferenceValues(Predicate<TransactionReference> referenceFilter, Predicate<Contract> contractFilter) {
 		return details.stream()
 				.map(BookingDetail::getPayload)
+				.filter(contractFilter)
 				.flatMap(x -> Optional.ofNullable(x.calcTransactionReferences()).orElse(Collections.emptyList()).stream())
-				.filter(filter)
+				.filter(referenceFilter)
 				.map(x -> x.getReferenceValue())
 				.collect(Collectors.toList());
 	}
 
-	public String calcLastReferenceValue(Predicate<TransactionReference> filter) {
-		List<String> referenceValues = calcReferenceValues(filter);
+	public String calcLastReferenceValue(Predicate<TransactionReference> referenceFilter) {
+		return calcLastReferenceValue(referenceFilter, x -> true);
+	}
+
+	public String calcLastReferenceValue(Predicate<TransactionReference> referenceFilter, Predicate<Contract> contractFilter) {
+		List<String> referenceValues = calcReferenceValues(referenceFilter, contractFilter);
 		if (referenceValues.isEmpty()) {
 			return null;
 		}
@@ -816,7 +825,9 @@ public class Booking {
 	}
 	
 	public String calcLatestShipperReferenceNumber() {
-		return calcLastReferenceValue(x -> String.valueOf(BRReferenceType.ShipperReferenceNumber).equals(x.calcReferenceType()));
+		return calcLastReferenceValue(
+				x -> String.valueOf(BRReferenceType.ShipperReferenceNumber).equals(x.calcReferenceType()),
+				y -> !y.getBookingStateValue().isCarrierStatus());
 	}
 
 }
