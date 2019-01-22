@@ -110,6 +110,7 @@ public class RateToCanonicalMapper implements Function<Rate, CanonicalRate> {
             Customer customer = Customer.builder()
                     .name(rate.getNACCustomer().getName())
                     .inttraCompanyId(rate.getNACCustomer().getInttraCompanyId())
+                    .alias(rate.getNACCustomer().getAlias())
                     .build();
             canonicalRate.setNacCustomer(customer);
         }

@@ -96,6 +96,7 @@ class JsonRatesApiBBTest {
             "commodityCategory": "FAK",
             "nacCustomer": {
               "name": "string",
+              "alias":"string",
               "inttraCompanyId": 0
             },
             "includedCommodities": [

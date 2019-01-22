@@ -28,7 +28,8 @@ public class CommodityCategoryValidator implements Validator<CanonicalRate, Void
         }
 
         if (rate.getCommodityCategory().equalsIgnoreCase(CommodityCategory.NAC.name())) {
-            if (rate.getNacCustomer() != null && !StringUtils.isEmpty(rate.getNacCustomer().getName())) {
+            if (rate.getNacCustomer() != null
+                    && (!StringUtils.isEmpty(rate.getNacCustomer().getName()) || !StringUtils.isEmpty(rate.getNacCustomer().getAlias()))) {
                 return Result.success();
             } else {
                 return Result.failure("NAC customer is missing");
