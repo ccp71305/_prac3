@@ -131,10 +131,8 @@ public class ExportService implements Serializable {
         String inttraCompanyId = scheduleExportSummary.getLogContext().getInttraCompanyId();
         informationLogger.addInfoLog(String.format("%s - Start Company Export", inttraCompanyId));
         List<Predicate<DeltaPortPairSchedule>> preferenceValidator = new ExportPreferenceValidatorBuilder(scheduleExportSummary).buildPreferenceValidator();
-        String aliasOrScac = resolveAlias(scheduleExportSummary);
-        if (aliasOrScac == null) {
-            aliasOrScac = scheduleExportSummary.getLogContext().getScac();
-        }
+        String aliasOrScac = resolveAliasOrDefaultToScac(scheduleExportSummary);
+        scheduleExportSummary.getLogContext().setAliasOrScac(aliasOrScac);
         Broadcast<String> aliasOrScacBroadcast = jsc.broadcast(aliasOrScac);
         Broadcast<List<Predicate<DeltaPortPairSchedule>>> predicateBroadcast = jsc.broadcast(preferenceValidator);
         Function createSparkPortPairSchedule = (Function<Row, DeltaPortPairSchedule> & Serializable) row -> {
@@ -168,6 +166,7 @@ public class ExportService implements Serializable {
         if (sparkPortPairScheduleJavaRDD.count() != 0) {
             ExportAdapter exportAdapter = exportAdapterFactory.getAdapter(scheduleExportSummary.getScheduleExportRequest().getCustomAdapter());
             exportAdapter.saveToS3(sparkPortPairScheduleJavaRDD, scheduleExportSummary, outboundProcessingDate);
+            informationLogger.addInfoLog(String.format("%s - Completed", inttraCompanyId));
         } else {
             informationLogger.addWarnLog(String.format("%s - No filtered port pairs to write", inttraCompanyId));
         }
@@ -248,11 +247,12 @@ public class ExportService implements Serializable {
         return outboundPortPairs.javaRDD();
     }
 
-    private String resolveAlias(ScheduleExportSummary scheduleExportSummary) {
+    private String resolveAliasOrDefaultToScac(ScheduleExportSummary scheduleExportSummary) {
         Boolean acceptAlias = scheduleExportSummary.getScheduleExportRequest().getAcceptAlias();
+        String scac = scheduleExportSummary.getLogContext().getScac();
         if (acceptAlias != null && acceptAlias) {
             String inttraCompanyId = scheduleExportSummary.getLogContext().getInttraCompanyId();
-            Integer participantId = extractParticipantId(scheduleExportSummary.getLogContext().getScac(), inttraCompanyId);
+            Integer participantId = extractParticipantId(scac, inttraCompanyId);
             Integer ownerId = extractOwnerId(scheduleExportSummary.getLogContext().getInttraCompanyId());
             if (participantId != null && ownerId != null) {
                 Optional<Alias> aliasOptional = aliasServiceImpl.findAlias(participantId, ownerId);
@@ -264,7 +264,7 @@ public class ExportService implements Serializable {
             }
             informationLogger.addErrorLog(String.format("%s - Alias requested but cannot be resolved", inttraCompanyId));
         }
-        return null;
+        return scac;
     }
 
     private Integer extractParticipantId(String scac, String inttraCompanyId) {

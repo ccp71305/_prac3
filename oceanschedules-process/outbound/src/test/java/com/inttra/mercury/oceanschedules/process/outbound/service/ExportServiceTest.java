@@ -253,7 +253,7 @@ public class ExportServiceTest {
         LogContext logContext = new LogContext();
         logContext.setInttraCompanyId(String.valueOf(inttraCompanyId));
         logContext.setScac(scac);
-        logContext.setWorkflowId(UUID.randomUUID().toString());
+        logContext.setRootWorkflowId(UUID.randomUUID().toString());
         scheduleExportSummary.setLogContext(logContext);
 
         scheduleExportSummary.setIntegrationProfileFormatId(String.valueOf(integrationProfileFormatId));

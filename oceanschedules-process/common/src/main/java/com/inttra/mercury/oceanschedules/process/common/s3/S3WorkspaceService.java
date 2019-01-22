@@ -2,6 +2,7 @@ package com.inttra.mercury.oceanschedules.process.common.s3;
 
 import com.amazonaws.SdkClientException;
 import com.amazonaws.services.s3.AmazonS3;
+import com.amazonaws.services.s3.model.CopyObjectRequest;
 import com.amazonaws.services.s3.model.DeleteObjectRequest;
 import com.amazonaws.services.s3.model.GetObjectRequest;
 import com.amazonaws.services.s3.model.ListObjectsRequest;
@@ -129,6 +130,18 @@ public class S3WorkspaceService implements WorkspaceService {
         } catch (SdkClientException | InterruptedException e) {
             throw new RecoverableException(String.format("Unable to put object: bucket '%s' filename '%s'", bucket, fileName), e);
         }
+    }
+
+    public void multiPartUpload(String bucket, String fileName, File file, ObjectMetadata metadata ) {
+        multiPartUpload(bucket, fileName, file);
+        try {
+            CopyObjectRequest copyRequest = new CopyObjectRequest(bucket, fileName, bucket, fileName)
+                    .withNewObjectMetadata(metadata);
+            s3Client.copyObject(copyRequest);
+        } catch (SdkClientException e) {
+            throw new RecoverableException(String.format("Unable to copy object with metadata object: bucket '%s' filename '%s' metadata '%s'", bucket, fileName, metadata), e);
+        }
+
     }
 
     /**
