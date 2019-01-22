@@ -349,44 +349,50 @@ public class OptionalValidations {
 	}
 	
 	@ValidationRuleInfo(ruleName = "basicFreightOriginAndDestinationChargesRequired")
-	public List<ValidationError<BookingRequestContract>> basicFreightOriginAndDestinationChargesRequired(BookingRequestContract request, ValidationContext context) {
+	public List<ValidationError<BookingRequestContract>> basicFreightOriginAndDestinationChargesRequired(Contract contract, ValidationContext context) {
 		List<ValidationError<BookingRequestContract>> errors = new ArrayList<ValidationError<BookingRequestContract>>();
-		String countryName = Optional.ofNullable(context.getTransactionLocationAddInfoList())
-				.orElse(Collections.emptySet())
-				.stream()
-				.filter(x -> x.getLocationType() == LocationType.PlaceOfReceipt)
-				.findFirst()
-				.flatMap(y -> Optional.ofNullable(y.getCountry()))
-				.map(z -> z.getStandardName())
-				.orElse(null);
-		Set<ChargeType> charges = Optional.ofNullable(request.getAllCharges())
-				.orElse(Collections.emptyList())
-				.stream()
-				.map(x -> x.getChargeType())
-				.collect(Collectors.toSet());
-		if (!(charges.contains(ChargeType.OceanFreight) &&
-				charges.contains(ChargeType.OriginTerminalHandling) &&
-				charges.contains(ChargeType.DestinationTerminalHandling))) {
-			errors.add(ValidationError.builder(messages, ERROR_233176).placeOfReceiptCountryName(countryName).build());
+		if (contract instanceof BookingRequestContract) {
+			BookingRequestContract request = (BookingRequestContract)contract;
+			String countryName = Optional.ofNullable(context.getTransactionLocationAddInfoList())
+					.orElse(Collections.emptySet())
+					.stream()
+					.filter(x -> x.getLocationType() == LocationType.PlaceOfReceipt)
+					.findFirst()
+					.flatMap(y -> Optional.ofNullable(y.getCountry()))
+					.map(z -> z.getStandardName())
+					.orElse(null);
+			Set<ChargeType> charges = Optional.ofNullable(request.getAllCharges())
+					.orElse(Collections.emptyList())
+					.stream()
+					.map(x -> x.getChargeType())
+					.collect(Collectors.toSet());
+			if (!(charges.contains(ChargeType.OceanFreight) &&
+					charges.contains(ChargeType.OriginTerminalHandling) &&
+					charges.contains(ChargeType.DestinationTerminalHandling))) {
+				errors.add(ValidationError.builder(messages, ERROR_233176).placeOfReceiptCountryName(countryName).build());
+			}
 		}
 		return errors;
 	}
 	
 	@ValidationRuleInfo(ruleName = "departureDatesMustBeInTheFuture")
-	public List<ValidationError<BookingRequestContract>> departureDatesMustBeInTheFuture(BookingRequestContract request, ValidationContext context) {
-		OffsetDateTime now = OffsetDateTime.ofInstant(clock.instant(), ZoneOffset.UTC.normalized());
+	public List<ValidationError<BookingRequestContract>> departureDatesMustBeInTheFuture(Contract contract, ValidationContext context) {
 		List<ValidationError<BookingRequestContract>> errors = new ArrayList<ValidationError<BookingRequestContract>>();
-		List<Leg> legs = request.getTransportLegs();
-		if (legs != null) {
-			for (Leg leg : legs) {
-				Location location = leg.getStartLocation();
-				if (location != null && location.getLocationDates() != null) {
-					for (LocationDate locationDate : location.getLocationDates()) {
-						LocationDateType locationDateType = locationDate.getType();
-						if (locationDate.getLocalDateTime().atOffset(ZoneOffset.UTC).isBefore(now) &&
-								(locationDateType == LocationDateType.EarliestDepartureDate || locationDateType == LocationDateType.EstimatedDepartureDate)) {
-							String invalidFieldName = locationDateType == LocationDateType.EstimatedDepartureDate ? "ETD" : "Earliest Departure Date";
-							errors.add(ValidationError.builder(messages, ERROR_233177).invalidFieldName(invalidFieldName).build());
+		OffsetDateTime now = OffsetDateTime.ofInstant(clock.instant(), ZoneOffset.UTC.normalized());
+		if (contract instanceof BookingRequestContract) {
+			BookingRequestContract request = (BookingRequestContract)contract;
+			List<Leg> legs = request.getTransportLegs();
+			if (legs != null) {
+				for (Leg leg : legs) {
+					Location location = leg.getStartLocation();
+					if (location != null && location.getLocationDates() != null) {
+						for (LocationDate locationDate : location.getLocationDates()) {
+							LocationDateType locationDateType = locationDate.getType();
+							if (locationDate.getLocalDateTime().atOffset(ZoneOffset.UTC).isBefore(now) &&
+									(locationDateType == LocationDateType.EarliestDepartureDate || locationDateType == LocationDateType.EstimatedDepartureDate)) {
+								String invalidFieldName = locationDateType == LocationDateType.EstimatedDepartureDate ? "ETD" : "Earliest Departure Date";
+								errors.add(ValidationError.builder(messages, ERROR_233177).invalidFieldName(invalidFieldName).build());
+							}
 						}
 					}
 				}
