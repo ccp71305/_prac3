@@ -3,6 +3,7 @@ package com.inttra.mercury.oceanschedules.service;
 import com.inttra.mercury.exception.MercuryUuidException;
 import com.inttra.mercury.oceanschedules.client.GeographyClient;
 import com.inttra.mercury.oceanschedules.client.NetworkParticipantClient;
+import com.inttra.mercury.oceanschedules.client.inttraNetworkServices.NetworkParticipantServiceImpl;
 import com.inttra.mercury.oceanschedules.config.ApiAggregationStrategy;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.restclient.AuthorizationService;
@@ -83,6 +84,9 @@ public class ScheduleServiceTest {
     @Mocked
     private JestClient jestClient;
 
+    @Mocked
+    private NetworkParticipantServiceImpl networkParticipantServiceImpl;
+
     public ScheduleServiceTest() throws IOException {
         scheduleServiceMockUp = new ScheduleServiceMockUp();
         serviceLocator = new ServiceLocator(scheduleServiceMockUp.getConfig());
@@ -90,7 +94,7 @@ public class ScheduleServiceTest {
         client = ClientBuilder.newClient();
         restExchangeService = new OceanSchedulesRestExchangeService(client, authorizationService,
                 scheduleServiceMockUp.getConfig());
-        networkParticipantClient = new NetworkParticipantClient(restExchangeService, serviceLocator);
+        networkParticipantClient = new NetworkParticipantClient(networkParticipantServiceImpl);
         carrierService = new CarrierService(serviceLocator, networkParticipantClient, restExchangeService, s3Service, scheduleServiceMockUp.getConfig(), jestClient);
         geoLocationService = new GeographyClient(restExchangeService, serviceLocator);
         apiAggregationStrategy = new ApiAggregationStrategy(geoLocationService, cutoffOffsetService);
