@@ -27,7 +27,7 @@ class ForecastImportZeroBBTest {
     private val fileNameBase64 = String(Base64.getEncoder().encode(fileName.toByteArray()))
 
     @Test
-    fun `should remove existing forecast by  zero qty`() {
+    fun `should remove existing forecast by zero qty`() {
         setUpRefData()
         try {
             rule.embeddedS3Rule.s3Client.putObject("workspace-bucket", initialFile,
