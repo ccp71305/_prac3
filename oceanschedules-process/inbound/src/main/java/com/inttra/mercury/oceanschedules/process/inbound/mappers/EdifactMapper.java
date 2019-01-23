@@ -161,7 +161,7 @@ public class EdifactMapper extends InboundToCanonicalMapper {
             if (edifactPort == null) {
                 canonicalSchedule.addError(PORT_MISSING);
                 continue;
-            } else if (edifactPort.getLocResponsibleAgencyCode() != null &&
+            } else if (edifactPort.getLocResponsibleAgencyCode() == null ||
                     !EdifactQualifier.LOC_RESPONSIBLE_AGENCY_CODE.getAttribute().equalsIgnoreCase(edifactPort.getLocResponsibleAgencyCode())) {
                 canonicalSchedule.addError(INVALID_LOC_RESPONSIBLE_AGENCY_CODE);
                 continue;
