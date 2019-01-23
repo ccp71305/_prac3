@@ -141,6 +141,7 @@ public class PortPairGeneratorTest {
                 "\"ports\": [{\n" +
                 "\"portType\": \"9\",\n" +
                 "\"unLocCode\": \"CNNGB\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -150,6 +151,7 @@ public class PortPairGeneratorTest {
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
                 "\"unLocCode\": \"AULST\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -189,6 +191,7 @@ public class PortPairGeneratorTest {
                 "\"ports\": [{\n" +
                 "\"portType\": \"9\",\n" +
                 "\"unLocCode\": \"CNNGB\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -198,6 +201,7 @@ public class PortPairGeneratorTest {
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
                 "\"unLocCode\": \"AULST\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -207,6 +211,7 @@ public class PortPairGeneratorTest {
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
                 "\"unLocCode\": \"AULSTA\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -258,6 +263,7 @@ public class PortPairGeneratorTest {
                 "\"ports\": [{\n" +
                 "\"portType\": \"9\",\n" +
                 "\"unLocCode\": \"CNNGB\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -267,6 +273,7 @@ public class PortPairGeneratorTest {
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
                 "\"unLocCode\": \"AULST\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -276,6 +283,7 @@ public class PortPairGeneratorTest {
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
                 "\"unLocCode\": \"AULSTA\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -309,6 +317,7 @@ public class PortPairGeneratorTest {
                 "\"ports\": [{\n" +
                 "\"portType\": \"9\",\n" +
                 "\"unLocCode\": \"CNNGB\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -318,6 +327,7 @@ public class PortPairGeneratorTest {
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
                 "\"unLocCode\": \"AULST\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -327,6 +337,7 @@ public class PortPairGeneratorTest {
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
                 "\"unLocCode\": \"AULSTB\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -379,6 +390,7 @@ public class PortPairGeneratorTest {
                 "\"ports\": [{\n" +
                 "\"portType\": \"9\",\n" +
                 "\"unLocCode\": \"CNNGB\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -388,6 +400,7 @@ public class PortPairGeneratorTest {
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
                 "\"unLocCode\": \"AULST\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -397,6 +410,7 @@ public class PortPairGeneratorTest {
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
                 "\"unLocCode\": \"AULSTA\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -474,7 +488,8 @@ public class PortPairGeneratorTest {
                 "\"serviceName\": [\"A3CANL\"],\n" +
                 "\"ports\": [{\n" +
                 "\"portType\": \"9\",\n" +
-                "\"unLocCode\": \"CNNGB\",\n" +
+                "\"unLocCode\": \"CNNGB\",\n"+
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -484,6 +499,7 @@ public class PortPairGeneratorTest {
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
                 "\"unLocCode\": \"AULST\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -493,6 +509,7 @@ public class PortPairGeneratorTest {
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
                 "\"unLocCode\": \"AULSTA\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -526,6 +543,7 @@ public class PortPairGeneratorTest {
                 "\"ports\": [{\n" +
                 "\"portType\": \"9\",\n" +
                 "\"unLocCode\": \"CNNGB\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -535,6 +553,7 @@ public class PortPairGeneratorTest {
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
                 "\"unLocCode\": \"AULST\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -543,7 +562,8 @@ public class PortPairGeneratorTest {
                 "}]\n" +
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
-                "\"unLocCode\": \"AULSTB\",\n" +
+                "\"unLocCode\": \"AULSTB\",\n"+
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -606,6 +626,7 @@ public class PortPairGeneratorTest {
                 "\"ports\": [{\n" +
                 "\"portType\": \"9\",\n" +
                 "\"unLocCode\": \"CNNGB\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -615,6 +636,7 @@ public class PortPairGeneratorTest {
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
                 "\"unLocCode\": \"AULST\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -624,6 +646,7 @@ public class PortPairGeneratorTest {
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
                 "\"unLocCode\": \"AULSTA\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -657,6 +680,7 @@ public class PortPairGeneratorTest {
                 "\"ports\": [{\n" +
                 "\"portType\": \"9\",\n" +
                 "\"unLocCode\": \"CNNGB\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -666,6 +690,7 @@ public class PortPairGeneratorTest {
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
                 "\"unLocCode\": \"AULST\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -675,6 +700,7 @@ public class PortPairGeneratorTest {
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
                 "\"unLocCode\": \"AULSTB\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
