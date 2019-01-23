@@ -226,7 +226,7 @@ public abstract class FlowStep<E extends Contract> {
 		metaData.setTimestamp(OffsetDateTime.now(injector.getInstance(Clock.class)).toLocalDateTime());
 		try {
 			if (!loadMessageResult.getStructuralErrors().isEmpty()) {
-				throw new StructuralValidationException("loadMessage", null, message);
+				throw new StructuralValidationException("loadMessage", null, null, message);
 			}
 			if (!loadMessageResult.getParseErrors().isEmpty()) {
 				throw new BookingValidationException("loadMessage", loadMessageResult.getParseErrors(), message, null);
