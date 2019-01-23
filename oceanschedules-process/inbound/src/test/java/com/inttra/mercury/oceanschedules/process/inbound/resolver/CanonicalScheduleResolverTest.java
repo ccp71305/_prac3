@@ -45,6 +45,7 @@ public class CanonicalScheduleResolverTest {
             "\"ports\": [{\n" +
             "\"portType\": \"9\",\n" +
             "\"unLocCode\": \"CNNGB\",\n" +
+            "\"locResponsibleAgencyCode\": \"6\",\n" +
             "\"name\": \"LAUNCESTON\",\n" +
             "\"dates\": [{\n" +
             "\"dateFormatId\": \"102\",\n" +
@@ -54,6 +55,7 @@ public class CanonicalScheduleResolverTest {
             "},\n" +
             "{\"portType\": \"11\",\n" +
             "\"unLocCode\": \"AULST\",\n" +
+            "\"locResponsibleAgencyCode\": \"6\",\n" +
             "\"name\": \"LAUNCESTON\",\n" +
             "\"dates\": [{\n" +
             "\"dateFormatId\": \"203\",\n" +
