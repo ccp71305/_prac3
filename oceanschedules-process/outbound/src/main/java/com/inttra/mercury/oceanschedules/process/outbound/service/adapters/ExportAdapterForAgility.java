@@ -46,6 +46,8 @@ public class ExportAdapterForAgility extends ExportAdapter implements Serializab
     private final static List<String> FILE_PATH_PATTERNS = Arrays.asList(
             "[mftId]", "[YYYYMMDD]"
     );
+    private final static int ZIP_BUFFER = 4096;
+
     @Inject
     public ExportAdapterForAgility(IntegrationProfileServiceImpl integrationProfileServiceImpl,
                                    IntegrationProfileFormatServiceImpl integrationProfileFormatServiceImpl,
@@ -80,19 +82,20 @@ public class ExportAdapterForAgility extends ExportAdapter implements Serializab
             String tempFilename = "/tmp/" + createFileName(inttraCompanyId, aliasOrScac, ipf);
             informationLogger.addInfoLog(String.format("%s - Writing to temp file: %s", inttraCompanyId, tempFilename));
             String interchangeControlRefNum = edifactControlNumGenerator.getUniqueId();
-            BufferedWriter bw = createFile(tempFilename, inttraCompanyId, ipf, now, interchangeControlRefNum);
-            startUNH(bw, now, ++unhCount, segmentCount);
-            while (iterator.hasNext()) {
-                addTDT(bw, iterator.next(), segmentCount);
-                if ( ++tdtCount == SPARK_PORT_PAIR_GROUP) {
-                    closeUNH(bw, aliasOrScac, unhCount, segmentCount, messageCount);
-                    tdtCount = 0;
-                    segmentCount.set(0);
-                    startUNH(bw, now, ++unhCount, segmentCount);
+            try (BufferedWriter bw = createFile(tempFilename, inttraCompanyId, ipf, now, interchangeControlRefNum)) {
+                startMessage(bw, now, ++unhCount, segmentCount);
+                while (iterator.hasNext()) {
+                    addTDT(bw, iterator.next(), segmentCount);
+                    if (++tdtCount == SPARK_PORT_PAIR_GROUP) {
+                        endMessage(bw, aliasOrScac, unhCount, segmentCount, messageCount);
+                        tdtCount = 0;
+                        segmentCount.set(0);
+                        startMessage(bw, now, ++unhCount, segmentCount);
+                    }
                 }
+                endMessage(bw, aliasOrScac, unhCount, segmentCount, messageCount);
+                endInterchange(bw, interchangeControlRefNum, messageCount);
             }
-            closeUNH(bw, aliasOrScac, unhCount, segmentCount, messageCount);
-            closeFile(bw, interchangeControlRefNum, messageCount);
             File tempFile = new File(tempFilename);
             writeToS3(tempFile, inttraCompanyId, ip, ipf, scheduleExportSummary);
             if (tempFile.exists()) {
@@ -131,7 +134,7 @@ public class ExportAdapterForAgility extends ExportAdapter implements Serializab
                 .replaceAll(":", "\\?:");
     }
 
-    private void startUNH(BufferedWriter bw, String now, int unhCount, AtomicInteger segmentCount) throws IOException {
+    private void startMessage(BufferedWriter bw, String now, int unhCount, AtomicInteger segmentCount) throws IOException {
         bw.write(String.format("UNH+%s+IFTSAI:D:99B:UN:2.0'", unhCount));
         bw.write("BGM+TS2++18'");
         bw.write(String.format("DTM+137:%s:203'", now));
@@ -174,16 +177,14 @@ public class ExportAdapterForAgility extends ExportAdapter implements Serializab
         bw.write(String.format("DTM+%s:%s:203'", dateQualifier, date));
     }
 
-    private void closeUNH(BufferedWriter bw, String scac, Integer unhCount, AtomicInteger segmentCount, AtomicInteger messageCount) throws IOException {
+    private void endMessage(BufferedWriter bw, String scac, Integer unhCount, AtomicInteger segmentCount, AtomicInteger messageCount) throws IOException {
         bw.write(String.format("NAD+CA+%s:160:86'",scac));
         bw.write(String.format("UNT+%s+%s'",segmentCount.addAndGet(2), unhCount));
         messageCount.incrementAndGet();
     }
 
-    private void closeFile(BufferedWriter bw, String interchangeControlRefNum, AtomicInteger messageCount) throws IOException {
+    private void endInterchange(BufferedWriter bw, String interchangeControlRefNum, AtomicInteger messageCount) throws IOException {
         bw.write(String.format("UNZ+%s+%s'",interchangeControlRefNum, messageCount.get()));
-        bw.flush();
-        bw.close();
     }
 
     private void writeToS3(File tempFile,
@@ -230,7 +231,7 @@ public class ExportAdapterForAgility extends ExportAdapter implements Serializab
             return null;
         }
 
-        byte[] buffer = new byte[4096];
+        byte[] buffer = new byte[ZIP_BUFFER];
         String zipFileName =  FilenameUtils.removeExtension(inputFilename) + ".zip";
         informationLogger.addInfoLog(String.format("%s - Creating zip file %s", inttraCompanyId, zipFileName));
         try (FileOutputStream outputStream = new FileOutputStream(zipFileName);

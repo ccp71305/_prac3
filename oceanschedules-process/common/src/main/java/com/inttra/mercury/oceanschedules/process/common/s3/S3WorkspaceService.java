@@ -132,14 +132,22 @@ public class S3WorkspaceService implements WorkspaceService {
         }
     }
 
-    public void multiPartUpload(String bucket, String fileName, File file, ObjectMetadata metadata ) {
-        multiPartUpload(bucket, fileName, file);
+    /**
+     * Perform a multi-part upload to S3.
+     * Then assign metadata to S3 object (by copying the object to itself)
+     * @param bucket - S3 bucket
+     * @param keyName - S3 Object key name
+     * @param file - File to be uploaded to S3
+     * @param metadata - Metadata Object (contains information typically used by Appian Way)
+     */
+    public void multiPartUpload(String bucket, String keyName, File file, ObjectMetadata metadata ) {
+        multiPartUpload(bucket, keyName, file);
         try {
-            CopyObjectRequest copyRequest = new CopyObjectRequest(bucket, fileName, bucket, fileName)
+            CopyObjectRequest copyRequest = new CopyObjectRequest(bucket, keyName, bucket, keyName)
                     .withNewObjectMetadata(metadata);
             s3Client.copyObject(copyRequest);
         } catch (SdkClientException e) {
-            throw new RecoverableException(String.format("Unable to copy object with metadata object: bucket '%s' filename '%s' metadata '%s'", bucket, fileName, metadata), e);
+            throw new RecoverableException(String.format("Unable to copy object with metadata object: bucket '%s' filename '%s' metadata '%s'", bucket, keyName, metadata), e);
         }
 
     }
