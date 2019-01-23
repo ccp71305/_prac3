@@ -98,7 +98,7 @@ public class PreferenceResolver implements Serializable {
         LogContext logContext = new LogContext();
         logContext.setInttraCompanyId(subscription.getInttraCompanyId().toString());
         logContext.setScac(scac);
-        logContext.setWorkflowId(rootWorkflowId);
+        logContext.setRootWorkflowId(rootWorkflowId);
         return logContext;
     }
 

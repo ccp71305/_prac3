@@ -163,7 +163,7 @@ public class DefaultExportAdapter extends  ExportAdapter implements Serializable
         projections.put(CONTEXT_CODE, PUBLISH_SCHEDULE);
         projections.put(TARGET_TYPE, INTEGRATION_PROFILE_FORMAT);
         projections.put(SCAC, scheduleExportSummary.getLogContext().getScac());
-        String rootWorkflowId = scheduleExportSummary.getLogContext().getWorkflowId();
+        String rootWorkflowId = scheduleExportSummary.getLogContext().getRootWorkflowId();
         return new MetaData(
                 UUID.randomUUID().toString(),
                 UUID.randomUUID().toString(),
