@@ -1467,7 +1467,7 @@
               {
                 "Key": "command",
                 "StringValue": {
-                  "Fn::Sub": "aws dynamodb update-table --table-name ${DynamoDbEnvironment}_ContainerTrackingEvent --provisioned-throughput WriteCapacityUnits=${WriteCapacityUnitsForLoad},ReadCapacityUnits=${ReadCapacityUnitsForLoad}"
+                  "Fn::Sub": "echo 'aws dynamodb update-table --table-name ${DynamoDbEnvironment}_ContainerTrackingEvent --provisioned-throughput WriteCapacityUnits=${WriteCapacityUnitsForLoad},ReadCapacityUnits=${ReadCapacityUnitsForLoad}'"
                 }
               },
               {
@@ -1555,7 +1555,7 @@
               {
                 "Key": "command",
                 "StringValue": {
-                  "Fn::Sub": "aws dynamodb update-table --table-name ${DynamoDbEnvironment}_ContainerTrackingEvent --provisioned-throughput WriteCapacityUnits=5,ReadCapacityUnits=15"
+                  "Fn::Sub": "echo 'aws dynamodb update-table --table-name ${DynamoDbEnvironment}_ContainerTrackingEvent --provisioned-throughput WriteCapacityUnits=5,ReadCapacityUnits=15'"
                 }
               },
               {
