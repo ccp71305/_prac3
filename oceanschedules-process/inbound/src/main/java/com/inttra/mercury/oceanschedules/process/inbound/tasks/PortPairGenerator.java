@@ -126,6 +126,7 @@ public class PortPairGenerator {
         portPairSchedule.setCarrierId(canonicalSchedule.getCarrierId());
         portPairSchedule.setCompanyName(canonicalSchedule.getCompanyName());
         portPairSchedule.setConveyanceReferenceNumber(canonicalSchedule.getConveyanceReferenceNumber());
+        portPairSchedule.setActionType(canonicalSchedule.getActionType());
         return portPairSchedule;
     }
 
