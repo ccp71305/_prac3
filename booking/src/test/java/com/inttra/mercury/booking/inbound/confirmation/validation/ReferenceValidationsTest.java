@@ -13,7 +13,6 @@ import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.util.CollectionSupport;
 
-import java.util.Collections;
 import java.util.List;
 
 import org.junit.Assert;
@@ -34,58 +33,6 @@ public class ReferenceValidationsTest {
         referenceValidations = new ReferenceValidations();
     }
 
-    @Test
-    public void testCheckReferencesTypeLimit_Success() throws Exception {
-
-        // Clear all the reference at the start
-        confirmPendingMessage.getReferences().clear();
-
-        // Reference for error 224165
-        setReferenceType(BCReferenceType.LocalBookingNumber, 10);
-        setReferenceType(BCReferenceType.BillOfLadingNumber, 10);
-        setReferenceType(BCReferenceType.ContainerReleaseNumber, 10);
-
-        // Reference for error 215351
-        setReferenceType(BCReferenceType.ContractPartyReferenceNumber, 10);
-        setReferenceType(BCReferenceType.VehicleIdentificationNumber, 10);
-        setReferenceType(BCReferenceType.ConsigneeReferenceNumber, 10);
-        setReferenceType(BCReferenceType.FreightForwarderRefNumber, 10);
-        setReferenceType(BCReferenceType.PurchaseOrderNumber, 10);
-        setReferenceType(BCReferenceType.ShipperReferenceNumber, 10);
-
-        List<ValidationError> errorList = referenceValidations.checkReferencesTypeLimit(confirmPendingMessage, validationContext);
-
-        Assert.assertNotNull(errorList);
-        Assert.assertEquals(0, errorList.size());
-    }
-
-    @Test
-    public void testCheckReferencesTypeLimit_Failure() throws Exception {
-
-        // Clear all the reference at the start
-        confirmPendingMessage.getReferences().clear();
-
-        // Reference for error 224165
-        setReferenceType(BCReferenceType.LocalBookingNumber, 15);
-        setReferenceType(BCReferenceType.BillOfLadingNumber, 15);
-        setReferenceType(BCReferenceType.ContainerReleaseNumber, 15);
-
-        // Reference for error 215351
-        setReferenceType(BCReferenceType.ContractPartyReferenceNumber, 10);
-        setReferenceType(BCReferenceType.VehicleIdentificationNumber, 10);
-        setReferenceType(BCReferenceType.ConsigneeReferenceNumber, 20);
-        setReferenceType(BCReferenceType.FreightForwarderRefNumber, 15);
-        setReferenceType(BCReferenceType.PurchaseOrderNumber, 10);
-        setReferenceType(BCReferenceType.ShipperReferenceNumber, 10);
-
-        List<ValidationError> errorList = referenceValidations.checkReferencesTypeLimit(confirmPendingMessage, validationContext);
-
-        Assert.assertNotNull(errorList);
-        Assert.assertEquals(2, errorList.size());
-        Assert.assertEquals(ReferenceValidations.getERROR_224165(), errorList.get(0).getCode());
-        Assert.assertEquals(ReferenceValidations.getERROR_215351(), errorList.get(1).getCode());
-    }
-
     private void setReferenceType(BCReferenceType referenceType, int count) {
         for (int index = 0; index < count; index++) {
             confirmPendingMessage.getReferences().add(BCReference.builder()
@@ -95,18 +42,18 @@ public class ReferenceValidationsTest {
         }
     }
 
-  @Test
-  public void testCarrierBookingNumberMustExist_Success() throws Exception {
-      // Clear all the reference at the start
-      confirmPendingMessage.getReferences().clear();
+    @Test
+    public void testCarrierBookingNumberMustExist_Success() throws Exception {
+        // Clear all the reference at the start
+        confirmPendingMessage.getReferences().clear();
 
-      // Reference for error 224160
-      setReferenceType(BCReferenceType.BookingNumber, 1);
-      List<ValidationError> errorList = referenceValidations.carrierBookingNumberMustExist(confirmPendingMessage,validationContext);
+        // Reference for error 224160
+        setReferenceType(BCReferenceType.BookingNumber, 1);
+        List<ValidationError> errorList = referenceValidations.carrierBookingNumberMustExist(confirmPendingMessage,validationContext);
 
-      Assert.assertNotNull(errorList);
-      Assert.assertEquals(0, errorList.size());
-  }
+        Assert.assertNotNull(errorList);
+        Assert.assertEquals(0, errorList.size());
+    }
 
     @Test
     public void testCarrierBookingNumberMustExist_Failure() throws Exception {
@@ -119,7 +66,7 @@ public class ReferenceValidationsTest {
 
         Assert.assertNotNull(errorList);
         Assert.assertEquals(1, errorList.size());
-        Assert.assertEquals(ReferenceValidations.getERROR_224160(), errorList.get(0).getCode());
+        Assert.assertEquals(ReferenceValidations.ERROR_224160, errorList.get(0).getCode());
     }
     
     @Test
@@ -222,7 +169,7 @@ public class ReferenceValidationsTest {
         
         Assert.assertNotNull(errorList);
         Assert.assertEquals(errorList.size(), 1);
-        Assert.assertEquals(errorList.get(0).getCode(), ReferenceValidations.getERROR_206065());
+        Assert.assertEquals(errorList.get(0).getCode(), ReferenceValidations.ERROR_206065);
 
     }
 }
