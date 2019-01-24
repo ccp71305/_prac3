@@ -22,6 +22,7 @@ import org.apache.commons.lang3.StringUtils;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -92,12 +93,15 @@ public class RateToCanonicalMapper implements Function<Rate, CanonicalRate> {
             RateOwner rateOwner = RateOwner.builder()
                     .name(providedRateOwner.getName())
                     .alias(providedRateOwner.getAlias())
-                    .inttraCompanyId(providedRateOwner.getInttraCompanyId())
                     .build();
 
-            String lookUpName = StringUtils.isNotBlank(providedRateOwner.getName()) ? providedRateOwner.getName()
-                    : providedRateOwner.getAlias();
-            companyToIdLookup.lookupCompanyId(lookUpName).ifPresent(rateOwner::setInttraCompanyId);
+            Optional<Integer> companyIdByName = companyToIdLookup.lookupCompanyId(providedRateOwner.getName());
+            if (companyIdByName.isPresent()) {
+                companyIdByName.ifPresent(rateOwner::setInttraCompanyId);
+            } else {
+                companyToIdLookup.lookupCompanyId(providedRateOwner.getAlias())
+                        .ifPresent(rateOwner::setInttraCompanyId);
+            }
             canonicalRate.setRateOwner(rateOwner);
         }
 
