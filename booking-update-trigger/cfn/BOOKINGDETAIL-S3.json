@@ -87,6 +87,14 @@
 	"BucketLoggingDestinationBucket" : {
 	    "Description" : "Send S3 bucket logs here",
 	    "Type" : "String"
+	},
+	"tokenEnv" : {
+	    "Description" : "tokenEnv",
+	    "Type" : "String"
+	},
+	"tntAPI" : {
+	    "Description" : "tntAPI",
+	    "Type" : "String"
 	}
     },
     "Resources":{
