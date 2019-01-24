@@ -13,6 +13,7 @@ import com.inttra.mercury.oceanschedules.process.common.networkservices.particip
 import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalPort;
+import com.inttra.mercury.oceanschedules.process.inbound.models.edifact.EdifactDate;
 import com.inttra.mercury.oceanschedules.process.inbound.util.CanonicalDateType;
 import com.inttra.mercury.oceanschedules.process.inbound.util.CanonicalPortType;
 import com.inttra.mercury.oceanschedules.process.inbound.util.DateResolver;
@@ -74,6 +75,7 @@ public abstract class InboundToCanonicalMapper {
     protected static final String PORT_DATES_MISSING = "No dates were provided for this port %s-%s";
     protected static final String PORT_DATE_MISSING = "No date was provided for this port %s-%s";
     protected static final String INVALID_PORT_DATE_FORMAT_TYPE = "Invalid date format type %s was received for port %s";
+    protected static final String INVALID_PORT_DATE_FORMAT = "Invalid date value %s was provided for format %s, port %s";
     protected static final String LOCATION_DATETIME_MISSING = "Location date/time value was not provided for %s-%s";
     protected static final String LOCATION_DATETIME_INVALID_LENGTH = "Location date/time %s has invalid length %d, for %s-%s";
     protected static final String LOCATION_DATETIME_INVALID_FORMAT = "Could not transform location date/time value %s using format %s, for %s-%s";
@@ -362,6 +364,14 @@ public abstract class InboundToCanonicalMapper {
 
     protected boolean missingArrivalDate(CanonicalPort canonicalPort) {
         return canonicalPort.getArrivalDate() == null;
+    }
+
+    protected boolean emptyDate(String dateValue, CanonicalPort canonicalPort) {
+        if (Strings.isNullOrEmpty(dateValue)) {
+            canonicalPort.addError(String.format(LOCATION_DATETIME_MISSING, canonicalPort.getUnLocCode(), canonicalPort.getPortType()));
+            return true;
+        }
+        return false;
     }
 
 }
