@@ -13,7 +13,6 @@ import com.inttra.mercury.oceanschedules.process.common.networkservices.particip
 import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalPort;
-import com.inttra.mercury.oceanschedules.process.inbound.models.edifact.EdifactDate;
 import com.inttra.mercury.oceanschedules.process.inbound.util.CanonicalDateType;
 import com.inttra.mercury.oceanschedules.process.inbound.util.CanonicalPortType;
 import com.inttra.mercury.oceanschedules.process.inbound.util.DateResolver;
@@ -26,7 +25,6 @@ import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.function.Predicate;
 
 @Slf4j
 public abstract class InboundToCanonicalMapper {
