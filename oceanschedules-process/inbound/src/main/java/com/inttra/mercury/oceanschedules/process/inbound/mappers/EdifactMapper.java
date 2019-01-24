@@ -185,7 +185,8 @@ public class EdifactMapper extends InboundToCanonicalMapper {
             if (edifactPortDate == null) {
                 canonicalPort.addError(String.format(PORT_DATE_MISSING, canonicalPort.getUnLocCode(), canonicalPort.getPortType()));
                 continue;
-            } else if (emptyDate(edifactPortDate.getDateValue(), canonicalPort) ||
+            }
+            if ( emptyDate(edifactPortDate.getDateValue(), canonicalPort) ||
                     invalidDateFormat(edifactPortDate, canonicalPort) ||
                     mismatchedDateFormatToDateValue(edifactPortDate, canonicalPort)) {
                 continue;
