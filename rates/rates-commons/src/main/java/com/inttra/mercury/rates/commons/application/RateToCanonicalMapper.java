@@ -17,6 +17,7 @@ import com.inttra.mercury.rates.commons.domain.model.RateOwner;
 import com.inttra.mercury.rates.commons.infrastructure.CarrierBindings;
 import com.inttra.mercury.rates.commons.infrastructure.CompanyToIdLookup;
 import com.inttra.mercury.rates.commons.infrastructure.EvergreenTradeLaneDescriptionService;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.Collections;
 import java.util.List;
@@ -93,8 +94,10 @@ public class RateToCanonicalMapper implements Function<Rate, CanonicalRate> {
                     .alias(providedRateOwner.getAlias())
                     .inttraCompanyId(providedRateOwner.getInttraCompanyId())
                     .build();
-            companyToIdLookup.lookupCompanyId(providedRateOwner.getName())
-                    .ifPresent(rateOwner::setInttraCompanyId);
+
+            String lookUpName = StringUtils.isNotBlank(providedRateOwner.getName()) ? providedRateOwner.getName()
+                    : providedRateOwner.getAlias();
+            companyToIdLookup.lookupCompanyId(lookUpName).ifPresent(rateOwner::setInttraCompanyId);
             canonicalRate.setRateOwner(rateOwner);
         }
 
