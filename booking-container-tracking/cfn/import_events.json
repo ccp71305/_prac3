@@ -115,6 +115,16 @@
 	  "Description" : "Max number of Data Pipelines that can run concurrently",
 	  "Type" : "Number",
 	  "Default": "5"
+      },
+      "WriteThroughputPercent": {
+	  "Description": "Percentage of the available write capacity of the DynamoDB table that the Data Pipeline should consume",
+	  "Type": "Number",
+	  "Default": "1.0"
+      },
+      "ReadThroughputPercent" : {
+	  "Description" : "Percentage of the available read capacity of the DynamoDB table that the Data Pipeline should consume",
+	  "Type" : "Number",
+	  "Default" : "0.75"
       }
   },
   "Resources": {
@@ -1486,11 +1496,11 @@
               },
               {
                 "Key": "writeThroughputPercent",
-                "StringValue": "1.0"
+                "StringValue": { "Ref" : "WriteThroughputPercent" }
               },
               {
                 "Key": "readThroughputPercent",
-                "StringValue": "0.75"
+                "StringValue": { "Ref" : "ReadThroughputPercent" }
               },
               {
                 "Key": "tableName",
