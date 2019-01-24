@@ -131,7 +131,7 @@ public class ApiAggregationStrategyTest {
         System.out.println("getApiConfigurationFunctionMapSize");
         ImmutableMap<String, ApiRequestConfiguratorFunction> result = apiAggregationStrategy.
                 getApiConfigurationFunctionMap();
-        Assert.assertEquals("Size = 5 ", 5, result.size());
+        Assert.assertEquals("Size = 6 ", 6, result.size());
     }
 
     /**

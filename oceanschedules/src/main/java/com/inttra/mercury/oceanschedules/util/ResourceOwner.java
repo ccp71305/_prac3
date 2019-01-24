@@ -12,6 +12,7 @@ public enum ResourceOwner {
     CCNI("ccnr"),
     WECC_LINES("wecc"),
     SPIL("spnu"),
+    MARFRET("mfus"),
     UNKNOWN("unknown");
 
     private final String owner;
