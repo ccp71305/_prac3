@@ -46,6 +46,7 @@ public abstract class InboundToCanonicalMapper {
     private static final int LOWER_DATETIME_LENGTH_LIMIT = Integer.parseInt(DateResolver.DATE_LENGTH_LOWER_LIMIT.getAttribute());
 
     protected static final String INVALID_ACTION_TYPE = "Invalid action type was provided: %s";
+    protected static final String MISSING_ACTION_TYPE = "Action type was not provided";
 
     protected static final String DOCUMENT_DATETIME_MISSING = "Document Date/time value was not found";
     private static final String DOCUMENT_DATETIME_INVALID_LENGTH = "Document Date/time %s has invalid length %d";
@@ -68,8 +69,8 @@ public abstract class InboundToCanonicalMapper {
     protected static final String PORT_MISSING = "Inbound Port was not provided";
     protected static final String INVALID_LOC_RESPONSIBLE_AGENCY_CODE = "Invalid LOC responsible agency code, skipping port";
     protected static final String INVALID_PORT_TYPE = "Invalid port type was received: %s";
-    protected static final String UNCODE_MISSING = "UN Location code was not provided";
-    protected static final String UNCODE_CODE_INVALID = "UN LocationCode %s is invalid";
+    protected static final String UNCODE_MISSING = "UN Location code was not provided for port type '%s'";
+    protected static final String UNCODE_CODE_INVALID = "UN LocationCode %s is invalid for port type '%s'";
     protected static final String PORT_DATES_MISSING = "No dates were provided for this port %s-%s";
     protected static final String PORT_DATE_MISSING = "No date was provided for this port %s-%s";
     protected static final String INVALID_PORT_DATE_FORMAT_TYPE = "Invalid date format type %s was received for port %s";
@@ -139,7 +140,11 @@ public abstract class InboundToCanonicalMapper {
         if (actionTypes.containsKey(inboundActionType)) {
             canonicalSchedule.setActionType(actionTypes.get(inboundActionType));
          } else {
-            canonicalSchedule.addError(String.format(INVALID_ACTION_TYPE, inboundActionType));
+            if (Strings.isNullOrEmpty(inboundActionType)) {
+                canonicalSchedule.addError(MISSING_ACTION_TYPE);
+            } else {
+                canonicalSchedule.addError(String.format(INVALID_ACTION_TYPE, inboundActionType));
+            }
         }
     }
 
@@ -246,12 +251,12 @@ public abstract class InboundToCanonicalMapper {
 
     protected void mapPortUnCode(String unCode, CanonicalPort canonicalPort) {
         if (Strings.isNullOrEmpty(unCode)) {
-            canonicalPort.addError(UNCODE_MISSING);
+            canonicalPort.addError(String.format(UNCODE_MISSING, canonicalPort.getPortType()));
             return;
         }
         Optional<Geography> geographyOptional = geographyService.getByLocationCode(unCode);
         if (!geographyOptional.isPresent()) {
-            canonicalPort.addError(String.format(UNCODE_CODE_INVALID, unCode));
+            canonicalPort.addError(String.format(UNCODE_CODE_INVALID, unCode, canonicalPort.getPortType()));
             return;
         }
         Geography geography = geographyOptional.get();

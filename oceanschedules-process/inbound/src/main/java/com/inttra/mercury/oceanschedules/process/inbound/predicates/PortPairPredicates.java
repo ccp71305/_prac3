@@ -94,7 +94,7 @@ public class PortPairPredicates {
                 portPairSchedule.getLoadPortDepartureDate(),
                 portPairSchedule.getDestinationPortArrivalDate()
         );
-        return diffInMinutes > TRANSIT_TIME_LOWER_LIMIT_IN_MINUTES;
+        return diffInMinutes >= TRANSIT_TIME_LOWER_LIMIT_IN_MINUTES;
     }
 
 }
