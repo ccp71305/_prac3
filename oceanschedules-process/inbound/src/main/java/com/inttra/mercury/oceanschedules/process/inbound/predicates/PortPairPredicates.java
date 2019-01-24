@@ -21,7 +21,7 @@ public class PortPairPredicates {
     private static final String DESTINATION_PORT_MISSING = "Destination Port missing due to prior error";
     private static final String ORIGIN_DESTINATION_PORT_EQUAL = "Origin Destination Port equal";
     private static final String DATE_RANGE_GREATER_THAN_UPPER_LIMIT = String.format("Date Range greater than %s days", PortPairPredicateProperties.DATE_UPPER_LIMIT.getAttribute()) ;
-    private static final String DATE_RANGE_LESS_THAN_LOWER_LIMIT = String.format("Transit time Is less than %s hours", PortPairPredicateProperties.HOUR_LOWER_LIMIT.getAttribute());
+    private static final String DATE_RANGE_LESS_THAN_LOWER_LIMIT = String.format("Transit time must be greater than %s hours", PortPairPredicateProperties.HOUR_LOWER_LIMIT.getAttribute());
     private static final Integer TRANSIT_TIME_UPPER_LIMIT_IN_MINUTES = Integer.parseInt(PortPairPredicateProperties.DATE_UPPER_LIMIT.getAttribute()) * 24 * 60;
     private static final Integer TRANSIT_TIME_LOWER_LIMIT_IN_MINUTES = Integer.parseInt(PortPairPredicateProperties.HOUR_LOWER_LIMIT.getAttribute()) * 60;
 
