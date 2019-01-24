@@ -41,7 +41,7 @@ public class AuthTokenDynamoStreamProcessor implements RequestHandler<DynamodbEv
                 logger.log("Record Published: " + record.toString());
             }
         } catch (Exception e) {
-            logger.log("Cannot send notification to SNS service");
+            logger.log("Cannot send notification to SNS service due to error :" + e.getMessage());
         } finally {
             logger.log("Webhook runner terminated");
         }
