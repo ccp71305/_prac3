@@ -21,8 +21,7 @@ $M2_HOME/bin/mvn -Dorg.slf4j.simpleLogger.defaultLogLevel=warn clean compile pac
 # jar_s3_key=inttra-deployment/lambda/${app}/${ReleaseNumber}.${BuildNumber}/build/${rel_name}.jar.gz
 
 # copy cfscripts
-cp ${app_dir}/src/resources/cfscripts/*.json /app/*.json
-cp ${app_dir}/src/resources/cfscripts/*.sh /app/*.sh
+cp ${app_dir}/src/resources/cfscripts/AuthTokenArchiveStack.json /app/AuthTokenArchiveStack.json
 
 # create release jar.gz
 cd ${app_dir}/target
