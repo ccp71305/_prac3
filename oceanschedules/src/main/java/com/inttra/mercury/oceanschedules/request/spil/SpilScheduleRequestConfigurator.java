@@ -12,6 +12,8 @@ import static com.inttra.mercury.oceanschedules.util.TimeAttribute.SCHEDULE_QUER
 import static com.inttra.mercury.oceanschedules.util.TimeAttribute.ZONE_ID_UTC;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapContainsKey;
+
+import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
@@ -32,7 +34,7 @@ public class SpilScheduleRequestConfigurator implements ApiRequestConfiguratorFu
     private static final DateTimeFormatter DATE_TIME_FORMATTER = new DateTimeFormatterBuilder()
             .appendPattern(SCHEDULE_QUERY_DATE_RANGE_PATTERN.getAttribute())
             .parseDefaulting(ChronoField.NANO_OF_DAY, 0L)
-            .toFormatter().withZone(ZoneId.of(ZONE_ID_UTC.getAttribute()));
+            .toFormatter();
     private static final String REQUEST_PLATFORM = "inttra";
 
     @Override
@@ -63,7 +65,7 @@ public class SpilScheduleRequestConfigurator implements ApiRequestConfiguratorFu
      *
      * @param originDestinationPermutations
      * @param serviceDiscoveryConfig
-     * @param weccLinesQueryParameters
+     * @param requestQueryParameters
      * @return set of configured service discovery config objects
      */
     private Set<ServiceDiscoveryConfig> buildServiceDiscoveryConfigPortPermutations(
@@ -98,7 +100,7 @@ public class SpilScheduleRequestConfigurator implements ApiRequestConfiguratorFu
     private void mapStartAndEndDate(Map<String, Object> requestQueryParameters, SpilRequestBody spilRequestBody) {
         if (mapContainsKey(requestQueryParameters, SEARCH_DATE.getAttribute())) {
             String searchDate = requestQueryParameters.get(SEARCH_DATE.getAttribute()).toString();
-            ZonedDateTime searchDateTimeAppend = ZonedDateTime.parse(searchDate, DATE_TIME_FORMATTER);
+            LocalDateTime searchDateTimeAppend = LocalDateTime.parse(searchDate, DATE_TIME_FORMATTER);
             spilRequestBody.setStartDate(searchDateTimeAppend.format(SPIL_REQUEST_DATE_TIME_FORMATTER));
             spilRequestBody.setEndDate(searchDateTimeAppend.plusWeeks(resolveWeeksOut(requestQueryParameters)).format(SPIL_REQUEST_DATE_TIME_FORMATTER));
         }
