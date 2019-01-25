@@ -213,7 +213,7 @@
                 },
                 "Code": {
                     "S3Bucket": "inttra-deployment",
-                    "S3Key": "${LambdaCodePath}"
+                    "S3Key": { "Ref": "LambdaCodePath" }
                 }
             }
         },
@@ -279,7 +279,7 @@
                 },
                 "Code": {
                     "S3Bucket": "inttra-deployment",
-                    "S3Key": "Lambda/auth-tokens-archive-1.0.0-deployment_package.zip"
+                    "S3Key": { "Ref": "LambdaCodePath" }
                 }
             }
         },
