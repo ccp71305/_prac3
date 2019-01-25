@@ -1,14 +1,14 @@
-package com.inttra.mercury.booking.networkservices.subscription;
+package com.inttra.mercury.subscription;
 
 /**
  *
  */
-public enum  BookingSubscriptionPreferences {
+public enum SubscriptionPreferences {
     CONVERTCONTAINERCODES("BK_ConvertContainerCodes");
-    
+
     String code;
-    
-    BookingSubscriptionPreferences(String code) {
+
+    SubscriptionPreferences(String code) {
         this.code = code;
     }
 

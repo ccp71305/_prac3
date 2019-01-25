@@ -104,4 +104,8 @@ object RatesXmlTemplates {
     fun createConnectedAddons(): String {
         return TestUtil.readFile("xml/templates/maersk-ingestion-connected-addons.xml")
     }
+
+    fun createOceanFreightRate(): String {
+        return TestUtil.readFile("xml/templates/maersk-ingestion-per-ocean-freight-rate.xml")
+    }
 }

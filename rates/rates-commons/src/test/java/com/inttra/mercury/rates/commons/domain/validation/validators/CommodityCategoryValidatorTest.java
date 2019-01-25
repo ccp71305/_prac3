@@ -62,7 +62,7 @@ public class CommodityCategoryValidatorTest {
 
         //then
         assertThat(result.isFailure()).isTrue();
-        assertThat(result.getErrors()).contains("NAC customer is missing");
+        assertThat(result.getErrors()).contains("NAC customer is missing.");
     }
 
     @Test
@@ -101,7 +101,7 @@ public class CommodityCategoryValidatorTest {
 
         //then
         assertThat(result.isFailure()).isTrue();
-        assertThat(result.getErrors()).contains("NAC customer is missing");
+        assertThat(result.getErrors()).contains("NAC customer is missing.");
     }
 
     private CanonicalRate createRate(String commodityCategory) {

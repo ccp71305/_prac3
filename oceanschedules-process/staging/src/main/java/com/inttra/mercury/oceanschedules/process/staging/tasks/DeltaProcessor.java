@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.process.staging.tasks;
 
+import com.amazonaws.services.s3.model.S3ObjectSummary;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.process.common.model.PortPairSchedule;
@@ -222,8 +223,8 @@ public class DeltaProcessor {
         Dataset exportDataset = deltaDataset.repartition(partitionCount);
         exportDataset.write().mode(SaveMode.Overwrite).format("json").save(localFilename);
 
-        String s3Folder = concatenateByS3PathDelimiter(deltaFolder, scac);
-        s3Folder = concatenateByS3PathDelimiter(s3Folder, processDate);
+        String s3Folder = buildAndClearS3Folder(destinationBucket, deltaFolder, scac, processDate);
+
         File exportFolder = new File(localFilename);
         File[] parts = exportFolder.listFiles();
         if (parts != null) {
@@ -310,6 +311,47 @@ public class DeltaProcessor {
             carrierFolders.add(subFolders.get(subFolderSize - 2));
         }
         return carrierFolders;
+    }
+
+    /**
+     * Short description:
+     * Derive S3 folder which will contain the delta files
+     * Delete any objects in that folder
+     *
+     * Long Description:
+     * Dataset.write saves partitions which have data.
+     * If a partition has no data, it is not writen to the file system.
+     * Only those partitions written to the filesystem will be uploaded to S3
+     *
+     * If processing delta files more than once a day
+     * and if the dataset is small enough not to have 10 partitions,
+     * there is chance of "leaking" partitions between executions.
+     *
+     * Assume the first delta execution creates part-0000 to part-0005
+     * Assume the second delta execution only creates part-0000 to part-0004
+     *
+     * In the second execution, part-0000 to part-0004 will be uploaded to S3
+     * correctly overwriting the existing objects in the S3 folder.
+     * However, part-0005 will incorrectly remain in te S3 folder since it
+     * was not written to the filesystem during the second execution
+     *
+     * To prevent this "leakage", all objects in the S3 folder
+     * will be deleted prior to any uploads.
+     *
+     * @param destinationBucket - Destination bucket name
+     * @param deltaFolder - Delta folder location
+     * @param scac - Carrier SCAC Code
+     * @param processDate - Current processing date (typically current system date)
+     * @return String representing the S3 folder path -  deltaFolder/scac/processDate/
+     */
+    private String buildAndClearS3Folder(String destinationBucket, String deltaFolder, String scac, String processDate) {
+        String s3Folder = concatenateByS3PathDelimiter(deltaFolder, scac);
+        s3Folder = concatenateByS3PathDelimiter(s3Folder, processDate);
+        List<S3ObjectSummary> s3Objects = s3WorkspaceService.getS3Objects(destinationBucket, s3Folder);
+        if(s3Objects != null) {
+            s3Objects.parallelStream().forEach(summary -> s3WorkspaceService.deleteObject(summary.getBucketName(), summary.getKey()));
+        }
+        return s3Folder;
     }
 
 }

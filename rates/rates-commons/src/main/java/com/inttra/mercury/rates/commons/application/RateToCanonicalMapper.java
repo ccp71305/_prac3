@@ -17,10 +17,12 @@ import com.inttra.mercury.rates.commons.domain.model.RateOwner;
 import com.inttra.mercury.rates.commons.infrastructure.CarrierBindings;
 import com.inttra.mercury.rates.commons.infrastructure.CompanyToIdLookup;
 import com.inttra.mercury.rates.commons.infrastructure.EvergreenTradeLaneDescriptionService;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -91,10 +93,15 @@ public class RateToCanonicalMapper implements Function<Rate, CanonicalRate> {
             RateOwner rateOwner = RateOwner.builder()
                     .name(providedRateOwner.getName())
                     .alias(providedRateOwner.getAlias())
-                    .inttraCompanyId(providedRateOwner.getInttraCompanyId())
                     .build();
-            companyToIdLookup.lookupCompanyId(providedRateOwner.getName())
-                    .ifPresent(rateOwner::setInttraCompanyId);
+
+            Optional<Integer> companyIdByName = companyToIdLookup.lookupCompanyId(providedRateOwner.getName());
+            if (companyIdByName.isPresent()) {
+                companyIdByName.ifPresent(rateOwner::setInttraCompanyId);
+            } else {
+                companyToIdLookup.lookupCompanyId(providedRateOwner.getAlias())
+                        .ifPresent(rateOwner::setInttraCompanyId);
+            }
             canonicalRate.setRateOwner(rateOwner);
         }
 
@@ -110,6 +117,7 @@ public class RateToCanonicalMapper implements Function<Rate, CanonicalRate> {
             Customer customer = Customer.builder()
                     .name(rate.getNACCustomer().getName())
                     .inttraCompanyId(rate.getNACCustomer().getInttraCompanyId())
+                    .alias(rate.getNACCustomer().getAlias())
                     .build();
             canonicalRate.setNacCustomer(customer);
         }

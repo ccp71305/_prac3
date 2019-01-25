@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.process.inbound.mappers;
 
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.geography.GeographyService;
@@ -161,7 +162,7 @@ public class EdifactMapper extends InboundToCanonicalMapper {
             if (edifactPort == null) {
                 canonicalSchedule.addError(PORT_MISSING);
                 continue;
-            } else if (edifactPort.getLocResponsibleAgencyCode() != null &&
+            } else if (edifactPort.getLocResponsibleAgencyCode() == null ||
                     !EdifactQualifier.LOC_RESPONSIBLE_AGENCY_CODE.getAttribute().equalsIgnoreCase(edifactPort.getLocResponsibleAgencyCode())) {
                 canonicalSchedule.addError(INVALID_LOC_RESPONSIBLE_AGENCY_CODE);
                 continue;
@@ -184,9 +185,10 @@ public class EdifactMapper extends InboundToCanonicalMapper {
             if (edifactPortDate == null) {
                 canonicalPort.addError(String.format(PORT_DATE_MISSING, canonicalPort.getUnLocCode(), canonicalPort.getPortType()));
                 continue;
-            } else if (!EdifactDateFormat.CCYYMMDD.getAttribute().equalsIgnoreCase(edifactPortDate.getDateFormatId()) &&
-                    !EdifactDateFormat.CCYYMMDDHHMM.getAttribute().equalsIgnoreCase(edifactPortDate.getDateFormatId())) {
-                canonicalPort.addError(String.format(INVALID_PORT_DATE_FORMAT_TYPE, edifactPortDate.getDateFormatId(), canonicalPort.getUnLocCode()));
+            }
+            if ( emptyDate(edifactPortDate.getDateValue(), canonicalPort) ||
+                    invalidDateFormat(edifactPortDate, canonicalPort) ||
+                    mismatchedDateFormatToDateValue(edifactPortDate, canonicalPort)) {
                 continue;
             }
             mapPortDate(canonicalPort, edifactPortDate.getDateType(), edifactPortDate.getDateValue(), edifactDateTypeMap);
@@ -206,5 +208,33 @@ public class EdifactMapper extends InboundToCanonicalMapper {
                 (!EdifactQualifier.NAD_RESPONSIBLE_AGENCY_CODE.getAttribute().equalsIgnoreCase(edifactSchedule.getNadResponsibleAgencyCode()))) {
             log.warn(INVALID_NAD_RESPONSIBLE_AGENCY_CODE);
         }
+    }
+
+
+    private boolean invalidDateFormat(EdifactDate edifactPortDate, CanonicalPort canonicalPort) {
+        if (!EdifactDateFormat.CCYYMMDD.getAttribute().equalsIgnoreCase(edifactPortDate.getDateFormatId()) &&
+                !EdifactDateFormat.CCYYMMDDHHMM.getAttribute().equalsIgnoreCase(edifactPortDate.getDateFormatId())) {
+            canonicalPort.addError(String.format(INVALID_PORT_DATE_FORMAT_TYPE, edifactPortDate.getDateFormatId(), canonicalPort.getUnLocCode()));
+            return true;
+        }
+        return false;
+    }
+
+    private boolean mismatchedDateFormatToDateValue(EdifactDate edifactPortDate, CanonicalPort canonicalPort) {
+        String dateFormat = edifactPortDate.getDateFormatId();
+        String dateValue = edifactPortDate.getDateValue();
+        boolean result = false;
+        if (EdifactDateFormat.CCYYMMDD.getAttribute().equalsIgnoreCase(dateFormat) &&
+                dateValue != null &&
+                dateValue.length() < 8) {
+            canonicalPort.addError(String.format(INVALID_PORT_DATE_FORMAT, edifactPortDate.getDateValue(), EdifactDateFormat.CCYYMMDD.getFormat(), canonicalPort.getUnLocCode()));
+            result = true;
+        } else if (EdifactDateFormat.CCYYMMDDHHMM.getAttribute().equalsIgnoreCase(dateFormat) &&
+                        dateValue != null &&
+                        dateValue.length() < 12) {
+            canonicalPort.addError(String.format(INVALID_PORT_DATE_FORMAT, edifactPortDate.getDateValue(), EdifactDateFormat.CCYYMMDDHHMM.getFormat(), canonicalPort.getUnLocCode()));
+            result = true;
+        }
+        return result;
     }
 }

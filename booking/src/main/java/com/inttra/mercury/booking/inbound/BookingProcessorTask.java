@@ -116,7 +116,7 @@ public class BookingProcessorTask {
     }
 
     @Timed
-    public Future<?> process(List<Message> messages, Consumer<Message> successCallback) {
+	public Future<?> process(List<Message> messages, Consumer<Message> successCallback) {
         return executor.submit(() -> {execute(messages, successCallback);});
     }
 
@@ -142,122 +142,12 @@ public class BookingProcessorTask {
         }
     }
     
-    private BookingResult executeRAC(MetaData metaData, Map<String, String> tokens, String annotations, String contextCode, boolean isStructuralError, String responseString, List<ValidationError> errors) throws Exception {
-    	BookingRequestContract customerRequest = customDeserialize(BookingRequestContract.class, responseString, errors);
-
-    	//throw error if State is missing
-    	if(customerRequest.getBookingStateValue() == null) {
-    		throw new InternalException("Booking State is Invalid/Missing " + responseString);
-    	}
-
-    	// exit for legacy bookings
-    	if (!migrationLogic.isRACMigrated(customerRequest)) {
-    		tokens.put(EventGenerator.TOKEN_IGNORED, "true");
-    		return new BookingResult();
-    	}
-
-    	switch (customerRequest.getBookingStateValue()) {
-    	case REQUEST:
-    		//Throw error for struct validations
-    		if (isStructuralError) {
-    			throw new StructuralValidationException(responseString, annotations, customerRequest);
-    		}
-
-    		if (!errors.isEmpty()) {
-    			throw new BookingValidationException(responseString, errors, customerRequest, null);
-    		}
-    		return applyService(customerRequest, PartyRole.Booker, bookingService::request, BookingState.REQUEST, metaData);
-    	case AMEND:
-    		//Throw error for struct validations
-    		if (isStructuralError) {
-    			throw new StructuralValidationException(responseString, annotations, customerRequest);
-    		}
-
-    		if (!errors.isEmpty()) {
-    			throw new BookingValidationException(responseString, errors, customerRequest, null);
-    		}
-    		return applyService(customerRequest, PartyRole.Booker, bookingService::amend, BookingState.AMEND, metaData);
-    	case CANCEL:
-    		errors.clear();
-    		CancelMessage cancelMessage = customDeserialize(CancelMessage.class, responseString, errors);
-    		//Throw error for struct validations
-    		if (isStructuralError) {
-    			throw new StructuralValidationException(responseString, annotations, cancelMessage);
-    		}
-
-    		return applyService(cancelMessage, PartyRole.Booker, bookingService::cancel, BookingState.CANCEL, metaData);
-    	default:
-    		throw new InternalException("In context: " + contextCode +
-    				", unrecognized message: " + responseString);
-    	}
-
-    }
-
-    private BookingResult executeCPD(MetaData metaData, Map<String, String> tokens, String annotations, String contextCode, boolean isStructuralError, String responseString, List<ValidationError> errors) throws Exception {
-    	ConfirmPendingMessage carrierRequest = customDeserialize(ConfirmPendingMessage.class, responseString, errors);
-
-    	if (!shouldProcess(carrierRequest)) {
-    		tokens.put(EventGenerator.TOKEN_IGNORED, "true");
-    		return new BookingResult();
-    	}
-
-    	log.info("Received AWS booking response with InttraRef :" + carrierRequest.getInttraReference());
-    	//throw error if State is missing
-    	if(carrierRequest.getBookingState() == null) {
-    		throw new InternalException("Booking State is Invalid/Missing " + responseString);
-    	}
-    	switch (carrierRequest.getBookingState()) {
-    	case CONFIRM:
-    		//Throw error for struct validations
-    		if (isStructuralError) {
-    			throw new StructuralValidationException(responseString, annotations, carrierRequest);
-    		}
-    		if (!errors.isEmpty()) {
-    			throw new BookingValidationException(responseString, errors, carrierRequest, null);
-    		}
-    		return applyService(carrierRequest, PartyRole.Carrier, bookingService::confirm, BookingState.CONFIRM, metaData);
-    	case PENDING:
-    		//Throw error for struct validations
-    		if (isStructuralError) {
-    			throw new StructuralValidationException(responseString, annotations, carrierRequest);
-    		}
-    		if (!errors.isEmpty()) {
-    			throw new BookingValidationException(responseString, errors, carrierRequest, null);
-    		}
-    		return applyService(carrierRequest, PartyRole.Carrier, bookingService::pending, BookingState.PENDING, metaData);
-    	case REPLACE:
-    		errors.clear();
-    		DeclineReplaceMessage replaceMessage = customDeserialize(DeclineReplaceMessage.class, responseString, errors);
-    		//Throw error for struct validations
-    		if (isStructuralError) {
-    			throw new StructuralValidationException(responseString, annotations, replaceMessage);
-    		}
-    		if (!errors.isEmpty()) {
-    			throw new BookingValidationException(responseString, errors, replaceMessage, null);
-    		}
-    		return applyService(replaceMessage, PartyRole.Carrier, bookingService::replace, BookingState.REPLACE, metaData);
-    	case DECLINE:
-    		errors.clear();
-    		DeclineReplaceMessage declineMessage = customDeserialize(DeclineReplaceMessage.class, responseString, errors);
-    		//Throw error for struct validations
-    		if (isStructuralError) {
-    			throw new StructuralValidationException(responseString, annotations, declineMessage);
-    		}
-    		if (!errors.isEmpty()) {
-    			throw new BookingValidationException(responseString, errors, declineMessage, null);
-    		}
-    		return applyService(declineMessage, PartyRole.Carrier, bookingService::decline, BookingState.DECLINE, metaData);
-    	default:
-    		throw new InternalException("In context: " + contextCode +
-    				", unrecognized message: " + responseString);
-    	}
-
-    }
-    
+    @Timed
     public BookingResult execute(Message message, Consumer<Message> successCallback) {
     	return execute(message, successCallback, new ArrayList<ValidationError>());
     }
     
+    @Timed
     public BookingResult execute(Message message, Consumer<Message> successCallback, List<ValidationError> errors) {
     	MetaData metaData = null;
     	Event inbound = null;
@@ -283,10 +173,10 @@ public class BookingProcessorTask {
     			log.debug("Annotations" + annotations);
 
     			String canonicalKey = metaData.getProjections().get(MetaData.Projection.CANONICAL_JSON);
-    			if (canonicalKey == null) {
-    				throw new InternalException("Structural Map failed with no output JSON",
-    						new StructuralValidationException("Structural Map Failed", annotations, null));
-    			}
+                if (canonicalKey == null) {
+                    throw new InternalException("Structural Map failed with no output JSON",
+                            new StructuralValidationException("Structural Map Failed", annotations, null, null));
+                }
     			responseString = s3WorkspaceService.getContent(bucketName, canonicalKey, CHARSET_UTF8);
     			log.debug("ResponseString" + responseString);
     		} else {
@@ -357,6 +247,98 @@ public class BookingProcessorTask {
     	}
     }
 
+    private BookingResult executeRAC(MetaData metaData, Map<String, String> tokens, String annotations, String contextCode, boolean isStructuralError, String responseString, List<ValidationError> errors) throws Exception {
+    	BookingRequestContract customerRequest = customDeserialize(BookingRequestContract.class, responseString, errors);
+
+    	//throw error if State is missing
+    	if(customerRequest.getBookingStateValue() == null) {
+    		throw new InternalException("Booking State is Invalid/Missing " + responseString);
+    	}
+
+    	// exit for legacy bookings
+    	if (!migrationLogic.isRACMigrated(customerRequest)) {
+    		tokens.put(EventGenerator.TOKEN_IGNORED, "true");
+    		return new BookingResult();
+    	}
+
+    	switch (customerRequest.getBookingStateValue()) {
+    	case REQUEST:
+    		//Throw error for struct validations
+    		if (isStructuralError || !errors.isEmpty()) {
+    			throw new StructuralValidationException(responseString, annotations, errors, customerRequest);
+    		}
+    		return applyService(customerRequest, PartyRole.Booker, bookingService::request, BookingState.REQUEST, metaData);
+    	case AMEND:
+    		//Throw error for struct validations
+    		if (isStructuralError || !errors.isEmpty()) {
+    			throw new StructuralValidationException(responseString, annotations, errors, customerRequest);
+    		}
+    		return applyService(customerRequest, PartyRole.Booker, bookingService::amend, BookingState.AMEND, metaData);
+    	case CANCEL:
+    		errors.clear();
+    		CancelMessage cancelMessage = customDeserialize(CancelMessage.class, responseString, errors);
+    		//Throw error for struct validations
+    		if (isStructuralError || !errors.isEmpty()) {
+    			throw new StructuralValidationException(responseString, annotations, errors, cancelMessage);
+    		}
+
+    		return applyService(cancelMessage, PartyRole.Booker, bookingService::cancel, BookingState.CANCEL, metaData);
+    	default:
+    		throw new InternalException("In context: " + contextCode +
+    				", unrecognized message: " + responseString);
+    	}
+
+    }
+
+    private BookingResult executeCPD(MetaData metaData, Map<String, String> tokens, String annotations, String contextCode, boolean isStructuralError, String responseString, List<ValidationError> errors) throws Exception {
+    	ConfirmPendingMessage carrierRequest = customDeserialize(ConfirmPendingMessage.class, responseString, errors);
+
+    	if (!shouldProcess(carrierRequest)) {
+    		tokens.put(EventGenerator.TOKEN_IGNORED, "true");
+    		return new BookingResult();
+    	}
+
+    	log.info("Received AWS booking response with InttraRef :" + carrierRequest.getInttraReference());
+    	//throw error if State is missing
+    	if(carrierRequest.getBookingState() == null) {
+    		throw new InternalException("Booking State is Invalid/Missing " + responseString);
+    	}
+    	switch (carrierRequest.getBookingState()) {
+    	case CONFIRM:
+    		//Throw error for struct validations
+    		if (isStructuralError || !errors.isEmpty()) {
+    			throw new StructuralValidationException(responseString, annotations, errors, carrierRequest);
+    		}
+    		return applyService(carrierRequest, PartyRole.Carrier, bookingService::confirm, BookingState.CONFIRM, metaData);
+    	case PENDING:
+    		//Throw error for struct validations
+    		if (isStructuralError || !errors.isEmpty()) {
+    			throw new StructuralValidationException(responseString, annotations, errors, carrierRequest);
+    		}
+    		return applyService(carrierRequest, PartyRole.Carrier, bookingService::pending, BookingState.PENDING, metaData);
+    	case REPLACE:
+    		errors.clear();
+    		DeclineReplaceMessage replaceMessage = customDeserialize(DeclineReplaceMessage.class, responseString, errors);
+    		//Throw error for struct validations
+    		if (isStructuralError || !errors.isEmpty()) {
+    			throw new StructuralValidationException(responseString, annotations, errors, replaceMessage);
+    		}
+    		return applyService(replaceMessage, PartyRole.Carrier, bookingService::replace, BookingState.REPLACE, metaData);
+    	case DECLINE:
+    		errors.clear();
+    		DeclineReplaceMessage declineMessage = customDeserialize(DeclineReplaceMessage.class, responseString, errors);
+    		//Throw error for struct validations
+    		if (isStructuralError || !errors.isEmpty()) {
+    			throw new StructuralValidationException(responseString, annotations, errors, declineMessage);
+    		}
+    		return applyService(declineMessage, PartyRole.Carrier, bookingService::decline, BookingState.DECLINE, metaData);
+    	default:
+    		throw new InternalException("In context: " + contextCode +
+    				", unrecognized message: " + responseString);
+    	}
+
+    }
+    
     @Timed
     public void execute(List<Message> messages, Consumer<Message> successCallback) {
     	log.debug("Processing Messages: ");
@@ -370,7 +352,6 @@ public class BookingProcessorTask {
     			}
     		}
     	}
-
     }
 
     public static <T extends Contract> Client calcPrincipal(PartyLocator partyLocator, PartyRole role, T message) {

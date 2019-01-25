@@ -8,16 +8,18 @@ import java.io.Serializable;
  */
 public class LogContext implements Serializable {
 
-    private String workflowId;
+    private String rootWorkflowId;
     private String scac;
     private String inttraCompanyId;
+    private String aliasOrScac;
 
-    public String getWorkflowId() {
-        return workflowId;
+
+    public String getRootWorkflowId() {
+        return rootWorkflowId;
     }
 
-    public void setWorkflowId(String workflowId) {
-        this.workflowId = workflowId;
+    public void setRootWorkflowId(String rootWorkflowId) {
+        this.rootWorkflowId = rootWorkflowId;
     }
 
     public String getScac() {
@@ -36,9 +38,17 @@ public class LogContext implements Serializable {
         this.inttraCompanyId = inttraCompanyId;
     }
 
+    public String getAliasOrScac() {
+        return this.aliasOrScac;
+    }
+
+    public void setAliasOrScac(String aliasOrScac) {
+        this.aliasOrScac = aliasOrScac;
+    }
+
     @Override
     public String toString() {
-        return "LogContext{" + "workflowId=" + workflowId + ", inttraCompanyId=" + inttraCompanyId + '}';
+        return "LogContext{" + "rootWorkflowId=" + rootWorkflowId + ", inttraCompanyId=" + inttraCompanyId + '}';
     }
 
 }

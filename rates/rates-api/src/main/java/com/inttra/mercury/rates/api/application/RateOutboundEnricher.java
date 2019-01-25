@@ -8,13 +8,16 @@ import com.inttra.mercury.rates.commons.domain.model.Money;
 @Singleton
 public class RateOutboundEnricher {
     private final MoneyCalculator moneyCalculator;
+    private final OceanFreightEnricher oceanFreightEnricher;
 
     @Inject
-    public RateOutboundEnricher(MoneyCalculator moneyCalculator) {
+    public RateOutboundEnricher(MoneyCalculator moneyCalculator, OceanFreightEnricher oceanFreightEnricher) {
         this.moneyCalculator = moneyCalculator;
+        this.oceanFreightEnricher = oceanFreightEnricher;
     }
 
     public void enrich(CanonicalRate canonicalRate) {
+        oceanFreightEnricher.updatePerOceanFreightCharges(canonicalRate.getCharges());
         Money totalRate = moneyCalculator.moneyFromCharges(canonicalRate.getCharges());
         canonicalRate.setTotalRate(totalRate);
     }

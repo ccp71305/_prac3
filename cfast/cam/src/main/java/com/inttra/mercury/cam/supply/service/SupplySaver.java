@@ -39,14 +39,14 @@ public final class SupplySaver {
 
     public Supply saveOrUpdateQuantity(TenantContext tenantContext, Supply supply) {
         SupplyHeader header = supplyHeaderMapper.toHeader(supply);
-        Optional<Supply> existingForecastOrEmpty = findExistingSupply(tenantContext, supply, header);
+        Optional<Supply> existingSupplyOrEmpty = findExistingSupply(tenantContext, supply, header);
 
-        Supply forecastToSave = existingForecastOrEmpty
-                .map(existingForecast -> updateQuantityOfExistingSupply(supply, existingForecast))
+        Supply supplyToSave = existingSupplyOrEmpty
+                .map(existingSupply -> updateQuantityOfExistingSupply(supply, existingSupply))
                 .orElse(supply);
 
-        auditFactory.populate(tenantContext, forecastToSave);
-        return supplyDao.save(forecastToSave);
+        auditFactory.populate(tenantContext, supplyToSave);
+        return supplyDao.save(supplyToSave);
     }
 
     private Supply updateQuantityOfExistingSupply(Supply newSupply, Supply existingSupply) {

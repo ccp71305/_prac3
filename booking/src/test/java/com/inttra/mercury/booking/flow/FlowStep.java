@@ -29,8 +29,8 @@ import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.networkservices.integrationprofileformat.IntegrationProfileFormat;
 import com.inttra.mercury.booking.networkservices.integrationprofileformat.IntegrationProfileFormatService;
-import com.inttra.mercury.booking.networkservices.subscription.model.Action;
-import com.inttra.mercury.booking.networkservices.subscription.model.ActionType;
+import com.inttra.mercury.subscription.model.Action;
+import com.inttra.mercury.subscription.model.ActionType;
 import com.inttra.mercury.booking.outbound.email.converter.VariablesConverterSupport;
 import com.inttra.mercury.booking.outbound.services.OutboundService;
 import com.inttra.mercury.booking.outbound.services.TransformerService;
@@ -226,7 +226,7 @@ public abstract class FlowStep<E extends Contract> {
 		metaData.setTimestamp(OffsetDateTime.now(injector.getInstance(Clock.class)).toLocalDateTime());
 		try {
 			if (!loadMessageResult.getStructuralErrors().isEmpty()) {
-				throw new StructuralValidationException("loadMessage", null, message);
+				throw new StructuralValidationException("loadMessage", null, null, message);
 			}
 			if (!loadMessageResult.getParseErrors().isEmpty()) {
 				throw new BookingValidationException("loadMessage", loadMessageResult.getParseErrors(), message, null);

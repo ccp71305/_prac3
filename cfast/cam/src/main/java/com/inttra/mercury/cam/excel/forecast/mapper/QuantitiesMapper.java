@@ -13,6 +13,7 @@ import com.inttra.mercury.cam.forecast.validator.ForecastValidator;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.CONTAINER_QUANTITY_INVALID;
@@ -25,6 +26,7 @@ import static org.apache.commons.lang3.StringUtils.isNotBlank;
 
 public class QuantitiesMapper implements ExcelRowMapper<List<WeeklyQuantity>> {
 
+    public static final int ZERO = 0;
     private final ForecastValidator weeklyQuantityValidator;
 
     @Inject
@@ -59,7 +61,8 @@ public class QuantitiesMapper implements ExcelRowMapper<List<WeeklyQuantity>> {
 
         boolean outOfRangeQuantity = !weeklyQuantities.stream()
                 .map(WeeklyQuantity::getQuantity)
-                .allMatch(weeklyQuantityValidator::isQuantityValid);
+                .allMatch(weeklyQuantity ->
+                        weeklyQuantityValidator.isQuantityValid(weeklyQuantity) || Objects.equals(weeklyQuantity, ZERO));
 
         boolean invalidPeriods = !weeklyQuantities.stream()
                 .map(WeeklyQuantity::getYearAndWeek)

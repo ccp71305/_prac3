@@ -8,11 +8,13 @@ import com.inttra.mercury.oceanschedules.enrichment.EnrichmentFunction;
 import com.inttra.mercury.oceanschedules.enrichment.HamburgSudScheduleEnrichmentFunction;
 import com.inttra.mercury.oceanschedules.enrichment.SpilScheduleEnrichmentFunction;
 import com.inttra.mercury.oceanschedules.enrichment.WeccLinesScheduleEnrichmentFunction;
+import com.inttra.mercury.oceanschedules.enrichment.MarfretScheduleEnrichmentFunction;
 import com.inttra.mercury.oceanschedules.request.ApiRequestConfiguratorFunction;
 import com.inttra.mercury.oceanschedules.request.ElasticSearchScheduleRequestConfigurator;
 import com.inttra.mercury.oceanschedules.request.HamburgSudScheduleRequestConfigurator;
 import com.inttra.mercury.oceanschedules.request.WeccLinesScheduleRequestConfigurator;
 import com.inttra.mercury.oceanschedules.request.spil.SpilScheduleRequestConfigurator;
+import com.inttra.mercury.oceanschedules.request.MarfretScheduleRequestConfigurator;
 import com.inttra.mercury.oceanschedules.service.CutoffOffsetService;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.oceanschedules.translator.ElasticSearchScheduleTranslatorFunction;
@@ -20,6 +22,7 @@ import com.inttra.mercury.oceanschedules.translator.HamburgSudScheduleTranslator
 import com.inttra.mercury.oceanschedules.translator.ScheduleTranslatorFunction;
 import com.inttra.mercury.oceanschedules.translator.WecLinesScheduleTranslatorFunction;
 import com.inttra.mercury.oceanschedules.translator.spil.SpilScheduleTranslatorFunction;
+import com.inttra.mercury.oceanschedules.translator.MarfretScheduleTranslatorFunction;
 import com.inttra.mercury.oceanschedules.util.ResourceOwner;
 import com.inttra.mercury.oceanschedules.util.SpecialCharacter;
 import lombok.Data;
@@ -76,6 +79,8 @@ public final class ApiAggregationStrategy {
                         new WeccLinesScheduleRequestConfigurator())
                 .put(buildScheduleFunctionMapKey(ResourceOwner.SPIL.getOwner()),
                         new SpilScheduleRequestConfigurator())
+                .put(buildScheduleFunctionMapKey(ResourceOwner.MARFRET.getOwner()),
+                        new MarfretScheduleRequestConfigurator())
                 .build();
     }
 
@@ -93,6 +98,8 @@ public final class ApiAggregationStrategy {
                         new WecLinesScheduleTranslatorFunction())
                 .put(buildScheduleFunctionMapKey(ResourceOwner.SPIL.getOwner()),
                         new SpilScheduleTranslatorFunction())
+                .put(buildScheduleFunctionMapKey(ResourceOwner.MARFRET.getOwner()),
+                        new MarfretScheduleTranslatorFunction())
                 .build();
     }
 
@@ -112,6 +119,8 @@ public final class ApiAggregationStrategy {
                         new WeccLinesScheduleEnrichmentFunction(geographyClient, cutoffOffsetService))
                 .put(buildScheduleFunctionMapKey(ResourceOwner.SPIL.getOwner()),
                         new SpilScheduleEnrichmentFunction(geographyClient, cutoffOffsetService))
+                .put(buildScheduleFunctionMapKey(ResourceOwner.MARFRET.getOwner()),
+                        new MarfretScheduleEnrichmentFunction(geographyClient, cutoffOffsetService))
                 .build();
     }
 }

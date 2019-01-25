@@ -17,7 +17,6 @@ import com.inttra.mercury.oceanschedules.process.outbound.config.OceanSchedulesO
 import com.inttra.mercury.oceanschedules.process.outbound.model.DeltaPortPairSchedule;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
 import com.inttra.mercury.oceanschedules.process.outbound.service.EdifactControlNumGenerator;
-import lombok.Getter;
 import org.apache.commons.lang3.RandomStringUtils;
 import org.apache.spark.api.java.JavaRDD;
 
@@ -35,7 +34,6 @@ public abstract class ExportAdapter implements Serializable {
     protected final static int SPARK_PORT_PAIR_GROUP = 999;
     protected final static String EDI_DATE_TIME_FORMAT = "yyyyMMddHHmm";
     protected final static DateTimeFormatter EDI_DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern(EDI_DATE_TIME_FORMAT);
-    protected final static String EDI_ID_ATTRIBUTE = "ediId";
     protected final static String DEPARTURE_DATE_TYPE = "departureDate";
     protected final static String ARRIVAL_DATE_TYPE = "arrivalDate";
     protected final static ObjectMapper OBJECT_MAPPER = ObjectMapperUtil.getDefaultMapper();
@@ -47,6 +45,16 @@ public abstract class ExportAdapter implements Serializable {
     protected final static String SCAC = "fileNameToken.scac";
     protected final static String KEY_DELIMITER = "_";
     protected final static String MFT_ID_ATTRIBUTE = "mftId";
+    protected final static String RECEIVER_ID_ATTRIBUTE = "receiverEDIId";
+    protected final static String FILE_DELIVERY_PATH_ATTRIBUTE = "fileDeliveryPath";
+    protected final static String FILE_ARCHIVE_PATH_ATTRIBUTE = "fileArchivePath";
+    protected final static String DATE_PATTERN = "YYYYMMDD";
+    protected final static String FILE_NAME_PATTERN_ATTRIBUTE = "fileNamePattern";
+    protected final static String SENDER_ID_ATTRIBUTE = "senderEDIId";
+    protected final static String FILE_SUFFIX = "fileNameSuffix";
+    protected final static String ZIP_COMPRESSION = "zipCompression";
+
+
 
 
     protected final IntegrationProfileServiceImpl integrationProfileServiceImpl;
@@ -78,16 +86,8 @@ public abstract class ExportAdapter implements Serializable {
                                   ScheduleExportSummary scheduleExportSummary,
                                   String outboundProcessingDate);
 
-    protected String getEdiId(String inttraCompanyId, IntegrationProfile integrationProfile) throws Exception {
-        List<IntegrationProfileAttribute> ipAttributes = integrationProfile.getIntegrationProfileAttributes();
-        if (ipAttributes != null && ipAttributes.size() > 0) {
-            for (IntegrationProfileAttribute ipAttribute : ipAttributes) {
-                if (EDI_ID_ATTRIBUTE.equalsIgnoreCase(ipAttribute.getCode()) && !Strings.isNullOrEmpty(ipAttribute.getValue())) {
-                    return ipAttribute.getValue();
-                }
-            }
-        }
-        throw new Exception(String.format("%s - EDI ID Attribute cannot be found for Integration Profile ID %s", inttraCompanyId, integrationProfile.getIntegrationProfileId()));
+    protected String getEdiId(String inttraCompanyId, IntegrationProfileFormat integrationProfileFormat) throws Exception {
+        return getIntegrationProfileFormatAttribute(inttraCompanyId, integrationProfileFormat, RECEIVER_ID_ATTRIBUTE);
     }
 
     protected IntegrationProfileFormat getIntegrationProfileFormatById(String inttraCompanyId, String integrationProfileFormatId) throws Exception {
@@ -136,16 +136,19 @@ public abstract class ExportAdapter implements Serializable {
     }
 
     protected String getMftId(String inttraCompanyId, IntegrationProfile ip) throws Exception {
+        return getIntegrationProfileAttribute(inttraCompanyId, ip, MFT_ID_ATTRIBUTE);
+    }
+
+    protected String getIntegrationProfileAttribute(String inttraCompanyId, IntegrationProfile ip, String attribute) throws Exception {
         List<IntegrationProfileAttribute> ipAttributes = ip.getIntegrationProfileAttributes();
-        if (ipAttributes == null || ipAttributes.size() == 0) {
-            throw new Exception(String.format("%s - MFT ID Attribute cannot be found for Integration Profile ID %s", inttraCompanyId, ip.getIntegrationProfileId()));
-        }
-        for (IntegrationProfileAttribute ipAttribute : ipAttributes) {
-            if (MFT_ID_ATTRIBUTE.equalsIgnoreCase(ipAttribute.getCode()) && !org.apache.parquet.Strings.isNullOrEmpty(ipAttribute.getValue())) {
-                return ipAttribute.getValue();
+        if (ipAttributes != null && ipAttributes.size() > 0) {
+            for (IntegrationProfileAttribute ipAttribute : ipAttributes) {
+                if (attribute.equalsIgnoreCase(ipAttribute.getCode()) && !org.apache.parquet.Strings.isNullOrEmpty(ipAttribute.getValue())) {
+                    return ipAttribute.getValue();
+                }
             }
         }
-        throw new Exception(String.format("%s - MFT ID Attribute cannot be found for Integration Profile ID %s", inttraCompanyId, ip.getIntegrationProfileId()));
+        throw new Exception(String.format("%s - %s Attribute cannot be found for Integration Profile ID %s", inttraCompanyId, attribute, ip.getIntegrationProfileId()));
     }
 
     protected String getIntegrationProfileFormatAttribute(String inttraCompanyId, IntegrationProfileFormat ipf, String attribute) throws Exception {
@@ -187,6 +190,15 @@ public abstract class ExportAdapter implements Serializable {
         ZonedDateTime zonedDateTime = ZonedDateTime.now(ZoneId.of("UTC"));
         String date = DateTimeFormatter.ofPattern(DATE_FORMAT).format(zonedDateTime);
         return date;
+    }
+
+    protected ObjectMetadata createMetaData(ScheduleExportSummary scheduleExportSummary ) {
+        ObjectMetadata metadata = new ObjectMetadata();
+        metadata.addUserMetadata("parentworkflowid", scheduleExportSummary.getLogContext().getRootWorkflowId());
+        metadata.addUserMetadata("rootworkflowid", scheduleExportSummary.getLogContext().getRootWorkflowId());
+        metadata.addUserMetadata("workflowid", UUID.randomUUID().toString());
+        metadata.addUserMetadata("outboundintegrationprofileformatid", scheduleExportSummary.getIntegrationProfileFormatId());
+        return metadata;
     }
 
 }
