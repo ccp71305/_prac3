@@ -10,5 +10,7 @@ artifacts:
   files:
     - /app/*.zip
     - /app/*.txt
+    - /app/*.json
+    - /app/*.sh
   discard-paths: yes
 

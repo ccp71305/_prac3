@@ -68,6 +68,10 @@
             "Description": "Retain Lambda logs for this many days",
             "Type": "Number",
             "Default": 14
+        },
+        "LambdaCodePath": {
+        "Description": "S3 Location where Lambda code is uploaed",
+        "Type": "String"
         }
     },
     "Resources": {
@@ -209,7 +213,7 @@
                 },
                 "Code": {
                     "S3Bucket": "inttra-deployment",
-                    "S3Key": "Lambda/auth-tokens-archive-1.0.0-deployment_package.zip"
+                    "S3Key": "${LambdaCodePath}"
                 }
             }
         },
