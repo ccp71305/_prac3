@@ -22,8 +22,8 @@ import com.inttra.mercury.oceanschedules.util.ScheduleSearchOptionalCriteria;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria;
 import com.inttra.mercury.oceanschedules.util.TimeAttribute;
 import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapContainsKey;
-import java.time.ZoneId;
-import java.time.ZonedDateTime;
+
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeFormatterBuilder;
 import java.time.format.DateTimeParseException;
@@ -122,7 +122,7 @@ public class ElasticSearchScheduleRequestConfigurator implements ApiRequestConfi
             RangeFilterType rangeFilter = new RangeFilterType();
             String searchDateType = queryParams.get(ScheduleSearchRequiredCriteria.SEARCH_DATE_TYPE.
                     getAttribute()).toString();
-            ZonedDateTime searchDateTime = parseStringToZonedDateTime(queryParams.get(
+            LocalDateTime searchDateTime = parseStringToLocalDateTime(queryParams.get(
                     ScheduleSearchRequiredCriteria.SEARCH_DATE.getAttribute()).toString());
             int numWeeks = Integer.parseInt(queryParams.get(
                     ScheduleSearchRequiredCriteria.WEEKS_OUT.getAttribute()).toString());
@@ -136,7 +136,7 @@ public class ElasticSearchScheduleRequestConfigurator implements ApiRequestConfi
         return filterRanges;
     }
 
-    private LoadDepartureDateRange buildLoadDepartureDateRange(ZonedDateTime searchDate,
+    private LoadDepartureDateRange buildLoadDepartureDateRange(LocalDateTime searchDate,
             int weeksOut) {
         LoadDepartureDateRange loadDepartureDateRange = new LoadDepartureDateRange();
         DateRange dateRange = buildWeeksOutDateRange(searchDate, weeksOut);
@@ -144,7 +144,7 @@ public class ElasticSearchScheduleRequestConfigurator implements ApiRequestConfi
         return loadDepartureDateRange;
     }
 
-    private DestinationArrivalDateRange buildDestinationArrivalDateRange(ZonedDateTime searchDate,
+    private DestinationArrivalDateRange buildDestinationArrivalDateRange(LocalDateTime searchDate,
             int weeksOut) {
         DestinationArrivalDateRange destinationArrivalDateRange = new DestinationArrivalDateRange();
         DateRange dateRange = buildWeeksOutDateRange(searchDate, weeksOut);
@@ -152,7 +152,7 @@ public class ElasticSearchScheduleRequestConfigurator implements ApiRequestConfi
         return destinationArrivalDateRange;
     }
 
-    private DateRange buildWeeksOutDateRange(ZonedDateTime searchDateTime, int numWeeksOut) {
+    private DateRange buildWeeksOutDateRange(LocalDateTime searchDateTime, int numWeeksOut) {
         DateRange dateRange = new DateRange();
         dateRange.setGte(searchDateTime.format(DateTimeFormatter.ofPattern(
                 TimeAttribute.SCHEDULE_DATE_PATTERN.getAttribute())));
@@ -162,13 +162,13 @@ public class ElasticSearchScheduleRequestConfigurator implements ApiRequestConfi
         return dateRange;
     }
 
-    private ZonedDateTime parseStringToZonedDateTime(String dateString) {
+    private LocalDateTime parseStringToLocalDateTime(String dateString) {
         try {
-            return ZonedDateTime.parse(dateString, new DateTimeFormatterBuilder().appendPattern(
+            DateTimeFormatter format =  new DateTimeFormatterBuilder().appendPattern(
                     TimeAttribute.SCHEDULE_QUERY_DATE_RANGE_PATTERN.getAttribute())
-                    .parseDefaulting(ChronoField.NANO_OF_DAY, 0)
-                    .toFormatter()
-                    .withZone(ZoneId.of(TimeAttribute.ZONE_ID_UTC.getAttribute())));
+                    .parseDefaulting(ChronoField.NANO_OF_DAY, 0L)
+                    .toFormatter();
+            return LocalDateTime.parse(dateString, format);
         } catch (DateTimeParseException dtpe) {
             log.error("DateTimeParseException occurred -> ", dtpe);
             throw new MercuryOSServiceException(

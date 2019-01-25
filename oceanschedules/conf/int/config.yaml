@@ -264,7 +264,7 @@ serviceDiscovery:
     payload:
     authorizationRequired: false
   - type: schedule
-    id: 808731
+    id: 1
     owner: mfus
     method: POST
     protocol: http
