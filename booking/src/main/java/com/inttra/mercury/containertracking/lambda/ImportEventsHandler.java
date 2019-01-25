@@ -43,12 +43,13 @@ public class ImportEventsHandler {
 			S3Entity s3Entity = s3Notification.getS3();
 			String bucket = s3Entity.getBucket().getName();
 			String key = s3Entity.getObject().getUrlDecodedKey();
-			if ("ObjectCreated:Put".equals(s3Notification.getEventName()) && isS3SourceMatch(bucket, key)) {
+			String eventName = s3Notification.getEventName();
+			if (eventName != null && eventName.startsWith("ObjectCreated:") && isS3SourceMatch(bucket, key)) {
 				logger.info(String.format("Processing %s", key));
 				new ImportEvents().run(ContainerTrackingConfig.builder().dataPipelineId(dataPipelineId).build(), bucket, key);
 			}
 			else {
-				logger.debug(String.format("Ignoring %s", s3Notification));
+				logger.info(String.format("Ignoring %s", s3Notification));
 			}
 		}
 		return true;
