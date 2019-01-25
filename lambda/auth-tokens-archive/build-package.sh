@@ -20,6 +20,9 @@ $M2_HOME/bin/mvn -Dorg.slf4j.simpleLogger.defaultLogLevel=warn clean compile pac
 # maven compile and package
 # jar_s3_key=inttra-deployment/lambda/${app}/${ReleaseNumber}.${BuildNumber}/build/${rel_name}.jar.gz
 
+# copy cfscripts
+cp ${app_dir}/src/resources/cfscripts/*.json /app/*.json
+
 # create release jar.gz
 cd ${app_dir}/target
 echo -e \ "release info: ${rel_name}" > releaseinfo.txt
