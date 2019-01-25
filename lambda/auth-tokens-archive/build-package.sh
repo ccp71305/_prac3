@@ -22,6 +22,7 @@ $M2_HOME/bin/mvn -Dorg.slf4j.simpleLogger.defaultLogLevel=warn clean compile pac
 
 # copy cfscripts
 cp ${app_dir}/src/resources/cfscripts/*.json /app/*.json
+cp ${app_dir}/src/resources/cfscripts/*.sh /app/*.sh
 
 # create release jar.gz
 cd ${app_dir}/target
