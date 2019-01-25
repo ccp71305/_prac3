@@ -22,6 +22,11 @@ $M2_HOME/bin/mvn -Dorg.slf4j.simpleLogger.defaultLogLevel=warn clean compile pac
 
 # copy cfscripts
 cp ${app_dir}/src/resources/cfscripts/AuthTokenArchiveStack.json /app/AuthTokenArchiveStack.json
+cp ${app_dir}/src/resources/cfscripts/deploy_int.sh /app/deploy_int.sh
+cp ${app_dir}/src/resources/cfscripts/deploy_qa.sh /app/deploy_qa.sh
+cp ${app_dir}/src/resources/cfscripts/deploy_st.sh /app/deploy_st.sh
+cp ${app_dir}/src/resources/cfscripts/deploy_test.sh /app/deploy_test.sh
+cp ${app_dir}/src/resources/cfscripts/deploy_prod.sh /app/deploy_prod.sh
 
 # create release jar.gz
 cd ${app_dir}/target
