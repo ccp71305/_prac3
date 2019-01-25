@@ -769,7 +769,7 @@ class EvergreenRatesAddonsSearchBBTest {
 
                        ],
                        "totalRate":{
-                          "amount":0.0,
+                          "amount":1470.0,
                           "currency":"USD"
                        },
                         "charges": [

@@ -68,8 +68,7 @@ public class MoneyCalculator {
 
     private boolean includeInTotalPrice(CanonicalCharge canonicalCharge) {
         return ChargeRateBasis.PER_CONTAINER.name().equalsIgnoreCase(canonicalCharge.getRateBasis())
-                && (notIncludedIntoBaseRate(canonicalCharge)
-                || ChargeCodes.BAS.name().equals(canonicalCharge.getCode()));
+                && (notIncludedIntoBaseRate(canonicalCharge) || ChargeCodes.isBaseCharge(canonicalCharge.getCode()));
     }
 
     private boolean notIncludedIntoBaseRate(CanonicalCharge canonicalCharge) {

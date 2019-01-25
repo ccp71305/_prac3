@@ -3,13 +3,12 @@ package com.inttra.mercury.rates.batch.infrastructure.logging;
 import com.inttra.mercury.rates.batch.infrastructure.Spy;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalCharge;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
+import com.inttra.mercury.rates.commons.domain.model.ChargeCodes;
 import com.inttra.mercury.rates.commons.domain.model.Money;
 
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
-
-import static com.inttra.mercury.rates.commons.domain.model.ChargeCodes.BAS;
 
 public class InMemorySpy implements Spy {
     private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd");
@@ -87,7 +86,7 @@ public class InMemorySpy implements Spy {
         }
         if (canonicalRate.getCharges() != null) {
             stringBuilder.append(canonicalRate.getCharges().stream()
-                    .filter(charge -> BAS.name().equals(charge.getCode()))
+                    .filter(charge -> ChargeCodes.isBaseCharge(charge.getCode()))
                     .findFirst()
                     .map(CanonicalCharge::getCost)
                     .map(Money::getAmount)

@@ -144,7 +144,7 @@ class SearchApiBBTest {
                 "scac": "MSCU"
               },
               "rateOwner": {
-                "inttraCompanyId": 1000
+                "name": "INTTRA"
               },
               "serviceName": "string",
               "tradeLaneName": "string",
