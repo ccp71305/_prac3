@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.validation;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.google.common.base.Strings;
+import com.inttra.mercury.booking.exceptions.CodedException;
 import com.inttra.mercury.booking.util.MessageSupport;
 import lombok.Builder;
 import lombok.Getter;
@@ -18,7 +19,7 @@ import java.util.Set;
 
 @ToString
 @Builder(builderMethodName = "privateBuilder")
-public class ValidationError<T> {
+public class ValidationError<T> implements CodedException {
 	
 	private static final MessageSupport friendlyNames = new MessageSupport("friendlynames");
 

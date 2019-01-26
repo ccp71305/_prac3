@@ -18,9 +18,9 @@ import java.util.Map;
 @EqualsAndHashCode(callSuper = true)
 public class StructuralValidationException extends RuntimeException {
 
-    static final String ANNOTATION_JSON = "Annotations";
-    private static final String CODE = "code";
-    private static final String VALUE = "value";
+    public static final String ANNOTATION_JSON = "Annotations";
+    public static final String CODE = "code";
+    public static final String VALUE = "value";
 
     private String annotations;
     private List<ValidationError> validationErrors;

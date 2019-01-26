@@ -1,18 +1,13 @@
 package com.inttra.mercury.booking.flow;
 
-import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Channel;
-import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
-import com.inttra.mercury.booking.model.request.artifacts.BRReference;
-import com.inttra.mercury.booking.model.request.types.BRReferenceType;
 import com.inttra.mercury.booking.service.BookingLocator;
 import com.inttra.mercury.booking.service.BookingResult;
-import com.inttra.mercury.booking.service.BookingService;
 
 import java.util.List;
 
@@ -30,12 +25,7 @@ public class RequestFlowStep extends FlowStep<BookingRequestContract> {
 	}
 	
 	@Override
-	public BookingResult sendMessage(InttraPrincipal actor, BookingRequestContract message) {
-		return injector.getInstance(BookingService.class).request(actor, message, config.getChannel(), config.getMetaData());
-	}
-	
-	@Override
-	public void verifyMessageApplied(InttraPrincipal actor, BookingRequestContract message, BookingResult result) throws Exception {
+	public void verifyMessageApplied(BookingRequestContract message, BookingResult result) throws Exception {
 
 		Assert.assertNotNull(test.getInttraReferenceNumber());
 		Assert.assertEquals(test.getInttraReferenceNumber(), result.getBooking().getInttraReferenceNumber());
@@ -57,11 +47,8 @@ public class RequestFlowStep extends FlowStep<BookingRequestContract> {
 		Assert.assertEquals(booking.calcState(), message.getBookingStateValue());
 		Assert.assertNotNull(booking.getExpiresOn());
 		Assert.assertNotNull(booking.getChannel());
-		Assert.assertEquals(booking.getChannel(), config.getChannel() != null ? config.getChannel() : actor instanceof User ? Channel.WEB : Channel.EDI);
 		Assert.assertNotNull(booking.calcCreatedBy());
-		Assert.assertEquals(booking.calcCreatedBy(), actor.getName());
 		Assert.assertNotNull(booking.calcCreatedByFullName());
-		Assert.assertEquals(booking.calcCreatedByFullName(), actor.calcFullName());
 
 		BookingDetailDao bookingDetailDao = injector.getInstance(BookingDetailDao.class);
 		List<BookingDetail> details = bookingDetailDao.findByBookingId(booking.getBookingId());
@@ -76,7 +63,6 @@ public class RequestFlowStep extends FlowStep<BookingRequestContract> {
 		Assert.assertEquals(detail.getExpiresOn(), booking.getExpiresOn());
 		Assert.assertNotNull(detail.getAudit());
 		Assert.assertNotNull(detail.getChannel());
-		Assert.assertEquals(detail.getChannel(), config.getChannel() != null ? config.getChannel() : actor instanceof User ? Channel.WEB : Channel.EDI);
 		
 	}
 
