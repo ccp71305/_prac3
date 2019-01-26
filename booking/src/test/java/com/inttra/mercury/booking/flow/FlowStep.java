@@ -169,6 +169,7 @@ public abstract class FlowStep<E extends Contract> {
 		return new BookingResult();
 	}
 	
+	@SuppressWarnings("unchecked")
 	public BookingResult sendMessage(MetaData metaData, E message) throws Exception {
 		
 		BookingProcessorTask bookingProcessorTask = injector.getInstance(BookingProcessorTask.class);
