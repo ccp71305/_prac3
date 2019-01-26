@@ -25,8 +25,11 @@ import com.inttra.mercury.booking.config.LocalCacheModule;
 import com.inttra.mercury.booking.exceptions.CodedException;
 import com.inttra.mercury.booking.exceptions.StructuralValidationException;
 import com.inttra.mercury.booking.inbound.BookingProcessorTask;
+import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.networkservices.integrationprofileformat.IntegrationProfileFormat;
 import com.inttra.mercury.booking.networkservices.integrationprofileformat.IntegrationProfileFormatService;
 import com.inttra.mercury.subscription.model.Action;
@@ -162,16 +165,29 @@ public abstract class FlowStep<E extends Contract> {
 
 	public abstract Class<E> getMessageClass();
 	
-	public BookingResult sendMessage(MetaData metaData) throws Exception {
-		
-		Message sqsMessage = Mockito.mock(Message.class);
-		Mockito.when(sqsMessage.getBody()).thenReturn(JsonSupport.toJson(metaData));
+	public BookingResult sendMessageDirect(InttraPrincipal actor, E message) {
+		return new BookingResult();
+	}
+	
+	public BookingResult sendMessage(MetaData metaData, E message) throws Exception {
 		
 		BookingProcessorTask bookingProcessorTask = injector.getInstance(BookingProcessorTask.class);
-		Consumer<Message> successCallback = Mockito.mock(Consumer.class);
-		BookingResult bookingResult = bookingProcessorTask.execute(sqsMessage, successCallback, loadMessageResult.getParseErrors());
-		
-		Mockito.verify(successCallback).accept(sqsMessage);
+
+		BookingResult bookingResult;
+
+		if (config.getChannel() == Channel.EDI) {
+			Message sqsMessage = Mockito.mock(Message.class);
+			Mockito.when(sqsMessage.getBody()).thenReturn(JsonSupport.toJson(metaData));
+			Consumer<Message> successCallback = Mockito.mock(Consumer.class);
+			bookingResult = bookingProcessorTask.execute(sqsMessage, successCallback, loadMessageResult.getParseErrors());
+			Mockito.verify(successCallback).accept(sqsMessage);
+		}
+		else if (config.getChannel() == Channel.WEB || config.getChannel() == Channel.API) {
+			bookingResult = sendMessageDirect(calcActor(message), message);
+		}
+		else {
+			throw new RuntimeException(String.format("Unsupported channel %s", config.getChannel()));
+		}
 		
 		return bookingResult;
 	}
@@ -214,6 +230,18 @@ public abstract class FlowStep<E extends Contract> {
 		loadMessageResult = new LoadMessageResult<E>(message, parseErrors, structuralErrors);
 	}
 	
+	public InttraPrincipal calcActor(E message) {
+		if (config.getAction().isCarrierStatus()) {
+			return TestSupport.genRandomUser(Integer.parseInt(message.getCarrierId()), "BOOKING_CPD");
+		}
+		else if (message.getShipperId() != null) {
+			return TestSupport.genRandomUser(Integer.parseInt(message.getShipperId()), "BOOKING_RAC");
+		}
+		else {
+			return TestSupport.genRandomUser(Integer.parseInt(message.getBookerId()), "BOOKING_RAC");
+		}
+	}
+	
 	public final void doStep() throws Exception {
 		
 		configureInjector();
@@ -237,7 +265,7 @@ public abstract class FlowStep<E extends Contract> {
 			metaData.setExitStatus(MetaData.EXIT_STATUS_SUCCESS);
 		}
 		
-		BookingResult bookingResult = sendMessage(metaData);
+		BookingResult bookingResult = sendMessage(metaData, message);
 		Assert.assertEquals(bookingResult.getDisposition(), config.getExpectedDisposition());
 		if (BookingDisposition.APPLIED == config.getExpectedDisposition()) {
 			test.updateInttraReferenceNumber(bookingResult);

@@ -1,6 +1,9 @@
 package com.inttra.mercury.booking.flow;
 
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.model.CancelMessage;
+import com.inttra.mercury.booking.service.BookingResult;
+import com.inttra.mercury.booking.service.BookingService;
 
 public class CancelFlowStep extends FlowStep<CancelMessage> {
 
@@ -13,6 +16,11 @@ public class CancelFlowStep extends FlowStep<CancelMessage> {
 		return CancelMessage.class;
 	}
 	
+	@Override
+	public BookingResult sendMessageDirect(InttraPrincipal actor, CancelMessage message) {
+		return injector.getInstance(BookingService.class).cancel(actor, message, config.getChannel(), config.getMetaData());
+	}
+
 	@Override
 	public void applyDefaults(CancelMessage message) {
 		if (config.isInttraReferenceNumberDefaulted()) {

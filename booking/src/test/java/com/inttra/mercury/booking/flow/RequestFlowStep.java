@@ -1,13 +1,13 @@
 package com.inttra.mercury.booking.flow;
 
-import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.service.BookingLocator;
 import com.inttra.mercury.booking.service.BookingResult;
+import com.inttra.mercury.booking.service.BookingService;
 
 import java.util.List;
 
@@ -22,6 +22,11 @@ public class RequestFlowStep extends FlowStep<BookingRequestContract> {
 	@Override
 	public Class<BookingRequestContract> getMessageClass() {
 		return BookingRequestContract.class;
+	}
+	
+	@Override
+	public BookingResult sendMessageDirect(InttraPrincipal actor, BookingRequestContract message) {
+		return injector.getInstance(BookingService.class).request(actor, message, config.getChannel(), config.getMetaData());
 	}
 	
 	@Override
