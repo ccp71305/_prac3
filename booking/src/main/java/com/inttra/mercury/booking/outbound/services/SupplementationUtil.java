@@ -90,20 +90,20 @@ public class SupplementationUtil {
 
             allSupplementedReferences.addAll(confirmPending.getReferences());
 
-            // Truncate if more than 99
-            if (allSupplementedReferences.size() > 99) {
+            // Truncate if more than 98 (Note: Reserve 1 for INTTRA Reference)
+            if (allSupplementedReferences.size() > 98) {
                 // Shipment Id should not be discarded
                 Set<BCReference> truncatedReferences = allSupplementedReferences.stream()
-                    .filter(r -> BCReferenceType.ShipmentID.name().equals(r.calcReferenceType()))
+                    .filter(r -> isBookingNumberOrShipmentId(r))
                     .collect(Collectors.toSet());
 
-                int shipmentIdSize = truncatedReferences.size();
+                int retainSize = truncatedReferences.size();
 
                 List<BCReference> otherReferences = allSupplementedReferences.stream()
-                    .filter(r -> !BCReferenceType.ShipmentID.name().equals(r.calcReferenceType()))
+                    .filter(r -> !isBookingNumberOrShipmentId(r))
                     .collect(Collectors.toList());
 
-                for (int i = 0; i < 99 - shipmentIdSize && i < otherReferences.size(); i++) {
+                for (int i = 0; i < 98 - retainSize && i < otherReferences.size(); i++) {
                     truncatedReferences.add(otherReferences.get(i));
                 }
                 confirmPending.setReferences(new ArrayList<>(truncatedReferences));
@@ -111,5 +111,10 @@ public class SupplementationUtil {
                 confirmPending.setReferences(new ArrayList<>(allSupplementedReferences));
             }
         }
+    }
+
+    private static boolean isBookingNumberOrShipmentId(BCReference reference) {
+        return BCReferenceType.ShipmentID.name().equals(reference.calcReferenceType())
+            || BCReferenceType.BookingNumber.name().equals(reference.calcReferenceType());
     }
 }
