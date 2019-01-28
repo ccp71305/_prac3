@@ -43,6 +43,11 @@ public class ClientDao {
         return mapper.selectById(id);
     }
 
+    public Client deactivateClient(String id) {
+        mapper.deactivateClient(id);
+        return mapper.selectById(id);
+    }
+
     public List<Client> getClientbyCompanyId(int companyId) {
         return mapper.selectByCompanyId(companyId);
     }

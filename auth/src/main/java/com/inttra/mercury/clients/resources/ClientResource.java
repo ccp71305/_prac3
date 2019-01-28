@@ -49,6 +49,7 @@ import java.util.stream.Collectors;
 public class ClientResource {
     public static final String ROLE_CREATION_FAILED_ERROR_MESSAGE = "Role Creation Failed";
     public static final String CLIENT_ALREADY_EXISTS_ERROR_MESSAGE = "Client Already Exists";
+    public static final String CLIENT_DOES_NOT_EXIST_ERROR_MESSAGE = "Client Does Not Exist";
     public static final String MISSING_COMPANY_ID_ERROR_MESSAGE = "Missing Company Id";
     public static final String MISSING_EMAIL_ERROR_MESSAGE = "Missing Customer Email Address";
     public static final String EMAIL_ADDRESS_IS_INVALID = "Email Address is Invalid";
@@ -222,6 +223,18 @@ public class ClientResource {
         }
     }
 
+    @PUT
+    @Path("/{clientId}/deactivate")
+    @Timed
+    @RolesAllowed({"NETWORK_ADMIN"})
+    public Client deactivateClient(@PathParam("clientId") String clientId) {
+        Client existingClient = persistenceLayer.getClient(clientId);
+        if (existingClient == null) {
+            throw new WebApplicationException(CLIENT_DOES_NOT_EXIST_ERROR_MESSAGE);
+        }
+
+        return persistenceLayer.deactivateClient(clientId);
+    }
 
     @PUT
     @Path("/{clientId}")
