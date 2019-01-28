@@ -41,7 +41,6 @@ chargeCodeToDescription:
   DIT: Detention in Transit Service
   DLR: Data Download request
   DPA: Arbitrary - Destination
-  DPS: Dry port Surcharge (only for AFLS)
   DPS: Dry port Surcharge
   DRP: Drop Off Charge (Imports)
   DSC: Destination Specialised Chassis

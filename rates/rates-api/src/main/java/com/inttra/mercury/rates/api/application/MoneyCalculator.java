@@ -23,20 +23,26 @@ public class MoneyCalculator {
         this.fxRatesProvider = fxRatesProvider;
     }
 
-    public Money moneyFromCharges(List<CanonicalCharge> charges) {
-        Money totalRate = calculateTotalRate(charges);
-
-        return totalRate;
-    }
-
-    private Money calculateTotalRate(List<CanonicalCharge> canonicalCharges) {
+    public Money calculateTotal(List<CanonicalCharge> charges) {
         FxRatesConfig fxRatesConfig = fxRatesConfig();
-        if (canonicalCharges != null) {
+        if (charges != null) {
             double totalBaseCurrencyAmount = 0;
-            for (CanonicalCharge canonicalCharge : canonicalCharges) {
+            for (CanonicalCharge canonicalCharge : charges) {
                 Money cost = canonicalCharge.getCost();
-                Optional<Double> fxRate = cost == null || StringUtils.isBlank(cost.getCurrency())
-                        ? Optional.empty() : fxRatesConfig.getFxRate(Currency.valueOf(cost.getCurrency()));
+                Optional<Double> fxRate;
+                if (cost == null || StringUtils.isBlank(cost.getCurrency())) {
+                    fxRate = Optional.empty();
+                    cost = Money.builder()
+                            .amount(0)
+                            .currency(fxRatesConfig.getBaseCurrency().name())
+                            .build();
+                    canonicalCharge.setBaseCurrencyCost(Money.builder()
+                            .amount(0)
+                            .currency(fxRatesConfig.getBaseCurrency().name())
+                            .build());
+                } else {
+                    fxRate = fxRatesConfig.getFxRate(Currency.valueOf(cost.getCurrency()));
+                }
                 if (fxRate.isPresent()) {
                     double amount = cost.getAmount();
                     canonicalCharge.setFxRate(fxRate.get());

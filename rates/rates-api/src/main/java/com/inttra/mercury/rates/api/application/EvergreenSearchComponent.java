@@ -1,11 +1,14 @@
 package com.inttra.mercury.rates.api.application;
 
+import com.inttra.mercury.rates.commons.api.v1.ServiceModeLocationType;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalAddon;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalLocation;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
+import com.inttra.mercury.rates.commons.domain.model.MoveType;
 import com.inttra.mercury.rates.commons.infrastructure.AddonRepository;
 import com.inttra.mercury.rates.commons.infrastructure.RateOwnerContext;
 import com.inttra.mercury.rates.commons.infrastructure.RateRepository;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.Pair;
 
@@ -15,7 +18,9 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
+@Slf4j
 @Singleton
 public class EvergreenSearchComponent {
     private final RateRepository rateRepository;
@@ -40,7 +45,7 @@ public class EvergreenSearchComponent {
             CanonicalAddon fakeAddon = CanonicalAddon.builder()
                     .effectiveFrom(sinceDate)
                     .effectiveUntil(LocalDate.MAX)
-                    .serviceMode("Port")
+                    .serviceMode(ServiceModeLocationType.PORT.name())
                     .addOnLocation(CanonicalLocation.builder().unloCode(origin).build())
                     .portLocation(CanonicalLocation.builder().unloCode(origin).build())
                     .charges(Collections.emptyList())
@@ -53,7 +58,7 @@ public class EvergreenSearchComponent {
             CanonicalAddon fakeAddon = CanonicalAddon.builder()
                     .effectiveFrom(sinceDate)
                     .effectiveUntil(LocalDate.MAX)
-                    .serviceMode("Port")
+                    .serviceMode(ServiceModeLocationType.PORT.name())
                     .addOnLocation(CanonicalLocation.builder().unloCode(destination).build())
                     .portLocation(CanonicalLocation.builder().unloCode(destination).build())
                     .charges(Collections.emptyList())
@@ -72,10 +77,8 @@ public class EvergreenSearchComponent {
                             effectivePeriod.getLeft());
 
                     for (CanonicalRate rate : unexpiredRates) {
-                        CanonicalRate combinedRate = tryToCombineRateAndAddons(leftAddon, rate, rightAddon, effectivePeriod);
-                        if (combinedRate != null) {
-                            rates.add(combinedRate);
-                        }
+                        Optional<CanonicalRate> combinedRate = tryToCombineRateAndAddons(leftAddon, rate, rightAddon, effectivePeriod);
+                        combinedRate.ifPresent(rates::add);
                     }
                 }
             }
@@ -101,24 +104,36 @@ public class EvergreenSearchComponent {
         return leftDate.compareTo(rightDate) <= 0 ? leftDate : rightDate;
     }
 
-    private CanonicalRate tryToCombineRateAndAddons(CanonicalAddon leftAddon, CanonicalRate rate, CanonicalAddon rightAddon,
-                                                    Pair<LocalDate, LocalDate> effectivePeriod) {
+    private Optional<CanonicalRate> tryToCombineRateAndAddons(CanonicalAddon leftAddon, CanonicalRate rate, CanonicalAddon rightAddon,
+                                                              Pair<LocalDate, LocalDate> effectivePeriod) {
         if (!compareTwoStringsWithThirdIgnoreIfEmpty(leftAddon.getTradeLane(), rightAddon.getTradeLane(), rate.getTradeLane())
                 || !compareTwoStringsWithThirdIgnoreIfEmpty(leftAddon.getContainerType(), rightAddon.getContainerType(),
                 rate.getContainerType())) {
-            return null;
+            return Optional.empty();
         }
 
+        Optional<MoveType> moveType = getMoveType(leftAddon.getServiceMode(), rightAddon.getServiceMode());
         rate.getCharges().addAll(leftAddon.getCharges());
         rate.getCharges().addAll(rightAddon.getCharges());
-        rate.setMoveType(leftAddon.getServiceMode() + " to " + rightAddon.getServiceMode());
-        rate.setMoveTypeDescription(rate.getMoveType());
+        rate.setMoveType(moveType.map(Enum::name).orElse(null));
+        rate.setMoveTypeDescription(moveType.map(MoveType::getDescription).orElse(null));
         rate.setOrigin(leftAddon.getAddOnLocation());
         rate.setDestination(rightAddon.getAddOnLocation());
         rate.setEffectiveFrom(effectivePeriod.getLeft());
         rate.setEffectiveUntil(effectivePeriod.getRight());
 
-        return rate;
+        return Optional.of(rate);
+    }
+
+    private Optional<MoveType> getMoveType(String serviceMode1, String serviceMode2) {
+        try {
+            String value1 = ServiceModeLocationType.valueOf(serviceMode1).name();
+            String value2 = ServiceModeLocationType.valueOf(serviceMode2).name();
+            return Optional.of(MoveType.valueOf(value1 + "_TO_" + value2));
+        } catch (Exception e) {
+            log.error("Cannot get move type from service modes: '" + serviceMode1 + "' and '" + serviceMode2 + "'");
+            return Optional.empty();
+        }
     }
 
     private static boolean addonsIntersection(CanonicalAddon leftAddon, CanonicalAddon rightAddon) {
