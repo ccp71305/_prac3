@@ -67,9 +67,10 @@ public class SupplementationUtil {
 
     private static void supplementReferences(Contract copyOfContract, Booking booking) {
         // Confirm Reference Supplementation
-        if (copyOfContract.getBookingStateValue() == BookingState.CONFIRM) {
+        if (copyOfContract.getBookingStateValue() == BookingState.CONFIRM
+            || copyOfContract.getBookingStateValue() == BookingState.PENDING) {
 
-            ConfirmPendingMessage confirm = (ConfirmPendingMessage) copyOfContract;
+            ConfirmPendingMessage confirmPending = (ConfirmPendingMessage) copyOfContract;
 
             // Supplementation for reference type - ShipmentId, SI, FF, ON, AGB
             Set<BCReference> allSupplementedReferences = booking.getDetails().stream()
@@ -87,7 +88,7 @@ public class SupplementationUtil {
                     .build())
                 .collect(Collectors.toSet());
 
-            allSupplementedReferences.addAll(confirm.getReferences());
+            allSupplementedReferences.addAll(confirmPending.getReferences());
 
             // Truncate if more than 99
             if (allSupplementedReferences.size() > 99) {
@@ -105,9 +106,9 @@ public class SupplementationUtil {
                 for (int i = 0; i < 99 - shipmentIdSize && i < otherReferences.size(); i++) {
                     truncatedReferences.add(otherReferences.get(i));
                 }
-                confirm.setReferences(new ArrayList<>(truncatedReferences));
+                confirmPending.setReferences(new ArrayList<>(truncatedReferences));
             } else {
-                confirm.setReferences(new ArrayList<>(allSupplementedReferences));
+                confirmPending.setReferences(new ArrayList<>(allSupplementedReferences));
             }
         }
     }
