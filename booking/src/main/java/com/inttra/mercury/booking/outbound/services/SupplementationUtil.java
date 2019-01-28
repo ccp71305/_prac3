@@ -68,9 +68,9 @@ public class SupplementationUtil {
     private static void supplementReferences(Contract copyOfContract, Booking booking) {
         // Confirm Reference Supplementation
         if (copyOfContract.getBookingStateValue() == BookingState.CONFIRM
-            || copyOfContract.getBookingStateValue() == BookingState.PENDING) {
-
-            ConfirmPendingMessage confirmPending = (ConfirmPendingMessage) copyOfContract;
+            || copyOfContract.getBookingStateValue() == BookingState.PENDING
+            || copyOfContract.getBookingStateValue() == BookingState.DECLINE
+            || copyOfContract.getBookingStateValue() == BookingState.REPLACE) {
 
             // Supplementation for reference type - ShipmentId, SI, FF, ON, AGB
             Set<BCReference> allSupplementedReferences = booking.getDetails().stream()
@@ -88,7 +88,9 @@ public class SupplementationUtil {
                     .build())
                 .collect(Collectors.toSet());
 
-            allSupplementedReferences.addAll(confirmPending.getReferences());
+            if (copyOfContract.getBookingStateValue() == BookingState.CONFIRM  || copyOfContract.getBookingStateValue() == BookingState.PENDING) {
+                allSupplementedReferences.addAll(((ConfirmPendingMessage) copyOfContract).getReferences());
+            }
 
             // Truncate if more than 98 (Note: Reserve 1 for INTTRA Reference)
             if (allSupplementedReferences.size() > 98) {
@@ -106,9 +108,14 @@ public class SupplementationUtil {
                 for (int i = 0; i < 98 - retainSize && i < otherReferences.size(); i++) {
                     truncatedReferences.add(otherReferences.get(i));
                 }
-                confirmPending.setReferences(new ArrayList<>(truncatedReferences));
+
+                allSupplementedReferences = truncatedReferences;
+            }
+
+            if (copyOfContract.getBookingStateValue() == BookingState.CONFIRM || copyOfContract.getBookingStateValue() == BookingState.PENDING) {
+                ((ConfirmPendingMessage) copyOfContract).setReferences(new ArrayList<>(allSupplementedReferences));
             } else {
-                confirmPending.setReferences(new ArrayList<>(allSupplementedReferences));
+                ((DeclineReplaceMessage) copyOfContract).setReferences(new ArrayList<>(allSupplementedReferences));
             }
         }
     }
