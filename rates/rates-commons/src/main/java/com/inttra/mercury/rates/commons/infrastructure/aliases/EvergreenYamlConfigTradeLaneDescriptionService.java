@@ -20,7 +20,7 @@ public class EvergreenYamlConfigTradeLaneDescriptionService implements Evergreen
 
     @Override
     public Optional<String> getTradeLaneDescription(String tradeLane) {
-        if(isBlank(tradeLane)) {
+        if (isBlank(tradeLane)) {
             return Optional.empty();
         }
         String tradeLaneCode = tradeLane.toUpperCase().trim();
