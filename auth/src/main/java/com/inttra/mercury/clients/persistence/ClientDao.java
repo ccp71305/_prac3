@@ -26,7 +26,7 @@ public class ClientDao {
 
         // Verify passed company id exists within NetworkParticipant
         Client createdClient = mapper.selectById(client.getClientId());
-        if (createdClient == null || null == createdClient.getCompanyId()) {
+        if (createdClient == null || createdClient.getCompanyId() == null) {
             delete(client.getClientId());
             throw new PersistenceException("Missing/Wrong Company Id");
         }
