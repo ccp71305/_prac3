@@ -6,6 +6,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.clients.model.ClientRole;
+import com.inttra.mercury.clients.model.Status;
 import com.inttra.mercury.clients.persistence.ClientDao;
 import com.inttra.mercury.entitlements.model.Entitlement;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
@@ -89,6 +90,7 @@ public class ClientResource {
         client.setClientType("API_Client");
         client.setTokenExpiryType(FIXED_TIMEOUT);
         client.setTokenTtl(TOKEN_TTL);
+        client.setStatus(Status.ACTIVE);
 
         Client createdClient = this.addClient(client);
 
