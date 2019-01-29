@@ -14,6 +14,7 @@ import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -73,7 +74,7 @@ public class SupplementationUtil {
             || copyOfContract.getBookingStateValue() == BookingState.REPLACE) {
 
             // Supplementation for reference type - ShipmentId, SI, FF, ON, AGB
-            Set<BCReference> allSupplementedReferences = booking.getDetails().stream()
+            List<BCReference> allSupplementedReferences = booking.getDetails().stream()
                 .map(BookingDetail::getPayload)
                 .map(Contract::calcTransactionReferences)
                 .flatMap(List::stream)
@@ -86,31 +87,10 @@ public class SupplementationUtil {
                     .referenceType(BCReferenceType.valueOf(r.calcReferenceType()))
                     .referenceValue(r.getReferenceValue())
                     .build())
-                .collect(Collectors.toSet());
+                .collect(Collectors.toList());
 
-            if (copyOfContract.getBookingStateValue() == BookingState.CONFIRM  || copyOfContract.getBookingStateValue() == BookingState.PENDING) {
-                allSupplementedReferences.addAll(((ConfirmPendingMessage) copyOfContract).getReferences());
-            }
-
-            // Truncate if more than 98 (Note: Reserve 1 for INTTRA Reference)
-            if (allSupplementedReferences.size() > 98) {
-                // Shipment Id should not be discarded
-                Set<BCReference> truncatedReferences = allSupplementedReferences.stream()
-                    .filter(r -> isBookingNumberOrShipmentId(r))
-                    .collect(Collectors.toSet());
-
-                int retainSize = truncatedReferences.size();
-
-                List<BCReference> otherReferences = allSupplementedReferences.stream()
-                    .filter(r -> !isBookingNumberOrShipmentId(r))
-                    .collect(Collectors.toList());
-
-                for (int i = 0; i < 98 - retainSize && i < otherReferences.size(); i++) {
-                    truncatedReferences.add(otherReferences.get(i));
-                }
-
-                allSupplementedReferences = truncatedReferences;
-            }
+            allSupplementedReferences = mergeAndRemoveDuplicate(copyOfContract, allSupplementedReferences);
+            allSupplementedReferences = truncateReferences(allSupplementedReferences);
 
             if (copyOfContract.getBookingStateValue() == BookingState.CONFIRM || copyOfContract.getBookingStateValue() == BookingState.PENDING) {
                 ((ConfirmPendingMessage) copyOfContract).setReferences(new ArrayList<>(allSupplementedReferences));
@@ -120,8 +100,63 @@ public class SupplementationUtil {
         }
     }
 
+    /**
+     * Truncate if more than 98 (Note: Reserve 1 for INTTRA Reference)
+     */
+    private static List<BCReference> truncateReferences(List<BCReference> allSupplementedReferences) {
+        if (allSupplementedReferences.size() > 98) {
+            // Shipment Id should not be discarded
+            List<BCReference> truncatedReferences = allSupplementedReferences.stream()
+                .filter(r -> isBookingNumberOrShipmentId(r))
+                .collect(Collectors.toList());
+
+            int retainSize = truncatedReferences.size();
+
+            List<BCReference> otherReferences = allSupplementedReferences.stream()
+                .filter(r -> !isBookingNumberOrShipmentId(r))
+                .collect(Collectors.toList());
+
+            for (int i = 0; i < 98 - retainSize && i < otherReferences.size(); i++) {
+                truncatedReferences.add(otherReferences.get(i));
+            }
+
+            return truncatedReferences;
+        }
+        return allSupplementedReferences;
+    }
+
     private static boolean isBookingNumberOrShipmentId(BCReference reference) {
         return BCReferenceType.ShipmentID.name().equals(reference.calcReferenceType())
             || BCReferenceType.BookingNumber.name().equals(reference.calcReferenceType());
+    }
+
+    /**
+     * Merge contract references and supplemented references
+     * Remove duplicate and retain the order of references
+     */
+    private static List<BCReference> mergeAndRemoveDuplicate(Contract contract, List<BCReference> supplementedReferences) {
+        List<BCReference> result = new ArrayList<>();
+        Set<BCReference> unique = new HashSet<>();
+
+        List<BCReference> contractReference;
+        if (contract.getBookingStateValue() == BookingState.CONFIRM  || contract.getBookingStateValue() == BookingState.PENDING) {
+            contractReference = ((ConfirmPendingMessage) contract).getReferences();
+        } else {
+            contractReference = ((DeclineReplaceMessage) contract).getReferences();
+        }
+
+        for (BCReference reference : contractReference) {
+            if (!unique.contains(reference)) {
+                unique.add(reference);
+                result.add(reference);
+            }
+        }
+        for (BCReference reference : supplementedReferences) {
+            if (!unique.contains(reference)) {
+                unique.add(reference);
+                result.add(reference);
+            }
+        }
+        return result;
     }
 }
