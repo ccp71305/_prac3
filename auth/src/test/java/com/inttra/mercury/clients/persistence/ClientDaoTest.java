@@ -7,6 +7,8 @@ import com.inttra.mercury.clients.persistence.mapper.aurora.ClientMapper;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.db.migration.ServiceName;
+import com.inttra.mercury.utils.misc.RandomGenerator;
+import org.apache.ibatis.exceptions.PersistenceException;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
@@ -98,6 +100,41 @@ public class ClientDaoTest {
         for (ClientRole role : clientRolesResult) {
             assertTrue(clientRoles.contains(role.getRole()));
         }
+    }
+
+    @Test
+    public void createClientForCompanyId() {
+        Client dummyClientWithCompanyId = Client.builder()
+                .clientId(String.valueOf(RandomGenerator.generateRandomInt()))
+                .clientName("Testing createClientForCompanyId")
+                .emailAddress("abc@inttra.com")
+                .clientSecret("Secret")
+                .clientType("API_Client")
+                .status("Active")
+                .tokenExpiryType("FixedTimeout")
+                .tokenTtl(1)
+                .companyId(1000).build();
+        clientIds.add(dummyClientWithCompanyId.getClientId());
+
+        assertEquals(persistenceLayer.createClientForCompanyId(dummyClientWithCompanyId),
+                     persistenceLayer.getClient(dummyClientWithCompanyId.getClientId()));
+    }
+
+    @Test(expected = PersistenceException.class)
+    public void createClientForCompanyIdWithInvalidCompanyId() {
+        Client dummyClientWithCompanyId = Client.builder()
+                .clientId(String.valueOf(RandomGenerator.generateRandomInt()))
+                .clientName("Testing createClientForCompanyIdWithInvalidCompanyId")
+                .emailAddress("abc@inttra.com")
+                .clientSecret("Secret")
+                .clientType("API_Client")
+                .status("Active")
+                .tokenExpiryType("FixedTimeout")
+                .tokenTtl(1)
+                .companyId(1234567890).build();
+        clientIds.add(dummyClientWithCompanyId.getClientId());
+
+        persistenceLayer.createClientForCompanyId(dummyClientWithCompanyId);
     }
 
     @AfterClass
