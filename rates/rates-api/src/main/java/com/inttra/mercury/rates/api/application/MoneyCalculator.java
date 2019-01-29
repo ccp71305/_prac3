@@ -32,10 +32,10 @@ public class MoneyCalculator {
                 Optional<Double> fxRate;
                 if (cost == null || StringUtils.isBlank(cost.getCurrency())) {
                     fxRate = Optional.empty();
-                    cost = Money.builder()
+                    canonicalCharge.setCost(Money.builder()
                             .amount(0)
                             .currency(fxRatesConfig.getBaseCurrency().name())
-                            .build();
+                            .build());
                     canonicalCharge.setBaseCurrencyCost(Money.builder()
                             .amount(0)
                             .currency(fxRatesConfig.getBaseCurrency().name())
