@@ -48,8 +48,8 @@ public class ClientDao {
         return mapper.selectById(id);
     }
 
-    public List<Client> getClientbyCompanyId(int companyId) {
-        return mapper.selectByCompanyId(companyId);
+    public List<Client> getClientbyCompanyId(int companyId, String status) {
+        return mapper.selectByCompanyId(companyId, status);
     }
 
     public int delete(String id) {
