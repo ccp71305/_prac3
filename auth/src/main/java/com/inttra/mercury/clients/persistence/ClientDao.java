@@ -23,11 +23,14 @@ public class ClientDao {
 
     public Client createClientForCompanyId(Client client) throws PersistenceException {
         int id = mapper.insertWithCompanyId(client);
-        Client createdClient =  mapper.selectById(client.getClientId());
-        if (null == createdClient.getCompanyId()) {
-            delete(createdClient.getClientId());
-            throw new PersistenceException("Missing/ Wrong Company Id");
+
+        // Verify passed company id exists within NetworkParticipant
+        Client createdClient = mapper.selectById(client.getClientId());
+        if (createdClient == null || createdClient.getCompanyId() == null) {
+            delete(client.getClientId());
+            throw new PersistenceException("Missing/Wrong Company Id");
         }
+
         return createdClient;
     }
 
