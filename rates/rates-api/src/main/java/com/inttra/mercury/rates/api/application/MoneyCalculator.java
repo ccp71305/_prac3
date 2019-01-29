@@ -74,6 +74,7 @@ public class MoneyCalculator {
 
     private boolean includeInTotalPrice(CanonicalCharge canonicalCharge) {
         return ChargeRateBasis.PER_CONTAINER.name().equalsIgnoreCase(canonicalCharge.getRateBasis())
+                || ChargeRateBasis.PER_OCEAN_FREIGHT.name().equalsIgnoreCase(canonicalCharge.getRateBasis())
                 && (notIncludedIntoBaseRate(canonicalCharge) || ChargeCodes.isBaseCharge(canonicalCharge.getCode()));
     }
 
