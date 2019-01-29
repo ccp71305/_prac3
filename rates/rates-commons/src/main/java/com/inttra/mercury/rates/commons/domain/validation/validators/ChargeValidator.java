@@ -20,7 +20,12 @@ public class ChargeValidator implements Validator<CanonicalCharge, Void> {
 
     @Override
     public Result<Void> validate(CanonicalCharge value) {
-        Result<Void> moneyValidationResult = value.isIncluded() ? Result.success() : moneyValidator.validate(value.getCost());
+        Result<Void> moneyValidationResult;
+        if (value.isIncluded() || value.getPercentage() != null) {
+            moneyValidationResult = Result.success();
+        } else {
+            moneyValidationResult = moneyValidator.validate(value.getCost());
+        }
         Result<Void> rateBasisResult = rateBasisValidator.validate(value.getRateBasis());
 
         if (moneyValidationResult.isSuccess() && rateBasisResult.isSuccess()) {
