@@ -6,6 +6,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.Split;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
@@ -25,6 +26,8 @@ import javax.validation.Valid;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 @DynamoDBDocument
 @Data
@@ -90,6 +93,10 @@ public class DeclineReplaceMessage implements Contract {
     @Valid
     @JsonProperty
     private String globalId;
+
+    @Valid
+    @JsonProperty
+    private List<BCReference> references = new ArrayList<>();
     
     @JsonIgnore
     @DynamoDBIgnore
@@ -198,7 +205,10 @@ public class DeclineReplaceMessage implements Contract {
 
   @Override
   public List<TransactionReference> calcTransactionReferences() {
-    return Collections.emptyList();
+      return Optional.ofNullable(references)
+          .orElse(Collections.emptyList())
+          .stream()
+          .collect(Collectors.toList());
   }
 
   @Override
