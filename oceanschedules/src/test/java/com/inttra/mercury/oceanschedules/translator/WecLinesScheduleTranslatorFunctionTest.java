@@ -691,7 +691,7 @@ public class WecLinesScheduleTranslatorFunctionTest {
     public void testGetTotalDurationSuccess() {
         System.out.println("getTotalDurationSuccess");
         int totalDuration = wecLinesScheduleTranslator.getTotalDuration(getScheduleMap());
-        Assert.assertEquals("Expected result - 15", 15, totalDuration);
+        Assert.assertEquals("Expected result - 14", 14, totalDuration);
     }
 
     /**
