@@ -160,13 +160,20 @@ public class ClientResource {
     @GET
     @Timed
     @RolesAllowed({"NETWORK_ADMIN"})
-    public List<Client> getClientDetailsByInttraCompanyId(@QueryParam("inttraCompanyId") Integer inttraCompanyId) {
+    public List<Client> getClientDetailsByInttraCompanyId(@QueryParam("inttraCompanyId") Integer inttraCompanyId,
+                                                          @QueryParam("includeInactive") boolean includeInactive) {
         if (inttraCompanyId == null || inttraCompanyId.equals(0)) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
         // Get all clients based off inttra company id. Non-inttra companies should only have one; inttra multiple
-        List<Client> clients = persistenceLayer.getClientbyCompanyId(inttraCompanyId);
+        List<Client> clients = persistenceLayer.getClientbyCompanyId(inttraCompanyId, Status.ACTIVE);
+
+        // Get all inactive clients if requested
+        if (includeInactive) {
+            List<Client> inactiveClients = persistenceLayer.getClientbyCompanyId(inttraCompanyId, Status.INACTIVE);
+            clients.addAll(inactiveClients);
+        }
 
         // For each client, add associated entitlements and roles
         for (Client client: clients) {
@@ -310,7 +317,7 @@ public class ClientResource {
             throwError(client, ROLES_MISSING_ERROR_MESSAGE);
         }
 
-        List<Client> existingClients = persistenceLayer.getClientbyCompanyId(client.getCompanyId());
+        List<Client> existingClients = persistenceLayer.getClientbyCompanyId(client.getCompanyId(), Status.ACTIVE);
         if (existingClients != null && existingClients.size() > 0) {
             throwError(client, CLIENT_ALREADY_EXISTS_ERROR_MESSAGE);
         }
