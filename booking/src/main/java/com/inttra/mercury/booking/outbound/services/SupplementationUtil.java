@@ -90,7 +90,6 @@ public class SupplementationUtil {
                 .collect(Collectors.toList());
 
             allSupplementedReferences = mergeAndRemoveDuplicate(copyOfContract, allSupplementedReferences);
-            allSupplementedReferences = truncateReferences(allSupplementedReferences);
 
             if (copyOfContract.getBookingStateValue() == BookingState.CONFIRM || copyOfContract.getBookingStateValue() == BookingState.PENDING) {
                 ((ConfirmPendingMessage) copyOfContract).setReferences(new ArrayList<>(allSupplementedReferences));
@@ -98,36 +97,6 @@ public class SupplementationUtil {
                 ((DeclineReplaceMessage) copyOfContract).setReferences(new ArrayList<>(allSupplementedReferences));
             }
         }
-    }
-
-    /**
-     * Truncate if more than 98 (Note: Reserve 1 for INTTRA Reference)
-     */
-    private static List<BCReference> truncateReferences(List<BCReference> allSupplementedReferences) {
-        if (allSupplementedReferences.size() > 98) {
-            // Shipment Id should not be discarded
-            List<BCReference> truncatedReferences = allSupplementedReferences.stream()
-                .filter(r -> isBookingNumberOrShipmentId(r))
-                .collect(Collectors.toList());
-
-            int retainSize = truncatedReferences.size();
-
-            List<BCReference> otherReferences = allSupplementedReferences.stream()
-                .filter(r -> !isBookingNumberOrShipmentId(r))
-                .collect(Collectors.toList());
-
-            for (int i = 0; i < 98 - retainSize && i < otherReferences.size(); i++) {
-                truncatedReferences.add(otherReferences.get(i));
-            }
-
-            return truncatedReferences;
-        }
-        return allSupplementedReferences;
-    }
-
-    private static boolean isBookingNumberOrShipmentId(BCReference reference) {
-        return BCReferenceType.ShipmentID.name().equals(reference.calcReferenceType())
-            || BCReferenceType.BookingNumber.name().equals(reference.calcReferenceType());
     }
 
     /**
