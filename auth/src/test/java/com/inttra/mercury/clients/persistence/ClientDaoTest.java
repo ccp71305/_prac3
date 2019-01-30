@@ -1,6 +1,7 @@
 package com.inttra.mercury.clients.persistence;
 
 import com.inttra.mercury.auth.model.Client;
+import com.inttra.mercury.clients.model.Status;
 import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMapper;
 import com.inttra.mercury.clients.model.ClientRole;
 import com.inttra.mercury.clients.persistence.mapper.aurora.ClientMapper;
@@ -110,7 +111,7 @@ public class ClientDaoTest {
                 .emailAddress("abc@inttra.com")
                 .clientSecret("Secret")
                 .clientType("API_Client")
-                .status("Active")
+                .status(Status.ACTIVE)
                 .tokenExpiryType("FixedTimeout")
                 .tokenTtl(1)
                 .companyId(1000).build();
@@ -128,13 +129,33 @@ public class ClientDaoTest {
                 .emailAddress("abc@inttra.com")
                 .clientSecret("Secret")
                 .clientType("API_Client")
-                .status("Active")
+                .status(Status.ACTIVE)
                 .tokenExpiryType("FixedTimeout")
                 .tokenTtl(1)
                 .companyId(1234567890).build();
         clientIds.add(dummyClientWithCompanyId.getClientId());
 
         persistenceLayer.createClientForCompanyId(dummyClientWithCompanyId);
+    }
+
+    @Test
+    public void deactivateClient() {
+        Client dummyClientForDeactivateClient = Client.builder()
+                .clientId(String.valueOf(RandomGenerator.generateRandomInt()))
+                .clientName("Testing createClientForCompanyId")
+                .emailAddress("abc@inttra.com")
+                .clientSecret("Secret")
+                .clientType("API_Client")
+                .status(Status.INACTIVE)
+                .tokenExpiryType("FixedTimeout")
+                .tokenTtl(1)
+                .companyId(1000).build();
+        clientIds.add(dummyClientForDeactivateClient.getClientId());
+        persistenceLayer.createClientForCompanyId(dummyClientForDeactivateClient);
+
+        Client deactivatedClient = persistenceLayer.deactivateClient(dummyClientForDeactivateClient.getClientId());
+
+        assertEquals(deactivatedClient.getStatus(), Status.INACTIVE);
     }
 
     @AfterClass
