@@ -236,7 +236,7 @@
             "Type": "AWS::SNS::Topic",
             "Properties": {
                 "TopicName": {
-                    "Fn::Sub": "${Account}-${Environment}-sns-${Application}-token-archive"
+                    "Fn::Sub": "${Account}_${Environment}_sns_${Application}_token_archive"
                 }
             }
         },
