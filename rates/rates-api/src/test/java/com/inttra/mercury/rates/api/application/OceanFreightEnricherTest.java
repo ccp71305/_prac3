@@ -3,6 +3,7 @@ package com.inttra.mercury.rates.api.application;
 import com.inttra.mercury.rates.commons.api.v1.RateBasis;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalCharge;
 import com.inttra.mercury.rates.commons.domain.model.Money;
+import com.inttra.mercury.rates.commons.domain.model.Percentage;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -35,7 +36,7 @@ public class OceanFreightEnricherTest {
         //given
         List<CanonicalCharge> charges = new ArrayList<CanonicalCharge>() {{
             add(CanonicalCharge.builder().cost(null).build());
-            add(buildCahrge(null, OF_CODE, PER_OCEAN_FREIGHT_BASIS, true, false));
+            add(buildCharge(null, null, OF_CODE, PER_OCEAN_FREIGHT_BASIS, true, false));
         }};
 
         //when
@@ -50,8 +51,8 @@ public class OceanFreightEnricherTest {
         //given
         List<CanonicalCharge> charges = new ArrayList<CanonicalCharge>() {{
             add(CanonicalCharge.builder().cost(null).build());
-            add(buildCahrge(buildMoney(100, USD_CURRENCY), OCEAN_FREIGHT_CODE, PER_CONTAINER_BASIS, false, true));
-            add(buildCahrge(null, OF_CODE, PER_OCEAN_FREIGHT_BASIS, true, false));
+            add(buildCharge(buildMoney(100, USD_CURRENCY), null, OCEAN_FREIGHT_CODE, PER_CONTAINER_BASIS, false, true));
+            add(buildCharge(null, new Percentage(10), OF_CODE, PER_OCEAN_FREIGHT_BASIS, true, false));
         }};
 
         //when
@@ -59,7 +60,8 @@ public class OceanFreightEnricherTest {
 
         //then
         assertThat(findChargesWithPerOceanFreightBasis(charges)).isNotEmpty();
-        assertThat(findChargesWithPerOceanFreightBasis(charges).get(0).getCost()).isEqualTo(buildMoney(10, USD_CURRENCY));
+        assertThat(findChargesWithPerOceanFreightBasis(charges).get(0).getCost())
+                .isEqualTo(buildMoney(10, USD_CURRENCY));
     }
 
     @Test
@@ -67,9 +69,9 @@ public class OceanFreightEnricherTest {
         //given
         List<CanonicalCharge> charges = new ArrayList<CanonicalCharge>() {{
             add(CanonicalCharge.builder().cost(null).build());
-            add(buildCahrge(buildMoney(100, USD_CURRENCY), OCEAN_FREIGHT_CODE, PER_CONTAINER_BASIS, false, true));
-            add(buildCahrge(null, OF_CODE, PER_OCEAN_FREIGHT_BASIS, true, false));
-            add(buildCahrge(null, OF_CODE, PER_OCEAN_FREIGHT_BASIS, true, false));
+            add(buildCharge(buildMoney(100, USD_CURRENCY), null, OCEAN_FREIGHT_CODE, PER_CONTAINER_BASIS, false, true));
+            add(buildCharge(null, new Percentage(10), OF_CODE, PER_OCEAN_FREIGHT_BASIS, true, false));
+            add(buildCharge(null, new Percentage(10), OF_CODE, PER_OCEAN_FREIGHT_BASIS, true, false));
         }};
 
         //when
@@ -81,9 +83,10 @@ public class OceanFreightEnricherTest {
         assertThat(findChargesWithPerOceanFreightBasis(charges).get(1).getCost()).isEqualTo(buildMoney(10, USD_CURRENCY));
     }
 
-    private CanonicalCharge buildCahrge(Money cost, String code, String basis, boolean included, boolean applicable) {
+    private CanonicalCharge buildCharge(Money cost, Percentage percentage, String code, String basis, boolean included, boolean applicable) {
         return CanonicalCharge.builder()
                 .cost(cost)
+                .percentage(percentage)
                 .rateBasis(basis)
                 .code(code)
                 .isIncluded(included)
@@ -98,6 +101,8 @@ public class OceanFreightEnricherTest {
     }
 
     private Money buildMoney(double amount, String currency) {
-        return Money.builder().amount(amount).currency(currency).build();
+        return Money.builder().amount(amount)
+                .currency(currency)
+                .build();
     }
 }

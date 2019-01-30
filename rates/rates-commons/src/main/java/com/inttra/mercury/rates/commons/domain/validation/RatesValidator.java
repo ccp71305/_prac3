@@ -62,11 +62,13 @@ public class RatesValidator implements Validator<CanonicalRate, RateDataValidate
         Result<MoveType> moveTypeResult = moveTypeValidator.validate(value.getMoveType());
         Result<Void> commodityResult = commodityValidator.validate(value);
 
-        List<Result<Void>> chargesResults = Collections.emptyList();
-        if (value.getCharges() != null) {
+        List<Result<Void>> chargesResults;
+        if (value.getCharges() != null && !value.getCharges().isEmpty()) {
             chargesResults = value.getCharges().stream()
                     .map(chargeValidator::validate)
                     .collect(Collectors.toList());
+        } else {
+            chargesResults = Collections.singletonList(Result.failure("Charges cannot be blank."));
         }
 
         List<Result<?>> allResults = ImmutableList.<Result<?>>builder().addAll(chargesResults)

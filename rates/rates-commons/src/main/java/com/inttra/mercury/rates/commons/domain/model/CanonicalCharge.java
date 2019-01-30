@@ -17,6 +17,7 @@ public class CanonicalCharge {
     private String name;
     private String code;
     private Money cost;
+    private Percentage percentage;
     private boolean isIncluded;
     private boolean isApplicable;
     private String rateBasis;

@@ -1,6 +1,7 @@
 package com.inttra.mercury.clients.resources;
 
 import com.inttra.mercury.auth.model.Client;
+import com.inttra.mercury.clients.model.Status;
 import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMapper;
 import com.inttra.mercury.clients.model.ClientRole;
 import com.inttra.mercury.clients.persistence.ClientDao;
@@ -159,6 +160,7 @@ public class ClientResourceTest {
         clientBase.setRoles(clientRoles);
         clientBase.setCallbackUrl("https://inttra.com");
         clientBase.setDomain("*.inttra.com");
+        clientBase.setStatus(Status.ACTIVE);
 
         Client client = instance.registerClient(clientBase);
 
@@ -166,6 +168,7 @@ public class ClientResourceTest {
         assertEquals(new Integer(800000), client.getCompanyId());
         assertEquals("https://inttra.com", client.getCallbackUrl());
         assertEquals("*.inttra.com", client.getDomain());
+        assertEquals(Status.ACTIVE, client.getStatus());
 
     }
 
