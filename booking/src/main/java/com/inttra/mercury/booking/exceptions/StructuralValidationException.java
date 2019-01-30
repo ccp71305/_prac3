@@ -7,6 +7,7 @@ import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.validation.ValidationError;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import org.apache.commons.lang3.StringUtils;
 
 import javax.ws.rs.core.MultivaluedHashMap;
 import java.io.IOException;
@@ -39,7 +40,7 @@ public class StructuralValidationException extends RuntimeException {
 
         MultivaluedHashMap<String, String> errors = new MultivaluedHashMap<>();
 
-        if (annotations != null) {
+        if (!StringUtils.isBlank(annotations)) {
             try {
                 Map<String, JsonNode> annotationMap = mapper.readValue(this.annotations, new TypeReference<Map<String, JsonNode>>() {});
                 if (annotationMap.get(ANNOTATION_JSON) != null && annotationMap.get(ANNOTATION_JSON).isArray()) {
