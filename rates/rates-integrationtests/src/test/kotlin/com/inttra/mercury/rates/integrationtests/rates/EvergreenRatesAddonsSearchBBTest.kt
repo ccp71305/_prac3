@@ -71,8 +71,8 @@ class EvergreenRatesAddonsSearchBBTest {
                      "serviceId":0,
                      "tradeLane":"NA-EU",
                      "tradeLaneDescription":"NA-EU",
-                     "moveType":"PORT to RAMP",
-                     "moveTypeDescription":"PORT to RAMP",
+                     "moveType":"PORT_TO_RAMP",
+                     "moveTypeDescription":"Port To Ramp",
                      "transshipments":[
 
                      ],
@@ -231,8 +231,8 @@ class EvergreenRatesAddonsSearchBBTest {
                      "serviceId":0,
                      "tradeLane":"NA-EU",
                      "tradeLaneDescription":"NA-EU",
-                     "moveType":"PORT to RAMP",
-                     "moveTypeDescription":"PORT to RAMP",
+                     "moveType":"PORT_TO_RAMP",
+                     "moveTypeDescription":"Port To Ramp",
                      "transshipments":[
 
                      ],
@@ -352,8 +352,8 @@ class EvergreenRatesAddonsSearchBBTest {
                      "serviceId":0,
                      "tradeLane":"NA-EU",
                      "tradeLaneDescription":"NA-EU",
-                     "moveType":"PORT to PORT",
-                     "moveTypeDescription":"PORT to PORT",
+                     "moveType":"PORT_TO_PORT",
+                     "moveTypeDescription":"Port To Port",
                      "transshipments":[
 
                      ],
@@ -362,9 +362,10 @@ class EvergreenRatesAddonsSearchBBTest {
                            "name":"Congestion Fee Origin",
                            "code":"CFO",
                            "cost":{
-                              "amount":0.0
+                              "amount":0.0,
+                              "currency": "USD"
                            },
-                           "rateBasis":"PER_OCEAN_FREIGHT",
+                           "rateBasis":"PER_CONTAINER",
                            "fxRate":0.0,
                            "included":true,
                            "applicable":true
@@ -440,11 +441,11 @@ class EvergreenRatesAddonsSearchBBTest {
         //given
         val ratesFileName = "INTTRA_EGLV_201909221322.xml"
         val ratesXml = RatesXmlTemplates.createConnectedRates()
-        val ratesNtification = createNotification(bbRule.configuration.s3.bucket, ratesFileName)
+        val ratesNotification = createNotification(bbRule.configuration.s3.bucket, ratesFileName)
 
         //when
         s3Client.putObject(bbRule.configuration.s3.bucket, ratesFileName, ratesXml)
-        sqsClient.sendMessage("queue/${bbRule.configuration.sqs.inboundQueueName}", ratesNtification)
+        sqsClient.sendMessage("queue/${bbRule.configuration.sqs.inboundQueueName}", ratesNotification)
 
         //then
         awaitUntilAsserted {
@@ -505,10 +506,15 @@ class EvergreenRatesAddonsSearchBBTest {
                            "name":"Congestion Fee Origin",
                            "code":"CFO",
                            "cost":{
-                              "amount":0.0
+                              "amount":0.0,
+                              "currency": "USD"
                            },
-                           "rateBasis":"PER_OCEAN_FREIGHT",
-                           "fxRate":0.0,
+                           "baseCurrencyCost":{
+                              "amount":0.0,
+                              "currency":"USD"
+                           },
+                           "rateBasis":"PER_CONTAINER",
+                           "fxRate":1.0,
                            "included":true,
                            "applicable":true
                         }
@@ -596,8 +602,8 @@ class EvergreenRatesAddonsSearchBBTest {
                      "serviceId":0,
                      "tradeLane":"NA-EU",
                      "tradeLaneDescription":"NA-EU",
-                     "moveType":"RAMP to DOOR",
-                     "moveTypeDescription":"RAMP to DOOR",
+                     "moveType":"RAMP_TO_DOOR",
+                     "moveTypeDescription":"Ramp To Door",
                      "transshipments":[
 
                      ],
@@ -790,11 +796,14 @@ class EvergreenRatesAddonsSearchBBTest {
                                 "applicable": false
                             },
                             {
-                                "name": "FCL RECEIVING CHARGE",
-                                "code": "FCL/RC",
+                                "name": "CURRENCY ADJUSTMENT FACTOR AT PORT OF LOADING",
+                                "code": "CAF/L",
                                 "cost": {
                                     "amount": 147.0,
                                     "currency": "USD"
+                                },
+                                "percentage": {
+                                    "percentage": 10.0
                                 },
                                 "rateBasis": "PER_OCEAN_FREIGHT",
                                 "fxRate": 1.0,

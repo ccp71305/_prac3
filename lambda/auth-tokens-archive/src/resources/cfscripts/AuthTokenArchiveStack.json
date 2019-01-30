@@ -213,7 +213,7 @@
                 },
                 "Code": {
                     "S3Bucket": "inttra-deployment",
-                    "S3Key": "${LambdaCodePath}"
+                    "S3Key": { "Ref": "LambdaCodePath" }
                 }
             }
         },
@@ -236,7 +236,7 @@
             "Type": "AWS::SNS::Topic",
             "Properties": {
                 "TopicName": {
-                    "Fn::Sub": "${Account}-${Environment}-sns-${Application}-token-archive"
+                    "Fn::Sub": "${Account}_${Environment}_sns_${Application}_token_archive"
                 }
             }
         },
@@ -279,7 +279,7 @@
                 },
                 "Code": {
                     "S3Bucket": "inttra-deployment",
-                    "S3Key": "Lambda/auth-tokens-archive-1.0.0-deployment_package.zip"
+                    "S3Key": { "Ref": "LambdaCodePath" }
                 }
             }
         },

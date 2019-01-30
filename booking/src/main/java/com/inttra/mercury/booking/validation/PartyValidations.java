@@ -426,7 +426,7 @@ public class PartyValidations {
             ValidationError.builder(messages, ERROR_200134)
                 .partyRole(partyRole.getDescription())
                 .phoneNumber(phoneNumber)
-                .contactName(name)
+                .name(name)
                 .build());
       }
     }
@@ -505,7 +505,7 @@ public class PartyValidations {
       errors.add(
           ValidationError.builder(messages, key)
               .partyRole(partyRole.getDescription())
-              .contactName(contact.getName())
+              .name(contact.getName())
               .build());
     }
     return errors;

@@ -1,7 +1,9 @@
 package com.inttra.mercury.booking.inbound.confirmation.validation;
 
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Common.Types.ContactType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
@@ -11,6 +13,7 @@ import org.testng.annotations.BeforeTest;
 import org.testng.annotations.Test;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Booker;
@@ -70,5 +73,28 @@ public class PartyValidationsTest {
         Assert.assertNotNull(errors);
         Assert.assertEquals(errors.size(), 1);
         Assert.assertEquals(errors.get(0).getCode(), "224100");
+    }
+
+    @Test
+    public void PushNotificationWithoutEmail() {
+        List<TransactionParty> transactionParties = new ArrayList<>();
+        Contact contact =
+                Contact.builder()
+                        .contactType(ContactType.NotificationContact)
+                        .name("Test Name")
+                        .emails(Collections.emptyList())
+                        .build();
+
+        TransactionParty booker = new TransactionParty();
+        booker.setRole(Booker);
+        booker.setPartyName1("Test Name");
+        booker.setContacts(Collections.singletonList(contact));
+        transactionParties.add(booker);
+        confirmPendingMessage.setParties(transactionParties);
+        List<ValidationError> errors =
+                partyValidations.executeConfirmPendingPartyValidations(confirmPendingMessage, validationContext);
+        Assert.assertEquals(errors.size(), 1);
+        Assert.assertEquals(errors.get(0).getCode(), "200140");
+
     }
 }

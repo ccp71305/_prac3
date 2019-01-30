@@ -1,7 +1,6 @@
 package com.inttra.mercury.rates.commons.domain.validation;
 
 import com.codahale.metrics.annotation.Timed;
-import com.google.common.collect.Streams;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalAddon;
@@ -16,6 +15,7 @@ import lombok.extern.slf4j.Slf4j;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static java.util.Arrays.asList;
 
@@ -45,16 +45,18 @@ public class AddonValidator implements Validator<CanonicalAddon, AddonDataValida
         Result<Void> effectiveFrom = effectiveLocalDateValidator.validate(value.getEffectiveFrom());
         Result<Void> effectiveUntil = effectiveLocalDateValidator.validate(value.getEffectiveUntil());
 
-        List<Result<Void>> chargesResults = Collections.emptyList();
-        if (value.getCharges() != null) {
+        List<Result<Void>> chargesResults;
+        if (value.getCharges() != null && !value.getCharges().isEmpty()) {
             chargesResults = value.getCharges().stream()
                     .map(chargeValidator::validate)
                     .collect(Collectors.toList());
+        } else {
+            chargesResults = Collections.singletonList(Result.failure("Charges cannot be blank."));
         }
 
         List<Result<?>> allResults = asList(addonLocationResult, portLocationResult,
                 containerTypeResult, effectiveFrom, effectiveUntil);
-        boolean valid = Streams.concat(allResults.stream(), chargesResults.stream())
+        boolean valid = Stream.concat(allResults.stream(), chargesResults.stream())
                 .allMatch(Result::isSuccess);
         if (valid) {
             AddonDataValidated addonDataValidated = AddonDataValidated.builder()

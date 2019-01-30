@@ -1,12 +1,15 @@
 package com.inttra.mercury.clients.persistence;
 
 import com.inttra.mercury.auth.model.Client;
+import com.inttra.mercury.clients.model.Status;
 import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMapper;
 import com.inttra.mercury.clients.model.ClientRole;
 import com.inttra.mercury.clients.persistence.mapper.aurora.ClientMapper;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.db.migration.ServiceName;
+import com.inttra.mercury.utils.misc.RandomGenerator;
+import org.apache.ibatis.exceptions.PersistenceException;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
@@ -98,6 +101,61 @@ public class ClientDaoTest {
         for (ClientRole role : clientRolesResult) {
             assertTrue(clientRoles.contains(role.getRole()));
         }
+    }
+
+    @Test
+    public void createClientForCompanyId() {
+        Client dummyClientWithCompanyId = Client.builder()
+                .clientId(String.valueOf(RandomGenerator.generateRandomInt()))
+                .clientName("Testing createClientForCompanyId")
+                .emailAddress("abc@inttra.com")
+                .clientSecret("Secret")
+                .clientType("API_Client")
+                .status(Status.ACTIVE)
+                .tokenExpiryType("FixedTimeout")
+                .tokenTtl(1)
+                .companyId(1000).build();
+        clientIds.add(dummyClientWithCompanyId.getClientId());
+
+        assertEquals(persistenceLayer.createClientForCompanyId(dummyClientWithCompanyId),
+                     persistenceLayer.getClient(dummyClientWithCompanyId.getClientId()));
+    }
+
+    @Test(expected = PersistenceException.class)
+    public void createClientForCompanyIdWithInvalidCompanyId() {
+        Client dummyClientWithCompanyId = Client.builder()
+                .clientId(String.valueOf(RandomGenerator.generateRandomInt()))
+                .clientName("Testing createClientForCompanyIdWithInvalidCompanyId")
+                .emailAddress("abc@inttra.com")
+                .clientSecret("Secret")
+                .clientType("API_Client")
+                .status(Status.ACTIVE)
+                .tokenExpiryType("FixedTimeout")
+                .tokenTtl(1)
+                .companyId(1234567890).build();
+        clientIds.add(dummyClientWithCompanyId.getClientId());
+
+        persistenceLayer.createClientForCompanyId(dummyClientWithCompanyId);
+    }
+
+    @Test
+    public void deactivateClient() {
+        Client dummyClientForDeactivateClient = Client.builder()
+                .clientId(String.valueOf(RandomGenerator.generateRandomInt()))
+                .clientName("Testing createClientForCompanyId")
+                .emailAddress("abc@inttra.com")
+                .clientSecret("Secret")
+                .clientType("API_Client")
+                .status(Status.INACTIVE)
+                .tokenExpiryType("FixedTimeout")
+                .tokenTtl(1)
+                .companyId(1000).build();
+        clientIds.add(dummyClientForDeactivateClient.getClientId());
+        persistenceLayer.createClientForCompanyId(dummyClientForDeactivateClient);
+
+        Client deactivatedClient = persistenceLayer.deactivateClient(dummyClientForDeactivateClient.getClientId());
+
+        assertEquals(deactivatedClient.getStatus(), Status.INACTIVE);
     }
 
     @AfterClass

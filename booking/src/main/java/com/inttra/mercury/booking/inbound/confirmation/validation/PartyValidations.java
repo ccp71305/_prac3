@@ -137,7 +137,7 @@ public class PartyValidations {
                         && contact.getEmails().size() == 0) {
                     errors.add(ValidationError.builder(messages, ERROR_200140)
                             .partyRole(transactionParty.calcPartyRole().getDescription())
-                            .contactName(contact.getName())
+                            .name(contact.getName())
                             .build());
                 }
             });

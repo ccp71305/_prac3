@@ -67,9 +67,10 @@ public class SupplementationUtil {
 
     private static void supplementReferences(Contract copyOfContract, Booking booking) {
         // Confirm Reference Supplementation
-        if (copyOfContract.getBookingStateValue() == BookingState.CONFIRM) {
+        if (copyOfContract.getBookingStateValue() == BookingState.CONFIRM
+            || copyOfContract.getBookingStateValue() == BookingState.PENDING) {
 
-            ConfirmPendingMessage confirm = (ConfirmPendingMessage) copyOfContract;
+            ConfirmPendingMessage confirmPending = (ConfirmPendingMessage) copyOfContract;
 
             // Supplementation for reference type - ShipmentId, SI, FF, ON, AGB
             Set<BCReference> allSupplementedReferences = booking.getDetails().stream()
@@ -87,28 +88,33 @@ public class SupplementationUtil {
                     .build())
                 .collect(Collectors.toSet());
 
-            allSupplementedReferences.addAll(confirm.getReferences());
+            allSupplementedReferences.addAll(confirmPending.getReferences());
 
-            // Truncate if more than 99
-            if (allSupplementedReferences.size() > 99) {
+            // Truncate if more than 98 (Note: Reserve 1 for INTTRA Reference)
+            if (allSupplementedReferences.size() > 98) {
                 // Shipment Id should not be discarded
                 Set<BCReference> truncatedReferences = allSupplementedReferences.stream()
-                    .filter(r -> BCReferenceType.ShipmentID.name().equals(r.calcReferenceType()))
+                    .filter(r -> isBookingNumberOrShipmentId(r))
                     .collect(Collectors.toSet());
 
-                int shipmentIdSize = truncatedReferences.size();
+                int retainSize = truncatedReferences.size();
 
                 List<BCReference> otherReferences = allSupplementedReferences.stream()
-                    .filter(r -> !BCReferenceType.ShipmentID.name().equals(r.calcReferenceType()))
+                    .filter(r -> !isBookingNumberOrShipmentId(r))
                     .collect(Collectors.toList());
 
-                for (int i = 0; i < 99 - shipmentIdSize && i < otherReferences.size(); i++) {
+                for (int i = 0; i < 98 - retainSize && i < otherReferences.size(); i++) {
                     truncatedReferences.add(otherReferences.get(i));
                 }
-                confirm.setReferences(new ArrayList<>(truncatedReferences));
+                confirmPending.setReferences(new ArrayList<>(truncatedReferences));
             } else {
-                confirm.setReferences(new ArrayList<>(allSupplementedReferences));
+                confirmPending.setReferences(new ArrayList<>(allSupplementedReferences));
             }
         }
+    }
+
+    private static boolean isBookingNumberOrShipmentId(BCReference reference) {
+        return BCReferenceType.ShipmentID.name().equals(reference.calcReferenceType())
+            || BCReferenceType.BookingNumber.name().equals(reference.calcReferenceType());
     }
 }

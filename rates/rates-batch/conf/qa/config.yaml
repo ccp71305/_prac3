@@ -110,6 +110,7 @@ companyNameToIdConfig:
     agility: 803701
     seko: 817594
     seaquest: 808622
+    du pont: 848682
 
 appianWayConfig:
   componentName: rates
