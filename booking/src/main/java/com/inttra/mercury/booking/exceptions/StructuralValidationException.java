@@ -39,7 +39,7 @@ public class StructuralValidationException extends RuntimeException {
     public MultivaluedHashMap<String, String> parseErrors() {
 
         MultivaluedHashMap<String, String> errors = new MultivaluedHashMap<>();
-
+        
         if (!StringUtils.isBlank(annotations)) {
             try {
                 Map<String, JsonNode> annotationMap = mapper.readValue(this.annotations, new TypeReference<Map<String, JsonNode>>() {});
@@ -61,5 +61,6 @@ public class StructuralValidationException extends RuntimeException {
 
         return errors;
     }
+    
 }
 
