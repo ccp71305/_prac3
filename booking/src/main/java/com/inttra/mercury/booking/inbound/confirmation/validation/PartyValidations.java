@@ -15,6 +15,7 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 import javax.inject.Singleton;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Booker;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.BookingOffice;
@@ -82,6 +83,7 @@ public class PartyValidations {
                 }
             }
         }
+        validParties.addAll(contract.getParties().stream().filter(party -> StringUtils.isBlank(party.getPartyINTTRACompanyId()) && StringUtils.isBlank(party.getPartyAlias())).collect(Collectors.toList()));
         contract.setParties(validParties);
         return errors;
     }
