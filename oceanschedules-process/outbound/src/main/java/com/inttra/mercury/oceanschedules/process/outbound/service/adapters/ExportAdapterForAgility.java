@@ -71,7 +71,7 @@ public class ExportAdapterForAgility extends ExportAdapter implements Serializab
         String integrationProfileFormatId = scheduleExportSummary.getIntegrationProfileFormatId();
         String now = ZonedDateTime.now(ZoneId.of("UTC")).format(EDI_DATE_TIME_FORMATTER);
         if (now.endsWith("0000")) {
-            now = now.substring(0, now.length() - 4) + "0001";
+            now = now.replaceAll("0$","1");
         }
         AtomicInteger segmentCount = new AtomicInteger(0);
         AtomicInteger messageCount = new AtomicInteger(0);
