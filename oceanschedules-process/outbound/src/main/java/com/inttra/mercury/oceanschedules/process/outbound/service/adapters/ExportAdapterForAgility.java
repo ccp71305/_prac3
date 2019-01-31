@@ -70,6 +70,9 @@ public class ExportAdapterForAgility extends ExportAdapter implements Serializab
         String aliasOrScac = scheduleExportSummary.getLogContext().getAliasOrScac();
         String integrationProfileFormatId = scheduleExportSummary.getIntegrationProfileFormatId();
         String now = ZonedDateTime.now(ZoneId.of("UTC")).format(EDI_DATE_TIME_FORMATTER);
+        if (now.endsWith("0000")) {
+            now = now.substring(0, now.length() - 4) + "0001";
+        }
         AtomicInteger segmentCount = new AtomicInteger(0);
         AtomicInteger messageCount = new AtomicInteger(0);
         int unhCount = 0;
@@ -122,7 +125,7 @@ public class ExportAdapterForAgility extends ExportAdapter implements Serializab
         BufferedWriter bw = new BufferedWriter(new FileWriter(tempFilename));
         String customerEdiId = getEdiId(inttraCompanyId, integrationProfileFormat);
         String inttraEdiId = getIntegrationProfileFormatAttribute(inttraCompanyId, integrationProfileFormat, SENDER_ID_ATTRIBUTE);
-        String nowDate = now.substring(2,6);
+        String nowDate = now.substring(2,8);
         String nowTime = now.substring(8);
         bw.write(String.format("UNB+UNOC:2+%s:ZZZ+%s:ZZZ+%s:%s+%s'", inttraEdiId, customerEdiId, nowDate, nowTime, interchangeControlRefNum));
         return bw;
@@ -184,7 +187,7 @@ public class ExportAdapterForAgility extends ExportAdapter implements Serializab
     }
 
     private void endInterchange(BufferedWriter bw, String interchangeControlRefNum, AtomicInteger messageCount) throws IOException {
-        bw.write(String.format("UNZ+%s+%s'",interchangeControlRefNum, messageCount.get()));
+        bw.write(String.format("UNZ+%s+%s'", messageCount.get(), interchangeControlRefNum));
     }
 
     private void writeToS3(File tempFile,
