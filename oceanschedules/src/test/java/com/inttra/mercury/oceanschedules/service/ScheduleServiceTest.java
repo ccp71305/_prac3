@@ -16,10 +16,7 @@ import com.inttra.mercury.oceanschedules.util.ScheduleSearchOptionalCriteria;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria;
 
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import javax.ws.rs.client.Client;
 import javax.ws.rs.client.ClientBuilder;
 import javax.ws.rs.core.MultivaluedMap;
@@ -188,7 +185,7 @@ public class ScheduleServiceTest {
         List<ServiceDiscoveryConfig> serviceDiscoveryConfigs = null;
         List<Schedule> result = Deencapsulation.invoke(scheduleService, "aggregateCarrierSchedules",
                 new Class<?>[]{List.class}, serviceDiscoveryConfigs);
-        Assert.assertEquals("Expected null response ", null, result);
+        Assert.assertEquals("Expected empty list ", Collections.EMPTY_LIST, result);
     }
 
     /**
@@ -201,7 +198,7 @@ public class ScheduleServiceTest {
         scheduleServiceMockUp.initializeAggregateCarrierSchedulesSuccessMockUp();
         List<Schedule> result = Deencapsulation.invoke(scheduleService, "aggregateCarrierSchedules",
                 new Class<?>[]{List.class}, new ArrayList<>());
-        Assert.assertEquals("Expected null response ", null, result);
+        Assert.assertEquals("Expected empty list ", Collections.EMPTY_LIST, result);
     }
 
     /**

@@ -76,13 +76,11 @@ public class ScheduleResource {
         List<Schedule> schedules = scheduleService.getSchedules(queryParameters);
         Instant endTime = Instant.now();
         double duration = Duration.between(startTime,endTime).toMillis() / 1.0;
-        if (null != schedules) {
-            log.info(String.format("Duration: %s ms", duration));
-            return Response.status(Response.Status.OK).entity(schedules).build();
-        } else {
-            log.info(String.format("Duration: %s ms", duration));
-            return Response.status(Response.Status.OK).entity(Collections.EMPTY_LIST).build();
+        if (schedules == null) {
+            schedules = Collections.EMPTY_LIST;
         }
+        log.info(String.format("Duration: %s ms", duration));
+        return Response.status(Response.Status.OK).entity(schedules).build();
     }
 
 }
