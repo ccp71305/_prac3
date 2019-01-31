@@ -16,7 +16,11 @@ import com.inttra.mercury.oceanschedules.util.ScheduleSearchOptionalCriteria;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria;
 
 import java.io.IOException;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Collections;
 import javax.ws.rs.client.Client;
 import javax.ws.rs.client.ClientBuilder;
 import javax.ws.rs.core.MultivaluedMap;
