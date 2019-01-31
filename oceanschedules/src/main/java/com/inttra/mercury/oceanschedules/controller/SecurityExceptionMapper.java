@@ -28,7 +28,7 @@ public class SecurityExceptionMapper implements ExceptionMapper<MercurySecurityE
     public Response toResponse(MercurySecurityException exception) {
         String requestId = ExceptionMapperHelper.extractRequestId(httpServletRequest);
         Locale locale = ExceptionMapperHelper.extractRequestLocale(httpServletRequest);
-        ExceptionResponse exceptionResponse = new ExceptionResponse(requestId, 0, Sets.newHashSet(
+        ExceptionResponse exceptionResponse = new ExceptionResponse(requestId, exception.getErrorCode(), Sets.newHashSet(
                 exception.getLocalizedMessage(locale)));
         if (exception.getErrorCode() == MER_SEC_EX.MERCURY_RESOURCE_UNAUTHORIZED.getErrorCode()) {
             return Response.status(Response.Status.UNAUTHORIZED).entity(

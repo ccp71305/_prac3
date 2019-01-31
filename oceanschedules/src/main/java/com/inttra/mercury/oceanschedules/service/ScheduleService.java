@@ -96,7 +96,7 @@ public class ScheduleService {
         if (null != serviceDiscoveryApis && !serviceDiscoveryApis.isEmpty()) {
             return aggregateCarrierSchedules(serviceDiscoveryApis);
         }
-        return null;
+        return Collections.EMPTY_LIST;
     }
 
     /**
@@ -171,7 +171,7 @@ public class ScheduleService {
                     .flatMap((List<Schedule> scheduleRTOs) -> scheduleRTOs.stream())
                     .collect(Collectors.toList());
         } else {
-            return null;
+            return Collections.EMPTY_LIST;
         }
     }
 
