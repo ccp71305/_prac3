@@ -9,7 +9,6 @@ public enum ResourceOwner {
     INTTRA("inttra"),
     HAMBURG_SUD("sudu"),
     ALIANCA("anrm"),
-    CCNI("ccnr"),
     WECC_LINES("wecc"),
     SPIL("spnu"),
     MARFRET("mfus"),
