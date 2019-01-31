@@ -73,8 +73,6 @@ public final class ApiAggregationStrategy {
                         hamburgSudScheduleRequestConfigurator)
                 .put(buildScheduleFunctionMapKey(ResourceOwner.ALIANCA.getOwner()),
                         hamburgSudScheduleRequestConfigurator)
-                .put(buildScheduleFunctionMapKey(ResourceOwner.CCNI.getOwner()),
-                        hamburgSudScheduleRequestConfigurator)
                 .put(buildScheduleFunctionMapKey(ResourceOwner.WECC_LINES.getOwner()),
                         new WeccLinesScheduleRequestConfigurator())
                 .put(buildScheduleFunctionMapKey(ResourceOwner.SPIL.getOwner()),
@@ -91,8 +89,6 @@ public final class ApiAggregationStrategy {
                 .put(buildScheduleFunctionMapKey(ResourceOwner.HAMBURG_SUD.getOwner()),
                         hamburgSudScheduleTranslatorFunction)
                 .put(buildScheduleFunctionMapKey(ResourceOwner.ALIANCA.getOwner()),
-                        hamburgSudScheduleTranslatorFunction)
-                .put(buildScheduleFunctionMapKey(ResourceOwner.CCNI.getOwner()),
                         hamburgSudScheduleTranslatorFunction)
                 .put(buildScheduleFunctionMapKey(ResourceOwner.WECC_LINES.getOwner()),
                         new WecLinesScheduleTranslatorFunction())
@@ -112,8 +108,6 @@ public final class ApiAggregationStrategy {
                 .put(buildScheduleFunctionMapKey(ResourceOwner.HAMBURG_SUD.getOwner()),
                         hamburgSudScheduleEnrichmentFunction)
                 .put(buildScheduleFunctionMapKey(ResourceOwner.ALIANCA.getOwner()),
-                        hamburgSudScheduleEnrichmentFunction)
-                .put(buildScheduleFunctionMapKey(ResourceOwner.CCNI.getOwner()),
                         hamburgSudScheduleEnrichmentFunction)
                 .put(buildScheduleFunctionMapKey(ResourceOwner.WECC_LINES.getOwner()),
                         new WeccLinesScheduleEnrichmentFunction(geographyClient, cutoffOffsetService))
