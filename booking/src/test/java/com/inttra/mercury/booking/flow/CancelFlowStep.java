@@ -17,15 +17,15 @@ public class CancelFlowStep extends FlowStep<CancelMessage> {
 	}
 	
 	@Override
+	public BookingResult sendMessageDirect(InttraPrincipal actor, CancelMessage message) {
+		return injector.getInstance(BookingService.class).cancel(actor, message, config.getChannel(), config.getMetaData());
+	}
+
+	@Override
 	public void applyDefaults(CancelMessage message) {
 		if (config.isInttraReferenceNumberDefaulted()) {
 			message.setInttraReference(test.getInttraReferenceNumber());
 		}
-	}
-
-	@Override
-	public BookingResult sendMessage(InttraPrincipal actor, CancelMessage message) throws Exception {
-		return injector.getInstance(BookingService.class).cancel(actor, message, config.getChannel(), config.getMetaData());
 	}
 
 }

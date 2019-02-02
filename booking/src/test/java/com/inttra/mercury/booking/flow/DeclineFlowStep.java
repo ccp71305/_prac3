@@ -1,16 +1,11 @@
 package com.inttra.mercury.booking.flow;
 
-import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
-import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
-import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
-import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
 import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.service.BookingLocator;
 import com.inttra.mercury.booking.service.BookingResult;
-import com.inttra.mercury.booking.service.BookingService;
 
 import java.util.List;
 
@@ -35,12 +30,7 @@ public class DeclineFlowStep extends FlowStep<DeclineReplaceMessage>{
 	}
 
 	@Override
-	public BookingResult sendMessage(InttraPrincipal actor, DeclineReplaceMessage message) throws Exception {
-		return injector.getInstance(BookingService.class).decline(actor, message, config.getChannel(), config.getMetaData());
-	}
-
-	@Override
-	public void verifyMessageApplied(InttraPrincipal actor, DeclineReplaceMessage message, BookingResult result) throws Exception {
+	public void verifyMessageApplied(DeclineReplaceMessage message, BookingResult result) throws Exception {
 
 		Assert.assertEquals(test.getInttraReferenceNumber(), result.getBooking().getInttraReferenceNumber());
 

@@ -16,7 +16,7 @@ public class AmendFlowStep extends RequestFlowStep {
 	}
 
 	@Override
-	public BookingResult sendMessage(InttraPrincipal actor, BookingRequestContract message) {
+	public BookingResult sendMessageDirect(InttraPrincipal actor, BookingRequestContract message) {
 		return injector.getInstance(BookingService.class).amend(actor, message, config.getChannel(), config.getMetaData());
 	}
 	

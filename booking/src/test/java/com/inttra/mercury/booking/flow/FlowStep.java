@@ -1,5 +1,7 @@
 package com.inttra.mercury.booking.flow;
 
+import com.amazonaws.services.s3.model.PutObjectResult;
+import com.amazonaws.services.sqs.model.Message;
 import com.github.difflib.DiffUtils;
 import com.github.difflib.UnifiedDiffUtils;
 import com.github.difflib.patch.Patch;
@@ -14,15 +16,16 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.FixedTimeUTCClockModule;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.common.event.EventLogger;
+import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
 import com.inttra.mercury.booking.config.AppianWayConfig;
 import com.inttra.mercury.booking.config.BookingApplicationInjector;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.config.InboundServiceModule;
 import com.inttra.mercury.booking.config.LocalCacheModule;
-import com.inttra.mercury.booking.exceptions.BookingNotFoundException;
-import com.inttra.mercury.booking.exceptions.ResolutionException;
+import com.inttra.mercury.booking.exceptions.CodedException;
 import com.inttra.mercury.booking.exceptions.StructuralValidationException;
 import com.inttra.mercury.booking.inbound.BookingProcessorTask;
+import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Contract;
@@ -32,12 +35,9 @@ import com.inttra.mercury.booking.networkservices.integrationprofileformat.Integ
 import com.inttra.mercury.subscription.model.Action;
 import com.inttra.mercury.subscription.model.ActionType;
 import com.inttra.mercury.booking.outbound.email.converter.VariablesConverterSupport;
-import com.inttra.mercury.booking.outbound.services.OutboundService;
 import com.inttra.mercury.booking.outbound.services.TransformerService;
 import com.inttra.mercury.booking.service.BookingDisposition;
 import com.inttra.mercury.booking.service.BookingResult;
-import com.inttra.mercury.booking.service.BookingValidationException;
-import com.inttra.mercury.booking.service.PartyLocator;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.email.model.EmailContent;
@@ -67,10 +67,12 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 import javax.ws.rs.core.MultivaluedHashMap;
 
+import org.mockito.Mockito;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.testng.Assert;
@@ -101,6 +103,8 @@ public abstract class FlowStep<E extends Contract> {
 	protected FlowTest test;
 	
 	protected FlowStepConfig config;
+	
+	protected LoadMessageResult<E> loadMessageResult;
 	
 	protected Map<Action, String> ediOutputs = new HashMap<>();
 	
@@ -161,16 +165,45 @@ public abstract class FlowStep<E extends Contract> {
 
 	public abstract Class<E> getMessageClass();
 	
-	public abstract BookingResult sendMessage(InttraPrincipal actor, E message) throws Exception;
-	
-	public void verifyMessageApplied(InttraPrincipal actor, E message, BookingResult result) throws Exception {
+	public BookingResult sendMessageDirect(InttraPrincipal actor, E message) {
+		return new BookingResult();
 	}
 	
-	public void verifyMessageRejected(InttraPrincipal actor, E message) throws Exception {
+	@SuppressWarnings("unchecked")
+	public BookingResult sendMessage(MetaData metaData, E message) throws Exception {
+		
+		BookingProcessorTask bookingProcessorTask = injector.getInstance(BookingProcessorTask.class);
+
+		BookingResult bookingResult;
+
+		if (config.getChannel() == Channel.EDI) {
+			Message sqsMessage = Mockito.mock(Message.class);
+			Mockito.when(sqsMessage.getBody()).thenReturn(JsonSupport.toJson(metaData));
+			Consumer<Message> successCallback = Mockito.mock(Consumer.class);
+			bookingResult = bookingProcessorTask.execute(sqsMessage, successCallback, loadMessageResult.getParseErrors());
+			Mockito.verify(successCallback).accept(sqsMessage);
+		}
+		else if (config.getChannel() == Channel.WEB || config.getChannel() == Channel.API) {
+			bookingResult = sendMessageDirect(calcActor(message), message);
+		}
+		else {
+			throw new RuntimeException(String.format("Unsupported channel %s", config.getChannel()));
+		}
+		
+		return bookingResult;
+	}
+	
+	public void verifyMessageApplied(E message, BookingResult result) throws Exception {
+	}
+	
+	public void verifyMessageRejected(E message) throws Exception {
+	}
+	
+	public void verifyMessageIgnored(E message) throws Exception {
 	}
 	
 	@SuppressWarnings("rawtypes")
-	public final LoadMessageResult<E> loadMessage(String resource, Class<E> clazz) throws Exception {
+	public final void loadMessage(String resource, Class<E> clazz) throws Exception {
 		Assert.assertNotNull(resource);
 		Assert.assertNotNull(clazz);
 		String fullPath = String.format("flow/%s/%s", test.getName(), resource);
@@ -194,88 +227,79 @@ public abstract class FlowStep<E extends Contract> {
 		String processedText = template.apply(vars).trim();
 	
 		E message = BookingProcessorTask.customDeserialize(clazz, processedText, parseErrors);
-		return new LoadMessageResult<E>(message, parseErrors, structuralErrors);
+		applyDefaults(message);
+		loadMessageResult = new LoadMessageResult<E>(message, parseErrors, structuralErrors);
 	}
 	
 	public InttraPrincipal calcActor(E message) {
-		if (config.getChannel() == Channel.EDI) {
-			return BookingProcessorTask.calcPrincipal(injector.getInstance(PartyLocator.class), 
-					config.getAction().isCarrierStatus() ? PartyRole.Carrier : PartyRole.Booker, 
-					message);
+		if (config.getAction().isCarrierStatus()) {
+			return TestSupport.genRandomUser(Integer.parseInt(message.getCarrierId()), "BOOKING_CPD");
+		}
+		else if (message.getShipperId() != null) {
+			return TestSupport.genRandomUser(Integer.parseInt(message.getShipperId()), "BOOKING_RAC");
 		}
 		else {
-			if (config.getAction().isCarrierStatus()) {
-				return TestSupport.genRandomUser(Integer.parseInt(message.getCarrierId()), "BOOKING_CPD");
-			}
-			else if (message.getShipperId() != null) {
-				return TestSupport.genRandomUser(Integer.parseInt(message.getShipperId()), "BOOKING_RAC");
-			}
-			else {
-				return TestSupport.genRandomUser(Integer.parseInt(message.getBookerId()), "BOOKING_RAC");
-			}
+			return TestSupport.genRandomUser(Integer.parseInt(message.getBookerId()), "BOOKING_RAC");
 		}
 	}
 	
 	public final void doStep() throws Exception {
+		
 		configureInjector();
-		LoadMessageResult<E> loadMessageResult = loadMessage(config.getResource(), getMessageClass());
-		E message = loadMessageResult.getMessage();
-		applyDefaults(message);
-		InttraPrincipal actor = calcActor(message);
+		
 		MetaData metaData = Optional.ofNullable(config.getMetaData()).orElse(injector.getInstance(EventLogger.class).buildInitialMetaData());
 		metaData.setTimestamp(OffsetDateTime.now(injector.getInstance(Clock.class)).toLocalDateTime());
-		try {
-			if (!loadMessageResult.getStructuralErrors().isEmpty()) {
-				throw new StructuralValidationException("loadMessage", null, null, message);
-			}
-			if (!loadMessageResult.getParseErrors().isEmpty()) {
-				throw new BookingValidationException("loadMessage", loadMessageResult.getParseErrors(), message, null);
-			}
-			BookingResult bookingResult = sendMessage(actor, message);
-			Assert.assertEquals(bookingResult.getDisposition(), config.getExpectedDisposition());
-			if (BookingDisposition.APPLIED == config.getExpectedDisposition()) {
-				test.updateInttraReferenceNumber(bookingResult);
-				test.updateCarrierReferenceNumber(bookingResult);
-				test.updateCreatedBy(actor);
-				verifyMessageApplied(actor, message, bookingResult);
+		metaData.setBucket(test.getName());
+		metaData.setFileName(config.getResource());
+		
+		loadMessage(config.getResource(), getMessageClass());
+		
+		E message = loadMessageResult.getMessage();
+		metaData.getProjections().put(MetaData.Projection.CONTEXT_CODE, message.getBookingStateValue().isCarrierStatus() ? BookingProcessorTask.CPD : BookingProcessorTask.RAC);
+		if (loadMessageResult.getStructuralErrors() != null && !loadMessageResult.getStructuralErrors().isEmpty()) {
+			metaData.setExitStatus(MetaData.EXIT_STATUS_FAILURE);
+			if (message != null) {
+				metaData.getProjections().put(MetaData.Projection.CANONICAL_JSON, MetaData.Projection.CANONICAL_JSON);
 			}
 		}
-		catch (StructuralValidationException e) {
-			Assert.assertEquals(BookingDisposition.REJECTED, config.getExpectedDisposition(), String.valueOf(loadMessageResult.getStructuralErrors()));
-			verifyErrors(loadMessageResult.getStructuralErrors());
-			verifyMessageRejected(actor, message);
-			injector.getInstance(OutboundService.class).processBusinessErrors(message, null, loadMessageResult.getStructuralErrors(), metaData);
+		else {
+			metaData.setExitStatus(MetaData.EXIT_STATUS_SUCCESS);
 		}
-		catch (BookingValidationException e) {
-			Assert.assertEquals(BookingDisposition.REJECTED, config.getExpectedDisposition(), String.valueOf(e.getErrors()));
-			verifyErrors(e.getErrors());
-			verifyMessageRejected(actor, message);
-			injector.getInstance(OutboundService.class).processBusinessErrors(e.getContract(), e.getEnrichedAttributes(), BookingProcessorTask.validationErrorsToResponse(e.getErrors()), metaData);
+		
+		BookingResult bookingResult = sendMessage(metaData, message);
+		Assert.assertEquals(bookingResult.getDisposition(), config.getExpectedDisposition());
+		if (BookingDisposition.APPLIED == config.getExpectedDisposition()) {
+			test.updateInttraReferenceNumber(bookingResult);
+			test.updateCarrierReferenceNumber(bookingResult);
+			test.updateCreatedBy(new InttraPrincipal() {
+				@Override
+				public String getName() {
+					return bookingResult.getBooking().calcCreatedBy();
+				}
+				@Override
+				public String calcFullName() {
+					return bookingResult.getBooking().calcCreatedByFullName();
+				}
+			}); 
+			verifyMessageApplied(message, bookingResult);
 		}
-		catch (BookingNotFoundException e) {
-			Assert.assertEquals(BookingDisposition.REJECTED, config.getExpectedDisposition(), String.valueOf(e));
-			verifyErrors(CollectionSupport.set(e.getCode()));
-			verifyMessageRejected(actor, message);
-			injector.getInstance(OutboundService.class).processBusinessErrors(e.getContract(), e.getEnrichedAttributes(), BookingProcessorTask.codedToResponse(e), metaData);
+		else if (BookingDisposition.REJECTED == config.getExpectedDisposition()) {
+			verifyErrors(bookingResult.getErrors());
+			verifyMessageRejected(message);
 		}
-		catch (ResolutionException e) {
-			Assert.assertEquals(BookingDisposition.REJECTED, config.getExpectedDisposition(), String.valueOf(e));
-			verifyErrors(CollectionSupport.set(e.getCode()));
-			verifyMessageRejected(actor, message);
-			injector.getInstance(OutboundService.class).processBusinessErrors(e.getContract(), e.getEnrichedAttributes(), BookingProcessorTask.codedToResponse(e), metaData);
+		else if (BookingDisposition.IGNORED == config.getExpectedDisposition()) {
+			verifyMessageIgnored(message);
 		}
+		
 		verifyEmail(message);
 		verifyEdi(message);
+		
 	}
 
 	@SuppressWarnings("rawtypes")
-	public void verifyErrors(List<ValidationError> errors) {
+	public void verifyErrors(List<CodedException> errors) {
 		Set<String> uniqueErrors = errors.stream().map(x -> x.getCode()).collect(Collectors.toSet());
 		verifyErrors(uniqueErrors);
-	}
-	
-	private void verifyErrors(MultivaluedHashMap<String, ?> errors) {
-		verifyErrors(errors.keySet());
 	}
 	
 	private void verifyErrors(Set<String> uniqueErrors) {
@@ -293,6 +317,66 @@ public abstract class FlowStep<E extends Contract> {
 	
 	public HandlebarsTemplateEmailSender getTemplateEmailSender(EmailTemplatesLoader emailTemplatesLoader) {
 		return new TemplateEmailSenderImpl(emailTemplatesLoader);
+	}
+	
+	public S3WorkspaceServiceImpl getS3WorkspaceService() {
+		return new S3WorkspaceServiceImpl();
+	}
+	
+	public class S3WorkspaceServiceImpl extends S3WorkspaceService {
+		
+		public S3WorkspaceServiceImpl() {
+			super(null);
+		}
+
+		@Override
+		public void copyObject(String sourceBucket, String sourceFileName, String targetBucket, String targetFileName) {
+			throw new RuntimeException("Not implemented");
+		}
+
+		@Override
+		public PutObjectResult putObject(String bucket, String fileName, String content) {
+			throw new RuntimeException("Not implemented");
+		}
+
+		@Override
+		public String getContent(String bucket, String fileName) {
+			return getContent(bucket, fileName, Charset.defaultCharset());
+		}
+
+		@Override
+		public String getContent(String bucket, String fileName, Charset charset) {
+			if (MetaData.Projection.CANONICAL_JSON.equals(fileName)) {
+				return JsonSupport.toJson(loadMessageResult.getMessage());
+			}
+			else if (loadMessageResult.getStructuralErrors() != null && !loadMessageResult.getStructuralErrors().isEmpty()) {
+				// StructuralValidationException#parseErrors expects to see
+				// a top level "Annotations" key containing an array of code/value pairs.
+				// This is somewhat different than what the transformer emits, so
+				// we'll massage it into the right form here
+				Map<String, List<Map<String, String>>> wrapped = new HashMap<>();
+				List<Map<String, String>> flattened = new ArrayList<>();
+				for (Map.Entry<String, List<String>> entries : loadMessageResult.getStructuralErrors().entrySet()) {
+					String code = entries.getKey();
+					List<String> messages = entries.getValue();
+					for (String message : messages) {
+						Map<String, String> codeValue = new HashMap<>();
+						codeValue.put(StructuralValidationException.CODE, code);
+						codeValue.put(StructuralValidationException.VALUE, message);
+						flattened.add(codeValue);
+					}
+				}
+				wrapped.put(StructuralValidationException.ANNOTATION_JSON, flattened);
+				return JsonSupport.toJson(wrapped);
+			}
+			else if (config.getResource().equals(fileName)) {
+				return JsonSupport.toJson(loadMessageResult.getMessage());
+			}
+			else {
+				throw new RuntimeException(fileName);
+			}
+		}
+		
 	}
 
 	public class TransformerServiceImpl extends TransformerService {
