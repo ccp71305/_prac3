@@ -5,6 +5,9 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.validation.ValidationError;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import org.apache.commons.lang3.StringUtils;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -42,8 +45,8 @@ public class StructuralValidationException extends RuntimeException {
     public MultivaluedHashMap<String, String> parseErrors() {
 
         MultivaluedHashMap<String, String> errors = new MultivaluedHashMap<>();
-
-        if (!StringUtils.isEmpty(annotations)) {
+        
+        if (!StringUtils.isBlank(annotations)) {
             try {
                 Map<String, JsonNode> annotationMap = mapper.readValue(this.annotations, new TypeReference<Map<String, JsonNode>>() {});
                 if (annotationMap.get(ANNOTATION_JSON) != null && annotationMap.get(ANNOTATION_JSON).isArray()) {
@@ -64,5 +67,6 @@ public class StructuralValidationException extends RuntimeException {
 
         return errors;
     }
+    
 }
 

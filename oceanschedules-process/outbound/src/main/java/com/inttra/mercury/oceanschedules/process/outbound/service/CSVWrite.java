@@ -111,7 +111,7 @@ public class CSVWrite implements Serializable {
             FileWriter sw = new FileWriter(new File(filepath));
             CSVWriter writer = new CSVWriter(sw);
             writer.writeNext(new String[]{"VESSEL"});
-            String[] headers = new String[]{"VESSEL_GID", "VESSEL_XID", "Message_Version", "VESSEL_NAME", "IMO_NUMBER", "IS_IN_SERVICE", "DOMAIN_NAME"};
+            String[] headers = new String[]{"VESSEL_GID", "VESSEL_XID", "VESSEL_NAME", "IMO_NUMBER", "IS_IN_SERVICE", "DOMAIN_NAME"};
             writer.writeNext(headers);
             writer.writeNext(sqlCommand);
             List<String[]> dataRows = new ArrayList<>();

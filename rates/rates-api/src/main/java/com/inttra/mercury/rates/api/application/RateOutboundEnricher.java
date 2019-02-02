@@ -18,7 +18,7 @@ public class RateOutboundEnricher {
 
     public void enrich(CanonicalRate canonicalRate) {
         oceanFreightEnricher.updatePerOceanFreightCharges(canonicalRate.getCharges());
-        Money totalRate = moneyCalculator.moneyFromCharges(canonicalRate.getCharges());
+        Money totalRate = moneyCalculator.calculateTotal(canonicalRate.getCharges());
         canonicalRate.setTotalRate(totalRate);
     }
 }

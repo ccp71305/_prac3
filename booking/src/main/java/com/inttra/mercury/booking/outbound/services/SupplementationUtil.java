@@ -14,6 +14,7 @@ import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -67,12 +68,13 @@ public class SupplementationUtil {
 
     private static void supplementReferences(Contract copyOfContract, Booking booking) {
         // Confirm Reference Supplementation
-        if (copyOfContract.getBookingStateValue() == BookingState.CONFIRM) {
-
-            ConfirmPendingMessage confirm = (ConfirmPendingMessage) copyOfContract;
+        if (copyOfContract.getBookingStateValue() == BookingState.CONFIRM
+            || copyOfContract.getBookingStateValue() == BookingState.PENDING
+            || copyOfContract.getBookingStateValue() == BookingState.DECLINE
+            || copyOfContract.getBookingStateValue() == BookingState.REPLACE) {
 
             // Supplementation for reference type - ShipmentId, SI, FF, ON, AGB
-            Set<BCReference> allSupplementedReferences = booking.getDetails().stream()
+            List<BCReference> allSupplementedReferences = booking.getDetails().stream()
                 .map(BookingDetail::getPayload)
                 .map(Contract::calcTransactionReferences)
                 .flatMap(List::stream)
@@ -85,30 +87,45 @@ public class SupplementationUtil {
                     .referenceType(BCReferenceType.valueOf(r.calcReferenceType()))
                     .referenceValue(r.getReferenceValue())
                     .build())
-                .collect(Collectors.toSet());
+                .collect(Collectors.toList());
 
-            allSupplementedReferences.addAll(confirm.getReferences());
+            allSupplementedReferences = mergeAndRemoveDuplicate(copyOfContract, allSupplementedReferences);
 
-            // Truncate if more than 99
-            if (allSupplementedReferences.size() > 99) {
-                // Shipment Id should not be discarded
-                Set<BCReference> truncatedReferences = allSupplementedReferences.stream()
-                    .filter(r -> BCReferenceType.ShipmentID.name().equals(r.calcReferenceType()))
-                    .collect(Collectors.toSet());
-
-                int shipmentIdSize = truncatedReferences.size();
-
-                List<BCReference> otherReferences = allSupplementedReferences.stream()
-                    .filter(r -> !BCReferenceType.ShipmentID.name().equals(r.calcReferenceType()))
-                    .collect(Collectors.toList());
-
-                for (int i = 0; i < 99 - shipmentIdSize && i < otherReferences.size(); i++) {
-                    truncatedReferences.add(otherReferences.get(i));
-                }
-                confirm.setReferences(new ArrayList<>(truncatedReferences));
+            if (copyOfContract.getBookingStateValue() == BookingState.CONFIRM || copyOfContract.getBookingStateValue() == BookingState.PENDING) {
+                ((ConfirmPendingMessage) copyOfContract).setReferences(new ArrayList<>(allSupplementedReferences));
             } else {
-                confirm.setReferences(new ArrayList<>(allSupplementedReferences));
+                ((DeclineReplaceMessage) copyOfContract).setReferences(new ArrayList<>(allSupplementedReferences));
             }
         }
+    }
+
+    /**
+     * Merge contract references and supplemented references
+     * Remove duplicate and retain the order of references
+     */
+    private static List<BCReference> mergeAndRemoveDuplicate(Contract contract, List<BCReference> supplementedReferences) {
+        List<BCReference> result = new ArrayList<>();
+        Set<BCReference> unique = new HashSet<>();
+
+        List<BCReference> contractReference;
+        if (contract.getBookingStateValue() == BookingState.CONFIRM  || contract.getBookingStateValue() == BookingState.PENDING) {
+            contractReference = ((ConfirmPendingMessage) contract).getReferences();
+        } else {
+            contractReference = ((DeclineReplaceMessage) contract).getReferences();
+        }
+
+        for (BCReference reference : contractReference) {
+            if (!unique.contains(reference)) {
+                unique.add(reference);
+                result.add(reference);
+            }
+        }
+        for (BCReference reference : supplementedReferences) {
+            if (!unique.contains(reference)) {
+                unique.add(reference);
+                result.add(reference);
+            }
+        }
+        return result;
     }
 }

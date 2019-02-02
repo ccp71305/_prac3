@@ -8,6 +8,8 @@ import org.apache.commons.lang3.StringUtils;
 import javax.inject.Singleton;
 import java.util.Optional;
 
+import static org.apache.commons.lang3.StringUtils.isBlank;
+
 @Singleton
 public class MaerskYamlConfigAliasService implements MaerskAliasService {
     private static final String WHITESPACE_REGEX = "\\s+";
@@ -35,7 +37,7 @@ public class MaerskYamlConfigAliasService implements MaerskAliasService {
 
     @Override
     public Optional<String> getMoveType(String moveType) {
-        if (StringUtils.isBlank(moveType)) {
+        if (isBlank(moveType)) {
             return Optional.empty();
         }
         String normalisedMoveType = moveType
@@ -46,7 +48,7 @@ public class MaerskYamlConfigAliasService implements MaerskAliasService {
 
     @Override
     public Optional<String> getRateBasis(String rateBasis) {
-        if (StringUtils.isBlank(rateBasis)) {
+        if (isBlank(rateBasis)) {
             return Optional.empty();
         }
         String rateBasisUpperCase = rateBasis.toUpperCase();
@@ -55,6 +57,10 @@ public class MaerskYamlConfigAliasService implements MaerskAliasService {
 
     @Override
     public Optional<String> getTradeCodeName(String tradeLaneCode) {
-        return Optional.ofNullable(config.getRouteCodeToTradeLaneName().get(tradeLaneCode));
+        if (!isBlank(tradeLaneCode)) {
+            String transformedCode = tradeLaneCode.toUpperCase().trim();
+            return Optional.ofNullable(config.getRouteCodeToTradeLaneName().get(transformedCode));
+        }
+        return Optional.empty();
     }
 }

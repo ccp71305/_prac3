@@ -7,6 +7,8 @@ import com.inttra.mercury.rates.commons.infrastructure.EvergreenTradeLaneDescrip
 import javax.inject.Singleton;
 import java.util.Optional;
 
+import static org.apache.commons.lang3.StringUtils.isBlank;
+
 @Singleton
 public class EvergreenYamlConfigTradeLaneDescriptionService implements EvergreenTradeLaneDescriptionService {
     private EvergreenAliasConfig config;
@@ -17,7 +19,11 @@ public class EvergreenYamlConfigTradeLaneDescriptionService implements Evergreen
     }
 
     @Override
-    public Optional<String> getTradeLaneDestription(String tradeLane) {
-        return Optional.ofNullable(config.getTradeLaneToDesription().get(tradeLane));
+    public Optional<String> getTradeLaneDescription(String tradeLane) {
+        if (isBlank(tradeLane)) {
+            return Optional.empty();
+        }
+        String tradeLaneCode = tradeLane.toUpperCase().trim();
+        return Optional.ofNullable(config.getTradeLaneToDesription().get(tradeLaneCode));
     }
 }

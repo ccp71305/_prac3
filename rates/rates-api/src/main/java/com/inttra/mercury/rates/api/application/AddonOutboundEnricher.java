@@ -15,7 +15,7 @@ public class AddonOutboundEnricher {
     }
 
     public void enrich(CanonicalAddon canonicalAddon) {
-        Money totalRate = moneyCalculator.moneyFromCharges(canonicalAddon.getCharges());
+        Money totalRate = moneyCalculator.calculateTotal(canonicalAddon.getCharges());
         canonicalAddon.setTotalRate(totalRate);
     }
 }

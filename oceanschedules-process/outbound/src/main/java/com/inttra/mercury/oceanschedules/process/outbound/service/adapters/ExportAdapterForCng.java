@@ -108,6 +108,7 @@ public class ExportAdapterForCng extends ExportAdapter implements Serializable {
         IntegrationProfile ip = getIntegrationProfileById(inttraCompanyId, ipf.getIntegrationProfileId().toString());
         mftId = getMftId(inttraCompanyId, ip);
         fileDeliveryPath = replacePattern(fileDeliveryPath, MFT_ID_ATTRIBUTE, mftId);
+        fileDeliveryPath = replacePattern(fileDeliveryPath, DATE_PATTERN, generateDate(DATE_PATTERN));
         fileArchivePath = replacePattern(fileArchivePath, MFT_ID_ATTRIBUTE, mftId);
         fileArchivePath = replacePattern(fileArchivePath, DATE_PATTERN, generateDate(DATE_PATTERN));
     }

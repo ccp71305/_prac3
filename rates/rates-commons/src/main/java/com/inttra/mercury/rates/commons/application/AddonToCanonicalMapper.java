@@ -95,7 +95,7 @@ public class AddonToCanonicalMapper implements Function<Addon, CanonicalAddon> {
     }
 
     private String tradeLaneDescriptionFrom(String tradeLane) {
-        return aliasService.getTradeLaneDestription(tradeLane).orElse(tradeLane);
+        return aliasService.getTradeLaneDescription(tradeLane).orElse(tradeLane);
     }
 
     private static String asString(Enum<?> enm) {

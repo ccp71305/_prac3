@@ -30,8 +30,9 @@
                 <RateBasis>PerContainer</RateBasis>
             </Item>
             <Item>
-                <Name>FCL RECEIVING CHARGE</Name>
-                <Code>FCL/RC</Code>
+                <Name>CURRENCY ADJUSTMENT FACTOR AT PORT OF LOADING</Name>
+                <Code>CAF/L</Code>
+                <Cost>10</Cost>
                 <IsIncluded>true</IsIncluded>
                 <IsApplicable>false</IsApplicable>
                 <RateBasis>PerOceanFreight</RateBasis>

@@ -38,9 +38,10 @@ public interface ClientMapper {
 
     @Select("select c.clientId, c.clientSecret, c.clientName, c.clientType, c.emailAddress, c.tokenExpiryType, c.tokenTTL, " +
             "c.networkParticipantId, c.status, c.domain, c.callbackUrl, c.createdDate, c.createdBy, c.lastModifiedDate, c.lastModifiedBy " +
-            "from Client c JOIN NetworkParticipant np on np.Id = c.networkParticipantId where np.inttraCompanyId = #{companyId} ")
+            "from Client c JOIN NetworkParticipant np on np.Id = c.networkParticipantId where np.inttraCompanyId = #{companyId} " +
+            "AND c.status = #{status}")
     @ResultMap("ClientResult")
-    List<Client> selectByCompanyId(int companyId);
+    List<Client> selectByCompanyId(@Param("companyId") int companyId, @Param("status") String status);
 
     @Insert("INSERT INTO `Client` (`clientId`, `clientSecret`, `clientName`, `clientType`, `emailAddress`, `tokenExpiryType`, " +
             "`tokenTTL`, `status`, `domain`, `callbackUrl`, `networkParticipantId`, " +
@@ -62,6 +63,9 @@ public interface ClientMapper {
             "`domain` = #{domain}, `callbackUrl` = #{callbackUrl}, `createdDate` = #{createdDateUtc}, `createdBy` = #{createdBy}, " +
           "`lastModifiedDate` = #{lastModifiedByDateUtc}, `lastModifiedBy` = #{lastModifiedBy} WHERE `clientId` = #{clientId}")
      int update(Client client);
+
+    @Update("UPDATE `Client` SET `status` = 'Inactive' WHERE `clientId` = #{id}")
+    int deactivateClient(String id);
 
     @Delete("DELETE FROM `Client` WHERE `clientId` = #{id}")
     int delete(String id);

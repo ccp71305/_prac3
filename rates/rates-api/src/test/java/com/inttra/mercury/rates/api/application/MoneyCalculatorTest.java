@@ -55,7 +55,7 @@ public class MoneyCalculatorTest {
         List<CanonicalCharge> charges = Collections.emptyList();
 
         //when
-        Money money = calculator.moneyFromCharges(charges);
+        Money money = calculator.calculateTotal(charges);
 
         //then
         assertThat(money.getAmount()).isEqualTo(0);
@@ -71,7 +71,7 @@ public class MoneyCalculatorTest {
         }};
 
         //when
-        Money money = calculator.moneyFromCharges(charges);
+        Money money = calculator.calculateTotal(charges);
 
         //then
         assertThat(money.getAmount()).isEqualTo(100);
@@ -86,7 +86,7 @@ public class MoneyCalculatorTest {
         }};
 
         //when
-        Money money = calculator.moneyFromCharges(charges);
+        Money money = calculator.calculateTotal(charges);
 
         //then
         assertThat(money.getAmount()).isEqualTo(0);
@@ -103,7 +103,7 @@ public class MoneyCalculatorTest {
         }};
 
         //when
-        Money money = calculator.moneyFromCharges(charges);
+        Money money = calculator.calculateTotal(charges);
 
         //then
         assertThat(money.getAmount()).isEqualTo(180);

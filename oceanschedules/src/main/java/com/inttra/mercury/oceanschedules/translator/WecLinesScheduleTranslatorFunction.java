@@ -19,6 +19,7 @@ import static com.inttra.mercury.oceanschedules.util.WecLinesScheduleDataRespons
 import static com.inttra.mercury.oceanschedules.util.WecLinesScheduleDataResponse.SERVICE_NAME;
 import static com.inttra.mercury.oceanschedules.util.WecLinesScheduleDataResponse.SI_CUTOFF;
 import static com.inttra.mercury.oceanschedules.util.WecLinesScheduleDataResponse.TERMINAL_CUTOFF;
+import static com.inttra.mercury.oceanschedules.util.WecLinesScheduleDataResponse.TRANSIT_DURATION;
 import static com.inttra.mercury.oceanschedules.util.WecLinesScheduleDataResponse.VESSEL_NAME;
 import static com.inttra.mercury.oceanschedules.util.WecLinesScheduleDataResponse.VGM_CUTOFF;
 import static com.inttra.mercury.oceanschedules.util.WecLinesScheduleDataResponse.VOYAGE_NUMBER;
@@ -143,6 +144,10 @@ public class WecLinesScheduleTranslatorFunction extends ScheduleTranslatorFuncti
 
     @Override
     public Integer getTotalDuration(Map scheduleDataHit) {
+        String transitDuration = extractSingleMapAttribute().apply(scheduleDataHit, TRANSIT_DURATION.getAttribute());
+        if (transitDuration != null) {
+            return Integer.parseInt(transitDuration);
+        }
         return calculateTransitDuration().apply(getOriginDepartureDate(
                 scheduleDataHit), getDestinationArrivalDate(scheduleDataHit));
     }

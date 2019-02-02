@@ -6,6 +6,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.clients.model.ClientRole;
+import com.inttra.mercury.clients.model.Status;
 import com.inttra.mercury.clients.persistence.ClientDao;
 import com.inttra.mercury.entitlements.model.Entitlement;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
@@ -48,6 +49,7 @@ import java.util.stream.Collectors;
 public class ClientResource {
     public static final String ROLE_CREATION_FAILED_ERROR_MESSAGE = "Role Creation Failed";
     public static final String CLIENT_ALREADY_EXISTS_ERROR_MESSAGE = "Client Already Exists";
+    public static final String CLIENT_DOES_NOT_EXIST_ERROR_MESSAGE = "Client Does Not Exist";
     public static final String MISSING_COMPANY_ID_ERROR_MESSAGE = "Missing Company Id";
     public static final String MISSING_EMAIL_ERROR_MESSAGE = "Missing Customer Email Address";
     public static final String EMAIL_ADDRESS_IS_INVALID = "Email Address is Invalid";
@@ -89,6 +91,7 @@ public class ClientResource {
         client.setClientType("API_Client");
         client.setTokenExpiryType(FIXED_TIMEOUT);
         client.setTokenTtl(TOKEN_TTL);
+        client.setStatus(Status.ACTIVE);
 
         Client createdClient = this.addClient(client);
 
@@ -157,13 +160,20 @@ public class ClientResource {
     @GET
     @Timed
     @RolesAllowed({"NETWORK_ADMIN"})
-    public List<Client> getClientDetailsByInttraCompanyId(@QueryParam("inttraCompanyId") Integer inttraCompanyId) {
+    public List<Client> getClientDetailsByInttraCompanyId(@QueryParam("inttraCompanyId") Integer inttraCompanyId,
+                                                          @QueryParam("includeInactive") boolean includeInactive) {
         if (inttraCompanyId == null || inttraCompanyId.equals(0)) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
         // Get all clients based off inttra company id. Non-inttra companies should only have one; inttra multiple
-        List<Client> clients = persistenceLayer.getClientbyCompanyId(inttraCompanyId);
+        List<Client> clients = persistenceLayer.getClientbyCompanyId(inttraCompanyId, Status.ACTIVE);
+
+        // Get all inactive clients if requested
+        if (includeInactive) {
+            List<Client> inactiveClients = persistenceLayer.getClientbyCompanyId(inttraCompanyId, Status.INACTIVE);
+            clients.addAll(inactiveClients);
+        }
 
         // For each client, add associated entitlements and roles
         for (Client client: clients) {
@@ -220,6 +230,18 @@ public class ClientResource {
         }
     }
 
+    @PUT
+    @Path("/{clientId}/deactivate")
+    @Timed
+    @RolesAllowed({"NETWORK_ADMIN"})
+    public Client deactivateClient(@PathParam("clientId") String clientId) {
+        Client existingClient = persistenceLayer.getClient(clientId);
+        if (existingClient == null) {
+            throw new WebApplicationException(CLIENT_DOES_NOT_EXIST_ERROR_MESSAGE);
+        }
+
+        return persistenceLayer.deactivateClient(clientId);
+    }
 
     @PUT
     @Path("/{clientId}")
@@ -295,7 +317,7 @@ public class ClientResource {
             throwError(client, ROLES_MISSING_ERROR_MESSAGE);
         }
 
-        List<Client> existingClients = persistenceLayer.getClientbyCompanyId(client.getCompanyId());
+        List<Client> existingClients = persistenceLayer.getClientbyCompanyId(client.getCompanyId(), Status.ACTIVE);
         if (existingClients != null && existingClients.size() > 0) {
             throwError(client, CLIENT_ALREADY_EXISTS_ERROR_MESSAGE);
         }
