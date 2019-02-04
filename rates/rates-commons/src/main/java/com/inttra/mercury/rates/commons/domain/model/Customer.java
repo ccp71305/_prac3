@@ -4,15 +4,13 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
-import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
 @Data
-@Builder
+@Builder(toBuilder = true)
 @AllArgsConstructor
 @NoArgsConstructor
 @DynamoDBDocument
-@EqualsAndHashCode(of = {"name"})
 public class Customer {
     private String name;
     private Integer inttraCompanyId;

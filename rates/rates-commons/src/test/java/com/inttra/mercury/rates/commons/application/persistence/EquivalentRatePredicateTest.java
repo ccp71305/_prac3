@@ -69,12 +69,30 @@ public class EquivalentRatePredicateTest {
     }
 
     @Test
-    public void shouldFailOnAnotherRate() {
+    public void shouldFailOnAnotherRateOwner() {
         //given
         CanonicalRate canonicalRate = createCanonicalRate();
         CanonicalRate copy = canonicalRate.toBuilder()
                 .rateOwner(RateOwner.builder()
                         .globalParentId(999)
+                        .build())
+                .build();
+        //when
+        EquivalentRatePredicate equivalentRatePredicate = new EquivalentRatePredicate(canonicalRate);
+        //then
+        assertThat(equivalentRatePredicate.test(copy)).isFalse();
+    }
+
+    @Test
+    public void shouldFailOnAnotherRateNacCustomer() {
+        //given
+        CanonicalRate canonicalRate = createCanonicalRate();
+        CanonicalRate copy = canonicalRate.toBuilder()
+                .rateOwner(RateOwner.builder()
+                        .globalParentId(999)
+                        .build())
+                .nacCustomer(canonicalRate.getNacCustomer().toBuilder()
+                        .alias("Tweaked Alias")
                         .build())
                 .build();
         //when
@@ -131,6 +149,8 @@ public class EquivalentRatePredicateTest {
                 .excludedCommodities(asList("Barley", "Rye", "Corn"))
                 .nacCustomer(Customer.builder()
                         .name("Angels Envy, KN")
+                        .alias("AE, KN")
+                        .inttraCompanyId(9994)
                         .build())
                 .moveTypeDescription(MoveType.DOOR_TO_DOOR.name())
                 .transshipments(asList(
