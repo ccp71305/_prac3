@@ -61,7 +61,6 @@ class JsonRatesApiBBTest {
             "containerType": "22G0",
             "containerTypeDescription":"20 Standard Dry (22G0)",
             "containerDisplayCategory":"General Purpose",
-            "serviceId": 0,
             "serviceName": "string",
             "tradeLane":"string",
             "tradeLaneDescription":"string",
@@ -120,6 +119,7 @@ class JsonRatesApiBBTest {
                         "byRateOwner": 119
                     }
                 ],
+                "metaData":{},
                 "createdUtc": "2018-08-06T10:15:30",
                 "lastUpdatedUtc": "2018-08-06T10:15:30"
             }

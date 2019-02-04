@@ -73,7 +73,6 @@ class MaerskIngestionBBTest {
                     "containerType": "4EG0",
                     "containerTypeDescription": "40 High Cube Dry (4EG0)",
                     "containerDisplayCategory":"General Purpose",
-                    "serviceId": 0,
                     "tradeLane":"E2E",
                     "tradeLaneDescription":"EUROPE (MEDITERRANEAN) - FAR EAST",
                     "moveType": "PORT_TO_PORT",
@@ -267,6 +266,7 @@ class MaerskIngestionBBTest {
                             "updateTrigger": "FILE",
                             "byFilename": "INTTRA_SAFM_E2E_FAK_293908213_1.csv"
                         }],
+                        "metaData":{},
                         "lastUpdatedUtc": "2018-08-06T10:15:30",
                         "createdUtc": "2018-08-06T10:15:30"
                     },
@@ -380,7 +380,6 @@ class MaerskIngestionBBTest {
                     "containerType": "4EG0",
                     "containerTypeDescription": "40 High Cube Dry (4EG0)",
                     "containerDisplayCategory": "General Purpose",
-                    "serviceId": 0,
                     "tradeLane":"E2E",
                     "tradeLaneDescription":"EUROPE (MEDITERRANEAN) - FAR EAST",
                     "moveType": "PORT_TO_PORT",
@@ -579,6 +578,7 @@ class MaerskIngestionBBTest {
                             "updateTrigger": "FILE",
                             "byFilename": "INTTRA_SAFM_E2E_FAK_293908213_1.csv"
                         }],
+                        "metaData":{},
                         "lastUpdatedUtc": "2018-08-06T10:15:30",
                         "createdUtc": "2018-08-06T10:15:30"
                     },
@@ -690,7 +690,6 @@ class MaerskIngestionBBTest {
                     "containerType": "4EG0",
                     "containerTypeDescription": "40 High Cube Dry (4EG0)",
                     "containerDisplayCategory":"General Purpose",
-                    "serviceId": 0,
                     "tradeLane":"E2E",
                     "tradeLaneDescription":"EUROPE (MEDITERRANEAN) - FAR EAST",
                     "moveType": "PORT_TO_PORT",
@@ -884,6 +883,7 @@ class MaerskIngestionBBTest {
                             "updateTrigger": "FILE",
                             "byFilename": "rates_v1/INTTRA_SAFM_E2E_FAK_293908213_1.csv"
                         }],
+                        "metaData":{},
                         "lastUpdatedUtc": "2018-08-06T10:15:30",
                         "createdUtc": "2018-08-06T10:15:30"
                     },

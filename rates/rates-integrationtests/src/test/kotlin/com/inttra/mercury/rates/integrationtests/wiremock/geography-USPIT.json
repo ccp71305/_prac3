@@ -1,7 +1,7 @@
 {
   "request": {
     "method": "GET",
-    "url": "/network/reference/geography/DZSKI",
+    "url": "/network/reference/geography/USPIT",
     "headers": {
       "Accept": {
         "equalTo": "application/json"
@@ -18,20 +18,21 @@
     },
     "jsonBody": [
       {
-        "locationId": 235452,
-        "locationName": "Skikda (ex Philippeville)",
-        "countryId": 1904,
-        "countryName": "ALGERIA",
-        "unLocode": "DZSKI",
+        "locationId": 305595,
+        "locationName": "Pittsburgh",
+        "subdivisionName": "Pennsylvania",
+        "countryId": 2075,
+        "countryName": "UNITED STATES",
+        "unLocode": "USPIT",
         "identifiers": [
           {
-            "id": 1208931,
+            "id": 1279074,
             "type": "UNLOCODE",
-            "value": "DZSKI",
+            "value": "USPIT",
             "effectiveFromUtc": "2016-01-01 00:00:00",
-            "createdDateUtc": "2017-06-23 19:09:31",
+            "createdDateUtc": "2017-06-23 19:27:43",
             "createdBy": "admin",
-            "lastModifiedDateUtc": "2017-06-23 19:09:31",
+            "lastModifiedDateUtc": "2017-06-23 19:27:43",
             "lastModifiedBy": "admin"
           }
         ],
@@ -39,27 +40,19 @@
         "aka": [],
         "functions": [
           {
-            "id": 302643,
+            "id": 392686,
             "functionCode": "port",
-            "createdDateUtc": "2017-06-23 19:09:31",
+            "createdDateUtc": "2017-06-23 19:27:43",
             "createdBy": "admin",
-            "lastModifiedDateUtc": "2017-06-23 19:09:31",
+            "lastModifiedDateUtc": "2017-06-23 19:27:43",
             "lastModifiedBy": "admin"
           },
           {
-            "id": 302644,
+            "id": 392687,
             "functionCode": "airport",
-            "createdDateUtc": "2017-06-23 19:09:31",
+            "createdDateUtc": "2017-06-23 19:27:43",
             "createdBy": "admin",
-            "lastModifiedDateUtc": "2017-06-23 19:09:31",
-            "lastModifiedBy": "admin"
-          },
-          {
-            "id": 402809,
-            "functionCode": "seaport",
-            "createdDateUtc": "2017-09-13 16:47:05",
-            "createdBy": "admin",
-            "lastModifiedDateUtc": "2017-09-13 16:47:05",
+            "lastModifiedDateUtc": "2017-06-23 19:27:43",
             "lastModifiedBy": "admin"
           }
         ]

@@ -14,86 +14,299 @@ class EvergreenAddonsIngestionBBTest {
     val s3Client = S3ClientFactory().create(bbRule.configuration.s3.port)
 
     @Test
-    fun `should ingest evergreen xml correctly`() {
+    fun `should ingest evergreen addon xml correctly`() {
         //given
-        val fileName = "FORWARDING_EGLV_201909221325.xml"
-        val addonsXml = AddonsXmlTemplates.createAddon()
-        val notification = createNotification(bbRule.configuration.s3.bucket, fileName)
-
-        //when
-        s3Client.putObject(bbRule.configuration.s3.bucket, fileName, addonsXml)
-        sqsClient.sendMessage("queue/${bbRule.configuration.sqs.inboundQueueName}", notification)
+        val fileName = "FORWARDING_EGLV_201809221325.xml"
+        val addonsXml = AddonsXmlTemplates.createAddon(effectiveFrom = "2018-09-01", effectiveUntil = "2018-10-31")
+        ingestFileAsync(fileName, addonsXml)
 
         //then
         awaitUntilAsserted {
-            val rates = AddonsFunctions.searchAddons("AUFRE", "BEZEE", "2018-07-01", "2018-09-30")
+            val rates = AddonsFunctions.searchAddons("BEZEE", "BEANR", "2018-07-01", "2018-09-30")
             rates.toJson() shouldBe """
             {
-               "addons":[
+               "addons": [
                   {
-                     "addOnLocation":{
-                        "locationId":0,
-                        "unloCode":"AUFRE",
-                        "countryId":0
+                     "addOnLocation": {
+                        "locationId": 211076,
+                        "unloCode": "BEZEE",
+                        "countryId": 1863,
+                        "locationName": "Zeebrugge",
+                        "subdivisionName": "Zeebrugge",
+                        "countryName": "Belgium",
+                        "countryCode": "BE"
                      },
-                     "portLocation":{
-                        "locationId":0,
-                        "unloCode":"BEZEE",
-                        "countryId":0
+                     "portLocation": {
+                        "locationId": 211076,
+                        "unloCode": "BEANR",
+                        "countryId": 1863,
+                        "locationName": "Antwerpen",
+                        "subdivisionName": "Antwerpen",
+                        "countryName": "BELGIUM",
+                        "countryCode": "BE"
                      },
-                     "containerType":"22G0",
-                     "charges":[
+                     "containerType": "22G0",
+                     "charges": [
                         {
-                           "name":"Bunker Charge",
-                           "code":"BUC",
-                           "cost":{
-                              "amount":320.0,
-                              "currency":"EUR"
+                           "name": "Bunker Charge",
+                           "code": "BUC",
+                           "cost": {
+                              "amount": 320.0,
+                              "currency": "EUR"
                            },
-                           "rateBasis":"PER_CONTAINER",
-                           "fxRate":1.1699418031543471,
-                           "baseCurrencyCost":{
-                              "amount":374.3813770093911,
-                              "currency":"USD"
+                           "rateBasis": "PER_CONTAINER",
+                           "fxRate": 1.1699418031543471,
+                           "baseCurrencyCost": {
+                              "amount": 374.3813770093911,
+                              "currency": "USD"
                            },
-                           "included":false,
-                           "applicable":true
+                           "included": false,
+                           "applicable": true
+                        },
+                        {
+                           "code": "BAS",
+                           "cost": {
+                              "amount": 2000.0,
+                              "currency": "USD"
+                           },
+                           "rateBasis": "PER_CONTAINER",
+                           "fxRate": 1.0,
+                           "baseCurrencyCost": {
+                              "amount": 2000.0,
+                              "currency": "USD"
+                           },
+                           "included": false,
+                           "applicable": true
                         }
                      ],
-                     "serviceMode":"RAMP",
-                     "transMode":"RAIL",
-                     "tradeLane":"EU-NA-EU",
-                     "tradeLaneDescription":"EU-NA-EU",
-                     "effectiveFrom":"2018-01-01",
-                     "effectiveUntil":"2018-12-31",
-                     "audit":{
-                        "changeLog":[
+                     "serviceMode": "RAMP",
+                     "transMode": "RAIL",
+                     "tradeLane": "618",
+                     "tradeLaneDescription": "ASIA, E & S, AFRICA / USA, PUERTO RICO",
+                     "effectiveFrom": "2018-09-01",
+                     "effectiveUntil": "2018-10-31",
+                     "audit": {
+                        "changeLog": [
                            {
-                              "dateTimeUtc":"2018-08-06T10:15:30",
-                              "updateTrigger":"FILE",
-                              "byFilename":"FORWARDING_EGLV_201909221325.xml"
+                              "dateTimeUtc": "2018-08-06T10:15:30",
+                              "updateTrigger": "FILE",
+                              "byFilename": "FORWARDING_EGLV_201809221325.xml"
                            }
                         ],
-                        "lastUpdatedUtc":"2018-08-06T10:15:30",
-                        "createdUtc":"2018-08-06T10:15:30"
+                        "createdUtc": "2018-08-06T10:15:30",
+                        "lastUpdatedUtc": "2018-08-06T10:15:30"
                      },
-                     "totalRate":{
-                        "amount":374.3813770093911,
-                        "currency":"USD"
+                     "totalRate": {
+                        "amount": 2374.381377009391,
+                        "currency": "USD"
                      },
-                     "hashKey":"002",
-                     "searchHashKey":"AUFRE|BEZEE",
-                     "searchRangeKey":"2018-12-31",
-                     "hashAddonLocationKey":"AUFRE",
-                     "searchAddonLocationKey":"2018-12-31",
-                     "hashPortLocationKey":"BEZEE",
-                     "searchPortLocationKey":"2018-12-31",
-                     "version":1
+                     "hashKey": "002",
+                     "searchHashKey": "BEZEE|BEANR",
+                     "searchRangeKey": "2018-10-31",
+                     "hashAddonLocationKey": "BEZEE",
+                     "searchAddonLocationKey": "2018-10-31",
+                     "hashPortLocationKey": "BEANR",
+                     "searchPortLocationKey": "2018-10-31",
+                     "version": 1
                   }
                ]
             }
             """.trimIndent()
         }
+
+        val fileNameLater = "FORWARDING_EGLV_201810111325.xml"
+        val addonsXmlLater = AddonsXmlTemplates.createAddon(effectiveFrom = "2018-09-15", effectiveUntil = "2018-10-20")
+        ingestFileAsync(fileNameLater, addonsXmlLater)
+
+        // ensure overlap of the dates is resolved correctly
+        awaitUntilAsserted {
+            val rates = AddonsFunctions.searchAddons("BEZEE", "BEANR", "2018-07-01", "2018-09-30")
+            rates.toJson() shouldBe """
+            {
+               "addons": [
+                  {
+                     "addOnLocation": {
+                        "locationId": 211076,
+                        "unloCode": "BEZEE",
+                        "countryId": 1863,
+                        "locationName": "Zeebrugge",
+                        "subdivisionName": "Zeebrugge",
+                        "countryName": "Belgium",
+                        "countryCode": "BE"
+                     },
+                     "portLocation": {
+                        "locationId": 211076,
+                        "unloCode": "BEANR",
+                        "countryId": 1863,
+                        "locationName": "Antwerpen",
+                        "subdivisionName": "Antwerpen",
+                        "countryName": "BELGIUM",
+                        "countryCode": "BE"
+                     },
+                     "containerType": "22G0",
+                     "charges": [
+                        {
+                           "name": "Bunker Charge",
+                           "code": "BUC",
+                           "cost": {
+                              "amount": 320.0,
+                              "currency": "EUR"
+                           },
+                           "rateBasis": "PER_CONTAINER",
+                           "fxRate": 1.1699418031543471,
+                           "baseCurrencyCost": {
+                              "amount": 374.3813770093911,
+                              "currency": "USD"
+                           },
+                           "applicable": true,
+                           "included": false
+                        },
+                        {
+                           "code": "BAS",
+                           "cost": {
+                              "amount": 2000.0,
+                              "currency": "USD"
+                           },
+                           "rateBasis": "PER_CONTAINER",
+                           "fxRate": 1.0,
+                           "baseCurrencyCost": {
+                              "amount": 2000.0,
+                              "currency": "USD"
+                           },
+                           "applicable": true,
+                           "included": false
+                        }
+                     ],
+                     "serviceMode": "RAMP",
+                     "transMode": "RAIL",
+                     "tradeLane": "618",
+                     "tradeLaneDescription": "ASIA, E & S, AFRICA / USA, PUERTO RICO",
+                     "effectiveFrom": "2018-09-01",
+                     "effectiveUntil": "2018-09-14",
+                     "audit": {
+                        "changeLog": [
+                           {
+                              "dateTimeUtc": "2018-08-06T10:15:30",
+                              "updateTrigger": "FILE",
+                              "byFilename": "FORWARDING_EGLV_201809221325.xml"
+                           },
+                           {
+                              "dateTimeUtc": "2018-08-06T10:15:30",
+                              "updateTrigger": "FILE",
+                              "byFilename": "FORWARDING_EGLV_201810111325.xml"
+                           }
+                        ],
+                        "lastUpdatedUtc": "2018-08-06T10:15:30",
+                        "createdUtc": "2018-08-06T10:15:30"
+                     },
+                     "totalRate": {
+                        "amount": 2374.381377009391,
+                        "currency": "USD"
+                     },
+                     "hashKey": "002",
+                     "searchHashKey": "BEZEE|BEANR",
+                     "searchRangeKey": "2018-09-14",
+                     "hashAddonLocationKey": "BEZEE",
+                     "searchAddonLocationKey": "2018-09-14",
+                     "hashPortLocationKey": "BEANR",
+                     "searchPortLocationKey": "2018-09-14",
+                     "version": 2
+                  },
+                  {
+                     "addOnLocation": {
+                        "locationId": 211076,
+                        "unloCode": "BEZEE",
+                        "countryId": 1863,
+                        "locationName": "Zeebrugge",
+                        "subdivisionName": "Zeebrugge",
+                        "countryName": "Belgium",
+                        "countryCode": "BE"
+                     },
+                     "portLocation": {
+                        "locationId": 211076,
+                        "unloCode": "BEANR",
+                        "countryId": 1863,
+                        "locationName": "Antwerpen",
+                        "subdivisionName": "Antwerpen",
+                        "countryName": "BELGIUM",
+                        "countryCode": "BE"
+                     },
+                     "containerType": "22G0",
+                     "charges": [
+                        {
+                           "name": "Bunker Charge",
+                           "code": "BUC",
+                           "cost": {
+                              "amount": 320.0,
+                              "currency": "EUR"
+                           },
+                           "rateBasis": "PER_CONTAINER",
+                           "fxRate": 1.1699418031543471,
+                           "baseCurrencyCost": {
+                              "amount": 374.3813770093911,
+                              "currency": "USD"
+                           },
+                           "applicable": true,
+                           "included": false
+                        },
+                        {
+                           "code": "BAS",
+                           "cost": {
+                              "amount": 2000.0,
+                              "currency": "USD"
+                           },
+                           "rateBasis": "PER_CONTAINER",
+                           "fxRate": 1.0,
+                           "baseCurrencyCost": {
+                              "amount": 2000.0,
+                              "currency": "USD"
+                           },
+                           "applicable": true,
+                           "included": false
+                        }
+                     ],
+                     "serviceMode": "RAMP",
+                     "transMode": "RAIL",
+                     "tradeLane": "618",
+                     "tradeLaneDescription": "ASIA, E & S, AFRICA / USA, PUERTO RICO",
+                     "effectiveFrom": "2018-09-15",
+                     "effectiveUntil": "2018-10-20",
+                     "audit": {
+                        "changeLog": [
+                           {
+                              "dateTimeUtc": "2018-08-06T10:15:30",
+                              "updateTrigger": "FILE",
+                              "byFilename": "FORWARDING_EGLV_201810111325.xml"
+                           }
+                        ],
+                        "lastUpdatedUtc": "2018-08-06T10:15:30",
+                        "createdUtc": "2018-08-06T10:15:30"
+                     },
+                     "totalRate": {
+                        "amount": 2374.381377009391,
+                        "currency": "USD"
+                     },
+                     "hashKey": "008",
+                     "searchHashKey": "BEZEE|BEANR",
+                     "searchRangeKey": "2018-10-20",
+                     "hashAddonLocationKey": "BEZEE",
+                     "searchAddonLocationKey": "2018-10-20",
+                     "hashPortLocationKey": "BEANR",
+                     "searchPortLocationKey": "2018-10-20",
+                     "version": 1
+                  }
+               ]
+            }
+            """.trimIndent()
+        }
+    }
+
+    private fun ingestFileAsync(fileName: String, addonsXml: String) {
+        val notification = createNotification(bbRule.configuration.s3.bucket, fileName)
+
+        //when
+        s3Client.putObject(bbRule.configuration.s3.bucket, fileName, addonsXml)
+        sqsClient.sendMessage("queue/${bbRule.configuration.sqs.inboundQueueName}", notification)
     }
 
     private fun createNotification(bucket: String, fileName: String): String {

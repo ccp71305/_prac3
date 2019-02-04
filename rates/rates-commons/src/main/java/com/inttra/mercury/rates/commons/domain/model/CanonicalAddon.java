@@ -10,6 +10,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBVersionAttribute;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.inttra.mercury.rates.commons.domain.validation.AddonDataValidated;
 import com.inttra.mercury.rates.commons.infrastructure.repository.IAddonKeyFactory;
 import com.inttra.mercury.rates.commons.infrastructure.repository.LocalDateTypeConverter;
 import lombok.AllArgsConstructor;
@@ -27,7 +28,7 @@ import java.util.List;
 @NoArgsConstructor
 @DynamoDBTable(tableName = "addon")
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class CanonicalAddon implements HasKey {
+public class CanonicalAddon implements HasKey, EffectiveDateRange {
     private CanonicalLocation addOnLocation;
     private CanonicalLocation portLocation;
 
@@ -35,10 +36,20 @@ public class CanonicalAddon implements HasKey {
 
     private List<CanonicalCharge> charges;
 
+    @EnumAsString(ServiceModeLocation.class)
     private String serviceMode;
+
+    /**
+     * Carrier service name
+     */
     private String serviceName;
+
+    @EnumAsString(TransportMode.class)
     private String transMode;
 
+    /**
+     * EG specific trade lane code
+     */
     private String tradeLane;
     private String tradeLaneDescription;
 
@@ -89,10 +100,6 @@ public class CanonicalAddon implements HasKey {
         return effectiveFrom != null && effectiveUntil != null && !effectiveUntil.isBefore(effectiveFrom);
     }
 
-    public void onAddonRejected(List<String> reasons) {
-        rejectionReasons = reasons;
-    }
-
     public void assignKeys(IAddonKeyFactory addonKeyFactory) {
         hashKey = addonKeyFactory.createHashKey(this);
         searchAddonLocationKey = addonKeyFactory.createSearchAddonKey(this);
@@ -109,5 +116,14 @@ public class CanonicalAddon implements HasKey {
             audit.setChangeLog(new ArrayList<>());
         }
         audit.getChangeLog().add(auditItem);
+    }
+
+    public void onAddonDataValidated(AddonDataValidated validData) {
+        addOnLocation = CanonicalLocation.fromGeography(validData.getAddonLocation());
+        portLocation = CanonicalLocation.fromGeography(validData.getPortLocation());
+    }
+
+    public void onAddonRejected(List<String> reasons) {
+        rejectionReasons = reasons;
     }
 }

@@ -2,13 +2,13 @@ package com.inttra.mercury.rates.integrationtests.functions
 
 object AddonsXmlTemplates {
 
-    fun createAddon(addonLocation: String = "AUFRE",
-                    portLocation: String = "BEZEE",
+    fun createAddon(addonLocation: String = "BEZEE",
+                    portLocation: String = "BEANR",
                     effectiveFrom: String = "2018-01-01",
                     effectiveUntil: String = "2018-12-31",
                     serviceModeLocation: String = "Ramp",
                     transMode: String = "Rail",
-                    tradeLane: String = "EU-NA",
+                    tradeLane: String = "618",
                     containerType: String = "22G0",
                     baseRate: Int = 2000,
                     baseCurrency: String = "USD",
@@ -27,7 +27,7 @@ object AddonsXmlTemplates {
                 <Currency>$baseCurrency</Currency>
                 <ServiceModeLocation>$serviceModeLocation</ServiceModeLocation>
                 <TransMode>$transMode</TransMode>
-                <TradeLane>$tradeLane-EU</TradeLane>
+                <TradeLane>$tradeLane</TradeLane>
                 <Charges>
 	            	<Item>
                         <Name>Bunker Charge</Name>

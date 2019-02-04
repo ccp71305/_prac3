@@ -48,4 +48,18 @@ public class StaticFxRatesProviderTest {
         //then
         assertThat(fxRate).isNotPresent();
     }
+
+    @Test
+    public void shouldHandleCurrencyToCurrencyConversion() {
+        Optional<Double> converted = fxRatesProvider.getFxRatesConfig()
+                .flatMap(fxRatesConfig -> fxRatesConfig.fxConvert(50, Currency.UAH, Currency.EUR));
+        Optional<Double> fxRateEUR = fxRatesProvider.getFxRatesConfig()
+                .flatMap(fxRatesConfig -> fxRatesConfig.getFxRate(Currency.EUR));
+        Optional<Double> fxRateUAH = fxRatesProvider.getFxRatesConfig()
+                .flatMap(fxRatesConfig -> fxRatesConfig.getFxRate(Currency.UAH));
+
+        assertThat(fxRateEUR).hasValue(1.148429963);
+        assertThat(fxRateUAH).hasValue(0.0356779657);
+        assertThat(converted).hasValue(50 * 0.0356779657 / 1.148429963);
+    }
 }

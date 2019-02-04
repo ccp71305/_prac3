@@ -11,16 +11,20 @@
             <Name>INTTRA</Name>
             <Alias>INTTRA</Alias>
         </RateOwner>
-        <TradeLaneName>NA-EU</TradeLaneName>
+        <TradeLaneName>AW</TradeLaneName>
         <ServiceMode>PortToPort</ServiceMode>
         <LocationFrom>
-            <UNLOCODE>BDCGP</UNLOCODE>
-            <LocationName>Chittagong ,BD</LocationName>
+            <UNLOCODE>BEANR</UNLOCODE>
         </LocationFrom>
         <PortOfLoad>
-            <UNLOCODE>BDCGP</UNLOCODE>
-            <LocationName>Chittagong ,BD</LocationName>
+            <UNLOCODE>BEANR</UNLOCODE>
         </PortOfLoad>
+        <LocationTo>
+            <UNLOCODE>USNYC</UNLOCODE>
+        </LocationTo>
+        <PortOfDischarge>
+            <UNLOCODE>USNYC</UNLOCODE>
+        </PortOfDischarge>
         <Charges>
             <Item>
                 <Name>OCEAN FREIGHT</Name>
@@ -32,18 +36,12 @@
             <Item>
                 <Name>CURRENCY ADJUSTMENT FACTOR AT PORT OF LOADING</Name>
                 <Code>CAF/L</Code>
-                <Cost>10</Cost>
-                <IsIncluded>true</IsIncluded>
-                <IsApplicable>false</IsApplicable>
+                <Cost>15</Cost>
+                <IsIncluded>false</IsIncluded>
+                <IsApplicable>true</IsApplicable>
                 <RateBasis>PerOceanFreight</RateBasis>
             </Item>
         </Charges>
-        <LocationTo>
-            <UNLOCODE>CAHAL</UNLOCODE>
-        </LocationTo>
-        <PortOfDischarge>
-            <UNLOCODE>CAHAL</UNLOCODE>
-        </PortOfDischarge>
         <ContainerType>4EG0</ContainerType>
         <CommodityCategory>
             <CommodityCategoryKind>FAK</CommodityCategoryKind>
