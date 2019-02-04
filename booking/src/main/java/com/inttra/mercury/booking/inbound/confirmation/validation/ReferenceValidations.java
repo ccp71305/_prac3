@@ -2,77 +2,39 @@ package com.inttra.mercury.booking.inbound.confirmation.validation;
 
 import com.google.common.base.Strings;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
-import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
 import com.inttra.mercury.booking.model.Booking;
-import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
 import com.inttra.mercury.booking.service.BookingLocator;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
-
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
-import java.util.Optional;
-import java.util.stream.Collectors;
-import javax.inject.Inject;
-import javax.inject.Singleton;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 
+import javax.inject.Inject;
+import javax.inject.Singleton;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+import java.util.stream.Collectors;
+
 @Singleton
 @NoArgsConstructor
 public class ReferenceValidations {
-
+    static final String ERROR_224160 = "224160";
+    static final String ERROR_206065 = "206065";
+    static final String ERROR_999990 = "999990";
     private static final String ReferencesValidationsSupport = "ReferenceValidations";
     private static final MessageSupport messages = new MessageSupport(ReferencesValidationsSupport);
-    @Getter
-    private static final String ERROR_224165 = "224165";
-    @Getter
-    private static final String ERROR_215351 = "215351";
-    @Getter
-    private static final String ERROR_224160 = "224160";
-    @Getter
-    private static final String ERROR_206065 = "206065";
-    private static final String ERROR_999990 = "999990";
 
-    private static final List<BCReferenceType> validListForError_224165 = Arrays.asList(BCReferenceType.LocalBookingNumber,
-        BCReferenceType.BillOfLadingNumber, BCReferenceType.ContainerReleaseNumber);
-
-    private static final int limitForErrorCode_224165 = 30;
-
-    private static final List<BCReferenceType> validListForError_215351 = Arrays.asList(BCReferenceType.ContractPartyReferenceNumber,
-        BCReferenceType.VehicleIdentificationNumber, BCReferenceType.ConsigneeReferenceNumber,
-        BCReferenceType.FreightForwarderRefNumber, BCReferenceType.PurchaseOrderNumber,
-        BCReferenceType.ShipperReferenceNumber);
-
-    private static final int limitForErrorCode_215351 = 60;
 
     private BookingLocator bookingLocator;
 
     @Inject
     public ReferenceValidations(BookingLocator bookingLocator) {
         this.bookingLocator = bookingLocator;
-    }
-
-    public List<ValidationError> checkReferencesTypeLimit(ConfirmPendingMessage confirmPendingMessage,
-                                                           ValidationContext validationContext) {
-        List<ValidationError> errors = new ArrayList<>();
-        long referenceCount = confirmPendingMessage.getReferences().stream().filter(
-            reference -> validListForError_224165.contains(reference.getReferenceType())).count();
-        if (referenceCount > limitForErrorCode_224165) {
-            errors.add(ValidationError.builder(messages, ERROR_224165).build());
-        }
-        referenceCount = confirmPendingMessage.getReferences().stream().filter(
-            reference -> validListForError_215351.contains(reference.getReferenceType())).count();
-        if (referenceCount > limitForErrorCode_215351) {
-            errors.add(ValidationError.builder(messages, ERROR_215351).build());
-        }
-        return errors;
     }
 
     public List<ValidationError> carrierBookingNumberMustExist(ConfirmPendingMessage confirmPendingMessage,

@@ -5,6 +5,7 @@ import com.github.tomakehurst.wiremock.common.SingleRootFileSource;
 import com.github.tomakehurst.wiremock.core.WireMockConfiguration;
 import com.github.tomakehurst.wiremock.junit.WireMockRule;
 import com.github.tomakehurst.wiremock.standalone.JsonFileMappingsSource;
+import com.inttra.atlantida.rules.FileBasedClockRule;
 import com.inttra.mercury.cam.ContainerAllocationApplication;
 import com.inttra.mercury.cam.config.ContainerAllocationConfig;
 import com.inttra.mercury.cam.config.DynamoDbConfig;
@@ -15,6 +16,7 @@ import com.inttra.mercury.cam.core.rules.LocalDynamoDBServerRule;
 import com.inttra.mercury.cam.core.service.es.ElasticSearchNodeRule;
 import io.dropwizard.testing.ConfigOverride;
 import io.dropwizard.testing.junit.DropwizardAppRule;
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.rules.RuleChain;
 import org.junit.rules.TestRule;
@@ -42,6 +44,8 @@ public class BlackBoxRule implements TestRule {
     private final WireMockConfiguration wireMockOptions;
     private final boolean runElasticSearchServer;
 
+    private final FileBasedClockRule clockRule = new FileBasedClockRule("2018-04-09T10:15:30.00Z");
+
     /**
      * Does not spin up the ES server
      */
@@ -66,11 +70,13 @@ public class BlackBoxRule implements TestRule {
             ruleChain = RuleChain.outerRule(new WireMockRule(wireMockOptions))
                     .around(dynamoDbServerRule = getDynamoDbServerRule())
                     .around(elasticSearchNodeRule = createElasticSearchRule())
-                    .around(createAppRule());
+                    .around(clockRule)
+                    .around(createAppRule(clockRule.getFileName()));
         } else {
             ruleChain = RuleChain.outerRule(new WireMockRule(wireMockOptions))
                     .around(dynamoDbServerRule = getDynamoDbServerRule())
-                    .around(createAppRule());
+                    .around(clockRule)
+                    .around(createAppRule(clockRule.getFileName()));
         }
     }
 
@@ -83,7 +89,7 @@ public class BlackBoxRule implements TestRule {
         return new ElasticSearchNodeRule().addAction(ElasticSearchCommand::setUpElasticSearch);
     }
 
-    private DropwizardAppRule<ContainerAllocationConfig> createAppRule() {
+    private DropwizardAppRule<ContainerAllocationConfig> createAppRule(String clockFilePath) {
         final String wireMockEndpoint = LOCALHOST + wireMockOptions.portNumber();
         log.info("Endpoint info DynamoDB: " + dynamoDbServerRule.getServiceEndpoint());
         if (runElasticSearchServer) {
@@ -99,6 +105,7 @@ public class BlackBoxRule implements TestRule {
                 ConfigOverride.config("dynamoDBPrefix", TABLE_PREFIX),
                 ConfigOverride.config("testingConfig.serviceEndpoint", dynamoDbServerRule.getServiceEndpoint()),
                 ConfigOverride.config("testingConfig.signingRegion", dynamoDbServerRule.getSigningRegion()),
+                ConfigOverride.config("testingConfig.clockFilePath", clockFilePath),
                 ConfigOverride.config("securityResources.oauthTokenValidationUri", wireMockEndpoint + "/auth/validate"),
                 ConfigOverride.config("securityResources.userInfoUri", wireMockEndpoint + "/auth/validate-user"),
                 ConfigOverride.config("securityResources.userPrincipalUri", wireMockEndpoint + "/auth/principal"),
@@ -119,5 +126,9 @@ public class BlackBoxRule implements TestRule {
 
     public String getAppUrl() {
         return appUrl;
+    }
+
+    public FileBasedClockRule getClockRule() {
+        return clockRule;
     }
 }

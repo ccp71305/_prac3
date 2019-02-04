@@ -331,6 +331,9 @@ public interface BookingEvent extends TenantSpecific {
         private CustomerUnit consignee;
         private ContractUnit contract;
 
+        private List<Integer> containerTeus;
+        private List<Container> containers;
+
         @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSS")
         private LocalDateTime created;
 
@@ -350,6 +353,17 @@ public interface BookingEvent extends TenantSpecific {
         private List<String> reasons;
         @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSS")
         private LocalDateTime created;
+
+        private Integer carrierId;
+        private String carrierName;
+
+        private Seaport portOfLoad;
+        private Seaport portOfDischarge;
+
+        private CustomerUnit consignor;
+
+        private List<Integer> containerTeus;
+        private List<Container> containers;
 
         @Override
         public void visit(BookingEventHandler handler) {

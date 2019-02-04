@@ -26,12 +26,6 @@ import java.util.Iterator;
 @Slf4j
 public class ExportAdapterForCng extends ExportAdapter implements Serializable {
 
-    private final static String RECEIVER_ID_ATTRIBUTE = "receiverEDIId";
-    private final static String FILE_DELIVERY_PATH_ATTRIBUTE = "fileDeliveryPath";
-    private final static String FILE_ARCHIVE_PATH_ATTRIBUTE = "fileArchivePath";
-    private final static String DATE_PATTERN = "YYYYMMDD";
-    private final static String MFT_ID_ATTRIBUTE = "mftId";
-
     private CSVWrite csvWrite;
     private String inttraCompanyId;
     private String fileName;
@@ -63,7 +57,7 @@ public class ExportAdapterForCng extends ExportAdapter implements Serializable {
         try {
             this.scheduleExportSummary = scheduleExportSummary;
             this.inttraCompanyId = scheduleExportSummary.getLogContext().getInttraCompanyId();
-            String rootWorkflowId = scheduleExportSummary.getLogContext().getWorkflowId();
+            String rootWorkflowId = scheduleExportSummary.getLogContext().getRootWorkflowId();
             setFileDetails();
             List<List<List<DeltaPortPairSchedule>>> sparkPortPairScheduleGroupList = new ArrayList<>();
             List<List<DeltaPortPairSchedule>> sparkPortPairScheduleList = new ArrayList<>();
@@ -114,6 +108,7 @@ public class ExportAdapterForCng extends ExportAdapter implements Serializable {
         IntegrationProfile ip = getIntegrationProfileById(inttraCompanyId, ipf.getIntegrationProfileId().toString());
         mftId = getMftId(inttraCompanyId, ip);
         fileDeliveryPath = replacePattern(fileDeliveryPath, MFT_ID_ATTRIBUTE, mftId);
+        fileDeliveryPath = replacePattern(fileDeliveryPath, DATE_PATTERN, generateDate(DATE_PATTERN));
         fileArchivePath = replacePattern(fileArchivePath, MFT_ID_ATTRIBUTE, mftId);
         fileArchivePath = replacePattern(fileArchivePath, DATE_PATTERN, generateDate(DATE_PATTERN));
     }

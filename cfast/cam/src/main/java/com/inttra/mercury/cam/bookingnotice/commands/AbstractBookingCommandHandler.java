@@ -31,6 +31,7 @@ public abstract class AbstractBookingCommandHandler<T extends BookingCommand> im
                 BookingNotice bookingNotice = optionalBookingNotice.get();
                 BookingNoticeView bookingNoticeView = viewRecovery.recover(bookingNotice, BookingNoticeView::new);
                 List<BookingEvent> bookingEvents = handleCommand(bookingNotice, bookingNoticeView, command);
+                viewRecovery.recover(bookingEvents, () -> new SetIsExceptionView(bookingNotice));
                 bookingEventsAttacher.attach(bookingNotice, bookingEvents);
                 return bookingEvents;
             }

@@ -59,8 +59,8 @@ public class ContractResource {
     @Timed
     public List<Contract> getAll(@Context SecurityContext securityContext,
                                  @QueryParam("fetchAssociation") Optional<Boolean> optionalFetchAssociation) {
+        TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());
         try {
-            TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());
             final boolean fetchAssociation = optionalFetchAssociation.orElse(false);
             return contractService.getAllContracts(tenantContext, fetchAssociation);
         } catch (NetworkParticipantNotFoundException e) {
@@ -85,9 +85,9 @@ public class ContractResource {
     @Timed
     @RolesAllowed({"CONTRACT_EDIT"})
     public Contract save(@Context SecurityContext securityContext, @Valid Contract contract) {
-        final User user = (User) securityContext.getUserPrincipal();
+        TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());
         try {
-            return contractService.saveContract(contract, user);
+            return contractService.saveContract(tenantContext, contract);
         } catch (NetworkParticipantNotFoundException | ContractAlreadyExistsException | CannotAddContractException ex) {
             throw new WebApplicationException(ex.getMessage(), Response.Status.BAD_REQUEST);
         } catch (CarrierIsNotConnectedException | AccountIsNotFoundException e) {
@@ -99,9 +99,9 @@ public class ContractResource {
     @Timed
     @RolesAllowed({"CONTRACT_EDIT"})
     public Contract update(@Context SecurityContext securityContext, @Valid Contract contract) {
-        final User user = (User) securityContext.getUserPrincipal();
+        TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());
         try {
-            return contractService.updateContract(contract, user);
+            return contractService.updateContract(tenantContext, contract);
         } catch (NetworkParticipantNotFoundException | CannotEditContractException ex) {
             throw new WebApplicationException(ex.getMessage(), Response.Status.BAD_REQUEST);
         } catch (CarrierIsNotConnectedException | AccountIsNotFoundException e) {

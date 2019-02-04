@@ -119,11 +119,20 @@ public class SupplyMappingProcessor {
                 .setExitStatus(Events.STATUS_SUCCESS)
                 .build();
         txTracker.logStartDynamoWorkflow(dynamoMetadata);
-        QueueCommand.SupplySaveCommand saveCommand = QueueCommand.SupplySaveCommand.builder()
-                .context(tenantContext)
-                .supply(supply)
-                .build();
-        sendToQueue(dynamoMetadata, saveCommand);
+
+        if (supply.getTeuQuantity() == 0) {
+            QueueCommand.SupplyDeleteCommand supplyDeleteCommand = QueueCommand.SupplyDeleteCommand.builder()
+                    .context(tenantContext)
+                    .supply(supply)
+                    .build();
+            sendToQueue(dynamoMetadata, supplyDeleteCommand);
+        } else {
+            QueueCommand.SupplySaveCommand saveCommand = QueueCommand.SupplySaveCommand.builder()
+                    .context(tenantContext)
+                    .supply(supply)
+                    .build();
+            sendToQueue(dynamoMetadata, saveCommand);
+        }
     }
 
     private void processFailure(MetaData metaData, String error) {

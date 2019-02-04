@@ -186,7 +186,6 @@ public class ValidationPlanFactory {
         rules.add(ValidationSupport::mustBeJsr303Valid);
         rules.add(confirmPendingHeaderLocationValidations::executeHeaderLocationRules);
         rules.add(confirmPendingPartyValidations::executeConfirmPendingPartyValidations);
-        rules.add(confirmPendingReferenceValidations::checkReferencesTypeLimit);
 		rules.add(confirmPendingReferenceValidations::checkReferenceLength);
 		rules.add(confirmPendingEquipmentValidations::equipmentNumberDuplicateCheck);
 		rules.add(confirmPendingCargoValidations::executeCargoValidations);

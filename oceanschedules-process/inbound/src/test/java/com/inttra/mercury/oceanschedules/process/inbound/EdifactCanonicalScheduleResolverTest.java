@@ -94,6 +94,7 @@ public class EdifactCanonicalScheduleResolverTest {
                 "\"ports\": [{\n" +
                 "\"portType\": \"9\",\n" +
                 "\"unLocCode\": \"CNNGB\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -103,6 +104,7 @@ public class EdifactCanonicalScheduleResolverTest {
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
                 "\"unLocCode\": \"AULST\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -145,6 +147,7 @@ public class EdifactCanonicalScheduleResolverTest {
                 "\"ports\": [{\n" +
                 "\"portType\": \"9\",\n" +
                 "\"unLocCode\": \"CNNGB\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -153,7 +156,8 @@ public class EdifactCanonicalScheduleResolverTest {
                 "}]\n" +
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
-                "\"unLocCode\": \"AULST\",\n" +
+                "\"unLocCode\": \"AULST\",\n"+
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -196,6 +200,7 @@ public class EdifactCanonicalScheduleResolverTest {
                 "\"ports\": [{\n" +
                 "\"portType\": \"9\",\n" +
                 "\"unLocCode\": \"CNNGB\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -205,6 +210,7 @@ public class EdifactCanonicalScheduleResolverTest {
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
                 "\"unLocCode\": \"AULST\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -248,6 +254,7 @@ public class EdifactCanonicalScheduleResolverTest {
                 "\"ports\": [{\n" +
                 "\"portType\": \"9\",\n" +
                 "\"unLocCode\": \"CNNGB\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -256,7 +263,8 @@ public class EdifactCanonicalScheduleResolverTest {
                 "}]\n" +
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
-                "\"unLocCode\": \"AULST\",\n" +
+                "\"unLocCode\": \"AULST\",\n"+
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -300,6 +308,7 @@ public class EdifactCanonicalScheduleResolverTest {
                 "\"ports\": [{\n" +
                 "\"portType\": \"9\",\n" +
                 "\"unLocCode\": \"CNNGB\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -309,6 +318,7 @@ public class EdifactCanonicalScheduleResolverTest {
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
                 "\"unLocCode\": \"AULST\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -352,6 +362,7 @@ public class EdifactCanonicalScheduleResolverTest {
                 "\"ports\": [{\n" +
                 "\"portType\": \"9\",\n" +
                 "\"unLocCode\": \"CNNGB\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"100\",\n" +
@@ -361,6 +372,7 @@ public class EdifactCanonicalScheduleResolverTest {
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
                 "\"unLocCode\": \"AULST\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -407,6 +419,7 @@ public class EdifactCanonicalScheduleResolverTest {
                 "\"ports\": [{\n" +
                 "\"portType\": \"9\",\n" +
                 "\"unLocCode\": \"CNNGB\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -416,6 +429,7 @@ public class EdifactCanonicalScheduleResolverTest {
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
                 "\"unLocCode\": \"AULST\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -511,6 +525,7 @@ public class EdifactCanonicalScheduleResolverTest {
                 "\"ports\": [{\n" +
                 "\"portType\": \"9\",\n" +
                 "\"unLocCode\": \"CNNGB\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"102\",\n" +
@@ -520,6 +535,7 @@ public class EdifactCanonicalScheduleResolverTest {
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
                 "\"unLocCode\": \"AULST\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -564,6 +580,7 @@ public class EdifactCanonicalScheduleResolverTest {
                 "\"ports\": [{\n" +
                 "\"portType\": \"9\",\n" +
                 "\"unLocCode\": \"CNNGB\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"102\",\n" +
@@ -573,6 +590,7 @@ public class EdifactCanonicalScheduleResolverTest {
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
                 "\"unLocCode\": \"AULST\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -718,6 +736,7 @@ public class EdifactCanonicalScheduleResolverTest {
                 "\"ports\": [{\n" +
                 "\"portType\": \"9\",\n" +
                 "\"unLocCode\": \"CNNGB\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"102\",\n" +
@@ -727,6 +746,7 @@ public class EdifactCanonicalScheduleResolverTest {
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
                 "\"unLocCode\": \"AULST\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -788,6 +808,7 @@ public class EdifactCanonicalScheduleResolverTest {
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
                 "\"unLocCode\": \"AULST\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +

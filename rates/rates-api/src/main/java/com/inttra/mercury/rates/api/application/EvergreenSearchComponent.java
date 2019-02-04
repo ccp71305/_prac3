@@ -1,11 +1,18 @@
 package com.inttra.mercury.rates.api.application;
 
+import com.google.common.collect.Lists;
+import com.inttra.mercury.rates.commons.api.v1.ServiceModeLocationType;
+import com.inttra.mercury.rates.commons.application.DateRangeOverlapPredicate;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalAddon;
+import com.inttra.mercury.rates.commons.domain.model.CanonicalCharge;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalLocation;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
+import com.inttra.mercury.rates.commons.domain.model.MoveType;
+import com.inttra.mercury.rates.commons.domain.model.TransportMode;
 import com.inttra.mercury.rates.commons.infrastructure.AddonRepository;
 import com.inttra.mercury.rates.commons.infrastructure.RateOwnerContext;
 import com.inttra.mercury.rates.commons.infrastructure.RateRepository;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.Pair;
 
@@ -15,16 +22,26 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
+import static org.apache.commons.lang3.StringUtils.isEmpty;
+import static org.apache.commons.lang3.StringUtils.isNotBlank;
+import static org.apache.commons.lang3.StringUtils.isNotEmpty;
+
+@Slf4j
 @Singleton
 public class EvergreenSearchComponent {
     private final RateRepository rateRepository;
     private final AddonRepository addonRepository;
+    private final RatePlusAddonChargeCombinator chargeCombinator;
 
     @Inject
-    public EvergreenSearchComponent(AddonRepository addonRepository, RateRepository rateRepository) {
+    public EvergreenSearchComponent(AddonRepository addonRepository,
+                                    RateRepository rateRepository,
+                                    RatePlusAddonChargeCombinator chargeCombinator) {
         this.addonRepository = addonRepository;
         this.rateRepository = rateRepository;
+        this.chargeCombinator = chargeCombinator;
     }
 
     public List<CanonicalRate> findEvergreenRates(RateOwnerContext context, String origin, String destination, LocalDate sinceDate) {
@@ -40,7 +57,7 @@ public class EvergreenSearchComponent {
             CanonicalAddon fakeAddon = CanonicalAddon.builder()
                     .effectiveFrom(sinceDate)
                     .effectiveUntil(LocalDate.MAX)
-                    .serviceMode("Port")
+                    .serviceMode(ServiceModeLocationType.PORT.name())
                     .addOnLocation(CanonicalLocation.builder().unloCode(origin).build())
                     .portLocation(CanonicalLocation.builder().unloCode(origin).build())
                     .charges(Collections.emptyList())
@@ -53,7 +70,7 @@ public class EvergreenSearchComponent {
             CanonicalAddon fakeAddon = CanonicalAddon.builder()
                     .effectiveFrom(sinceDate)
                     .effectiveUntil(LocalDate.MAX)
-                    .serviceMode("Port")
+                    .serviceMode(ServiceModeLocationType.PORT.name())
                     .addOnLocation(CanonicalLocation.builder().unloCode(destination).build())
                     .portLocation(CanonicalLocation.builder().unloCode(destination).build())
                     .charges(Collections.emptyList())
@@ -72,10 +89,8 @@ public class EvergreenSearchComponent {
                             effectivePeriod.getLeft());
 
                     for (CanonicalRate rate : unexpiredRates) {
-                        CanonicalRate combinedRate = tryToCombineRateAndAddons(leftAddon, rate, rightAddon, effectivePeriod);
-                        if (combinedRate != null) {
-                            rates.add(combinedRate);
-                        }
+                        Optional<CanonicalRate> combinedRate = tryToCombineRateAndAddons(leftAddon, rate, rightAddon, effectivePeriod);
+                        combinedRate.ifPresent(rates::add);
                     }
                 }
             }
@@ -101,58 +116,104 @@ public class EvergreenSearchComponent {
         return leftDate.compareTo(rightDate) <= 0 ? leftDate : rightDate;
     }
 
-    private CanonicalRate tryToCombineRateAndAddons(CanonicalAddon leftAddon, CanonicalRate rate, CanonicalAddon rightAddon,
-                                                    Pair<LocalDate, LocalDate> effectivePeriod) {
-        if (!compareTwoStringsWithThirdIgnoreIfEmpty(leftAddon.getTradeLane(), rightAddon.getTradeLane(), rate.getTradeLane())
-                || !compareTwoStringsWithThirdIgnoreIfEmpty(leftAddon.getContainerType(), rightAddon.getContainerType(),
-                rate.getContainerType())) {
-            return null;
+    private Optional<CanonicalRate> tryToCombineRateAndAddons(CanonicalAddon leftAddon, CanonicalRate rate, CanonicalAddon rightAddon,
+                                                              Pair<LocalDate, LocalDate> effectivePeriod) {
+        if (!match(leftAddon.getTradeLane(), rightAddon.getTradeLane(), rate.getTradeLane())
+                || !match(leftAddon.getContainerType(), rightAddon.getContainerType(), rate.getContainerType())) {
+            return Optional.empty();
         }
 
-        rate.getCharges().addAll(leftAddon.getCharges());
-        rate.getCharges().addAll(rightAddon.getCharges());
-        rate.setMoveType(leftAddon.getServiceMode() + " to " + rightAddon.getServiceMode());
-        rate.setMoveTypeDescription(rate.getMoveType());
-        rate.setOrigin(leftAddon.getAddOnLocation());
-        rate.setDestination(rightAddon.getAddOnLocation());
+        List<CanonicalCharge> rateCharges = chargeCombinator.combineCharges(rate, leftAddon, rightAddon);
+        rate.setCharges(rateCharges);
+
+        Optional<MoveType> moveType = getMoveType(leftAddon.getServiceMode(), rightAddon.getServiceMode());
+        rate.setMoveType(moveType.map(Enum::name).orElse(null));
+        rate.setMoveTypeDescription(moveType.map(MoveType::getDescription).orElse(null));
+
+        rate.setRouting(getRouting(leftAddon, rate, rightAddon));
+        rate.setOrigin(isFake(leftAddon) ? rate.getOrigin() : leftAddon.getAddOnLocation());
+        rate.setDestination(isFake(rightAddon) ? rate.getDestination() : rightAddon.getAddOnLocation());
         rate.setEffectiveFrom(effectivePeriod.getLeft());
         rate.setEffectiveUntil(effectivePeriod.getRight());
+        setTransportModes(leftAddon, rate, rightAddon);
 
-        return rate;
+        if (!isFake(leftAddon)) {
+            rate.addAuditMetaData("leftAddon", leftAddon);
+        }
+        if (!isFake(rightAddon)) {
+            rate.addAuditMetaData("rightAddon", rightAddon);
+        }
+
+        return Optional.of(rate);
+    }
+
+    private List<CanonicalLocation> getRouting(CanonicalAddon leftAddon, CanonicalRate rate, CanonicalAddon rightAddon) {
+        List<CanonicalLocation> routing = Lists.newArrayList();
+        if (isFake(leftAddon)) {
+            routing.add(rate.getDestination());
+        } else if (isFake(rightAddon)) {
+            routing.add(rate.getOrigin());
+        } else {
+            routing.add(rate.getOrigin());
+            routing.add(rate.getDestination());
+        }
+        return routing;
+    }
+
+    private boolean isFake(CanonicalAddon addon) {
+        return addon.getEffectiveUntil().equals(LocalDate.MAX) && addon.getAddOnLocation().getLocationId() == 0;
+    }
+
+    private void setTransportModes(CanonicalAddon leftAddon, CanonicalRate rate, CanonicalAddon rightAddon) {
+        if (isNotBlank(leftAddon.getTransMode())) {
+            TransportMode transportModeLeft = TransportMode.valueOf(leftAddon.getTransMode());
+            rate.setOriginTransportMode(transportModeLeft.name());
+            rate.setOriginTransportModeCode(transportModeLeft.getCode());
+        }
+        if (isNotBlank(rightAddon.getTransMode())) {
+            TransportMode transportModeRight = TransportMode.valueOf(rightAddon.getTransMode());
+            rate.setDestinationTransportMode(transportModeRight.name());
+            rate.setDestinationTransportModeCode(transportModeRight.getCode());
+        }
+    }
+
+    private Optional<MoveType> getMoveType(String serviceMode1, String serviceMode2) {
+        try {
+            String value1 = ServiceModeLocationType.valueOf(serviceMode1).name();
+            String value2 = ServiceModeLocationType.valueOf(serviceMode2).name();
+            return Optional.of(MoveType.valueOf(value1 + "_TO_" + value2));
+        } catch (Exception e) {
+            log.error("Cannot get move type from service modes: '" + serviceMode1 + "' and '" + serviceMode2 + "'");
+            return Optional.empty();
+        }
     }
 
     private static boolean addonsIntersection(CanonicalAddon leftAddon, CanonicalAddon rightAddon) {
         if (!StringUtils.isEmpty(leftAddon.getTradeLane()) && !StringUtils.isEmpty(rightAddon.getTradeLane())
-                && !leftAddon.getTradeLane().equals(rightAddon.getTradeLane())) {
+                && !leftAddon.getTradeLane().equalsIgnoreCase(rightAddon.getTradeLane())) {
             return false;
         }
 
         if (!StringUtils.isEmpty(leftAddon.getContainerType()) && !StringUtils.isEmpty(rightAddon.getContainerType())
-                && !leftAddon.getContainerType().equals(rightAddon.getContainerType())) {
+                && !leftAddon.getContainerType().equalsIgnoreCase(rightAddon.getContainerType())) {
             return false;
         }
 
-        if (leftAddon.getEffectiveFrom().compareTo(rightAddon.getEffectiveUntil()) > 0
-                && leftAddon.getEffectiveUntil().compareTo(rightAddon.getEffectiveFrom()) < 0) {
-            return false;
-        }
-
-        return true;
+        DateRangeOverlapPredicate intersection = new DateRangeOverlapPredicate(leftAddon.getEffectiveFrom(),
+                leftAddon.getEffectiveUntil());
+        return intersection.test(rightAddon);
     }
 
-    private static boolean compareTwoStringsWithThirdIgnoreIfEmpty(String first, String second, String third) {
-        if (StringUtils.isEmpty(first) && StringUtils.isEmpty(second)) {
-            return false;
+    private static boolean match(String leftAddonField, String rightAddonField, String rateField) {
+        if (isEmpty(leftAddonField) && isNotEmpty(rightAddonField)) {
+            return rightAddonField.equalsIgnoreCase(rateField);
         }
-
-        if (StringUtils.isEmpty(first)) {
-            return second.equals(third);
+        if (isNotEmpty(leftAddonField) && isEmpty(rightAddonField)) {
+            return leftAddonField.equalsIgnoreCase(rateField);
         }
-
-        if (StringUtils.isEmpty(second)) {
-            return first.equals(third);
+        if (isNotEmpty(leftAddonField) && isNotEmpty(rightAddonField)) {
+            return leftAddonField.equalsIgnoreCase(rateField) && rightAddonField.equalsIgnoreCase(rateField);
         }
-
-        return first.equals(third) && second.equals(third);
+        return false;
     }
 }

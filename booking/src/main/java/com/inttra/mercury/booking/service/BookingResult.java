@@ -1,12 +1,15 @@
 package com.inttra.mercury.booking.service;
 
+import com.inttra.mercury.booking.exceptions.CodedException;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.util.CollectionSupport;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+
 import lombok.ToString;
 
 @ToString
@@ -18,7 +21,7 @@ public class BookingResult {
 
     private BookingDisposition disposition;
 
-    private List<ValidationError> errors = new ArrayList<ValidationError>();
+    private List<CodedException> errors = new ArrayList<CodedException>();
 
     public BookingResult() {
         this(null, Collections.emptyList(), BookingDisposition.IGNORED);
@@ -39,7 +42,7 @@ public class BookingResult {
         this.disposition = disposition;
     }
 
-    public BookingResult(List<ValidationError> errors, BookingDisposition disposition) {
+    public BookingResult(List<CodedException> errors) {
         this.errors = errors;
         this.disposition = BookingDisposition.REJECTED;
     }
@@ -56,7 +59,7 @@ public class BookingResult {
         return disposition;
     }
 
-    public List<ValidationError> getErrors() {
+    public List<CodedException> getErrors() {
         return errors;
     }
 }

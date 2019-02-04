@@ -200,7 +200,7 @@ class SaveInvalidAmendBBTest {
         val allocations = AllocationFunctions.findByWeekRange(forecasts.first().yearAndWeek, forecasts.first().yearAndWeek)
         allocations.toJson() shouldBe """
         [{
-            "allocationId": "0",
+            "allocationId": "${allocations.first().allocationId}",
             "supplyId": "${supplies.first().uniqueId}",
             "forecastId": "${forecasts.first().uniqueId}",
             "yearAndWeek": 201819,

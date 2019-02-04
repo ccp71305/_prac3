@@ -3,13 +3,13 @@ package com.inttra.mercury.cam.bookingnotice.commands;
 import com.inttra.mercury.cam.bookingnotice.events.BookingEvent;
 import com.inttra.mercury.cam.bookingnotice.events.BookingEventsAttacher;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
+import com.inttra.mercury.cam.bookingnotice.model.BookingState;
 import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeFinder;
 import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeService;
 import com.inttra.mercury.cam.bookingnotice.service.BookingProcessingService;
 import com.inttra.mercury.cam.core.exceptions.StaleDataException;
 import com.inttra.mercury.cam.core.service.WithEventualConsistencyRetry;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
-import com.inttra.mercury.cam.bookingnotice.model.BookingState;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
@@ -27,15 +27,18 @@ public class BookingNoticeStateProcessor {
     private final BookingNoticeFinder bookingNoticeFinder;
     private final BookingNoticeService bookingNoticeService;
     private final BookingEventsAttacher bookingEventsAttacher;
+    private final ViewRecovery viewRecovery;
     private WithEventualConsistencyRetry<List<BookingEvent>> withEventualConsistencyRetry = new WithEventualConsistencyRetry<>();
 
     @Inject
     public BookingNoticeStateProcessor(BookingProcessingService bookingProcessingService,
-                                       BookingNoticeFinder bookingNoticeFinder, BookingNoticeService bookingNoticeService, BookingEventsAttacher bookingEventsAttacher) {
+                                       BookingNoticeFinder bookingNoticeFinder, BookingNoticeService bookingNoticeService,
+                                       BookingEventsAttacher bookingEventsAttacher, ViewRecovery viewRecovery) {
         this.bookingProcessingService = bookingProcessingService;
         this.bookingNoticeFinder = bookingNoticeFinder;
         this.bookingNoticeService = bookingNoticeService;
         this.bookingEventsAttacher = bookingEventsAttacher;
+        this.viewRecovery = viewRecovery;
     }
 
     public List<BookingEvent> handle(BookingCommand.ProcessState command) {
@@ -70,7 +73,10 @@ public class BookingNoticeStateProcessor {
         final List<BookingNotice> relatedBookingNotices =
                 bookingNoticeFinder.findRelatedBookingNotices(tenantContext, bookingNoticeRequest);
         Optional<BookingEvent> bookingProjection = bookingProcessingService.process(tenantContext, bookingNoticeRequest, relatedBookingNotices);
-        bookingProjection.ifPresent(bookingEvent -> bookingEventsAttacher.attach(bookingNoticeRequest, singletonList(bookingEvent)));
+        bookingProjection.ifPresent(bookingEvent -> {
+            viewRecovery.recover(singletonList(bookingEvent), () -> new SetIsExceptionView(bookingNoticeRequest));
+            bookingEventsAttacher.attach(bookingNoticeRequest, singletonList(bookingEvent));
+        });
         return bookingProjection;
     }
 }

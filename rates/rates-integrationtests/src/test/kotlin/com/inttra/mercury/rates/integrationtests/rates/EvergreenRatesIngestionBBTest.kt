@@ -71,7 +71,6 @@ class EvergreenRatesIngestionBBTest {
                         "containerType": "22G0",
                         "containerTypeDescription": "20 Standard Dry (22G0)",
                         "containerDisplayCategory":"General Purpose",
-                        "serviceId": 0,
                         "serviceName": "TA1",
                         "tradeLane":"EU-NA",
                         "tradeLaneDescription":"EU-NA",
@@ -141,6 +140,7 @@ class EvergreenRatesIngestionBBTest {
                                     "byFilename": "INTTRA_EGLV_201909221322.xml"
                                 }
                             ],
+                            "metaData":{},
                             "createdUtc": "2018-08-06T10:15:30",
                             "lastUpdatedUtc": "2018-08-06T10:15:30"
                         },
@@ -210,7 +210,6 @@ class EvergreenRatesIngestionBBTest {
                         "containerType": "22G0",
                         "containerTypeDescription": "20 Standard Dry (22G0)",
                         "containerDisplayCategory":"General Purpose",
-                        "serviceId": 0,
                         "serviceName": "TA1",
                         "tradeLane": "603",
                         "tradeLaneDescription": "USA, PUERTO RICO TO FAR EAST & I.S.C.",
@@ -280,6 +279,7 @@ class EvergreenRatesIngestionBBTest {
                                     "byFilename": "INTTRA_EGLV_201909221322.xml"
                                 }
                             ],
+                            "metaData":{},
                             "createdUtc": "2018-08-06T10:15:30",
                             "lastUpdatedUtc": "2018-08-06T10:15:30"
                         },

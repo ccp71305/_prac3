@@ -48,12 +48,7 @@ steps:
   - action: CANCEL
     channel: EDI
     resource: Cancel_nonInttraBK.txt
-    expectedDisposition: REJECTED
+    expectedDisposition: IGNORED # dropped by MigrationLogic::isBookerShipperExistsForAmendCancel
     inttraReferenceNumberDefaulted: false
     metaData:
       workflowId: cbcbad01-2c72-425e-a186-44ce5e15dc79
-    expectedErrors:
-      - 221005 # can't resolve non-inttra using carrier identifiers
-    expectedEmailOutputs:
-      - to: shahil.rahman@inttra.com
-        textResource: shahil.rahman@inttra.com.txt

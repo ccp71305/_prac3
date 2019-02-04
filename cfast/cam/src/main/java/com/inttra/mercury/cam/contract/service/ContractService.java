@@ -3,7 +3,6 @@ package com.inttra.mercury.cam.contract.service;
 import com.amazonaws.services.dynamodbv2.model.ConditionalCheckFailedException;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.allocation.model.Allocation;
 import com.inttra.mercury.cam.bookingnotice.events.BookingEvent;
 import com.inttra.mercury.cam.bookingnotice.events.OnAllocationMatchConfirmed;
@@ -26,13 +25,12 @@ import com.inttra.mercury.cam.core.model.MqcType;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.service.AuditFactory;
-import com.inttra.mercury.cam.core.service.AuditService;
 import com.inttra.mercury.cam.core.service.WithEventualConsistencyRetry;
+import com.inttra.mercury.cam.core.service.external.ConnectionType;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.customer.service.CustomerByKeysLoader;
-import com.inttra.mercury.cam.core.service.external.ConnectionType;
 import com.inttra.mercury.cam.supply.model.Supply;
 import lombok.extern.slf4j.Slf4j;
 
@@ -42,6 +40,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import static com.google.common.base.Preconditions.checkNotNull;
 import static java.util.stream.Collectors.toList;
 
 @Singleton
@@ -49,7 +48,6 @@ import static java.util.stream.Collectors.toList;
 public class ContractService implements OnSupplyMatchConfirmed, OnSupplyMatchReleased,
         OnAllocationMatchConfirmed, OnAllocationMatchReleased {
     private final ContractDao contractDao;
-    private final AuditService auditService;
     private final AuditFactory auditFactory;
     private final NetworkParticipantServiceClient networkParticipantServiceClient;
     private final ContractTrackerService contractTrackerService;
@@ -59,13 +57,12 @@ public class ContractService implements OnSupplyMatchConfirmed, OnSupplyMatchRel
 
     @Inject
     public ContractService(final ContractDao contractDao,
-                           final AuditService auditService,
-                           AuditFactory auditFactory, final NetworkParticipantServiceClient networkParticipantServiceClient,
+                           AuditFactory auditFactory,
+                           final NetworkParticipantServiceClient networkParticipantServiceClient,
                            final ContractTrackerService contractTrackerService,
                            final CustomerByKeysLoader customerByKeysLoader,
                            final ContractsSortComparator sortingComparator) {
         this.contractDao = contractDao;
-        this.auditService = auditService;
         this.auditFactory = auditFactory;
         this.networkParticipantServiceClient = networkParticipantServiceClient;
         this.contractTrackerService = contractTrackerService;
@@ -73,16 +70,15 @@ public class ContractService implements OnSupplyMatchConfirmed, OnSupplyMatchRel
         this.sortingComparator = sortingComparator;
     }
 
-    public Contract saveContract(final Contract contract,
-                                 final User user) throws NetworkParticipantNotFoundException, ContractAlreadyExistsException {
-
-        final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(user.getCompanyId());
-        contract.setGlobalParticipantId(globalParticipantId);
+    public Contract saveContract(final TenantContext tenantContext,
+                                 final Contract contract) throws NetworkParticipantNotFoundException, ContractAlreadyExistsException {
+        checkNotNull(contract);
+        contract.setGlobalParticipantId(tenantContext.getGlobalParticipantId());
         final String uniqueId = contract.constructPrimaryKey();
         contract.setUniqueId(uniqueId);
-        auditService.fillAuditInfo(contract);
+        auditFactory.populate(tenantContext, contract);
 
-        setUpCarrier(contract, globalParticipantId, contract.getCarrierParticipantId());
+        setUpCarrier(contract, tenantContext.getGlobalParticipantId(), contract.getCarrierParticipantId());
         setUpAccounts(contract.getCommitments());
         setUpMqc(contract);
 
@@ -92,25 +88,20 @@ public class ContractService implements OnSupplyMatchConfirmed, OnSupplyMatchRel
         return contractDao.save(contract);
     }
 
-    public Contract updateContract(final Contract contract,
-                                   final User user) throws NetworkParticipantNotFoundException, CannotEditContractException {
-        final Optional<Contract> contractOptional = contractDao.findOne(contract.getUniqueId());
+    public Contract updateContract(TenantContext tenantContext, Contract contract) throws NetworkParticipantNotFoundException, CannotEditContractException {
+        final Optional<Contract> contractOptional = contractDao.findOne(contract.getUniqueId())
+                .filter(tenantContext);
         Contract existingContract = contractOptional
                 .orElseThrow(() -> new CannotEditContractException("Cannot find contract with id:" + contract.getUniqueId()));
-
-        final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(user.getCompanyId());
-        if (existingContract.getGlobalParticipantId() != globalParticipantId) {
-            throw new CannotEditContractException("The contract belongs to another tenant.");
-        }
 
         existingContract.setCommitments(contract.getCommitments());
         existingContract.setMqcType(contract.getMqcType());
         existingContract.setContractLevelMqcs(contract.getContractLevelMqcs());
         existingContract.setComments(contract.getComments());
         existingContract.setVersion(contract.getVersion());
-        existingContract.setAudit(auditService.generateAudit(existingContract));
+        existingContract.setAudit(auditFactory.create(tenantContext, existingContract));
 
-        setUpCarrier(existingContract, globalParticipantId, contract.getCarrierParticipantId());
+        setUpCarrier(existingContract, tenantContext.getGlobalParticipantId(), contract.getCarrierParticipantId());
         setUpAccounts(existingContract.getCommitments());
         setUpMqc(existingContract);
 
@@ -160,8 +151,8 @@ public class ContractService implements OnSupplyMatchConfirmed, OnSupplyMatchRel
         return contractDao.findByIds(contractIds);
     }
 
-    public List<Contract> saveAll(final List<Contract> contracts) {
-        contracts.forEach(auditService::fillAuditInfo);
+    public List<Contract> saveAll(TenantContext context, final List<Contract> contracts) {
+        contracts.forEach(contract -> auditFactory.populate(context, contract));
         return contractDao.saveAll(contracts);
     }
 

@@ -15,6 +15,7 @@ import com.inttra.mercury.cam.bookingnotice.model.FirstMainCarriage;
 import com.inttra.mercury.cam.bookingnotice.model.LastMainCarriage;
 import com.inttra.mercury.cam.bookingnotice.model.Party;
 import com.inttra.mercury.cam.bookingnotice.persistence.BookingNoticeService;
+import com.inttra.mercury.cam.bookingnotice.service.ContainerCalculator;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.contract.model.ContractUnit;
 import com.inttra.mercury.cam.contract.service.ContractService;
@@ -24,6 +25,7 @@ import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.model.Seaport;
 import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.service.external.CachingContainerTypeService;
+import com.inttra.mercury.cam.core.service.external.ConnectionType;
 import com.inttra.mercury.cam.core.service.external.GeographyClient;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.core.service.message.ErrorMessagesService;
@@ -31,7 +33,6 @@ import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.customer.model.CustomerUnit;
 import com.inttra.mercury.cam.customer.service.CustomerService;
-import com.inttra.mercury.cam.core.service.external.ConnectionType;
 import lombok.AllArgsConstructor;
 import lombok.Value;
 import org.apache.commons.lang.StringUtils;
@@ -61,6 +62,7 @@ public class BookingNoticeValidator extends AbstractBookingCommandHandler<Bookin
     private final Clock clock;
     private final CachingContainerTypeService cachingContainerTypeService;
     private final ContractService contractService;
+    private final ContainerCalculator containerCalculator;
 
     public interface BookingErrorMessages {
         String CARRIER_NOTCONNECTED = "cfast.error.bookingnotice.carrier.notconnected";
@@ -87,7 +89,8 @@ public class BookingNoticeValidator extends AbstractBookingCommandHandler<Bookin
     public BookingNoticeValidator(BookingNoticeService bookingNoticeService, ViewRecovery viewRecovery, BookingEventsAttacher bookingEventsAttacher,
                                   GeographyClient geographyClient, NetworkParticipantServiceClient networkParticipantClient,
                                   ErrorMessagesService errorMessagesService, CustomerService customerService, Clock clock,
-                                  CachingContainerTypeService cachingContainerTypeService, ContractService contractService) {
+                                  CachingContainerTypeService cachingContainerTypeService, ContractService contractService,
+                                  ContainerCalculator containerCalculator) {
         super(bookingNoticeService, viewRecovery, bookingEventsAttacher);
         this.viewRecovery = viewRecovery;
         this.networkParticipantClient = networkParticipantClient;
@@ -98,22 +101,13 @@ public class BookingNoticeValidator extends AbstractBookingCommandHandler<Bookin
         this.clock = clock;
         this.cachingContainerTypeService = cachingContainerTypeService;
         this.contractService = contractService;
+        this.containerCalculator = containerCalculator;
     }
 
     @Override
     protected List<BookingEvent> handleCommand(BookingNotice bookingNotice, BookingNoticeView bookingNoticeView, BookingCommand.Validate command) {
         if (!BookingState.isCodeValid(bookingNotice.getState())) {
-            ErrorString errorString = ErrorString.wrap(BookingErrorMessages.INVALID_STATE, bookingNotice.getState());
-            String errorMessage = errorMessagesService.formatError(command.getTenantContext(), errorString);
-            BookingEvent.RequestRejected requestRejected = BookingEvent.RequestRejected.builder()
-                    .tenantContext(command.getTenantContext())
-                    .parentBookingRequestId(bookingNotice.getUniqueId())
-                    .sourceBookingNoticeId(bookingNotice.getUniqueId())
-                    .freightForwarderReference(bookingNotice.getFreightForwarderReference())
-                    .reasons(ImmutableList.of(errorMessage))
-                    .created(LocalDateTime.now(clock))
-                    .build();
-            return Collections.singletonList(requestRejected);
+            return validateUnknown(command.getTenantContext(), bookingNotice);
         }
         if (BookingState.isRequest(bookingNotice) && BookingState.isExternalSource(bookingNotice)) {
             return validateRequest(command.getTenantContext(), bookingNotice);
@@ -128,6 +122,42 @@ public class BookingNoticeValidator extends AbstractBookingCommandHandler<Bookin
             return validateAmend(command.getTenantContext(), bookingNotice);
         }
         return Collections.emptyList();
+    }
+
+    private List<BookingEvent> validateUnknown(TenantContext tenantContext, BookingNotice bookingNotice) {
+        List<ErrorString> errors = new ArrayList<>();
+
+        Optional<NetworkParticipant> carrier = validateCarrier(tenantContext, errors, bookingNotice.getCarrier());
+        final FirstMainCarriage firstMainCarriage = bookingNotice.getFirstMainCarriage();
+        Optional<Geography> portOfLoad = validateFirstMainCarriage(errors, firstMainCarriage);
+        LastMainCarriage lastMainCarriage = bookingNotice.getLastMainCarriage();
+        Optional<Geography> portOfDischarge = validateLastMainCarriage(errors, lastMainCarriage);
+
+        final Customers customers = validateParties(errors, tenantContext, bookingNotice.getParties());
+
+        ErrorString errorString = ErrorString.wrap(BookingErrorMessages.INVALID_STATE, bookingNotice.getState());
+        String errorMessage = errorMessagesService.formatError(tenantContext, errorString);
+
+        List<Integer> teuQuantities = bookingNotice.getContainers() != null ?
+                containerCalculator.getTeuQuantities(bookingNotice.getContainers()) : null;
+
+        return Collections.singletonList(
+                BookingEvent.RequestRejected.builder()
+                        .tenantContext(tenantContext)
+                        .parentBookingRequestId(bookingNotice.getUniqueId())
+                        .sourceBookingNoticeId(bookingNotice.getUniqueId())
+                        .freightForwarderReference(bookingNotice.getFreightForwarderReference())
+                        .reasons(ImmutableList.of(errorMessage))
+                        .created(LocalDateTime.now(clock))
+                        .containers(bookingNotice.getContainers())
+                        .containerTeus(teuQuantities)
+                        .carrierId(carrier.map(NetworkParticipant::getId).orElse(null))
+                        .carrierName(carrier.map(NetworkParticipant::getName).orElse(null))
+                        .portOfLoad(portOfLoad.map(Seaport::new).orElse(null))
+                        .portOfDischarge(portOfDischarge.map(Seaport::new).orElse(null))
+                        .consignor(customers.getConsignor().map(CustomerUnit::of).orElse(null))
+                        .build()
+        );
     }
 
     private List<BookingEvent> validateAmend(TenantContext tenantContext, BookingNotice bookingNoticeAmend) {
@@ -218,6 +248,9 @@ public class BookingNoticeValidator extends AbstractBookingCommandHandler<Bookin
         String contractNumber = bookingNoticeRequest.getContractNumber();
         Optional<Contract> contract = validateContract(tenantContext, errors, carrier.orElse(null), contractNumber);
 
+        List<Integer> teuQuantities = bookingNoticeRequest.getContainers() != null ?
+                containerCalculator.getTeuQuantities(bookingNoticeRequest.getContainers()) : null;
+
         if (errors.isEmpty() && carrier.isPresent()
                 && portOfLoad.isPresent() && portOfDischarge.isPresent()
                 && yearAndWeek.isPresent()) {
@@ -235,6 +268,8 @@ public class BookingNoticeValidator extends AbstractBookingCommandHandler<Bookin
                     .consignee(customers.getConsignee().map(CustomerUnit::of).orElse(null))
                     .contract(contract.map(ContractUnit::from).orElse(null))
                     .created(LocalDateTime.now(clock))
+                    .containers(bookingNoticeRequest.getContainers())
+                    .containerTeus(teuQuantities)
                     .build();
             return Collections.singletonList(requestAccepted);
         } else {
@@ -245,6 +280,13 @@ public class BookingNoticeValidator extends AbstractBookingCommandHandler<Bookin
                     .freightForwarderReference(freightForwarderReference)
                     .reasons(formatErrors(tenantContext, errors))
                     .created(LocalDateTime.now(clock))
+                    .containers(bookingNoticeRequest.getContainers())
+                    .containerTeus(teuQuantities)
+                    .carrierId(carrier.map(NetworkParticipant::getId).orElse(null))
+                    .carrierName(carrier.map(NetworkParticipant::getName).orElse(null))
+                    .portOfLoad(portOfLoad.map(Seaport::new).orElse(null))
+                    .portOfDischarge(portOfDischarge.map(Seaport::new).orElse(null))
+                    .consignor(customers.getConsignor().map(CustomerUnit::of).orElse(null))
                     .build();
             return Collections.singletonList(requestRejected);
         }

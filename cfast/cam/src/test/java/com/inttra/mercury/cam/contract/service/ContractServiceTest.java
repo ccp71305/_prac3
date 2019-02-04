@@ -19,7 +19,7 @@ import com.inttra.mercury.cam.core.model.Audit;
 import com.inttra.mercury.cam.core.model.MqcType;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.model.RateType;
-import com.inttra.mercury.cam.core.service.AuditService;
+import com.inttra.mercury.cam.core.service.AuditFactory;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.customer.model.Customer;
@@ -59,6 +59,9 @@ public class ContractServiceTest {
     private static final LocalDate EFFECTIVE_FROM = LocalDate.of(2000, 1, 1);
     private static final LocalDate EFFECTIVE_UNTIL = LocalDate.of(2001, 2, 2);
     private static final int GLOBAL_PARTICIPANT_ID = 124;
+    public static final TenantContext TENANT_CONTEXT = TenantContext.builder()
+            .globalParticipantId(GLOBAL_PARTICIPANT_ID)
+            .build();
     private static final int EXISTING_INTTRA_COMPANY_ID = 56789;
     private static final int NON_EXISTING_INTTRA_COMPANY_ID = 10000;
     private static final Integer CARRIER_ID = 444;
@@ -73,7 +76,7 @@ public class ContractServiceTest {
     private User user;
 
     @Mock
-    private AuditService auditService;
+    private AuditFactory auditService;
 
     @Mock
     private NetworkParticipantServiceClient npClient;
@@ -108,13 +111,9 @@ public class ContractServiceTest {
 
     @Test
     public void saveContract_shouldThrowException_whenNPClientNotFound() {
-        // given
-        given(user.getCompanyId()).willReturn(NON_EXISTING_INTTRA_COMPANY_ID);
-
         // when / then
-        assertThatThrownBy(() -> contractService.saveContract(null, user))
-                .isExactlyInstanceOf(NetworkParticipantNotFoundException.class)
-                .hasMessage(NetworkParticipantNotFoundException.MESSAGE + NON_EXISTING_INTTRA_COMPANY_ID);
+        assertThatThrownBy(() -> contractService.saveContract(TENANT_CONTEXT, null))
+                .isExactlyInstanceOf(NullPointerException.class);
         verifyZeroInteractions(contractDao);
     }
 
@@ -132,10 +131,9 @@ public class ContractServiceTest {
                 .build()
                 .constructPrimaryKey();
         given(contractDao.findOne(expectedUniqueId)).willReturn(Optional.of(new Contract()));
-        given(user.getCompanyId()).willReturn(EXISTING_INTTRA_COMPANY_ID);
 
         // when / the
-        assertThatThrownBy(() -> contractService.saveContract(contractToSave, user))
+        assertThatThrownBy(() -> contractService.saveContract(TENANT_CONTEXT, contractToSave))
                 .isExactlyInstanceOf(ContractAlreadyExistsException.class)
                 .hasMessageStartingWith(ContractAlreadyExistsException.MESSAGE);
         verify(contractDao, only()).findOne(expectedUniqueId);
@@ -155,10 +153,9 @@ public class ContractServiceTest {
                 .mqcType(MqcType.CONTRACT)
                 .commitments(Collections.singletonList(commitmentToSave))
                 .build();
-        given(user.getCompanyId()).willReturn(EXISTING_INTTRA_COMPANY_ID);
 
         //when
-        ThrowableAssert.ThrowingCallable saveContract = () -> contractService.saveContract(contractToSave, user);
+        ThrowableAssert.ThrowingCallable saveContract = () -> contractService.saveContract(TENANT_CONTEXT, contractToSave);
 
         //then
         assertThatThrownBy(saveContract).isExactlyInstanceOf(AccountIsNotFoundException.class);
@@ -196,10 +193,9 @@ public class ContractServiceTest {
         given(contractDao.findOne(expectedUniqueId)).willReturn(Optional.empty());
         given(contractDao.save(any())).will(returnFirstArgument());
         verifyNoMoreInteractions(contractDao);
-        given(user.getCompanyId()).willReturn(EXISTING_INTTRA_COMPANY_ID);
 
         // when
-        final Contract contract = contractService.saveContract(contractToSave, user);
+        final Contract contract = contractService.saveContract(TENANT_CONTEXT, contractToSave);
 
         // then
         assertThat(contract).isEqualTo(expectedContract);
@@ -217,10 +213,9 @@ public class ContractServiceTest {
         contractToSave.getCommitments().add(Commitment.builder().rateType(RateType.FAK).mqcsInTEUs(10).build());
         given(contractDao.findOne(contractToSave.getUniqueId())).willReturn(Optional.empty());
         given(contractDao.save(any())).will(returnFirstArgument());
-        given(user.getCompanyId()).willReturn(EXISTING_INTTRA_COMPANY_ID);
 
         //when
-        Contract actualContract = contractService.saveContract(contractToSave, user);
+        Contract actualContract = contractService.saveContract(TENANT_CONTEXT, contractToSave);
 
         //then
         assertThat(actualContract).isNotNull();
@@ -237,10 +232,9 @@ public class ContractServiceTest {
         contractToUpdate.getCommitments().add(Commitment.builder().rateType(RateType.FAK).mqcsInTEUs(25).build());
         given(contractDao.findOne(contractToUpdate.getUniqueId())).willReturn(Optional.of(contractFromDb));
         given(contractDao.save(any())).will(returnFirstArgument());
-        given(user.getCompanyId()).willReturn(EXISTING_INTTRA_COMPANY_ID);
 
         //when
-        Contract actualContract = contractService.updateContract(contractToUpdate, user);
+        Contract actualContract = contractService.updateContract(TENANT_CONTEXT, contractToUpdate);
 
         //then
         assertThat(actualContract).isNotNull();
@@ -260,12 +254,11 @@ public class ContractServiceTest {
 
         given(contractDao.findOne(contractToUpdate.getUniqueId())).willReturn(Optional.of(contractFromDb));
         given(contractDao.save(any())).will(returnFirstArgument());
-        given(user.getCompanyId()).willReturn(EXISTING_INTTRA_COMPANY_ID);
-        given(auditService.generateAudit(eq(contractFromDb)))
+        given(auditService.create(any(), eq(contractFromDb)))
                 .willReturn(new Audit("creator", DATE_TIME, "updator", DATE_TIME));
 
         //when
-        Contract actualContract = contractService.updateContract(contractToUpdate, user);
+        Contract actualContract = contractService.updateContract(TENANT_CONTEXT, contractToUpdate);
 
         //then
         assertThat(actualContract).isNotNull();
@@ -280,7 +273,7 @@ public class ContractServiceTest {
         given(contractDao.findOne(contract.getUniqueId())).willReturn(Optional.empty());
 
         // when / then
-        assertThatThrownBy(() -> contractService.updateContract(contract, user))
+        assertThatThrownBy(() -> contractService.updateContract(TENANT_CONTEXT, contract))
                 .isExactlyInstanceOf(CannotEditContractException.class)
                 .hasMessage("Cannot find contract with id:" + contract.getUniqueId());
         verify(contractDao, only()).findOne(eq(contract.getUniqueId()));
@@ -294,12 +287,11 @@ public class ContractServiceTest {
         given(contractDao.findOne(contractToUpdate.getUniqueId())).willReturn(Optional.of(contractFromDB));
         final String exceptionMessage = "Opt lock";
         given(contractDao.save(any())).willThrow(new ConditionalCheckFailedException(exceptionMessage));
-        given(user.getCompanyId()).willReturn(EXISTING_INTTRA_COMPANY_ID);
-        given(auditService.generateAudit(contractFromDB))
+        given(auditService.create(any(), eq(contractFromDB)))
                 .willReturn(Audit.builder().createdBy("test").createdDateUtc(DATE_TIME).build());
 
         // when / then
-        assertThatThrownBy(() -> contractService.updateContract(contractToUpdate, user))
+        assertThatThrownBy(() -> contractService.updateContract(TENANT_CONTEXT, contractToUpdate))
                 .isExactlyInstanceOf(StaleDataException.class)
                 .hasMessageStartingWith("Contract has been modified in the meantime.");
         verify(contractDao).findOne(eq(contractToUpdate.getUniqueId()));
@@ -313,12 +305,11 @@ public class ContractServiceTest {
         final Contract contractToUpdate = createTestContract();
         given(contractDao.findOne(contractToUpdate.getUniqueId())).willReturn(Optional.of(contractFromDB));
         given(contractDao.save(any())).will(returnFirstArgument());
-        given(user.getCompanyId()).willReturn(EXISTING_INTTRA_COMPANY_ID);
-        given(auditService.generateAudit(contractFromDB))
+        given(auditService.create(any(), eq(contractFromDB)))
                 .willReturn(new Audit("creator", DATE_TIME, "updator", DATE_TIME));
 
         // when
-        final Contract updatedContract = contractService.updateContract(contractToUpdate, user);
+        final Contract updatedContract = contractService.updateContract(TENANT_CONTEXT, contractToUpdate);
 
         // then
         assertThat(updatedContract).isNotNull();
@@ -354,9 +345,7 @@ public class ContractServiceTest {
     @Test
     public void getAllContracts_shouldFetchRepositoryByGlobalParticipantId() {
         // when
-        contractService.getAllContracts(TenantContext.builder()
-                .globalParticipantId(GLOBAL_PARTICIPANT_ID)
-                .build(), true);
+        contractService.getAllContracts(TENANT_CONTEXT, true);
 
         // then
         verify(contractDao).findByGlobalParticipantId(eq(GLOBAL_PARTICIPANT_ID));

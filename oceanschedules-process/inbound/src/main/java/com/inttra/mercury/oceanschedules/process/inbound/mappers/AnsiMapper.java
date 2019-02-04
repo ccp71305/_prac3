@@ -131,6 +131,8 @@ public class AnsiMapper extends InboundToCanonicalMapper {
             if (ansiPortDate == null) {
                 canonicalPort.addError(String.format(PORT_DATE_MISSING, canonicalPort.getUnLocCode(), canonicalPort.getPortType()));
                 continue;
+            } else if (emptyDate(ansiPortDate.getDateValue(), canonicalPort)) {
+                continue;
             }
             mapPortDate(canonicalPort, ansiPortDate.getDateType(), ansiPortDate.getDateValue(), ansiDateTypeMap);
         }

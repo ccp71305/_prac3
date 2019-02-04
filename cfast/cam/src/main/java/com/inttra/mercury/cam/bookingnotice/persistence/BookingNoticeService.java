@@ -3,14 +3,14 @@ package com.inttra.mercury.cam.bookingnotice.persistence;
 import com.amazonaws.services.dynamodbv2.model.ConditionalCheckFailedException;
 import com.inttra.atlantida.id.IdFactory;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
-import com.inttra.mercury.cam.core.converter.LocalDateTimeConverters;
+import com.inttra.mercury.cam.bookingnotice.model.ExceptionIndexKeyFactory;
 import com.inttra.mercury.cam.core.exceptions.StaleDataException;
 import com.inttra.mercury.cam.core.service.AuditFactory;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -20,12 +20,18 @@ public class BookingNoticeService {
     private final BookingNoticeDao bookingNoticeDao;
     private final IdFactory idFactory;
     private final AuditFactory auditFactory;
+    private final ExceptionIndexKeyFactory exceptionIndexKeyFactory;
 
     @Inject
-    public BookingNoticeService(BookingNoticeDao bookingNoticeDao, IdFactory idFactory, AuditFactory auditFactory) {
+    public BookingNoticeService(
+            BookingNoticeDao bookingNoticeDao,
+            IdFactory idFactory,
+            AuditFactory auditFactory,
+            ExceptionIndexKeyFactory exceptionIndexKeyFactory) {
         this.bookingNoticeDao = bookingNoticeDao;
         this.idFactory = idFactory;
         this.auditFactory = auditFactory;
+        this.exceptionIndexKeyFactory = exceptionIndexKeyFactory;
     }
 
     public Optional<BookingNotice> findById(TenantContext tenantContext, String bookingNoticeId) {
@@ -57,10 +63,10 @@ public class BookingNoticeService {
                 .collect(Collectors.toList());
     }
 
-    public List<BookingNotice> findByDate(TenantContext tenantContext, LocalDateTime dateTimeFrom, LocalDateTime dateTimeTo) {
-        String dateFrom = dateTimeFrom.format(LocalDateTimeConverters.OPTIONAL_TIME_FORMATTER);
-        String dateTo = dateTimeTo.format(LocalDateTimeConverters.OPTIONAL_TIME_FORMATTER);
-        return bookingNoticeDao.findByDate(tenantContext.getGlobalParticipantId(), dateFrom, dateTo);
+    public PaginatedResult<List<BookingNotice>> findExceptionsByYearAndWeek(
+            TenantContext tenantContext, LocalDate from, LocalDate to,
+            Optional<Integer> pageSize, Optional<String> pageCursor) {
+        return bookingNoticeDao.findExceptionsByYearAndWeek(tenantContext, from, to, pageSize, pageCursor);
     }
 
     public BookingNotice save(TenantContext tenantContext, BookingNotice bookingNotice) {
@@ -81,6 +87,7 @@ public class BookingNoticeService {
         if (bookingNotice.getUniqueId() == null) {
             bookingNotice.setUniqueId(idFactory.get());
         }
+        bookingNotice.setExceptionsIndexHashKey(exceptionIndexKeyFactory.createHashKeyFromBookingNotice(bookingNotice));
         bookingNotice.setGlobalParticipantId(tenantContext.getGlobalParticipantId());
         auditFactory.populate(tenantContext, bookingNotice);
     }

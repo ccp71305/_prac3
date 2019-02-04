@@ -1,11 +1,11 @@
 package com.inttra.mercury.rates.commons.application;
 
-import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
+import com.inttra.mercury.rates.commons.domain.model.EffectiveDateRange;
 
 import java.time.LocalDate;
 import java.util.function.Predicate;
 
-public class DateRangeOverlapPredicate implements Predicate<CanonicalRate> {
+public class DateRangeOverlapPredicate implements Predicate<EffectiveDateRange> {
     private final LocalDate dateFrom;
     private final LocalDate dateTo;
 
@@ -15,7 +15,7 @@ public class DateRangeOverlapPredicate implements Predicate<CanonicalRate> {
     }
 
     @Override
-    public boolean test(CanonicalRate canonicalRate) {
+    public boolean test(EffectiveDateRange canonicalRate) {
         LocalDate effectiveFrom = canonicalRate.getEffectiveFrom();
         LocalDate effectiveUntil = canonicalRate.getEffectiveUntil();
         if (isTerminatingRange()) {

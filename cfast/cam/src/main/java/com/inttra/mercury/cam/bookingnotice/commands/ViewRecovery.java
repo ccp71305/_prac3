@@ -19,14 +19,17 @@ public class ViewRecovery {
         this.bookingEventsRetriever = bookingEventsRetriever;
     }
 
-    public <R extends BookingEventHandler> R recover(BookingNotice bookingNotice, Supplier<R> viewInstanceProvider) {
+    public <R extends BookingEventHandler> R recover(List<BookingEvent> bookingEvents, Supplier<R> viewInstanceProvider) {
         R recoveredState = viewInstanceProvider.get();
-        List<BookingEvent> bookingEvents = bookingEventsRetriever.retrieve(bookingNotice);
         if (bookingEvents != null) {
             for (BookingEvent event : bookingEvents) {
                 event.visit(recoveredState);
             }
         }
         return recoveredState;
+    }
+
+    public <R extends BookingEventHandler> R recover(BookingNotice bookingNotice, Supplier<R> viewInstanceProvider) {
+        return recover(bookingEventsRetriever.retrieve(bookingNotice), viewInstanceProvider);
     }
 }

@@ -2,6 +2,8 @@ package bb.functions
 
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice
 import com.inttra.mercury.cam.bookingnotice.model.BookingNoticeResponse
+import com.inttra.mercury.cam.bookingnotice.persistence.PaginatedResult
+import com.inttra.mercury.cam.bookingnotice.service.exception.BookingNoticeExceptionEntry
 import io.restassured.RestAssured
 import io.restassured.response.ValidatableResponse
 import javax.ws.rs.core.HttpHeaders
@@ -70,5 +72,24 @@ object BookingNoticeFunctions {
                 .get("/cam/booking-notices/ffref/$ffRef")
                 .then()
                 .extract().body().`as`(Array<BookingNotice>::class.java)
+    }
+
+    fun findExceptions(from: String, to: String, pageSize: Int? = null, pageCursor: String? = null): PaginatedResult<List<BookingNoticeExceptionEntry>> {
+        val request = RestAssured.given()
+                .contentType("application/json")
+                .header(HttpHeaders.AUTHORIZATION, userAccessToken)
+                .`when`()
+                .queryParam("from", from)
+                .queryParam("to", to)
+        if (pageSize != null) {
+            request.queryParam("size", pageSize)
+        }
+        if (pageCursor != null) {
+            request.queryParam("cursor", pageCursor)
+        }
+        return request
+                .get("/cam/booking-notices/exceptions")
+                .then()
+                .extract().body().`as`(PaginatedResult<List<BookingNoticeExceptionEntry>>().javaClass)
     }
 }

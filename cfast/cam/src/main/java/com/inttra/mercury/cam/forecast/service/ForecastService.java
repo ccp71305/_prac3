@@ -1,7 +1,6 @@
 package com.inttra.mercury.cam.forecast.service;
 
 
-import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.cam.contract.service.ContractTrackerService;
 import com.inttra.mercury.cam.core.enricher.Enricher;
 import com.inttra.mercury.cam.core.exceptions.NetworkParticipantNotFoundException;
@@ -14,7 +13,6 @@ import com.inttra.mercury.cam.forecast.persistence.ForecastDao;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
-import javax.ws.rs.NotAuthorizedException;
 import javax.ws.rs.NotFoundException;
 import java.util.List;
 import java.util.Optional;
@@ -59,7 +57,7 @@ public class ForecastService implements ForecastFinder {
     @Override
     public Optional<Forecast> findOne(final TenantContext tenantContext, final String forecastId) {
         Optional<Forecast> forecast = forecastDao.findOne(forecastId)
-                .filter(s -> s.getGlobalParticipantId() == tenantContext.getGlobalParticipantId());
+                .filter(tenantContext);
         forecast.ifPresent(forecastOutboundEnricher::enrich);
         return forecast;
     }
@@ -74,17 +72,10 @@ public class ForecastService implements ForecastFinder {
         return forecasts;
     }
 
-    public void delete(final InttraPrincipal inttraPrincipal, final String uniqueId) {
-        int inttraCompanyId = inttraPrincipal.getCompanyId();
-        final Integer globalParticipantId = networkParticipantServiceClient.getGlobalParticipantId(inttraCompanyId);
-
-        Optional<Forecast> forecastOpt = forecastDao.findOne(uniqueId);
+    public void delete(TenantContext tenantContext, final String uniqueId) {
+        Optional<Forecast> forecastOpt = findOne(tenantContext, uniqueId);
 
         Forecast forecast = forecastOpt.orElseThrow(NotFoundException::new);
-
-        if (forecast.getGlobalParticipantId() != globalParticipantId) {
-            throw new NotAuthorizedException("User is not authorized to delete these forecast.");
-        }
 
         forecastDao.delete(forecast.getUniqueId());
         contractTrackerService.deleteByForecastId(forecast.getUniqueId());

@@ -115,14 +115,6 @@ public final class BookingNoticeUtils {
                 .then().statusCode(200).extract().response().prettyPrint();
     }
 
-    public String getBookingNoticeByDate(String dateFrom, String dateTo) {
-        return RestAssured.given()
-                .contentType("application/json")
-                .header(HttpHeaders.AUTHORIZATION, accessToken)
-                .when().get("/cam/booking-notices/date?from=" + dateFrom + "&to=" + dateTo)
-                .then().extract().response().prettyPrint();
-    }
-
     public List<Contract> getContracts() {
         return Arrays.asList(
                 RestAssured.given()

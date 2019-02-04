@@ -2,17 +2,17 @@ package com.inttra.mercury.oceanschedules.client;
 
 import com.inttra.mercury.oceanschedules.client.NetworkParticipantClient;
 import com.inttra.mercury.MockUpBase;
+import com.inttra.mercury.oceanschedules.client.inttraNetworkServices.NetworkParticipantServiceImpl;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
+import com.inttra.mercury.oceanschedules.domain.inttraNetworkServices.NetworkParticipant;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.restclient.OceanSchedulesRestExchangeService;
 import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+
 import mockit.Mock;
 import mockit.MockUp;
 
@@ -36,7 +36,11 @@ public class NetworkParticipantClientMockUp extends MockUpBase {
                 return (List<T>) buildCarrierDataResponseList();
             }
             @Mock
-            List<CarrierData> buildCarrierData(List<Map> carrierDataMap) {
+            List<CarrierData> buildCarrierData(List<NetworkParticipant> networkParticipants) {
+                return getCarrierDataList();
+            }
+            @Mock
+            List<CarrierData> getAllCarrierData() {
                 return getCarrierDataList();
             }
         };
@@ -55,8 +59,12 @@ public class NetworkParticipantClientMockUp extends MockUpBase {
                 return (List<T>) buildCarrierDataResponseList();
             }
             @Mock
-            List<CarrierData> buildCarrierData(List<Map> carrierDataMap) {
+            List<CarrierData> buildCarrierData(List<NetworkParticipant> networkParticipants) {
                 return getCarrierDataList();
+            }
+            @Mock
+            List<CarrierData> getAllCarrierData() {
+                return null;
             }
         };
     }
@@ -74,7 +82,11 @@ public class NetworkParticipantClientMockUp extends MockUpBase {
                 return null;
             }
             @Mock
-            List<CarrierData> buildCarrierData(List<Map> carrierDataMap) {
+            List<CarrierData> buildCarrierData(List<NetworkParticipant> networkParticipants) {
+                return getCarrierDataList();
+            }
+            @Mock
+            List<CarrierData> getAllCarrierData() {
                 return getCarrierDataList();
             }
         };
@@ -97,7 +109,7 @@ public class NetworkParticipantClientMockUp extends MockUpBase {
                 return new ArrayList<CarrierData>();
             }
             @Mock
-            List<CarrierData> buildCarrierData(List<Map> carrierDataMap) {
+            List<CarrierData> buildCarrierData(List<NetworkParticipant> networkParticipants) {
                 return null;
             }
         };
@@ -106,8 +118,12 @@ public class NetworkParticipantClientMockUp extends MockUpBase {
     public void initializeBuildCarrierDataSuccessMockUp() {
         new MockUp<NetworkParticipantClient>() {
             @Mock
-            CarrierData mapCarrierData(Map carrierMap) {
+            CarrierData mapCarrierData(NetworkParticipant networkParticipant) {
                 return getCarrierDataList().get(0);
+            }
+            @Mock
+            List<CarrierData> getAllCarrierData() {
+                return getCarrierDataList();
             }
         };
     }
@@ -115,7 +131,7 @@ public class NetworkParticipantClientMockUp extends MockUpBase {
     public void initializeBuildCarrierDataMapNullCarrierDataMockUp() {
         new MockUp<NetworkParticipantClient>() {
             @Mock
-            CarrierData mapCarrierData(Map carrierMap) {
+            CarrierData mapCarrierData(NetworkParticipant networkParticipant) {
                 return null;
             }
         };
@@ -124,7 +140,7 @@ public class NetworkParticipantClientMockUp extends MockUpBase {
     public void initializeBuildCarrierDataMapCarrierDataExceptionMockUp() {
         new MockUp<NetworkParticipantClient>() {
             @Mock
-            CarrierData mapCarrierData(Map carrierMap) {
+            CarrierData mapCarrierData(NetworkParticipant networkParticipant) {
                 throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.GENERIC_SERVICE_EXCEPTION);
             }
         };
@@ -149,20 +165,26 @@ public class NetworkParticipantClientMockUp extends MockUpBase {
                 }
             }
         };
+        new MockUp<NetworkParticipantServiceImpl>() {
+            @Mock
+            Optional<List<NetworkParticipant>> getByNetworkFunctionCode(String networkFunctionCode) {
+                return Optional.of(buildCarrierDataResponseList());
+            }
+        };
     }
 
-    private List<Map<String, Object>> buildCarrierDataResponseList() {
-        List<Map<String, Object>> carrierResponse = new ArrayList<>();
-        Map<String, Object> carrierData = new HashMap<>();
-        carrierData.put("id", 53);
-        carrierData.put("globalId", 3);
-        carrierData.put("name", "HAMBURG SUD");
+    private List<NetworkParticipant> buildCarrierDataResponseList() {
+        List<NetworkParticipant> carrierResponse = new ArrayList<>();
+        NetworkParticipant carrierData = new NetworkParticipant();
+        carrierData.setId(53);
+        carrierData.setGlobalId("3");
+        carrierData.setName("HAMBURG SUD");
         carrierResponse.add(carrierData);
         return carrierResponse;
     }
 
-    private List<Map<String, Object>> buildNVOCarrierResponseList() {
-        List<Map<String, Object>> carrierResponse = new ArrayList<>();
+    private List<NetworkParticipant> buildNVOCarrierResponseList() {
+        List<NetworkParticipant> carrierResponse = new ArrayList<>();
         String responseJsonString = "{" +
                 "\"id\": 176," +
                 "\"name\": \"THE CONTAINERSHIP COMPANY\"," +
@@ -208,7 +230,7 @@ public class NetworkParticipantClientMockUp extends MockUpBase {
                 "\"inttraCompanyId\": \"871567\"" +
                 "}";
         try {
-            Map<String, Object> carrierDataResponseMap = getObjectMapper().readValue(responseJsonString, Map.class);
+            NetworkParticipant carrierDataResponseMap = getObjectMapper().readValue(responseJsonString, NetworkParticipant.class);
             carrierResponse.add(carrierDataResponseMap);
         } catch (IOException ex) {
             throw new RuntimeException("Test NVO initialization error.");

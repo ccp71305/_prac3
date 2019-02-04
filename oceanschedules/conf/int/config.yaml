@@ -208,20 +208,6 @@ serviceDiscovery:
     payload:
     authorizationRequired: false
   - type: schedule
-    id: 276
-    owner: ccnr
-    method: GET
-    protocol: https
-    domain: hsvk14nbqe.execute-api.eu-central-1.amazonaws.com
-    port:
-    baseUri: /api/v1
-    path: /schedules/pointtopoint
-    queryParams:
-    headers:
-      x-api-key: AVWflB2CD01fEpMAFkQluZegms4pr8i0YqtXT700
-    payload:
-    authorizationRequired: false
-  - type: schedule
     id: 8
     owner: anrm
     method: GET
@@ -261,6 +247,19 @@ serviceDiscovery:
     queryParams:
     headers:
       Authorization: '5422031a52353002aae49d9ae744930b031742b1 : 7110eda4d09e062aa5e4a390b0a572ac0d2c0220'
+    payload:
+    authorizationRequired: false
+  - type: schedule
+    id: 1
+    owner: mfus
+    method: POST
+    protocol: http
+    domain: api.marfret.fr
+    port: 80
+    baseUri: /
+    path: schedule
+    queryParams:
+    headers:
     payload:
     authorizationRequired: false
 

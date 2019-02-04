@@ -126,6 +126,7 @@ public class PortPairGenerator {
         portPairSchedule.setCarrierId(canonicalSchedule.getCarrierId());
         portPairSchedule.setCompanyName(canonicalSchedule.getCompanyName());
         portPairSchedule.setConveyanceReferenceNumber(canonicalSchedule.getConveyanceReferenceNumber());
+        portPairSchedule.setActionType(canonicalSchedule.getActionType());
         return portPairSchedule;
     }
 
@@ -151,11 +152,11 @@ public class PortPairGenerator {
         } else if (destinationPorts.size() == 0) {
             logMissingPort(canonicalSchedule, loadPorts, processDate, "No destination for origin port %s");
         } else {
+            List<CanonicalPort> validOriginPorts = getValidOriginPorts(canonicalSchedule, loadPorts, destinationPorts, processDate);
+            List<CanonicalPort> validDestinationPorts = getValidDestinationPorts(canonicalSchedule, loadPorts, destinationPorts, processDate);
             if (canonicalSchedule.getErrors().size() > 0) {
                 logFailedSchedule(canonicalSchedule, loadPorts, destinationPorts, processDate);
             } else {
-                List<CanonicalPort> validOriginPorts = getValidOriginPorts(canonicalSchedule, loadPorts, destinationPorts, processDate);
-                List<CanonicalPort> validDestinationPorts = getValidDestinationPorts(canonicalSchedule, loadPorts, destinationPorts, processDate);
                 portPairSchedules.addAll(createValidPortPairs(canonicalSchedule, validOriginPorts, validDestinationPorts, portPairScheduleValidator));
             }
         }
@@ -285,7 +286,7 @@ public class PortPairGenerator {
         InboundReport.writeReport(processDate, canonicalSchedule, informationLogger, canonicalSchedule.getErrors());
         for (CanonicalPort origin : loadPorts) {
             for (CanonicalPort destination : destinationPorts) {
-                InboundReport.writeReport(processDate, canonicalSchedule, informationLogger, String.format("%s -> %s port pair not created due to Canonical Errors", origin.getUnLocCode(), destination.getUnLocCode()));
+                InboundReport.writeReport(processDate, canonicalSchedule, informationLogger, String.format("%s -> %s port pair not created due to prior errors", origin.getUnLocCode(), destination.getUnLocCode()));
             }
         }
     }

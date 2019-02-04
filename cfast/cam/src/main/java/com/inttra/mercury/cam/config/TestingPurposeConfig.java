@@ -16,5 +16,7 @@ public class TestingPurposeConfig {
      */
     private String clockTime;
 
+    private String clockFilePath;
+
     private boolean useCompactIntegerIdGenerator;
 }

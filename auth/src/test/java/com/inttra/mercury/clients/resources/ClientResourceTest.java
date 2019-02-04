@@ -1,6 +1,7 @@
 package com.inttra.mercury.clients.resources;
 
 import com.inttra.mercury.auth.model.Client;
+import com.inttra.mercury.clients.model.Status;
 import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMapper;
 import com.inttra.mercury.clients.model.ClientRole;
 import com.inttra.mercury.clients.persistence.ClientDao;
@@ -51,6 +52,8 @@ public class ClientResourceTest {
 
     private static Client expectInttraClientResult;
 
+    private static Client testDeactivateClient;
+
     private static Client expectedClientResultForRole;
 
     private static List<String> clientIds = null;
@@ -78,6 +81,10 @@ public class ClientResourceTest {
                 .companyId(1000).clientType("Application").status("Active").callbackUrl("https://inttra.com").domain("*.inttra.com").build();
         expectInttraClientResult = Client.builder().clientId("7").clientName("Test").clientSecret(CLIENT_SECRET)
                 .companyId(1000).clientType("Application").status("Active").callbackUrl("https://inttra.com")
+                .domain("*.inttra.com").networkParticipantId(119).roles(Collections.emptySet())
+                .entitlements(Stream.of("Rates", "ContainerAllocationManagement", "Network", "Booking", "OceanSchedule").collect(Collectors.toSet())).build();
+        testDeactivateClient = Client.builder().clientId("8").clientName("Test").clientSecret(CLIENT_SECRET)
+                .companyId(1000).clientType("Application").status(Status.ACTIVE).callbackUrl("https://inttra.com")
                 .domain("*.inttra.com").networkParticipantId(119).roles(Collections.emptySet())
                 .entitlements(Stream.of("Rates", "ContainerAllocationManagement", "Network", "Booking", "OceanSchedule").collect(Collectors.toSet())).build();
         expectedClientResultForRole = Client.builder().clientId("2").clientName("Test").clientSecret("Secret").clientType("Application").companyId(1000).status("Active").build();
@@ -159,6 +166,7 @@ public class ClientResourceTest {
         clientBase.setRoles(clientRoles);
         clientBase.setCallbackUrl("https://inttra.com");
         clientBase.setDomain("*.inttra.com");
+        clientBase.setStatus(Status.ACTIVE);
 
         Client client = instance.registerClient(clientBase);
 
@@ -166,6 +174,7 @@ public class ClientResourceTest {
         assertEquals(new Integer(800000), client.getCompanyId());
         assertEquals("https://inttra.com", client.getCallbackUrl());
         assertEquals("*.inttra.com", client.getDomain());
+        assertEquals(Status.ACTIVE, client.getStatus());
 
     }
 
@@ -219,6 +228,18 @@ public class ClientResourceTest {
                 Stream.of(expectInttraClientResult).collect(Collectors.toList()),
                 Stream.of(client1).collect(Collectors.toList())
         );
+    }
+
+    @Test
+    public void deactivateClient() {
+        Client client = instance.addClient(testDeactivateClient);
+        clientIds.add(testDeactivateClient.getClientId());
+
+        assertEquals(client.getStatus(), Status.ACTIVE);
+
+        Client deactivatedClient = instance.deactivateClient(testDeactivateClient.getClientId());
+
+        assertEquals(deactivatedClient.getStatus(), Status.INACTIVE);
     }
 
     @AfterClass

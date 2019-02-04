@@ -141,6 +141,7 @@ public class InboundScheduleGeneratorTest {
                 "\"ports\": [{\n" +
                 "\"portType\": \"9\",\n" +
                 "\"unLocCode\": \"CNNGB\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -150,6 +151,7 @@ public class InboundScheduleGeneratorTest {
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
                 "\"unLocCode\": \"AULST\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -194,6 +196,7 @@ public class InboundScheduleGeneratorTest {
                 "\"ports\": [{\n" +
                 "\"portType\": \"9\",\n" +
                 "\"unLocCode\": \"CNNGB\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -203,6 +206,7 @@ public class InboundScheduleGeneratorTest {
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
                 "\"unLocCode\": \"AULST\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -246,6 +250,7 @@ public class InboundScheduleGeneratorTest {
                 "\"ports\": [{\n" +
                 "\"portType\": \"9\",\n" +
                 "\"unLocCode\": \"CNNGB\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -255,6 +260,7 @@ public class InboundScheduleGeneratorTest {
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
                 "\"unLocCode\": \"AULST\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -299,6 +305,7 @@ public class InboundScheduleGeneratorTest {
                 "\"ports\": [{\n" +
                 "\"portType\": \"9\",\n" +
                 "\"unLocCode\": \"CNNGB\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -308,6 +315,7 @@ public class InboundScheduleGeneratorTest {
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
                 "\"unLocCode\": \"AULST\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -354,6 +362,7 @@ public class InboundScheduleGeneratorTest {
                 "\"ports\": [{\n" +
                 "\"portType\": \"9\",\n" +
                 "\"unLocCode\": \"CNNGB\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -363,6 +372,7 @@ public class InboundScheduleGeneratorTest {
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
                 "\"unLocCode\": \"AULST\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -406,6 +416,7 @@ public class InboundScheduleGeneratorTest {
                 "\"ports\": [{\n" +
                 "\"portType\": \"9\",\n" +
                 "\"unLocCode\": \"CNNGB\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -415,6 +426,7 @@ public class InboundScheduleGeneratorTest {
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
                 "\"unLocCode\": \"AULST\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -458,6 +470,7 @@ public class InboundScheduleGeneratorTest {
                 "\"serviceName\": [\"A3CANL\"],\n" +
                 "\"ports\": [{\n" +
                 "\"portType\": \"9\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"unLocCode\": \"CNNGB\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
@@ -468,6 +481,7 @@ public class InboundScheduleGeneratorTest {
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
                 "\"unLocCode\": \"AULST\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -512,6 +526,7 @@ public class InboundScheduleGeneratorTest {
                 "\"ports\": [{\n" +
                 "\"portType\": \"9\",\n" +
                 "\"unLocCode\": \"CNNGB\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -521,6 +536,7 @@ public class InboundScheduleGeneratorTest {
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
                 "\"unLocCode\": \"AULST\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -530,6 +546,7 @@ public class InboundScheduleGeneratorTest {
                 "},\n" +
                 "{\"portType\": \"90\",\n" +
                 "\"unLocCode\": \"AULST\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -574,6 +591,7 @@ public class InboundScheduleGeneratorTest {
                 "\"ports\": [{\n" +
                 "\"portType\": \"9\",\n" +
                 "\"unLocCode\": \"CNNGB\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -583,6 +601,7 @@ public class InboundScheduleGeneratorTest {
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
                 "\"unLocCode\": \"AULST\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -592,6 +611,7 @@ public class InboundScheduleGeneratorTest {
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
                 "\"unLocCode\": \"\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -637,6 +657,7 @@ public class InboundScheduleGeneratorTest {
                 "\"ports\": [{\n" +
                 "\"portType\": \"9\",\n" +
                 "\"unLocCode\": \"CNNGB\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -646,6 +667,7 @@ public class InboundScheduleGeneratorTest {
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
                 "\"unLocCode\": \"AULST\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -655,6 +677,7 @@ public class InboundScheduleGeneratorTest {
                 "},\n" +
                 "{\"portType\": \"88\",\n" +
                 "\"unLocCode\": \"AULST\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -699,6 +722,7 @@ public class InboundScheduleGeneratorTest {
                 "\"ports\": [{\n" +
                 "\"portType\": \"9\",\n" +
                 "\"unLocCode\": \"CNNGB\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -708,6 +732,7 @@ public class InboundScheduleGeneratorTest {
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
                 "\"unLocCode\": \"AULST\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -747,6 +772,7 @@ public class InboundScheduleGeneratorTest {
                 "\"ports\": [{\n" +
                 "\"portType\": \"9\",\n" +
                 "\"unLocCode\": \"CNNGB\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -756,6 +782,7 @@ public class InboundScheduleGeneratorTest {
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
                 "\"unLocCode\": \"AULST\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -795,6 +822,7 @@ public class InboundScheduleGeneratorTest {
                 "\"ports\": [{\n" +
                 "\"portType\": \"9\",\n" +
                 "\"unLocCode\": \"CNNGB\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +
@@ -804,6 +832,7 @@ public class InboundScheduleGeneratorTest {
                 "},\n" +
                 "{\"portType\": \"11\",\n" +
                 "\"unLocCode\": \"AULST\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
                 "\"name\": \"LAUNCESTON\",\n" +
                 "\"dates\": [{\n" +
                 "\"dateFormatId\": \"203\",\n" +

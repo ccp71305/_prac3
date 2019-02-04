@@ -15,6 +15,8 @@ import static com.inttra.mercury.oceanschedules.util.TimeAttribute.SCHEDULE_QUER
 import static com.inttra.mercury.oceanschedules.util.TimeAttribute.WECC_LINES_REQUEST_DATE_PATTERN;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapContainsKey;
+
+import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
@@ -110,12 +112,11 @@ public class WeccLinesScheduleRequestConfigurator implements ApiRequestConfigura
         if (mapContainsKey(requestQueryParameters,
                 SEARCH_DATE.getAttribute())) {
             String searchDate = requestQueryParameters.get(SEARCH_DATE.getAttribute()).toString();
-            ZonedDateTime searchDateTimeAppend = ZonedDateTime.parse(searchDate,
-                    new DateTimeFormatterBuilder().appendPattern(
-                            SCHEDULE_QUERY_DATE_RANGE_PATTERN.getAttribute())
-                            .parseDefaulting(ChronoField.NANO_OF_DAY, 0L)
-                            .toFormatter()
-                            .withZone(ZoneId.of(TimeAttribute.ZONE_ID_UTC.getAttribute())));
+            DateTimeFormatter format =  new DateTimeFormatterBuilder().appendPattern(
+                    TimeAttribute.SCHEDULE_QUERY_DATE_RANGE_PATTERN.getAttribute())
+                    .parseDefaulting(ChronoField.NANO_OF_DAY, 0L)
+                    .toFormatter();
+            LocalDateTime searchDateTimeAppend = LocalDateTime.parse(searchDate, format);
             String searchDateTimeString = searchDateTimeAppend.format(DateTimeFormatter.ofPattern(
                     WECC_LINES_REQUEST_DATE_PATTERN.getAttribute()));
             weccLinesQueryParameters.put(WeccLinesQueryParameters.SEARCH_DATE.getParam(),

@@ -12,8 +12,8 @@ import com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria;
 import com.inttra.mercury.oceanschedules.util.TimeAttribute;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapContainsKey;
-import java.time.ZoneId;
-import java.time.ZonedDateTime;
+
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeFormatterBuilder;
 import java.time.temporal.ChronoField;
@@ -120,12 +120,11 @@ public class HamburgSudScheduleRequestConfigurator implements ApiRequestConfigur
                 ScheduleSearchRequiredCriteria.SEARCH_DATE.getAttribute())) {
             String searchDate = requestQueryParameters.get(
                     ScheduleSearchRequiredCriteria.SEARCH_DATE.getAttribute()).toString();
-            ZonedDateTime searchDateTimeAppend = ZonedDateTime.parse(searchDate,
-                    new DateTimeFormatterBuilder().appendPattern(
-                            TimeAttribute.SCHEDULE_QUERY_DATE_RANGE_PATTERN.getAttribute())
-                            .parseDefaulting(ChronoField.NANO_OF_DAY, 0L)
-                            .toFormatter()
-                            .withZone(ZoneId.of(TimeAttribute.ZONE_ID_UTC.getAttribute())));
+            DateTimeFormatter format =  new DateTimeFormatterBuilder().appendPattern(
+                    TimeAttribute.SCHEDULE_QUERY_DATE_RANGE_PATTERN.getAttribute())
+                    .parseDefaulting(ChronoField.NANO_OF_DAY, 0L)
+                    .toFormatter();
+            LocalDateTime searchDateTimeAppend = LocalDateTime.parse(searchDate, format);
             String searchDateTimeString = searchDateTimeAppend.format(DateTimeFormatter.ofPattern(
                     TimeAttribute.HAMBURG_SUD_DATE_PATTERN.getAttribute()));
             hamburgSudQueryParameters.put(HamburgSudQueryParameters.SEARCH_DATE.getParam(),

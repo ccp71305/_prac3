@@ -1,7 +1,7 @@
 {
   "request": {
     "method": "PUT",
-    "url": "/uploads/status/cfast/supply/init/unique-upload-tracking-id-87897",
+    "urlPathPattern": "/uploads/status/cfast/supply/init/unique-upload-tracking-id-(.*)",
     "headers": {
       "Accept": {
         "equalTo": "application/json"

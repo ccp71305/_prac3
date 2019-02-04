@@ -13,6 +13,7 @@ import com.inttra.mercury.rates.commons.domain.model.Carrier;
 import com.inttra.mercury.rates.commons.domain.model.ChargeRateBasis;
 import com.inttra.mercury.rates.commons.domain.model.Customer;
 import com.inttra.mercury.rates.commons.domain.model.Money;
+import com.inttra.mercury.rates.commons.domain.model.Percentage;
 import com.inttra.mercury.rates.commons.domain.model.RateOwner;
 import com.inttra.mercury.rates.commons.infrastructure.CarrierBindings;
 import com.inttra.mercury.rates.commons.infrastructure.CompanyToIdLookup;
@@ -21,6 +22,7 @@ import com.inttra.mercury.rates.commons.infrastructure.EvergreenTradeLaneDescrip
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -91,10 +93,15 @@ public class RateToCanonicalMapper implements Function<Rate, CanonicalRate> {
             RateOwner rateOwner = RateOwner.builder()
                     .name(providedRateOwner.getName())
                     .alias(providedRateOwner.getAlias())
-                    .inttraCompanyId(providedRateOwner.getInttraCompanyId())
                     .build();
-            companyToIdLookup.lookupCompanyId(providedRateOwner.getName())
-                    .ifPresent(rateOwner::setInttraCompanyId);
+
+            Optional<Integer> companyIdByName = companyToIdLookup.lookupCompanyId(providedRateOwner.getName());
+            if (companyIdByName.isPresent()) {
+                companyIdByName.ifPresent(rateOwner::setInttraCompanyId);
+            } else {
+                companyToIdLookup.lookupCompanyId(providedRateOwner.getAlias())
+                        .ifPresent(rateOwner::setInttraCompanyId);
+            }
             canonicalRate.setRateOwner(rateOwner);
         }
 
@@ -110,6 +117,7 @@ public class RateToCanonicalMapper implements Function<Rate, CanonicalRate> {
             Customer customer = Customer.builder()
                     .name(rate.getNACCustomer().getName())
                     .inttraCompanyId(rate.getNACCustomer().getInttraCompanyId())
+                    .alias(rate.getNACCustomer().getAlias())
                     .build();
             canonicalRate.setNacCustomer(customer);
         }
@@ -122,17 +130,28 @@ public class RateToCanonicalMapper implements Function<Rate, CanonicalRate> {
         }
 
         return rate.getCharges().getItem().stream()
-                .map(charge -> CanonicalCharge.builder()
-                        .code(charge.getCode())
-                        .name(charge.getName())
-                        .cost(Money.builder()
+                .map(charge -> {
+                    CanonicalCharge.CanonicalChargeBuilder builder = CanonicalCharge.builder();
+                    if (charge.getCurrencyCode() == null) {
+                        if (ChargeRateBasis.PER_OCEAN_FREIGHT.name().equals(asString(charge.getRateBasis()))) {
+                            builder.percentage(Percentage.builder()
+                                    .percentage(charge.getCost())
+                                    .build());
+                        }
+                    } else {
+                        builder.cost(Money.builder()
                                 .amount(charge.getCost())
                                 .currency(asString(charge.getCurrencyCode()))
-                                .build())
-                        .rateBasis(mapToCanonical(charge.getRateBasis()))
-                        .isApplicable(charge.isIsApplicable())
-                        .isIncluded(charge.isIsIncluded())
-                        .build())
+                                .build());
+                    }
+                    return builder
+                            .code(charge.getCode())
+                            .name(charge.getName())
+                            .rateBasis(mapToCanonical(charge.getRateBasis()))
+                            .isApplicable(charge.isIsApplicable())
+                            .isIncluded(charge.isIsIncluded())
+                            .build();
+                })
                 .collect(Collectors.toList());
     }
 
@@ -155,7 +174,7 @@ public class RateToCanonicalMapper implements Function<Rate, CanonicalRate> {
     }
 
     private String tradeLaneDescriptionFrom(String tradeLane) {
-        return aliasService.getTradeLaneDestription(tradeLane).orElse(tradeLane);
+        return aliasService.getTradeLaneDescription(tradeLane).orElse(tradeLane);
     }
 
     private static String asString(Enum<?> enm) {

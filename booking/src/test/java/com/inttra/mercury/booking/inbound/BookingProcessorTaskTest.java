@@ -23,8 +23,10 @@ import com.inttra.mercury.booking.service.PartyLocator;
 import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.booking.validation.ValidationError;
+import com.inttra.mercury.util.CollectionSupport;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 
 import com.inttra.mercury.config.ParameterStoreLookup;
 import lombok.extern.slf4j.Slf4j;
@@ -64,6 +66,7 @@ public class BookingProcessorTaskTest {
     private OutboundService outboundService;
     private MigrationLogic migrationLogic;
     private BookingConfig bookingConfig;
+    private EventLogger eventLogger;
 
     @BeforeClass
     public void setup() {
@@ -73,11 +76,12 @@ public class BookingProcessorTaskTest {
         outboundService = mock(OutboundService.class);
         migrationLogic = mock(MigrationLogic.class);
         bookingConfig = mock(BookingConfig.class);
+        eventLogger = mock(EventLogger.class);
         when(migrationLogic.isRACMigrated(any())).thenReturn(true);
         when(bookingConfig.getNonInttraEnabled()).thenReturn("true");
 
         processor = new BookingProcessorTask(s3WorkspaceService, bookingService, 
-                partyLocator,outboundService, Mockito.mock(EventLogger.class), migrationLogic, bookingConfig);
+                partyLocator,outboundService, eventLogger, migrationLogic, bookingConfig);
     }
 
     @BeforeMethod
@@ -86,6 +90,7 @@ public class BookingProcessorTaskTest {
         Mockito.reset(bookingService);
         Mockito.reset(partyLocator);
         Mockito.reset(outboundService);
+        Mockito.reset(eventLogger);
     }
 
     @Test
@@ -103,18 +108,22 @@ public class BookingProcessorTaskTest {
         //When
         Message message = mock(Message.class);
         when(message.getBody()).thenReturn(Json.toJsonString(metaData));
-
+       
         log.error(Json.toJsonString(contract));
         when(s3WorkspaceService.getContent(anyString(), anyString(), any())).thenReturn(Json.toJsonString(contract));
         when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
         when(bookingService.request(any(), eq(contract), eq(Channel.EDI), any())).thenReturn(new BookingResult(null, null, BookingDisposition.APPLIED));
-        Future<?> f = processor.process(Collections.singletonList(message), (m) -> {});
+
+        Consumer<Message> successCallback = mock(Consumer.class);
+        Future<?> f = processor.process(Collections.singletonList(message), successCallback);
         
 
         //Then
         try {
             f.get();            
             verify(bookingService).request(any(), eq(contract), eq(Channel.EDI), any(MetaData.class));
+            verify(eventLogger).logCloseRunEvent(any(), eq(metaData), eq(true), any());
+            verify(successCallback).accept(eq(message));
         } catch (Exception e) {
             e.printStackTrace();
             fail();
@@ -143,12 +152,16 @@ public class BookingProcessorTaskTest {
         log.error(Json.toJsonString(contract));
         when(s3WorkspaceService.getContent(anyString(), anyString() , any())).thenReturn(Json.toJsonString(contract));
         when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
-        Future<?> f = processor.process(Collections.singletonList(message), (m) -> {});
+
+        Consumer<Message> successCallback = mock(Consumer.class);
+        Future<?> f = processor.process(Collections.singletonList(message), successCallback);
 
         //Then
         try {
             f.get();
             verify(bookingService).confirm(any(), eq(contract), eq(Channel.EDI), any(MetaData.class));
+            verify(eventLogger).logCloseRunEvent(any(), eq(metaData), eq(true), any());
+            verify(successCallback).accept(eq(message));
         } catch (Exception e) {
             e.printStackTrace();
             fail();
@@ -176,12 +189,16 @@ public class BookingProcessorTaskTest {
         log.error(Json.toJsonString(contract));
         when(s3WorkspaceService.getContent(anyString(), anyString(), any())).thenReturn(Json.toJsonString(contract));
         when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
-        Future<?> f = processor.process(Collections.singletonList(message), (m) -> {});
+
+        Consumer<Message> successCallback = mock(Consumer.class);
+        Future<?> f = processor.process(Collections.singletonList(message), successCallback);
 
         //Then
         try {
             f.get();
             verify(bookingService).pending(any(), eq(contract), eq(Channel.EDI), any(MetaData.class));
+            verify(eventLogger).logCloseRunEvent(any(), eq(metaData), eq(true), any());
+            verify(successCallback).accept(eq(message));
         } catch (Exception e) {
             e.printStackTrace();
             fail();
@@ -212,14 +229,17 @@ public class BookingProcessorTaskTest {
 
         //External Error call Outbound Service process validation errors test.
         when(bookingService.request(any(), any(), any(), any())).thenThrow(ex);
-        Future<?> f = processor.process(Collections.singletonList(message), (m) -> {
-        });
+
+        Consumer<Message> successCallback = mock(Consumer.class);
+        Future<?> f = processor.process(Collections.singletonList(message), successCallback);
 
         //Then
         try {
             f.get();
             verify(outboundService).processBusinessErrors(eq(contract), any(),
                     any(), any(MetaData.class));
+            verify(eventLogger).logCloseRunEvent(any(), eq(metaData), eq(true), any());
+            verify(successCallback).accept(eq(message));
 
         } catch (InterruptedException e) {
             e.printStackTrace();
@@ -258,13 +278,17 @@ public class BookingProcessorTaskTest {
 
         //External Error call Outbound Service process validation errors test.
         when(bookingService.confirm(any(), any(), any(), any())).thenThrow(ex);
-        Future<?> f = processor.process(Collections.singletonList(message), (m) -> {});
+
+        Consumer<Message> successCallback = mock(Consumer.class);
+        Future<?> f = processor.process(Collections.singletonList(message), successCallback);
 
         //Then
         try {
             f.get();
             verify(outboundService).processBusinessErrors(eq(confirm), eq(enrichedAttributes),
                     any(), any(MetaData.class));
+            verify(eventLogger).logCloseRunEvent(any(), eq(metaData), eq(true), any());
+            verify(successCallback).accept(eq(message));
 
         } catch (InterruptedException e) {
             e.printStackTrace();
@@ -297,11 +321,14 @@ public class BookingProcessorTaskTest {
         when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
 
         //Internal error no outbound service calls.
-        Future<?> f = processor.process(Collections.singletonList(message), (m) -> {});
+        Consumer<Message> successCallback = Mockito.mock(Consumer.class);
+        Future<?> f = processor.process(Collections.singletonList(message), successCallback);
 
         try {
             f.get();
             verify(outboundService).processInternalError(any(), any(), any(MetaData.class));
+            verify(eventLogger).logCloseRunEvent(any(), eq(metaData), eq(false), any());
+            verify(successCallback).accept(eq(message));
         } catch (InterruptedException e) {
             e.printStackTrace();
             fail();
@@ -331,11 +358,14 @@ public class BookingProcessorTaskTest {
         when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
 
         //Internal error no outbound service calls.
-        Future<?> f = processor.process(Collections.singletonList(message), (m) -> {});
+        Consumer<Message> successCallback = mock(Consumer.class);
+        Future<?> f = processor.process(Collections.singletonList(message), successCallback);
 
         try {
             f.get();
             verify(outboundService).processInternalError(any(), any(), any(MetaData.class));
+            verify(eventLogger).logCloseRunEvent(any(), eq(metaData), eq(false), any());
+            verify(successCallback).accept(eq(message));
         } catch (InterruptedException e) {
             e.printStackTrace();
             fail();
@@ -365,11 +395,14 @@ public class BookingProcessorTaskTest {
         when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
         
         //Internal error no outbound service calls.
-        Future<?> f = processor.process(Collections.singletonList(message), (m) -> {});
+        Consumer<Message> successCallback = mock(Consumer.class);
+        Future<?> f = processor.process(Collections.singletonList(message), successCallback);
 
         try {
             f.get();
             verify(outboundService).processInternalError(any(), any(), any(MetaData.class));
+            verify(eventLogger).logCloseRunEvent(any(), eq(metaData), eq(false), any());
+            verify(successCallback).accept(eq(message));
         } catch (InterruptedException e) {
             e.printStackTrace();
             fail();
@@ -414,11 +447,14 @@ public class BookingProcessorTaskTest {
         when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
 
         //Internal error no outbound service calls.
-        Future<?> f = processor.process(Collections.singletonList(message), (m) -> {});
+        Consumer<Message> successCallback = mock(Consumer.class);
+        Future<?> f = processor.process(Collections.singletonList(message), successCallback);
 
         try {
             f.get();
             verify(outboundService).processInternalError(any(), any(), any(MetaData.class));
+            verify(eventLogger).logCloseRunEvent(any(), eq(metaData), eq(false), any());
+            verify(successCallback).accept(eq(message));
         } catch (InterruptedException e) {
             e.printStackTrace();
             fail();
@@ -457,9 +493,12 @@ public class BookingProcessorTaskTest {
 
         expectedError.putSingle(expectedCode, expectedMessage);
         
-        processor.process(Collections.singletonList(message), (m) -> {}).get();
+        Consumer<Message> successCallback = mock(Consumer.class);
+        processor.process(Collections.singletonList(message), successCallback).get();
         
         verify(outboundService).processBusinessErrors(eq(confirm), eq(null), eq(expectedError), eq(metaData));
+        verify(eventLogger).logCloseRunEvent(any(), eq(metaData), eq(true), any());
+        verify(successCallback).accept(eq(message));
 
     }
 
@@ -486,11 +525,14 @@ public class BookingProcessorTaskTest {
         when(bookingService.request(any(), any(), any(), any())).thenThrow(NumberFormatException.class);
         
         //Internal error no outbound service calls.
-        Future<?> f = processor.process(Collections.singletonList(message), (m) -> {});
+        Consumer<Message> successCallback = mock(Consumer.class);
+        Future<?> f = processor.process(Collections.singletonList(message), successCallback);
 
         try {
             f.get();
             verify(outboundService).processInternalError(any(), any(), any(MetaData.class));
+            verify(eventLogger).logCloseRunEvent(any(), any(MetaData.class), Mockito.eq(false), any());
+            verify(successCallback).accept(eq(message));
         } catch (InterruptedException e) {
             e.printStackTrace();
             fail();
@@ -552,4 +594,88 @@ public class BookingProcessorTaskTest {
         Assert.assertEquals("Invalid AtmosphereSettingType 'HMD_' provided.", errorList.get(0).getMessage());
     }
 
+    @Test
+    public void testErrorInLogCloseRunEvent() throws Exception {
+        //Given
+        Map<String, String> projections = new HashMap<>();
+        projections.put(MetaData.Projection.CONTEXT_CODE, BookingProcessorTask.CPD);
+
+        MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).build();
+
+        ConfirmPendingMessage contract = new ConfirmPendingMessage();
+        contract.getParties().add(TransactionParty.builder().partyINTTRACompanyId("12345").build());
+        contract.setBookingState(BookingState.CONFIRM);
+        contract.setInttraReference("123456789123456");
+        contract.setSplit(false);
+
+
+        //When
+        Message message = mock(Message.class);
+        when(message.getBody()).thenReturn(Json.toJsonString(metaData));
+
+        log.error(Json.toJsonString(contract));
+        when(s3WorkspaceService.getContent(anyString(), anyString() , any())).thenReturn(Json.toJsonString(contract));
+        when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
+
+        Consumer<Message> successCallback = mock(Consumer.class);
+        Future<?> f = processor.process(Collections.singletonList(message), successCallback);
+
+        Mockito.doThrow(new RuntimeException()).when(eventLogger).logCloseRunEvent(any(), eq(metaData), anyBoolean(), any());
+        
+        //Then
+        try {
+            f.get();
+        } catch (Exception e) {
+        	// processing completed successfully, but the eventLogger raised an exception. 
+        	// verify that the callback is still invoked
+            verify(bookingService).confirm(any(), eq(contract), eq(Channel.EDI), any(MetaData.class));
+            verify(eventLogger).logCloseRunEvent(any(), eq(metaData), eq(true), any());
+            verify(successCallback).accept(eq(message));
+        }
+    }
+    
+    @Test
+    public void testExecuteMultipleMessages() throws Exception {
+    	
+    	// verify that processing of all received messages occurs, even
+    	// if there are exceptions
+    	
+    	// first one is bad
+    	
+    	Message badMessage = mock(Message.class);
+    	when(badMessage.getBody()).thenThrow(new RuntimeException());
+
+    	// second one is OK
+        Map<String, String> projections = new HashMap<>();
+        projections.put(MetaData.Projection.CONTEXT_CODE, BookingProcessorTask.CPD);
+
+        MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).build();
+
+        ConfirmPendingMessage contract = new ConfirmPendingMessage();
+        contract.getParties().add(TransactionParty.builder().partyINTTRACompanyId("12345").build());
+        contract.setBookingState(BookingState.CONFIRM);
+        contract.setInttraReference("123456789123456");
+        contract.setSplit(false);
+
+
+        //When
+        Message goodMessage = mock(Message.class);
+        when(goodMessage.getBody()).thenReturn(Json.toJsonString(metaData));
+
+        log.error(Json.toJsonString(contract));
+        when(s3WorkspaceService.getContent(anyString(), anyString() , any())).thenReturn(Json.toJsonString(contract));
+        when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
+
+        Consumer<Message> successCallback = mock(Consumer.class);
+        Future<?> f = processor.process(CollectionSupport.list(badMessage, goodMessage), successCallback);
+        
+        f.get();
+    	
+        verify(eventLogger).logCloseRunEvent(any(), any(), eq(false), any());
+        verify(successCallback).accept(eq(badMessage));
+        
+        verify(eventLogger).logCloseRunEvent(any(), any(), eq(true), any());
+        verify(successCallback).accept(eq(goodMessage));
+
+    }
 }

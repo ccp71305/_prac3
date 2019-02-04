@@ -1,0 +1,16 @@
+version: 0.2
+
+phases:
+  build:
+    commands:
+      ${INIT}
+      - . lambda/auth-tokens-archive/build-package.sh
+
+artifacts:
+  files:
+    - /app/*.zip
+    - /app/*.txt
+    - /app/*.json
+    - /app/*.sh
+  discard-paths: yes
+

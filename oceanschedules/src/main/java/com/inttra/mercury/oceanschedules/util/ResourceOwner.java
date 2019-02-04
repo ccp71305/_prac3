@@ -9,9 +9,9 @@ public enum ResourceOwner {
     INTTRA("inttra"),
     HAMBURG_SUD("sudu"),
     ALIANCA("anrm"),
-    CCNI("ccnr"),
     WECC_LINES("wecc"),
     SPIL("spnu"),
+    MARFRET("mfus"),
     UNKNOWN("unknown");
 
     private final String owner;

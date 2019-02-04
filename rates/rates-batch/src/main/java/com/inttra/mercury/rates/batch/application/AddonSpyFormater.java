@@ -4,12 +4,11 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.rates.batch.infrastructure.SpyFormater;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalAddon;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalCharge;
+import com.inttra.mercury.rates.commons.domain.model.ChargeCodes;
 import com.inttra.mercury.rates.commons.domain.model.Money;
 
 import java.time.format.DateTimeFormatter;
 import java.util.List;
-
-import static com.inttra.mercury.rates.commons.domain.model.ChargeCodes.BAS;
 
 @Singleton
 public class AddonSpyFormater implements SpyFormater<CanonicalAddon> {
@@ -44,7 +43,7 @@ public class AddonSpyFormater implements SpyFormater<CanonicalAddon> {
         }
         if (canonicalAddon.getCharges() != null) {
             stringBuilder.append(canonicalAddon.getCharges().stream()
-                    .filter(charge -> BAS.name().equals(charge.getCode()))
+                    .filter(charge -> ChargeCodes.isBaseCharge(charge.getCode()))
                     .findFirst()
                     .map(CanonicalCharge::getCost)
                     .map(Money::getAmount)

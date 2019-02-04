@@ -3,15 +3,15 @@ package com.inttra.mercury.rates.commons.domain.validation.validators;
 import com.google.inject.Singleton;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
 import com.inttra.mercury.rates.commons.domain.model.CommodityCategory;
+import com.inttra.mercury.rates.commons.domain.model.Customer;
 import com.inttra.mercury.rates.commons.domain.validation.Result;
 import com.inttra.mercury.rates.commons.domain.validation.Validator;
-import org.apache.commons.lang3.StringUtils;
 
 import static org.apache.commons.lang3.StringUtils.isBlank;
+import static org.apache.commons.lang3.StringUtils.isEmpty;
 
 @Singleton
 public class CommodityCategoryValidator implements Validator<CanonicalRate, Void> {
-
 
     @Override
     public Result<Void> validate(CanonicalRate rate) {
@@ -28,10 +28,12 @@ public class CommodityCategoryValidator implements Validator<CanonicalRate, Void
         }
 
         if (rate.getCommodityCategory().equalsIgnoreCase(CommodityCategory.NAC.name())) {
-            if (rate.getNacCustomer() != null && !StringUtils.isEmpty(rate.getNacCustomer().getName())) {
+            Customer nacCustomer = rate.getNacCustomer();
+            if (nacCustomer != null
+                    && !(isEmpty(nacCustomer.getName()) && isEmpty(nacCustomer.getAlias()))) {
                 return Result.success();
             } else {
-                return Result.failure("NAC customer is missing");
+                return Result.failure("NAC customer is missing.");
             }
         }
 

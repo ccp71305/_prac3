@@ -9,8 +9,6 @@ import com.inttra.mercury.rates.commons.infrastructure.NetworkParticipantByCompa
 import com.inttra.mercury.rates.commons.infrastructure.external.networkparticipant.NetworkParticipant;
 import com.inttra.mercury.rates.commons.infrastructure.external.networkparticipant.NetworkParticipantNotFoundException;
 
-import java.util.Optional;
-
 @Singleton
 public class RateOwnerValidator implements Validator<RateOwner, NetworkParticipant> {
     private final NetworkParticipantByCompanyIdClient networkParticipantByCompanyIdClient;
@@ -23,7 +21,7 @@ public class RateOwnerValidator implements Validator<RateOwner, NetworkParticipa
     @Override
     public Result<NetworkParticipant> validate(RateOwner value) {
         if (value == null || value.getInttraCompanyId() == null) {
-            return Result.failure("Rate owner company id cannot be blank");
+            return Result.failure("Cannot resolve company by name or alias.");
         }
         try {
             NetworkParticipant participant = networkParticipantByCompanyIdClient

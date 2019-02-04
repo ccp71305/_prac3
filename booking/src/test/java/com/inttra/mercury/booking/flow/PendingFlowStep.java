@@ -1,6 +1,5 @@
 package com.inttra.mercury.booking.flow;
 
-import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
@@ -10,7 +9,6 @@ import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.service.BookingDisposition;
 import com.inttra.mercury.booking.service.BookingLocator;
 import com.inttra.mercury.booking.service.BookingResult;
-import com.inttra.mercury.booking.service.BookingService;
 
 import java.util.List;
 
@@ -38,12 +36,7 @@ public class PendingFlowStep extends FlowStep<ConfirmPendingMessage> {
 	}
 
 	@Override
-	public BookingResult sendMessage(InttraPrincipal actor, ConfirmPendingMessage message) throws Exception {
-		return injector.getInstance(BookingService.class).pending(actor, message, config.getChannel(), config.getMetaData());
-	}
-	
-	@Override
-	public void verifyMessageApplied(InttraPrincipal actor, ConfirmPendingMessage message, BookingResult result) throws Exception {
+	public void verifyMessageApplied(ConfirmPendingMessage message, BookingResult result) throws Exception {
 
 		Assert.assertEquals(result.getDisposition(), BookingDisposition.APPLIED);
 		Assert.assertEquals(test.getInttraReferenceNumber(), result.getBooking().getInttraReferenceNumber());

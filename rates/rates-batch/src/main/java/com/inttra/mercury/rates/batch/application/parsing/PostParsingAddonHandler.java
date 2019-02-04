@@ -40,7 +40,7 @@ public class PostParsingAddonHandler {
         try {
             Result<AddonDataValidated> validated = addonValidator.validate(canonicalAddon);
             if (validated.isSuccess()) {
-                onSuccess(canonicalAddon, spy, fileStorageItem);
+                onSuccess(canonicalAddon, spy, fileStorageItem, validated);
             } else {
                 onError(canonicalAddon, spy, validated.getErrors());
             }
@@ -49,7 +49,8 @@ public class PostParsingAddonHandler {
         }
     }
 
-    private void onSuccess(CanonicalAddon canonicalAddon, Spy spy, FileStorageItem fileStorageItem) {
+    private void onSuccess(CanonicalAddon canonicalAddon, Spy spy, FileStorageItem fileStorageItem, Result<AddonDataValidated> validated) {
+        canonicalAddon.onAddonDataValidated(validated.get());
         canonicalAddon.assignKeys(addonKeyFactory);
 
         QueueCommand.CanonicalAddonSaveCommand rateSaveCommand = QueueCommand.CanonicalAddonSaveCommand.builder()
