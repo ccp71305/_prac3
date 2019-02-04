@@ -127,19 +127,17 @@ Contract Number:  {{#each ContractNumber }}{{ referenceValue }}{{/each }}
 Carrier Booking Number:  {{CarrierBookingNumber}}
 {{~/if ~}}
 
-{{~#if ShowMultipleReference }}
-
+{{!-- Clean line break --}}
 --------------------------------------------------
-{{~#if ReferenceNumberFromRequestAmend.freightForwarderRefNumber }}
-FREIGHT FORWARDER'S REFERENCE NUMBER(s):
-{{ ReferenceNumberFromRequestAmend.freightForwarderRefNumber }}
+{{~#if FreightForwarderRefNumber }}
+FREIGHT FORWARDER'S REFERENCE NUMBER(S)
+{{#each FreightForwarderRefNumber }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each }}
 {{/if ~}}
 
-{{~#if ReferenceNumberFromRequestAmend.shipperReferenceNumber }}
+{{~#if ShipperReferenceNumber }}
 SHIPPER'S REFERENCE NUMBER(S)
-{{ ReferenceNumberFromRequestAmend.shipperReferenceNumber }}
+{{#each ShipperReferenceNumber }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each }}
 {{/if ~}}
-{{~/if~}}
 
 {{!-- Clean line break --}}
 

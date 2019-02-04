@@ -164,10 +164,10 @@ CONSIGNEE'S REFERENCE NUMBER(S)
 Consignees reference
 
 FREIGHT FORWARDER'S REFERENCE NUMBER(S)
-3
+Freight forwarders reference numbe
 
 SHIPPER'S REFERENCE NUMBER(S)
-2
+Reference numberReferencenumberAN35, Reference numberReferencenumberAN35, Shippers identifying number
 
 PURCHASE ORDER NUMBER(S)
 Ordre numberAN35

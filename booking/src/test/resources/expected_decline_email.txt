@@ -8,7 +8,6 @@ The following Booking Declined was processed by INTTRA on Friday, Apr 20, 2018 a
 BOOKING DECLINED SUMMARY:
 --------------------------------------------------
 Booking Status:  Declined
-Customer Shipment ID:  1
 
 Carrier Response Date:  2018-01-26 00:00
 INTTRA Reference Number:  INTTRAREFERENCE_G5tHXHX
@@ -48,13 +47,12 @@ CUSTOMER PROVIDED REFERENCES:
 --------------------------------------------------
 Tariff Number:  FreightTariffNumber_12345_req
 Carrier Booking Number:  CARRIERREFERENCENUMBER_QGQjpmJMj
-
 --------------------------------------------------
-FREIGHT FORWARDER'S REFERENCE NUMBER(s):
-3
+FREIGHT FORWARDER'S REFERENCE NUMBER(S)
+Number_12345_req
 
 SHIPPER'S REFERENCE NUMBER(S)
-2
+ShipperReferenceNumber_12345_req
 
 
 --------------------------------------------------
