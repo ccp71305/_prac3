@@ -9,6 +9,7 @@ import org.apache.commons.lang.StringUtils;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.mockito.ArgumentMatchers;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
@@ -41,7 +42,7 @@ public class BookingNoticeFinderTest {
 
     @Before
     public void setUp() {
-        given(viewRecovery.recover(any(), any())).willReturn(new BookingNoticeView());
+        given(viewRecovery.recover(ArgumentMatchers.<BookingNotice>any(), any())).willReturn(new BookingNoticeView());
     }
 
     @Test

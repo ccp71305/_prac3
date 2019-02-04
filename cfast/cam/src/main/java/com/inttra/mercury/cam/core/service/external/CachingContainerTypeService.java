@@ -27,6 +27,9 @@ public class CachingContainerTypeService {
     }
 
     public Optional<ContainerType> getContainerType(String containerCode) {
+        if (containerCode == null) {
+            return Optional.empty();
+        }
         try {
             return containerTypeLoadingCache.get(containerCode);
         } catch (ExecutionException e) {

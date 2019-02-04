@@ -1,6 +1,7 @@
 package com.inttra.mercury.cam.core.service;
 
 import com.google.common.base.Joiner;
+import com.google.inject.Provider;
 import com.inttra.mercury.cam.core.model.Audit;
 import com.inttra.mercury.cam.core.model.Auditable;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
@@ -17,10 +18,10 @@ import static org.apache.commons.lang3.StringUtils.isBlank;
 
 @Singleton
 public class AuditFactory {
-    private final Clock clock;
+    private final Provider<Clock> clock;
 
     @Inject
-    public AuditFactory(Clock clock) {
+    public AuditFactory(Provider<Clock> clock) {
         this.clock = clock;
     }
 
@@ -30,7 +31,7 @@ public class AuditFactory {
     }
 
     public Audit create(TenantContext context, Auditable auditable) {
-        final LocalDateTime now = ZonedDateTime.now(clock).toLocalDateTime();
+        final LocalDateTime now = ZonedDateTime.now(clock.get()).toLocalDateTime();
         final Audit previousAudit = auditable.getAudit();
         return Audit.builder()
                 .createdBy(previousAudit != null ? previousAudit.getCreatedBy() : getUserName(context))

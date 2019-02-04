@@ -4,8 +4,8 @@ import com.inttra.mercury.cam.bookingnotice.commands.ViewRecovery;
 import com.inttra.mercury.cam.bookingnotice.events.BookingEvent;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice;
 import com.inttra.mercury.cam.bookingnotice.model.BookingNoticeView;
-import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.bookingnotice.model.BookingState;
+import com.inttra.mercury.cam.core.tenant.TenantContext;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;

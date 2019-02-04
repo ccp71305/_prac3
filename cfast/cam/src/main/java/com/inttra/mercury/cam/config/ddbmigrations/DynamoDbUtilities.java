@@ -7,6 +7,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperTableModel;
 import com.amazonaws.services.dynamodbv2.model.AttributeDefinition;
 import com.amazonaws.services.dynamodbv2.model.AttributeValue;
 import com.amazonaws.services.dynamodbv2.model.CreateGlobalSecondaryIndexAction;
+import com.amazonaws.services.dynamodbv2.model.DeleteGlobalSecondaryIndexAction;
 import com.amazonaws.services.dynamodbv2.model.DescribeTableResult;
 import com.amazonaws.services.dynamodbv2.model.GlobalSecondaryIndex;
 import com.amazonaws.services.dynamodbv2.model.GlobalSecondaryIndexDescription;
@@ -105,6 +106,22 @@ public final class DynamoDbUtilities {
                 .getWriteCapacityUnits();
         int floor = (int) (Math.floor(writeCapacityUnits * 0.9));
         return floor == 0 ? 1 : floor;
+    }
+
+    public static <T> void deleteGsiIfExists(Class<T> entityClass, String gsiName, @NonNull AmazonDynamoDB client,
+                                             DynamoDBMapper dynamoDBMapper, @NonNull DynamoDBMapperConfig config) {
+        String tableName = new DynamoDBMapperConfig.DefaultTableNameResolver().getTableName(entityClass, config);
+        Optional<GlobalSecondaryIndexDescription> gsiIndexOrEmpty = getGsiIndex(gsiName, client, tableName);
+        gsiIndexOrEmpty.ifPresent(gsiIndex -> {
+            DeleteGlobalSecondaryIndexAction deleteGlobalSecondaryIndexAction = new DeleteGlobalSecondaryIndexAction()
+                    .withIndexName(gsiIndex.getIndexName());
+
+            UpdateTableRequest updateTableRequest = new UpdateTableRequest()
+                    .withTableName(tableName)
+                    .withGlobalSecondaryIndexUpdates(new GlobalSecondaryIndexUpdate()
+                            .withDelete(deleteGlobalSecondaryIndexAction));
+            client.updateTable(updateTableRequest);
+        });
     }
 
     public static <T> void addGsiIfNotExists(Class<T> entityClass, String gsiName, @NonNull AmazonDynamoDB client,

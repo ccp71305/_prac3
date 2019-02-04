@@ -36,19 +36,23 @@ import java.util.List;
 @DynamoDBTable(tableName = "bookingnotice_v2")
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class BookingNotice implements TenantSpecific, Versioned, Auditable {
+    public static final String EXCEPTIONS_INDEX = "exceptions-index";
+    public static final String INTTRA_REFERENCE_INDEX = "globalInttraReference-index";
+    public static final String FREIGHT_FORWARDER_REFERENCE_INDEX = "globalFreightForwarderReference-index";
+    public static final String CARRIER_BOOKING_NUMBER_INDEX = "globalCarrierBookingNumber-index";
+    public static final String TRACKING_ID_INDEX = "trackingId-index";
+
     @DynamoDBHashKey
     private String uniqueId;
 
-    @DynamoDBIndexHashKey(attributeName = "globalParticipantId", globalSecondaryIndexName = "globalParticipantId-index")
     private int globalParticipantId;
     private Integer bookerParticipantId;
 
     private String state;
     private String source;
 
-    @DynamoDBIndexHashKey(attributeName = "trackingId", globalSecondaryIndexName = "trackingId-index")
+    @DynamoDBIndexHashKey(attributeName = "trackingId", globalSecondaryIndexName = TRACKING_ID_INDEX)
     private String trackingId;
-
 
     @DynamoDBTypeConverted(converter = LocalDateTimeConverters.ExternalBookingTimeConverter.class)
     private LocalDateTime createdDateTimeUTC;
@@ -60,14 +64,21 @@ public class BookingNotice implements TenantSpecific, Versioned, Auditable {
     private List<Container> containers;
     private List<Reference> references;
 
+    private boolean isException = true;
+    private boolean isDiscarded = false;
+
     @DynamoDBVersionAttribute
     private Integer version;
 
     @DynamoDBAttribute
     private Audit audit;
 
+    @JsonIgnore
+    @DynamoDBIndexHashKey(globalSecondaryIndexName = EXCEPTIONS_INDEX)
+    private String exceptionsIndexHashKey;
+
     @DynamoDBTypeConverted(converter = LocalDateTimeConverters.OptionalTimeTypeConverter.class)
-    @DynamoDBIndexRangeKey(attributeName = "submittedDateUtc", globalSecondaryIndexName = "globalParticipantId-index")
+    @DynamoDBIndexRangeKey(attributeName = "submittedDateUtc", globalSecondaryIndexName = EXCEPTIONS_INDEX)
     @JsonIgnore
     public LocalDateTime getSubmittedDateUtc() {
         return audit.getCreatedDateUtc();
@@ -78,16 +89,16 @@ public class BookingNotice implements TenantSpecific, Versioned, Auditable {
     }
 
     private String freightForwarderReference;
-    @DynamoDBIndexHashKey(attributeName = "inttraReference", globalSecondaryIndexName = "globalInttraReference-index")
+    @DynamoDBIndexHashKey(attributeName = "inttraReference", globalSecondaryIndexName = INTTRA_REFERENCE_INDEX)
     private String inttraReference;
     private String carrierBookingNumber;
 
-    @DynamoDBIndexHashKey(attributeName = "freightForwarderReference", globalSecondaryIndexName = "globalFreightForwarderReference-index")
+    @DynamoDBIndexHashKey(attributeName = "freightForwarderReference", globalSecondaryIndexName = FREIGHT_FORWARDER_REFERENCE_INDEX)
     public String getFreightForwarderReference() {
         return BookingNoticeUtil.getReference(this, ReferenceType.FFReferenceNumber).orElse(null);
     }
 
-    @DynamoDBIndexHashKey(attributeName = "carrierBookingNumber", globalSecondaryIndexName = "globalCarrierBookingNumber-index")
+    @DynamoDBIndexHashKey(attributeName = "carrierBookingNumber", globalSecondaryIndexName = CARRIER_BOOKING_NUMBER_INDEX)
     public String getCarrierBookingNumber() {
         return BookingNoticeUtil.getReference(this, ReferenceType.CarrierBookingNumber).orElse(null);
     }
