@@ -148,6 +148,9 @@ public class MenuResource {
              showSwitchCompanyLink = true;
         }
 
+        // Handle special characters such as :, – or ? which would cause YAML file creation to fail
+        displayName = "\"" + displayName + "\"";
+
         MenuConfig menuConfig = MenuConfig.builder()
                 .companyName(loggedInUser.getCompanyName())
                 .inttraCompanyId(String.valueOf(loggedInUser.getCompanyId()))
