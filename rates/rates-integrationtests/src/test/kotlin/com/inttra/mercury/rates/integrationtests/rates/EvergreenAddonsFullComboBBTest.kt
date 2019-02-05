@@ -1,0 +1,390 @@
+package com.inttra.mercury.rates.integrationtests.rates
+
+import com.inttra.mercury.rates.integrationtests.functions.RatesFunctions
+import com.inttra.mercury.rates.integrationtests.functions.RatesXmlTemplates
+import com.inttra.mercury.rates.integrationtests.rules.RatesBBRule
+import com.inttra.mercury.rates.integrationtests.utils.S3ClientFactory
+import com.inttra.mercury.rates.integrationtests.utils.SQSClientFactory
+import com.inttra.mercury.rates.integrationtests.utils.awaitUntilAsserted
+import com.inttra.mercury.rates.integrationtests.utils.shouldBe
+import com.inttra.mercury.rates.integrationtests.utils.toJson
+import org.junit.Rule
+import org.junit.Test
+
+/**
+ * Given rates USNYC (New York) -> BEANR (Antwerp) with trade lane 618 and container 4EG0
+ *             BEANR (Antwerp) -> USNYC (New York) with trade lane WA and container 22G0
+ *
+ * Given addons:
+ *             USPIT (Pittsburgh, addon) - USNYC (New York) with trade lane 618 and container 4EG0
+ *             USPIT (Pittsburgh, addon) - USNYC (New York) with trade lane WA and container 22G0
+ *             BEZEE (Zeebrugge, addon) - BEANR (Antwerp) with trade lane 618 and container 4EG0
+ *             BEZEE (Zeebrugge, addon) - BEANR (Antwerp) with trade lane WA and container 22G0
+ *
+ *    Full Combo:   USPIT -> USNYC -> BEANR -> BEZEE
+ *    Left Addon:   USPIT -> USNYC -> BEANR
+ *    Right Addon:  USNYC -> BEANR -> BEZEE
+ *    Only rate: USNYC -> BEANR
+ *
+ *    Middle ports go to routing
+ *    Effective date range from rate (?)
+ *    Move type for Left/Right Addon
+ *    TransMode - left/right trans. modes.
+ */
+class EvergreenAddonsFullComboBBTest {
+    @get:Rule
+    val bbRule = RatesBBRule()
+    val sqsClient = SQSClientFactory().create(bbRule.configuration.sqs.port)
+    val s3Client = S3ClientFactory().create(bbRule.configuration.s3.port)
+
+    @Test
+    fun `should combine addon-rate-addon to Full Combo`() {
+        //given
+        val ratesFileName = "INTTRA_EGLV_201909221322.xml"
+        val addonsFileName = "SEKO_EGLV_201909221789.xml"
+        val ratesXml = RatesXmlTemplates.createConnectedRates()
+        val addonsXml = RatesXmlTemplates.createConnectedAddons()
+        val ratesNotification = createNotification(bbRule.configuration.s3.bucket, ratesFileName)
+        val addonsNotification = createNotification(bbRule.configuration.s3.bucket, addonsFileName)
+
+        //when
+        s3Client.putObject(bbRule.configuration.s3.bucket, ratesFileName, ratesXml)
+        s3Client.putObject(bbRule.configuration.s3.bucket, addonsFileName, addonsXml)
+        sqsClient.sendMessage("queue/${bbRule.configuration.sqs.inboundQueueName}", ratesNotification)
+        sqsClient.sendMessage("queue/${bbRule.configuration.sqs.inboundQueueName}", addonsNotification)
+
+        //then
+        awaitUntilAsserted {
+            val rates = RatesFunctions.searchRates("USPIT", "BEZEE", "2018-09-01", "2018-10-01")
+            rates.toJson() shouldBe """
+            {
+               "rates": [
+                  {
+                     "rateOwner": {
+                        "id": 119,
+                        "globalParentId": 119,
+                        "name": "INTTRA",
+                        "inttraCompanyId": 1000
+                     },
+                     "carrier": {
+                        "id": 170,
+                        "name": "EVERGREEN LINE",
+                        "inttraCompanyId": 842655,
+                        "scac": "EGLV"
+                     },
+                     "origin": {
+                        "locationId": 305595,
+                        "unloCode": "USPIT",
+                        "countryId": 2075,
+                        "locationName": "Pittsburgh",
+                        "subdivisionName": "Pennsylvania",
+                        "countryName": "UNITED STATES",
+                        "countryCode": "US"
+                     },
+                     "destination": {
+                        "locationId": 211076,
+                        "unloCode": "BEZEE",
+                        "countryId": 1863,
+                        "locationName": "Zeebrugge",
+                        "subdivisionName": "Zeebrugge",
+                        "countryName": "Belgium",
+                        "countryCode": "BE"
+                     },
+                     "contractNumber": "7720006",
+                     "effectiveFrom": "2018-09-01",
+                     "effectiveUntil": "2019-11-01",
+                     "containerType": "4EG0",
+                     "containerTypeDescription": "40 High Cube Dry (4EG0)",
+                     "containerDisplayCategory": "General Purpose",
+                     "tradeLane": "618",
+                     "tradeLaneDescription": "ASIA, E & S, AFRICA / USA, PUERTO RICO",
+                     "moveType": "RAMP_TO_DOOR",
+                     "moveTypeDescription": "Ramp To Door",
+                     "originTransportMode": "RAIL",
+                     "originTransportModeCode": "Rail",
+                     "destinationTransportMode": "TRUCK",
+                     "destinationTransportModeCode": "Truck",
+                     "routing": [
+                        {
+                           "locationId": 304030,
+                           "unloCode": "USNYC",
+                           "countryId": 2075,
+                           "locationName": "New York",
+                           "subdivisionName": "New York",
+                           "countryName": "UNITED STATES",
+                           "countryCode": "US"
+                        },
+                        {
+                           "locationId": 211076,
+                           "unloCode": "BEANR",
+                           "countryId": 1863,
+                           "locationName": "Antwerpen",
+                           "subdivisionName": "Antwerpen",
+                           "countryName": "BELGIUM",
+                           "countryCode": "BE"
+                        }
+                     ],
+                     "transshipments": [],
+                     "totalRate": {
+                        "amount": 1300.0,
+                        "currency": "USD"
+                     },
+                     "charges": [
+                        {
+                           "name": "Ocean Freight",
+                           "code": "O.F.",
+                           "cost": {
+                              "amount": 1300.0,
+                              "currency": "USD"
+                           },
+                           "rateBasis": "PER_CONTAINER",
+                           "fxRate": 1.0,
+                           "baseCurrencyCost": {
+                              "amount": 1300.0,
+                              "currency": "USD"
+                           },
+                           "applicable": true,
+                           "included": false
+                        },
+                        {
+                           "name": "Congestion Fee Origin",
+                           "code": "CFO",
+                           "cost": {
+                              "amount": 31.0,
+                              "currency": "USD"
+                           },
+                           "rateBasis": "PER_CONTAINER",
+                           "fxRate": 1.0,
+                           "baseCurrencyCost": {
+                              "amount": 31.0,
+                              "currency": "USD"
+                           },
+                           "applicable": true,
+                           "included": true
+                        },
+                        {
+                           "name": "Peak Season Surcharge",
+                           "code": "PSS",
+                           "cost": {
+                              "amount": 51.0,
+                              "currency": "USD"
+                           },
+                           "rateBasis": "PER_CONTAINER",
+                           "fxRate": 1.0,
+                           "baseCurrencyCost": {
+                              "amount": 51.0,
+                              "currency": "USD"
+                           },
+                           "applicable": true,
+                           "included": true
+                        }
+                     ],
+                     "dangerousGoodsIndicator": false,
+                     "reeferDryUseIndicator": false,
+                     "calculationType": "TEU",
+                     "commodityCategory": "FAK",
+                     "audit": {
+                        "changeLog": [
+                           {
+                              "dateTimeUtc": "2018-08-06T10:15:30",
+                              "updateTrigger": "FILE",
+                              "byFilename": "INTTRA_EGLV_201909221322.xml"
+                           }
+                        ],
+                        "metaData": {
+                           "leftAddon": {
+                              "addOnLocation": {
+                                 "locationId": 305595,
+                                 "unloCode": "USPIT",
+                                 "countryId": 2075,
+                                 "locationName": "Pittsburgh",
+                                 "subdivisionName": "Pennsylvania",
+                                 "countryName": "UNITED STATES",
+                                 "countryCode": "US"
+                              },
+                              "portLocation": {
+                                 "locationId": 304030,
+                                 "unloCode": "USNYC",
+                                 "countryId": 2075,
+                                 "locationName": "New York",
+                                 "subdivisionName": "New York",
+                                 "countryName": "UNITED STATES",
+                                 "countryCode": "US"
+                              },
+                              "containerType": "4EG0",
+                              "charges": [
+                                 {
+                                    "name": "Congestion Fee Origin",
+                                    "code": "CFO",
+                                    "cost": {
+                                       "amount": 31.0,
+                                       "currency": "USD"
+                                    },
+                                    "rateBasis": "PER_CONTAINER",
+                                    "fxRate": 1.0,
+                                    "baseCurrencyCost": {
+                                       "amount": 31.0,
+                                       "currency": "USD"
+                                    },
+                                    "applicable": true,
+                                    "included": true
+                                 },
+                                 {
+                                    "code": "BAS",
+                                    "cost": {
+                                       "amount": 1000.0,
+                                       "currency": "USD"
+                                    },
+                                    "rateBasis": "PER_CONTAINER",
+                                    "fxRate": 0.0,
+                                    "applicable": true,
+                                    "included": false
+                                 }
+                              ],
+                              "serviceMode": "RAMP",
+                              "serviceName": "PRX",
+                              "transMode": "RAIL",
+                              "tradeLane": "618",
+                              "tradeLaneDescription": "ASIA, E & S, AFRICA / USA, PUERTO RICO",
+                              "effectiveFrom": "2018-09-01",
+                              "effectiveUntil": "2019-11-01",
+                              "audit": {
+                                 "changeLog": [
+                                    {
+                                       "dateTimeUtc": "2018-08-06T10:15:30",
+                                       "updateTrigger": "FILE",
+                                       "byFilename": "SEKO_EGLV_201909221789.xml"
+                                    }
+                                 ],
+                                 "createdUtc": "2018-08-06T10:15:30",
+                                 "lastUpdatedUtc": "2018-08-06T10:15:30"
+                              },
+                              "hashKey": "009",
+                              "searchHashKey": "USPIT|USNYC",
+                              "searchRangeKey": "2019-11-01",
+                              "hashAddonLocationKey": "USPIT",
+                              "searchAddonLocationKey": "2019-11-01",
+                              "hashPortLocationKey": "USNYC",
+                              "searchPortLocationKey": "2019-11-01",
+                              "version": 1
+                           },
+                           "rightAddon": {
+                              "addOnLocation": {
+                                 "locationId": 211076,
+                                 "unloCode": "BEZEE",
+                                 "countryId": 1863,
+                                 "locationName": "Zeebrugge",
+                                 "subdivisionName": "Zeebrugge",
+                                 "countryName": "Belgium",
+                                 "countryCode": "BE"
+                              },
+                              "portLocation": {
+                                 "locationId": 211076,
+                                 "unloCode": "BEANR",
+                                 "countryId": 1863,
+                                 "locationName": "Antwerpen",
+                                 "subdivisionName": "Antwerpen",
+                                 "countryName": "BELGIUM",
+                                 "countryCode": "BE"
+                              },
+                              "containerType": "4EG0",
+                              "charges": [
+                                 {
+                                    "name": "Peak Season Surcharge",
+                                    "code": "PSS",
+                                    "cost": {
+                                       "amount": 51.0,
+                                       "currency": "USD"
+                                    },
+                                    "rateBasis": "PER_CONTAINER",
+                                    "fxRate": 1.0,
+                                    "baseCurrencyCost": {
+                                       "amount": 51.0,
+                                       "currency": "USD"
+                                    },
+                                    "applicable": true,
+                                    "included": true
+                                 },
+                                 {
+                                    "code": "BAS",
+                                    "cost": {
+                                       "amount": 200.0,
+                                       "currency": "USD"
+                                    },
+                                    "rateBasis": "PER_CONTAINER",
+                                    "fxRate": 0.0,
+                                    "applicable": true,
+                                    "included": false
+                                 }
+                              ],
+                              "serviceMode": "DOOR",
+                              "transMode": "TRUCK",
+                              "tradeLane": "618",
+                              "tradeLaneDescription": "ASIA, E & S, AFRICA / USA, PUERTO RICO",
+                              "effectiveFrom": "2018-09-01",
+                              "effectiveUntil": "2019-11-01",
+                              "audit": {
+                                 "changeLog": [
+                                    {
+                                       "dateTimeUtc": "2018-08-06T10:15:30",
+                                       "updateTrigger": "FILE",
+                                       "byFilename": "SEKO_EGLV_201909221789.xml"
+                                    }
+                                 ],
+                                 "createdUtc": "2018-08-06T10:15:30",
+                                 "lastUpdatedUtc": "2018-08-06T10:15:30"
+                              },
+                              "hashKey": "010",
+                              "searchHashKey": "BEZEE|BEANR",
+                              "searchRangeKey": "2019-11-01",
+                              "hashAddonLocationKey": "BEZEE",
+                              "searchAddonLocationKey": "2019-11-01",
+                              "hashPortLocationKey": "BEANR",
+                              "searchPortLocationKey": "2019-11-01",
+                              "version": 1
+                           }
+                        },
+                        "createdUtc": "2018-08-06T10:15:30",
+                        "lastUpdatedUtc": "2018-08-06T10:15:30"
+                     },
+                     "hashKey": "002",
+                     "searchHashKey": "119|USNYC|BEANR",
+                     "searchRangeKey": "2018-10-01",
+                     "evergreenSearchHashKey": "119|USNYC|BEANR",
+                     "evergreenSearchRangeKey": "2018-10-01",
+                     "version": 1,
+                     "amountOfTransshipments": 0
+                  }
+               ]
+            }
+            """.trimIndent()
+        }
+    }
+
+    private fun createNotification(bucket: String, fileName: String): String {
+        return """
+            {
+                "messageId": "f25cc753-20e1-465f-b316-6dce05b0d60b",
+                "workflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+                "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+                "parentWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+                "bucket": "$bucket",
+                "fileName": "$fileName",
+                "component": "router",
+                "exitStatus": "success",
+                "timestamp": "2018-09-10 09:59:10.33",
+                "projections": {
+                    "pickupFileName": "$fileName",
+                    "formatId": "128",
+                    "mftId": "CA2000",
+                    "s3EventCreationTime": "2018-09-10 09:59:08.94",
+                    "dispatcherStartRunTime": "2018-09-10 09:59:09.07",
+                    "contextCode": "publishRate",
+                    "integrationProfileId": "2",
+                    "fileType": "Rates_v1",
+                    "integrationProfileFormatId": "365"
+                }
+            }
+        """.trimIndent()
+    }
+}

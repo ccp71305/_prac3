@@ -20,6 +20,7 @@ import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.coreoz.wisp.Job;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.AbstractModule;
+import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import com.google.inject.TypeLiteral;
 import com.google.inject.servlet.GuiceFilter;
@@ -30,8 +31,7 @@ import com.inttra.mercury.cam.GuiceServletModule;
 import com.inttra.mercury.cam.audit.MyBatisAuditModule;
 import com.inttra.mercury.cam.audit.mapper.AuditRepository;
 import com.inttra.mercury.cam.bookingnotice.LockClient;
-import com.inttra.mercury.cam.bookingnotice.report.ReportPresenterFactory;
-import com.inttra.mercury.cam.bookingnotice.report.excel.ExcelReportPresenterFactory;
+import com.inttra.mercury.cam.bookingnotice.persistence.PersistenceModule;
 import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.redshift.MyBatisRedshiftModule;
@@ -44,8 +44,6 @@ import org.glassfish.jersey.media.multipart.MultiPartFeature;
 import javax.servlet.DispatcherType;
 import javax.sql.DataSource;
 import java.time.Clock;
-import java.time.Instant;
-import java.time.ZoneOffset;
 import java.util.EnumSet;
 import java.util.Optional;
 import java.util.concurrent.Executor;
@@ -105,18 +103,19 @@ public class ContainerAllocationApplicationModule extends AbstractModule {
         bind(DynamoDB.class).toInstance(new DynamoDB(dynamoDbClient));
         bind(DynamoDbConfig.class).toInstance(dynamoDbConfig);
         bind(AmazonS3.class).toInstance(s3Client);
-        bind(new TypeLiteral<DynamoDBTableMapper<Forecast, String, ?>>() {})
+        bind(new TypeLiteral<DynamoDBTableMapper<Forecast, String, ?>>() {
+        })
                 .toInstance(mapper.newTableMapper(Forecast.class));
-        bind(new TypeLiteral<DynamoDBTableMapper<Supply, String, ?>>() {})
+        bind(new TypeLiteral<DynamoDBTableMapper<Supply, String, ?>>() {
+        })
                 .toInstance(mapper.newTableMapper(Supply.class));
         bind(DynamoDBMapper.class).toInstance(mapper);
         bind(AmazonDynamoDBLockClient.class).toInstance(dynamoDBLockClient);
 
         bind(Executor.class).toInstance(executorService);
         bind(ExecutorService.class).toInstance(executorService);
-        bind(Clock.class).toInstance(initClock());
+        bind(Clock.class).toProvider(clockProvider());
         bind(IdFactory.class).to(getIdFactory()).in(Singleton.class);
-        bind(ReportPresenterFactory.class).to(ExcelReportPresenterFactory.class);
 
         BookingNoticePollerConfig bookingNoticePollerConfig = config.getBookingNoticePollerConfig();
         if (bookingNoticePollerConfig != null) {
@@ -130,6 +129,7 @@ public class ContainerAllocationApplicationModule extends AbstractModule {
         bindRedshiftDatasource();
         bindAuditDatasource();
         install(new JestModule(config.getElasticSearchServiceConfig()));
+        install(new PersistenceModule());
 
         environment.jersey().register(MultiPartFeature.class);
 
@@ -144,16 +144,6 @@ public class ContainerAllocationApplicationModule extends AbstractModule {
             return CompactIntegerIdFactory.class;
         }
         return RandomIdFactory.class;
-    }
-
-    private Clock initClock() {
-        Clock clockInstance;
-        if (config.getTestingConfig() != null && config.getTestingConfig().getClockTime() != null) {
-            clockInstance = Clock.fixed(Instant.parse(config.getTestingConfig().getClockTime()), ZoneOffset.UTC);
-        } else {
-            clockInstance = Clock.systemUTC();
-        }
-        return clockInstance;
     }
 
     private void bindDynamoStreamWorker(DynamoDbConfig dynamoDbConfig) {
@@ -206,5 +196,12 @@ public class ContainerAllocationApplicationModule extends AbstractModule {
             return Optional.of(new AwsClientBuilder.EndpointConfiguration(testingConfig.getServiceEndpoint(), testingConfig.getSigningRegion()));
         }
         return Optional.empty();
+    }
+
+    private Provider<Clock> clockProvider() {
+        TestingPurposeConfig testingConfig = config.getTestingConfig();
+        return testingConfig != null
+                ? new DeterministicClockProvider(testingConfig.getClockFilePath())
+                : Clock::systemUTC;
     }
 }

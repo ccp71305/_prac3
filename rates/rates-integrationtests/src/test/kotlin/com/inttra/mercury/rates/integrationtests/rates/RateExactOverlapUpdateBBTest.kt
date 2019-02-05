@@ -84,7 +84,6 @@ class RateExactOverlapUpdateBBTest {
                   "containerType": "22G0",
                   "containerTypeDescription": "20 Standard Dry (22G0)",
                   "containerDisplayCategory":"General Purpose",
-                  "serviceId": 0,
                   "serviceName": "TA1",
                   "tradeLane":"EU-NA",
                   "tradeLaneDescription":"EU-NA",
@@ -164,6 +163,7 @@ class RateExactOverlapUpdateBBTest {
                             "byRateOwner": 119
                         }
                     ],
+                    "metaData":{},
                     "createdUtc": "2018-08-06T10:15:30",
                     "lastUpdatedUtc": "2018-08-06T10:15:30"
                   }

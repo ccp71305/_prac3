@@ -7,6 +7,7 @@ import com.inttra.mercury.rates.commons.api.v1.RateBasis;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalAddon;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalCharge;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalLocation;
+import com.inttra.mercury.rates.commons.domain.model.ChargeCodes;
 import com.inttra.mercury.rates.commons.domain.model.ChargeRateBasis;
 import com.inttra.mercury.rates.commons.domain.model.Money;
 import com.inttra.mercury.rates.commons.infrastructure.EvergreenTradeLaneDescriptionService;
@@ -60,11 +61,24 @@ public class AddonToCanonicalMapper implements Function<Addon, CanonicalAddon> {
     }
 
     private List<CanonicalCharge> getCharges(Addon addon) {
+        CanonicalCharge addonBaseCharge = null;
+        if (addon.getCost() != 0 && addon.getCurrency() != null) {
+            addonBaseCharge = CanonicalCharge.builder()
+                    .rateBasis(RateBasis.PER_CONTAINER.name())
+                    .code(ChargeCodes.BAS.getChargeCode())
+                    .cost(Money.builder()
+                            .amount(addon.getCost())
+                            .currency(addon.getCurrency().name())
+                            .build())
+                    .isIncluded(false)
+                    .isApplicable(true)
+                    .build();
+        }
         if (addon.getCharges() == null || addon.getCharges().getItem() == null) {
-            return Collections.emptyList();
+            return addonBaseCharge == null ? Collections.emptyList() : Collections.singletonList(addonBaseCharge);
         }
 
-        return addon.getCharges().getItem().stream()
+        List<CanonicalCharge> canonicalCharges = addon.getCharges().getItem().stream()
                 .map(charge -> CanonicalCharge.builder()
                         .code(charge.getCode())
                         .name(charge.getName())
@@ -77,6 +91,10 @@ public class AddonToCanonicalMapper implements Function<Addon, CanonicalAddon> {
                         .isIncluded(charge.isIsIncluded())
                         .build())
                 .collect(Collectors.toList());
+        if (addonBaseCharge != null) {
+            canonicalCharges.add(addonBaseCharge);
+        }
+        return canonicalCharges;
     }
 
     private String mapToCanonical(RateBasis rateBasis) {

@@ -19,8 +19,6 @@ import com.inttra.atlantida.id.IdFactory;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.MutableClock;
-import com.inttra.mercury.cam.bookingnotice.report.ReportPresenterFactory;
-import com.inttra.mercury.cam.bookingnotice.report.excel.ExcelReportPresenterFactory;
 import com.inttra.mercury.cam.config.DynamoDbConfig;
 import com.inttra.mercury.cam.core.InttraSecurityContext;
 import com.inttra.mercury.cam.core.rules.LocalDynamoDBCreationRule;
@@ -106,7 +104,6 @@ public class GuiceTestModule extends AbstractModule {
         bind(ServiceLocator.class).toInstance(serviceLocatorMock);
         bind(AuthClient.class).toInstance(authClientMock);
         bind(WireMockServer.class).toInstance(networkServicesServer);
-        bind(ReportPresenterFactory.class).to(ExcelReportPresenterFactory.class);
 
         given(authClientMock.getToken()).willReturn(new Token());
 

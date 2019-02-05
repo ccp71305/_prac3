@@ -9,19 +9,25 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.apache.commons.lang3.StringUtils;
 
-import javax.ws.rs.core.MultivaluedHashMap;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.List;
 import java.util.Map;
 
+import javax.ws.rs.core.MultivaluedHashMap;
+
+import org.apache.commons.lang3.StringUtils;
+
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+
 @Data
 @EqualsAndHashCode(callSuper = true)
 public class StructuralValidationException extends RuntimeException {
 
-    static final String ANNOTATION_JSON = "Annotations";
-    private static final String CODE = "code";
-    private static final String VALUE = "value";
+    public static final String ANNOTATION_JSON = "Annotations";
+    public static final String CODE = "code";
+    public static final String VALUE = "value";
 
     private String annotations;
     private List<ValidationError> validationErrors;

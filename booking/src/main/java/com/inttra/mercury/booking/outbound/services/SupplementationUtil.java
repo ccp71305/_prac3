@@ -90,6 +90,7 @@ public class SupplementationUtil {
                 .collect(Collectors.toList());
 
             allSupplementedReferences = mergeAndRemoveDuplicate(copyOfContract, allSupplementedReferences);
+            allSupplementedReferences = reorderReferences(allSupplementedReferences);
 
             if (copyOfContract.getBookingStateValue() == BookingState.CONFIRM || copyOfContract.getBookingStateValue() == BookingState.PENDING) {
                 ((ConfirmPendingMessage) copyOfContract).setReferences(new ArrayList<>(allSupplementedReferences));
@@ -127,5 +128,27 @@ public class SupplementationUtil {
             }
         }
         return result;
+    }
+
+    /**
+     * Put booking number and shipment id on top, otherwise they may got truncated
+     */
+    private static List<BCReference> reorderReferences(List<BCReference> allSupplementedReferences) {
+        List<BCReference> reorderedReferences = allSupplementedReferences.stream()
+            .filter(r -> isBookingNumberOrShipmentId(r))
+            .collect(Collectors.toList());
+
+        for (BCReference reference : allSupplementedReferences) {
+            if (!isBookingNumberOrShipmentId(reference)) {
+                reorderedReferences.add(reference);
+            }
+        }
+
+        return reorderedReferences;
+    }
+
+    private static boolean isBookingNumberOrShipmentId(BCReference reference) {
+        return BCReferenceType.ShipmentID.name().equals(reference.calcReferenceType())
+            || BCReferenceType.BookingNumber.name().equals(reference.calcReferenceType());
     }
 }

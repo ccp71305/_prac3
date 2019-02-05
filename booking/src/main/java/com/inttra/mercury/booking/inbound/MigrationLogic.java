@@ -17,6 +17,8 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
+import org.apache.commons.lang3.StringUtils;
+
 @Slf4j
 @NoArgsConstructor
 public class MigrationLogic {
@@ -52,11 +54,17 @@ public class MigrationLogic {
     private boolean isBookerShipperExistsForAmendCancel(BookingRequestContract request) {
 
         if ((request.getBookingStateValue() == BookingState.AMEND || request.getBookingStateValue() == BookingState.CANCEL)
-            && !Strings.isNullOrEmpty(request.getBookerId())
             && !Strings.isNullOrEmpty(request.getShipmentId())) {
 
-            boolean found = !CollectionUtils.isNullOrEmpty(
-                bookingLocator.findByBookerIdAndShipmentId(request.getBookerId(), request.getShipmentId()));
+        	String bookerId = request.getBookerId();
+        	if (StringUtils.isEmpty(bookerId)) {
+        		// could be alias, try to resolve
+        		TransactionParty booker = partyLocator.resolveParty(request.getBooker(), INTTRA_ID);
+        		bookerId = booker != null ? booker.getPartyINTTRACompanyId() : null;
+        	}
+
+        	boolean found = !StringUtils.isEmpty(bookerId) && !CollectionUtils.isNullOrEmpty(
+                bookingLocator.findByBookerIdAndShipmentId(bookerId, request.getShipmentId()));
             if(!found) {
                 log.info("Dropping message for booker {} shipmentId {}", request.getBookerId(), request.getShipmentId());
             }

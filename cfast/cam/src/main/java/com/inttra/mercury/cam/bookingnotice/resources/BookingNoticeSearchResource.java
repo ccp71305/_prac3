@@ -88,28 +88,4 @@ public class BookingNoticeSearchResource {
             throw new WebApplicationException(e.getMessage(), Response.Status.BAD_REQUEST);
         }
     }
-
-    @GET
-    @Path("/date")
-    @Timed
-    public List<BookingNotice> getBookingNoticesByDate(@Context SecurityContext securityContext,
-                                                       @ApiParam("Format 2018-04-09T10:15:29 or 2018-04-09")
-                                                       @NotNull @QueryParam("from") String from,
-                                                       @ApiParam("Format 2018-04-09T10:15:29 or 2018-04-09")
-                                                       @NotNull @QueryParam("to") String to) {
-        try {
-            TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());
-            LocalDateTime dateFrom = LocalDateTime.parse(from, LocalDateTimeConverters.OPTIONAL_TIME_FORMATTER);
-            LocalDateTime dateTo = LocalDateTime.parse(to, LocalDateTimeConverters.OPTIONAL_TIME_FORMATTER);
-            if (dateFrom.isAfter(dateTo)) {
-                throw new WebApplicationException("Start date should be before or equal to end date", Response.Status.BAD_REQUEST);
-            }
-            return bookingNoticeService.findByDate(tenantContext, dateFrom, dateTo);
-
-        } catch (NetworkParticipantNotFoundException e) {
-            throw new WebApplicationException(e.getMessage(), Response.Status.BAD_REQUEST);
-        } catch (DateTimeParseException e) {
-            throw new WebApplicationException("Invalid date format. Example format: 2018-04-09T10:15:29 or 2018-04-09", Response.Status.BAD_REQUEST);
-        }
-    }
 }

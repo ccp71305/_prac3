@@ -12,12 +12,24 @@ defaults:
     - inttraCompanyId: 800541
       name1: QATest-Booking-Carrier1
       id: 96884
+      moduleStatus:
+        - module: Booking
+          migrated: true
+          migratedDate: 2018-12-01 00:00:00
     - inttraCompanyId: 909093
       name1: QATest-Booking-Shipper
       id: 96902
+      moduleStatus:
+        - module: Booking
+          migrated: true
+          migratedDate: 2018-12-01 00:00:00
     - inttraCompanyId: 1000
       id: 119
       name1: INTTRA
+      moduleStatus:
+        - module: Booking
+          migrated: true
+          migratedDate: 2018-12-01 00:00:00
   integrationProfiles:
     - integrationProfileId: 18
       name: CABK001mftFTP

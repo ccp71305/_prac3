@@ -87,7 +87,9 @@ class SearchByTrackingIdBBTest {
                     "sourceBookingNoticeId": "1",
                     "created": "2018-04-09T10:15:30.000"
                   }
-                ]
+                ],
+                "dismissed": false,
+                "exception": true
               }
             ]
        """

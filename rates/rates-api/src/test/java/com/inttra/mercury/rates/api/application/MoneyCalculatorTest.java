@@ -39,7 +39,7 @@ public class MoneyCalculatorTest {
 
     @Before
     public void setUp() {
-        calculator = new MoneyCalculator(fxRatesProvider);
+        calculator = new MoneyCalculator(new FxCostChargeEnricher(fxRatesProvider), fxRatesProvider);
         when(fxRatesProvider.getFxRatesConfig()).thenReturn(Optional.of(FxRatesConfig.builder()
                 .baseCurrency(Currency.USD)
                 .fxRates(Stream.of(
@@ -67,7 +67,7 @@ public class MoneyCalculatorTest {
         //given
         List<CanonicalCharge> charges = new ArrayList<CanonicalCharge>() {{
             add(CanonicalCharge.builder().cost(null).build());
-            add(buildCahrge(buildMoney(100, USD_CURRENCY), BASE_CODE, PER_CONTAINER_BASIS, false, true));
+            add(buildCharge(buildMoney(100, USD_CURRENCY), BASE_CODE, PER_CONTAINER_BASIS, false, true));
         }};
 
         //when
@@ -82,7 +82,7 @@ public class MoneyCalculatorTest {
     public void shouldSkipChargeNotInConfig() {
         //given
         List<CanonicalCharge> charges = new ArrayList<CanonicalCharge>() {{
-            add(buildCahrge(buildMoney(100, EUR_CURRENCY), BASE_CODE, PER_CONTAINER_BASIS, false, true));
+            add(buildCharge(buildMoney(100, EUR_CURRENCY), BASE_CODE, PER_CONTAINER_BASIS, false, true));
         }};
 
         //when
@@ -98,8 +98,8 @@ public class MoneyCalculatorTest {
         //given
         List<CanonicalCharge> charges = new ArrayList<CanonicalCharge>() {{
             add(CanonicalCharge.builder().cost(null).build());
-            add(buildCahrge(buildMoney(100, USD_CURRENCY), BASE_CODE, PER_CONTAINER_BASIS, false, true));
-            add(buildCahrge(buildMoney(100, CAD_CURRENCY), OF_CODE, PER_CONTAINER_BASIS, false, true));
+            add(buildCharge(buildMoney(100, USD_CURRENCY), BASE_CODE, PER_CONTAINER_BASIS, false, true));
+            add(buildCharge(buildMoney(100, CAD_CURRENCY), OF_CODE, PER_CONTAINER_BASIS, false, true));
         }};
 
         //when
@@ -110,7 +110,7 @@ public class MoneyCalculatorTest {
         assertThat(money.getCurrency()).isEqualTo(Currency.USD.name());
     }
 
-    private CanonicalCharge buildCahrge(Money cost, String code, String basis, boolean included, boolean applicable) {
+    private CanonicalCharge buildCharge(Money cost, String code, String basis, boolean included, boolean applicable) {
         return CanonicalCharge.builder()
                 .cost(cost)
                 .rateBasis(basis)

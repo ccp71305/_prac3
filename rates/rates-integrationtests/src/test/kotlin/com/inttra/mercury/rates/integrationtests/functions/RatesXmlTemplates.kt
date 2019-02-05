@@ -98,14 +98,14 @@ object RatesXmlTemplates {
     }
 
     fun createConnectedRates(): String {
-        return TestUtil.readFile("xml/templates/maersk-ingestion-connected-rates.xml")
+        return TestUtil.readFile("xml/templates/evergreen-ingestion-connected-rates.xml")
     }
 
     fun createConnectedAddons(): String {
-        return TestUtil.readFile("xml/templates/maersk-ingestion-connected-addons.xml")
+        return TestUtil.readFile("xml/templates/evergreen-ingestion-connected-addons.xml")
     }
 
     fun createOceanFreightRate(): String {
-        return TestUtil.readFile("xml/templates/maersk-ingestion-per-ocean-freight-rate.xml")
+        return TestUtil.readFile("xml/templates/evergreen-ingestion-per-ocean-freight-rate.xml")
     }
 }

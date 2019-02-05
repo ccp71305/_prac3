@@ -73,7 +73,6 @@ class UnresolvedRateToCanonicalRateMapperTest {
             "effectiveFrom": "2018-07-20",
             "effectiveUntil": "2018-07-31",
             "containerType": "22G0",
-            "serviceId": 0,
             "tradeLane":"E2E",
             "tradeLaneDescription":"EUROPE (MEDITERRANEAN) - FAR EAST",
             "moveType": "PORT_TO_PORT",

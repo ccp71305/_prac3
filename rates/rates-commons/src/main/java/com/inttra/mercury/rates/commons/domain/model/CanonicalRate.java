@@ -20,6 +20,7 @@ import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 
 
@@ -29,7 +30,7 @@ import java.util.List;
 @NoArgsConstructor
 @DynamoDBTable(tableName = "rate")
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class CanonicalRate implements RateOwnerSpecific, HasKey {
+public class CanonicalRate implements RateOwnerSpecific, HasKey, EffectiveDateRange {
     private static final String EVERGREEN_SCAC = "EGLV";
 
     private String carrierRateId;
@@ -55,8 +56,6 @@ public class CanonicalRate implements RateOwnerSpecific, HasKey {
     private String containerTypeDescription;
     private String containerDisplayCategory;
 
-    private int serviceId;
-
     private String serviceName;
 
     private String tradeLane;
@@ -66,6 +65,22 @@ public class CanonicalRate implements RateOwnerSpecific, HasKey {
     private String moveTypeDescription;
 
     private Integer transitTimeInDays;
+
+    /**
+     * for Evergreen can be populated from addons
+     */
+    @EnumAsString(TransportMode.class)
+    private String originTransportMode;
+    private String originTransportModeCode;
+
+    @EnumAsString(TransportMode.class)
+    private String destinationTransportMode;
+    private String destinationTransportModeCode;
+
+    /**
+     * When addons A and/or D combined with rate BC, routing will consist of the middle ports (B and/or C).
+     */
+    private List<CanonicalLocation> routing;
 
     private List<CanonicalLocation> transshipments;
 
@@ -151,17 +166,31 @@ public class CanonicalRate implements RateOwnerSpecific, HasKey {
         searchHashKey = rateKeyFactory.createSearchHashKey(this);
         searchRangeKey = rateKeyFactory.createSearchRangeKey(this);
 
-        if (carrier.getScac().equals(EVERGREEN_SCAC)) {
+        if (isCombinableWithAddons()) {
             evergreenSearchHashKey = rateKeyFactory.createEvergreenSearchHashKey(this);
             evergreenSearchRangeKey = rateKeyFactory.createEvergreenSearchRangeKey(this);
         }
     }
 
+    private boolean isCombinableWithAddons() {
+        return carrier.getScac().equals(EVERGREEN_SCAC) && (routing == null || routing.isEmpty());
+    }
+
     public void updateAuditLog(UpdateLogItem auditItem) {
         if (audit == null) {
             audit = new Audit();
+            audit.setMetaData(new HashMap<>());
             audit.setChangeLog(new ArrayList<>());
         }
         audit.getChangeLog().add(auditItem);
+    }
+
+    public void addAuditMetaData(String key, Object any) {
+        if (audit == null) {
+            audit = new Audit();
+            audit.setMetaData(new HashMap<>());
+            audit.setChangeLog(new ArrayList<>());
+        }
+        audit.getMetaData().put(key, any);
     }
 }

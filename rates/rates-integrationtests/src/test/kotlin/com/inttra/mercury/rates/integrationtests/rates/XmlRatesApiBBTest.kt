@@ -61,7 +61,6 @@ class XmlRatesApiBBTest {
                 <containerType>22G0</containerType>
                 <containerTypeDescription>20 Standard Dry (22G0)</containerTypeDescription>
                 <containerDisplayCategory>General Purpose</containerDisplayCategory>
-                <serviceId>0</serviceId>
                 <serviceName>TA1</serviceName>
                 <tradeLane>EU-NA</tradeLane>
                 <tradeLaneDescription>EU-NA</tradeLaneDescription>
