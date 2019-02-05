@@ -53,6 +53,9 @@ public class BookingDetail implements Expires, DynamoHashAndSortKey<String, Stri
     @DynamoDBIgnore
     private Long uniqueVersionId;
 
+    @DynamoDBIgnore
+    private boolean isSplitCopy;
+
     @DynamoDBVersionAttribute
     private Integer version;
 
