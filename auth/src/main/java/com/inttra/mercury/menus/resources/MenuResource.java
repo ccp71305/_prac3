@@ -66,8 +66,8 @@ public class MenuResource {
             String moduleItemsResponseString = templateEngine.prepareModuleItemsResponseTemplate(environmentConfig);
             moduleItemsResponse = objectMapper.readValue(moduleItemsResponseString, new TypeReference<List<Menu>>(){});
 
-            menuCache = CacheBuilder.newBuilder().expireAfterWrite(5, TimeUnit.MINUTES).build();
-            headerCache = CacheBuilder.newBuilder().expireAfterWrite(5, TimeUnit.MINUTES).build();
+            menuCache = CacheBuilder.newBuilder().expireAfterWrite(20, TimeUnit.MINUTES).build();
+            headerCache = CacheBuilder.newBuilder().expireAfterWrite(20, TimeUnit.MINUTES).build();
         } catch (IOException | TemplateException e) {
             e.printStackTrace();
         }
