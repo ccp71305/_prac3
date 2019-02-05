@@ -5,6 +5,7 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.Client;
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.clients.model.ClientRole;
 import com.inttra.mercury.clients.model.Status;
 import com.inttra.mercury.clients.persistence.ClientDao;
@@ -29,13 +30,16 @@ import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.WebApplicationException;
+import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.QueryParam;
+import javax.ws.rs.core.SecurityContext;
 import java.io.IOException;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -111,7 +115,7 @@ public class ClientResource {
     @Timed
     @Path("/{clientId}/resetpassword")
     @RolesAllowed({"NETWORK_ADMIN"})
-    public Client resetPassword(@PathParam("clientId") String clientId) {
+    public Client resetPassword(@Context SecurityContext securityContext, @PathParam("clientId") String clientId) {
         String clientSecret = RandomGenerator.generate();
 
         Client client = this.getClient(clientId);
@@ -125,7 +129,7 @@ public class ClientResource {
         }
 
         client.setClientSecret(clientSecret);
-        Client updatedClient = this.updateClient(client, clientId);
+        Client updatedClient = this.updateClient(securityContext, client, clientId);
 
         try {
             client.setClientSecret(clientSecret);
@@ -247,16 +251,55 @@ public class ClientResource {
     @Path("/{clientId}")
     @Timed
     @RolesAllowed({"NETWORK_ADMIN"})
-    public Client updateClient(Client client, @PathParam("clientId") String clientId) {
-        if (clientId.equals(client.getClientId())) {
-            if (!(Strings.isNullOrEmpty(client.getClientSecret()))) {
-                client.setClientSecret(cryptoLib.hash(client.getClientSecret()));
-            }
-            return persistenceLayer.updateClient(client);
-        } else {
+    public Client updateClient(@Context SecurityContext securityContext,
+                               Client client,
+                               @PathParam("clientId") String clientId) {
+        // Validate client
+        Client existingClient = persistenceLayer.getClient(clientId);
+        if (existingClient == null || !clientId.equals(client.getClientId())) {
             throw new WebApplicationException(Response.Status.NOT_FOUND);
         }
 
+        // Auditing
+        InttraPrincipal currentUser = (InttraPrincipal) securityContext.getUserPrincipal();
+        existingClient.setLastModifiedByDateUtc(new Date());
+        existingClient.setLastModifiedBy(currentUser.getId());
+
+        // Update client name
+        if (client.getClientName() != null) {
+            existingClient.setClientName(client.getClientName());
+        }
+
+        // Update client roles
+        if (client.getRoles() != null) {
+            Set<String> requestedClientRoles = client.getRoles();
+            List<ClientRole> existingClientRoles = this.getClientRoles(clientId);
+
+            // Validate existing roles and remove where necessary
+            for (ClientRole existingClientRole : existingClientRoles) {
+                if (requestedClientRoles.contains(existingClientRole.getRole())) {
+                    // If client already has requested role, remove from request
+                    requestedClientRoles.remove(existingClientRole.getRole());
+                } else {
+                    // If client has role not in request, remove role
+                    persistenceLayer.deleteClientRole(clientId, existingClientRole);
+                }
+            }
+
+            // Add new roles
+            for (String requestedClientRole : requestedClientRoles) {
+                ClientRole clientRole = ClientRole.builder()
+                        .clientId(clientId)
+                        .role(requestedClientRole)
+                        .effectiveStartDateUtc(new Date())
+                        .lastModifiedDateUtc(new Date())
+                        .lastModifiedBy(currentUser.getId())
+                        .build();
+                persistenceLayer.addClientRole(clientRole);
+            }
+        }
+
+        return persistenceLayer.updateClient(existingClient);
     }
 
     @DELETE

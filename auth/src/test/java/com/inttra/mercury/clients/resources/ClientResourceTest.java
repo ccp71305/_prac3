@@ -1,6 +1,7 @@
 package com.inttra.mercury.clients.resources;
 
 import com.inttra.mercury.auth.model.Client;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.clients.model.Status;
 import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMapper;
 import com.inttra.mercury.clients.model.ClientRole;
@@ -25,11 +26,14 @@ import static org.mockito.Mockito.mock;
 
 
 import javax.ws.rs.WebApplicationException;
+import javax.ws.rs.core.Response;
+import javax.ws.rs.core.SecurityContext;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static org.junit.Assert.*;
+import static org.mockito.Mockito.when;
 
 /**
  *
@@ -62,6 +66,8 @@ public class ClientResourceTest {
 
     private static CryptoLib cryptoLib = new CryptoLib();
 
+    protected static SecurityContext securityContext;
+
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
             Arrays.asList(ClientMapper.class, EntitlementsMapper.class),
@@ -71,6 +77,13 @@ public class ClientResourceTest {
 
     @BeforeClass
     public static void before() {
+        securityContext = mock(SecurityContext.class);
+        when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(123).companyId(1000).companyName("Inttra")
+                .firstName("Test").surName("User")
+                .entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking")))
+                .roles(new HashSet<>(Arrays.asList("NETWORK_ADMIN")))
+                .build());
+
         ClientDao clientDao = databaseRule.getInstance(ClientDao.class);
         ApplicationConfiguration applicationConfiguration = new ApplicationConfiguration();
         applicationConfiguration.setMailConfig(MailConfig.builder().senderEmailAddress("raghul.nandagopal@inttra.com").build());
@@ -180,19 +193,47 @@ public class ClientResourceTest {
 
     @Test
     public void updateClient() throws Exception {
-        expectedClientResult.setClientId("test2");
-        expectedClientResult.setClientSecret(CLIENT_SECRET);
-
         Client client = instance.addClient(expectedClientResult);
         clientIds.add(expectedClientResult.getClientId());
+        Client testClient;
 
-        client.setClientName("updated test");
-        client.setClientSecret("NewSecret");
-        Client client1 = instance.updateClient(client, client.getClientId());
+        // Handle invalid client ID
+        try {
+            client.setClientId("-1");
+            instance.updateClient(securityContext, client, client.getClientId());
+        } catch (WebApplicationException e) {
+            assertEquals(Response.Status.NOT_FOUND.getStatusCode(), e.getResponse().getStatus());
+        }
 
-        assertEquals("updated test", client1.getClientName());
-        assertTrue(cryptoLib.verifyHash("NewSecret", client1.getClientSecret()));
-        client.setClientName("Test");
+        // Handle mismatch client ID
+        try {
+            client.setClientId("1000");
+            instance.updateClient(securityContext, client, "1");
+        } catch (WebApplicationException e) {
+            assertEquals(Response.Status.NOT_FOUND.getStatusCode(), e.getResponse().getStatus());
+        }
+
+        // Test updating name
+        client.setClientId(expectedClientResult.getClientId());
+        client.setClientName("Random Name");
+        assertEquals(expectedClientResult.getName(), instance.getClient(client.getClientId()).getClientName());
+        testClient = instance.updateClient(securityContext, client, client.getClientId());
+        assertEquals("Random Name", testClient.getClientName());
+
+        // Test adding roles
+        client.setRoles(new HashSet<>(Arrays.asList("NETWORK_USER", "OCEANSCHEDULE_API_USER")));
+        assertEquals(instance.getClientRoles(client.getClientId()).size(), 0);
+        instance.updateClient(securityContext, client, client.getClientId());
+        assertEquals(instance.getClientRoles(client.getClientId()).size(), 2);
+
+        // Test removing roles
+        client.setRoles(new HashSet<>());
+        assertEquals(instance.getClientRoles(client.getClientId()).size(), 2);
+        testClient = instance.updateClient(securityContext, client, client.getClientId());
+        assertEquals(instance.getClientRoles(client.getClientId()).size(), 0);
+
+        // Verify audit
+        assertEquals(testClient.getLastModifiedBy(), "123");
     }
 
     //TODO: Convert DAO to mock & predict the return result count (to replace flaky assert)
