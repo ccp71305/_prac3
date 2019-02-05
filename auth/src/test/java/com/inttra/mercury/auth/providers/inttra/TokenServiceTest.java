@@ -97,7 +97,7 @@ public class TokenServiceTest {
         ApplicationConfiguration applicationConfiguration = new ApplicationConfiguration();
         applicationConfiguration.setMailConfig(MailConfig.builder().senderEmailAddress("raghul.nandagopal@inttra.com").build());
         EmailClient emailClient = new EmailClient(applicationConfiguration);
-        clientResource = new ClientResource(clientDao, new CryptoLib(), new EmailValidator(), emailClient, new TemplateEngine(), databaseRule.getInstance(EntitlementsService.class));
+        clientResource = new ClientResource(clientDao, new CryptoLib(), new EmailValidator(), emailClient, new TemplateEngine(), databaseRule.getInstance(EntitlementsService.class), databaseRule.getInstance(ClientService.class));
 
         tokenService = databaseRule.getInstance(TokenService.class);
         clientService = databaseRule.getInstance(ClientService.class);

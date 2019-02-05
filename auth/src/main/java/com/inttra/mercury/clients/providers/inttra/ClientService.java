@@ -9,10 +9,12 @@ import com.inttra.mercury.clients.persistence.ClientDao;
 import com.inttra.mercury.entitlements.model.Entitlement;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.security.CryptoLib;
+import org.mybatis.guice.transactional.Transactional;
 
 import javax.inject.Inject;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
+import java.util.Date;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -123,5 +125,48 @@ public class ClientService {
         }
 
         return client;
+    }
+
+    @Transactional
+    public Client updateClient(InttraPrincipal currentUser, Client clientRequest, Client existingClient) {
+        // Audit
+        existingClient.setLastModifiedByDateUtc(new Date());
+        existingClient.setLastModifiedBy(currentUser.getId());
+
+        // Update client name
+        if (clientRequest.getClientName() != null) {
+            existingClient.setClientName(clientRequest.getClientName());
+        }
+
+        // Update client roles
+        if (clientRequest.getRoles() != null) {
+            Set<String> requestedClientRoles = clientRequest.getRoles();
+            List<ClientRole> existingClientRoles = this.clientDao.getClientRoles(existingClient.getClientId());
+
+            // Validate existing roles and remove where necessary
+            for (ClientRole existingClientRole : existingClientRoles) {
+                if (requestedClientRoles.contains(existingClientRole.getRole())) {
+                    // If client already has requested role, remove from request
+                    requestedClientRoles.remove(existingClientRole.getRole());
+                } else {
+                    // If client has role not in request, remove role
+                    this.clientDao.deleteClientRole(existingClient.getClientId(), existingClientRole);
+                }
+            }
+
+            // Add new roles
+            for (String requestedClientRole : requestedClientRoles) {
+                ClientRole clientRole = ClientRole.builder()
+                        .clientId(existingClient.getClientId())
+                        .role(requestedClientRole)
+                        .effectiveStartDateUtc(new Date())
+                        .lastModifiedDateUtc(new Date())
+                        .lastModifiedBy(currentUser.getId())
+                        .build();
+                this.clientDao.addClientRole(clientRole);
+            }
+        }
+
+        return this.clientDao.updateClient(existingClient);
     }
 }

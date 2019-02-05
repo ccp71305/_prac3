@@ -5,9 +5,11 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.Client;
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.clients.model.ClientRole;
 import com.inttra.mercury.clients.model.Status;
 import com.inttra.mercury.clients.persistence.ClientDao;
+import com.inttra.mercury.clients.providers.inttra.ClientService;
 import com.inttra.mercury.entitlements.model.Entitlement;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.security.CryptoLib;
@@ -29,13 +31,16 @@ import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.WebApplicationException;
+import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.QueryParam;
+import javax.ws.rs.core.SecurityContext;
 import java.io.IOException;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -65,15 +70,17 @@ public class ClientResource {
     private final EmailClient emailClient;
     private final TemplateEngine templateEngine;
     private final EntitlementsService entitlementsService;
+    private final ClientService clientService;
 
     @Inject
-    public ClientResource(ClientDao persistenceLayer, CryptoLib cryptoLib, EmailValidator emailValidator, EmailClient emailClient, TemplateEngine templateEngine, EntitlementsService entitlementsService) {
+    public ClientResource(ClientDao persistenceLayer, CryptoLib cryptoLib, EmailValidator emailValidator, EmailClient emailClient, TemplateEngine templateEngine, EntitlementsService entitlementsService, ClientService clientService) {
         this.persistenceLayer = persistenceLayer;
         this.cryptoLib = cryptoLib;
         this.emailValidator = emailValidator;
         this.emailClient = emailClient;
         this.templateEngine = templateEngine;
         this.entitlementsService = entitlementsService;
+        this.clientService = clientService;
     }
 
     @POST
@@ -111,7 +118,7 @@ public class ClientResource {
     @Timed
     @Path("/{clientId}/resetpassword")
     @RolesAllowed({"NETWORK_ADMIN"})
-    public Client resetPassword(@PathParam("clientId") String clientId) {
+    public Client resetPassword(@Context SecurityContext securityContext, @PathParam("clientId") String clientId) {
         String clientSecret = RandomGenerator.generate();
 
         Client client = this.getClient(clientId);
@@ -125,7 +132,7 @@ public class ClientResource {
         }
 
         client.setClientSecret(clientSecret);
-        Client updatedClient = this.updateClient(client, clientId);
+        Client updatedClient = this.updateClient(securityContext, client, clientId);
 
         try {
             client.setClientSecret(clientSecret);
@@ -247,16 +254,17 @@ public class ClientResource {
     @Path("/{clientId}")
     @Timed
     @RolesAllowed({"NETWORK_ADMIN"})
-    public Client updateClient(Client client, @PathParam("clientId") String clientId) {
-        if (clientId.equals(client.getClientId())) {
-            if (!(Strings.isNullOrEmpty(client.getClientSecret()))) {
-                client.setClientSecret(cryptoLib.hash(client.getClientSecret()));
-            }
-            return persistenceLayer.updateClient(client);
-        } else {
+    public Client updateClient(@Context SecurityContext securityContext,
+                               Client client,
+                               @PathParam("clientId") String clientId) {
+        // Validate client
+        Client existingClient = persistenceLayer.getClient(clientId);
+        if (existingClient == null || !clientId.equals(client.getClientId())) {
             throw new WebApplicationException(Response.Status.NOT_FOUND);
         }
 
+        InttraPrincipal currentUser = (InttraPrincipal) securityContext.getUserPrincipal();
+        return this.clientService.updateClient(currentUser, client, existingClient);
     }
 
     @DELETE
