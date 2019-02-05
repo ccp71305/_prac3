@@ -1,6 +1,7 @@
 package com.inttra.mercury.rates.commons.infrastructure.xml;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.dataformat.xml.JacksonXmlModule;
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
@@ -16,12 +17,13 @@ public class XmlMapperModule extends AbstractModule {
         JacksonXmlModule jacksonXmlModule = new JacksonXmlModule();
         jacksonXmlModule.setDefaultUseWrapper(false);
         XmlMapper xmlMapper = new XmlMapper(jacksonXmlModule);
+        xmlMapper.enable(SerializationFeature.INDENT_OUTPUT);
+        xmlMapper.setSerializationInclusion(JsonInclude.Include.NON_NULL);
+        xmlMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
         xmlMapper.registerModule(new Jdk8Module());
         xmlMapper.registerModule(new JaxbAnnotationModule());
         xmlMapper.registerModule(new JavaTimeModule());
-        xmlMapper.enable(SerializationFeature.INDENT_OUTPUT);
-        xmlMapper.setSerializationInclusion(JsonInclude.Include.NON_NULL);
 
         JacksonJaxbXMLProvider provider = new JacksonJaxbXMLProvider();
         provider.setMapper(xmlMapper);
