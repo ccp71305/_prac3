@@ -8,8 +8,9 @@ import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.subscription.model.Action;
-import java.util.List;
+
 import javax.ws.rs.core.MultivaluedHashMap;
+import java.util.List;
 
 public interface OutboundService {
 
@@ -25,5 +26,7 @@ public interface OutboundService {
     public List<Action> reprocessOutbound(String inttraReferenceNumber, String sequenceNumber, String subscriptionHashKey, String rootWorkflowId, String parentWorkflowId, String workflowId);
 
     public List<Action> reprocessEmail(String inttraReferenceNumber, String sequenceNumber, Integer inttraCompanyId, String email);
+
+    public boolean processPartnerIntegrationSubscriptions(String bookingId, String sequenceNumber,Integer piInttraCompanyId);
     
 }

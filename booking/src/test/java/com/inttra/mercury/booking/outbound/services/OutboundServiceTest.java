@@ -1,15 +1,5 @@
 package com.inttra.mercury.booking.outbound.services;
 
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-import static org.testng.Assert.assertEquals;
-import static org.testng.Assert.assertNotNull;
-
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.common.event.Event;
 import com.inttra.mercury.booking.common.event.EventGenerator;
@@ -22,13 +12,7 @@ import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.exceptions.InternalException;
 import com.inttra.mercury.booking.inbound.MigrationLogic;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
-import com.inttra.mercury.booking.model.Booking;
-import com.inttra.mercury.booking.model.BookingDetail;
-import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.BookingState;
-import com.inttra.mercury.booking.model.CancelMessage;
-import com.inttra.mercury.booking.model.Channel;
-import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.*;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
@@ -51,14 +35,6 @@ import com.inttra.mercury.booking.networkservices.participant.NetworkParticipant
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
 import com.inttra.mercury.booking.networkservices.subscription.SubscriptionServiceImpl;
-import com.inttra.mercury.subscription.model.Action;
-import com.inttra.mercury.subscription.model.ActionType;
-import com.inttra.mercury.subscription.model.Condition;
-import com.inttra.mercury.subscription.model.ConditionOperator;
-import com.inttra.mercury.subscription.model.Operator;
-import com.inttra.mercury.subscription.model.Subscription;
-import com.inttra.mercury.subscription.model.TargetType;
-import com.inttra.mercury.subscription.model.ValueType;
 import com.inttra.mercury.booking.outbound.OutboundSupport;
 import com.inttra.mercury.booking.outbound.custom.CustomizationHandler;
 import com.inttra.mercury.booking.outbound.email.OutboundEmailSender;
@@ -69,26 +45,10 @@ import com.inttra.mercury.booking.outbound.enrichment.PartyEnrichment;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MetaData;
+import com.inttra.mercury.subscription.model.Condition;
+import com.inttra.mercury.subscription.model.ConditionOperator;
+import com.inttra.mercury.subscription.model.*;
 import com.inttra.mercury.util.CollectionSupport;
-
-import java.time.Clock;
-import java.time.OffsetDateTime;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
-import java.util.concurrent.Executors;
-import java.util.function.Function;
-import java.util.stream.Collectors;
-
-import javax.ws.rs.core.MultivaluedHashMap;
-
 import org.apache.commons.lang.StringUtils;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
@@ -97,6 +57,19 @@ import org.mockito.stubbing.Answer;
 import org.testng.Assert;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
+
+import javax.ws.rs.core.MultivaluedHashMap;
+import java.time.Clock;
+import java.time.OffsetDateTime;
+import java.util.*;
+import java.util.concurrent.Executors;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
+import static org.testng.Assert.assertEquals;
+import static org.testng.Assert.assertNotNull;
 
 public class OutboundServiceTest {
 
@@ -450,7 +423,7 @@ public class OutboundServiceTest {
                 migrationLogic);
 
         List<Action> actionsPerformed = outboundService.processSubscriptions(Arrays.asList(subscriptionC, subscriptionB, subscriptionA, subscriptionAA, subscription_DEFAULT),
-            booking, metaData, event, detail0, bookingRequestContract, channel, enrichedAttributes);
+            booking, metaData, event, detail0, bookingRequestContract, channel, enrichedAttributes, true);
 
         verify(subscriptionConditionEvaluator,times(2)).evaluateSubscriptionConditions(Mockito.anyList(), Mockito.any(Map.class), Mockito.any());
         verify(subscriptionConditionEvaluator,times(3)).evaluateSubscriptionCondition(Mockito.any(Subscription.class), Mockito.any(Map.class), Mockito.any());
@@ -531,7 +504,7 @@ public class OutboundServiceTest {
                 migrationLogic);
 
         List<Action> actionsPerformed = outboundService.processSubscriptions(Arrays.asList(subscriptionC, subscriptionB, subscriptionA, subscriptionAA, subscription_DEFAULT),
-            booking, metaData, event, detail0, bookingRequestContract, channel, enrichedAttributes);
+            booking, metaData, event, detail0, bookingRequestContract, channel, enrichedAttributes, true);
 
         Assert.assertNotNull(actionsPerformed);
         Assert.assertEquals(2, actionsPerformed.size());

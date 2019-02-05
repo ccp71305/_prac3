@@ -188,7 +188,7 @@ public class OutboundServiceImpl implements OutboundService {
 
         for (Integer inttraCompanyId : inttraCompanyIdList) {
             List<Subscription> subscriptionList = subscriptionService.getSubscriptions(inttraCompanyId);
-        	processSubscriptions(subscriptionList, booking, metaData, event, detail,inputContract, channel, enrichedAttributes);
+        	processSubscriptions(subscriptionList, booking, metaData, event, detail,inputContract, channel, enrichedAttributes, true);
         }
 
         // send notification(Push & NotifyMe).
@@ -276,6 +276,40 @@ public class OutboundServiceImpl implements OutboundService {
 
     }
 
+    /*
+    *  Partner Integration Subscription processing.
+    * */
+    public boolean processPartnerIntegrationSubscriptions(String bookingId, String sequenceNumber, Integer piInttraCompanyId) {
+
+        log.info("Partner Integration subscription processing : booking Id: " + bookingId);
+        MetaData  metadata = eventLogger.logStartRootWorkflowEvent(true);
+        Event event = eventLogger.logStartRunEvent(metadata, "-outbound-PartnerIntegration");
+
+
+        Booking booking = getBooking(bookingId);
+        List<Subscription> subscriptionList = subscriptionService.getSubscriptions(piInttraCompanyId);
+        Map<String, String> tokenAccumalator = calcTokens(booking);
+
+        BookingDetail detail = booking.getDetails().stream().filter( x -> sequenceNumber.equalsIgnoreCase(x.getSequenceNumber())).findFirst().orElse(null);
+        if(detail == null) {
+            throw new IllegalArgumentException(String.format("Cannot find booking with bookingid: %s & sequence number %s", bookingId, sequenceNumber));
+        }
+
+        processSubscriptions(subscriptionList, booking, metadata, event, detail, detail.getPayload(), detail.getChannel(), detail.getEnrichedAttributes(), false);
+        eventLogger.logCloseRunEvent(event, metadata,true, tokenAccumalator);
+        return true;
+    }
+
+    private Booking getBooking(String bookingId) {
+        List<BookingDetail> bookingDetailList = bookingDetailDao.findByBookingId(bookingId);
+        if(bookingDetailList != null && !bookingDetailList.isEmpty()) {
+            return new Booking(bookingDetailList);
+        }
+        else {
+            throw new IllegalArgumentException(String.format("Cannot find booking with bookingid: %s", bookingId));
+        }
+    }
+
     /**
      * Entry point for manually (re)processing outbound for a single subscription.
      */
@@ -292,7 +326,8 @@ public class OutboundServiceImpl implements OutboundService {
     	if (subscription != null) {
 			Event event = eventLogger.logStartRunEvent(metaData, "-outbound");
 			eventLogger.logCloseRunEvent(event, metaData, true, calcTokens(booking));
-			return processSubscriptions(CollectionSupport.list(subscription), booking, metaData, event, bookingDetail, bookingDetail.getPayload(), booking.getChannel(), bookingDetail.getEnrichedAttributes());
+			return processSubscriptions(CollectionSupport.list(subscription), booking, metaData, event, bookingDetail, bookingDetail.getPayload(),
+                    booking.getChannel(), bookingDetail.getEnrichedAttributes(), true);
     	}
     	else {
     		throw new IllegalArgumentException(String.format("No subscription %s", subscriptionHashKey));
@@ -303,7 +338,7 @@ public class OutboundServiceImpl implements OutboundService {
      * Entry point for manually (re)sending an outbound email enriched for a particular company.
      */
     public List<Action> reprocessEmail(String inttraReferenceNumber, String sequenceNumber, Integer ownerCompanyId, String email) {
-    	return withBooking(inttraReferenceNumber, sequenceNumber, (booking, bookingDetail) -> processEmail(booking, new MetaData(), bookingDetail, ownerCompanyId, email));
+        return withBooking(inttraReferenceNumber, sequenceNumber, (booking, bookingDetail) -> processEmail(booking, new MetaData(), bookingDetail, ownerCompanyId, email));
     }
 
     List<Action> processEmail(Booking booking, MetaData metaData, BookingDetail bookingDetail, Integer ownerCompanyId, String email) {
@@ -354,7 +389,7 @@ public class OutboundServiceImpl implements OutboundService {
     }
 
     List<Action> processSubscriptions(List<Subscription> subscriptionList, Booking booking, MetaData metaData, Event event,
-    		BookingDetail detail, Contract inputContract, Channel channel, EnrichedAttributes enrichedAttributes) {
+    		BookingDetail detail, Contract inputContract, Channel channel, EnrichedAttributes enrichedAttributes, boolean enrichContract) {
         log.info("Subscriptions received count {} ", subscriptionList == null ? 0 : subscriptionList.size());
 
         List<Subscription> resultSubscriptionList = new ArrayList<>();
@@ -385,9 +420,13 @@ public class OutboundServiceImpl implements OutboundService {
                 Map<String, String> subscriptionTokens = new HashMap<>();
                 subscriptionTokens.put(EventGenerator.TOKEN_SUBSCRIPTION, subscription.getHashKey());
 
-                Integer ownerNetworkParticipantId = getNetworkParticipant(subscription.getInttraCompanyId());
+                Contract copyOfContract = Json.fromJsonString(Json.toJsonString(inputContract), inputContract.getClass());;
 
-                Contract copyOfContract = enrichmentService.enrich(inputContract, enrichedAttributes, ownerNetworkParticipantId, subscription.isConvertContainerCodes());
+                if(enrichContract) {
+                    Integer ownerNetworkParticipantId = getNetworkParticipant(subscription.getInttraCompanyId());
+                    copyOfContract = enrichmentService.enrich(inputContract, enrichedAttributes, ownerNetworkParticipantId, subscription.isConvertContainerCodes());
+                }
+
                 SupplementationUtil.supplementOutboundContract(copyOfContract, booking);
                 customizationHandler.customize(subscription.getInttraCompanyId(), copyOfContract, booking, metaData);
 
