@@ -193,50 +193,50 @@ public class ClientResourceTest {
 
     }
 
-//    @Test
-//    public void updateClient() throws Exception {
-//        Client client = instance.addClient(expectedClientResult);
-//        clientIds.add(expectedClientResult.getClientId());
-//        Client testClient;
-//
-//        // Handle invalid client ID
-//        try {
-//            client.setClientId("-1");
-//            instance.updateClient(securityContext, client, client.getClientId());
-//        } catch (WebApplicationException e) {
-//            assertEquals(Response.Status.NOT_FOUND.getStatusCode(), e.getResponse().getStatus());
-//        }
-//
-//        // Handle mismatch client ID
-//        try {
-//            client.setClientId("1000");
-//            instance.updateClient(securityContext, client, "1");
-//        } catch (WebApplicationException e) {
-//            assertEquals(Response.Status.NOT_FOUND.getStatusCode(), e.getResponse().getStatus());
-//        }
-//
-//        // Test updating name
-//        client.setClientId(expectedClientResult.getClientId());
-//        client.setClientName("Random Name");
-//        assertEquals(expectedClientResult.getName(), instance.getClient(client.getClientId()).getClientName());
-//        testClient = instance.updateClient(securityContext, client, client.getClientId());
-//        assertEquals("Random Name", testClient.getClientName());
-//
-//        // Test adding roles
-//        client.setRoles(new HashSet<>(Arrays.asList("NETWORK_USER", "OCEANSCHEDULE_API_USER")));
-//        assertEquals(instance.getClientRoles(client.getClientId()).size(), 0);
-//        instance.updateClient(securityContext, client, client.getClientId());
-//        assertEquals(instance.getClientRoles(client.getClientId()).size(), 2);
-//
-//        // Test removing roles
-//        client.setRoles(new HashSet<>());
-//        assertEquals(instance.getClientRoles(client.getClientId()).size(), 2);
-//        testClient = instance.updateClient(securityContext, client, client.getClientId());
-//        assertEquals(instance.getClientRoles(client.getClientId()).size(), 0);
-//
-//        // Verify audit
-//        assertEquals(testClient.getLastModifiedBy(), "123");
-//    }
+    @Test
+    public void updateClient() throws Exception {
+        Client client = instance.addClient(expectedClientResult);
+        clientIds.add(expectedClientResult.getClientId());
+        Client testClient;
+
+        // Handle invalid client ID
+        try {
+            client.setClientId("-1");
+            instance.updateClient(securityContext, client, client.getClientId());
+        } catch (WebApplicationException e) {
+            assertEquals(Response.Status.NOT_FOUND.getStatusCode(), e.getResponse().getStatus());
+        }
+
+        // Handle mismatch client ID
+        try {
+            client.setClientId("1000");
+            instance.updateClient(securityContext, client, "1");
+        } catch (WebApplicationException e) {
+            assertEquals(Response.Status.NOT_FOUND.getStatusCode(), e.getResponse().getStatus());
+        }
+
+        // Test updating name
+        client.setClientId(expectedClientResult.getClientId());
+        client.setClientName("Random Name");
+        assertEquals(expectedClientResult.getName(), instance.getClient(client.getClientId()).getClientName());
+        testClient = instance.updateClient(securityContext, client, client.getClientId());
+        assertEquals("Random Name", testClient.getClientName());
+
+        // Test adding roles
+        client.setRoles(new HashSet<>(Arrays.asList("NETWORK_USER", "OCEANSCHEDULE_API_USER")));
+        assertEquals(instance.getClientRoles(client.getClientId()).size(), 0);
+        instance.updateClient(securityContext, client, client.getClientId());
+        assertEquals(instance.getClientRoles(client.getClientId()).size(), 2);
+
+        // Test removing roles
+        client.setRoles(new HashSet<>());
+        assertEquals(instance.getClientRoles(client.getClientId()).size(), 2);
+        testClient = instance.updateClient(securityContext, client, client.getClientId());
+        assertEquals(instance.getClientRoles(client.getClientId()).size(), 0);
+
+        // Verify audit
+        assertEquals(testClient.getLastModifiedBy(), "123");
+    }
 
     //TODO: Convert DAO to mock & predict the return result count (to replace flaky assert)
 
