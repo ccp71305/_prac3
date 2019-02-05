@@ -283,6 +283,20 @@ public class ClientResourceTest {
         assertEquals(deactivatedClient.getStatus(), Status.INACTIVE);
     }
 
+    @Test
+    public void resetPassword() {
+        expectedClientResult.setClientId("resetPassword-test");
+        expectedClientResult.setClientSecret(CLIENT_SECRET);
+        expectedClientResult.setEmailAddress("fake-email");
+
+        Client client = instance.addClient(expectedClientResult);
+        clientIds.add(expectedClientResult.getClientId());
+
+        Client testClient = instance.resetPassword(client.getClientId());
+
+        assertNotEquals(client.getClientSecret(), testClient.getClientSecret());
+    }
+
     @AfterClass
     public static void after() {
         for (String clientId : clientIds) {
