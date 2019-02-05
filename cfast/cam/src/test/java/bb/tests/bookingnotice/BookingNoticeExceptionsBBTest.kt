@@ -988,7 +988,7 @@ class BookingNoticeExceptionsBBTest {
                     ]
                 }
             ],
-            "cursorNextPage": "eyJzdWJtaXR0ZWREYXRlVXRjIjp7InMiOiIyMDE4LTA0LTA5VDEwOjE1OjMwIn0sImV4Y2VwdGlvbnNJbmRleEhhc2hLZXkiOnsicyI6IjExOXxFWENFUFRJT058Tk9URElTQ0FSREVEIn0sInVuaXF1ZUlkIjp7InMiOiIzIn19",
+            "cursorNextPage": "eyJzdWJtaXR0ZWREYXRlVXRjIjp7InMiOiIyMDE4LTA0LTA5VDEwOjE1OjMwIn0sImV4Y2VwdGlvbnNJbmRleEhhc2hLZXkiOnsicyI6IjExOXxFWENFUFRJT058Tk9URElTTUlTU0VEIn0sInVuaXF1ZUlkIjp7InMiOiIzIn19",
             "hasNextPage": true
         }
         """.trimIndent()
@@ -1095,7 +1095,7 @@ class BookingNoticeExceptionsBBTest {
                     ]
                 }
             ],
-            "cursorNextPage": "eyJzdWJtaXR0ZWREYXRlVXRjIjp7InMiOiIyMDE4LTA0LTA5VDEwOjE1OjMwIn0sImV4Y2VwdGlvbnNJbmRleEhhc2hLZXkiOnsicyI6IjExOXxFWENFUFRJT058Tk9URElTQ0FSREVEIn0sInVuaXF1ZUlkIjp7InMiOiIxIn19",
+            "cursorNextPage": "eyJzdWJtaXR0ZWREYXRlVXRjIjp7InMiOiIyMDE4LTA0LTA5VDEwOjE1OjMwIn0sImV4Y2VwdGlvbnNJbmRleEhhc2hLZXkiOnsicyI6IjExOXxFWENFUFRJT058Tk9URElTTUlTU0VEIn0sInVuaXF1ZUlkIjp7InMiOiIxIn19",
             "hasNextPage": true
         }
         """.trimIndent()

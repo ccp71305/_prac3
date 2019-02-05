@@ -87,7 +87,7 @@ class SearchByUniqueIdBBTest {
                   "created": "2018-04-09T10:15:30.000"
                 }
               ],
-                "discarded": false,
+                "dismissed": false,
                 "exception": true
             }
        """
