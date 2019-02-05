@@ -3,6 +3,7 @@ package com.inttra.mercury.clients.resources;
 import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.clients.model.Status;
+import com.inttra.mercury.clients.providers.inttra.ClientService;
 import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMapper;
 import com.inttra.mercury.clients.model.ClientRole;
 import com.inttra.mercury.clients.persistence.ClientDao;
@@ -89,7 +90,7 @@ public class ClientResourceTest {
         applicationConfiguration.setMailConfig(MailConfig.builder().senderEmailAddress("raghul.nandagopal@inttra.com").build());
         EmailClient emailClient = mock(EmailClient.class);
 
-        instance = new ClientResource(clientDao, new CryptoLib(), new EmailValidator(), emailClient, new TemplateEngine(), databaseRule.getInstance(EntitlementsService.class));
+        instance = new ClientResource(clientDao, new CryptoLib(), new EmailValidator(), emailClient, new TemplateEngine(), databaseRule.getInstance(EntitlementsService.class), databaseRule.getInstance(ClientService.class));
         expectedClientResult = Client.builder().clientId("4").clientName("Test").clientSecret(CLIENT_SECRET)
                 .companyId(1000).clientType("Application").status("Active").callbackUrl("https://inttra.com").domain("*.inttra.com").build();
         expectInttraClientResult = Client.builder().clientId("7").clientName("Test").clientSecret(CLIENT_SECRET)

@@ -9,6 +9,7 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.clients.model.ClientRole;
 import com.inttra.mercury.clients.model.Status;
 import com.inttra.mercury.clients.persistence.ClientDao;
+import com.inttra.mercury.clients.providers.inttra.ClientService;
 import com.inttra.mercury.entitlements.model.Entitlement;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.security.CryptoLib;
@@ -69,15 +70,17 @@ public class ClientResource {
     private final EmailClient emailClient;
     private final TemplateEngine templateEngine;
     private final EntitlementsService entitlementsService;
+    private final ClientService clientService;
 
     @Inject
-    public ClientResource(ClientDao persistenceLayer, CryptoLib cryptoLib, EmailValidator emailValidator, EmailClient emailClient, TemplateEngine templateEngine, EntitlementsService entitlementsService) {
+    public ClientResource(ClientDao persistenceLayer, CryptoLib cryptoLib, EmailValidator emailValidator, EmailClient emailClient, TemplateEngine templateEngine, EntitlementsService entitlementsService, ClientService clientService) {
         this.persistenceLayer = persistenceLayer;
         this.cryptoLib = cryptoLib;
         this.emailValidator = emailValidator;
         this.emailClient = emailClient;
         this.templateEngine = templateEngine;
         this.entitlementsService = entitlementsService;
+        this.clientService = clientService;
     }
 
     @POST
@@ -260,46 +263,8 @@ public class ClientResource {
             throw new WebApplicationException(Response.Status.NOT_FOUND);
         }
 
-        // Auditing
         InttraPrincipal currentUser = (InttraPrincipal) securityContext.getUserPrincipal();
-        existingClient.setLastModifiedByDateUtc(new Date());
-        existingClient.setLastModifiedBy(currentUser.getId());
-
-        // Update client name
-        if (client.getClientName() != null) {
-            existingClient.setClientName(client.getClientName());
-        }
-
-        // Update client roles
-        if (client.getRoles() != null) {
-            Set<String> requestedClientRoles = client.getRoles();
-            List<ClientRole> existingClientRoles = this.getClientRoles(clientId);
-
-            // Validate existing roles and remove where necessary
-            for (ClientRole existingClientRole : existingClientRoles) {
-                if (requestedClientRoles.contains(existingClientRole.getRole())) {
-                    // If client already has requested role, remove from request
-                    requestedClientRoles.remove(existingClientRole.getRole());
-                } else {
-                    // If client has role not in request, remove role
-                    persistenceLayer.deleteClientRole(clientId, existingClientRole);
-                }
-            }
-
-            // Add new roles
-            for (String requestedClientRole : requestedClientRoles) {
-                ClientRole clientRole = ClientRole.builder()
-                        .clientId(clientId)
-                        .role(requestedClientRole)
-                        .effectiveStartDateUtc(new Date())
-                        .lastModifiedDateUtc(new Date())
-                        .lastModifiedBy(currentUser.getId())
-                        .build();
-                persistenceLayer.addClientRole(clientRole);
-            }
-        }
-
-        return persistenceLayer.updateClient(existingClient);
+        return this.clientService.updateClient(currentUser, client, existingClient);
     }
 
     @DELETE
