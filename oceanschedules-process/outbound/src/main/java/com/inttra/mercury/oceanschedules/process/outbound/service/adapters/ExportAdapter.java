@@ -200,7 +200,7 @@ public abstract class ExportAdapter implements Serializable {
     }
 
     protected String validatePath(String path) {
-        if (!Strings.isNullOrEmpty(path) && !path.endsWith("/")) {
+        if (!Strings.isNullOrEmpty(path) && !path.endsWith(BACK_SLASH)) {
             path = path + BACK_SLASH;
         }
         return path;
