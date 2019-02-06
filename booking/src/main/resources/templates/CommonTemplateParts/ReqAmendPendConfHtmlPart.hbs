@@ -477,27 +477,8 @@
             {{> inline-reference label="CONTRACT PARTY REFERENCE NUMBER(S)" references=ContractPartyReferenceNumber}}
             {{> inline-reference label="B/L REFERENCE NUMBER(S)" references=BillOfLadingNumber}}
             {{> inline-reference label="CONSIGNEE'S REFERENCE NUMBER(S)" references=ConsigneeReferenceNumber}}
-
-            {{~#if Contract.bookingStateValue.carrierStatus ~}}
-                {{~#if ReferenceNumberFromRequestAmend.freightForwarderRefNumber ~}}
-                    <strong>FREIGHT FORWARDER'S REFERENCE NUMBER(S)</strong><br/>
-                    <span class="data_nopad">{{ ReferenceNumberFromRequestAmend.freightForwarderRefNumber }}</span><br/>
-                    <br/>
-                {{~/if ~}}
-            {{~else }}
-                {{> inline-reference label="FREIGHT FORWARDER'S REFERENCE NUMBER(S)" references=FreightForwarderRefNumber}}
-            {{~/if }}
-
-            {{~#if Contract.bookingStateValue.carrierStatus ~}}
-                {{~#if ReferenceNumberFromRequestAmend.shipperReferenceNumber }}
-                    <strong>SHIPPER'S REFERENCE NUMBER(S)</strong><br/>
-                    <span class="data_nopad">{{ ReferenceNumberFromRequestAmend.shipperReferenceNumber }}</span><br/>
-                    <br/>
-                {{~/if ~}}
-            {{~ else }}
-                {{> inline-reference label="SHIPPER'S REFERENCE NUMBER(S)" references=ShipperReferenceNumber}}
-            {{~/if }}
-
+            {{> inline-reference label="FREIGHT FORWARDER'S REFERENCE NUMBER(S)" references=FreightForwarderRefNumber}}
+            {{> inline-reference label="SHIPPER'S REFERENCE NUMBER(S)" references=ShipperReferenceNumber}}
             {{> inline-reference label="PURCHASE ORDER NUMBER(S)" references=PurchaseOrderNumber}}
             {{> inline-reference label="VEHICLE IDENTIFICATION NUMBER(S)" references=VehicleIdentificationNumber}}
         </td>

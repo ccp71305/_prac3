@@ -73,6 +73,9 @@ INTTRA Reference Number:  {{ inttraReferenceNumber }}
 Carrier Booking Number:  TEST-CONFIRM
 
 --------------------------------------------------
+SHIPPER'S REFERENCE NUMBER(S)
+1EB18120004
+
 
 --------------------------------------------------
 4. TRANSPORT PLAN DETAILS:

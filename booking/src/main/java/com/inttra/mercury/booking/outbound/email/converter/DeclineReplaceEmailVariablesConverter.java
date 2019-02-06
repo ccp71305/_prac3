@@ -25,7 +25,6 @@ public class DeclineReplaceEmailVariablesConverter {
 
     public Map<String, Object> convert(DeclineReplaceMessage contract,
                                        Channel channel,
-                                       EmailReferences referenceNumberFromRequestAmend,
                                        Integer version) {
         Map<String, Object> vars = new HashMap<>();
 
@@ -33,15 +32,9 @@ public class DeclineReplaceEmailVariablesConverter {
         vars.put("ProcessedTimeInGMT", VariablesConverterSupport.generateProcessedTime(clock));
         vars.put("Contract", contract);
         vars.put("Channel", channel);
-        vars.put("ReferenceNumberFromRequestAmend", referenceNumberFromRequestAmend);
         vars.put("transactionContact", contract.getTransactionContact());
         vars.put("Version", version);
         vars.put("SubjectTitle", contract.getBookingStateValue().getEmailSubject());
-
-        if (referenceNumberFromRequestAmend != null) {
-            vars.put("ShowMultipleReference", StringUtils.isNotEmpty(referenceNumberFromRequestAmend.getFreightForwarderRefNumber())
-            || StringUtils.isNotEmpty(referenceNumberFromRequestAmend.getShipperReferenceNumber()));
-        }
 
         for (TransactionParty party : contract.getParties()) {
             vars.put(party.getPartyRole(), party);

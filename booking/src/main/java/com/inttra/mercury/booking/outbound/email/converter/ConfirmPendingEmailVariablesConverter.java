@@ -8,7 +8,6 @@ import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
-import com.inttra.mercury.booking.outbound.services.EmailReferences;
 import com.inttra.mercury.email.module.EmailSenderConfig;
 
 import java.time.Clock;
@@ -33,7 +32,6 @@ public class ConfirmPendingEmailVariablesConverter {
 
     public Map<String, Object> convert(ConfirmPendingMessage contract,
                                        Channel channel,
-                                       EmailReferences referenceNumberFromRequestAmend,
                                        String originalInttraReferenceNumber,
                                        Integer version) {
         Map<String, Object> vars = new HashMap<>();
@@ -42,9 +40,6 @@ public class ConfirmPendingEmailVariablesConverter {
         vars.put("ProcessedTimeInGMT", VariablesConverterSupport.generateProcessedTime(clock));
         vars.put("Contract", contract);
         vars.put("Channel", channel);
-        if (referenceNumberFromRequestAmend != null) {
-            vars.put("ReferenceNumberFromRequestAmend", referenceNumberFromRequestAmend);
-        }
         vars.put("transactionContact", contract.getTransactionContact());
         vars.put("OriginalInttraReferenceNumber", originalInttraReferenceNumber);
         vars.put("Version", version);

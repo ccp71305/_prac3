@@ -89,16 +89,15 @@ public class OutboundEmailSender {
 
             case PENDING: case CONFIRM:
                 ConfirmPendingMessage pendingConfirm = (ConfirmPendingMessage) contract;
-                vars = confirmPendingEmailVariablesConverter.convert(pendingConfirm, channel,
-                    emailReferences, originalInttraReferenceNumber, version);
+                vars = confirmPendingEmailVariablesConverter.convert(pendingConfirm, channel, originalInttraReferenceNumber, version);
                 vars.put("Subject", successSubjectGenerator.generateSuccessSubject(vars));
                 templateEmailSender.sendTemplateEmail("PendingConfirmTemplate", recipients, vars);
                 break;
 
             case DECLINE: case REPLACE:
                 DeclineReplaceMessage declineReplace = (DeclineReplaceMessage) contract;
-                vars = declineReplaceEmailVariablesConverter.convert(declineReplace, channel, emailReferences, version);
-                populateDataFromLastVersion(contract, latestCustomerContract, latestCarrierContract, emailReferences, channel, version, vars);
+                vars = declineReplaceEmailVariablesConverter.convert(declineReplace, channel, version);
+                populateDataFromLastVersion(contract, latestCustomerContract, latestCarrierContract, null, channel, version, vars);
                 templateEmailSender.sendTemplateEmail("DeclineReplaceTemplate", recipients, vars);
                 break;
 
@@ -138,17 +137,16 @@ public class OutboundEmailSender {
 
             case PENDING: case CONFIRM:
                 ConfirmPendingMessage pendingConfirm = (ConfirmPendingMessage) contract;
-                vars = confirmPendingEmailVariablesConverter.convert(pendingConfirm, channel,
-                    emailReferences, originalInttraReferenceNumber, version);
+                vars = confirmPendingEmailVariablesConverter.convert(pendingConfirm, channel, originalInttraReferenceNumber, version);
                 vars.put("Subject", successSubjectGenerator.generatePushNotificationSubject(vars));
                 templateEmailSender.sendTemplateEmail("PendingConfirmTemplate", recipients, vars);
                 break;
 
             case REPLACE: case DECLINE:
                 DeclineReplaceMessage decline = (DeclineReplaceMessage) contract;
-                vars = declineReplaceEmailVariablesConverter.convert(decline, channel, emailReferences, version);
+                vars = declineReplaceEmailVariablesConverter.convert(decline, channel, version);
                 vars.put("PushNotification", true);
-                populateDataFromLastVersion(contract, latestCustomerContract, latestCarrierContract, emailReferences, channel, version, vars);
+                populateDataFromLastVersion(contract, latestCustomerContract, latestCarrierContract, null, channel, version, vars);
                 templateEmailSender.sendTemplateEmail("DeclineReplaceTemplate", recipients, vars);
                 break;
 
@@ -183,13 +181,13 @@ public class OutboundEmailSender {
                 break;
             case PENDING: case CONFIRM:
                 ConfirmPendingMessage confirmPendingMessage = (ConfirmPendingMessage) contract;
-                vars = confirmPendingEmailVariablesConverter.convert(confirmPendingMessage, null, null, null, null);
+                vars = confirmPendingEmailVariablesConverter.convert(confirmPendingMessage, null, null, null);
                 vars.put("subject", errorEmailSubjectGenerator.generateCarrierValidateEmailSubject(confirmPendingMessage));
                 vars.put("submitter", confirmPendingMessage.getCarrier());
                 break;
             case REPLACE: case DECLINE:
                 DeclineReplaceMessage declineReplaceMessage = (DeclineReplaceMessage) contract;
-                vars = declineReplaceEmailVariablesConverter.convert(declineReplaceMessage, null, null, null);
+                vars = declineReplaceEmailVariablesConverter.convert(declineReplaceMessage, null, null);
                 vars.put("subject", errorEmailSubjectGenerator.generateCarrierValidateEmailSubject(declineReplaceMessage));
                 vars.put("submitter", declineReplaceMessage.getCarrier());
                 break;
@@ -244,13 +242,13 @@ public class OutboundEmailSender {
                 case PENDING:
                 case CONFIRM:
                     ConfirmPendingMessage confirmPendingMessage = (ConfirmPendingMessage) contract;
-                    vars = confirmPendingEmailVariablesConverter.convert(confirmPendingMessage, Channel.EDI, null, null, null);
+                    vars = confirmPendingEmailVariablesConverter.convert(confirmPendingMessage, Channel.EDI, null, null);
                     vars.put("submitter", confirmPendingMessage.getCarrier());
                     break;
                 case REPLACE:
                 case DECLINE:
                     DeclineReplaceMessage declineReplaceMessage = (DeclineReplaceMessage) contract;
-                    vars = declineReplaceEmailVariablesConverter.convert(declineReplaceMessage, null, null, null);
+                    vars = declineReplaceEmailVariablesConverter.convert(declineReplaceMessage, null, null);
                     vars.put("submitter", declineReplaceMessage.getCarrier());
                     break;
                 case CANCEL:
@@ -316,12 +314,12 @@ public class OutboundEmailSender {
             mergeVars(subjectVars, customerSubjectVars);
         }
         if (latestCarrierContract != null) {
-            Map<String, Object> carrierSubjectVars = confirmPendingEmailVariablesConverter.convert(latestCarrierContract, channel, emailReferences, null, version);
+            Map<String, Object> carrierSubjectVars = confirmPendingEmailVariablesConverter.convert(latestCarrierContract, channel, null, version);
             mergeVars(subjectVars, carrierSubjectVars);
         }
 
         if (currentContract instanceof DeclineReplaceMessage) {
-            Map<String, Object> declineSubjectVars = declineReplaceEmailVariablesConverter.convert((DeclineReplaceMessage)currentContract, channel, emailReferences, version);
+            Map<String, Object> declineSubjectVars = declineReplaceEmailVariablesConverter.convert((DeclineReplaceMessage)currentContract, channel, version);
             mergeVars(subjectVars, declineSubjectVars);
         } else if (currentContract instanceof CancelMessage) {
             Map<String, Object> cancelSubjectVars = cancelEmailVariablesConverter.convert((CancelMessage) currentContract, channel, emailReferences, version);
