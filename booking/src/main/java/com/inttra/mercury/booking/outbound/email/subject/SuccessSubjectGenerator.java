@@ -2,7 +2,6 @@ package com.inttra.mercury.booking.outbound.email.subject;
 
 import com.google.common.base.Strings;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
-import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
@@ -11,7 +10,6 @@ import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
-import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.outbound.services.EmailReferences;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -83,51 +81,24 @@ public class SuccessSubjectGenerator {
             subjectDetails.add("BN=" + vars.get("CarrierBookingNumber"));
         }
 
-        if (contract instanceof BookingRequestContract) {
-            List<BRReference> billOfLadingNumbers = (List<BRReference>) vars.get("BillOfLadingNumber");
-            if (billOfLadingNumbers != null && billOfLadingNumbers.size() == 1) {
-                subjectDetails.add("BM=" + billOfLadingNumbers.get(0).getReferenceValue());
-            }
-        } else if (contract instanceof ConfirmPendingMessage) {
-            List<BCReference> billOfLadingNumbers = (List<BCReference>) vars.get("BillOfLadingNumber");
-            if (billOfLadingNumbers != null && billOfLadingNumbers.size() == 1) {
-                subjectDetails.add("BM=" + billOfLadingNumbers.get(0).getReferenceValue());
-            }
+        String billOfLadingNumber = getReferenceValue("BillOfLadingNumber", vars);
+        if(!Strings.isNullOrEmpty(billOfLadingNumber)) {
+            subjectDetails.add("BM=" + billOfLadingNumber);
         }
 
-        if (contract instanceof BookingRequestContract) {
+        String shipmentId = getShipmentId(vars);
+        if(!Strings.isNullOrEmpty(shipmentId)) {
+            subjectDetails.add("SID=" + shipmentId);
+        }
 
-            BookingRequestContract requestAmend = (BookingRequestContract) contract;
-            List<BRReference> shipmentId = (List<BRReference>) vars.get("ShipmentID");
-            if (shipmentId != null && shipmentId.size() > 0) {
-                subjectDetails.add("SID=" + shipmentId.get(0).getReferenceValue());
-            } else if (requestAmend.getShipmentId() != null){
-                subjectDetails.add("SID=" + requestAmend.getShipmentId());
-            }
-            List<BRReference> shipperReferenceNumber = (List<BRReference>) vars.get("ShipperReferenceNumber");
-            if (shipperReferenceNumber != null && shipperReferenceNumber.size() > 0) {
-                subjectDetails.add("SR=" + shipperReferenceNumber.get(0).getReferenceValue());
-            }
-            List<BRReference> forwardReferenceNumber = (List<BRReference>) vars.get("FreightForwarderRefNumber");
-            if (forwardReferenceNumber != null && forwardReferenceNumber.size() > 0) {
-                subjectDetails.add("FFR=" + forwardReferenceNumber.get(0).getReferenceValue());
-            }
+        String shipperReferenceNumber = getShipperReferenceNumber(vars);
+        if(!Strings.isNullOrEmpty(shipperReferenceNumber)) {
+            subjectDetails.add("SR=" + shipperReferenceNumber);
+        }
 
-        } else {
-
-            // References values for SID, SR and FFR must be promoted from latest customer version if available.
-            EmailReferences referenceNumberFromRequestAmend = (EmailReferences) vars.get("ReferenceNumberFromRequestAmend");
-            if (referenceNumberFromRequestAmend != null) {
-                if (StringUtils.isNotEmpty(referenceNumberFromRequestAmend.getShipmentID())) {
-                    subjectDetails.add("SID=" + referenceNumberFromRequestAmend.getShipmentID());
-                }
-                if (StringUtils.isNotEmpty(referenceNumberFromRequestAmend.getShipperReferenceNumber())) {
-                    subjectDetails.add("SR=" + referenceNumberFromRequestAmend.getShipperReferenceNumber());
-                }
-                if (StringUtils.isNotEmpty(referenceNumberFromRequestAmend.getFreightForwarderRefNumber())) {
-                    subjectDetails.add("FFR=" + referenceNumberFromRequestAmend.getFreightForwarderRefNumber());
-                }
-            }
+        String forwardersReferenceNumber = getForwardersReferenceNumber(vars);
+        if(!Strings.isNullOrEmpty(forwardersReferenceNumber)) {
+            subjectDetails.add("FFR=" + forwardersReferenceNumber);
         }
 
         TransactionParty bookerParty = (TransactionParty) vars.get("Booker");
@@ -250,6 +221,13 @@ public class SuccessSubjectGenerator {
         shipperReferenceNumber = Strings.isNullOrEmpty(shipperReferenceNumber) && vars.get("ReferenceNumberFromRequestAmend") != null ?
             ((EmailReferences) vars.get("ReferenceNumberFromRequestAmend")).getShipperReferenceNumber() : shipperReferenceNumber;
         return shipperReferenceNumber;
+    }
+
+    private String getShipmentId(Map<String, Object> vars) {
+        String shipmentId = getReferenceValue("ShipmentID", vars);
+        shipmentId = Strings.isNullOrEmpty(shipmentId) && vars.get("ReferenceNumberFromRequestAmend") != null ?
+            ((EmailReferences) vars.get("ReferenceNumberFromRequestAmend")).getShipmentID() : shipmentId;
+        return shipmentId;
     }
 
     private String getReferenceValue(String referenceName, Map<String, Object> vars) {
