@@ -2,7 +2,6 @@ package com.inttra.mercury.authhelper;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.authhelper.model.Token;
-import lombok.Getter;
 import lombok.NonNull;
 
 import javax.ws.rs.client.ClientBuilder;
@@ -18,7 +17,6 @@ public class Authorizer {
     private String clientSecret;
     private ObjectMapper objectMapper = new ObjectMapper();
 
-    @Getter
     private Token token;
 
     public Authorizer(@NonNull String authServiceEndPoint, @NonNull String clientId, @NonNull String clientSecret) {
@@ -28,7 +26,7 @@ public class Authorizer {
     }
 
 
-    private synchronized Token getToken() throws IOException{
+    public synchronized Token getToken() throws IOException{
         if (token == null || !token.isValid()) {
             token = generateNewToken();
         }
