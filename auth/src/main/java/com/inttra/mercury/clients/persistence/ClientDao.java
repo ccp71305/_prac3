@@ -39,6 +39,11 @@ public class ClientDao {
         return mapper.selectById(client.getClientId());
     }
 
+    public Client updateSecret(Client client, String hashedSecret) {
+        mapper.updateSecret(client.getClientId(), hashedSecret);
+        return mapper.selectById(client.getClientId());
+    }
+
     public Client getClient(String id) {
         return mapper.selectById(id);
     }

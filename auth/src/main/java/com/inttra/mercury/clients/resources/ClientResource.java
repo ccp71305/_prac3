@@ -118,7 +118,7 @@ public class ClientResource {
     @Timed
     @Path("/{clientId}/resetpassword")
     @RolesAllowed({"NETWORK_ADMIN"})
-    public Client resetPassword(@Context SecurityContext securityContext, @PathParam("clientId") String clientId) {
+    public Client resetPassword(@PathParam("clientId") String clientId) {
         String clientSecret = RandomGenerator.generate();
 
         Client client = this.getClient(clientId);
@@ -132,10 +132,10 @@ public class ClientResource {
         }
 
         client.setClientSecret(clientSecret);
-        Client updatedClient = this.updateClient(securityContext, client, clientId);
+        String hashedSecret = cryptoLib.hash(client.getClientSecret());
+        Client updatedClient = persistenceLayer.updateSecret(client, hashedSecret);
 
         try {
-            client.setClientSecret(clientSecret);
             sendClientPwdResetEmail(client);
         } catch (TemplateException | IOException e) {
             log.error(EMAIL_COMMUNICATION_FAILED_ERROR_MESSAGE, e);
