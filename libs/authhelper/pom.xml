@@ -5,7 +5,7 @@
 
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>authhelper</groupId>
+    <groupId>com.inttra.mercury</groupId>
     <artifactId>authhelper</artifactId>
     <version>1.0.0</version>
     <packaging>jar</packaging>
