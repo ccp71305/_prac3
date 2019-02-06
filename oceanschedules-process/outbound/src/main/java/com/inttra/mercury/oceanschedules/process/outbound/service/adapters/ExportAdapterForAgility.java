@@ -150,7 +150,7 @@ public class ExportAdapterForAgility extends ExportAdapter implements Serializab
             lloydsCodeStatus = "VD";
         }
         bw.write(String.format("TDT+20+%s+++%s:172++%s+%s:146:11:%s'",
-                escapeEDICharacters(deltaPortPairSchedule.getConveyanceReferenceNumber()),
+                escapeEDICharacters(deltaPortPairSchedule.getVoyageNumber()),
                 escapeEDICharacters(deltaPortPairSchedule.getScacCode()),
                 lloydsCodeStatus,
                 escapeEDICharacters(deltaPortPairSchedule.getLloydsNumber()),
@@ -267,7 +267,7 @@ public class ExportAdapterForAgility extends ExportAdapter implements Serializab
         List<String> values = Arrays.asList(
                 getMftId(inttraCompanyId, integrationProfile),
                 generateDate(DATE_FORMAT));
-        return replacePatten(filePathPattern, FILE_PATH_PATTERNS, values);
+        return replacePatten(validatePath(filePathPattern), FILE_PATH_PATTERNS, values);
     }
 
     private String replacePatten(String sourcePattern, List<String> patterns, List<String> values) {
