@@ -55,9 +55,6 @@ public abstract class ExportAdapter implements Serializable {
     protected final static String FILE_SUFFIX = "fileNameSuffix";
     protected final static String ZIP_COMPRESSION = "zipCompression";
 
-
-
-
     protected final IntegrationProfileServiceImpl integrationProfileServiceImpl;
     protected final IntegrationProfileFormatServiceImpl integrationProfileFormatServiceImpl;
     protected final InformationLogger informationLogger;
@@ -201,5 +198,13 @@ public abstract class ExportAdapter implements Serializable {
         metadata.addUserMetadata("outboundintegrationprofileformatid", scheduleExportSummary.getIntegrationProfileFormatId());
         return metadata;
     }
+
+    protected String validatePath(String path) {
+        if (!Strings.isNullOrEmpty(path) && !path.endsWith(BACK_SLASH)) {
+            path = path + BACK_SLASH;
+        }
+        return path;
+    }
+
 
 }

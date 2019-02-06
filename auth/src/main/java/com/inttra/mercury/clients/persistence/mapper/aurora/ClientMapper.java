@@ -64,6 +64,9 @@ public interface ClientMapper {
           "`lastModifiedDate` = #{lastModifiedByDateUtc}, `lastModifiedBy` = #{lastModifiedBy} WHERE `clientId` = #{clientId}")
      int update(Client client);
 
+    @Update("UPDATE `Client` SET `clientSecret` = #{hashedSecret} WHERE `clientId` = #{clientId}")
+    int updateSecret(@Param("clientId") String clientId, @Param("hashedSecret") String hashedSecret);
+
     @Update("UPDATE `Client` SET `status` = 'Inactive' WHERE `clientId` = #{id}")
     int deactivateClient(String id);
 

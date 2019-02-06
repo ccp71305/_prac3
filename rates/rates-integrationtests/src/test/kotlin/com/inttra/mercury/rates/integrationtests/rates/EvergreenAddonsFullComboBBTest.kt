@@ -92,7 +92,7 @@ class EvergreenAddonsFullComboBBTest {
                      },
                      "contractNumber": "7720006",
                      "effectiveFrom": "2018-09-01",
-                     "effectiveUntil": "2019-11-01",
+                     "effectiveUntil": "2018-10-01",
                      "containerType": "4EG0",
                      "containerTypeDescription": "40 High Cube Dry (4EG0)",
                      "containerDisplayCategory": "General Purpose",

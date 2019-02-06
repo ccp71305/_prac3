@@ -102,13 +102,17 @@ public class ExportAdapterForCng extends ExportAdapter implements Serializable {
 
     private void setFileDetails() throws Exception {
         IntegrationProfileFormat ipf = getIntegrationProfileFormatById(inttraCompanyId, scheduleExportSummary.getIntegrationProfileFormatId());
-        receiverId = getIntegrationProfileFormatAttribute(inttraCompanyId, ipf, RECEIVER_ID_ATTRIBUTE);
-        fileDeliveryPath = getIntegrationProfileFormatAttribute(inttraCompanyId, ipf, FILE_DELIVERY_PATH_ATTRIBUTE);
-        fileArchivePath = getIntegrationProfileFormatAttribute(inttraCompanyId, ipf, FILE_ARCHIVE_PATH_ATTRIBUTE);
         IntegrationProfile ip = getIntegrationProfileById(inttraCompanyId, ipf.getIntegrationProfileId().toString());
+        receiverId = getIntegrationProfileFormatAttribute(inttraCompanyId, ipf, RECEIVER_ID_ATTRIBUTE);
         mftId = getMftId(inttraCompanyId, ip);
+
+        fileDeliveryPath = getIntegrationProfileFormatAttribute(inttraCompanyId, ipf, FILE_DELIVERY_PATH_ATTRIBUTE);
+        fileDeliveryPath = validatePath(fileDeliveryPath);
         fileDeliveryPath = replacePattern(fileDeliveryPath, MFT_ID_ATTRIBUTE, mftId);
         fileDeliveryPath = replacePattern(fileDeliveryPath, DATE_PATTERN, generateDate(DATE_FORMAT));
+
+        fileArchivePath = getIntegrationProfileFormatAttribute(inttraCompanyId, ipf, FILE_ARCHIVE_PATH_ATTRIBUTE);
+        fileArchivePath = validatePath(fileArchivePath);
         fileArchivePath = replacePattern(fileArchivePath, MFT_ID_ATTRIBUTE, mftId);
         fileArchivePath = replacePattern(fileArchivePath, DATE_PATTERN, generateDate(DATE_FORMAT));
     }

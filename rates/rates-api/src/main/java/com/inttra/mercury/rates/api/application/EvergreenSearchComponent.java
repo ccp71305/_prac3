@@ -2,11 +2,12 @@ package com.inttra.mercury.rates.api.application;
 
 import com.google.common.collect.Lists;
 import com.inttra.mercury.rates.commons.api.v1.ServiceModeLocationType;
-import com.inttra.mercury.rates.commons.application.DateRangeOverlapPredicate;
+import com.inttra.mercury.rates.commons.application.EffectiveDateRangeOverlap;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalAddon;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalCharge;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalLocation;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
+import com.inttra.mercury.rates.commons.domain.model.EffectiveDateRange;
 import com.inttra.mercury.rates.commons.domain.model.MoveType;
 import com.inttra.mercury.rates.commons.domain.model.TransportMode;
 import com.inttra.mercury.rates.commons.infrastructure.AddonRepository;
@@ -14,7 +15,6 @@ import com.inttra.mercury.rates.commons.infrastructure.RateOwnerContext;
 import com.inttra.mercury.rates.commons.infrastructure.RateRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.lang3.tuple.Pair;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -34,14 +34,17 @@ public class EvergreenSearchComponent {
     private final RateRepository rateRepository;
     private final AddonRepository addonRepository;
     private final RatePlusAddonChargeCombinator chargeCombinator;
+    private final EffectiveDateRangeOverlap rangeOverlap;
 
     @Inject
     public EvergreenSearchComponent(AddonRepository addonRepository,
                                     RateRepository rateRepository,
-                                    RatePlusAddonChargeCombinator chargeCombinator) {
+                                    RatePlusAddonChargeCombinator chargeCombinator,
+                                    EffectiveDateRangeOverlap rangeOverlap) {
         this.addonRepository = addonRepository;
         this.rateRepository = rateRepository;
         this.chargeCombinator = chargeCombinator;
+        this.rangeOverlap = rangeOverlap;
     }
 
     public List<CanonicalRate> findEvergreenRates(RateOwnerContext context, String origin, String destination, LocalDate sinceDate) {
@@ -81,15 +84,16 @@ public class EvergreenSearchComponent {
 
         for (CanonicalAddon leftAddon : leftAddons) {
             for (CanonicalAddon rightAddon : rightAddons) {
-                Pair<LocalDate, LocalDate> effectivePeriod = isApplicable(leftAddon, rightAddon);
+                Optional<EffectiveDateRange> intersectionDateRange = addonIntersectionDateRange(leftAddon, rightAddon);
 
-                if (effectivePeriod != null) {
+                if (intersectionDateRange.isPresent()) {
                     List<CanonicalRate> unexpiredRates = rateRepository.findEvergreenUnexpired(context,
-                            leftAddon.getPortLocation().getUnloCode(), rightAddon.getPortLocation().getUnloCode(),
-                            effectivePeriod.getLeft());
+                            leftAddon.getPortLocation().getUnloCode(),
+                            rightAddon.getPortLocation().getUnloCode(),
+                            intersectionDateRange.get().getEffectiveFrom());
 
                     for (CanonicalRate rate : unexpiredRates) {
-                        Optional<CanonicalRate> combinedRate = tryToCombineRateAndAddons(leftAddon, rate, rightAddon, effectivePeriod);
+                        Optional<CanonicalRate> combinedRate = tryToCombineRateAndAddons(leftAddon, rate, rightAddon);
                         combinedRate.ifPresent(rates::add);
                     }
                 }
@@ -99,27 +103,22 @@ public class EvergreenSearchComponent {
         return rates;
     }
 
-    private Pair<LocalDate, LocalDate> isApplicable(CanonicalAddon leftAddon, CanonicalAddon rightAddon) {
-        if (addonsIntersection(leftAddon, rightAddon)) {
-            return Pair.of(maxDate(leftAddon.getEffectiveFrom(), rightAddon.getEffectiveFrom()),
-                    minDate(leftAddon.getEffectiveUntil(), rightAddon.getEffectiveUntil()));
+    private Optional<EffectiveDateRange> addonIntersectionDateRange(CanonicalAddon leftAddon, CanonicalAddon rightAddon) {
+        if (tradeLaneAndContainerTypeCheck(leftAddon, rightAddon)) {
+            return rangeOverlap.getOverlapRange(leftAddon, rightAddon);
         }
 
-        return null;
+        return Optional.empty();
     }
 
-    private static LocalDate maxDate(LocalDate leftDate, LocalDate rightDate) {
-        return leftDate.compareTo(rightDate) >= 0 ? leftDate : rightDate;
-    }
-
-    private static LocalDate minDate(LocalDate leftDate, LocalDate rightDate) {
-        return leftDate.compareTo(rightDate) <= 0 ? leftDate : rightDate;
-    }
-
-    private Optional<CanonicalRate> tryToCombineRateAndAddons(CanonicalAddon leftAddon, CanonicalRate rate, CanonicalAddon rightAddon,
-                                                              Pair<LocalDate, LocalDate> effectivePeriod) {
+    private Optional<CanonicalRate> tryToCombineRateAndAddons(CanonicalAddon leftAddon, CanonicalRate rate, CanonicalAddon rightAddon) {
         if (!match(leftAddon.getTradeLane(), rightAddon.getTradeLane(), rate.getTradeLane())
                 || !match(leftAddon.getContainerType(), rightAddon.getContainerType(), rate.getContainerType())) {
+            return Optional.empty();
+        }
+
+        Optional<EffectiveDateRange> range = rangeOverlap.getOverlapRange(leftAddon, rate, rightAddon);
+        if (!range.isPresent()) {
             return Optional.empty();
         }
 
@@ -133,8 +132,8 @@ public class EvergreenSearchComponent {
         rate.setRouting(getRouting(leftAddon, rate, rightAddon));
         rate.setOrigin(isFake(leftAddon) ? rate.getOrigin() : leftAddon.getAddOnLocation());
         rate.setDestination(isFake(rightAddon) ? rate.getDestination() : rightAddon.getAddOnLocation());
-        rate.setEffectiveFrom(effectivePeriod.getLeft());
-        rate.setEffectiveUntil(effectivePeriod.getRight());
+        rate.setEffectiveFrom(range.get().getEffectiveFrom());
+        rate.setEffectiveUntil(range.get().getEffectiveUntil());
         setTransportModes(leftAddon, rate, rightAddon);
 
         if (!isFake(leftAddon)) {
@@ -188,7 +187,7 @@ public class EvergreenSearchComponent {
         }
     }
 
-    private static boolean addonsIntersection(CanonicalAddon leftAddon, CanonicalAddon rightAddon) {
+    private static boolean tradeLaneAndContainerTypeCheck(CanonicalAddon leftAddon, CanonicalAddon rightAddon) {
         if (!StringUtils.isEmpty(leftAddon.getTradeLane()) && !StringUtils.isEmpty(rightAddon.getTradeLane())
                 && !leftAddon.getTradeLane().equalsIgnoreCase(rightAddon.getTradeLane())) {
             return false;
@@ -199,9 +198,7 @@ public class EvergreenSearchComponent {
             return false;
         }
 
-        DateRangeOverlapPredicate intersection = new DateRangeOverlapPredicate(leftAddon.getEffectiveFrom(),
-                leftAddon.getEffectiveUntil());
-        return intersection.test(rightAddon);
+        return true;
     }
 
     private static boolean match(String leftAddonField, String rightAddonField, String rateField) {
