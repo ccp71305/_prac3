@@ -130,7 +130,7 @@ public class ClientResourceTest {
     public void registerClient() throws Exception {
         Client clientBase = Client.builder().build();
         try {
-            instance.registerClient(clientBase);
+            instance.registerClient(securityContext, clientBase);
         } catch (WebApplicationException wae) {
             assertEquals(MISSING_COMPANY_ID_ERROR_MESSAGE, wae.getMessage());
         }
@@ -138,7 +138,7 @@ public class ClientResourceTest {
         clientBase.setCompanyId(1000);
 
         try {
-            instance.registerClient(clientBase);
+            instance.registerClient(securityContext, clientBase);
         } catch (WebApplicationException wae) {
             assertEquals(MISSING_EMAIL_ERROR_MESSAGE, wae.getMessage());
         }
@@ -146,7 +146,7 @@ public class ClientResourceTest {
         clientBase.setEmailAddress("acom");
 
         try {
-            instance.registerClient(clientBase);
+            instance.registerClient(securityContext, clientBase);
         } catch (WebApplicationException wae) {
             assertEquals(EMAIL_ADDRESS_IS_INVALID, wae.getMessage());
         }
@@ -154,7 +154,7 @@ public class ClientResourceTest {
         clientBase.setEmailAddress("a@b.com");
 
         try {
-            instance.registerClient(clientBase);
+            instance.registerClient(securityContext, clientBase);
         } catch (WebApplicationException wae) {
             assertEquals(ROLES_MISSING_ERROR_MESSAGE, wae.getMessage());
         }
@@ -165,7 +165,7 @@ public class ClientResourceTest {
         clientBase.setRoles(wrongRoles);
 
         try {
-            instance.registerClient(clientBase);
+            instance.registerClient(securityContext, clientBase);
         } catch (WebApplicationException wae) {
             assertEquals(CLIENT_ALREADY_EXISTS_ERROR_MESSAGE, wae.getMessage());
         }
@@ -173,7 +173,7 @@ public class ClientResourceTest {
         clientBase.setCompanyId(800000);
 
         try {
-            instance.registerClient(clientBase);
+            instance.registerClient(securityContext, clientBase);
         } catch (WebApplicationException wae) {
             assertEquals(ROLE_CREATION_FAILED_ERROR_MESSAGE, wae.getMessage());
         }
@@ -183,13 +183,14 @@ public class ClientResourceTest {
         clientBase.setDomain("*.inttra.com");
         clientBase.setStatus(Status.ACTIVE);
 
-        Client client = instance.registerClient(clientBase);
+        Client client = instance.registerClient(securityContext, clientBase);
 
         clientIds.add(client.getClientId());
         assertEquals(new Integer(800000), client.getCompanyId());
         assertEquals("https://inttra.com", client.getCallbackUrl());
         assertEquals("*.inttra.com", client.getDomain());
         assertEquals(Status.ACTIVE, client.getStatus());
+        assertEquals("123", client.getCreatedBy());
 
     }
 

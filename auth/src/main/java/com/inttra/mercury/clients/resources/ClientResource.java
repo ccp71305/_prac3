@@ -87,8 +87,10 @@ public class ClientResource {
     @Timed
     @Path("/register")
     @RolesAllowed({"NETWORK_ADMIN"})
-    public Client registerClient(Client client) {
+    public Client registerClient(@Context SecurityContext securityContext, Client client) {
         validateClientBeforeCreate(client);
+
+        InttraPrincipal currentUser = (InttraPrincipal) securityContext.getUserPrincipal();
 
         String clientId = client.getCompanyId() + "-" + RandomGenerator.generateRandomInt();
         String clientSecret = RandomGenerator.generate();
@@ -99,6 +101,8 @@ public class ClientResource {
         client.setTokenExpiryType(FIXED_TIMEOUT);
         client.setTokenTtl(TOKEN_TTL);
         client.setStatus(Status.ACTIVE);
+        client.setCreatedBy(currentUser.getId());
+        client.setCreatedDateUtc(new Date());
 
         Client createdClient = this.addClient(client);
 
