@@ -294,9 +294,10 @@ public class ClientResourceTest {
         Client client = instance.addClient(expectedClientResult);
         clientIds.add(expectedClientResult.getClientId());
 
-        Client testClient = instance.resetPassword(client.getClientId());
+        Client testClient = instance.resetPassword(securityContext, client.getClientId());
 
         assertNotEquals(client.getClientSecret(), testClient.getClientSecret());
+        assertEquals(testClient.getLastModifiedBy(), "123");
     }
 
     @AfterClass
