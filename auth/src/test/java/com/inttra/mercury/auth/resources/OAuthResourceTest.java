@@ -105,7 +105,7 @@ public class OAuthResourceTest {
         when(applicationConfiguration.getMailConfig()).thenReturn(MailConfig.builder().senderEmailAddress("raghul.nandagopal@inttra.com").build());
 
         EmailClient emailClient = new EmailClient(applicationConfiguration);
-        clientResource = new ClientResource(clientDao, new CryptoLib(), new EmailValidator(), emailClient, new TemplateEngine(), databaseRule.getInstance(EntitlementsService.class));
+        clientResource = new ClientResource(clientDao, new CryptoLib(), new EmailValidator(), emailClient, new TemplateEngine(), databaseRule.getInstance(EntitlementsService.class), databaseRule.getInstance(ClientService.class));
         tokenService = databaseRule.getInstance(TokenService.class);
         clientService = databaseRule.getInstance(ClientService.class);
         UserService userService = new UserService(applicationConfiguration, userDao, mock(EntitlementsService.class), mock(PTUIUserService.class), mock(PTUIUserMgmtService.class), tokenService,

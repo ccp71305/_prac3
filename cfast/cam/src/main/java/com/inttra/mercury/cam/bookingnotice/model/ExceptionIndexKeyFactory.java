@@ -10,20 +10,20 @@ public final class ExceptionIndexKeyFactory {
     private static final String EXCEPTION_MARKER = "EXCEPTION";
     private static final String NO_EXCEPTION_MARKER = "NOEXCEPTION";
 
-    private static final String DISCARDED_MARKER = "DISCARDED";
-    private static final String NOT_DISCARDED_MARKER = "NOTDISCARDED";
+    private static final String DISMISSED_MARKER = "DISMISSED";
+    private static final String NOT_DISMISSED_MARKER = "NOTDISMISSED";
 
     public String createHashKeyFromBookingNotice(BookingNotice bookingNotice) {
         return String.join(SEPERATOR,
                 Integer.toString(bookingNotice.getGlobalParticipantId()),
                 bookingNotice.isException() && BookingState.isRequest(bookingNotice) ? EXCEPTION_MARKER : NO_EXCEPTION_MARKER,
-                bookingNotice.isDiscarded() ? DISCARDED_MARKER : NOT_DISCARDED_MARKER);
+                bookingNotice.isDismissed() ? DISMISSED_MARKER : NOT_DISMISSED_MARKER);
     }
 
-    public String createHashKeyForNonDiscardedExceptions(TenantContext tenantContext) {
+    public String createHashKeyForNonDismissedExceptions(TenantContext tenantContext) {
         return String.join(SEPERATOR,
                 Integer.toString(tenantContext.getGlobalParticipantId()),
                 EXCEPTION_MARKER,
-                NOT_DISCARDED_MARKER);
+                NOT_DISMISSED_MARKER);
     }
 }

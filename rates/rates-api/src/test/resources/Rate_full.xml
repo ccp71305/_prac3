@@ -10,6 +10,7 @@
         <EffectiveFrom>2018-01-01</EffectiveFrom>
         <EffectiveUntil>2018-12-31</EffectiveUntil>
         <Carrier>
+            <UnknownTag>HERE</UnknownTag>
             <!--Optional:-->
             <Name>Mediterian Shipping Company</Name>
             <!--Optional:-->
@@ -30,18 +31,21 @@
             <Party>
                 <!--Optional:-->
                 <Name>Descartes</Name>
+                <UnknownTag>HERE</UnknownTag>
                 <!--Optional:-->
                 <InttraCompanyId>34555</InttraCompanyId>
                 <Alias>DSCRS</Alias>
             </Party>
         </NetworkParticipantsWithViewRights>
         <!--Optional:-->
+        <UnknownTag>HERE</UnknownTag>
         <NACCustomer>
             <!--Optional:-->
             <Name>Siemex Solutions HQ</Name>
             <!--Optional:-->
             <InttraCompanyId>4567</InttraCompanyId>
             <Alias>SMNX1</Alias>
+            <UnknownTag>HERE</UnknownTag>
         </NACCustomer>
         <!--Optional:-->
         <ServiceName>TA1</ServiceName>
@@ -57,6 +61,7 @@
         </LocationFrom>
         <PortOfLoad>
             <UNLOCODE>BEANR</UNLOCODE>
+            <UnknownTag>HERE</UnknownTag>
             <!--Optional:-->
             <CarrierLocationAlias>BEANR</CarrierLocationAlias>
             <!--Optional:-->
@@ -67,6 +72,7 @@
             <!--Optional:-->
             <CarrierLocationAlias>USNYC</CarrierLocationAlias>
             <!--Optional:-->
+            <UnknownTag>HERE</UnknownTag>
             <LocationName>NEW YORK, US</LocationName>
         </LocationTo>
         <PortOfDischarge>
@@ -92,6 +98,7 @@
         <ContainerType>22G0</ContainerType>
 
         <CommodityCategory>
+            <UnknownTag>HERE</UnknownTag>
             <CommodityCategoryKind>FAK</CommodityCategoryKind>
             <IncludedCommodities>
                 <Commodity>Boats</Commodity>
@@ -115,6 +122,7 @@
         <Comments>string</Comments>
         <!--Optional:-->
         <FreeTimeExceptions>
+            <UnknownTag>HERE</UnknownTag>
             <Item>
                 <ValueInDays>10</ValueInDays>
                 <Type>Detention</Type>

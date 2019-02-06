@@ -49,6 +49,7 @@ public abstract class ExportAdapter implements Serializable {
     protected final static String FILE_DELIVERY_PATH_ATTRIBUTE = "fileDeliveryPath";
     protected final static String FILE_ARCHIVE_PATH_ATTRIBUTE = "fileArchivePath";
     protected final static String DATE_PATTERN = "YYYYMMDD";
+    protected final static String DATE_FORMAT = "yyyyMMdd";
     protected final static String FILE_NAME_PATTERN_ATTRIBUTE = "fileNamePattern";
     protected final static String SENDER_ID_ATTRIBUTE = "senderEDIId";
     protected final static String FILE_SUFFIX = "fileNameSuffix";

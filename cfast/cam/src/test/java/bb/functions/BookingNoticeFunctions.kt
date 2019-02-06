@@ -87,9 +87,19 @@ object BookingNoticeFunctions {
         if (pageCursor != null) {
             request.queryParam("cursor", pageCursor)
         }
+
         return request
                 .get("/cam/booking-notices/exceptions")
                 .then()
-                .extract().body().`as`(PaginatedResult<List<BookingNoticeExceptionEntry>>().javaClass)
+                .extract().body().`as`(BookingNoticeExceptionsResult::class.java)
+    }
+
+    fun dismiss(uniqueId: String) {
+        RestAssured.given()
+                .contentType("application/json")
+                .header(HttpHeaders.AUTHORIZATION, userAccessToken)
+                .`when`()
+                .put("/cam/booking-notices/exceptions/$uniqueId/dismiss")
+                .then().assertThat().statusCode(200)
     }
 }

@@ -89,7 +89,7 @@ class BookingNoticeDao extends AbstractDynamoDBRepository<BookingNotice, String>
     PaginatedResult<List<BookingNotice>> findExceptionsByYearAndWeek(
             TenantContext tenantContext, LocalDate from, LocalDate to,
             Optional<Integer> pageSize, Optional<String> pageCursor) {
-        String exceptionsHashKey = exceptionIndexKeyFactory.createHashKeyForNonDiscardedExceptions(tenantContext);
+        String exceptionsHashKey = exceptionIndexKeyFactory.createHashKeyForNonDismissedExceptions(tenantContext);
 
         DynamoDBQueryExpression<BookingNotice> queryExpression = new DynamoDBQueryExpression<BookingNotice>()
                 .withIndexName(BookingNotice.EXCEPTIONS_INDEX)

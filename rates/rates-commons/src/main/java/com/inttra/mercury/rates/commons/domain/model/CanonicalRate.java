@@ -166,10 +166,14 @@ public class CanonicalRate implements RateOwnerSpecific, HasKey, EffectiveDateRa
         searchHashKey = rateKeyFactory.createSearchHashKey(this);
         searchRangeKey = rateKeyFactory.createSearchRangeKey(this);
 
-        if (carrier.getScac().equals(EVERGREEN_SCAC)) {
+        if (isCombinableWithAddons()) {
             evergreenSearchHashKey = rateKeyFactory.createEvergreenSearchHashKey(this);
             evergreenSearchRangeKey = rateKeyFactory.createEvergreenSearchRangeKey(this);
         }
+    }
+
+    private boolean isCombinableWithAddons() {
+        return carrier.getScac().equals(EVERGREEN_SCAC) && (routing == null || routing.isEmpty());
     }
 
     public void updateAuditLog(UpdateLogItem auditItem) {
