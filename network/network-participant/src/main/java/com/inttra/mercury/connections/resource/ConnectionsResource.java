@@ -111,7 +111,7 @@ public class ConnectionsResource {
     public Optional<Connection> connect(@NotNull @Valid ParticipantConnection participantConnection) {
         try {
             return connectionInvitationService.connect(participantConnection);
-        } catch (ClientNotFoundException | ParticipantNotFoundException e) {
+        } catch (ParticipantNotFoundException e) {
             throw new NotFoundException(e.getMessage());
         }
     }
@@ -123,7 +123,7 @@ public class ConnectionsResource {
     public void deleteConnection(@NotNull @Valid ParticipantConnection participantConnection) {
         try {
             connectionInvitationService.delete(participantConnection);
-        } catch (ClientNotFoundException e) {
+        } catch (ParticipantNotFoundException e) {
             throw new NotFoundException(e.getMessage());
         }
     }
