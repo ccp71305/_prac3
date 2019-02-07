@@ -10,7 +10,7 @@ public interface ErrorMessages {
     String TRADE_LANE_INVALID = "Trade lane is invalid.";
     String CARRIER_SERVICE_INVALID = "Invalid service for carrier.";
     String INTERNAL_ERROR = "Internal error. Contact Service.";
-    String CONTAINER_QUANTITY_INVALID = "MQC must be a positive whole non-zero number, and no larger than 4 digits.";
+    String CONTAINER_QUANTITY_INVALID = "MQC must be zero or a positive whole number, and no larger than 4 digits.";
     String CUSTOMER_ALIAS_IS_REQUIRED = "cfast.error.forecast.import.customer.alias.required";
     String CUSTOMER_ALIAS_IS_INVALID = "Account Alias '%s' is invalid.";
     String CUSTOMER_ALIAS_IN_USE = "cfast.error.customer.import.alias.inuse";
