@@ -76,7 +76,7 @@ public class ConnectionInvitationServiceTest {
         try {
             Optional<Connection> connection = connectionInvitationService.connect(participantConnection);
             Assert.assertTrue(false);
-        } catch (ClientNotFoundException e) {
+        } catch (ParticipantNotFoundException e) {
             Assert.assertTrue(true);
         }
 

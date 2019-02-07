@@ -102,15 +102,7 @@ public class ConnectionsResource {
         return connectionSearchService.
                 verifyConnectionBetweenParticipants(globalParticipantId, sourceId, type, moduleType, idsToVerify);
     }
-
-    private void validateInvitation(ParticipantInvitation invitation, Integer inttraCompanyId) {
-        Set<String> validate = invitationValidationService.validate(inttraCompanyId, invitation);
-        if (!validate.isEmpty()) {
-            log.info("Validation Exceptions:");
-            validate.forEach(log::info);
-            throw new InputValidationException(validate);
-        }
-    }
+    
 
     @POST
     @Timed
