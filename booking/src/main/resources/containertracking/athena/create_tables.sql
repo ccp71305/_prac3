@@ -1,7 +1,9 @@
 CREATE DATABASE IF NOT EXISTS %2$s
 LOCATION 's3://%1$s/%2$s';
 
-CREATE EXTERNAL TABLE IF NOT EXISTS %2$s.IFTSTA_IN_HEADER (
+drop table if exists %2$s.IFTSTA_IN_HEADER;
+
+CREATE EXTERNAL TABLE %2$s.IFTSTA_IN_HEADER (
 `TX_SET_HDR_NUMBER` bigint,
 `SENDER_ID` string,
 `SENDER_QUALIFIER` string,
@@ -41,7 +43,9 @@ TBLPROPERTIES ('has_encrypted_data'='true');
 
 msck repair table %2$s.IFTSTA_IN_HEADER;
 
-CREATE EXTERNAL TABLE IF NOT EXISTS %2$s.IFTSTA_IN_STATUS_REF (
+drop table if exists %2$s.IFTSTA_IN_STATUS_REF;
+
+CREATE EXTERNAL TABLE %2$s.IFTSTA_IN_STATUS_REF (
   `tx_set_hdr_number` bigint,
   `consign_item_number` int,
   `consign_status_item_number` int,
@@ -62,7 +66,9 @@ TBLPROPERTIES ('has_encrypted_data'='true');
 
 msck repair table %2$s.IFTSTA_IN_STATUS_REF;
 
-CREATE EXTERNAL TABLE IF NOT EXISTS %2$s.IFTSTA_IN_CONSIGN_STATUS (
+drop table if exists %2$s.IFTSTA_IN_CONSIGN_STATUS;
+
+CREATE EXTERNAL TABLE %2$s.IFTSTA_IN_CONSIGN_STATUS (
   `tx_set_hdr_number` bigint,
   `consign_item_number` int,
   `status_code` string,
@@ -83,7 +89,9 @@ TBLPROPERTIES ('has_encrypted_data'='true');
 
 msck repair table %2$s.IFTSTA_IN_CONSIGN_STATUS;
 
-CREATE EXTERNAL TABLE IF NOT EXISTS %2$s.iftsta_in_status_date (
+drop table if exists %2$s.iftsta_in_status_date;
+
+CREATE EXTERNAL TABLE %2$s.iftsta_in_status_date (
   `tx_set_hdr_number` bigint,
   `consign_item_number` int,
   `consign_status_item_number` int,
@@ -105,7 +113,9 @@ TBLPROPERTIES ('has_encrypted_data'='true');
 
 msck repair table %2$s.IFTSTA_IN_STATUS_DATE;
 
-CREATE EXTERNAL TABLE IF NOT EXISTS %2$s.IFTSTA_IN_STATUS_LOC (
+drop table if exists %2$s.IFTSTA_IN_STATUS_LOC;
+
+CREATE EXTERNAL TABLE %2$s.IFTSTA_IN_STATUS_LOC (
   `tx_set_hdr_number` bigint,
   `consign_item_number` int,
   `consign_status_item_number` int,
@@ -133,7 +143,9 @@ TBLPROPERTIES ('has_encrypted_data'='true');
 
 msck repair table %2$s.IFTSTA_IN_STATUS_LOC;
 
-CREATE EXTERNAL TABLE IF NOT EXISTS %2$s.IFTSTA_IN_STATUS_EQUIP (
+drop table if exists %2$s.IFTSTA_IN_STATUS_EQUIP;
+
+CREATE EXTERNAL TABLE %2$s.IFTSTA_IN_STATUS_EQUIP (
   `tx_set_hdr_number` bigint,
   `consign_item_number` int,
   `consign_status_item_number` int,
@@ -157,7 +169,9 @@ TBLPROPERTIES ('has_encrypted_data'='true');
 
 msck repair table %2$s.IFTSTA_IN_STATUS_EQUIP;
 
-CREATE EXTERNAL TABLE IF NOT EXISTS %2$s.iftsta_in_status_trans (
+drop table if exists %2$s.iftsta_in_status_trans;
+
+CREATE EXTERNAL TABLE %2$s.iftsta_in_status_trans (
   `tx_set_hdr_number` bigint,
   `consign_item_number` int,
   `consign_status_item_number` int,

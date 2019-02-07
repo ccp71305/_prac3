@@ -14,7 +14,7 @@ sn.reference_number as sealNumber,
 st.means_of_transport as vesselName,
 st.conveyance_reference_number as conveyanceNumber,
 se.equipment_fe_indicator as fullEmptyIndicator,
-se.zip as zip
+h.zip as zip
 from
 %1$s.iftsta_in_status_equip as se
 
@@ -52,5 +52,7 @@ left outer join
 %1$s.iftsta_in_status_trans as st
 on
 se.tx_set_hdr_number = st.tx_set_hdr_number
+
+where h.zip = '%2$s'
 
 group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16

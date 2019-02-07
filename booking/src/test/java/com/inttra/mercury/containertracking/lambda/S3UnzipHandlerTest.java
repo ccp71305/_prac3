@@ -102,7 +102,7 @@ public class S3UnzipHandlerTest {
 				Pattern.compile("TT_.*\\.zip"), 
 				S3UnzipHandler.DEFAULT_ZIP_ENTRY_NAME_PATTERNS);
 		
-		String zipKey = "TT_134338_20180601.zip";
+		String zipKey = "production/on-going/source/tt/TT_134338_20180601.zip";
 		
 		List<String> entryNames = CollectionSupport.list(
 				"IFTSTA_IN_CONSIGN_STATUS_134338_20180601101710.dat", "IFTSTA_IN_CONSIGN_STATUS",
@@ -114,7 +114,7 @@ public class S3UnzipHandlerTest {
 		
 		for (int i = 0, len = entryNames.size(); i < len; i+=2) {
 			String entryName = entryNames.get(i);
-			String expectedKey = String.format("environment/%s/zip=%s/%s", entryNames.get(i + 1), zipKey, entryName);
+			String expectedKey = String.format("environment/%s/zip=%s/%s", entryNames.get(i + 1), zipKey.replaceAll("/", "_"), entryName);
 			Assert.assertTrue(handler.isZipEntryMatch(entryName));
 			String key = handler.calcKey(zipKey, entryName);
 			Assert.assertNotNull(key);
