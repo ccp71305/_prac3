@@ -4,18 +4,15 @@ import com.amazonaws.services.dynamodbv2.model.ConditionalCheckFailedException;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import lombok.Getter;
-import org.joda.time.DateTime;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.time.OffsetDateTime;
-import java.time.temporal.ChronoUnit;
 import java.util.Date;
 import java.util.List;
 import java.util.Random;
 import java.util.Timer;
 import java.util.TimerTask;
-import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 @Singleton
@@ -50,7 +47,7 @@ public class TaskIdGenerator {
         while(ids.contains(randomId)) {
             Random random = new Random();
             // 511 is max and 1 is min. 511 is the largest 9 bits binary number
-            randomId = random.nextInt(511) + 1L;
+            randomId = random.nextInt(255) + 1L;
         }
         OffsetDateTime now  = OffsetDateTime.now();
         try {

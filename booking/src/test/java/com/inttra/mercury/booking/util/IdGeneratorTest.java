@@ -15,25 +15,23 @@ public class IdGeneratorTest {
 	
 	private static final Random random = new Random();
 
-	@Test(enabled = false)
+	@Test
 	public void testExtractTimestampFixedValues() {
-		
-		long[] randomIds = { 
-				7900220534515753325L, // bit 45/44/43 set
-				7900202942329708909L, // bit 45/43 set
-				7900194146236686701L, // bit 45 set
-				7900185350143664493L, // bit 44/43 set
-				7900167757957620077L, // bit 43 set
-				7900172156004131181L, // bit 43/42 set
-				7900175746596790637L, // bits 43-32 set
-				7900193338782835053L  // bits 44-32 set
+		// Random task Ids range from 1 to 256 as that is upper bound limit for number of tasks
+		long[] randomIds = {
+				1L,
+				23L,
+				255L,
+				43L,
+				201L,
+				17L
 		};
 		
 		testExtractTimestamp(randomIds);
 		
 	}
 	
-	@Test (enabled = false)
+	@Test
 	public void testExtractTimestampRandomValues() {
 		
 		long[] randomIds = new long[100000];
@@ -81,6 +79,6 @@ public class IdGeneratorTest {
 		long currentTimeStamp = System.currentTimeMillis();
 		String uniqueIdSmall = idGenerator.getUniqueId(currentTimeStamp, "888999");
 		String uniqueIdLarge = idGenerator.getUniqueId(currentTimeStamp, null);
-		Assert.assertEquals(uniqueIdLarge.length() - uniqueIdSmall.length(), 3);
+		Assert.assertTrue(uniqueIdLarge.length() - uniqueIdSmall.length() < 3);
 	}
 }

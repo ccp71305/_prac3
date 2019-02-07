@@ -21,9 +21,9 @@ import javax.inject.Singleton;
  * which is exactly 52 bits long, at the end this value is converted to decimal which comes out to be 17 decimal digits
  *
  * Explanation:
- *  11111111xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx - 9 bits shifted 44 , taken 9/53 - max 9 bits from ECS Task ID
-111111111001000100110010000101110010100010xxxxxxxxxx - 36 bits shifted 9, taken 45/53 - 36 bits from epoch time since Jan 1 2018
-1111111110010001001100100001011100101000101010101010 - 8 bits shifted 0,  taken 53/53  - Counter value between 1 and 255
+ *  11111111xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx - 8 bits shifted 45 , taken 8/53 - max 9 bits from ECS Task ID
+    111111110001000100110010000101110010100010101xxxxxxxx - 37 bits shifted 8, taken 45/53 - 36 bits from epoch time since Jan 1 2018
+    11111111100100010011001000010111001010001010101010101 - 8 bits shifted 0,  taken 53/53  - Counter value between 1 and 255
 convert to long from binary, 2^53 = 16 decimal digits.
  */
 
@@ -55,9 +55,9 @@ public class IdGenerator {
         });
         long bits;
         if (inttraCompanyId != null && smallInttraRefConfig.size() > 0 && smallInttraRefConfig.get("carrierCompanyIds").contains(inttraCompanyId)) {
-            bits = taskIdGenerator.getRandomId() << 35 |(currentTimestamp - EPOCH_SEED);
+            bits = taskIdGenerator.getRandomId() << 37 |(currentTimestamp - EPOCH_SEED);
         } else {
-            bits = taskIdGenerator.getRandomId() << 44 | (currentTimestamp - EPOCH_SEED) << 9 | c;
+            bits = taskIdGenerator.getRandomId() << 45 | (currentTimestamp - EPOCH_SEED) << 8 | c;
         }
         return String.valueOf(bits);
     }
@@ -67,8 +67,8 @@ public class IdGenerator {
      */
     public static final long extractTimestamp(String uniqueId) {
         long bits = Long.parseLong(uniqueId);
-        long mask = (long)Math.pow(2, 44) - 1;
-        long result = (bits & mask) >>> 9;
+        long mask = (long)Math.pow(2, 45) - 1;
+        long result = (bits & mask) >>> 8;
         return result + EPOCH_SEED;
     }
 
