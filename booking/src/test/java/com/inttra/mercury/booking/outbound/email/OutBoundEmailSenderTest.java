@@ -227,9 +227,11 @@ public class OutBoundEmailSenderTest {
         // verify
         verify(rawEmailSender).sendEmail(new EmailContent(new String[]{"xin.wang@inttra.com"},
         "no-reply@booking-alpha.inttra.com", "Your Booking Confirmed, IR=16282-161441519-358590514, REV=2, " +
-            "CARR=888999, BN=CARRIERREFERENCENUMBER_QGQjpmJMj, BM=LadingNumber_12345_conf, BPC=999999, POL=CNSHA, POD=USSAV, " +
-            "VES=CLEVEL, MT=DP, BP=PARTYNAME_6ne1E18nD",
+            "CARR=888999, BN=CARRIERREFERENCENUMBER_QGQjpmJMj, BM=LadingNumber_12345_conf, SR=ShipperReferenceNumber_12345_conf, FFR=Number_12345_conf, BPC=999999, POL=CNSHA, POD=USSAV, " +
+            "VES=CLEVEL, MT=DP, ...",
             expectedEmailHtmlContent, expectedEmailContent));
+
+
     }
 
     @Test
@@ -247,9 +249,11 @@ public class OutBoundEmailSenderTest {
         // verify
         verify(rawEmailSender).sendEmail(new EmailContent(new String[]{"xin.wang@inttra.com"},
         		"no-reply@booking-alpha.inttra.com", "Your Split Booking Confirmed, " +
-            "IR=133478191894533, REV=2, CARR=888999, BN=BN-Split0822, BPC=999999, POL=BSBIM, POD=AUCUY, " +
-            "VES=VE20-1, VOY=VO20-1, MT=DD, SH=Ship, BP=Migration TestShipper",
+            "IR=133478191894533, REV=2, CARR=888999, BN=BN-Split0822, BM=BOL3, SR=Reference numberReferencenumberAN35, " +
+            "FFR=Freight forwarders reference numbe, BPC=999999, POL=BSBIM, POD=AUCUY, " +
+            "VES=VE20-1, VOY=VO20-1, MT=DD, SH=Ship, BP=...",
             expectedEmailHtmlContent, expectedEmailContent));
+
     }
 
     @Test
@@ -346,9 +350,9 @@ public class OutBoundEmailSenderTest {
         // verify
         verify(rawEmailSender).sendEmail(new EmailContent(new String[]{"xin.wang@inttra.com"},
         "no-reply@booking-alpha.inttra.com", "Booking Cancelled, IR=null, REV=2, CARR=888999, " +
-              "BM=BillOfLadingNumber_12345_req, SR=ShipperReferenceNumber_12345_req, " +
+              "BM=BillOfLadingNumber_12345_req, SID=1, SR=ShipperReferenceNumber_12345_req, " +
               "FFR=Number_12345_req, BPC=999999, PLR=ADSCO, PLD=ADSJL, BO=ADSCO, VES=EL CAMINO ROYALE, MT=DP, " +
-              "SH=PARTYNAME_eXVJEU, BP=PARTYNAME_eXVJEU", expectedEmailHtmlContent, expectedEmailContent));
+              "SH=PARTYNAME_eXVJEU, BP=PARTYNAME...", expectedEmailHtmlContent, expectedEmailContent));
     }
 
     @Test
