@@ -45,11 +45,17 @@ public class ExtractEvents extends ConfiguredCommand<BookingConfig> {
 	}
 
 	public void run(ContainerTrackingConfig containerTrackingConfig, String zip) throws Exception {
+		
+		// will be called with the S3 key of the original zip, which may contain slashes,
+		// so convert it to a partition key that doesn't look like a S3 path component
+		String partition = zip.replaceAll("/", "_");
+		
+		logger.info(String.format("Querying against partition zip=%s", partition));
 
 		AmazonAthena client = AthenaSupport.newClient(containerTrackingConfig);
 
 		String sql = String.format(AthenaSupport.getResourceAsString("containertracking/athena/extract_events.sql"), 
-				containerTrackingConfig.getEnvironment(), zip);
+				containerTrackingConfig.getEnvironment(), partition);
 
 		QueryExecutionContext queryExecutionContext = new QueryExecutionContext().withDatabase(containerTrackingConfig.getEnvironment());
 
@@ -68,7 +74,7 @@ public class ExtractEvents extends ConfiguredCommand<BookingConfig> {
 
 		String queryExecutionId = startQueryExecutionResult.getQueryExecutionId();
 
-		logger.info(String.format("Started query execution %s on partition %s", queryExecutionId, zip));
+		logger.info(String.format("Started query execution %s", queryExecutionId));
 
 		GetQueryExecutionRequest getQueryExecutionRequest = new GetQueryExecutionRequest().withQueryExecutionId(queryExecutionId);
 

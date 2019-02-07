@@ -37,6 +37,7 @@ import com.inttra.mercury.booking.service.BookingValidationException;
 import com.inttra.mercury.booking.template.TemplateResource;
 import com.inttra.mercury.containertracking.athena.ExtractEvents;
 import com.inttra.mercury.containertracking.athena.ImportEvents;
+import com.inttra.mercury.containertracking.athena.S3Unzip;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 import com.inttra.mercury.email.module.EmailSenderModule;
 import com.inttra.mercury.module.JestModule;
@@ -187,6 +188,7 @@ public class BookingApplication {
 				.command(new com.inttra.mercury.containertracking.athena.DeleteTables())
 				.command(new ExtractEvents())
 				.command(new ImportEvents())
+				.command(new S3Unzip())
 				.command(new S3Archive())
 				// .tasks() // Custom Tasks.
 				// .bundle(Assets) // Include Asset Bundle

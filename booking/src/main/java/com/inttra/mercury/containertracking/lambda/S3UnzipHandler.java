@@ -49,7 +49,7 @@ public class S3UnzipHandler {
 	
 	public static final String ZIP_ENTRY_NAME_PATTERNS_PROPERTY = "zipEntryNamePatterns";
 	
-	static final List<Pattern> DEFAULT_ZIP_ENTRY_NAME_PATTERNS = CollectionSupport.list(
+	public static final List<Pattern> DEFAULT_ZIP_ENTRY_NAME_PATTERNS = CollectionSupport.list(
 			Pattern.compile("(IFTSTA_IN_HEADER)(_.*)"),
 			Pattern.compile("(IFTSTA_IN_STATUS_REF)(_.*)"),
 			Pattern.compile("(IFTSTA_IN_CONSIGN_STATUS)(_.*)"),
@@ -171,11 +171,14 @@ public class S3UnzipHandler {
 	}
 	
 	String calcKey(String zipKey, String entryName) {
+		// will be called with the S3 key of the original zip, which may contain slashes,
+		// so convert it to a partition key that doesn't look like a S3 path component
+		String partitionKey = zipKey.replaceAll("/", "_");
 		return zipEntryNamePatterns.stream()
 				.map(x -> x.matcher(entryName))
 				.filter(m -> m.matches())
 				.findFirst()
-				.map(m -> String.format("%s/%s/zip=%s/%s", environment, m.group(1), zipKey, entryName)) // database/table name/partition key/file name
+				.map(m -> String.format("%s/%s/zip=%s/%s", environment, m.group(1), partitionKey, entryName)) // database/table name/partition key/file name
 				.orElse(null);
 	}		
 
