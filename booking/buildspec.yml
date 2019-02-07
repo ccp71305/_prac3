@@ -7,7 +7,7 @@ phases:
       - echo "export M2_HOME=$M2_HOME; export JAVA_HOME=$JAVA_HOME; export AWS_CONTAINER_CREDENTIALS_RELATIVE_URI=$AWS_CONTAINER_CREDENTIALS_RELATIVE_URI; export AWS_DEFAULT_REGION=$AWS_DEFAULT_REGION; export AWS_REGION=$AWS_REGION; export RELEASE=$RELEASE; . booking/build-package.sh" > ./test.sh
       - chmod a+x ./test.sh booking/build-package.sh
       - useradd -ms /bin/bash  dummy
-      - chown -R dummy:dummy /codebuild/output;
+      - chown -R dummy:dummy /codebuild; chmod -R u+rw /codebuild
       - chown -R dummy:dummy /app;
       - sudo -u dummy ./test.sh
       ${POST}
