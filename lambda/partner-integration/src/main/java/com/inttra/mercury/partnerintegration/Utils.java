@@ -15,13 +15,20 @@ import com.fasterxml.jackson.databind.deser.std.StdDeserializer;
 import com.fasterxml.jackson.databind.module.SimpleModule;
 import com.fasterxml.jackson.datatype.joda.JodaModule;
 import com.google.common.base.Strings;
+import com.inttra.mercury.authhelper.Authorizer;
 
 import java.io.IOException;
 import java.util.Date;
 
 public class Utils {
 
-    public static String genEnv(String keyName) {
+    private static final String CLIENT_ID_STR = "clientId";
+    private static final String CLIENT_SECRET_PATH_STR = "clientSecretPath";
+    private static final String AUTH_SERVICE_URI = "authServiceUri";
+    private static final String BOOKING_SERVICE_URI = "bookingServiceUri";
+
+
+    public static String getEnv(String keyName) {
         String value = System.getenv(keyName);
         if(Strings.isNullOrEmpty(value)) {
             throw new IllegalArgumentException(String.format("Environment setting for '%s' is missing", keyName));
@@ -62,6 +69,32 @@ public class Utils {
         }
     }
 
+    public static final String toJson(ObjectMapper om, Object o) {
+        try {
+            return om.writeValueAsString(o);
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public static Authorizer getAuthorizer() throws IOException {
+        return new Authorizer(getAuthServiceUri() + "/auth", getClientId(), getClientSecret());
+    }
+
+    public static String getClientId() {
+        return getEnv(CLIENT_ID_STR);
+    }
+
+    public static String getClientSecret() {
+        return ssmParameterlookup(getEnv(CLIENT_SECRET_PATH_STR));
+    }
+
+    public static String getAuthServiceUri() {
+        return getEnv(AUTH_SERVICE_URI);
+    }
+
+    public static String getBookingServiceUri() {return getEnv(BOOKING_SERVICE_URI); }
+
 
     public static class LongDateDeserializer extends StdDeserializer<Date> {
 
@@ -87,7 +120,7 @@ public class Utils {
                     return null;
             }
         }
-
-
     }
+
+
 }

@@ -12,33 +12,24 @@ import java.io.IOException;
 
 public class OutboundService {
 
-    private Authorizer authorizer;
-    private static final String CLIENT_ID_STR = "clientId";
-    private static final String CLIENT_SECRET_PATH_STR = "clientSecretPath";
-    private static final String MERCURY_SERVICE_ENDPOINT = "mercuryServiceEndpoint";
+    private static final String PARTNER_INTEGRATION_API = "/booking/outbound/partnerintegration";
     private LambdaLogger logger;
+    private Authorizer authorizer;
 
-    private String clientId;
-    private String clientSecret;
-    private String mercuryServiceEndpoint;
-
-    public OutboundService(LambdaLogger logger) throws IOException {
-        clientId = Utils.genEnv(CLIENT_ID_STR);
-        clientSecret = Utils.ssmParameterlookup(Utils.genEnv(CLIENT_SECRET_PATH_STR));
-        mercuryServiceEndpoint = Utils.genEnv(MERCURY_SERVICE_ENDPOINT);
-        authorizer = new Authorizer(mercuryServiceEndpoint + "/auth", clientId, clientSecret);
+    public OutboundService(Authorizer authorizer, LambdaLogger logger) throws IOException {
+        this.authorizer = authorizer;
         this.logger = logger;
     }
 
     public boolean postPartnerIntegrationSubscriptionRequest(String bookingId, String sequenceNumber, String partnerIntegrationCompanyId) throws IOException {
-        String bookingServiceOutboundEndpoint = mercuryServiceEndpoint + "/booking/outbound/partnerintegration";
+        String bookingServiceOutboundEndpoint = Utils.getBookingServiceUri() + PARTNER_INTEGRATION_API;
         Invocation.Builder request = ClientBuilder.newClient().target(bookingServiceOutboundEndpoint)
                 .queryParam("bookingId", bookingId).queryParam("sequenceNumber", sequenceNumber)
                 .queryParam("piInttraCompanyId", partnerIntegrationCompanyId)
                 .request(MediaType.APPLICATION_JSON_TYPE)
                 .header(HttpHeaders.AUTHORIZATION, authorizer.getToken().getTokenType() + " " + authorizer.getToken().getAccessToken());
-        boolean response  = request.post(null, boolean.class);
-        return response;
+        String response  = request.post(null, String.class);
+        return Boolean.parseBoolean(response);
     }
 
 

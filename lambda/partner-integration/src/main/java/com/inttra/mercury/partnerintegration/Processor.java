@@ -9,22 +9,28 @@ import com.amazonaws.services.lambda.runtime.events.SNSEvent.SNS;
 import com.amazonaws.services.lambda.runtime.events.SQSEvent;
 import com.amazonaws.services.lambda.runtime.events.SQSEvent.SQSMessage;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.inttra.mercury.authhelper.Authorizer;
 import com.inttra.mercury.partnerintegration.booking.OutboundService;
 
+import java.io.IOException;
 import java.util.Map;
 
 public class Processor {
 
-    private ObjectMapper objectMapper;
+    private Authorizer authorizer;
 
+    public Processor() throws IOException {
+        this(Utils.getAuthorizer());
+    }
 
-    public Processor() {
-        objectMapper = Utils.newObjectMapper();
+    public Processor(Authorizer authorizer) {
+        this.authorizer = authorizer;
     }
 
     public void handleRequest(SQSEvent sqsEvent, Context context) throws Exception {
-        OutboundService obService = new OutboundService(context.getLogger());
-        String partnerIntegrationCompanyId = Utils.genEnv("partnerintegrationcompanyid");
+        ObjectMapper objectMapper = Utils.newObjectMapper();
+        OutboundService obService = new OutboundService(authorizer, context.getLogger());
+        String partnerIntegrationCompanyId = Utils.getEnv("partnerintegrationcompanyid");
         LambdaLogger logger = context.getLogger();
         logger.log(String.format("Partner-Integration CompanyId : %s", partnerIntegrationCompanyId));
 
