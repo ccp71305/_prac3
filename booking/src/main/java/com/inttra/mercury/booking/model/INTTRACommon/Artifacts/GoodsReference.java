@@ -28,15 +28,15 @@ public class GoodsReference {
     private String value;
 
     @DynamoDBTypeConvertedEnum
-    @ApiModelProperty(value = "Must be preset if IssueDate or ExpiryDate is provided.")
+    @ApiModelProperty(value = "Must be preset if Issue Date or ExpiryDate is provided.")
     private DateFormat dateFormat;
 
     @Size(max = 35, message = ERROR_999990)
-    @ApiModelProperty(value = "Must be present if dateFormat is provided.")
+    @ApiModelProperty(value = "Must be present if Date Format is provided.")
     private String issueDate;
 
     @Size(max = 35, message = ERROR_999990)
-    @ApiModelProperty(value = "Must be present if dateFormat is provided.")
+    @ApiModelProperty(value = "Must be present if Date Format is provided.")
     private String expiryDate;
 
     /**

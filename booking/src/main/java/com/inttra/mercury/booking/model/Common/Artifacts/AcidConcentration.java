@@ -17,9 +17,9 @@ import lombok.NoArgsConstructor;
 @DynamoDBDocument
 @Builder
 public class AcidConcentration {
-	public static final String ERROR_999990 = "999990";
+    public static final String ERROR_999990 = "999990";
 
-	@ApiModelProperty(value = "Unit indicating percentage of acid to water. Required if value is provided.")
+    @ApiModelProperty(value = "Unit indicating percentage of acid to water. Required if value is provided.")
     private AcidConcentrationType type;
 
     @Size(max = 18, message = ERROR_999990)

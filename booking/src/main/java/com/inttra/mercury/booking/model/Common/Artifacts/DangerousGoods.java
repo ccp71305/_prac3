@@ -122,7 +122,7 @@ public class DangerousGoods {
     private List<Contact> contacts;
 
     @Valid
-    @ApiModelProperty(value = "Net-Net Weight of hazardoous cargo.")
+    @ApiModelProperty(value = "Net Weight of hazardoous cargo.")
     private Weight netNetWeight;
 
     @Valid
