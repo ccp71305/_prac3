@@ -8,6 +8,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.TransportLocation
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportMeansType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportModeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
+import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -39,6 +40,7 @@ import java.util.Arrays;
 public class Leg implements TransportLeg {
     public static final String ERROR_999990 = "999990";
 
+    @ApiModelProperty(value = "The number of the leg in a sequence of legs. Natural Number - Must be positive number greater than 0.")
     private String sequenceNumber;
 
     private TransportStageType stage;

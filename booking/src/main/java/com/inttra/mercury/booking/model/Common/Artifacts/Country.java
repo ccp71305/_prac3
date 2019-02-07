@@ -6,6 +6,7 @@ import javax.validation.constraints.Size;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 
 import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
+import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -21,8 +22,10 @@ public class Country {
 	public static final String ERROR_999990 = "999990";
 
     @DynamoDBTypeConvertedEnum
+    @ApiModelProperty(value = "ISO type")
     private CountryCodeType countryCodeType;
 
+    @ApiModelProperty(value = "Must be valid ISO country code")
     private String countryCodeValue;
 
     @Size(max = 70, message = ERROR_999990)
