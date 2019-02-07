@@ -373,7 +373,7 @@ public class ConfirmPendingMessage implements Contract {
     public boolean isSplit() {
     	return split;
     }
-    
+
     public String calcCarrierSourceBookingNumber() {
     	if (references != null) {
     		return references.stream()

@@ -38,7 +38,6 @@
         "filer": "Carrier"
     },
     "generalComments": [],
-    "routingInstructions": [],
     "transactionLocations": [
         {
             "locationType": "PlaceOfReceipt",

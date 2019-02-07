@@ -154,11 +154,6 @@ public class BookingRequestContract implements Contract {
     @StringListPattern(max = 1024 , message = ERROR_999990)
     private List<String> customerChangeSummary = new ArrayList<String>();
 
-    @JsonProperty
-    @Valid
-    @StringListPattern(max = 1024 , message = ERROR_999990)
-    private List<String> routingInstructions = new ArrayList<String>();
-
     @Valid
     @JsonProperty
     private List<Location> transactionLocations = new ArrayList<Location>();

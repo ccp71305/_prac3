@@ -148,12 +148,6 @@
         "type" : "string"
       }
     },
-    "routingInstructions" : {
-      "type" : "array",
-      "items" : {
-        "type" : "string"
-      }
-    },
     "transactionLocations" : {
       "type" : "array",
       "items" : {

@@ -20,6 +20,7 @@ import java.time.temporal.ChronoField;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -86,6 +87,10 @@ public class S3ArchiveHandler {
 					Long versionId = calcUniqueVersionId(booking, sequenceNumber);
 					logger.debug(String.format("versionId for this record is %d", versionId));
 					bookingDetail.setUniqueVersionId(versionId);
+					// check split hierarchy
+					if (bookingDetail.getPayload().isSplit()) {
+						bookingDetail.setSplitCopy(calcSplitCopy(booking, sequenceNumber));
+					}
 					writeToS3(bookingDetail);
 					if (TNT_ENABLED) {
 						if (!StringUtils.isBlank(tntAPI) && !StringUtils.isBlank(tokenEnv)) {
@@ -164,7 +169,7 @@ public class S3ArchiveHandler {
 		}
 	}
 
-	public Long calcUniqueVersionId(Booking booking, String sequenceNumber) {
+	private Long calcUniqueVersionId(Booking booking, String sequenceNumber) {
 		// use default version as zero
 		int index = 0;
 		if (booking != null && booking.getDetails() != null) {
@@ -176,5 +181,18 @@ public class S3ArchiveHandler {
 			}
 		}
 		return Long.valueOf(String.format("%s%03d", booking.getInttraReferenceNumber(), index));
+	}
+
+	 private boolean calcSplitCopy(Booking booking, String sequenceNumber) {
+
+		List<BookingDetail> allSplits = booking.getDetails().stream()
+				.filter(bookingDetail -> bookingDetail.getState().isCarrierStatus())
+				.filter(bookingDetail -> bookingDetail.getPayload().isSplit())
+				.collect(Collectors.toList());
+
+		String sequenceNumberOfLastSplit = allSplits.get(allSplits.size() - 1).getSequenceNumber();
+		
+		// if current version is split but not the last split then its a split copy
+		return !sequenceNumberOfLastSplit.equals(sequenceNumber);
 	}
 }
