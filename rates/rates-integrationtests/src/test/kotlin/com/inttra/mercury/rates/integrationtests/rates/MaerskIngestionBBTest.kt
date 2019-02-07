@@ -77,6 +77,7 @@ class MaerskIngestionBBTest {
                     "tradeLaneDescription":"EUROPE (MEDITERRANEAN) - FAR EAST",
                     "moveType": "PORT_TO_PORT",
                     "moveTypeDescription": "Port To Port",
+                    "routing": [],
                     "totalRate": {
                         "amount": 2960.1654600261127,
                         "currency": "USD"
@@ -384,6 +385,7 @@ class MaerskIngestionBBTest {
                     "tradeLaneDescription":"EUROPE (MEDITERRANEAN) - FAR EAST",
                     "moveType": "PORT_TO_PORT",
                     "moveTypeDescription": "Port To Port",
+                    "routing": [],
                     "totalRate": {
                         "amount": 2660.1654600261127,
                         "currency": "USD"
@@ -694,6 +696,7 @@ class MaerskIngestionBBTest {
                     "tradeLaneDescription":"EUROPE (MEDITERRANEAN) - FAR EAST",
                     "moveType": "PORT_TO_PORT",
                     "moveTypeDescription": "Port To Port",
+                    "routing": [],
                     "totalRate": {
                         "amount": 2960.1654600261127,
                         "currency": "USD"

@@ -67,6 +67,7 @@ class JsonRatesApiBBTest {
             "moveType": "PORT_TO_PORT",
             "moveTypeDescription":"Port To Port",
             "transitTimeInDays": 0,
+            "routing": [],
             "totalRate": {
               "amount": 1169.941803154347,
               "currency": "USD"

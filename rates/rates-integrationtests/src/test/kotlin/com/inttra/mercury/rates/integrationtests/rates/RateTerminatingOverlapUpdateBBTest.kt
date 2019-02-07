@@ -93,6 +93,7 @@ class RateTerminatingOverlapUpdateBBTest {
                         "moveType": "PORT_TO_PORT",
                         "moveTypeDescription": "Port To Port",
                         "transitTimeInDays": 21,
+                        "routing": [],
                         "transshipments": [],
                         "totalRate": {
                             "amount": 1467.976721261739,

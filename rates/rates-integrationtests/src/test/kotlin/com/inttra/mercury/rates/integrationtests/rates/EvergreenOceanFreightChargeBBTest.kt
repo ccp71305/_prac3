@@ -17,7 +17,6 @@ class EvergreenOceanFreightChargeBBTest {
     val sqsClient = SQSClientFactory().create(bbRule.configuration.sqs.port)
     val s3Client = S3ClientFactory().create(bbRule.configuration.s3.port)
 
-
     @Test
     fun `should calculate price per ocean freight charge correctly`() {
         //given
@@ -76,6 +75,7 @@ class EvergreenOceanFreightChargeBBTest {
                      "tradeLaneDescription": "CANADA TO WEST COAST OF SOUTH AMERICA, EAST CARIBBEAN AND CENTRAL AMERICA",
                      "moveType": "PORT_TO_PORT",
                      "moveTypeDescription": "Port To Port",
+                     "routing": [],
                      "transshipments": [],
                      "totalRate": {
                         "amount": 1690.5,

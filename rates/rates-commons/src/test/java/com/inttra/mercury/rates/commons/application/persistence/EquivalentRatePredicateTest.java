@@ -101,6 +101,28 @@ public class EquivalentRatePredicateTest {
         assertThat(equivalentRatePredicate.test(copy)).isFalse();
     }
 
+    @Test
+    public void shouldFailOnAnotherRouting() {
+        //given
+        CanonicalRate rate1 = createCanonicalRate();
+        CanonicalRate rate2 = rate1.toBuilder()
+                .routing(asList(
+                        CanonicalLocation.builder()
+                                .unloCode("NLROT")
+                                .build(),
+                        CanonicalLocation.builder()
+                                .unloCode("BEZEE")
+                                .build()
+                ))
+                .build();
+
+        //when
+        boolean isEquivalent = new EquivalentRatePredicate(rate1).test(rate2);
+
+        //then
+        assertThat(isEquivalent).isFalse();
+    }
+
     private CanonicalRate createCanonicalRate() {
         return CanonicalRate.builder()
                 .rateOwner(RateOwner.builder()
@@ -153,6 +175,14 @@ public class EquivalentRatePredicateTest {
                         .inttraCompanyId(9994)
                         .build())
                 .moveTypeDescription(MoveType.DOOR_TO_DOOR.name())
+                .routing(asList(
+                        CanonicalLocation.builder()
+                                .unloCode("BEANR")
+                                .build(),
+                        CanonicalLocation.builder()
+                                .unloCode("USNYC")
+                                .build()
+                ))
                 .transshipments(asList(
                         CanonicalLocation.builder()
                                 .unloCode("USNAR")

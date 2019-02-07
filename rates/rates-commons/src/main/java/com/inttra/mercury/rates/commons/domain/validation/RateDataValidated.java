@@ -7,6 +7,8 @@ import com.inttra.mercury.rates.commons.infrastructure.external.networkparticipa
 import lombok.Builder;
 import lombok.Value;
 
+import java.util.List;
+
 @Value
 @Builder
 public class RateDataValidated {
@@ -14,6 +16,7 @@ public class RateDataValidated {
     private final NetworkParticipant carrier;
     private final Geography origin;
     private final Geography destination;
+    private final List<Geography> routing;
     private final ContainerType containerType;
     private final MoveType moveType;
 }

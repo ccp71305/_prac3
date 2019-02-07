@@ -70,6 +70,7 @@ class SearchApiBBTest {
               "tradeLaneDescription":"string",
               "moveType": "PORT_TO_PORT",
               "moveTypeDescription":"Port To Port",
+              "routing": [],
               "totalRate": {
                 "amount": 1169.941803154347,
                 "currency": "USD"

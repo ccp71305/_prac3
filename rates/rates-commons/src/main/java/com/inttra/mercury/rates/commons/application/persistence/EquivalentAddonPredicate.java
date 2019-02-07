@@ -25,6 +25,7 @@ public class EquivalentAddonPredicate implements Predicate<CanonicalAddon> {
                 && Objects.equals(canonicalAddon.getContainerType(), addon.getContainerType())
                 && Objects.equals(canonicalAddon.getTransMode(), addon.getTransMode())
                 && Objects.equals(canonicalAddon.getServiceMode(), addon.getServiceMode())
+                && Objects.equals(canonicalAddon.getServiceName(), addon.getServiceName())
                 && Objects.equals(canonicalAddon.getTradeLane(), addon.getTradeLane());
     }
 

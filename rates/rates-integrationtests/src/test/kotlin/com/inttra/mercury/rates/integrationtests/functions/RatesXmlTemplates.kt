@@ -6,6 +6,8 @@ object RatesXmlTemplates {
 
     fun createRates(from: String = "BEANR",
                     to: String = "USNYC",
+                    portOfLoad: String = from,
+                    portOfDischarge: String = to,
                     effectiveFrom: String = "2018-01-01",
                     effectiveUntil: String = "2018-12-31",
                     scacCode: String = "MSCU",
@@ -40,16 +42,16 @@ object RatesXmlTemplates {
                 <TradeLaneName>$tradeLane</TradeLaneName>
                 <ServiceMode>PortToPort</ServiceMode>
                 <LocationFrom>
-                    <UNLOCODE>${from}</UNLOCODE>
+                    <UNLOCODE>$from</UNLOCODE>
                 </LocationFrom>
                 <PortOfLoad>
-                    <UNLOCODE>${from}</UNLOCODE>
+                    <UNLOCODE>$portOfLoad</UNLOCODE>
                 </PortOfLoad>
                 <LocationTo>
-                    <UNLOCODE>${to}</UNLOCODE>
+                    <UNLOCODE>$to</UNLOCODE>
                 </LocationTo>
                 <PortOfDischarge>
-                    <UNLOCODE>${to}</UNLOCODE>
+                    <UNLOCODE>$portOfDischarge</UNLOCODE>
                 </PortOfDischarge>
                 <TransitTimeInDays>$transitTimeDays</TransitTimeInDays>
                 <Charges>

@@ -38,8 +38,18 @@ public class EquivalentRatePredicate implements Predicate<CanonicalRate> {
                 && Objects.equals(sampleRate.getCalculationType(), rate.getCalculationType())
                 && Objects.equals(sampleRate.getContractNumber(), rate.getContractNumber())
                 && Objects.equals(sampleRate.getNacCustomer(), rate.getNacCustomer())
+                && isSameRouting(sampleRate.getRouting(), rate.getRouting())
                 && isSameCommodities(sampleRate.getIncludedCommodities(), rate.getIncludedCommodities())
                 && isSameCommodities(sampleRate.getExcludedCommodities(), rate.getExcludedCommodities());
+    }
+
+    private boolean isSameRouting(List<CanonicalLocation> routing1, List<CanonicalLocation> routing2) {
+        if (routing1 == null && routing2 == null) {
+            return true;
+        }
+        return routing1 != null && routing2 != null
+                && routing1.size() == routing2.size()
+                && routing1.containsAll(routing2);
     }
 
     private boolean isSameCommodities(List<String> commodities1, List<String> commodities2) {

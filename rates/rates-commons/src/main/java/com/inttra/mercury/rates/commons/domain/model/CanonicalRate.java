@@ -23,6 +23,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
+import static java.util.stream.Collectors.toList;
+
 
 @Data
 @Builder(toBuilder = true)
@@ -155,6 +157,9 @@ public class CanonicalRate implements RateOwnerSpecific, HasKey, EffectiveDateRa
         containerTypeDescription = validData.getContainerType().getShortDescription();
         containerDisplayCategory = validData.getContainerType().getDisplayCategory();
         moveTypeDescription = validData.getMoveType().getDescription();
+        routing = validData.getRouting().stream()
+                .map(CanonicalLocation::fromGeography)
+                .collect(toList());
     }
 
     public void onRateRejected(List<String> reasons) {

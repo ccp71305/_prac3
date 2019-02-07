@@ -4,6 +4,7 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.common.collect.ImmutableList;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.rates.commons.domain.model.CanonicalLocation;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
 import com.inttra.mercury.rates.commons.domain.model.MoveType;
 import com.inttra.mercury.rates.commons.domain.validation.validators.CarrierValidator;
@@ -21,7 +22,9 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.util.Collections;
 import java.util.List;
-import java.util.stream.Collectors;
+
+import static java.util.Collections.emptyList;
+import static java.util.stream.Collectors.toList;
 
 @Slf4j
 @Singleton
@@ -61,17 +64,20 @@ public class RatesValidator implements Validator<CanonicalRate, RateDataValidate
         Result<Void> effectivePeriod = effectiveDatesValidator.validate(value);
         Result<MoveType> moveTypeResult = moveTypeValidator.validate(value.getMoveType());
         Result<Void> commodityResult = commodityValidator.validate(value);
+        List<Result<Geography>> routingResults = validateRouting(value.getRouting());
 
         List<Result<Void>> chargesResults;
         if (value.getCharges() != null && !value.getCharges().isEmpty()) {
             chargesResults = value.getCharges().stream()
                     .map(chargeValidator::validate)
-                    .collect(Collectors.toList());
+                    .collect(toList());
         } else {
             chargesResults = Collections.singletonList(Result.failure("Charges cannot be blank."));
         }
 
-        List<Result<?>> allResults = ImmutableList.<Result<?>>builder().addAll(chargesResults)
+        List<Result<?>> allResults = ImmutableList.<Result<?>>builder()
+                .addAll(chargesResults)
+                .addAll(routingResults)
                 .add(rateOwnerResult, carrierResult, originResult, commodityResult)
                 .add(destinationResult, containerTypeResult, effectivePeriod, moveTypeResult)
                 .build();
@@ -85,12 +91,20 @@ public class RatesValidator implements Validator<CanonicalRate, RateDataValidate
                     .containerType(containerTypeResult.get())
                     .destination(destinationResult.get())
                     .moveType(moveTypeResult.get())
+                    .routing(routingResults.stream().map(Result::get).collect(toList()))
                     .build();
             return Result.success(rateDataValidated);
         }
         List<String> allErrors = allResults.stream()
                 .flatMap(result -> result.getErrors().stream())
-                .collect(Collectors.toList());
+                .collect(toList());
         return Result.failure(allErrors);
+    }
+
+    private List<Result<Geography>> validateRouting(List<CanonicalLocation> routing) {
+        if (routing == null) {
+            return emptyList();
+        }
+        return routing.stream().map(locationValidator::validate).collect(toList());
     }
 }

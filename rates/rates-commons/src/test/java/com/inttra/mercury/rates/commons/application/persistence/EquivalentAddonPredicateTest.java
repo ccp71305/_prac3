@@ -58,6 +58,21 @@ public class EquivalentAddonPredicateTest {
         assertThat(equivalentAddonPredicate.test(copy)).isFalse();
     }
 
+    @Test
+    public void shouldFailOnAnotherServiceName() {
+        //given
+        CanonicalAddon addon1 = createCanonicalAddon();
+        CanonicalAddon addon2 = addon1.toBuilder()
+                .serviceName("OP")
+                .build();
+
+        //when
+        boolean isEquivalent = new EquivalentAddonPredicate(addon1).test(addon2);
+
+        //then
+        assertThat(isEquivalent).isFalse();
+    }
+
     private CanonicalAddon createCanonicalAddon() {
         return CanonicalAddon.builder()
                 .effectiveFrom(LocalDate.of(2018, 3, 15))
@@ -88,6 +103,7 @@ public class EquivalentAddonPredicateTest {
                 ))
                 .containerType("20B2")
                 .serviceMode("A1W")
+                .serviceName("PALP")
                 .comments("No comments")
                 .tradeLane("EU-NA")
                 .searchHashKey("ABC")
