@@ -4,6 +4,7 @@ import com.amazonaws.AmazonServiceException;
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.model.ListObjectsRequest;
 import com.amazonaws.services.s3.model.ObjectListing;
+import com.amazonaws.services.s3.model.S3ObjectSummary;
 import mockit.Deencapsulation;
 import mockit.Expectations;
 import mockit.Mock;
@@ -15,7 +16,9 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import static com.inttra.mercury.oceanschedules.util.s3.S3Service.S3_PATH_DELIMITER;
 import static org.junit.Assert.assertEquals;
@@ -125,5 +128,58 @@ public class S3ServiceTest {
         }};
 
         s3Service.listSubFolders(bucket, folder);
+    }
+
+    @Test(expected = RuntimeException.class)
+    public void testGetS3ObjectsTooManyObjects(@Mocked ObjectListing objectListing) {
+
+        new MockUp<AmazonServiceException>() {
+            @Mock
+            int getStatusCode() {
+                return 1;
+            }
+        };
+
+        new MockUp<Set<S3ObjectSummary>>() {
+            @Mock
+            int szie() {
+                return 2000000;
+            }
+        };
+
+        String bucket = "bucket";
+        String folder = "os/";
+        new Expectations() {{
+            s3Client.listObjects((ListObjectsRequest)any);
+            result = new AmazonServiceException("Mocked error");
+        }};
+
+        List<S3ObjectSummary> objList = s3Service.getS3Objects(bucket, folder);
+    }
+
+    @Test(expected = RuntimeException.class)
+    public void testCopyObjectFailed(@Mocked ObjectListing objectListing) {
+
+        new MockUp<AmazonServiceException>() {
+            @Mock
+            int getStatusCode() {
+                return 1;
+            }
+        };
+
+        String sourceBucket = "bucket";
+        String sourceFolder = "os/";
+        String destBucket = "bucket";
+        String destFolder = "purge/";
+        new Expectations() {{
+            s3Client.copyObject(sourceBucket, sourceFolder,
+                    destBucket,
+                    destFolder);
+            result = new AmazonServiceException("Mocked error");
+        }};
+
+        s3Service.copyObject(sourceBucket, sourceFolder,
+                destBucket,
+                destFolder);
     }
 }

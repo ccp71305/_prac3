@@ -1,9 +1,11 @@
 package com.inttra.mercury.oceanschedules.service;
 
+import com.amazonaws.services.s3.model.S3ObjectSummary;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Strings;
+import com.google.common.base.Supplier;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
@@ -24,17 +26,15 @@ import io.searchbox.indices.DeleteIndex;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
-import java.util.AbstractMap;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapContainsKey;
 
@@ -56,9 +56,9 @@ public class CarrierService {
     private static final String ASTERISK = "*";
     private static final String PURGE_ES_INDEX_SUCCESS = "Successfully deleted Elasticsearch index";
     private static final String PURGE_ES_INDEX_FAILURE = "Failed to delete Elasticsearch index due to %s";
-    private static final String PURGE_S3_PATH_SUCCESS = "Successfully deleted %s objects from path %s";
-    private static final String PURGE_S3_PATH_FAILURE = "Failed to delete path %s, due to %s";
-    private static final String PURGE_S3_PATH_NO_FOLDER = "No objects found in S3 folder";
+    private static final String PURGE_S3_PATH_SUCCESS = "Successfully deleted %s objects";
+    private static final String PURGE_S3_PATH_FAILURE = "Failed to delete objects due to %s";
+    private static final String PURGE_S3_PATH_NO_FOLDERS_FOUND = "No objects found in path";
 
     private final Map<String,Object> carrierListPayloadForES = new HashMap<>();
     private final ServiceLocator serviceLocator;
@@ -257,28 +257,38 @@ public class CarrierService {
      */
     public Map<String, String> purgeS3Data(String scac)  {
         String bucket = oceanSchedulesConfig.getS3Config().getOceanSchedulesBucket();
-        List<String> osPaths = oceanSchedulesConfig.getS3Config().getOceanSchedulesPaths();
+        String purgePath = oceanSchedulesConfig.getS3Config().getOceanSchedulesPurgePath();
+        List<String> osPaths = oceanSchedulesConfig.getS3Config().getOceanSchedulesPurgeSourcePath();
         Map<String, String> results = new HashMap<>();
         osPaths.forEach(path -> {
-            String scacPath = path + scac;
-            List<String> scacFolders = s3Service.listSubFolders(bucket, scacPath);
-            if (scacFolders.isEmpty()) {
-                results.put(scacPath, PURGE_S3_PATH_NO_FOLDER);
-            } else {
-                scacFolders.forEach(scacFolder -> results.put(scacFolder, deleteS3Folder(bucket, scacFolder)));
-            }
+            String scacPath = path + scac + "/";
+            results.put(scacPath, moveS3Objects(bucket, scacPath, bucket, purgePath));
         });
         return results;
     }
 
-    private String deleteS3Folder(String sourceBucket, String sourceFolder) {
+    private String moveS3Objects(String sourceBucket, String sourceFolder, String destinationBucket, String destinationFolder) {
+        String result;
         try {
-            int deletedObjects = s3Service.deleteFolder(sourceBucket, sourceFolder);
-            String result = String.format(PURGE_S3_PATH_SUCCESS, deletedObjects, sourceFolder);
-            log.info("S3 delete result ()", result);
-            return result;
+            List<S3ObjectSummary> s3Objects = s3Service.getS3Objects(sourceBucket, sourceFolder);
+            if (s3Objects.isEmpty()) {
+                log.info("No files found in {}", sourceFolder);
+                result = PURGE_S3_PATH_NO_FOLDERS_FOUND;
+            } else {
+                log.info("Copying {} objects from {} to {}...", s3Objects.size(), sourceFolder, destinationFolder);
+                s3Objects.parallelStream().forEach(summary -> {
+                    String destinationKey = destinationFolder + summary.getKey();
+                    s3Service.copyObject(summary.getBucketName(), summary.getKey(), destinationBucket, destinationKey);
+                });
+
+                int deletedObjects = s3Service.deleteFolder(sourceBucket, sourceFolder);
+                log.info("Deleted {} objects from {}...", deletedObjects, sourceFolder);
+                result = String.format(PURGE_S3_PATH_SUCCESS, deletedObjects);
+            }
         } catch (Exception e) {
-            return String.format(PURGE_S3_PATH_FAILURE, sourceFolder, e.getMessage());
+            result = String.format(PURGE_S3_PATH_FAILURE, e.getMessage());
+            log.error("Purge error ", e);
         }
+        return result;
     }
 }

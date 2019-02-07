@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.service;
 
+import com.amazonaws.services.s3.model.S3ObjectSummary;
 import com.inttra.mercury.oceanschedules.client.NetworkParticipantClient;
 import com.inttra.mercury.oceanschedules.config.ElasticSearchConfig;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
@@ -10,8 +11,11 @@ import com.inttra.mercury.oceanschedules.util.s3.S3Service;
 import io.searchbox.client.JestClient;
 import io.searchbox.client.JestResult;
 import io.searchbox.indices.DeleteIndex;
+import lombok.extern.slf4j.Slf4j;
 import mockit.Deencapsulation;
 import mockit.Expectations;
+import mockit.Mock;
+import mockit.MockUp;
 import mockit.Mocked;
 import mockit.integration.junit4.JMockit;
 import org.junit.Before;
@@ -19,20 +23,24 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Stream;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
 
+@Slf4j
 @RunWith(JMockit.class)
 public class CarrierServiceTest {
 
     private static final String bucket = "bucket";
     private static final List<String> paths = Arrays.asList("staging/", "current/");
+    private static final String purgePath = "purge/";
     private static final String ED_INDEX_NAME = "os";
 
     private CarrierService carrierService;
@@ -52,14 +60,21 @@ public class CarrierServiceTest {
     @Mocked
     private JestClient jestClient;
 
+    @Mocked
+    private S3ObjectSummary s3ObjectSummary;
+
     private OceanSchedulesConfig oceanSchedulesConfig;
+
+    private int objectCount = 20;
 
     @Before
     public void setUp() throws IOException {
         oceanSchedulesConfig = new OceanSchedulesConfig();
         S3Config s3Config = new S3Config();
         s3Config.setOceanSchedulesBucket(bucket);
+        s3Config.setOceanSchedulesPurgeSourcePath(paths);
         s3Config.setOceanSchedulesPaths(paths);
+        s3Config.setOceanSchedulesPurgePath(purgePath);
         oceanSchedulesConfig.setS3Config(s3Config);
         ElasticSearchConfig esConfig = new ElasticSearchConfig();
         esConfig.setOceanschedulesIndex(ED_INDEX_NAME);
@@ -184,74 +199,37 @@ public class CarrierServiceTest {
     }
 
     /**
-     * Test deleteS3Folder - valid delete
-     */
-    @Test
-    public void validDeleteS3Folder() {
-        int deletedObjects = 20;
-        String sourceBucket = "bucket";
-        String sourceFolder = "folder";
-
-        new Expectations() {{
-            s3Service.deleteFolder(anyString, anyString);
-            result = deletedObjects;
-        }};
-
-        String deleteFolderString = Deencapsulation.getField(carrierService, "PURGE_S3_PATH_SUCCESS");
-        String expectedValue = String.format(deleteFolderString, deletedObjects, sourceFolder);
-        String purgeS3FolderResult = Deencapsulation.invoke(carrierService,
-                "deleteS3Folder",
-                new Class<?>[]{String.class, String.class},
-                sourceBucket, sourceFolder);
-        assertEquals(expectedValue, purgeS3FolderResult);
-
-    }
-
-    /**
-     * Test deleteS3Folder - exception case
-     */
-    @Test
-    public void exceptionDeleteS3Folder() {
-        int deletedObjects = 20;
-        String sourceBucket = "bucket";
-        String sourceFolder = "folder";
-        Exception e = new Exception("Mocked error");
-        new Expectations() {{
-            s3Service.deleteFolder(anyString, anyString);
-            result = e;
-        }};
-
-        String deleteFolderFailed = Deencapsulation.getField(carrierService, "PURGE_S3_PATH_FAILURE");
-        String expectedValue = String.format(deleteFolderFailed, sourceFolder, e.getMessage());
-        String purgeS3FolderResult = Deencapsulation.invoke(carrierService,
-                "deleteS3Folder",
-                new Class<?>[]{String.class, String.class},
-                sourceBucket, sourceFolder);
-        assertEquals(expectedValue, purgeS3FolderResult);
-    }
-
-
-    /**
      * Test purgeS3Data - valid purgeS3Data
      */
     @Test
     public void validPurgeS3Data() {
-        int deletedObjects = 20;
+        List<S3ObjectSummary> summaryList = new MockUp<List<S3ObjectSummary>>() {
+            @Mock
+            boolean isEmpty() {
+                return false;
+            }
+            @Mock
+            Stream<S3ObjectSummary> parallelStream() {
+                return Arrays.asList(s3ObjectSummary).parallelStream();
+            }
+            @Mock
+            int size() {
+                return objectCount;
+            }
+        }.getMockInstance();
+
         String scac = "SCAC";
-        List<String> folders1 = Arrays.asList("folder1", "folder2");
-        List<String> folders2 = Arrays.asList("folder3", "folder4");
         new Expectations() {{
-            s3Service.listSubFolders(anyString, anyString);
-            result = folders1;
-            result = folders2;
+            s3Service.getS3Objects(anyString, anyString);
+            result = summaryList;
 
             s3Service.deleteFolder(anyString, anyString);
-            result = deletedObjects;
+            result = objectCount;
         }};
 
-        int totalexpectedFolder = folders1.size() + folders2.size();
+        int totalExpectedFolder = 2;
         Map<String, String> purgeS3FolderResult = carrierService.purgeS3Data(scac);
-        assertEquals(totalexpectedFolder, purgeS3FolderResult.size());
+        assertEquals(totalExpectedFolder, purgeS3FolderResult.size());
 
     }
 
@@ -260,22 +238,37 @@ public class CarrierServiceTest {
      */
     @Test
     public void validPurgeS3DataNoDataOneFolder() {
-        int deletedObjects = 20;
-        String scac = "SCAC";
-        List<String> folders1 = Arrays.asList("folder1", "folder2");
-        List<String> folders2 = new ArrayList<>();
+        AtomicInteger c = new AtomicInteger(0);
+        List<S3ObjectSummary> summaryList = new MockUp<List<S3ObjectSummary>>() {
+            @Mock
+            boolean isEmpty() {
+                if (c.getAndIncrement() > 0) {
+                    return true;
+                }
+                return false;
+            }
+            @Mock
+            Stream<S3ObjectSummary> parallelStream() {
+                return Arrays.asList(s3ObjectSummary).parallelStream();
+            }
+            @Mock
+            int size() {
+                return objectCount;
+            }
+        }.getMockInstance();
         new Expectations() {{
-            s3Service.listSubFolders(anyString, anyString);
-            result = folders1;
-            result = folders2;
+            s3Service.getS3Objects(anyString, anyString);
+            result = summaryList;
 
-            s3Service.deleteFolder(anyString, anyString);
-            result = deletedObjects;
         }};
 
-        int totalexpectedFolder = Math.max(folders1.size(), 1) + Math.max(folders2.size(), 1);
+        String scac = "SCAC";
+
+        int totalExpectedFolder = 2;
         Map<String, String> purgeS3FolderResult = carrierService.purgeS3Data(scac);
-        assertEquals(totalexpectedFolder, purgeS3FolderResult.size());
+        assertEquals(totalExpectedFolder, purgeS3FolderResult.size());
+        assertNotEquals("No objects found in path", purgeS3FolderResult.get(paths.get(0) + scac + "/"));
+        assertEquals("No objects found in path", purgeS3FolderResult.get(paths.get(1) + scac + "/"));
     }
 
     /**
@@ -283,18 +276,28 @@ public class CarrierServiceTest {
      */
     @Test
     public void validPurgeS3DataNoDataFound() {
+        List<S3ObjectSummary> summaryList = new MockUp<List<S3ObjectSummary>>() {
+            @Mock
+            boolean isEmpty() {
+                return true;
+            }
+            @Mock
+            int size() {
+                return objectCount;
+            }
+        }.getMockInstance();
+
         String scac = "SCAC";
-        List<String> folders1 = new ArrayList<>();
-        List<String> folders2 = new ArrayList<>();
         new Expectations() {{
-            s3Service.listSubFolders(anyString, anyString);
-            result = folders1;
-            result = folders2;
+            s3Service.getS3Objects(anyString, anyString);
+            result = summaryList;
 
         }};
 
-        int totalexpectedFolder = Math.max(folders1.size(), 1) + Math.max(folders2.size(), 1);
+        int totalExpectedFolder = 2;
         Map<String, String> purgeS3FolderResult = carrierService.purgeS3Data(scac);
-        assertEquals(totalexpectedFolder, purgeS3FolderResult.size());
+        assertEquals(totalExpectedFolder, purgeS3FolderResult.size());
+        assertEquals("No objects found in path", purgeS3FolderResult.get(paths.get(0) + scac + "/"));
+        assertEquals("No objects found in path", purgeS3FolderResult.get(paths.get(1) + scac + "/"));
     }
 }
