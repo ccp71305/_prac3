@@ -17,9 +17,9 @@ import lombok.NoArgsConstructor;
 @DynamoDBDocument
 @Builder
 public class RadioactivityMeasure {
-	public static final String ERROR_999990 = "999990";
+    public static final String ERROR_999990 = "999990";
 
-	@ApiModelProperty(value = "The radioactivity unit of measurement.")
+    @ApiModelProperty(value = "The radioactivity unit of measurement.")
     private RadioactivityType type;
 
     @Size(max = 18, message = ERROR_999990)
