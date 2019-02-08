@@ -190,7 +190,6 @@ public class ClientDaoTest {
 
         // Check for active results
         List<Client> clientResults = persistenceLayer.getClientbyCompanyId(800002, Status.ACTIVE);
-        assertEquals(clientResults.get(0).getClientId(), dummyActiveClient.getClientId());
         assertEquals(
                 clientResults.stream().filter(clientResult -> clientResult.getClientId().equals(dummyActiveClient.getClientId())).findAny().orElse(null).getStatus(),
                 Status.ACTIVE
