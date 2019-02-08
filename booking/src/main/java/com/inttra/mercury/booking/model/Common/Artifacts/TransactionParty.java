@@ -21,6 +21,8 @@ import java.util.stream.Collectors;
 import javax.validation.Valid;
 import javax.validation.constraints.Min;
 import javax.validation.constraints.Size;
+
+import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 @Data
@@ -31,14 +33,17 @@ public class TransactionParty implements Party {
 
     @JsonProperty
     @EnumValidator(enumType = PartyRole.class, message = ERROR_555555)
+    @ApiModelProperty(required = true, value = "Party Role.") //TODO: whu not enum?
     private String partyRole;
 
     @Size(max = 35, message = ERROR_999990)
     @JsonProperty
+    @ApiModelProperty(value = "Must be INTTRA Partner ID if provided. Booker and Carrier - must include partyINTTRACompanyId or partyAlias.")
     private String partyINTTRACompanyId;
 
     @Size(max = 35, message = ERROR_999990)
     @JsonProperty
+    @ApiModelProperty(value = "Must be Alias defined in INTTRA Network if provided. Booker and Carrier - must include partyINTTRACompanyId or partyAlias.")
     private String partyAlias;
 
     @JsonProperty
@@ -67,6 +72,7 @@ public class TransactionParty implements Party {
 
     @Valid
     @JsonProperty
+    @ApiModelProperty(value = "The contact at the specified party.")
     private List<Contact> contacts = new ArrayList<Contact>();
 
     @Valid
