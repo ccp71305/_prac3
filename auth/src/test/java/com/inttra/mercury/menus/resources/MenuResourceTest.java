@@ -11,6 +11,7 @@ import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMapper;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.legalagreement.persistence.mapper.aurora.LegalAgreementMapper;
+import com.inttra.mercury.menus.model.Menu;
 import com.inttra.mercury.menus.service.I18nService;
 import com.inttra.mercury.security.CryptoLib;
 import com.inttra.mercury.users.model.UserRole;
@@ -31,7 +32,10 @@ import org.junit.ClassRule;
 import org.junit.Test;
 
 import javax.ws.rs.core.SecurityContext;
-import java.util.*;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
 
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -40,6 +44,8 @@ public class MenuResourceTest {
 
     private static MenuResource menuResource;
     private static SecurityContext securityContext;
+    private static PTUIUserMgmtService ptuiUserMgmtService;
+    private static AuthServiceConfig applicationConfiguration;
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
@@ -50,14 +56,14 @@ public class MenuResourceTest {
 
     @BeforeClass
     public static void setUp() throws Exception {
-        AuthServiceConfig applicationConfiguration = mock(AuthServiceConfig.class);
+        applicationConfiguration = mock(AuthServiceConfig.class);
         when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources( "uri", "uri", "uri", "uri", "7", "uri", "7", "", "", ""));
         when(applicationConfiguration.getMailConfig()).thenReturn(MailConfig.builder().senderEmailAddress("raghul.nandagopal@inttra.com").build());
 
         EnvironmentConfig environmentConfig = EnvironmentConfig.builder().shipmentPortalURL("https://ship.inttra.com").bookingPortalURL("https://booking.inttra.com").cfastPortalURL("https://cfast.inttra.com").myAccountPortalURL("https://myaccount.inttra.com").myAdminPortalURL("https://myadmin.inttra.com").osPortalURL("https://os.inttra.com").build();
         when(applicationConfiguration.getEnvironmentConfig()).thenReturn(environmentConfig);
 
-        PTUIUserMgmtService ptuiUserMgmtService = mock(PTUIUserMgmtService.class);
+        ptuiUserMgmtService = mock(PTUIUserMgmtService.class);
 
         when(ptuiUserMgmtService.getUserRoles(new Integer(100000), new Integer(100000), new Integer(1000))).thenReturn(Arrays.asList(UserRole.builder().role("800150").build(), UserRole.builder().role("3009").build()));
 
@@ -78,6 +84,15 @@ public class MenuResourceTest {
         Assert.assertEquals(4, menuResource.getMenuItems(securityContext, "1", "en").size());
         Assert.assertEquals(4, menuResource.getMenuItems(securityContext, "1", "en").size());
     }
+
+    @Test
+    public void getMenuItemsWithPTUIServiceFailure() {
+        when(ptuiUserMgmtService.getUserRoles(new Integer(100000), new Integer(100000), new Integer(1000))).thenReturn(Collections.EMPTY_LIST);
+        List<Menu> menuList = menuResource.getMenuItems(securityContext, "1", "en");
+        Assert.assertEquals(4, menuList.size());
+    }
+
+
 
     @Test
     public void getHeaderItems() {

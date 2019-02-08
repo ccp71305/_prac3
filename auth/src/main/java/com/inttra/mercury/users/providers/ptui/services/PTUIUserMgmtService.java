@@ -132,6 +132,7 @@ public class PTUIUserMgmtService {
         for (int i = 0; i < 3; i++) {
             try {
                 response = invocationBuilder.cookie("TOKEN", accessToken).get();
+                break;
             }
             catch (ProcessingException pe) {
                 log.error("ProcessingException occurred while calling GET  to following service: " + getRoleURL + ": " + pe.getMessage());
