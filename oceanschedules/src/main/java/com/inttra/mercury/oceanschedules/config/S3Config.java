@@ -10,6 +10,8 @@ import java.util.List;
 @Data
 public class S3Config {
     private String oceanSchedulesBucket;
+    private String oceanSchedulesPurgePath;
+    private List<String> oceanSchedulesPurgeSourcePath;
     private List<String> oceanSchedulesPaths;
 
 }

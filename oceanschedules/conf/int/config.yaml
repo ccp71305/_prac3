@@ -65,6 +65,15 @@ securityResources:
 
 s3Config:
   oceanSchedulesBucket: inttra-int-osng-workspace
+  oceanSchedulesPurgeSourcePath:
+    - os/staging/
+    - os/staging/temp/
+    - os/staging/archive/
+    - os/current/
+    - os/delta/
+    - os/outbound
+    - os/logs/outbound
+  oceanSchedulesPurgePath: os/purge/
   oceanSchedulesPaths:
     - os/staging/
     - os/staging/temp/

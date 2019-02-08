@@ -2,10 +2,12 @@ package com.inttra.mercury.oceanschedules.util.s3;
 
 import com.amazonaws.SdkClientException;
 import com.amazonaws.services.s3.AmazonS3;
+import com.amazonaws.services.s3.model.DeleteObjectRequest;
 import com.amazonaws.services.s3.model.DeleteObjectsRequest;
 import com.amazonaws.services.s3.model.DeleteObjectsResult;
 import com.amazonaws.services.s3.model.ListObjectsRequest;
 import com.amazonaws.services.s3.model.ObjectListing;
+import com.amazonaws.services.s3.model.S3ObjectSummary;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.util.AWSUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -18,7 +20,7 @@ import java.util.stream.Collectors;
 
 @Slf4j
 public class S3Service {
-
+    private static final int OBJECT_LIMIT = 2000000;
     public static final String S3_PATH_DELIMITER = "/";
     private static final int s3ObjectListLimit = 100000;
     private static final int retryLimit = 3;
@@ -78,7 +80,7 @@ public class S3Service {
     public int deleteFolder(String sourceBucket, String sourceFolder) {
         sourceFolder = addPrefixDelimiter(sourceFolder);
         int retries = 0;
-        int deletedObjects = 0;
+        int deletedObjects;
         while (retries++ < retryLimit) {
             try {
                 ListObjectsRequest listObjectRequest = new ListObjectsRequest()
@@ -130,4 +132,54 @@ public class S3Service {
         }
         throw new RuntimeException("S3 Delete objects failure - Reached maximum number of retires");
     }
+
+    /**
+     * Get list of objects for a bucket and folder
+     *
+     * @param bucket Source bucket
+     * @param folder S3 prefix name
+     */
+    public List<S3ObjectSummary> getS3Objects(String bucket, String folder) {
+        // set a limit for the number of objects to be returned
+        // Avoids the potential of looping through a bucket with millions of objects
+        // Ideally, inbound files should not exceed 100,000 files
+        Set<S3ObjectSummary> summaries = new HashSet<>();
+        try {
+            ListObjectsRequest listObjectRequest = new ListObjectsRequest()
+                    .withBucketName(bucket)
+                    .withPrefix(folder);
+            ObjectListing objectListing = s3Client.listObjects(listObjectRequest);
+            summaries.addAll(objectListing.getObjectSummaries());
+            while (objectListing.isTruncated() && summaries.size() < OBJECT_LIMIT) {
+                objectListing = s3Client.listNextBatchOfObjects(objectListing);
+                summaries.addAll(objectListing.getObjectSummaries());
+            }
+            if (summaries.size() >= OBJECT_LIMIT) {
+                throw new IndexOutOfBoundsException(String.format("Retrieved too many S3 objects %d", summaries.size()));
+            }
+        } catch (SdkClientException ex) {
+            throw new RuntimeException(ex);
+        }
+        return new ArrayList<>(summaries);
+    }
+
+    /**
+     * Copy the file from one bucket to another
+     *
+     * @param sourceBucket
+     * @param sourceFileName
+     * @param targetBucket
+     * @param targetFileName
+     */
+    public void copyObject(String sourceBucket, String sourceFileName,
+                           String targetBucket, String targetFileName) {
+        try {
+            s3Client.copyObject(sourceBucket, sourceFileName,
+                    targetBucket,
+                    targetFileName);
+        } catch (SdkClientException ex) {
+            throw new RuntimeException(ex);
+        }
+    }
+
 }
