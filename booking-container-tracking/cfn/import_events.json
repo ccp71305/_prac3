@@ -125,6 +125,15 @@
 	  "Description" : "Percentage of the available read capacity of the DynamoDB table that the Data Pipeline should consume",
 	  "Type" : "Number",
 	  "Default" : "0.75"
+      },
+      "LoggingBucket" : {
+	  "Description" : "S3 Logs go here",
+	  "Type" : "String",
+	  "Default" : "inttra2-logs"
+      },
+      "EMREnvironmentTag" : {
+	  "Description" : "Apply this value to the 'environment' tag to EMR instances",
+	  "Default" : "Production"
       }
   },
   "Resources": {
@@ -369,7 +378,9 @@
                   "Effect": "Allow",
                   "Action": [
                     "athena:StartQueryExecution",
-                    "athena:GetQueryExecution",
+                      "athena:GetQueryExecution",
+		      "glue:DeletePartition",
+		      "glue:DeleteTable",
                     "glue:Get*",
                     "glue:Create*",
                     "glue:BatchCreate*"
@@ -640,7 +651,7 @@
           ]
         },
         "LoggingConfiguration": {
-          "DestinationBucketName": "inttra2-logs",
+            "DestinationBucketName": { "Ref" : "LoggingBucket" },
           "LogFilePrefix": {
             "Fn::Sub": "s3/${Account}_${Environment}-s3-${Application}-container-tracking-tables/"
           }
@@ -687,7 +698,7 @@
           ]
         },
         "LoggingConfiguration": {
-          "DestinationBucketName": "inttra2-logs",
+            "DestinationBucketName": { "Ref" : "LoggingBucket" },
           "LogFilePrefix": {
             "Fn::Sub": "s3/${Account}_${Environment}-s3-${Application}-container-tracking-query-results/"
           }
@@ -734,7 +745,7 @@
           ]
         },
         "LoggingConfiguration": {
-          "DestinationBucketName": "inttra2-logs",
+            "DestinationBucketName": { "Ref" : "LoggingBucket" },
           "LogFilePrefix": {
             "Fn::Sub": "s3/${Account}_${Environment}-s3-${Application}-container-tracking-dynamodb-import/"
           }
@@ -967,7 +978,7 @@
           ]
         },
         "LoggingConfiguration": {
-          "DestinationBucketName": "inttra2-logs",
+            "DestinationBucketName": { "Ref" : "LoggingBucket" },
           "LogFilePrefix": {
             "Fn::Sub": "s3/${Account}_${Environment}-s3-${Application}-container-tracking-datapipeline-logs/"
           }
@@ -1416,7 +1427,7 @@
               },
               {
                 "Key": "maximumRetries",
-                "StringValue": "0"
+                "StringValue": "3"
               }
             ]
           },
@@ -1450,11 +1461,11 @@
               },
               {
                 "Key": "command",
-		"StringValue": "python -c \"import csv\nimport json\nimport glob\nimport os\nimport sys\nimport time\n\nif __name__ == '__main__':\n    for arg in sys.argv[1:]:\n        with open(arg, 'r') as f:\n            expires_on = int(time.time()) + (60 * 60 * 24 * 400)\n            reader = csv.reader(f)\n            for row in reader:\n                ddb_record = {\n                    'hashKey' : { 's' : row[0] },\n                    'sortKey' : { 's' : row[1] },\n                    'equipmentId' : { 's' : row[2] },\n                    'carrierScac' : { 's' : row[3] },\n                    'carrierReferenceNumber' : { 's' : row[4] },\n                    'expiresOn' : { 'n' : expires_on },\n                    'payload' : { 's' : '^'.join(row) }\n                }\n                print(json.dumps(ddb_record))\n            \n\" ${INPUT1_STAGING_DIR}/#{myEventZipKey}/*.csv > ${OUTPUT1_STAGING_DIR}/`basename #{myEventZipKey}`.txt"
+		"StringValue": "python -c \"import csv\nimport json\nimport glob\nimport os\nimport sys\nimport time\n\nif __name__ == '__main__':\n    for arg in sys.argv[1:]:\n        with open(arg, 'r') as f:\n            expires_on = int(time.time()) + (60 * 60 * 24 * 400)\n            reader = csv.reader(f)\n            for row in reader:\n                ddb_record = {\n                    'hashKey' : { 's' : row[0] },\n                    'sortKey' : { 's' : row[1] },\n                    'equipmentId' : { 's' : row[2] },\n                    'carrierScac' : { 's' : row[3] },\n                    'carrierReferenceNumber' : { 's' : row[4] },\n                    'expiresOn' : { 'n' : expires_on },\n                    'zip' : { 's' : row[15] },\n                    'payload' : { 's' : '^'.join(row) }\n                }\n                print(json.dumps(ddb_record))\n            \n\" ${INPUT1_STAGING_DIR}/#{myEventZipKey}/*.csv > ${OUTPUT1_STAGING_DIR}/`basename #{myEventZipKey}`.txt"
               },
               {
                 "Key": "maximumRetries",
-                "StringValue": "0"
+                "StringValue": "3"
               }
             ]
           },
