@@ -37,31 +37,41 @@ public class ConnectionInvitationService {
     }
 
     @Transactional
-    public Optional<Connection> connect(ParticipantConnection participantConnection) throws ClientNotFoundException, ParticipantNotFoundException {
-        Optional<NetworkParticipant> sourceNetworkParticipant = networkParticipantService.getNetworkParticipantById(participantConnection.getSourceNetworkParticipantId());
+    public Optional<Connection> connect(ParticipantConnection participantConnection) {
+        Optional<NetworkParticipant> sourceNetworkParticipant;
+        if (participantConnection.getSourceINTTRACompanyId() != null) {
+            sourceNetworkParticipant = networkParticipantService.findNetworkParticipant(participantConnection.getSourceINTTRACompanyId());
+        } else {
+            sourceNetworkParticipant = networkParticipantService.getNetworkParticipantById(participantConnection.getSourceNetworkParticipantId());
+        }
+        
         if (sourceNetworkParticipant.isPresent()) {
             final NetworkParticipant client = sourceNetworkParticipant.get();
             final int sourceNetworkparticipantId = client.getId();
             final int clientParentId = NetworkParticipantService.getGlobalParentId(client);
 
-            Optional<NetworkParticipant> invitedParticipant = networkParticipantService.getNetworkParticipantById(participantConnection.getTargetNetworkParticipantId());
-            final int invitedParticipantId = invitedParticipant.orElseThrow(ParticipantNotFoundException::new).getId();
-
-            Optional<NetworkParticipant> newParticipantsGlobalParent = Optional.empty();
-
-            validateConnection(client.getId(), invitedParticipantId, participantConnection.getType(), participantConnection.getModule());
-
-            if (invitedParticipant.get().getGlobalParentId() != null) {
-                newParticipantsGlobalParent = networkParticipantService.getNetworkParticipantById(invitedParticipant.get().getGlobalParentId());
+            Optional<NetworkParticipant> invitedParticipantOpt = Optional.empty();
+            if (participantConnection.getTargetINTTRACompanyId() != null) {
+                invitedParticipantOpt = networkParticipantService.findNetworkParticipant(participantConnection.getTargetINTTRACompanyId());
+            } else {
+                invitedParticipantOpt = networkParticipantService.getNetworkParticipantById(participantConnection.getTargetNetworkParticipantId());
             }
-
-            saveConnectionDetails(clientParentId, sourceNetworkparticipantId, invitedParticipantId, participantConnection.getType(), participantConnection.getModule());
+            
+            NetworkParticipant invitedParticipant = invitedParticipantOpt.orElseThrow(() ->
+                            new ParticipantNotFoundException(participantConnection.getTargetINTTRACompanyId() != null
+                                    ? participantConnection.getTargetINTTRACompanyId() : participantConnection.getTargetINTTRACompanyId())
+                    
+            );
+            
+            validateConnection(client.getId(), invitedParticipant.getId(), participantConnection.getType(), participantConnection.getModule());
+            
+            saveConnectionDetails(clientParentId, sourceNetworkparticipantId, invitedParticipant.getId(), participantConnection.getType(), participantConnection.getModule());
 
             Optional<Alias> newAlias = Optional.empty();
             if (StringUtils.isNotBlank(participantConnection.getAlias())) {
                 try {
                     validateAlias(participantConnection, clientParentId);
-                    final Alias alias = new Alias(OwnerEntityType.PARTICIPANT, clientParentId, invitedParticipantId, participantConnection.getAlias(), true, true);
+                    final Alias alias = new Alias(OwnerEntityType.PARTICIPANT, clientParentId, invitedParticipant.getId(), participantConnection.getAlias(), true, true);
                     newAlias = aliasService.create(alias);
                 } catch (InputValidationException ive) {
                     log.info(participantConnection.getAlias() + " Already Exists");
@@ -69,31 +79,51 @@ public class ConnectionInvitationService {
             }
 
             String alias = newAlias.map(Alias::getAlias).orElse(null);
-            return Optional.of(new Connection(client, alias, invitedParticipant.get(), newParticipantsGlobalParent.orElse(null)));
+            return Optional.of(new Connection(client, alias, invitedParticipant, null));
         } else {
-            throw new ClientNotFoundException();
+            throw new ParticipantNotFoundException(participantConnection.getSourceINTTRACompanyId() != null 
+                    ? participantConnection.getSourceINTTRACompanyId() : participantConnection.getSourceNetworkParticipantId());
         }
     }
 
     @Transactional
-    public void delete(ParticipantConnection participantConnection) throws ClientNotFoundException {
-        Optional<NetworkParticipant> clientByInttraCompanyId = networkParticipantService.getNetworkParticipantById(participantConnection.getSourceNetworkParticipantId());
+    public void delete(ParticipantConnection participantConnection) {
+        Optional<NetworkParticipant> clientByInttraCompanyId;
+        if (participantConnection.getSourceINTTRACompanyId() != null) {
+            clientByInttraCompanyId = networkParticipantService.findNetworkParticipant(participantConnection.getSourceINTTRACompanyId());
+        } else {
+            clientByInttraCompanyId = networkParticipantService.getNetworkParticipantById(participantConnection.getSourceNetworkParticipantId());
+        }
+        
         if (clientByInttraCompanyId.isPresent()) {
             final NetworkParticipant client = clientByInttraCompanyId.get();
             final int clientParentId = NetworkParticipantService.getGlobalParentId(client);
 
+            
             List<ConnectionDetails> connectionDetailsList = connectionsDao.searchConnectionDetails(
                     new ConnectionsSearchCriteria(participantConnection.getType(), participantConnection.getModule(), null, client.getId(),null, false));
 
             if (connectionDetailsList.size() == 0) {
                 throw new InputValidationException(Sets.newHashSet("Connection Not Found"));
             }
+            
+            if (participantConnection.getTargetINTTRACompanyId() != null) {
+                Optional<NetworkParticipant> targetParticipant;
+                targetParticipant = networkParticipantService.findNetworkParticipant(participantConnection.getTargetINTTRACompanyId()); 
+                
+                NetworkParticipant target = targetParticipant.orElseThrow(() ->
+                        new ParticipantNotFoundException(participantConnection.getSourceINTTRACompanyId() != null ? 
+                                participantConnection.getSourceINTTRACompanyId() : participantConnection.getSourceNetworkParticipantId())
+                );
+                
+                participantConnection.setTargetNetworkParticipantId(target.getId());
+            }
+            
 
             final int[] deleteCounter = {0};
 
             connectionDetailsList.forEach(connectionDetails ->
-                            {if (connectionDetails.getSourceNetworkParticipantId() == participantConnection.getSourceNetworkParticipantId() &&
-                                    connectionDetails.getTargetNetworkParticipantId() == participantConnection.getTargetNetworkParticipantId()) {
+                            {if (connectionDetails.getTargetNetworkParticipantId() == participantConnection.getTargetNetworkParticipantId()) {
                                         connectionDetails.setModule(participantConnection.getModule().toString());
                                         connectionDetails.setType(participantConnection.getType());
                                         connectionDetails.setGlobalNetworkParticipantId(clientParentId);
@@ -106,7 +136,8 @@ public class ConnectionInvitationService {
             }
 
         } else {
-            throw new ClientNotFoundException();
+            throw new ParticipantNotFoundException(participantConnection.getSourceINTTRACompanyId() != null ? 
+                    participantConnection.getSourceINTTRACompanyId() : participantConnection.getSourceNetworkParticipantId());
         }
     }
 

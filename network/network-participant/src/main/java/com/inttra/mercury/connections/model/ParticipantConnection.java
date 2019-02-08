@@ -18,6 +18,10 @@ public class ParticipantConnection {
     private Integer sourceNetworkParticipantId;
 
     private Integer targetNetworkParticipantId;
+    
+    private Integer sourceINTTRACompanyId;
+    
+    private Integer targetINTTRACompanyId;
 
     @Valid
     private ModuleType module;

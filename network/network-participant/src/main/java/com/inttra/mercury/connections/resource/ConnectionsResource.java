@@ -102,15 +102,7 @@ public class ConnectionsResource {
         return connectionSearchService.
                 verifyConnectionBetweenParticipants(globalParticipantId, sourceId, type, moduleType, idsToVerify);
     }
-
-    private void validateInvitation(ParticipantInvitation invitation, Integer inttraCompanyId) {
-        Set<String> validate = invitationValidationService.validate(inttraCompanyId, invitation);
-        if (!validate.isEmpty()) {
-            log.info("Validation Exceptions:");
-            validate.forEach(log::info);
-            throw new InputValidationException(validate);
-        }
-    }
+    
 
     @POST
     @Timed
@@ -119,7 +111,7 @@ public class ConnectionsResource {
     public Optional<Connection> connect(@NotNull @Valid ParticipantConnection participantConnection) {
         try {
             return connectionInvitationService.connect(participantConnection);
-        } catch (ClientNotFoundException | ParticipantNotFoundException e) {
+        } catch (ParticipantNotFoundException e) {
             throw new NotFoundException(e.getMessage());
         }
     }
@@ -131,7 +123,7 @@ public class ConnectionsResource {
     public void deleteConnection(@NotNull @Valid ParticipantConnection participantConnection) {
         try {
             connectionInvitationService.delete(participantConnection);
-        } catch (ClientNotFoundException e) {
+        } catch (ParticipantNotFoundException e) {
             throw new NotFoundException(e.getMessage());
         }
     }

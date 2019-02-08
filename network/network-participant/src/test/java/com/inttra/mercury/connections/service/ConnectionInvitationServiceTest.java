@@ -26,7 +26,9 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.verify;
+import static org.mockito.internal.verification.VerificationModeFactory.times;
 
 @RunWith(MockitoJUnitRunner.class)
 public class ConnectionInvitationServiceTest {
@@ -37,14 +39,11 @@ public class ConnectionInvitationServiceTest {
     private ConnectionsDao connectionsDao;
     @Mock
     private NetworkParticipantService networkParticipantService;
-    @Captor
-    private ArgumentCaptor<ConnectionDetails> detailsCaptor;
-
     @InjectMocks
     private ConnectionInvitationService connectionInvitationService;
 
     @Test
-    public void shouldSaveAndConnectParticipant() throws ClientNotFoundException, ParticipantNotFoundException {
+    public void shouldSaveAndConnectParticipant() {
         // given
         NetworkParticipant carrierParticipant = new NetworkParticipant();
         carrierParticipant.setName("Nike EU");
@@ -76,7 +75,7 @@ public class ConnectionInvitationServiceTest {
         try {
             Optional<Connection> connection = connectionInvitationService.connect(participantConnection);
             Assert.assertTrue(false);
-        } catch (ClientNotFoundException e) {
+        } catch (ParticipantNotFoundException e) {
             Assert.assertTrue(true);
         }
 
@@ -96,6 +95,7 @@ public class ConnectionInvitationServiceTest {
         Optional<Connection> connection = connectionInvitationService.connect(participantConnection);
 
         // then
+        ArgumentCaptor<ConnectionDetails> detailsCaptor = ArgumentCaptor.forClass(ConnectionDetails.class);
         verify(connectionsDao).insert(detailsCaptor.capture());
         ConnectionDetails savedDetails = detailsCaptor.getValue();
 
@@ -126,4 +126,117 @@ public class ConnectionInvitationServiceTest {
         }
 
     }
+
+    @Test
+    public void shouldDeleteConnection() {
+        // given
+        NetworkParticipant carrierParticipant = new NetworkParticipant();
+        carrierParticipant.setName("Nike EU");
+        carrierParticipant.setId(101);
+        carrierParticipant.setInttraCompanyId(1010);
+        carrierParticipant.setGlobalParentId(100);
+        given(networkParticipantService.getNetworkParticipantById(101))
+                .willReturn(Optional.of(carrierParticipant));
+        given(networkParticipantService.findNetworkParticipant(1010))
+                .willReturn(Optional.of(carrierParticipant));
+
+
+        NetworkParticipant loggedInClient = new NetworkParticipant();
+        loggedInClient.setName("Jas EU");
+        loggedInClient.setId(2);
+        loggedInClient.setInttraCompanyId(20);
+        loggedInClient.setGlobalParentId(1);
+        given(networkParticipantService.getNetworkParticipantById(2))
+                .willReturn(Optional.of(loggedInClient));
+        given(networkParticipantService.findNetworkParticipant(20))
+                .willReturn(Optional.of(loggedInClient));
+
+        
+        ConnectionDetails connectionDetails = new ConnectionDetails();
+        connectionDetails.setSourceNetworkParticipantId(2);
+        connectionDetails.setTargetNetworkParticipantId(101);
+        connectionDetails.setType(ConnectionType.CARRIER);
+        connectionDetails.setModule(ModuleType.Booking.getCode());
+        connectionDetails.setActive(true);
+
+        ConnectionDetails connectionDetails2 = new ConnectionDetails();
+        connectionDetails2.setSourceNetworkParticipantId(2);
+        connectionDetails2.setTargetNetworkParticipantId(102);
+        connectionDetails2.setType(ConnectionType.CARRIER);
+        connectionDetails2.setModule(ModuleType.Booking.getCode());
+        connectionDetails2.setActive(true);
+
+        //Given
+        given(connectionsDao.searchConnectionDetails(new ConnectionsSearchCriteria(ConnectionType.CARRIER,
+                ModuleType.Booking, null, 2,null, false)))
+                .willReturn(Arrays.asList(connectionDetails, connectionDetails2));
+        
+        ParticipantConnection participantConnection = new ParticipantConnection();
+        participantConnection.setSourceINTTRACompanyId(50);
+        participantConnection.setTargetINTTRACompanyId(1010);
+        participantConnection.setModule(ModuleType.Booking);
+        participantConnection.setType(ConnectionType.CARRIER);
+        participantConnection.setActive(true);
+        
+        try {
+            connectionInvitationService.delete(participantConnection);
+            Assert.fail();
+        } catch (ParticipantNotFoundException e) {
+            Assert.assertTrue(true);
+        }
+
+        participantConnection.setSourceNetworkParticipantId(50);
+
+        try {
+            connectionInvitationService.delete(participantConnection);
+            Assert.fail();
+        } catch (ParticipantNotFoundException e) {
+            Assert.assertTrue(true);
+        }
+
+        //given
+        participantConnection.setSourceNetworkParticipantId(null);
+        participantConnection.setSourceINTTRACompanyId(20);
+        
+        // when
+        connectionInvitationService.delete(participantConnection);
+
+        // then
+
+        ArgumentCaptor<ConnectionDetails> detailsCaptor = ArgumentCaptor.forClass(ConnectionDetails.class);
+
+        verify(connectionsDao).delete(detailsCaptor.capture());
+        ConnectionDetails savedDetails = detailsCaptor.getValue();
+
+        assertThat(savedDetails.getSourceNetworkParticipantId()).isEqualTo(loggedInClient.getId());
+        int globalParentId = NetworkParticipantService.getGlobalParentId(loggedInClient);
+        assertThat(savedDetails.getGlobalNetworkParticipantId()).isEqualTo(globalParentId);
+        assertThat(savedDetails.getTargetNetworkParticipantId()).isEqualTo(carrierParticipant.getId());
+        assertThat(savedDetails.getType()).isEqualByComparingTo(ConnectionType.CARRIER);
+        assertThat(savedDetails.isActive()).isTrue();
+
+        //given
+        participantConnection.setSourceNetworkParticipantId(2);
+        reset(connectionsDao);
+        given(connectionsDao.searchConnectionDetails(new ConnectionsSearchCriteria(ConnectionType.CARRIER,
+                ModuleType.Booking, null, 2,null, false)))
+                .willReturn(Arrays.asList(connectionDetails, connectionDetails2));
+
+
+        // when
+        connectionInvitationService.delete(participantConnection);
+
+        // then
+        detailsCaptor = ArgumentCaptor.forClass(ConnectionDetails.class);
+        verify(connectionsDao).delete(detailsCaptor.capture());
+        savedDetails = detailsCaptor.getValue();
+
+        assertThat(savedDetails.getSourceNetworkParticipantId()).isEqualTo(loggedInClient.getId());
+        globalParentId = NetworkParticipantService.getGlobalParentId(loggedInClient);
+        assertThat(savedDetails.getGlobalNetworkParticipantId()).isEqualTo(globalParentId);
+        assertThat(savedDetails.getTargetNetworkParticipantId()).isEqualTo(carrierParticipant.getId());
+        assertThat(savedDetails.getType()).isEqualByComparingTo(ConnectionType.CARRIER);
+        assertThat(savedDetails.isActive()).isTrue();
+    }
+
 }
