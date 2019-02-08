@@ -191,13 +191,17 @@ public class ClientDaoTest {
         // Check for active results
         List<Client> clientResults = persistenceLayer.getClientbyCompanyId(800002, Status.ACTIVE);
         assertEquals(clientResults.get(0).getClientId(), dummyActiveClient.getClientId());
+        assertEquals(
+                clientResults.stream().filter(clientResult -> clientResult.getClientId().equals(dummyActiveClient.getClientId())).findAny().orElse(null).getStatus(),
+                Status.ACTIVE
+        );
 
         // Check for inactive results
         persistenceLayer.deactivateClient(dummyInactiveClient.getClientId());
         clientResults = persistenceLayer.getClientbyCompanyId(800002, Status.INACTIVE);
         assertEquals(
-                clientResults.stream().filter(clientResult -> clientResult.getStatus().equalsIgnoreCase(Status.INACTIVE)).findAny().orElse(null).getClientId(),
-                dummyInactiveClient.getClientId()
+                clientResults.stream().filter(clientResult -> clientResult.getClientId().equals(dummyInactiveClient.getClientId())).findAny().orElse(null).getStatus(),
+                Status.INACTIVE
         );
     }
 
