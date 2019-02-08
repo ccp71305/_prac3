@@ -1,0 +1,1 @@
+UPDATE Network.Client SET STATUS = 'Active' WHERE STATUS != 'Inactive';

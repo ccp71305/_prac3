@@ -5,6 +5,7 @@ import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.persistence.RolesDao;
 import com.inttra.mercury.clients.model.ClientRole;
+import com.inttra.mercury.clients.model.Status;
 import com.inttra.mercury.clients.persistence.ClientDao;
 import com.inttra.mercury.entitlements.model.Entitlement;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
@@ -79,7 +80,7 @@ public class ClientService {
     public Client getClient(String clientId) {
         Client client = clientDao.getClient(clientId);
 
-        if (null == client) {
+        if (null == client || !client.getStatus().equalsIgnoreCase(Status.ACTIVE)) {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }
 
