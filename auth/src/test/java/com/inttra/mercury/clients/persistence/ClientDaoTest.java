@@ -146,16 +146,16 @@ public class ClientDaoTest {
                 .emailAddress("abc@inttra.com")
                 .clientSecret("Secret")
                 .clientType("API_Client")
-                .status(Status.INACTIVE)
+                .status(Status.ACTIVE)
                 .tokenExpiryType("FixedTimeout")
                 .tokenTtl(1)
                 .companyId(1000).build();
         clientIds.add(dummyClientForDeactivateClient.getClientId());
         persistenceLayer.createClientForCompanyId(dummyClientForDeactivateClient);
 
-        Client deactivatedClient = persistenceLayer.deactivateClient(dummyClientForDeactivateClient.getClientId());
+        persistenceLayer.deactivateClient(dummyClientForDeactivateClient.getClientId());
 
-        assertEquals(deactivatedClient.getStatus(), Status.INACTIVE);
+        assertNull(persistenceLayer.getClient(dummyClientForDeactivateClient.getClientId()));
     }
 
     @Test
@@ -166,7 +166,7 @@ public class ClientDaoTest {
                 .emailAddress("abc@inttra.com")
                 .clientSecret("Secret")
                 .clientType("API_Client")
-                .status(Status.INACTIVE)
+                .status(Status.ACTIVE)
                 .tokenExpiryType("FixedTimeout")
                 .tokenTtl(100)
                 .companyId(800002).build();
@@ -193,6 +193,7 @@ public class ClientDaoTest {
         assertEquals(clientResults.get(0).getClientId(), dummyActiveClient.getClientId());
 
         // Check for inactive results
+        persistenceLayer.deactivateClient(dummyInactiveClient.getClientId());
         clientResults = persistenceLayer.getClientbyCompanyId(800002, Status.INACTIVE);
         assertEquals(clientResults.get(0).getClientId(), dummyInactiveClient.getClientId());
     }

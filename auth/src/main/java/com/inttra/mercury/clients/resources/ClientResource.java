@@ -166,6 +166,9 @@ public class ClientResource {
     @RolesAllowed({"NETWORK_ADMIN"})
     public Client getClient(@PathParam("clientId") String clientId) {
         Client client = persistenceLayer.getClient(clientId);
+        if (client == null) {
+            throw new WebApplicationException(Response.Status.NOT_FOUND);
+        }
 
         this.enrichClientWithEntitlementsAndRoles(client);
 
@@ -252,13 +255,13 @@ public class ClientResource {
     @Path("/{clientId}/deactivate")
     @Timed
     @RolesAllowed({"NETWORK_ADMIN"})
-    public Client deactivateClient(@PathParam("clientId") String clientId) {
+    public void deactivateClient(@PathParam("clientId") String clientId) {
         Client existingClient = persistenceLayer.getClient(clientId);
         if (existingClient == null) {
             throw new WebApplicationException(CLIENT_DOES_NOT_EXIST_ERROR_MESSAGE);
         }
 
-        return persistenceLayer.deactivateClient(clientId);
+        persistenceLayer.deactivateClient(clientId);
     }
 
     @PUT
