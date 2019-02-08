@@ -9,6 +9,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
 
+import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -34,9 +35,11 @@ public class BRReference implements TransactionReference {
     private DateFormat dateFormat;
 
     @Size(max = 35, message = ERROR_999990)
+    @ApiModelProperty(value = "Valid for ExportLicenseNumber only")
     private String issueDate;
 
     @Size(max = 35, message = ERROR_999990)
+    @ApiModelProperty(value = "Valid for ExportLicenseNumber only")
     private String expiryDate;
     
     public BRReference(BRReferenceType referenceType, String referenceValue) {

@@ -10,6 +10,7 @@ import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.validation.ValidationContext;
+import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -44,13 +45,30 @@ public class Location {
 
     public static final String ERROR_999990 = "999990";
 
+    @ApiModelProperty(value =
+            "PlaceOfReceipt - Accepted for Request Amend - Transaction Locations in BookingRequestContract model\n" +
+            "PlaceOfDelivery - Accepted for Request Amend - Transaction Locations in BookingRequestContract model\n" +
+            "ProhibitedTransshipmentLocation - Accepted for Request Amend - Transaction Locations in BookingRequestContract model\n" +
+            "RequestedTransshipmentLocation - Accepted for Request Amend - Transaction Locations in BookingRequestContract model\n" +
+            "BookingOffice - Accepted for Request Amend - Transaction Locations in BookingRequestContract model\n" +
+            "PlaceOfPayment - Accepted for Charge\n" +
+            "PlaceOfLoad - Acceptable for Leg\n" +
+            "PlaceOfDischarge - Acceptable for Leg\n" +
+            "BLReleaseOffice\n" +
+            "GoodsOrigin\n" +
+            "LastNonUSPort\n" +
+            "FirstUSPort\n" +
+            "FirstForeignPortOfAcceptance\n" +
+            "FinalPortForAMSDocumentation\n")
     private LocationType locationType;
 
     private List<LocationDate> locationDates;
 
+    @ApiModelProperty(value = "UNLOC / PartnerAlias")
     private LocationIdentifierType identifierType;
 
     @Size(max = 25, message = ERROR_999990)
+    @ApiModelProperty(value = "Must be valid UNLOC or Alias of the submitter stored in INTTRA.")
     private String identifierValue;
 
     @Size(max = 256, message = ERROR_999990)
@@ -62,8 +80,10 @@ public class Location {
     @Valid
     private Country country;
 
+    @ApiModelProperty(value = "Not used.")
     private String locationSystemLiteral;
 
+    @ApiModelProperty(value = "Internal only.")
     private String locationResolvedAlias;
 
     public boolean isResolvedCountry(Location location, ValidationContext context) {

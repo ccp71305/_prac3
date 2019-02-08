@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.inttra.mercury.booking.util.StringListPattern;
+import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -32,6 +33,7 @@ public class Contact {
     private String name;
 
     @NotNull(message = ERROR_666660)
+    @ApiModelProperty(value = "Note: Information Contact and Notification Contact type is used for Transaction Party Contact.")
     private ContactType contactType;
 
     @StringListPattern(max = 512 , message = ERROR_999990)
