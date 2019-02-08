@@ -1336,7 +1336,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
     @Test(groups = {"integration"})
     public void testIdGenerator() throws  Exception {
-        int loopTimes = 10000;
+        int loopTimes = 1000 *1000;
         Set<String> set = new HashSet<>();
         BookingService bookingService = newBookingService();
         IdGenerator idGenerator = bookingService.getIdGenerator();
