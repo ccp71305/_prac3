@@ -281,7 +281,6 @@ public class OutboundServiceImpl implements OutboundService {
     * */
     public boolean processPartnerIntegrationSubscriptions(String bookingId, String sequenceNumber, Integer piInttraCompanyId) {
 
-        log.info("Partner Integration subscription processing : booking Id: " + bookingId);
         MetaData  metadata = eventLogger.logStartRootWorkflowEvent(true);
         Event event = eventLogger.logStartRunEvent(metadata, "-outbound-PartnerIntegration");
 
