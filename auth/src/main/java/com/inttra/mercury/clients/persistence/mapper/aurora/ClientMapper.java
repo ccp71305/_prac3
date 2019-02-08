@@ -15,7 +15,7 @@ public interface ClientMapper {
           "c.networkParticipantId, np.inttraCompanyId as companyId, c.status as status, c.domain as domain, c.callbackUrl as callbackUrl, " +
             "c.createdDate, c.createdBy, c.lastModifiedDate, c.lastModifiedBy " +
             "from Client c JOIN NetworkParticipant np on np.Id = c.networkParticipantId " +
-            "where c.clientId = #{id}")
+            "where c.clientId = #{id} and c.status = 'Active'")
     @Results(id="ClientResult", value = {
           @Result(column = "clientId", property = "clientId", id = true),
           @Result(column = "clientName", property = "clientName"),
