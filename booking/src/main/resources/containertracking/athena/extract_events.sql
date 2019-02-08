@@ -53,6 +53,6 @@ left outer join
 on
 se.tx_set_hdr_number = st.tx_set_hdr_number
 
-where h.zip = '%2$s'
+where h.zip like '%2$s'
 
 group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16
