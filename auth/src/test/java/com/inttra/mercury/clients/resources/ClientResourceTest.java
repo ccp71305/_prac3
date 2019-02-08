@@ -248,6 +248,13 @@ public class ClientResourceTest {
         clientIds.add(expectedClientResult.getClientId());
         Client client1 = instance.getClient(client.getClientId());
         assertEquals(expectedClientResult.getClientName(), client1.getClientName());
+
+        // handle non-existent client
+        try {
+            instance.getClient("client-that-does-not-exist");
+        } catch (WebApplicationException wae) {
+            assertEquals(Response.Status.NOT_FOUND.getStatusCode(), wae.getResponse().getStatus());
+        }
     }
 
     @Test
@@ -281,9 +288,13 @@ public class ClientResourceTest {
 
         assertEquals(client.getStatus(), Status.ACTIVE);
 
-        Client deactivatedClient = instance.deactivateClient(testDeactivateClient.getClientId());
+        instance.deactivateClient(testDeactivateClient.getClientId());
 
-        assertEquals(deactivatedClient.getStatus(), Status.INACTIVE);
+        try {
+            instance.getClient(testDeactivateClient.getClientId());
+        } catch (WebApplicationException wae) {
+            assertEquals(Response.Status.NOT_FOUND.getStatusCode(), wae.getResponse().getStatus());
+        }
     }
 
     @Test

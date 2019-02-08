@@ -1,6 +1,7 @@
 package com.inttra.mercury.clients.persistence.mapper.aurora;
 
 import com.inttra.mercury.auth.model.Client;
+import com.inttra.mercury.clients.model.Status;
 import com.inttra.mercury.clients.model.ClientRole;
 import org.apache.ibatis.annotations.*;
 
@@ -15,7 +16,7 @@ public interface ClientMapper {
           "c.networkParticipantId, np.inttraCompanyId as companyId, c.status as status, c.domain as domain, c.callbackUrl as callbackUrl, " +
             "c.createdDate, c.createdBy, c.lastModifiedDate, c.lastModifiedBy " +
             "from Client c JOIN NetworkParticipant np on np.Id = c.networkParticipantId " +
-            "where c.clientId = #{id}")
+            "where c.clientId = #{id} and c.status = '" + Status.ACTIVE + "'")
     @Results(id="ClientResult", value = {
           @Result(column = "clientId", property = "clientId", id = true),
           @Result(column = "clientName", property = "clientName"),
@@ -69,7 +70,7 @@ public interface ClientMapper {
     int updateSecret(@Param("client") Client client, @Param("hashedSecret") String hashedSecret);
 
     @Update("UPDATE `Client` SET `status` = 'Inactive' WHERE `clientId` = #{id}")
-    int deactivateClient(String id);
+    void deactivateClient(String id);
 
     @Delete("DELETE FROM `Client` WHERE `clientId` = #{id}")
     int delete(String id);
