@@ -6,11 +6,18 @@ import com.google.inject.Inject;
 import com.inttra.mercury.AuthServiceConfig;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.auth.resources.AuthResource;
 import com.inttra.mercury.users.model.UserRole;
-import com.inttra.mercury.users.providers.ptui.model.*;
+import com.inttra.mercury.users.providers.ptui.model.ContactDetails;
+import com.inttra.mercury.users.providers.ptui.model.PTUIRequest;
+import com.inttra.mercury.users.providers.ptui.model.PTUIResponse;
+import com.inttra.mercury.users.providers.ptui.model.PTUIRole;
+import com.inttra.mercury.users.providers.ptui.model.PTUIUser;
+import com.inttra.mercury.users.providers.ptui.model.UserCreateRequest;
+import com.inttra.mercury.users.providers.ptui.model.UserRoleRequest;
+import com.inttra.mercury.users.providers.ptui.model.UserRoleResponse;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.ws.rs.ProcessingException;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.client.Client;
 import javax.ws.rs.client.Entity;
@@ -18,6 +25,7 @@ import javax.ws.rs.client.Invocation;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
@@ -120,9 +128,17 @@ public class PTUIUserMgmtService {
 
         String getRoleURL = PTUI_GET_ROLE_SERVICE_URL.replace("{userId}", String.valueOf(legacyUserId));
         Invocation.Builder invocationBuilder = jerseyClient.target(getRoleURL).request();
-        Response response = invocationBuilder.cookie("TOKEN", accessToken).get();
+        Response response = null;
+        for (int i = 0; i < 3; i++) {
+            try {
+                response = invocationBuilder.cookie("TOKEN", accessToken).get();
+            }
+            catch (ProcessingException pe) {
+                log.error("ProcessingException occurred while calling GET  to following service: " + getRoleURL + ": " + pe.getMessage());
+            }
+        }
 
-        if (response.getStatus() == 200) {
+        if (response != null && response.getStatus() == 200) {
             PTUIResponse ptuiResponse = response.readEntity(PTUIResponse.class);
             List<UserRole> userRoles = new ArrayList<>();
 
@@ -137,12 +153,10 @@ public class PTUIUserMgmtService {
             }
 
             return userRoles;
-        } else {
-            log.error("Legacy Roles Access Error", response);
-            int responseStatus = response.getStatus();
-            response.close();
-            throw new WebApplicationException(responseStatus);
         }
+
+        // return empty list of PTUI getRoles failed.
+        return Collections.emptyList();
     }
 
     public void updateUserRoles (Integer userId, Integer companyId, List<UserRole> roles) {
