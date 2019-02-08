@@ -169,4 +169,9 @@ public class ClientService {
 
         return this.clientDao.updateClient(existingClient);
     }
+
+    @Transactional
+    public Client resetPassword(Client client, String hashedSecret) {
+        return this.clientDao.updateSecret(client, hashedSecret);
+    }
 }

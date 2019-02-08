@@ -59,6 +59,7 @@ public class ClientResource {
     public static final String MISSING_EMAIL_ERROR_MESSAGE = "Missing Customer Email Address";
     public static final String EMAIL_ADDRESS_IS_INVALID = "Email Address is Invalid";
     public static final String ROLES_MISSING_ERROR_MESSAGE = "Roles Missing";
+    public static final String SECRET_UPDATE_ERROR_MESSAGE = "Reset Password Failed";
 
     public static final String FIXED_TIMEOUT = "FixedTimeout";
     public static final int TOKEN_TTL = 43200; //Token Validity set for 1 Day (24*60*60)
@@ -118,28 +119,34 @@ public class ClientResource {
     @Timed
     @Path("/{clientId}/resetpassword")
     @RolesAllowed({"NETWORK_ADMIN"})
-    public Client resetPassword(@PathParam("clientId") String clientId) {
-        String clientSecret = RandomGenerator.generate();
-
+    public Client resetPassword(@Context SecurityContext securityContext, @PathParam("clientId") String clientId) {
         Client client = this.getClient(clientId);
+        Client updatedClient;
 
         if (null == client) {
             throw new WebApplicationException(Response.Status.NOT_FOUND);
         }
 
-        if(Strings.isNullOrEmpty(client.getEmailAddress())) {
+        if (Strings.isNullOrEmpty(client.getEmailAddress())) {
             throw new WebApplicationException(MISSING_EMAIL_ERROR_MESSAGE, Response.Status.INTERNAL_SERVER_ERROR);
         }
 
-        client.setClientSecret(clientSecret);
-        String hashedSecret = cryptoLib.hash(client.getClientSecret());
-        Client updatedClient = persistenceLayer.updateSecret(client, hashedSecret);
+        try {
+            InttraPrincipal currentUser = (InttraPrincipal) securityContext.getUserPrincipal();
+
+            client.setLastModifiedByDateUtc(new Date());
+            client.setLastModifiedBy(currentUser.getId());
+            client.setClientSecret(RandomGenerator.generate());
+            updatedClient = this.clientService.resetPassword(client, cryptoLib.hash(client.getClientSecret()));
+        } catch (Exception e) {
+            log.error(SECRET_UPDATE_ERROR_MESSAGE, e);
+            throw new WebApplicationException(SECRET_UPDATE_ERROR_MESSAGE, Response.Status.INTERNAL_SERVER_ERROR);
+        }
 
         try {
             sendClientPwdResetEmail(client);
         } catch (TemplateException | IOException e) {
             log.error(EMAIL_COMMUNICATION_FAILED_ERROR_MESSAGE, e);
-            persistenceLayer.delete(client.getClientId());
             throw new WebApplicationException(EMAIL_COMMUNICATION_FAILED_ERROR_MESSAGE, Response.Status.INTERNAL_SERVER_ERROR);
         }
 

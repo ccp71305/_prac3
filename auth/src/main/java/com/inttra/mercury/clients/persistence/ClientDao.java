@@ -40,7 +40,7 @@ public class ClientDao {
     }
 
     public Client updateSecret(Client client, String hashedSecret) {
-        mapper.updateSecret(client.getClientId(), hashedSecret);
+        mapper.updateSecret(client, hashedSecret);
         return mapper.selectById(client.getClientId());
     }
 
