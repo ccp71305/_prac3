@@ -4,31 +4,22 @@ import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.outbound.services.OutboundService;
-
 import com.inttra.mercury.subscription.model.Action;
-import java.util.List;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiImplicitParam;
+import io.swagger.annotations.ApiImplicitParams;
+import io.swagger.annotations.ApiOperation;
+import org.hibernate.validator.constraints.NotEmpty;
 
 import javax.annotation.security.RolesAllowed;
 import javax.inject.Inject;
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
-import javax.ws.rs.Consumes;
-import javax.ws.rs.GET;
-import javax.ws.rs.POST;
-import javax.ws.rs.Path;
-import javax.ws.rs.PathParam;
-import javax.ws.rs.Produces;
-import javax.ws.rs.QueryParam;
+import javax.ws.rs.*;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.SecurityContext;
-
-import org.hibernate.validator.constraints.NotEmpty;
-
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
-import io.swagger.annotations.ApiOperation;
+import java.util.List;
 
 @Path("/outbound")
 @Consumes(MediaType.APPLICATION_JSON)
@@ -83,5 +74,16 @@ public class OutboundResource {
 				request.getSequenceNumber(), 
 				request.getInttraCompanyId(),
 				request.getEmail());
+	}
+
+	@POST
+	@Path("/partnerintegration")
+	@ApiOperation(value = "Processing subscriptions for Partner integration")
+	@ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
+	public boolean processPartnerIntegrationSubscriptions(@Context SecurityContext sc,
+														  @NotNull @NotEmpty @QueryParam("bookingId") String bookingId,
+														  @NotNull @NotEmpty @QueryParam("sequenceNumber") String sequenceNumber,
+														  @NotNull @QueryParam("piInttraCompanyId") Integer piInttraCompanyId) {
+    	return outboundService.processPartnerIntegrationSubscriptions(bookingId, sequenceNumber, piInttraCompanyId);
 	}
 }
