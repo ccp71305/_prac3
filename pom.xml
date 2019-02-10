@@ -45,7 +45,6 @@
         <module>rates</module>
         <module>aw-uploads</module>
         <module>libs/subscriptionhelper</module>
-        <module>lambda/partner-integration</module>
         <module>libs/authhelper</module>
     </modules>
 </project>
