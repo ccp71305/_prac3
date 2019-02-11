@@ -1,6 +1,5 @@
 package com.inttra.mercury.booking.util;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.amazonaws.services.dynamodbv2.model.ConditionalCheckFailedException;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
@@ -16,6 +15,8 @@ import java.util.UUID;
 
 @Singleton
 public class SequenceIdGenerator {
+    private static final int MAX_RETRIES = 10;
+    private int counter = 0;
     private SequenceIdDao sequenceIdDao;
     private static final Logger logger = LoggerFactory.getLogger(SequenceIdGenerator.class);
     private static final long SEED_VALUE = 2 * 1000 * 1000 * 1000L;
@@ -43,7 +44,10 @@ public class SequenceIdGenerator {
 
     public Long generateSequenceId() {
         List<SequenceId> existingIds = new ArrayList<>(sequenceIdDao.findAllWithReadConsistency());
-        SequenceId sequenceId = SequenceId.builder().id(SEED_VALUE).build();
+        SequenceId sequenceId = new SequenceId();
+        sequenceId.setKeyId(UUID.randomUUID().toString());
+        sequenceId.setId(SEED_VALUE);
+
         if (!existingIds.isEmpty()) {
             if (existingIds.size() > 1) {
                 logger.error("SequenceId generation failed!");
@@ -51,9 +55,20 @@ public class SequenceIdGenerator {
             }
             sequenceId = existingIds.get(0);
         }
-        String key = sequenceId.getKeyId() == null ? UUID.randomUUID().toString() : sequenceId.getKeyId();
-        this.nextSequence = sequenceId.getId();
-        sequenceIdDao.save(new SequenceId(key, nextSequence + INCREMENT_RANGE));
+        String key = sequenceId.getKeyId();
+        this.nextSequence = sequenceId.getId() + INCREMENT_RANGE;
+        Long version = sequenceId.getVersion();
+
+        try {
+            sequenceIdDao.save(new SequenceId(key, this.nextSequence, version));
+        } catch (ConditionalCheckFailedException ccfe) {
+            if (counter < MAX_RETRIES) {
+                counter++;
+                generateSequenceId();
+            } else {
+                throw  new ConditionalCheckFailedException("Failed to generate sequence Id after 10 re-tries!");
+            }
+        }
         return nextSequence;
     }
 
