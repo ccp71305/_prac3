@@ -8,6 +8,7 @@ import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.forecast.api.ForecastFinder;
+import com.inttra.mercury.cam.forecast.exception.CannotDeleteForecastException;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.persistence.ForecastDao;
 
@@ -76,6 +77,10 @@ public class ForecastService implements ForecastFinder {
         Optional<Forecast> forecastOpt = findOne(tenantContext, uniqueId);
 
         Forecast forecast = forecastOpt.orElseThrow(NotFoundException::new);
+
+        if (forecast.getAllocatedQuantity() != null && forecast.getAllocatedQuantity() > 0) {
+            throw new CannotDeleteForecastException("Cannot delete forecast that is associated with an allocation.");
+        }
 
         forecastDao.delete(forecast.getUniqueId());
         contractTrackerService.deleteByForecastId(forecast.getUniqueId());
