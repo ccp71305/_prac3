@@ -99,6 +99,58 @@ object RatesXmlTemplates {
         """
     }
 
+    fun createAddon(addonLocation: String = "BEANR",
+                    portLocation: String = "USNYC",
+                    effectiveFrom: String = "2018-01-01",
+                    effectiveUntil: String = "2018-12-31",
+                    cost: Int = 1000,
+                    baseCurrency: String = "USD",
+                    containerType: String = "22G0",
+                    serviceMode: String = "Ramp",
+                    transMode: String = "Rail",
+                    tradeLane: String = "618",
+                    serviceName: String = "PRX",
+                    chargeName: String = "Congestion Fee Origin",
+                    chargeCode: String = "CFO",
+                    isIncluded: Boolean = true,
+                    isApplicable: Boolean = false,
+                    chargeRateBasis: String = "PerContainer",
+                    chargeCost: Int = 320): String {
+        return """
+        <Addons>
+            <AddonItem>
+                <AmendmentVersion>2</AmendmentVersion>
+                <AddOnLocation>
+                    <UNLOCODE>$addonLocation</UNLOCODE>
+                </AddOnLocation>
+                <PortLocation>
+                    <UNLOCODE>$portLocation</UNLOCODE>
+                </PortLocation>
+                <ContainerType>$containerType</ContainerType>
+                <Cost>$cost</Cost>
+                <Currency>$baseCurrency</Currency>
+                <ServiceModeLocation>$serviceMode</ServiceModeLocation>
+                <TransMode>$transMode</TransMode>
+                <TradeLane>$tradeLane</TradeLane>
+                <ServiceName>$serviceName</ServiceName>
+                <Charges>
+                    <Item>
+                        <Name>$chargeName</Name>
+                        <Code>$chargeCode</Code>
+                        <Cost>$chargeCost</Cost>
+                        <IsIncluded>$isIncluded</IsIncluded>
+                        <IsApplicable>$isApplicable</IsApplicable>
+                        <CurrencyCode>$baseCurrency</CurrencyCode>
+                        <RateBasis>$chargeRateBasis</RateBasis>
+                    </Item>
+                </Charges>
+                <EffectiveFrom>$effectiveFrom</EffectiveFrom>
+                <EffectiveUntil>$effectiveUntil</EffectiveUntil>
+            </AddonItem>
+        </Addons>
+        """
+    }
+
     fun createConnectedRates(): String {
         return TestUtil.readFile("xml/templates/evergreen-ingestion-connected-rates.xml")
     }

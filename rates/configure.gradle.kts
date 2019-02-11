@@ -8,6 +8,10 @@ import java.nio.file.Files
 import java.nio.file.Paths
 
 /**
+ * Generates configs per app using definitions below.
+ *
+ * Usage: > gradle -b configure.gradle.kts do
+ *
  * Definitions start.
  */
 val ratesApiConfigDir = "$projectDir/rates-api/conf"
