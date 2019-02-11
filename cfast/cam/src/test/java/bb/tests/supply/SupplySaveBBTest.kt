@@ -237,7 +237,7 @@ class SupplySaveBBTest {
     }
 
     @Test
-    fun `should return failure for certain weekly supplies`() {
+    fun `should return failure for new quantity below allocated quantity`() {
         //given
         val savedCustomer = CustomerFunctions.save(createCustomer())
         val multiForecast = MultiForecast.builder()
@@ -269,18 +269,16 @@ class SupplySaveBBTest {
                 .build()
         val supplies = SupplyFunctions.save(multiSupply1)
 
-        // allocate
         AllocationFunctions.allocate(forecasts.first(), supplies.first(), 8)
 
-        // make allocation with forecast
+
+        //when
         val multiSupply2 = MultiSupply.builder()
                 .details(details)
                 .supplies(listOf(
                         RatedWeeklyQuantity(RateType.FAK, 4, 201901, 281269),
                         RatedWeeklyQuantity(RateType.FAK, 9, 201902, 281269)))
                 .build()
-
-        //when
         val result = SupplyFunctions.saveExtended(multiSupply2)
 
         //then

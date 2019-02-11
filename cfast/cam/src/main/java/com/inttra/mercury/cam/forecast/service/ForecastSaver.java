@@ -4,11 +4,13 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.cam.core.service.AuditFactory;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
+import com.inttra.mercury.cam.forecast.exception.CannotEditForecastException;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.model.ForecastHeader;
 import com.inttra.mercury.cam.forecast.model.ForecastHeaderMapper;
 import com.inttra.mercury.cam.forecast.persistence.ForecastDao;
 import com.inttra.mercury.cam.forecast.persistence.ForecastSearcher;
+import com.inttra.mercury.cam.forecast.specifications.ValidQuantityUpdateSpecification;
 
 import java.util.List;
 import java.util.Optional;
@@ -48,6 +50,7 @@ public final class ForecastSaver {
     }
 
     private Forecast updateQuantityOfExistingForecast(Forecast newForecast, Forecast existingForecast) {
+        validateNewQuantity(newForecast, existingForecast);
         existingForecast.setQuantity(newForecast.getQuantity());
         existingForecast.setTeuQuantity(newForecast.getTeuQuantity());
         return existingForecast;
@@ -61,5 +64,11 @@ public final class ForecastSaver {
                     MULTIPLE_FORECASTS_FOUND, header.toString(), Integer.toString(forecast.getYearAndWeek())));
         }
         return existingForecasts.stream().findFirst();
+    }
+
+    private void validateNewQuantity(Forecast newForecast, Forecast existingForecast) {
+        if (new ValidQuantityUpdateSpecification().isInvalid(newForecast, existingForecast)) {
+            throw new CannotEditForecastException(ValidQuantityUpdateSpecification.INVALID_QUANTITY_ERROR);
+        }
     }
 }
