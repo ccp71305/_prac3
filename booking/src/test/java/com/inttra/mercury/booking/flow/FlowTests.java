@@ -18,7 +18,7 @@ public class FlowTests {
 	public Object[] factory() throws Exception {
 		Reflections reflections = new Reflections("flow", new ResourcesScanner());
 		Set<String> configs = reflections.getResources(Pattern.compile("(.*)(config\\.yml)"));
-		String filter = "flow/03_cancel_web";//System.getenv("flow");
+		String filter = System.getenv("flow");
 		return configs.stream()
 				.sorted()
 				.filter(x -> StringUtils.isBlank(filter) ? true : x.indexOf(filter) != -1)
