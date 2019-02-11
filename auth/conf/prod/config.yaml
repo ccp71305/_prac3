@@ -76,14 +76,14 @@ securityResources:
   resetPasswordLinkExpiryDays: 7
   userMgmtCommEmailAddress: INTTRA <no-reply@login.inttra.com>
   cfastLandingPage: https://cfast.inttra.com/#!/dashboard
-  shipLandingPage: https://www.ship.inttra.com/portal/v1#/myINTTRA
+  shipLandingPage: https://ship.inttra.com/portal/v1#/myINTTRA
 
 mailConfig:
   senderEmailAddress: INTTRA <no-reply@developer.inttra.com>
   copyToEmailAddress: customer_service@inttra.com
 
 environmentConfig:
-  shipmentPortalURL: https://www.ship.inttra.com
+  shipmentPortalURL: https://ship.inttra.com
   cfastPortalURL: https://cfast.inttra.com
   osPortalURL: https://os.inttra.com
   bookingPortalURL: https://booking.inttra.com
@@ -95,10 +95,10 @@ accuityConfig:
   accuityClientId: c5105a9e-046f-4aa7-b636-02dd12b68117
 
 ptuiConfig:
-  createUserURL: https://www.ship.inttra.com/portal/delphi/user/create
-  updateUserURL: https://www.ship.inttra.com/portal/delphi/userRoles/{userId}
-  getRolesURL: https://www.ship.inttra.com/portal/delphi/userRoles/{userId}
-  updateRolesURL: https://www.ship.inttra.com/portal/delphi/userRoles/update
+  createUserURL: https://ship.inttra.com/portal/delphi/user/create
+  updateUserURL: https://ship.inttra.com/portal/delphi/userRoles/{userId}
+  getRolesURL: https://ship.inttra.com/portal/delphi/userRoles/{userId}
+  updateRolesURL: https://ship.inttra.com/portal/delphi/userRoles/update
   adminUserId: delphiAdmin
   adminPassword: ${awsps:/inttra2/prod/mercuryservices/delphiadmin/password}
   networkAuthURL: https://api.inttra.com/auth

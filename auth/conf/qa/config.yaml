@@ -76,14 +76,14 @@ securityResources:
   resetPasswordLinkExpiryDays: 7
   userMgmtCommEmailAddress: INTTRA <no-reply@login-beta.inttra.com>
   cfastLandingPage: https://cfast-beta.inttra.com/#!/dashboard
-  shipLandingPage: https://www.beta.inttra.com/portal/v1#/myINTTRA
+  shipLandingPage: https://beta.inttra.com/portal/v1#/myINTTRA
 
 mailConfig:
   senderEmailAddress: INTTRA <no-reply@developer-beta.inttra.com>
   copyToEmailAddress: qacloud2@inttra.com
 
 environmentConfig:
-  shipmentPortalURL: https://www.beta.inttra.com
+  shipmentPortalURL: https://beta.inttra.com
   cfastPortalURL: https://cfast-beta.inttra.com
   osPortalURL: https://os-beta.inttra.com
   bookingPortalURL: https://booking-beta.inttra.com
@@ -95,10 +95,10 @@ accuityConfig:
   accuityClientId: ba724a8c-f5f3-44e8-a8b9-d22099cd4e8a
 
 ptuiConfig:
-  createUserURL: https://www.beta.inttra.com/portal/delphi/user/create
-  updateUserURL: https://www.beta.inttra.com/portal/delphi/userRoles/{userId}
-  getRolesURL: https://www.beta.inttra.com/portal/delphi/userRoles/{userId}
-  updateRolesURL: https://www.beta.inttra.com/portal/delphi/userRoles/update
+  createUserURL: https://beta.inttra.com/portal/delphi/user/create
+  updateUserURL: https://beta.inttra.com/portal/delphi/userRoles/{userId}
+  getRolesURL: https://beta.inttra.com/portal/delphi/userRoles/{userId}
+  updateRolesURL: https://beta.inttra.com/portal/delphi/userRoles/update
   adminUserId: delphiAdmin
   adminPassword: ${awsps:/inttra2/qa/mercuryservices/delphiadmin/password}
   networkAuthURL: https://api-beta.inttra.com/auth

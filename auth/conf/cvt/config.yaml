@@ -76,14 +76,14 @@ securityResources:
   resetPasswordLinkExpiryDays: 7
   userMgmtCommEmailAddress: INTTRA <no-reply@login-test.inttra.com>
   cfastLandingPage: https://cfast-test.inttra.com/#!/dashboard
-  shipLandingPage: https://www.test.inttra.com/portal/v1#/myINTTRA
+  shipLandingPage: https://test.inttra.com/portal/v1#/myINTTRA
 
 mailConfig:
   senderEmailAddress: INTTRA <no-reply@developer-test.inttra.com>
   copyToEmailAddress: customer_service@inttra.com
 
 environmentConfig:
-  shipmentPortalURL: https://www.test.inttra.com
+  shipmentPortalURL: https://test.inttra.com
   cfastPortalURL: https://cfast-test.inttra.com
   osPortalURL: https://os-test.inttra.com
   bookingPortalURL: https://booking-test.inttra.com
@@ -95,10 +95,10 @@ accuityConfig:
   accuityClientId: ba724a8c-f5f3-44e8-a8b9-d22099cd4e8a
 
 ptuiConfig:
-  createUserURL: https://www.test.inttra.com/portal/delphi/user/create
-  updateUserURL: https://www.test.inttra.com/portal/delphi/userRoles/{userId}
-  getRolesURL: https://www.test.inttra.com/portal/delphi/userRoles/{userId}
-  updateRolesURL: https://www.test.inttra.com/portal/delphi/userRoles/update
+  createUserURL: https://test.inttra.com/portal/delphi/user/create
+  updateUserURL: https://test.inttra.com/portal/delphi/userRoles/{userId}
+  getRolesURL: https://test.inttra.com/portal/delphi/userRoles/{userId}
+  updateRolesURL: https://test.inttra.com/portal/delphi/userRoles/update
   adminUserId: delphiAdmin
   adminPassword: ${awsps:/inttra2/cvt/mercuryservices/delphiadmin/password}
   networkAuthURL: https://api-test.inttra.com/auth

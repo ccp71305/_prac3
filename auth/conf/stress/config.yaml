@@ -76,14 +76,14 @@ securityResources:
   resetPasswordLinkExpiryDays: 7
   userMgmtCommEmailAddress: INTTRA <no-reply@login-gamma.inttra.com>
   cfastLandingPage: https://cfast-gamma.inttra.com/#!/dashboard
-  shipLandingPage: https://www.gamma.inttra.com/portal/v1#/myINTTRA
+  shipLandingPage: https://gamma.inttra.com/portal/v1#/myINTTRA
 
 mailConfig:
   senderEmailAddress: INTTRA <no-reply@developer-gamma.inttra.com>
   copyToEmailAddress: qacloud2@inttra.com
 
 environmentConfig:
-  shipmentPortalURL: https://www.gamma.inttra.com
+  shipmentPortalURL: https://gamma.inttra.com
   cfastPortalURL: https://cfast-gamma.inttra.com
   osPortalURL: https://os-gamma.inttra.com
   bookingPortalURL: https://booking-gamma.inttra.com
@@ -95,10 +95,10 @@ accuityConfig:
   accuityClientId: ba724a8c-f5f3-44e8-a8b9-d22099cd4e8a
 
 ptuiConfig:
-  createUserURL: https://www.gamma.inttra.com/portal/delphi/user/create
-  updateUserURL: https://www.gamma.inttra.com/portal/delphi/userRoles/{userId}
-  getRolesURL: https://www.gamma.inttra.com/portal/delphi/userRoles/{userId}
-  updateRolesURL: https://www.gamma.inttra.com/portal/delphi/userRoles/update
+  createUserURL: https://gamma.inttra.com/portal/delphi/user/create
+  updateUserURL: https://gamma.inttra.com/portal/delphi/userRoles/{userId}
+  getRolesURL: https://gamma.inttra.com/portal/delphi/userRoles/{userId}
+  updateRolesURL: https://gamma.inttra.com/portal/delphi/userRoles/update
   adminUserId: delphiAdmin
   adminPassword: ${awsps:/inttra2/stress/mercuryservices/delphiadmin/password}
   networkAuthURL: https://api-gamma.inttra.com/auth
