@@ -27,22 +27,13 @@ public class SequenceIdGenerator {
     @Getter
     private long nextSequence;
 
-    private Timer timer = new Timer();
-    private TimerTask timerTask = new TimerTask() {
-        @Override
-        public void run() {
-            generateSequenceId();
-        }
-    };
-
     @Inject
     public SequenceIdGenerator (SequenceIdDao sequenceIdDao) {
         this.sequenceIdDao = sequenceIdDao;
         this.nextSequence = generateSequenceId();
-        startScheduler();
     }
 
-    public Long generateSequenceId() {
+    public  synchronized Long generateSequenceId() {
         List<SequenceId> existingIds = new ArrayList<>(sequenceIdDao.findAllWithReadConsistency());
         SequenceId sequenceId = new SequenceId();
         sequenceId.setKeyId(UUID.randomUUID().toString());
@@ -68,11 +59,6 @@ public class SequenceIdGenerator {
             }
         }
         return nextSequence;
-    }
-
-    private void startScheduler() {
-        // 1 hr delay for first time and get new range every 1 hr after that
-        timer.scheduleAtFixedRate(timerTask, 1000*60*60, 1000*60*60);
     }
 
 }

@@ -50,6 +50,10 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.ResourceBundle;
 import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.stream.IntStream;
 
 public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
@@ -1344,6 +1348,42 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
             set.add(idGenerator.getUniqueId(null));
         }
         Assert.assertEquals(set.size(), loopTimes);
+    }
+
+    @Test(groups = {"integration"})
+    public void testMultiThreadedIgGenerator() throws Exception {
+
+        Set<String> set = new HashSet<>();
+        BookingService bookingService = newBookingService();
+        IdGenerator idGenerator = bookingService.getIdGenerator();
+        ExecutorService executor = Executors.newFixedThreadPool(2);
+        int loopTimes = 1000 * 1000;
+        IntStream.range(0, loopTimes)
+                .forEach( i ->
+                        {
+                            Runnable task = () ->
+                                    set.add(idGenerator.getUniqueId(null));
+                            executor.submit(task);
+                        });
+        stop(executor);
+
+        Assert.assertEquals(set.size(), loopTimes);
+    }
+
+    private void stop(ExecutorService executor) {
+            try {
+                executor.shutdown();
+                executor.awaitTermination(30, TimeUnit.SECONDS);
+            }
+            catch (InterruptedException e) {
+                System.err.println("termination interrupted");
+            }
+            finally {
+                if (!executor.isTerminated()) {
+                    System.err.println("killing non-finished tasks");
+                }
+                executor.shutdownNow();
+            }
     }
 
 }
