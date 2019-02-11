@@ -62,7 +62,7 @@ public class BookingDetail implements Expires, DynamoHashAndSortKey<String, Stri
     private boolean isSplitCopy;
 
     @DynamoDBVersionAttribute
-    @ApiModelProperty(value = "Version number for database optimistic locking - start from 1")
+    @ApiModelProperty(value = "Version number for database optimistic locking - auto generated from 1")
     private Integer version;
 
     @DynamoDBAttribute

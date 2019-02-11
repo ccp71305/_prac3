@@ -26,6 +26,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ServiceType;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.util.StringListPattern;
+import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -42,6 +43,7 @@ import java.util.stream.Collectors;
 @DynamoDBDocument
 @Data
 @NoArgsConstructor
+@ApiModel(description = "The payload model for REQUEST and AMEND booking.")
 public class BookingRequestContract implements Contract {
 
     @JsonIgnore
@@ -49,6 +51,7 @@ public class BookingRequestContract implements Contract {
 
     @Valid
     @DynamoDBTypeConverted(converter = BookingStateConverter.class)
+    @ApiModelProperty(value = "Only REQUEST and AMEND are valid.")
     private BookingState bookingState;
 
     @JsonProperty
