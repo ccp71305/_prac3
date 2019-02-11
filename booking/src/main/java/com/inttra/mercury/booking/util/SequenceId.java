@@ -11,6 +11,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
+import lombok.RequiredArgsConstructor;
 
 @DynamoDBTable(tableName = "SequenceId")
 @Data
@@ -30,6 +31,11 @@ public class SequenceId implements DynamoHashKey<String> {
         this.keyId = keyId;
         this.id = id;
         this.version = version;
+    }
+
+    public SequenceId(String keyId, Long id) {
+        this.keyId = keyId;
+        this.id = id;
     }
 
     @Override

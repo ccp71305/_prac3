@@ -55,12 +55,10 @@ public class SequenceIdGenerator {
             }
             sequenceId = existingIds.get(0);
         }
-        String key = sequenceId.getKeyId();
         this.nextSequence = sequenceId.getId() + INCREMENT_RANGE;
-        Long version = sequenceId.getVersion();
-
+        sequenceId.setId(nextSequence);
         try {
-            sequenceIdDao.save(new SequenceId(key, this.nextSequence, version));
+            sequenceIdDao.save(sequenceId);
         } catch (ConditionalCheckFailedException ccfe) {
             if (counter < MAX_RETRIES) {
                 counter++;
