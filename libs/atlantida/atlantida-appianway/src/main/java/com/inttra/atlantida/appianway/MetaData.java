@@ -21,6 +21,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static com.inttra.atlantida.appianway.AppianWayConstants.DEFAULT_DATE_TIME_PATTERN;
+import static com.inttra.atlantida.appianway.AppianWayConstants.Projection.PICKUP_FILENAME;
 import static com.inttra.atlantida.helper.Predicates.isBlank;
 
 @JsonDeserialize(builder = MetaData.Builder.class)
@@ -173,6 +174,13 @@ public final class MetaData implements WorkflowAware {
         String filename = projections != null ? projections.get(AppianWayConstants.Projection.UPLOAD_TRACKING_ID) : null;
         return Optional.ofNullable(filename);
     }
+
+    @JsonIgnore
+    public Optional<String> getOriginalFilename() {
+        String filename = projections != null ? projections.get(PICKUP_FILENAME) : null;
+        return Optional.ofNullable(filename);
+    }
+
 
     public static MetaData from(QueueMessage message, ObjectMapper objectMapper) {
         String messageBody = message.getBody();

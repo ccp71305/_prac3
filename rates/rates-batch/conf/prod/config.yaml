@@ -4,121 +4,102 @@ server:
   applicationContextPath: /
   adminContextPath: /admin
   applicationConnectors:
-    - type: http
-      port: 8080
+  - type: http
+    port: 8080
   adminConnectors:
-    - type: http
-      port: 8081
+  - type: http
+    port: 8081
   detailedJsonProcessingExceptionMapper: true
-
 logging:
   level: INFO
   loggers:
-    "org.eclipse.jetty":
+    org.eclipse.jetty:
       level: INFO
-    "org.apache.http":
+    org.apache.http:
       level: INFO
-    "org.coursera.metrics.datadog.transport":
+    org.coursera.metrics.datadog.transport:
       level: INFO
-
 jerseyClient:
   minThreads: 32
   maxThreads: 128
   workQueueSize: 8
-  gzipEnabled: false
+  gzipEnabled: true
   gzipEnabledForRequests: false
   chunkedEncodingEnabled: false
-  timeout: 2s
-
+  retries: 2
+  timeout: 10s
 securityResources:
   oauthTokenValidationUri: https://api.inttra.com/auth/validate
   userInfoUri: https://api.inttra.com/auth/validate-user
   userPrincipalUri: https://api.inttra.com/auth/principal
-
-serviceDefinitions:
-  - name: auth
-    uri: https://api.inttra.com
-    clientId: ${awsps:/inttra2/prod/rates/mercuryservices/authclientid}
-    clientSecret: ${awsps:/inttra2/prod/rates/mercuryservices/authclientsecret}
-  - name: network-participant
-    uri: https://api.inttra.com
-  - name: geography
-    uri: https://api.inttra.com
-  - name: carrier-service
-    uri: https://api.inttra.com
-  - name: reference-data-service
-    uri: https://api.inttra.com
-
-fileQueueConfig:
-  queueName: inttra2_pr_sqs_rates_inbound
-  queueNameDlq: inttra2_pr_sqs_rates_inbound_dlq
-  maxMessages: 1
-  visibilityTimeoutSeconds: 7200 # 2 hours
-  waitTimeSeconds: 5
-
-dynamoBackpressureQueueConfig:
-  queueName: inttra2_pr_sqs_rates_dynamo
-  queueNameDlq: inttra2_pr_sqs_rates_dynamo_dlq
-  maxMessages: 10
-  visibilityTimeoutSeconds: 60
-  waitTimeSeconds: 5
-
+networkServiceConfig:
+  uri: https://api.inttra.com
+authServiceConfig:
+  uri: https://api.inttra.com
+  clientId: ${awsps:/inttra2/prod/rates/mercuryservices/authclientid}
+  clientSecret: ${awsps:/inttra2/prod/rates/mercuryservices/authclientsecret}
 dynamoDbOptions:
   tablesPrefix: inttra2_pr_rates_
-
+fileQueueConfig:
+  queueName: inttra2_pr_sqs_rates_inbound
+  deadLetterQueueName: inttra2_pr_sqs_rates_inbound_dlq
+  maxMessagesPerPoll: 1
+  visibilityTimeoutSeconds: 7200
+  pollWaitTimeSeconds: 5
+dynamoBackpressureQueueConfig:
+  queueName: inttra2_pr_sqs_rates_dynamo
+  deadLetterQueueName: inttra2_pr_sqs_rates_dynamo_dlq
+  maxMessagesPerPoll: 10
+  visibilityTimeoutSeconds: 60
+  pollWaitTimeSeconds: 5
 fileStorageConfig:
   bucket: inttra2-pr-rates-workspace
   logPath: rates/logs/ingestion
-
-cachingConfigs:
-  - name: GeographyClient
-    cacheMaxSize: 1000
-    invalidationTimeInSeconds: 7200
-  - name: CountryClient
-    cacheMaxSize: 250
-    invalidationTimeInSeconds: 7200
-  - name: NPByScacClient
-    cacheMaxSize: 5
-    invalidationTimeInSeconds: 7200
-  - name: NPByCompanyIdClient
-    cacheMaxSize: 10
-    invalidationTimeInSeconds: 7200
-  - name: ContainerTypeClient
-    cacheMaxSize: 20
-    invalidationTimeInSeconds: 7200
-
-companyNameToIdConfig:
-  maerskCompanyNameToId:
-    inttra: 1000
-    crane: 825598       # Crane Worldwide (825598)
-    jas: 834286         # Jas Forwarding (834286)
-    savino: 847271      # Savino del Bene (847271)
-    kerry: 842081       # Kerry Logistics (842081)
-    hillebrand: 803506 # JF Hillebrand (803506)
-    rim: 970304         # Rim Logistics (970304)
-  evergreenCompanyNameToId:
-    inttra: 1000
-    crane: 825598       # Crane Worldwide (825598)
-    jas: 834286         # Jas Forwarding (834286)
-    savino: 847271      # Savino del Bene (847271)
-    kerry: 842081       # Kerry Logistics (842081)
-    hillebrand: 803506 # JF Hillebrand (803506)
-    rim: 970304         # Rim Logistics (970304)
-
+podConfiguration:
+  numberOfApplicationInstances: 2
 appianWayConfig:
   componentName: rates
   snsTopicARN: arn:aws:sns:us-east-1:642960533737:inttra2_pr_sns_event
-
-podConfiguration:
-  numberOfApplicationInstances: 2
-
+cachingConfigs:
+  geographyConfig:
+    cacheMaxSize: 1000
+    invalidationTimeInSeconds: 300
+  countryConfig:
+    cacheMaxSize: 250
+    invalidationTimeInSeconds: 300
+  networkParticipantByScacConfig:
+    cacheMaxSize: 5
+    invalidationTimeInSeconds: 300
+  networkParticipantByCompanyIdConfig:
+    cacheMaxSize: 10
+    invalidationTimeInSeconds: 60
+  containerTypeConfig:
+    cacheMaxSize: 10
+    invalidationTimeInSeconds: 300
+companyNameToIdConfig:
+  maerskCompanyNameToId:
+    inttra: 1000
+    crane: 825598
+    jas: 834286
+    savino: 847271
+    kerry: 842081
+    hillebrand: 803506
+    rim: 970304
+  evergreenCompanyNameToId:
+    inttra: 1000
+    crane: 825598
+    jas: 834286
+    savino: 847271
+    kerry: 842081
+    hillebrand: 803506
+    rim: 970304
 metrics:
-  frequency: 5 second                       # Default is 1 second.
+  frequency: 5 second
   reporters:
-    - type: datadog
-      host: https://app.datadoghq.com/api/  # Optional with UDP Transport
-      tags:
-        - rates-batch:prod                   # Optional. Defaults to (empty)
-      transport:
-        type: http
-        apiKey: 6e7a9baece7a210a6b377b816338620a
+  - type: datadog
+    host: https://app.datadoghq.com/api/
+    tags:
+    - rates-batch:prod
+    transport:
+      type: http
+      apiKey: 6e7a9baece7a210a6b377b816338620a

@@ -2,13 +2,13 @@ package com.inttra.mercury.rates.commons.infrastructure.tenancy;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.atlantida.network.participant.NetworkParticipant;
+import com.inttra.atlantida.network.participant.NetworkParticipantByCompanyIdClient;
+import com.inttra.atlantida.network.participant.NetworkParticipantNotFoundException;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.rates.commons.domain.model.RateOwner;
-import com.inttra.mercury.rates.commons.infrastructure.NetworkParticipantByCompanyIdClient;
 import com.inttra.mercury.rates.commons.infrastructure.RateOwnerContext;
 import com.inttra.mercury.rates.commons.infrastructure.RateOwnerContextFactory;
-import com.inttra.mercury.rates.commons.infrastructure.external.networkparticipant.NetworkParticipant;
-import com.inttra.mercury.rates.commons.infrastructure.external.networkparticipant.NetworkParticipantNotFoundException;
 
 import java.security.Principal;
 

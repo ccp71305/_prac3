@@ -5,6 +5,8 @@ import com.amazonaws.services.sns.model.PublishRequest;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.atlantida.appianway.event.Event;
+import com.inttra.atlantida.appianway.event.EventPublisher;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;

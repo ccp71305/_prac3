@@ -1,32 +1,30 @@
 package com.inttra.mercury.rates.integrationtests.rates
 
+import com.inttra.atlantida.utils.awaitUntilAsserted
+import com.inttra.atlantida.utils.shouldBe
+import com.inttra.atlantida.utils.toJson
 import com.inttra.mercury.rates.integrationtests.functions.RatesFunctions
 import com.inttra.mercury.rates.integrationtests.functions.RatesXmlTemplates
 import com.inttra.mercury.rates.integrationtests.rules.RatesBBRule
-import com.inttra.mercury.rates.integrationtests.utils.S3ClientFactory
-import com.inttra.mercury.rates.integrationtests.utils.SQSClientFactory
-import com.inttra.mercury.rates.integrationtests.utils.awaitUntilAsserted
-import com.inttra.mercury.rates.integrationtests.utils.shouldBe
-import com.inttra.mercury.rates.integrationtests.utils.toJson
 import org.junit.Rule
 import org.junit.Test
 
 class EvergreenOceanFreightChargeBBTest {
     @get:Rule
     val bbRule = RatesBBRule()
-    val sqsClient = SQSClientFactory().create(bbRule.configuration.sqs.port)
-    val s3Client = S3ClientFactory().create(bbRule.configuration.s3.port)
+    val sqsClient = bbRule.embeddedSqsRule.createSQSClient()
+    val s3Client = bbRule.embeddedS3Rule.createS3Client()
 
     @Test
     fun `should calculate price per ocean freight charge correctly`() {
         //given
         val fileName = "INTTRA_EGLV_201909221322.xml"
         val ratesXml = RatesXmlTemplates.createOceanFreightRate()
-        val notification = createNotification(bbRule.configuration.s3.bucket, fileName)
+        val notification = createNotification(bbRule.fileStorageBucket, fileName)
 
         //when
-        s3Client.putObject(bbRule.configuration.s3.bucket, fileName, ratesXml)
-        sqsClient.sendMessage("queue/${bbRule.configuration.sqs.inboundQueueName}", notification)
+        s3Client.putObject(bbRule.fileStorageBucket, fileName, ratesXml)
+        sqsClient.sendMessage("queue/${bbRule.inboundQueue}", notification)
 
         //then
         awaitUntilAsserted {
@@ -134,7 +132,7 @@ class EvergreenOceanFreightChargeBBTest {
                         "lastUpdatedUtc": "2018-08-06T10:15:30",
                         "createdUtc": "2018-08-06T10:15:30"
                      },
-                     "hashKey": "002",
+                     "hashKey": "2",
                      "searchHashKey": "119|BEANR|USNYC",
                      "searchRangeKey": "2018-10-01",
                      "evergreenSearchHashKey": "119|BEANR|USNYC",

@@ -1,8 +1,9 @@
 package com.inttra.mercury.rates.commons.domain.validation.validators;
 
+import com.inttra.atlantida.network.containertype.ContainerType;
+import com.inttra.atlantida.network.containertype.ContainerTypeClient;
+import com.inttra.atlantida.network.containertype.SimpleContainerType;
 import com.inttra.mercury.rates.commons.domain.validation.Result;
-import com.inttra.mercury.rates.commons.infrastructure.ContainerTypeClient;
-import com.inttra.mercury.rates.commons.infrastructure.external.containertype.ContainerType;
 import lombok.SneakyThrows;
 import org.junit.Before;
 import org.junit.Test;
@@ -28,7 +29,7 @@ public class ContainerTypeValidatorTest {
     @Before
     @SneakyThrows
     public void setUp() {
-        containerType = ContainerType.builder()
+        containerType = SimpleContainerType.builder()
                 .id(123)
                 .typeCode(TYPE_CODE)
                 .groupCode(TYPE_CODE)

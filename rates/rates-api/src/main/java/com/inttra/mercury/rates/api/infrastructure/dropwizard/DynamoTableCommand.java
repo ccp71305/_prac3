@@ -1,6 +1,9 @@
 package com.inttra.mercury.rates.api.infrastructure.dropwizard;
 
-import com.inttra.mercury.rates.commons.infrastructure.repository.DynamoDbModule;
+import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
+import com.google.inject.Guice;
+import com.google.inject.Injector;
+import com.inttra.atlantida.persistence.DynamoClientModule;
 import com.inttra.mercury.rates.commons.infrastructure.repository.DynamoResourceCreator;
 import io.dropwizard.cli.ConfiguredCommand;
 import io.dropwizard.setup.Bootstrap;
@@ -23,6 +26,10 @@ public class DynamoTableCommand extends ConfiguredCommand<RatesApplicationConfig
     @Override
     protected void run(Bootstrap<RatesApplicationConfig> bootstrap,
                        Namespace namespace, RatesApplicationConfig config) {
-        new DynamoResourceCreator().createResources(new RatesBootstrapModule(config, null), new DynamoDbModule());
+        Injector injector = Guice.createInjector(new DynamoClientModule(config.getDynamoDbOptions()));
+        new DynamoResourceCreator().createResources(
+                injector.getInstance(AmazonDynamoDB.class),
+                config.getDynamoDbOptions().getTablesPrefix()
+        );
     }
 }

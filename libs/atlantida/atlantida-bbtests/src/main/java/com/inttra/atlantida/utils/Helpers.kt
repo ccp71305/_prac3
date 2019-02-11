@@ -22,6 +22,14 @@ infix fun String.shouldBe(json: String) {
             .isEqualTo(json.toJsonTree())
 }
 
+fun Any.toXml(): String {
+    return TestUtil.toXml(this)
+}
+
+fun <T> String.fromXml(classOfT: Class<T>): T {
+    return TestUtil.fromXml(this, classOfT)
+}
+
 fun awaitUntilAsserted(pollDelayInSeconds: Long = 5, assertion: () -> Unit) {
     Awaitility.await()
             .pollDelay(pollDelayInSeconds, TimeUnit.SECONDS)

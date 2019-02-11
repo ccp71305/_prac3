@@ -7,7 +7,7 @@ server:
   adminContextPath: /admin
   applicationConnectors:
     - type: http
-      port: 100002 # to be overriddenŁ
+      port: 100002 # to be overridden
   adminConnectors:
     - type: http
       port: 100002 # to be overridden
@@ -59,20 +59,13 @@ securityResources:
   userInfoUri: http://localhost:100002/auth/validate-user # to be overridden
   userPrincipalUri: http://localhost:100002/auth/principal # to be overridden
 
+networkServiceConfig:
+  uri: http://localhost:100002
 
-serviceDefinitions:
-- name: auth
-  uri: http://localhost:100002 # to be overridden
+authServiceConfig:
+  uri: http://localhost:100002
   clientId: RATES_APP
   clientSecret: RATES_APP_PWD
-- name: network-participant
-  uri: http://localhost:100002 # to be overridden
-- name: geography
-  uri: http://localhost:100002 # to be overridden
-- name: carrier-service
-  uri: http://localhost:100002 # to be overridden
-- name: reference-data-service
-  uri: http://localhost:100002 # to be overridden
 
 currencyLayerConfig:
   uri: https://localhost:133756 # to be overridden
@@ -80,23 +73,21 @@ currencyLayerConfig:
 
 dynamoDbOptions:
   tablesPrefix: test_
-  serviceEndpoint: http://localhost:100005 # to be overridden
-  signingRegion: http://localhost:100006 # to be overridden
 
 cachingConfigs:
-  - name: GeographyClient
+  geographyConfig:
     cacheMaxSize: 1000
     invalidationTimeInSeconds: 7200
-  - name: CountryClient
+  countryConfig:
     cacheMaxSize: 250
     invalidationTimeInSeconds: 7200
-  - name: NPByScacClient
+  networkParticipantByScacConfig:
     cacheMaxSize: 5
     invalidationTimeInSeconds: 7200
-  - name: NPByCompanyIdClient
+  networkParticipantByCompanyIdConfig:
     cacheMaxSize: 10
     invalidationTimeInSeconds: 7200
-  - name: ContainerTypeClient
+  containerTypeConfig:
     cacheMaxSize: 20
     invalidationTimeInSeconds: 7200
 
@@ -125,5 +116,6 @@ companyNameToIdConfig:
     seaquest: 808622
 
 testingPurposeConfig:
-  clockTime: 2018-08-06T10:15:30.001Z
   useIntegerIdGenerator: true
+  dynamoAWSEndpoint:
+    serviceEndpoint: http://127.0.0.1:514857574 # to be changed

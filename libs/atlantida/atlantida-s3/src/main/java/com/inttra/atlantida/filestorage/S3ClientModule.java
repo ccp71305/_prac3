@@ -17,14 +17,11 @@ public class S3ClientModule extends AbstractModule {
         this.testPurposeConfig = testPurposeConfig;
     }
 
-    public S3ClientModule() {
-        this(null);
-    }
-
     @Override
     protected void configure() {
         bind(FileStorageWriter.class).to(S3FileStorageWriter.class);
         bind(FileStorageReader.class).to(S3FileStorageReader.class);
+        bind(FileStorageRangeReader.class).to(S3FileStorageRangeReader.class);
     }
 
     @Provides

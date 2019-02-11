@@ -9,6 +9,7 @@ import com.inttra.atlantida.network.NetworkServiceConfig;
 import com.inttra.atlantida.network.auth.AuthClient;
 import com.inttra.atlantida.network.cache.CacheFactory;
 import com.inttra.atlantida.network.cache.CachingConfig;
+import com.inttra.atlantida.network.cache.DefaultCachingConfigsProvider;
 import com.inttra.atlantida.network.networkparticipant.companyid.CachedNPByCompanyIdClient;
 import com.inttra.atlantida.network.networkparticipant.companyid.NetworkParticipantByCompanyIdServiceClient;
 import com.inttra.atlantida.network.networkparticipant.companyid.RetryerNPByCompanyIdClient;
@@ -30,8 +31,16 @@ public class NetworkParticipantModule extends AbstractModule {
             CachingConfig byCompanyIdCachingConfig,
             CachingConfig byScacCachingConfig) {
         this.networkServiceConfig = networkServiceConfig;
-        this.byCompanyIdCachingConfig = byCompanyIdCachingConfig;
-        this.byScacCachingConfig = byScacCachingConfig;
+        if (byCompanyIdCachingConfig == null) {
+            this.byCompanyIdCachingConfig = DefaultCachingConfigsProvider.DEFAULT_CACHING_CONFIG;
+        } else {
+            this.byCompanyIdCachingConfig = byCompanyIdCachingConfig;
+        }
+        if (byScacCachingConfig == null) {
+            this.byScacCachingConfig = DefaultCachingConfigsProvider.DEFAULT_CACHING_CONFIG;
+        } else {
+            this.byScacCachingConfig = byScacCachingConfig;
+        }
     }
 
     @Override

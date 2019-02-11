@@ -2,6 +2,7 @@ package com.inttra.mercury.rates.api;
 
 import com.codahale.metrics.health.HealthCheck;
 import com.google.inject.Module;
+import com.inttra.atlantida.network.NetworkServicesModule;
 import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.PostSetupHook;
 import com.inttra.mercury.rates.api.infrastructure.dropwizard.DynamoTableCommand;
@@ -17,7 +18,6 @@ import com.inttra.mercury.rates.api.resources.RatesJsonIngestionResource;
 import com.inttra.mercury.rates.api.resources.RatesXmlIngestionResource;
 import com.inttra.mercury.rates.api.resources.StaticSwaggerResource;
 import com.inttra.mercury.rates.commons.infrastructure.aliases.AliasModule;
-import com.inttra.mercury.rates.commons.infrastructure.external.NetworkServicesModule;
 import com.inttra.mercury.rates.commons.infrastructure.repository.DynamoDbModule;
 import com.inttra.mercury.rates.commons.infrastructure.tenancy.TenancyContextModule;
 import com.inttra.mercury.rates.commons.infrastructure.xml.XmlMapperModule;
@@ -92,7 +92,6 @@ public class RatesApplication extends InttraServer<RatesApplicationConfig> {
         List<Module> modules = new ArrayList<>();
         modules.add(new DynamoDbModule());
         modules.add(new AliasModule());
-        modules.add(new NetworkServicesModule());
         modules.add(new XmlMapperModule());
         modules.add(new FxRateModule());
         modules.add(new TenancyContextModule());

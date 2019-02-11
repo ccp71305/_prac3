@@ -3,13 +3,13 @@ package com.inttra.mercury.rates.commons.domain.validation;
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.atlantida.network.containertype.ContainerType;
+import com.inttra.atlantida.network.geography.Geography;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalAddon;
 import com.inttra.mercury.rates.commons.domain.validation.validators.ChargeValidator;
 import com.inttra.mercury.rates.commons.domain.validation.validators.ContainerTypeValidator;
 import com.inttra.mercury.rates.commons.domain.validation.validators.EffectiveLocalDateValidator;
 import com.inttra.mercury.rates.commons.domain.validation.validators.LocationValidator;
-import com.inttra.mercury.rates.commons.infrastructure.external.containertype.ContainerType;
-import com.inttra.mercury.rates.commons.infrastructure.external.geography.Geography;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.Collections;

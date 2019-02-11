@@ -2,27 +2,27 @@ package com.inttra.mercury.rates.commons.infrastructure.repository;
 
 import com.google.common.base.Joiner;
 import com.google.inject.Inject;
+import com.inttra.atlantida.id.IdFactory;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalAddon;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalLocation;
-import com.inttra.mercury.rates.commons.infrastructure.UniqueIdFactory;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 class AddonKeyFactory implements IAddonKeyFactory {
-    private final UniqueIdFactory uniqueIdFactory;
+    private final IdFactory uniqueIdFactory;
 
     public static final String SEPARATOR = "|";
     public static final String NO_VALUE = "X";
 
     @Inject
-    public AddonKeyFactory(UniqueIdFactory uniqueIdFactory) {
+    public AddonKeyFactory(IdFactory uniqueIdFactory) {
         this.uniqueIdFactory = uniqueIdFactory;
     }
 
     @Override
     public String createHashKey(CanonicalAddon canonicalAddon) {
         if (canonicalAddon.getHashKey() == null) {
-            return uniqueIdFactory.createUniqueId();
+            return uniqueIdFactory.get();
         }
         return canonicalAddon.getHashKey();
     }

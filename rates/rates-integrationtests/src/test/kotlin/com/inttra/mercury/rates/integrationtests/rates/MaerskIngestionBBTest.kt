@@ -3,13 +3,11 @@ package com.inttra.mercury.rates.integrationtests.rates
 import com.github.tomakehurst.wiremock.http.RequestMethod
 import com.github.tomakehurst.wiremock.matching.RequestPatternBuilder
 import com.github.tomakehurst.wiremock.matching.UrlPattern
+import com.inttra.atlantida.utils.awaitUntilAsserted
+import com.inttra.atlantida.utils.shouldBe
+import com.inttra.atlantida.utils.toJson
 import com.inttra.mercury.rates.integrationtests.functions.RatesFunctions
 import com.inttra.mercury.rates.integrationtests.rules.RatesBBRule
-import com.inttra.mercury.rates.integrationtests.utils.S3ClientFactory
-import com.inttra.mercury.rates.integrationtests.utils.SQSClientFactory
-import com.inttra.mercury.rates.integrationtests.utils.awaitUntilAsserted
-import com.inttra.mercury.rates.integrationtests.utils.shouldBe
-import com.inttra.mercury.rates.integrationtests.utils.toJson
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.fail
 import org.junit.Rule
@@ -18,19 +16,19 @@ import org.junit.Test
 class MaerskIngestionBBTest {
     @get:Rule
     val bbRule = RatesBBRule()
-    val sqsClient = SQSClientFactory().create(bbRule.configuration.sqs.port)
-    val s3Client = S3ClientFactory().create(bbRule.configuration.s3.port)
+    val sqsClient = bbRule.embeddedSqsRule.createSQSClient()
+    val s3Client = bbRule.embeddedS3Rule.createS3Client()
 
     @Test
     fun `should ingest maersk csv correctly`() {
         //given
         val fileName = "INTTRA_SAFM_E2E_FAK_293908213_1.csv"
         val csv = createLegitCsv()
-        val notification = createNotification(bbRule.configuration.s3.bucket, fileName)
+        val notification = createNotification(bbRule.fileStorageBucket, fileName)
 
         //when
-        s3Client.putObject(bbRule.configuration.s3.bucket, fileName, csv)
-        sqsClient.sendMessage("queue/${bbRule.configuration.sqs.inboundQueueName}", notification)
+        s3Client.putObject(bbRule.fileStorageBucket, fileName, csv)
+        sqsClient.sendMessage("queue/${bbRule.inboundQueue}", notification)
 
         //then
         awaitUntilAsserted(20) {
@@ -271,7 +269,7 @@ class MaerskIngestionBBTest {
                         "lastUpdatedUtc": "2018-08-06T10:15:30",
                         "createdUtc": "2018-08-06T10:15:30"
                     },
-                    "hashKey": "002",
+                    "hashKey": "2",
                     "searchHashKey": "119|MAAGA|JPAXT",
                     "searchRangeKey": "2018-08-31",
                     "version": 1,
@@ -283,9 +281,9 @@ class MaerskIngestionBBTest {
 
         awaitUntilAsserted {
             try {
-                val log = s3Client.getObjectAsString(bbRule.configuration.s3.bucket, "rates/logs/ingestion/2018-08-06/003.log")
+                val log = s3Client.getObjectAsString(bbRule.fileStorageBucket, "rates/logs/ingestion/2018-08-06/3.log")
                 assertThat(log).isEqualTo("""
-                INFO [2018-08-06 10:15:30 001] - Message for processing: {
+                INFO [2018-08-06 10:15:30 000] - Message for processing: {
                     "messageId": "f25cc753-20e1-465f-b316-6dce05b0d60b",
                     "workflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
                     "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
@@ -307,19 +305,19 @@ class MaerskIngestionBBTest {
                         "integrationProfileFormatId": "365"
                     }
                 }
-                INFO [2018-08-06 10:15:30 001] - File processing started: INTTRA_SAFM_E2E_FAK_293908213_1.csv
-                INFO [2018-08-06 10:15:30 001] - Format detected: MAERSK_CSV
-                DEBUG [2018-08-06 10:15:30 001] - File download: FileStorageItem(bucket=test-rates-workspace, path=INTTRA_SAFM_E2E_FAK_293908213_1.csv, originalFileName=INTTRA_SAFM_E2E_FAK_293908213_1.csv)
-                INFO [2018-08-06 10:15:30 001] - OK: 119/SAFM, MAAGA > JPAXT, 2018-08-01 to 2018-08-31 4EG0=2200.0
-                ERROR [2018-08-06 10:15:30 001] - ERR: INTTRA/SAFM, MAAGA > CNAQG, 2018-08-01 to 2018-08-31 22G0=1155.0, reasons: [Cannot resolve unloCode: CNAQG]
-                ERROR [2018-08-06 10:15:30 001] - ERR: INTTRA/SAFM, MAAGA > CNAQG, 2018-08-01 to 2018-08-31 42G0=1700.0, reasons: [Cannot resolve unloCode: CNAQG]
-                ERROR [2018-08-06 10:15:30 001] - ERR: INTTRA/SAFM, MAAGA > CNAQG, 2018-08-01 to 2018-08-31 4EG0=1700.0, reasons: [Cannot resolve unloCode: CNAQG]
-                ERROR [2018-08-06 10:15:30 001] - ERR: INTTRA/SAFM, MAAGA > CNAQG, 2018-08-01 to 2018-08-31 22R1=2200.0, reasons: [Cannot resolve unloCode: CNAQG]
-                ERROR [2018-08-06 10:15:30 001] - ERR: INTTRA/SAFM, MAAGA > THBKK, 2018-08-01 to 2018-08-31 22G0=1070.0, reasons: [Cannot resolve unloCode: THBKK]
-                ERROR [2018-08-06 10:15:30 001] - ERR: INTTRA/SAFM, MAAGA > THBKK, 2018-08-01 to 2018-08-31 42G0=1475.0, reasons: [Cannot resolve unloCode: THBKK]
-                ERROR [2018-08-06 10:15:30 001] - ERR: INTTRA/SAFM, MAAGA > THBKK, 2018-08-01 to 2018-08-31 4EG0=1475.0, reasons: [Cannot resolve unloCode: THBKK]
-                ERROR [2018-08-06 10:15:30 001] - ERR: INTTRA/SAFM, MAAGA > THBKK, 2018-08-01 to 2018-08-31 22R1=1975.0, reasons: [Cannot resolve unloCode: THBKK]
-                INFO [2018-08-06 10:15:30 001] - File processing finished.
+                INFO [2018-08-06 10:15:30 000] - File processing started: INTTRA_SAFM_E2E_FAK_293908213_1.csv
+                INFO [2018-08-06 10:15:30 000] - Format detected: MAERSK_CSV
+                DEBUG [2018-08-06 10:15:30 000] - File download: FileStorageItem(bucket=test-rates-workspace, path=INTTRA_SAFM_E2E_FAK_293908213_1.csv, originalFileName=INTTRA_SAFM_E2E_FAK_293908213_1.csv)
+                INFO [2018-08-06 10:15:30 000] - OK: 119/SAFM, MAAGA > JPAXT, 2018-08-01 to 2018-08-31 4EG0=2200.0
+                ERROR [2018-08-06 10:15:30 000] - ERR: INTTRA/SAFM, MAAGA > CNAQG, 2018-08-01 to 2018-08-31 22G0=1155.0, reasons: [Cannot resolve unloCode: CNAQG]
+                ERROR [2018-08-06 10:15:30 000] - ERR: INTTRA/SAFM, MAAGA > CNAQG, 2018-08-01 to 2018-08-31 42G0=1700.0, reasons: [Cannot resolve unloCode: CNAQG]
+                ERROR [2018-08-06 10:15:30 000] - ERR: INTTRA/SAFM, MAAGA > CNAQG, 2018-08-01 to 2018-08-31 4EG0=1700.0, reasons: [Cannot resolve unloCode: CNAQG]
+                ERROR [2018-08-06 10:15:30 000] - ERR: INTTRA/SAFM, MAAGA > CNAQG, 2018-08-01 to 2018-08-31 22R1=2200.0, reasons: [Cannot resolve unloCode: CNAQG]
+                ERROR [2018-08-06 10:15:30 000] - ERR: INTTRA/SAFM, MAAGA > THBKK, 2018-08-01 to 2018-08-31 22G0=1070.0, reasons: [Cannot resolve unloCode: THBKK]
+                ERROR [2018-08-06 10:15:30 000] - ERR: INTTRA/SAFM, MAAGA > THBKK, 2018-08-01 to 2018-08-31 42G0=1475.0, reasons: [Cannot resolve unloCode: THBKK]
+                ERROR [2018-08-06 10:15:30 000] - ERR: INTTRA/SAFM, MAAGA > THBKK, 2018-08-01 to 2018-08-31 4EG0=1475.0, reasons: [Cannot resolve unloCode: THBKK]
+                ERROR [2018-08-06 10:15:30 000] - ERR: INTTRA/SAFM, MAAGA > THBKK, 2018-08-01 to 2018-08-31 22R1=1975.0, reasons: [Cannot resolve unloCode: THBKK]
+                INFO [2018-08-06 10:15:30 000] - File processing finished.
             """.trimIndent())
             } catch (ex: Exception) {
                 fail("S3 bucket log has not been created", ex)
@@ -334,11 +332,11 @@ class MaerskIngestionBBTest {
         //given
         val fileName = "INTTRA_SAFM_E2E_FAK_293908213_1.csv"
         val csv = createCsvWithDuplicates()
-        val notification = createNotification(bbRule.configuration.s3.bucket, fileName)
+        val notification = createNotification(bbRule.fileStorageBucket, fileName)
 
         //when
-        s3Client.putObject(bbRule.configuration.s3.bucket, fileName, csv)
-        sqsClient.sendMessage("queue/${bbRule.configuration.sqs.inboundQueueName}", notification)
+        s3Client.putObject(bbRule.fileStorageBucket, fileName, csv)
+        sqsClient.sendMessage("queue/${bbRule.inboundQueue}", notification)
 
         //then
         awaitUntilAsserted(20) {
@@ -584,7 +582,7 @@ class MaerskIngestionBBTest {
                         "lastUpdatedUtc": "2018-08-06T10:15:30",
                         "createdUtc": "2018-08-06T10:15:30"
                     },
-                    "hashKey": "002",
+                    "hashKey": "2",
                     "searchHashKey": "119|MAAGA|JPAXT",
                     "searchRangeKey": "2018-08-31",
                     "version": 2,
@@ -596,9 +594,9 @@ class MaerskIngestionBBTest {
 
         awaitUntilAsserted {
             try {
-                val log = s3Client.getObjectAsString(bbRule.configuration.s3.bucket, "rates/logs/ingestion/2018-08-06/004.log")
+                val log = s3Client.getObjectAsString(bbRule.fileStorageBucket, "rates/logs/ingestion/2018-08-06/4.log")
                 assertThat(log).isEqualTo("""
-                INFO [2018-08-06 10:15:30 001] - Message for processing: {
+                INFO [2018-08-06 10:15:30 000] - Message for processing: {
                     "messageId": "f25cc753-20e1-465f-b316-6dce05b0d60b",
                     "workflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
                     "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
@@ -620,17 +618,17 @@ class MaerskIngestionBBTest {
                         "integrationProfileFormatId": "365"
                     }
                 }
-                INFO [2018-08-06 10:15:30 001] - File processing started: INTTRA_SAFM_E2E_FAK_293908213_1.csv
-                INFO [2018-08-06 10:15:30 001] - Format detected: MAERSK_CSV
-                DEBUG [2018-08-06 10:15:30 001] - File download: FileStorageItem(bucket=test-rates-workspace, path=INTTRA_SAFM_E2E_FAK_293908213_1.csv, originalFileName=INTTRA_SAFM_E2E_FAK_293908213_1.csv)
-                INFO [2018-08-06 10:15:30 001] - OK: 119/SAFM, MAAGA > JPAXT, 2018-08-01 to 2018-08-31 4EG0=2200.0
-                ERROR [2018-08-06 10:15:30 001] - ERR: INTTRA/SAFM, MAAGA > CNAQG, 2018-08-01 to 2018-08-31 22G0=1155.0, reasons: [Cannot resolve unloCode: CNAQG]
-                ERROR [2018-08-06 10:15:30 001] - ERR: INTTRA/SAFM, MAAGA > CNAQG, 2018-08-01 to 2018-08-31 42G0=1700.0, reasons: [Cannot resolve unloCode: CNAQG]
-                ERROR [2018-08-06 10:15:30 001] - ERR: INTTRA/SAFM, MAAGA > CNAQG, 2018-08-01 to 2018-08-31 4EG0=1700.0, reasons: [Cannot resolve unloCode: CNAQG]
-                ERROR [2018-08-06 10:15:30 001] - ERR: INTTRA/SAFM, MAAGA > CNAQG, 2018-08-01 to 2018-08-31 22R1=2200.0, reasons: [Cannot resolve unloCode: CNAQG]
-                INFO [2018-08-06 10:15:30 001] - OK: 119/SAFM, MAAGA > JPAXT, 2018-08-01 to 2018-08-31 4EG0=1900.0
-                WARNING [2018-08-06 10:15:30 001] - Duplicate rates detected.
-                INFO [2018-08-06 10:15:30 001] - File processing finished.
+                INFO [2018-08-06 10:15:30 000] - File processing started: INTTRA_SAFM_E2E_FAK_293908213_1.csv
+                INFO [2018-08-06 10:15:30 000] - Format detected: MAERSK_CSV
+                DEBUG [2018-08-06 10:15:30 000] - File download: FileStorageItem(bucket=test-rates-workspace, path=INTTRA_SAFM_E2E_FAK_293908213_1.csv, originalFileName=INTTRA_SAFM_E2E_FAK_293908213_1.csv)
+                INFO [2018-08-06 10:15:30 000] - OK: 119/SAFM, MAAGA > JPAXT, 2018-08-01 to 2018-08-31 4EG0=2200.0
+                ERROR [2018-08-06 10:15:30 000] - ERR: INTTRA/SAFM, MAAGA > CNAQG, 2018-08-01 to 2018-08-31 22G0=1155.0, reasons: [Cannot resolve unloCode: CNAQG]
+                ERROR [2018-08-06 10:15:30 000] - ERR: INTTRA/SAFM, MAAGA > CNAQG, 2018-08-01 to 2018-08-31 42G0=1700.0, reasons: [Cannot resolve unloCode: CNAQG]
+                ERROR [2018-08-06 10:15:30 000] - ERR: INTTRA/SAFM, MAAGA > CNAQG, 2018-08-01 to 2018-08-31 4EG0=1700.0, reasons: [Cannot resolve unloCode: CNAQG]
+                ERROR [2018-08-06 10:15:30 000] - ERR: INTTRA/SAFM, MAAGA > CNAQG, 2018-08-01 to 2018-08-31 22R1=2200.0, reasons: [Cannot resolve unloCode: CNAQG]
+                INFO [2018-08-06 10:15:30 000] - OK: 119/SAFM, MAAGA > JPAXT, 2018-08-01 to 2018-08-31 4EG0=1900.0
+                WARNING [2018-08-06 10:15:30 000] - Duplicate rates detected.
+                INFO [2018-08-06 10:15:30 000] - File processing finished.
             """.trimIndent())
             } catch (ex: Exception) {
                 fail("S3 bucket log has not been created", ex)
@@ -645,11 +643,11 @@ class MaerskIngestionBBTest {
         //given
         val fileName = "rates_v1/INTTRA_SAFM_E2E_FAK_293908213_1.csv"
         val csv = createLegitCsv()
-        val notification = createNotification(bbRule.configuration.s3.bucket, fileName)
+        val notification = createNotification(bbRule.fileStorageBucket, fileName)
 
         //when
-        s3Client.putObject(bbRule.configuration.s3.bucket, fileName, csv)
-        sqsClient.sendMessage("queue/${bbRule.configuration.sqs.inboundQueueName}", notification)
+        s3Client.putObject(bbRule.fileStorageBucket, fileName, csv)
+        sqsClient.sendMessage("queue/${bbRule.inboundQueue}", notification)
 
         //then
         awaitUntilAsserted(20) {
@@ -890,7 +888,7 @@ class MaerskIngestionBBTest {
                         "lastUpdatedUtc": "2018-08-06T10:15:30",
                         "createdUtc": "2018-08-06T10:15:30"
                     },
-                    "hashKey": "002",
+                    "hashKey": "2",
                     "searchHashKey": "119|MAAGA|JPAXT",
                     "searchRangeKey": "2018-08-31",
                     "version": 1,
@@ -902,9 +900,9 @@ class MaerskIngestionBBTest {
 
         awaitUntilAsserted {
             try {
-                val log = s3Client.getObjectAsString(bbRule.configuration.s3.bucket, "rates/logs/ingestion/2018-08-06/003.log")
+                val log = s3Client.getObjectAsString(bbRule.fileStorageBucket, "rates/logs/ingestion/2018-08-06/3.log")
                 assertThat(log).isEqualTo("""
-                INFO [2018-08-06 10:15:30 001] - Message for processing: {
+                INFO [2018-08-06 10:15:30 000] - Message for processing: {
                     "messageId": "f25cc753-20e1-465f-b316-6dce05b0d60b",
                     "workflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
                     "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
@@ -926,19 +924,19 @@ class MaerskIngestionBBTest {
                         "integrationProfileFormatId": "365"
                     }
                 }
-                INFO [2018-08-06 10:15:30 001] - File processing started: rates_v1/INTTRA_SAFM_E2E_FAK_293908213_1.csv
-                INFO [2018-08-06 10:15:30 001] - Format detected: MAERSK_CSV
-                DEBUG [2018-08-06 10:15:30 001] - File download: FileStorageItem(bucket=test-rates-workspace, path=rates_v1/INTTRA_SAFM_E2E_FAK_293908213_1.csv, originalFileName=rates_v1/INTTRA_SAFM_E2E_FAK_293908213_1.csv)
-                INFO [2018-08-06 10:15:30 001] - OK: 119/SAFM, MAAGA > JPAXT, 2018-08-01 to 2018-08-31 4EG0=2200.0
-                ERROR [2018-08-06 10:15:30 001] - ERR: INTTRA/SAFM, MAAGA > CNAQG, 2018-08-01 to 2018-08-31 22G0=1155.0, reasons: [Cannot resolve unloCode: CNAQG]
-                ERROR [2018-08-06 10:15:30 001] - ERR: INTTRA/SAFM, MAAGA > CNAQG, 2018-08-01 to 2018-08-31 42G0=1700.0, reasons: [Cannot resolve unloCode: CNAQG]
-                ERROR [2018-08-06 10:15:30 001] - ERR: INTTRA/SAFM, MAAGA > CNAQG, 2018-08-01 to 2018-08-31 4EG0=1700.0, reasons: [Cannot resolve unloCode: CNAQG]
-                ERROR [2018-08-06 10:15:30 001] - ERR: INTTRA/SAFM, MAAGA > CNAQG, 2018-08-01 to 2018-08-31 22R1=2200.0, reasons: [Cannot resolve unloCode: CNAQG]
-                ERROR [2018-08-06 10:15:30 001] - ERR: INTTRA/SAFM, MAAGA > THBKK, 2018-08-01 to 2018-08-31 22G0=1070.0, reasons: [Cannot resolve unloCode: THBKK]
-                ERROR [2018-08-06 10:15:30 001] - ERR: INTTRA/SAFM, MAAGA > THBKK, 2018-08-01 to 2018-08-31 42G0=1475.0, reasons: [Cannot resolve unloCode: THBKK]
-                ERROR [2018-08-06 10:15:30 001] - ERR: INTTRA/SAFM, MAAGA > THBKK, 2018-08-01 to 2018-08-31 4EG0=1475.0, reasons: [Cannot resolve unloCode: THBKK]
-                ERROR [2018-08-06 10:15:30 001] - ERR: INTTRA/SAFM, MAAGA > THBKK, 2018-08-01 to 2018-08-31 22R1=1975.0, reasons: [Cannot resolve unloCode: THBKK]
-                INFO [2018-08-06 10:15:30 001] - File processing finished.
+                INFO [2018-08-06 10:15:30 000] - File processing started: rates_v1/INTTRA_SAFM_E2E_FAK_293908213_1.csv
+                INFO [2018-08-06 10:15:30 000] - Format detected: MAERSK_CSV
+                DEBUG [2018-08-06 10:15:30 000] - File download: FileStorageItem(bucket=test-rates-workspace, path=rates_v1/INTTRA_SAFM_E2E_FAK_293908213_1.csv, originalFileName=rates_v1/INTTRA_SAFM_E2E_FAK_293908213_1.csv)
+                INFO [2018-08-06 10:15:30 000] - OK: 119/SAFM, MAAGA > JPAXT, 2018-08-01 to 2018-08-31 4EG0=2200.0
+                ERROR [2018-08-06 10:15:30 000] - ERR: INTTRA/SAFM, MAAGA > CNAQG, 2018-08-01 to 2018-08-31 22G0=1155.0, reasons: [Cannot resolve unloCode: CNAQG]
+                ERROR [2018-08-06 10:15:30 000] - ERR: INTTRA/SAFM, MAAGA > CNAQG, 2018-08-01 to 2018-08-31 42G0=1700.0, reasons: [Cannot resolve unloCode: CNAQG]
+                ERROR [2018-08-06 10:15:30 000] - ERR: INTTRA/SAFM, MAAGA > CNAQG, 2018-08-01 to 2018-08-31 4EG0=1700.0, reasons: [Cannot resolve unloCode: CNAQG]
+                ERROR [2018-08-06 10:15:30 000] - ERR: INTTRA/SAFM, MAAGA > CNAQG, 2018-08-01 to 2018-08-31 22R1=2200.0, reasons: [Cannot resolve unloCode: CNAQG]
+                ERROR [2018-08-06 10:15:30 000] - ERR: INTTRA/SAFM, MAAGA > THBKK, 2018-08-01 to 2018-08-31 22G0=1070.0, reasons: [Cannot resolve unloCode: THBKK]
+                ERROR [2018-08-06 10:15:30 000] - ERR: INTTRA/SAFM, MAAGA > THBKK, 2018-08-01 to 2018-08-31 42G0=1475.0, reasons: [Cannot resolve unloCode: THBKK]
+                ERROR [2018-08-06 10:15:30 000] - ERR: INTTRA/SAFM, MAAGA > THBKK, 2018-08-01 to 2018-08-31 4EG0=1475.0, reasons: [Cannot resolve unloCode: THBKK]
+                ERROR [2018-08-06 10:15:30 000] - ERR: INTTRA/SAFM, MAAGA > THBKK, 2018-08-01 to 2018-08-31 22R1=1975.0, reasons: [Cannot resolve unloCode: THBKK]
+                INFO [2018-08-06 10:15:30 000] - File processing finished.
             """.trimIndent())
             } catch (ex: Exception) {
                 fail("S3 bucket log has not been created", ex)
@@ -949,7 +947,7 @@ class MaerskIngestionBBTest {
     }
 
     private fun assertAuthRequestsCount() {
-        val countRequestsMatching = bbRule.wireMockRule.countRequestsMatching(
+        val countRequestsMatching = bbRule.wireMockServerRule.rule.countRequestsMatching(
                 RequestPatternBuilder.newRequestPattern(RequestMethod.GET,
                         UrlPattern.fromOneOf("/auth", null, "/auth", null)).build())
         val ratesBatchAuthCallsCount = 1

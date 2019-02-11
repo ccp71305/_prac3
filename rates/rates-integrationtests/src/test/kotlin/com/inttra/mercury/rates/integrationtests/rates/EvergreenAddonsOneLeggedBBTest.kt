@@ -1,13 +1,11 @@
 package com.inttra.mercury.rates.integrationtests.rates
 
+import com.inttra.atlantida.utils.awaitUntilAsserted
+import com.inttra.atlantida.utils.shouldBe
+import com.inttra.atlantida.utils.toJson
 import com.inttra.mercury.rates.integrationtests.functions.RatesFunctions
 import com.inttra.mercury.rates.integrationtests.functions.RatesXmlTemplates
 import com.inttra.mercury.rates.integrationtests.rules.RatesBBRule
-import com.inttra.mercury.rates.integrationtests.utils.S3ClientFactory
-import com.inttra.mercury.rates.integrationtests.utils.SQSClientFactory
-import com.inttra.mercury.rates.integrationtests.utils.awaitUntilAsserted
-import com.inttra.mercury.rates.integrationtests.utils.shouldBe
-import com.inttra.mercury.rates.integrationtests.utils.toJson
 import org.junit.Rule
 import org.junit.Test
 
@@ -34,8 +32,8 @@ import org.junit.Test
 class EvergreenAddonsOneLeggedBBTest {
     @get:Rule
     val bbRule = RatesBBRule()
-    val sqsClient = SQSClientFactory().create(bbRule.configuration.sqs.port)
-    val s3Client = S3ClientFactory().create(bbRule.configuration.s3.port)
+    val sqsClient = bbRule.embeddedSqsRule.createSQSClient()
+    val s3Client = bbRule.embeddedS3Rule.createS3Client()
 
     @Test
     fun `should combine left addon`() {
@@ -225,7 +223,7 @@ class EvergreenAddonsOneLeggedBBTest {
                                  "createdUtc": "2018-08-06T10:15:30",
                                  "lastUpdatedUtc": "2018-08-06T10:15:30"
                               },
-                              "hashKey": "009",
+                              "hashKey": "9",
                               "searchHashKey": "USPIT|USNYC",
                               "searchRangeKey": "2019-11-01",
                               "hashAddonLocationKey": "USPIT",
@@ -238,7 +236,7 @@ class EvergreenAddonsOneLeggedBBTest {
                         "createdUtc": "2018-08-06T10:15:30",
                         "lastUpdatedUtc": "2018-08-06T10:15:30"
                      },
-                     "hashKey": "002",
+                     "hashKey": "2",
                      "searchHashKey": "119|USNYC|BEANR",
                      "searchRangeKey": "2018-10-01",
                      "evergreenSearchHashKey": "119|USNYC|BEANR",
@@ -439,7 +437,7 @@ class EvergreenAddonsOneLeggedBBTest {
                                  "createdUtc": "2018-08-06T10:15:30",
                                  "lastUpdatedUtc": "2018-08-06T10:15:30"
                               },
-                              "hashKey": "011",
+                              "hashKey": "11",
                               "searchHashKey": "USPIT|USNYC",
                               "searchRangeKey": "2019-11-01",
                               "hashAddonLocationKey": "USPIT",
@@ -452,7 +450,7 @@ class EvergreenAddonsOneLeggedBBTest {
                         "createdUtc": "2018-08-06T10:15:30",
                         "lastUpdatedUtc": "2018-08-06T10:15:30"
                      },
-                     "hashKey": "003",
+                     "hashKey": "3",
                      "searchHashKey": "119|BEANR|USNYC",
                      "searchRangeKey": "2018-10-01",
                      "evergreenSearchHashKey": "119|BEANR|USNYC",
@@ -467,14 +465,14 @@ class EvergreenAddonsOneLeggedBBTest {
     }
 
     private fun ingestData(ratesFileName: String, ratesXml: String, addonsFileName: String, addonsXml: String) {
-        val ratesNotification = createNotification(bbRule.configuration.s3.bucket, ratesFileName)
-        val addonsNotification = createNotification(bbRule.configuration.s3.bucket, addonsFileName)
+        val ratesNotification = createNotification(bbRule.fileStorageBucket, ratesFileName)
+        val addonsNotification = createNotification(bbRule.fileStorageBucket, addonsFileName)
 
         //when
-        s3Client.putObject(bbRule.configuration.s3.bucket, ratesFileName, ratesXml)
-        s3Client.putObject(bbRule.configuration.s3.bucket, addonsFileName, addonsXml)
-        sqsClient.sendMessage("queue/${bbRule.configuration.sqs.inboundQueueName}", ratesNotification)
-        sqsClient.sendMessage("queue/${bbRule.configuration.sqs.inboundQueueName}", addonsNotification)
+        s3Client.putObject(bbRule.fileStorageBucket, ratesFileName, ratesXml)
+        s3Client.putObject(bbRule.fileStorageBucket, addonsFileName, addonsXml)
+        sqsClient.sendMessage("queue/${bbRule.inboundQueue}", ratesNotification)
+        sqsClient.sendMessage("queue/${bbRule.inboundQueue}", addonsNotification)
     }
 
     private fun createNotification(bucket: String, fileName: String): String {

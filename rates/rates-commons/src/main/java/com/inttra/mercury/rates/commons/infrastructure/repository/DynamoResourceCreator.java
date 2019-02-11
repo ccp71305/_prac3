@@ -7,9 +7,6 @@ import com.amazonaws.services.dynamodbv2.model.CreateTableRequest;
 import com.amazonaws.services.dynamodbv2.model.GlobalSecondaryIndex;
 import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughput;
 import com.amazonaws.services.dynamodbv2.util.TableUtils;
-import com.google.inject.Guice;
-import com.google.inject.Injector;
-import com.google.inject.Module;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalAddon;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
 import com.inttra.mercury.rates.commons.infrastructure.utils.DynamoDbUtilities;
@@ -20,15 +17,16 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import static com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig.TableNameOverride.withTableNamePrefix;
 import static java.util.stream.Collectors.toMap;
 
 @Slf4j
 public class DynamoResourceCreator {
-    public Injector createResources(
-            Module... modules) {
-        Injector injector = Guice.createInjector(modules);
-        DynamoDBMapper dynamoDBMapper = injector.getInstance(DynamoDBMapper.class);
-        AmazonDynamoDB dynamoDB = injector.getInstance(AmazonDynamoDB.class);
+    public void createResources(AmazonDynamoDB dynamoDB, String tablePrefix) {
+        DynamoDBMapperConfig dynamoDBMapperConfig = DynamoDBMapperConfig.builder()
+                .withTableNameOverride(withTableNamePrefix(tablePrefix))
+                .build();
+        DynamoDBMapper dynamoDBMapper = new DynamoDBMapper(dynamoDB, dynamoDBMapperConfig);
 
         ProvisionedThroughput throughput = new ProvisionedThroughput(5L, 5L);
 
@@ -52,12 +50,10 @@ public class DynamoResourceCreator {
 
         log.info("Create table results: " + tableNameToCreated);
 
-        DynamoDBMapperConfig dynamoDBMapperConfig = injector.getInstance(DynamoDBMapperConfig.class);
+
         DynamoDbUtilities.addGsiIfNotExists(CanonicalRate.class, "evergreen-search-index", dynamoDB, dynamoDBMapper, dynamoDBMapperConfig);
         DynamoDbUtilities.addGsiIfNotExists(CanonicalAddon.class, "search-addon-index", dynamoDB, dynamoDBMapper, dynamoDBMapperConfig);
-        DynamoDbUtilities.addGsiIfNotExists(CanonicalAddon.class, "search-port-index",  dynamoDB, dynamoDBMapper, dynamoDBMapperConfig);
-
-        return injector;
+        DynamoDbUtilities.addGsiIfNotExists(CanonicalAddon.class, "search-port-index", dynamoDB, dynamoDBMapper, dynamoDBMapperConfig);
     }
 
     private CreateTableRequest createTableRequest(

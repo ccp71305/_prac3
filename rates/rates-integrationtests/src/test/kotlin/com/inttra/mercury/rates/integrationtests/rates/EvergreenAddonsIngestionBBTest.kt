@@ -1,5 +1,8 @@
 package com.inttra.mercury.rates.integrationtests.rates
 
+import com.inttra.atlantida.utils.awaitUntilAsserted
+import com.inttra.atlantida.utils.shouldBe
+import com.inttra.atlantida.utils.toJson
 import com.inttra.mercury.rates.integrationtests.functions.AddonsFunctions
 import com.inttra.mercury.rates.integrationtests.functions.AddonsXmlTemplates
 import com.inttra.mercury.rates.integrationtests.rules.RatesBBRule
@@ -10,8 +13,8 @@ import org.junit.Test
 class EvergreenAddonsIngestionBBTest {
     @get:Rule
     val bbRule = RatesBBRule()
-    val sqsClient = SQSClientFactory().create(bbRule.configuration.sqs.port)
-    val s3Client = S3ClientFactory().create(bbRule.configuration.s3.port)
+    val sqsClient = bbRule.embeddedSqsRule.createSQSClient()
+    val s3Client = bbRule.embeddedS3Rule.createS3Client()
 
     @Test
     fun `should ingest evergreen addon xml correctly`() {
@@ -100,7 +103,7 @@ class EvergreenAddonsIngestionBBTest {
                         "amount": 2374.381377009391,
                         "currency": "USD"
                      },
-                     "hashKey": "002",
+                     "hashKey": "2",
                      "searchHashKey": "BEZEE|BEANR",
                      "searchRangeKey": "2018-10-31",
                      "hashAddonLocationKey": "BEZEE",
@@ -203,7 +206,7 @@ class EvergreenAddonsIngestionBBTest {
                         "amount": 2374.381377009391,
                         "currency": "USD"
                      },
-                     "hashKey": "002",
+                     "hashKey": "2",
                      "searchHashKey": "BEZEE|BEANR",
                      "searchRangeKey": "2018-09-14",
                      "hashAddonLocationKey": "BEZEE",
@@ -286,7 +289,7 @@ class EvergreenAddonsIngestionBBTest {
                         "amount": 2374.381377009391,
                         "currency": "USD"
                      },
-                     "hashKey": "008",
+                     "hashKey": "8",
                      "searchHashKey": "BEZEE|BEANR",
                      "searchRangeKey": "2018-10-20",
                      "hashAddonLocationKey": "BEZEE",
@@ -302,11 +305,11 @@ class EvergreenAddonsIngestionBBTest {
     }
 
     private fun ingestFileAsync(fileName: String, addonsXml: String) {
-        val notification = createNotification(bbRule.configuration.s3.bucket, fileName)
+        val notification = createNotification(bbRule.fileStorageBucket, fileName)
 
         //when
-        s3Client.putObject(bbRule.configuration.s3.bucket, fileName, addonsXml)
-        sqsClient.sendMessage("queue/${bbRule.configuration.sqs.inboundQueueName}", notification)
+        s3Client.putObject(bbRule.fileStorageBucket, fileName, addonsXml)
+        sqsClient.sendMessage("queue/${bbRule.inboundQueue}", notification)
     }
 
     private fun createNotification(bucket: String, fileName: String): String {

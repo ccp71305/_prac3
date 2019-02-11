@@ -6,7 +6,7 @@ import lombok.extern.slf4j.Slf4j;
 import java.util.List;
 
 @Slf4j
-class RateLimitingQueue implements PickUpQueue {
+public class RateLimitingQueue implements PickUpQueue {
     private final PickUpQueue messageQueue;
     private final QueueConfig queueConfig;
     private final RateLimiter rateLimiter;

@@ -5,6 +5,7 @@ import com.google.inject.Singleton;
 import com.inttra.atlantida.network.NetworkServiceConfig;
 import com.inttra.atlantida.network.auth.AccessToken;
 import com.inttra.atlantida.network.auth.AuthClient;
+import com.inttra.atlantida.network.networkparticipant.SimpleNetworkParticipant;
 import com.inttra.atlantida.network.participant.NetworkParticipant;
 import com.inttra.atlantida.network.participant.NetworkParticipantByScacClient;
 import com.inttra.atlantida.network.participant.NetworkParticipantNotFoundException;
@@ -43,7 +44,7 @@ public class NetworkParticipantByScacServiceClient implements NetworkParticipant
                 .request(MediaType.APPLICATION_JSON_TYPE)
                 .header(HttpHeaders.AUTHORIZATION, token.getTokenType() + " " + token.getAccessToken());
 
-        final List<NetworkParticipant> networkParticipants = request.get(new GenericType<List<NetworkParticipant>>() {
+        final List<SimpleNetworkParticipant> networkParticipants = request.get(new GenericType<List<SimpleNetworkParticipant>>() {
         });
 
         if (networkParticipants != null && !networkParticipants.isEmpty() && networkParticipants.get(0) != null) {

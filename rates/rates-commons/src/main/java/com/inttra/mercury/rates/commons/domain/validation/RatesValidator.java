@@ -4,6 +4,9 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.common.collect.ImmutableList;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.atlantida.network.containertype.ContainerType;
+import com.inttra.atlantida.network.geography.Geography;
+import com.inttra.atlantida.network.participant.NetworkParticipant;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalLocation;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
 import com.inttra.mercury.rates.commons.domain.model.MoveType;
@@ -15,9 +18,6 @@ import com.inttra.mercury.rates.commons.domain.validation.validators.EffectiveDa
 import com.inttra.mercury.rates.commons.domain.validation.validators.LocationValidator;
 import com.inttra.mercury.rates.commons.domain.validation.validators.MoveTypeValidator;
 import com.inttra.mercury.rates.commons.domain.validation.validators.RateOwnerValidator;
-import com.inttra.mercury.rates.commons.infrastructure.external.containertype.ContainerType;
-import com.inttra.mercury.rates.commons.infrastructure.external.geography.Geography;
-import com.inttra.mercury.rates.commons.infrastructure.external.networkparticipant.NetworkParticipant;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.Collections;

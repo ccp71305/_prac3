@@ -1,10 +1,10 @@
 package com.inttra.mercury.rates.integrationtests.fxrates
 
+import com.inttra.atlantida.utils.fromJson
+import com.inttra.atlantida.utils.shouldBe
+import com.inttra.atlantida.utils.toJson
 import com.inttra.mercury.rates.api.infrastructure.fxrates.currencylayer.CurrencyLayerLiveResponse
 import com.inttra.mercury.rates.api.infrastructure.fxrates.currencylayer.CurrencyLayerLiveResponseMapper
-import com.inttra.mercury.rates.integrationtests.utils.fromJson
-import com.inttra.mercury.rates.integrationtests.utils.shouldBe
-import com.inttra.mercury.rates.integrationtests.utils.toJson
 import org.junit.Test
 
 class CurrencyLayerLiveResponseMapperTest {

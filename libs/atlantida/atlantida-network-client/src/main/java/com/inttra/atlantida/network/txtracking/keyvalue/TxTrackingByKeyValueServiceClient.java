@@ -34,7 +34,8 @@ public class TxTrackingByKeyValueServiceClient implements TxTrackingByKeyValueCl
     @Override
     public TxTrackingWorkflowList workflowsByKeyValue(Map<String, String> queryParams) {
         final AccessToken token = authClient.requestToken();
-        WebTarget target = jerseyClient.target(networkServiceConfig.getUri() + PATH);
+        WebTarget target = jerseyClient.target(networkServiceConfig.getUri())
+                .path(PATH);
         for (Map.Entry<String, String> entry : queryParams.entrySet()) {
             String key = entry.getKey();
             String value = entry.getValue();

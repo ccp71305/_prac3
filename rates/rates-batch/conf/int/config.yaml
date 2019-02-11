@@ -4,113 +4,78 @@ server:
   applicationContextPath: /
   adminContextPath: /admin
   applicationConnectors:
-    - type: http
-      port: 8080
+  - type: http
+    port: 8080
   adminConnectors:
-    - type: http
-      port: 8081
+  - type: http
+    port: 8081
   detailedJsonProcessingExceptionMapper: true
-
 logging:
-  level: DEBUG
+  level: INFO
   loggers:
-    "org.eclipse.jetty":
-      level: ERROR
-    "org.apache.http":
-      level: ERROR
-    "org.coursera.metrics.datadog.transport":
-      level: ERROR
-    "com.amazonaws.auth":
-      level: ERROR
-    "org.hibernate.validator":
-      level: ERROR
-    "io.dropwizard.serve":
-      level: ERROR
-    "com.amazonaws.http":
-      level: ERROR
-    "com.amazonaws.internal":
-      level: ERROR
-    "io.dropwizard.setup":
+    org.eclipse.jetty:
       level: INFO
-    "com.amazonaws.request":
+    org.apache.http:
       level: INFO
-    "com.amazonaws.requestId":
+    org.coursera.metrics.datadog.transport:
       level: INFO
-    "com.codahale.metrics":
-      level: INFO
-    "com.inttra.mercury.filters":
-      level: WARN
-    "org.apache.commons.beanutils":
-      level: WARN
-    "com.amazonaws.services.sqs":
-      level: ERROR
-
 jerseyClient:
   minThreads: 32
   maxThreads: 128
   workQueueSize: 8
-  gzipEnabled: false
+  gzipEnabled: true
   gzipEnabledForRequests: false
   chunkedEncodingEnabled: false
-  timeout: 2s
-
+  retries: 2
+  timeout: 10s
 securityResources:
   oauthTokenValidationUri: https://api-alpha.inttra.com/auth/validate
   userInfoUri: https://api-alpha.inttra.com/auth/validate-user
   userPrincipalUri: https://api-alpha.inttra.com/auth/principal
-
-serviceDefinitions:
-  - name: auth
-    uri: https://api-alpha.inttra.com
-    clientId: ${awsps:/inttra/int/rates/mercuryservices/authclientid}
-    clientSecret: ${awsps:/inttra/int/rates/mercuryservices/authclientsecret}
-  - name: network-participant
-    uri: https://api-alpha.inttra.com
-  - name: geography
-    uri: https://api-alpha.inttra.com
-  - name: carrier-service
-    uri: https://api-alpha.inttra.com
-  - name: reference-data-service
-    uri: https://api-alpha.inttra.com
-
-fileQueueConfig:
-  queueName: inttra_int_sqs_rates_inbound
-  queueNameDlq: inttra_int_sqs_rates_inbound_dlq
-  maxMessages: 1
-  visibilityTimeoutSeconds: 7200 # 2 hours
-  waitTimeSeconds: 5
-
-dynamoBackpressureQueueConfig:
-  queueName: inttra_int_sqs_rates_dynamo
-  queueNameDlq: inttra_int_sqs_rates_dynamo_dlq
-  maxMessages: 5
-  visibilityTimeoutSeconds: 60
-  waitTimeSeconds: 5
-
+networkServiceConfig:
+  uri: https://api-alpha.inttra.com
+authServiceConfig:
+  uri: https://api-alpha.inttra.com
+  clientId: ${awsps:/inttra/int/rates/mercuryservices/authclientid}
+  clientSecret: ${awsps:/inttra/int/rates/mercuryservices/authclientsecret}
 dynamoDbOptions:
   tablesPrefix: inttra_int_rates_
-
+fileQueueConfig:
+  queueName: inttra_int_sqs_rates_inbound
+  deadLetterQueueName: inttra_int_sqs_rates_inbound_dlq
+  maxMessagesPerPoll: 1
+  visibilityTimeoutSeconds: 7200
+  pollWaitTimeSeconds: 5
+dynamoBackpressureQueueConfig:
+  queueName: inttra_int_sqs_rates_dynamo
+  deadLetterQueueName: inttra_int_sqs_rates_dynamo_dlq
+  maxMessagesPerPoll: 10
+  visibilityTimeoutSeconds: 60
+  pollWaitTimeSeconds: 5
 fileStorageConfig:
   bucket: inttra-int-rates-workspace
   logPath: rates/logs/ingestion
-
+podConfiguration:
+  numberOfApplicationInstances: 2
+appianWayConfig:
+  componentName: rates
+  snsTopicARN: arn:aws:sns:us-east-1:081020446316:inttra_int_sns_event
 cachingConfigs:
-  - name: GeographyClient
+  geographyConfig:
     cacheMaxSize: 1000
-    invalidationTimeInSeconds: 7200
-  - name: CountryClient
+    invalidationTimeInSeconds: 300
+  countryConfig:
     cacheMaxSize: 250
-    invalidationTimeInSeconds: 7200
-  - name: NPByScacClient
+    invalidationTimeInSeconds: 300
+  networkParticipantByScacConfig:
     cacheMaxSize: 5
-    invalidationTimeInSeconds: 7200
-  - name: NPByCompanyIdClient
+    invalidationTimeInSeconds: 300
+  networkParticipantByCompanyIdConfig:
     cacheMaxSize: 10
-    invalidationTimeInSeconds: 7200
-  - name: ContainerTypeClient
-    cacheMaxSize: 20
-    invalidationTimeInSeconds: 7200
-
+    invalidationTimeInSeconds: 60
+  containerTypeConfig:
+    cacheMaxSize: 10
+    invalidationTimeInSeconds: 300
 companyNameToIdConfig:
   maerskCompanyNameToId:
     inttra: 1000
@@ -125,30 +90,22 @@ companyNameToIdConfig:
     seaquest: 808622
   evergreenCompanyNameToId:
     inttra: 1000
-    crane: 802256       # Crane Worldwide (802256)
-    jas: 834286         # Jas Forwarding (834286)
-    savino: 803613      # Savino del Bene (803613)
-    kerry: 818716       # Kerry Logistics (818716)
-    hillebrand: 803506 # JF Hillebrand (803506)
-    rim: 819332         # Rim Logistics (819332)
+    crane: 802256
+    jas: 834286
+    savino: 803613
+    kerry: 818716
+    hillebrand: 803506
+    rim: 819332
     agility: 803701
     seko: 1000
     seaquest: 808622
-
-appianWayConfig:
-  componentName: rates
-  snsTopicARN: arn:aws:sns:us-east-1:081020446316:inttra_int_sns_event
-
-podConfiguration:
-  numberOfApplicationInstances: 2
-
 metrics:
-  frequency: 5 second                       # Default is 1 second.
+  frequency: 5 second
   reporters:
-    - type: datadog
-      host: https://app.datadoghq.com/api/  # Optional with UDP Transport
-      tags:
-        - rates-batch:int                      # Optional. Defaults to (empty)
-      transport:
-        type: http
-        apiKey: 6e7a9baece7a210a6b377b816338620a
+  - type: datadog
+    host: https://app.datadoghq.com/api/
+    tags:
+    - rates-batch:int
+    transport:
+      type: http
+      apiKey: 6e7a9baece7a210a6b377b816338620a

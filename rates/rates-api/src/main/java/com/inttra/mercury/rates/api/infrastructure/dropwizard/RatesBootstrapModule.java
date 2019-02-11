@@ -4,16 +4,16 @@ package com.inttra.mercury.rates.api.infrastructure.dropwizard;
 import com.codahale.metrics.MetricRegistry;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.AbstractModule;
-import com.google.inject.name.Names;
-import com.inttra.mercury.rates.commons.infrastructure.UniqueIdFactory;
+import com.google.inject.Singleton;
+import com.inttra.atlantida.bbtests.TestingPurposeConfig;
+import com.inttra.atlantida.id.CompactIntegerIdFactory;
+import com.inttra.atlantida.id.IdFactory;
+import com.inttra.atlantida.id.RandomIdFactory;
+import com.inttra.atlantida.network.CachingConfigsProvider;
+import com.inttra.atlantida.network.NetworkServicesModule;
+import com.inttra.atlantida.persistence.DynamoClientModule;
 import com.inttra.mercury.rates.commons.infrastructure.aliases.CompanyNameToIdConfig;
-import com.inttra.mercury.rates.commons.infrastructure.dropwizard.CachingConfig;
-import com.inttra.mercury.rates.commons.infrastructure.dropwizard.CachingConfigsProvider;
 import com.inttra.mercury.rates.commons.infrastructure.dropwizard.PodConfiguration;
-import com.inttra.mercury.rates.commons.infrastructure.dropwizard.TestingPurposeConfig;
-import com.inttra.mercury.rates.commons.infrastructure.repository.DynamoDbOptions;
-import com.inttra.mercury.rates.commons.infrastructure.utils.CompactIntegerIdFactory;
-import com.inttra.mercury.rates.commons.infrastructure.utils.RandomUniqueIdFactory;
 import com.palominolabs.metrics.guice.MetricsInstrumentationModule;
 import io.dropwizard.setup.Environment;
 
@@ -36,7 +36,15 @@ public final class RatesBootstrapModule extends AbstractModule {
     protected void configure() {
         bindConfigurationOptions();
         bind(Clock.class).toInstance(initClock());
-        bind(UniqueIdFactory.class).to(getIdFactory());
+        bind(IdFactory.class).to(getIdFactory()).in(Singleton.class);
+
+        install(new NetworkServicesModule(config.getNetworkServiceConfig(),
+                config.getAuthServiceConfig(),
+                config.getCachingConfigs()));
+
+        TestingPurposeConfig testingPurposeConfig = config.getTestingPurposeConfig();
+        install(new DynamoClientModule(config.getDynamoDbOptions(),
+                testingPurposeConfig != null ? testingPurposeConfig.getDynamoAWSEndpoint() : null));
 
         // configurable commands does not have environment
         if (environment != null) {
@@ -54,13 +62,9 @@ public final class RatesBootstrapModule extends AbstractModule {
     private void bindConfigurationOptions() {
         bind(RatesApplicationConfig.class).toInstance(config);
         bind(CachingConfigsProvider.class).toInstance(config);
-        bind(DynamoDbOptions.class).toInstance(config.getDynamoDbOptions());
         bind(CompanyNameToIdConfig.class).toInstance(config.getCompanyNameToIdConfig());
         bind(CurrencyLayerConfig.class).toInstance(config.getCurrencyLayerConfig());
         bind(PodConfiguration.class).toInstance(podConfiguration());
-        config.getCachingConfigs().forEach(cachingConfig ->
-                bind(CachingConfig.class).annotatedWith(Names.named(cachingConfig.getName())).toInstance(cachingConfig)
-        );
     }
 
     private PodConfiguration podConfiguration() {
@@ -78,11 +82,11 @@ public final class RatesBootstrapModule extends AbstractModule {
         }
     }
 
-    private Class<? extends UniqueIdFactory> getIdFactory() {
+    private Class<? extends IdFactory> getIdFactory() {
         TestingPurposeConfig testingPurposeConfig = config.getTestingPurposeConfig();
         if (testingPurposeConfig != null && testingPurposeConfig.isUseIntegerIdGenerator()) {
             return CompactIntegerIdFactory.class;
         }
-        return RandomUniqueIdFactory.class;
+        return RandomIdFactory.class;
     }
 }

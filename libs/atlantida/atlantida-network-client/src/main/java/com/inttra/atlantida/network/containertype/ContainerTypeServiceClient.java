@@ -35,7 +35,8 @@ public class ContainerTypeServiceClient implements ContainerTypeClient {
     @Override
     public ContainerType getContainerType(String code) throws ContainerTypeNotFoundException {
         final AccessToken token = authClient.requestToken();
-        final Invocation.Builder request = jerseyClient.target(networkServiceConfig.getUri() + CONTAINER_TYPE_PATH)
+        final Invocation.Builder request = jerseyClient.target(networkServiceConfig.getUri())
+                .path(CONTAINER_TYPE_PATH)
                 .queryParam("typeCode", code)
                 .request(MediaType.APPLICATION_JSON_TYPE)
                 .header(HttpHeaders.AUTHORIZATION, token.getTokenType() + " " + token.getAccessToken());

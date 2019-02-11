@@ -9,10 +9,8 @@ import com.inttra.mercury.rates.batch.infrastructure.dropwizard.DynamoDummyWrite
 import com.inttra.mercury.rates.batch.infrastructure.dropwizard.RatesBatchApplicationConfig;
 import com.inttra.mercury.rates.batch.infrastructure.dropwizard.RatesBatchBootstrapModule;
 import com.inttra.mercury.rates.batch.infrastructure.dropwizard.ReactorLaunchpadHook;
-import com.inttra.mercury.rates.batch.infrastructure.filestorage.FileStorageModule;
 import com.inttra.mercury.rates.batch.infrastructure.queue.QueuesModule;
 import com.inttra.mercury.rates.commons.infrastructure.aliases.AliasModule;
-import com.inttra.mercury.rates.commons.infrastructure.external.NetworkServicesModule;
 import com.inttra.mercury.rates.commons.infrastructure.repository.DynamoDbModule;
 import com.inttra.mercury.rates.commons.infrastructure.tenancy.TenancyContextModule;
 import com.inttra.mercury.rates.commons.infrastructure.xml.XmlMapperModule;
@@ -83,10 +81,8 @@ public class RatesBatchApplication extends InttraServer<RatesBatchApplicationCon
         List<Module> modules = new ArrayList<>();
         modules.add(new DynamoDbModule());
         modules.add(new AliasModule());
-        modules.add(new NetworkServicesModule());
         modules.add(new TenancyContextModule());
         modules.add(new QueuesModule());
-        modules.add(new FileStorageModule());
         modules.add(new XmlMapperModule());
         modules.add(new AppianWayIntegrationModule());
         return modules;

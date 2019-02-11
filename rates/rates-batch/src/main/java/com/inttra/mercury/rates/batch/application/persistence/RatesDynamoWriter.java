@@ -1,11 +1,11 @@
 package com.inttra.mercury.rates.batch.application.persistence;
 
-import com.amazonaws.services.sqs.model.Message;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.rates.batch.infrastructure.MessagesHandler;
-import com.inttra.mercury.rates.batch.infrastructure.PickUpQueue;
+import com.inttra.atlantida.queue.PickUpQueue;
+import com.inttra.atlantida.queue.QueueMessage;
+import com.inttra.atlantida.queue.QueueMessagesHandler;
 import com.inttra.mercury.rates.commons.application.persistence.QueueCommand;
 import com.inttra.mercury.rates.commons.application.persistence.QueueCommandHandler;
 import lombok.extern.slf4j.Slf4j;
@@ -15,7 +15,7 @@ import java.util.List;
 
 @Slf4j
 @Singleton
-public class RatesDynamoWriter implements MessagesHandler {
+public class RatesDynamoWriter implements QueueMessagesHandler {
     private final ObjectMapper objectMapper;
     private final QueueCommandHandler queueCommandHandler;
 
@@ -26,9 +26,9 @@ public class RatesDynamoWriter implements MessagesHandler {
     }
 
     @Override
-    public void onMessagesPolled(PickUpQueue queue, List<Message> messages) {
+    public void onMessagesPolled(PickUpQueue queue, List<QueueMessage> messages) {
         if (messages != null && !messages.isEmpty()) {
-            for (Message message : messages) {
+            for (QueueMessage message : messages) {
                 try {
                     QueueCommand queueCommand = objectMapper.readValue(message.getBody(), QueueCommand.class);
                     queueCommand.visit(queueCommandHandler);

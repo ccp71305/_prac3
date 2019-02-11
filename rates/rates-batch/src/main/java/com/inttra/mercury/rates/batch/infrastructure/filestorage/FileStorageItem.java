@@ -1,6 +1,6 @@
 package com.inttra.mercury.rates.batch.infrastructure.filestorage;
 
-import com.inttra.mercury.rates.batch.infrastructure.appianway.MetaData;
+import com.inttra.atlantida.appianway.MetaData;
 import lombok.Builder;
 import lombok.Value;
 

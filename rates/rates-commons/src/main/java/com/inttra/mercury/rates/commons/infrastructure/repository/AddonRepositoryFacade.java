@@ -18,8 +18,11 @@ public class AddonRepositoryFacade implements AddonRepository {
     private final UnexpiredAddonFinder unexpiredAddonFinder;
 
     @Inject
-    public AddonRepositoryFacade(AddonSaver addonSaver, BatchAddonSaver batchAddonSaver, ThrottledAddonSaver throttledAddonSaver,
-                                 AddonReader addonReader, UnexpiredAddonFinder unexpiredAddonFinder) {
+    public AddonRepositoryFacade(AddonSaver addonSaver,
+                                 BatchAddonSaver batchAddonSaver,
+                                 ThrottledAddonSaver throttledAddonSaver,
+                                 AddonReader addonReader,
+                                 UnexpiredAddonFinder unexpiredAddonFinder) {
         this.addonSaver = addonSaver;
         this.batchAddonSaver = batchAddonSaver;
         this.throttledAddonSaver = throttledAddonSaver;

@@ -1,18 +1,19 @@
 package com.inttra.mercury.rates.api.infrastructure.dropwizard;
 
+import com.inttra.atlantida.bbtests.TestingPurposeConfig;
+import com.inttra.atlantida.network.CachingConfigsProvider;
+import com.inttra.atlantida.network.NetworkServiceConfig;
+import com.inttra.atlantida.network.auth.AuthServiceConfig;
+import com.inttra.atlantida.network.cache.CachingConfigs;
+import com.inttra.atlantida.persistence.SimpleDynamoDbConfig;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.rates.commons.infrastructure.aliases.CompanyNameToIdConfig;
-import com.inttra.mercury.rates.commons.infrastructure.dropwizard.CachingConfigsProvider;
-import com.inttra.mercury.rates.commons.infrastructure.dropwizard.TestingPurposeConfig;
-import com.inttra.mercury.rates.commons.infrastructure.dropwizard.CachingConfig;
-import com.inttra.mercury.rates.commons.infrastructure.repository.DynamoDbOptions;
 import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
-import java.util.List;
 
 @Data
 @Builder
@@ -21,11 +22,15 @@ public class RatesApplicationConfig extends ApplicationConfiguration implements 
 
     @Valid
     @NotNull
-    private DynamoDbOptions dynamoDbOptions;
+    private SimpleDynamoDbConfig dynamoDbOptions;
 
-    @Valid
     @NotNull
-    private List<CachingConfig> cachingConfigs;
+    private NetworkServiceConfig networkServiceConfig;
+
+    @NotNull
+    private AuthServiceConfig authServiceConfig;
+
+    private CachingConfigs cachingConfigs;
 
     @Valid
     @NotNull

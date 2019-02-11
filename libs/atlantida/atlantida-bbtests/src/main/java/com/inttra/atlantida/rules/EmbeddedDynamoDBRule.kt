@@ -9,12 +9,17 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig
 import com.amazonaws.services.dynamodbv2.local.main.ServerRunner
 import com.amazonaws.services.dynamodbv2.local.server.DynamoDBProxyServer
+import com.google.inject.Module
+import com.inttra.atlantida.SimpleAWSEndpointConfig
+import com.inttra.atlantida.persistence.DynamoClientModule
+import com.inttra.atlantida.persistence.SimpleDynamoDbConfig
 import com.inttra.atlantida.utils.SocketUtils
 import org.junit.rules.ExternalResource
 
-class EmbeddedDynamoDBRule(val setUpBlock: AmazonDynamoDB.() -> Unit) : ExternalResource() {
+class EmbeddedDynamoDBRule(val setUpBlock: AmazonDynamoDB.() -> Unit = {}) : ExternalResource() {
     private lateinit var dynamoDBProxyServer: DynamoDBProxyServer
     val port = SocketUtils.findFreePort()
+    val endpointConfiguration = AwsClientBuilder.EndpointConfiguration("http://127.0.0.1:$port", "us-east-x")
     val dynamoDbClient = createDynamoDbClient()
 
     init {
@@ -43,7 +48,6 @@ class EmbeddedDynamoDBRule(val setUpBlock: AmazonDynamoDB.() -> Unit) : External
     }
 
     fun createDynamoDbClient(): AmazonDynamoDB {
-        val endpointConfiguration = AwsClientBuilder.EndpointConfiguration("http://127.0.0.1:$port", "us-east-x")
         return AmazonDynamoDBClientBuilder.standard()
                 .withCredentials(AWSStaticCredentialsProvider(BasicAWSCredentials("fake", "fake")))
                 .withEndpointConfiguration(endpointConfiguration)
@@ -55,5 +59,10 @@ class EmbeddedDynamoDBRule(val setUpBlock: AmazonDynamoDB.() -> Unit) : External
                 .withTableNameOverride(DynamoDBMapperConfig.TableNameOverride.withTableNamePrefix(tablesPrefix))
                 .build()
         return DynamoDBMapper(dynamoDbClient, dbMapperConfig)
+    }
+
+    fun createStandAloneModule(tablePrefix: String): Module {
+        return DynamoClientModule(SimpleDynamoDbConfig(tablePrefix),
+                SimpleAWSEndpointConfig(endpointConfiguration.serviceEndpoint))
     }
 }

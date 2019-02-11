@@ -1,8 +1,8 @@
 package com.inttra.mercury.rates.integrationtests.rates
 
+import com.inttra.atlantida.utils.fromJson
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate
 import com.inttra.mercury.rates.commons.infrastructure.repository.CapacityEstimator
-import com.inttra.mercury.rates.integrationtests.utils.fromJson
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.Test
 import java.util.UUID

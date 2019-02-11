@@ -1,8 +1,8 @@
 package com.inttra.mercury.rates.batch.application.persistence
 
 
-import com.amazonaws.services.sqs.model.Message
-import com.inttra.mercury.rates.batch.infrastructure.PickUpQueue
+import com.inttra.atlantida.queue.PickUpQueue
+import com.inttra.atlantida.queue.SimpleQueueMessage
 import com.inttra.mercury.rates.commons.application.persistence.QueueCommand
 import com.inttra.mercury.rates.commons.application.persistence.QueueCommandHandler
 import io.dropwizard.jackson.Jackson
@@ -32,7 +32,10 @@ class RatesDynamoWriterTest {
 
         //when
         writer.onMessagesPolled(messageQueue, listOf(
-                Message().withBody(command).withReceiptHandle("receipt")
+                SimpleQueueMessage.builder()
+                        .body(command)
+                        .receiptHandle("receipt")
+                        .build()
         ))
 
         //then
@@ -58,7 +61,10 @@ class RatesDynamoWriterTest {
 
         //when
         writer.onMessagesPolled(messageQueue, listOf(
-                Message().withBody(command).withReceiptHandle("receipt")
+                SimpleQueueMessage.builder()
+                        .body(command)
+                        .receiptHandle("receipt")
+                        .build()
         ))
 
         //then
@@ -85,8 +91,14 @@ class RatesDynamoWriterTest {
 
         //when
         writer.onMessagesPolled(messageQueue, listOf(
-                Message().withBody(invalidCommand).withReceiptHandle("receipt1"),
-                Message().withBody(command).withReceiptHandle("receipt2")
+                SimpleQueueMessage.builder()
+                        .body(invalidCommand)
+                        .receiptHandle("receipt1")
+                        .build(),
+                SimpleQueueMessage.builder()
+                        .body(command)
+                        .receiptHandle("receipt2")
+                        .build()
         ))
 
         //then

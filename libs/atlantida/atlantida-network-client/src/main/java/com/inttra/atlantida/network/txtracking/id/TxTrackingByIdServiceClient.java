@@ -34,7 +34,8 @@ public class TxTrackingByIdServiceClient implements TxTrackingByIdClient {
     @Override
     public TxTrackingWorkflow workflowById(String workflowId) throws TxTrackingWorkflowNotFoundException {
         final AccessToken token = authClient.requestToken();
-        final Invocation.Builder request = jerseyClient.target(networkServiceConfig.getUri() + GET_BY_ID_PATH)
+        final Invocation.Builder request = jerseyClient.target(networkServiceConfig.getUri())
+                .path(GET_BY_ID_PATH)
                 .resolveTemplate("workflowId", workflowId)
                 .request(MediaType.APPLICATION_JSON_TYPE)
                 .header(HttpHeaders.AUTHORIZATION, token.getTokenType() + " " + token.getAccessToken());

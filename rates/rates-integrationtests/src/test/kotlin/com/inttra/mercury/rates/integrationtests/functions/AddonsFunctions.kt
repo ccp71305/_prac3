@@ -1,13 +1,14 @@
 package com.inttra.mercury.rates.integrationtests.functions
 
 import com.inttra.mercury.rates.api.resources.response.AddonsSearchResponse
-import com.inttra.mercury.rates.integrationtests.utils.userAccessToken
 import io.restassured.RestAssured
 import io.restassured.http.ContentType
 import io.restassured.response.ValidatableResponse
 import javax.ws.rs.core.HttpHeaders
 
 object AddonsFunctions {
+    private val userAccessToken = "Bearer {{user_access_token}}"
+
     fun searchAddons(addonLocation: String,
                      portLocation: String,
                      from: String,

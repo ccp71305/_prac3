@@ -6,8 +6,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.AbstractModule;
 import com.google.inject.Provides;
 import com.google.inject.Singleton;
+import com.inttra.atlantida.appianway.event.EventPublisher;
+import com.inttra.atlantida.appianway.event.LoggingDummyEventPublisher;
+import com.inttra.atlantida.bbtests.TestingPurposeConfig;
 import com.inttra.mercury.rates.batch.infrastructure.dropwizard.RatesBatchApplicationConfig;
-import com.inttra.mercury.rates.commons.infrastructure.dropwizard.TestingPurposeConfig;
 
 public class AppianWayIntegrationModule extends AbstractModule {
     @Override
@@ -21,9 +23,10 @@ public class AppianWayIntegrationModule extends AbstractModule {
                                         RatesAppianWayConfig appianWayConfig,
                                         ObjectMapper objectMapper,
                                         AmazonSNS amazonSNS) {
+
         TestingPurposeConfig testingPurposeConfig = config.getTestingPurposeConfig();
-        if (testingPurposeConfig != null && testingPurposeConfig.isUseDummySns()) {
-            return new DummyEventPublisher();
+        if (testingPurposeConfig != null && testingPurposeConfig.getSnsLogToFile() != null) {
+            return new LoggingDummyEventPublisher(testingPurposeConfig.getSnsLogToFile());
         } else {
             return new SNSEventPublisher(appianWayConfig, objectMapper, amazonSNS);
         }

@@ -40,7 +40,8 @@ public class NetworkParticipantByCompanyIdServiceClient implements NetworkPartic
     public NetworkParticipant getNetworkParticipantByInttraCompanyId(final Integer inttraCompanyId)
             throws NetworkParticipantNotFoundException {
         final AccessToken token = authClient.requestToken();
-        final Invocation.Builder request = jerseyClient.target(networkServiceConfig.getUri() + GET_NP_PATH)
+        final Invocation.Builder request = jerseyClient.target(networkServiceConfig.getUri())
+                .path(GET_NP_PATH)
                 .queryParam("inttraCompanyId", inttraCompanyId)
                 .request(MediaType.APPLICATION_JSON_TYPE)
                 .header(HttpHeaders.AUTHORIZATION, token.getTokenType() + " " + token.getAccessToken());

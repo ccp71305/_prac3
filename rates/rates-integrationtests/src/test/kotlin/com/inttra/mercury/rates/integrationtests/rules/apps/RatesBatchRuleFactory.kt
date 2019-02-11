@@ -1,8 +1,8 @@
 package com.inttra.mercury.rates.integrationtests.rules.apps
 
+import com.inttra.atlantida.utils.SocketUtils
 import com.inttra.mercury.rates.batch.RatesBatchApplication
 import com.inttra.mercury.rates.batch.infrastructure.dropwizard.RatesBatchApplicationConfig
-import com.inttra.mercury.rates.integrationtests.rules.configs.RatesBatchRuleConfiguration
 import io.dropwizard.testing.ConfigOverride
 import io.dropwizard.testing.junit.DropwizardAppRule
 import org.junit.rules.TestRule
@@ -11,25 +11,27 @@ import java.util.Optional
 class RatesBatchRuleFactory {
     private val configPath = "conf/rates-batch.yaml"
 
-    fun create(configuration: RatesBatchRuleConfiguration): TestRule {
-        val wireMockEndpoint = "http://127.0.0.1:${configuration.wireMockPort}"
+
+    val appPort = SocketUtils.findFreePort()
+    val adminAppPort = SocketUtils.findFreePort()
+
+    fun create(wireMockPort: Int, dynamoPort: Int, sqsPort: Int, s3Port: Int,
+               snsLogFile: String, clockFilePath: String, dynamoPrefix: String, clockTime: String): TestRule {
+        val wireMockEndpoint = "http://127.0.0.1:$wireMockPort"
         return DropwizardAppRule<RatesBatchApplicationConfig>(RatesBatchApplication::class.java, configPath, Optional.empty<String>(),
-                ConfigOverride.config("dynamoDbOptions.tablesPrefix", "test_"),
-                ConfigOverride.config("dynamoDbOptions.serviceEndpoint", "http://127.0.0.1:${configuration.dynamoPort}"),
-                ConfigOverride.config("dynamoDbOptions.signingRegion", "us-east-x"),
-                ConfigOverride.config("securityResources.oauthTokenValidationUri", wireMockEndpoint + "/auth/validate"),
-                ConfigOverride.config("securityResources.userInfoUri", wireMockEndpoint + "/auth/validate-user"),
-                ConfigOverride.config("securityResources.userPrincipalUri", wireMockEndpoint + "/auth/principal"),
-                ConfigOverride.config("server.applicationConnectors[0].port", configuration.app.appPort.toString()),
-                ConfigOverride.config("server.adminConnectors[0].port", configuration.app.adminAppPort.toString()),
-                ConfigOverride.config("serviceDefinitions[0].uri", wireMockEndpoint),
-                ConfigOverride.config("serviceDefinitions[1].uri", wireMockEndpoint),
-                ConfigOverride.config("serviceDefinitions[2].uri", wireMockEndpoint),
-                ConfigOverride.config("serviceDefinitions[3].uri", wireMockEndpoint),
-                ConfigOverride.config("serviceDefinitions[4].uri", wireMockEndpoint),
-                ConfigOverride.config("serviceDefinitions[4].uri", wireMockEndpoint),
-                ConfigOverride.config("serviceDefinitions[4].uri", wireMockEndpoint),
-                ConfigOverride.config("testingPurposeConfig.sqsServiceEndpoint", "http://127.0.0.1:${configuration.sqs.port}"),
-                ConfigOverride.config("testingPurposeConfig.s3ServiceEndpoint", "http://127.0.0.1:${configuration.s3.port}"))
+                ConfigOverride.config("dynamoDbOptions.tablesPrefix", dynamoPrefix),
+                ConfigOverride.config("securityResources.oauthTokenValidationUri", "$wireMockEndpoint/auth/validate"),
+                ConfigOverride.config("securityResources.userInfoUri", "$wireMockEndpoint/auth/validate-user"),
+                ConfigOverride.config("securityResources.userPrincipalUri", "$wireMockEndpoint/auth/principal"),
+                ConfigOverride.config("server.applicationConnectors[0].port", appPort.toString()),
+                ConfigOverride.config("server.adminConnectors[0].port", adminAppPort.toString()),
+                ConfigOverride.config("networkServiceConfig.uri", wireMockEndpoint),
+                ConfigOverride.config("authServiceConfig.uri", wireMockEndpoint),
+                ConfigOverride.config("testingPurposeConfig.clockFilePath", clockFilePath),
+                ConfigOverride.config("testingPurposeConfig.clockTime", clockTime),
+                ConfigOverride.config("testingPurposeConfig.dynamoAWSEndpoint.serviceEndpoint", "http://127.0.0.1:$dynamoPort"),
+                ConfigOverride.config("testingPurposeConfig.sqsAWSEndpoint.serviceEndpoint", "http://127.0.0.1:$sqsPort"),
+                ConfigOverride.config("testingPurposeConfig.s3AWSEndpoint.serviceEndpoint", "http://127.0.0.1:$s3Port"),
+                ConfigOverride.config("testingPurposeConfig.snsLogToFile", snsLogFile))
     }
 }

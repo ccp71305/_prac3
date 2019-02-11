@@ -3,13 +3,12 @@ package com.inttra.mercury.rates.integrationtests.rates
 import com.codahale.metrics.MetricRegistry
 import com.google.inject.Guice
 import com.google.inject.Key
+import com.inttra.atlantida.persistence.DynamoClientModule
+import com.inttra.atlantida.persistence.SimpleDynamoDbConfig
+import com.inttra.atlantida.utils.fromJson
 import com.inttra.mercury.rates.batch.infrastructure.dropwizard.DynamoDummyWriterLaunchpadHook
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate
-import com.inttra.mercury.rates.commons.infrastructure.dropwizard.PodConfiguration
-import com.inttra.mercury.rates.commons.infrastructure.repository.DynamoDbOptions
 import com.inttra.mercury.rates.commons.infrastructure.repository.ThrottledWriter
-import com.inttra.mercury.rates.integrationtests.rules.external.resources.StandAloneDynamoDBModule
-import com.inttra.mercury.rates.integrationtests.utils.fromJson
 import io.dropwizard.setup.Environment
 import kotlinx.coroutines.experimental.delay
 import kotlinx.coroutines.experimental.runBlocking
@@ -20,14 +19,7 @@ import java.util.UUID
 @Ignore
 class DynamoDummyWriterPerformanceTest {
     private val injector = Guice.createInjector(
-            StandAloneDynamoDBModule(
-                    DynamoDbOptions.builder()
-                            .tablesPrefix("mbo001_inttra_dev_rates_")
-                            .build(),
-                    PodConfiguration.builder()
-                            .numberOfApplicationInstances(1)
-                            .build(),
-                    false)
+            DynamoClientModule(SimpleDynamoDbConfig("table_prefix_"))
     )
 
     @Test

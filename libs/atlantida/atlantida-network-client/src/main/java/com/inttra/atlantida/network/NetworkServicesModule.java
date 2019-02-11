@@ -4,6 +4,7 @@ import com.google.inject.AbstractModule;
 import com.inttra.atlantida.network.auth.AuthModule;
 import com.inttra.atlantida.network.auth.AuthServiceConfig;
 import com.inttra.atlantida.network.cache.CachingConfigs;
+import com.inttra.atlantida.network.cache.DefaultCachingConfigsProvider;
 import com.inttra.atlantida.network.containertype.ContainerTypeModule;
 import com.inttra.atlantida.network.country.CountryModule;
 import com.inttra.atlantida.network.geography.GeographyModule;
@@ -21,7 +22,11 @@ public class NetworkServicesModule extends AbstractModule {
             CachingConfigs cachingConfigs) {
         this.networkServiceConfig = networkServiceConfig;
         this.authServiceConfig = authServiceConfig;
-        this.cachingConfigs = cachingConfigs;
+        if (cachingConfigs == null) {
+            this.cachingConfigs = new DefaultCachingConfigsProvider().getCachingConfigs();
+        } else {
+            this.cachingConfigs = cachingConfigs;
+        }
     }
 
     @Override

@@ -37,7 +37,8 @@ public class SimpleAuthClient implements AuthClient {
 
     private Token newToken() {
         final long start = System.currentTimeMillis();
-        final WebTarget target = jerseyClient.target(authServiceConfig.getUri() + GET_TOKEN_PATH);
+        final WebTarget target = jerseyClient.target(authServiceConfig.getUri())
+                .path(GET_TOKEN_PATH);
         final Invocation.Builder invocation = target.request()
                 .header("grant_type", "client_credentials")
                 .header("client_id", authServiceConfig.getClientId())

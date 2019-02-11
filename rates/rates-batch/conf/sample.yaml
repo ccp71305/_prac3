@@ -4,89 +4,78 @@ server:
   applicationContextPath: /
   adminContextPath: /admin
   applicationConnectors:
-    - type: http
-      port: 8080
+  - type: http
+    port: 8080
   adminConnectors:
-    - type: http
-      port: 8081
+  - type: http
+    port: 8081
   detailedJsonProcessingExceptionMapper: true
-
 logging:
-  level: DEBUG
+  level: INFO
   loggers:
-    "org.eclipse.jetty":
+    org.eclipse.jetty:
       level: INFO
-    "org.apache.http":
+    org.apache.http:
       level: INFO
-    "org.coursera.metrics.datadog.transport":
+    org.coursera.metrics.datadog.transport:
       level: INFO
-
 jerseyClient:
   minThreads: 32
   maxThreads: 128
   workQueueSize: 8
-  gzipEnabled: false
+  gzipEnabled: true
   gzipEnabledForRequests: false
   chunkedEncodingEnabled: false
-  timeout: 2s
-
+  retries: 2
+  timeout: 10s
 securityResources:
-  oauthTokenValidationUri: http://api-local.inttra.com/auth/validate
-  userInfoUri: http://api-local.inttra.com/auth/validate-user
-  userPrincipalUri: http://api-local.inttra.com/auth/principal
-
-serviceDefinitions:
-  - name: auth
-    uri: http://api-local.inttra.com
-    clientId: rates_app
-    clientSecret: UltraSecretKey
-  - name: network-participant
-    uri: http://api-local.inttra.com
-  - name: geography
-    uri: http://api-local.inttra.com
-  - name: carrier-service
-    uri: http://api-local.inttra.com
-  - name: reference-data-service
-    uri: http://api-local.inttra.com
-
-fileQueueConfig:
-  queueName: test_file_queue
-  queueNameDlq: test_file_queue_dlq
-  maxMessages: 1
-  visibilityTimeoutSeconds: 300
-  waitTimeSeconds: 20 # valid [0, 20]
-
-dynamoBackpressureQueueConfig:
-  queueName: test_dynamo_queue
-  queueNameDlq: test_dynamo_queue_dlq
-  maxMessages: 5
-  visibilityTimeoutSeconds: 300
-  waitTimeSeconds: 20 # valid [0, 20]
-
+  oauthTokenValidationUri: http://localhost/auth/validate
+  userInfoUri: http://localhost/auth/validate-user
+  userPrincipalUri: http://localhost/auth/principal
+networkServiceConfig:
+  uri: http://localhost
+authServiceConfig:
+  uri: http://localhost
+  clientId: RATES_APP
+  clientSecret: RATES_SECRET
 dynamoDbOptions:
-  tablesPrefix: [name]_inttra_dev_rates_
-
+  tablesPrefix: test_rates_
+fileQueueConfig:
+  queueName: test_sqs_rates_inbound
+  deadLetterQueueName: test_sqs_rates_inbound_dlq
+  maxMessagesPerPoll: 1
+  visibilityTimeoutSeconds: 7200
+  pollWaitTimeSeconds: 5
+dynamoBackpressureQueueConfig:
+  queueName: test_sqs_rates_dynamo
+  deadLetterQueueName: test_sqs_rates_dynamo_dlq
+  maxMessagesPerPoll: 10
+  visibilityTimeoutSeconds: 60
+  pollWaitTimeSeconds: 5
 fileStorageConfig:
-  bucket: inttra-[name]-rates-workspace
+  bucket: test-rates-workspace
   logPath: rates/logs/ingestion
-
+podConfiguration:
+  numberOfApplicationInstances: 2
+appianWayConfig:
+  componentName: rates
+  snsTopicARN: arn:aws:sns:us-east-1:localhost:sns_event
 cachingConfigs:
-  - name: GeographyClient
+  geographyConfig:
     cacheMaxSize: 1000
-    invalidationTimeInSeconds: 7200
-  - name: CountryClient
+    invalidationTimeInSeconds: 300
+  countryConfig:
     cacheMaxSize: 250
-    invalidationTimeInSeconds: 7200
-  - name: NPByScacClient
+    invalidationTimeInSeconds: 300
+  networkParticipantByScacConfig:
     cacheMaxSize: 5
-    invalidationTimeInSeconds: 7200
-  - name: NPByCompanyIdClient
+    invalidationTimeInSeconds: 300
+  networkParticipantByCompanyIdConfig:
     cacheMaxSize: 10
-    invalidationTimeInSeconds: 7200
-  - name: ContainerTypeClient
-    cacheMaxSize: 20
-    invalidationTimeInSeconds: 7200
-
+    invalidationTimeInSeconds: 60
+  containerTypeConfig:
+    cacheMaxSize: 10
+    invalidationTimeInSeconds: 300
 companyNameToIdConfig:
   maerskCompanyNameToId:
     inttra: 1000
@@ -101,19 +90,22 @@ companyNameToIdConfig:
     seaquest: 808622
   evergreenCompanyNameToId:
     inttra: 1000
-    crane: 802256       # Crane Worldwide (802256)
-    jas: 834286         # Jas Forwarding (834286)
-    savino: 803613      # Savino del Bene (803613)
-    kerry: 803506       # Kerry Logistics (803506)
-    hillebrand: 803506 # JF Hillebrand (803506)
-    rim: 819332         # Rim Logistics (819332)
+    crane: 802256
+    jas: 834286
+    savino: 803613
+    kerry: 818716
+    hillebrand: 803506
+    rim: 819332
     agility: 803701
     seko: 1000
     seaquest: 808622
-
-appianWayConfig:
-  componentName: rates
-  snsTopicARN: [sns topic url]
-
-podConfiguration:
-  numberOfApplicationInstances: 1
+metrics:
+  frequency: 5 second
+  reporters:
+  - type: datadog
+    host: https://app.datadoghq.com/api/
+    tags:
+    - rates-batch:bbtest
+    transport:
+      type: http
+      apiKey: 6e7a9baece7a210a6b377b816338620a

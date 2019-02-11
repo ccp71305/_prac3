@@ -1,22 +1,21 @@
 package com.inttra.mercury.rates.batch.application;
 
-import com.amazonaws.services.sqs.model.Message;
 import com.codahale.metrics.annotation.Timed;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.rates.batch.infrastructure.MessagesHandler;
-import com.inttra.mercury.rates.batch.infrastructure.PickUpQueue;
+import com.inttra.atlantida.appianway.MetaData;
+import com.inttra.atlantida.appianway.event.Event;
+import com.inttra.atlantida.queue.PickUpQueue;
+import com.inttra.atlantida.queue.QueueMessage;
+import com.inttra.atlantida.queue.QueueMessagesHandler;
 import com.inttra.mercury.rates.batch.infrastructure.Spy;
 import com.inttra.mercury.rates.batch.infrastructure.SpyWriter;
-import com.inttra.mercury.rates.batch.infrastructure.appianway.Event;
-import com.inttra.mercury.rates.batch.infrastructure.appianway.MetaData;
 import com.inttra.mercury.rates.batch.infrastructure.appianway.TxTracking;
 import com.inttra.mercury.rates.batch.infrastructure.filestorage.FileStorageItem;
 import com.inttra.mercury.rates.batch.infrastructure.logging.InMemorySpy;
 import com.inttra.mercury.rates.batch.infrastructure.logging.LoggingSpy;
 import com.inttra.mercury.rates.batch.infrastructure.logging.PrettifiedSpy;
-import com.inttra.mercury.rates.batch.infrastructure.logging.SpyReportMeta;
 import lombok.extern.slf4j.Slf4j;
 
 import java.time.Clock;
@@ -24,7 +23,8 @@ import java.util.List;
 
 @Slf4j
 @Singleton
-public class RatesFileDispatcher implements MessagesHandler {
+public class RatesFileDispatcher implements QueueMessagesHandler {
+    private static final int NO_BATCH_PROCESSED = -1;
     private final RatesFileProcessor ratesFileProcessor;
     private final ObjectMapper mapper;
     private final SpyWriter spyWriter;
@@ -43,20 +43,20 @@ public class RatesFileDispatcher implements MessagesHandler {
 
     @Timed
     @Override
-    public void onMessagesPolled(PickUpQueue queue, List<Message> messages) {
+    public void onMessagesPolled(PickUpQueue queue, List<QueueMessage> messages) {
         if (messages != null && !messages.isEmpty()) {
-            for (Message message : messages) {
+            for (QueueMessage message : messages) {
                 handleMessage(queue, message);
             }
         }
     }
 
-    private void handleMessage(PickUpQueue queue, Message message) {
+    private void handleMessage(PickUpQueue queue, QueueMessage message) {
         Spy spy = new PrettifiedSpy(new LoggingSpy(new InMemorySpy()), clock);
         spy.obtainInfoData("Message for processing: " + message.getBody());
 
         MetaData metaData = MetaData.from(message, mapper);
-        Event startRunEvent = txTracking.start(metaData, queue.toString());
+        Event startRunEvent = txTracking.logStartRunEvent(metaData, queue.toString(), message.getBody());
 
         try {
             if (!metaData.getOriginalFilename().isPresent()) {
@@ -69,15 +69,17 @@ public class RatesFileDispatcher implements MessagesHandler {
             ratesFileProcessor.process(fileStorageItem, spy);
             spy.obtainInfoData("File processing finished.");
 
-            SpyReportMeta spyReportMeta = spyWriter.writeData(spy);
-            txTracking.success(startRunEvent, metaData, spyReportMeta.getReportPath());
+            spyWriter.writeData(spy);
+            txTracking.logSplitterSuccessCloseWorkflow(metaData);
+            txTracking.logFileSuccessCloseRun(metaData, startRunEvent, message.getBody(), 0);
 
             queue.ack(message.getReceiptHandle());
         } catch (Exception ex) {
             spy.obtainErrorData("Error while processing message " + message, ex);
-            SpyReportMeta spyReportMeta = spyWriter.writeData(spy);
+            spyWriter.writeData(spy);
 
-            txTracking.failure(startRunEvent, metaData, spyReportMeta.getReportPath());
+            txTracking.logSplitterFailCloseWorkflow(metaData);
+            txTracking.logFailureCloseEvent(metaData, startRunEvent, message.getBody(), ex.getMessage(), NO_BATCH_PROCESSED);
         }
     }
 }

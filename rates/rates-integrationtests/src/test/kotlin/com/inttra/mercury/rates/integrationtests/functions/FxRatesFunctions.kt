@@ -1,12 +1,12 @@
 package com.inttra.mercury.rates.integrationtests.functions
 
 import com.inttra.mercury.rates.api.infrastructure.fxrates.FxRatesConfig
-import com.inttra.mercury.rates.integrationtests.utils.userAccessToken
 import io.restassured.RestAssured
 import io.restassured.response.ValidatableResponse
 import javax.ws.rs.core.HttpHeaders
 
 object FxRatesFunctions {
+    private val userAccessToken = "Bearer {{user_access_token}}"
 
     fun getAllFxRates(assertBlock: ValidatableResponse.() -> Unit = {}): FxRatesConfig {
         val then = RestAssured.given()

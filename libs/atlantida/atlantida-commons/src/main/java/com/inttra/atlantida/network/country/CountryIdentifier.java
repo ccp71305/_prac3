@@ -5,5 +5,5 @@ public interface CountryIdentifier {
 
     String getValue();
 
-    String getType();
+    CountryIdentifierType getType();
 }

@@ -1,13 +1,7 @@
 package com.inttra.mercury.rates.commons.infrastructure.repository;
 
 
-import com.amazonaws.auth.AWSCredentialsProvider;
-import com.amazonaws.auth.AWSStaticCredentialsProvider;
-import com.amazonaws.auth.BasicAWSCredentials;
-import com.amazonaws.auth.DefaultAWSCredentialsProviderChain;
-import com.amazonaws.client.builder.AwsClientBuilder;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
-import com.amazonaws.services.dynamodbv2.AmazonDynamoDBClientBuilder;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTableMapper;
@@ -23,8 +17,6 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.time.Clock;
 import java.time.Duration;
-
-import static com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig.TableNameOverride.withTableNamePrefix;
 
 @Slf4j
 public class DynamoDbModule extends AbstractModule {
@@ -52,31 +44,6 @@ public class DynamoDbModule extends AbstractModule {
 
     @Provides
     @Singleton
-    AmazonDynamoDB createAmazonDDBClient(DynamoDbOptions dynamoDbOptions) {
-        return AmazonDynamoDBClientBuilder.standard()
-                .withCredentials(getCredentialsProvider(dynamoDbOptions))
-                .withEndpointConfiguration(getEndpointConfiguration(dynamoDbOptions))
-                .build();
-    }
-
-    @Provides
-    @Singleton
-    DynamoDBMapperConfig createDynamoConfig(DynamoDbOptions applicationConfig) {
-        final String prefix = (applicationConfig.getTablesPrefix() != null) ? applicationConfig.getTablesPrefix() : "";
-
-        return DynamoDBMapperConfig.builder()
-                .withTableNameOverride(withTableNamePrefix(prefix))
-                .build();
-    }
-
-    @Provides
-    @Singleton
-    DynamoDBMapper createMapper(AmazonDynamoDB dynamoDbClient, DynamoDBMapperConfig dynamoDBMapperConfig) {
-        return new DynamoDBMapper(dynamoDbClient, dynamoDBMapperConfig);
-    }
-
-    @Provides
-    @Singleton
     DynamoDBTableMapper<CanonicalRate, String, ?> createRatesTableMapper(DynamoDBMapper dynamoDBMapper) {
         return dynamoDBMapper.newTableMapper(CanonicalRate.class);
     }
@@ -85,27 +52,6 @@ public class DynamoDbModule extends AbstractModule {
     @Singleton
     DynamoDBTableMapper<CanonicalAddon, String, ?> createAddonsTableMapper(DynamoDBMapper dynamoDBMapper) {
         return dynamoDBMapper.newTableMapper(CanonicalAddon.class);
-    }
-
-    @Provides
-    @Singleton
-    DynamoDB createDynamoDB(AmazonDynamoDB dynamoDbClient) {
-        return new DynamoDB(dynamoDbClient);
-    }
-
-
-    private AwsClientBuilder.EndpointConfiguration getEndpointConfiguration(DynamoDbOptions dynamoDbOptions) {
-        if (dynamoDbOptions.getServiceEndpoint() != null && dynamoDbOptions.getSigningRegion() != null) {
-            return new AwsClientBuilder.EndpointConfiguration(dynamoDbOptions.getServiceEndpoint(), dynamoDbOptions.getSigningRegion());
-        }
-        return null;
-    }
-
-    private AWSCredentialsProvider getCredentialsProvider(DynamoDbOptions dynamoDbOptions) {
-        if (dynamoDbOptions.getServiceEndpoint() != null && dynamoDbOptions.getSigningRegion() != null) {
-            return new AWSStaticCredentialsProvider(new BasicAWSCredentials("fake", "fake"));
-        }
-        return new DefaultAWSCredentialsProviderChain();
     }
 
     private String tableName(Class<?> clazz, DynamoDBMapperConfig dynamoDBMapperConfig) {

@@ -1,11 +1,15 @@
-package com.inttra.mercury.addons.integrationtests.addons
+package com.inttra.mercury.rates.integrationtests.rates
 
+import com.google.inject.Guice
+import com.inttra.atlantida.rules.EmbeddedDynamoDBRule
 import com.inttra.mercury.rates.commons.domain.model.CanonicalAddon
 import com.inttra.mercury.rates.commons.domain.model.CanonicalLocation
 import com.inttra.mercury.rates.commons.infrastructure.AddonRepository
+import com.inttra.mercury.rates.commons.infrastructure.dropwizard.PodConfiguration
+import com.inttra.mercury.rates.commons.infrastructure.repository.DynamoDbModule
+import com.inttra.mercury.rates.commons.infrastructure.repository.DynamoResourceCreator
 import com.inttra.mercury.rates.commons.infrastructure.repository.StaleDataException
-import com.inttra.mercury.rates.integrationtests.rules.external.resources.EmbeddedDynamoDBRule
-import com.inttra.mercury.rates.integrationtests.utils.SocketUtils
+import com.inttra.mercury.rates.integrationtests.utils.StandAloneDynamoDBModule
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.Before
@@ -16,12 +20,20 @@ import java.time.LocalDate
 class AddonRepositoryTest {
 
     @get:Rule
-    val rule = EmbeddedDynamoDBRule(SocketUtils.findFreePort())
+    val rule = EmbeddedDynamoDBRule {
+        DynamoResourceCreator().createResources(this, "test_")
+    }
+
     lateinit var addonRepository: AddonRepository
 
     @Before
     fun setUp() {
-        addonRepository = rule.injector.getInstance(AddonRepository::class.java)
+        val injector = Guice.createInjector(
+                rule.createStandAloneModule("test_"),
+                StandAloneDynamoDBModule(PodConfiguration.builder()
+                        .numberOfApplicationInstances(1)
+                        .build(), true))
+        addonRepository = injector.getInstance(AddonRepository::class.java)
     }
 
     @Test

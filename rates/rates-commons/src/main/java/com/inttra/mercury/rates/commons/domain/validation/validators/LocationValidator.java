@@ -1,15 +1,16 @@
 package com.inttra.mercury.rates.commons.domain.validation.validators;
 
 import com.google.inject.Singleton;
+import com.inttra.atlantida.network.country.Country;
+import com.inttra.atlantida.network.country.CountryClient;
+import com.inttra.atlantida.network.country.CountryNotFoundException;
+import com.inttra.atlantida.network.geography.Geography;
+import com.inttra.atlantida.network.geography.GeographyClient;
+import com.inttra.atlantida.network.geography.GeographyNotFoundException;
+import com.inttra.atlantida.network.geography.SimpleGeography;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalLocation;
 import com.inttra.mercury.rates.commons.domain.validation.Result;
 import com.inttra.mercury.rates.commons.domain.validation.Validator;
-import com.inttra.mercury.rates.commons.infrastructure.CountryClient;
-import com.inttra.mercury.rates.commons.infrastructure.GeographyClient;
-import com.inttra.mercury.rates.commons.infrastructure.external.country.Country;
-import com.inttra.mercury.rates.commons.infrastructure.external.country.CountryNotFoundException;
-import com.inttra.mercury.rates.commons.infrastructure.external.geography.Geography;
-import com.inttra.mercury.rates.commons.infrastructure.external.geography.GeographyNotFoundException;
 
 import javax.inject.Inject;
 
@@ -32,10 +33,19 @@ public class LocationValidator implements Validator<CanonicalLocation, Geography
             return Result.failure("Geography unloCode cannot be blank");
         }
         try {
-            Geography geography = geographyClient.getByUnlocCode(value.getUnloCode());
+            Geography geography = geographyClient.getByUnloCode(value.getUnloCode());
             Country country = countryClient.getByCountryId(geography.getCountryId());
-            geography.setCountryCode(country.getAlphaCode().orElse(null));
-            return Result.success(geography);
+
+            SimpleGeography simpleGeography = SimpleGeography.builder()
+                    .locationId(geography.getLocationId())
+                    .locationName(geography.getLocationName())
+                    .unLocode(geography.getUnLocode())
+                    .subdivisionName(geography.getSubdivisionName())
+                    .countryName(geography.getCountryName())
+                    .countryId(geography.getCountryId())
+                    .countryCode(country.getAlphaCode().orElse(null))
+                    .build();
+            return Result.success(simpleGeography);
         } catch (GeographyNotFoundException ex) {
             return Result.failure("Cannot resolve unloCode: " + value.getUnloCode());
         } catch (CountryNotFoundException ex) {

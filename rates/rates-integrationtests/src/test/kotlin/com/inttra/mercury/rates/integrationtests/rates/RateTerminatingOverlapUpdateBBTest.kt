@@ -1,9 +1,9 @@
 package com.inttra.mercury.rates.integrationtests.rates
 
+import com.inttra.atlantida.utils.shouldBe
+import com.inttra.atlantida.utils.toJson
 import com.inttra.mercury.rates.integrationtests.functions.RatesFunctions
 import com.inttra.mercury.rates.integrationtests.functions.RatesXmlTemplates
-import com.inttra.mercury.rates.integrationtests.utils.shouldBe
-import com.inttra.mercury.rates.integrationtests.utils.toJson
 import com.inttra.mercury.rates.integrationtests.rules.RatesAPIBBRule
 import io.restassured.http.ContentType
 import org.assertj.core.api.Assertions.assertThat
@@ -161,7 +161,7 @@ class RateTerminatingOverlapUpdateBBTest {
                             "lastUpdatedUtc": "2018-08-06T10:15:30",
                             "createdUtc": "2018-08-06T10:15:30"
                         },
-                        "hashKey": "000",
+                        "hashKey": "0",
                         "searchHashKey": "119|BEANR|USNYC",
                         "searchRangeKey": "2018-10-24",
                         "version": 1,

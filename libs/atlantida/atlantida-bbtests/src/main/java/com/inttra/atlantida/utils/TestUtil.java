@@ -2,11 +2,18 @@ package com.inttra.atlantida.utils;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.dataformat.xml.JacksonXmlModule;
+import com.fasterxml.jackson.dataformat.xml.XmlMapper;
+import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import com.fasterxml.jackson.module.jaxb.JaxbAnnotationModule;
 import com.google.common.base.Charsets;
 import com.google.common.io.Resources;
+import com.google.inject.Guice;
 import io.dropwizard.jackson.Jackson;
 import lombok.SneakyThrows;
 
@@ -19,10 +26,23 @@ public class TestUtil {
 
     private final static ObjectMapper JSON_MAPPER = Jackson.newObjectMapper();
 
+    private final static ObjectMapper XML_MAPPER;
+
     static {
         JSON_MAPPER.configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false);
         JSON_MAPPER.enable(SerializationFeature.INDENT_OUTPUT);
         JSON_MAPPER.setSerializationInclusion(JsonInclude.Include.NON_NULL);
+
+        JacksonXmlModule jacksonXmlModule = new JacksonXmlModule();
+        jacksonXmlModule.setDefaultUseWrapper(false);
+        XML_MAPPER = new XmlMapper(jacksonXmlModule);
+        XML_MAPPER.enable(SerializationFeature.INDENT_OUTPUT);
+        XML_MAPPER.setSerializationInclusion(JsonInclude.Include.NON_NULL);
+        XML_MAPPER.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+
+        XML_MAPPER.registerModule(new Jdk8Module());
+        XML_MAPPER.registerModule(new JaxbAnnotationModule());
+        XML_MAPPER.registerModule(new JavaTimeModule());
     }
 
     @SneakyThrows(IOException.class)
@@ -55,6 +75,10 @@ public class TestUtil {
         return prettify(Resources.toString(file.toURI().toURL(), Charsets.UTF_8));
     }
 
+    @SneakyThrows(IOException.class)
+    public static String readFile(String pathToFile) {
+        return Resources.toString(Resources.getResource(pathToFile), Charsets.UTF_8);
+    }
 
     @SneakyThrows(IOException.class)
     public static JsonNode toTree(String json) {
@@ -79,5 +103,15 @@ public class TestUtil {
     @SneakyThrows(IOException.class)
     public static <T> T fromJson(File file, Class<T> classOfT) {
         return JSON_MAPPER.readValue(file, classOfT);
+    }
+
+    @SneakyThrows(IOException.class)
+    public static <T> T fromXml(String xml, Class<T> classOfT) {
+        return XML_MAPPER.readValue(xml, classOfT);
+    }
+
+    @SneakyThrows(IOException.class)
+    public static String toXml(Object o) {
+        return XML_MAPPER.writeValueAsString(o);
     }
 }

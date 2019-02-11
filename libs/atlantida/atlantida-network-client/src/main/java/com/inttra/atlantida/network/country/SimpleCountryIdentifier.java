@@ -11,7 +11,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
 @Builder
-public class SimpleCountryIdentifier {
+public class SimpleCountryIdentifier implements CountryIdentifier {
     private Integer id;
     private String value;
     private CountryIdentifierType type;

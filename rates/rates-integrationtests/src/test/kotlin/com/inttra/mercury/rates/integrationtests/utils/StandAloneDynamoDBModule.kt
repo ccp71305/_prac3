@@ -1,24 +1,21 @@
-package com.inttra.mercury.rates.integrationtests.rules.external.resources
+package com.inttra.mercury.rates.integrationtests.utils
 
 import com.google.inject.AbstractModule
-import com.inttra.mercury.rates.commons.infrastructure.UniqueIdFactory
+import com.inttra.atlantida.id.CompactIntegerIdFactory
+import com.inttra.atlantida.id.IdFactory
 import com.inttra.mercury.rates.commons.infrastructure.dropwizard.PodConfiguration
 import com.inttra.mercury.rates.commons.infrastructure.repository.DynamoDbModule
-import com.inttra.mercury.rates.commons.infrastructure.repository.DynamoDbOptions
-import com.inttra.mercury.rates.commons.infrastructure.utils.CompactIntegerIdFactory
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
 
 class StandAloneDynamoDBModule(
-        val dynamoDbOptions: DynamoDbOptions,
         val podConfiguration: PodConfiguration,
-        val fixedClock: Boolean = true): AbstractModule() {
+        val fixedClock: Boolean = true) : AbstractModule() {
     override fun configure() {
-        bind(DynamoDbOptions::class.java).toInstance(dynamoDbOptions)
         bind(PodConfiguration::class.java).toInstance(podConfiguration)
         bind(Clock::class.java).toInstance(clock())
-        bind(UniqueIdFactory::class.java).toInstance(CompactIntegerIdFactory())
+        bind(IdFactory::class.java).toInstance(CompactIntegerIdFactory())
 
         install(DynamoDbModule())
     }

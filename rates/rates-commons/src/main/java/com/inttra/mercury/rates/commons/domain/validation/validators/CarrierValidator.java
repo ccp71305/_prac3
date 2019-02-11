@@ -2,12 +2,12 @@ package com.inttra.mercury.rates.commons.domain.validation.validators;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.atlantida.network.participant.NetworkParticipant;
+import com.inttra.atlantida.network.participant.NetworkParticipantByScacClient;
+import com.inttra.atlantida.network.participant.NetworkParticipantNotFoundException;
 import com.inttra.mercury.rates.commons.domain.model.Carrier;
 import com.inttra.mercury.rates.commons.domain.validation.Result;
 import com.inttra.mercury.rates.commons.domain.validation.Validator;
-import com.inttra.mercury.rates.commons.infrastructure.NetworkParticipantByScacClient;
-import com.inttra.mercury.rates.commons.infrastructure.external.networkparticipant.NetworkParticipant;
-import com.inttra.mercury.rates.commons.infrastructure.external.networkparticipant.NetworkParticipantNotFoundException;
 
 import static org.apache.commons.lang3.StringUtils.isBlank;
 

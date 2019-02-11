@@ -9,6 +9,7 @@ import com.inttra.atlantida.network.NetworkServiceConfig;
 import com.inttra.atlantida.network.auth.AuthClient;
 import com.inttra.atlantida.network.cache.CacheFactory;
 import com.inttra.atlantida.network.cache.CachingConfig;
+import com.inttra.atlantida.network.cache.DefaultCachingConfigsProvider;
 
 import javax.ws.rs.client.Client;
 
@@ -18,7 +19,11 @@ public class ContainerTypeModule extends AbstractModule {
 
     public ContainerTypeModule(NetworkServiceConfig networkServiceConfig, CachingConfig cachingConfig) {
         this.networkServiceConfig = networkServiceConfig;
-        this.cachingConfig = cachingConfig;
+        if (cachingConfig == null) {
+            this.cachingConfig = DefaultCachingConfigsProvider.DEFAULT_CACHING_CONFIG;
+        } else {
+            this.cachingConfig = cachingConfig;
+        }
     }
 
     @Override

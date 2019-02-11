@@ -28,7 +28,7 @@ class AwUploadsAppRuleFactory {
                 ConfigOverride.config("testingPurposeConfig.s3AWSEndpoint.serviceEndpoint", "http://localhost:$s3Port"),
                 ConfigOverride.config("testingPurposeConfig.dynamoAWSEndpoint.serviceEndpoint", "http://localhost:$dynamoPort"),
                 ConfigOverride.config("testingPurposeConfig.clockFilePath", clockFilePath),
-                ConfigOverride.config("fileStorageConfig.bucket", fileStorageBucket),
+                ConfigOverride.config("ratesFileStorageConfig.bucket", fileStorageBucket),
                 ConfigOverride.config("dynamoDbConfig.tablesPrefix", tablePrefix))
     }
 }

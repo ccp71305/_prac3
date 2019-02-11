@@ -2,12 +2,11 @@ package com.inttra.mercury.rates.integrationtests.rates
 
 import com.google.inject.Guice
 import com.google.inject.Key
+import com.inttra.atlantida.persistence.DynamoClientModule
+import com.inttra.atlantida.persistence.SimpleDynamoDbConfig
+import com.inttra.atlantida.utils.fromJson
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate
-import com.inttra.mercury.rates.commons.infrastructure.dropwizard.PodConfiguration
-import com.inttra.mercury.rates.commons.infrastructure.repository.DynamoDbOptions
 import com.inttra.mercury.rates.commons.infrastructure.repository.ThrottledWriter
-import com.inttra.mercury.rates.integrationtests.rules.external.resources.StandAloneDynamoDBModule
-import com.inttra.mercury.rates.integrationtests.utils.fromJson
 import org.junit.Ignore
 import org.junit.Test
 import java.util.UUID
@@ -16,21 +15,14 @@ import java.util.UUID
 class ThrottledRateWriterPerformanceTest {
     private var numberOfApplicationInstances = 1
     private val injector = Guice.createInjector(
-            StandAloneDynamoDBModule(
-                    DynamoDbOptions.builder()
-                            .tablesPrefix("mbo001_inttra_dev_rates_")
-                            .build(),
-                    PodConfiguration.builder()
-                            .numberOfApplicationInstances(numberOfApplicationInstances)
-                            .build(),
-                    false)
+            DynamoClientModule(SimpleDynamoDbConfig("table_prefix_"))
     )
 
     @Test
     fun `should not exceed write capacity threshold with one writer`() {
         //given
         numberOfApplicationInstances = 1
-        val throttledSaver = injector.getInstance(object: Key<ThrottledWriter<CanonicalRate>>(){})
+        val throttledSaver = injector.getInstance(object : Key<ThrottledWriter<CanonicalRate>>() {})
         val rates = (0..50000).map { canonicalRate() }
 
         //when
@@ -45,8 +37,8 @@ class ThrottledRateWriterPerformanceTest {
     fun `should not exceed write capacity threshold with two writers`() {
         //given
         numberOfApplicationInstances = 2
-        val throttledSaver1 = injector.getInstance(object: Key<ThrottledWriter<CanonicalRate>>(){})
-        val throttledSaver2 = injector.getInstance(object: Key<ThrottledWriter<CanonicalRate>>(){})
+        val throttledSaver1 = injector.getInstance(object : Key<ThrottledWriter<CanonicalRate>>() {})
+        val throttledSaver2 = injector.getInstance(object : Key<ThrottledWriter<CanonicalRate>>() {})
         val rates = (0..50000).map { canonicalRate() }
 
         //when

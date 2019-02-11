@@ -61,38 +61,30 @@ securityResources:
   userInfoUri: http://localhost:100002/auth/validate-user # to be overridden
   userPrincipalUri: http://localhost:100002/auth/principal # to be overridden
 
-serviceDefinitions:
-  - name: auth
-    uri: http://localhost:100002 # to be overridden
-    clientId: RATES_APP
-    clientSecret: RATES_APP_PWD
-  - name: network-participant
-    uri: http://localhost:100002 # to be overridden
-  - name: geography
-    uri: http://localhost:100002 # to be overridden
-  - name: carrier-service
-    uri: http://localhost:100002 # to be overridden
-  - name: reference-data-service
-    uri: http://localhost:100002 # to be overridden
+networkServiceConfig:
+  uri: http://localhost:100002
+
+authServiceConfig:
+  uri: http://localhost:100002
+  clientId: RATES_APP
+  clientSecret: RATES_APP_PWD
 
 fileQueueConfig:
   queueName: test_sqs_rates_inbound # to be overridden
-  queueNameDlq: test_sqs_rates_inbound_dlq
-  maxMessages: 1
+  deadLetterQueueName: test_sqs_rates_inbound_dlq
+  maxMessagesPerPoll: 1
   visibilityTimeoutSeconds: 7200 # 2 hours
-  waitTimeSeconds: 5
+  pollWaitTimeSeconds: 5
 
 dynamoBackpressureQueueConfig:
   queueName: test_sqs_rates_dynamo # to be overridden
-  queueNameDlq: test_sqs_rates_dynamo_dlq # to be overridden
-  maxMessages: 5
+  deadLetterQueueName: test_sqs_rates_dynamo_dlq # to be overridden
+  maxMessagesPerPoll: 5
   visibilityTimeoutSeconds: 60
-  waitTimeSeconds: 5
+  pollWaitTimeSeconds: 5
 
 dynamoDbOptions:
   tablesPrefix: test_
-  serviceEndpoint: http://localhost:100005 # to be overridden
-  signingRegion: http://localhost:100006 # to be overridden
 
 fileStorageConfig:
   bucket: test-rates-workspace # to be overridden
@@ -106,19 +98,19 @@ podConfiguration:
   numberOfApplicationInstances: 1
 
 cachingConfigs:
-  - name: GeographyClient
+  geographyConfig:
     cacheMaxSize: 1000
     invalidationTimeInSeconds: 7200
-  - name: CountryClient
+  countryConfig:
     cacheMaxSize: 250
     invalidationTimeInSeconds: 7200
-  - name: NPByScacClient
+  networkParticipantByScacConfig:
     cacheMaxSize: 5
     invalidationTimeInSeconds: 7200
-  - name: NPByCompanyIdClient
+  networkParticipantByCompanyIdConfig:
     cacheMaxSize: 10
     invalidationTimeInSeconds: 7200
-  - name: ContainerTypeClient
+  containerTypeConfig:
     cacheMaxSize: 20
     invalidationTimeInSeconds: 7200
 
@@ -147,10 +139,8 @@ companyNameToIdConfig:
     seaquest: 808622
 
 testingPurposeConfig:
-  clockTime: 2018-08-06T10:15:30.001Z
   useIntegerIdGenerator: true
-  useDummySns: true
-  sqsServiceEndpoint: http://localhost:100002 # to be overridden
-  sqsSigningRegion: x
-  s3ServiceEndpoint: http://localhost:100002 # to be overridden
-  s3SigningRegion: x
+  s3AWSEndpoint:
+    serviceEndpoint: http://127.0.0.1:514857574 # to be changed
+  dynamoAWSEndpoint:
+    serviceEndpoint: http://127.0.0.1:514857574 # to be changed

@@ -1,11 +1,11 @@
 package com.inttra.mercury.rates.integrationtests.rates
 
+import com.inttra.atlantida.utils.fromXml
+import com.inttra.atlantida.utils.shouldBe
+import com.inttra.atlantida.utils.toJson
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate
 import com.inttra.mercury.rates.integrationtests.functions.RatesFunctions
 import com.inttra.mercury.rates.integrationtests.functions.RatesXmlTemplates
-import com.inttra.mercury.rates.integrationtests.utils.fromXml
-import com.inttra.mercury.rates.integrationtests.utils.shouldBe
-import com.inttra.mercury.rates.integrationtests.utils.toJson
 import com.inttra.mercury.rates.integrationtests.rules.RatesAPIBBRule
 import io.restassured.http.ContentType
 import org.junit.Rule
@@ -124,7 +124,7 @@ class XmlRatesApiBBTest {
                   <createdUtc>2018-08-06T10:15:30</createdUtc>
                   <lastUpdatedUtc>2018-08-06T10:15:30</lastUpdatedUtc>
                 </audit>
-                <hashKey>000</hashKey>
+                <hashKey>0</hashKey>
                 <searchHashKey>119|BEANR|USNYC</searchHashKey>
                 <searchRangeKey>2018-12-31</searchRangeKey>
                 <version>1</version>

@@ -24,6 +24,7 @@ public interface AppianWayConstants {
         String ORIGINAL_FILE_NAME = "originalFileName";
         String PICK_UP_QUEUE = "pickupQueue";
         String DROP_OFF_QUEUE = "dropOffQueue";
+        String LOG_LOCATION = "logLocation";
         String S3_DELIVERY_FILE_NAME_TOKEN = "s3DeliveryFileName";
 
         String ERROR_MESSAGE = "aw-uploads-error-message";
@@ -36,6 +37,7 @@ public interface AppianWayConstants {
         String BASE64_PICKUP_FILENAME = "base64-pickup-filename";
         String REPORT_PATH = "reportFileName";
         String REPORT_BUCKET = "reportBucket";
+        String PICKUP_FILENAME = "pickupFileName";
 
         // derived from s3 metadata, which is lowercase
         String UPLOAD_TRACKING_ID = "aw-uploads-tracking-id";

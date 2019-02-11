@@ -4,7 +4,7 @@ import lombok.Data;
 import org.hibernate.validator.constraints.NotBlank;
 
 @Data
-public class FileStorageConfig {
+public class RatesFileStorageConfig {
     @NotBlank
     private String bucket;
 

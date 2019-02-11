@@ -11,6 +11,7 @@ import org.junit.runner.Description
 import org.junit.runners.model.Statement
 
 class WireMockServerRule(pathStartingWithSrc: String) : ExternalResource() {
+    private val log = org.slf4j.LoggerFactory.getLogger(WireMockServerRule::class.java)
     val port = SocketUtils.findFreePort()
 
     val rule = WireMockRule(
@@ -20,7 +21,16 @@ class WireMockServerRule(pathStartingWithSrc: String) : ExternalResource() {
                     .port(port)
     )
 
+    override fun before() {
+        log.info("Wiremock rule at port $port starting.")
+    }
+
+    override fun after() {
+        log.info("Wiremock rule at port $port shutdown.")
+    }
+
     override fun apply(base: Statement?, description: Description?): Statement {
+
         return rule.apply(base, description)
     }
 }

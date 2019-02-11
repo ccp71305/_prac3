@@ -1,10 +1,10 @@
 package com.inttra.mercury.rates.commons.domain.validation.validators;
 
+import com.inttra.atlantida.network.containertype.ContainerType;
+import com.inttra.atlantida.network.containertype.ContainerTypeClient;
+import com.inttra.atlantida.network.containertype.ContainerTypeNotFoundException;
 import com.inttra.mercury.rates.commons.domain.validation.Result;
 import com.inttra.mercury.rates.commons.domain.validation.Validator;
-import com.inttra.mercury.rates.commons.infrastructure.ContainerTypeClient;
-import com.inttra.mercury.rates.commons.infrastructure.external.containertype.ContainerType;
-import com.inttra.mercury.rates.commons.infrastructure.external.containertype.ContainerTypeNotFoundException;
 
 import javax.inject.Inject;
 

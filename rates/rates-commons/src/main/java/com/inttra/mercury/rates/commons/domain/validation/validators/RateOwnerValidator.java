@@ -2,12 +2,12 @@ package com.inttra.mercury.rates.commons.domain.validation.validators;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.atlantida.network.participant.NetworkParticipant;
+import com.inttra.atlantida.network.participant.NetworkParticipantByCompanyIdClient;
+import com.inttra.atlantida.network.participant.NetworkParticipantNotFoundException;
 import com.inttra.mercury.rates.commons.domain.model.RateOwner;
 import com.inttra.mercury.rates.commons.domain.validation.Result;
 import com.inttra.mercury.rates.commons.domain.validation.Validator;
-import com.inttra.mercury.rates.commons.infrastructure.NetworkParticipantByCompanyIdClient;
-import com.inttra.mercury.rates.commons.infrastructure.external.networkparticipant.NetworkParticipant;
-import com.inttra.mercury.rates.commons.infrastructure.external.networkparticipant.NetworkParticipantNotFoundException;
 
 @Singleton
 public class RateOwnerValidator implements Validator<RateOwner, NetworkParticipant> {

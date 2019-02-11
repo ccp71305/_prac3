@@ -2,9 +2,9 @@ package com.inttra.mercury.rates.batch.infrastructure.dropwizard;
 
 import com.google.inject.Injector;
 import com.google.inject.Key;
+import com.inttra.atlantida.queue.QueueReactor;
 import com.inttra.mercury.PostSetupHook;
 import com.inttra.mercury.rates.batch.infrastructure.queue.Bindings;
-import com.inttra.mercury.rates.batch.infrastructure.queue.QueueReactor;
 import io.dropwizard.lifecycle.Managed;
 import io.dropwizard.setup.Environment;
 import lombok.extern.slf4j.Slf4j;

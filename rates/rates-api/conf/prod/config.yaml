@@ -4,100 +4,85 @@ server:
   applicationContextPath: /
   adminContextPath: /admin
   applicationConnectors:
-    - type: http
-      port: 8080
+  - type: http
+    port: 8080
   adminConnectors:
-    - type: http
-      port: 8081
+  - type: http
+    port: 8081
   detailedJsonProcessingExceptionMapper: true
-
 logging:
   level: INFO
   loggers:
-    "org.eclipse.jetty":
+    org.eclipse.jetty:
       level: INFO
-    "org.apache.http":
+    org.apache.http:
       level: INFO
-    "org.coursera.metrics.datadog.transport":
+    org.coursera.metrics.datadog.transport:
       level: INFO
-
 jerseyClient:
   minThreads: 32
   maxThreads: 128
   workQueueSize: 8
-  gzipEnabled: false
+  gzipEnabled: true
   gzipEnabledForRequests: false
   chunkedEncodingEnabled: false
-  timeout: 2s
-
+  retries: 2
+  timeout: 10s
 securityResources:
   oauthTokenValidationUri: https://api.inttra.com/auth/validate
   userInfoUri: https://api.inttra.com/auth/validate-user
   userPrincipalUri: https://api.inttra.com/auth/principal
-
-serviceDefinitions:
-  - name: auth
-    uri: https://api.inttra.com
-    clientId: ${awsps:/inttra2/prod/rates/mercuryservices/authclientid}
-    clientSecret: ${awsps:/inttra2/prod/rates/mercuryservices/authclientsecret}
-  - name: network-participant
-    uri: https://api.inttra.com
-  - name: geography
-    uri: https://api.inttra.com
-  - name: carrier-service
-    uri: https://api.inttra.com
-  - name: reference-data-service
-    uri: https://api.inttra.com
-
+networkServiceConfig:
+  uri: https://api.inttra.com
+authServiceConfig:
+  uri: https://api.inttra.com
+  clientId: ${awsps:/inttra2/prod/rates/mercuryservices/authclientid}
+  clientSecret: ${awsps:/inttra2/prod/rates/mercuryservices/authclientsecret}
+dynamoDbOptions:
+  tablesPrefix: inttra2_pr_rates_
 currencyLayerConfig:
   uri: https://apilayer.net
   accessKey: 5083c79c0e2a5578e5782da12b446dbe
-
-dynamoDbOptions:
-  tablesPrefix: inttra2_pr_rates_
-
 cachingConfigs:
-  - name: GeographyClient
+  geographyConfig:
     cacheMaxSize: 1000
-    invalidationTimeInSeconds: 7200
-  - name: CountryClient
+    invalidationTimeInSeconds: 300
+  countryConfig:
     cacheMaxSize: 250
-    invalidationTimeInSeconds: 7200
-  - name: NPByScacClient
+    invalidationTimeInSeconds: 300
+  networkParticipantByScacConfig:
     cacheMaxSize: 5
-    invalidationTimeInSeconds: 7200
-  - name: NPByCompanyIdClient
+    invalidationTimeInSeconds: 300
+  networkParticipantByCompanyIdConfig:
     cacheMaxSize: 10
-    invalidationTimeInSeconds: 7200
-  - name: ContainerTypeClient
-    cacheMaxSize: 20
-    invalidationTimeInSeconds: 7200
-
+    invalidationTimeInSeconds: 60
+  containerTypeConfig:
+    cacheMaxSize: 10
+    invalidationTimeInSeconds: 300
 companyNameToIdConfig:
   maerskCompanyNameToId:
     inttra: 1000
-    crane: 825598       # Crane Worldwide (825598)
-    jas: 834286         # Jas Forwarding (834286)
-    savino: 847271      # Savino del Bene (847271)
-    kerry: 842081       # Kerry Logistics (842081)
-    hillebrand: 803506 # JF Hillebrand (803506)
-    rim: 970304         # Rim Logistics (970304)
+    crane: 825598
+    jas: 834286
+    savino: 847271
+    kerry: 842081
+    hillebrand: 803506
+    rim: 970304
   evergreenCompanyNameToId:
     inttra: 1000
-    crane: 825598       # Crane Worldwide (825598)
-    jas: 834286         # Jas Forwarding (834286)
-    savino: 847271      # Savino del Bene (847271)
-    kerry: 842081       # Kerry Logistics (842081)
-    hillebrand: 803506 # JF Hillebrand (803506)
-    rim: 970304         # Rim Logistics (970304)
-
+    crane: 825598
+    jas: 834286
+    savino: 847271
+    kerry: 842081
+    hillebrand: 803506
+    rim: 970304
 metrics:
-  frequency: 5 second                       # Default is 1 second.
+  frequency: 5 second
   reporters:
-    - type: datadog
-      host: https://app.datadoghq.com/api/  # Optional with UDP Transport
-      tags:
-        - rates-api:prod                     # Optional. Defaults to (empty)
-      transport:
-        type: http
-        apiKey: 6e7a9baece7a210a6b377b816338620a
+  - type: datadog
+    host: https://app.datadoghq.com/api/
+    tags:
+    - rates-api:prod
+    transport:
+      type: http
+      apiKey: 6e7a9baece7a210a6b377b816338620a

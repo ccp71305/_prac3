@@ -2,10 +2,10 @@ package com.inttra.mercury.rates.commons.infrastructure.repository;
 
 import com.google.common.base.Joiner;
 import com.google.inject.Inject;
+import com.inttra.atlantida.id.IdFactory;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalLocation;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
 import com.inttra.mercury.rates.commons.domain.model.RateOwner;
-import com.inttra.mercury.rates.commons.infrastructure.UniqueIdFactory;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.Optional;
@@ -15,17 +15,17 @@ class RateKeyFactory implements IRateKeyFactory {
     private static final String SEPARATOR = "|";
     private static final String NO_VALUE = "X";
 
-    private final UniqueIdFactory uniqueIdFactory;
+    private final IdFactory uniqueIdFactory;
 
     @Inject
-    public RateKeyFactory(UniqueIdFactory uniqueIdFactory) {
+    public RateKeyFactory(IdFactory uniqueIdFactory) {
         this.uniqueIdFactory = uniqueIdFactory;
     }
 
     @Override
     public String createHashKey(CanonicalRate canonicalRate) {
         if (canonicalRate.getHashKey() == null) {
-            return uniqueIdFactory.createUniqueId();
+            return uniqueIdFactory.get();
         }
         return canonicalRate.getHashKey();
     }

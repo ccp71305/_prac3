@@ -1,101 +1,109 @@
 package com.inttra.mercury.rates.batch.infrastructure.appianway;
 
-import com.amazonaws.services.sqs.model.Message;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.Maps;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.rates.batch.infrastructure.DropOffQueue;
-import com.inttra.mercury.rates.batch.infrastructure.filestorage.FileStorageConfig;
-import com.inttra.mercury.rates.batch.infrastructure.queue.Bindings;
+import com.inttra.atlantida.appianway.AppianWayConstants;
+import com.inttra.atlantida.appianway.MetaData;
+import com.inttra.atlantida.appianway.WorkflowAware;
+import com.inttra.atlantida.appianway.event.Event;
+import com.inttra.atlantida.appianway.event.EventLogger;
+import com.inttra.atlantida.id.IdFactory;
 
-import java.io.IOException;
-import java.io.UncheckedIOException;
-import java.time.Clock;
-import java.time.LocalDateTime;
 import java.util.Map;
-
-import static com.inttra.mercury.rates.batch.infrastructure.appianway.EventGenerator.LOG_LOCATION;
 
 @Singleton
 public class TxTracking {
-    private final ObjectMapper mapper;
     private final EventLogger eventLogger;
-    private final Clock clock;
-    private final DropOffQueue fileErrorQueue;
-    private final FileStorageConfig fileStorageConfig;
     private final RatesAppianWayConfig appianWayConfig;
-
+    private final IdFactory idFactory;
 
     @Inject
-    public TxTracking(ObjectMapper mapper, EventLogger eventLogger, Clock clock,
-                      @Bindings.FileErrorQueue DropOffQueue fileErrorQueue,
-                      FileStorageConfig fileStorageConfig, RatesAppianWayConfig appianWayConfig) {
-        this.mapper = mapper;
+    public TxTracking(EventLogger eventLogger, RatesAppianWayConfig appianWayConfig, IdFactory idFactory) {
         this.eventLogger = eventLogger;
-        this.clock = clock;
-        this.fileErrorQueue = fileErrorQueue;
-        this.fileStorageConfig = fileStorageConfig;
         this.appianWayConfig = appianWayConfig;
+        this.idFactory = idFactory;
     }
 
-    public Event start(MetaData metaData, String pickupQueue) {
-        return eventLogger.logStartRunEvent(metaData, getEventLogContent(metaData), pickupQueue);
+    public Event logStartRunEvent(WorkflowAware workflowAware, String pickUpQueue, String messageBody) {
+        String runId = idFactory.get();
+        return eventLogger.logStartRunEvent(workflowAware, runId, messageBody, pickUpQueue, appianWayConfig.getComponentName());
     }
 
-    public void success(Event startRunEvent, MetaData metaData, String spyReportPath) {
-        eventLogger.logCloseWorkflowEvent(metaData, true);
-        eventLogger.logCloseRunEvent(metaData, startRunEvent, true, null,
-                ImmutableMap.of(LOG_LOCATION, spyReportPath));
+    public void logFailureCloseEvent(MetaData workflowAware,
+                                     Event startRunEvent,
+                                     String content,
+                                     String error,
+                                     int batchSize) {
+        Map<String, String> map = Maps.newHashMap();
+        map.put(AppianWayConstants.Token.ERROR_MESSAGE, error);
+        map.put(AppianWayConstants.Token.UPLOAD_BATCH_SIZE, String.valueOf(batchSize));
+        workflowAware.getUploadTrackingId().ifPresent(uploadTrackingId ->
+                map.put(AppianWayConstants.Projection.UPLOAD_TRACKING_ID, uploadTrackingId)
+        );
+        eventLogger.logCloseRunEvent(workflowAware, startRunEvent, content, false, buildTokens(map));
     }
 
-    public void failure(Event startRunEvent, MetaData metaData, String spyReportPath) {
-        MetaData failureMetaData = buildFailureMetadata(metaData, spyReportPath);
-        String metadataJson = getMetadataJson(failureMetaData);
-        fileErrorQueue.put(new Message().withBody(metadataJson));
-        eventLogger.logCloseWorkflowEvent(metaData, false);
-        eventLogger.logCloseRunEvent(failureMetaData, startRunEvent, false, getEventLogContent(failureMetaData),
-                ImmutableMap.of(LOG_LOCATION, spyReportPath,
-                        EventGenerator.DROP_OFF_QUEUE, fileErrorQueue.toString()));
+    public void logFileSuccessCloseRun(MetaData workflowAware,
+                                       Event startRunEvent,
+                                       String content,
+                                       int batchSize) {
+        Map<String, String> map = Maps.newHashMap();
+        map.put(AppianWayConstants.Token.UPLOAD_BATCH_SIZE, String.valueOf(batchSize));
+        workflowAware.getUploadTrackingId().ifPresent(uploadTrackingId ->
+                map.put(AppianWayConstants.Projection.UPLOAD_TRACKING_ID, uploadTrackingId)
+        );
+        eventLogger.logCloseRunEvent(workflowAware, startRunEvent, content, true, buildTokens(map));
     }
 
-    private MetaData buildFailureMetadata(MetaData metaData, String spyReportPath) {
-        Map<String, String> projections = ImmutableMap.<String, String>builder()
-                .putAll(metaData.getProjections())
-                .put(MetaData.Projection.REPORT_PATH, spyReportPath)
-                .put(MetaData.Projection.REPORT_BUCKET, fileStorageConfig.getBucket())
-                .build();
-        return MetaData.builder()
-                .rootWorkflowId(metaData.getRootWorkflowId())
-                .parentWorkflowId(metaData.getParentWorkflowId())
-                .workflowId(metaData.getWorkflowId())
-                .exitStatus(MetaData.EXIT_STATUS_FAILURE)
-                .bucket(metaData.getBucket())
-                .fileName(metaData.getFileName())
-                .projections(projections)
-                .component(appianWayConfig.getComponentName())
-                .timestamp(LocalDateTime.now(clock))
-                .build();
+    public void logDynamoSuccessCloseRun(MetaData metaData,
+                                         Event startRunEvent,
+                                         String content) {
+        Map<String, String> map = Maps.newHashMap();
+        metaData.getUploadTrackingId().ifPresent(uploadTrackingId ->
+                map.put(AppianWayConstants.Token.UPLOAD_TRACKING_SUCCESS, uploadTrackingId)
+        );
+        eventLogger.logCloseRunEvent(metaData, startRunEvent, content, true, buildTokens(map));
+    }
+
+    public void logDynamoFailCloseRun(MetaData metaData, Event startRunEvent, String content, String error) {
+        Map<String, String> map = Maps.newHashMap();
+        map.put(AppianWayConstants.Token.ERROR_MESSAGE, error);
+        metaData.getUploadTrackingId().ifPresent(uploadTrackingId ->
+                map.put(AppianWayConstants.Token.UPLOAD_TRACKING_FAILURE, uploadTrackingId)
+        );
+        eventLogger.logCloseRunEvent(metaData, startRunEvent, content, false, buildTokens(map));
+    }
+
+    public void logSplitterSuccessCloseWorkflow(com.inttra.atlantida.appianway.WorkflowAware workflowAware) {
+        eventLogger.logCloseWorkflowEvent(workflowAware, appianWayConfig.getComponentName(), true);
+    }
+
+    public void logSplitterFailCloseWorkflow(com.inttra.atlantida.appianway.WorkflowAware workflowAware) {
+        eventLogger.logCloseWorkflowEvent(workflowAware, appianWayConfig.getComponentName(), false);
+    }
+
+    public void logStartDynamoWorkflow(com.inttra.atlantida.appianway.WorkflowAware workflow) {
+        eventLogger.logStartWorkflowEvent(workflow, appianWayConfig.getComponentName());
     }
 
 
-    private Map<String, Object> getEventLogContent(MetaData message) {
-        try {
-            String valueAsString = mapper.writeValueAsString(message);
-            return mapper.readValue(valueAsString, new TypeReference<Map<String, Object>>() {
-            });
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
+    public void logSuccessCloseDynamoWorkflow(com.inttra.atlantida.appianway.WorkflowAware workflow) {
+        eventLogger.logCloseWorkflowEvent(workflow, appianWayConfig.getComponentName(), true);
     }
 
-    private String getMetadataJson(MetaData failureMetaData) {
-        try {
-            return mapper.writeValueAsString(failureMetaData);
-        } catch (JsonProcessingException e) {
-            throw new UncheckedIOException(e);
-        }
+    public void logFailCloseDynamoWorkflow(WorkflowAware workflow) {
+        eventLogger.logCloseWorkflowEvent(workflow, appianWayConfig.getComponentName(), false);
+    }
+
+    private Map<String, String> buildTokens(Map<String, String> tokens) {
+        ImmutableMap.Builder<String, String> mapBuilder = ImmutableMap.builder();
+        tokens.forEach((key, value) -> {
+            if (value != null && key != null) {
+                mapBuilder.put(key, value);
+            }
+        });
+        return mapBuilder.build();
     }
 }

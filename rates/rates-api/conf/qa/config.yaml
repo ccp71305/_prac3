@@ -4,77 +4,61 @@ server:
   applicationContextPath: /
   adminContextPath: /admin
   applicationConnectors:
-    - type: http
-      port: 8080
+  - type: http
+    port: 8080
   adminConnectors:
-    - type: http
-      port: 8081
+  - type: http
+    port: 8081
   detailedJsonProcessingExceptionMapper: true
-
 logging:
   level: INFO
   loggers:
-    "org.eclipse.jetty":
+    org.eclipse.jetty:
       level: INFO
-    "org.apache.http":
+    org.apache.http:
       level: INFO
-    "org.coursera.metrics.datadog.transport":
+    org.coursera.metrics.datadog.transport:
       level: INFO
-
 jerseyClient:
   minThreads: 32
   maxThreads: 128
   workQueueSize: 8
-  gzipEnabled: false
+  gzipEnabled: true
   gzipEnabledForRequests: false
   chunkedEncodingEnabled: false
-  timeout: 2s
-
+  retries: 2
+  timeout: 10s
 securityResources:
   oauthTokenValidationUri: https://api-beta.inttra.com/auth/validate
   userInfoUri: https://api-beta.inttra.com/auth/validate-user
   userPrincipalUri: https://api-beta.inttra.com/auth/principal
-
-serviceDefinitions:
-  - name: auth
-    uri: https://api-beta.inttra.com
-    clientId: ${awsps:/inttra2/qa/rates/mercuryservices/authclientid}
-    clientSecret: ${awsps:/inttra2/qa/rates/mercuryservices/authclientsecret}
-  - name: network-participant
-    uri: https://api-beta.inttra.com
-  - name: geography
-    uri: https://api-beta.inttra.com
-  - name: carrier-service
-    uri: https://api-beta.inttra.com
-  - name: reference-data-service
-    uri: https://api-beta.inttra.com
-
+networkServiceConfig:
+  uri: https://api-beta.inttra.com
+authServiceConfig:
+  uri: https://api-beta.inttra.com
+  clientId: ${awsps:/inttra2/qa/rates/mercuryservices/authclientid}
+  clientSecret: ${awsps:/inttra2/qa/rates/mercuryservices/authclientsecret}
+dynamoDbOptions:
+  tablesPrefix: inttra2_qa_rates_
 currencyLayerConfig:
   uri: https://apilayer.net
   accessKey: 5083c79c0e2a5578e5782da12b446dbe
-
-dynamoDbOptions:
-  tablesPrefix: inttra2_qa_rates_
-
-swaggerEnabled: true
-
 cachingConfigs:
-  - name: GeographyClient
+  geographyConfig:
     cacheMaxSize: 1000
-    invalidationTimeInSeconds: 7200
-  - name: CountryClient
+    invalidationTimeInSeconds: 300
+  countryConfig:
     cacheMaxSize: 250
-    invalidationTimeInSeconds: 7200
-  - name: NPByScacClient
+    invalidationTimeInSeconds: 300
+  networkParticipantByScacConfig:
     cacheMaxSize: 5
-    invalidationTimeInSeconds: 7200
-  - name: NPByCompanyIdClient
+    invalidationTimeInSeconds: 300
+  networkParticipantByCompanyIdConfig:
     cacheMaxSize: 10
-    invalidationTimeInSeconds: 7200
-  - name: ContainerTypeClient
-    cacheMaxSize: 20
-    invalidationTimeInSeconds: 7200
-
+    invalidationTimeInSeconds: 60
+  containerTypeConfig:
+    cacheMaxSize: 10
+    invalidationTimeInSeconds: 300
 companyNameToIdConfig:
   maerskCompanyNameToId:
     inttra: 1000
@@ -89,23 +73,22 @@ companyNameToIdConfig:
     seaquest: 808622
   evergreenCompanyNameToId:
     inttra: 1000
-    crane: 802256       # Crane Worldwide (825598)
-    jas: 834286         # Jas Forwarding (834286)
-    savino: 803613      # Savino del Bene (803613)
-    kerry: 817592       # Kerry Logistics (817592)
-    hillebrand: 803506 # JF Hillebrand (803506)
-    rim: 819332         # Rim Logistics (819332)
+    crane: 802256
+    jas: 834286
+    savino: 803613
+    kerry: 817592
+    hillebrand: 803506
+    rim: 819332
     agility: 803701
     seko: 817594
     seaquest: 808622
-
 metrics:
-  frequency: 5 second                       # Default is 1 second.
+  frequency: 5 second
   reporters:
-    - type: datadog
-      host: https://app.datadoghq.com/api/  # Optional with UDP Transport
-      tags:
-        - rates-api:qa                      # Optional. Defaults to (empty)
-      transport:
-        type: http
-        apiKey: 6e7a9baece7a210a6b377b816338620a
+  - type: datadog
+    host: https://app.datadoghq.com/api/
+    tags:
+    - rates-api:qa
+    transport:
+      type: http
+      apiKey: 6e7a9baece7a210a6b377b816338620a

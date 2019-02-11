@@ -1,9 +1,9 @@
 package com.inttra.mercury.rates.integrationtests.rates
 
+import com.inttra.atlantida.utils.shouldBe
+import com.inttra.atlantida.utils.toJson
 import com.inttra.mercury.rates.integrationtests.functions.RatesFunctions
 import com.inttra.mercury.rates.integrationtests.functions.RatesXmlTemplates
-import com.inttra.mercury.rates.integrationtests.utils.shouldBe
-import com.inttra.mercury.rates.integrationtests.utils.toJson
 import com.inttra.mercury.rates.integrationtests.rules.RatesAPIBBRule
 import io.restassured.http.ContentType
 import org.assertj.core.api.Assertions.assertThat
@@ -145,7 +145,7 @@ class RateOverridingOverlapUpdateBBTest {
                     "Hazardous Fertilizers"
                   ],
                   "comments": "Comment #2",
-                  "hashKey": "001",
+                  "hashKey": "1",
                   "searchHashKey": "119|BEANR|USNYC",
                   "searchRangeKey": "2018-10-15",
                   "version": 1,

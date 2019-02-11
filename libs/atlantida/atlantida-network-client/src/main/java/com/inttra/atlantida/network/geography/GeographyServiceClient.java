@@ -35,7 +35,7 @@ public class GeographyServiceClient implements GeographyClient {
     @Override
     public Geography getByUnloCode(final String unloCode) throws GeographyNotFoundException {
         final AccessToken token = authClient.requestToken();
-        final Invocation.Builder request = jerseyClient.target(networkServiceConfig.getUri() + GET_LOCATION_BY_UNLOCCODE)
+        final Invocation.Builder request = jerseyClient.target(networkServiceConfig.getUri())
                 .path(GET_LOCATION_BY_UNLOCCODE)
                 .resolveTemplate("code", unloCode)
                 .request(MediaType.APPLICATION_JSON_TYPE)

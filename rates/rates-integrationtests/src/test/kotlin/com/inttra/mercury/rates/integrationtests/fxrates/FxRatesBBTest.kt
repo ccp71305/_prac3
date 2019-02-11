@@ -1,8 +1,8 @@
 package com.inttra.mercury.rates.integrationtests.fxrates
 
+import com.inttra.atlantida.utils.shouldBe
+import com.inttra.atlantida.utils.toJson
 import com.inttra.mercury.rates.integrationtests.functions.FxRatesFunctions
-import com.inttra.mercury.rates.integrationtests.utils.shouldBe
-import com.inttra.mercury.rates.integrationtests.utils.toJson
 import com.inttra.mercury.rates.integrationtests.rules.RatesAPIBBRule
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.data.Offset

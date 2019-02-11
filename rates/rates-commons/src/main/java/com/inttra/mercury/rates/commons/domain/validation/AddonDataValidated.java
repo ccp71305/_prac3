@@ -1,7 +1,7 @@
 package com.inttra.mercury.rates.commons.domain.validation;
 
-import com.inttra.mercury.rates.commons.infrastructure.external.containertype.ContainerType;
-import com.inttra.mercury.rates.commons.infrastructure.external.geography.Geography;
+import com.inttra.atlantida.network.containertype.ContainerType;
+import com.inttra.atlantida.network.geography.Geography;
 import lombok.Builder;
 import lombok.Value;
 

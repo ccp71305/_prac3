@@ -34,7 +34,7 @@ public class CountryServiceClient implements CountryClient {
     @Override
     public Country getByCountryId(Integer countryId) throws CountryNotFoundException {
         final AccessToken token = authClient.requestToken();
-        final Invocation.Builder request = jerseyClient.target(networkServiceConfig.getUri() + GET_COUNTRY_BY_ID)
+        final Invocation.Builder request = jerseyClient.target(networkServiceConfig.getUri())
                 .path(GET_COUNTRY_BY_ID)
                 .resolveTemplate("countryId", countryId)
                 .request(MediaType.APPLICATION_JSON_TYPE)

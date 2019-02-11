@@ -13,7 +13,7 @@ public class DynamoDummyWriterFactory {
     private final DynamoDBMapper dynamoDBMapper;
 
     @Inject
-    DynamoDummyWriterFactory(DynamoDBMapper dynamoDBMapper) {
+    public DynamoDummyWriterFactory(DynamoDBMapper dynamoDBMapper) {
         this.dynamoDBMapper = dynamoDBMapper;
     }
 

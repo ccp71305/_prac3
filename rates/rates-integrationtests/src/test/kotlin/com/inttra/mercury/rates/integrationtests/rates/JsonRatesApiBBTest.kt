@@ -1,10 +1,10 @@
 package com.inttra.mercury.rates.integrationtests.rates
 
+import com.inttra.atlantida.utils.fromJson
+import com.inttra.atlantida.utils.shouldBe
+import com.inttra.atlantida.utils.toJson
 import com.inttra.mercury.rates.commons.api.v1.Rates
 import com.inttra.mercury.rates.integrationtests.functions.RatesFunctions
-import com.inttra.mercury.rates.integrationtests.utils.fromJson
-import com.inttra.mercury.rates.integrationtests.utils.shouldBe
-import com.inttra.mercury.rates.integrationtests.utils.toJson
 import com.inttra.mercury.rates.integrationtests.rules.RatesAPIBBRule
 import org.junit.Rule
 import org.junit.Test
@@ -106,7 +106,7 @@ class JsonRatesApiBBTest {
               "Nuclear Parts"
             ],
             "comments": "string",
-            "hashKey": "000",
+            "hashKey": "0",
             "searchHashKey": "119|BEANR|USNYC",
             "searchRangeKey": "2018-03-28",
             "version": 1,

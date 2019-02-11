@@ -1,6 +1,6 @@
 package com.inttra.mercury.rates.integrationtests.functions
 
-import com.inttra.mercury.rates.integrationtests.utils.TestUtil
+import com.inttra.atlantida.utils.TestUtil
 
 object RatesXmlTemplates {
 
