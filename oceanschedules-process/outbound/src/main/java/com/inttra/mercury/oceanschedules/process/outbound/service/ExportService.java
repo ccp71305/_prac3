@@ -130,38 +130,44 @@ public class ExportService implements Serializable {
     private void loadOsDataPerCustomer(ScheduleExportSummary scheduleExportSummary, String deltaDateFolder, String outboundProcessingDate) {
         String inttraCompanyId = scheduleExportSummary.getLogContext().getInttraCompanyId();
         informationLogger.addInfoLog(String.format("%s - Start Company Export", inttraCompanyId));
-        List<Predicate<DeltaPortPairSchedule>> preferenceValidator = new ExportPreferenceValidatorBuilder(scheduleExportSummary).buildPreferenceValidator();
-        String aliasOrScac = resolveAliasOrDefaultToScac(scheduleExportSummary);
-        scheduleExportSummary.getLogContext().setAliasOrScac(aliasOrScac);
-        Broadcast<String> aliasOrScacBroadcast = jsc.broadcast(aliasOrScac);
-        Broadcast<List<Predicate<DeltaPortPairSchedule>>> predicateBroadcast = jsc.broadcast(preferenceValidator);
-        Function createSparkPortPairSchedule = (Function<Row, DeltaPortPairSchedule> & Serializable) row -> {
-            DeltaPortPairSchedule portPair = setSparkPortPairSchedule(row, aliasOrScacBroadcast.value());
-            Predicate<DeltaPortPairSchedule> finalPredicate = predicateBroadcast.value()
-                    .stream().reduce(Predicate::and).orElse(t -> false);
-            boolean withinPreferences = finalPredicate.test(portPair);
-            if (withinPreferences) {
-                return portPair;
+        informationLogger.addInfoLog(String.format("%s - loadOsDataPerCustomer: Available memory %s", inttraCompanyId, (Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory())));
+        try {
+            List<Predicate<DeltaPortPairSchedule>> preferenceValidator = new ExportPreferenceValidatorBuilder(scheduleExportSummary).buildPreferenceValidator();
+            String aliasOrScac = resolveAliasOrDefaultToScac(scheduleExportSummary);
+            scheduleExportSummary.getLogContext().setAliasOrScac(aliasOrScac);
+            Broadcast<String> aliasOrScacBroadcast = jsc.broadcast(aliasOrScac);
+            Broadcast<List<Predicate<DeltaPortPairSchedule>>> predicateBroadcast = jsc.broadcast(preferenceValidator);
+            Function createSparkPortPairSchedule = (Function<Row, DeltaPortPairSchedule> & Serializable) row -> {
+                DeltaPortPairSchedule portPair = setSparkPortPairSchedule(row, aliasOrScacBroadcast.value());
+                Predicate<DeltaPortPairSchedule> finalPredicate = predicateBroadcast.value()
+                        .stream().reduce(Predicate::and).orElse(t -> false);
+                boolean withinPreferences = finalPredicate.test(portPair);
+                if (withinPreferences) {
+                    return portPair;
+                } else {
+                    return null;
+                }
+            };
+            Boolean delta = scheduleExportSummary.getScheduleExportRequest().getReceiveDeltaSchedules();
+            if (delta != null && delta) {
+                if (deltaDateFolder != null) {
+                    JavaRDD<DeltaPortPairSchedule> sparkPortPairScheduleJavaRDDFiltered = deltaJavaRDD.map(createSparkPortPairSchedule).filter(Objects::nonNull);
+                    groupAndSaveDataset(sparkPortPairScheduleJavaRDDFiltered, inttraCompanyId, scheduleExportSummary, outboundProcessingDate);
+                } else {
+                    informationLogger.addErrorLog(String.format("%s - Delta export requested but no delta file found", inttraCompanyId));
+                }
             } else {
-                return null;
-            }
-        };
-        Boolean delta = scheduleExportSummary.getScheduleExportRequest().getReceiveDeltaSchedules();
-        if (delta != null && delta) {
-            if (deltaDateFolder != null) {
-                JavaRDD<DeltaPortPairSchedule> sparkPortPairScheduleJavaRDDFiltered = deltaJavaRDD.map(createSparkPortPairSchedule).filter(Objects::nonNull);
+                JavaRDD<DeltaPortPairSchedule> sparkPortPairScheduleJavaRDDFiltered = fullJavaRDD.map(createSparkPortPairSchedule).filter(Objects::nonNull);
                 groupAndSaveDataset(sparkPortPairScheduleJavaRDDFiltered, inttraCompanyId, scheduleExportSummary, outboundProcessingDate);
-            } else {
-                informationLogger.addErrorLog(String.format("%s - Delta export requested but no delta file found", inttraCompanyId));
             }
-        } else {
-            JavaRDD<DeltaPortPairSchedule> sparkPortPairScheduleJavaRDDFiltered = fullJavaRDD.map(createSparkPortPairSchedule).filter(Objects::nonNull);
-            groupAndSaveDataset(sparkPortPairScheduleJavaRDDFiltered, inttraCompanyId, scheduleExportSummary, outboundProcessingDate);
+        } catch (Exception e) {
+            informationLogger.addErrorLog(String.format("%s - loadOsDataPerCustomer-ERROR: Available memory %s\n%s", inttraCompanyId, (Runtime.getRuntime().totalMemory()-Runtime.getRuntime().freeMemory()), e.getMessage()));
         }
     }
 
     private void groupAndSaveDataset(JavaRDD<DeltaPortPairSchedule> sparkPortPairScheduleJavaRDDFiltered, String inttraCompanyId, ScheduleExportSummary scheduleExportSummary, String outboundProcessingDate) {
         JavaRDD<DeltaPortPairSchedule> sparkPortPairScheduleJavaRDD = groupSchedulesByKey(sparkPortPairScheduleJavaRDDFiltered);
+        informationLogger.addInfoLog(String.format("%s - groupAndSaveDataset: Available memory %s", inttraCompanyId, (Runtime.getRuntime().totalMemory()-Runtime.getRuntime().freeMemory())));
         informationLogger.addInfoLog(String.format("%s - count of filtered port pairs - %s", inttraCompanyId, sparkPortPairScheduleJavaRDD.count()));
         if (sparkPortPairScheduleJavaRDD.count() != 0) {
             ExportAdapter exportAdapter = exportAdapterFactory.getAdapter(scheduleExportSummary.getScheduleExportRequest().getCustomAdapter());

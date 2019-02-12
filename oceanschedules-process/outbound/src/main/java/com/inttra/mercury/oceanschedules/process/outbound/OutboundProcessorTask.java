@@ -233,6 +233,9 @@ public class OutboundProcessorTask {
      */
     private String getDateFolder(String folder, LocalDate maxDate, boolean isForFull) {
         List<String> subFolders = getSubFolder(folder);
+        if (subFolders == null) {
+            return null;
+        }
         subFolders.sort(Collections.reverseOrder());
         for(String subfolder: subFolders) {
             String[] subFolderSplit = subfolder.split(BACK_SLASH);
@@ -254,7 +257,7 @@ public class OutboundProcessorTask {
         String bucket = oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3Bucket();
         List<String> subFolders = s3WorkspaceService.listSubFolders(bucket, s3Path);
         if (subFolders == null || subFolders.size() < 1) {
-            throw new IllegalArgumentException(String.format("No date folders found in S3 location %s", s3Path));
+            return null;
         }
         return subFolders;
     }
