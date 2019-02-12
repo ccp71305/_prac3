@@ -229,6 +229,16 @@ public class ClientResourceTest {
         instance.updateClient(securityContext, client, client.getClientId());
         assertEquals(instance.getClientRoles(client.getClientId()).size(), 2);
 
+        // Test adding invalid roles
+        client.setRoles(new HashSet<>(Arrays.asList("123")));
+        assertEquals(instance.getClientRoles(client.getClientId()).size(), 2);
+        try {
+            instance.updateClient(securityContext, client, client.getClientId());
+        } catch (WebApplicationException wae) {
+            assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), wae.getResponse().getStatus());
+        }
+        assertEquals(instance.getClientRoles(client.getClientId()).size(), 2);
+
         // Test removing roles
         client.setRoles(new HashSet<>());
         assertEquals(instance.getClientRoles(client.getClientId()).size(), 2);
