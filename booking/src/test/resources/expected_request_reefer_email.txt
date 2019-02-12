@@ -22,14 +22,14 @@ PLACE OF RECEIPT
     Country:  AD/ADSCO_CNTRY_NAME
 
     EARLIEST DEPARTURE DATE
-       2018-01-04
+       2019-01-04
 
 PLACE OF DELIVERY
     City:  ADSJL/ADSJL_CITY_gepRaqP
     Country:  AD/ADSJL_CNTRY_NAME
 
     LATEST DELIVERY DATE
-       2018-01-08
+       2019-01-08
 
 BOOKER
     Company:  999999/PARTYNAME_eXVJEU
@@ -48,7 +48,7 @@ BOOKER
 2. GENERAL INFORMATION:
 --------------------------------------------------
 Move Type:  Door To Port
-Customer Transaction Assembled Date:  2018-01-04
+Customer Transaction Assembled Date:  2019-01-04
 NVOCC Filing US Customs AMS:  FILE
 
 CUSTOMER PREFERENCES
@@ -72,7 +72,7 @@ PLACE OF RECEIPT
    Subdivision Name:  ADSCO_SUBDIVISION_SjKtkVfK
 
    EARLIEST DEPARTURE DATE
-      2018-01-04
+      2019-01-04
 
 --------------------------------------------------
 PLACE OF DELIVERY
@@ -82,7 +82,7 @@ PLACE OF DELIVERY
    Subdivision Name:  ADSJL_SUBDIVISION_SjKtkVfK
 
    LATEST DELIVERY DATE
-      2018-01-08
+      2019-01-08
 
 --------------------------------------------------
 3. REFERENCE NUMBERS:
@@ -347,10 +347,10 @@ Container Number:  20A0 (Actual)
          Fax Number:  _BOFKgr5Mg, _tDpwmXw
 
       REQUESTED POSITION STOP-OFF DATE
-         2018-01-04 00:00
+         2019-01-04 00:00
 
       REQUESTED EMPTY POSITIONING DATE
-         2018-01-04 00:00
+         2019-01-04 00:00
 
    --------------------------------------------------
    EMPTY CONTAINER PICK-UP LOCATION
@@ -384,10 +384,10 @@ Container Number:  20A0 (Actual)
          Fax Number:  _xdGA4XP, _LwfA6
 
       EMPTY CONTAINER REQUESTED PICK-UP DATE
-         2018-01-04 00:00
+         2019-01-04 00:00
 
       REQUESTED EMPTY POSITIONING DATE
-         2018-01-04 00:00
+         2019-01-04 00:00
 
 --------------------------------------------------
 Container Number:  20B0 (Actual)
@@ -466,13 +466,13 @@ Container Number:  20B0 (Actual)
          Fax Number:  _tF2dCi9, _DrBZQrRm
 
       REQUESTED EMPTY POSITIONING DATE
-         2018-01-04 00:00
+         2019-01-04 00:00
 
       REQUESTED DELIVERY DATE
-         2018-01-04 00:00
+         2019-01-04 00:00
 
       REQUESTED FULL PICK-UP DATE
-         2018-01-04 17:30
+         2019-01-04 17:30
 
    --------------------------------------------------
    INTERMEDIATE EXPORT STOP OFF LOCATION
@@ -506,13 +506,13 @@ Container Number:  20B0 (Actual)
          Fax Number:  _p3eN1Xqx, _4TSOL
 
       REQUESTED FULL PICK-UP DATE
-         2018-01-04 00:00
+         2019-01-04 00:00
 
       REQUESTED EMPTY POSITIONING DATE
-         2018-01-04 00:00
+         2019-01-04 00:00
 
       REQUESTED FULL PICK-UP DATE
-         2018-01-04 17:30
+         2019-01-04 17:30
 
 --------------------------------------------------
 7. PARTIES:
