@@ -9,6 +9,8 @@ import com.inttra.mercury.clients.persistence.ClientDao;
 import com.inttra.mercury.entitlements.model.Entitlement;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.security.CryptoLib;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.ibatis.exceptions.PersistenceException;
 import org.mybatis.guice.transactional.Transactional;
 
 import javax.inject.Inject;
@@ -20,11 +22,14 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 @SuppressWarnings("Duplicates")
+@Slf4j
 public class ClientService {
     public static final String CLIENT_CREDENTIALS = "client_credentials";
     private static final String AUTHORIZATION_CODE = "authorization_code";
     public static final String SESSION_KEY = "session_key";
     public static final String PASSWORD = "password";
+
+    public static final String UPDATING_ROLE_ERROR_MESSAGE = "Failed adding role";
 
     public static final String SUDO_ADMIN_ROLE = "SUDO_ADMIN";
     public static final String SUDO_CLIENT_TYPE = "SUDO_CLIENT";
@@ -156,14 +161,23 @@ public class ClientService {
 
             // Add new roles
             for (String requestedClientRole : requestedClientRoles) {
-                ClientRole clientRole = ClientRole.builder()
-                        .clientId(existingClient.getClientId())
-                        .role(requestedClientRole)
-                        .effectiveStartDateUtc(new Date())
-                        .lastModifiedDateUtc(new Date())
-                        .lastModifiedBy(currentUser.getId())
-                        .build();
-                this.clientDao.addClientRole(clientRole);
+                try {
+                    ClientRole clientRole = ClientRole.builder()
+                            .clientId(existingClient.getClientId())
+                            .role(requestedClientRole)
+                            .effectiveStartDateUtc(new Date())
+                            .lastModifiedDateUtc(new Date())
+                            .lastModifiedBy(currentUser.getId())
+                            .build();
+                    this.clientDao.addClientRole(clientRole);
+                } catch (PersistenceException e) {
+                    log.error(UPDATING_ROLE_ERROR_MESSAGE, e);
+                    throw new WebApplicationException(
+                            UPDATING_ROLE_ERROR_MESSAGE + ": " + requestedClientRole,
+                            Response.Status.INTERNAL_SERVER_ERROR
+                    );
+                }
+
             }
         }
 

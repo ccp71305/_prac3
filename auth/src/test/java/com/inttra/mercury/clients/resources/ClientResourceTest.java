@@ -19,6 +19,7 @@ import com.inttra.mercury.security.CryptoLib;
 import com.inttra.mercury.utils.email.EmailClient;
 import com.inttra.mercury.utils.email.EmailValidator;
 import com.inttra.mercury.utils.templateengine.TemplateEngine;
+import org.apache.ibatis.exceptions.PersistenceException;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
@@ -227,6 +228,16 @@ public class ClientResourceTest {
         client.setRoles(new HashSet<>(Arrays.asList("NETWORK_USER", "OCEANSCHEDULE_API_USER")));
         assertEquals(instance.getClientRoles(client.getClientId()).size(), 0);
         instance.updateClient(securityContext, client, client.getClientId());
+        assertEquals(instance.getClientRoles(client.getClientId()).size(), 2);
+
+        // Test adding invalid roles
+        client.setRoles(new HashSet<>(Arrays.asList("123")));
+        assertEquals(instance.getClientRoles(client.getClientId()).size(), 2);
+        try {
+            instance.updateClient(securityContext, client, client.getClientId());
+        } catch (WebApplicationException wae) {
+            assertEquals(Response.Status.INTERNAL_SERVER_ERROR.getStatusCode(), wae.getResponse().getStatus());
+        }
         assertEquals(instance.getClientRoles(client.getClientId()).size(), 2);
 
         // Test removing roles
