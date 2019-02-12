@@ -9,9 +9,6 @@ import lombok.Getter;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Timer;
-import java.util.TimerTask;
-import java.util.UUID;
 
 @Singleton
 public class SequenceIdGenerator {
@@ -24,19 +21,19 @@ public class SequenceIdGenerator {
     @Getter
     private static final long INCREMENT_RANGE = 1000L;
 
-    @Getter
-    private long nextSequence;
+    //@Getter
+    //private long nextSequence;
 
     @Inject
     public SequenceIdGenerator (SequenceIdDao sequenceIdDao) {
         this.sequenceIdDao = sequenceIdDao;
-        this.nextSequence = generateSequenceId();
+        //this.nextSequence = generateSequenceId();
     }
 
-    public  synchronized Long generateSequenceId() {
+    public synchronized Long generateSequenceId() {
         List<SequenceId> existingIds = new ArrayList<>(sequenceIdDao.findAllWithReadConsistency());
         SequenceId sequenceId = new SequenceId();
-        sequenceId.setKeyId(UUID.randomUUID().toString());
+        sequenceId.setKeyId("SequenceId");
         sequenceId.setId(SEED_VALUE);
 
         if (!existingIds.isEmpty()) {
@@ -46,8 +43,8 @@ public class SequenceIdGenerator {
             }
             sequenceId = existingIds.get(0);
         }
-        this.nextSequence = sequenceId.getId() + INCREMENT_RANGE;
-        sequenceId.setId(nextSequence);
+        //this.nextSequence = ;
+        sequenceId.setId(sequenceId.getId() + INCREMENT_RANGE);
         try {
             sequenceIdDao.save(sequenceId);
         } catch (ConditionalCheckFailedException ccfe) {
@@ -58,7 +55,7 @@ public class SequenceIdGenerator {
                 throw  new ConditionalCheckFailedException("Failed to generate sequence Id after 10 re-tries!");
             }
         }
-        return nextSequence;
+        return sequenceId.getId();
     }
 
 }

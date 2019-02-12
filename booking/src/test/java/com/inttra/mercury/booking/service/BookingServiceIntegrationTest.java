@@ -1362,7 +1362,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
                 .forEach( i ->
                         {
                             Runnable task = () ->
-                                    set.add(idGenerator.getUniqueId(null));
+                                    set.add(idGenerator.getUnique                                               Id(null));
                             executor.submit(task);
                         });
         stop(executor);
