@@ -20,6 +20,7 @@
         <module>auth</module>
         <module>lambda/bounceback-email</module>
         <module>lambda/auth-tokens-archive</module>
+        <module>lambda/partner-integration</module>
         <module>network/blacklist-email</module>
         <module>network/network-participant</module>
         <module>network/geography</module>
