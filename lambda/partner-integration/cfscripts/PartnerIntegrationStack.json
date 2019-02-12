@@ -64,8 +64,7 @@
         },
         "BookingClientSecretPath":{
             "Description": "Booking Client secret path",
-            "Type": "String",
-            "Default": "${Account}/${Environment}/booking/mercuryservices/authclientsecret"
+            "Type": "String"
         },
         "AuthServiceURI":{
             "Description": "Auth Service URI",
@@ -87,7 +86,7 @@
             "Type": "AWS::SQS::Queue",
             "Properties": {
                 "QueueName": {
-                    "Fn::Sub": "${Account}-${Environment}-sqs-bk-${Application}-dlq"
+                    "Fn::Sub": "${Account}-${Environment}-sqs-booking-${Application}-dlq"
                 },
                 "DelaySeconds": 0,
                 "MaximumMessageSize": 262144,
@@ -104,7 +103,7 @@
             "Type": "AWS::SQS::Queue",
             "Properties": {
                 "QueueName": {
-                    "Fn::Sub": "${Account}-${Environment}-sqs-bk-${Application}"
+                    "Fn::Sub": "${Account}-${Environment}-sqs-booking-${Application}"
                 },
                 "DelaySeconds": 0,
                 "MaximumMessageSize": 262144,
@@ -177,18 +176,18 @@
             "Type": "AWS::Lambda::Function",
             "Properties": {
                 "FunctionName": {
-                    "Fn::Sub": "${Account}-${Environment}-lambda-bk-${Application}"
+                    "Fn::Sub": "${Account}-${Environment}-lambda-booking-${Application}"
                 },
                 "Runtime": "java8",
                 "Handler": "com.inttra.mercury.partnerintegration.Processor::handleRequest",
                 "Role": {
-                    "Fn::Sub": "arn:aws:iam::${accountId}:role/${S3ArchiveLambdaRole}"
+                    "Fn::Sub": "arn:aws:iam::${AccountId}:role/${PartnerIntegrationLambdaRole}"
                 },
                 "Timeout": 30,
                 "MemorySize": 256,
                 "Environment": {
                     "Variables": {
-                        "cliendId": { "Ref": "BookingClientId" },
+                        "clientId": { "Ref": "BookingClientId" },
                         "clientSecretPath": {"Ref": "BookingClientSecretPath"},
                         "authServiceUri": {"Ref": "AuthServiceURI"},
                         "bookingServiceUri": {"Ref": "BookingServiceURI"}
@@ -199,6 +198,22 @@
                     "S3Key": { "Ref": "LambdaCodePath" }
                 }
             }
+        },
+      "PartnerIntegrationLambdaEventSource": {
+        "Type": "AWS::Lambda::EventSourceMapping",
+        "Properties": {
+          "BatchSize": 1,
+          "Enabled": true,
+          "EventSourceArn": {
+            "Fn::GetAtt": [
+              "ProcessingQueue",
+              "Arn"
+            ]
+          },
+          "FunctionName": {
+            "Ref": "PartnerIntegrationLambda"
+          }
         }
+      }
     }
 }
