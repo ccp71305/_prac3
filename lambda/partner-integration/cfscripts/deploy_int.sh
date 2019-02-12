@@ -1,0 +1,1 @@
+aws cloudformation deploy --template-file PartnerIntegrationStack.json --stack-name PIINTSTACK --parameter-overrides Account=inttra Environment=int Application=partner-integration --no-fail-on-empty-changeset
