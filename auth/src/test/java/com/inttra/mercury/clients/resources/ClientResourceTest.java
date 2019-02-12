@@ -19,7 +19,6 @@ import com.inttra.mercury.security.CryptoLib;
 import com.inttra.mercury.utils.email.EmailClient;
 import com.inttra.mercury.utils.email.EmailValidator;
 import com.inttra.mercury.utils.templateengine.TemplateEngine;
-import org.apache.ibatis.exceptions.PersistenceException;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
