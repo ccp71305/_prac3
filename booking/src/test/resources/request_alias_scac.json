@@ -3,11 +3,11 @@
   "senderID": "SENDERID_eXLKGB",
   "payloadID": "PAYLOADID_ThH6QohC",
   "messageDate": {
-    "dateValue": "20180104",
+    "dateValue": "20190104",
     "dateFormat": "CCYYMMDD"
   },
   "creationDate": {
-    "dateValue": "201801041234",
+    "dateValue": "201901041234",
     "dateFormat": "CCYYMMDDHHMM"
   },
   "transactionContact": {
@@ -55,7 +55,7 @@
       "locationDates": [
         {
           "type": "BLReleaseDate",
-          "dateValue": "20180104",
+          "dateValue": "20190104",
           "dateFormat": "CCYYMMDD"
         }
       ],
@@ -75,7 +75,7 @@
       "locationDates": [
         {
           "type": "LatestDeliveryDate",
-          "dateValue": "20180108",
+          "dateValue": "20190108",
           "dateFormat": "CCYYMMDDHHMM"
         }
       ],
@@ -95,7 +95,7 @@
       "locationDates": [
         {
           "type": "EarliestDepartureDate",
-          "dateValue": "20180104",
+          "dateValue": "20190104",
           "dateFormat": "CCYYMMDD"
         }
       ],
