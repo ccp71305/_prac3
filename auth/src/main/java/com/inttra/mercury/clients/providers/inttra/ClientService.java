@@ -174,7 +174,7 @@ public class ClientService {
                     log.error(UPDATING_ROLE_ERROR_MESSAGE, e);
                     throw new WebApplicationException(
                             UPDATING_ROLE_ERROR_MESSAGE + ": " + requestedClientRole,
-                            Response.Status.INTERNAL_SERVER_ERROR
+                            Response.Status.BAD_REQUEST
                     );
                 }
 

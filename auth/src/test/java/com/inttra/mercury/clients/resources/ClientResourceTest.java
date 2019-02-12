@@ -235,7 +235,7 @@ public class ClientResourceTest {
         try {
             instance.updateClient(securityContext, client, client.getClientId());
         } catch (WebApplicationException wae) {
-            assertEquals(Response.Status.INTERNAL_SERVER_ERROR.getStatusCode(), wae.getResponse().getStatus());
+            assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), wae.getResponse().getStatus());
         }
         assertEquals(instance.getClientRoles(client.getClientId()).size(), 2);
 
