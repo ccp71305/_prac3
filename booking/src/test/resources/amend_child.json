@@ -3,11 +3,11 @@
   "senderID": "INTTRA",
   "payloadID": "PAYLOADID_ThH6QohC01234567813498732874243",
   "messageDate": {
-    "dateValue": "20180108",
+    "dateValue": "20190108",
     "dateFormat": "CCYYMMDD"
   },
   "creationDate": {
-    "dateValue": "20180108",
+    "dateValue": "20190108",
     "dateFormat": "CCYYMMDDHHMM"
 
   },
@@ -45,7 +45,7 @@
     "locationType": "BLReleaseOffice",
     "locationDate": {
       "type": "BLReleaseDate",
-      "dateValue": "20180104",
+      "dateValue": "20190104",
       "dateFormat": "CCYYMMDD"
     },
     "identifierType": "UNLOC",
@@ -62,7 +62,7 @@
     "locationType": "PlaceOfDelivery",
     "locationDates": [{
       "type": "LatestDeliveryDate",
-      "dateValue": "20180108",
+      "dateValue": "20190108",
       "dateFormat": "CCYYMMDD"
     }],
     "identifierType": "UNLOC",
@@ -79,7 +79,7 @@
     "locationType": "PlaceOfReceipt",
     "locationDates": [{
       "type": "EarliestDepartureDate",
-      "dateValue": "20180104",
+      "dateValue": "20190104",
       "dateFormat": "CCYYMMDD"
     }],
     "identifierType": "UNLOC",

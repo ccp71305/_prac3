@@ -3,11 +3,11 @@
   "senderID": "SENDERID_eXLKGB",
   "payloadID": "PAYLOADID_ThH6QohC",
   "messageDate": {
-    "dateValue": "20180104",
+    "dateValue": "20190104",
     "dateFormat": "CCYYMMDD"
   },
   "creationDate": {
-    "dateValue": "201801041234",
+    "dateValue": "201901041234",
     "dateFormat": "CCYYMMDDHHMM"
   },
   "transactionContact": {
@@ -56,7 +56,7 @@
     "locationType": "BLReleaseOffice",
     "locationDates": [{
       "type": "BLReleaseDate",
-      "dateValue": "20180104",
+      "dateValue": "20190104",
       "dateFormat": "CCYYMMDD"
     }],
     "identifierType": "UNLOC",
@@ -73,7 +73,7 @@
     "locationType": "PlaceOfDelivery",
     "locationDates": [{
       "type": "LatestDeliveryDate",
-      "dateValue": "20180108",
+      "dateValue": "20190108",
       "dateFormat": "CCYYMMDD"
     }],
     "identifierType": "UNLOC",
@@ -90,7 +90,7 @@
     "locationType": "PlaceOfReceipt",
     "locationDates": [{
       "type": "EarliestDepartureDate",
-      "dateValue": "20180104",
+      "dateValue": "20190104",
       "dateFormat": "CCYYMMDD"
     }],
     "identifierType": "UNLOC",
@@ -107,7 +107,7 @@
     "locationType": "BookingOffice",
     "locationDates": [{
       "type": "BLReleaseDate",
-      "dateValue": "20180104",
+      "dateValue": "20190104",
       "dateFormat": "CCYYMMDD"
     }],
     "identifierType": "UNLOC",
@@ -601,11 +601,11 @@
           "role": "EmptyPickUp"
         },
         "dates": [{
-          "dateValue": "20180104",
+          "dateValue": "20190104",
           "dateFormat": "CCYYMMDD",
           "haulageDateType": "RequestedEmptyPickUpDate"
         }, {
-          "dateValue": "20180104",
+          "dateValue": "20190104",
           "dateFormat": "CCYYMMDD",
           "haulageDateType": "EmptyPositioningDate"
         }
@@ -650,11 +650,11 @@
           "role": "ShipTo"
         },
         "dates": [{
-          "dateValue": "20180104",
+          "dateValue": "20190104",
           "dateFormat": "CCYYMMDD",
           "haulageDateType": "RequestedPositionDateAtStopOff"
         }, {
-          "dateValue": "20180104",
+          "dateValue": "20190104",
           "dateFormat": "CCYYMMDD",
           "haulageDateType": "EmptyPositioningDate"
         }
@@ -757,15 +757,15 @@
           "role": "IntermediateStopOff"
         },
         "dates": [{
-          "dateValue": "20180104",
+          "dateValue": "20190104",
           "dateFormat": "CCYYMMDD",
           "haulageDateType": "FullPickUpDateTime"
         }, {
-          "dateValue": "20180104",
+          "dateValue": "20190104",
           "dateFormat": "CCYYMMDD",
           "haulageDateType": "EmptyPositioningDate"
         }, {
-          "dateValue": "20180104173000",
+          "dateValue": "20190104173000",
           "dateFormat": "CCYYMMDDHHMMSS",
           "haulageDateType": "FullPickUpDateTime"
         }
@@ -810,15 +810,15 @@
           "role": "ShipFrom"
         },
         "dates": [{
-          "dateValue": "20180104",
+          "dateValue": "20190104",
           "dateFormat": "CCYYMMDD",
           "haulageDateType": "EmptyPositioningDate"
         }, {
-          "dateValue": "20180104",
+          "dateValue": "20190104",
           "dateFormat": "CCYYMMDD",
           "haulageDateType": "RequestedDoorDeliveryDate"
         }, {
-          "dateValue": "20180104173000",
+          "dateValue": "20190104173000",
           "dateFormat": "CCYYMMDDHHMMSS",
           "haulageDateType": "FullPickUpDateTime"
         }
