@@ -1,5 +1,5 @@
-aws cloudformation deploy --template-file FILE_NAME --stack-name STACK_NAME --parameter-overrides \
-Account=inttra Environment=int \
+aws cloudformation deploy --template-file FILE_NAME --stack-name STACK_NAME \
+--parameter-overrides Account=inttra Environment=int \
 Application=partner-integration \
 AuthServiceURI=https://api-alpha.inttra.com \
 BookingServiceURI=https://api-alpha.inttra.com \
