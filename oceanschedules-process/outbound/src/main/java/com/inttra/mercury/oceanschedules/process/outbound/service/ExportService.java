@@ -33,6 +33,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
@@ -107,7 +108,7 @@ public class ExportService implements Serializable {
         informationLogger.addInfoLog(String.format("Customer exports completed for scac %s", scac));
     }
 
-    private void loadOsData(Set<ScheduleExportSummary> scheduleExportSummaries, String scac, String fullDateFolder, String deltaDateFolder, String outboundProcessingDate) {
+    private void loadOsData(Set<ScheduleExportSummary> scheduleExportSummaries, String scac, String fullDateFolder, String deltaDateFolder, String outboundProcessingDate) throws Exception {
         if (scheduleExportSummaries == null || scheduleExportSummaries.isEmpty()) {
             throw new IllegalArgumentException(String.format("Could not convert any OS Subscriptions to Schedule Export Summaries. Could not process data for this SCAC %s", scac));
         }
@@ -123,14 +124,17 @@ public class ExportService implements Serializable {
         } else {
             informationLogger.addWarnLog("Date for delta folder was not provided");
         }
+        final AtomicBoolean outputToAllCustomers = new AtomicBoolean(true);
         scheduleExportSummaries.parallelStream().forEach((ScheduleExportSummary scheduleExportSummary) ->
-                loadOsDataPerCustomer(scheduleExportSummary, deltaDateFolder, outboundProcessingDate));
+                outputToAllCustomers.compareAndSet(true, loadOsDataPerCustomer(scheduleExportSummary, deltaDateFolder, outboundProcessingDate)));
+        if (!outputToAllCustomers.get()) {
+            throw new Exception("FAILED TO CREATE OS OUTBOUND FILES FOR ALL CUSTOMERS");
+        }
     }
 
-    private void loadOsDataPerCustomer(ScheduleExportSummary scheduleExportSummary, String deltaDateFolder, String outboundProcessingDate) {
+    private boolean loadOsDataPerCustomer(ScheduleExportSummary scheduleExportSummary, String deltaDateFolder, String outboundProcessingDate) {
         String inttraCompanyId = scheduleExportSummary.getLogContext().getInttraCompanyId();
         informationLogger.addInfoLog(String.format("%s - Start Company Export", inttraCompanyId));
-        informationLogger.addInfoLog(String.format("%s - loadOsDataPerCustomer: Available memory %s", inttraCompanyId, (Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory())));
         try {
             List<Predicate<DeltaPortPairSchedule>> preferenceValidator = new ExportPreferenceValidatorBuilder(scheduleExportSummary).buildPreferenceValidator();
             String aliasOrScac = resolveAliasOrDefaultToScac(scheduleExportSummary);
@@ -161,13 +165,14 @@ public class ExportService implements Serializable {
                 groupAndSaveDataset(sparkPortPairScheduleJavaRDDFiltered, inttraCompanyId, scheduleExportSummary, outboundProcessingDate);
             }
         } catch (Exception e) {
-            informationLogger.addErrorLog(String.format("%s - loadOsDataPerCustomer-ERROR: Available memory %s\n%s", inttraCompanyId, (Runtime.getRuntime().totalMemory()-Runtime.getRuntime().freeMemory()), e.getMessage()));
+            informationLogger.addErrorLog(String.format("%s - FAILED TO CREATE OS OUTBOUND FILES due to %s", inttraCompanyId, e.getMessage()));
+            return false;
         }
+        return true;
     }
 
     private void groupAndSaveDataset(JavaRDD<DeltaPortPairSchedule> sparkPortPairScheduleJavaRDDFiltered, String inttraCompanyId, ScheduleExportSummary scheduleExportSummary, String outboundProcessingDate) {
         JavaRDD<DeltaPortPairSchedule> sparkPortPairScheduleJavaRDD = groupSchedulesByKey(sparkPortPairScheduleJavaRDDFiltered);
-        informationLogger.addInfoLog(String.format("%s - groupAndSaveDataset: Available memory %s", inttraCompanyId, (Runtime.getRuntime().totalMemory()-Runtime.getRuntime().freeMemory())));
         informationLogger.addInfoLog(String.format("%s - count of filtered port pairs - %s", inttraCompanyId, sparkPortPairScheduleJavaRDD.count()));
         if (sparkPortPairScheduleJavaRDD.count() != 0) {
             ExportAdapter exportAdapter = exportAdapterFactory.getAdapter(scheduleExportSummary.getScheduleExportRequest().getCustomAdapter());
