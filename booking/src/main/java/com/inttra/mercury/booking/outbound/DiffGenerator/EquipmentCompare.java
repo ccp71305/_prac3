@@ -53,23 +53,11 @@ public class EquipmentCompare {
         for (int i = 0; i < iteration; i++) {
             Diff diff = this.javers.compare(previousEquipment.get(i), presentEquipment.get(i));
             if (diff.getChanges().size() > 0) {
-
-
                 //values changes
                 Util.returnValueChanges(diff).forEach(valueChange -> {
                     changes.add(valueChange.getPropertyName() + " : " + valueChange.getRight());
                 });
 
-
-                //Deletions
-                Util.returnDeletedChanges(diff).forEach(delete -> {
-                    changes.add(delete.toString());
-                });
-
-                //Additions
-                Util.returnNewObjects(diff).forEach(addition -> {
-                    changes.add(addition.toString());
-                });
 
                 return changes;
             }
