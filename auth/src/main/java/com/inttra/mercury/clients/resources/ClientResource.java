@@ -258,7 +258,7 @@ public class ClientResource {
     public void deactivateClient(@PathParam("clientId") String clientId) {
         Client existingClient = persistenceLayer.getClient(clientId);
         if (existingClient == null) {
-            throw new WebApplicationException(CLIENT_DOES_NOT_EXIST_ERROR_MESSAGE);
+            throw new WebApplicationException(CLIENT_DOES_NOT_EXIST_ERROR_MESSAGE, Response.Status.NOT_FOUND);
         }
 
         persistenceLayer.deactivateClient(clientId);
