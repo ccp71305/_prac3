@@ -1,4 +1,4 @@
-package com.inttra.mercury.booking.outbound.DiffGenerator;
+package com.inttra.mercury.booking.outbound.diffGenerator;
 
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import org.javers.core.Javers;

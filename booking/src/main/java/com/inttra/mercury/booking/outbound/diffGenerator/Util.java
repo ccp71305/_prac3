@@ -1,4 +1,4 @@
-package com.inttra.mercury.booking.outbound.DiffGenerator;
+package com.inttra.mercury.booking.outbound.diffGenerator;
 
 import org.javers.core.diff.Diff;
 import org.javers.core.diff.changetype.NewObject;

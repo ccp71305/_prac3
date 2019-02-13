@@ -1,9 +1,10 @@
-package com.inttra.mercury.booking.outbound.DiffGenerator;
+package com.inttra.mercury.booking.outbound.diffGenerator;
 
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.Contract;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.javers.core.Javers;
 import org.javers.core.JaversBuilder;
@@ -11,11 +12,10 @@ import org.javers.core.JaversBuilder;
 import javax.inject.Inject;
 import javax.ws.rs.core.MultivaluedHashMap;
 
-import java.util.Collections;
-
 import static org.javers.core.diff.ListCompareAlgorithm.LEVENSHTEIN_DISTANCE;
 
 @AllArgsConstructor
+@NoArgsConstructor
 @Data
 @Slf4j
 public class DiffGenerator {
