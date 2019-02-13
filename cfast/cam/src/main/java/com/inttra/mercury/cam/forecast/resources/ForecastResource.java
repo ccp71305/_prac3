@@ -9,6 +9,7 @@ import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.core.tenant.TenantContextFactory;
 import com.inttra.mercury.cam.core.validation.ValidYearAndWeek;
 import com.inttra.mercury.cam.core.validation.ValidationException;
+import com.inttra.mercury.cam.forecast.exception.CannotEditForecastException;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.model.ForecastHeader;
 import com.inttra.mercury.cam.forecast.model.MultiForecast;
@@ -110,8 +111,8 @@ public class ForecastResource {
         try {
             forecast.setUniqueId(uniqueId);
             return forecastUpdater.update(tenantContext, forecast);
-        } catch (NetworkParticipantNotFoundException e) {
-            throw new WebApplicationException(e, Response.Status.BAD_REQUEST);
+        } catch (NetworkParticipantNotFoundException | CannotEditForecastException ex) {
+            throw new WebApplicationException(ex, Response.Status.BAD_REQUEST);
         } catch (ValidationException e) {
             if (e.getErrors() != null && e.getErrors().size() == 1) {
                 throw new WebApplicationException(e.getErrors().get(0), Response.Status.BAD_REQUEST);

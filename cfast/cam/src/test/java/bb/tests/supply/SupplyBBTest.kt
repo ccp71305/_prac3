@@ -1,12 +1,17 @@
 package bb.tests.supply
 
 import bb.BlackBoxRule
+import bb.functions.AllocationFunctions
 import bb.functions.ContractFunctions
+import bb.functions.CustomerFunctions
+import bb.functions.ForecastFunctions
 import bb.functions.SupplyFunctions
 import bb.functions.fromJson
 import bb.functions.shouldBe
 import bb.functions.toJson
 import com.inttra.mercury.cam.contract.model.Contract
+import com.inttra.mercury.cam.customer.model.Customer
+import com.inttra.mercury.cam.forecast.model.MultiForecast
 import com.inttra.mercury.cam.supply.model.MultiSupply
 import com.inttra.mercury.resources.HttpStatus
 import io.restassured.RestAssured
@@ -32,7 +37,6 @@ class SupplyBBTest {
         RestAssured.baseURI = bbRule.appUrl
         RestAssured.defaultParser = Parser.JSON
     }
-
 
     @Test
     fun `should store supplies`() {
@@ -141,6 +145,53 @@ class SupplyBBTest {
     }
 
     @Test
+    fun `should fail update supply with quantity below allocated amount`() {
+        //given
+        val savedContract = ContractFunctions.save(createContract())
+        val savedCustomer = CustomerFunctions.save(createCustomer())
+        val savedForecasts = ForecastFunctions.save(createForecasts(savedCustomer))
+        val savedSupplies = SupplyFunctions.save(createSupplies(savedContract))
+        val savedAllocation = AllocationFunctions.allocate(savedForecasts.first(), savedSupplies.first(), 2)
+
+        //when/then
+        val supplyUpdate = savedSupplies.first().toBuilder()
+                .teuQuantity(1)
+                .build()
+        SupplyFunctions.updateById(supplyUpdate) {
+            this.statusCode(400)
+        }
+    }
+
+    private fun createForecasts(savedCustomer: Customer): MultiForecast {
+        val forecastsToSave = """
+            {
+                "forecasts": [
+                    {
+                    "yearAndWeek": 201819,
+                    "quantity": 2
+                    }
+                ],
+                "details": {
+                    "customerKey": "${savedCustomer.customerKey}",
+                    "portOfLoad": {
+                        "locationId": 222100
+                    },
+                    "portOfDischarge": {
+                        "locationId": 221999
+                    },
+                    "containerType": "22G0",
+                    "allocationPreferences": [
+                        {
+                        "rateType": "FAK"
+                        }
+                    ]
+                }
+            }
+            """.fromJson(MultiForecast::class.java)
+        return forecastsToSave
+    }
+
+    @Test
     fun `should fail update supply with BAD_REQUEST code`() {
         val contract = ContractFunctions.save(createContract())
         val supplies = SupplyFunctions.save(createSupplies(contract))
@@ -213,12 +264,12 @@ class SupplyBBTest {
         return """
         {
             "details": {
-            "supplyBy": "PORT",
-            "contractId": "${contract.uniqueId}",
-            "serviceId": 1827,
-            "tradeLane": "AS-AS",
-            "carrierParticipantId": 171,
-            "comments": ""
+                "supplyBy": "PORT",
+                "contractId": "${contract.uniqueId}",
+                "serviceId": 1827,
+                "tradeLane": "AS-AS",
+                "carrierParticipantId": 171,
+                "comments": ""
             },
             "supplies": [
                 {
@@ -255,5 +306,22 @@ class SupplyBBTest {
             ]
         }
         """.fromJson(Contract::class.java)
+    }
+
+    private fun createCustomer(): Customer {
+        return """
+            {
+                "address": {
+                    "city": "Jersey City",
+                    "country": "UNITED STATES",
+                    "postalCode": "90-210",
+                    "street1": "Parsipanny",
+                    "subdivision": "New Jersey"
+                },
+                "alias": "CONSIGN1",
+                "globalParent": true,
+                "name": "John The Consignor"
+            }
+            """.fromJson(Customer::class.java)
     }
 }
