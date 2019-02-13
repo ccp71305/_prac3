@@ -51,11 +51,11 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.ResourceBundle;
 import java.util.Set;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.TimeUnit;
-import java.util.stream.Collectors;
-import java.util.stream.IntStream;
+import java.util.concurrent.Future;
 
 public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
@@ -1355,39 +1355,39 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
     @Test(groups = {"integration"})
     public void testMultiThreadedIdGenerator() throws Exception {
 
-        List<String> inttraRefs = Collections.synchronizedList(new ArrayList<>());
+        //List<String> inttraRefs = Collections.synchronizedList(new ArrayList<>());
         BookingService bookingService = newBookingService();
         IdGenerator idGenerator = bookingService.getIdGenerator();
-        ExecutorService executor = Executors.newFixedThreadPool(2);
-        int loopTimes = 1000 * 1000;
-        IntStream.range(0, loopTimes)
-                .forEach( i ->
-                        {
-                            Runnable task = () ->
-                            {
-                                String inttraRef = idGenerator.getUniqueId(null);
-                                inttraRefs.add(inttraRef);
-                            };
-                            executor.submit(task);
-                        });
-        stop(executor);
-        Assert.assertEquals(inttraRefs.size(), loopTimes);
+        //ExecutorService executor = Executors.newFixedThreadPool(2);
+        int loopTimes = 10 * 1000;
+        int threadCount = 32;
+        int resultCount = testMultiThread(threadCount, idGenerator, loopTimes);
+        Assert.assertEquals(resultCount, loopTimes * threadCount);
     }
 
-    private void stop(ExecutorService executor) {
-            try {
-                executor.shutdown();
-                executor.awaitTermination(90, TimeUnit.SECONDS);
+
+    private int testMultiThread(final int threadCount, IdGenerator idGenerator, int loopTimes) throws InterruptedException, ExecutionException {
+
+        Callable<List<String>> task = () -> {
+            List<String> idsOfSingleTask = new ArrayList<>();
+            for (int i=0; i< loopTimes; i++) {
+                idsOfSingleTask.add(idGenerator.getUniqueId(null));
             }
-            catch (InterruptedException e) {
-                System.err.println("termination interrupted");
-            }
-            finally {
-                if (!executor.isTerminated()) {
-                    System.err.println("killing non-finished tasks");
-                }
-                executor.shutdownNow();
-            }
+            return idsOfSingleTask;
+        };
+
+        List<Callable<List<String>>> tasks = Collections.nCopies(threadCount, task);
+        ExecutorService executorService = Executors.newFixedThreadPool(threadCount);
+        List<Future<List<String>>> futures = executorService.invokeAll(tasks);
+        Set<String> resultSet = new HashSet<>();
+        // Check for exceptions
+        for (Future<List<String>> future : futures) {
+            // Throws an exception if an exception was thrown by the task.
+            resultSet.addAll(future.get());
+        }
+        //Collections.sort(resultList);
+        return resultSet.size();
+        //Assert.assertEquals(expectedList, resultList);
     }
 
 }
