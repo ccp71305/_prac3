@@ -53,6 +53,7 @@ import java.util.stream.Collectors;
 @Slf4j
 public class ClientResource {
     public static final String ROLE_CREATION_FAILED_ERROR_MESSAGE = "Role Creation Failed";
+    public static final String CLIENT_CREATION_FAILED_ERROR_MESSAGE = "Client Creation Failed";
     public static final String CLIENT_ALREADY_EXISTS_ERROR_MESSAGE = "Client Already Exists";
     public static final String CLIENT_DOES_NOT_EXIST_ERROR_MESSAGE = "Client Does Not Exist";
     public static final String MISSING_COMPANY_ID_ERROR_MESSAGE = "Missing Company Id";
@@ -247,7 +248,7 @@ public class ClientResource {
             return createdClient;
         } catch (PersistenceException pe) {
             log.error("Persistence Exception", pe);
-            throw new WebApplicationException(pe.getMessage(), Response.Status.INTERNAL_SERVER_ERROR);
+            throw new WebApplicationException(CLIENT_CREATION_FAILED_ERROR_MESSAGE, Response.Status.INTERNAL_SERVER_ERROR);
         }
     }
 
