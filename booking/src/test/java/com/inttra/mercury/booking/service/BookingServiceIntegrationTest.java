@@ -46,6 +46,7 @@ import org.testng.annotations.Test;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.ResourceBundle;
@@ -53,6 +54,7 @@ import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
@@ -1351,9 +1353,9 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test(groups = {"integration"})
-    public void testMultiThreadedIgGenerator() throws Exception {
+    public void testMultiThreadedIdGenerator() throws Exception {
 
-        Set<String> set = new HashSet<>();
+        List<String> inttraRefs = Collections.synchronizedList(new ArrayList<>());
         BookingService bookingService = newBookingService();
         IdGenerator idGenerator = bookingService.getIdGenerator();
         ExecutorService executor = Executors.newFixedThreadPool(2);
@@ -1362,18 +1364,20 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
                 .forEach( i ->
                         {
                             Runnable task = () ->
-                                    set.add(idGenerator.getUnique                                               Id(null));
+                            {
+                                String inttraRef = idGenerator.getUniqueId(null);
+                                inttraRefs.add(inttraRef);
+                            };
                             executor.submit(task);
                         });
         stop(executor);
-
-        Assert.assertEquals(set.size(), loopTimes);
+        Assert.assertEquals(inttraRefs.size(), loopTimes);
     }
 
     private void stop(ExecutorService executor) {
             try {
                 executor.shutdown();
-                executor.awaitTermination(30, TimeUnit.SECONDS);
+                executor.awaitTermination(90, TimeUnit.SECONDS);
             }
             catch (InterruptedException e) {
                 System.err.println("termination interrupted");

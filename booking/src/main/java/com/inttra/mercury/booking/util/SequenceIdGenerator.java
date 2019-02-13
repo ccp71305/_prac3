@@ -13,7 +13,7 @@ import java.util.List;
 @Singleton
 public class SequenceIdGenerator {
     private static final int MAX_RETRIES = 10;
-    private int counter = 0;
+    private int retry = 0;
     private SequenceIdDao sequenceIdDao;
     private static final Logger logger = LoggerFactory.getLogger(SequenceIdGenerator.class);
     private static final long SEED_VALUE = 2 * 1000 * 1000 * 1000L;
@@ -30,7 +30,7 @@ public class SequenceIdGenerator {
         //this.nextSequence = generateSequenceId();
     }
 
-    public synchronized Long generateSequenceId() {
+    synchronized Long generateSequenceId() {
         List<SequenceId> existingIds = new ArrayList<>(sequenceIdDao.findAllWithReadConsistency());
         SequenceId sequenceId = new SequenceId();
         sequenceId.setKeyId("SequenceId");
@@ -39,7 +39,7 @@ public class SequenceIdGenerator {
         if (!existingIds.isEmpty()) {
             if (existingIds.size() > 1) {
                 logger.error("SequenceId generation failed!");
-                return null;
+                throw new RuntimeException("More than one sequence range found!");
             }
             sequenceId = existingIds.get(0);
         }
@@ -48,8 +48,8 @@ public class SequenceIdGenerator {
         try {
             sequenceIdDao.save(sequenceId);
         } catch (ConditionalCheckFailedException ccfe) {
-            if (counter < MAX_RETRIES) {
-                counter++;
+            if (retry < MAX_RETRIES) {
+                retry++;
                 generateSequenceId();
             } else {
                 throw  new ConditionalCheckFailedException("Failed to generate sequence Id after 10 re-tries!");

@@ -19,10 +19,10 @@ public class SequenceIdProvider {
         this.upperBound = currentValue.get() + SequenceIdGenerator.getINCREMENT_RANGE() - 1L;
     }
 
-    public String getSequenceId() {
+    String getSequenceId() {
 
         if (currentValue.get() == upperBound) {
-            System.out.println("calling update Range" + upperBound);
+            //System.out.println("calling update Range" + upperBound);
             updateRange();
         }
         return String.valueOf(currentValue.incrementAndGet());
@@ -30,7 +30,7 @@ public class SequenceIdProvider {
 
     private synchronized void updateRange() {
         if (currentValue.get() == upperBound) {
-            System.out.println("inside  update Range" + upperBound);
+            //System.out.println("inside  update Range" + upperBound);
             currentValue.set(sequenceIdGenerator.generateSequenceId());
             upperBound = currentValue.get() + SequenceIdGenerator.getINCREMENT_RANGE() - 1L;
         }
