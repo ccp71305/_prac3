@@ -81,6 +81,18 @@
         "LambdaCodePath": {
             "Description": "Lambda Code Path",
             "Type": "String"
+        },
+        "SecurityGroupId": {
+          "Description": "VPC Security Group Id",
+          "Type": "String"
+        },
+        "SubnetId1": {
+          "Description": "VPC SubnetId 1",
+          "Type": "String"
+        },
+        "SubnetId2": {
+          "Description": "VPC SubnetId 2",
+          "Type": "String"
         }
 
 
@@ -199,8 +211,8 @@
                     }
                 },
                 "VpcConfig": {
-                  "SecurityGroupIds" : [ "sg-da85cba6" ],
-                  "SubnetIds" : [ "subnet-03ee10e979f83b46d","subnet-0bf18d5fea7c9a5c3" ]
+                  "SecurityGroupIds" : [ {"Ref":  "SecurityGroupId" } ],
+                  "SubnetIds" : [ {"Ref": "SubnetId1" },{"Ref": "SubnetId2" } ]
                 },
                 "Code": {
                     "S3Bucket": "inttra-deployment",
@@ -221,6 +233,17 @@
           },
           "FunctionName": {
             "Ref": "PartnerIntegrationLambda"
+          }
+        }
+      },
+      "LambdaLogGroup": {
+        "Type": "AWS::Logs::LogGroup",
+        "Properties": {
+          "LogGroupName": {
+            "Fn::Sub": "/aws/lambda/${PartnerIntegrationLambda}"
+          },
+          "RetentionInDays": {
+            "Ref": "LogGroupRetentionInDays"
           }
         }
       }
