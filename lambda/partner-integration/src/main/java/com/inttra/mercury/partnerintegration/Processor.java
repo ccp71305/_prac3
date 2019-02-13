@@ -13,11 +13,15 @@ import com.inttra.mercury.authhelper.Authorizer;
 import com.inttra.mercury.partnerintegration.booking.OutboundService;
 
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.Map;
 
 public class Processor {
 
     private Authorizer authorizer;
+    private static final String PARTNER_INTTRACOMPANY_ID = "partnerintegrationcompanyid";
+    private static final String BOOKING_ID_KEY = "bookingId";
+    private static final String SEQUENCE_NUMBER_KEY = "sequenceNumber";
 
     public Processor() throws IOException {
         this(Utils.getAuthorizer());
@@ -30,20 +34,24 @@ public class Processor {
     public void handleRequest(SQSEvent sqsEvent, Context context) throws Exception {
         ObjectMapper objectMapper = Utils.newObjectMapper();
         OutboundService obService = new OutboundService(authorizer, context.getLogger());
-        String partnerIntegrationCompanyId = Utils.getEnv("partnerintegrationcompanyid");
+        String partnerIntegrationCompanyId = Utils.getEnv(PARTNER_INTTRACOMPANY_ID);
         LambdaLogger logger = context.getLogger();
-        logger.log(String.format("Partner-Integration CompanyId : %s", partnerIntegrationCompanyId));
+        logger.log(String.format("Partner-Integration CompanyId : %s %s", partnerIntegrationCompanyId, System.lineSeparator()));
 
         for (SQSMessage sqsMessage : sqsEvent.getRecords()) {
             SNS snsMessage = Utils.fromJson(objectMapper, sqsMessage.getBody(), SNS.class);
             DynamodbEvent dynamoDbEvent = Utils.fromJson(objectMapper, snsMessage.getMessage(), DynamodbEvent.class);
             for (DynamodbStreamRecord dynamoDbRecord: dynamoDbEvent.getRecords()) {
                 Map<String, AttributeValue> keys = dynamoDbRecord.getDynamodb().getKeys();
-                String bookingId = keys.get("bookingId").getS();
-                String sequenceNumber = keys.get("sequenceNumber").getS();
-                logger.log(String.format("BookingId : %s , SequenceNumber : %s", bookingId, sequenceNumber));
+                if (!keys.keySet().containsAll(Arrays.asList(BOOKING_ID_KEY, SEQUENCE_NUMBER_KEY))) {
+                    throw new Exception("BookingId or SequenceNumber keys not found.");
+                }
+                String bookingId = keys.get(BOOKING_ID_KEY).getS();
+                String sequenceNumber = keys.get(SEQUENCE_NUMBER_KEY).getS();
+
+                logger.log(String.format("BookingId : %s , SequenceNumber : %s %s", bookingId, sequenceNumber, System.lineSeparator()));
                 boolean response = obService.postPartnerIntegrationSubscriptionRequest(bookingId, sequenceNumber, partnerIntegrationCompanyId);
-                logger.log(String.format("Booking Service Post response : %s", response));
+                logger.log(String.format("Booking Service Post response : %s %s", response, System.lineSeparator()));
             }
         }
     }

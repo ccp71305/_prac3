@@ -74,6 +74,10 @@
             "Description": "Booking Service URI",
             "Type": "String"
         },
+        "PartnerIntegrationCompanyId": {
+          "Description": "PartnerIntegration CompanyId used for Subscription",
+          "Type": "String"
+        },
         "LambdaCodePath": {
             "Description": "Lambda Code Path",
             "Type": "String"
@@ -190,8 +194,13 @@
                         "clientId": { "Ref": "BookingClientId" },
                         "clientSecretPath": {"Ref": "BookingClientSecretPath"},
                         "authServiceUri": {"Ref": "AuthServiceURI"},
-                        "bookingServiceUri": {"Ref": "BookingServiceURI"}
+                        "bookingServiceUri": {"Ref": "BookingServiceURI"},
+                        "partnerintegrationcompanyid": {"Ref": "PartnerIntegrationCompanyId"}
                     }
+                },
+                "VpcConfig": {
+                  "SecurityGroupIds" : [ "sg-da85cba6" ],
+                  "SubnetIds" : [ "subnet-03ee10e979f83b46d","subnet-0bf18d5fea7c9a5c3" ]
                 },
                 "Code": {
                     "S3Bucket": "inttra-deployment",
