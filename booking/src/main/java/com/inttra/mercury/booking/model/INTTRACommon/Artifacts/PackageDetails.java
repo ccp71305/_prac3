@@ -11,6 +11,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.GoodsClassificationTy
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageTypeCodeType;
 import com.inttra.mercury.booking.util.StringListPattern;
+import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -31,45 +32,59 @@ public class PackageDetails {
     @JsonIgnore
     public static final String ERROR_999990 = "999990";
 
+    @ApiModelProperty(value = "Internal Use Only to indicate it is Outer, Inner or InnerInner.")
     private PackageType packageType;
 
     @Max(99999999)
+    @ApiModelProperty(required = true, value = "Line item in the sequence.")
     private Integer lineNumber;
 
     @Max(99999999)
+    @ApiModelProperty(value = "Number of outer packages. Required if typeValue or typeDescription are provided.")
     private Integer count;
 
     @Size(max = 17, message = ERROR_999990)
+    @ApiModelProperty(value = "Code for outer package type. Enum: StandardName, ShortName, EDI, X12, Xml") //TODO: why not enum?
     private String typeCode;
 
     @Size(max = 17, message = ERROR_999990)
+    @ApiModelProperty(value = "Universal EDI package code. Required if typeCode provided.")
     private String typeValue;
 
     @Size(max = 35, message = ERROR_999990)
+    @ApiModelProperty(value = "Description of the outer package type.")
     private String typeDescription;
 
     @Max(99999999)
+    @ApiModelProperty(value = "Number of inner packages. Required if inTypeValue or InTypeDescription are provided.")
     private Integer inCount;
 
     @Size(max = 17, message = ERROR_999990)
+    @ApiModelProperty(value = "Code for inner package type.")
     private String inTypeCode;
 
     @Size(max = 17, message = ERROR_999990)
+    @ApiModelProperty(value = "Universal EDI package code. Required if inTypeCode is provided.")
     private String inTypeValue;
 
     @Size(max = 35, message = ERROR_999990)
+    @ApiModelProperty(value = "Description of the inner package type.")
     private String inTypeDescription;
 
     @Max(99999999)
+    @ApiModelProperty(value = "Number of inner inner packages. Required if inInTypeValue or inInTypeDescription are provided.")
     private Integer inInCount;
 
     @Size(max = 17, message = ERROR_999990)
+    @ApiModelProperty(value = "Code for inner inner package type.")
     private String inInTypeCode;
 
     @Size(max = 17, message = ERROR_999990)
+    @ApiModelProperty(value = "Universal EDI package code.")
     private String inInTypeValue;
 
     @Size(max = 35, message = ERROR_999990)
+    @ApiModelProperty(value = "Description of the inner inner package type.")
     private String inInTypeDescription;
 
     @Size(max = 1024, message = ERROR_999990)
