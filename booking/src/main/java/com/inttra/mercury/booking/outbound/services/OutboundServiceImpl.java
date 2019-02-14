@@ -52,6 +52,7 @@ import javax.inject.Singleton;
 import javax.ws.rs.core.MultivaluedHashMap;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
@@ -541,18 +542,26 @@ public class OutboundServiceImpl implements OutboundService {
             }
         }
         
-        //send email to transaction contact.
-        Contact transactionContact = inputContract.getTransactionContact();
-        if (transactionContact != null && !CollectionUtils.isNullOrEmpty(transactionContact.getEmails())) {
-            if (party != null) {
-                Integer ownerNetworkParticipantId = getNetworkParticipant(Integer.parseInt(party.getPartyINTTRACompanyId()));
-                Contract enrichedContract = enrichmentService.enrich(inputContract, enrichedAttributes,
-                        ownerNetworkParticipantId, false);
-                outboundEmailSender.sendValidationErrorEmail(enrichedContract, errors, transactionContact.getEmails(), metaData, format, profile);
-            } else {
-                outboundEmailSender.sendValidationErrorEmail(inputContract, errors, transactionContact.getEmails(), metaData, format, profile);
+        // temp fix for only 4 companies to receive carrier error emails (HAMBURG SÜD, MSC, CCNI, JAPAN TRUST NVOCC)
+        List<String> companiesRequestingCarrierErrorNotification = Arrays.asList("800002", "800541", "925596", "972551");
+        boolean proceed = !inputContract.getBookingStateValue().isCarrierStatus() ||
+                (inputContract.getBookingStateValue().isCarrierStatus() && companiesRequestingCarrierErrorNotification.contains(inputContract.getCarrierId()));
+
+        if(proceed) {
+            //send email to transaction contact.
+            Contact transactionContact = inputContract.getTransactionContact();
+            if (transactionContact != null && !CollectionUtils.isNullOrEmpty(transactionContact.getEmails())) {
+                if (party != null) {
+                    Integer ownerNetworkParticipantId = getNetworkParticipant(Integer.parseInt(party.getPartyINTTRACompanyId()));
+                    Contract enrichedContract = enrichmentService.enrich(inputContract, enrichedAttributes,
+                            ownerNetworkParticipantId, false);
+                    outboundEmailSender.sendValidationErrorEmail(enrichedContract, errors, transactionContact.getEmails(), metaData, format, profile);
+                } else {
+                    outboundEmailSender.sendValidationErrorEmail(inputContract, errors, transactionContact.getEmails(), metaData, format, profile);
+                }
+                errorEmailList.addAll(transactionContact.getEmails());
+
             }
-            errorEmailList.addAll(transactionContact.getEmails());
         }
         
         if (party != null) {
