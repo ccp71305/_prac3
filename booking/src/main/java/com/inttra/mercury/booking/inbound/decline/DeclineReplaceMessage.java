@@ -8,6 +8,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.Split;
+import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
@@ -200,7 +201,14 @@ public class DeclineReplaceMessage implements Contract {
 
   @Override
   public String getShipmentId() {
-    return null;
+      if (references != null) {
+          return references.stream()
+                  .filter(x -> x.getReferenceType() == BCReferenceType.ShipmentID)
+                  .findFirst()
+                  .map(BCReference::getReferenceValue)
+                  .orElse(null);
+      }
+      return null;
   }
 
   @Override
