@@ -3,12 +3,16 @@ package com.inttra.mercury.cfast.batch.application;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.cam.forecast.service.ForecastByHeaderDeleter;
+import com.inttra.mercury.cam.forecast.service.ForecastSaveResult;
 import com.inttra.mercury.cam.forecast.service.ForecastSaveService;
 import com.inttra.mercury.cam.supply.service.SupplyByHeaderDeleter;
+import com.inttra.mercury.cam.supply.service.SupplySaveResult;
 import com.inttra.mercury.cam.supply.service.SupplySaveService;
 
 @Singleton
 public class QueueCommandHandlerImpl implements QueueCommandHandler {
+    private static final String DELIMITER = "|";
+
     private final ForecastSaveService forecastSaveService;
     private final SupplySaveService supplySaveService;
     private final ForecastByHeaderDeleter forecastByHeaderDeleter;
@@ -27,12 +31,18 @@ public class QueueCommandHandlerImpl implements QueueCommandHandler {
 
     @Override
     public void onForecastSaveCommand(QueueCommand.ForecastSaveCommand command) {
-        forecastSaveService.saveOrUpdateQuantity(command.getContext(), command.getForecast());
+        ForecastSaveResult forecastSaveResult = forecastSaveService.saveOrUpdateQuantity(command.getContext(), command.getForecast());
+        if (!forecastSaveResult.isSuccess()) {
+            throw new RuntimeException(String.join(DELIMITER, forecastSaveResult.getErrors()));
+        }
     }
 
     @Override
     public void onSupplySaveCommand(QueueCommand.SupplySaveCommand command) {
-        supplySaveService.saveOrUpdateQuantity(command.getContext(), command.getSupply());
+        SupplySaveResult supplySaveResult = supplySaveService.saveOrUpdateQuantity(command.getContext(), command.getSupply());
+        if (!supplySaveResult.isSuccess()) {
+            throw new RuntimeException(String.join(DELIMITER, supplySaveResult.getErrors()));
+        }
     }
 
     @Override

@@ -11,6 +11,7 @@ import com.inttra.mercury.cam.forecast.exception.CannotEditForecastException;
 import com.inttra.mercury.cam.forecast.model.Forecast;
 import com.inttra.mercury.cam.forecast.model.ForecastHeaderMapper;
 import com.inttra.mercury.cam.forecast.persistence.ForecastDao;
+import com.inttra.mercury.cam.forecast.specifications.ValidQuantityUpdateSpecification;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
@@ -56,6 +57,7 @@ public class ForecastUpdater {
         forecastToSave.setAudit(auditFactory.create(tenantContext, existingForecast));
 
         checkForecastIsUniqueByHeader(tenantContext, forecastToSave);
+        validateNewQuantity(forecastToSave, existingForecast);
 
         Forecast forecastSaved = forecastDao.save(forecastToSave);
         contractTrackerService.updateForecastTrackers(forecastToSave);
@@ -72,6 +74,12 @@ public class ForecastUpdater {
                 .anyMatch(uniqueIdByHeader -> !uniqueIdByHeader.equals(forecast.getUniqueId()));
         if (matchingHeaderExists) {
             throw new ValidationException(ImmutableList.of("Forecast with the same data already exists."));
+        }
+    }
+
+    private void validateNewQuantity(Forecast newForecast, Forecast existingForecast) {
+        if (new ValidQuantityUpdateSpecification().isInvalid(newForecast, existingForecast)) {
+            throw new CannotEditForecastException(ValidQuantityUpdateSpecification.INVALID_QUANTITY_ERROR);
         }
     }
 }

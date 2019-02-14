@@ -21,8 +21,11 @@ object ForecastFunctions {
     }
 
     fun save(forecasts: MultiForecast): Array<Forecast> {
-        return saveExtended(forecasts).results
-                .map { result -> result.forecast }.toTypedArray()
+        val result = saveExtended(forecasts)
+        if (result.isHasGlobalErrors) {
+            throw Exception(result.globalErrors.joinToString())
+        }
+        return result.results.map { result -> result.forecast }.toTypedArray()
     }
 
     fun update(forecast: Forecast, assertBlock: ValidatableResponse.() -> Unit = {}) {
