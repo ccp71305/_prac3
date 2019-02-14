@@ -165,7 +165,7 @@ public class ExportService implements Serializable {
                 groupAndSaveDataset(sparkPortPairScheduleJavaRDDFiltered, inttraCompanyId, scheduleExportSummary, outboundProcessingDate);
             }
         } catch (Exception e) {
-            informationLogger.addErrorLog(String.format("%s - FAILED TO CREATE OS OUTBOUND FILES due to %s", inttraCompanyId, e.getMessage()));
+            informationLogger.addErrorLog(String.format("%s - FAILED TO CREATE OS OUTBOUND FILES for %s, due to %s", inttraCompanyId, scheduleExportSummary.getLogContext().getScac(), e.getMessage()));
             return false;
         }
         return true;
