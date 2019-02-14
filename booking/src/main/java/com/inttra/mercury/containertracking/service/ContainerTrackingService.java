@@ -75,6 +75,7 @@ public class ContainerTrackingService {
 				return events
 						.stream()
 						.map(x -> x.getPayload())
+						.filter(x -> x != null)
 						.map(x -> updateStatusLocation(statusLocations, x))
 						.map(x -> updateContainerType(containerTypes, x))
 						.map(x -> updateCodes(x))
@@ -95,15 +96,19 @@ public class ContainerTrackingService {
 	
 	private ContainerTrackingEventMessage updateContainerType(Map<String, Optional<ContainerType>> containerTypes, ContainerTrackingEventMessage containerTrackingEventMessage) {
 		String equipmentTypeId = containerTrackingEventMessage.getEquipmentTypeId();
-		Optional<ContainerType> containerType = containerTypes.computeIfAbsent(equipmentTypeId, referenceDataService::getContainerGroupType);
-		containerType.ifPresent(x -> containerTrackingEventMessage.setEquipmentType(x));
+		if (equipmentTypeId != null) {
+			Optional<ContainerType> containerType = containerTypes.computeIfAbsent(equipmentTypeId, referenceDataService::getContainerGroupType);
+			containerType.ifPresent(x -> containerTrackingEventMessage.setEquipmentType(x));
+		}
 		return containerTrackingEventMessage;
 	}
 	
 	private ContainerTrackingEventMessage updateStatusLocation(Map<String, Optional<Geography>> statusLocations, ContainerTrackingEventMessage containerTrackingEventMessage) {
 		String statusLocationCode = containerTrackingEventMessage.getStatusLocationCode();
-		Optional<Geography> statusLocation = statusLocations.computeIfAbsent(statusLocationCode, geographyService::getByLocationCode);
-		statusLocation.ifPresent(x -> containerTrackingEventMessage.setStatusLocation(x));
+		if (statusLocationCode != null) {
+			Optional<Geography> statusLocation = statusLocations.computeIfAbsent(statusLocationCode, geographyService::getByLocationCode);
+			statusLocation.ifPresent(x -> containerTrackingEventMessage.setStatusLocation(x));
+		}
 		return containerTrackingEventMessage;
 	}
 	

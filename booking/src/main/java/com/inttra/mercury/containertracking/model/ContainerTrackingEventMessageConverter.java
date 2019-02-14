@@ -1,14 +1,19 @@
 package com.inttra.mercury.containertracking.model;
 
-import java.util.Arrays;
-import java.util.stream.Collectors;
-
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverter;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 
+import java.util.Arrays;
+import java.util.stream.Collectors;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 public class ContainerTrackingEventMessageConverter implements DynamoDBTypeConverter<String, ContainerTrackingEventMessage>{
 
+	private static final Logger logger = LoggerFactory.getLogger(ContainerTrackingEventMessageConverter.class);
+	
 	@Override
 	public String convert(ContainerTrackingEventMessage containerTrackingEventMessage) {
 		String[] fields = {
@@ -53,7 +58,8 @@ public class ContainerTrackingEventMessageConverter implements DynamoDBTypeConve
 					.build();
 		}
 		else {
-			return new ContainerTrackingEventMessage();
+			logger.warn(String.format("Could not unconvert payload: %s", string));
+			return null;
 		}
 	}
 	
