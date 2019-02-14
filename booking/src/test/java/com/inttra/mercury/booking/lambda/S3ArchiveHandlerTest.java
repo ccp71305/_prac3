@@ -7,17 +7,31 @@ import com.amazonaws.services.s3.AmazonS3;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.dynamodb.Audit;
+import com.inttra.mercury.booking.inbound.MigrationLogic;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
+import com.inttra.mercury.booking.model.Common.Artifacts.ParticipantModule;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
+import com.inttra.mercury.booking.service.PartyLocator;
 import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.util.JsonSupport;
+import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
+import sun.tools.tree.NewArrayExpression;
 
+import java.sql.Date;
+import java.time.Instant;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
 
 public class S3ArchiveHandlerTest {
 
@@ -147,6 +161,31 @@ public class S3ArchiveHandlerTest {
 		
 		Mockito.verifyNoMoreInteractions(bookingDetailDao, s3);
 		
+
+	}
+
+	@Test
+	public void testIsNonInttraWithoutMigratedParty() throws Exception {
+		BookingDetail bookingDetail = new BookingDetail();
+		bookingDetail.setNonInttraBooking(true);
+		TransactionParty booker = TransactionParty.builder().partyRole(PartyRole.Booker.name()).partyINTTRACompanyId("909093").build();
+		TransactionParty carrier = TransactionParty.builder().partyRole(PartyRole.Booker.name()).partyINTTRACompanyId("800541").build();
+		List<TransactionParty> transactionPartyList = new ArrayList<>();
+		transactionPartyList.add(booker);
+		transactionPartyList.add(carrier);
+
+		EnrichedAttributes enrichedAttributes = Mockito.mock(EnrichedAttributes.class);
+		Mockito.when(enrichedAttributes.getTransactionPartyList()).thenReturn(transactionPartyList);
+
+		NetworkParticipant networkParticipant = Mockito.mock(NetworkParticipant.class);
+		Mockito.when(networkParticipant.getModuleStatus())
+				.thenReturn(Collections.singletonList(ParticipantModule.builder()
+						.migrated(true)
+						.migratedDate(Date.valueOf(LocalDate.now().minusDays(10)))
+						.module("Booking")
+						.build()));
+
+		Assert.assertTrue(bookingDetail.isNonInttraBooking() && bookingDetail.hasMigratedParty(enrichedAttributes));
 
 	}
 

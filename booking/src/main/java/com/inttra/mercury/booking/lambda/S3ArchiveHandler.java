@@ -110,11 +110,18 @@ public class S3ArchiveHandler {
 	}
 
 	public void writeToTrackAndTrace(BookingDetail bookingDetail, String tntAPI, String tokenEnv) {
-		String convertedPayload = JsonSupport.toS3Json(bookingDetail);
-		try {
-			TrackAndTraceService.sendToTNT(convertedPayload, tntAPI, tokenEnv);
-		} catch (Exception e) {
-			logger.error(String.format("Unexpected exception occurred  in track and trace call, %s", e.getMessage()));
+		boolean sendToTNT = true;
+		if (isNonInttraWithoutMigratedParty(bookingDetail)) {
+			sendToTNT = false;
+		}
+
+		if (sendToTNT) {
+			String convertedPayload = JsonSupport.toS3Json(bookingDetail);
+			try {
+				TrackAndTraceService.sendToTNT(convertedPayload, tntAPI, tokenEnv);
+			} catch (Exception e) {
+				logger.error(String.format("Unexpected exception occurred  in track and trace call, %s", e.getMessage()));
+			}
 		}
 	}
 
@@ -194,5 +201,9 @@ public class S3ArchiveHandler {
 		
 		// if current version is split but not the last split then its a split copy
 		return !sequenceNumberOfLastSplit.equals(sequenceNumber);
+	}
+
+	private boolean isNonInttraWithoutMigratedParty(BookingDetail bookingDetail) {
+		return bookingDetail.isNonInttraBooking() && !bookingDetail.hasMigratedParty(bookingDetail.getEnrichedAttributes());
 	}
 }
