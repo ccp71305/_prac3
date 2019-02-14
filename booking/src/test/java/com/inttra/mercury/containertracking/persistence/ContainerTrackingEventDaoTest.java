@@ -12,6 +12,7 @@ import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.containertracking.model.ContainerTrackingEvent;
 import com.inttra.mercury.containertracking.model.ContainerTrackingEventMessage;
+import com.inttra.mercury.containertracking.model.ContainerTrackingEventMessageConverter;
 
 public class ContainerTrackingEventDaoTest extends AbstractIntegrationTest {
 
