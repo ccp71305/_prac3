@@ -280,7 +280,7 @@ public class OutboundProcessorTaskTest {
         Assert.assertEquals(subFolders, expectedResults);
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void testGetSubFolderNoFolders() throws Exception {
         List<String> subFolders = null;
         String s3Path = "s3path/SCAC/";
@@ -288,10 +288,11 @@ public class OutboundProcessorTaskTest {
             s3WorkspaceService.listSubFolders(anyString, anyString);
             result = subFolders;
         }};
-        Deencapsulation.invoke(outboundProcessorTask,
+        List<String> actualSubFolders =Deencapsulation.invoke(outboundProcessorTask,
                 "getSubFolder",
                 new Class[]{String.class},
                 s3Path);
+        Assert.assertNull(actualSubFolders);
     }
 
     private MetaData getMetaDate() throws Exception {
