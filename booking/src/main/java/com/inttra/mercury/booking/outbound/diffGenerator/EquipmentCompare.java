@@ -7,7 +7,6 @@ import org.javers.core.diff.Diff;
 
 import javax.inject.Inject;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 
@@ -65,7 +64,7 @@ public class EquipmentCompare {
         }
 
 
-        return Collections.emptyList();
+        return changes;
     }
 
 }

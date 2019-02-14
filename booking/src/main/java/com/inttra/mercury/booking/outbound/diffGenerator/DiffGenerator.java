@@ -20,6 +20,8 @@ import static org.javers.core.diff.ListCompareAlgorithm.LEVENSHTEIN_DISTANCE;
 @Slf4j
 public class DiffGenerator {
 
+    public static final String EQUIPMENT_CHANGES = "EQUIPMENT_CHANGES" ;
+
     private Javers javers;
     private EquipmentCompare equipmentCompare;
     private HeaderPartiesCompare headerPartiesCompare;
@@ -52,12 +54,12 @@ public class DiffGenerator {
     public MultivaluedHashMap<String, String> differences(Booking booking) {
         MultivaluedHashMap<String, String> changesDetected = new MultivaluedHashMap<>();
 
-        if(booking.getDetails().size() >1) {
+        if (booking.getDetails().size() > 1) {
             Contract inContract = booking.getDetails().get(booking.getDetails().size() - 1).getPayload();
             Contract previousContract = booking.getDetails().get(booking.getDetails().size() - 2).getPayload();
 
             //compare Equipment
-            equipmentCompare.compareEquipment(previousContract.calcEquipment(), inContract.calcEquipment());
+            changesDetected.put(EQUIPMENT_CHANGES , equipmentCompare.compareEquipment(previousContract.calcEquipment(), inContract.calcEquipment()));
 
         }
         return changesDetected;
