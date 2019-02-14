@@ -14,6 +14,10 @@ public class EquipmentCompare {
 
     private Javers javers;
 
+    private static final String COUNT_ADDED = "Added Qty: %s Type: %s";
+    private static final String COUNT_REMOVED = "Removed Qty: %s Type: %s ";
+    private static final String COUNT_CHANGED = "Changed Qty: %s Type: %s ";
+
     @Inject
     public EquipmentCompare(Javers javers) {
         this.javers = javers;
@@ -26,11 +30,8 @@ public class EquipmentCompare {
         if (previousEquipment.size() == 0 && presentEquipment.size() != 0) {
             presentEquipment.forEach(equipment -> {
                 if (equipment.getEquipmentSizeCode() != null) {
-                    changes.add(String.format("Added Type: %s Qty: %s"
-                            , StringUtils.isNotBlank(equipment.getEquipmentSizeCode().getSizeCodeDescription()) ? equipment.getEquipmentSizeCode().getSizeCodeDescription() : equipment.getEquipmentSizeCode().getSizeCodeValue()
-                            , equipment.getCount()));
+                    returnCountChanges(equipment, changes, COUNT_ADDED);
                 }
-
             });
             return changes;
         }
@@ -38,11 +39,8 @@ public class EquipmentCompare {
         if (previousEquipment.size() != 0 && presentEquipment.size() == 0) {
             previousEquipment.forEach(equipment -> {
                 if (equipment.getEquipmentSizeCode() != null) {
-                    changes.add(String.format("Removed Type: %s Qty: %s"
-                            , StringUtils.isNotBlank(equipment.getEquipmentSizeCode().getSizeCodeDescription()) ? equipment.getEquipmentSizeCode().getSizeCodeDescription() : equipment.getEquipmentSizeCode().getSizeCodeValue()
-                            , equipment.getCount()));
+                    returnCountChanges(equipment, changes, COUNT_REMOVED);
                 }
-
             });
             return changes;
         }
@@ -54,7 +52,10 @@ public class EquipmentCompare {
             if (diff.getChanges().size() > 0) {
                 //values changes
                 Util.returnValueChanges(diff).forEach(valueChange -> {
-                    changes.add(valueChange.getPropertyName() + " : " + valueChange.getRight());
+                    if(valueChange.getAffectedLocalId().equals("count")){
+
+                    }
+                    //changes.add(valueChange.getPropertyName() + " : " + valueChange.getRight());
                 });
 
 
@@ -65,6 +66,13 @@ public class EquipmentCompare {
 
 
         return changes;
+    }
+
+    private void returnCountChanges(Equipment equipment, List<String> changes, String message) {
+        changes.add(String.format(message
+                , equipment.getCount()
+                , StringUtils.isNotBlank(equipment.getEquipmentSizeCode().getSizeCodeDescription()) ? equipment.getEquipmentSizeCode().getSizeCodeDescription() : equipment.getEquipmentSizeCode().getSizeCodeValue()));
+
     }
 
 }
