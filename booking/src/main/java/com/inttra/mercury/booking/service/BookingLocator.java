@@ -203,7 +203,7 @@ public class BookingLocator {
 
         String carrierReferenceNumber = input.getCarrierReferenceNumber();
         String originalCarrierReferenceNumber = input.calcCarrierSourceBookingNumber();
-        String carrierReferenceNumberToUse = Boolean.valueOf(input.isSplit()) ? originalCarrierReferenceNumber : carrierReferenceNumber;
+        String carrierReferenceNumberToUse = input.isSplit() ? originalCarrierReferenceNumber : carrierReferenceNumber;
         if (carrierId != null && carrierReferenceNumberToUse != null) {
             List<Booking> bookings = findByCarrierIdAndCarrierReferenceNumber(carrierId, carrierReferenceNumberToUse);
             if (bookings.isEmpty()) {

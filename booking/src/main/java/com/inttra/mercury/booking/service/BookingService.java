@@ -320,6 +320,14 @@ public class BookingService {
     	Booking original = context.getBooking();
     	if (original != null) {
 
+            Optional<BookingState> to =
+                    BookingState.calcTransition(
+                            original.calcState(),
+                            PartyRole.Carrier,
+                            contract.getBookingStateValue(),
+                            contract,
+                            attributes);
+
     		String originalInttraReferenceNumber = original.getInttraReferenceNumber();
     		
     		String inttraReferenceNumber = idGenerator.getUniqueId(context.getCarrier() == null ? null : context.getCarrier().getPartyId());
