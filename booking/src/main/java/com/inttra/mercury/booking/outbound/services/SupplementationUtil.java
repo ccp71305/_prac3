@@ -5,7 +5,6 @@ import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
 import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
 import com.inttra.mercury.booking.model.Booking;
-import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.CancelMessage;
@@ -16,6 +15,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -66,7 +66,13 @@ public class SupplementationUtil {
         }
     }
 
-    private static void supplementReferences(Contract copyOfContract, Booking booking) {
+    /**
+     * 1. Collect latest active contract from both carrier and customer
+     * 2. Supplemented Reference type - ShipmentId, SI, FF, ON, AGB
+     * 3. Merge with latest carrier message
+     * 4. ShipmentId and bookingNumber should be on top
+     */
+    static void supplementReferences(Contract copyOfContract, Booking booking) {
         // Confirm Reference Supplementation
         if (copyOfContract.getBookingStateValue() == BookingState.CONFIRM
             || copyOfContract.getBookingStateValue() == BookingState.PENDING
@@ -74,8 +80,12 @@ public class SupplementationUtil {
             || copyOfContract.getBookingStateValue() == BookingState.REPLACE) {
 
             // Supplementation for reference type - ShipmentId, SI, FF, ON, AGB
-            List<BCReference> allSupplementedReferences = booking.getDetails().stream()
-                .map(BookingDetail::getPayload)
+            List<Contract> supplementedContracts = new ArrayList<>();
+            supplementedContracts.add(booking.getLatestCarrierContract());
+            supplementedContracts.add(booking.getLatestCustomerContract());
+
+            List<BCReference> allSupplementedReferences = supplementedContracts.stream()
+                .filter(Objects::nonNull)
                 .map(Contract::calcTransactionReferences)
                 .flatMap(List::stream)
                 .filter(r -> BCReferenceType.ContractPartyReferenceNumber.name().equals(r.calcReferenceType())
