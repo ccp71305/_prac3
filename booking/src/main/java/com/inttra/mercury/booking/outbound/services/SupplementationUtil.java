@@ -12,10 +12,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 public class SupplementationUtil {
@@ -84,6 +81,7 @@ public class SupplementationUtil {
             supplementedContracts.add(booking.getLatestCustomerContract());
 
             List<BCReference> allSupplementedReferences = supplementedContracts.stream()
+                .filter(Objects::nonNull)
                 .map(Contract::calcTransactionReferences)
                 .flatMap(List::stream)
                 .filter(r -> BCReferenceType.ContractPartyReferenceNumber.name().equals(r.calcReferenceType())
