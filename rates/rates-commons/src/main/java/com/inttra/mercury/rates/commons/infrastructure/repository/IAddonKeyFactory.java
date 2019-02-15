@@ -16,10 +16,4 @@ public interface IAddonKeyFactory {
     String createHashAddonKey(String addonUnloc);
 
     String createSearchAddonKey(CanonicalAddon canonicalAddon);
-
-    String createHashPortKey(CanonicalAddon canonicalAddon);
-
-    String createHashPortKey(String portUnloc);
-
-    String createSearchPortKey(CanonicalAddon canonicalAddon);
 }

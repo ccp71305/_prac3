@@ -50,10 +50,9 @@ public class DynamoResourceCreator {
 
         log.info("Create table results: " + tableNameToCreated);
 
-
         DynamoDbUtilities.addGsiIfNotExists(CanonicalRate.class, "evergreen-search-index", dynamoDB, dynamoDBMapper, dynamoDBMapperConfig);
         DynamoDbUtilities.addGsiIfNotExists(CanonicalAddon.class, "search-addon-index", dynamoDB, dynamoDBMapper, dynamoDBMapperConfig);
-        DynamoDbUtilities.addGsiIfNotExists(CanonicalAddon.class, "search-port-index", dynamoDB, dynamoDBMapper, dynamoDBMapperConfig);
+        DynamoDbUtilities.deleteGsiIfExists(CanonicalAddon.class, "search-port-index", dynamoDB, dynamoDBMapperConfig);
     }
 
     private CreateTableRequest createTableRequest(
