@@ -212,6 +212,10 @@
   ],
   "references": [
     {
+      "referenceType": "ShipmentID",
+      "referenceValue": "ShipmentId1"
+    },
+    {
       "referenceType": "BookingNumber",
       "referenceValue": "ExportLicenseNumber_12345_conf",
       "dateFormat": "CCYYMMDD",

@@ -258,6 +258,13 @@ public class ConfirmPendingMessage implements Contract {
     @DynamoDBIgnore
     @JsonIgnore
     public String getShipmentId() {
+        if (references != null) {
+            return references.stream()
+                    .filter(x -> x.getReferenceType() == BCReferenceType.ShipmentID)
+                    .findFirst()
+                    .map(BCReference::getReferenceValue)
+                    .orElse(null);
+        }
         return null;
     }
 

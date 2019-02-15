@@ -227,8 +227,8 @@ public class OutBoundEmailSenderTest {
         // verify
         verify(rawEmailSender).sendEmail(new EmailContent(new String[]{"xin.wang@inttra.com"},
         "no-reply@booking-alpha.inttra.com", "Your Booking Confirmed, IR=16282-161441519-358590514, REV=2, " +
-            "CARR=888999, BN=CARRIERREFERENCENUMBER_QGQjpmJMj, BM=LadingNumber_12345_conf, SR=ShipperReferenceNumber_12345_conf, FFR=Number_12345_conf, BPC=999999, POL=CNSHA, POD=USSAV, " +
-            "VES=CLEVEL, MT=DP, ...",
+            "CARR=888999, BN=CARRIERREFERENCENUMBER_QGQjpmJMj, BM=LadingNumber_12345_conf, SID=ShipmentId1, SR=ShipperReferenceNumber_12345_conf, " +
+            "FFR=Number_12345_conf, BPC=999999, POL=CNSHA, POD=USSAV, VE...",
             expectedEmailHtmlContent, expectedEmailContent));
 
 
