@@ -54,6 +54,12 @@ Number_12345_req
 SHIPPER'S REFERENCE NUMBER(S)
 ShipperReferenceNumber_12345_req
 
+CONTRACT PARTY REFERENCE NUMBER(S)
+ReferenceNumber_12345_req
+
+PURCHASE ORDER NUMBER(S)
+PurchaseOrderNumber_12345_req
+
 
 --------------------------------------------------
 INTTRA, INC. TERMS AND CONDITIONS

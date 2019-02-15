@@ -72,6 +72,28 @@
         Not Provided<br/>
     {{~/if~}}
 {{~/inline~}}
+
+{{~#*inline "inline-reference" references }}
+    {{~#if references }}
+        <strong>
+            {{ label }} <br/>
+        </strong>
+
+        <span class="data_nopad">
+            {{#each references }}{{#if @last}}{{ referenceValue }}{{else }}{{ referenceValue }}, {{/if}}{{/each }}<br/>
+        </span>
+        {{~#each references }}
+            {{~#if issueDate }}
+                <span>Issue Date:  {{formatLocalDateTime 'uuuu-MM-dd' issueDateLocalDateTime }}</span><br/>
+            {{~/if ~}}
+            {{~#if expiryDate }}
+                <span>Expiry Date:  {{formatLocalDateTime 'uuuu-MM-dd' expiryDateLocalDateTime }}</span><br/>
+            {{~/if ~}}
+        {{~/each ~}}
+        <br/>
+    {{~/if ~}}
+{{~/inline~}}
+
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
@@ -255,6 +277,31 @@
                 Not Provided<br/>
             {{~/if~}}
         </td>
+        <td>
+            <strong>
+                REFERENCE NUMBERS
+            </strong><br/><br/>
+            {{> inline-reference label="CONTRACT NUMBER" references=ContractNumber}}
+            {{> inline-reference label="CONTRACT LINE ITEM NUMBER" references=ContractLineItemNumber}}
+            {{> inline-reference label="CARRIER SOURCE BOOKING NUMBER" references=CarrierSourceBookingNumber}}
+            {{> inline-reference label="TARIFF NUMBER" references=FreightTariffNumber}}
+            {{> inline-reference label="AGENT'S REFERENCE NUMBER" references=OutboundBookingAgentRefNumber}}
+            {{> inline-reference label="EXPORT LICENSE NUMBER" references=ExportLicenseNumber}}
+            {{> inline-reference label="CONSIGNEE ORDER NUMBER" references=ConsigneeOrderNumber}}
+            {{> inline-reference label="CONTAINER RELEASE NUMBER" references=ContainerReleaseNumber}}
+            {{> inline-reference label="LOCAL BOOKING NUMBER" references=LocalBookingNumber}}
+            {{> inline-reference label="EXPORTERS REFERENCE NUMBER" references=ExportersReferenceNumber}}
+            {{> inline-reference label="GOVEMENT ASSINGED IDENTIFIER" references=GovtAssignedIdentifier}}
+            {{> inline-reference label="INVOICE NUMBER" references=InvoiceNumber}}
+            {{> inline-reference label="INTERNAL TRANSACTION NUMBER" references=InternalTransactionNumber}}
+            {{> inline-reference label="CONTRACT PARTY REFERENCE NUMBER(S)" references=ContractPartyReferenceNumber}}
+            {{> inline-reference label="B/L REFERENCE NUMBER(S)" references=BillOfLadingNumber}}
+            {{> inline-reference label="CONSIGNEE'S REFERENCE NUMBER(S)" references=ConsigneeReferenceNumber}}
+            {{> inline-reference label="FREIGHT FORWARDER'S REFERENCE NUMBER(S)" references=FreightForwarderRefNumber}}
+            {{> inline-reference label="SHIPPER'S REFERENCE NUMBER(S)" references=ShipperReferenceNumber}}
+            {{> inline-reference label="PURCHASE ORDER NUMBER(S)" references=PurchaseOrderNumber}}
+            {{> inline-reference label="VEHICLE IDENTIFICATION NUMBER(S)" references=VehicleIdentificationNumber}}
+        </td>
     </tr>
 
     <tr valign="top">
@@ -268,7 +315,7 @@
                 Not Provided<br/>
             {{~/if~}}
         </td>
-        <td colspan="2">
+        <td>
         {{~#if Contract.bookingStateValue.carrierStatus }}
             <strong>CARRIER RESPONSE DATE</strong><br/>
             {{~#if Contract.creationDate.dateValue }}
@@ -284,6 +331,18 @@
                 Not Provided<br>
             {{~/if ~}}<br/>
         {{~/if }}
+        </td>
+        <td>
+            <strong>
+                CUSTOMER SHIPMENT ID
+            </strong><br/>
+            {{~#if Contract.shipmentId }}
+                <span class="data_nopad">
+                    {{ Contract.shipmentId}}
+                </span>
+            {{~ else }}
+                Not Provided<br/>
+            {{~/if~}}
         </td>
     </tr>
     </tbody>
