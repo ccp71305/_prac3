@@ -60,7 +60,7 @@ public final class ForecastByHeaderDeleter {
             log.info("Removed forecast via import: {}", forecast.getUniqueId());
             return Result.success();
         } catch (Exception ex) {
-            return Result.failure(wrap("Cannot delete forecast with id " + forecast.getUniqueId() + ": " + ex.getMessage()));
+            return Result.failure(wrap(ex.getMessage()));
         }
     }
 
