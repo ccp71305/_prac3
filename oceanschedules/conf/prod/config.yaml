@@ -92,8 +92,8 @@ s3Config:
     - os/staging/archive/
     - os/current/
     - os/delta/
-    - os/outbound
-    - os/logs/outbound
+    - os/outbound/
+    - os/logs/outbound/
   oceanSchedulesPurgePath: os/purge/
   oceanSchedulesPaths:
   - os/staging/
