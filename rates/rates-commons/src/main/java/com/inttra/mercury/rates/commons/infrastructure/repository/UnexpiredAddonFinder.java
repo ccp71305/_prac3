@@ -29,9 +29,4 @@ public class UnexpiredAddonFinder {
         String hashKey = addonKeyFactory.createHashAddonKey(addonUnloc);
         return addonDao.findLandUpperRange(hashKey, new RangeKeyEffectiveUntil(sinceDate)).stream().collect(toList());
     }
-
-    public List<CanonicalAddon> findUnexpiredPortAddons(String portUnloc, LocalDate sinceDate) {
-        String hashKey = addonKeyFactory.createHashPortKey(portUnloc);
-        return addonDao.findUpperRange(hashKey, new RangeKeyEffectiveUntil(sinceDate)).stream().collect(toList());
-    }
 }

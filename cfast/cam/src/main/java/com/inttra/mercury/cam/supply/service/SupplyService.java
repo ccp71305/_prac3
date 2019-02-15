@@ -64,7 +64,7 @@ public class SupplyService implements OnSupplyMatched, OnSupplyMatchConfirmed, O
         Supply supply = supplyOptional.orElseThrow(NotFoundException::new);
 
         if (supply.getTeuAllocated() > 0) {
-            throw new CannotDeleteSupplyException("Cannot delete supply that has been allocated");
+            throw new CannotDeleteSupplyException("Cannot delete supply " + supplyId + " that has been allocated.");
         }
         contractService.onSupplyRemoved(tenantContext, supply.getDetails().getContractId(), supply);
         supplyDao.delete(supplyId);
