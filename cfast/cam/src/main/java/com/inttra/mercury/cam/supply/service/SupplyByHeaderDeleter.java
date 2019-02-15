@@ -58,7 +58,7 @@ public final class SupplyByHeaderDeleter {
             log.info("Removed supply via import: {}", supply.getUniqueId());
             return Result.success();
         } catch (Exception ex) {
-            return Result.failure(wrap("Cannot delete supply with id " + supply.getUniqueId() + ": " + ex.getMessage()));
+            return Result.failure(wrap(ex.getMessage()));
         }
     }
 

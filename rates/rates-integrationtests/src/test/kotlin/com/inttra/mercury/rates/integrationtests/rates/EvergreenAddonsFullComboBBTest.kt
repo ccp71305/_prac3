@@ -262,8 +262,6 @@ class EvergreenAddonsFullComboBBTest {
                               "searchRangeKey": "2019-11-01",
                               "hashAddonLocationKey": "USPIT",
                               "searchAddonLocationKey": "2019-11-01",
-                              "hashPortLocationKey": "USNYC",
-                              "searchPortLocationKey": "2019-11-01",
                               "version": 1
                            },
                            "rightAddon": {
@@ -337,8 +335,6 @@ class EvergreenAddonsFullComboBBTest {
                               "searchRangeKey": "2019-11-01",
                               "hashAddonLocationKey": "BEZEE",
                               "searchAddonLocationKey": "2019-11-01",
-                              "hashPortLocationKey": "BEANR",
-                              "searchPortLocationKey": "2019-11-01",
                               "version": 1
                            }
                         },

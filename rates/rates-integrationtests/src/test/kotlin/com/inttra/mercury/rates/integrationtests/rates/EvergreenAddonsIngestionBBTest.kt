@@ -108,8 +108,6 @@ class EvergreenAddonsIngestionBBTest {
                      "searchRangeKey": "2018-10-31",
                      "hashAddonLocationKey": "BEZEE",
                      "searchAddonLocationKey": "2018-10-31",
-                     "hashPortLocationKey": "BEANR",
-                     "searchPortLocationKey": "2018-10-31",
                      "version": 1
                   }
                ]
@@ -211,8 +209,6 @@ class EvergreenAddonsIngestionBBTest {
                      "searchRangeKey": "2018-09-14",
                      "hashAddonLocationKey": "BEZEE",
                      "searchAddonLocationKey": "2018-09-14",
-                     "hashPortLocationKey": "BEANR",
-                     "searchPortLocationKey": "2018-09-14",
                      "version": 2
                   },
                   {
@@ -294,8 +290,6 @@ class EvergreenAddonsIngestionBBTest {
                      "searchRangeKey": "2018-10-20",
                      "hashAddonLocationKey": "BEZEE",
                      "searchAddonLocationKey": "2018-10-20",
-                     "hashPortLocationKey": "BEANR",
-                     "searchPortLocationKey": "2018-10-20",
                      "version": 1
                   }
                ]

@@ -6,6 +6,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperTableModel;
 import com.amazonaws.services.dynamodbv2.model.AttributeDefinition;
 import com.amazonaws.services.dynamodbv2.model.CreateGlobalSecondaryIndexAction;
+import com.amazonaws.services.dynamodbv2.model.DeleteGlobalSecondaryIndexAction;
 import com.amazonaws.services.dynamodbv2.model.DescribeTableResult;
 import com.amazonaws.services.dynamodbv2.model.GlobalSecondaryIndex;
 import com.amazonaws.services.dynamodbv2.model.GlobalSecondaryIndexDescription;
@@ -47,6 +48,27 @@ public class DynamoDbUtilities {
         CreateGlobalSecondaryIndexAction createRequest = createIndexRequestFromModel(gsi);
         boolean indexActive = updateTable(client, tableName, tableModel, createRequest, gsiName);
         log.info("Index is active: " + indexActive);
+    }
+
+    public static <T> void deleteGsiIfExists(Class<T> entityClass, String gsiName, @NonNull AmazonDynamoDB client,
+                                             @NonNull DynamoDBMapperConfig config) {
+        final String tableName = new DynamoDBMapperConfig.DefaultTableNameResolver().getTableName(entityClass, config);
+        Optional<GlobalSecondaryIndexDescription> gsiIndexOrEmpty = getGsiIndex(gsiName, client, tableName);
+
+        if (gsiIndexOrEmpty.isPresent()) {
+            GlobalSecondaryIndexDescription index = gsiIndexOrEmpty.get();
+            DeleteGlobalSecondaryIndexAction deleteGlobalSecondaryIndexAction = new DeleteGlobalSecondaryIndexAction()
+                    .withIndexName(index.getIndexName());
+            UpdateTableRequest updateTableRequest = new UpdateTableRequest()
+                    .withTableName(tableName)
+                    .withGlobalSecondaryIndexUpdates(new GlobalSecondaryIndexUpdate()
+                            .withDelete(deleteGlobalSecondaryIndexAction));
+            client.updateTable(updateTableRequest);
+
+            log.info(gsiName + " successfully deleted from table " + tableName);
+        } else {
+            log.info("There is no index " + gsiName + " in " + tableName + " table");
+        }
     }
 
 

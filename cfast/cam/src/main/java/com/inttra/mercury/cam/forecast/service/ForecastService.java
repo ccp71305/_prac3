@@ -79,7 +79,7 @@ public class ForecastService implements ForecastFinder {
         Forecast forecast = forecastOpt.orElseThrow(NotFoundException::new);
 
         if (forecast.getAllocatedQuantity() != null && forecast.getAllocatedQuantity() > 0) {
-            throw new CannotDeleteForecastException("Cannot delete forecast that is associated with an allocation.");
+            throw new CannotDeleteForecastException("Cannot delete forecast " + uniqueId + " that is associated with an allocation.");
         }
 
         forecastDao.delete(forecast.getUniqueId());

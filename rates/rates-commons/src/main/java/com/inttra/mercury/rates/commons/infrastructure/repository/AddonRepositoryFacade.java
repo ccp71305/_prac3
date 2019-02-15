@@ -59,9 +59,4 @@ public class AddonRepositoryFacade implements AddonRepository {
     public List<CanonicalAddon> findLandUnexpired(String addonUnloc, LocalDate sinceDate) {
         return unexpiredAddonFinder.findUnexpiredLandAddons(addonUnloc, sinceDate);
     }
-
-    @Override
-    public List<CanonicalAddon> findPortUnexpired(String portUnloc, LocalDate sinceDate) {
-        return unexpiredAddonFinder.findUnexpiredPortAddons(portUnloc, sinceDate);
-    }
 }
