@@ -233,13 +233,4 @@ public class BookingDetail implements Expires, DynamoHashAndSortKey<String, Stri
     	}
     }
 
-    public boolean hasMigratedParty(EnrichedAttributes enrichedAttributes) {
-        MigrationLogic migrationLogic = new MigrationLogic();
-        if (enrichedAttributes != null && enrichedAttributes.getTransactionPartyList() != null) {
-            return enrichedAttributes.getTransactionPartyList().stream()
-                    .anyMatch(migrationLogic::isParticipantMigrated);
-        } else {
-            return false;
-        }
-    }
 }

@@ -10,9 +10,14 @@ import com.amazonaws.services.lambda.runtime.events.SQSEvent.SQSMessage;
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.inject.Inject;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
+import com.inttra.mercury.booking.inbound.MigrationLogic;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.util.JsonSupport;
 
 import java.time.OffsetDateTime;
@@ -43,6 +48,8 @@ public class S3ArchiveHandler {
 
 	private BookingDetailDao bookingDetailDao;
 
+	private MigrationLogic migrationLogic;
+
 	private String tntAPI;
 
 	private String tokenEnv;
@@ -55,22 +62,30 @@ public class S3ArchiveHandler {
 	private AmazonS3 s3;
 
 
-
 	public S3ArchiveHandler() {
 		this(HandlerSupport.newBookingDetailDao(), HandlerSupport.getenv(S3_ARCHIVE_BUCKET_PROPERTY, x -> x),
 				AmazonS3ClientBuilder.standard()
 				.withClientConfiguration(new ClientConfiguration()
 						.withMaxErrorRetry(HandlerSupport.getenv(MAX_RETRIES_PROPERTY, Integer::parseInt, 5)))
-				.build(), HandlerSupport.getTNTApi(), HandlerSupport.getTokenEnv());
+				.build(), HandlerSupport.getTNTApi(), HandlerSupport.getTokenEnv(), null);
 	}
-	
-	public S3ArchiveHandler(BookingDetailDao bookingDetailDao, String s3ArchiveBucket, AmazonS3 s3, String tntAPI, String tokenEnv) {
+
+	public S3ArchiveHandler(BookingDetailDao bookingDetailDao, String s3ArchiveBucket, AmazonS3 s3) {
+		this.objectMapper = HandlerSupport.newObjectMapper();
+		this.s3ArchiveBucket = s3ArchiveBucket;
+		this.s3 = s3;
+		this.bookingDetailDao = bookingDetailDao;
+	}
+
+	@Inject
+	public S3ArchiveHandler(BookingDetailDao bookingDetailDao, String s3ArchiveBucket, AmazonS3 s3, String tntAPI, String tokenEnv, MigrationLogic migrationLogic) {
 		this.objectMapper = HandlerSupport.newObjectMapper();
 		this.s3ArchiveBucket = s3ArchiveBucket;
 		this.s3 = s3;
 		this.bookingDetailDao = bookingDetailDao;
 		this.tntAPI = tntAPI;
 		this.tokenEnv = tokenEnv;
+		this.migrationLogic = migrationLogic;
 	}
 	
 	public boolean handle(SQSEvent sqsEvent) {
@@ -111,7 +126,7 @@ public class S3ArchiveHandler {
 
 	public void writeToTrackAndTrace(BookingDetail bookingDetail, String tntAPI, String tokenEnv) {
 		boolean sendToTNT = true;
-		if (isNonInttraWithoutMigratedParty(bookingDetail)) {
+		if (!isNonInttraWithMigratedParty(bookingDetail)) {
 			sendToTNT = false;
 		}
 
@@ -203,7 +218,17 @@ public class S3ArchiveHandler {
 		return !sequenceNumberOfLastSplit.equals(sequenceNumber);
 	}
 
-	private boolean isNonInttraWithoutMigratedParty(BookingDetail bookingDetail) {
-		return bookingDetail.isNonInttraBooking() && !bookingDetail.hasMigratedParty(bookingDetail.getEnrichedAttributes());
+	public boolean isNonInttraWithMigratedParty(BookingDetail bookingDetail) {
+		return bookingDetail.isNonInttraBooking() && hasMigratedParty(bookingDetail.getEnrichedAttributes());
+	}
+
+	private boolean hasMigratedParty(EnrichedAttributes enrichedAttributes) {
+		if (enrichedAttributes != null && enrichedAttributes.getTransactionPartyList() != null) {
+			 List<TransactionParty> filteredParties = enrichedAttributes.getTransactionPartyList().stream()
+					.filter(transactionParty -> !transactionParty.getPartyRole().equals(PartyRole.Carrier.name()))// a non-carrier party must exist
+					 .collect(Collectors.toList());
+			return	filteredParties.stream().anyMatch(migrationLogic::isParticipantMigrated);
+		}
+		return false;
 	}
 }

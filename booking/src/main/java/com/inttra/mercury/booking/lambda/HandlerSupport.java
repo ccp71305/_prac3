@@ -10,14 +10,17 @@ import com.fasterxml.jackson.databind.MapperFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.module.SimpleModule;
 import com.fasterxml.jackson.datatype.joda.JodaModule;
+import com.google.inject.Inject;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.dynamodb.DynamoSupport;
+import com.inttra.mercury.booking.inbound.MigrationLogic;
 import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
 import com.inttra.mercury.util.JsonSupport;
 
 import java.util.Date;
 import java.util.function.Function;
 
+import lombok.Getter;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,9 +29,9 @@ import ch.qos.logback.classic.Level;
 
 public class HandlerSupport {
 
-	public static final String DYNAMODB_ENVIRONMENT_PROPERTY = "dynamoDbEnvironment";
-	public static final String TOKEN_ENV = "tokenEnv";
-	public static final String TNT_API = "tntAPI";
+	private static final String DYNAMODB_ENVIRONMENT_PROPERTY = "dynamoDbEnvironment";
+	private static final String TOKEN_ENV = "tokenEnv";
+	private static final String TNT_API = "tntAPI";
 
 	/**
 	 * Get an environment property and convert it to the desired type, with a
@@ -113,11 +116,11 @@ public class HandlerSupport {
 		}
 	}
 
-	public static String getTokenEnv()  {
+	public static String getTokenEnv() {
 		return System.getenv(TOKEN_ENV);
 	}
 
-	public static String getTNTApi()  {
+	public static String getTNTApi() {
 		return System.getenv(TNT_API);
 	}
 
