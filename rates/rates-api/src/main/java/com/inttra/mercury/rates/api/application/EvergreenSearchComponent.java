@@ -129,7 +129,6 @@ public class EvergreenSearchComponent {
         rate.setMoveType(moveType.map(Enum::name).orElse(null));
         rate.setMoveTypeDescription(moveType.map(MoveType::getDescription).orElse(null));
 
-        rate.setRouting(getRouting(leftAddon, rate, rightAddon));
         rate.setOrigin(isFake(leftAddon) ? rate.getOrigin() : leftAddon.getAddOnLocation());
         rate.setDestination(isFake(rightAddon) ? rate.getDestination() : rightAddon.getAddOnLocation());
         rate.setEffectiveFrom(range.get().getEffectiveFrom());
@@ -144,19 +143,6 @@ public class EvergreenSearchComponent {
         }
 
         return Optional.of(rate);
-    }
-
-    private List<CanonicalLocation> getRouting(CanonicalAddon leftAddon, CanonicalRate rate, CanonicalAddon rightAddon) {
-        List<CanonicalLocation> routing = Lists.newArrayList();
-        if (isFake(leftAddon)) {
-            routing.add(rate.getDestination());
-        } else if (isFake(rightAddon)) {
-            routing.add(rate.getOrigin());
-        } else {
-            routing.add(rate.getOrigin());
-            routing.add(rate.getDestination());
-        }
-        return routing;
     }
 
     private boolean isFake(CanonicalAddon addon) {

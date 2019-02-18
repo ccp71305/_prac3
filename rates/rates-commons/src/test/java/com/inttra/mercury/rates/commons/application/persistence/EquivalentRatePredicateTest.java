@@ -106,14 +106,10 @@ public class EquivalentRatePredicateTest {
         //given
         CanonicalRate rate1 = createCanonicalRate();
         CanonicalRate rate2 = rate1.toBuilder()
-                .routing(asList(
+                .portOfLoad(
                         CanonicalLocation.builder()
                                 .unloCode("NLROT")
-                                .build(),
-                        CanonicalLocation.builder()
-                                .unloCode("BEZEE")
-                                .build()
-                ))
+                                .build())
                 .build();
 
         //when
@@ -175,14 +171,12 @@ public class EquivalentRatePredicateTest {
                         .inttraCompanyId(9994)
                         .build())
                 .moveTypeDescription(MoveType.DOOR_TO_DOOR.name())
-                .routing(asList(
-                        CanonicalLocation.builder()
-                                .unloCode("BEANR")
-                                .build(),
-                        CanonicalLocation.builder()
-                                .unloCode("USNYC")
-                                .build()
-                ))
+                .portOfLoad(CanonicalLocation.builder()
+                        .unloCode("BEANR")
+                        .build())
+                .portOfDischarge(CanonicalLocation.builder()
+                        .unloCode("USNYC")
+                        .build())
                 .transshipments(asList(
                         CanonicalLocation.builder()
                                 .unloCode("USNAR")

@@ -60,11 +60,12 @@ public class RatesValidator implements Validator<CanonicalRate, RateDataValidate
         Result<NetworkParticipant> carrierResult = carrierValidator.validate(value.getCarrier());
         Result<Geography> originResult = locationValidator.validate(value.getOrigin());
         Result<Geography> destinationResult = locationValidator.validate(value.getDestination());
+        Result<Geography> portOfLoadResult = locationValidator.validate(value.getPortOfLoad());
+        Result<Geography> portOfDischargeResult = locationValidator.validate(value.getPortOfDischarge());
         Result<ContainerType> containerTypeResult = containerTypeValidator.validate(value.getContainerType());
         Result<Void> effectivePeriod = effectiveDatesValidator.validate(value);
         Result<MoveType> moveTypeResult = moveTypeValidator.validate(value.getMoveType());
         Result<Void> commodityResult = commodityValidator.validate(value);
-        List<Result<Geography>> routingResults = validateRouting(value.getRouting());
 
         List<Result<Void>> chargesResults;
         if (value.getCharges() != null && !value.getCharges().isEmpty()) {
@@ -77,9 +78,8 @@ public class RatesValidator implements Validator<CanonicalRate, RateDataValidate
 
         List<Result<?>> allResults = ImmutableList.<Result<?>>builder()
                 .addAll(chargesResults)
-                .addAll(routingResults)
-                .add(rateOwnerResult, carrierResult, originResult, commodityResult)
-                .add(destinationResult, containerTypeResult, effectivePeriod, moveTypeResult)
+                .add(rateOwnerResult, carrierResult, originResult, commodityResult, portOfLoadResult)
+                .add(destinationResult, containerTypeResult, effectivePeriod, moveTypeResult, portOfDischargeResult)
                 .build();
         boolean valid = allResults.stream()
                 .allMatch(Result::isSuccess);
@@ -91,7 +91,8 @@ public class RatesValidator implements Validator<CanonicalRate, RateDataValidate
                     .containerType(containerTypeResult.get())
                     .destination(destinationResult.get())
                     .moveType(moveTypeResult.get())
-                    .routing(routingResults.stream().map(Result::get).collect(toList()))
+                    .portOfDischarge(portOfDischargeResult.get())
+                    .portOfLoad(portOfLoadResult.get())
                     .build();
             return Result.success(rateDataValidated);
         }
@@ -99,12 +100,5 @@ public class RatesValidator implements Validator<CanonicalRate, RateDataValidate
                 .flatMap(result -> result.getErrors().stream())
                 .collect(toList());
         return Result.failure(allErrors);
-    }
-
-    private List<Result<Geography>> validateRouting(List<CanonicalLocation> routing) {
-        if (routing == null) {
-            return emptyList();
-        }
-        return routing.stream().map(locationValidator::validate).collect(toList());
     }
 }

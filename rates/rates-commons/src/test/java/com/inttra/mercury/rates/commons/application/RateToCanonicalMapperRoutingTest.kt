@@ -52,6 +52,16 @@ class RateToCanonicalMapperRoutingTest {
                     "unloCode": "USNYC",
                     "countryId": 0
                 },
+                "portOfLoad": {
+                    "locationId": 0,
+                    "unloCode": "BEANR",
+                    "countryId": 0
+                },
+                "portOfDischarge": {
+                    "locationId": 0,
+                    "unloCode": "USNYC",
+                    "countryId": 0
+                },
                 "routing": [
                     {
                         "locationId": 0,
@@ -92,6 +102,16 @@ class RateToCanonicalMapperRoutingTest {
                 "destination": {
                     "locationId": 0,
                     "unloCode": "USPIT",
+                    "countryId": 0
+                },
+                "portOfLoad": {
+                    "locationId": 0,
+                    "unloCode": "BEANR",
+                    "countryId": 0
+                },
+                "portOfDischarge": {
+                    "locationId": 0,
+                    "unloCode": "USNYC",
                     "countryId": 0
                 },
                 "routing": [
@@ -136,6 +156,16 @@ class RateToCanonicalMapperRoutingTest {
                     "unloCode": "USPIT",
                     "countryId": 0
                 },
+                "portOfLoad": {
+                    "locationId": 0,
+                    "unloCode": "BEANR",
+                    "countryId": 0
+                },
+                "portOfDischarge": {
+                    "locationId": 0,
+                    "unloCode": "USNYC",
+                    "countryId": 0
+                },
                 "routing": [
                     {
                         "locationId": 0,
@@ -177,6 +207,16 @@ class RateToCanonicalMapperRoutingTest {
                     "countryId": 0
                 },
                 "destination": {
+                    "locationId": 0,
+                    "unloCode": "USPIT",
+                    "countryId": 0
+                },
+                "portOfLoad": {
+                    "locationId": 0,
+                    "unloCode": "BEZEE",
+                    "countryId": 0
+                },
+                "portOfDischarge": {
                     "locationId": 0,
                     "unloCode": "USPIT",
                     "countryId": 0

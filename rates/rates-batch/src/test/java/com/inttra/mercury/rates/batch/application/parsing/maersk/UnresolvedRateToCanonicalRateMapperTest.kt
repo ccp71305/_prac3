@@ -69,6 +69,16 @@ class UnresolvedRateToCanonicalRateMapperTest {
                 "unloCode": "NOAES",
                 "countryId": 0
             },
+            "portOfLoad": {
+                "locationId": 0,
+                "unloCode": "CNAQG",
+                "countryId": 0
+            },
+            "portOfDischarge": {
+                "locationId": 0,
+                "unloCode": "NOAES",
+                "countryId": 0
+            },
             "contractNumber": "7720083",
             "effectiveFrom": "2018-07-20",
             "effectiveUntil": "2018-07-31",
@@ -76,6 +86,7 @@ class UnresolvedRateToCanonicalRateMapperTest {
             "tradeLane":"E2E",
             "tradeLaneDescription":"EUROPE (MEDITERRANEAN) - FAR EAST",
             "moveType": "PORT_TO_PORT",
+            "routing": [],
             "charges": [{
                 "name": "Basic Ocean Freight",
                 "code": "BAS",

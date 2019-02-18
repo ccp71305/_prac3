@@ -33,7 +33,6 @@ public class RateSearchService {
                                       String destinationUnloc,
                                       LocalDate dateFrom,
                                       LocalDate dateTo) {
-
         List<CanonicalRate> unexpired = rateRepository.findUnexpired(context, originUnloc, destinationUnloc, dateFrom);
         List<CanonicalRate> evergreenRates = evergreenSearchComponent.findEvergreenRates(context, originUnloc, destinationUnloc, dateFrom);
 

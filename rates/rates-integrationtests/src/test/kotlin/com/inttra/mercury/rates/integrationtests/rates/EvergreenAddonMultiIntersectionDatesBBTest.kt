@@ -109,6 +109,24 @@ class EvergreenAddonMultiIntersectionDatesBBTest {
                                 "countryName":"UNITED STATES",
                                 "countryCode":"US"
                             },
+                            "portOfLoad": {
+                                "locationId": 211076,
+                                "unloCode": "BEANR",
+                                "countryId": 1863,
+                                "locationName": "Antwerpen",
+                                "subdivisionName": "Antwerpen",
+                                "countryName": "BELGIUM",
+                                "countryCode": "BE"
+                            },
+                            "portOfDischarge": {
+                                "locationId": 304030,
+                                "unloCode": "USNYC",
+                                "countryId": 2075,
+                                "locationName": "New York",
+                                "subdivisionName": "New York",
+                                "countryName": "UNITED STATES",
+                                "countryCode": "US"
+                            },
                             "contractNumber":"12345",
                             "effectiveFrom":"2019-01-05",
                             "effectiveUntil":"2019-01-10",
@@ -438,6 +456,24 @@ class EvergreenAddonMultiIntersectionDatesBBTest {
                                 "countryName":"UNITED STATES",
                                 "countryCode":"US"
                             },
+                            "portOfLoad": {
+                                "locationId": 211076,
+                                "unloCode": "BEANR",
+                                "countryId": 1863,
+                                "locationName": "Antwerpen",
+                                "subdivisionName": "Antwerpen",
+                                "countryName": "BELGIUM",
+                                "countryCode": "BE"
+                            },
+                            "portOfDischarge": {
+                                "locationId": 304030,
+                                "unloCode": "USNYC",
+                                "countryId": 2075,
+                                "locationName": "New York",
+                                "subdivisionName": "New York",
+                                "countryName": "UNITED STATES",
+                                "countryCode": "US"
+                            },
                             "contractNumber":"12345",
                             "effectiveFrom":"2019-01-11",
                             "effectiveUntil":"2019-01-14",
@@ -766,6 +802,24 @@ class EvergreenAddonMultiIntersectionDatesBBTest {
                                 "subdivisionName":"Pennsylvania",
                                 "countryName":"UNITED STATES",
                                 "countryCode":"US"
+                            },
+                            "portOfLoad": {
+                                "locationId": 211076,
+                                "unloCode": "BEANR",
+                                "countryId": 1863,
+                                "locationName": "Antwerpen",
+                                "subdivisionName": "Antwerpen",
+                                "countryName": "BELGIUM",
+                                "countryCode": "BE"
+                            },
+                            "portOfDischarge": {
+                                "locationId": 304030,
+                                "unloCode": "USNYC",
+                                "countryId": 2075,
+                                "locationName": "New York",
+                                "subdivisionName": "New York",
+                                "countryName": "UNITED STATES",
+                                "countryCode": "US"
                             },
                             "contractNumber":"12345",
                             "effectiveFrom":"2019-01-15",

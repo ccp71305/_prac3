@@ -23,8 +23,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
-import static java.util.stream.Collectors.toList;
-
 
 @Data
 @Builder(toBuilder = true)
@@ -42,6 +40,9 @@ public class CanonicalRate implements RateOwnerSpecific, HasKey, EffectiveDateRa
 
     private CanonicalLocation origin;
     private CanonicalLocation destination;
+
+    private CanonicalLocation portOfLoad;
+    private CanonicalLocation portOfDischarge;
 
     private String contractNumber;
     private String contractAmendmentVersion;
@@ -78,11 +79,6 @@ public class CanonicalRate implements RateOwnerSpecific, HasKey, EffectiveDateRa
     @EnumAsString(TransportMode.class)
     private String destinationTransportMode;
     private String destinationTransportModeCode;
-
-    /**
-     * When addons A and/or D combined with rate BC, routing will consist of the middle ports (B and/or C).
-     */
-    private List<CanonicalLocation> routing;
 
     private List<CanonicalLocation> transshipments;
 
@@ -149,6 +145,25 @@ public class CanonicalRate implements RateOwnerSpecific, HasKey, EffectiveDateRa
         return effectiveFrom != null && effectiveUntil != null && !effectiveUntil.isBefore(effectiveFrom);
     }
 
+    /**
+     * When addons A and/or D combined with rate BC, routing will consist of the middle ports (B and/or C).
+     */
+    @DynamoDBIgnore
+    public List<CanonicalLocation> getRouting() {
+        List<CanonicalLocation> routing = new ArrayList<>();
+        if (!origin.equals(portOfLoad)) {
+            routing.add(portOfLoad);
+        }
+        if (!destination.equals(portOfDischarge)) {
+            routing.add(portOfDischarge);
+        }
+        return routing;
+    }
+
+    public void setRouting(List<CanonicalLocation> routing) {
+        //IGNORE
+    }
+
     public void onRateDataValidated(RateDataValidated validData) {
         rateOwner = RateOwner.fromParticipant(validData.getRateOwner());
         carrier = Carrier.fromParticipant(validData.getCarrier());
@@ -157,9 +172,8 @@ public class CanonicalRate implements RateOwnerSpecific, HasKey, EffectiveDateRa
         containerTypeDescription = validData.getContainerType().getShortDescription();
         containerDisplayCategory = validData.getContainerType().getDisplayCategory();
         moveTypeDescription = validData.getMoveType().getDescription();
-        routing = validData.getRouting().stream()
-                .map(CanonicalLocation::fromGeography)
-                .collect(toList());
+        portOfLoad = CanonicalLocation.fromGeography(validData.getPortOfLoad());
+        portOfDischarge = CanonicalLocation.fromGeography(validData.getPortOfDischarge());
     }
 
     public void onRateRejected(List<String> reasons) {
@@ -178,7 +192,8 @@ public class CanonicalRate implements RateOwnerSpecific, HasKey, EffectiveDateRa
     }
 
     private boolean isCombinableWithAddons() {
-        return carrier.getScac().equals(EVERGREEN_SCAC) && (routing == null || routing.isEmpty());
+        return carrier.getScac().equals(EVERGREEN_SCAC)
+                && origin.equals(portOfLoad) && destination.equals(portOfDischarge);
     }
 
     public void updateAuditLog(UpdateLogItem auditItem) {

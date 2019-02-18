@@ -75,6 +75,8 @@ public class UnresolvedRateToCanonicalRateMapper {
                             .charges(charges.get())
                             .origin(origin.get())
                             .destination(destination.get())
+                            .portOfLoad(origin.get())
+                            .portOfDischarge(destination.get())
                             .reeferDryUseIndicator(key.isNonOperatingReefer())
                             .tradeLane(tradeCodeName.get())
                             .tradeLaneDescription(tradeCodeNameDescriptionFrom(key.getTradeCode()))

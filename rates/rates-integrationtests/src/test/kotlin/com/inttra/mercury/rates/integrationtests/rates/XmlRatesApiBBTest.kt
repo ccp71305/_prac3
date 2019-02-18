@@ -55,6 +55,24 @@ class XmlRatesApiBBTest {
                     <countryName>UNITED STATES</countryName>
                     <countryCode>US</countryCode>
                 </destination>
+                <portOfLoad>
+                    <locationId>211076</locationId>
+                    <unloCode>BEANR</unloCode>
+                    <countryId>1863</countryId>
+                    <locationName>Antwerpen</locationName>
+                    <subdivisionName>Antwerpen</subdivisionName>
+                    <countryName>BELGIUM</countryName>
+                    <countryCode>BE</countryCode>
+                </portOfLoad>
+                <portOfDischarge>
+                    <locationId>304030</locationId>
+                    <unloCode>USNYC</unloCode>
+                    <countryId>2075</countryId>
+                    <locationName>New York</locationName>
+                    <subdivisionName>New York</subdivisionName>
+                    <countryName>UNITED STATES</countryName>
+                    <countryCode>US</countryCode>
+                </portOfDischarge>
                 <contractNumber>12345</contractNumber>
                 <effectiveFrom>2018-01-01</effectiveFrom>
                 <effectiveUntil>2018-12-31</effectiveUntil>

@@ -3,7 +3,6 @@ package com.inttra.mercury.rates.commons.application;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.rates.commons.api.v1.CommodityCategoryType;
-import com.inttra.mercury.rates.commons.api.v1.Location;
 import com.inttra.mercury.rates.commons.api.v1.NetworkParticipant;
 import com.inttra.mercury.rates.commons.api.v1.Rate;
 import com.inttra.mercury.rates.commons.api.v1.RateBasis;
@@ -20,7 +19,6 @@ import com.inttra.mercury.rates.commons.infrastructure.CarrierBindings;
 import com.inttra.mercury.rates.commons.infrastructure.CompanyToIdLookup;
 import com.inttra.mercury.rates.commons.infrastructure.EvergreenTradeLaneDescriptionService;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
@@ -80,7 +78,21 @@ public class RateToCanonicalMapper implements Function<Rate, CanonicalRate> {
             canonicalRate.setDestination(destination);
         }
 
-        canonicalRate.setRouting(routing(rate));
+        canonicalRate.setPortOfLoad(
+                rate.getPortOfLoad() != null
+                        ? CanonicalLocation.builder()
+                                .unloCode(rate.getPortOfLoad().getUNLOCODE())
+                                .build()
+                        : canonicalRate.getOrigin()
+        );
+
+        canonicalRate.setPortOfDischarge(
+                rate.getPortOfDischarge() != null
+                        ? CanonicalLocation.builder()
+                                .unloCode(rate.getPortOfDischarge().getUNLOCODE())
+                                .build()
+                        : canonicalRate.getDestination()
+        );
 
         if (rate.getPortOfTransshipment() != null) {
             List<CanonicalLocation> transhipments = rate.getPortOfTransshipment().stream()
@@ -126,30 +138,6 @@ public class RateToCanonicalMapper implements Function<Rate, CanonicalRate> {
             canonicalRate.setNacCustomer(customer);
         }
         return canonicalRate;
-    }
-
-    private List<CanonicalLocation> routing(Rate rate) {
-        List<CanonicalLocation> routing = new ArrayList<>();
-
-        Location locationFrom = rate.getLocationFrom();
-        Location portOfLoad = rate.getPortOfLoad();
-        if (locationFrom != null && portOfLoad != null
-                && !Objects.equals(locationFrom.getUNLOCODE(), portOfLoad.getUNLOCODE())) {
-            routing.add(CanonicalLocation.builder()
-                    .unloCode(portOfLoad.getUNLOCODE())
-                    .build());
-        }
-
-        Location locationTo = rate.getLocationTo();
-        Location portOfDischarge = rate.getPortOfDischarge();
-        if (locationTo != null && portOfDischarge != null
-                && !Objects.equals(locationTo.getUNLOCODE(), portOfDischarge.getUNLOCODE())) {
-            routing.add(CanonicalLocation.builder()
-                    .unloCode(portOfDischarge.getUNLOCODE())
-                    .build());
-        }
-
-        return routing;
     }
 
     private List<CanonicalCharge> getCharges(Rate rate) {

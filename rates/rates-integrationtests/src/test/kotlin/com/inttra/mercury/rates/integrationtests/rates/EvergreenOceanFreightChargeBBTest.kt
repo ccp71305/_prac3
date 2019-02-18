@@ -63,6 +63,24 @@ class EvergreenOceanFreightChargeBBTest {
                         "countryName": "UNITED STATES",
                         "countryCode": "US"
                      },
+                     "portOfLoad": {
+                        "locationId": 211076,
+                        "unloCode": "BEANR",
+                        "countryId": 1863,
+                        "locationName": "Antwerpen",
+                        "subdivisionName": "Antwerpen",
+                        "countryName": "BELGIUM",
+                        "countryCode": "BE"
+                    },
+                    "portOfDischarge": {
+                        "locationId": 304030,
+                        "unloCode": "USNYC",
+                        "countryId": 2075,
+                        "locationName": "New York",
+                        "subdivisionName": "New York",
+                        "countryName": "UNITED STATES",
+                        "countryCode": "US"
+                    },
                      "contractNumber": "7720006",
                      "effectiveFrom": "2018-09-01",
                      "effectiveUntil": "2018-10-01",
