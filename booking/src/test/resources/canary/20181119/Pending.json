@@ -1023,7 +1023,7 @@
 "partyRole": "IntermediateStopOff"
 },
 "dates": [
-{"dateValue": "201801110000",
+{"dateValue": "201901110000",
 "dateFormat": "CCYYMMDDHHMM",
 "haulageDateType": "StopOffPositioningDate"
 }]
@@ -1075,11 +1075,11 @@
 "partyRole": "ShipFrom"
 },
 "dates": [
-{"dateValue": "201801110000",
+{"dateValue": "201901110000",
 "dateFormat": "CCYYMMDDHHMM",
 "haulageDateType": "EmptyPositioningDate"
 },
-{"dateValue": "201801110000",
+{"dateValue": "201901110000",
 "dateFormat": "CCYYMMDDHHMM",
 "haulageDateType": "FullPickUpDateTime"
 }]
@@ -1103,7 +1103,7 @@
 "partyRole": "ShipTo"
 },
 "dates": [
-{"dateValue": "201801110000",
+{"dateValue": "201901110000",
 "dateFormat": "CCYYMMDDHHMM",
 "haulageDateType": "EstimatedDoorDeliveryDate"
 }]
@@ -1182,7 +1182,7 @@
 "partyRole": "IntermediateStopOff"
 },
 "dates": [
-{"dateValue": "201801110000",
+{"dateValue": "201901110000",
 "dateFormat": "CCYYMMDDHHMM",
 "haulageDateType": "StopOffPositioningDate"
 }]
@@ -1209,7 +1209,7 @@
 "partyRole": "EmptyPickUp"
 },
 "dates": [
-{"dateValue": "201801112345",
+{"dateValue": "201901112345",
 "dateFormat": "CCYYMMDDHHMM",
 "haulageDateType": "EmptyPickupDate"
 }]
@@ -1233,11 +1233,11 @@
 "partyRole": "ShipFrom"
 },
 "dates": [
-{"dateValue": "201801110000",
+{"dateValue": "201901110000",
 "dateFormat": "CCYYMMDDHHMM",
 "haulageDateType": "EmptyPositioningDate"
 },
-{"dateValue": "201801110000",
+{"dateValue": "201901110000",
 "dateFormat": "CCYYMMDDHHMM",
 "haulageDateType": "FullPickUpDateTime"
 }]
@@ -1261,7 +1261,7 @@
 "partyRole": "ShipTo"
 },
 "dates": [
-{"dateValue": "201801110000",
+{"dateValue": "201901110000",
 "dateFormat": "CCYYMMDDHHMM",
 "haulageDateType": "EstimatedDoorDeliveryDate"
 }]

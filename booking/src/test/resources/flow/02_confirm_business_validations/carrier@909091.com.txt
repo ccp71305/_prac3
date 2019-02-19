@@ -56,7 +56,7 @@ ERROR MESSAGES:  (LOG ID: 96d57bdd-4abc-4716-ab51-98b7d121e726)
 
     Error 215052: Closing Date '20160401' is invalid. When format is 'CCYYMMDDHH24MI' the date must include time component between 0000 and 2359. Location Type: Place/Port of Load; Transport Plan Leg: 2; Transport Stage: Pre Carriage
 
-    Error 215294: Estimated Door Delivery Date '201801110000' for Ship To is invalid. When format is 'CCYYMMDD' the date must not include time. Equipment Loop: 1; Equipment Size/Type: 22EG0
+    Error 215294: Estimated Door Delivery Date '201901110000' for Ship To is invalid. When format is 'CCYYMMDD' the date must not include time. Equipment Loop: 1; Equipment Size/Type: 22EG0
 
     Error 224147: Date Type Closing Date may only be provided for Party Type Full Drop Off Location. Equipment Loop: 1; Equipment Size/Type: 22EG0
 
