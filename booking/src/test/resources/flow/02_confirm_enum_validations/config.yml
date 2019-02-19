@@ -79,6 +79,4 @@ steps:
         interchangeControlReferenceNumber: 00000000000001
     expectedErrors:
       - 333333
-    expectedEmailOutputs:
-      - to: parul.bhardwaj@inttra.com
-        textResource: parul.bhardwaj@inttra.com.txt
+      - 215244

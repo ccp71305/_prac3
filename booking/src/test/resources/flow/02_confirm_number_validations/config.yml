@@ -80,9 +80,3 @@ steps:
     expectedErrors:
       - 444444
       - 333333
-    expectedEmailOutputs:
-      # note that the booking processor task doesn't send
-      # error emails to subscriptions, only transaction contacts
-      # not sure if this is a feature or a bug
-      - to: parul.bhardwaj@inttra.com
-        textResource: parul.bhardwaj@inttra.com.txt
