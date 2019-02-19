@@ -7,13 +7,17 @@ import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
 import com.inttra.mercury.booking.model.Common.Artifacts.HaulagePoint;
+import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.Common.Artifacts.Temperature;
 import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
 import com.inttra.mercury.booking.model.Common.Types.ContactType;
 import com.inttra.mercury.booking.model.Common.Types.HaulageDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SplitGoodsDetails;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.ChargeType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
@@ -22,8 +26,10 @@ import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerT
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.util.CollectionSupport;
 
+import java.time.Clock;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -56,6 +62,10 @@ public class OptionalValidations {
 	static final String ERROR_201999 = "201999";
 	
 	static final String ERROR_201227 = "201227";
+	
+	static final String ERROR_233176 = "233176";
+	
+	static final String ERROR_233177 = "233177";
 
 	public static final String SMBN_RULENAME = "submitterBookingNumberAllowed";
 
@@ -63,9 +73,12 @@ public class OptionalValidations {
 	
 	private ReferenceDataService referenceDataService;
 	
+	private Clock clock;
+	
 	@Inject
-	public OptionalValidations(ReferenceDataService referenceDataService) {
+	public OptionalValidations(ReferenceDataService referenceDataService, Clock clock) {
 		this.referenceDataService = referenceDataService;
+		this.clock = clock;
 	}
 
     @ValidationRuleInfo(ruleName = SMBN_RULENAME)
@@ -327,6 +340,59 @@ public class OptionalValidations {
 							contact.get().getPhones().isEmpty() || 
 							contact.get().getPhones().stream().allMatch(StringUtils::isBlank)) {
 							errors.add(ValidationError.builder(messages, ERROR_201227).cargoLineNumber(packageDetail.getLineNumber()).build());
+						}
+					}
+				}
+			}
+		}
+		return errors;
+	}
+	
+	@ValidationRuleInfo(ruleName = "basicFreightOriginAndDestinationChargesRequired")
+	public List<ValidationError<BookingRequestContract>> basicFreightOriginAndDestinationChargesRequired(Contract contract, ValidationContext context) {
+		List<ValidationError<BookingRequestContract>> errors = new ArrayList<ValidationError<BookingRequestContract>>();
+		if (contract instanceof BookingRequestContract) {
+			BookingRequestContract request = (BookingRequestContract)contract;
+			String countryName = Optional.ofNullable(context.getTransactionLocationAddInfoList())
+					.orElse(Collections.emptySet())
+					.stream()
+					.filter(x -> x.getLocationType() == LocationType.PlaceOfReceipt)
+					.findFirst()
+					.flatMap(y -> Optional.ofNullable(y.getCountry()))
+					.map(z -> z.getStandardName())
+					.orElse(null);
+			Set<ChargeType> charges = Optional.ofNullable(request.getAllCharges())
+					.orElse(Collections.emptyList())
+					.stream()
+					.map(x -> x.getChargeType())
+					.collect(Collectors.toSet());
+			if (!(charges.contains(ChargeType.OceanFreight) &&
+					charges.contains(ChargeType.OriginTerminalHandling) &&
+					charges.contains(ChargeType.DestinationTerminalHandling))) {
+				errors.add(ValidationError.builder(messages, ERROR_233176).placeOfReceiptCountryName(countryName).build());
+			}
+		}
+		return errors;
+	}
+	
+	@ValidationRuleInfo(ruleName = "departureDatesMustBeInTheFuture")
+	public List<ValidationError<BookingRequestContract>> departureDatesMustBeInTheFuture(Contract contract, ValidationContext context) {
+		List<ValidationError<BookingRequestContract>> errors = new ArrayList<ValidationError<BookingRequestContract>>();
+		OffsetDateTime now = OffsetDateTime.ofInstant(clock.instant(), ZoneOffset.UTC.normalized());
+		if (contract instanceof BookingRequestContract) {
+			BookingRequestContract request = (BookingRequestContract)contract;
+			List<Leg> legs = request.getTransportLegs();
+			if (legs != null) {
+				for (Leg leg : legs) {
+					Location location = leg.getStartLocation();
+					if (location != null && location.getLocationDates() != null) {
+						for (LocationDate locationDate : location.getLocationDates()) {
+							LocationDateType locationDateType = locationDate.getType();
+							if (locationDate.getLocalDateTime().atOffset(ZoneOffset.UTC).isBefore(now) &&
+									(locationDateType == LocationDateType.EarliestDepartureDate || locationDateType == LocationDateType.EstimatedDepartureDate)) {
+								String invalidFieldName = locationDateType == LocationDateType.EstimatedDepartureDate ? "ETD" : "Earliest Departure Date";
+								errors.add(ValidationError.builder(messages, ERROR_233177).invalidFieldName(invalidFieldName).build());
+							}
 						}
 					}
 				}

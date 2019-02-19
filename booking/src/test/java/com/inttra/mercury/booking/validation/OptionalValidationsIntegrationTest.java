@@ -11,17 +11,28 @@ import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Condition;
 import com.inttra.mercury.booking.model.ConditionOperator;
 import com.inttra.mercury.booking.model.ConditionTarget;
+import com.inttra.mercury.booking.model.Common.Artifacts.Charge;
 import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
+import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.Common.Artifacts.Temperature;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Types.TemperatureType;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.ChargeType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PaymentTermType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
 import com.inttra.mercury.booking.service.BookingDisposition;
 import com.inttra.mercury.booking.service.BookingResult;
 import com.inttra.mercury.booking.service.BookingService;
 import com.inttra.mercury.booking.service.BookingValidationException;
 import com.inttra.mercury.util.CollectionSupport;
 
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -266,7 +277,41 @@ public class OptionalValidationsIntegrationTest extends AbstractIntegrationTest 
 					packageDetails0.setDangerousGoods(CollectionSupport.list(dangerousGoods0));
 				});
 	}
+	
+	@Test(groups = { "integration" })
+	public void testRequestWithBasicFreightOriginAndDestinationChargesRequired() throws Exception {
+		testRequestValidAndInvalid("basicFreightOriginAndDestinationChargesRequired",
+				request -> {}, // no changes required, request is missing charges
+				request -> {
+					Optional<TransactionParty> shipper = request.getSinglePartyOfType(PartyRole.Shipper);
+					shipper.ifPresent(x -> x.getCharges().add(Charge.builder().paymentTerm(PaymentTermType.Collect).chargeType(ChargeType.OriginTerminalHandling).build()));
+					shipper.ifPresent(x -> x.getCharges().add(Charge.builder().paymentTerm(PaymentTermType.Collect).chargeType(ChargeType.DestinationTerminalHandling).build()));
+					shipper.ifPresent(x -> x.getCharges().add(Charge.builder().paymentTerm(PaymentTermType.Collect).chargeType(ChargeType.OceanFreight).build()));
+				});
+	}
 
+	@Test(groups = { "integration" })
+	public void testRequestWithDepartureDatesMustBeInTheFuture() throws Exception {
+		testRequestValidAndInvalid("departureDatesMustBeInTheFuture",
+				request -> {
+					for (Leg leg : request.getTransportLegs()) {
+						if (leg.getStage() == TransportStageType.MainCarriage) {
+							Location startLocation = leg.getStartLocation();
+							if (startLocation == null) {
+								startLocation = Location.builder().locationType(LocationType.PlaceOfDelivery).build();
+								leg.setStartLocation(startLocation);
+							}
+							OffsetDateTime now = OffsetDateTime.now();
+							List<LocationDate> locationDates = CollectionSupport.list(
+									new LocationDate(LocationDateType.EstimatedDepartureDate, now.minusDays(18).toLocalDateTime()),
+									new LocationDate(LocationDateType.EarliestDepartureDate, now.minusDays(18).toLocalDateTime()));
+							startLocation.setLocationDates(locationDates);
+						}
+					}
+				}, 
+				request -> {});
+	}
+	
 	@SuppressWarnings("rawtypes")
 	private void testRequestValidAndInvalid(String ruleName, Consumer<BookingRequestContract> invalidFn, Consumer<BookingRequestContract> validFn) throws Exception {
 		

@@ -3,12 +3,15 @@ package com.inttra.mercury.booking.validation;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.Common.Artifacts.Charge;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
+import com.inttra.mercury.booking.model.Common.Artifacts.Country;
 import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
 import com.inttra.mercury.booking.model.Common.Artifacts.HaulageDate;
 import com.inttra.mercury.booking.model.Common.Artifacts.HaulagePoint;
+import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.Common.Artifacts.Temperature;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
@@ -17,18 +20,26 @@ import com.inttra.mercury.booking.model.Common.Types.HaulageDateType;
 import com.inttra.mercury.booking.model.Common.Types.TemperatureType;
 import com.inttra.mercury.booking.model.Common.Types.WeightType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.EquipmentSizeCode;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SplitGoodsDetails;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.ChargeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.GoodsClassificationType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
 import com.inttra.mercury.util.CollectionSupport;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
@@ -55,7 +66,7 @@ public class OptionalValidationsTest {
 
 			ValidationContext context = Mockito.mock(ValidationContext.class);
 
-			OptionalValidations optional = new OptionalValidations(referenceDataService);
+			OptionalValidations optional = new OptionalValidations(referenceDataService, Clock.systemUTC());
 
 			List<ValidationError<BookingRequestContract>> errors = optional.contractOrTariffNumberRequired(contract, context);
 
@@ -80,7 +91,7 @@ public class OptionalValidationsTest {
 		
 		ValidationContext context = Mockito.mock(ValidationContext.class);
 		
-		OptionalValidations optional = new OptionalValidations(referenceDataService);
+		OptionalValidations optional = new OptionalValidations(referenceDataService, Clock.systemUTC());
 		
 		List<ValidationError<BookingRequestContract>> errors = optional.contractOrTariffNumberRequired(contract, context);
 		
@@ -108,7 +119,7 @@ public class OptionalValidationsTest {
 
 		ValidationContext context = Mockito.mock(ValidationContext.class);
 		
-		OptionalValidations optional = new OptionalValidations(referenceDataService);
+		OptionalValidations optional = new OptionalValidations(referenceDataService, Clock.systemUTC());
 		
 		List<ValidationError<BookingRequestContract>> errors = optional.contractOrTariffNumberRequired(contract, context);
 		
@@ -240,7 +251,7 @@ public class OptionalValidationsTest {
 			ValidationContext context = Mockito.mock(ValidationContext.class);
 			Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
 
-			OptionalValidations optional = new OptionalValidations(referenceDataService);
+			OptionalValidations optional = new OptionalValidations(referenceDataService, Clock.systemUTC());
 
 			List<ValidationError<BookingRequestContract>> errors = optional.cargoWeightRequired(contract, context);
 
@@ -311,7 +322,7 @@ public class OptionalValidationsTest {
 			ValidationContext context = Mockito.mock(ValidationContext.class);
 			Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
 
-			OptionalValidations optional = new OptionalValidations(referenceDataService);
+			OptionalValidations optional = new OptionalValidations(referenceDataService, Clock.systemUTC());
 
 			List<ValidationError<BookingRequestContract>> errors = optional.hsCodeRequired(contract, context);
 
@@ -351,7 +362,7 @@ public class OptionalValidationsTest {
 		ValidationContext context = Mockito.mock(ValidationContext.class);
 		Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
 
-		OptionalValidations optional = new OptionalValidations(referenceDataService);
+		OptionalValidations optional = new OptionalValidations(referenceDataService, Clock.systemUTC());
 
 		List<ValidationError<BookingRequestContract>> errors = optional.emptyPositioningDateRequiredWithShipFrom(contract, context);
 
@@ -374,7 +385,7 @@ public class OptionalValidationsTest {
 		ValidationContext context = Mockito.mock(ValidationContext.class);
 		Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
 
-		OptionalValidations optional = new OptionalValidations(referenceDataService);
+		OptionalValidations optional = new OptionalValidations(referenceDataService, Clock.systemUTC());
 
 		List<ValidationError<BookingRequestContract>> errors = optional.fullPickUpDateTimeRequiredWithShipFrom(contract, context);
 
@@ -399,7 +410,7 @@ public class OptionalValidationsTest {
 		ValidationContext context = Mockito.mock(ValidationContext.class);
 		Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
 
-		OptionalValidations optional = new OptionalValidations(referenceDataService);
+		OptionalValidations optional = new OptionalValidations(referenceDataService, Clock.systemUTC());
 
 		List<ValidationError<BookingRequestContract>> errors = optional.emptyPositioningDateRequiredWithShipFrom(contract, context);
 
@@ -425,7 +436,7 @@ public class OptionalValidationsTest {
 		ValidationContext context = Mockito.mock(ValidationContext.class);
 		Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
 
-		OptionalValidations optional = new OptionalValidations(referenceDataService);
+		OptionalValidations optional = new OptionalValidations(referenceDataService, Clock.systemUTC());
 
 		List<ValidationError<BookingRequestContract>> errors = optional.fullPickUpDateTimeRequiredWithShipFrom(contract, context);
 
@@ -446,7 +457,7 @@ public class OptionalValidationsTest {
 		ValidationContext context = Mockito.mock(ValidationContext.class);
 		Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
 
-		OptionalValidations optional = new OptionalValidations(referenceDataService);
+		OptionalValidations optional = new OptionalValidations(referenceDataService, Clock.systemUTC());
 
 		List<ValidationError<BookingRequestContract>> errors = optional.bookingOfficeRequired(contract, context);
 
@@ -466,7 +477,7 @@ public class OptionalValidationsTest {
 		ValidationContext context = Mockito.mock(ValidationContext.class);
 		Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
 
-		OptionalValidations optional = new OptionalValidations(referenceDataService);
+		OptionalValidations optional = new OptionalValidations(referenceDataService, Clock.systemUTC());
 
 		List<ValidationError<BookingRequestContract>> errors = optional.bookingOfficeRequired(contract, context);
 
@@ -511,7 +522,7 @@ public class OptionalValidationsTest {
 		ValidationContext context = Mockito.mock(ValidationContext.class);
 		Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
 
-		OptionalValidations optional = new OptionalValidations(referenceDataService);
+		OptionalValidations optional = new OptionalValidations(referenceDataService, Clock.systemUTC());
 
 		List<ValidationError<BookingRequestContract>> errors = optional.consistentTemperatureSettingsRequired(contract, context);
 
@@ -555,7 +566,7 @@ public class OptionalValidationsTest {
 		ValidationContext context = Mockito.mock(ValidationContext.class);
 		Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
 
-		OptionalValidations optional = new OptionalValidations(referenceDataService);
+		OptionalValidations optional = new OptionalValidations(referenceDataService, Clock.systemUTC());
 
 		List<ValidationError<BookingRequestContract>> errors = optional.consistentTemperatureSettingsRequired(contract, context);
 
@@ -593,7 +604,7 @@ public class OptionalValidationsTest {
 		ValidationContext context = Mockito.mock(ValidationContext.class);
 		Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
 
-		OptionalValidations optional = new OptionalValidations(referenceDataService);
+		OptionalValidations optional = new OptionalValidations(referenceDataService, Clock.systemUTC());
 
 		List<ValidationError<BookingRequestContract>> errors = optional.consistentTemperatureSettingsRequired(contract, context);
 
@@ -631,7 +642,7 @@ public class OptionalValidationsTest {
 		ValidationContext context = Mockito.mock(ValidationContext.class);
 		Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
 
-		OptionalValidations optional = new OptionalValidations(referenceDataService);
+		OptionalValidations optional = new OptionalValidations(referenceDataService, Clock.systemUTC());
 
 		List<ValidationError<BookingRequestContract>> errors = optional.consistentTemperatureSettingsRequired(contract, context);
 
@@ -668,7 +679,7 @@ public class OptionalValidationsTest {
 		ValidationContext context = Mockito.mock(ValidationContext.class);
 		Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
 
-		OptionalValidations optional = new OptionalValidations(referenceDataService);
+		OptionalValidations optional = new OptionalValidations(referenceDataService, Clock.systemUTC());
 
 		List<ValidationError<BookingRequestContract>> errors = optional.noDecimalsAllowedInTemperatureSettings(contract, context);
 
@@ -702,7 +713,7 @@ public class OptionalValidationsTest {
 		ValidationContext context = Mockito.mock(ValidationContext.class);
 		Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
 
-		OptionalValidations optional = new OptionalValidations(Mockito.mock(ReferenceDataService.class));
+		OptionalValidations optional = new OptionalValidations(Mockito.mock(ReferenceDataService.class), Clock.systemUTC());
 
 		List<ValidationError<BookingRequestContract>> errors = optional.noDecimalsAllowedInTemperatureSettings(contract, context);
 
@@ -758,7 +769,7 @@ public class OptionalValidationsTest {
 		ValidationContext context = Mockito.mock(ValidationContext.class);
 		Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
 		
-		OptionalValidations optional = new OptionalValidations(Mockito.mock(ReferenceDataService.class));
+		OptionalValidations optional = new OptionalValidations(Mockito.mock(ReferenceDataService.class), Clock.systemUTC());
 
 		List<ValidationError<BookingRequestContract>> errors = optional.emergencyDangerousGoodsContactRequired(contract, context);
 
@@ -798,4 +809,187 @@ public class OptionalValidationsTest {
 		}
 	}
 
+	@Test
+	public void testBasicFreightOriginAndDestinationChargesRequiredAllPresent() {
+
+		BookingRequestContract reqGood = new BookingRequestContract();
+		
+		List<Charge> charges = CollectionSupport.list(Charge.builder().chargeType(ChargeType.OceanFreight).build(),
+				Charge.builder().chargeType(ChargeType.OriginTerminalHandling).build(),
+				Charge.builder().chargeType(ChargeType.DestinationTerminalHandling).build());
+		
+		reqGood.addTransactionParty(TransactionParty.builder().charges(charges).build());
+		reqGood.addTransactionLocation(Location.builder().country(Country.builder().countryName("Brazil").build()).build());
+		
+		ValidationContext context = Mockito.mock(ValidationContext.class);
+		Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
+
+		OptionalValidations optional = new OptionalValidations(Mockito.mock(ReferenceDataService.class), Clock.systemUTC());
+		
+		List<ValidationError<BookingRequestContract>> errors = optional.basicFreightOriginAndDestinationChargesRequired(reqGood, context);
+		
+		Assert.assertNotNull(errors);
+		Assert.assertTrue(errors.isEmpty());
+	}
+	
+	@Test
+	public void testBasicFreightOriginAndDestinationChargesRequiredOneMissing() {
+
+		BookingRequestContract reqBad = new BookingRequestContract();
+		
+		TransactionParty carrier = TransactionParty.builder().partyRole(PartyRole.Carrier.toString()).partyName1("MSC").build();
+		
+		List<Charge> charges = CollectionSupport.list(Charge.builder().chargeType(ChargeType.OceanFreight).build(),
+				Charge.builder().chargeType(ChargeType.DestinationTerminalHandling).build());
+		
+		reqBad.addTransactionParty(TransactionParty.builder().partyRole(PartyRole.Booker.toString()).partyName1("ROSE CONTAINER").charges(charges).build());
+		reqBad.addTransactionLocation(Location.builder().locationType(LocationType.PlaceOfReceipt).country(Country.builder().countryName("Brazil").build()).build());
+		
+		ValidationContext context = Mockito.mock(ValidationContext.class);
+		Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
+		Mockito.when(context.getCarrier()).thenReturn(carrier);
+		Mockito.when(context.getTransactionLocationAddInfoList()).thenReturn(
+				CollectionSupport.set(LocationAdditionalInfo.builder()
+						.locationType(LocationType.PlaceOfReceipt)
+						.country(com.inttra.mercury.booking.networkservices.geography.model.Country.builder().standardName("Brazil").build())
+						.build()));
+
+		OptionalValidations optional = new OptionalValidations(Mockito.mock(ReferenceDataService.class), Clock.systemUTC());
+		
+		List<ValidationError<BookingRequestContract>> errors = optional.basicFreightOriginAndDestinationChargesRequired(reqBad, context);
+		
+		Assert.assertNotNull(errors);
+		Assert.assertEquals(errors.size(), 1);
+		Assert.assertEquals(errors.get(0).getCode(), OptionalValidations.ERROR_233176);
+		errors.get(0).calcMessage(reqBad, context);
+		Assert.assertTrue(errors.get(0).getMessage().contains("Brazil"));
+		Assert.assertTrue(errors.get(0).getMessage().contains("MSC"));
+	}
+
+	@Test
+	public void testDepartureDatesMustBeInTheFutureNoDates() {
+
+		BookingRequestContract request = new BookingRequestContract();
+
+		OptionalValidations optional = new OptionalValidations(Mockito.mock(ReferenceDataService.class), Clock.systemUTC());
+		
+		ValidationContext context = Mockito.mock(ValidationContext.class);
+
+		List<ValidationError<BookingRequestContract>> errors = optional.departureDatesMustBeInTheFuture(request, context);
+		
+		Assert.assertNotNull(errors);
+		Assert.assertTrue(errors.isEmpty());
+		
+	}
+		
+	@Test
+	public void testDepartureDatesMustBeInTheFutureAllValid() {
+		
+		BookingRequestContract request = new BookingRequestContract();
+		
+		OffsetDateTime now = OffsetDateTime.now();
+		
+		List<Leg> legs = CollectionSupport.list(
+				Leg.builder()
+				.stage(TransportStageType.PreCarriage)
+				.startLocation(Location.builder()
+						.locationDates(CollectionSupport.list(
+								new LocationDate(LocationDateType.EstimatedDepartureDate, now.plusDays(10).toLocalDateTime()),
+								new LocationDate(LocationDateType.EarliestDepartureDate, now.plusDays(10).toLocalDateTime())
+								))
+						.build())
+				.build(),
+				Leg.builder()
+				.stage(TransportStageType.OnCarriage)
+				.startLocation(Location.builder()
+						.locationDates(CollectionSupport.list(
+								new LocationDate(LocationDateType.EstimatedDepartureDate, now.plusDays(12).toLocalDateTime()),
+								new LocationDate(LocationDateType.EarliestDepartureDate, now.plusDays(12).toLocalDateTime())
+								))
+						.build())
+				.build(),
+				Leg.builder()
+				.stage(TransportStageType.MainCarriage)
+				.startLocation(Location.builder()
+						.locationDates(CollectionSupport.list(
+								new LocationDate(LocationDateType.EstimatedDepartureDate, now.plusDays(18).toLocalDateTime()),
+								new LocationDate(LocationDateType.EarliestDepartureDate, now.plusDays(18).toLocalDateTime())
+								))
+						.build())
+				.build());
+				
+		request.setTransportLegs(legs);
+				
+		OptionalValidations optional = new OptionalValidations(Mockito.mock(ReferenceDataService.class), Clock.systemUTC());
+		
+		ValidationContext context = Mockito.mock(ValidationContext.class);
+
+		List<ValidationError<BookingRequestContract>> errors = optional.departureDatesMustBeInTheFuture(request, context);
+		
+		Assert.assertNotNull(errors);
+		Assert.assertTrue(errors.isEmpty());
+
+	}
+	
+	@Test
+	public void testDepartureDatesMustBeInTheFuture() {
+
+		BookingRequestContract request = new BookingRequestContract();
+
+		TransactionParty carrier = TransactionParty.builder().partyRole(PartyRole.Carrier.toString()).partyName1("MSC").build();
+
+		OffsetDateTime now = OffsetDateTime.now();
+		
+		List<Leg> legs = CollectionSupport.list(
+				Leg.builder()
+				.stage(TransportStageType.PreCarriage)
+				.startLocation(Location.builder()
+						.locationDates(CollectionSupport.list(
+								new LocationDate(LocationDateType.EstimatedDepartureDate, now.plusDays(10).toLocalDateTime()),
+								new LocationDate(LocationDateType.EarliestDepartureDate, now.plusDays(10).toLocalDateTime())
+								))
+						.build())
+				.build(),
+				Leg.builder()
+				.stage(TransportStageType.OnCarriage)
+				.startLocation(Location.builder()
+						.locationDates(CollectionSupport.list(
+								new LocationDate(LocationDateType.EstimatedDepartureDate, now.toLocalDateTime()),
+								new LocationDate(LocationDateType.EarliestDepartureDate, now.toLocalDateTime())
+								))
+						.build())
+				.build(),
+				Leg.builder()
+				.stage(TransportStageType.MainCarriage)
+				.startLocation(Location.builder()
+						.locationDates(CollectionSupport.list(
+								new LocationDate(LocationDateType.EstimatedDepartureDate, now.plusDays(18).toLocalDateTime()),
+								new LocationDate(LocationDateType.EarliestDepartureDate, now.plusDays(18).toLocalDateTime())
+								))
+						.build())
+				.build());
+				
+		request.setTransportLegs(legs);
+				
+		OptionalValidations optional = new OptionalValidations(Mockito.mock(ReferenceDataService.class), Clock.systemUTC());
+		
+		ValidationContext context = Mockito.mock(ValidationContext.class);
+		Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
+		Mockito.when(context.getCarrier()).thenReturn(carrier);
+
+		List<ValidationError<BookingRequestContract>> errors = optional.departureDatesMustBeInTheFuture(request, context);
+		
+		Assert.assertNotNull(errors);
+		Assert.assertEquals(errors.size(), 2);
+		Assert.assertTrue(errors.stream().allMatch(x -> OptionalValidations.ERROR_233177.equals(x.getCode())));
+
+		errors.get(0).calcMessage(request, context);
+		Assert.assertTrue(errors.get(0).getMessage().contains("MSC"));
+		Assert.assertTrue(errors.get(0).getMessage().contains("ETD"));
+
+		errors.get(1).calcMessage(request, context);
+		Assert.assertTrue(errors.get(1).getMessage().contains("MSC"));
+		Assert.assertTrue(errors.get(1).getMessage().contains("Earliest Departure Date"));
+
+	}
 }
