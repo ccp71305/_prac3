@@ -34,6 +34,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierTyp
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifierType;
 import com.inttra.mercury.booking.util.MetaData;
+import com.inttra.mercury.booking.util.IdGenerator;
 import com.inttra.mercury.containertracking.model.Container;
 import com.inttra.mercury.containertracking.model.ContainerTrackingEventMessage;
 import com.inttra.mercury.containertracking.service.ContainerTrackingService;
@@ -45,8 +46,10 @@ import org.testng.annotations.Test;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.ResourceBundle;
+import java.util.Set;
 
 public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
@@ -1331,5 +1334,16 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         BookingResult splitResult = bookingService.confirm(actor, confirm, new MetaData());
     }
 
+    @Test(groups = {"integration"})
+    public void testIdGenerator() throws  Exception {
+        int loopTimes = 10000;
+        Set<String> set = new HashSet<>();
+        BookingService bookingService = newBookingService();
+        IdGenerator idGenerator = bookingService.getIdGenerator();
+        for(int i = 0; i < loopTimes; i++) {
+            set.add(idGenerator.getUniqueId(null));
+        }
+        Assert.assertEquals(set.size(), loopTimes);
+    }
 
 }
