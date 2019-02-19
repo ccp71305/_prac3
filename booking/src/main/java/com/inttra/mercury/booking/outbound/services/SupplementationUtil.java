@@ -81,7 +81,7 @@ public class SupplementationUtil {
             // Supplementation for reference type - ShipmentId, SI, FF, ON, AGB
             List<Contract> supplementedContracts = new ArrayList<>();
             supplementedContracts.add(booking.getLatestCustomerContract());
-            supplementedContracts.add(booking.getLatestCustomerContract());
+            supplementedContracts.add(booking.getLatestCarrierContract());
 
             List<BCReference> allSupplementedReferences = supplementedContracts.stream()
                 .filter(Objects::nonNull)

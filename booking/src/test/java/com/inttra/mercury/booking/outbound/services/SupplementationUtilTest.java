@@ -145,7 +145,7 @@ public class SupplementationUtilTest {
             new BCReference(BCReferenceType.FreightForwarderRefNumber, "F3")
         );
 
-        Assert.assertEquals(confirm2.getReferences(), expectedReferences);
+        Assert.assertEquals(expectedReferences, confirm2.getReferences());
 
     }
 
@@ -188,7 +188,7 @@ public class SupplementationUtilTest {
                 new BCReference(BCReferenceType.FreightForwarderRefNumber, "F1")
         );
 
-        Assert.assertEquals(decline.getReferences(), expectedReferences);
+        Assert.assertEquals(expectedReferences, decline.getReferences());
 
     }
 }
