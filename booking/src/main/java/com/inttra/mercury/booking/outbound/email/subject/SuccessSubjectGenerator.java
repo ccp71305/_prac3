@@ -225,8 +225,12 @@ public class SuccessSubjectGenerator {
 
     private String getShipmentId(Map<String, Object> vars) {
         String shipmentId = getReferenceValue("ShipmentID", vars);
-        shipmentId = Strings.isNullOrEmpty(shipmentId) && vars.get("ReferenceNumberFromRequestAmend") != null ?
-            ((EmailReferences) vars.get("ReferenceNumberFromRequestAmend")).getShipmentID() : shipmentId;
+        if (Strings.isNullOrEmpty(shipmentId)) {
+            shipmentId = vars.get("ReferenceNumberFromRequestAmend") != null ? ((EmailReferences) vars.get("ReferenceNumberFromRequestAmend")).getShipmentID() : shipmentId;
+        }
+        if (Strings.isNullOrEmpty(shipmentId) && vars.get("Contract") instanceof BookingRequestContract) {
+            shipmentId = ((BookingRequestContract) vars.get("Contract")).getShipmentId();
+        }
         return shipmentId;
     }
 
