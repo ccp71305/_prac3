@@ -1342,7 +1342,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
     @Test(groups = {"integration"})
     public void testIdGenerator() throws  Exception {
-        int loopTimes = 1000 *1000;
+        int loopTimes = 1000 * 1000;
         Set<String> set = new HashSet<>();
         BookingService bookingService = newBookingService();
         IdGenerator idGenerator = bookingService.getIdGenerator();
@@ -1371,12 +1371,14 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         Callable<List<String>> task = () -> {
             List<String> idsOfSingleTask = new ArrayList<>();
             for (int i=0; i< loopTimes; i++) {
-                idsOfSingleTask.add(idGenerator.getUniqueId(null));
+                String id = idGenerator.getUniqueId(null);
+                idsOfSingleTask.add(id);
             }
             return idsOfSingleTask;
         };
 
         List<Callable<List<String>>> tasks = Collections.nCopies(threadCount, task);
+        System.out.println("\"----------------------------------------------------------------- totalTasks: " + tasks.size());
         ExecutorService executorService = Executors.newFixedThreadPool(threadCount);
         List<Future<List<String>>> futures = executorService.invokeAll(tasks);
         Set<String> resultSet = new HashSet<>();
