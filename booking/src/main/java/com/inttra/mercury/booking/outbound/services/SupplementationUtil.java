@@ -40,25 +40,27 @@ public class SupplementationUtil {
                 }
             }
 
-            //ShipmentId is present on outbound to Shippers.
-            if (copyOfContract.getBookingStateValue().isCarrierStatus()) {
-                BookingRequestContract requestAmend = booking.getLatestCustomerContract();
-                if (requestAmend != null && requestAmend.getShipmentId() != null) {
-                    if (copyOfContract.getBookingStateValue().isActive()) {
-                        ConfirmPendingMessage message = (ConfirmPendingMessage) copyOfContract;
-                        BCReference shipmentId = new BCReference(BCReferenceType.ShipmentID, requestAmend.getShipmentId());
-                        message.addReference(shipmentId);
-                    } else {
-                        DeclineReplaceMessage message = (DeclineReplaceMessage) copyOfContract;
-                        message.setShipmentId(requestAmend.getShipmentId());
-                    }
-                }
+            //OCBN on OB cancel to Carriers
+            if(!copyOfContract.getBookingStateValue().isCarrierStatus() && !copyOfContract.getBookingStateValue().isActive()){
+                CancelMessage cancelMessage = (CancelMessage) copyOfContract;
+                String carrierReferenceNumber = booking.calcCarrierReferenceNumber();
+                cancelMessage.setCarrierReferenceNumber(carrierReferenceNumber);
             }
-            else { //OCBN on OB cancel to Carriers
-                if(!copyOfContract.getBookingStateValue().isActive()){
-                    CancelMessage cancelMessage = (CancelMessage) copyOfContract;
-                    String carrierReferenceNumber = booking.calcCarrierReferenceNumber();
-                    cancelMessage.setCarrierReferenceNumber(carrierReferenceNumber);
+
+            BookingRequestContract requestAmend = booking.getLatestCustomerContract();
+            if (requestAmend != null && requestAmend.getShipmentId() != null) {
+                if (copyOfContract.getBookingStateValue() == BookingState.CONFIRM || copyOfContract.getBookingStateValue() == BookingState.PENDING) {
+                    ConfirmPendingMessage message = (ConfirmPendingMessage) copyOfContract;
+                    BCReference shipmentId = new BCReference(BCReferenceType.ShipmentID, requestAmend.getShipmentId());
+                    message.addReference(shipmentId);
+                } else if (copyOfContract.getBookingStateValue() == BookingState.REPLACE || copyOfContract.getBookingStateValue() == BookingState.DECLINE) {
+                    DeclineReplaceMessage message = (DeclineReplaceMessage) copyOfContract;
+                    message.setShipmentId(requestAmend.getShipmentId());
+                    BCReference shipmentId = new BCReference(BCReferenceType.ShipmentID, requestAmend.getShipmentId());
+                    message.addReference(shipmentId);
+                } else if (copyOfContract.getBookingStateValue() == BookingState.CANCEL) {
+                    CancelMessage message = (CancelMessage) copyOfContract;
+                    message.setShipmentId(requestAmend.getShipmentId());
                 }
             }
 
@@ -74,14 +76,11 @@ public class SupplementationUtil {
      */
     static void supplementReferences(Contract copyOfContract, Booking booking) {
         // Confirm Reference Supplementation
-        if (copyOfContract.getBookingStateValue() == BookingState.CONFIRM
-            || copyOfContract.getBookingStateValue() == BookingState.PENDING
-            || copyOfContract.getBookingStateValue() == BookingState.DECLINE
-            || copyOfContract.getBookingStateValue() == BookingState.REPLACE) {
+        if (copyOfContract.getBookingStateValue().isCarrierStatus()) {
 
             // Supplementation for reference type - ShipmentId, SI, FF, ON, AGB
             List<Contract> supplementedContracts = new ArrayList<>();
-            supplementedContracts.add(booking.getLatestCarrierContract());
+            supplementedContracts.add(booking.getLatestCustomerContract());
             supplementedContracts.add(booking.getLatestCustomerContract());
 
             List<BCReference> allSupplementedReferences = supplementedContracts.stream()
@@ -91,8 +90,7 @@ public class SupplementationUtil {
                 .filter(r -> BCReferenceType.ContractPartyReferenceNumber.name().equals(r.calcReferenceType())
                     || BCReferenceType.FreightForwarderRefNumber.name().equals(r.calcReferenceType())
                     || BCReferenceType.PurchaseOrderNumber.name().equals(r.calcReferenceType())
-                    || BCReferenceType.ShipperReferenceNumber.name().equals(r.calcReferenceType())
-                    || BCReferenceType.ShipmentID.name().equals(r.calcReferenceType()))
+                    || BCReferenceType.ShipperReferenceNumber.name().equals(r.calcReferenceType()))
                 .map(r -> BCReference.builder()
                     .referenceType(BCReferenceType.valueOf(r.calcReferenceType()))
                     .referenceValue(r.getReferenceValue())

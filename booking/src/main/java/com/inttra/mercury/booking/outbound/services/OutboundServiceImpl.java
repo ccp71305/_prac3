@@ -712,7 +712,7 @@ public class OutboundServiceImpl implements OutboundService {
         String frieghtForwarderRefNumber = getReferenceValue(referenceList, ReferenceType.FreightForwarderRefNumber);
         log.debug(String.format("EmailReference : FrieghtForwarderRefNumber : %s" ,Strings.nullToEmpty(frieghtForwarderRefNumber)));
 
-        return EmailReferences.builder().shipmentID(shipmentId).shipperReferenceNumber(shipperReferenceNumber)
+        return EmailReferences.builder().shipperReferenceNumber(shipperReferenceNumber)
             .freightForwarderRefNumber(frieghtForwarderRefNumber).build();
     }
 

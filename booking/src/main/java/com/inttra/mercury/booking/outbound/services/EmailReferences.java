@@ -10,7 +10,6 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @Builder
 public class EmailReferences {
-    private String shipmentID;
     private String shipperReferenceNumber;
     private String freightForwarderRefNumber;
 }

@@ -2,6 +2,7 @@
   "bookingState" : "CANCEL",
   "senderID" : "INTTRA",
   "payloadID" : "PAYLOADID_ThH6QohC01234567813498732874243",
+  "shipmentId": "1",
   "messageDate" : {
     "dateValue" : "20180201",
     "dateFormat" : "CCYYMMDD"
