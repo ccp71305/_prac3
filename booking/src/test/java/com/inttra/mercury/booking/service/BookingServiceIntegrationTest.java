@@ -1190,7 +1190,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
     }
 
-    @Test(groups = {"integration"},expectedExceptions = StateTransitionException.class)
+    @Test(groups = {"integration"}, expectedExceptions = StateTransitionException.class)
     public void testProcessNonInttraDeclineSplit() {
 
         BookingService bookingService = newBookingService();
