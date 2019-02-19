@@ -44,7 +44,7 @@
       "startLocation": {
         "locationType": "PlaceOfLoad",
         "locationDates": [
-          {"dateValue": "20180111",
+          {"dateValue": "20190111",
             "dateFormat": "CCYYMMDD",
             "type": "EstimatedDepartureDate"
           }],
@@ -901,7 +901,7 @@
         {"type": "ExportLicenseNumber",
           "dateFormat": "CCYYMMDD",
           "value": "EXPORT LICENSE NUMBER AN35",
-          "issueDate": "20180111"
+          "issueDate": "20190111"
         },
         {"type": "PurchaseOrderNumber",
           "value": "PURCHASE ORDER NUMBER AN35"
@@ -1038,7 +1038,7 @@
             "partyRole": "IntermediateStopOff"
           },
             "dates": [
-              {"dateValue": "201801110000",
+              {"dateValue": "201901110000",
                 "dateFormat": "CCYYMMDDHHMM",
                 "haulageDateType": "RequestedPositioningDateAtStopOff"
               }]
@@ -1077,7 +1077,7 @@
             "partyRole": "EmptyPickUp"
           },
             "dates": [
-              {"dateValue": "201801112345",
+              {"dateValue": "201901112345",
                 "dateFormat": "CCYYMMDDHHMM",
                 "haulageDateType": "RequestedEmptyPickUpDate"
               }]
@@ -1106,11 +1106,11 @@
             "partyRole": "ShipFrom"
           },
             "dates": [
-              {"dateValue": "201801110000",
+              {"dateValue": "201901110000",
                 "dateFormat": "CCYYMMDDHHMM",
                 "haulageDateType": "EmptyPositioningDate"
               },
-              {"dateValue": "201801110000",
+              {"dateValue": "201901110000",
                 "dateFormat": "CCYYMMDDHHMM",
                 "haulageDateType": "FullPickUpDateTime"
               }]
@@ -1134,7 +1134,7 @@
             "partyRole": "ShipTo"
           },
             "dates": [
-              {"dateValue": "201801110000",
+              {"dateValue": "201901110000",
                 "dateFormat": "CCYYMMDDHHMM",
                 "haulageDateType": "RequestedDoorDeliveryDate"
               }]

@@ -928,7 +928,7 @@
             },
             "dates": [
               {
-                "dateValue": "201801110000",
+                "dateValue": "201901110000",
                 "dateFormat": "CCYYMMDDHHMM",
                 "haulageDateType": "StopOffPositioningDate"
               }
@@ -987,12 +987,12 @@
             },
             "dates": [
               {
-                "dateValue": "201801110000",
+                "dateValue": "201901110000",
                 "dateFormat": "CCYYMMDDHHMM",
                 "haulageDateType": "EmptyPositioningDate"
               },
               {
-                "dateValue": "201801110000",
+                "dateValue": "201901110000",
                 "dateFormat": "CCYYMMDDHHMM",
                 "haulageDateType": "FullPickUpDateTime"
               }
@@ -1019,7 +1019,7 @@
             },
             "dates": [
               {
-                "dateValue": "201801110000",
+                "dateValue": "201901110000",
                 "dateFormat": "CCYYMMDDHHMM",
                 "haulageDateType": "EstimatedDoorDeliveryDate"
               }
@@ -1114,7 +1114,7 @@
             },
             "dates": [
               {
-                "dateValue": "201801110000",
+                "dateValue": "201901110000",
                 "dateFormat": "CCYYMMDDHHMM",
                 "haulageDateType": "StopOffPositioningDate"
               }
@@ -1145,7 +1145,7 @@
             },
             "dates": [
               {
-                "dateValue": "201801112345",
+                "dateValue": "201901112345",
                 "dateFormat": "CCYYMMDDHHMM",
                 "haulageDateType": "EmptyPickupDate"
               }
@@ -1172,12 +1172,12 @@
             },
             "dates": [
               {
-                "dateValue": "201801110000",
+                "dateValue": "201901110000",
                 "dateFormat": "CCYYMMDDHHMM",
                 "haulageDateType": "EmptyPositioningDate"
               },
               {
-                "dateValue": "201801110000",
+                "dateValue": "201901110000",
                 "dateFormat": "CCYYMMDDHHMM",
                 "haulageDateType": "FullPickUpDateTime"
               }
@@ -1204,7 +1204,7 @@
             },
             "dates": [
               {
-                "dateValue": "201801110000",
+                "dateValue": "201901110000",
                 "dateFormat": "CCYYMMDDHHMM",
                 "haulageDateType": "EstimatedDoorDeliveryDate"
               }
