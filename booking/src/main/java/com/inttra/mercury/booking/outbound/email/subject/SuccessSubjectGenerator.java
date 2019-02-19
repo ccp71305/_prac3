@@ -86,9 +86,9 @@ public class SuccessSubjectGenerator {
             subjectDetails.add("BM=" + billOfLadingNumber);
         }
 
-        String shipmentId = getShipmentId(vars);
+        String shipmentId = contract.getShipmentId();
         if(!Strings.isNullOrEmpty(shipmentId)) {
-            subjectDetails.add("SID=" + shipmentId);
+            subjectDetails.add("SID=" + contract.getShipmentId());
         }
 
         String shipperReferenceNumber = getShipperReferenceNumber(vars);
@@ -221,10 +221,6 @@ public class SuccessSubjectGenerator {
         shipperReferenceNumber = Strings.isNullOrEmpty(shipperReferenceNumber) && vars.get("ReferenceNumberFromRequestAmend") != null ?
             ((EmailReferences) vars.get("ReferenceNumberFromRequestAmend")).getShipperReferenceNumber() : shipperReferenceNumber;
         return shipperReferenceNumber;
-    }
-
-    private String getShipmentId(Map<String, Object> vars) {
-        return ((Contract) vars.get("Contract")).getShipmentId();
     }
 
     private String getReferenceValue(String referenceName, Map<String, Object> vars) {
