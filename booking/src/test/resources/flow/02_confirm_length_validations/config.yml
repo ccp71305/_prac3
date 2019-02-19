@@ -78,4 +78,9 @@ steps:
         documentControlNumber: 1
         interchangeControlReferenceNumber: 10001
     expectedErrors:
-      - 215126
+      - 777770
+      - 215235
+      - 999990
+      - 200615
+      - 206809
+      - 215184
