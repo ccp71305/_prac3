@@ -12,38 +12,32 @@ import com.inttra.mercury.booking.elasticsearch.IndexedBooking;
 import com.inttra.mercury.booking.elasticsearch.IndexedLocation;
 import com.inttra.mercury.booking.elasticsearch.Searcher;
 import com.inttra.mercury.booking.exceptions.AuthorizationException;
+import com.inttra.mercury.booking.exceptions.StateTransitionException;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
 import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
-import com.inttra.mercury.booking.model.Booking;
-import com.inttra.mercury.booking.model.BookingDetail;
-import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.BookingState;
-import com.inttra.mercury.booking.model.CancelMessage;
-import com.inttra.mercury.booking.model.Channel;
-import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.*;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Common.Types.DateFormat;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingResponseType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.ReferenceType;
 import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifierType;
+import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.containertracking.model.Container;
 import com.inttra.mercury.containertracking.model.ContainerTrackingEventMessage;
 import com.inttra.mercury.containertracking.service.ContainerTrackingService;
 import com.inttra.mercury.util.JsonSupport;
-
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.ResourceBundle;
-
+import io.searchbox.core.SearchResult;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
-import io.searchbox.core.SearchResult;
-import scala.collection.generic.GenTraversableFactory;
+import java.time.LocalDateTime;
+import java.util.*;
 
 public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
@@ -1194,6 +1188,53 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         verifyConfirm(bookingService, booker, request, splitReconfirm, res3, 4);
 
+    }
+
+    @Test(groups = {"integration"},expectedExceptions = StateTransitionException.class)
+    public void testProcessNonInttraDeclineSplit() {
+
+        BookingService bookingService = newBookingService();
+        String carrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_");
+
+        TransactionParty carrier = SimpleParty.builder().partyRole(PartyRole.Carrier).partyScac("0BEL").partyName1(TestSupport.genRandomString("CARRIER_")).partyINTTRACompanyId("888999").build();
+        TransactionParty booker = SimpleParty.builder().partyRole(PartyRole.Booker).partyName1(TestSupport.genRandomString("BOOKER_")).partyINTTRACompanyId("999999").build();
+
+        DeclineReplaceMessage decline = new DeclineReplaceMessage();
+        decline.setBookingState(BookingState.DECLINE);
+        decline.setCarrierReferenceNumber(carrierReferenceNumber);
+        decline.setGeneralComments(Collections.singletonList(TestSupport.genRandomString("CARRIER_Comments_")));
+        decline.setCreationDate(new com.inttra.mercury.booking.model.Common.Artifacts.Date(
+                DateFormat.CCYYMMDDHHMM.toString(LocalDateTime.now()),
+                DateFormat.CCYYMMDDHHMM));
+        decline.addTransactionParty(carrier);
+        decline.addTransactionParty(booker);
+
+        InttraPrincipal actor = TestSupport.genRandomClient(888999, "BOOKING_CPD");
+        BookingResult result = bookingService.decline(actor, decline, Channel.EDI, new MetaData());
+
+        Assert.assertNotNull(result);
+        Assert.assertEquals(result.getDisposition(), BookingDisposition.APPLIED);
+        Booking booking = result.getBooking();
+        Assert.assertNotNull(booking);
+        Assert.assertNotNull(booking.getInttraReferenceNumber());
+        Assert.assertEquals(booking.calcState(), BookingState.DECLINE);
+
+        String splitCarrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_");
+
+        ConfirmPendingMessage confirm = new ConfirmPendingMessage();
+        confirm.setBookingState(BookingState.CONFIRM);
+        confirm.setBookingResponseType(BookingResponseType.Accepted);
+        confirm.setCreationDate(new com.inttra.mercury.booking.model.Common.Artifacts.Date(
+                DateFormat.CCYYMMDDHHMM.toString(LocalDateTime.now()),
+                DateFormat.CCYYMMDDHHMM));
+        confirm.setInttraReference(result.getBooking().getInttraReferenceNumber());
+        confirm.setCarrierReferenceNumber(splitCarrierReferenceNumber);
+        confirm.addReference(new BCReference(BCReferenceType.BookingNumber,splitCarrierReferenceNumber));
+        confirm.addTransactionParties(carrier);
+        confirm.addTransactionParties(booker);
+        confirm.setSplit(true);
+
+        BookingResult splitResult = bookingService.confirm(actor, confirm, Channel.EDI, new MetaData());
     }
 
 
