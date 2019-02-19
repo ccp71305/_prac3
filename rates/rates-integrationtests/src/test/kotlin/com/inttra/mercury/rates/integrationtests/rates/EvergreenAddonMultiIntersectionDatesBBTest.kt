@@ -131,7 +131,7 @@ class EvergreenAddonMultiIntersectionDatesBBTest {
                             "effectiveFrom":"2019-01-05",
                             "effectiveUntil":"2019-01-10",
                             "containerType":"22G0",
-                            "containerTypeDescription":"20 Standard Dry (22G0)",
+                            "containerTypeDescription":"20 Standard Dry",
                             "containerDisplayCategory":"General Purpose",
                             "serviceName":"TA1",
                             "tradeLane":"618",
@@ -333,8 +333,6 @@ class EvergreenAddonMultiIntersectionDatesBBTest {
                                         "searchRangeKey":"2019-01-10",
                                         "hashAddonLocationKey":"BEZEE",
                                         "searchAddonLocationKey":"2019-01-10",
-                                        "hashPortLocationKey":"BEANR",
-                                        "searchPortLocationKey":"2019-01-10",
                                         "version":1
                                     },
                                     "rightAddon":{
@@ -409,8 +407,6 @@ class EvergreenAddonMultiIntersectionDatesBBTest {
                                         "searchRangeKey":"2019-01-14",
                                         "hashAddonLocationKey":"USPIT",
                                         "searchAddonLocationKey":"2019-01-14",
-                                        "hashPortLocationKey":"USNYC",
-                                        "searchPortLocationKey":"2019-01-14",
                                         "version":1
                                     }
                                 },
@@ -478,7 +474,7 @@ class EvergreenAddonMultiIntersectionDatesBBTest {
                             "effectiveFrom":"2019-01-11",
                             "effectiveUntil":"2019-01-14",
                             "containerType":"22G0",
-                            "containerTypeDescription":"20 Standard Dry (22G0)",
+                            "containerTypeDescription":"20 Standard Dry",
                             "containerDisplayCategory":"General Purpose",
                             "serviceName":"TA1",
                             "tradeLane":"618",
@@ -680,8 +676,6 @@ class EvergreenAddonMultiIntersectionDatesBBTest {
                                         "searchRangeKey":"2019-01-25",
                                         "hashAddonLocationKey":"BEZEE",
                                         "searchAddonLocationKey":"2019-01-25",
-                                        "hashPortLocationKey":"BEANR",
-                                        "searchPortLocationKey":"2019-01-25",
                                         "version":1
                                     },
                                     "rightAddon":{
@@ -756,8 +750,6 @@ class EvergreenAddonMultiIntersectionDatesBBTest {
                                         "searchRangeKey":"2019-01-14",
                                         "hashAddonLocationKey":"USPIT",
                                         "searchAddonLocationKey":"2019-01-14",
-                                        "hashPortLocationKey":"USNYC",
-                                        "searchPortLocationKey":"2019-01-14",
                                         "version":1
                                     }
                                 },
@@ -825,7 +817,7 @@ class EvergreenAddonMultiIntersectionDatesBBTest {
                             "effectiveFrom":"2019-01-15",
                             "effectiveUntil":"2019-01-20",
                             "containerType":"22G0",
-                            "containerTypeDescription":"20 Standard Dry (22G0)",
+                            "containerTypeDescription":"20 Standard Dry",
                             "containerDisplayCategory":"General Purpose",
                             "serviceName":"TA1",
                             "tradeLane":"618",
@@ -1027,8 +1019,6 @@ class EvergreenAddonMultiIntersectionDatesBBTest {
                                         "searchRangeKey":"2019-01-25",
                                         "hashAddonLocationKey":"BEZEE",
                                         "searchAddonLocationKey":"2019-01-25",
-                                        "hashPortLocationKey":"BEANR",
-                                        "searchPortLocationKey":"2019-01-25",
                                         "version":1
                                     },
                                     "rightAddon":{
@@ -1103,8 +1093,6 @@ class EvergreenAddonMultiIntersectionDatesBBTest {
                                         "searchRangeKey":"2019-01-25",
                                         "hashAddonLocationKey":"USPIT",
                                         "searchAddonLocationKey":"2019-01-25",
-                                        "hashPortLocationKey":"USNYC",
-                                        "searchPortLocationKey":"2019-01-25",
                                         "version":1
                                     }
                                 },

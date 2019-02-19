@@ -77,7 +77,7 @@ class JsonRatesApiBBTest {
             "effectiveFrom": "2018-03-26",
             "effectiveUntil": "2018-03-28",
             "containerType": "22G0",
-            "containerTypeDescription":"20 Standard Dry (22G0)",
+            "containerTypeDescription":"20 Standard Dry",
             "containerDisplayCategory":"General Purpose",
             "serviceName": "string",
             "tradeLane":"string",

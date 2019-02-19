@@ -99,7 +99,7 @@ class RateOverridingOverlapUpdateBBTest {
                   "effectiveFrom": "2018-08-15",
                   "effectiveUntil": "2018-10-15",
                   "containerType": "22G0",
-                  "containerTypeDescription": "20 Standard Dry (22G0)",
+                  "containerTypeDescription": "20 Standard Dry",
                   "containerDisplayCategory":"General Purpose",
                   "serviceName": "TA1",
                   "tradeLane":"EU-NA",

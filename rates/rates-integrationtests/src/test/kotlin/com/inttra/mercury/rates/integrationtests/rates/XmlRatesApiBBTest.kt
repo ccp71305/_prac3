@@ -77,7 +77,7 @@ class XmlRatesApiBBTest {
                 <effectiveFrom>2018-01-01</effectiveFrom>
                 <effectiveUntil>2018-12-31</effectiveUntil>
                 <containerType>22G0</containerType>
-                <containerTypeDescription>20 Standard Dry (22G0)</containerTypeDescription>
+                <containerTypeDescription>20 Standard Dry</containerTypeDescription>
                 <containerDisplayCategory>General Purpose</containerDisplayCategory>
                 <serviceName>TA1</serviceName>
                 <tradeLane>EU-NA</tradeLane>

@@ -85,7 +85,7 @@ class EvergreenOceanFreightChargeBBTest {
                      "effectiveFrom": "2018-09-01",
                      "effectiveUntil": "2018-10-01",
                      "containerType": "4EG0",
-                     "containerTypeDescription": "40 High Cube Dry (4EG0)",
+                     "containerTypeDescription": "40 High Cube Dry",
                      "containerDisplayCategory": "General Purpose",
                      "tradeLane": "AW",
                      "tradeLaneDescription": "CANADA TO WEST COAST OF SOUTH AMERICA, EAST CARIBBEAN AND CENTRAL AMERICA",

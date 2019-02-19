@@ -110,7 +110,7 @@ class EvergreenAddonsFullComboBBTest {
                      "effectiveFrom": "2018-09-01",
                      "effectiveUntil": "2018-10-01",
                      "containerType": "4EG0",
-                     "containerTypeDescription": "40 High Cube Dry (4EG0)",
+                     "containerTypeDescription": "40 High Cube Dry",
                      "containerDisplayCategory": "General Purpose",
                      "tradeLane": "618",
                      "tradeLaneDescription": "ASIA, E & S, AFRICA / USA, PUERTO RICO",
