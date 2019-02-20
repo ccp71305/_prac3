@@ -1,1 +1,15 @@
-aws cloudformation deploy --template-file FILE_NAME --stack-name STACK_NAME --parameter-overrides Account=inttra2 accountId=642960533737 Environment=qa Application=auth S3ArchiveLambdaRole=INTTRA2-LAMBDA-QA-AUTH-S3-ARCHIVE StreamTriggerLambdaRole=INTTRA2-LAMBDA-QA-AUTH-DDB-STREAM DynamoTableArn=arn:aws:dynamodb:us-east-1:642960533737:table/inttra2_qa_auth_token/stream/2019-01-28T20:46:41.164 LambdaCodePath=LAMBDA_CODE_PATH --no-fail-on-empty-changeset
+#!/usr/bin/env bash
+aws cloudformation deploy --template-file FILE_NAME --stack-name STACK_NAME \
+--parameter-overrides Account=inttra2 Environment=qa \
+Application=partner-integration \
+AccountId=642960533737 \
+AuthServiceURI=https://api-beta.inttra.com \
+BookingServiceURI=https://api-beta.inttra.com \
+PartnerIntegrationLambdaRole=INTTRA2-LAMBDA-QA-BK-PI-SUBSCRIPTION \
+LambdaCodePath=LAMBDA_CODE_PATH \
+BookingClientSecretPath=/inttra2/qa/booking/mercuryservices/authclientsecret \
+PartnerIntegrationCompanyId=-100 \
+SecurityGroupId=sg-8514e6fa \
+SubnetId1=subnet-07e27823a1be690e9 \
+SubnetId2=subnet-0c883d7c124ec75f0 \
+--no-fail-on-empty-changeset
