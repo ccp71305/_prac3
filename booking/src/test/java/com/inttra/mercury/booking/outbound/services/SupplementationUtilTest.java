@@ -137,7 +137,7 @@ public class SupplementationUtilTest {
         // Run
         Booking booking = new Booking();
         booking.setDetails(CollectionSupport.list(detail0, detail1, detail2, detail3));
-        SupplementationUtil.supplementReferences(confirm2, booking);
+        SupplementationUtil.supplementCarrierReferences(confirm2, booking);
 
         // Check
         List<BCReference> expectedReferences = Arrays.asList(
@@ -180,7 +180,7 @@ public class SupplementationUtilTest {
         // Run
         Booking booking = new Booking();
         booking.setDetails(CollectionSupport.list(detail0, detail1, detail2));
-        SupplementationUtil.supplementReferences(decline, booking);
+        SupplementationUtil.supplementCarrierReferences(decline, booking);
 
         // Check - L1 excluded
         List<BCReference> expectedReferences = Arrays.asList(
