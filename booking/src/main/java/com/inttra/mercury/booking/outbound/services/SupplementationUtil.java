@@ -74,16 +74,16 @@ public class SupplementationUtil {
         if (copyOfContract.getBookingStateValue().isCarrierStatus()) {
 
             // Supplement Shipment Id for carrier
-            BookingRequestContract lastestCustomerContract = booking.getLatestCustomerContract();
-            if (lastestCustomerContract != null && lastestCustomerContract.getShipmentId() != null) {
+            BookingRequestContract latestCustomerContract = booking.getLatestCustomerContract();
+            if (latestCustomerContract != null && latestCustomerContract.getShipmentId() != null) {
                 if (copyOfContract.getBookingStateValue().isActive()) {
                     ConfirmPendingMessage message = (ConfirmPendingMessage) copyOfContract;
-                    BCReference shipmentId = new BCReference(BCReferenceType.ShipmentID, lastestCustomerContract.getShipmentId());
+                    BCReference shipmentId = new BCReference(BCReferenceType.ShipmentID, latestCustomerContract.getShipmentId());
                     message.addReference(shipmentId);
                 } else {
                     DeclineReplaceMessage message = (DeclineReplaceMessage) copyOfContract;
-                    message.setShipmentId(lastestCustomerContract.getShipmentId());
-                    BCReference shipmentId = new BCReference(BCReferenceType.ShipmentID, lastestCustomerContract.getShipmentId());
+                    message.setShipmentId(latestCustomerContract.getShipmentId());
+                    BCReference shipmentId = new BCReference(BCReferenceType.ShipmentID, latestCustomerContract.getShipmentId());
                     message.addReference(shipmentId);
                 }
             }
@@ -91,7 +91,7 @@ public class SupplementationUtil {
             // Carrier Reference Supplementation (SI, FF, ON, AGB)
             List<Contract> supplementedContracts = new ArrayList<>();
             supplementedContracts.add(booking.getLatestCarrierContract());
-            supplementedContracts.add(lastestCustomerContract);
+            supplementedContracts.add(latestCustomerContract);
 
             List<BCReference> allSupplementedReferences = supplementedContracts.stream()
                 .filter(Objects::nonNull)
