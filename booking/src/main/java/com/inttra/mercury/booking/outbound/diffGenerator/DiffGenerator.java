@@ -23,7 +23,7 @@ public class DiffGenerator {
 
     private EquipmentDiff equipmentDiff;
     private HeaderPartiesCompare headerPartiesCompare;
-    private HeaderReferencesCompare headerReferencesCompare;
+    private HeaderReferencesDiff headerReferencesDiff;
     private PackageDetailsCompare packageDetailsCompare;
     private TransactionLocationsCompare transactionLocationsCompare;
     private TransportLegCompare transportLegCompare;
@@ -33,7 +33,7 @@ public class DiffGenerator {
     @Inject
     public DiffGenerator(EquipmentDiff equipmentDiff,
                          HeaderPartiesCompare headerPartiesCompare,
-                         HeaderReferencesCompare headerReferencesCompare,
+                         HeaderReferencesDiff headerReferencesDiff,
                          PackageDetailsCompare packageDetailsCompare,
                          TransactionLocationsCompare transactionLocationsCompare,
                          TransportLegCompare transportLegCompare,
@@ -41,7 +41,7 @@ public class DiffGenerator {
                          Util util) {
         this.equipmentDiff = equipmentDiff;
         this.headerPartiesCompare = headerPartiesCompare;
-        this.headerReferencesCompare = headerReferencesCompare;
+        this.headerReferencesDiff = headerReferencesDiff;
         this.packageDetailsCompare = packageDetailsCompare;
         this.transactionLocationsCompare = transactionLocationsCompare;
         this.transportLegCompare = transportLegCompare;
