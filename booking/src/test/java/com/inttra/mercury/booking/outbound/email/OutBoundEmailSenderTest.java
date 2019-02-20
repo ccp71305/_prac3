@@ -260,8 +260,7 @@ public class OutBoundEmailSenderTest {
     public void testPushNotificationConfirmEmail() throws Exception {
         String expectedSubject = "Your Booking Confirmed, Carrier Booking Number=CARRIERREFERENCENUMBER_QGQjpmJMj, Shippers Reference Number=ShipperReferenceNumber_12345_conf, Forwarders Reference Number=Number_12345_conf, Inttra Reference Number=16282-161441519-358590514";
         ConfirmPendingMessage confirmContract = TestSupport.getJsonResource("confirm.json", ConfirmPendingMessage.class);
-        EmailReferences emailReferences = new EmailReferences("1",
-            "2", "3");
+        EmailReferences emailReferences = new EmailReferences("2", "3");
         testPushNotificationEmail("expected_confirm_email.txt"
             , "expected_confirm_email.html",  expectedSubject
             , confirmContract, null, emailReferences, 2);
@@ -291,8 +290,7 @@ public class OutBoundEmailSenderTest {
 
         String expectedSubject = "Your Booking in Pending Status, Carrier Booking Number=CARRIERREFERENCENUMBER_QGQjpmJMj, Inttra Reference Number=INTTRAREFERENCE_G5tHXHX";
         ConfirmPendingMessage pendingContract = TestSupport.getJsonResource("pending.json", ConfirmPendingMessage.class);;
-        EmailReferences emailReferences = new EmailReferences("1",
-            "2", "3");
+        EmailReferences emailReferences = new EmailReferences("2", "3");
         testPushNotificationEmail("expected_pending_email.txt"
             , "expected_pending_email.html",  expectedSubject
             , pendingContract, null, emailReferences, 2);
@@ -326,8 +324,7 @@ public class OutBoundEmailSenderTest {
         String expectedSubject = "Your Booking Declined, Shippers Reference Number=ShipperReferenceNumber_12345_req, Forwarders Reference Number=Number_12345_req";
         BookingRequestContract latestCustomerContract = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
         DeclineReplaceMessage declineContract = TestSupport.getJsonResource("decline.json", DeclineReplaceMessage.class);
-        EmailReferences emailReferences = new EmailReferences("1",
-            "2", "3");
+        EmailReferences emailReferences = new EmailReferences("2", "3");
         testPushNotificationEmail("expected_decline_email.txt"
             , "expected_decline_email.html",  expectedSubject
             , declineContract, latestCustomerContract, emailReferences, 2);
@@ -336,7 +333,7 @@ public class OutBoundEmailSenderTest {
     @Test
     public void testCancelEmail() throws Exception {
         // expected
-        EmailReferences emailReferences = new EmailReferences("1","2", "3");
+        EmailReferences emailReferences = new EmailReferences("2", "3");
         Channel channel = Channel.WEB;
         String expectedEmailContent = loadExpectedEmailContent("expected_cancel_email.txt");
         String expectedEmailHtmlContent = loadExpectedEmailContent("expected_cancel_email.html");
@@ -350,9 +347,9 @@ public class OutBoundEmailSenderTest {
         // verify
         verify(rawEmailSender).sendEmail(new EmailContent(new String[]{"xin.wang@inttra.com"},
         "no-reply@booking-alpha.inttra.com", "Booking Cancelled, IR=null, REV=2, CARR=888999, " +
-              "BM=BillOfLadingNumber_12345_req, SID=1, SR=ShipperReferenceNumber_12345_req, " +
+              "BM=BillOfLadingNumber_12345_req, SR=ShipperReferenceNumber_12345_req, " +
               "FFR=Number_12345_req, BPC=999999, PLR=ADSCO, PLD=ADSJL, BO=ADSCO, VES=EL CAMINO ROYALE, MT=DP, " +
-              "SH=PARTYNAME_eXVJEU, BP=PARTYNAME...", expectedEmailHtmlContent, expectedEmailContent));
+              "SH=PARTYNAME_eXVJEU, BP=PARTYNAME_eXVJEU", expectedEmailHtmlContent, expectedEmailContent));
     }
 
     @Test
@@ -360,8 +357,7 @@ public class OutBoundEmailSenderTest {
         String expectedSubject = "Booking Cancelled, Shippers Reference Number=ShipperReferenceNumber_12345_req, Forwarders Reference Number=Number_12345_req";
         BookingRequestContract latestCustomerContract = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
         CancelMessage cancelContract = TestSupport.getJsonResource("cancel.json", CancelMessage.class);
-        EmailReferences emailReferences = new EmailReferences("1",
-            "2", "3");
+        EmailReferences emailReferences = new EmailReferences("2", "3");
         testPushNotificationEmail("expected_cancel_email.txt"
             , "expected_cancel_email.html",  expectedSubject, cancelContract, latestCustomerContract, emailReferences, 2);
     }

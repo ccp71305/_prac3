@@ -228,4 +228,11 @@ public class DeclineReplaceMessage implements Contract {
   public boolean isSplit() {
   	return split;
   }
+
+  public void addReference(BCReference reference) {
+      if (this.references == null) {
+        this.references = new ArrayList<BCReference>();
+      }
+      this.references.add(reference);
+  }
 }

@@ -10,8 +10,8 @@ The following Booking Cancellation was processed by INTTRA on {{ProcessedTimeInG
 BOOKING CANCELLATION SUMMARY:
 --------------------------------------------------
 Booking Status:  Cancelled
-{{~#if ReferenceNumberFromRequestAmend.shipmentID }}
-Customer Shipment ID:  {{ReferenceNumberFromRequestAmend.shipmentID}}
+{{~#if Contract.shipmentId }}
+Customer Shipment ID:  {{Contract.shipmentId}}
 {{~/if ~}}
 
 {{!-- Start line break --}}
