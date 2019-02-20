@@ -10,6 +10,7 @@ import org.javers.core.diff.Diff;
 
 import javax.inject.Inject;
 import javax.ws.rs.core.MultivaluedHashMap;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -19,7 +20,7 @@ import java.util.Map;
 @Slf4j
 public class DiffGenerator {
 
-    public static final String EQUIPMENT_CHANGES = "EQUIPMENT_CHANGES" ;
+    public static final String EQUIPMENT_CHANGES = "EQUIPMENT_CHANGES";
 
     private EquipmentDiff equipmentDiff;
     private HeaderPartiesCompare headerPartiesCompare;
@@ -56,12 +57,13 @@ public class DiffGenerator {
             Contract inContract = booking.getDetails().get(booking.getDetails().size() - 1).getPayload();
             Contract previousContract = booking.getDetails().get(booking.getDetails().size() - 2).getPayload();
 
-
+            //compare Equipment
+            changesDetected.put(EQUIPMENT_CHANGES, compareEquipment(previousContract.calcEquipment(), inContract.calcEquipment()));
         }
         return changesDetected;
     }
 
-    public Map<String, List<String>> compareEquipment(List<Equipment> previousEquipment, List<Equipment> presentEquipment) {
+    public List<String> compareEquipment(List<Equipment> previousEquipment, List<Equipment> presentEquipment) {
         Map<String, List<String>> changes = new HashMap<>();
 
         int iteration = presentEquipment.size() > previousEquipment.size() ? previousEquipment.size() : presentEquipment.size();
@@ -71,6 +73,17 @@ public class DiffGenerator {
                 equipmentDiff.translate(diff, presentEquipment.get(i), changes);
             }
         }
-        return changes;
+        return getListOfChanges(changes);
+    }
+
+    private List<String> getListOfChanges(Map<String, List<String>> changes) {
+        List<String> diffStrings = new ArrayList<>();
+
+        changes.keySet().forEach(key -> {
+            diffStrings.add(key);
+            diffStrings.addAll(changes.get(key));
+            diffStrings.add(" ");
+        });
+        return diffStrings;
     }
 }

@@ -27,6 +27,15 @@ public class EquipmentDiff {
                 countChanges(newEquipment, newChanges, COUNT);
             }
         });
+
+        Util.returnNewObjects(diff).forEach(newObject ->{
+            if (newObject.getAffectedLocalId().equals("count")) {
+                countChanges(newEquipment, newAdditions, COUNT);
+            }
+        });
+
+        changes.put(ADDED,newAdditions);
+        changes.put(CHANGES,newChanges);
     }
 
     private List<String> getList(Map<String, List<String>> changes, String type) {
