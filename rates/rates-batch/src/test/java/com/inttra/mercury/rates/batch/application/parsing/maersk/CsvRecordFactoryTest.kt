@@ -7,16 +7,16 @@ import org.junit.Test
 
 class CsvRecordFactoryTest {
     private val csvHeader = com.inttra.mercury.rates.batch.application.parsing.maersk.CsvHeaderFactory().fromString(
-            "Receipt;Port of Loading;Port Of Discharge;Delivery;Effective Date;Expiry Date;Service Mode;" +
-                    "Commodity Name;Inclusive Surcharge;Charge;Rate Basis;CNTR_20DRY;CNTR_40DRY;CNTR_40HDRY;" +
+            "Receipt;Load Port;Discharge Port;Delivery;Effective Date;Expiry Date;Service Mode;" +
+                    "Commodity Name;Inclusive Surcharges;Charge;Rate Basis;Currency;CNTR_20DRY;CNTR_40DRY;CNTR_40HDRY;" +
                     "CNTR_45HDRY;Quote Number;Customer Name;Last Acceptance Date;Contract Number;Carrier")
     private val csvRecordFactory = CsvRecordFactory(csvHeader.get())
 
     @Test
     fun `should return error when not enough columns for header`() {
         //given
-        val record = "\"MAAGA;;;JPAXT;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;BAS;PER_CONTAINER;;" +
-                ";2200 USD;;QT-SAFM-30513238-2;AGILITY TRANSITARIOS, LDA;8206755;SAFM\""
+        val record = "\"MAAGA;;;JPAXT;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;BAS;PER_CONTAINER;USD;;" +
+                ";2200;;QT-SAFM-30513238-2;AGILITY TRANSITARIOS, LDA;8206755;SAFM\""
 
         //when
         val csvRecord = csvRecordFactory.fromString(record)
@@ -29,8 +29,8 @@ class CsvRecordFactoryTest {
     @Test
     fun `should create record correctly`() {
         //given
-        val record = "\"MAAGA;;;JPAXT;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;BAS;PER_CONTAINER;;" +
-                ";2200 USD;;QT-SAFM-30513238-2;AGILITY TRANSITARIOS, LDA;08-01-2018 00:00:00;8206755;SAFM\""
+        val record = "\"MAAGA;;;JPAXT;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;BAS;PER_CONTAINER;USD;;" +
+                ";2200;;QT-SAFM-30513238-2;AGILITY TRANSITARIOS, LDA;08-01-2018 00:00:00;8206755;SAFM\""
 
         //when
         val csvRecord = csvRecordFactory.fromString(record)
@@ -59,12 +59,10 @@ class CsvRecordFactoryTest {
             },
             "charge": "BAS",
             "rateBasis": "PER_CONTAINER",
+            "currency": "USD",
             "containers": [{
                 "containerType": "40HDRY",
-                "cost": {
-                    "amount": "2200",
-                    "currency": "USD"
-                },
+                "costAmount": "2200",
                 "nonOperatingReefer": false
             }]
         }

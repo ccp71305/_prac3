@@ -41,6 +41,7 @@ public class CsvRecordToUnresolvedRateMapper {
             UnresolvedRate unresolvedRate = createUnresolvedRate(
                     record.getKey(),
                     container,
+                    record.getCurrency(),
                     record.getCharge(),
                     record.getRateBasis());
             unresolvedRates.add(unresolvedRate);
@@ -52,6 +53,7 @@ public class CsvRecordToUnresolvedRateMapper {
     private UnresolvedRate createUnresolvedRate(
             CsvRecordKey key,
             CsvContainer container,
+            String currency,
             String charge,
             String rateBasis) {
         UnresolvedRateKey unresolvedRateKey = unresolvedRateKeyFrom(
@@ -64,7 +66,10 @@ public class CsvRecordToUnresolvedRateMapper {
                 .charges(Collections.singletonList(CsvCharge.builder()
                         .rateBasis(rateBasis)
                         .chargeCode(charge)
-                        .cost(container.getCost())
+                        .cost(CsvCost.builder()
+                                .amount(container.getCostAmount())
+                                .currency(currency)
+                                .build())
                         .build()))
                 .build();
     }

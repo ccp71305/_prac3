@@ -16,11 +16,11 @@ class CsvColumns {
             (record, value) -> record.getKey().setReceipt(value));
 
     private static final CsvColumn portOfLoad = new CsvColumn(
-            "Port of Loading",
+            "Load Port",
             (record, value) -> record.getKey().setPortOfLoad(value));
 
     private static final CsvColumn portOfDischarge = new CsvColumn(
-            "Port Of Discharge",
+            "Discharge Port",
             (record, value) -> record.getKey().setPortOfDischarge(value));
 
     private static final CsvColumn delivery = new CsvColumn(
@@ -44,7 +44,7 @@ class CsvColumns {
             (record, value) -> record.getKey().setCommodityName(value));
 
     private static final CsvColumn inclusiveSurcharges = new CsvColumn(
-            "Inclusive Surcharge",
+            "Inclusive Surcharges",
             (record, value) -> {
                 List<String> splitCharges = Arrays.stream(value.split(","))
                         .map(String::trim).collect(toList());
@@ -58,6 +58,10 @@ class CsvColumns {
     private static final CsvColumn rateBasis = new CsvColumn(
             "Rate Basis",
             CsvRecord::setRateBasis);
+
+    private static final CsvColumn currency = new CsvColumn(
+            "Currency",
+            CsvRecord::setCurrency);
 
     private static final CsvColumn container20Dry = new CsvColumn(
             "CNTR_20DRY", setterForContainer("20DRY", false));
@@ -107,32 +111,16 @@ class CsvColumns {
         return (record, value) -> {
             if (StringUtils.isNotBlank(value)) {
                 record.getContainers().add(
-                        new CsvContainer(
-                                containerType,
-                                costFrom(value),
-                                isNonOperatingReefer)
+                        new CsvContainer(containerType, value, isNonOperatingReefer)
                 );
             }
         };
     }
 
-    private static CsvCost costFrom(String costString) {
-        String[] costSplit = costString.split("\\s+");
-
-        if (costSplit.length != 2) {
-            throw new RuntimeException("Could not parse cost into an amount and currency: " + costString);
-        }
-
-        return CsvCost.builder()
-                .amount(costSplit[0])
-                .currency(costSplit[1])
-                .build();
-    }
-
     public List<CsvColumn> requiredColumns() {
-        return Arrays.asList(receipt, portOfLoad, portOfDischarge, delivery,
-                effectiveDate, expiryDate, serviceMode, commodityName, inclusiveSurcharges, charge, rateBasis, quoteNumber,
-                customerName, lastAcceptanceDate, contractNumber, carrier);
+        return Arrays.asList(receipt, portOfLoad, portOfDischarge, delivery, effectiveDate, expiryDate, serviceMode,
+                commodityName, inclusiveSurcharges, charge, rateBasis, quoteNumber, customerName,
+                lastAcceptanceDate, contractNumber, carrier, currency);
     }
 
     public List<CsvColumn> containerColumns() {

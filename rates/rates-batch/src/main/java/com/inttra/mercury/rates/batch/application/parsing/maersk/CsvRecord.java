@@ -16,6 +16,7 @@ class CsvRecord {
     private CsvRecordKey key = new CsvRecordKey();
     private String charge;
     private String rateBasis;
+    private String currency;
     private List<CsvContainer> containers = new ArrayList<>();
 }
 

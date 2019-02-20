@@ -7,6 +7,6 @@ import lombok.Value;
 @Builder
 class CsvContainer {
     private final String containerType;
-    private final CsvCost cost;
+    private final String costAmount;
     private final boolean isNonOperatingReefer;
 }
