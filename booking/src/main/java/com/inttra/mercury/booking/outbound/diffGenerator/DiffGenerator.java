@@ -50,7 +50,7 @@ public class DiffGenerator {
         this.util = util;
     }
 
-    public MultivaluedHashMap<String, String> differences(Booking booking) {
+    public MultivaluedHashMap<String, String> generateDiff(Booking booking) {
         MultivaluedHashMap<String, String> changesDetected = new MultivaluedHashMap<>();
 
         if (booking.getDetails().size() > 1) {
@@ -63,7 +63,7 @@ public class DiffGenerator {
         return changesDetected;
     }
 
-    public List<String> compareEquipment(List<Equipment> previousEquipment, List<Equipment> presentEquipment) {
+    private List<String> compareEquipment(List<Equipment> previousEquipment, List<Equipment> presentEquipment) {
         Map<String, List<String>> changes = new HashMap<>();
 
         int iteration = presentEquipment.size() > previousEquipment.size() ? previousEquipment.size() : presentEquipment.size();

@@ -12,16 +12,12 @@ import com.inttra.mercury.booking.exceptions.BookingNotFoundException;
 import com.inttra.mercury.booking.exceptions.InternalException;
 import com.inttra.mercury.booking.inbound.MigrationLogic;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
-import com.inttra.mercury.booking.model.Booking;
-import com.inttra.mercury.booking.model.BookingDetail;
-import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.Channel;
+import com.inttra.mercury.booking.model.*;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Error;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
-import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ReferenceType;
 import com.inttra.mercury.booking.networkservices.blacklistemail.BlacklistEmailService;
@@ -33,6 +29,7 @@ import com.inttra.mercury.booking.networkservices.participant.NetworkParticipant
 import com.inttra.mercury.booking.networkservices.subscription.SubscriptionServiceImpl;
 
 import com.inttra.mercury.booking.outbound.custom.CustomizationHandler;
+import com.inttra.mercury.booking.outbound.diffGenerator.DiffGenerator;
 import com.inttra.mercury.booking.outbound.email.OutboundEmailSender;
 import com.inttra.mercury.booking.outbound.model.AperakMessage;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
@@ -86,6 +83,7 @@ public class OutboundServiceImpl implements OutboundService {
     private BookingDetailDao bookingDetailDao;
     private final ExecutorService executorService;
     private MigrationLogic migrationLogic;
+    private DiffGenerator diffGenerator;
 
     private static final MessageSupport messages = new MessageSupport("BookingLocator");
     static final String CODE_999999 = "999999";
@@ -107,7 +105,8 @@ public class OutboundServiceImpl implements OutboundService {
             CustomizationHandler customizationHandler,
             BookingDetailDao bookingDetailDao,
             @Named("outbound") ExecutorService executor,
-            MigrationLogic migrationLogic) {
+            MigrationLogic migrationLogic,
+            DiffGenerator diffGenerator) {
 
         this.enrichmentService = enrichmentService;
         this.subscriptionService = subscriptionService;
@@ -123,6 +122,7 @@ public class OutboundServiceImpl implements OutboundService {
         this.bookingDetailDao = bookingDetailDao;
         this.executorService = executor;
         this.migrationLogic = migrationLogic;
+        this.diffGenerator = diffGenerator;
     }
 
     @Override
@@ -150,6 +150,10 @@ public class OutboundServiceImpl implements OutboundService {
 
         BookingDetail detail = booking.getDetails().get(booking.getDetails().size()-1);
         Contract inputContract = detail.getPayload();
+
+        if(inputContract.getBookingStateValue().equals(BookingState.AMEND)){
+            diffGenerator.generateDiff(booking);
+        }
 
         Map<String, String> tokenAccumalator = calcTokens(booking);
 
