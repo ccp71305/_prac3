@@ -6,12 +6,13 @@ import com.inttra.atlantida.id.IdFactory;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalLocation;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
 import com.inttra.mercury.rates.commons.domain.model.RateOwner;
+import com.inttra.mercury.rates.commons.domain.specifications.CombinableRateSpecification;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.Optional;
 
 @Slf4j
-class RateKeyFactory implements IRateKeyFactory {
+public class RateKeyFactory implements IRateKeyFactory {
     private static final String SEPARATOR = "|";
     private static final String NO_VALUE = "X";
 
@@ -66,7 +67,9 @@ class RateKeyFactory implements IRateKeyFactory {
                 .map(CanonicalLocation::getUnloCode)
                 .orElse(null);
 
-        return createEvergreenSearchHashKey(globalParentId, originUnloCode, destinationUnloCode);
+        return new CombinableRateSpecification().test(canonicalRate)
+                ? createEvergreenSearchHashKey(globalParentId, originUnloCode, destinationUnloCode)
+                : null;
     }
 
     @Override
@@ -77,6 +80,8 @@ class RateKeyFactory implements IRateKeyFactory {
 
     @Override
     public String createEvergreenSearchRangeKey(CanonicalRate canonicalRate) {
-        return new RangeKeyEffectiveUntil(canonicalRate.getEffectiveUntil()).getRangeKey();
+        return new CombinableRateSpecification().test(canonicalRate)
+                ? new RangeKeyEffectiveUntil(canonicalRate.getEffectiveUntil()).getRangeKey()
+                : null;
     }
 }

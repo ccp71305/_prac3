@@ -5,10 +5,13 @@ import com.google.inject.Inject;
 import com.inttra.atlantida.id.IdFactory;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalAddon;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalLocation;
+import com.inttra.mercury.rates.commons.domain.specifications.CombinableAddonSpecification;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.Optional;
+
 @Slf4j
-class AddonKeyFactory implements IAddonKeyFactory {
+public class AddonKeyFactory implements IAddonKeyFactory {
     private final IdFactory uniqueIdFactory;
 
     public static final String SEPARATOR = "|";
@@ -29,9 +32,14 @@ class AddonKeyFactory implements IAddonKeyFactory {
 
     @Override
     public String createSearchHashKey(CanonicalAddon canonicalAddon) {
-        CanonicalLocation addOnLocation = canonicalAddon.getAddOnLocation();
-        CanonicalLocation portLocation = canonicalAddon.getPortLocation();
-        return createSearchHashKey(addOnLocation.getUnloCode(), portLocation.getUnloCode());
+        String addonUnloCode = Optional.ofNullable(canonicalAddon.getAddOnLocation())
+                .map(CanonicalLocation::getUnloCode)
+                .orElse(null);
+        String portUnloCode = Optional.ofNullable(canonicalAddon.getPortLocation())
+                .map(CanonicalLocation::getUnloCode)
+                .orElse(null);
+
+        return createSearchHashKey(addonUnloCode, portUnloCode);
     }
 
     @Override
@@ -46,7 +54,10 @@ class AddonKeyFactory implements IAddonKeyFactory {
 
     @Override
     public String createHashAddonKey(CanonicalAddon canonicalAddon) {
-        return canonicalAddon.getAddOnLocation().getUnloCode();
+        CanonicalLocation addOnLocation = canonicalAddon.getAddOnLocation();
+        return new CombinableAddonSpecification().test(canonicalAddon) && addOnLocation != null
+                ? addOnLocation.getUnloCode()
+                : null;
     }
 
     @Override
@@ -56,6 +67,8 @@ class AddonKeyFactory implements IAddonKeyFactory {
 
     @Override
     public String createSearchAddonKey(CanonicalAddon canonicalAddon) {
-        return new RangeKeyEffectiveUntil(canonicalAddon.getEffectiveUntil()).getRangeKey();
+        return new CombinableAddonSpecification().test(canonicalAddon)
+                ? new RangeKeyEffectiveUntil(canonicalAddon.getEffectiveUntil()).getRangeKey()
+                : null;
     }
 }

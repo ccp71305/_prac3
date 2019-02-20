@@ -31,7 +31,7 @@ import java.util.List;
 @DynamoDBTable(tableName = "rate")
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class CanonicalRate implements RateOwnerSpecific, HasKey, EffectiveDateRange {
-    private static final String EVERGREEN_SCAC = "EGLV";
+    public static final String EVERGREEN_SCAC = "EGLV";
 
     private String carrierRateId;
 
@@ -151,17 +151,13 @@ public class CanonicalRate implements RateOwnerSpecific, HasKey, EffectiveDateRa
     @DynamoDBIgnore
     public List<CanonicalLocation> getRouting() {
         List<CanonicalLocation> routing = new ArrayList<>();
-        if (!origin.equals(portOfLoad)) {
+        if (origin != null && !origin.equals(portOfLoad)) {
             routing.add(portOfLoad);
         }
-        if (!destination.equals(portOfDischarge)) {
+        if (destination != null && !destination.equals(portOfDischarge)) {
             routing.add(portOfDischarge);
         }
         return routing;
-    }
-
-    public void setRouting(List<CanonicalLocation> routing) {
-        //IGNORE
     }
 
     public void onRateDataValidated(RateDataValidated validData) {
@@ -184,16 +180,8 @@ public class CanonicalRate implements RateOwnerSpecific, HasKey, EffectiveDateRa
         hashKey = rateKeyFactory.createHashKey(this);
         searchHashKey = rateKeyFactory.createSearchHashKey(this);
         searchRangeKey = rateKeyFactory.createSearchRangeKey(this);
-
-        if (isCombinableWithAddons()) {
-            evergreenSearchHashKey = rateKeyFactory.createEvergreenSearchHashKey(this);
-            evergreenSearchRangeKey = rateKeyFactory.createEvergreenSearchRangeKey(this);
-        }
-    }
-
-    private boolean isCombinableWithAddons() {
-        return carrier.getScac().equals(EVERGREEN_SCAC)
-                && origin.equals(portOfLoad) && destination.equals(portOfDischarge);
+        evergreenSearchHashKey = rateKeyFactory.createEvergreenSearchHashKey(this);
+        evergreenSearchRangeKey = rateKeyFactory.createEvergreenSearchRangeKey(this);
     }
 
     public void updateAuditLog(UpdateLogItem auditItem) {

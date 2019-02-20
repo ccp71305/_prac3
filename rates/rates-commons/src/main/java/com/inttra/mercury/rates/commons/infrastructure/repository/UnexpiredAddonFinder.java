@@ -5,9 +5,8 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalAddon;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
-
-import static java.util.stream.Collectors.toList;
 
 @Singleton
 public class UnexpiredAddonFinder {
@@ -22,11 +21,11 @@ public class UnexpiredAddonFinder {
 
     public List<CanonicalAddon> findUnexpiredAddons(String landUnloc, String portUnloc, LocalDate sinceDate) {
         String hashKey = addonKeyFactory.createSearchHashKey(landUnloc, portUnloc);
-        return addonDao.findUpperRange(hashKey, new RangeKeyEffectiveUntil(sinceDate)).stream().collect(toList());
+        return new ArrayList<>(addonDao.findUpperRange(hashKey, new RangeKeyEffectiveUntil(sinceDate)));
     }
 
     public List<CanonicalAddon> findUnexpiredLandAddons(String addonUnloc, LocalDate sinceDate) {
         String hashKey = addonKeyFactory.createHashAddonKey(addonUnloc);
-        return addonDao.findLandUpperRange(hashKey, new RangeKeyEffectiveUntil(sinceDate)).stream().collect(toList());
+        return new ArrayList<>(addonDao.findLandUpperRange(hashKey, new RangeKeyEffectiveUntil(sinceDate)));
     }
 }
