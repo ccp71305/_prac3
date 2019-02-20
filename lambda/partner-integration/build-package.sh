@@ -22,6 +22,7 @@ $M2_HOME/bin/mvn -Dorg.slf4j.simpleLogger.defaultLogLevel=warn clean compile pac
 
 # copy cfscripts
 cp ${app_dir}/cfscripts/PartnerIntegrationStack.json /app/PartnerIntegrationStack.json
+cp ${app_dir}/cfscripts/PartnerIntegrationStackNOVPC.json /app/PartnerIntegrationStackNOVPC.json
 cp ${app_dir}/cfscripts/deploy_int.sh /app/deploy_int.sh
 cp ${app_dir}/cfscripts/deploy_qa.sh /app/deploy_qa.sh
 cp ${app_dir}/cfscripts/deploy_stress.sh /app/deploy_stress.sh
