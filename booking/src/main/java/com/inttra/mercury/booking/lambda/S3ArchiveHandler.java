@@ -10,9 +10,14 @@ import com.amazonaws.services.lambda.runtime.events.SQSEvent.SQSMessage;
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.inject.Inject;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
+import com.inttra.mercury.booking.inbound.MigrationLogic;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.util.JsonSupport;
 
 import java.time.OffsetDateTime;
@@ -31,7 +36,7 @@ import lombok.Getter;
 public class S3ArchiveHandler {
 	
 	private static final Logger logger = LoggerFactory.getLogger(S3ArchiveHandler.class);
-	private static final boolean TNT_ENABLED = false;
+	private static final boolean TNT_ENABLED = true;
 
 	static {
 		HandlerSupport.configureLogging();
@@ -42,6 +47,8 @@ public class S3ArchiveHandler {
 	public static final String MAX_RETRIES_PROPERTY = "maxRetries";
 
 	private BookingDetailDao bookingDetailDao;
+
+	private MigrationLogic migrationLogic;
 
 	private String tntAPI;
 
@@ -55,22 +62,30 @@ public class S3ArchiveHandler {
 	private AmazonS3 s3;
 
 
-
 	public S3ArchiveHandler() {
 		this(HandlerSupport.newBookingDetailDao(), HandlerSupport.getenv(S3_ARCHIVE_BUCKET_PROPERTY, x -> x),
 				AmazonS3ClientBuilder.standard()
 				.withClientConfiguration(new ClientConfiguration()
 						.withMaxErrorRetry(HandlerSupport.getenv(MAX_RETRIES_PROPERTY, Integer::parseInt, 5)))
-				.build(), HandlerSupport.getTNTApi(), HandlerSupport.getTokenEnv());
+				.build(), HandlerSupport.getTNTApi(), HandlerSupport.getTokenEnv(), null);
 	}
-	
-	public S3ArchiveHandler(BookingDetailDao bookingDetailDao, String s3ArchiveBucket, AmazonS3 s3, String tntAPI, String tokenEnv) {
+
+	public S3ArchiveHandler(BookingDetailDao bookingDetailDao, String s3ArchiveBucket, AmazonS3 s3) {
+		this.objectMapper = HandlerSupport.newObjectMapper();
+		this.s3ArchiveBucket = s3ArchiveBucket;
+		this.s3 = s3;
+		this.bookingDetailDao = bookingDetailDao;
+	}
+
+	@Inject
+	public S3ArchiveHandler(BookingDetailDao bookingDetailDao, String s3ArchiveBucket, AmazonS3 s3, String tntAPI, String tokenEnv, MigrationLogic migrationLogic) {
 		this.objectMapper = HandlerSupport.newObjectMapper();
 		this.s3ArchiveBucket = s3ArchiveBucket;
 		this.s3 = s3;
 		this.bookingDetailDao = bookingDetailDao;
 		this.tntAPI = tntAPI;
 		this.tokenEnv = tokenEnv;
+		this.migrationLogic = migrationLogic;
 	}
 	
 	public boolean handle(SQSEvent sqsEvent) {
@@ -110,11 +125,15 @@ public class S3ArchiveHandler {
 	}
 
 	public void writeToTrackAndTrace(BookingDetail bookingDetail, String tntAPI, String tokenEnv) {
-		String convertedPayload = JsonSupport.toS3Json(bookingDetail);
-		try {
-			TrackAndTraceService.sendToTNT(convertedPayload, tntAPI, tokenEnv);
-		} catch (Exception e) {
-			logger.error(String.format("Unexpected exception occurred  in track and trace call, %s", e.getMessage()));
+
+		// process all inttra Bookings and process non Inttra with migrated parties only
+		if (isNonInttraWithMigratedParty(bookingDetail) || !bookingDetail.isNonInttraBooking()) {
+			String convertedPayload = JsonSupport.toS3Json(bookingDetail);
+			try {
+				TrackAndTraceService.sendToTNT(convertedPayload, tntAPI, tokenEnv);
+			} catch (Exception e) {
+				logger.error(String.format("Unexpected exception occurred  in track and trace call, %s", e.getMessage()));
+			}
 		}
 	}
 
@@ -194,5 +213,19 @@ public class S3ArchiveHandler {
 		
 		// if current version is split but not the last split then its a split copy
 		return !sequenceNumberOfLastSplit.equals(sequenceNumber);
+	}
+
+	public boolean isNonInttraWithMigratedParty(BookingDetail bookingDetail) {
+		return bookingDetail.isNonInttraBooking() && hasMigratedParty(bookingDetail.getEnrichedAttributes());
+	}
+
+	private boolean hasMigratedParty(EnrichedAttributes enrichedAttributes) {
+		if (enrichedAttributes != null && enrichedAttributes.getTransactionPartyList() != null) {
+			 List<TransactionParty> filteredParties = enrichedAttributes.getTransactionPartyList().stream()
+					.filter(transactionParty -> !transactionParty.getPartyRole().equals(PartyRole.Carrier.name()))// a non-carrier party must exist
+					 .collect(Collectors.toList());
+			return	filteredParties.stream().anyMatch(migrationLogic::isParticipantMigrated);
+		}
+		return false;
 	}
 }

@@ -230,4 +230,5 @@ public class BookingDetail implements Expires, DynamoHashAndSortKey<String, Stri
     		contract.setPayloadID(contractPayloadID);
     	}
     }
+
 }
