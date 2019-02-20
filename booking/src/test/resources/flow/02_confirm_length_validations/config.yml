@@ -84,6 +84,3 @@ steps:
       - 200615
       - 206809
       - 215184
-    expectedEmailOutputs:
-      - to: carrier@909091.com
-        textResource: carrier@909091.com.txt

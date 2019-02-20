@@ -129,6 +129,3 @@ steps:
       - 224108
       - 224127
       - 224129
-    expectedEmailOutputs:
-      - to: parul.bhardwaj@inttra.com
-        textResource: parul.bhardwaj@inttra.com.txt
