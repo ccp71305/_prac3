@@ -2,73 +2,43 @@ package com.inttra.mercury.booking.outbound.diffGenerator;
 
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import org.apache.commons.lang3.StringUtils;
-import org.javers.core.Javers;
 import org.javers.core.diff.Diff;
 
-import javax.inject.Inject;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 
-public class EquipmentCompare {
+public class EquipmentDiff {
 
-    private Javers javers;
+    private static final String ADDED = "Added";
+    private static final String CHANGES = "Changes";
 
-    private static final String COUNT_ADDED = "Added Qty: %s Type: %s";
-    private static final String COUNT_REMOVED = "Removed Qty: %s Type: %s ";
-    private static final String COUNT_CHANGED = "Changed Qty: %s Type: %s ";
-
-    @Inject
-    public EquipmentCompare(Javers javers) {
-        this.javers = javers;
-    }
+    private static final String COUNT = "QTY: %s Description: %s";
 
     //compare Equipment List and produces differences list of strings
-    public List<String> compareEquipment(List<Equipment> previousEquipment, List<Equipment> presentEquipment) {
-        List<String> changes = new ArrayList<>();
+    public void translate(Diff diff, Equipment newEquipment, Map<String, List<String>> changes) {
+        List<String> newChanges = getList(changes, ADDED);
+        List<String> newAdditions = getList(changes, CHANGES);
 
-        if (previousEquipment.size() == 0 && presentEquipment.size() != 0) {
-            presentEquipment.forEach(equipment -> {
-                if (equipment.getEquipmentSizeCode() != null) {
-                    returnCountChanges(equipment, changes, COUNT_ADDED);
-                }
-            });
-            return changes;
-        }
+        Util.returnValueChanges(diff).forEach(valueChange -> {
 
-        if (previousEquipment.size() != 0 && presentEquipment.size() == 0) {
-            previousEquipment.forEach(equipment -> {
-                if (equipment.getEquipmentSizeCode() != null) {
-                    returnCountChanges(equipment, changes, COUNT_REMOVED);
-                }
-            });
-            return changes;
-        }
-
-
-        int iteration = presentEquipment.size() > previousEquipment.size() ? previousEquipment.size() : presentEquipment.size();
-        for (int i = 0; i < iteration; i++) {
-            Diff diff = this.javers.compare(previousEquipment.get(i), presentEquipment.get(i));
-            if (diff.getChanges().size() > 0) {
-                //values changes
-                Util.returnValueChanges(diff).forEach(valueChange -> {
-                    if(valueChange.getAffectedLocalId().equals("count")){
-
-                    }
-                    //changes.add(valueChange.getPropertyName() + " : " + valueChange.getRight());
-                });
-
-
-                return changes;
+            if (valueChange.getAffectedLocalId().equals("count")) {
+                countChanges(newEquipment, newChanges, COUNT);
             }
-
-        }
-
-
-        return changes;
+        });
     }
 
-    private void returnCountChanges(Equipment equipment, List<String> changes, String message) {
+    private List<String> getList(Map<String, List<String>> changes, String type) {
+        if (changes.containsKey(type)) {
+            return changes.get(type);
+        } else {
+            return new ArrayList<>();
+        }
+    }
+
+
+    private void countChanges(Equipment equipment, List<String> changes, String message) {
         changes.add(String.format(message
                 , equipment.getCount()
                 , StringUtils.isNotBlank(equipment.getEquipmentSizeCode().getSizeCodeDescription()) ? equipment.getEquipmentSizeCode().getSizeCodeDescription() : equipment.getEquipmentSizeCode().getSizeCodeValue()));

@@ -21,7 +21,7 @@ public class DiffGenerator {
 
     public static final String EQUIPMENT_CHANGES = "EQUIPMENT_CHANGES" ;
 
-    private EquipmentCompare equipmentCompare;
+    private EquipmentDiff equipmentDiff;
     private HeaderPartiesCompare headerPartiesCompare;
     private HeaderReferencesCompare headerReferencesCompare;
     private PackageDetailsCompare packageDetailsCompare;
@@ -31,7 +31,7 @@ public class DiffGenerator {
     private Util util;
 
     @Inject
-    public DiffGenerator(EquipmentCompare equipmentCompare,
+    public DiffGenerator(EquipmentDiff equipmentDiff,
                          HeaderPartiesCompare headerPartiesCompare,
                          HeaderReferencesCompare headerReferencesCompare,
                          PackageDetailsCompare packageDetailsCompare,
@@ -39,7 +39,7 @@ public class DiffGenerator {
                          TransportLegCompare transportLegCompare,
                          OtherAttributesCompare otherAttributesCompare,
                          Util util) {
-        this.equipmentCompare = equipmentCompare;
+        this.equipmentDiff = equipmentDiff;
         this.headerPartiesCompare = headerPartiesCompare;
         this.headerReferencesCompare = headerReferencesCompare;
         this.packageDetailsCompare = packageDetailsCompare;
@@ -56,7 +56,7 @@ public class DiffGenerator {
             Contract inContract = booking.getDetails().get(booking.getDetails().size() - 1).getPayload();
             Contract previousContract = booking.getDetails().get(booking.getDetails().size() - 2).getPayload();
 
-            
+
         }
         return changesDetected;
     }
@@ -68,7 +68,7 @@ public class DiffGenerator {
         for (int i = 0; i < iteration; i++) {
             Diff diff = this.util.compare(previousEquipment.get(i), presentEquipment.get(i));
             if (diff.getChanges().size() > 0) {
-                //equipmentDiff.translate(diff, presentEquipment.get(i), changes);
+                equipmentDiff.translate(diff, presentEquipment.get(i), changes);
             }
         }
         return changes;
