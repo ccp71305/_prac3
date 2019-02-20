@@ -1360,7 +1360,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         IdGenerator idGenerator = bookingService.getIdGenerator();
         //ExecutorService executor = Executors.newFixedThreadPool(2);
         int loopTimes = 10 * 1000;
-        int threadCount = 32;
+        int threadCount = 16;
         int resultCount = testMultiThread(threadCount, idGenerator, loopTimes);
         Assert.assertEquals(resultCount, loopTimes * threadCount);
     }
@@ -1378,7 +1378,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         };
 
         List<Callable<List<String>>> tasks = Collections.nCopies(threadCount, task);
-        System.out.println("\"----------------------------------------------------------------- totalTasks: " + tasks.size());
+        System.out.println("totalTasks: " + tasks.size());
         ExecutorService executorService = Executors.newFixedThreadPool(threadCount);
         List<Future<List<String>>> futures = executorService.invokeAll(tasks);
         Set<String> resultSet = new HashSet<>();
