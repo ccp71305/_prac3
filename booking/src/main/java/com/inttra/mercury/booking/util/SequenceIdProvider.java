@@ -9,7 +9,6 @@ import java.util.concurrent.atomic.AtomicLong;
 public class SequenceIdProvider {
     private SequenceIdGenerator sequenceIdGenerator;
     private AtomicLong currentValue;
-    // exit counter loop 1 iteration before range expires
     private long upperBound;
 
     @Inject
@@ -22,7 +21,6 @@ public class SequenceIdProvider {
     String getSequenceId() {
 
         if (currentValue.get() == upperBound) {
-            //System.out.println("calling update Range" + upperBound);
             updateRange();
         }
         return String.valueOf(currentValue.incrementAndGet());
@@ -30,7 +28,6 @@ public class SequenceIdProvider {
 
     private synchronized void updateRange() {
         if (currentValue.get() == upperBound) {
-            //System.out.println("inside  update Range" + upperBound);
             currentValue.set(sequenceIdGenerator.generateSequenceId());
             upperBound = currentValue.get() + SequenceIdGenerator.getINCREMENT_RANGE() - 1L;
         }

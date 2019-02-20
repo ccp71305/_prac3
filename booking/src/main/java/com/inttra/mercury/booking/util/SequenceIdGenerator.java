@@ -43,10 +43,10 @@ public class SequenceIdGenerator {
             }
             sequenceId = existingIds.get(0);
         }
-        //this.nextSequence = ;
         sequenceId.setId(sequenceId.getId() + INCREMENT_RANGE);
         try {
             sequenceIdDao.save(sequenceId);
+            System.out.println("Saved sequence Range: " + sequenceId);
         } catch (ConditionalCheckFailedException ccfe) {
             if (retry < MAX_RETRIES) {
                 retry++;

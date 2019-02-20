@@ -1376,12 +1376,10 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         };
 
         List<Callable<List<String>>> tasks = Collections.nCopies(threadCount, task);
-        System.out.println("totalTasks: " + tasks.size());
         ExecutorService executorService = Executors.newFixedThreadPool(threadCount);
         List<Future<List<String>>> futures = executorService.invokeAll(tasks);
         Set<String> resultSet = new HashSet<>();
         for (Future<List<String>> future : futures) {
-            System.out.println(String.format("Ids in thread %d : %d", futures.indexOf(future), future.get().size()));
             resultSet.addAll(future.get());
         }
         return resultSet.size();
