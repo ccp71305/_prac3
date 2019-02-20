@@ -1355,12 +1355,10 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
     @Test(groups = {"integration"})
     public void testMultiThreadedIdGenerator() throws Exception {
 
-        //List<String> inttraRefs = Collections.synchronizedList(new ArrayList<>());
         BookingService bookingService = newBookingService();
         IdGenerator idGenerator = bookingService.getIdGenerator();
-        //ExecutorService executor = Executors.newFixedThreadPool(2);
         int loopTimes = 10 * 1000;
-        int threadCount = 16;
+        int threadCount = 32;
         int resultCount = testMultiThread(threadCount, idGenerator, loopTimes);
         Assert.assertEquals(resultCount, loopTimes * threadCount);
     }
@@ -1382,14 +1380,11 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         ExecutorService executorService = Executors.newFixedThreadPool(threadCount);
         List<Future<List<String>>> futures = executorService.invokeAll(tasks);
         Set<String> resultSet = new HashSet<>();
-        // Check for exceptions
         for (Future<List<String>> future : futures) {
-            // Throws an exception if an exception was thrown by the task.
+            System.out.println(String.format("Ids in thread %d : %d", futures.indexOf(future), future.get().size()));
             resultSet.addAll(future.get());
         }
-        //Collections.sort(resultList);
         return resultSet.size();
-        //Assert.assertEquals(expectedList, resultList);
     }
 
 }
