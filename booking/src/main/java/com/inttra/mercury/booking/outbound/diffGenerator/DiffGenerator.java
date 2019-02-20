@@ -1,20 +1,19 @@
 package com.inttra.mercury.booking.outbound.diffGenerator;
 
 import com.inttra.mercury.booking.model.Booking;
+import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Contract;
-import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.javers.core.Javers;
-import org.javers.core.JaversBuilder;
+import org.javers.core.diff.Diff;
 
 import javax.inject.Inject;
 import javax.ws.rs.core.MultivaluedHashMap;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
-import static org.javers.core.diff.ListCompareAlgorithm.LEVENSHTEIN_DISTANCE;
-
-@AllArgsConstructor
 @NoArgsConstructor
 @Data
 @Slf4j
@@ -22,7 +21,6 @@ public class DiffGenerator {
 
     public static final String EQUIPMENT_CHANGES = "EQUIPMENT_CHANGES" ;
 
-    private Javers javers;
     private EquipmentCompare equipmentCompare;
     private HeaderPartiesCompare headerPartiesCompare;
     private HeaderReferencesCompare headerReferencesCompare;
@@ -30,6 +28,7 @@ public class DiffGenerator {
     private TransactionLocationsCompare transactionLocationsCompare;
     private TransportLegCompare transportLegCompare;
     private OtherAttributesCompare otherAttributesCompare;
+    private Util util;
 
     @Inject
     public DiffGenerator(EquipmentCompare equipmentCompare,
@@ -38,10 +37,8 @@ public class DiffGenerator {
                          PackageDetailsCompare packageDetailsCompare,
                          TransactionLocationsCompare transactionLocationsCompare,
                          TransportLegCompare transportLegCompare,
-                         OtherAttributesCompare otherAttributesCompare) {
-        this.javers = JaversBuilder.javers()
-                .withListCompareAlgorithm(LEVENSHTEIN_DISTANCE)
-                .build();
+                         OtherAttributesCompare otherAttributesCompare,
+                         Util util) {
         this.equipmentCompare = equipmentCompare;
         this.headerPartiesCompare = headerPartiesCompare;
         this.headerReferencesCompare = headerReferencesCompare;
@@ -49,6 +46,7 @@ public class DiffGenerator {
         this.transactionLocationsCompare = transactionLocationsCompare;
         this.transportLegCompare = transportLegCompare;
         this.otherAttributesCompare = otherAttributesCompare;
+        this.util = util;
     }
 
     public MultivaluedHashMap<String, String> differences(Booking booking) {
@@ -58,10 +56,21 @@ public class DiffGenerator {
             Contract inContract = booking.getDetails().get(booking.getDetails().size() - 1).getPayload();
             Contract previousContract = booking.getDetails().get(booking.getDetails().size() - 2).getPayload();
 
-            //compare Equipment
-            changesDetected.put(EQUIPMENT_CHANGES , equipmentCompare.compareEquipment(previousContract.calcEquipment(), inContract.calcEquipment()));
-
+            
         }
         return changesDetected;
+    }
+
+    public Map<String, List<String>> compareEquipment(List<Equipment> previousEquipment, List<Equipment> presentEquipment) {
+        Map<String, List<String>> changes = new HashMap<>();
+
+        int iteration = presentEquipment.size() > previousEquipment.size() ? previousEquipment.size() : presentEquipment.size();
+        for (int i = 0; i < iteration; i++) {
+            Diff diff = this.util.compare(previousEquipment.get(i), presentEquipment.get(i));
+            if (diff.getChanges().size() > 0) {
+                //equipmentDiff.translate(diff, presentEquipment.get(i), changes);
+            }
+        }
+        return changes;
     }
 }
