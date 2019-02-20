@@ -125,12 +125,9 @@ public class S3ArchiveHandler {
 	}
 
 	public void writeToTrackAndTrace(BookingDetail bookingDetail, String tntAPI, String tokenEnv) {
-		boolean sendToTNT = true;
-		if (!isNonInttraWithMigratedParty(bookingDetail)) {
-			sendToTNT = false;
-		}
 
-		if (sendToTNT) {
+		// process all inttra Bookings and process non Inttra with migrated parties only
+		if (isNonInttraWithMigratedParty(bookingDetail) || !bookingDetail.isNonInttraBooking()) {
 			String convertedPayload = JsonSupport.toS3Json(bookingDetail);
 			try {
 				TrackAndTraceService.sendToTNT(convertedPayload, tntAPI, tokenEnv);
