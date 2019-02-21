@@ -138,6 +138,8 @@ appianWayConfig:
   snsTopicARN: arn:aws:sns:us-east-1:081020446316:inttra_int_sns_event
   waitTimeSeconds: 20
   maxNumberOfMessages: 1
+  listenerEnabled: true
+  outboundEnabled: true
   parallelism: 3
 
 emailSenderConfig:
