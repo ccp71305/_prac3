@@ -241,11 +241,4 @@ public class BookingDetail implements Expires, DynamoHashAndSortKey<String, Stri
         }
     }
 
-    public void setChannel(Channel channel) {
-        this.channel = channel;
-        if (payload != null) {
-            payload.setChannel(channel);
-        }
-    }
-
 }
