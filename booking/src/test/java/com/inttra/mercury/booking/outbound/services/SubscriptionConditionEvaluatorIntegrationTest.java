@@ -73,11 +73,14 @@ public class SubscriptionConditionEvaluatorIntegrationTest extends AbstractInteg
       ConfirmPendingMessage confirmMessage = TestSupport.getJsonResource("confirm1.json", ConfirmPendingMessage.class);
       BookingService bookingService = newBookingService();
 
-      BookingResult res = bookingService.request(booker, request, Channel.WEB, null);
+      request.setChannel(Channel.WEB);
+      BookingResult res = bookingService.request(booker, request, null);
       Assert.assertEquals(BookingDisposition.APPLIED, res.getDisposition());
 
       confirmMessage.setInttraReference(res.getBooking().getInttraReferenceNumber());
-      BookingResult confResult = bookingService.confirm(carrier, confirmMessage, Channel.WEB, null);
+      confirmMessage.setChannel(Channel.WEB);
+
+      BookingResult confResult = bookingService.confirm(carrier, confirmMessage, null);
       Assert.assertEquals(BookingDisposition.APPLIED, confResult.getDisposition());
 
       Booking booking = confResult.getBooking();
@@ -131,11 +134,13 @@ public class SubscriptionConditionEvaluatorIntegrationTest extends AbstractInteg
         request.getTransactionLocations().forEach(location -> location.setCountry(null));
         confirmMessage.getTransactionLocations().forEach(location -> location.setCountry(null));
 
-        BookingResult res = bookingService.request(booker, request, Channel.WEB, null);
+        request.setChannel(Channel.WEB);
+        BookingResult res = bookingService.request(booker, request, null);
         Assert.assertEquals(BookingDisposition.APPLIED, res.getDisposition());
 
         confirmMessage.setInttraReference(res.getBooking().getInttraReferenceNumber());
-        BookingResult confResult = bookingService.confirm(carrier, confirmMessage, Channel.WEB, null);
+        confirmMessage.setChannel(Channel.WEB);
+        BookingResult confResult = bookingService.confirm(carrier, confirmMessage, null);
         Assert.assertEquals(BookingDisposition.APPLIED, confResult.getDisposition());
 
         Booking booking = confResult.getBooking();
@@ -185,11 +190,13 @@ public class SubscriptionConditionEvaluatorIntegrationTest extends AbstractInteg
         ConfirmPendingMessage confirmMessage = TestSupport.getJsonResource("confirm2.json", ConfirmPendingMessage.class);
         BookingService bookingService = newBookingService();
 
-        BookingResult res = bookingService.request(booker, request, Channel.WEB, null);
+        request.setChannel(Channel.WEB);
+        BookingResult res = bookingService.request(booker, request, null);
         Assert.assertEquals(BookingDisposition.APPLIED, res.getDisposition());
 
         confirmMessage.setInttraReference(res.getBooking().getInttraReferenceNumber());
-        BookingResult confResult = bookingService.confirm(carrier, confirmMessage, Channel.WEB, null);
+        confirmMessage.setChannel(Channel.WEB);
+        BookingResult confResult = bookingService.confirm(carrier, confirmMessage, null);
         Assert.assertEquals(BookingDisposition.APPLIED, confResult.getDisposition());
 
         Booking booking = confResult.getBooking();
@@ -231,11 +238,13 @@ public class SubscriptionConditionEvaluatorIntegrationTest extends AbstractInteg
         ConfirmPendingMessage confirmMessage = TestSupport.getJsonResource("confirm3.json", ConfirmPendingMessage.class);
         BookingService bookingService = newBookingService();
 
-        BookingResult res = bookingService.request(booker, request, Channel.WEB, null);
+        request.setChannel(Channel.WEB);
+        BookingResult res = bookingService.request(booker, request, null);
         Assert.assertEquals(BookingDisposition.APPLIED, res.getDisposition());
 
         confirmMessage.setInttraReference(res.getBooking().getInttraReferenceNumber());
-        BookingResult confResult = bookingService.confirm(carrier, confirmMessage, Channel.WEB, null);
+        confirmMessage.setChannel(Channel.WEB);
+        BookingResult confResult = bookingService.confirm(carrier, confirmMessage, null);
         Assert.assertEquals(BookingDisposition.APPLIED, confResult.getDisposition());
 
         Booking booking = confResult.getBooking();
@@ -280,11 +289,13 @@ public class SubscriptionConditionEvaluatorIntegrationTest extends AbstractInteg
         ConfirmPendingMessage confirmMessage = TestSupport.getJsonResource("confirm4.json", ConfirmPendingMessage.class);
         BookingService bookingService = newBookingService();
 
-        BookingResult res = bookingService.request(booker, request, Channel.WEB, null);
+        request.setChannel(Channel.WEB);
+        BookingResult res = bookingService.request(booker, request, null);
         Assert.assertEquals(BookingDisposition.APPLIED, res.getDisposition());
 
         confirmMessage.setInttraReference(res.getBooking().getInttraReferenceNumber());
-        BookingResult confResult = bookingService.confirm(carrier, confirmMessage, Channel.WEB, null);
+        confirmMessage.setChannel(Channel.WEB);
+        BookingResult confResult = bookingService.confirm(carrier, confirmMessage, null);
         Assert.assertEquals(BookingDisposition.APPLIED, confResult.getDisposition());
         
         Booking booking = confResult.getBooking();

@@ -18,59 +18,59 @@ import java.util.List;
 public interface Contract {
 
 	@JsonIgnore
-    public String getCarrierId();
+    String getCarrierId();
 
 	@JsonIgnore
-    public String getShipperId();
+    String getShipperId();
 
 	@JsonIgnore
-    public String getForwarderId();
+    String getForwarderId();
 
 	@JsonIgnore
-    public String getBookerId();
+    String getBookerId();
 
 	@JsonIgnore
-    public Party getCarrier();
+    Party getCarrier();
 
 	@JsonIgnore
-    public String getInttraReference();
+    String getInttraReference();
 
 	@JsonIgnore
-    public void setInttraReference(String inttraReference);
+    void setInttraReference(String inttraReference);
 	
 	@JsonIgnore
-    public BookingState getBookingStateValue();
+    BookingState getBookingStateValue();
 
 	@JsonIgnore
-    public String getCarrierReferenceNumber();
+    String getCarrierReferenceNumber();
 
 	@JsonIgnore
-    public String getShipmentId();
+    String getShipmentId();
 
 	@JsonIgnore
-    public Party getBooker();
+    Party getBooker();
 
     @JsonIgnore
-    public Party getParty(PartyRole partyRole);
+    Party getParty(PartyRole partyRole);
 
     @JsonIgnore
-    public List<? extends Party> getParties();
+    List<? extends Party> getParties();
     
 	@JsonIgnore
-    public List<TransactionParty> getTransactionParties();
+    List<TransactionParty> getTransactionParties();
 
     @JsonIgnore
-    public List<Location> getTransactionLocations();
+    List<Location> getTransactionLocations();
     
     @JsonIgnore
-    public Contact getTransactionContact();
+    Contact getTransactionContact();
     
     
     /**
      * If this message expresses transaction references, return them. Otherwise
      * return an empty list.
      */
-    public default List<TransactionReference> calcTransactionReferences() {
+    default List<TransactionReference> calcTransactionReferences() {
     	return Collections.emptyList();
     }
 
@@ -78,12 +78,12 @@ public interface Contract {
      * If this message expresses a transport plan, return it. Otherwise
      * return an empty list.
      */
-    public default List<TransportLeg> calcTrasnportLegs() {
+    default List<TransportLeg> calcTrasnportLegs() {
     	return Collections.emptyList();
     }
 
     @JsonIgnore
-    public default List<PackageDetails> calcPackageDetails() {
+    default List<PackageDetails> calcPackageDetails() {
         return Collections.emptyList();
     }
 
@@ -91,7 +91,7 @@ public interface Contract {
      * If this message expresses any Equipment, return it. Otherwise
      * return an empty list.
      */
-    public default List<Equipment> calcEquipment() {
+    default List<Equipment> calcEquipment() {
     	return Collections.emptyList();
     }
     
@@ -99,7 +99,7 @@ public interface Contract {
      * If this message expresses a SI (documentation) due date, return it.
      * Otherwise return null.
      */
-    public default Date calcSiDueDate() {
+    default Date calcSiDueDate() {
     	return null;
     }
     
@@ -107,28 +107,28 @@ public interface Contract {
      * If this message expresses a VGM due date, return it.
      * Otherwise return null.
      */
-    public default Date calcVgmDueDate() {
+    default Date calcVgmDueDate() {
     	return null;
     }
     
-    public Date getCreationDate();
+    Date getCreationDate();
     
-    public void setCreationDate(Date creationDate);
+    void setCreationDate(Date creationDate);
     
-    public Date getMessageDate();
+    Date getMessageDate();
     
-    public void setMessageDate(Date messageDate);
+    void setMessageDate(Date messageDate);
     
-    public String getPayloadID();
+    String getPayloadID();
     
-    public void setPayloadID(String payloadId);
+    void setPayloadID(String payloadId);
     
-    public String getGlobalId();
+    String getGlobalId();
     
-    public void setGlobalId(String globalId);
+    void setGlobalId(String globalId);
 
     @JsonIgnore
-    public default boolean isSplit() {
+    default boolean isSplit() {
     	return false;
     }
     
@@ -136,7 +136,11 @@ public interface Contract {
      * If this message expresses a carrier source booking number, return it.
      * Otherwise return null.
      */
-    public default String calcCarrierSourceBookingNumber() {
+    default String calcCarrierSourceBookingNumber() {
     	return null;
     }
+    
+    Channel getChannel();
+    
+    void setChannel(Channel channel);
 }

@@ -220,7 +220,8 @@ public class BookingServiceTest {
 
         InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
         BookingRequestContract input = new BookingRequestContract();
-        bookingService.request(actor, input, Channel.WEB, null);
+        input.setChannel(Channel.WEB);
+        bookingService.request(actor, input, null);
     }
 
     @Test
@@ -241,7 +242,7 @@ public class BookingServiceTest {
 
         Mockito.when(partyLocator.resolveParty(Mockito.any(), Mockito.any())).thenReturn(new SimpleParty());
 
-        bookingService.request(actor, request, null, null);
+        bookingService.request(actor, request, null);
     }
 
     void testCreate(PartyRole role, BookingState expectedState) throws Exception {
@@ -302,15 +303,14 @@ public class BookingServiceTest {
         LocationAdditionalInfo tranLocation1 = new LocationAdditionalInfo(LocationType.GoodsOrigin, geo, country,TestSupport.genRandomString("LOCATIONIDENTIFIER_"),TestSupport.genRandomString("COUNTRYIDENTIFIER_"));
         Mockito.when(locationEnrichment.enrichTransactionLocation(Mockito.eq(input),Mockito.eq(bookerId))).thenReturn(CollectionSupport.list(tranLocation1));
 
-        ValidationContext context = validationService.buildValidationContext(actor, input, Channel.WEB);
+        input.setChannel(Channel.WEB);
+        ValidationContext context = validationService.buildValidationContext(actor, input);
 
-        BookingResult res =
-                bookingService.create(
+        BookingResult res = bookingService.create(
                         input,
                         null,
                         context,
-                        expectedState == BookingState.REQUEST ? BookingState.REQUEST : BookingState.CONFIRM,
-                        Channel.WEB);
+                        expectedState == BookingState.REQUEST ? BookingState.REQUEST : BookingState.CONFIRM);
 
         Assert.assertNotNull(res);
         Assert.assertEquals(res.getDisposition(), BookingDisposition.APPLIED);
@@ -411,22 +411,23 @@ public class BookingServiceTest {
         Mockito.when(locationEnrichment.enrichTransactionLocation(Mockito.eq(input),Mockito.eq(bookerId))).thenReturn(CollectionSupport.list(tranLocation1));
         //PartyEnrichment partyEnrichment = Mockito.mock(PartyEnrichment.class);
 
+        input.setChannel(Channel.WEB);
         BookingResult res = null;
         switch (state) {
             case PENDING:
-                res = bookingService.pending(actor,(ConfirmPendingMessage)input, Channel.WEB, null);
+                res = bookingService.pending(actor,(ConfirmPendingMessage)input, null);
                 break;
             case DECLINE:
-                res = bookingService.decline(actor,(DeclineReplaceMessage)input, Channel.WEB, null);
+                res = bookingService.decline(actor,(DeclineReplaceMessage)input, null);
                 break;
             case REPLACE:
-                res = bookingService.replace(actor,(DeclineReplaceMessage)input, Channel.WEB, null);
+                res = bookingService.replace(actor,(DeclineReplaceMessage)input, null);
                 break;
             case CANCEL:
-                res = bookingService.cancel(actor,(CancelMessage) input, Channel.WEB, null);
+                res = bookingService.cancel(actor,(CancelMessage) input, null);
                 break;
             case CONFIRM:
-                res = bookingService.confirm(actor, (ConfirmPendingMessage)input, Channel.WEB, null);
+                res = bookingService.confirm(actor, (ConfirmPendingMessage)input, null);
                 break;
         }
 
@@ -686,24 +687,25 @@ public class BookingServiceTest {
                 .thenReturn(booking);
 
         BookingResult res = null;
+        input.setChannel(Channel.WEB);
         switch (expectedState) {
             case CONFIRM:
-                res = bookingService.confirm(actor,(ConfirmPendingMessage) input, Channel.WEB, null);
+                res = bookingService.confirm(actor,(ConfirmPendingMessage) input, null);
                 break;
             case PENDING:
-                res = bookingService.pending(actor,(ConfirmPendingMessage) input, Channel.WEB, null);
+                res = bookingService.pending(actor,(ConfirmPendingMessage) input, null);
                 break;
             case DECLINE:
-                res = bookingService.decline(actor,(DeclineReplaceMessage) input, Channel.WEB, null);
+                res = bookingService.decline(actor,(DeclineReplaceMessage) input, null);
                 break;
             case REPLACE:
-                res = bookingService.replace(actor,(DeclineReplaceMessage) input, Channel.WEB, null);
+                res = bookingService.replace(actor,(DeclineReplaceMessage) input, null);
                 break;
             case AMEND:
-                res = bookingService.amend(actor,(BookingRequestContract) input, Channel.WEB, null);
+                res = bookingService.amend(actor,(BookingRequestContract) input, null);
                 break;
             case CANCEL:
-                res = bookingService.cancel(actor,(CancelMessage) input, Channel.WEB, null);
+                res = bookingService.cancel(actor,(CancelMessage) input, null);
                 break;
         }
 
@@ -760,14 +762,14 @@ public class BookingServiceTest {
         Integer requestorId = TestSupport.getRandomNumber();
 
         // XXX not correct -- the input needs to track to the proposed state
-        Contract input =
-                expectedState.isCarrierStatus()
+        Contract input = expectedState.isCarrierStatus()
                         ? Mockito.mock(ConfirmPendingMessage.class)
                         : Mockito.mock(BookingRequestContract.class);
         Mockito.when(input.getCarrierId()).thenReturn(carrierId);
         Mockito.when(input.getBookerId()).thenReturn(bookerId);
         Mockito.when(input.getBookingStateValue()).thenReturn(expectedState);
         Mockito.when(actor.getCompanyId()).thenReturn(requestorId);
+        Mockito.when(input.getChannel()).thenReturn(Channel.WEB);
 
         SimpleParty booker  = SimpleParty.builder()
                 .partyRole(Booker)
@@ -829,7 +831,7 @@ public class BookingServiceTest {
         LocationAdditionalInfo tranLocation1 = new LocationAdditionalInfo(locationType, geography,country,locationIdentifier,countryIdentifier);
         LocationAdditionalInfo tranLocation2 = new LocationAdditionalInfo(LocationType.PlaceOfReceipt, geography,country,locationIdentifier,countryIdentifier);
         Mockito.when(locationEnrichment.enrichTransactionLocation(Mockito.eq(input),Mockito.eq(bookerId))).thenReturn(CollectionSupport.list(tranLocation1,tranLocation2));
-        return validationService.buildValidationContext(actor, input, Channel.WEB);
+        return validationService.buildValidationContext(actor, input);
     }
 
     private Contract getContract(BookingState state, SimpleParty booker, SimpleParty carrier, SimpleParty requestor, String inttraReferenceNumber) {
@@ -964,12 +966,13 @@ public class BookingServiceTest {
         ConfirmPendingMessage confirm = new ConfirmPendingMessage();
         confirm.setBookingState(BookingState.CONFIRM);
         confirm.setReferences(CollectionSupport.list(new BCReference(BCReferenceType.CarrierSourceBookingNumber, originalCarrierReferenceNumber)));
+        confirm.setChannel(Channel.WEB);
 
         setupSplit(originalBookingId, originalInttraReference, originalCarrierReferenceNumber, splitCarrierReferenceNumber, confirm, null);
 
         InttraPrincipal actor = TestSupport.genRandomUser(888999, "BOOKING_CPD");
-        ValidationContext context = validationService.validate(actor, confirm, Channel.WEB);
-        BookingResult result = bookingService.doSplit(actor, confirm, Channel.WEB, null, context);
+        ValidationContext context = validationService.validate(actor, confirm);
+        BookingResult result = bookingService.doSplit(actor, confirm, null, context);
         String splitInttraReference = result.getBooking().getInttraReferenceNumber();
 
         Assert.assertEquals(result.getBooking().calcCarrierSourceBookingNumber(), originalCarrierReferenceNumber);
@@ -988,12 +991,13 @@ public class BookingServiceTest {
         ConfirmPendingMessage pending = new ConfirmPendingMessage();
         pending.setBookingState(BookingState.PENDING);
         pending.setReferences(CollectionSupport.list(new BCReference(BCReferenceType.CarrierSourceBookingNumber, originalCarrierReferenceNumber)));
+        pending.setChannel(Channel.WEB);
 
         setupSplit(originalBookingId, originalInttraReference, originalCarrierReferenceNumber, splitCarrierReferenceNumber, pending, null);
 
         InttraPrincipal actor = TestSupport.genRandomUser(888999, "BOOKING_CPD");
-        ValidationContext context = validationService.validate(actor, pending, Channel.WEB);
-        BookingResult result = bookingService.doSplit(actor, pending, Channel.WEB, null, context);
+        ValidationContext context = validationService.validate(actor, pending);
+        BookingResult result = bookingService.doSplit(actor, pending, null, context);
         String splitInttraReference = result.getBooking().getInttraReferenceNumber();
 
         Assert.assertEquals(result.getBooking().calcCarrierSourceBookingNumber(), originalCarrierReferenceNumber);
@@ -1010,11 +1014,12 @@ public class BookingServiceTest {
 
         DeclineReplaceMessage decline = new DeclineReplaceMessage();
         decline.setBookingState(BookingState.DECLINE);
+        decline.setChannel(Channel.WEB);
 
         setupSplit(originalBookingId, originalInttraReference, null, splitCarrierReferenceNumber, null, decline);
 
         InttraPrincipal actor = TestSupport.genRandomUser(888999, "BOOKING_CPD");
-        BookingResult result = bookingService.decline(actor, decline, Channel.WEB, null);
+        BookingResult result = bookingService.decline(actor, decline, null);
         String splitInttraReference = result.getBooking().getInttraReferenceNumber();
 
         verifySplit(originalBookingId, originalInttraReference, null, splitInttraReference, splitCarrierReferenceNumber, result, BookingState.DECLINE);
@@ -1142,10 +1147,11 @@ public class BookingServiceTest {
 
         ConfirmPendingMessage confirm = new ConfirmPendingMessage();
         confirm.setBookingState(BookingState.CONFIRM);
+        confirm.setChannel(Channel.EDI);
         setupSplit(null, null, originalCarrierReferenceNumber, splitCarrierReferenceNumber, confirm, null);
 
         InttraPrincipal actor = TestSupport.genRandomClient(888999, "BOOKING_CPD");
-        BookingResult result = bookingService.confirm(actor, confirm, Channel.EDI, new MetaData());
+        BookingResult result = bookingService.confirm(actor, confirm, new MetaData());
 
         Assert.assertNotNull(result);
         Assert.assertEquals(result.getDisposition(), BookingDisposition.IGNORED);
@@ -1166,6 +1172,7 @@ public class BookingServiceTest {
         decline.setCarrierReferenceNumber(carrierReferenceNumber);
         decline.addTransactionParty(carrier);
         decline.addTransactionParty(booker);
+        decline.setChannel(Channel.EDI);
         setup();
         Mockito.when(partyLocator.resolveParty(Mockito.any(), Mockito.any())).thenAnswer(new Answer<TransactionParty>() {
             @Override
@@ -1176,7 +1183,7 @@ public class BookingServiceTest {
 
 
         InttraPrincipal actor = TestSupport.genRandomClient(888999, "BOOKING_CPD");
-        BookingResult result = bookingService.decline(actor, decline, Channel.EDI, new MetaData());
+        BookingResult result = bookingService.decline(actor, decline, new MetaData());
 
         Assert.assertNotNull(result);
         Assert.assertEquals(result.getDisposition(), BookingDisposition.APPLIED);
@@ -1202,6 +1209,7 @@ public class BookingServiceTest {
         confirm.setCarrierReferenceNumber(carrierReferenceNumber);
         confirm.addTransactionParty(carrier);
         confirm.addTransactionParty(booker);
+        confirm.setChannel(Channel.EDI);
         setup();
         Mockito.when(partyLocator.resolveParty(Mockito.any(), Mockito.any())).thenAnswer(new Answer<TransactionParty>() {
             @Override
@@ -1212,7 +1220,7 @@ public class BookingServiceTest {
 
 
         InttraPrincipal actor = TestSupport.genRandomClient(888999, "BOOKING_CPD");
-        BookingResult result = bookingService.confirm(actor, confirm, Channel.EDI, new MetaData());
+        BookingResult result = bookingService.confirm(actor, confirm, new MetaData());
 
         Assert.assertNotNull(result);
         Assert.assertEquals(result.getDisposition(), BookingDisposition.APPLIED);
@@ -1238,6 +1246,7 @@ public class BookingServiceTest {
         pending.setCarrierReferenceNumber(carrierReferenceNumber);
         pending.addTransactionParty(carrier);
         pending.addTransactionParty(booker);
+        pending.setChannel(Channel.EDI);
         setup();
         Mockito.when(partyLocator.resolveParty(Mockito.any(), Mockito.any())).thenAnswer(new Answer<TransactionParty>() {
             @Override
@@ -1248,7 +1257,7 @@ public class BookingServiceTest {
 
 
         InttraPrincipal actor = TestSupport.genRandomClient(888999, "BOOKING_CPD");
-        BookingResult result = bookingService.pending(actor, pending, Channel.EDI, new MetaData());
+        BookingResult result = bookingService.pending(actor, pending, new MetaData());
 
         Assert.assertNotNull(result);
         Assert.assertEquals(result.getDisposition(), BookingDisposition.APPLIED);

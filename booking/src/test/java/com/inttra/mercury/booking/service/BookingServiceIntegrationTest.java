@@ -107,7 +107,8 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         BookingService bookingService = newBookingService();
 
-        BookingResult res = bookingService.request(booker, request, Channel.WEB, null);
+        request.setChannel(Channel.WEB);
+        BookingResult res = bookingService.request(booker, request, null);
 
         verifyRequested(bookingService, booker, request, res);
 
@@ -126,7 +127,8 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         BookingService bookingService = newBookingService();
 
-        BookingResult res = bookingService.request(booker, request, Channel.WEB, null);
+        request.setChannel(Channel.WEB);
+        BookingResult res = bookingService.request(booker, request, null);
 
         verifyRequested(bookingService, booker, request, res);
 
@@ -144,7 +146,8 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         BookingService bookingService = newBookingService();
 
-        BookingResult res = bookingService.request(booker, request, Channel.WEB, null);
+        request.setChannel(Channel.WEB);
+        BookingResult res = bookingService.request(booker, request, null);
 
         verifyRequested(bookingService, booker, request, res);
 
@@ -160,7 +163,8 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         BookingService bookingService = newBookingService();
 
-        BookingResult res = bookingService.request(booker, request, Channel.EDI, null);
+        request.setChannel(Channel.EDI);
+        BookingResult res = bookingService.request(booker, request, null);
 
         verifyRequested(bookingService, booker, request, res);
 
@@ -179,7 +183,8 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         BookingService bookingService = newBookingService();
 
-        BookingResult bookingResult = bookingService.request(booker, request, Channel.WEB, null);
+        request.setChannel(Channel.WEB);
+        BookingResult bookingResult = bookingService.request(booker, request, null);
         verifyRequested(bookingService, booker, request, bookingResult);
 
 
@@ -205,7 +210,8 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         request1.setShipmentId(shipmentID);
 
         BookingService bookingService = newBookingService();
-        BookingResult res = bookingService.request(booker, request1, Channel.WEB, null);
+        request1.setChannel(Channel.WEB);
+        BookingResult res = bookingService.request(booker, request1, null);
 
         verifyRequested(bookingService, booker, request1, res);
         Assert.assertNotNull(res);
@@ -218,7 +224,8 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         shipmentID = TestSupport.genRandomString("SHIPMENTID_");
         BookingRequestContract request2 = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
         request2.setShipmentId(shipmentID);
-        res = bookingService.request(booker, request2, Channel.WEB, null);
+        request2.setChannel(Channel.WEB);
+        res = bookingService.request(booker, request2, null);
 
         verifyRequested(bookingService, booker, request2, res);
         Assert.assertNotNull(res);
@@ -243,7 +250,8 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         request1.setShipmentId(shipmentID);
 
         BookingService bookingService = newBookingService();
-        BookingResult res = bookingService.request(booker, request1, Channel.WEB, null);
+        request1.setChannel(Channel.WEB);
+        BookingResult res = bookingService.request(booker, request1, null);
 
         verifyRequested(bookingService, booker, request1, res);
         Assert.assertNotNull(res);
@@ -258,7 +266,8 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         CancelMessage cancelRequest = TestSupport.getJsonResource("cancel.json", CancelMessage.class);
         cancelRequest.setShipmentId(shipmentID);
 
-        res = bookingService.cancel(booker, cancelRequest, Channel.EDI, null);
+        cancelRequest.setChannel(Channel.EDI);
+        res = bookingService.cancel(booker, cancelRequest, null);
         Assert.assertNotNull(res);
         Assert.assertEquals(res.getDisposition(),BookingDisposition.APPLIED);
         Assert.assertNotNull(res.getBooking());
@@ -269,7 +278,8 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         // Send the first request again. This should be accepted.
         request1 = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
         request1.setShipmentId(shipmentID);
-        res = bookingService.request(booker, request1, Channel.WEB, null);
+        request1.setChannel(Channel.WEB);
+        res = bookingService.request(booker, request1, null);
         Assert.assertNotNull(res);
         Assert.assertEquals(res.getDisposition(),BookingDisposition.APPLIED);
         Assert.assertNotNull(res.getBooking());
@@ -290,7 +300,8 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         BookingService bookingService = newBookingService();
 
-        BookingResult res = bookingService.request(booker, request, Channel.WEB, null);
+        request.setChannel(Channel.WEB);
+        BookingResult res = bookingService.request(booker, request, null);
 
         verifyRequested(bookingService, booker, request, res);
 
@@ -310,7 +321,8 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         BookingService bookingService = newBookingService();
 
-        BookingResult res = bookingService.request(booker, request, Channel.WEB, null);
+        request.setChannel(Channel.WEB);
+        BookingResult res = bookingService.request(booker, request, null);
 
         verifyRequested(bookingService, booker, request, res);
 
@@ -328,7 +340,8 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         BookingService bookingService = newBookingService();
 
-        BookingResult res = bookingService.request(booker, request, Channel.WEB, null);
+        request.setChannel(Channel.WEB);
+        BookingResult res = bookingService.request(booker, request, null);
 
         verifyRequested(bookingService, booker, request, res);
 
@@ -380,7 +393,9 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         BookingService bookingService = newBookingService();
 
-        BookingResult res0 = bookingService.request(booker, request, Channel.WEB, null);
+        request.setChannel(Channel.WEB);
+
+        BookingResult res0 = bookingService.request(booker, request, null);
 
         User carrier = TestSupport.genRandomUser(888999, "BOOKING_CPD");
 
@@ -388,7 +403,8 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
             TestSupport.getJsonResource("acknowledge.json", ConfirmPendingMessage.class);
         acknowledge.setInttraReference(res0.getBooking().getInttraReferenceNumber());
 
-        BookingResult res1 = bookingService.pending(carrier, acknowledge, Channel.WEB, null);
+        acknowledge.setChannel(Channel.WEB);
+        BookingResult res1 = bookingService.pending(carrier, acknowledge, null);
 
         verifyAcknowleged(bookingService, booker, request, acknowledge, res1);
     }
@@ -402,7 +418,9 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         BookingService bookingService = newBookingService();
 
-        BookingResult res0 = bookingService.request(booker, request, Channel.WEB, null);
+        request.setChannel(Channel.WEB);
+
+        BookingResult res0 = bookingService.request(booker, request, null);
         
         verifyRequested(bookingService, booker, request, res0);
 
@@ -413,7 +431,9 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         acknowledge.setInttraReference(res0.getBooking().getInttraReferenceNumber());
 
-        BookingResult res1 = bookingService.pending(carrier, acknowledge, Channel.WEB, null);
+        acknowledge.setChannel(Channel.WEB);
+
+        BookingResult res1 = bookingService.pending(carrier, acknowledge, null);
 
         verifyAcknowleged(bookingService, booker, request, acknowledge, res1);
     }
@@ -428,7 +448,9 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         BookingService bookingService = newBookingService();
 
-        BookingResult res0 = bookingService.request(booker, request, Channel.WEB, null);
+        request.setChannel(Channel.WEB);
+
+        BookingResult res0 = bookingService.request(booker, request, null);
         
         User carrier = TestSupport.genRandomUser(888999, "BOOKING_CPD");
 
@@ -437,7 +459,9 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
                 "acknowledge_carrier_reference_num.json", ConfirmPendingMessage.class);
         acknowledge.setInttraReference(res0.getBooking().getInttraReferenceNumber());
 
-        BookingResult res1 = bookingService.pending(carrier, acknowledge, Channel.WEB, null);
+        acknowledge.setChannel(Channel.WEB);
+
+        BookingResult res1 = bookingService.pending(carrier, acknowledge, null);
 
         verifyAcknowleged(bookingService, booker, request, acknowledge, res1);
 
@@ -455,7 +479,9 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         BookingService bookingService = newBookingService();
 
-        BookingResult res0 = bookingService.request(booker, request, Channel.WEB, null);
+        request.setChannel(Channel.WEB);
+
+        BookingResult res0 = bookingService.request(booker, request, null);
 
         User carrier = TestSupport.genRandomUser(888999, "BOOKING_CPD");
 
@@ -463,14 +489,18 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
             TestSupport.getJsonResource("acknowledge.json", ConfirmPendingMessage.class);
         acknowledge.setInttraReference(res0.getBooking().getInttraReferenceNumber());
 
-        BookingResult res1 = bookingService.pending(carrier, acknowledge, Channel.WEB, null);
+        acknowledge.setChannel(Channel.WEB);
+
+        BookingResult res1 = bookingService.pending(carrier, acknowledge, null);
 
         verifyAcknowleged(bookingService, booker, request, acknowledge, res1);
 
         CancelMessage cancel = TestSupport.getJsonResource("cancel.json", CancelMessage.class);
         cancel.setInttraReference(res0.getBooking().getInttraReferenceNumber());
 
-        BookingResult res2 = bookingService.cancel(booker, cancel, Channel.WEB, null);
+        cancel.setChannel(Channel.WEB);
+
+        BookingResult res2 = bookingService.cancel(booker, cancel, null);
 
         verifyCancelled(bookingService, booker, request, cancel, res2);
     }
@@ -484,11 +514,15 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         BookingService bookingService = newBookingService();
 
-        BookingResult res0 = bookingService.request(booker, request, Channel.WEB, null);
+        request.setChannel(Channel.WEB);
+
+        BookingResult res0 = bookingService.request(booker, request, null);
 
         CancelMessage cancel = TestSupport.getJsonResource("cancel_inttrareference.json", CancelMessage.class);
         cancel.setInttraReference(res0.getBooking().getInttraReferenceNumber());
-        BookingResult res2 = bookingService.cancel(booker, cancel, Channel.WEB, null);
+        cancel.setChannel(Channel.WEB);
+
+        BookingResult res2 = bookingService.cancel(booker, cancel, null);
 
         verifyCancelled(bookingService, booker, request, cancel, res2);
     }
@@ -531,7 +565,8 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         BookingService bookingService = newBookingService();
 
-        BookingResult res0 = bookingService.request(booker, request, Channel.WEB, null);
+        request.setChannel(Channel.WEB);
+        BookingResult res0 = bookingService.request(booker, request, null);
 
         User carrier = TestSupport.genRandomUser(888999, "BOOKING_CPD");
 
@@ -539,14 +574,18 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
                 TestSupport.getJsonResource("acknowledge.json", ConfirmPendingMessage.class);
         acknowledge.setInttraReference(res0.getBooking().getInttraReferenceNumber());
 
-        BookingResult res1 = bookingService.pending(carrier, acknowledge, Channel.WEB, null);
+        acknowledge.setChannel(Channel.WEB);
+
+        BookingResult res1 = bookingService.pending(carrier, acknowledge, null);
 
         verifyAcknowleged(bookingService, booker, request, acknowledge, res1);
 
         BookingRequestContract amend = TestSupport.getJsonResource("amend.json", BookingRequestContract.class);
         amend.setInttraReference(res0.getBooking().getInttraReferenceNumber());
 
-        BookingResult res2 = bookingService.amend(booker, amend, Channel.WEB, null);
+        amend.setChannel(Channel.WEB);
+
+        BookingResult res2 = bookingService.amend(booker, amend, null);
 
         verifyAmended(bookingService, booker, request, amend, res2);
     }
@@ -561,7 +600,9 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         BookingService bookingService = newBookingService();
 
-        BookingResult res0 = bookingService.request(booker, request, Channel.WEB, null);
+        request.setChannel(Channel.WEB);
+
+        BookingResult res0 = bookingService.request(booker, request, null);
 
         User carrier = TestSupport.genRandomUser(888999, "BOOKING_CPD");
 
@@ -569,13 +610,16 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
                 TestSupport.getJsonResource("acknowledge.json", ConfirmPendingMessage.class);
         acknowledge.setInttraReference(res0.getBooking().getInttraReferenceNumber());
 
-        BookingResult res1 = bookingService.pending(carrier, acknowledge, Channel.WEB, null);
+        acknowledge.setChannel(Channel.WEB);
+
+        BookingResult res1 = bookingService.pending(carrier, acknowledge, null);
 
         verifyAcknowleged(bookingService, booker, request, acknowledge, res1);
 
         BookingRequestContract amend = TestSupport.getJsonResource("amend.json", BookingRequestContract.class);
         amend.setShipmentId("shipmentId");
-        BookingResult res2 = bookingService.amend(booker, amend, Channel.WEB, null);
+        amend.setChannel(Channel.WEB);
+        BookingResult res2 = bookingService.amend(booker, amend, null);
 
         verifyAmended(bookingService, booker, request, amend, res2);
     }
@@ -622,7 +666,8 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         BookingService bookingService = newBookingService();
 
-        BookingResult res0 = bookingService.request(booker, request, Channel.WEB, null);
+        request.setChannel(Channel.WEB);
+        BookingResult res0 = bookingService.request(booker, request, null);
 
         User carrier = TestSupport.genRandomUser(888999, "BOOKING_RAC");
 
@@ -630,7 +675,8 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
             TestSupport.getJsonResource("acknowledge_child.json", ConfirmPendingMessage.class);
         acknowledge.setInttraReference(res0.getBooking().getInttraReferenceNumber());
 
-        BookingResult res1 = bookingService.pending(carrier, acknowledge, Channel.WEB, null);
+        acknowledge.setChannel(Channel.WEB);
+        BookingResult res1 = bookingService.pending(carrier, acknowledge, null);
 
         verifyAcknowleged(bookingService, booker, request, acknowledge, res1);
 
@@ -639,7 +685,8 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         BookingRequestContract amend = TestSupport.getJsonResource("amend_child.json", BookingRequestContract.class);
         amend.setInttraReference(res0.getBooking().getInttraReferenceNumber());
 
-        BookingResult res2 = bookingService.amend(bookerParent, amend, Channel.WEB, null);
+        amend.setChannel(Channel.WEB);
+        BookingResult res2 = bookingService.amend(bookerParent, amend, null);
 
         verifyAmended(bookingService, booker, request, amend, res2);
     }
@@ -653,7 +700,9 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         BookingService bookingService = newBookingService();
 
-        BookingResult res0 = bookingService.request(booker, request, Channel.WEB, null);
+        request.setChannel(Channel.WEB);
+
+        BookingResult res0 = bookingService.request(booker, request, null);
 
         User carrier = TestSupport.genRandomUser(888999, "BOOKING_RAC");
 
@@ -661,7 +710,9 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
             TestSupport.getJsonResource("acknowledge_child.json", ConfirmPendingMessage.class);
         acknowledge.setInttraReference(res0.getBooking().getInttraReferenceNumber());
 
-        BookingResult res1 = bookingService.pending(carrier, acknowledge, Channel.WEB, null);
+        acknowledge.setChannel(Channel.WEB)
+        ;
+        BookingResult res1 = bookingService.pending(carrier, acknowledge, null);
 
         verifyAcknowleged(bookingService, booker, request, acknowledge, res1);
 
@@ -670,7 +721,8 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         CancelMessage cancel = TestSupport.getJsonResource("cancel_child.json", CancelMessage.class);
         cancel.setInttraReference(res0.getBooking().getInttraReferenceNumber());
 
-        BookingResult res2 = bookingService.cancel(bookerParent, cancel, Channel.WEB, null);
+        cancel.setChannel(Channel.WEB);
+        BookingResult res2 = bookingService.cancel(bookerParent, cancel, null);
 
         verifyCancelled(bookingService, booker, request, cancel, res2);
     }
@@ -684,7 +736,9 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         BookingService bookingService = newBookingService();
 
-        BookingResult res0 = bookingService.request(booker, request, Channel.WEB, null);
+        request.setChannel(Channel.WEB);
+
+        BookingResult res0 = bookingService.request(booker, request, null);
 
         User carrier = TestSupport.genRandomUser(888999, "BOOKING_RAC");
 
@@ -692,7 +746,8 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
                 TestSupport.getJsonResource("acknowledge_child.json", ConfirmPendingMessage.class);
         acknowledge.setInttraReference(res0.getBooking().getInttraReferenceNumber());
 
-        BookingResult res1 = bookingService.pending(carrier, acknowledge, Channel.WEB, null);
+        acknowledge.setChannel(Channel.WEB);
+        BookingResult res1 = bookingService.pending(carrier, acknowledge, null);
 
         verifyAcknowleged(bookingService, booker, request, acknowledge, res1);
 
@@ -700,11 +755,11 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         BookingRequestContract amend = TestSupport.getJsonResource("amend_child.json", BookingRequestContract.class);
         amend.setInttraReference(res0.getBooking().getInttraReferenceNumber());
-
-        bookingService.amend(bookerParent, amend, Channel.WEB, null);
+        amend.setChannel(Channel.WEB);
+        bookingService.amend(bookerParent, amend, null);
 
     }
-    
+
     @Test(groups = { "integration" }, expectedExceptions = AuthorizationException.class, expectedExceptionsMessageRegExp = ".* is not authorized to amend this booking\\.")
     public void testUnauthorizedAmend() throws Exception {
 
@@ -713,8 +768,9 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         BookingRequestContract request = TestSupport.getJsonResource("request_child.json", BookingRequestContract.class);
 
         BookingService bookingService = newBookingService();
+        request.setChannel(Channel.WEB);
 
-        BookingResult res0 = bookingService.request(booker, request, Channel.WEB, null);
+        BookingResult res0 = bookingService.request(booker, request, null);
 
         User carrier = TestSupport.genRandomUser(888999, "BOOKING_CPD");
 
@@ -722,7 +778,8 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
             TestSupport.getJsonResource("acknowledge_child.json", ConfirmPendingMessage.class);
         acknowledge.setInttraReference(res0.getBooking().getInttraReferenceNumber());
 
-        BookingResult res1 = bookingService.pending(carrier, acknowledge, Channel.WEB, null);
+        acknowledge.setChannel(Channel.WEB);
+        BookingResult res1 = bookingService.pending(carrier, acknowledge, null);
 
         verifyAcknowleged(bookingService, booker, request, acknowledge, res1);
 
@@ -731,10 +788,11 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         BookingRequestContract amend = TestSupport.getJsonResource("amend_child.json", BookingRequestContract.class);
         amend.setInttraReference(res0.getBooking().getInttraReferenceNumber());
 
-        bookingService.amend(bookerParent, amend, Channel.WEB, null);
+        amend.setChannel(Channel.WEB);
+        bookingService.amend(bookerParent, amend, null);
 
     }
-    
+
     @Test(groups = { "integration" }, expectedExceptions = AuthorizationException.class, expectedExceptionsMessageRegExp = ".* is not authorized to cancel this booking\\.")
     public void testUnauthorizedCancel() throws Exception {
 
@@ -744,7 +802,9 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         BookingService bookingService = newBookingService();
 
-        BookingResult res0 = bookingService.request(booker, request, Channel.WEB, null);
+        request.setChannel(Channel.WEB);
+
+        BookingResult res0 = bookingService.request(booker, request, null);
 
         User carrier = TestSupport.genRandomUser(888999, "BOOKING_CPD");
 
@@ -752,7 +812,9 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
             TestSupport.getJsonResource("acknowledge_child.json", ConfirmPendingMessage.class);
         acknowledge.setInttraReference(res0.getBooking().getInttraReferenceNumber());
 
-        BookingResult res1 = bookingService.pending(carrier, acknowledge, Channel.WEB, null);
+        acknowledge.setChannel(Channel.WEB);
+
+        BookingResult res1 = bookingService.pending(carrier, acknowledge, null);
 
         verifyAcknowleged(bookingService, booker, request, acknowledge, res1);
 
@@ -761,8 +823,10 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         CancelMessage cancel = TestSupport.getJsonResource("cancel_child.json", CancelMessage.class);
         cancel.setInttraReference(res0.getBooking().getInttraReferenceNumber());
 
-        bookingService.cancel(bookerParent, cancel, Channel.WEB, null);
-        
+        cancel.setChannel(Channel.WEB);
+
+        bookingService.cancel(bookerParent, cancel, null);
+
     }
 
     @Test(groups = {"integration"})
@@ -783,7 +847,8 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         BookingRequestContract request = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
 
         BookingService bookingService = newBookingService();
-        BookingResult res = bookingService.request(booker, request, Channel.WEB, null);
+        request.setChannel(Channel.WEB);
+        BookingResult res = bookingService.request(booker, request, null);
         verifyRequested(bookingService, booker, request, res);
 
         Assert.assertNotNull(res.getBooking());
@@ -796,7 +861,8 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         DeclineReplaceMessage declineReplaceMessage = TestSupport.getJsonResource("decline.json", DeclineReplaceMessage.class);
         declineReplaceMessage.setInttraReference(res.getBooking().getInttraReferenceNumber());
 
-        BookingResult declineResult = bookingService.decline(booker, declineReplaceMessage, Channel.WEB, null); // XXX should be sent as carrier
+        declineReplaceMessage.setChannel(Channel.WEB);
+        BookingResult declineResult = bookingService.decline(booker, declineReplaceMessage, null); // XXX should be sent as carrier
 
         Assert.assertNotNull(declineResult.getBooking());
         Assert.assertNotNull(declineResult.getBooking().getCarrierId());
@@ -811,7 +877,8 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         BookingRequestContract request = TestSupport.getJsonResource(bookingRequestFileName, BookingRequestContract.class);
 
         BookingService bookingService = newBookingService();
-        BookingResult res = bookingService.request(booker, request, Channel.WEB, null);
+        request.setChannel(Channel.WEB);
+        BookingResult res = bookingService.request(booker, request, null);
         verifyRequested(bookingService, booker, request, res);
 
         Assert.assertNotNull(res.getBooking());
@@ -824,8 +891,8 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         ConfirmPendingMessage confirmPendingMessage = TestSupport.getJsonResource(bookingConfirmFileName, ConfirmPendingMessage.class);
         confirmPendingMessage.setInttraReference(res.getBooking().getInttraReferenceNumber());
         confirmPendingMessage.setCarrierReferenceNumber(TestSupport.genRandomString("CARRIER_REFERENCE_"));
-
-        BookingResult confirmResult = bookingService.confirm(booker, confirmPendingMessage, Channel.WEB, null); // XXX should be sent as carrier
+        confirmPendingMessage.setChannel(Channel.WEB);
+        BookingResult confirmResult = bookingService.confirm(booker, confirmPendingMessage, null); // XXX should be sent as carrier
 
         Assert.assertNotNull(confirmResult.getBooking());
         Assert.assertNotNull(confirmResult.getBooking().getBookingId());
@@ -833,7 +900,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         Assert.assertEquals(confirmResult.getBooking().getBookerId(), request.getBookerId());
         Assert.assertNotNull(confirmResult.getBooking().getCarrierId());
         Assert.assertEquals(confirmResult.getBooking().getCarrierId(), request.getCarrierId());
-        
+
         ContainerTrackingService containerTrackingService = getInstance(ContainerTrackingService.class);
         Booking booking = confirmResult.getBooking();
         List<Equipment> equipment = booking.calcEquipment();
@@ -847,7 +914,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         	containerTrackingService.addEvents(booker, messages);
         	totalEvents += numEvents;
         }
-        
+
         List<Container> containers = containerTrackingService.getContainers(booker, confirmResult.getBooking().getInttraReferenceNumber());
         Assert.assertNotNull(containers);
         Assert.assertEquals(containers.size(), equipment.size());
@@ -858,9 +925,9 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         Assert.assertEquals(foundEvents, totalEvents);
 
     }
-    
+
     private static final List<String> CONTAINER_TRACKING_EVENT_STATUS_CODES = Collections.list(ResourceBundle.getBundle("containertracking/i18n/StatusCode").getKeys());
-    
+
     private ContainerTrackingEventMessage genRandomContainerTrackngEventMessage(Equipment equipment, Booking booking) {
     	String statusCode = CONTAINER_TRACKING_EVENT_STATUS_CODES.get(TestSupport.genRandomInt(0, CONTAINER_TRACKING_EVENT_STATUS_CODES.size() - 1));
     	return ContainerTrackingEventMessage.builder()
@@ -889,7 +956,9 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         BookingService bookingService = newBookingService();
 
-        BookingResult res = bookingService.request(booker, request, Channel.WEB, null);
+        request.setChannel(Channel.WEB);
+
+        BookingResult res = bookingService.request(booker, request, null);
 
         verifyRequested(bookingService, booker, request, res);
 
@@ -897,20 +966,20 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         Assert.assertEquals(res.getBooking().getBookerId(), request.getBookerId());
         Assert.assertNotNull(res.getBooking().getCarrierId());
         Assert.assertEquals(res.getBooking().getCarrierId(), request.getCarrierId());
-        
+
         Thread.sleep(3000);
-        
+
         Searcher searcher = getInstance(Searcher.class);
-        
+
         SearchResult searchResult = searcher.findByInttraReferenceNumber(booker, res.getBooking().getInttraReferenceNumber());
         Assert.assertNotNull(searchResult);
 		Assert.assertTrue(searchResult.isSucceeded(), searchResult.getErrorMessage());
 		Assert.assertTrue(searchResult.getTotal() > 0);
-        
+
 		IndexedBooking indexedBooking = JsonSupport.fromJson(searchResult.getSourceAsStringList().get(0), IndexedBooking.class);
-		
+
 		Assert.assertNotNull(indexedBooking);
-		
+
 		IndexedLocation placeOfCarrierReceipt = indexedBooking.getPlaceOfCarrierReceipt();
 
 		Assert.assertNotNull(placeOfCarrierReceipt);
@@ -921,11 +990,11 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 		Assert.assertEquals(placeOfCarrierReceipt.getCountryCodeType(), CountryIdentifierType.ISOAlpha2.toString());
 		Assert.assertEquals(placeOfCarrierReceipt.getIdentifierValue(), "ADSCO");
 		Assert.assertEquals(placeOfCarrierReceipt.getIdentifierType(), LocationIdentifierType.UNLOC);
-		
+
 		LocalDateTime estimatedDepartureDate = indexedBooking.getPlaceOfCarrierReceiptEstimatedDepartureDate();
 		Assert.assertNotNull(estimatedDepartureDate);
 		Assert.assertEquals(estimatedDepartureDate, LocalDateTime.parse("2019-01-04T00:00:00"));
-		
+
 		IndexedLocation placeOfCarrierDelivery = indexedBooking.getPlaceOfCarrierDelivery();
 
 		Assert.assertNotNull(placeOfCarrierDelivery);
@@ -936,37 +1005,39 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 		Assert.assertEquals(placeOfCarrierDelivery.getCountryCodeType(), CountryIdentifierType.ISOAlpha2.toString());
 		Assert.assertEquals(placeOfCarrierDelivery.getIdentifierValue(), "ADSJL");
 		Assert.assertEquals(placeOfCarrierDelivery.getIdentifierType(), LocationIdentifierType.UNLOC);
-		
+
 		LocalDateTime latestDeliveryDate = indexedBooking.getPlaceOfCarrierDeliveryLatestDeliveryDate();
 		Assert.assertNotNull(latestDeliveryDate);
 		Assert.assertEquals(latestDeliveryDate, LocalDateTime.parse("2019-01-08T00:00:00"));
 
 		Assert.assertNull(indexedBooking.getPortOfLoad());
 		Assert.assertNull(indexedBooking.getPortOfLoadEstimatedDepartureDate());
-		
+
 
     }
-    
+
     @Test(groups = {"integration"})
     public void testRequestConfirmLocationEnrichment() throws Exception {
-    	
+
         User booker = TestSupport.genRandomUser(999999, "BOOKING_RAC");
 
         BookingRequestContract request = TestSupport.getJsonResource("request_loc.json", BookingRequestContract.class);
 
         BookingService bookingService = newBookingService();
 
-        BookingResult res0 = bookingService.request(booker, request, Channel.WEB, null);
+        request.setChannel(Channel.WEB);
+
+        BookingResult res0 = bookingService.request(booker, request, null);
 
         verifyRequested(bookingService, booker, request, res0);
-        
+
         User carrier = TestSupport.genRandomUser(888999, "BOOKING_CPD");
 
         ConfirmPendingMessage confirm = TestSupport.getJsonResource("confirm_loc.json", ConfirmPendingMessage.class);
         confirm.setInttraReference(res0.getBooking().getInttraReferenceNumber());
-        
-        BookingResult res1 = bookingService.confirm(carrier, confirm, Channel.WEB, null);
-        
+        confirm.setChannel(Channel.WEB);
+        BookingResult res1 = bookingService.confirm(carrier, confirm, null);
+
         Assert.assertNotNull(res1.getBooking());
         Assert.assertNotNull(res1.getBooking().getBookingId());
         Assert.assertNotNull(res1.getBooking().getBookerId());
@@ -975,16 +1046,16 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         Assert.assertEquals(res1.getBooking().getCarrierId(), request.getCarrierId());
 
         Thread.sleep(3000);
-        
+
         Searcher searcher = getInstance(Searcher.class);
-        
+
         SearchResult searchResult = searcher.findByInttraReferenceNumber(booker, res1.getBooking().getInttraReferenceNumber());
         Assert.assertNotNull(searchResult);
 		Assert.assertTrue(searchResult.isSucceeded(), searchResult.getErrorMessage());
 		Assert.assertTrue(searchResult.getTotal() > 0);
 
 		IndexedBooking indexedBooking = JsonSupport.fromJson(searchResult.getSourceAsStringList().get(0), IndexedBooking.class);
-		
+
 		Assert.assertNotNull(indexedBooking);
 
 		IndexedLocation placeOfCarrierReceipt = indexedBooking.getPlaceOfCarrierReceipt();
@@ -997,7 +1068,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 		Assert.assertEquals(placeOfCarrierReceipt.getCountryCodeType(), CountryIdentifierType.ISOAlpha2.toString());
 		Assert.assertEquals(placeOfCarrierReceipt.getIdentifierValue(), "CNDAL");
 		Assert.assertEquals(placeOfCarrierReceipt.getIdentifierType(), LocationIdentifierType.UNLOC);
-		
+
 		LocalDateTime estimatedDepartureDate = indexedBooking.getPlaceOfCarrierReceiptEstimatedDepartureDate();
 		Assert.assertNotNull(estimatedDepartureDate);
 		Assert.assertEquals(estimatedDepartureDate, LocalDateTime.parse("2018-04-25T01:23:45"));
@@ -1018,8 +1089,8 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 		Assert.assertEquals(estimatedArrivalDate, LocalDateTime.parse("2018-05-18T14:30:00"));
 
 		IndexedLocation portOfLoad = indexedBooking.getPortOfLoad();
-		
-		Assert.assertNotNull(portOfLoad);	
+
+		Assert.assertNotNull(portOfLoad);
 		Assert.assertEquals(portOfLoad.getCity(), "Shanghai Hongqiao International Apt");
 		Assert.assertEquals(portOfLoad.getCountryName(), "CHINA");
 		Assert.assertEquals(portOfLoad.getSubdivision(), "Shanghai");
@@ -1027,11 +1098,11 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 		Assert.assertEquals(portOfLoad.getCountryCodeType(), CountryIdentifierType.ISOAlpha2.toString());
 		Assert.assertEquals(portOfLoad.getIdentifierValue(), "CNSHA");
 		Assert.assertEquals(portOfLoad.getIdentifierType(), LocationIdentifierType.UNLOC);
-		
+
 		LocalDateTime portOfLoadEstimatedDepartureDate = indexedBooking.getPortOfLoadEstimatedDepartureDate();
 		Assert.assertNotNull(portOfLoadEstimatedDepartureDate);
 		Assert.assertEquals(portOfLoadEstimatedDepartureDate, LocalDateTime.parse("2018-04-29T03:30:00"));
-		
+
     }
 
     private void verifyConfirm(
@@ -1076,36 +1147,41 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         BookingService bookingService = newBookingService();
 
-        BookingResult res0 = bookingService.request(booker, request, Channel.WEB, null);
+        request.setChannel(Channel.WEB);
+
+        BookingResult res0 = bookingService.request(booker, request, null);
 
         User carrier = TestSupport.genRandomUser(888999, "BOOKING_CPD");
 
         ConfirmPendingMessage confirm =
             TestSupport.getJsonResource("confirm.json", ConfirmPendingMessage.class);
         confirm.setInttraReference(res0.getBooking().getInttraReferenceNumber());
+        confirm.setChannel(Channel.WEB);
 
-        BookingResult res1 = bookingService.confirm(carrier, confirm, Channel.WEB, null);
+        BookingResult res1 = bookingService.confirm(carrier, confirm, null);
 
         verifyConfirm(bookingService, booker, request, confirm, res1, 2);
 
         CancelMessage cancel = TestSupport.getJsonResource("cancel.json", CancelMessage.class);
         cancel.setInttraReference(res0.getBooking().getInttraReferenceNumber());
 
-        BookingResult res2 = bookingService.cancel(booker, cancel, Channel.WEB, null);
+        cancel.setChannel(Channel.WEB);
+        BookingResult res2 = bookingService.cancel(booker, cancel, null);
 
         verifyCancelled(bookingService, booker, request, cancel, res2);
     }
-    
+
     @Test(groups = {"integration"})
     public void testRequestConfirmSplit() throws Exception {
-    	
+
     	User booker = TestSupport.genRandomUser(999999,  "BOOKING_RAC");
 
         BookingRequestContract request = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
 
         BookingService bookingService = newBookingService();
 
-        BookingResult res0 = bookingService.request(booker, request, Channel.WEB, null);
+        request.setChannel(Channel.WEB);
+        BookingResult res0 = bookingService.request(booker, request, null);
 
         User carrier = TestSupport.genRandomUser(888999, "BOOKING_CPD");
 
@@ -1115,36 +1191,39 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         confirm.setInttraReference(res0.getBooking().getInttraReferenceNumber());
         confirm.setCarrierReferenceNumber(originalCarrierReferenceNumber);
 
-        BookingResult res1 = bookingService.confirm(carrier, confirm, Channel.WEB, null);
+        confirm.setChannel(Channel.WEB);
+        BookingResult res1 = bookingService.confirm(carrier, confirm, null);
 
         verifyConfirm(bookingService, booker, request, confirm, res1, 2);
-        
+
         String splitCarrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_NUMBER_");
-        ConfirmPendingMessage split = 
+        ConfirmPendingMessage split =
                 TestSupport.getJsonResource("split.json", ConfirmPendingMessage.class);
         split.setInttraReference(res0.getBooking().getInttraReferenceNumber());
         split.setCarrierReferenceNumber(splitCarrierReferenceNumber);
-        
-        BookingResult res2 = bookingService.confirm(carrier, split, Channel.WEB, null);
+
+        split.setChannel(Channel.WEB);
+        BookingResult res2 = bookingService.confirm(carrier, split, null);
 
         Assert.assertNotEquals(res2.getBooking().getInttraReferenceNumber(), res0.getBooking().getInttraReferenceNumber());
         Assert.assertEquals(res2.getBooking().getOriginalInttraReferenceNumber(), res1.getBooking().getInttraReferenceNumber());
         Assert.assertEquals(res2.getBooking().calcCarrierReferenceNumber(), splitCarrierReferenceNumber);
         Assert.assertEquals(res2.getBooking().calcCarrierSourceBookingNumber(), originalCarrierReferenceNumber);
-        
+
         verifyConfirm(bookingService, booker, request, split, res2, 3);
     }
-    
+
     @Test(groups = {"integration"})
     public void testRequestConfirmSplitReconfirmSplit() throws Exception {
-    	
+
     	User booker = TestSupport.genRandomUser(999999,  "BOOKING_RAC");
 
         BookingRequestContract request = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
 
         BookingService bookingService = newBookingService();
 
-        BookingResult res0 = bookingService.request(booker, request, Channel.WEB, null);
+        request.setChannel(Channel.WEB);
+        BookingResult res0 = bookingService.request(booker, request, null);
 
         User carrier = TestSupport.genRandomUser(888999, "BOOKING_CPD");
 
@@ -1153,13 +1232,13 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
             TestSupport.getJsonResource("confirm.json", ConfirmPendingMessage.class);
         confirm.setInttraReference(res0.getBooking().getInttraReferenceNumber());
         confirm.setCarrierReferenceNumber(originalCarrierReferenceNumber);
-
-        BookingResult res1 = bookingService.confirm(carrier, confirm, Channel.WEB, null);
+        confirm.setChannel(Channel.WEB);
+        BookingResult res1 = bookingService.confirm(carrier, confirm, null);
 
         verifyConfirm(bookingService, booker, request, confirm, res1, 2);
-        
+
         String splitCarrierReferenceNumber = TestSupport.genRandomString("CARRIER_REF_");
-        ConfirmPendingMessage split = 
+        ConfirmPendingMessage split =
                 TestSupport.getJsonResource("split.json", ConfirmPendingMessage.class);
         split.setInttraReference(res0.getBooking().getInttraReferenceNumber());
         split.setCarrierReferenceNumber(splitCarrierReferenceNumber);
@@ -1167,17 +1246,18 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         .filter(x -> x.getReferenceType() == BCReferenceType.CarrierSourceBookingNumber)
         .findFirst()
         .ifPresent(x -> x.setReferenceValue(originalCarrierReferenceNumber));
-        
-        BookingResult res2 = bookingService.confirm(carrier, split, Channel.WEB, null);
+
+        split.setChannel(Channel.WEB);
+        BookingResult res2 = bookingService.confirm(carrier, split, null);
 
         Assert.assertNotEquals(res2.getBooking().getInttraReferenceNumber(), res0.getBooking().getInttraReferenceNumber());
         Assert.assertEquals(res2.getBooking().getOriginalInttraReferenceNumber(), res1.getBooking().getInttraReferenceNumber());
         Assert.assertEquals(res2.getBooking().calcCarrierReferenceNumber(), splitCarrierReferenceNumber);
         Assert.assertEquals(res2.getBooking().calcCarrierSourceBookingNumber(), originalCarrierReferenceNumber);
-        
+
         verifyConfirm(bookingService, booker, request, split, res2, 3);
-        
-        ConfirmPendingMessage splitReconfirm = 
+
+        ConfirmPendingMessage splitReconfirm =
                 TestSupport.getJsonResource("split.json", ConfirmPendingMessage.class);
         splitReconfirm.setInttraReference(null); // omit inttra ref so booking is resolved via carrier ref
         splitReconfirm.setCarrierReferenceNumber(splitCarrierReferenceNumber);
@@ -1188,7 +1268,9 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         .findFirst()
         .ifPresent(x -> x.setReferenceValue(originalCarrierReferenceNumber));
 
-        BookingResult res3 = bookingService.confirm(carrier, splitReconfirm, Channel.WEB, null);
+        splitReconfirm.setChannel(Channel.WEB);
+
+        BookingResult res3 = bookingService.confirm(carrier, splitReconfirm, null);
 
         Assert.assertEquals(res3.getBooking().getInttraReferenceNumber(), res2.getBooking().getInttraReferenceNumber());
         Assert.assertEquals(res3.getBooking().getOriginalInttraReferenceNumber(), res1.getBooking().getInttraReferenceNumber());
@@ -1219,7 +1301,9 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         decline.addTransactionParty(booker);
 
         InttraPrincipal actor = TestSupport.genRandomClient(888999, "BOOKING_CPD");
-        BookingResult result = bookingService.decline(actor, decline, Channel.EDI, new MetaData());
+
+        decline.setChannel(Channel.EDI);
+        BookingResult result = bookingService.decline(actor, decline, new MetaData());
 
         Assert.assertNotNull(result);
         Assert.assertEquals(result.getDisposition(), BookingDisposition.APPLIED);
@@ -1242,8 +1326,9 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         confirm.addTransactionParties(carrier);
         confirm.addTransactionParties(booker);
         confirm.setSplit(true);
+        confirm.setChannel(Channel.EDI);
 
-        BookingResult splitResult = bookingService.confirm(actor, confirm, Channel.EDI, new MetaData());
+        BookingResult splitResult = bookingService.confirm(actor, confirm, new MetaData());
     }
 
 
