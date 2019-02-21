@@ -136,10 +136,10 @@ public class EvergreenSearchComponent {
         setTransportModes(leftAddon, rate, rightAddon);
 
         if (!isFake(leftAddon)) {
-            rate.addAuditMetaData("leftAddon", leftAddon);
+            rate.addAuditMetaData("leftAddonId", leftAddon.getHashKey());
         }
         if (!isFake(rightAddon)) {
-            rate.addAuditMetaData("rightAddon", rightAddon);
+            rate.addAuditMetaData("rightAddonId", rightAddon.getHashKey());
         }
 
         return Optional.of(rate);
