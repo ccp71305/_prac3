@@ -27,7 +27,7 @@ public class DiffGenerator {
     private HeaderReferencesDiff headerReferencesDiff;
     private PackageDetailsDiff packageDetailsDiff;
     private TransactionLocationsDiff transactionLocationsDiff;
-    private TransportLegCompare transportLegCompare;
+    private TransportLegDiff transportLegDiff;
     private OtherAttributesDiff otherAttributesDiff;
     private Util util;
 
@@ -37,7 +37,7 @@ public class DiffGenerator {
                          HeaderReferencesDiff headerReferencesDiff,
                          PackageDetailsDiff packageDetailsDiff,
                          TransactionLocationsDiff transactionLocationsDiff,
-                         TransportLegCompare transportLegCompare,
+                         TransportLegDiff transportLegDiff,
                          OtherAttributesDiff otherAttributesDiff,
                          Util util) {
         this.equipmentDiff = equipmentDiff;
@@ -45,7 +45,7 @@ public class DiffGenerator {
         this.headerReferencesDiff = headerReferencesDiff;
         this.packageDetailsDiff = packageDetailsDiff;
         this.transactionLocationsDiff = transactionLocationsDiff;
-        this.transportLegCompare = transportLegCompare;
+        this.transportLegDiff = transportLegDiff;
         this.otherAttributesDiff = otherAttributesDiff;
         this.util = util;
     }
