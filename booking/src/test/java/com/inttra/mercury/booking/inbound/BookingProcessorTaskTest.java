@@ -480,7 +480,7 @@ public class BookingProcessorTaskTest {
         confirm.setBookingState(BookingState.CONFIRM);
         confirm.setChannel(Channel.EDI);
         confirm.setInttraReference(TestSupport.genRandomLong(2000000000L).toString()); //needs to be greater than seed value or will be silently dropped
-        
+
         //When
         Message message = mock(Message.class);
         when(message.getBody()).thenReturn(Json.toJsonString(metaData));

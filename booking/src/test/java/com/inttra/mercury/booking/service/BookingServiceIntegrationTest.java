@@ -162,7 +162,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         Assert.assertNotNull(res.getBooking());
     }
-    
+
     @Test(groups = { "integration" })
     public void testRequestEdiChannel() throws Exception {
 
@@ -417,7 +417,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         verifyAcknowleged(bookingService, booker, request, acknowledge, res1);
     }
-    
+
     @Test(groups = { "integration" })
     public void testRequestAcknowledgeMin() throws Exception {
 
@@ -428,9 +428,8 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         BookingService bookingService = newBookingService();
 
         request.setChannel(Channel.WEB);
-
         BookingResult res0 = bookingService.request(booker, request, null);
-        
+
         verifyRequested(bookingService, booker, request, res0);
 
         User carrier = TestSupport.genRandomUser(888999, "BOOKING_CPD");
@@ -458,9 +457,8 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         BookingService bookingService = newBookingService();
 
         request.setChannel(Channel.WEB);
-
         BookingResult res0 = bookingService.request(booker, request, null);
-        
+
         User carrier = TestSupport.genRandomUser(888999, "BOOKING_CPD");
 
         ConfirmPendingMessage acknowledge =
@@ -564,7 +562,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         Assert.assertNotNull(detail.getBookingId());
         Assert.assertEquals(detail.getBookingId(), booking.getBookingId());
     }
-    
+
     @Test(groups = { "integration" })
     public void testRequestAcknowledgeAmend() throws Exception {
 
@@ -699,10 +697,10 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         verifyAmended(bookingService, booker, request, amend, res2);
     }
-    
+
     @Test(groups = { "integration"})
     public void testChildRequestParentCancel() throws Exception {
-    	
+
     	User booker = TestSupport.genRandomUser(999994, "BOOKING_RAC");
 
         BookingRequestContract request = TestSupport.getJsonResource("request_child.json", BookingRequestContract.class);
@@ -833,9 +831,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         cancel.setInttraReference(res0.getBooking().getInttraReferenceNumber());
 
         cancel.setChannel(Channel.WEB);
-
         bookingService.cancel(bookerParent, cancel, null);
-
     }
 
     @Test(groups = {"integration"})
@@ -1382,7 +1378,9 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         for (Future<List<String>> future : futures) {
             resultSet.addAll(future.get());
         }
-        return resultSet.size();
+        List<String> resultList = new ArrayList<>(resultSet);
+        Collections.sort(resultList);
+        return resultList.size();
     }
 
 }
