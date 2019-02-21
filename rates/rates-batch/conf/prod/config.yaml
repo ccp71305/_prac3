@@ -85,6 +85,9 @@ companyNameToIdConfig:
     kerry: 842081
     hillebrand: 803506
     rim: 970304
+    triumph: 884879
+    craft: 838498
+    sync: 852378
   evergreenCompanyNameToId:
     inttra: 1000
     crane: 825598
@@ -93,6 +96,9 @@ companyNameToIdConfig:
     kerry: 842081
     hillebrand: 803506
     rim: 970304
+    triumph: 884879
+    craft: 838498
+    sync: 852378
 metrics:
   frequency: 5 second
   reporters:

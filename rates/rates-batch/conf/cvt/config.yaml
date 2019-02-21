@@ -86,6 +86,9 @@ companyNameToIdConfig:
     hillebrand: 802549
     agility: 803789
     seko: 804907
+    triumph: 808055
+    craft: 806370
+    sync: 808056
   evergreenCompanyNameToId:
     inttra: 1000
     crane: 804892
@@ -96,6 +99,9 @@ companyNameToIdConfig:
     rim: 970304
     agility: 803789
     seko: 804907
+    triumph: 808055
+    craft: 806370
+    sync: 808056
 metrics:
   frequency: 5 second
   reporters:

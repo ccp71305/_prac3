@@ -21,10 +21,11 @@ val ratesBatchConfigDir = "$projectDir/rates-batch/conf"
 enum class Environment(val domainSuffix: String = "",
                        val awsDynamoPrefix: String,
                        val awsS3Prefix: String,
-                       val awsSqsPrefix: String) {
+                       val awsSqsPrefix: String,
+                       val swaggerEnable: Boolean = false) {
     BBTEST("for test purpose", "test_", "test-", "test_"),
-    INT("-alpha", "inttra_int_", "inttra-int-", "inttra_int_"),
-    QA("-beta", "inttra2_qa_", "inttra2-qa-", "inttra2_qa_"),
+    INT("-alpha", "inttra_int_", "inttra-int-", "inttra_int_", true),
+    QA("-beta", "inttra2_qa_", "inttra2-qa-", "inttra2_qa_", true),
     CVT("-test", "inttra2_test_", "inttra2-cv-", "inttra2_cv_"),
     PROD(awsDynamoPrefix = "inttra2_pr_", awsS3Prefix = "inttra2-pr-", awsSqsPrefix = "inttra2_pr_");
 
@@ -46,7 +47,10 @@ val maerskCompanyMapping = mapOf(
                 "rim" to 819332,
                 "agility" to 803701,
                 "seko" to 1000,
-                "seaquest" to 808622
+                "seaquest" to 808622,
+                "triumph" to 808055,
+                "craft" to 806370,
+                "sync" to 808056
         ),
         Environment.INT to mapOf(
                 "inttra" to 1000,
@@ -58,7 +62,10 @@ val maerskCompanyMapping = mapOf(
                 "rim" to 819332,
                 "agility" to 803701,
                 "seko" to 1000,
-                "seaquest" to 808622
+                "seaquest" to 808622,
+                "triumph" to 808055,
+                "craft" to 806370,
+                "sync" to 808056
         ),
         Environment.QA to mapOf(
                 "inttra" to 1000,
@@ -70,7 +77,10 @@ val maerskCompanyMapping = mapOf(
                 "rim" to 819332,
                 "agility" to 803701,
                 "seko" to 817594,
-                "seaquest" to 808622
+                "seaquest" to 808622,
+                "triumph" to 808055,
+                "craft" to 806370,
+                "sync" to 808056
         ),
         Environment.CVT to mapOf(
                 "inttra" to 1000,
@@ -80,7 +90,10 @@ val maerskCompanyMapping = mapOf(
                 "kerry" to 803350,
                 "hillebrand" to 802549,
                 "agility" to 803789,
-                "seko" to 804907
+                "seko" to 804907,
+                "triumph" to 808055,
+                "craft" to 806370,
+                "sync" to 808056
         ),
         Environment.PROD to mapOf(
                 "inttra" to 1000,
@@ -89,7 +102,10 @@ val maerskCompanyMapping = mapOf(
                 "savino" to 847271,
                 "kerry" to 842081,
                 "hillebrand" to 803506,
-                "rim" to 970304
+                "rim" to 970304,
+                "triumph" to 884879,
+                "craft" to 838498,
+                "sync" to 852378
         )
 )
 
@@ -105,7 +121,10 @@ val evergreenCompanyMapping = mapOf(
                 "rim" to 819332,
                 "agility" to 803701,
                 "seko" to 1000,
-                "seaquest" to 808622
+                "seaquest" to 808622,
+                "triumph" to 808055,
+                "craft" to 806370,
+                "sync" to 808056
         ),
         Environment.INT to mapOf(
                 "inttra" to 1000,
@@ -117,7 +136,10 @@ val evergreenCompanyMapping = mapOf(
                 "rim" to 819332,
                 "agility" to 803701,
                 "seko" to 1000,
-                "seaquest" to 808622
+                "seaquest" to 808622,
+                "triumph" to 808055,
+                "craft" to 806370,
+                "sync" to 808056
         ),
         Environment.QA to mapOf(
                 "inttra" to 1000,
@@ -129,7 +151,10 @@ val evergreenCompanyMapping = mapOf(
                 "rim" to 819332,
                 "agility" to 803701,
                 "seko" to 817594,
-                "seaquest" to 808622
+                "seaquest" to 808622,
+                "triumph" to 808055,
+                "craft" to 806370,
+                "sync" to 808056
         ),
         Environment.CVT to mapOf(
                 "inttra" to 1000,
@@ -140,7 +165,10 @@ val evergreenCompanyMapping = mapOf(
                 "hillebrand" to 802549,
                 "rim" to 970304,
                 "agility" to 803789,
-                "seko" to 804907
+                "seko" to 804907,
+                "triumph" to 808055,
+                "craft" to 806370,
+                "sync" to 808056
         ),
         Environment.PROD to mapOf(
                 "inttra" to 1000,
@@ -149,7 +177,10 @@ val evergreenCompanyMapping = mapOf(
                 "savino" to 847271,
                 "kerry" to 842081,
                 "hillebrand" to 803506,
-                "rim" to 970304
+                "rim" to 970304,
+                "triumph" to 884879,
+                "craft" to 838498,
+                "sync" to 852378
         )
 )
 
@@ -291,6 +322,10 @@ class CompanyNameToInttraIdMapping(val env: Environment) : ConfigSpec("companyNa
     val evergreenCompanyNameToId by lazy { evergreenCompanyMapping.get(env) }
 }
 
+class SwaggerEnabled(val env: Environment) : ConfigSpec() {
+    val swaggerEnable by optional (env.swaggerEnable)
+}
+
 class AppianWayConfig(val env: Environment) : ConfigSpec("appianWayConfig") {
     val componentName by optional("rates")
     val snsTopicARN by lazy { eventsSnsArns.get(env) }
@@ -323,6 +358,7 @@ fun createRatesApiConfig(targetConfig: String, env: Environment) {
     val config = Config {
         addSpec(ServerSpec("/rates"))
         addSpec(LoggingSpec("INFO"))
+        addSpec(SwaggerEnabled(env))
         addSpec(JerseyClientSpec)
         addSpec(SecurityResources(env))
         addSpec(NetworkServiceConfig(env))
