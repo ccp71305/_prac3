@@ -97,7 +97,7 @@ public class BookingRequestContract implements Contract {
     private Contact transactionContact;
 
     @JsonProperty
-    @ApiModelProperty(readOnly = true, value = "Not used")
+    @ApiModelProperty(value = "Not used")
     private String contractVersion;
 
     @JsonProperty
