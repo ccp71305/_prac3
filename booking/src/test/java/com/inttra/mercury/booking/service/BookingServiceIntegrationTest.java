@@ -1350,40 +1350,31 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
     @Test(groups = {"integration"})
     public void testMultiThreadedIdGenerator() throws Exception {
-
         BookingService bookingService = newBookingService();
         IdGenerator idGenerator = bookingService.getIdGenerator();
-        int loopTimes = 32 * 10 * 1000;
+        int loopTimes = 10 * 1000;
         int threadCount = 32;
         int resultCount = testMultiThread(threadCount, idGenerator, loopTimes);
-        Assert.assertEquals(resultCount, loopTimes);
+        Assert.assertEquals(resultCount, loopTimes * threadCount);
     }
-
-
     private int testMultiThread(final int threadCount, IdGenerator idGenerator, int loopTimes) throws InterruptedException, ExecutionException {
-
-        Callable<String> task = () -> {
-            //List<String> idsOfSingleTask = new ArrayList<>();
-            //for (int i=0; i< loopTimes; i++) {
-              return  idGenerator.getUniqueId(null);
-            //    idsOfSingleTask.add(id);
-            //}
-            // return idsOfSingleTask;
+        Callable<List<String>> task = () -> {
+            List<String> idsOfSingleTask = new ArrayList<>();
+            for (int i=0; i< loopTimes; i++) {
+                String id = idGenerator.getUniqueId(null);
+                idsOfSingleTask.add(id);
+            }
+            return idsOfSingleTask;
         };
 
-        List<Callable<String>> tasks = Collections.nCopies(threadCount, task);
+        List<Callable<List<String>>> tasks = Collections.nCopies(threadCount, task);
         ExecutorService executorService = Executors.newFixedThreadPool(threadCount);
-        List<Future<String>> futures =  new ArrayList<>();
-        while (futures.size() < loopTimes) {
-            futures.addAll(executorService.invokeAll(tasks));
-        }
+        List<Future<List<String>>> futures = executorService.invokeAll(tasks);
         Set<String> resultSet = new HashSet<>();
-        for (Future<String> future : futures) {
-            resultSet.add(future.get());
+        for (Future<List<String>> future : futures) {
+            resultSet.addAll(future.get());
         }
-        List<String> resultList = new ArrayList<>(resultSet);
-        Collections.sort(resultList);
-        return resultList.size();
+        return resultSet.size();
     }
 
 }

@@ -134,7 +134,7 @@ elasticsearchConfig:
   #password: changeme
 
   # uncommment this to enable indexing
-  #indexingEnabled: true
+  indexingEnabled: true
 
 # uncomment to enable the Swagger UI for this environment
 enableSwaggerUI: true
@@ -148,6 +148,8 @@ appianWayConfig:
   snsTopicARN: arn:aws:sns:us-east-1:081020446316:inttra_int_sns_event
   waitTimeSeconds: 20
   maxNumberOfMessages: 1
+  listenerEnabled: false
+  outboundEnabled: false
   parallelism: 3
 
 emailSenderConfig:

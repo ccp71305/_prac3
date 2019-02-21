@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.util;
 
 import com.inttra.mercury.booking.config.BookingConfig;
+import lombok.Getter;
 
 import java.time.Instant;
 import java.util.Collections;

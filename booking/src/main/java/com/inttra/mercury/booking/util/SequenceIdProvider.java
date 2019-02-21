@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.util;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import lombok.Getter;
 
 import java.util.concurrent.atomic.AtomicLong;
 
