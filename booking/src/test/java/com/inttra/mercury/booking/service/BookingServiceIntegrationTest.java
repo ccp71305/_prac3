@@ -1353,10 +1353,10 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         BookingService bookingService = newBookingService();
         IdGenerator idGenerator = bookingService.getIdGenerator();
-        int loopTimes = 32 * 1000;
+        int loopTimes = 32 * 10 * 1000;
         int threadCount = 32;
         int resultCount = testMultiThread(threadCount, idGenerator, loopTimes);
-        Assert.assertEquals(resultCount, loopTimes * threadCount);
+        Assert.assertEquals(resultCount, loopTimes);
     }
 
 
