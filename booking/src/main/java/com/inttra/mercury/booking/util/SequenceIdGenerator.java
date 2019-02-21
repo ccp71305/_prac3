@@ -50,6 +50,7 @@ public class SequenceIdGenerator {
         } catch (ConditionalCheckFailedException ccfe) {
             if (retry < MAX_RETRIES) {
                 retry++;
+                logger.info("Retrying :  " + retry);
                 generateSequenceId();
             } else {
                 throw  new ConditionalCheckFailedException("Failed to generate sequence Id after 10 re-tries!");
