@@ -1,6 +1,7 @@
 package com.inttra.mercury.rates.integrationtests.functions
 
 import com.inttra.mercury.rates.api.resources.response.AddonsSearchResponse
+import com.inttra.mercury.rates.commons.domain.model.CanonicalAddon
 import io.restassured.RestAssured
 import io.restassured.http.ContentType
 import io.restassured.response.ValidatableResponse
@@ -24,5 +25,18 @@ object AddonsFunctions {
         then.apply(assertBlock)
 
         return then.extract().body().`as`(AddonsSearchResponse::class.java)
+    }
+
+    fun addonById(id: String, assertBlock: ValidatableResponse.() -> Unit = {}): CanonicalAddon {
+        val then = RestAssured.given()
+                .contentType(ContentType.JSON)
+                .header(HttpHeaders.AUTHORIZATION, userAccessToken)
+                .`when`()
+                .get("/rates/addons/$id")
+                .then()
+
+        then.apply(assertBlock)
+
+        return then.extract().body().`as`(CanonicalAddon::class.java)
     }
 }
