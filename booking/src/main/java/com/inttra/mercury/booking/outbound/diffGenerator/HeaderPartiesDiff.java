@@ -6,7 +6,7 @@ import java.util.Collections;
 import java.util.List;
 
 public class HeaderPartiesDiff {
-    
+
     //compare party List and produces differences list of strings
     private List<String> translateDiff(Diff diff) {
         return Collections.emptyList();
