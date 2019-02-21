@@ -378,7 +378,8 @@ public class BookingProcessorTask {
     private <T extends Contract> BookingResult applyService(T message, PartyRole role,
                                                    BookingServiceFunction<T> service, BookingState validState, MetaData metaData) {
     	Client principal = calcPrincipal(partyLocator, role, message);
-        final BookingResult result = service.accept(principal, message, Channel.EDI, metaData);
+    	message.setChannel(Channel.EDI);
+        final BookingResult result = service.accept(principal, message, metaData);
         return result;
     }
 
@@ -388,7 +389,7 @@ public class BookingProcessorTask {
 
     @FunctionalInterface
     public interface BookingServiceFunction<T extends Contract> {
-        BookingResult accept(InttraPrincipal t, T u, Channel v, MetaData m);
+        BookingResult accept(InttraPrincipal t, T u, MetaData m);
     }
 
     public static <T extends CodedException> MultivaluedHashMap<String, String> codedToResponse(CodedException coded) {

@@ -76,7 +76,8 @@ public class CarrierBookingResource {
                                  ConfirmPendingMessage contract) {
         contract.setInttraReference(inttraReference);
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
-        return BookingResourceUtil.calcResponse(bookingService.confirm((InttraPrincipal) actor, contract, BookingResourceUtil.calcDefaultChannel(actor), null));
+        contract.setChannel(BookingResourceUtil.calcDefaultChannel(actor));
+        return BookingResourceUtil.calcResponse(bookingService.confirm((InttraPrincipal) actor, contract, null));
     }
 
     @Timed
@@ -90,7 +91,8 @@ public class CarrierBookingResource {
                                              ConfirmPendingMessage contract) {
         contract.setInttraReference(inttraReference);
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
-        return validationService.validate((InttraPrincipal) sc.getUserPrincipal(), contract, BookingResourceUtil.calcDefaultChannel(actor));
+        contract.setChannel(BookingResourceUtil.calcDefaultChannel(actor));
+        return validationService.validate((InttraPrincipal) sc.getUserPrincipal(), contract);
     }
 
     @Timed
@@ -123,7 +125,8 @@ public class CarrierBookingResource {
                 ((User) actor).getFax() != null ? Collections.singletonList(((User) actor).getFax()) : Collections.emptyList(),
                 ((User) actor).getEmailAddress() != null ? Collections.singletonList(((User) actor).getEmailAddress()) : Collections.emptyList()));
 
-        return BookingResourceUtil.calcResponse(bookingService.decline(actor, declineReplaceMessage, BookingResourceUtil.calcDefaultChannel(actor), null));
+        declineReplaceMessage.setChannel(BookingResourceUtil.calcDefaultChannel(actor));
+        return BookingResourceUtil.calcResponse(bookingService.decline(actor, declineReplaceMessage, null));
     }
 
     @Timed
@@ -137,7 +140,8 @@ public class CarrierBookingResource {
                                              ConfirmPendingMessage contract) {
         contract.setInttraReference(inttraReference);
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
-        return validationService.validate(actor, contract, BookingResourceUtil.calcDefaultChannel(actor));
+        contract.setChannel(BookingResourceUtil.calcDefaultChannel(actor));
+        return validationService.validate(actor, contract);
     }
 
     @Timed
@@ -151,7 +155,8 @@ public class CarrierBookingResource {
                                  DeclineReplaceMessage contract) {
         contract.setInttraReference(inttraReference);
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
-        return BookingResourceUtil.calcResponse(bookingService.replace(actor, contract, BookingResourceUtil.calcDefaultChannel(actor), null));
+        contract.setChannel(BookingResourceUtil.calcDefaultChannel(actor));
+        return BookingResourceUtil.calcResponse(bookingService.replace(actor, contract, null));
     }
 
     @Timed
@@ -165,7 +170,8 @@ public class CarrierBookingResource {
                                              ConfirmPendingMessage contract) {
         contract.setInttraReference(inttraReference);
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
-        return validationService.validate(actor, contract, BookingResourceUtil.calcDefaultChannel(actor));
+        contract.setChannel(BookingResourceUtil.calcDefaultChannel(actor));
+        return validationService.validate(actor, contract);
     }
 
     @Timed
@@ -179,7 +185,8 @@ public class CarrierBookingResource {
                                      ConfirmPendingMessage contract) {
         contract.setInttraReference(inttraReference);
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
-        return BookingResourceUtil.calcResponse(bookingService.pending(actor, contract, BookingResourceUtil.calcDefaultChannel(actor), null));
+        contract.setChannel(BookingResourceUtil.calcDefaultChannel(actor));
+        return BookingResourceUtil.calcResponse(bookingService.pending(actor, contract, null));
     }
 
     @Timed
@@ -193,7 +200,8 @@ public class CarrierBookingResource {
                                                  ConfirmPendingMessage contract) {
         contract.setInttraReference(inttraReference);
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
-        return validationService.validate(actor, contract, BookingResourceUtil.calcDefaultChannel(actor));
+        contract.setChannel(BookingResourceUtil.calcDefaultChannel(actor));
+        return validationService.validate(actor, contract);
     }
 
 	@GET
