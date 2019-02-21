@@ -10,6 +10,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.email.module.EmailSenderConfig;
+import org.apache.commons.lang3.StringUtils;
 
 import java.time.Clock;
 import java.util.ArrayList;
@@ -17,8 +18,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
-
-import org.apache.commons.lang3.StringUtils;
 
 @Singleton
 public class RequestAmendEmailVariablesConverter {
@@ -32,7 +31,7 @@ public class RequestAmendEmailVariablesConverter {
         this.clock = clock;
     }
 
-    public Map<String, Object> convert(BookingRequestContract contract, Channel channel, Integer version) {
+    public Map<String, Object> convert(BookingRequestContract contract, Channel channel, Integer version, List<String>  diff) {
         Map<String, Object> vars = new HashMap<>();
 
         vars.put("sourceEmail", emailSenderConfig.getSourceEmail());
@@ -60,6 +59,7 @@ public class RequestAmendEmailVariablesConverter {
             && vars.get("ProhibitedTransshipmentLocation") != null);
 
         vars.put("isChargePresent", isChargePresent(vars));
+        vars.put("diff", diff);
         return vars;
     }
     

@@ -18,19 +18,15 @@ public class EquipmentDiff {
 
     //compare Equipment List and produces differences list of strings
     public void translate(Diff diff, Equipment newEquipment, Map<String, List<String>> changes) {
-        List<String> newChanges = getList(changes, ADDED);
-        List<String> newAdditions = getList(changes, CHANGES);
+        List<String> newChanges = getList(changes, CHANGES);
+        List<String> newAdditions = getList(changes, ADDED );
 
         Util.returnValueChanges(diff).forEach(valueChange -> {
-
-            if (valueChange.getAffectedLocalId().equals("count")) {
+            String B = valueChange.getPropertyName();
+            System.out.println(B);
+            System.out.println(B.equalsIgnoreCase("count"));
+            if (valueChange.getPropertyName().equalsIgnoreCase("count")) {
                 countChanges(newEquipment, newChanges, COUNT);
-            }
-        });
-
-        Util.returnNewObjects(diff).forEach(newObject ->{
-            if (newObject.getAffectedLocalId().equals("count")) {
-                countChanges(newEquipment, newAdditions, COUNT);
             }
         });
 

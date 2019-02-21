@@ -803,7 +803,7 @@ public class OutboundServiceTest {
 
     	verify(outboundEmailSender).sendSuccessEmail(any(ConfirmPendingMessage.class), // also will differ from confirm as it has been enriched
     			eq(request), eq(confirm), eq(CollectionSupport.list("stooge@test.com")), eq(detail1.getChannel()), eq(detail1.getOriginalInttraReferenceNumber()),
-    			eq(booking.getDetails().size()));
+    			eq(booking.getDetails().size()), Collections.emptyList());
 
     	Mockito.verifyNoMoreInteractions(subscriptionProvider, transformerService, networkParticipantService,
                         integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
@@ -985,10 +985,10 @@ public class OutboundServiceTest {
     	verify(networkParticipantService).getByInttraCompanyId(eq(bookerID));
 
     	verify(blacklistEmailService).validate(eq(CollectionSupport.set(email)));
-
     	verify(outboundEmailSender).sendSuccessEmail(any(ConfirmPendingMessage.class), eq(request), eq(confirm),
                 eq(CollectionSupport.list(email)), eq(detail1.getChannel()), eq(detail1.getOriginalInttraReferenceNumber()),
-                eq(booking.getDetails().size()));
+                eq(booking.getDetails().size()), Collections.emptyList());
+
 
     	Mockito.verifyNoMoreInteractions(subscriptionProvider, transformerService, networkParticipantService,
                 integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,

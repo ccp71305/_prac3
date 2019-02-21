@@ -9,7 +9,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.javers.core.diff.Diff;
 
 import javax.inject.Inject;
-import javax.ws.rs.core.MultivaluedHashMap;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -50,15 +49,16 @@ public class DiffGenerator {
         this.util = util;
     }
 
-    public MultivaluedHashMap<String, String> generateDiff(Booking booking) {
-        MultivaluedHashMap<String, String> changesDetected = new MultivaluedHashMap<>();
+    public List<String> generateDiff(Booking booking) {
+        //MultivaluedHashMap<String, String> changesDetected = new MultivaluedHashMap<>();
+        List<String> changesDetected = new ArrayList<>();
 
         if (booking.getDetails().size() > 1) {
             Contract inContract = booking.getDetails().get(booking.getDetails().size() - 1).getPayload();
             Contract previousContract = booking.getDetails().get(booking.getDetails().size() - 2).getPayload();
 
             //compare Equipment
-            changesDetected.put(EQUIPMENT_CHANGES, compareEquipment(previousContract.calcEquipment(), inContract.calcEquipment()));
+            changesDetected.addAll(compareEquipment(previousContract.calcEquipment(), inContract.calcEquipment()));
         }
         return changesDetected;
     }

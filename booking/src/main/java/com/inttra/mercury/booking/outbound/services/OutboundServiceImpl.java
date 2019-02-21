@@ -151,10 +151,6 @@ public class OutboundServiceImpl implements OutboundService {
         BookingDetail detail = booking.getDetails().get(booking.getDetails().size()-1);
         Contract inputContract = detail.getPayload();
 
-        if(inputContract.getBookingStateValue().equals(BookingState.AMEND)){
-            diffGenerator.generateDiff(booking);
-        }
-
         Map<String, String> tokenAccumalator = calcTokens(booking);
 
         log.info("Outbound proccesing started for bookingId: " + Strings.nullToEmpty(inputContract.getInttraReference()));
@@ -354,7 +350,7 @@ public class OutboundServiceImpl implements OutboundService {
 
             Event event = eventLogger.logStartRunEvent(metaData, "-email");
         	Map<String, String> tokens = new HashMap<String, String>();
-        	List<Action> actionsPerformed =  processEmail(booking, metaData, bookingDetail, booking.getChannel(), copyOfContract, tokens, emailActions);
+        	List<Action> actionsPerformed =  processEmail(booking, metaData, bookingDetail, booking.getChannel(), copyOfContract, tokens, emailActions, Collections.emptyList());
         	eventLogger.logCloseRunEvent(event, metaData, true, tokens);
 
         	return actionsPerformed;
@@ -418,6 +414,10 @@ public class OutboundServiceImpl implements OutboundService {
         List<Action> actionsPerformed = new ArrayList<Action>();
 
         if (resultSubscriptionList != null && !resultSubscriptionList.isEmpty()) {
+            List<String> diff = new ArrayList<>();
+            if(inputContract.getBookingStateValue().equals(BookingState.AMEND)){
+                diff =  diffGenerator.generateDiff(booking);
+            }
             for (Subscription subscription : resultSubscriptionList) {
                 Event subscriptionEvent = eventLogger.logStartRunEvent(metaData,"-subscription");
                 Map<String, String> subscriptionTokens = new HashMap<>();
@@ -446,7 +446,7 @@ public class OutboundServiceImpl implements OutboundService {
                 //Send INTTRA Accepted APERAK if subscription exists
                 sendOutboundAperakEdi(copyOfContract, null, event, subscription, metaData, subscriptionTokens);
 
-                actionsPerformed.addAll(processEmail(booking, metaData, detail, channel, copyOfContract, subscriptionTokens, emailActions));
+                actionsPerformed.addAll(processEmail(booking, metaData, detail, channel, copyOfContract, subscriptionTokens, emailActions, diff));
 
                 eventLogger.logCloseRunEvent(subscriptionEvent, metaData, true, subscriptionTokens);
             }
@@ -493,7 +493,7 @@ public class OutboundServiceImpl implements OutboundService {
     }
 
     List<Action> processEmail(Booking booking, MetaData metaData, BookingDetail detail, Channel channel, Contract copyOfContract,
-    		Map<String, String> subscriptionTokens,	List<Action> emailActions) {
+    		Map<String, String> subscriptionTokens,	List<Action> emailActions,List<String> diff){
     	
         BookingRequestContract latestCustomerContract = booking.getLatestCustomerContract();
         ConfirmPendingMessage latestCarrierContract = booking.getLatestCarrierContract();
@@ -510,7 +510,7 @@ public class OutboundServiceImpl implements OutboundService {
         if (filteredRecipients.size() > 0) {
 	        outboundEmailSender.sendSuccessEmail(copyOfContract, latestCustomerContract, latestCarrierContract,
 	            filteredRecipients, channel, detail.getOriginalInttraReferenceNumber(),
-	            booking.getDetails().size());
+	            booking.getDetails().size(), diff);
         }
         
         return emailActions.stream().filter(x -> filteredRecipients.contains(x.getRefId())).collect(Collectors.toList());

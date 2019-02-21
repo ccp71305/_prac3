@@ -1,12 +1,5 @@
 package com.inttra.mercury.booking.outbound.email;
 
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.spy;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-
 import com.amazonaws.services.simpleemail.AmazonSimpleEmailService;
 import com.amazonaws.services.simpleemail.model.SendEmailResult;
 import com.amazonaws.services.simpleemail.model.SendRawEmailResult;
@@ -26,11 +19,7 @@ import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.networkservices.format.model.Format;
 import com.inttra.mercury.booking.networkservices.integrationprofile.IntegrationProfile;
-import com.inttra.mercury.booking.outbound.email.converter.CancelEmailVariablesConverter;
-import com.inttra.mercury.booking.outbound.email.converter.ConfirmPendingEmailVariablesConverter;
-import com.inttra.mercury.booking.outbound.email.converter.DeclineReplaceEmailVariablesConverter;
-import com.inttra.mercury.booking.outbound.email.converter.MetadataVariableConverter;
-import com.inttra.mercury.booking.outbound.email.converter.RequestAmendEmailVariablesConverter;
+import com.inttra.mercury.booking.outbound.email.converter.*;
 import com.inttra.mercury.booking.outbound.email.subject.ErrorEmailSubjectGenerator;
 import com.inttra.mercury.booking.outbound.email.subject.SuccessSubjectGenerator;
 import com.inttra.mercury.booking.outbound.services.SupplementationUtil;
@@ -40,6 +29,7 @@ import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.email.model.EmailContent;
 import com.inttra.mercury.email.module.EmailSenderConfig;
+<<<<<<< HEAD
 import com.inttra.mercury.email.service.EmailTemplatesLoader;
 import com.inttra.mercury.email.service.HandlebarsTemplateEmailSender;
 import com.inttra.mercury.email.service.RawEmailSender;
@@ -60,6 +50,10 @@ import java.util.Map;
 
 import javax.ws.rs.core.MultivaluedHashMap;
 
+=======
+import com.inttra.mercury.email.service.*;
+import lombok.extern.slf4j.Slf4j;
+>>>>>>> equipment Email changes
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang.StringUtils;
 import org.junit.Before;
@@ -67,7 +61,16 @@ import org.junit.Test;
 import org.mockito.ArgumentCaptor;
 import org.testng.Assert;
 
-import lombok.extern.slf4j.Slf4j;
+import javax.ws.rs.core.MultivaluedHashMap;
+import java.io.InputStream;
+import java.nio.charset.Charset;
+import java.time.Clock;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.util.*;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
 
 @Slf4j
 public class OutBoundEmailSenderTest {
@@ -146,7 +149,13 @@ public class OutBoundEmailSenderTest {
 
         // Send email
         BookingRequestContract requestContract = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+<<<<<<< HEAD
         outboundEmailSender.sendSuccessEmail(requestContract, null,null, Collections.singletonList("xin.wang@inttra.com"), channel, null, 3);
+=======
+        outboundEmailSender.sendSuccessEmail(requestContract, null,
+            null, Collections.singletonList("xin.wang@inttra.com"), channel,
+            null, null, 3, Collections.emptyList());
+>>>>>>> equipment Email changes
 
         // verify
         verify(rawEmailSender).sendEmail(new EmailContent(new String[]{"xin.wang@inttra.com"},
@@ -165,7 +174,13 @@ public class OutBoundEmailSenderTest {
 
         // Send email
         BookingRequestContract requestContract = TestSupport.getJsonResource("request_reefer.json", BookingRequestContract.class);
+<<<<<<< HEAD
         outboundEmailSender.sendSuccessEmail(requestContract, null,null, Collections.singletonList("xin.wang@inttra.com"), channel,null, 3);
+=======
+        outboundEmailSender.sendSuccessEmail(requestContract, null,
+            null, Collections.singletonList("xin.wang@inttra.com"), channel,
+            null, null, 3, Collections.emptyList());
+>>>>>>> equipment Email changes
 
         // verify
         verify(rawEmailSender).sendEmail(new EmailContent(new String[]{"xin.wang@inttra.com"},
@@ -192,7 +207,11 @@ public class OutBoundEmailSenderTest {
         // Send email
         BookingRequestContract amendContract = TestSupport.getJsonResource("amend.json", BookingRequestContract.class);
         outboundEmailSender.sendSuccessEmail(amendContract, null, null,
+<<<<<<< HEAD
             Collections.singletonList("xin.wang@inttra.com"), channel, null, 2);
+=======
+            Collections.singletonList("xin.wang@inttra.com"), channel, null, null, 2, Collections.emptyList());
+>>>>>>> equipment Email changes
 
         // verify
         verify(rawEmailSender).sendEmail(new EmailContent(new String[]{"xin.wang@inttra.com"},
@@ -221,7 +240,11 @@ public class OutBoundEmailSenderTest {
         // Send email
         ConfirmPendingMessage confirm = TestSupport.getJsonResource("confirm.json", ConfirmPendingMessage.class);
         outboundEmailSender.sendSuccessEmail(confirm, null, null,
+<<<<<<< HEAD
             Collections.singletonList("xin.wang@inttra.com"), channel, null, 2);
+=======
+            Collections.singletonList("xin.wang@inttra.com"), channel, null, null, 2, Collections.emptyList());
+>>>>>>> equipment Email changes
 
         // verify
         verify(rawEmailSender).sendEmail(new EmailContent(new String[]{"xin.wang@inttra.com"},
@@ -243,7 +266,7 @@ public class OutBoundEmailSenderTest {
         // Send email
         ConfirmPendingMessage confirm = TestSupport.getJsonResource("split.json", ConfirmPendingMessage.class);
         outboundEmailSender.sendSuccessEmail(confirm, null, null,
-            Collections.singletonList("xin.wang@inttra.com"), channel, null, 2);
+            Collections.singletonList("xin.wang@inttra.com"), channel, null, 2, Collections.emptyList());
 
         // verify
         verify(rawEmailSender).sendEmail(new EmailContent(new String[]{"xin.wang@inttra.com"},
@@ -273,7 +296,11 @@ public class OutBoundEmailSenderTest {
         // Send email
         ConfirmPendingMessage pending = TestSupport.getJsonResource("pending.json", ConfirmPendingMessage.class);
         outboundEmailSender.sendSuccessEmail(pending, null, null,
+<<<<<<< HEAD
             Collections.singletonList("xin.wang@inttra.com"), channel, null, 2);
+=======
+            Collections.singletonList("xin.wang@inttra.com"), channel, null, null, 2, Collections.emptyList());
+>>>>>>> equipment Email changes
 
         // verify
         verify(rawEmailSender).sendEmail(new EmailContent(new String[]{"xin.wang@inttra.com"},
@@ -301,6 +328,7 @@ public class OutBoundEmailSenderTest {
         String expectedEmailHtmlContent = loadExpectedEmailContent("expected_decline_email.html");
 
         // Send email
+<<<<<<< HEAD
         String inttraRef = "inttraRef";
         BookingRequestContract request = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
         DeclineReplaceMessage decline = TestSupport.getJsonResource("decline.json", DeclineReplaceMessage.class);
@@ -316,6 +344,12 @@ public class OutBoundEmailSenderTest {
         SupplementationUtil.supplementOutboundContract(decline, booking);
         outboundEmailSender.sendSuccessEmail(decline,request, null,
         Collections.singletonList("xin.wang@inttra.com"), channel, null, 2);
+=======
+        BookingRequestContract latestCustomerContract = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+         DeclineReplaceMessage decline = TestSupport.getJsonResource("decline.json", DeclineReplaceMessage.class);
+        outboundEmailSender.sendSuccessEmail(decline,latestCustomerContract, null,
+        Collections.singletonList("xin.wang@inttra.com"), channel, null, null, 2, Collections.emptyList());
+>>>>>>> equipment Email changes
 
         // verify
         verify(rawEmailSender).sendEmail(new EmailContent(new String[]{"xin.wang@inttra.com"},
@@ -365,7 +399,11 @@ public class OutBoundEmailSenderTest {
         BookingRequestContract latestCustomerContract = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
         CancelMessage decline = TestSupport.getJsonResource("cancel.json", CancelMessage.class);
         outboundEmailSender.sendSuccessEmail(decline, latestCustomerContract, null,
+<<<<<<< HEAD
             Collections.singletonList("xin.wang@inttra.com"), channel, null, 2);
+=======
+            Collections.singletonList("xin.wang@inttra.com"), channel, emailReferences, null, 2, Collections.emptyList());
+>>>>>>> equipment Email changes
 
         // verify
         verify(rawEmailSender).sendEmail(new EmailContent(new String[]{"xin.wang@inttra.com"},

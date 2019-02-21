@@ -8,6 +8,7 @@ import org.javers.core.diff.changetype.ObjectRemoved;
 import org.javers.core.diff.changetype.ValueChange;
 
 import javax.inject.Inject;
+import java.util.Collections;
 import java.util.List;
 
 import static org.javers.core.diff.ListCompareAlgorithm.LEVENSHTEIN_DISTANCE;
@@ -17,13 +18,13 @@ public class Util {
     private Javers javers;
 
     @Inject
-    public Util(){
+    public Util() {
         this.javers = JaversBuilder.javers()
                 .withListCompareAlgorithm(LEVENSHTEIN_DISTANCE)
                 .build();
     }
 
-    public Diff compare(Object oldObj,Object newObj){
+    public Diff compare(Object oldObj, Object newObj) {
         return this.javers.compare(oldObj, newObj);
     }
 
@@ -32,10 +33,19 @@ public class Util {
     }
 
     public static List<NewObject> returnNewObjects(Diff diff) {
-        return diff.getChangesByType(NewObject.class);
+        if(diff.getChangesByType(NewObject.class) !=null) {
+            return diff.getChangesByType(NewObject.class);
+        }
+        else{
+            return Collections.emptyList();
+        }
     }
 
     public static List<ValueChange> returnValueChanges(Diff diff) {
-        return diff.getChangesByType(ValueChange.class);
+        if (diff.getChangesByType(ValueChange.class) != null) {
+            return diff.getChangesByType(ValueChange.class);
+        } else {
+            return Collections.emptyList();
+        }
     }
 }

@@ -26,6 +26,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 
 import javax.ws.rs.core.MultivaluedHashMap;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -71,7 +72,8 @@ public class OutboundEmailSender {
                                  List<String> recipients,
                                  Channel channel,
                                  String originalInttraReferenceNumber,
-                                 int version) {
+                                 int version,
+                                 List<String> diff) {
         if (recipients == null || recipients.isEmpty()) {
             return;
         }
@@ -80,7 +82,7 @@ public class OutboundEmailSender {
         switch (contract.getBookingStateValue()) {
             case REQUEST: case AMEND:
                 BookingRequestContract requestAmend = (BookingRequestContract) contract;
-                vars = requestAmendEmailVariablesConverter.convert(requestAmend, channel, version);
+                vars = requestAmendEmailVariablesConverter.convert(requestAmend, channel, version, diff);
                 vars.put("Subject", successSubjectGenerator.generateSuccessSubject(vars));
                 templateEmailSender.sendTemplateEmail("RequestAmendTemplate", recipients, vars);
                 break;
@@ -127,7 +129,7 @@ public class OutboundEmailSender {
         switch (contract.getBookingStateValue()) {
             case REQUEST: case AMEND:
                 BookingRequestContract requestAmend = (BookingRequestContract) contract;
-                vars = requestAmendEmailVariablesConverter.convert(requestAmend, channel, version);
+                vars = requestAmendEmailVariablesConverter.convert(requestAmend, channel, version, Collections.emptyList());
                 vars.put("Subject", successSubjectGenerator.generatePushNotificationSubject(vars));
                 templateEmailSender.sendTemplateEmail("RequestAmendTemplate", recipients, vars);
                 break;
@@ -172,7 +174,7 @@ public class OutboundEmailSender {
         switch (contract.getBookingStateValue()) {
             case REQUEST: case AMEND:
                 BookingRequestContract requestAmend = (BookingRequestContract) contract;
-                vars = requestAmendEmailVariablesConverter.convert(requestAmend, null, null);
+                vars = requestAmendEmailVariablesConverter.convert(requestAmend, null, null, Collections.emptyList());
                 vars.put("subject", errorEmailSubjectGenerator.generateCustomerValidateEmailSubject(requestAmend));
                 vars.put("submitter", requestAmend.getCarrier());
                 break;
@@ -233,7 +235,7 @@ public class OutboundEmailSender {
                 case REQUEST:
                 case AMEND:
                     BookingRequestContract request = (BookingRequestContract) contract;
-                    vars = requestAmendEmailVariablesConverter.convert(request, Channel.EDI, null);
+                    vars = requestAmendEmailVariablesConverter.convert(request, Channel.EDI, null, Collections.emptyList());
                     vars.put("submitter", contract.getBooker());
                     break;
                 case PENDING:
@@ -306,7 +308,7 @@ public class OutboundEmailSender {
         Map<String, Object> subjectVars = new HashMap<>();
 
         if (latestCustomerContract != null) {
-            Map<String, Object> customerSubjectVars = requestAmendEmailVariablesConverter.convert(latestCustomerContract, channel, version);
+            Map<String, Object> customerSubjectVars = requestAmendEmailVariablesConverter.convert(latestCustomerContract, channel, version, Collections.emptyList());
             mergeVars(subjectVars, customerSubjectVars);
         }
         if (latestCarrierContract != null) {
