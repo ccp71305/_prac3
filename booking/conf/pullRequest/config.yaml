@@ -11,7 +11,7 @@ server:
       port: 8081
 
 logging:
-  level: DEBUG
+  level: INFO
   loggers:
     "org.eclipse.jetty":
       level: ERROR
@@ -138,8 +138,6 @@ appianWayConfig:
   snsTopicARN: arn:aws:sns:us-east-1:081020446316:inttra_int_sns_event
   waitTimeSeconds: 20
   maxNumberOfMessages: 1
-  listenerEnabled: false
-  outboundEnabled: false
   parallelism: 3
 
 emailSenderConfig:
