@@ -58,7 +58,7 @@ public class FlowTest extends AbstractIntegrationTest {
 		return name;
 	}
 	
-	@Test(enabled = false, groups = { "integration" })
+	@Test(groups = { "integration" })
 	public void doTest() throws Exception {
 
 		List<FlowStep<?>> steps = config.getSteps()
