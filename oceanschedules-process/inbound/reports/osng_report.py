@@ -16,12 +16,14 @@ import logging
 ## @params: [JOB_NAME]
 args = getResolvedOptions(sys.argv, ['JOB_NAME', 'bucket', 'reportLocation', 'database', 'table', 'fromAddress', 'toAddress'])
 
+# Create Job Context
 sc = SparkContext()
 glueContext = GlueContext(sc)
 spark = glueContext.spark_session
 job = Job(glueContext)
 job.init(args['JOB_NAME'], args)
 
+# Set Program Arguments
 s3Bucket = args['bucket']
 reportLocation = args['reportLocation']
 database = args['database']
@@ -29,8 +31,10 @@ table = args['table']
 fromAddress = args['fromAddress']
 toAddress = list(args['toAddress'].split(","))
 
+# Initialize S3 Client
 s3Client = boto3.client("s3")
 
+# Set Logger
 log = logging.getLogger(__name__)
 handler = logging.StreamHandler(sys.stdout)
 handler.setFormatter(logging.Formatter('%(asctime)s %(message)s'))
@@ -38,7 +42,7 @@ handler.setLevel(logging.INFO)
 log.addHandler(handler)
 log.setLevel(logging.INFO)
 
-
+# Read Data
 currentProcessDate = datetime.utcnow().date() - timedelta(days=1)
 partitionPredicate = "(partition_0 == '{}')".format(currentProcessDate)
 datasource0 = glueContext.create_dynamic_frame.from_catalog(database = database, table_name = table, transformation_ctx = "datasource0", push_down_predicate  = partitionPredicate)
@@ -48,12 +52,13 @@ if datasource0.count() == 0:
 
 applymapping1 = ApplyMapping.apply(frame = datasource0, mappings = [("col0", "string", "Carrier", "string"),("col0", "string", "Carrier Name", "string"), ("col1", "string", "Process Date", "string"), ("col2", "string", "Interchange Date", "string"), ("col3", "string", "Interchange ID", "string"), ("col4", "string", "Conveyance Reference Number", "string"), ("col5", "string", "Action Type", "string"), ("col6", "string", "Voyage Error Counts", "string"), ("col7", "string", "Error Message", "string")], transformation_ctx = "applymapping1")
 
+# Store files as csv partitioned by Carrier Names
 path = "s3://" + s3Bucket + "/" + reportLocation + str(currentProcessDate)
 df = applymapping1.toDF()
 df.repartition("Carrier").write.partitionBy("Carrier").mode("overwrite").option("header","true").csv(path)
 
 
-
+# Zip csv files
 s3Prefix = reportLocation + str(currentProcessDate) + "/"
 filePaths = []
 result2 = s3Client.list_objects_v2(Bucket=s3Bucket, Prefix= s3Prefix)
@@ -70,7 +75,7 @@ with ZipFile("Schedule_Errors.zip", "w", ZIP_DEFLATED) as zip:
 
 s3Client.upload_file("Schedule_Errors.zip", s3Bucket, s3Prefix + "Schedule_Errors.zip")
 
-
+# Create SES Client
 sesClient = boto3.client("ses")
 
 msg = MIMEMultipart()
@@ -91,6 +96,7 @@ part.add_header(
 )
 msg.attach(part)
 
+# Send Email
 sesClient.send_raw_email(
     Source=msg['From'],
     Destinations=recipients,
