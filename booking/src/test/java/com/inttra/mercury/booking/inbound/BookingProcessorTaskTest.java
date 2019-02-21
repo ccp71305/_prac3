@@ -478,8 +478,8 @@ public class BookingProcessorTaskTest {
         ConfirmPendingMessage confirm = new ConfirmPendingMessage();
         confirm.getParties().add(TransactionParty.builder().partyINTTRACompanyId("12345").build());
         confirm.setBookingState(BookingState.CONFIRM);
-        confirm.setInttraReference(TestSupport.genRandomString("INTTRA_REFERENCE_")); // needs to be > 14 chars long or will be silently dropped
         confirm.setChannel(Channel.EDI);
+        confirm.setInttraReference(TestSupport.genRandomLong(2000000000L).toString()); //needs to be greater than seed value or will be silently dropped
         
         //When
         Message message = mock(Message.class);
@@ -572,10 +572,19 @@ public class BookingProcessorTaskTest {
 
     	ConfirmPendingMessage confirm = new ConfirmPendingMessage();
     	confirm.setBookingState(BookingState.CONFIRM);
-    	confirm.setInttraReference(TestSupport.genRandomString("INTTRA_REFERENCE_")); // needs to be longer than 14 chars
+    	confirm.setInttraReference(TestSupport.genRandomLong(2000000000L).toString()); // needs to be greater than 2 bn seed value
     	
     	Assert.assertTrue(processor.shouldProcess(confirm));
 
+    }
+
+    @Test
+    public void testShouldNotProcessNonNumberInttraRef() {
+
+        ConfirmPendingMessage confirm = new ConfirmPendingMessage();
+        confirm.setBookingState(BookingState.CONFIRM);
+        confirm.setInttraReference(TestSupport.genRandomString("INTTRAREF_")); // needs to be greater than 2 bn seed value
+        Assert.assertFalse(processor.shouldProcess(confirm));
     }
 
     @Test
