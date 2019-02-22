@@ -33,7 +33,6 @@ import com.inttra.mercury.booking.outbound.email.converter.MetadataVariableConve
 import com.inttra.mercury.booking.outbound.email.converter.RequestAmendEmailVariablesConverter;
 import com.inttra.mercury.booking.outbound.email.subject.ErrorEmailSubjectGenerator;
 import com.inttra.mercury.booking.outbound.email.subject.SuccessSubjectGenerator;
-import com.inttra.mercury.booking.outbound.services.EmailReferences;
 import com.inttra.mercury.booking.outbound.services.SupplementationUtil;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.util.MetaData;
@@ -147,9 +146,7 @@ public class OutBoundEmailSenderTest {
 
         // Send email
         BookingRequestContract requestContract = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
-        outboundEmailSender.sendSuccessEmail(requestContract, null,
-            null, Collections.singletonList("xin.wang@inttra.com"), channel,
-            null, null, 3);
+        outboundEmailSender.sendSuccessEmail(requestContract, null,null, Collections.singletonList("xin.wang@inttra.com"), channel, null, 3);
 
         // verify
         verify(rawEmailSender).sendEmail(new EmailContent(new String[]{"xin.wang@inttra.com"},
@@ -168,9 +165,7 @@ public class OutBoundEmailSenderTest {
 
         // Send email
         BookingRequestContract requestContract = TestSupport.getJsonResource("request_reefer.json", BookingRequestContract.class);
-        outboundEmailSender.sendSuccessEmail(requestContract, null,
-            null, Collections.singletonList("xin.wang@inttra.com"), channel,
-            null, null, 3);
+        outboundEmailSender.sendSuccessEmail(requestContract, null,null, Collections.singletonList("xin.wang@inttra.com"), channel,null, 3);
 
         // verify
         verify(rawEmailSender).sendEmail(new EmailContent(new String[]{"xin.wang@inttra.com"},
@@ -184,7 +179,7 @@ public class OutBoundEmailSenderTest {
 
         testPushNotificationEmail("expected_request_email.txt"
             , "expected_request_email.html",  expectedSubject
-            , requestContract, null, null, 3);
+            , requestContract, null, 3);
     }
 
     @Test
@@ -197,7 +192,7 @@ public class OutBoundEmailSenderTest {
         // Send email
         BookingRequestContract amendContract = TestSupport.getJsonResource("amend.json", BookingRequestContract.class);
         outboundEmailSender.sendSuccessEmail(amendContract, null, null,
-            Collections.singletonList("xin.wang@inttra.com"), channel, null, null, 2);
+            Collections.singletonList("xin.wang@inttra.com"), channel, null, 2);
 
         // verify
         verify(rawEmailSender).sendEmail(new EmailContent(new String[]{"xin.wang@inttra.com"},
@@ -213,7 +208,7 @@ public class OutBoundEmailSenderTest {
 
         testPushNotificationEmail("expected_amend_email.txt"
             , "expected_amend_email.html",  expectedSubject
-            , amendContract, null, EmailReferences.builder().build(), 2);
+            , amendContract, null, 2);
     }
 
     @Test
@@ -226,7 +221,7 @@ public class OutBoundEmailSenderTest {
         // Send email
         ConfirmPendingMessage confirm = TestSupport.getJsonResource("confirm.json", ConfirmPendingMessage.class);
         outboundEmailSender.sendSuccessEmail(confirm, null, null,
-            Collections.singletonList("xin.wang@inttra.com"), channel, null, null, 2);
+            Collections.singletonList("xin.wang@inttra.com"), channel, null, 2);
 
         // verify
         verify(rawEmailSender).sendEmail(new EmailContent(new String[]{"xin.wang@inttra.com"},
@@ -248,7 +243,7 @@ public class OutBoundEmailSenderTest {
         // Send email
         ConfirmPendingMessage confirm = TestSupport.getJsonResource("split.json", ConfirmPendingMessage.class);
         outboundEmailSender.sendSuccessEmail(confirm, null, null,
-            Collections.singletonList("xin.wang@inttra.com"), channel, null, null, 2);
+            Collections.singletonList("xin.wang@inttra.com"), channel, null, 2);
 
         // verify
         verify(rawEmailSender).sendEmail(new EmailContent(new String[]{"xin.wang@inttra.com"},
@@ -264,10 +259,9 @@ public class OutBoundEmailSenderTest {
     public void testPushNotificationConfirmEmail() throws Exception {
         String expectedSubject = "Your Booking Confirmed, Carrier Booking Number=CARRIERREFERENCENUMBER_QGQjpmJMj, Shippers Reference Number=ShipperReferenceNumber_12345_conf, Forwarders Reference Number=Number_12345_conf, Inttra Reference Number=16282-161441519-358590514";
         ConfirmPendingMessage confirmContract = TestSupport.getJsonResource("confirm.json", ConfirmPendingMessage.class);
-        EmailReferences emailReferences = new EmailReferences("2", "3");
         testPushNotificationEmail("expected_confirm_email.txt"
             , "expected_confirm_email.html",  expectedSubject
-            , confirmContract, null, emailReferences, 2);
+            , confirmContract, null, 2);
     }
 
     @Test
@@ -279,7 +273,7 @@ public class OutBoundEmailSenderTest {
         // Send email
         ConfirmPendingMessage pending = TestSupport.getJsonResource("pending.json", ConfirmPendingMessage.class);
         outboundEmailSender.sendSuccessEmail(pending, null, null,
-            Collections.singletonList("xin.wang@inttra.com"), channel, null, null, 2);
+            Collections.singletonList("xin.wang@inttra.com"), channel, null, 2);
 
         // verify
         verify(rawEmailSender).sendEmail(new EmailContent(new String[]{"xin.wang@inttra.com"},
@@ -294,10 +288,9 @@ public class OutBoundEmailSenderTest {
 
         String expectedSubject = "Your Booking in Pending Status, Carrier Booking Number=CARRIERREFERENCENUMBER_QGQjpmJMj, Inttra Reference Number=INTTRAREFERENCE_G5tHXHX";
         ConfirmPendingMessage pendingContract = TestSupport.getJsonResource("pending.json", ConfirmPendingMessage.class);;
-        EmailReferences emailReferences = new EmailReferences("2", "3");
         testPushNotificationEmail("expected_pending_email.txt"
             , "expected_pending_email.html",  expectedSubject
-            , pendingContract, null, emailReferences, 2);
+            , pendingContract, null, 2);
     }
 
     @Test
@@ -322,7 +315,7 @@ public class OutBoundEmailSenderTest {
         booking.addDetail(detail1);
         SupplementationUtil.supplementOutboundContract(decline, booking);
         outboundEmailSender.sendSuccessEmail(decline,request, null,
-        Collections.singletonList("xin.wang@inttra.com"), channel, null, null, 2);
+        Collections.singletonList("xin.wang@inttra.com"), channel, null, 2);
 
         // verify
         verify(rawEmailSender).sendEmail(new EmailContent(new String[]{"xin.wang@inttra.com"},
@@ -355,7 +348,7 @@ public class OutBoundEmailSenderTest {
         booking.addDetail(detail0);
         booking.addDetail(detail1);
         SupplementationUtil.supplementOutboundContract(decline, booking);
-        outboundEmailSender.sendPushNotificationEmail(decline, request, null, Collections.singletonList("xin.wang@inttra.com"), Channel.WEB, null, null, 2);
+        outboundEmailSender.sendPushNotificationEmail(decline, request, null, Collections.singletonList("xin.wang@inttra.com"), Channel.WEB, null, 2);
 
         // verify
         verify(rawEmailSender).sendEmail(new EmailContent(new String[]{"xin.wang@inttra.com"}, "no-reply@booking-alpha.inttra.com", expectedSubject, expectedEmailHtmlContent, expectedEmailContent));
@@ -364,7 +357,6 @@ public class OutBoundEmailSenderTest {
     @Test
     public void testCancelEmail() throws Exception {
         // expected
-        EmailReferences emailReferences = new EmailReferences("2", "3");
         Channel channel = Channel.WEB;
         String expectedEmailContent = loadExpectedEmailContent("expected_cancel_email.txt");
         String expectedEmailHtmlContent = loadExpectedEmailContent("expected_cancel_email.html");
@@ -373,7 +365,7 @@ public class OutBoundEmailSenderTest {
         BookingRequestContract latestCustomerContract = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
         CancelMessage decline = TestSupport.getJsonResource("cancel.json", CancelMessage.class);
         outboundEmailSender.sendSuccessEmail(decline, latestCustomerContract, null,
-            Collections.singletonList("xin.wang@inttra.com"), channel, emailReferences, null, 2);
+            Collections.singletonList("xin.wang@inttra.com"), channel, null, 2);
 
         // verify
         verify(rawEmailSender).sendEmail(new EmailContent(new String[]{"xin.wang@inttra.com"},
@@ -388,9 +380,8 @@ public class OutBoundEmailSenderTest {
         String expectedSubject = "Booking Cancelled, Shippers Reference Number=ShipperReferenceNumber_12345_req, Forwarders Reference Number=Number_12345_req";
         BookingRequestContract latestCustomerContract = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
         CancelMessage cancelContract = TestSupport.getJsonResource("cancel.json", CancelMessage.class);
-        EmailReferences emailReferences = new EmailReferences("2", "3");
         testPushNotificationEmail("expected_cancel_email.txt"
-            , "expected_cancel_email.html",  expectedSubject, cancelContract, latestCustomerContract, emailReferences, 2);
+            , "expected_cancel_email.html",  expectedSubject, cancelContract, latestCustomerContract, 2);
     }
 
     @Test
@@ -551,13 +542,12 @@ public class OutBoundEmailSenderTest {
     private void testPushNotificationEmail(String expectedEmailFileName, String expectedEmailHTMLFileName,
                                            String expectedSubject, Contract inputContract,
                                            BookingRequestContract latestCustomerContract,
-                                           EmailReferences emailReferences,
                                            int versionNumber) throws Exception {
         String expectedEmailContent = loadExpectedEmailContent(expectedEmailFileName);
         String expectedEmailHtmlContent = Strings.isNullOrEmpty(expectedEmailHTMLFileName) ? "" : loadExpectedEmailContent(expectedEmailHTMLFileName);
 
         outboundEmailSender.sendPushNotificationEmail(inputContract, latestCustomerContract, null,
-            Collections.singletonList("xin.wang@inttra.com"), Channel.WEB, emailReferences, null, versionNumber);
+            Collections.singletonList("xin.wang@inttra.com"), Channel.WEB, null, versionNumber);
         // verify
         verify(rawEmailSender).sendEmail(new EmailContent(new String[]{"xin.wang@inttra.com"},
             "no-reply@booking-alpha.inttra.com", expectedSubject, expectedEmailHtmlContent, expectedEmailContent));
