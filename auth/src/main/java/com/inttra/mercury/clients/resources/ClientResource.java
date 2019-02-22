@@ -256,13 +256,32 @@ public class ClientResource {
     @Path("/{clientId}/deactivate")
     @Timed
     @RolesAllowed({"NETWORK_ADMIN"})
-    public void deactivateClient(@PathParam("clientId") String clientId) {
-        Client existingClient = persistenceLayer.getClient(clientId);
+    public Client deactivateClient(@Context SecurityContext securityContext, @PathParam("clientId") String clientId) {
+        return this.updateClientStatus((InttraPrincipal) securityContext.getUserPrincipal(), clientId, Status.INACTIVE);
+    }
+
+    @PUT
+    @Path("/{clientId}/activate")
+    @Timed
+    @RolesAllowed({"NETWORK_ADMIN"})
+    public Client activateClient(@Context SecurityContext securityContext, @PathParam("clientId") String clientId) {
+        return this.updateClientStatus((InttraPrincipal) securityContext.getUserPrincipal(), clientId, Status.ACTIVE);
+    }
+
+    private Client updateClientStatus(InttraPrincipal currentUser, String clientId, String status) {
+        Client existingClient = persistenceLayer.getClient(clientId, Status.ACTIVE);
         if (existingClient == null) {
-            throw new WebApplicationException(CLIENT_DOES_NOT_EXIST_ERROR_MESSAGE, Response.Status.NOT_FOUND);
+            existingClient = persistenceLayer.getClient(clientId, Status.INACTIVE);
+            if (existingClient == null) {
+                throw new WebApplicationException(CLIENT_DOES_NOT_EXIST_ERROR_MESSAGE, Response.Status.NOT_FOUND);
+            }
         }
 
-        persistenceLayer.deactivateClient(clientId);
+        existingClient.setLastModifiedByDateUtc(new Date());
+        existingClient.setLastModifiedBy(currentUser.getId());
+        existingClient.setStatus(status);
+
+        return persistenceLayer.updateClient(existingClient);
     }
 
     @PUT
