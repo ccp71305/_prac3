@@ -61,13 +61,13 @@ public class S3ArchiveHandler {
 	
 	private AmazonS3 s3;
 
-
-	public S3ArchiveHandler() {
+	@Inject
+	public S3ArchiveHandler(MigrationLogic migrationLogic) {
 		this(HandlerSupport.newBookingDetailDao(), HandlerSupport.getenv(S3_ARCHIVE_BUCKET_PROPERTY, x -> x),
 				AmazonS3ClientBuilder.standard()
 				.withClientConfiguration(new ClientConfiguration()
 						.withMaxErrorRetry(HandlerSupport.getenv(MAX_RETRIES_PROPERTY, Integer::parseInt, 5)))
-				.build(), HandlerSupport.getTNTApi(), HandlerSupport.getTokenEnv(), null);
+				.build(), HandlerSupport.getTNTApi(), HandlerSupport.getTokenEnv(), migrationLogic);
 	}
 
 	public S3ArchiveHandler(BookingDetailDao bookingDetailDao, String s3ArchiveBucket, AmazonS3 s3) {
@@ -77,7 +77,6 @@ public class S3ArchiveHandler {
 		this.bookingDetailDao = bookingDetailDao;
 	}
 
-	@Inject
 	public S3ArchiveHandler(BookingDetailDao bookingDetailDao, String s3ArchiveBucket, AmazonS3 s3, String tntAPI, String tokenEnv, MigrationLogic migrationLogic) {
 		this.objectMapper = HandlerSupport.newObjectMapper();
 		this.s3ArchiveBucket = s3ArchiveBucket;
@@ -87,7 +86,7 @@ public class S3ArchiveHandler {
 		this.tokenEnv = tokenEnv;
 		this.migrationLogic = migrationLogic;
 	}
-	
+
 	public boolean handle(SQSEvent sqsEvent) {
 		for (SQSMessage sqsMessage : sqsEvent.getRecords()) {
 			SNS sns = HandlerSupport.extractSns(objectMapper, sqsMessage);
@@ -127,7 +126,7 @@ public class S3ArchiveHandler {
 	public void writeToTrackAndTrace(BookingDetail bookingDetail, String tntAPI, String tokenEnv) {
 
 		// process all inttra Bookings and process non Inttra with migrated parties only
-		if (isNonInttraWithMigratedParty(bookingDetail) || !bookingDetail.isNonInttraBooking()) {
+		if (!bookingDetail.isNonInttraBooking() || isNonInttraWithMigratedParty(bookingDetail)) {
 			String convertedPayload = JsonSupport.toS3Json(bookingDetail);
 			try {
 				TrackAndTraceService.sendToTNT(convertedPayload, tntAPI, tokenEnv);
