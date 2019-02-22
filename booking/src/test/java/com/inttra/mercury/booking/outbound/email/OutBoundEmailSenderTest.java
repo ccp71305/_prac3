@@ -18,6 +18,8 @@ import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.exceptions.InternalException;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
+import com.inttra.mercury.booking.model.Booking;
+import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Channel;
@@ -32,6 +34,7 @@ import com.inttra.mercury.booking.outbound.email.converter.RequestAmendEmailVari
 import com.inttra.mercury.booking.outbound.email.subject.ErrorEmailSubjectGenerator;
 import com.inttra.mercury.booking.outbound.email.subject.SuccessSubjectGenerator;
 import com.inttra.mercury.booking.outbound.services.EmailReferences;
+import com.inttra.mercury.booking.outbound.services.SupplementationUtil;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.booking.validation.ValidationContext;
@@ -51,6 +54,7 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -304,30 +308,57 @@ public class OutBoundEmailSenderTest {
         String expectedEmailHtmlContent = loadExpectedEmailContent("expected_decline_email.html");
 
         // Send email
-        BookingRequestContract latestCustomerContract = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
-         DeclineReplaceMessage decline = TestSupport.getJsonResource("decline.json", DeclineReplaceMessage.class);
-        outboundEmailSender.sendSuccessEmail(decline,latestCustomerContract, null,
+        String inttraRef = "inttraRef";
+        BookingRequestContract request = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+        DeclineReplaceMessage decline = TestSupport.getJsonResource("decline.json", DeclineReplaceMessage.class);
+        request.setInttraReference(inttraRef);
+        decline.setInttraReference(inttraRef);
+        Booking booking = new Booking();
+        BookingDetail detail0 = new BookingDetail("bookingId1", inttraRef, request, new Date());
+        detail0.setState(request.getBookingState());
+        BookingDetail detail1 = new BookingDetail("bookingId2", inttraRef, request, new Date());
+        detail1.setState(decline.getBookingState());
+        booking.addDetail(detail0);
+        booking.addDetail(detail1);
+        SupplementationUtil.supplementOutboundContract(decline, booking);
+        outboundEmailSender.sendSuccessEmail(decline,request, null,
         Collections.singletonList("xin.wang@inttra.com"), channel, null, null, 2);
 
         // verify
         verify(rawEmailSender).sendEmail(new EmailContent(new String[]{"xin.wang@inttra.com"},
-        "no-reply@booking-alpha.inttra.com", "Your Booking Declined, IR=null, REV=2, " +
+        "no-reply@booking-alpha.inttra.com", "Your Booking Declined, IR=inttraRef, REV=2, " +
             "CARR=888999, BM=BillOfLadingNumber_12345_req, SR=ShipperReferenceNumber_12345_req, " +
             "FFR=Number_12345_req, BPC=999999, PLR=ADSCO, PLD=ADSJL, BO=ADSCO, VES=EL CAMINO ROYALE, MT=DP, " +
-            "SH=PARTYNAME_eXVJEU, BP=PARTYNAME_eX...",
+            "SH=PARTYNAME_eXVJEU, BP=PARTYNA...",
             expectedEmailHtmlContent, expectedEmailContent));
 
     }
 
     @Test
     public void testPushNotificationDeclineEmail() throws Exception {
-        String expectedSubject = "Your Booking Declined, Shippers Reference Number=ShipperReferenceNumber_12345_req, Forwarders Reference Number=Number_12345_req";
-        BookingRequestContract latestCustomerContract = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
-        DeclineReplaceMessage declineContract = TestSupport.getJsonResource("decline.json", DeclineReplaceMessage.class);
-        EmailReferences emailReferences = new EmailReferences("2", "3");
-        testPushNotificationEmail("expected_decline_email.txt"
-            , "expected_decline_email.html",  expectedSubject
-            , declineContract, latestCustomerContract, emailReferences, 2);
+        // Expected
+        String expectedSubject = "Your Booking Declined, Shippers Reference Number=ShipperReferenceNumber_12345_req, Forwarders Reference Number=Number_12345_req, Inttra Reference Number=inttraRef";
+        String expectedEmailContent = loadExpectedEmailContent("expected_decline_email.txt");
+        String expectedEmailHtmlContent = loadExpectedEmailContent("expected_decline_email.html");
+
+        // Send email
+        String inttraRef = "inttraRef";
+        BookingRequestContract request = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+        DeclineReplaceMessage decline = TestSupport.getJsonResource("decline.json", DeclineReplaceMessage.class);
+        request.setInttraReference(inttraRef);
+        decline.setInttraReference(inttraRef);
+        Booking booking = new Booking();
+        BookingDetail detail0 = new BookingDetail("bookingId1", inttraRef, request, new Date());
+        detail0.setState(request.getBookingState());
+        BookingDetail detail1 = new BookingDetail("bookingId2", inttraRef, request, new Date());
+        detail1.setState(decline.getBookingState());
+        booking.addDetail(detail0);
+        booking.addDetail(detail1);
+        SupplementationUtil.supplementOutboundContract(decline, booking);
+        outboundEmailSender.sendPushNotificationEmail(decline, request, null, Collections.singletonList("xin.wang@inttra.com"), Channel.WEB, null, null, 2);
+
+        // verify
+        verify(rawEmailSender).sendEmail(new EmailContent(new String[]{"xin.wang@inttra.com"}, "no-reply@booking-alpha.inttra.com", expectedSubject, expectedEmailHtmlContent, expectedEmailContent));
     }
 
     @Test
