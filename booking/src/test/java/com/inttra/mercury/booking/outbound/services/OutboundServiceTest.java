@@ -121,7 +121,6 @@ public class OutboundServiceTest {
     List<Subscription> bookerSubscriptionList;
     List<Subscription> carrierSubscriptionList;
     Channel channel;
-    EmailReferences emailReferences;
     BlacklistEmailService blacklistEmailService;
     BookingDetail bookingDetail;
     SubscriptionConditionEvaluator subscriptionConditionEvaluator;
@@ -801,8 +800,7 @@ public class OutboundServiceTest {
     	verify(blacklistEmailService).validate(eq(subscription.getEmailActions().stream().filter(x -> x.getActionType() == ActionType.EMAIL).map(x -> x.getRefId()).collect(Collectors.toSet())));
 
     	verify(outboundEmailSender).sendSuccessEmail(any(ConfirmPendingMessage.class), // also will differ from confirm as it has been enriched
-    			eq(request), eq(confirm), eq(CollectionSupport.list("stooge@test.com")), eq(detail1.getChannel()),
-    			any(EmailReferences.class), eq(detail1.getOriginalInttraReferenceNumber()),
+    			eq(request), eq(confirm), eq(CollectionSupport.list("stooge@test.com")), eq(detail1.getChannel()), eq(detail1.getOriginalInttraReferenceNumber()),
     			eq(booking.getDetails().size()));
 
     	Mockito.verifyNoMoreInteractions(subscriptionProvider, transformerService, networkParticipantService,
@@ -986,10 +984,9 @@ public class OutboundServiceTest {
 
     	verify(blacklistEmailService).validate(eq(CollectionSupport.set(email)));
 
-    	verify(outboundEmailSender).sendSuccessEmail(any(ConfirmPendingMessage.class),
-    			eq(request), eq(confirm), eq(CollectionSupport.list(email)), eq(detail1.getChannel()),
-    			any(EmailReferences.class), eq(detail1.getOriginalInttraReferenceNumber()),
-    			eq(booking.getDetails().size()));
+    	verify(outboundEmailSender).sendSuccessEmail(any(ConfirmPendingMessage.class), eq(request), eq(confirm),
+                eq(CollectionSupport.list(email)), eq(detail1.getChannel()), eq(detail1.getOriginalInttraReferenceNumber()),
+                eq(booking.getDetails().size()));
 
     	Mockito.verifyNoMoreInteractions(subscriptionProvider, transformerService, networkParticipantService,
                 integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,

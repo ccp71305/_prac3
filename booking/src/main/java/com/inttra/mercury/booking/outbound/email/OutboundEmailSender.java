@@ -19,7 +19,6 @@ import com.inttra.mercury.booking.outbound.email.converter.MetadataVariableConve
 import com.inttra.mercury.booking.outbound.email.converter.RequestAmendEmailVariablesConverter;
 import com.inttra.mercury.booking.outbound.email.subject.ErrorEmailSubjectGenerator;
 import com.inttra.mercury.booking.outbound.email.subject.SuccessSubjectGenerator;
-import com.inttra.mercury.booking.outbound.services.EmailReferences;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.email.module.EmailSenderConfig;
 import com.inttra.mercury.email.service.TemplateEmailSender;
@@ -71,7 +70,6 @@ public class OutboundEmailSender {
                                  ConfirmPendingMessage latestCarrierContract,
                                  List<String> recipients,
                                  Channel channel,
-                                 EmailReferences emailReferences,
                                  String originalInttraReferenceNumber,
                                  int version) {
         if (recipients == null || recipients.isEmpty()) {
@@ -103,7 +101,7 @@ public class OutboundEmailSender {
 
             case CANCEL:
                 CancelMessage cancel = (CancelMessage) contract;
-                vars = cancelEmailVariablesConverter.convert(cancel, channel, emailReferences, version);
+                vars = cancelEmailVariablesConverter.convert(cancel, channel, version);
                 populateDataFromLastVersion(contract, latestCustomerContract, latestCarrierContract, channel, version, vars);
                 templateEmailSender.sendTemplateEmail("CancelTemplate", recipients, vars);
                 break;
@@ -119,7 +117,6 @@ public class OutboundEmailSender {
                                  ConfirmPendingMessage latestCarrierContract,
                                  List<String> recipients,
                                  Channel channel,
-                                 EmailReferences emailReferences,
                                  String originalInttraReferenceNumber,
                                  int version) {
         if (recipients == null || recipients.isEmpty()) {
@@ -152,7 +149,7 @@ public class OutboundEmailSender {
 
             case CANCEL:
                 CancelMessage cancel = (CancelMessage) contract;
-                vars = cancelEmailVariablesConverter.convert(cancel, channel, emailReferences, version);
+                vars = cancelEmailVariablesConverter.convert(cancel, channel, version);
                 vars.put("PushNotification", true);
                 populateDataFromLastVersion(contract, latestCustomerContract, latestCarrierContract, channel, version, vars);
                 templateEmailSender.sendTemplateEmail("CancelTemplate", recipients, vars);
@@ -193,7 +190,7 @@ public class OutboundEmailSender {
                 break;
             case CANCEL:
                 CancelMessage cancel = (CancelMessage) contract;
-                vars = cancelEmailVariablesConverter.convert(cancel, null, null, null);
+                vars = cancelEmailVariablesConverter.convert(cancel, null, null);
                 vars.put("subject", errorEmailSubjectGenerator.generateCustomerValidateEmailSubject(cancel));
                 vars.put("submitter", cancel.getCarrier());
                 break;

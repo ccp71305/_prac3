@@ -270,8 +270,7 @@ public class OutboundServiceImpl implements OutboundService {
         }
         ConfirmPendingMessage latestCarrierContract = booking.getLatestCarrierContract();
         outboundEmailSender.sendPushNotificationEmail(inputContract, (BookingRequestContract) latestCustomerContract,
-            latestCarrierContract, filteredRecipients, channel, getEmailReferences(latestCustomerContract),
-            detail.getOriginalInttraReferenceNumber(), booking.getDetails().size());
+            latestCarrierContract, filteredRecipients, channel, detail.getOriginalInttraReferenceNumber(), booking.getDetails().size());
 
         eventLogger.logCloseRunEvent(notificationEvent, metaData,true, notificationTokens);
 
@@ -494,7 +493,6 @@ public class OutboundServiceImpl implements OutboundService {
     	
         BookingRequestContract latestCustomerContract = booking.getLatestCustomerContract();
         ConfirmPendingMessage latestCarrierContract = booking.getLatestCarrierContract();
-        EmailReferences emailReferences = latestCustomerContract != null ? getEmailReferences(latestCustomerContract) : new EmailReferences();
         // send to email.
         Set<String> recipients = emailActions
                 .stream()
@@ -507,7 +505,7 @@ public class OutboundServiceImpl implements OutboundService {
 
         if (filteredRecipients.size() > 0) {
 	        outboundEmailSender.sendSuccessEmail(copyOfContract, latestCustomerContract, latestCarrierContract,
-	            filteredRecipients, channel, emailReferences, detail.getOriginalInttraReferenceNumber(),
+	            filteredRecipients, channel, detail.getOriginalInttraReferenceNumber(),
 	            booking.getDetails().size());
         }
         
@@ -701,28 +699,6 @@ public class OutboundServiceImpl implements OutboundService {
             log.warn("Unable to resolve Format: ", e);
         }
         return null;
-    }
-
-    private EmailReferences getEmailReferences(Contract contract) {
-
-        // Add Shipment ID
-        List<TransactionReference> referenceList = contract.calcTransactionReferences();
-        String shipmentId = getReferenceValue(referenceList, ReferenceType.ShipmentID);
-        if (shipmentId == null) {
-            shipmentId = contract.getShipmentId();
-        }
-        log.debug(String.format("EmailReference : ShipmentId : %s" ,Strings.nullToEmpty(shipmentId)));
-
-        // Add ShipperReferenceNumber
-        String shipperReferenceNumber = getReferenceValue(referenceList, ReferenceType.ShipperReferenceNumber);
-        log.debug(String.format("EmailReference : ShipperReferenceNumber : %s" , Strings.nullToEmpty(shipperReferenceNumber)));
-
-        // Add FrieghtForwarderRefNumber
-        String frieghtForwarderRefNumber = getReferenceValue(referenceList, ReferenceType.FreightForwarderRefNumber);
-        log.debug(String.format("EmailReference : FrieghtForwarderRefNumber : %s" ,Strings.nullToEmpty(frieghtForwarderRefNumber)));
-
-        return EmailReferences.builder().shipperReferenceNumber(shipperReferenceNumber)
-            .freightForwarderRefNumber(frieghtForwarderRefNumber).build();
     }
 
     private String getReferenceValue(List<TransactionReference> referenceList, ReferenceType referenceType) {

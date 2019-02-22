@@ -10,7 +10,6 @@ import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
-import com.inttra.mercury.booking.outbound.services.EmailReferences;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
@@ -210,17 +209,11 @@ public class SuccessSubjectGenerator {
     }
 
     private String getForwardersReferenceNumber(Map<String, Object> vars) {
-        String forwardersReferenceNumber = getReferenceValue("FreightForwarderRefNumber", vars);
-        forwardersReferenceNumber = Strings.isNullOrEmpty(forwardersReferenceNumber) && vars.get("ReferenceNumberFromRequestAmend") != null ?
-            ((EmailReferences) vars.get("ReferenceNumberFromRequestAmend")).getFreightForwarderRefNumber() : forwardersReferenceNumber;
-        return forwardersReferenceNumber;
+        return getReferenceValue("FreightForwarderRefNumber", vars);
     }
 
     private String getShipperReferenceNumber(Map<String, Object> vars) {
-        String shipperReferenceNumber = getReferenceValue("ShipperReferenceNumber", vars);
-        shipperReferenceNumber = Strings.isNullOrEmpty(shipperReferenceNumber) && vars.get("ReferenceNumberFromRequestAmend") != null ?
-            ((EmailReferences) vars.get("ReferenceNumberFromRequestAmend")).getShipperReferenceNumber() : shipperReferenceNumber;
-        return shipperReferenceNumber;
+        return getReferenceValue("ShipperReferenceNumber", vars);
     }
 
     private String getReferenceValue(String referenceName, Map<String, Object> vars) {
