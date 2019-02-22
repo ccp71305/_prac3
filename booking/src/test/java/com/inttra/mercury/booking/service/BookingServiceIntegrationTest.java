@@ -1370,11 +1370,11 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         List<Callable<List<String>>> tasks = Collections.nCopies(threadCount, task);
         ExecutorService executorService = Executors.newFixedThreadPool(threadCount);
         List<Future<List<String>>> futures = executorService.invokeAll(tasks);
-        Set<String> resultSet = new HashSet<>();
+        List<String> allUniqueIds = Collections.synchronizedList(new ArrayList<>());
         for (Future<List<String>> future : futures) {
-            resultSet.addAll(future.get());
+            allUniqueIds.addAll(future.get());
         }
-        return resultSet.size();
+        return allUniqueIds.size();
     }
 
 }
