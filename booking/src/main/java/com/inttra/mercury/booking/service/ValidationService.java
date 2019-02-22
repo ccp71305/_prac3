@@ -72,7 +72,7 @@ public class ValidationService {
     }
 
     public ValidationContext buildValidationContext(final InttraPrincipal actor,
-                                                    final Contract contract, final Channel channel) {
+                                                    final Contract contract) {
         // Party P would like to take action A on booking B with input I
         final BookingState state = contract.getBookingStateValue();
         if (state == null) {
@@ -115,7 +115,7 @@ public class ValidationService {
         try {
             final Booking booking = bookingLocator.getBooking(carrierPartyId, bookerPartyId, contract);
             return new ValidationContext(actor, booking, resolvedParties, new HashSet<>(locationAdditionalInfos)
-                , channel, packageTypeSet, containerTypeSet);
+                , contract.getChannel(), packageTypeSet, containerTypeSet);
         } catch (ResolutionException e) {
             throw new ResolutionException(e.getCode(),
                     e.getMessage(),
@@ -173,10 +173,10 @@ public class ValidationService {
     }
 
 
-    public ValidationContext validate(InttraPrincipal actor, BookingRequestContract bookingRequestContract, Channel channel) {
+    public ValidationContext validate(InttraPrincipal actor, BookingRequestContract bookingRequestContract) {
         log.debug("Validating the booking Request contract from companyId {}", actor.getCompanyId());
 
-        ValidationContext context = buildValidationContext(actor, bookingRequestContract, channel);
+        ValidationContext context = buildValidationContext(actor, bookingRequestContract);
         ValidationPlan<BookingRequestContract> plan = validationPlanFactory.newValidationPlan(bookingRequestContract, context);
         plan.execute(bookingRequestContract, context);
 
@@ -188,9 +188,9 @@ public class ValidationService {
     }
 
     // Pending Confirm Validate and Build context
-    public ValidationContext validate(InttraPrincipal actor, ConfirmPendingMessage confirmPendingMessage, Channel channel) {
+    public ValidationContext validate(InttraPrincipal actor, ConfirmPendingMessage confirmPendingMessage) {
         log.debug("Validating the booking pending or confirm from companyId {}", actor.getCompanyId());
-        ValidationContext context = buildValidationContext(actor, confirmPendingMessage, channel);
+        ValidationContext context = buildValidationContext(actor, confirmPendingMessage);
 
         ValidationPlan<ConfirmPendingMessage> plan = validationPlanFactory.newValidationPlan(confirmPendingMessage, context);
         plan.execute(confirmPendingMessage, context);
@@ -204,10 +204,10 @@ public class ValidationService {
     }
 
 
-    public ValidationContext validate(InttraPrincipal actor, CancelMessage cancelMessage, Channel channel) {
+    public ValidationContext validate(InttraPrincipal actor, CancelMessage cancelMessage) {
         log.debug("Validating the booking CancelMessage contract from companyId {}", actor.getCompanyId());
 
-        ValidationContext context = buildValidationContext(actor, cancelMessage, channel);
+        ValidationContext context = buildValidationContext(actor, cancelMessage);
         ValidationPlan<CancelMessage> plan = validationPlanFactory.newValidationPlan(cancelMessage, context);
         plan.execute(cancelMessage, context);
 
@@ -219,10 +219,10 @@ public class ValidationService {
     }
 
     //separated validate method for decline/pending
-    public ValidationContext validate(InttraPrincipal actor, DeclineReplaceMessage declineReplaceMessage, Channel channel) {
+    public ValidationContext validate(InttraPrincipal actor, DeclineReplaceMessage declineReplaceMessage) {
         log.debug("Validating the booking Decline or Replace message contract from companyId {}", actor.getCompanyId());
 
-        ValidationContext context = buildValidationContext(actor, declineReplaceMessage, channel);
+        ValidationContext context = buildValidationContext(actor, declineReplaceMessage);
         ValidationPlan<DeclineReplaceMessage> plan = validationPlanFactory.newValidationPlan(declineReplaceMessage, context);
         plan.execute(declineReplaceMessage, context);
 

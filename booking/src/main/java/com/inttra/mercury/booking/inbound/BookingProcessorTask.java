@@ -38,10 +38,8 @@ import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
-import com.inttra.mercury.booking.networkservices.Status;
 import com.inttra.mercury.booking.outbound.services.OutboundService;
 import com.inttra.mercury.booking.resources.BookingExceptionMapper;
-import com.inttra.mercury.booking.service.BookingDisposition;
 import com.inttra.mercury.booking.service.BookingResult;
 import com.inttra.mercury.booking.service.BookingService;
 import com.inttra.mercury.booking.service.BookingValidationException;
@@ -62,7 +60,6 @@ import javax.ws.rs.core.MultivaluedHashMap;
 import java.io.IOException;
 import java.nio.charset.Charset;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -83,6 +80,7 @@ public class BookingProcessorTask {
     protected static final String EDI_CLIENT = "BOOKING_ADMIN";
     private static final String INTTRA_ID = "1000";
     private static final Charset CHARSET_UTF8 = Charset.forName("UTF-8");
+    private static final long INTTRAREF_SEED_VALUE = 2 *1000 *1000 *1000L;
 
     private S3WorkspaceService s3WorkspaceService;
     private BookingService bookingService;
@@ -121,10 +119,18 @@ public class BookingProcessorTask {
     }
 
     boolean shouldProcess(ConfirmPendingMessage carrierRequest) {
-        if (carrierRequest.getInttraReference() == null) {
+
+    	if (carrierRequest.getInttraReference() == null) {
             return isNonInttraProcessingEnabled();
         }
-        else if (carrierRequest.getInttraReference().length() < 11) {
+
+		long inttraRefAsNumber;
+		try {
+			inttraRefAsNumber = Long.parseLong(carrierRequest.getInttraReference());
+		} catch (NumberFormatException nfe) {
+			return false;
+		}
+		if (inttraRefAsNumber < INTTRAREF_SEED_VALUE) {
             // exit for legacy bookings
         	log.info(String.format("Ignoring legacy booking with INTTRA reference %s", carrierRequest.getInttraReference()));
         	return false;
@@ -377,8 +383,13 @@ public class BookingProcessorTask {
     
     private <T extends Contract> BookingResult applyService(T message, PartyRole role,
                                                    BookingServiceFunction<T> service, BookingState validState, MetaData metaData) {
-    	Client principal = calcPrincipal(partyLocator, role, message);
-        final BookingResult result = service.accept(principal, message, Channel.EDI, metaData);
+        Client principal = calcPrincipal(partyLocator, role, message);
+
+        // Take channel value from EDI, or if value empty then fallback on default
+        if (message.getChannel() == null) {
+            message.setChannel(Channel.EDI);
+        }
+        final BookingResult result = service.accept(principal, message, metaData);
         return result;
     }
 
@@ -388,7 +399,7 @@ public class BookingProcessorTask {
 
     @FunctionalInterface
     public interface BookingServiceFunction<T extends Contract> {
-        BookingResult accept(InttraPrincipal t, T u, Channel v, MetaData m);
+        BookingResult accept(InttraPrincipal t, T u, MetaData m);
     }
 
     public static <T extends CodedException> MultivaluedHashMap<String, String> codedToResponse(CodedException coded) {

@@ -142,23 +142,25 @@ public class OptionalValidationsIntegrationTest extends AbstractIntegrationTest 
 			// valid request; rule is triggered and passes as each cargo line has a weight
 			BookingRequestContract req0 = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
 			req0.setCarrierReferenceNumber(TestSupport.genRandomString("CARRIER_REFERENCE_"));
-
-			BookingResult res0 = bookingService.request(booker, req0, Channel.WEB, null);
+			req0.setChannel(Channel.WEB);
+			BookingResult res0 = bookingService.request(booker, req0, null);
 			Assert.assertNotNull(res0);
 			Assert.assertEquals(res0.getDisposition(), BookingDisposition.APPLIED);
 
 			ConfirmPendingMessage confirm = TestSupport.getJsonResource("confirm.json", ConfirmPendingMessage.class);
 			confirm.setInttraReference(res0.getBooking().getInttraReferenceNumber());
 			confirm.setCarrierReferenceNumber(req0.getCarrierReferenceNumber());
-			bookingService.confirm(booker, confirm, Channel.EDI, null);
+			confirm.setChannel(Channel.EDI);
+			bookingService.confirm(booker, confirm, null);
 			
 			BookingRequestContract amend2 = TestSupport.getJsonResource("amend.json", BookingRequestContract.class);
 			amend2.setInttraReference(res0.getBooking().getInttraReferenceNumber());
 			amend2.setCarrierReferenceNumber(req0.getCarrierReferenceNumber());
 			fn.accept(amend2);
+			amend2.setChannel(Channel.WEB);
 
 			try {
-				bookingService.amend(booker, amend2, Channel.WEB, null);
+				bookingService.amend(booker, amend2, null);
 				Assert.fail(String.format("Expected validation error for %s", ruleName));
 			}
 			catch (BookingValidationException e) {
@@ -190,21 +192,22 @@ public class OptionalValidationsIntegrationTest extends AbstractIntegrationTest 
 			// valid request; rule is triggered and passes as each cargo line has a weight
 			BookingRequestContract req0 = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
 			req0.setCarrierReferenceNumber(TestSupport.genRandomString("CARRIER_REFERENCE_"));
-
-			BookingResult res0 = bookingService.request(booker, req0, Channel.WEB, null);
+			req0.setChannel(Channel.WEB);
+			BookingResult res0 = bookingService.request(booker, req0, null);
 			Assert.assertNotNull(res0);
 			Assert.assertEquals(res0.getDisposition(), BookingDisposition.APPLIED);
 
 			ConfirmPendingMessage confirm = TestSupport.getJsonResource("confirm.json", ConfirmPendingMessage.class);
 			confirm.setInttraReference(res0.getBooking().getInttraReferenceNumber());
 			confirm.setCarrierReferenceNumber(req0.getCarrierReferenceNumber());
-			bookingService.confirm(booker, confirm, Channel.EDI, null);
+			confirm.setChannel(Channel.EDI);
+			bookingService.confirm(booker, confirm, null);
 			
 			BookingRequestContract amend2 = TestSupport.getJsonResource("amend.json", BookingRequestContract.class);
 			amend2.setInttraReference(res0.getBooking().getInttraReferenceNumber());
 			amend2.setCarrierReferenceNumber(req0.getCarrierReferenceNumber());
-
-			BookingResult res2 = bookingService.amend(booker, amend2, Channel.WEB, null);
+			amend2.setChannel(Channel.WEB);
+			BookingResult res2 = bookingService.amend(booker, amend2, null);
 			Assert.assertNotNull(res2);
 			Assert.assertEquals(res2.getDisposition(), BookingDisposition.APPLIED);
 			
@@ -328,9 +331,10 @@ public class OptionalValidationsIntegrationTest extends AbstractIntegrationTest 
 			// request so that rule is triggered and passes 
 			BookingRequestContract req0 = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
 			validFn.accept(req0);
+			req0.setChannel(Channel.WEB);
 			
 			try {
-				BookingResult res0 = bookingService.request(booker, req0, Channel.WEB, null);
+				BookingResult res0 = bookingService.request(booker, req0, null);
 				Assert.assertNotNull(res0);
 				Assert.assertEquals(res0.getDisposition(), BookingDisposition.APPLIED);
 			}
@@ -343,9 +347,10 @@ public class OptionalValidationsIntegrationTest extends AbstractIntegrationTest 
 			// deform the request so that the rule is triggered and fails.  
 			BookingRequestContract req1 = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
 			invalidFn.accept(req1);
+			req1.setChannel(Channel.WEB);
 
 			try {
-				bookingService.request(booker, req1, Channel.WEB, null);
+				bookingService.request(booker, req1, null);
 				Assert.fail();
 			}
 			catch (BookingValidationException e) {

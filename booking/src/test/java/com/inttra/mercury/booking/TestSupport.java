@@ -552,5 +552,8 @@ public final class TestSupport {
         a.setCreatedDateUtc(now);
         return a;
     }
-    
+
+    public static  Long genRandomLong(long seed) {
+        return seed + (long) (Math.random() * (Long.MAX_VALUE - seed));
+    }
 }

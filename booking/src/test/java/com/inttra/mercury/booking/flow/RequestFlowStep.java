@@ -26,7 +26,8 @@ public class RequestFlowStep extends FlowStep<BookingRequestContract> {
 	
 	@Override
 	public BookingResult sendMessageDirect(InttraPrincipal actor, BookingRequestContract message) {
-		return injector.getInstance(BookingService.class).request(actor, message, config.getChannel(), config.getMetaData());
+		message.setChannel(config.getChannel());
+		return injector.getInstance(BookingService.class).request(actor, message, config.getMetaData());
 	}
 	
 	@Override

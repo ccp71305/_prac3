@@ -2,7 +2,6 @@ package com.inttra.mercury.rates.api;
 
 import com.codahale.metrics.health.HealthCheck;
 import com.google.inject.Module;
-import com.inttra.atlantida.network.NetworkServicesModule;
 import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.PostSetupHook;
 import com.inttra.mercury.rates.api.infrastructure.dropwizard.DynamoTableCommand;
@@ -11,6 +10,7 @@ import com.inttra.mercury.rates.api.infrastructure.dropwizard.RatesApplicationCo
 import com.inttra.mercury.rates.api.infrastructure.dropwizard.RatesBootstrapModule;
 import com.inttra.mercury.rates.api.infrastructure.fxrates.FxRateModule;
 import com.inttra.mercury.rates.api.resources.AddonSearchResource;
+import com.inttra.mercury.rates.api.resources.AddonsResource;
 import com.inttra.mercury.rates.api.resources.FxRatesResource;
 import com.inttra.mercury.rates.api.resources.RateSearchResource;
 import com.inttra.mercury.rates.api.resources.RatesFileIngestionResource;
@@ -108,6 +108,7 @@ public class RatesApplication extends InttraServer<RatesApplicationConfig> {
         resourceList.add(RateSearchResource.class);
         resourceList.add(AddonSearchResource.class);
         resourceList.add(StaticSwaggerResource.class);
+        resourceList.add(AddonsResource.class);
         return resourceList;
     }
 }

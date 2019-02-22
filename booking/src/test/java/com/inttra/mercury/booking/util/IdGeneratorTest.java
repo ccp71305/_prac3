@@ -53,7 +53,7 @@ public class IdGeneratorTest {
 
 			Mockito.when(taskIdGenerator.getRandomId()).thenReturn(randomId);
 
-			IdGenerator idGenerator = new IdGenerator(taskIdGenerator, null);
+			IdGenerator idGenerator = new IdGenerator(taskIdGenerator, null, null);
 
 			long currentTimestamp = System.currentTimeMillis();
 
@@ -74,7 +74,7 @@ public class IdGeneratorTest {
 		inttraRefConfig.put("carrierCompanyIds", Collections.singletonList("888999"));
 		BookingConfig bookingConfig = Mockito.mock(BookingConfig.class);
 		Mockito.when(bookingConfig.getInttraRefConfig()).thenReturn(inttraRefConfig);
-		IdGenerator idGenerator = new IdGenerator(taskIdGenerator, bookingConfig);
+		IdGenerator idGenerator = new IdGenerator(taskIdGenerator, bookingConfig, null);
 
 		long currentTimeStamp = System.currentTimeMillis();
 		String uniqueIdSmall = idGenerator.getUniqueId(currentTimeStamp, "888999");

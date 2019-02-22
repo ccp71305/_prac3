@@ -21,7 +21,7 @@ import java.util.stream.Collectors;
 
 public class SupplementationUtil {
     
-    static void supplementOutboundContract(Contract copyOfContract, Booking booking) {
+    public static void supplementOutboundContract(Contract copyOfContract, Booking booking) {
 
         if (booking == null) return;
 

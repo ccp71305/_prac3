@@ -97,14 +97,14 @@ public class OutboundEmailSender {
             case DECLINE: case REPLACE:
                 DeclineReplaceMessage declineReplace = (DeclineReplaceMessage) contract;
                 vars = declineReplaceEmailVariablesConverter.convert(declineReplace, channel, version);
-                populateDataFromLastVersion(contract, latestCustomerContract, latestCarrierContract, null, channel, version, vars);
+                populateDataFromLastVersion(contract, latestCustomerContract, latestCarrierContract, channel, version, vars);
                 templateEmailSender.sendTemplateEmail("DeclineReplaceTemplate", recipients, vars);
                 break;
 
             case CANCEL:
                 CancelMessage cancel = (CancelMessage) contract;
                 vars = cancelEmailVariablesConverter.convert(cancel, channel, emailReferences, version);
-                populateDataFromLastVersion(contract, latestCustomerContract, latestCarrierContract, emailReferences, channel, version, vars);
+                populateDataFromLastVersion(contract, latestCustomerContract, latestCarrierContract, channel, version, vars);
                 templateEmailSender.sendTemplateEmail("CancelTemplate", recipients, vars);
                 break;
 
@@ -146,7 +146,7 @@ public class OutboundEmailSender {
                 DeclineReplaceMessage decline = (DeclineReplaceMessage) contract;
                 vars = declineReplaceEmailVariablesConverter.convert(decline, channel, version);
                 vars.put("PushNotification", true);
-                populateDataFromLastVersion(contract, latestCustomerContract, latestCarrierContract, null, channel, version, vars);
+                populateDataFromLastVersion(contract, latestCustomerContract, latestCarrierContract, channel, version, vars);
                 templateEmailSender.sendTemplateEmail("DeclineReplaceTemplate", recipients, vars);
                 break;
 
@@ -154,7 +154,7 @@ public class OutboundEmailSender {
                 CancelMessage cancel = (CancelMessage) contract;
                 vars = cancelEmailVariablesConverter.convert(cancel, channel, emailReferences, version);
                 vars.put("PushNotification", true);
-                populateDataFromLastVersion(contract, latestCustomerContract, latestCarrierContract, emailReferences, channel, version, vars);
+                populateDataFromLastVersion(contract, latestCustomerContract, latestCarrierContract, channel, version, vars);
                 templateEmailSender.sendTemplateEmail("CancelTemplate", recipients, vars);
                 break;
 
@@ -302,7 +302,6 @@ public class OutboundEmailSender {
     private void populateDataFromLastVersion(Contract currentContract,
                                              BookingRequestContract latestCustomerContract,
                                              ConfirmPendingMessage latestCarrierContract,
-                                             EmailReferences emailReferences,
                                              Channel channel,
                                              int version,
                                              Map<String, Object> vars) {
@@ -318,13 +317,7 @@ public class OutboundEmailSender {
             mergeVars(subjectVars, carrierSubjectVars);
         }
 
-        if (currentContract instanceof DeclineReplaceMessage) {
-            Map<String, Object> declineSubjectVars = declineReplaceEmailVariablesConverter.convert((DeclineReplaceMessage)currentContract, channel, version);
-            mergeVars(subjectVars, declineSubjectVars);
-        } else if (currentContract instanceof CancelMessage) {
-            Map<String, Object> cancelSubjectVars = cancelEmailVariablesConverter.convert((CancelMessage) currentContract, channel, emailReferences, version);
-            mergeVars(subjectVars, cancelSubjectVars);
-        }
+        mergeVars(subjectVars, vars);
 
         subjectVars.put("SubjectTitle", currentContract.getBookingStateValue().getEmailSubject());
 
@@ -345,7 +338,6 @@ public class OutboundEmailSender {
             vars.put("Subject", successSubjectGenerator.generateSuccessSubject(subjectVars));
         }
 
-        mergeVars(vars, subjectVars);
     }
 
     /**

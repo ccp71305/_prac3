@@ -13,7 +13,6 @@ import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.CancelMessage;
-import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.Address;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
@@ -26,6 +25,7 @@ import com.inttra.mercury.booking.outbound.services.OutboundServiceImpl;
 import com.inttra.mercury.booking.rapidreservation.service.RapidReservationService;
 import com.inttra.mercury.booking.util.IdGenerator;
 import com.inttra.mercury.booking.util.MetaData;
+import com.inttra.mercury.booking.util.SequenceIdProvider;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.util.CollectionSupport;
 import lombok.extern.slf4j.Slf4j;
@@ -184,14 +184,14 @@ public class BookingService {
     }
 
     BookingDetail newBookingDetail(Contract contract, EnrichedAttributes enrichedAttributes, ValidationContext context,
-    		BookingState to, String bookingId, String inttraReferenceNumber, Date expiresOn, Audit a, Channel channel, boolean nonInttraBooking) {
+    		BookingState to, String bookingId, String inttraReferenceNumber, Date expiresOn, Audit a, boolean nonInttraBooking) {
     	
-    	return newBookingDetail(contract, enrichedAttributes, context, to, bookingId, inttraReferenceNumber, expiresOn, a, channel, null, nonInttraBooking);
+    	return newBookingDetail(contract, enrichedAttributes, context, to, bookingId, inttraReferenceNumber, expiresOn, a, null, nonInttraBooking);
     	
     }
 
     BookingDetail newBookingDetail(Contract contract, EnrichedAttributes enrichedAttributes, ValidationContext context,
-    		BookingState to, String bookingId, String inttraReferenceNumber, Date expiresOn, Audit a, Channel channel,
+    		BookingState to, String bookingId, String inttraReferenceNumber, Date expiresOn, Audit a,
     		String originalInttraReferenceNumber, boolean nonInttraBooking) {
     	
     	contract.setInttraReference(inttraReferenceNumber);
@@ -200,7 +200,6 @@ public class BookingService {
 
         detail.setAudit(a);
         detail.setState(to);
-        detail.setChannel(channel);
         detail.setEnrichedAttributes(enrichedAttributes);
         detail.setCarrierId(context.getCarrier().getPartyId());
         detail.setCarrierName(context.getCarrier().getPartyName());
@@ -255,25 +254,25 @@ public class BookingService {
         return detail;
     }
 
-    BookingResult create(Contract contract, EnrichedAttributes attributes, ValidationContext context, BookingState to, Channel channel) {
+    BookingResult create(Contract contract, EnrichedAttributes attributes, ValidationContext context, BookingState to) {
     	
     	log.debug("Creating booking in state {}", to);
         Audit a = new Audit(context.getActor());
         String inttraReferenceNumber = idGenerator.getUniqueId(context.getCarrier() == null ? null : context.getCarrier().getPartyId());
         contract.setInttraReference(inttraReferenceNumber);
         BookingDetail detail = newBookingDetail(contract, attributes, context, to, calcBookingId(),
-                inttraReferenceNumber, calcExpiresOn(a.getCreatedDateUtc()), a, channel, to != BookingState.REQUEST);
+                inttraReferenceNumber, calcExpiresOn(a.getCreatedDateUtc()), a, to != BookingState.REQUEST);
         Booking booking = new Booking(detail);
         relay.bookingWasCreated(booking, context);
         log.info("Created new booking {} in state {}", booking.getInttraReferenceNumber(), to);
 
         return new BookingResult(booking, detail);
     }
-    BookingResult update(Contract contract, EnrichedAttributes attributes, ValidationContext context, BookingState to, Channel channel) {
-    	return update(contract, attributes, context, to, channel, context.getBooking().getOriginalInttraReferenceNumber());
+    BookingResult update(Contract contract, EnrichedAttributes attributes, ValidationContext context, BookingState to) {
+    	return update(contract, attributes, context, to, context.getBooking().getOriginalInttraReferenceNumber());
     }
 
-    BookingResult update(Contract contract, EnrichedAttributes attributes, ValidationContext context, BookingState to, Channel channel, String originalInttraReferenceNumber) {
+    BookingResult update(Contract contract, EnrichedAttributes attributes, ValidationContext context, BookingState to, String originalInttraReferenceNumber) {
 
         Booking booking = context.getBooking();
         // need to set this value before testing equivalence, since
@@ -288,7 +287,7 @@ public class BookingService {
     	else {
 	        Audit a = new Audit(context.getActor());
 	        BookingDetail detail = newBookingDetail(contract, attributes, context, to, booking.getBookingId(),
-	                inttraReferenceNumber, booking.getExpiresOn(), a, channel, originalInttraReferenceNumber, booking.isNonInttraBooking());
+	                inttraReferenceNumber, booking.getExpiresOn(), a, originalInttraReferenceNumber, booking.isNonInttraBooking());
 	        booking.addDetail(detail);
 	        relay.bookingWasUpdated(booking, context);
 	        log.info("Applied action {} to booking {}, current state is {}", contract.getBookingStateValue(),
@@ -308,7 +307,7 @@ public class BookingService {
         }
     }
 
-    BookingResult doSplit(InttraPrincipal actor, Contract contract, Channel channel, MetaData metaData, ValidationContext context) {
+    BookingResult doSplit(InttraPrincipal actor, Contract contract, MetaData metaData, ValidationContext context) {
 
     	EnrichedAttributes attributes = getEnrichedAttributes(context);
 
@@ -339,7 +338,7 @@ public class BookingService {
     				.stream()
     				.filter(x -> x.getState().isActive())
     				.map(x -> newBookingDetail(x.getPayload(), x.getEnrichedAttributes(), context, x.getState(), splitBookingId,
-    						inttraReferenceNumber, calcExpiresOn(a.getCreatedDateUtc()), x.getAudit(), x.getChannel(), 
+    						inttraReferenceNumber, calcExpiresOn(a.getCreatedDateUtc()), x.getAudit(),
     						x.getOriginalInttraReferenceNumber(), original.isNonInttraBooking()))
     				.peek(x -> x.setCarrierReferenceNumber(contract.getCarrierReferenceNumber()))
     				.peek(x -> x.setInttraReferenceNumber(inttraReferenceNumber))
@@ -349,7 +348,7 @@ public class BookingService {
 
     		context.setBooking(split);
 
-    		BookingResult bookingResult = update(contract, attributes, context, contract.getBookingStateValue(), channel, originalInttraReferenceNumber);
+    		BookingResult bookingResult = update(contract, attributes, context, contract.getBookingStateValue(), originalInttraReferenceNumber);
 
     		if (bookingResult.getDisposition() == BookingDisposition.APPLIED
     				|| bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
@@ -364,21 +363,21 @@ public class BookingService {
     	}
     }
     
-    public BookingResult confirm(InttraPrincipal actor, ConfirmPendingMessage contract, Channel channel, MetaData metaData) {
+    public BookingResult confirm(InttraPrincipal actor, ConfirmPendingMessage contract, MetaData metaData) {
 
-        final ValidationContext context = validationService.validate(actor, contract, channel);
+        final ValidationContext context = validationService.validate(actor, contract);
         
         if (contract.isSplit()) {
-        	return doSplit(actor, contract, channel, metaData, context);
+        	return doSplit(actor, contract, metaData, context);
         }
         else {
-        	return doConfirm(actor, contract, channel, metaData, context);
+        	return doConfirm(actor, contract, metaData, context);
         	
         }
         
     }
     
-    BookingResult doConfirm(InttraPrincipal actor, Contract contract, Channel channel, MetaData metaData, ValidationContext context) {
+    BookingResult doConfirm(InttraPrincipal actor, Contract contract, MetaData metaData, ValidationContext context) {
     	
         EnrichedAttributes attributes = getEnrichedAttributes(context);
 
@@ -397,9 +396,9 @@ public class BookingService {
                             contract.getBookingStateValue(),
                             contract,
                             attributes);
-            bookingResult =  update(contract, attributes, context, to.get(), channel);
+            bookingResult =  update(contract, attributes, context, to.get());
         } else {
-            bookingResult =  create(contract, attributes, context, BookingState.CONFIRM, channel);
+            bookingResult =  create(contract, attributes, context, BookingState.CONFIRM);
         }
         if (bookingResult.getDisposition() == BookingDisposition.APPLIED
                 || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
@@ -408,20 +407,20 @@ public class BookingService {
         return bookingResult;
     }
     
-    public BookingResult pending(InttraPrincipal actor, ConfirmPendingMessage contract, Channel channel, MetaData metaData) {
+    public BookingResult pending(InttraPrincipal actor, ConfirmPendingMessage contract, MetaData metaData) {
 
-        final ValidationContext context = validationService.validate(actor, contract, channel);
+        final ValidationContext context = validationService.validate(actor, contract);
         
         if (contract.isSplit()) {
-        	return doSplit(actor, contract, channel, metaData, context);
+        	return doSplit(actor, contract, metaData, context);
         }
         else {
-        	return doPending(actor, contract, channel, metaData, context);
+        	return doPending(actor, contract, metaData, context);
         }
         
     }
     
-    public BookingResult doPending(InttraPrincipal actor, Contract contract, Channel channel, MetaData metaData, ValidationContext context) {
+    public BookingResult doPending(InttraPrincipal actor, Contract contract, MetaData metaData, ValidationContext context) {
     	
         EnrichedAttributes attributes = getEnrichedAttributes(context);
 
@@ -440,9 +439,9 @@ public class BookingService {
                             contract.getBookingStateValue(),
                             contract,
                             attributes);
-            bookingResult = update(contract, attributes, context, to.get(), channel);
+            bookingResult = update(contract, attributes, context, to.get());
         } else {
-            bookingResult = create(contract, attributes, context, BookingState.PENDING, channel);
+            bookingResult = create(contract, attributes, context, BookingState.PENDING);
         }
 	if (bookingResult.getDisposition() == BookingDisposition.APPLIED
 	    || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
@@ -451,23 +450,23 @@ public class BookingService {
 	return bookingResult;
     }
             
-    public BookingResult decline(InttraPrincipal actor, DeclineReplaceMessage declineReplaceMessage, Channel channel, MetaData metaData) {
+    public BookingResult decline(InttraPrincipal actor, DeclineReplaceMessage declineReplaceMessage, MetaData metaData) {
         Booking booking = bookingLocator.getBooking( String.valueOf(actor.getCompanyId()), null, declineReplaceMessage);
         if (booking != null) {
             declineReplaceMessage.setParties(filterBookerAndCarrier(booking, declineReplaceMessage));
         }
-        final ValidationContext context = validationService.validate(actor, declineReplaceMessage, channel);
+        final ValidationContext context = validationService.validate(actor, declineReplaceMessage);
         
         if (declineReplaceMessage.isSplit()) {
-        	return doSplit(actor, declineReplaceMessage, channel, metaData, context);
+        	return doSplit(actor, declineReplaceMessage, metaData, context);
         }
         else {
-        	return doDecline(actor, declineReplaceMessage, channel, metaData, context);
+        	return doDecline(actor, declineReplaceMessage, metaData, context);
         }
         
     }
     
-    BookingResult doDecline(InttraPrincipal actor, Contract contract, Channel channel, MetaData metaData, ValidationContext context) {
+    BookingResult doDecline(InttraPrincipal actor, Contract contract, MetaData metaData, ValidationContext context) {
     	
         EnrichedAttributes attributes = getEnrichedAttributes(context);
 
@@ -491,10 +490,10 @@ public class BookingService {
                         		contract.getBookingStateValue(),
                         		contract,
                         		attributes);
-                bookingResult = update(contract, attributes, context, to.get(), channel);
+                bookingResult = update(contract, attributes, context, to.get());
             }
         } else {
-            bookingResult =  create(contract, attributes, context, BookingState.DECLINE, channel);
+            bookingResult =  create(contract, attributes, context, BookingState.DECLINE);
         }
 	if (bookingResult.getDisposition() == BookingDisposition.APPLIED
 	    || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
@@ -503,8 +502,8 @@ public class BookingService {
 	return bookingResult;
     }
 
-    public BookingResult amend(InttraPrincipal actor, BookingRequestContract contract, Channel channel, MetaData metaData) {
-        ValidationContext context = validationService.validate(actor, contract, channel);
+    public BookingResult amend(InttraPrincipal actor, BookingRequestContract contract, MetaData metaData) {
+        ValidationContext context = validationService.validate(actor, contract);
 
         EnrichedAttributes attributes = getEnrichedAttributes(context);
 
@@ -521,7 +520,7 @@ public class BookingService {
                         contract.getBookingStateValue(),
                         contract,
                         attributes);
-        BookingResult bookingResult = update(contract, attributes, context, to.get(), channel);
+        BookingResult bookingResult = update(contract, attributes, context, to.get());
 
         if (bookingResult.getDisposition() == BookingDisposition.APPLIED || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
             outboundService.processOutbound(bookingResult.getBooking(), metaData);
@@ -529,13 +528,13 @@ public class BookingService {
         return bookingResult;
     }
 
-    public BookingResult cancel(InttraPrincipal actor, CancelMessage cancelMessage, Channel channel, MetaData metaData) {
+    public BookingResult cancel(InttraPrincipal actor, CancelMessage cancelMessage, MetaData metaData) {
         Booking booking = bookingLocator.getBooking(null, String.valueOf(actor.getCompanyId()), cancelMessage);
         if (booking != null) {
             cancelMessage.setParties(filterBookerAndCarrier(booking, cancelMessage));
         }
         
-        ValidationContext context = validationService.validate(actor, cancelMessage, channel);
+        ValidationContext context = validationService.validate(actor, cancelMessage);
         booking = context.getBooking();
         EnrichedAttributes attributes = getEnrichedAttributes(context);
 
@@ -558,7 +557,7 @@ public class BookingService {
                 || state == BookingState.REPLACE) {
             return ignore(BookingState.CANCEL, booking);
         } else {
-            BookingResult bookingResult = update(cancelMessage, attributes, context, to.get(), channel);
+            BookingResult bookingResult = update(cancelMessage, attributes, context, to.get());
 
             if (bookingResult.getDisposition() == BookingDisposition.APPLIED || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
                 outboundService.processOutbound(bookingResult.getBooking(), metaData);
@@ -568,9 +567,9 @@ public class BookingService {
         }
     }
 
-    public BookingResult replace(InttraPrincipal actor, DeclineReplaceMessage contract, Channel channel, MetaData metaData) {
+    public BookingResult replace(InttraPrincipal actor, DeclineReplaceMessage contract, MetaData metaData) {
 
-        final ValidationContext context = validationService.validate(actor, contract, channel);
+        final ValidationContext context = validationService.validate(actor, contract);
         EnrichedAttributes attributes = getEnrichedAttributes(context);
 
         if (context.hasValidationError()) {
@@ -586,7 +585,7 @@ public class BookingService {
                             contract.getBookingStateValue(),
                             contract,
                             attributes);
-            BookingResult bookingResult = update(contract, attributes, context, to.get(), channel);
+            BookingResult bookingResult = update(contract, attributes, context, to.get());
             if (bookingResult.getDisposition() == BookingDisposition.APPLIED
                 || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
                 outboundService.processOutbound(bookingResult.getBooking(), metaData);
@@ -597,8 +596,8 @@ public class BookingService {
         }
     }
     
-    public BookingResult request(InttraPrincipal actor, BookingRequestContract contract, Channel channel, MetaData metaData) {
-        final ValidationContext context = validationService.validate(actor, contract, channel);
+    public BookingResult request(InttraPrincipal actor, BookingRequestContract contract, MetaData metaData) {
+        final ValidationContext context = validationService.validate(actor, contract);
 
         EnrichedAttributes attributes = getEnrichedAttributes(context);
 
@@ -614,7 +613,7 @@ public class BookingService {
             contract = assignRapidReservedCarrierBookingNumber(contract, attributes);
         }
 
-        BookingResult bookingResult = create(contract, attributes, context, BookingState.REQUEST, channel);
+        BookingResult bookingResult = create(contract, attributes, context, BookingState.REQUEST);
 
         if (bookingResult.getDisposition() == BookingDisposition.APPLIED || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
             outboundService.processOutbound(bookingResult.getBooking(), metaData);
@@ -672,6 +671,10 @@ public class BookingService {
 
     BookingLocator getBookingLocator() {
         return bookingLocator;
+    }
+
+    IdGenerator getIdGenerator() {
+        return idGenerator;
     }
     
     public List<String> s3Archive(InttraPrincipal actor, String inttraReferenceNumber) {

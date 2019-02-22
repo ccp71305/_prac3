@@ -4,14 +4,14 @@ server:
   applicationContextPath: /
   adminContextPath: /admin
   applicationConnectors:
-    - type: http
-      port: 8080
+  - type: http
+    port: 8080
   adminConnectors:
-    - type: http
-      port: 8081
+  - type: http
+    port: 8081
 
 logging:
-  level: DEBUG
+  level: INFO
   loggers:
     "org.eclipse.jetty":
       level: ERROR
@@ -22,8 +22,9 @@ logging:
     "com.amazonaws":
       level: ERROR
   appenders:
-    - type: console
-      logFormat: "%-5p [%d{yyyy-MM-dd HH:mm:ss.SSS}] %X{USER} %X{COMPANY} %c: %msg%n"
+  - type: console
+    logFormat: "%-5p [%t] [%d{yyyy-MM-dd HH:mm:ss.SSS}] %X{USER} %X{COMPANY} %c: %msg%n"
+
 
 securityResources:
   oauthTokenValidationUri: https://api-alpha.inttra.com/auth/validate
@@ -41,60 +42,69 @@ jerseyClient:
   timeout: 2s
 
 serviceDefinitions:
-  - name: auth
-    uri: https://api-alpha.inttra.com/auth
-    # Use ${awsps:/some/key} for lookup `/some/key` value in Parameter Store
-    clientId: booking_app
-    clientSecret: ${awsps:/inttra/int/booking/mercuryservices/authclientsecret}
-  - name: network-participant
-    uri: https://api-alpha.inttra.com
-  - name: network-participants
-    uri: https://api-alpha.inttra.com/network/reference/participants
-  - name: participants-alias
-    uri: https://api-alpha.inttra.com/network/participants/aliases
-  - name: connections
-    uri: https://api-alpha.inttra.com/network/connections
-  - name: geography
-    uri: https://api-alpha.inttra.com/network/reference/geography
-  - name: geography-alias
-    uri: https://api-alpha.inttra.com/network/geography/aliases
-  - name: alias
-    uri: https://api-alpha.inttra.com
-  - name: country
-    uri: https://api-alpha.inttra.com/network/reference/country
-  - name: subscription
-    uri: https://api-alpha.inttra.com/network/subscription
-  - name: reference-data-packagetype
-    uri: https://api-alpha.inttra.com/network/packagetype
-  - name: reference-data-containertype
-    uri: https://api-alpha.inttra.com/network/containertype
-  - name: format-service
-    uri: https://api-alpha.inttra.com/network/message/format
-  - name: integration-profile
-    uri: https://api-alpha.inttra.com/network/participant/integrationProfile
-  - name: blacklist-email
-    uri: https://api-alpha.inttra.com/network/blacklist-email
-  - name: integration-profile-format
-    uri: https://api-alpha.inttra.com/network/participant/integrationProfile/format
+- name: auth
+  uri: https://api-alpha.inttra.com/auth
+  # Use ${awsps:/some/key} for lookup `/some/key` value in Parameter Store
+  clientId: booking_app
+  clientSecret: ${awsps:/inttra/int/booking/mercuryservices/authclientsecret}
+- name: network-participant
+  uri: https://api-alpha.inttra.com
+- name: network-participants
+  uri: https://api-alpha.inttra.com/network/reference/participants
+- name: participants-alias
+  uri: https://api-alpha.inttra.com/network/participants/aliases
+- name: connections
+  uri: https://api-alpha.inttra.com/network/connections
+- name: geography
+  uri: https://api-alpha.inttra.com/network/reference/geography
+- name: geography-alias
+  uri: https://api-alpha.inttra.com/network/geography/aliases
+- name: alias
+  uri: https://api-alpha.inttra.com
+- name: country
+  uri: https://api-alpha.inttra.com/network/reference/country
+- name: subscription
+  uri: https://api-alpha.inttra.com/network/subscription
+- name: reference-data-packagetype
+  uri: https://api-alpha.inttra.com/network/packagetype
+- name: reference-data-containertype
+  uri: https://api-alpha.inttra.com/network/containertype
+- name: format-service
+  uri: https://api-alpha.inttra.com/network/message/format
+- name: integration-profile
+  uri: https://api-alpha.inttra.com/network/participant/integrationProfile
+- name: blacklist-email
+  uri: https://api-alpha.inttra.com/network/blacklist-email
+- name: integration-profile-format
+  uri: https://api-alpha.inttra.com/network/participant/integrationProfile/format
 
 metrics:
   frequency: 5 second                       # Default is 1 second.
   reporters:
-    - type: datadog
-      host: https://app.datadoghq.com/api/  # Optional with UDP Transport
-      tags:
-        - booking-test                      # Optional. Defaults to (empty)
-      #includes:                             # Optional. Defaults to (all).
-      #excludes:                             # Optional. Defaults to (none).
-      #prefix: inttra.local.booking          # Optional. Defaults to (none).
-      #expansions:                           # Optional. Defaults to (all).
-      #metricNameFormatter:                  # Optional. Default is "default".
-      #dynamicTagsCallback:                  # Optional. Defaults to (none).
-      transport:
-        type: http
-        apiKey: 6e7a9baece7a210a6b377b816338620a
-        #connectTimeout: <duration>          # Optional. Default is 5 seconds
-        #socketTimeout: <duration>           # Optional. Default is 5 seconds
+  - type: datadog
+    host: https://app.datadoghq.com/api/  # Optional with UDP Transport
+    tags:
+    - booking:local                      # Optional. Defaults to (empty)
+    #includes:                             # Optional. Defaults to (all).
+    #excludes:                             # Optional. Defaults to (none).
+    #prefix: inttra.local.booking          # Optional. Defaults to (none).
+    #expansions:                           # Optional. Defaults to (all).
+    #metricNameFormatter:                  # Optional. Default is "default".
+    #dynamicTagsCallback:                  # Optional. Defaults to (none).
+    transport:
+      type: http
+      apiKey: 6e7a9baece7a210a6b377b816338620a
+      #connectTimeout: <duration>          # Optional. Default is 5 seconds
+      #socketTimeout: <duration>           # Optional. Default is 5 seconds
+#    - type: log
+#      logger: metrics
+#      includes:
+#        - com.inttra.mercury.booking.resources.SearchResource.*
+#        - com.inttra.mercury.booking.elasticsearch.Searcher.*
+#        - com.inttra.mercury.booking.elasticsearch.Indexer.*
+#        - com.inttra.mercury.booking.outbound.*
+#      useRegexFilters: true
+
 
 dynamoDbConfig:
   # set these only when running the local Dynamo emulator
@@ -118,7 +128,7 @@ elasticsearchConfig:
 
   # set this to explicity specify a signing region when running in AWS
   region: us-east-1
-  
+
   # set these only when running Elasticsearch locally
   #username: elastic
   #password: changeme
@@ -145,7 +155,7 @@ appianWayConfig:
 emailSenderConfig:
   sourceEmail: no-reply@booking-alpha.inttra.com
   internalEmails:
-    - appianway+bkdev@inttra.com
+  - appianway+bkdev@inttra.com
 
 containerEventsConfig:
   # S3 bucket where data files live
@@ -157,6 +167,7 @@ containerEventsConfig:
   queryResultsBucket: inttra-int-s3-booking-container-tracking-query-results
 
 nonInttraEnabled: ${awsps:/inttra/int/booking/config/noninttra}
+useSequenceId: ${awsps:/inttra/int/booking/config/useSequence}
 
 customizationConfig:
   regionConfig:

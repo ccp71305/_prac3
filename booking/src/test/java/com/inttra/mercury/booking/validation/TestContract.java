@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.validation;
 
 import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
@@ -42,6 +43,8 @@ public class TestContract implements Contract {
     private String payloadID;
     
     private String globalId;
+
+    private Channel channel;
 
     @Override
     public Party getParty(PartyRole partyRole) {

@@ -153,6 +153,7 @@ containerEventsConfig:
   queryResultsBucket: inttra2-qa-s3-booking-container-tracking-query-results
 
 nonInttraEnabled: ${awsps:/inttra2/qa/booking/config/noninttra}
+useSequenceId: ${awsps:/inttra2/qa/booking/config/useSequence}
 
 customizationConfig:
   regionConfig:

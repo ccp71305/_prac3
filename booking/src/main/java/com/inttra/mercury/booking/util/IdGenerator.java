@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.util;
 
 import com.inttra.mercury.booking.config.BookingConfig;
+import lombok.Getter;
 
 import java.time.Instant;
 import java.util.Collections;
@@ -33,15 +34,22 @@ public class IdGenerator {
     public static final long EPOCH_SEED = 1514768400000L;// Epoch(seconds)value of Jan 1 2018
     private AtomicLong counter = new AtomicLong(0);
     private TaskIdGenerator taskIdGenerator;
+    private SequenceIdProvider sequenceIdProvider;
     private Map<String, List<String>> smallInttraRefConfig;
+    private boolean useSequenceAsId;
 
     @Inject
-    public IdGenerator(TaskIdGenerator taskIdGenerator, BookingConfig config) {
+    public IdGenerator(TaskIdGenerator taskIdGenerator, BookingConfig config, SequenceIdProvider sequenceIdProvider) {
         this.taskIdGenerator = taskIdGenerator;
-        smallInttraRefConfig = config == null ? null :config.getInttraRefConfig();
+        this.sequenceIdProvider = sequenceIdProvider;
+        smallInttraRefConfig = config == null ? null : config.getInttraRefConfig();
+        useSequenceAsId = config != null && Boolean.valueOf(config.getUseSequenceId());
     }
 
     public String getUniqueId(String inttraCompanyId) {
+        if (useSequenceAsId) {
+            return sequenceIdProvider.getSequenceId();
+        }
         return getUniqueId(Instant.now().toEpochMilli(), inttraCompanyId);
     }
 

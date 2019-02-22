@@ -104,7 +104,8 @@ public class CustomerBookingResource {
             contract.addTransactionParty(party);
         }
         setBooker(actor, party);
-        return BookingResourceUtil.calcResponse(bookingService.request(actor, contract, BookingResourceUtil.calcDefaultChannel(actor), null));
+        contract.setChannel(BookingResourceUtil.calcDefaultChannel(actor));
+        return BookingResourceUtil.calcResponse(bookingService.request(actor, contract, null));
     }
 
     @Timed
@@ -115,7 +116,8 @@ public class CustomerBookingResource {
     @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
     public ValidationContext validateRequest(@Context SecurityContext sc, BookingRequestContract contract) {
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
-        return validationService.validate(actor, contract, BookingResourceUtil.calcDefaultChannel(actor));
+        contract.setChannel(BookingResourceUtil.calcDefaultChannel(actor));
+        return validationService.validate(actor, contract);
     }
 
     @Timed
@@ -129,7 +131,8 @@ public class CustomerBookingResource {
                           BookingRequestContract contract) {
         contract.setInttraReference(inttraReference);
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
-        return BookingResourceUtil.calcResponse(bookingService.amend(actor, contract, BookingResourceUtil.calcDefaultChannel(actor), null));
+        contract.setChannel(BookingResourceUtil.calcDefaultChannel(actor));
+        return BookingResourceUtil.calcResponse(bookingService.amend(actor, contract, null));
     }
 
     @Timed
@@ -143,7 +146,8 @@ public class CustomerBookingResource {
                                            BookingRequestContract contract) {
         contract.setInttraReference(inttraReference);
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
-        return validationService.validate((InttraPrincipal) sc.getUserPrincipal(), contract, BookingResourceUtil.calcDefaultChannel(actor));
+        contract.setChannel(BookingResourceUtil.calcDefaultChannel(actor));
+        return validationService.validate((InttraPrincipal) sc.getUserPrincipal(), contract);
     }
 
     @Timed
@@ -177,7 +181,8 @@ public class CustomerBookingResource {
                 ((User) actor).getFax() != null ? Collections.singletonList(((User) actor).getFax()) : Collections.emptyList(),
                 ((User) actor).getEmailAddress() != null ? Collections.singletonList(((User) actor).getEmailAddress()) : Collections.emptyList()));
 
-        return BookingResourceUtil.calcResponse(bookingService.cancel(actor, cancelMessage, BookingResourceUtil.calcDefaultChannel(actor), null));
+        cancelMessage.setChannel(BookingResourceUtil.calcDefaultChannel(actor));
+        return BookingResourceUtil.calcResponse(bookingService.cancel(actor, cancelMessage, null));
     }
 
     @Timed
@@ -191,7 +196,8 @@ public class CustomerBookingResource {
                                             CancelMessage contract) {
         contract.setInttraReference(inttraReference);
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
-        return validationService.validate(actor, contract, BookingResourceUtil.calcDefaultChannel(actor));
+        contract.setChannel(BookingResourceUtil.calcDefaultChannel(actor));
+        return validationService.validate(actor, contract);
     }
 
     private void setBooker(InttraPrincipal principal, TransactionParty party) {

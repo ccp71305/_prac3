@@ -86,7 +86,6 @@ class UnresolvedRateToCanonicalRateMapperTest {
             "tradeLane":"E2E",
             "tradeLaneDescription":"EUROPE (MEDITERRANEAN) - FAR EAST",
             "moveType": "PORT_TO_PORT",
-            "routing": [],
             "charges": [{
                 "name": "Basic Ocean Freight",
                 "code": "BAS",

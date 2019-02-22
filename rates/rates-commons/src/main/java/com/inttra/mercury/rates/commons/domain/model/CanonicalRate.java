@@ -148,21 +148,7 @@ public class CanonicalRate implements RateOwnerSpecific, HasKey, EffectiveDateRa
     /**
      * When addons A and/or D combined with rate BC, routing will consist of the middle ports (B and/or C).
      */
-    @DynamoDBIgnore
-    public List<CanonicalLocation> getRouting() {
-        List<CanonicalLocation> routing = new ArrayList<>();
-        if (origin != null && portOfLoad != null && !origin.equals(portOfLoad)) {
-            routing.add(portOfLoad);
-        }
-        if (destination != null && portOfDischarge != null && !destination.equals(portOfDischarge)) {
-            routing.add(portOfDischarge);
-        }
-        return routing;
-    }
-
-    //dummy method for deserialization purposes
-    public void setRouting(List<CanonicalLocation> routing) {
-    }
+    private List<CanonicalLocation> routing;
 
     public void onRateDataValidated(RateDataValidated validData) {
         rateOwner = RateOwner.fromParticipant(validData.getRateOwner());

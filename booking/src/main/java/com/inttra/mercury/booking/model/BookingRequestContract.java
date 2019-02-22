@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.model;
 
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverted;
@@ -63,6 +64,11 @@ public class BookingRequestContract implements Contract {
     private String payloadID;
 
     @JsonProperty
+    @DynamoDBTypeConvertedEnum
+    @ApiModelProperty(readOnly = true, value ="Submitted channel")
+    private Channel channel;
+
+    @JsonProperty
     @Valid
     @ApiModelProperty(value = "Date of the API message (CCYYMMDD and CCYYMMDDHHMM only formats acceptable)")
     private Date messageDate;
@@ -73,7 +79,7 @@ public class BookingRequestContract implements Contract {
     private Date creationDate;
 
     @JsonProperty
-    @ApiModelProperty(value = "to identify a booking lifecycle (Ex. The reference will be auto generated when request new booking and used for Amend later)")
+    @ApiModelProperty(readOnly = true, value = "to identify a booking lifecycle (Ex. The reference will be auto generated when request new booking and used for Amend later)")
     private String inttraReference;
 
     @JsonProperty
