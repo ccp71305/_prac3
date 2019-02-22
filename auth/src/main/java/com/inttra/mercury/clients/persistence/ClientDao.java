@@ -3,6 +3,7 @@ package com.inttra.mercury.clients.persistence;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.clients.model.ClientRole;
+import com.inttra.mercury.clients.model.Status;
 import com.inttra.mercury.clients.persistence.mapper.aurora.ClientMapper;
 import org.apache.ibatis.exceptions.PersistenceException;
 
@@ -18,14 +19,14 @@ public class ClientDao {
 
     public Client createClient(Client client) {
         int id = mapper.insert(client);
-        return mapper.selectById(client.getClientId());
+        return mapper.selectById(client.getClientId(), Status.ACTIVE);
     }
 
     public Client createClientForCompanyId(Client client) throws PersistenceException {
         int id = mapper.insertWithCompanyId(client);
 
         // Verify passed company id exists within NetworkParticipant
-        Client createdClient = mapper.selectById(client.getClientId());
+        Client createdClient = mapper.selectById(client.getClientId(), Status.ACTIVE);
         if (createdClient == null || createdClient.getCompanyId() == null) {
             delete(client.getClientId());
             throw new PersistenceException("Missing/Wrong Company Id");
@@ -36,20 +37,20 @@ public class ClientDao {
 
     public Client updateClient(Client client) {
         int id = mapper.update(client);
-        return mapper.selectById(client.getClientId());
+        return mapper.selectById(client.getClientId(), client.getStatus());
     }
 
     public Client updateSecret(Client client, String hashedSecret) {
         mapper.updateSecret(client, hashedSecret);
-        return mapper.selectById(client.getClientId());
+        return mapper.selectById(client.getClientId(), Status.ACTIVE);
     }
 
     public Client getClient(String id) {
-        return mapper.selectById(id);
+        return mapper.selectById(id, Status.ACTIVE);
     }
 
-    public void deactivateClient(String id) {
-        mapper.deactivateClient(id);
+    public Client getClient(String id, String status) {
+        return mapper.selectById(id, status);
     }
 
     public List<Client> getClientbyCompanyId(int companyId, String status) {

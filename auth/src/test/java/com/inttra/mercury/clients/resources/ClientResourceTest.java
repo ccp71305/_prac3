@@ -1,6 +1,7 @@
 package com.inttra.mercury.clients.resources;
 
 import com.inttra.mercury.auth.model.Client;
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.persistence.mapper.aurora.RolesMapper;
 import com.inttra.mercury.clients.model.Status;
@@ -60,6 +61,8 @@ public class ClientResourceTest {
 
     private static Client testDeactivateClient;
 
+    private static Client testActivateClient;
+
     private static Client expectedClientResultForRole;
 
     private static List<String> clientIds = null;
@@ -99,6 +102,10 @@ public class ClientResourceTest {
                 .domain("*.inttra.com").networkParticipantId(119).roles(Collections.emptySet())
                 .entitlements(Stream.of("Rates", "ContainerAllocationManagement", "Network", "Booking", "OceanSchedule").collect(Collectors.toSet())).build();
         testDeactivateClient = Client.builder().clientId("8").clientName("Test").clientSecret(CLIENT_SECRET)
+                .companyId(1000).clientType("Application").status(Status.ACTIVE).callbackUrl("https://inttra.com")
+                .domain("*.inttra.com").networkParticipantId(119).roles(Collections.emptySet())
+                .entitlements(Stream.of("Rates", "ContainerAllocationManagement", "Network", "Booking", "OceanSchedule").collect(Collectors.toSet())).build();
+        testActivateClient = Client.builder().clientId("9").clientName("Test").clientSecret(CLIENT_SECRET)
                 .companyId(1000).clientType("Application").status(Status.ACTIVE).callbackUrl("https://inttra.com")
                 .domain("*.inttra.com").networkParticipantId(119).roles(Collections.emptySet())
                 .entitlements(Stream.of("Rates", "ContainerAllocationManagement", "Network", "Booking", "OceanSchedule").collect(Collectors.toSet())).build();
@@ -297,14 +304,31 @@ public class ClientResourceTest {
         clientIds.add(testDeactivateClient.getClientId());
 
         assertEquals(client.getStatus(), Status.ACTIVE);
+        assertNull(client.getLastModifiedBy());
 
-        instance.deactivateClient(testDeactivateClient.getClientId());
+        client = instance.deactivateClient(securityContext, testDeactivateClient.getClientId());
 
-        try {
-            instance.getClient(testDeactivateClient.getClientId());
-        } catch (WebApplicationException wae) {
-            assertEquals(Response.Status.NOT_FOUND.getStatusCode(), wae.getResponse().getStatus());
-        }
+        InttraPrincipal currentUser = (InttraPrincipal) securityContext.getUserPrincipal();
+        assertEquals(client.getStatus(), Status.INACTIVE);
+        assertEquals(client.getLastModifiedBy(), currentUser.getId());
+    }
+
+    @Test
+    public void activateClient() {
+        Client client = instance.addClient(testActivateClient);
+        clientIds.add(testActivateClient.getClientId());
+
+        assertEquals(client.getStatus(), Status.ACTIVE);
+        assertNull(client.getLastModifiedBy());
+
+        // Since clients are added in activated state, first it needs to be deactivated
+        client = instance.deactivateClient(securityContext, testActivateClient.getClientId());
+        InttraPrincipal currentUser = (InttraPrincipal) securityContext.getUserPrincipal();
+        assertEquals(client.getStatus(), Status.INACTIVE);
+        assertEquals(client.getLastModifiedBy(), currentUser.getId());
+
+        client = instance.activateClient(securityContext, testActivateClient.getClientId());
+        assertEquals(client.getStatus(), Status.ACTIVE);
     }
 
     @Test
