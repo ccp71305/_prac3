@@ -383,8 +383,12 @@ public class BookingProcessorTask {
     
     private <T extends Contract> BookingResult applyService(T message, PartyRole role,
                                                    BookingServiceFunction<T> service, BookingState validState, MetaData metaData) {
-    	Client principal = calcPrincipal(partyLocator, role, message);
-    	message.setChannel(Channel.EDI);
+        Client principal = calcPrincipal(partyLocator, role, message);
+
+        // Take channel value from EDI, or if value empty then fallback on default
+        if (message.getChannel() == null) {
+            message.setChannel(Channel.EDI);
+        }
         final BookingResult result = service.accept(principal, message, metaData);
         return result;
     }
