@@ -25,6 +25,7 @@ import com.inttra.mercury.booking.outbound.services.OutboundServiceImpl;
 import com.inttra.mercury.booking.rapidreservation.service.RapidReservationService;
 import com.inttra.mercury.booking.util.IdGenerator;
 import com.inttra.mercury.booking.util.MetaData;
+import com.inttra.mercury.booking.util.SequenceIdProvider;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.util.CollectionSupport;
 import lombok.extern.slf4j.Slf4j;
@@ -670,6 +671,10 @@ public class BookingService {
 
     BookingLocator getBookingLocator() {
         return bookingLocator;
+    }
+
+    IdGenerator getIdGenerator() {
+        return idGenerator;
     }
     
     public List<String> s3Archive(InttraPrincipal actor, String inttraReferenceNumber) {

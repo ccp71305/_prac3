@@ -34,6 +34,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierTyp
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifierType;
 import com.inttra.mercury.booking.util.MetaData;
+import com.inttra.mercury.booking.util.IdGenerator;
 import com.inttra.mercury.containertracking.model.Container;
 import com.inttra.mercury.containertracking.model.ContainerTrackingEventMessage;
 import com.inttra.mercury.containertracking.service.ContainerTrackingService;
@@ -45,8 +46,16 @@ import org.testng.annotations.Test;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.ResourceBundle;
+import java.util.Set;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+
 
 public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
@@ -153,7 +162,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         Assert.assertNotNull(res.getBooking());
     }
-    
+
     @Test(groups = { "integration" })
     public void testRequestEdiChannel() throws Exception {
 
@@ -408,7 +417,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         verifyAcknowleged(bookingService, booker, request, acknowledge, res1);
     }
-    
+
     @Test(groups = { "integration" })
     public void testRequestAcknowledgeMin() throws Exception {
 
@@ -419,9 +428,8 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         BookingService bookingService = newBookingService();
 
         request.setChannel(Channel.WEB);
-
         BookingResult res0 = bookingService.request(booker, request, null);
-        
+
         verifyRequested(bookingService, booker, request, res0);
 
         User carrier = TestSupport.genRandomUser(888999, "BOOKING_CPD");
@@ -449,9 +457,8 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         BookingService bookingService = newBookingService();
 
         request.setChannel(Channel.WEB);
-
         BookingResult res0 = bookingService.request(booker, request, null);
-        
+
         User carrier = TestSupport.genRandomUser(888999, "BOOKING_CPD");
 
         ConfirmPendingMessage acknowledge =
@@ -555,7 +562,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         Assert.assertNotNull(detail.getBookingId());
         Assert.assertEquals(detail.getBookingId(), booking.getBookingId());
     }
-    
+
     @Test(groups = { "integration" })
     public void testRequestAcknowledgeAmend() throws Exception {
 
@@ -690,10 +697,10 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
         verifyAmended(bookingService, booker, request, amend, res2);
     }
-    
+
     @Test(groups = { "integration"})
     public void testChildRequestParentCancel() throws Exception {
-    	
+
     	User booker = TestSupport.genRandomUser(999994, "BOOKING_RAC");
 
         BookingRequestContract request = TestSupport.getJsonResource("request_child.json", BookingRequestContract.class);
@@ -824,9 +831,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         cancel.setInttraReference(res0.getBooking().getInttraReferenceNumber());
 
         cancel.setChannel(Channel.WEB);
-
         bookingService.cancel(bookerParent, cancel, null);
-
     }
 
     @Test(groups = {"integration"})
@@ -1331,5 +1336,45 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         BookingResult splitResult = bookingService.confirm(actor, confirm, new MetaData());
     }
 
+    @Test(groups = {"integration"})
+    public void testIdGenerator() throws  Exception {
+        int loopTimes = 1000 * 1000;
+        Set<String> set = new HashSet<>();
+        BookingService bookingService = newBookingService();
+        IdGenerator idGenerator = bookingService.getIdGenerator();
+        for(int i = 0; i < loopTimes; i++) {
+            set.add(idGenerator.getUniqueId(null));
+        }
+        Assert.assertEquals(set.size(), loopTimes);
+    }
+
+    @Test(groups = {"integration"})
+    public void testMultiThreadedIdGenerator() throws Exception {
+        BookingService bookingService = newBookingService();
+        IdGenerator idGenerator = bookingService.getIdGenerator();
+        int loopTimes = 10 * 1000;
+        int threadCount = 32;
+        int resultCount = testMultiThread(threadCount, idGenerator, loopTimes);
+        Assert.assertEquals(resultCount, loopTimes * threadCount);
+    }
+    private int testMultiThread(final int threadCount, IdGenerator idGenerator, int loopTimes) throws InterruptedException, ExecutionException {
+        Callable<List<String>> task = () -> {
+            List<String> idsOfSingleTask = new ArrayList<>();
+            for (int i=0; i< loopTimes; i++) {
+                String id = idGenerator.getUniqueId(null);
+                idsOfSingleTask.add(id);
+            }
+            return idsOfSingleTask;
+        };
+
+        List<Callable<List<String>>> tasks = Collections.nCopies(threadCount, task);
+        ExecutorService executorService = Executors.newFixedThreadPool(threadCount);
+        List<Future<List<String>>> futures = executorService.invokeAll(tasks);
+        List<String> allUniqueIds = Collections.synchronizedList(new ArrayList<>());
+        for (Future<List<String>> future : futures) {
+            allUniqueIds.addAll(future.get());
+        }
+        return allUniqueIds.size();
+    }
 
 }

@@ -25,6 +25,7 @@ public class MigrationLogic {
 
     private static final String INTTRA_ID = "1000";
     private static final String BOOKING_MODULE= "Booking";
+    private static final long INTTRAREF_SEED_VALUE = 2 *1000 *1000 *1000L;
     private BookingLocator bookingLocator;
     private PartyLocator partyLocator;
 
@@ -37,11 +38,20 @@ public class MigrationLogic {
     public boolean isRACMigrated(BookingRequestContract request) {
         boolean isParticipantMigrated = isParticipantMigrated(request);
         if (isParticipantMigrated) {
-             if (request.getInttraReference() != null && request.getInttraReference().length() < 11) {
-                log.info("Dropping old booking reference {}", request.getInttraReference());
-                return false;
-            } else if (request.getInttraReference() != null && request.getInttraReference().length() >= 11) {
-                return true;
+            if (request.getInttraReference() != null) {
+                Long inttraRefAsNumber;
+                try {
+                    inttraRefAsNumber = Long.parseLong(request.getInttraReference());
+                } catch (NumberFormatException nfe) {
+                    log.info("Dropping booking with invalid reference {}", request.getInttraReference());
+                    return false;
+                }
+                if (inttraRefAsNumber < INTTRAREF_SEED_VALUE) {
+                    log.info("Dropping old booking reference {}", request.getInttraReference());
+                    return false;
+                } else {
+                    return true;
+                }
             } else {  /// reference is null
                 return request.getBookingStateValue() == BookingState.REQUEST || isBookerShipperExistsForAmendCancel(request);
             }

@@ -22,6 +22,7 @@ import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.rapidreservation.model.RapidReservation;
 import com.inttra.mercury.booking.template.model.TemplateSummary;
+import com.inttra.mercury.booking.util.SequenceId;
 import com.inttra.mercury.booking.util.UniqueId;
 import com.inttra.mercury.containertracking.model.ContainerTrackingEvent;
 import com.inttra.mercury.dynamo.annotation.DynamoDBStream;
@@ -64,12 +65,12 @@ public class CreateTables extends ConfiguredCommand<BookingConfig> {
         DynamoDBMapper mapper = DynamoSupport.newMapper(client, dynamoDbConfig);
 
         List<Class<?>> tables = CollectionSupport.list(BookingDetail.class, CarrierRule.class,
-            UniqueId.class, ContainerTrackingEvent.class, RapidReservation.class, TemplateSummary.class);
+            UniqueId.class, ContainerTrackingEvent.class, RapidReservation.class, TemplateSummary.class, SequenceId.class);
 
         for (Class<?> table : tables) {
 
             // Override default configs to lower limits for Unique Id table
-            if (table == UniqueId.class) {
+            if (table == UniqueId.class || table == SequenceId.class) {
                 dynamoDbConfig.setWriteCapacityUnits(lowerThroughPutCapacity);
                 dynamoDbConfig.setReadCapacityUnits(lowerThroughPutCapacity);
             }
