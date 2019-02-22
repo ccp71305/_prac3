@@ -954,9 +954,7 @@ public class OptionalValidationsTest {
 				.stage(TransportStageType.OnCarriage)
 				.startLocation(Location.builder()
 						.locationDates(CollectionSupport.list(
-								new LocationDate(LocationDateType.EstimatedDepartureDate, now.toLocalDateTime()),
-								new LocationDate(LocationDateType.EarliestDepartureDate, now.toLocalDateTime())
-								))
+								new LocationDate(LocationDateType.EstimatedDepartureDate, now.toLocalDateTime())))
 						.build())
 				.build(),
 				Leg.builder()
@@ -970,7 +968,15 @@ public class OptionalValidationsTest {
 				.build());
 				
 		request.setTransportLegs(legs);
+		
+		Location placeOfReceipt = Location.builder()
+				.locationType(LocationType.PlaceOfReceipt)
+				.locationDates(CollectionSupport.list(
+						new LocationDate(LocationDateType.EarliestDepartureDate, now.toLocalDateTime())))
+				.build();
 				
+		request.setTransactionLocations(CollectionSupport.list(placeOfReceipt));
+		
 		OptionalValidations optional = new OptionalValidations(Mockito.mock(ReferenceDataService.class), Clock.systemUTC());
 		
 		ValidationContext context = Mockito.mock(ValidationContext.class);
@@ -992,4 +998,5 @@ public class OptionalValidationsTest {
 		Assert.assertTrue(errors.get(1).getMessage().contains("Earliest Departure Date"));
 
 	}
+	
 }

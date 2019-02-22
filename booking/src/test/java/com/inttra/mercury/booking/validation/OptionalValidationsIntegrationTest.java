@@ -297,6 +297,7 @@ public class OptionalValidationsIntegrationTest extends AbstractIntegrationTest 
 	public void testRequestWithDepartureDatesMustBeInTheFuture() throws Exception {
 		testRequestValidAndInvalid("departureDatesMustBeInTheFuture",
 				request -> {
+					OffsetDateTime now = OffsetDateTime.now();
 					for (Leg leg : request.getTransportLegs()) {
 						if (leg.getStage() == TransportStageType.MainCarriage) {
 							Location startLocation = leg.getStartLocation();
@@ -304,15 +305,38 @@ public class OptionalValidationsIntegrationTest extends AbstractIntegrationTest 
 								startLocation = Location.builder().locationType(LocationType.PlaceOfDelivery).build();
 								leg.setStartLocation(startLocation);
 							}
-							OffsetDateTime now = OffsetDateTime.now();
 							List<LocationDate> locationDates = CollectionSupport.list(
-									new LocationDate(LocationDateType.EstimatedDepartureDate, now.minusDays(18).toLocalDateTime()),
-									new LocationDate(LocationDateType.EarliestDepartureDate, now.minusDays(18).toLocalDateTime()));
+									new LocationDate(LocationDateType.EstimatedDepartureDate, now.minusDays(18).toLocalDateTime()));
 							startLocation.setLocationDates(locationDates);
 						}
 					}
+					for (Location location : request.getTransactionLocations()) {
+						if (location.getLocationType() == LocationType.PlaceOfReceipt) {
+							location.setLocationDates(CollectionSupport.list(
+									new LocationDate(LocationDateType.EarliestDepartureDate, now.minusDays(18).toLocalDateTime())));
+						}
+					}
 				}, 
-				request -> {});
+				request -> {
+					OffsetDateTime now = OffsetDateTime.now();
+					for (Leg leg : request.getTransportLegs()) {
+						Location startLocation = leg.getStartLocation();
+						if (startLocation != null) {
+							startLocation.setLocationDates(null);
+						}
+					}
+					for (Location location : request.getTransactionLocations()) {
+						if (location.getLocationType() == LocationType.PlaceOfReceipt) {
+							location.setLocationDates(CollectionSupport.list(
+									new LocationDate(LocationDateType.EarliestDepartureDate, now.plusDays(1).toLocalDateTime())));
+						}
+						if (location.getLocationType() == LocationType.PlaceOfDelivery) {
+							location.setLocationDates(CollectionSupport.list(
+									new LocationDate(LocationDateType.LatestDeliveryDate, now.plusDays(2).toLocalDateTime())));
+						}
+					}
+
+				});
 	}
 	
 	@SuppressWarnings("rawtypes")
