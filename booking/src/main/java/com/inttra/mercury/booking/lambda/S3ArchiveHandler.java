@@ -224,6 +224,7 @@ public class S3ArchiveHandler {
 			 List<TransactionParty> filteredParties = enrichedAttributes.getTransactionPartyList().stream()
 					.filter(transactionParty -> !transactionParty.getPartyRole().equals(PartyRole.Carrier.name()))// a non-carrier party must exist
 					 .collect(Collectors.toList());
+			 logger.info(migrationLogic == null ? "Could not find migration logic" : migrationLogic.toString());
 			return	filteredParties.stream().anyMatch(migrationLogic::isParticipantMigrated);
 		}
 		return false;
