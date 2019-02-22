@@ -209,8 +209,8 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
     }
 
     private void registerExceptions() {
-        environment.jersey().register(new MercuryDefaultExceptionMapper());
-        environment.jersey().register(new MercuryWebApplicationExceptionMapper());
+        environment.jersey().register(MercuryDefaultExceptionMapper.class);
+        environment.jersey().register(MercuryWebApplicationExceptionMapper.class);
         if (exceptionMappers != null) {
             for (ExceptionMapper exceptionMapper : exceptionMappers) {
                 environment.jersey().register(exceptionMapper);
