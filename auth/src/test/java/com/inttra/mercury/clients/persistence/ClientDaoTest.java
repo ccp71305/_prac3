@@ -166,7 +166,9 @@ public class ClientDaoTest {
                 .status(Status.ACTIVE)
                 .tokenExpiryType("FixedTimeout")
                 .tokenTtl(100)
-                .companyId(800002).build();
+                .companyId(800002)
+                .networkParticipantId(121)
+                .build();
 
         Client dummyActiveClient = Client.builder()
                 .clientId(String.valueOf(RandomGenerator.generateRandomInt()))
@@ -177,13 +179,19 @@ public class ClientDaoTest {
                 .status(Status.ACTIVE)
                 .tokenExpiryType("FixedTimeout")
                 .tokenTtl(100)
-                .companyId(800002).build();
+                .companyId(800002)
+                .networkParticipantId(121)
+                .build();
 
         clientIds.add(dummyInactiveClient.getClientId());
         clientIds.add(dummyActiveClient.getClientId());
 
         persistenceLayer.createClientForCompanyId(dummyInactiveClient);
         persistenceLayer.createClientForCompanyId(dummyActiveClient);
+
+        // Set the dummy inactive client to be inactive since it needs to be created as active first
+        dummyInactiveClient.setStatus(Status.INACTIVE);
+        persistenceLayer.updateClient(dummyInactiveClient);
 
         // Check for active results
         List<Client> clientResults = persistenceLayer.getClientbyCompanyId(800002, Status.ACTIVE);
@@ -193,8 +201,6 @@ public class ClientDaoTest {
         );
 
         // Check for inactive results
-        dummyInactiveClient.setStatus(Status.INACTIVE);
-        persistenceLayer.updateClient(dummyActiveClient);
         clientResults = persistenceLayer.getClientbyCompanyId(800002, Status.INACTIVE);
         assertEquals(
                 clientResults.stream().filter(clientResult -> clientResult.getClientId().equals(dummyInactiveClient.getClientId())).findAny().orElse(null).getStatus(),
