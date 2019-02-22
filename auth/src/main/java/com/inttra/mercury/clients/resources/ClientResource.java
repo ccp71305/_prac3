@@ -269,7 +269,7 @@ public class ClientResource {
     }
 
     private Client updateClientStatus(InttraPrincipal currentUser, String clientId, String status) {
-        Client existingClient = persistenceLayer.getClient(clientId, Status.ACTIVE);
+        Client existingClient = persistenceLayer.getClient(clientId);
         if (existingClient == null) {
             existingClient = persistenceLayer.getClient(clientId, Status.INACTIVE);
             if (existingClient == null) {
