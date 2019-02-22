@@ -22,7 +22,7 @@ enum class Environment(val domainSuffix: String = "",
                        val awsDynamoPrefix: String,
                        val awsS3Prefix: String,
                        val awsSqsPrefix: String,
-                       val swaggerEnable: Boolean = false) {
+                       val swaggerEnabled: Boolean = false) {
     BBTEST("for test purpose", "test_", "test-", "test_"),
     INT("-alpha", "inttra_int_", "inttra-int-", "inttra_int_", true),
     QA("-beta", "inttra2_qa_", "inttra2-qa-", "inttra2_qa_", true),
@@ -323,7 +323,7 @@ class CompanyNameToInttraIdMapping(val env: Environment) : ConfigSpec("companyNa
 }
 
 class SwaggerEnabled(val env: Environment) : ConfigSpec() {
-    val swaggerEnable by optional (env.swaggerEnable)
+    val swaggerEnabled by optional (env.swaggerEnabled)
 }
 
 class AppianWayConfig(val env: Environment) : ConfigSpec("appianWayConfig") {

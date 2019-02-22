@@ -19,7 +19,7 @@ logging:
       level: INFO
     org.coursera.metrics.datadog.transport:
       level: INFO
-swaggerEnable: false
+swaggerEnabled: false
 jerseyClient:
   minThreads: 32
   maxThreads: 128
