@@ -5,6 +5,7 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.common.event.EventLogger;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.dynamodb.Audit;
+import com.inttra.mercury.booking.inbound.MigrationLogic;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
 import com.inttra.mercury.booking.lambda.S3ArchiveHandler;
@@ -36,6 +37,7 @@ import java.time.OffsetDateTime;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
@@ -55,6 +57,7 @@ public class BookingService {
     private EventLogger eventLogger;
     private S3ArchiveHandler s3ArchiveHandler;
     private RapidReservationService rapidReservationService;
+    private MigrationLogic migrationLogic;
     private static final int MAX_RR_ATTEMPTS = 3;
 
     @Inject
@@ -67,7 +70,8 @@ public class BookingService {
             IdGenerator idGenerator,
             EventLogger eventLogger,
             S3ArchiveHandler s3ArchiveHandler,
-            RapidReservationService rapidReservationService) {
+            RapidReservationService rapidReservationService,
+            MigrationLogic migrationLogic) {
         this.bookingDetailDao = bookingDetailDao;
         this.bookingLocator = bookingLocator;
         this.relay = relay;
@@ -77,6 +81,7 @@ public class BookingService {
         this.eventLogger = eventLogger;
         this.s3ArchiveHandler = s3ArchiveHandler;
         this.rapidReservationService = rapidReservationService;
+        this.migrationLogic = migrationLogic;
     }
 
     /**
@@ -662,6 +667,7 @@ public class BookingService {
         enrichedAttributes.setTransactionPartyList(context.getResolvedParties().entrySet().stream().map(entry -> entry.getValue()).collect(Collectors.toList()));
         enrichedAttributes.setPackageTypeList(context.getPackageTypeSet().stream().collect(Collectors.toList()));
         enrichedAttributes.setContainerTypeList(context.getContainerTypeSet().stream().collect(Collectors.toList()));
+        enrichedAttributes.setBookingWithMigratedParties(hasMigratedParties(context));
         return enrichedAttributes;
     }
 
@@ -692,6 +698,15 @@ public class BookingService {
         TransactionParty booker = booking.calcBooker() != null ? booking.calcBooker() : declineReplaceMessage.getSingleParty(PartyRole.Booker);
         TransactionParty carrier = booking.calcCarrier() !=null ? booking.calcCarrier() : declineReplaceMessage.getSingleParty(PartyRole.Carrier);
         return CollectionSupport.list(booker, carrier);
+    }
+
+    private boolean hasMigratedParties(ValidationContext context) {
+        List<TransactionParty> resolvedCustomerParties = context.getResolvedParties().entrySet()
+                .stream()
+                .filter(entry -> !entry.getKey().equals(PartyRole.Carrier))// filter out carrier party
+                .map(Map.Entry::getValue)
+                .collect(Collectors.toList());
+        return resolvedCustomerParties.stream().anyMatch(migrationLogic :: isParticipantMigrated);
     }
     
 }

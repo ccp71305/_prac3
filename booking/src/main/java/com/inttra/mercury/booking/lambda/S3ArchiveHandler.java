@@ -219,13 +219,6 @@ public class S3ArchiveHandler {
 	}
 
 	private boolean hasMigratedParty(EnrichedAttributes enrichedAttributes) {
-		if (enrichedAttributes != null && enrichedAttributes.getTransactionPartyList() != null) {
-			 List<TransactionParty> filteredParties = enrichedAttributes.getTransactionPartyList().stream()
-					.filter(transactionParty -> !transactionParty.getPartyRole().equals(PartyRole.Carrier.name()))// a non-carrier party must exist
-					 .collect(Collectors.toList());
-			 logger.info(migrationLogic == null ? "Could not find migration logic" : migrationLogic.toString());
-			return	filteredParties.stream().anyMatch(migrationLogic::isParticipantMigrated);
-		}
-		return false;
+		return enrichedAttributes != null && enrichedAttributes.isBookingWithMigratedParties();
 	}
 }

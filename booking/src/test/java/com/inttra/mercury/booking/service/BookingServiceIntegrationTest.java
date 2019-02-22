@@ -13,6 +13,7 @@ import com.inttra.mercury.booking.elasticsearch.IndexedLocation;
 import com.inttra.mercury.booking.elasticsearch.Searcher;
 import com.inttra.mercury.booking.exceptions.AuthorizationException;
 import com.inttra.mercury.booking.exceptions.StateTransitionException;
+import com.inttra.mercury.booking.inbound.MigrationLogic;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
@@ -45,6 +46,7 @@ import org.testng.annotations.Test;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -1375,6 +1377,34 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
             allUniqueIds.addAll(future.get());
         }
         return allUniqueIds.size();
+    }
+
+    @Test(groups = {"integration"})
+    public void testNonInttraHasMigratedParty() {
+
+        BookingService bookingService = newBookingService();
+        String carrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_");
+
+        ConfirmPendingMessage confirm =
+                TestSupport.getJsonResource("confirm.json", ConfirmPendingMessage.class);
+        confirm.setInttraReference(null);
+        confirm.setCarrierReferenceNumber(carrierReferenceNumber);
+        InttraPrincipal actor = TestSupport.genRandomClient(888999, "BOOKING_CPD");
+        confirm.setChannel(Channel.EDI);
+
+        BookingResult result = bookingService.confirm(actor, confirm, new MetaData());
+        Assert.assertFalse(result.getBooking().getLatestCarrierBookingDetail().getEnrichedAttributes().isBookingWithMigratedParties());
+
+        confirm.setParties(Arrays.asList(TransactionParty.builder().partyINTTRACompanyId("666666").partyRole(PartyRole.Booker.name()).build(),
+                TransactionParty.builder().partyINTTRACompanyId("888999").partyRole(PartyRole.Carrier.name()).build()));
+
+
+        confirm.setCarrierReferenceNumber(TestSupport.genRandomString("CARRIER_REFERENCE_"));
+        confirm.setInttraReference(null);
+
+        BookingResult result2 = bookingService.confirm(actor, confirm, new MetaData());
+        Assert.assertTrue(result2.getBooking().getLatestCarrierBookingDetail().getEnrichedAttributes().isBookingWithMigratedParties());
+
     }
 
 }
