@@ -80,7 +80,7 @@ public class SuccessSubjectGenerator {
             subjectDetails.add("BN=" + vars.get("CarrierBookingNumber"));
         }
 
-        String billOfLadingNumber = getReferenceValue("BillOfLadingNumber", vars);
+        String billOfLadingNumber = getBillOfLading(vars);
         if(!Strings.isNullOrEmpty(billOfLadingNumber)) {
             subjectDetails.add("BM=" + billOfLadingNumber);
         }
@@ -219,6 +219,16 @@ public class SuccessSubjectGenerator {
     private String getReferenceValue(String referenceName, Map<String, Object> vars) {
         List<TransactionReference> referenceList = (List<TransactionReference>) vars.get(referenceName);
         if(referenceList!= null && !referenceList.isEmpty()) {
+            return  referenceList.get(0).getReferenceValue();
+        }
+        return null;
+    }
+
+    private String getBillOfLading(Map<String, Object> vars) {
+        List<TransactionReference> referenceList = (List<TransactionReference>) vars.get("BillOfLadingNumber");
+
+        // Show label when only one value exists
+        if(referenceList!= null && referenceList.size() == 1) {
             return  referenceList.get(0).getReferenceValue();
         }
         return null;
