@@ -157,42 +157,5 @@ public class S3ArchiveHandlerTest {
 		
 
 	}
-
-	@Test
-	public void testIsNonInttraWithoutMigratedParty() {
-
-		TransactionParty bookerMigrated = TransactionParty.builder().partyRole(PartyRole.Booker.name()).partyINTTRACompanyId("909093").build();
-		TransactionParty bookerNotMigrated = TransactionParty.builder().partyRole(PartyRole.Booker.name()).partyINTTRACompanyId("222222").build();
-		TransactionParty carrier = TransactionParty.builder().partyRole(PartyRole.Carrier.name()).partyINTTRACompanyId("800541").build();
-		List<TransactionParty> transactionPartyList = new ArrayList<>();
-		transactionPartyList.add(bookerMigrated);
-		transactionPartyList.add(carrier);
-
-		EnrichedAttributes enrichedAttributes = Mockito.mock(EnrichedAttributes.class);
-		when(enrichedAttributes.getTransactionPartyList()).thenReturn(transactionPartyList);
-
-		BookingDetail bookingDetail = Mockito.mock(BookingDetail.class);
-		when(bookingDetail.isNonInttraBooking()).thenReturn(true);
-		when(bookingDetail.getEnrichedAttributes()).thenReturn(enrichedAttributes);
-
-		BookingDetailDao bookingDetailDao = Mockito.mock(BookingDetailDao.class);
-		AmazonS3 s3 = Mockito.mock(AmazonS3.class);
-
-		MigrationLogic migrationLogic = Mockito.mock(MigrationLogic.class);
-		when(migrationLogic.isParticipantMigrated(bookerMigrated)).thenReturn(true);
-		when(migrationLogic.isParticipantMigrated(carrier)).thenReturn(true);
-		when(migrationLogic.isParticipantMigrated(bookerNotMigrated)).thenReturn(false);
-
-		S3ArchiveHandler handler = new S3ArchiveHandler(bookingDetailDao, "S3ArchiveHandlerTest", s3, "", "", migrationLogic);
-		Assert.assertTrue(handler.isNonInttraWithMigratedParty(bookingDetail));
-
-		transactionPartyList = new ArrayList<>();
-		transactionPartyList.add(bookerNotMigrated);
-		transactionPartyList.add(carrier);
-
-		when(enrichedAttributes.getTransactionPartyList()).thenReturn(transactionPartyList);
-		Assert.assertFalse(handler.isNonInttraWithMigratedParty(bookingDetail));
-
-	}
-
+	
 }
