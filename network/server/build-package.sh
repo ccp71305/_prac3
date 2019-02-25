@@ -35,6 +35,8 @@ app_home=/app/${app}
 echo -e \
 "mkdir -p ${app_home}\n"\
 "aws s3 cp --quiet s3://${jar_s3_key} ${app_home}/\n"\
+"aws s3 cp s3://inttra-deployment/rds-combined-ca-bundle.der ./\n"\
+"/usr/java/bin/keytool  -importcert -keystore /usr/java/jre/lib/security/truststore.jks -storepass changeit -noprompt -alias rds-combined-ca-bundle -file ./rds-combined-ca-bundle.der\n"\
 "gzip -d ${app_home}/${rel_name}.jar.gz\n"\
 "cp /tmp/${config_name}/config.yaml ${app_home}/\n"\
 "rm -rf /tmp/${config_name}*\n"\
