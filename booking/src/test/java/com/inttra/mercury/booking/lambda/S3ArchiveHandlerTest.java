@@ -154,7 +154,6 @@ public class S3ArchiveHandlerTest {
 		Mockito.verify(s3).putObject(Mockito.eq("S3ArchiveHandlerTest"), Mockito.anyString(), Mockito.eq("{\"audit\":{\"createdDateUtc\":\"2018-09-24T11:53:00.000+0000\"},\"nonInttraBooking\":false,\"splitCopy\":false}"));
 		
 		Mockito.verifyNoMoreInteractions(bookingDetailDao, s3);
-		
 
 	}
 	
