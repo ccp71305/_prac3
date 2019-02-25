@@ -33,6 +33,7 @@ public class EnrichedAttributes {
     private List<TransactionParty> transactionPartyList = new ArrayList<>();
     private List<PackageType> packageTypeList = new ArrayList<>();
     private List<ContainerType> containerTypeList = new ArrayList<>();
+    private boolean bookingWithMigratedParties;
 
     public void addTransactionLocationInfo(LocationAdditionalInfo locationAdditionalInfo){
         if(this.transactionLocationInfoList == null){

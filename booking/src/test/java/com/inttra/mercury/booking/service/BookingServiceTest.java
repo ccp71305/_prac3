@@ -16,6 +16,7 @@ import com.inttra.mercury.booking.common.event.EventLogger;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.enrichment.LocationEnrichment;
+import com.inttra.mercury.booking.inbound.MigrationLogic;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
@@ -187,6 +188,9 @@ public class BookingServiceTest {
     private RapidReservationService rapidReservationService;
 
     @Mock
+    private MigrationLogic migrationLogic;
+
+    @Mock
     private ReferenceDataService referenceDataService;
 
     @BeforeMethod
@@ -212,7 +216,8 @@ public class BookingServiceTest {
                 idGenerator,
                 eventLogger,
                 s3ArchiveHandler,
-                rapidReservationService);
+                rapidReservationService,
+                migrationLogic);
     }
 
     @Test(expectedExceptions = IllegalArgumentException.class)
