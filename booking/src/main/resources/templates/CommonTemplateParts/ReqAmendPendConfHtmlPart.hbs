@@ -237,6 +237,29 @@
     </tr>
 </table>
 
+{{~#isNotEmpty diff }}
+    <table cellspacing="0" cellpadding="2" width="100%" border="0" class="blBody">
+        <tbody>
+        <tr valign="top">
+            <td>
+                <strong>
+                    INTTRA DETECTED CHANGES
+                </strong>
+            </td>
+        </tr>
+        <tr valign="top">
+            <td>
+        <span class="data_nopad">
+            {{~#each diff }}
+                {{ this }}<br/>
+            {{~/each ~}}
+        </span>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+{{~/isNotEmpty~}}
+
 {{~#isNotEmpty Contract.generalComments }}
 <table cellspacing="0" cellpadding="2" width="100%" border="0" class="blBody">
     <tbody>
@@ -516,7 +539,7 @@
             {{~/if ~}}
             {{~#if Contract.cargoControlledEnvironmentIndicator }}
                 <span class="data_nopad">
-                   Controlled Enviroment (Reefer)
+                   Controlled Environment (Reefer)
                 </span><br/>
             {{~/if ~}}
             {{~#if Contract.cargoEnvironmentalPollutantIndicator }}

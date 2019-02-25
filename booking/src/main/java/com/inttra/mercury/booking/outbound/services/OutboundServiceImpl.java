@@ -12,16 +12,12 @@ import com.inttra.mercury.booking.exceptions.BookingNotFoundException;
 import com.inttra.mercury.booking.exceptions.InternalException;
 import com.inttra.mercury.booking.inbound.MigrationLogic;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
-import com.inttra.mercury.booking.model.Booking;
-import com.inttra.mercury.booking.model.BookingDetail;
-import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.Channel;
+import com.inttra.mercury.booking.model.*;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Error;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
-import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ReferenceType;
 import com.inttra.mercury.booking.networkservices.blacklistemail.BlacklistEmailService;
@@ -33,6 +29,8 @@ import com.inttra.mercury.booking.networkservices.participant.NetworkParticipant
 import com.inttra.mercury.booking.networkservices.subscription.SubscriptionServiceImpl;
 
 import com.inttra.mercury.booking.outbound.custom.CustomizationHandler;
+import com.inttra.mercury.booking.outbound.diffGenerator.DiffGenerator;
+import com.inttra.mercury.booking.outbound.diffGenerator.model.TranslatedDiff;
 import com.inttra.mercury.booking.outbound.email.OutboundEmailSender;
 import com.inttra.mercury.booking.outbound.model.AperakMessage;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
@@ -86,6 +84,7 @@ public class OutboundServiceImpl implements OutboundService {
     private BookingDetailDao bookingDetailDao;
     private final ExecutorService executorService;
     private MigrationLogic migrationLogic;
+    private DiffGenerator diffGenerator;
 
     private static final MessageSupport messages = new MessageSupport("BookingLocator");
     static final String CODE_999999 = "999999";
@@ -107,7 +106,8 @@ public class OutboundServiceImpl implements OutboundService {
             CustomizationHandler customizationHandler,
             BookingDetailDao bookingDetailDao,
             @Named("outbound") ExecutorService executor,
-            MigrationLogic migrationLogic) {
+            MigrationLogic migrationLogic,
+            DiffGenerator diffGenerator) {
 
         this.enrichmentService = enrichmentService;
         this.subscriptionService = subscriptionService;
@@ -123,6 +123,7 @@ public class OutboundServiceImpl implements OutboundService {
         this.bookingDetailDao = bookingDetailDao;
         this.executorService = executor;
         this.migrationLogic = migrationLogic;
+        this.diffGenerator = diffGenerator;
     }
 
     @Override
@@ -350,7 +351,7 @@ public class OutboundServiceImpl implements OutboundService {
 
             Event event = eventLogger.logStartRunEvent(metaData, "-email");
         	Map<String, String> tokens = new HashMap<String, String>();
-        	List<Action> actionsPerformed =  processEmail(booking, metaData, bookingDetail, booking.getChannel(), copyOfContract, tokens, emailActions);
+        	List<Action> actionsPerformed =  processEmail(booking, metaData, bookingDetail, booking.getChannel(), copyOfContract, tokens, emailActions, Collections.emptyList());
         	eventLogger.logCloseRunEvent(event, metaData, true, tokens);
 
         	return actionsPerformed;
@@ -414,6 +415,10 @@ public class OutboundServiceImpl implements OutboundService {
         List<Action> actionsPerformed = new ArrayList<Action>();
 
         if (resultSubscriptionList != null && !resultSubscriptionList.isEmpty()) {
+            List<TranslatedDiff> diff = new ArrayList<>();
+            if(inputContract.getBookingStateValue().equals(BookingState.AMEND)){
+                diff =  diffGenerator.generateDiff(booking);
+            }
             for (Subscription subscription : resultSubscriptionList) {
                 Event subscriptionEvent = eventLogger.logStartRunEvent(metaData,"-subscription");
                 Map<String, String> subscriptionTokens = new HashMap<>();
@@ -442,7 +447,7 @@ public class OutboundServiceImpl implements OutboundService {
                 //Send INTTRA Accepted APERAK if subscription exists
                 sendOutboundAperakEdi(copyOfContract, null, event, subscription, metaData, subscriptionTokens);
 
-                actionsPerformed.addAll(processEmail(booking, metaData, detail, channel, copyOfContract, subscriptionTokens, emailActions));
+                actionsPerformed.addAll(processEmail(booking, metaData, detail, channel, copyOfContract, subscriptionTokens, emailActions, diff));
 
                 eventLogger.logCloseRunEvent(subscriptionEvent, metaData, true, subscriptionTokens);
             }
@@ -489,7 +494,7 @@ public class OutboundServiceImpl implements OutboundService {
     }
 
     List<Action> processEmail(Booking booking, MetaData metaData, BookingDetail detail, Channel channel, Contract copyOfContract,
-    		Map<String, String> subscriptionTokens,	List<Action> emailActions) {
+    		Map<String, String> subscriptionTokens,	List<Action> emailActions,List<TranslatedDiff> diff){
     	
         BookingRequestContract latestCustomerContract = booking.getLatestCustomerContract();
         ConfirmPendingMessage latestCarrierContract = booking.getLatestCarrierContract();
@@ -506,7 +511,7 @@ public class OutboundServiceImpl implements OutboundService {
         if (filteredRecipients.size() > 0) {
 	        outboundEmailSender.sendSuccessEmail(copyOfContract, latestCustomerContract, latestCarrierContract,
 	            filteredRecipients, channel, detail.getOriginalInttraReferenceNumber(),
-	            booking.getDetails().size());
+	            booking.getDetails().size(), diff);
         }
         
         return emailActions.stream().filter(x -> filteredRecipients.contains(x.getRefId())).collect(Collectors.toList());
