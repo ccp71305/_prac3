@@ -117,7 +117,7 @@ public class S3ArchiveHandlerTest {
 
 		AmazonS3 s3 = Mockito.mock(AmazonS3.class);
 
-		S3ArchiveHandler handler = new S3ArchiveHandler(bookingDetailDao, "S3ArchiveHandlerTest", s3, "https://www.alpha.inttra.com/portal/delphi/cloudbk/save", "tntInt", null);
+		S3ArchiveHandler handler = new S3ArchiveHandler(bookingDetailDao, "S3ArchiveHandlerTest", s3, "https://www.alpha.inttra.com/portal/delphi/cloudbk/save", "tntInt");
 		boolean result = handler.handle(sqsEvent);
 		
 		Assert.assertTrue(result);
@@ -154,7 +154,6 @@ public class S3ArchiveHandlerTest {
 		Mockito.verify(s3).putObject(Mockito.eq("S3ArchiveHandlerTest"), Mockito.anyString(), Mockito.eq("{\"audit\":{\"createdDateUtc\":\"2018-09-24T11:53:00.000+0000\"},\"nonInttraBooking\":false,\"splitCopy\":false}"));
 		
 		Mockito.verifyNoMoreInteractions(bookingDetailDao, s3);
-		
 
 	}
 	
