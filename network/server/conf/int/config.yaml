@@ -21,7 +21,7 @@ database:
   # the password
   password: ${awsps:/inttra/int/mercuryservices/db/password}
   # the JDBC URL; the database is called Network
-  url: jdbc:mysql://int-network-db-cluster.cluster-cwn04vp6nhxu.us-east-1.rds.amazonaws.com:3306/Network?verifyServerCertificate=true&useSSL=true&requireSSL=true&trustCertificateKeyStoreUrl=file://usr/java/jre/lib/security/truststore.jks&trustCertificateKeyStorePassword=changeit
+  url: jdbc:mysql://int-network-db-cluster.cluster-cwn04vp6nhxu.us-east-1.rds.amazonaws.com:3306/Network?verifyServerCertificate=true&useSSL=true&requireSSL=true
   # Connection pool Settings
   initialSize: 5
   minSize: 5
