@@ -74,6 +74,10 @@ public class NetworkServices {
      * @throws Exception if something goes wrong.
      */
     public static void main(final String[] args) throws Exception {
+
+        System.setProperty("javax.net.ssl.trustStore", "/usr/java/jre/lib/security/truststore.jks");
+        System.setProperty("javax.net.ssl.trustStorePassword", "changeit");
+
         List<Class<?>> myBatisMapperClasses = new ArrayList<>(Arrays.asList(
                 DatabaseHealthCheckMapper.class,
                 IntegrationProfileMapper.class,
