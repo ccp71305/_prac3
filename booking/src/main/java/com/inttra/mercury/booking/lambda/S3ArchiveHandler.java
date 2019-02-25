@@ -15,8 +15,6 @@ import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.inbound.MigrationLogic;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
-import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.util.JsonSupport;
 
@@ -48,8 +46,6 @@ public class S3ArchiveHandler {
 
 	private BookingDetailDao bookingDetailDao;
 
-	private MigrationLogic migrationLogic;
-
 	private String tntAPI;
 
 	private String tokenEnv;
@@ -62,12 +58,12 @@ public class S3ArchiveHandler {
 	private AmazonS3 s3;
 
 	@Inject
-	public S3ArchiveHandler(MigrationLogic migrationLogic) {
+	public S3ArchiveHandler() {
 		this(HandlerSupport.newBookingDetailDao(), HandlerSupport.getenv(S3_ARCHIVE_BUCKET_PROPERTY, x -> x),
 				AmazonS3ClientBuilder.standard()
 				.withClientConfiguration(new ClientConfiguration()
 						.withMaxErrorRetry(HandlerSupport.getenv(MAX_RETRIES_PROPERTY, Integer::parseInt, 5)))
-				.build(), HandlerSupport.getTNTApi(), HandlerSupport.getTokenEnv(), migrationLogic);
+				.build(), HandlerSupport.getTNTApi(), HandlerSupport.getTokenEnv());
 	}
 
 	public S3ArchiveHandler(BookingDetailDao bookingDetailDao, String s3ArchiveBucket, AmazonS3 s3) {
@@ -77,14 +73,13 @@ public class S3ArchiveHandler {
 		this.bookingDetailDao = bookingDetailDao;
 	}
 
-	public S3ArchiveHandler(BookingDetailDao bookingDetailDao, String s3ArchiveBucket, AmazonS3 s3, String tntAPI, String tokenEnv, MigrationLogic migrationLogic) {
+	public S3ArchiveHandler(BookingDetailDao bookingDetailDao, String s3ArchiveBucket, AmazonS3 s3, String tntAPI, String tokenEnv) {
 		this.objectMapper = HandlerSupport.newObjectMapper();
 		this.s3ArchiveBucket = s3ArchiveBucket;
 		this.s3 = s3;
 		this.bookingDetailDao = bookingDetailDao;
 		this.tntAPI = tntAPI;
 		this.tokenEnv = tokenEnv;
-		this.migrationLogic = migrationLogic;
 	}
 
 	public boolean handle(SQSEvent sqsEvent) {
