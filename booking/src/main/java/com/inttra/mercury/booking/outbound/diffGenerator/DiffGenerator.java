@@ -3,6 +3,9 @@ package com.inttra.mercury.booking.outbound.diffGenerator;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.outbound.diffGenerator.model.ArtifactType;
+import com.inttra.mercury.booking.outbound.diffGenerator.model.ChangeType;
+import com.inttra.mercury.booking.outbound.diffGenerator.model.TranslatedDiff;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -49,22 +52,22 @@ public class DiffGenerator {
         this.util = util;
     }
 
-    public List<String> generateDiff(Booking booking) {
-        //MultivaluedHashMap<String, String> changesDetected = new MultivaluedHashMap<>();
-        List<String> changesDetected = new ArrayList<>();
+    public List<TranslatedDiff> generateDiff(Booking booking) {
+
+        List<TranslatedDiff> changesDetected = new ArrayList<>();
 
         if (booking.getDetails().size() > 1) {
             Contract inContract = booking.getDetails().get(booking.getDetails().size() - 1).getPayload();
             Contract previousContract = booking.getDetails().get(booking.getDetails().size() - 2).getPayload();
 
             //compare Equipment
-            changesDetected.addAll(compareEquipment(previousContract.calcEquipment(), inContract.calcEquipment()));
+            changesDetected.add(compareEquipment(previousContract.calcEquipment(), inContract.calcEquipment()));
         }
         return changesDetected;
     }
 
-    private List<String> compareEquipment(List<Equipment> previousEquipment, List<Equipment> presentEquipment) {
-        Map<String, List<String>> changes = new HashMap<>();
+    private TranslatedDiff compareEquipment(List<Equipment> previousEquipment, List<Equipment> presentEquipment) {
+        Map<ChangeType, List<String>> changes = new HashMap<>();
 
         int iteration = presentEquipment.size() > previousEquipment.size() ? previousEquipment.size() : presentEquipment.size();
         for (int i = 0; i < iteration; i++) {
@@ -73,7 +76,20 @@ public class DiffGenerator {
                 equipmentDiff.translate(diff, presentEquipment.get(i), changes);
             }
         }
-        return getListOfChanges(changes);
+
+        //all new additions
+        if (iteration == previousEquipment.size()) {
+            equipmentDiff.translateAdditions(presentEquipment.subList(iteration, previousEquipment.size() - 1), changes);
+        }
+
+
+       changes.forEach((key, value) -> {
+           if (value == null || value.size() == 0) {
+              changes.remove(key);
+           }
+       });
+
+        return TranslatedDiff.builder().diffType(ArtifactType.EquipmentChanges).changes(changes).build();
     }
 
     private List<String> getListOfChanges(Map<String, List<String>> changes) {

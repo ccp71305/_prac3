@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.outbound.diffGenerator;
 
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
+import com.inttra.mercury.booking.outbound.diffGenerator.model.ChangeType;
 import org.apache.commons.lang3.StringUtils;
 import org.javers.core.diff.Diff;
 
@@ -17,24 +18,30 @@ public class EquipmentDiff {
     private static final String COUNT = "QTY: %s Description: %s";
 
     //compare Equipment List and produces differences list of strings
-    public void translate(Diff diff, Equipment newEquipment, Map<String, List<String>> changes) {
-        List<String> newChanges = getList(changes, CHANGES);
-        List<String> newAdditions = getList(changes, ADDED );
+    public void translate(Diff diff, Equipment newEquipment, Map<ChangeType, List<String>> changes) {
+        List<String> newChanges = getList(changes, ChangeType.Changes);
+        List<String> newAdditions = getList(changes, ChangeType.Additions);
 
         Util.returnValueChanges(diff).forEach(valueChange -> {
-            String B = valueChange.getPropertyName();
-            System.out.println(B);
-            System.out.println(B.equalsIgnoreCase("count"));
             if (valueChange.getPropertyName().equalsIgnoreCase("count")) {
                 countChanges(newEquipment, newChanges, COUNT);
             }
         });
 
-        changes.put(ADDED,newAdditions);
-        changes.put(CHANGES,newChanges);
+        changes.put(ChangeType.Additions, newAdditions);
+        changes.put(ChangeType.Changes, newChanges);
     }
 
-    private List<String> getList(Map<String, List<String>> changes, String type) {
+    public void translateAdditions(List<Equipment> equipment, Map<ChangeType, List<String>> changes) {
+        List<String> newAdditions = getList(changes, ChangeType.Additions);
+        for (int i = 0; i < equipment.size() ; i++) {
+            countChanges(equipment.get(i), newAdditions, COUNT);
+        }
+
+        changes.put(ChangeType.Additions, newAdditions);
+    }
+
+    private List<String> getList(Map<ChangeType, List<String>> changes, ChangeType type) {
         if (changes.containsKey(type)) {
             return changes.get(type);
         } else {
@@ -49,5 +56,6 @@ public class EquipmentDiff {
                 , StringUtils.isNotBlank(equipment.getEquipmentSizeCode().getSizeCodeDescription()) ? equipment.getEquipmentSizeCode().getSizeCodeDescription() : equipment.getEquipmentSizeCode().getSizeCodeValue()));
 
     }
+
 
 }

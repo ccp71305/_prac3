@@ -9,6 +9,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
+import com.inttra.mercury.booking.outbound.diffGenerator.model.TranslatedDiff;
 import com.inttra.mercury.email.module.EmailSenderConfig;
 import org.apache.commons.lang3.StringUtils;
 
@@ -31,7 +32,7 @@ public class RequestAmendEmailVariablesConverter {
         this.clock = clock;
     }
 
-    public Map<String, Object> convert(BookingRequestContract contract, Channel channel, Integer version, List<String>  diff) {
+    public Map<String, Object> convert(BookingRequestContract contract, Channel channel, Integer version, List<TranslatedDiff>  diff) {
         Map<String, Object> vars = new HashMap<>();
 
         vars.put("sourceEmail", emailSenderConfig.getSourceEmail());

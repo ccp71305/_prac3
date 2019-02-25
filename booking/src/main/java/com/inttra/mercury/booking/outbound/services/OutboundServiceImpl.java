@@ -30,6 +30,7 @@ import com.inttra.mercury.booking.networkservices.subscription.SubscriptionServi
 
 import com.inttra.mercury.booking.outbound.custom.CustomizationHandler;
 import com.inttra.mercury.booking.outbound.diffGenerator.DiffGenerator;
+import com.inttra.mercury.booking.outbound.diffGenerator.model.TranslatedDiff;
 import com.inttra.mercury.booking.outbound.email.OutboundEmailSender;
 import com.inttra.mercury.booking.outbound.model.AperakMessage;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
@@ -414,7 +415,7 @@ public class OutboundServiceImpl implements OutboundService {
         List<Action> actionsPerformed = new ArrayList<Action>();
 
         if (resultSubscriptionList != null && !resultSubscriptionList.isEmpty()) {
-            List<String> diff = new ArrayList<>();
+            List<TranslatedDiff> diff = new ArrayList<>();
             if(inputContract.getBookingStateValue().equals(BookingState.AMEND)){
                 diff =  diffGenerator.generateDiff(booking);
             }
@@ -493,7 +494,7 @@ public class OutboundServiceImpl implements OutboundService {
     }
 
     List<Action> processEmail(Booking booking, MetaData metaData, BookingDetail detail, Channel channel, Contract copyOfContract,
-    		Map<String, String> subscriptionTokens,	List<Action> emailActions,List<String> diff){
+    		Map<String, String> subscriptionTokens,	List<Action> emailActions,List<TranslatedDiff> diff){
     	
         BookingRequestContract latestCustomerContract = booking.getLatestCustomerContract();
         ConfirmPendingMessage latestCarrierContract = booking.getLatestCarrierContract();

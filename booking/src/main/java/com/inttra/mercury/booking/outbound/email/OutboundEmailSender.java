@@ -12,6 +12,7 @@ import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.networkservices.format.model.Format;
 import com.inttra.mercury.booking.networkservices.integrationprofile.IntegrationProfile;
+import com.inttra.mercury.booking.outbound.diffGenerator.model.TranslatedDiff;
 import com.inttra.mercury.booking.outbound.email.converter.CancelEmailVariablesConverter;
 import com.inttra.mercury.booking.outbound.email.converter.ConfirmPendingEmailVariablesConverter;
 import com.inttra.mercury.booking.outbound.email.converter.DeclineReplaceEmailVariablesConverter;
@@ -73,7 +74,7 @@ public class OutboundEmailSender {
                                  Channel channel,
                                  String originalInttraReferenceNumber,
                                  int version,
-                                 List<String> diff) {
+                                 List<TranslatedDiff> diff) {
         if (recipients == null || recipients.isEmpty()) {
             return;
         }
