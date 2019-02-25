@@ -1135,6 +1135,41 @@ public class BookingServiceTest {
     }
 
     @Test
+    public void testDeleteConfirm() throws Exception {
+        String carrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_");
+        TransactionParty carrier = SimpleParty.builder().partyRole(PartyRole.Carrier).partyScac("0BEL").partyName1(TestSupport.genRandomString("CARRIER_")).partyINTTRACompanyId("888999").build();
+        TransactionParty booker = SimpleParty.builder().partyRole(PartyRole.Booker).partyName1(TestSupport.genRandomString("BOOKER_")).partyINTTRACompanyId("999999").build();
+
+        ConfirmPendingMessage confirm = new ConfirmPendingMessage();
+        confirm.setBookingState(BookingState.CONFIRM);
+        confirm.setCarrierReferenceNumber(carrierReferenceNumber);
+        confirm.addTransactionParty(carrier);
+        confirm.addTransactionParty(booker);
+        confirm.setChannel(Channel.EDI);
+        setup();
+        Mockito.when(partyLocator.resolveParty(Mockito.any(), Mockito.any())).thenAnswer(new Answer<TransactionParty>() {
+            @Override
+            public TransactionParty answer(InvocationOnMock invocation) throws Throwable {
+                return invocation.getArgument(0);
+            }
+        });
+
+
+        InttraPrincipal actor = TestSupport.genRandomClient(888999, "BOOKING_CPD");
+        BookingResult result = bookingService.confirm(actor, confirm, new MetaData());
+
+        Assert.assertNotNull(result);
+        Assert.assertEquals(result.getDisposition(), BookingDisposition.APPLIED);
+        Booking booking = result.getBooking();
+        Assert.assertNotNull(booking);
+        Assert.assertNotNull(booking.getInttraReferenceNumber());
+        Assert.assertEquals(booking.calcState(), BookingState.CONFIRM);
+        BookingDetail bookingDetail = booking.getLatestCarrierBookingDetail();
+
+        BookingResult deleteResult = bookingService.delete(bookingDetail.getInttraReferenceNumber() + bookingDetail.getSequenceNumber());
+    }
+
+    @Test
     public void testIgnoreEquivalentPending() throws Exception {
         testIsIgnored(BookingState.PENDING, BookingState.PENDING);
     }

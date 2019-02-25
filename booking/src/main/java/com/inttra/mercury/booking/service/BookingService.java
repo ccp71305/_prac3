@@ -708,5 +708,16 @@ public class BookingService {
                 .collect(Collectors.toList());
         return resolvedCustomerParties.stream().anyMatch(migrationLogic :: isParticipantMigrated);
     }
-    
+
+    public BookingResult delete(String inttraRef) {
+        Booking booking = getBooking(inttraRef);
+        booking.getDetails().forEach(bookingDetail ->
+                {
+                    bookingDetailDao.deleteById(bookingDetail.getBookingId() + bookingDetail.getSequenceNumber());
+                    log.info(String.format("Deleted booking with InttraReference: %s and version %s",
+                            bookingDetail.getInttraReferenceNumber(), bookingDetail.getSequenceNumber()));
+                }
+        );
+        return new BookingResult(null, Collections.emptyList(), BookingDisposition.DELETED);
+    }
 }

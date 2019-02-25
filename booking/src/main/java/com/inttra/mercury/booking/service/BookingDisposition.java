@@ -4,5 +4,6 @@ public enum BookingDisposition {
     APPLIED,
     APPLIED_WITH_WARNINGS,
     IGNORED,
-    REJECTED
+    REJECTED,
+    DELETED
 }
