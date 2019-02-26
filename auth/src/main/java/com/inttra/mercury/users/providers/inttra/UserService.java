@@ -313,6 +313,12 @@ public class UserService {
         return user;
     }
 
+    public void validateLoginNotInPTUI(String loginName) {
+        if (ptuiUserService.getUserDetailsByLogin(loginName) != null) {
+            throw new WebApplicationException(USER_ALREADY_EXISTS_ERROR_MESSAGE, Response.Status.BAD_REQUEST);
+        }
+    }
+
     public boolean checkOFACHit(User user, String requestingPrincipalId) {
         try {
             if (accuityValidationService.checkOFACHit(user.getFirstName(), user.getMiddleName(), user.getSurName(), user.getUserId())) {
