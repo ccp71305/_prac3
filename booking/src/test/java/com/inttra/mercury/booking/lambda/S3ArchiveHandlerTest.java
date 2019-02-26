@@ -117,7 +117,7 @@ public class S3ArchiveHandlerTest {
 
 		AmazonS3 s3 = Mockito.mock(AmazonS3.class);
 
-		S3ArchiveHandler handler = new S3ArchiveHandler(bookingDetailDao, "S3ArchiveHandlerTest", s3, "https://www.alpha.inttra.com/portal/delphi/cloudbk/save", "tntInt");
+		S3ArchiveHandler handler = new S3ArchiveHandler(bookingDetailDao, "S3ArchiveHandlerTest", s3, "https://www.alpha.inttra.com/portal/delphi/cloudbk/save", "/inttra/int/booking/config/tntInt", "/inttra/int/booking/config/tntEnabled");
 		boolean result = handler.handle(sqsEvent);
 		
 		Assert.assertTrue(result);
