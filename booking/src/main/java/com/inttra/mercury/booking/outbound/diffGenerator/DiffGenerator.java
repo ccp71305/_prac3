@@ -13,6 +13,7 @@ import org.javers.core.diff.Diff;
 
 import javax.inject.Inject;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -63,6 +64,7 @@ public class DiffGenerator {
             //compare Equipment
             changesDetected.add(compareEquipment(previousContract.calcEquipment(), inContract.calcEquipment()));
         }
+        changesDetected.removeAll(Collections.singletonList(null));
         return changesDetected;
     }
 
@@ -78,18 +80,23 @@ public class DiffGenerator {
         }
 
         //all new additions
-        if (iteration == previousEquipment.size()) {
+        if (iteration == previousEquipment.size() && previousEquipment.size() != presentEquipment.size()) {
             equipmentDiff.translateAdditions(presentEquipment.subList(iteration, previousEquipment.size() - 1), changes);
         }
 
+        Map<ChangeType, List<String>> finalChanges = new HashMap<>();
+        finalChanges.putAll(changes);
+        finalChanges.forEach((key, value) -> {
+            if (value == null || value.size() == 0) {
+                changes.remove(key);
+            }
+        });
 
-       changes.forEach((key, value) -> {
-           if (value == null || value.size() == 0) {
-              changes.remove(key);
-           }
-       });
-
-        return TranslatedDiff.builder().diffType(ArtifactType.EquipmentChanges).changes(changes).build();
+        if (changes.size() > 0) {
+            return TranslatedDiff.builder().diffType(ArtifactType.EquipmentChanges).changes(changes).build();
+        } else {
+            return null;
+        }
     }
 
     private List<String> getListOfChanges(Map<String, List<String>> changes) {

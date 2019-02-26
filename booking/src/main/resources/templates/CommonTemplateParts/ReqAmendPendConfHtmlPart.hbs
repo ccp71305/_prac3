@@ -247,15 +247,28 @@
                 </strong>
             </td>
         </tr>
+        {{~#each diff }}
         <tr valign="top">
             <td>
         <span class="data_nopad">
-            {{~#each diff }}
-                {{ this }}<br/>
+            <strong>
+                {{this.diffType.description}}<br/>
+                <br/>
+            </strong>
+
+            {{~#each this.changes }}
+                <strong>
+                    {{@key.description}}<br/>
+                </strong>
+
+                {{~#each this }}
+                    {{this}}<br/>
+                {{~/each ~}}
             {{~/each ~}}
         </span>
             </td>
         </tr>
+        {{~/each ~}}
         </tbody>
     </table>
 {{~/isNotEmpty~}}
