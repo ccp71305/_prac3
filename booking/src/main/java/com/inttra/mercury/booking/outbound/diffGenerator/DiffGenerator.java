@@ -12,10 +12,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.javers.core.diff.Diff;
 
 import javax.inject.Inject;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @NoArgsConstructor
 @Data
@@ -63,6 +60,7 @@ public class DiffGenerator {
             //compare Equipment
             changesDetected.add(compareEquipment(previousContract.calcEquipment(), inContract.calcEquipment()));
         }
+        changesDetected.removeAll(Collections.singletonList(null));
         return changesDetected;
     }
 
@@ -90,7 +88,11 @@ public class DiffGenerator {
             }
         });
 
-        return TranslatedDiff.builder().diffType(ArtifactType.EquipmentChanges).changes(changes).build();
+        if (changes.size() > 0) {
+            return TranslatedDiff.builder().diffType(ArtifactType.EquipmentChanges).changes(changes).build();
+        } else {
+            return null;
+        }
     }
 
     private List<String> getListOfChanges(Map<String, List<String>> changes) {
