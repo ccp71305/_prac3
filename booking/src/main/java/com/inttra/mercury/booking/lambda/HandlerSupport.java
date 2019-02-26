@@ -29,6 +29,7 @@ public class HandlerSupport {
 	private static final String DYNAMODB_ENVIRONMENT_PROPERTY = "dynamoDbEnvironment";
 	private static final String TOKEN_ENV = "tokenEnv";
 	private static final String TNT_API = "tntAPI";
+	private static final String TNT_ENABLED = "tntEnabled";
 
 	/**
 	 * Get an environment property and convert it to the desired type, with a
@@ -119,6 +120,10 @@ public class HandlerSupport {
 
 	public static String getTNTApi() {
 		return System.getenv(TNT_API);
+	}
+
+	public static boolean getTntEnabled() {
+		return Boolean.valueOf(System.getenv(TNT_ENABLED));
 	}
 
 }

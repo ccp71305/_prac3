@@ -99,6 +99,10 @@
 		"tntAPI" : {
 			"Description" : "tntAPI",
 			"Type" : "String"
+		},
+		"tntEnabled" : {
+			"Description" : "Enable or Disable",
+			"Type" : "String"
 		}
 	},
 	"Resources":{
@@ -141,6 +145,9 @@
 						},
 						"tokenEnv":{
 							"Fn::Sub":"${tokenEnv}"
+						},
+						"tntEnabled":{
+							"Fn::Sub":"${tntEnabled}"
 						}
 					}
 				},

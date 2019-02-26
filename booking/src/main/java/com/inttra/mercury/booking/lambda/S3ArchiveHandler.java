@@ -32,7 +32,6 @@ import lombok.Getter;
 public class S3ArchiveHandler {
 	
 	private static final Logger logger = LoggerFactory.getLogger(S3ArchiveHandler.class);
-	private static final boolean TNT_ENABLED = true;
 
 	static {
 		HandlerSupport.configureLogging();
@@ -48,6 +47,8 @@ public class S3ArchiveHandler {
 
 	private String tokenEnv;
 
+	private boolean tntEnabled;
+
 	private ObjectMapper objectMapper;
 	
 	@Getter
@@ -60,7 +61,7 @@ public class S3ArchiveHandler {
 				AmazonS3ClientBuilder.standard()
 				.withClientConfiguration(new ClientConfiguration()
 						.withMaxErrorRetry(HandlerSupport.getenv(MAX_RETRIES_PROPERTY, Integer::parseInt, 5)))
-				.build(), HandlerSupport.getTNTApi(), HandlerSupport.getTokenEnv());
+				.build(), HandlerSupport.getTNTApi(), HandlerSupport.getTokenEnv(), HandlerSupport.getTntEnabled());
 	}
 
 	public S3ArchiveHandler(BookingDetailDao bookingDetailDao, String s3ArchiveBucket, AmazonS3 s3) {
@@ -70,13 +71,14 @@ public class S3ArchiveHandler {
 		this.bookingDetailDao = bookingDetailDao;
 	}
 
-	public S3ArchiveHandler(BookingDetailDao bookingDetailDao, String s3ArchiveBucket, AmazonS3 s3, String tntAPI, String tokenEnv) {
+	public S3ArchiveHandler(BookingDetailDao bookingDetailDao, String s3ArchiveBucket, AmazonS3 s3, String tntAPI, String tokenEnv, boolean tntEnabled) {
 		this.objectMapper = HandlerSupport.newObjectMapper();
 		this.s3ArchiveBucket = s3ArchiveBucket;
 		this.s3 = s3;
 		this.bookingDetailDao = bookingDetailDao;
 		this.tntAPI = tntAPI;
 		this.tokenEnv = tokenEnv;
+		this.tntEnabled = tntEnabled;
 	}
 
 	public boolean handle(SQSEvent sqsEvent) {
@@ -98,7 +100,7 @@ public class S3ArchiveHandler {
 						bookingDetail.setSplitCopy(calcSplitCopy(booking, sequenceNumber));
 					}
 					writeToS3(bookingDetail);
-					if (TNT_ENABLED) {
+					if (tntEnabled) {
 						if (!StringUtils.isBlank(tntAPI) && !StringUtils.isBlank(tokenEnv)) {
 							writeToTrackAndTrace(bookingDetail, tntAPI, tokenEnv);
 							logger.debug(String.format("Sent booking version %d to track and trace", versionId));
