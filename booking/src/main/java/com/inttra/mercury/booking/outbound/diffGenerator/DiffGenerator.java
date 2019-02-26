@@ -81,17 +81,10 @@ public class DiffGenerator {
 
         //all new additions
         if (iteration == previousEquipment.size() && previousEquipment.size() != presentEquipment.size()) {
-            equipmentDiff.translateAdditions(presentEquipment.subList(iteration, previousEquipment.size() - 1), changes);
+            equipmentDiff.translateAdditions(presentEquipment.subList(iteration, presentEquipment.size()), changes);
         }
 
-        Map<ChangeType, List<String>> finalChanges = new HashMap<>();
-        finalChanges.putAll(changes);
-        finalChanges.forEach((key, value) -> {
-            if (value == null || value.size() == 0) {
-                changes.remove(key);
-            }
-        });
-
+        removeEmptyLists(changes);
         if (changes.size() > 0) {
             return TranslatedDiff.builder().diffType(ArtifactType.EquipmentChanges).changes(changes).build();
         } else {
@@ -99,14 +92,7 @@ public class DiffGenerator {
         }
     }
 
-    private List<String> getListOfChanges(Map<String, List<String>> changes) {
-        List<String> diffStrings = new ArrayList<>();
-
-        changes.keySet().forEach(key -> {
-            diffStrings.add(key);
-            diffStrings.addAll(changes.get(key));
-            diffStrings.add(" ");
-        });
-        return diffStrings;
+    private void removeEmptyLists(Map<ChangeType, List<String>> changes){
+        changes.entrySet().removeIf(r -> r.getValue() == null || r.getValue().size() == 0);
     }
 }
