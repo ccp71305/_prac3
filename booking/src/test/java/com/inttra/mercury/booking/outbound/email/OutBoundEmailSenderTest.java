@@ -222,9 +222,9 @@ public class OutBoundEmailSenderTest {
         // verify
         verify(rawEmailSender).sendEmail(new EmailContent(new String[]{"xin.wang@inttra.com"},
         		"no-reply@booking-alpha.inttra.com", "Your Split Booking Confirmed, " +
-            "IR=133478191894533, REV=2, CARR=888999, BN=BN-Split0822, BM=BOL3, SR=Reference numberReferencenumberAN35, " +
+            "IR=133478191894533, REV=2, CARR=888999, BN=BN-Split0822, SR=Reference numberReferencenumberAN35, " +
             "FFR=Freight forwarders reference numbe, BPC=999999, POL=BSBIM, POD=AUCUY, " +
-            "VES=VE20-1, VOY=VO20-1, MT=DD, SH=Ship, BP=...",
+            "VES=VE20-1, VOY=VO20-1, MT=DD, SH=Ship, BP=Migration...",
             expectedEmailHtmlContent, expectedEmailContent));
 
     }
