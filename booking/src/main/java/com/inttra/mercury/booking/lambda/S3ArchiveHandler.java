@@ -14,6 +14,7 @@ import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
+import com.inttra.mercury.config.ParameterStoreLookup;
 import com.inttra.mercury.util.JsonSupport;
 
 import java.time.OffsetDateTime;
@@ -47,7 +48,7 @@ public class S3ArchiveHandler {
 
 	private String tokenEnv;
 
-	private boolean tntEnabled;
+	private String tntEnabled;
 
 	private ObjectMapper objectMapper;
 	
@@ -71,7 +72,7 @@ public class S3ArchiveHandler {
 		this.bookingDetailDao = bookingDetailDao;
 	}
 
-	public S3ArchiveHandler(BookingDetailDao bookingDetailDao, String s3ArchiveBucket, AmazonS3 s3, String tntAPI, String tokenEnv, boolean tntEnabled) {
+	public S3ArchiveHandler(BookingDetailDao bookingDetailDao, String s3ArchiveBucket, AmazonS3 s3, String tntAPI, String tokenEnv, String tntEnabled) {
 		this.objectMapper = HandlerSupport.newObjectMapper();
 		this.s3ArchiveBucket = s3ArchiveBucket;
 		this.s3 = s3;
@@ -100,7 +101,9 @@ public class S3ArchiveHandler {
 						bookingDetail.setSplitCopy(calcSplitCopy(booking, sequenceNumber));
 					}
 					writeToS3(bookingDetail);
-					if (tntEnabled) {
+					ParameterStoreLookup parameterStoreLookup = new ParameterStoreLookup();
+					this.tntEnabled = parameterStoreLookup.lookup(tntEnabled);
+					if (Boolean.valueOf(tntEnabled)) {
 						if (!StringUtils.isBlank(tntAPI) && !StringUtils.isBlank(tokenEnv)) {
 							writeToTrackAndTrace(bookingDetail, tntAPI, tokenEnv);
 							logger.debug(String.format("Sent booking version %d to track and trace", versionId));

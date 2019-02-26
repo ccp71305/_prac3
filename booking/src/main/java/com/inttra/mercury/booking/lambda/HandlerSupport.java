@@ -122,8 +122,8 @@ public class HandlerSupport {
 		return System.getenv(TNT_API);
 	}
 
-	public static boolean getTntEnabled() {
-		return Boolean.valueOf(System.getenv(TNT_ENABLED));
+	public static String getTntEnabled() {
+		return System.getenv(TNT_ENABLED);
 	}
 
 }
