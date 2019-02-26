@@ -92,6 +92,7 @@ public class UserResource {
         verifyUserCompany(loggedInUser, user);
 
         userService.validateUserBeforeAdd(user);
+        userService.validateLoginNotInPTUI(user.getLoginName());
         user.setUserType(NEW_USER);
         User newUser = userService.createUser(user);
 
