@@ -102,8 +102,7 @@ public class S3ArchiveHandler {
 					}
 					writeToS3(bookingDetail);
 					ParameterStoreLookup parameterStoreLookup = new ParameterStoreLookup();
-					this.tntEnabled = parameterStoreLookup.lookup(tntEnabled);
-					if (Boolean.valueOf(tntEnabled)) {
+					if (Boolean.valueOf(parameterStoreLookup.lookup(tntEnabled))) {
 						if (!StringUtils.isBlank(tntAPI) && !StringUtils.isBlank(tokenEnv)) {
 							writeToTrackAndTrace(bookingDetail, tntAPI, tokenEnv);
 							logger.debug(String.format("Sent booking version %d to track and trace", versionId));
