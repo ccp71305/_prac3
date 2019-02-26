@@ -60,6 +60,10 @@ public class RequestAmendEmailVariablesConverter {
             && vars.get("ProhibitedTransshipmentLocation") != null);
 
         vars.put("isChargePresent", isChargePresent(vars));
+//        diff = new ArrayList<>();
+//        diff.add(new TranslatedDiff(ArtifactType.EquipmentChanges, new HashMap<ChangeType, List<String>>(){{
+//            put(ChangeType.Changes, Arrays.asList("abc"));
+//        }}));
         vars.put("diff", diff);
         return vars;
     }

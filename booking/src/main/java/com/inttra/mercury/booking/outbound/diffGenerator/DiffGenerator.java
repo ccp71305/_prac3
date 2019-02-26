@@ -78,16 +78,17 @@ public class DiffGenerator {
         }
 
         //all new additions
-        if (iteration == previousEquipment.size()) {
+        if (iteration == previousEquipment.size() && previousEquipment.size() != presentEquipment.size()) {
             equipmentDiff.translateAdditions(presentEquipment.subList(iteration, previousEquipment.size() - 1), changes);
         }
 
-
-       changes.forEach((key, value) -> {
-           if (value == null || value.size() == 0) {
-              changes.remove(key);
-           }
-       });
+        Map<ChangeType, List<String>> finalChanges = new HashMap<>();
+        finalChanges.putAll(changes);
+        finalChanges.forEach((key, value) -> {
+            if (value == null || value.size() == 0) {
+                changes.remove(key);
+            }
+        });
 
         return TranslatedDiff.builder().diffType(ArtifactType.EquipmentChanges).changes(changes).build();
     }
