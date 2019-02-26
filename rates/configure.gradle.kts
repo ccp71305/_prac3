@@ -48,9 +48,9 @@ val maerskCompanyMapping = mapOf(
                 "agility" to 803701,
                 "seko" to 1000,
                 "seaquest" to 808622,
-                "triumph" to 808055,
-                "craft" to 806370,
-                "sync" to 808056
+                "triumph" to 823524,
+                "craft" to 816495,
+                "sync" to 852378
         ),
         Environment.INT to mapOf(
                 "inttra" to 1000,
@@ -63,9 +63,9 @@ val maerskCompanyMapping = mapOf(
                 "agility" to 803701,
                 "seko" to 1000,
                 "seaquest" to 808622,
-                "triumph" to 808055,
-                "craft" to 806370,
-                "sync" to 808056
+                "triumph" to 823524,
+                "craft" to 816495,
+                "sync" to 852378
         ),
         Environment.QA to mapOf(
                 "inttra" to 1000,
@@ -78,9 +78,9 @@ val maerskCompanyMapping = mapOf(
                 "agility" to 803701,
                 "seko" to 817594,
                 "seaquest" to 808622,
-                "triumph" to 808055,
-                "craft" to 806370,
-                "sync" to 808056
+                "triumph" to 823524,
+                "craft" to 816495,
+                "sync" to 852378
         ),
         Environment.CVT to mapOf(
                 "inttra" to 1000,
@@ -122,9 +122,9 @@ val evergreenCompanyMapping = mapOf(
                 "agility" to 803701,
                 "seko" to 1000,
                 "seaquest" to 808622,
-                "triumph" to 808055,
-                "craft" to 806370,
-                "sync" to 808056
+                "triumph" to 823524,
+                "craft" to 816495,
+                "sync" to 852378
         ),
         Environment.INT to mapOf(
                 "inttra" to 1000,
@@ -137,9 +137,9 @@ val evergreenCompanyMapping = mapOf(
                 "agility" to 803701,
                 "seko" to 1000,
                 "seaquest" to 808622,
-                "triumph" to 808055,
-                "craft" to 806370,
-                "sync" to 808056
+                "triumph" to 823524,
+                "craft" to 816495,
+                "sync" to 852378
         ),
         Environment.QA to mapOf(
                 "inttra" to 1000,
@@ -152,9 +152,9 @@ val evergreenCompanyMapping = mapOf(
                 "agility" to 803701,
                 "seko" to 817594,
                 "seaquest" to 808622,
-                "triumph" to 808055,
-                "craft" to 806370,
-                "sync" to 808056
+                "triumph" to 823524,
+                "craft" to 816495,
+                "sync" to 852378
         ),
         Environment.CVT to mapOf(
                 "inttra" to 1000,

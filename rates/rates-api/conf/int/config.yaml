@@ -72,9 +72,9 @@ companyNameToIdConfig:
     agility: 803701
     seko: 1000
     seaquest: 808622
-    triumph: 808055
-    craft: 806370
-    sync: 808056
+    triumph: 823524
+    craft: 816495
+    sync: 852378
   evergreenCompanyNameToId:
     inttra: 1000
     crane: 802256
@@ -86,9 +86,9 @@ companyNameToIdConfig:
     agility: 803701
     seko: 1000
     seaquest: 808622
-    triumph: 808055
-    craft: 806370
-    sync: 808056
+    triumph: 823524
+    craft: 816495
+    sync: 852378
 metrics:
   frequency: 5 second
   reporters:
