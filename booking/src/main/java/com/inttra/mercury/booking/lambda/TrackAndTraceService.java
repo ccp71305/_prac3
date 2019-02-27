@@ -1,7 +1,5 @@
 package com.inttra.mercury.booking.lambda;
 
-import com.inttra.mercury.config.ParameterStoreLookup;
-
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.client.ClientBuilder;
 import javax.ws.rs.client.Entity;
@@ -11,12 +9,10 @@ import javax.ws.rs.core.MediaType;
 
 class TrackAndTraceService {
 
-    static void sendToTNT(String bookingDetail, String tntApi, String tokenEnv) {
+    static void sendToTNT(String bookingDetail, String tntApi, String token) {
 
         final Invocation.Builder request = ClientBuilder.newClient().target(tntApi)
                 .request(MediaType.APPLICATION_JSON_TYPE);
-        ParameterStoreLookup parameterStoreLookup = new ParameterStoreLookup();
-        String token = parameterStoreLookup.lookup(tokenEnv);
         Cookie cookie = new Cookie("TOKEN", token);
         request.cookie(cookie);
 
