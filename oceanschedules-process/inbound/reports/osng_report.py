@@ -76,8 +76,7 @@ with ZipFile("Schedule_Errors.zip", "w", ZIP_DEFLATED) as zip:
 s3Client.upload_file("Schedule_Errors.zip", s3Bucket, s3Prefix + "Schedule_Errors.zip")
 
 # Create SES Client
-sesClient = boto3.client(service_name='ses',
-                             region_name='us-east-1')
+sesClient = boto3.client(service_name='ses', region_name='us-east-1')
 
 msg = MIMEMultipart()
 msg['Subject'] = 'Schedule Errors'
