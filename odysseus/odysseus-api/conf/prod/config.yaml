@@ -1,0 +1,69 @@
+server:
+  type: default
+  rootPath: /ais
+  applicationContextPath: /
+  adminContextPath: /admin
+  applicationConnectors:
+  - type: http
+    port: 8080
+  adminConnectors:
+  - type: http
+    port: 8081
+  detailedJsonProcessingExceptionMapper: true
+logging:
+  level: INFO
+  loggers:
+    org.eclipse.jetty:
+      level: INFO
+    org.apache.http:
+      level: INFO
+    org.coursera.metrics.datadog.transport:
+      level: INFO
+jerseyClient:
+  minThreads: 32
+  maxThreads: 128
+  workQueueSize: 8
+  gzipEnabled: true
+  gzipEnabledForRequests: false
+  chunkedEncodingEnabled: false
+  retries: 2
+  timeout: 10s
+securityResources:
+  oauthTokenValidationUri: https://api.inttra.com/auth/validate
+  userInfoUri: https://api.inttra.com/auth/validate-user
+  userPrincipalUri: https://api.inttra.com/auth/principal
+networkServiceConfig:
+  uri: https://api.inttra.com
+authServiceConfig:
+  uri: https://api.inttra.com
+  clientId: ${awsps:/inttra2/prod/ais/mercuryservices/authclientid}
+  clientSecret: ${awsps:/inttra2/prod/ais/mercuryservices/authclientsecret}
+cachingConfigs:
+  geographyConfig:
+    cacheMaxSize: 1000
+    invalidationTimeInSeconds: 300
+  countryConfig:
+    cacheMaxSize: 250
+    invalidationTimeInSeconds: 300
+  networkParticipantByScacConfig:
+    cacheMaxSize: 5
+    invalidationTimeInSeconds: 300
+  networkParticipantByCompanyIdConfig:
+    cacheMaxSize: 10
+    invalidationTimeInSeconds: 60
+  containerTypeConfig:
+    cacheMaxSize: 10
+    invalidationTimeInSeconds: 300
+fileStorageConfig:
+  bucket: inttra2-pr-ais-workspace
+swaggerEnabled: false
+metrics:
+  frequency: 5 second
+  reporters:
+  - type: datadog
+    host: https://app.datadoghq.com/api/
+    tags:
+    - odysseus-api:prod
+    transport:
+      type: http
+      apiKey: 6e7a9baece7a210a6b377b816338620a
