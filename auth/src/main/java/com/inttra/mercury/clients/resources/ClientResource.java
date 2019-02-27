@@ -363,7 +363,7 @@ public class ClientResource {
         }
 
         List<Client> existingClients = persistenceLayer.getClientbyCompanyId(client.getCompanyId(), Status.ACTIVE);
-        if (!client.getCompanyId().equals(INTTRA_COMPANY_ID) && existingClients != null && existingClients.size() > 0) {
+        if (!INTTRA_COMPANY_ID.equals(client.getCompanyId()) && existingClients != null && existingClients.size() > 0) {
             throwError(client, CLIENT_ALREADY_EXISTS_ERROR_MESSAGE);
         }
 
