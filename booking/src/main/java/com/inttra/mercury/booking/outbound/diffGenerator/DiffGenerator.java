@@ -57,6 +57,9 @@ public class DiffGenerator {
 
             //compare Equipment
             changesDetected.add(equipmentDiff.translate(this.util.compare(previousContract.calcEquipment(), inContract.calcEquipment()), inContract.calcEquipment(), previousContract.calcEquipment().size()));
+
+            //compare Cargo
+            changesDetected.add(packageDetailsDiff.translate(this.util.compare(previousContract.calcPackageDetails(), inContract.calcPackageDetails()), inContract.calcPackageDetails(), previousContract.calcPackageDetails().size()));
         }
         changesDetected.removeAll(Collections.singletonList(null));
         return changesDetected;
