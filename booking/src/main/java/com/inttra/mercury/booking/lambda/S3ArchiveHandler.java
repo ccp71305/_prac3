@@ -101,10 +101,12 @@ public class S3ArchiveHandler {
 						bookingDetail.setSplitCopy(calcSplitCopy(booking, sequenceNumber));
 					}
 					writeToS3(bookingDetail);
-					ParameterStoreLookup parameterStoreLookup = new ParameterStoreLookup();
-					if (Boolean.valueOf(parameterStoreLookup.lookup(tntEnabled))) {
+					//ParameterStoreLookup parameterStoreLookup = new ParameterStoreLookup();
+					//if (Boolean.valueOf(parameterStoreLookup.lookup(tntEnabled))) {
+					if (Boolean.valueOf(tntEnabled)) {
 						if (!StringUtils.isBlank(tntAPI) && !StringUtils.isBlank(tokenEnv)) {
-							writeToTrackAndTrace(bookingDetail, tntAPI, parameterStoreLookup.lookup(tokenEnv));
+							//writeToTrackAndTrace(bookingDetail, tntAPI, parameterStoreLookup.lookup(tokenEnv));
+							writeToTrackAndTrace(bookingDetail, tntAPI, tokenEnv);
 							logger.debug(String.format("Sent booking version %d to track and trace", versionId));
 						} else {
 							logger.info(String.format("tntAPI: %s , tokenEnv: %s .", tntAPI, tokenEnv));
