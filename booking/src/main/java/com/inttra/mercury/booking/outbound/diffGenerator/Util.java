@@ -15,6 +15,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BiPredicate;
 
 import static org.javers.core.diff.ListCompareAlgorithm.LEVENSHTEIN_DISTANCE;
 
@@ -81,4 +82,6 @@ public class Util {
         }
         return null;
     }
+
+    public static BiPredicate<String, String> testEquals = String::equalsIgnoreCase;
 }

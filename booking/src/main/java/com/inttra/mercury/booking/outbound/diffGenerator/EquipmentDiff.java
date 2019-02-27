@@ -22,7 +22,7 @@ public class EquipmentDiff {
         List<String> newAdditions = new ArrayList<>();
 
         diffMap.forEach((key, value) -> Util.returnValueChanges(value).forEach(valueChange -> {
-            if (valueChange.getPropertyName().equalsIgnoreCase(COUNT)) {
+            if (Util.testEquals.test(valueChange.getPropertyName(), COUNT)) {
                 countChanges(presentEquipment.get(key), newChanges, COUNT_Message);
             }
         }));

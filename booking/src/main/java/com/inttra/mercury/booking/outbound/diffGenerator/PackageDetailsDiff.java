@@ -20,7 +20,7 @@ public class PackageDetailsDiff {
 
         diffMap.forEach((key, value) -> Util.returnValueChanges(value).forEach(valueChange -> {
             //HS code Comparision
-            if (valueChange.getPropertyName().equalsIgnoreCase(HSCODE)) {
+            if (Util.testEquals.test(valueChange.getPropertyName(), HSCODE)) {
                 hsCodeChanges(key, presentCargo.get(key), newChanges, HSCODE_Message);
             }
         }));
