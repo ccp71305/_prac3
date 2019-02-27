@@ -104,7 +104,7 @@ public class S3ArchiveHandler {
 					ParameterStoreLookup parameterStoreLookup = new ParameterStoreLookup();
 					if (Boolean.valueOf(parameterStoreLookup.lookup(tntEnabled))) {
 						if (!StringUtils.isBlank(tntAPI) && !StringUtils.isBlank(tokenEnv)) {
-							writeToTrackAndTrace(bookingDetail, tntAPI, tokenEnv);
+							writeToTrackAndTrace(bookingDetail, tntAPI, parameterStoreLookup.lookup(tokenEnv));
 							logger.debug(String.format("Sent booking version %d to track and trace", versionId));
 						} else {
 							logger.info(String.format("tntAPI: %s , tokenEnv: %s .", tntAPI, tokenEnv));
@@ -119,13 +119,13 @@ public class S3ArchiveHandler {
 		return true;
 	}
 
-	public void writeToTrackAndTrace(BookingDetail bookingDetail, String tntAPI, String tokenEnv) {
+	public void writeToTrackAndTrace(BookingDetail bookingDetail, String tntAPI, String token) {
 
 		// process all inttra Bookings and process non Inttra with migrated parties only
 		if (!bookingDetail.isNonInttraBooking() || isNonInttraWithMigratedParty(bookingDetail)) {
 			String convertedPayload = JsonSupport.toS3Json(bookingDetail);
 			try {
-				TrackAndTraceService.sendToTNT(convertedPayload, tntAPI, tokenEnv);
+				TrackAndTraceService.sendToTNT(convertedPayload, tntAPI, token);
 			} catch (Exception e) {
 				logger.error(String.format("Unexpected exception occurred  in track and trace call, %s", e.getMessage()));
 			}
