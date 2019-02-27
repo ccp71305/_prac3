@@ -14,7 +14,6 @@ import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
-import com.inttra.mercury.config.ParameterStoreLookup;
 import com.inttra.mercury.util.JsonSupport;
 
 import java.time.OffsetDateTime;
