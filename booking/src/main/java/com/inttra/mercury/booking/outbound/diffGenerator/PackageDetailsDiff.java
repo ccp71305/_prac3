@@ -26,7 +26,7 @@ public class PackageDetailsDiff {
         }));
 
         if (presentCargo.size() > previousCargoSize) {
-            translateAdditions(presentCargo.subList(previousCargoSize, presentCargo.size() - 1), newAdditions, previousCargoSize);
+            translateAdditions(presentCargo.subList(previousCargoSize, presentCargo.size()), newAdditions, previousCargoSize);
 
         }
 
@@ -40,7 +40,7 @@ public class PackageDetailsDiff {
     private void translateAdditions(List<PackageDetails> packageDetails, List<String> newAdditions, int previousCargoSize) {
         for (PackageDetails cargo : packageDetails) {
             //HS code addition
-            hsCodeChanges(previousCargoSize++, cargo, newAdditions, HSCODE_Message);
+            hsCodeChanges(++previousCargoSize, cargo, newAdditions, HSCODE_Message);
         }
     }
 }

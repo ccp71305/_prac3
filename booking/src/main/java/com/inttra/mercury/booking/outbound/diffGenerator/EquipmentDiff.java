@@ -28,7 +28,7 @@ public class EquipmentDiff {
         }));
 
         if (presentEquipment.size() > previousEquipSize) {
-            translateAdditions(presentEquipment.subList(previousEquipSize, presentEquipment.size() - 1), newAdditions);
+            translateAdditions(presentEquipment.subList(previousEquipSize, presentEquipment.size()), newAdditions);
         }
 
         return  Util.returnTransLatedDiff(newChanges, newAdditions, ArtifactType.EquipmentChanges);
