@@ -224,6 +224,7 @@ public class ClientResource {
 
     @POST
     @Timed
+    @Deprecated
     @RolesAllowed({"NETWORK_ADMIN"})
     public Client addClient(Client client) {
         try {
