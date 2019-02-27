@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.outbound.diffGenerator;
 
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
+import com.inttra.mercury.booking.outbound.diffGenerator.model.ArtifactType;
 import com.inttra.mercury.booking.outbound.diffGenerator.model.TranslatedDiff;
 import org.javers.core.diff.Diff;
 
@@ -25,21 +26,21 @@ public class PackageDetailsDiff {
         }));
 
         if (presentCargo.size() > previousCargoSize) {
-            translateAdditions(presentCargo.subList(previousCargoSize, presentCargo.size()), newAdditions, previousCargoSize);
+            translateAdditions(presentCargo.subList(previousCargoSize, presentCargo.size() - 1), newAdditions, previousCargoSize);
 
         }
 
-       return  Util.returnTransLatedDiff(newChanges, newAdditions);
+        return Util.returnTransLatedDiff(newChanges, newAdditions, ArtifactType.CargoChanges);
     }
 
-    private void hsCodeChanges(int key, PackageDetails packageDetails, List<String> newChanges, String message) {
-        newChanges.add(String.format(message, key, packageDetails.getGoodsClassificationValue(), packageDetails.getGoodsDescription()));
+    private void hsCodeChanges(int lineNum, PackageDetails packageDetails, List<String> changes, String message) {
+        changes.add(String.format(message, lineNum, packageDetails.getGoodsClassificationValue(), packageDetails.getGoodsDescription()));
     }
 
     private void translateAdditions(List<PackageDetails> packageDetails, List<String> newAdditions, int previousCargoSize) {
         for (PackageDetails cargo : packageDetails) {
             //HS code addition
-            newAdditions.add(String.format(HSCODE_Message, previousCargoSize++, cargo.getGoodsClassificationValue(), cargo.getGoodsDescription()));
+            hsCodeChanges(previousCargoSize++, cargo, newAdditions, HSCODE_Message);
         }
     }
 }

@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.outbound.diffGenerator;
 
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
+import com.inttra.mercury.booking.outbound.diffGenerator.model.ArtifactType;
 import com.inttra.mercury.booking.outbound.diffGenerator.model.TranslatedDiff;
 import org.apache.commons.lang3.StringUtils;
 import org.javers.core.diff.Diff;
@@ -27,10 +28,10 @@ public class EquipmentDiff {
         }));
 
         if (presentEquipment.size() > previousEquipSize) {
-            translateAdditions(presentEquipment.subList(previousEquipSize, presentEquipment.size()), newAdditions);
+            translateAdditions(presentEquipment.subList(previousEquipSize, presentEquipment.size() - 1), newAdditions);
         }
 
-        return  Util.returnTransLatedDiff(newChanges, newAdditions);
+        return  Util.returnTransLatedDiff(newChanges, newAdditions, ArtifactType.EquipmentChanges);
     }
 
     public void translateAdditions(List<Equipment> equipment, List<String> newAdditions) {
@@ -43,7 +44,6 @@ public class EquipmentDiff {
         newChanges.add(String.format(message
                 , equipment.getCount()
                 , StringUtils.isNotBlank(equipment.getEquipmentSizeCode().getSizeCodeDescription()) ? equipment.getEquipmentSizeCode().getSizeCodeDescription() : equipment.getEquipmentSizeCode().getSizeCodeValue()));
-
     }
 
 
