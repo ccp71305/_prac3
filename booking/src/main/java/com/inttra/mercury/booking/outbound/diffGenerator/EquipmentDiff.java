@@ -31,7 +31,7 @@ public class EquipmentDiff {
             translateAdditions(presentEquipment.subList(previousEquipSize, presentEquipment.size()), newAdditions);
         }
 
-        return  Util.returnTransLatedDiff(newChanges, newAdditions, ArtifactType.EquipmentChanges);
+        return  Util.returnTranslatedDiff(newChanges, newAdditions, ArtifactType.EquipmentChanges);
     }
 
     public void translateAdditions(List<Equipment> equipment, List<String> newAdditions) {

@@ -30,7 +30,7 @@ public class PackageDetailsDiff {
 
         }
 
-        return Util.returnTransLatedDiff(newChanges, newAdditions, ArtifactType.CargoChanges);
+        return Util.returnTranslatedDiff(newChanges, newAdditions, ArtifactType.CargoChanges);
     }
 
     private void hsCodeChanges(int lineNum, PackageDetails packageDetails, List<String> changes, String message) {

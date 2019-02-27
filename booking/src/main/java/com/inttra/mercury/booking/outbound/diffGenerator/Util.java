@@ -67,7 +67,7 @@ public class Util {
         changes.entrySet().removeIf(r -> r.getValue() == null || r.getValue().size() == 0);
     }
 
-    public static TranslatedDiff returnTransLatedDiff(List<String> newChanges, List<String> newAdditions, ArtifactType artifactType) {
+    public static TranslatedDiff returnTranslatedDiff(List<String> newChanges, List<String> newAdditions, ArtifactType artifactType) {
         if (newChanges.size() > 0 || newAdditions.size() > 0) {
             Map<ChangeType, List<String>> changes = new HashMap<>();
             if (newChanges.size() > 0) {
