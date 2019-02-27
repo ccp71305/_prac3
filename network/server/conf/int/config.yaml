@@ -27,8 +27,8 @@ database:
     verifyServerCertificate: true
     useSSL: true
     requireSSL: true
-    trustCertificateKeyStoreUrl: file:/usr/java/jre/lib/security/truststore.jks
-    trustCertificateKeyStorePassword: changeit
+    trustCertificateKeyStoreUrl: ${awsps:/inttra/int/mercuryservices/db/properties/trustCertificateUrl}
+    trustCertificateKeyStorePassword: ${awsps:/inttra/int/mercuryservices/db/properties/trustCertificatePassword}
   initialSize: 5
   minSize: 5
   maxSize: 35
