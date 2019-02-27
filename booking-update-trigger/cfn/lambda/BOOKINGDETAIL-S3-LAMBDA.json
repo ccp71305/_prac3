@@ -35,7 +35,7 @@
 		"Timeout":{
 			"Description":"Timeout for Lambda invocation",
 			"Type":"Number",
-			"Default":60
+			"Default":30
 		},
 		"MemorySize":{
 			"Description":"Memory in MB for Lambda code",
@@ -60,7 +60,7 @@
 		"ProcessingQueueVisibilityTimeout":{
 			"Description":"Max time in seconds before a message becomes available for reprocessing",
 			"Type":"Number",
-			"Default":60
+			"Default":30
 		},
 		"ErrorQueueMessageRetentionPeriod":{
 			"Description":"Automatically delete unprocessed messages after this many seconds",
