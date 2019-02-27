@@ -323,10 +323,12 @@ public class Booking {
 	}
 
 	public Location calcPortOfDischarge() {
-		Optional<TransportLeg> mainCarriageLeg = calcTransportLegs()
+		List<TransportLeg> mainCarriageLegs = calcTransportLegs()
 				.stream()
 				.filter(x -> x.getStage() == TransportStageType.MainCarriage)
-				.findFirst();
+				.collect(Collectors.toList());
+		Collections.reverse(mainCarriageLegs);
+		Optional<TransportLeg> mainCarriageLeg = mainCarriageLegs.stream().findFirst();
 		return mainCarriageLeg.map(TransportLeg::getEndLocation).orElse(null);
 	}  
 
