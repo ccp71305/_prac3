@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.outbound.diffGenerator;
 
+import com.inttra.mercury.booking.outbound.diffGenerator.model.ChangeType;
 import org.javers.core.Javers;
 import org.javers.core.JaversBuilder;
 import org.javers.core.diff.Diff;
@@ -9,7 +10,9 @@ import org.javers.core.diff.changetype.ValueChange;
 
 import javax.inject.Inject;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import static org.javers.core.diff.ListCompareAlgorithm.LEVENSHTEIN_DISTANCE;
 
@@ -26,6 +29,15 @@ public class Util {
 
     public Diff compare(Object oldObj, Object newObj) {
         return this.javers.compare(oldObj, newObj);
+    }
+
+    public <T> Map<Integer, Diff> compare(List<T> previousObj, List<T> presentObj) {
+        Map<Integer, Diff> diffMap = new HashMap<>();
+        int iteration = presentObj.size() > previousObj.size() ? previousObj.size() : presentObj.size();
+        for (int i = 0; i < iteration; i++) {
+            diffMap.put(i, compare(previousObj.get(i), presentObj.get(i)));
+        }
+        return diffMap;
     }
 
     public static List<ObjectRemoved> returnDeletedChanges(Diff diff) {
@@ -47,5 +59,9 @@ public class Util {
         } else {
             return Collections.emptyList();
         }
+    }
+
+    public static void removeEmptyLists(Map<ChangeType, List<String>> changes){
+        changes.entrySet().removeIf(r -> r.getValue() == null || r.getValue().size() == 0);
     }
 }

@@ -1,22 +1,16 @@
 package com.inttra.mercury.booking.outbound.diffGenerator;
 
 import com.inttra.mercury.booking.model.Booking;
-import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.outbound.diffGenerator.model.ArtifactType;
-import com.inttra.mercury.booking.outbound.diffGenerator.model.ChangeType;
 import com.inttra.mercury.booking.outbound.diffGenerator.model.TranslatedDiff;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.javers.core.diff.Diff;
 
 import javax.inject.Inject;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 @NoArgsConstructor
 @Data
@@ -62,37 +56,9 @@ public class DiffGenerator {
             Contract previousContract = booking.getDetails().get(booking.getDetails().size() - 2).getPayload();
 
             //compare Equipment
-            changesDetected.add(compareEquipment(previousContract.calcEquipment(), inContract.calcEquipment()));
+            changesDetected.add(equipmentDiff.translate(this.util.compare(previousContract.calcEquipment(), inContract.calcEquipment()), inContract.calcEquipment(), previousContract.calcEquipment().size()));
         }
         changesDetected.removeAll(Collections.singletonList(null));
         return changesDetected;
-    }
-
-    private TranslatedDiff compareEquipment(List<Equipment> previousEquipment, List<Equipment> presentEquipment) {
-        Map<ChangeType, List<String>> changes = new HashMap<>();
-
-        int iteration = presentEquipment.size() > previousEquipment.size() ? previousEquipment.size() : presentEquipment.size();
-        for (int i = 0; i < iteration; i++) {
-            Diff diff = this.util.compare(previousEquipment.get(i), presentEquipment.get(i));
-            if (diff.getChanges().size() > 0) {
-                equipmentDiff.translate(diff, presentEquipment.get(i), changes);
-            }
-        }
-
-        //all new additions
-        if (iteration == previousEquipment.size() && previousEquipment.size() != presentEquipment.size()) {
-            equipmentDiff.translateAdditions(presentEquipment.subList(iteration, presentEquipment.size()), changes);
-        }
-
-        removeEmptyLists(changes);
-        if (changes.size() > 0) {
-            return TranslatedDiff.builder().diffType(ArtifactType.EquipmentChanges).changes(changes).build();
-        } else {
-            return null;
-        }
-    }
-
-    private void removeEmptyLists(Map<ChangeType, List<String>> changes){
-        changes.entrySet().removeIf(r -> r.getValue() == null || r.getValue().size() == 0);
     }
 }
