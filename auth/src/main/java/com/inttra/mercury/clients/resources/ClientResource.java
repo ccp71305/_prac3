@@ -52,6 +52,8 @@ import java.util.stream.Collectors;
 @Consumes(MediaType.APPLICATION_JSON)
 @Slf4j
 public class ClientResource {
+    private static final Integer INTTRA_ID = 1000;
+
     public static final String ROLE_CREATION_FAILED_ERROR_MESSAGE = "Role Creation Failed";
     public static final String CLIENT_CREATION_FAILED_ERROR_MESSAGE = "Client Creation Failed";
     public static final String CLIENT_ALREADY_EXISTS_ERROR_MESSAGE = "Client Already Exists";
@@ -360,7 +362,7 @@ public class ClientResource {
         }
 
         List<Client> existingClients = persistenceLayer.getClientbyCompanyId(client.getCompanyId(), Status.ACTIVE);
-        if (existingClients != null && existingClients.size() > 0) {
+        if (!client.getCompanyId().equals(INTTRA_ID) && existingClients != null && existingClients.size() > 0) {
             throwError(client, CLIENT_ALREADY_EXISTS_ERROR_MESSAGE);
         }
 
