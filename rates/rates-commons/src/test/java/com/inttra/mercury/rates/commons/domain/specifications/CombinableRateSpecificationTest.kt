@@ -47,4 +47,23 @@ class CombinableRateSpecificationTest {
         //then
         assertThat(combinable).isFalse()
     }
+
+    @Test
+    fun `should test positive if portOfLoad and portOfDischarge are not given`() {
+        //given
+        val rate = CanonicalRate.builder()
+                .carrier(Carrier.builder().scac(CanonicalRate.EVERGREEN_SCAC).build())
+                .effectiveFrom(LocalDate.of(2019, 1, 1))
+                .effectiveUntil(LocalDate.of(2019, 2, 1))
+                .origin(CanonicalLocation.builder().unloCode("USNYC").build())
+                .destination(CanonicalLocation.builder().unloCode("BEANR").build())
+                .build()
+
+        //when
+        val combinable = CombinableRateSpecification().test(rate)
+
+        //then
+        assertThat(combinable).isTrue()
+    }
+
 }

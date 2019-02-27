@@ -1,5 +1,6 @@
 package com.inttra.mercury.rates.commons.domain.specifications;
 
+import com.inttra.mercury.rates.commons.domain.model.CanonicalLocation;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
 import com.inttra.mercury.rates.commons.domain.model.Carrier;
 
@@ -15,9 +16,12 @@ public class CombinableRateSpecification implements Predicate<CanonicalRate> {
 
         Carrier carrier = canonicalRate.getCarrier();
 
+        CanonicalLocation portOfDischarge = canonicalRate.getPortOfDischarge();
+        CanonicalLocation portOfLoad = canonicalRate.getPortOfLoad();
+
         return carrier != null && Objects.equals(carrier.getScac(), CanonicalRate.EVERGREEN_SCAC)
-                && Objects.equals(canonicalRate.getOrigin(), canonicalRate.getPortOfLoad())
-                && Objects.equals(canonicalRate.getDestination(), canonicalRate.getPortOfDischarge())
+                && (portOfLoad == null || Objects.equals(canonicalRate.getOrigin(), portOfLoad))
+                && (portOfDischarge == null || Objects.equals(canonicalRate.getDestination(), portOfDischarge))
                 && effectiveFrom != null && effectiveUntil != null && !effectiveUntil.isBefore(effectiveFrom);
     }
 }

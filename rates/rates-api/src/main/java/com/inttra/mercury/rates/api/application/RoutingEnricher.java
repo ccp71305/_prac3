@@ -10,23 +10,21 @@ import java.util.List;
 @Singleton
 public class RoutingEnricher {
     public void enrich(CanonicalRate rate) {
-        if (rate.getRouting() == null) {
-            rate.setRouting(new ArrayList<>());
-        }
+        if (rate.getRouting() == null || rate.getRouting().isEmpty()) {
+            List<CanonicalLocation> routing = new ArrayList<>();
 
-        List<CanonicalLocation> routing = rate.getRouting();
+            CanonicalLocation origin = rate.getOrigin();
+            CanonicalLocation portOfLoad = rate.getPortOfLoad();
+            if (origin != null && portOfLoad != null && !origin.equals(portOfLoad)) {
+                routing.add(portOfLoad);
+            }
+            CanonicalLocation destination = rate.getDestination();
+            CanonicalLocation portOfDischarge = rate.getPortOfDischarge();
+            if (destination != null && portOfDischarge != null && !destination.equals(portOfDischarge)) {
+                routing.add(portOfDischarge);
+            }
 
-        CanonicalLocation origin = rate.getOrigin();
-        CanonicalLocation portOfLoad = rate.getPortOfLoad();
-        if (origin != null && portOfLoad != null
-                && !origin.equals(portOfLoad) && !routing.contains(portOfLoad)) {
-            routing.add(portOfLoad);
-        }
-        CanonicalLocation destination = rate.getDestination();
-        CanonicalLocation portOfDischarge = rate.getPortOfDischarge();
-        if (destination != null && portOfDischarge != null
-                && !destination.equals(portOfDischarge) && !routing.contains(portOfDischarge)) {
-            routing.add(portOfDischarge);
+            rate.setRouting(routing);
         }
     }
 }

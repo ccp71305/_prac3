@@ -78,21 +78,19 @@ public class RateToCanonicalMapper implements Function<Rate, CanonicalRate> {
             canonicalRate.setDestination(destination);
         }
 
-        canonicalRate.setPortOfLoad(
-                rate.getPortOfLoad() != null
-                        ? CanonicalLocation.builder()
-                                .unloCode(rate.getPortOfLoad().getUNLOCODE())
-                                .build()
-                        : canonicalRate.getOrigin()
-        );
+        if (rate.getPortOfLoad() != null) {
+            CanonicalLocation portOfLoad = CanonicalLocation.builder()
+                    .unloCode(rate.getPortOfLoad().getUNLOCODE())
+                    .build();
+            canonicalRate.setPortOfLoad(portOfLoad);
+        }
 
-        canonicalRate.setPortOfDischarge(
-                rate.getPortOfDischarge() != null
-                        ? CanonicalLocation.builder()
-                                .unloCode(rate.getPortOfDischarge().getUNLOCODE())
-                                .build()
-                        : canonicalRate.getDestination()
-        );
+        if (rate.getPortOfDischarge() != null) {
+            CanonicalLocation portOfDischarge = CanonicalLocation.builder()
+                    .unloCode(rate.getPortOfDischarge().getUNLOCODE())
+                    .build();
+            canonicalRate.setPortOfDischarge(portOfDischarge);
+        }
 
         if (rate.getPortOfTransshipment() != null) {
             List<CanonicalLocation> transhipments = rate.getPortOfTransshipment().stream()

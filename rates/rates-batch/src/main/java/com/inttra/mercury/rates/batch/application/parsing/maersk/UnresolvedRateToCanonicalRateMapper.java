@@ -55,10 +55,14 @@ public class UnresolvedRateToCanonicalRateMapper {
         Result<List<CanonicalCharge>> charges = chargesFrom(unresolvedRate.getCharges(), key.getInclusiveSurcharges());
         Result<CanonicalLocation> origin = locationFrom(key.getReceipt());
         Result<CanonicalLocation> destination = locationFrom(key.getDelivery());
+        Result<CanonicalLocation> portOfLoad = StringUtils.isBlank(key.getPortOfLoad())
+                ? Result.success() : locationFrom(key.getPortOfLoad());
+        Result<CanonicalLocation> portOfDischarge = StringUtils.isBlank(key.getPortOfDischarge())
+                ? Result.success() : locationFrom(key.getPortOfDischarge());
         Result<String> tradeCodeName = tradeCodeNameFrom(key.getTradeCode());
 
         Result<Void> combinedResult = Result.combineToVoid(effectiveFrom, effectiveUntil, moveType, containerCode,
-                rateOwner, origin, destination, charges, tradeCodeName);
+                rateOwner, origin, destination, charges, tradeCodeName, portOfLoad, portOfDischarge);
         if (combinedResult.isFailure()) {
             return Result.failure(combinedResult.getErrors());
         } else {
@@ -75,8 +79,8 @@ public class UnresolvedRateToCanonicalRateMapper {
                             .charges(charges.get())
                             .origin(origin.get())
                             .destination(destination.get())
-                            .portOfLoad(origin.get())
-                            .portOfDischarge(destination.get())
+                            .portOfLoad(portOfLoad.get())
+                            .portOfDischarge(portOfDischarge.get())
                             .reeferDryUseIndicator(key.isNonOperatingReefer())
                             .tradeLane(tradeCodeName.get())
                             .tradeLaneDescription(tradeCodeNameDescriptionFrom(key.getTradeCode()))

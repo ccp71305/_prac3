@@ -7,7 +7,6 @@ import com.google.inject.Singleton;
 import com.inttra.atlantida.network.containertype.ContainerType;
 import com.inttra.atlantida.network.geography.Geography;
 import com.inttra.atlantida.network.participant.NetworkParticipant;
-import com.inttra.mercury.rates.commons.domain.model.CanonicalLocation;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
 import com.inttra.mercury.rates.commons.domain.model.MoveType;
 import com.inttra.mercury.rates.commons.domain.validation.validators.CarrierValidator;
@@ -23,7 +22,6 @@ import lombok.extern.slf4j.Slf4j;
 import java.util.Collections;
 import java.util.List;
 
-import static java.util.Collections.emptyList;
 import static java.util.stream.Collectors.toList;
 
 @Slf4j
@@ -60,8 +58,10 @@ public class RatesValidator implements Validator<CanonicalRate, RateDataValidate
         Result<NetworkParticipant> carrierResult = carrierValidator.validate(value.getCarrier());
         Result<Geography> originResult = locationValidator.validate(value.getOrigin());
         Result<Geography> destinationResult = locationValidator.validate(value.getDestination());
-        Result<Geography> portOfLoadResult = locationValidator.validate(value.getPortOfLoad());
-        Result<Geography> portOfDischargeResult = locationValidator.validate(value.getPortOfDischarge());
+        Result<Geography> portOfLoadResult = value.getPortOfLoad() != null
+                ? locationValidator.validate(value.getPortOfLoad()) : Result.success();
+        Result<Geography> portOfDischargeResult = value.getPortOfDischarge() != null
+                ? locationValidator.validate(value.getPortOfDischarge()) : Result.success();
         Result<ContainerType> containerTypeResult = containerTypeValidator.validate(value.getContainerType());
         Result<Void> effectivePeriod = effectiveDatesValidator.validate(value);
         Result<MoveType> moveTypeResult = moveTypeValidator.validate(value.getMoveType());

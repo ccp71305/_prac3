@@ -34,7 +34,7 @@ fun awaitUntilAsserted(pollDelayInSeconds: Long = 5, assertion: () -> Unit) {
     Awaitility.await()
             .pollDelay(pollDelayInSeconds, TimeUnit.SECONDS)
             .pollInterval(1, TimeUnit.SECONDS)
-            .atMost(pollDelayInSeconds + 15, TimeUnit.SECONDS)
+            .atMost(pollDelayInSeconds + 20, TimeUnit.SECONDS)
             .untilAsserted(assertion)
 }
 

@@ -148,6 +148,7 @@ public class CanonicalRate implements RateOwnerSpecific, HasKey, EffectiveDateRa
     /**
      * When addons A and/or D combined with rate BC, routing will consist of the middle ports (B and/or C).
      */
+    @EnrichedOnOutbound
     private List<CanonicalLocation> routing;
 
     public void onRateDataValidated(RateDataValidated validData) {
@@ -158,8 +159,8 @@ public class CanonicalRate implements RateOwnerSpecific, HasKey, EffectiveDateRa
         containerTypeDescription = validData.getContainerType().getShortDescription();
         containerDisplayCategory = validData.getContainerType().getDisplayCategory();
         moveTypeDescription = validData.getMoveType().getDescription();
-        portOfLoad = CanonicalLocation.fromGeography(validData.getPortOfLoad());
-        portOfDischarge = CanonicalLocation.fromGeography(validData.getPortOfDischarge());
+        portOfLoad = validData.getPortOfLoad() != null ? CanonicalLocation.fromGeography(validData.getPortOfLoad()) : null;
+        portOfDischarge = validData.getPortOfDischarge() != null ? CanonicalLocation.fromGeography(validData.getPortOfDischarge()) : null;
     }
 
     public void onRateRejected(List<String> reasons) {
