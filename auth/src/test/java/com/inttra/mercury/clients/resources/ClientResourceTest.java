@@ -19,6 +19,7 @@ import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.security.CryptoLib;
 import com.inttra.mercury.utils.email.EmailClient;
 import com.inttra.mercury.utils.email.EmailValidator;
+import com.inttra.mercury.utils.misc.RandomGenerator;
 import com.inttra.mercury.utils.templateengine.TemplateEngine;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
@@ -134,17 +135,23 @@ public class ClientResourceTest {
     }
 
     @Test
-    public void registerClient() throws Exception {
+    public void registerClient() {
         Client clientBase = Client.builder().build();
+
+        // test missing company id
         try {
+            clientBase.setClientId("-" + RandomGenerator.generateRandomInt());
             instance.registerClient(securityContext, clientBase);
         } catch (WebApplicationException wae) {
             assertEquals(MISSING_COMPANY_ID_ERROR_MESSAGE, wae.getMessage());
         }
 
-        clientBase.setCompanyId(1000);
+        int testCompanyId = 1000;
+        clientBase.setCompanyId(testCompanyId);
 
+        // Test missing email
         try {
+            clientBase.setClientId(testCompanyId + "-" + RandomGenerator.generateRandomInt());
             instance.registerClient(securityContext, clientBase);
         } catch (WebApplicationException wae) {
             assertEquals(MISSING_EMAIL_ERROR_MESSAGE, wae.getMessage());
@@ -152,7 +159,9 @@ public class ClientResourceTest {
 
         clientBase.setEmailAddress("acom");
 
+        // Test invalid email
         try {
+            clientBase.setClientId(testCompanyId + "-" + RandomGenerator.generateRandomInt());
             instance.registerClient(securityContext, clientBase);
         } catch (WebApplicationException wae) {
             assertEquals(EMAIL_ADDRESS_IS_INVALID, wae.getMessage());
@@ -160,26 +169,24 @@ public class ClientResourceTest {
 
         clientBase.setEmailAddress("a@b.com");
 
+        // Test no roles
         try {
+            clientBase.setClientId(testCompanyId + "-" + RandomGenerator.generateRandomInt());
             instance.registerClient(securityContext, clientBase);
         } catch (WebApplicationException wae) {
             assertEquals(ROLES_MISSING_ERROR_MESSAGE, wae.getMessage());
         }
 
-        Set<String> wrongRoles = new HashSet<>();
-        wrongRoles.add("wrong role");
+        testCompanyId = 800000;
+        clientBase.setCompanyId(testCompanyId);
 
-        clientBase.setRoles(wrongRoles);
-
+        // Test wrong roles
         try {
-            instance.registerClient(securityContext, clientBase);
-        } catch (WebApplicationException wae) {
-            assertEquals(CLIENT_ALREADY_EXISTS_ERROR_MESSAGE, wae.getMessage());
-        }
+            Set<String> wrongRoles = new HashSet<>();
+            wrongRoles.add("wrong role");
 
-        clientBase.setCompanyId(800000);
-
-        try {
+            clientBase.setRoles(wrongRoles);
+            clientBase.setClientId(testCompanyId + "-" + RandomGenerator.generateRandomInt());
             instance.registerClient(securityContext, clientBase);
         } catch (WebApplicationException wae) {
             assertEquals(ROLE_CREATION_FAILED_ERROR_MESSAGE, wae.getMessage());
@@ -193,12 +200,19 @@ public class ClientResourceTest {
         Client client = instance.registerClient(securityContext, clientBase);
 
         clientIds.add(client.getClientId());
-        assertEquals(new Integer(800000), client.getCompanyId());
+        assertEquals(new Integer(testCompanyId), client.getCompanyId());
         assertEquals("https://inttra.com", client.getCallbackUrl());
         assertEquals("*.inttra.com", client.getDomain());
         assertEquals(Status.ACTIVE, client.getStatus());
         assertEquals("123", client.getCreatedBy());
 
+        // Test when client already exists
+        try {
+            clientBase.setClientId(testCompanyId + "-" + RandomGenerator.generateRandomInt());
+            instance.registerClient(securityContext, clientBase);
+        } catch (WebApplicationException wae) {
+            assertEquals(CLIENT_ALREADY_EXISTS_ERROR_MESSAGE, wae.getMessage());
+        }
     }
 
     @Test

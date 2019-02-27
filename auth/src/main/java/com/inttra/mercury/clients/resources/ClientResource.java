@@ -43,6 +43,8 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import static com.inttra.mercury.auth.resources.AuthResource.INTTRA_COMPANY_ID;
+
 /**
  * Client Resource - Supports managing a client for a network participant
  */
@@ -222,6 +224,7 @@ public class ClientResource {
 
     @POST
     @Timed
+    @Deprecated
     @RolesAllowed({"NETWORK_ADMIN"})
     public Client addClient(Client client) {
         try {
@@ -360,7 +363,7 @@ public class ClientResource {
         }
 
         List<Client> existingClients = persistenceLayer.getClientbyCompanyId(client.getCompanyId(), Status.ACTIVE);
-        if (existingClients != null && existingClients.size() > 0) {
+        if (!INTTRA_COMPANY_ID.equals(client.getCompanyId()) && existingClients != null && existingClients.size() > 0) {
             throwError(client, CLIENT_ALREADY_EXISTS_ERROR_MESSAGE);
         }
 
