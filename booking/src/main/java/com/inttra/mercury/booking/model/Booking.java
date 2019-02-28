@@ -327,9 +327,13 @@ public class Booking {
 				.stream()
 				.filter(x -> x.getStage() == TransportStageType.MainCarriage)
 				.collect(Collectors.toList());
-		Collections.reverse(mainCarriageLegs);
-		Optional<TransportLeg> mainCarriageLeg = mainCarriageLegs.stream().findFirst();
-		return mainCarriageLeg.map(TransportLeg::getEndLocation).orElse(null);
+		if (mainCarriageLegs != null && !mainCarriageLegs.isEmpty()) {
+			Optional<TransportLeg> mainCarriageLeg = Optional.of(mainCarriageLegs.get(mainCarriageLegs.size() - 1));
+			return mainCarriageLeg.map(TransportLeg::getEndLocation).orElse(null);
+		}
+		else {
+			return null;
+		}
 	}  
 
 	public LocationDate calcPortOfDischargeEstimatedArrivalDate() {
