@@ -66,8 +66,11 @@ public class DiffGenerator {
                     this.util.compare(previousContract.calcPackageDetails(), inContract.calcPackageDetails())
                     , inContract.calcPackageDetails()
                     , previousContract.calcPackageDetails().size()));
+
+            //removed any null values in List
+            changesDetected.removeAll(Collections.singletonList(null));
         }
-        changesDetected.removeAll(Collections.singletonList(null));
+
         return changesDetected;
     }
 }
