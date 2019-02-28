@@ -105,7 +105,7 @@ val maerskCompanyMapping = mapOf(
                 "rim" to 970304,
                 "triumph" to 884879,
                 "craft" to 838498,
-                "sync" to 852378
+                "sync" to 929639
         )
 )
 
@@ -180,7 +180,7 @@ val evergreenCompanyMapping = mapOf(
                 "rim" to 970304,
                 "triumph" to 884879,
                 "craft" to 838498,
-                "sync" to 852378
+                "sync" to 929639
         )
 )
 

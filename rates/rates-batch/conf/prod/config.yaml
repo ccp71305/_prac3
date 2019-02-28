@@ -87,7 +87,7 @@ maerskCompanyNameToIdConfig:
     rim: 970304
     triumph: 884879
     craft: 838498
-    sync: 852378
+    sync: 929639
 evergreenCompanyNameToIdConfig:
   companyNameToId:
     inttra: 1000
@@ -99,7 +99,7 @@ evergreenCompanyNameToIdConfig:
     rim: 970304
     triumph: 884879
     craft: 838498
-    sync: 852378
+    sync: 929639
 metrics:
   frequency: 5 second
   reporters:
