@@ -3,6 +3,7 @@ package com.inttra.mercury.rates.batch.application.parsing.maersk;
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.rates.commons.application.aliasing.TradeLaneToDescriptionLookup;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalCharge;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalLocation;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
@@ -11,8 +12,12 @@ import com.inttra.mercury.rates.commons.domain.model.Money;
 import com.inttra.mercury.rates.commons.domain.model.RateOwner;
 import com.inttra.mercury.rates.commons.domain.validation.Result;
 import com.inttra.mercury.rates.commons.infrastructure.CarrierBindings;
-import com.inttra.mercury.rates.commons.infrastructure.CompanyToIdLookup;
-import com.inttra.mercury.rates.commons.infrastructure.MaerskAliasService;
+import com.inttra.mercury.rates.commons.application.aliasing.ChargeCodeToDescriptionLookup;
+import com.inttra.mercury.rates.commons.application.aliasing.CompanyToIdLookup;
+import com.inttra.mercury.rates.commons.application.aliasing.ContainerCodeToInttraLookup;
+import com.inttra.mercury.rates.commons.application.aliasing.MoveTypeToInttraLookup;
+import com.inttra.mercury.rates.commons.application.aliasing.RateBasisToInttraLookup;
+import com.inttra.mercury.rates.commons.application.aliasing.UnlocCodeToAliasLookup;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
@@ -34,13 +39,31 @@ public class UnresolvedRateToCanonicalRateMapper {
             .toFormatter(Locale.ENGLISH);
 
     private final CompanyToIdLookup companyToIdLookup;
-    private final MaerskAliasService aliasService;
+    private final ChargeCodeToDescriptionLookup chargeCodeDescriptionService;
+    private final ContainerCodeToInttraLookup containerCodeService;
+    private final MoveTypeToInttraLookup moveTypeService;
+    private final RateBasisToInttraLookup rateBasisService;
+    private final TradeLaneToDescriptionLookup descriptionLookup;
+    private final UnlocCodeToAliasLookup unlocCodeAliasService;
 
     @Inject
     public UnresolvedRateToCanonicalRateMapper(@CarrierBindings.MaerskSpecific CompanyToIdLookup companyToIdLookup,
-                                               MaerskAliasService aliasService) {
+                                               @CarrierBindings.MaerskSpecific ChargeCodeToDescriptionLookup chargeCodeDescriptionService,
+                                               @CarrierBindings.MaerskSpecific ContainerCodeToInttraLookup containerCodeService,
+                                               @CarrierBindings.MaerskSpecific MoveTypeToInttraLookup moveTypeService,
+                                               @CarrierBindings.MaerskSpecific RateBasisToInttraLookup rateBasisService,
+                                               @CarrierBindings.MaerskSpecific TradeLaneToDescriptionLookup descriptionLookup,
+                                               @CarrierBindings.MaerskSpecific UnlocCodeToAliasLookup unlocCodeAliasService) {
+
+
+
         this.companyToIdLookup = companyToIdLookup;
-        this.aliasService = aliasService;
+        this.chargeCodeDescriptionService = chargeCodeDescriptionService;
+        this.containerCodeService = containerCodeService;
+        this.moveTypeService = moveTypeService;
+        this.rateBasisService = rateBasisService;
+        this.descriptionLookup = descriptionLookup;
+        this.unlocCodeAliasService = unlocCodeAliasService;
     }
 
     @Timed
@@ -94,7 +117,7 @@ public class UnresolvedRateToCanonicalRateMapper {
             return Result.failure("Service mode cannot be blank");
         }
 
-        Optional<String> moveTypeOrEmpty = aliasService.getMoveType(serviceMode);
+        Optional<String> moveTypeOrEmpty = moveTypeService.lookupInttraMoveType(serviceMode);
         return moveTypeOrEmpty
                 .map(Result::success)
                 .orElse(Result.failure("Could not resolve Maersk-specific move type " + serviceMode));
@@ -134,7 +157,7 @@ public class UnresolvedRateToCanonicalRateMapper {
     }
 
     private String tradeCodeNameDescriptionFrom(String tradeCode) {
-        return aliasService.getTradeCodeName(tradeCode).orElse(tradeCode);
+        return descriptionLookup.lookupTradeLaneDescription(tradeCode).orElse(tradeCode);
     }
 
     private Result<CanonicalLocation> locationFrom(String unloCodeAlias) {
@@ -142,7 +165,7 @@ public class UnresolvedRateToCanonicalRateMapper {
             return Result.failure("Unlo code cannot be blank");
         }
 
-        String unloCode = aliasService.getUnlocCodeByAlias(unloCodeAlias)
+        String unloCode = unlocCodeAliasService.lookupUnlocCodeAlias(unloCodeAlias)
                 .orElse(unloCodeAlias);
 
         return Result.success(
@@ -157,7 +180,7 @@ public class UnresolvedRateToCanonicalRateMapper {
             return Result.failure("Container code cannot be blank");
         }
 
-        Optional<String> containerCodeOrEmpty = aliasService.getContainerCode(maerskContainerCode);
+        Optional<String> containerCodeOrEmpty = containerCodeService.lookupInttraChargeCode(maerskContainerCode);
         return containerCodeOrEmpty
                 .map(Result::success)
                 .orElse(Result.failure("Maersk container code " + maerskContainerCode + " could not be resolved"));
@@ -172,8 +195,8 @@ public class UnresolvedRateToCanonicalRateMapper {
     }
 
     private Result<CanonicalCharge> chargeFrom(CsvCharge csvCharge, List<String> inclusiveSurcharges) {
-        String chargeCodeDescription = aliasService
-                .getChargeCodeDescription(csvCharge.getChargeCode())
+        String chargeCodeDescription = chargeCodeDescriptionService
+                .lookupChargeCodeDescription(csvCharge.getChargeCode())
                 .orElseGet(() -> {
                     log.info("Unknown charge code: '{}'", csvCharge.getChargeCode());
                     return null;
@@ -206,7 +229,7 @@ public class UnresolvedRateToCanonicalRateMapper {
             return Result.failure("Rate basis cannot be blank");
         }
 
-        Optional<String> rateBasisOrEmpty = aliasService.getRateBasis(rateBasis);
+        Optional<String> rateBasisOrEmpty = rateBasisService.lookupInttraRateBasis(rateBasis);
         return rateBasisOrEmpty
                 .map(Result::success)
                 .orElse(Result.failure("Could not resolve Maersk-specific rate basis " + rateBasis));

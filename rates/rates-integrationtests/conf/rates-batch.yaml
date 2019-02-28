@@ -114,8 +114,8 @@ cachingConfigs:
     cacheMaxSize: 20
     invalidationTimeInSeconds: 7200
 
-companyNameToIdConfig:
-  maerskCompanyNameToId:
+maerskCompanyNameToIdConfig:
+  companyNameToId:
     inttra: 1000
     crane: 802256
     jas: 834286
@@ -126,7 +126,8 @@ companyNameToIdConfig:
     agility: 803701
     seko: 1000
     seaquest: 808622
-  evergreenCompanyNameToId:
+evergreenCompanyNameToIdConfig:
+  companyNameToId:
     inttra: 1000
     crane: 802256
     jas: 834286

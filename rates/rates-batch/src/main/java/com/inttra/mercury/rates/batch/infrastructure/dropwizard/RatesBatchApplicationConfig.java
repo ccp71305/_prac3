@@ -10,7 +10,7 @@ import com.inttra.atlantida.queue.SimpleQueueConfig;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.rates.batch.infrastructure.appianway.RatesAppianWayConfig;
 import com.inttra.mercury.rates.batch.infrastructure.filestorage.RatesFileStorageConfig;
-import com.inttra.mercury.rates.commons.infrastructure.aliases.CompanyNameToIdConfig;
+import com.inttra.mercury.rates.commons.application.aliasing.config.CompanyNameToIdConfig;
 import com.inttra.mercury.rates.commons.infrastructure.dropwizard.PodConfiguration;
 import lombok.Builder;
 import lombok.Data;
@@ -55,7 +55,11 @@ public class RatesBatchApplicationConfig extends ApplicationConfiguration implem
 
     @Valid
     @NotNull
-    private CompanyNameToIdConfig companyNameToIdConfig;
+    private CompanyNameToIdConfig maerskCompanyNameToIdConfig;
+
+    @Valid
+    @NotNull
+    private CompanyNameToIdConfig evergreenCompanyNameToIdConfig;
 
     private TestingPurposeConfig testingPurposeConfig;
 }

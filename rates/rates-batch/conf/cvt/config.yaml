@@ -76,8 +76,8 @@ cachingConfigs:
   containerTypeConfig:
     cacheMaxSize: 10
     invalidationTimeInSeconds: 300
-companyNameToIdConfig:
-  maerskCompanyNameToId:
+maerskCompanyNameToIdConfig:
+  companyNameToId:
     inttra: 1000
     crane: 804892
     jas: 834286
@@ -89,7 +89,8 @@ companyNameToIdConfig:
     triumph: 808055
     craft: 806370
     sync: 808056
-  evergreenCompanyNameToId:
+evergreenCompanyNameToIdConfig:
+  companyNameToId:
     inttra: 1000
     crane: 804892
     jas: 834286

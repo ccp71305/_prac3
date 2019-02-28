@@ -7,7 +7,7 @@ import com.inttra.atlantida.network.auth.AuthServiceConfig;
 import com.inttra.atlantida.network.cache.CachingConfigs;
 import com.inttra.atlantida.persistence.SimpleDynamoDbConfig;
 import com.inttra.mercury.config.ApplicationConfiguration;
-import com.inttra.mercury.rates.commons.infrastructure.aliases.CompanyNameToIdConfig;
+import com.inttra.mercury.rates.commons.application.aliasing.config.CompanyNameToIdConfig;
 import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -38,7 +38,11 @@ public class RatesApplicationConfig extends ApplicationConfiguration implements 
 
     @Valid
     @NotNull
-    private CompanyNameToIdConfig companyNameToIdConfig;
+    private CompanyNameToIdConfig maerskCompanyNameToIdConfig;
+
+    @Valid
+    @NotNull
+    private CompanyNameToIdConfig evergreenCompanyNameToIdConfig;
 
     private TestingPurposeConfig testingPurposeConfig;
 

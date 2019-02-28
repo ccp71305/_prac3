@@ -6,6 +6,8 @@ import com.inttra.mercury.rates.commons.api.v1.CommodityCategoryType;
 import com.inttra.mercury.rates.commons.api.v1.NetworkParticipant;
 import com.inttra.mercury.rates.commons.api.v1.Rate;
 import com.inttra.mercury.rates.commons.api.v1.RateBasis;
+import com.inttra.mercury.rates.commons.application.aliasing.CompanyToIdLookup;
+import com.inttra.mercury.rates.commons.application.aliasing.TradeLaneToDescriptionLookup;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalCharge;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalLocation;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
@@ -16,8 +18,6 @@ import com.inttra.mercury.rates.commons.domain.model.Money;
 import com.inttra.mercury.rates.commons.domain.model.Percentage;
 import com.inttra.mercury.rates.commons.domain.model.RateOwner;
 import com.inttra.mercury.rates.commons.infrastructure.CarrierBindings;
-import com.inttra.mercury.rates.commons.infrastructure.CompanyToIdLookup;
-import com.inttra.mercury.rates.commons.infrastructure.EvergreenTradeLaneDescriptionService;
 
 import java.util.Collections;
 import java.util.List;
@@ -29,13 +29,13 @@ import java.util.stream.Collectors;
 @Singleton
 public class RateToCanonicalMapper implements Function<Rate, CanonicalRate> {
     private final CompanyToIdLookup companyToIdLookup;
-    private final EvergreenTradeLaneDescriptionService aliasService;
+    private final TradeLaneToDescriptionLookup descriptionLookup;
 
     @Inject
     public RateToCanonicalMapper(@CarrierBindings.EvergreenSpecific CompanyToIdLookup companyToIdLookup,
-                                 EvergreenTradeLaneDescriptionService aliasService) {
+                                 @CarrierBindings.EvergreenSpecific TradeLaneToDescriptionLookup descriptionLookup) {
         this.companyToIdLookup = companyToIdLookup;
-        this.aliasService = aliasService;
+        this.descriptionLookup = descriptionLookup;
     }
 
     @Override
@@ -188,7 +188,7 @@ public class RateToCanonicalMapper implements Function<Rate, CanonicalRate> {
     }
 
     private String tradeLaneDescriptionFrom(String tradeLane) {
-        return aliasService.getTradeLaneDescription(tradeLane).orElse(tradeLane);
+        return descriptionLookup.lookupTradeLaneDescription(tradeLane).orElse(tradeLane);
     }
 
     private static String asString(Enum<?> enm) {

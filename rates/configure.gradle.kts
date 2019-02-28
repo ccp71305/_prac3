@@ -317,9 +317,12 @@ class DatadogSpec(val env: Environment, val tag: String) : ConfigSpec("metrics")
     data class Transport(val type: String, val apiKey: String)
 }
 
-class CompanyNameToInttraIdMapping(val env: Environment) : ConfigSpec("companyNameToIdConfig") {
-    val maerskCompanyNameToId by lazy { maerskCompanyMapping.get(env) }
-    val evergreenCompanyNameToId by lazy { evergreenCompanyMapping.get(env) }
+class MaerskCompanyNameToInttraIdMapping(val env: Environment) : ConfigSpec("maerskCompanyNameToIdConfig") {
+    val companyNameToId by lazy { maerskCompanyMapping.get(env) }
+}
+
+class EvergreenCompanyNameToInttraIdMapping(val env: Environment) : ConfigSpec("evergreenCompanyNameToIdConfig") {
+    val companyNameToId by lazy { evergreenCompanyMapping.get(env) }
 }
 
 class SwaggerEnabled(val env: Environment) : ConfigSpec() {
@@ -366,7 +369,8 @@ fun createRatesApiConfig(targetConfig: String, env: Environment) {
         addSpec(DynamoDbOptions(env, "rates_"))
         addSpec(CurrencyLayerConfig())
         addSpec(CachingConfigs())
-        addSpec(CompanyNameToInttraIdMapping(env))
+        addSpec(MaerskCompanyNameToInttraIdMapping(env))
+        addSpec(EvergreenCompanyNameToInttraIdMapping(env))
         addSpec(DatadogSpec(env, "rates-api"))
     }
     config.toYaml.toFile(targetConfig)
@@ -387,7 +391,8 @@ fun createRatesBatchConfig(targetConfig: String, env: Environment) {
         addSpec(PodConfig(env))
         addSpec(AppianWayConfig(env))
         addSpec(CachingConfigs())
-        addSpec(CompanyNameToInttraIdMapping(env))
+        addSpec(MaerskCompanyNameToInttraIdMapping(env))
+        addSpec(EvergreenCompanyNameToInttraIdMapping(env))
         addSpec(DatadogSpec(env, "rates-batch"))
     }
     config.toYaml.toFile(targetConfig)

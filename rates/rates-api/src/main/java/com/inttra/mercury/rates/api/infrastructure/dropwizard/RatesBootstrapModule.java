@@ -12,7 +12,8 @@ import com.inttra.atlantida.id.RandomIdFactory;
 import com.inttra.atlantida.network.CachingConfigsProvider;
 import com.inttra.atlantida.network.NetworkServicesModule;
 import com.inttra.atlantida.persistence.DynamoClientModule;
-import com.inttra.mercury.rates.commons.infrastructure.aliases.CompanyNameToIdConfig;
+import com.inttra.mercury.rates.commons.application.aliasing.config.CompanyNameToIdConfig;
+import com.inttra.mercury.rates.commons.infrastructure.CarrierBindings;
 import com.inttra.mercury.rates.commons.infrastructure.dropwizard.PodConfiguration;
 import com.palominolabs.metrics.guice.MetricsInstrumentationModule;
 import io.dropwizard.setup.Environment;
@@ -58,11 +59,15 @@ public final class RatesBootstrapModule extends AbstractModule {
         }
     }
 
-
     private void bindConfigurationOptions() {
         bind(RatesApplicationConfig.class).toInstance(config);
         bind(CachingConfigsProvider.class).toInstance(config);
-        bind(CompanyNameToIdConfig.class).toInstance(config.getCompanyNameToIdConfig());
+        bind(CompanyNameToIdConfig.class)
+                .annotatedWith(CarrierBindings.MaerskSpecific.class)
+                .toInstance(config.getMaerskCompanyNameToIdConfig());
+        bind(CompanyNameToIdConfig.class)
+                .annotatedWith(CarrierBindings.EvergreenSpecific.class)
+                .toInstance(config.getEvergreenCompanyNameToIdConfig());
         bind(CurrencyLayerConfig.class).toInstance(config.getCurrencyLayerConfig());
         bind(PodConfiguration.class).toInstance(podConfiguration());
     }

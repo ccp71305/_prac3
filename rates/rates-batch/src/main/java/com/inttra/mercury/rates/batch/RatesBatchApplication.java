@@ -10,7 +10,7 @@ import com.inttra.mercury.rates.batch.infrastructure.dropwizard.RatesBatchApplic
 import com.inttra.mercury.rates.batch.infrastructure.dropwizard.RatesBatchBootstrapModule;
 import com.inttra.mercury.rates.batch.infrastructure.dropwizard.ReactorLaunchpadHook;
 import com.inttra.mercury.rates.batch.infrastructure.queue.QueuesModule;
-import com.inttra.mercury.rates.commons.infrastructure.aliases.AliasModule;
+import com.inttra.mercury.rates.commons.application.aliasing.AliasModule;
 import com.inttra.mercury.rates.commons.infrastructure.repository.DynamoDbModule;
 import com.inttra.mercury.rates.commons.infrastructure.tenancy.TenancyContextModule;
 import com.inttra.mercury.rates.commons.infrastructure.xml.XmlMapperModule;

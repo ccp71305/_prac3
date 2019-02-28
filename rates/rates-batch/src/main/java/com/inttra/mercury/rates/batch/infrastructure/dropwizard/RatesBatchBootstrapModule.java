@@ -16,7 +16,8 @@ import com.inttra.atlantida.persistence.DynamoDbConfig;
 import com.inttra.atlantida.queue.SQSClientModule;
 import com.inttra.mercury.rates.batch.infrastructure.appianway.RatesAppianWayConfig;
 import com.inttra.mercury.rates.batch.infrastructure.filestorage.RatesFileStorageConfig;
-import com.inttra.mercury.rates.commons.infrastructure.aliases.CompanyNameToIdConfig;
+import com.inttra.mercury.rates.commons.application.aliasing.config.CompanyNameToIdConfig;
+import com.inttra.mercury.rates.commons.infrastructure.CarrierBindings;
 import com.inttra.mercury.rates.commons.infrastructure.dropwizard.PodConfiguration;
 import com.palominolabs.metrics.guice.MetricsInstrumentationModule;
 import io.dropwizard.setup.Environment;
@@ -69,7 +70,12 @@ public final class RatesBatchBootstrapModule extends AbstractModule {
         bind(CachingConfigsProvider.class).toInstance(config);
         bind(DynamoDbConfig.class).toInstance(config.getDynamoDbOptions());
         bind(PodConfiguration.class).toInstance(config.getPodConfiguration());
-        bind(CompanyNameToIdConfig.class).toInstance(config.getCompanyNameToIdConfig());
+        bind(CompanyNameToIdConfig.class)
+                .annotatedWith(CarrierBindings.MaerskSpecific.class)
+                .toInstance(config.getMaerskCompanyNameToIdConfig());
+        bind(CompanyNameToIdConfig.class)
+                .annotatedWith(CarrierBindings.EvergreenSpecific.class)
+                .toInstance(config.getEvergreenCompanyNameToIdConfig());
         bind(RatesFileStorageConfig.class).toInstance(config.getFileStorageConfig());
         bind(RatesAppianWayConfig.class).toInstance(config.getAppianWayConfig());
     }

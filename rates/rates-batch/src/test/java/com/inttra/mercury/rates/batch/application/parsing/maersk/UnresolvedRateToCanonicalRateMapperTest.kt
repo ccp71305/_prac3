@@ -4,20 +4,30 @@ import com.google.inject.Guice
 import com.google.inject.Key
 import com.inttra.mercury.rates.batch.utils.shouldBe
 import com.inttra.mercury.rates.batch.utils.toJson
+import com.inttra.mercury.rates.commons.application.aliasing.*
 import com.inttra.mercury.rates.commons.infrastructure.CarrierBindings
-import com.inttra.mercury.rates.commons.infrastructure.CompanyToIdLookup
-import com.inttra.mercury.rates.commons.infrastructure.MaerskAliasService
-import com.inttra.mercury.rates.commons.infrastructure.aliases.AliasModule
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.Test
 import java.util.Arrays
 
 class UnresolvedRateToCanonicalRateMapperTest {
-    private val injector = Guice.createInjector(Arrays.asList(CompanyNameToIdConfigModule(), AliasModule()));
-    private val aliasService = injector.getInstance(MaerskAliasService::class.java)
+    private val injector = Guice.createInjector(Arrays.asList(CompanyNameToIdConfigModule(), AliasModule()))
     private val companyToIdLookup = injector.getInstance(Key.get(CompanyToIdLookup::class.java,
             CarrierBindings.MaerskSpecific::class.java))
-    private val mapper = UnresolvedRateToCanonicalRateMapper(companyToIdLookup, aliasService)
+    private val chargeCodeDescriptionService = injector.getInstance(Key.get(ChargeCodeToDescriptionLookup::class.java,
+            CarrierBindings.MaerskSpecific::class.java))
+    private val containerCodeService = injector.getInstance(Key.get(ContainerCodeToInttraLookup::class.java,
+            CarrierBindings.MaerskSpecific::class.java))
+    private val moveTypeService = injector.getInstance(Key.get(MoveTypeToInttraLookup::class.java,
+            CarrierBindings.MaerskSpecific::class.java))
+    private val rateBasisService = injector.getInstance(Key.get(RateBasisToInttraLookup::class.java,
+            CarrierBindings.MaerskSpecific::class.java))
+    private val descriptionLookup = injector.getInstance(Key.get(TradeLaneToDescriptionLookup::class.java,
+            CarrierBindings.MaerskSpecific::class.java))
+    private val unlocCodeAliasService = injector.getInstance(Key.get(UnlocCodeToAliasLookup::class.java,
+            CarrierBindings.MaerskSpecific::class.java))
+    private val mapper = UnresolvedRateToCanonicalRateMapper(companyToIdLookup, chargeCodeDescriptionService, containerCodeService, moveTypeService,
+            rateBasisService, descriptionLookup, unlocCodeAliasService)
 
     @Test
     fun `should map unresolved rate to canonical rate`() {

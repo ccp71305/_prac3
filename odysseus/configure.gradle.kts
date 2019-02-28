@@ -171,9 +171,9 @@ fun createApiConfig(targetConfig: String, env: Environment) {
         addSpec(NetworkServiceConfig(env))
         addSpec(AuthServiceConfig(env))
         addSpec(CachingConfigs())
-        addSpec(FileStorageConfig(env, "ais-workspace"))
+        addSpec(FileStorageConfig(env, "ais"))
         addSpec(SwaggerEnabled(env))
-        addSpec(DatadogSpec(env, "odysseus-api"))
+        addSpec(DatadogSpec(env, "ais-api"))
     }
     config.toYaml.toFile(targetConfig)
 }

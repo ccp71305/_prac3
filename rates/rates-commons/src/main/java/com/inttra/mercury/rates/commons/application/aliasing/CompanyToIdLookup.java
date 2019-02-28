@@ -1,4 +1,4 @@
-package com.inttra.mercury.rates.commons.infrastructure;
+package com.inttra.mercury.rates.commons.application.aliasing;
 
 import java.util.Optional;
 

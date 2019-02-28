@@ -1,6 +1,6 @@
-package com.inttra.mercury.rates.commons.infrastructure.aliases;
+package com.inttra.mercury.rates.commons.application.aliasing.configlookup;
 
-import com.inttra.mercury.rates.commons.infrastructure.CompanyToIdLookup;
+import com.inttra.mercury.rates.commons.application.aliasing.CompanyToIdLookup;
 import org.apache.commons.lang3.tuple.Pair;
 
 import java.util.Map;
@@ -10,10 +10,10 @@ import static java.util.Comparator.comparingInt;
 import static java.util.stream.Collectors.toMap;
 import static org.apache.commons.lang3.StringUtils.isBlank;
 
-public class InclusionCompanyLookup implements CompanyToIdLookup {
+public class ConfigCompanyToIdLookup implements CompanyToIdLookup {
     private final Map<String, Integer> nameToIdConfig;
 
-    InclusionCompanyLookup(Map<String, Integer> companyNameToId) {
+    public ConfigCompanyToIdLookup(Map<String, Integer> companyNameToId) {
         this.nameToIdConfig = companyNameToId.entrySet().stream()
                 .map(entry -> Pair.of(entry.getKey().toLowerCase(), entry.getValue()))
                 .collect(toMap(Pair::getKey, Pair::getValue));

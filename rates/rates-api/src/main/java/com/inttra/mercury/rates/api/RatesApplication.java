@@ -17,7 +17,7 @@ import com.inttra.mercury.rates.api.resources.RatesFileIngestionResource;
 import com.inttra.mercury.rates.api.resources.RatesJsonIngestionResource;
 import com.inttra.mercury.rates.api.resources.RatesXmlIngestionResource;
 import com.inttra.mercury.rates.api.resources.StaticSwaggerResource;
-import com.inttra.mercury.rates.commons.infrastructure.aliases.AliasModule;
+import com.inttra.mercury.rates.commons.application.aliasing.AliasModule;
 import com.inttra.mercury.rates.commons.infrastructure.repository.DynamoDbModule;
 import com.inttra.mercury.rates.commons.infrastructure.tenancy.TenancyContextModule;
 import com.inttra.mercury.rates.commons.infrastructure.xml.XmlMapperModule;

@@ -1,13 +1,15 @@
 package com.inttra.mercury.rates.commons.infrastructure.aliases;
 
 import com.google.common.collect.ImmutableMap;
-import com.inttra.mercury.rates.commons.infrastructure.CompanyToIdLookup;
+import com.inttra.mercury.rates.commons.application.aliasing.config.CompanyNameToIdConfig;
+import com.inttra.mercury.rates.commons.application.aliasing.CompanyToIdLookup;
+import com.inttra.mercury.rates.commons.application.aliasing.configlookup.ConfigCompanyToIdLookup;
 import org.junit.Before;
 import org.junit.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-public class InclusionCompanyLookupTest {
+public class ConfigCompanyLookupTest {
     private static final int JAS_ID = 10000;
     private static final int CRANE_ID = 20000;
     private CompanyToIdLookup companyToIdLookup;
@@ -15,9 +17,9 @@ public class InclusionCompanyLookupTest {
     @Before
     public void setUp() {
         CompanyNameToIdConfig config = CompanyNameToIdConfig.builder()
-                .maerskCompanyNameToId(ImmutableMap.of("jas", JAS_ID, "crane", CRANE_ID))
+                .companyNameToId(ImmutableMap.of("jas", JAS_ID, "crane", CRANE_ID))
                 .build();
-        companyToIdLookup = new InclusionCompanyLookup(config.getMaerskCompanyNameToId());
+        companyToIdLookup = new ConfigCompanyToIdLookup(config.getCompanyNameToId());
     }
 
     @Test

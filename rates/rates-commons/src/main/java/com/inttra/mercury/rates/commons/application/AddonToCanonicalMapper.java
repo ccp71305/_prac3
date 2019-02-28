@@ -4,13 +4,14 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.rates.commons.api.v1.Addon;
 import com.inttra.mercury.rates.commons.api.v1.RateBasis;
+import com.inttra.mercury.rates.commons.application.aliasing.TradeLaneToDescriptionLookup;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalAddon;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalCharge;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalLocation;
 import com.inttra.mercury.rates.commons.domain.model.ChargeCodes;
 import com.inttra.mercury.rates.commons.domain.model.ChargeRateBasis;
 import com.inttra.mercury.rates.commons.domain.model.Money;
-import com.inttra.mercury.rates.commons.infrastructure.EvergreenTradeLaneDescriptionService;
+import com.inttra.mercury.rates.commons.infrastructure.CarrierBindings;
 
 import java.util.Collections;
 import java.util.List;
@@ -20,11 +21,11 @@ import java.util.stream.Collectors;
 
 @Singleton
 public class AddonToCanonicalMapper implements Function<Addon, CanonicalAddon> {
-    private final EvergreenTradeLaneDescriptionService aliasService;
+    private final TradeLaneToDescriptionLookup descriptionLookup;
 
     @Inject
-    public AddonToCanonicalMapper(EvergreenTradeLaneDescriptionService aliasService) {
-        this.aliasService = aliasService;
+    public AddonToCanonicalMapper(@CarrierBindings.EvergreenSpecific TradeLaneToDescriptionLookup descriptionLookup) {
+        this.descriptionLookup = descriptionLookup;
     }
 
     @Override
@@ -113,7 +114,7 @@ public class AddonToCanonicalMapper implements Function<Addon, CanonicalAddon> {
     }
 
     private String tradeLaneDescriptionFrom(String tradeLane) {
-        return aliasService.getTradeLaneDescription(tradeLane).orElse(tradeLane);
+        return descriptionLookup.lookupTradeLaneDescription(tradeLane).orElse(tradeLane);
     }
 
     private static String asString(Enum<?> enm) {
