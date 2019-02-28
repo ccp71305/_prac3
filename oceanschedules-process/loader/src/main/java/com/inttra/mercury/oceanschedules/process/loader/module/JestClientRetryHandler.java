@@ -38,7 +38,7 @@ public class JestClientRetryHandler implements HttpRequestRetryHandler {
             Thread.sleep(delay);
         }
         catch (InterruptedException e) {
-            // ignore
+            throw new RuntimeException(e);
         }
 
     }

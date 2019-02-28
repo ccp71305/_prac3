@@ -16,10 +16,6 @@ import java.io.IOException;
 @RunWith(JMockit.class)
 public class JestClientRetryHandlerTest {
 
-    @Before
-    public void setUp() throws Exception {
-    }
-
     @Test
     public void retryRequest() throws Exception {
         JestClientRetryHandler jestClientRetryHandler = new JestClientRetryHandler(1);

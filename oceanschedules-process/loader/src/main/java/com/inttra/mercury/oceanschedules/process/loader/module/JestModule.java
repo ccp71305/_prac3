@@ -21,6 +21,12 @@ import vc.inreach.aws.request.AWSSigningRequestInterceptor;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 
+/**
+ * Jest is a Java HTTP Rest client for ElasticSearch.
+ * This module can
+ * 1. Create a client which signs requests with AWS signature
+ * 2. Create a client without a signer (using username/password)
+ */
 @Slf4j
 public class JestModule extends AbstractModule {
     private ElasticSearchServiceConfig config;
