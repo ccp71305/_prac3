@@ -222,4 +222,5 @@ public class S3ArchiveHandler {
 	private boolean hasMigratedParty(EnrichedAttributes enrichedAttributes) {
 		return enrichedAttributes != null && enrichedAttributes.isBookingWithMigratedParties();
 	}
+	
 }
