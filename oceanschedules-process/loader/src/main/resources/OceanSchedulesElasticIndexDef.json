@@ -39,7 +39,7 @@
         },
         "DQ_INDEX": {
           "type": "keyword",
-          "index": "not_analyzed"
+          "index": false
         },
         "LAST_UPDATED": {
           "type": "keyword"
