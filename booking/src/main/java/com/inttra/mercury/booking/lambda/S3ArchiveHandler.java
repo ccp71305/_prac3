@@ -30,7 +30,7 @@ import org.slf4j.LoggerFactory;
 import lombok.Getter;
 
 public class S3ArchiveHandler {
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(S3ArchiveHandler.class);
 
 	static {
@@ -38,7 +38,7 @@ public class S3ArchiveHandler {
 	}
 
 	public static final String S3_ARCHIVE_BUCKET_PROPERTY = "s3ArchiveBucket";
-	
+
 	public static final String MAX_RETRIES_PROPERTY = "maxRetries";
 
 	private BookingDetailDao bookingDetailDao;
@@ -50,18 +50,18 @@ public class S3ArchiveHandler {
 	private String tntEnabled;
 
 	private ObjectMapper objectMapper;
-	
+
 	@Getter
 	private String s3ArchiveBucket;
-	
+
 	private AmazonS3 s3;
 
 	public S3ArchiveHandler() {
 		this(HandlerSupport.newBookingDetailDao(), HandlerSupport.getenv(S3_ARCHIVE_BUCKET_PROPERTY, x -> x),
 				AmazonS3ClientBuilder.standard()
-				.withClientConfiguration(new ClientConfiguration()
-						.withMaxErrorRetry(HandlerSupport.getenv(MAX_RETRIES_PROPERTY, Integer::parseInt, 5)))
-				.build(), HandlerSupport.getTNTApi(), HandlerSupport.getTokenEnv(), HandlerSupport.getTntEnabled());
+						.withClientConfiguration(new ClientConfiguration()
+								.withMaxErrorRetry(HandlerSupport.getenv(MAX_RETRIES_PROPERTY, Integer::parseInt, 5)))
+						.build(), HandlerSupport.getTNTApi(), HandlerSupport.getTokenEnv(), HandlerSupport.getTntEnabled());
 	}
 
 	public S3ArchiveHandler(BookingDetailDao bookingDetailDao, String s3ArchiveBucket, AmazonS3 s3) {
@@ -123,9 +123,13 @@ public class S3ArchiveHandler {
 	public void writeToTrackAndTrace(BookingDetail bookingDetail, String tntAPI, String token) {
 
 		// process all inttra Bookings and process non Inttra with migrated parties only
-		if (!bookingDetail.isNonInttraBooking() || isNonInttraWithMigratedParty(bookingDetail)) {
+		boolean inttraBooking = !bookingDetail.isNonInttraBooking();
+		boolean migratedNonInttra = isNonInttraWithMigratedParty(bookingDetail);
+		logger.info(String.format("inttraBooking: %s, migratedNonInttra: %s", inttraBooking, migratedNonInttra));
+		if (inttraBooking || migratedNonInttra) {
 			String convertedPayload = JsonSupport.toS3Json(bookingDetail);
 			try {
+				logger.info("Calling TNT API");
 				TrackAndTraceService.sendToTNT(convertedPayload, tntAPI, token);
 			} catch (Exception e) {
 				logger.error(String.format("Unexpected exception occurred  in track and trace call, %s", e.getMessage()));
@@ -150,20 +154,20 @@ public class S3ArchiveHandler {
 		}
 		return keys;
 	}
-	
+
 	public String writeToS3(BookingDetail bookingDetail) {
 		String key = calcKey(bookingDetail.getAudit().getCreatedDateUtc(), bookingDetail.getBookingId(), bookingDetail.getSequenceNumber());
 		String convertedPayload = JsonSupport.toS3Json(bookingDetail);
 		return writeToS3(key, convertedPayload);
 	}
-	
+
 	public String writeToS3(String key, String convertedPayload) {
 		s3.putObject(s3ArchiveBucket, key, convertedPayload);
 		String url = String.format("s3://%s/%s", s3ArchiveBucket, key);
 		logger.info(String.format("Wrote %s", url));
 		return url;
 	}
-	
+
 	public static final String calcKey(OffsetDateTime instant, String bookingId, String sequenceNumber) {
 		return String.format("%d/%02d/%02d/%02d/%s_%s",
 				instant.get(ChronoField.YEAR),
@@ -198,7 +202,7 @@ public class S3ArchiveHandler {
 		return Long.valueOf(String.format("%s%03d", booking.getInttraReferenceNumber(), index));
 	}
 
-	 private boolean calcSplitCopy(Booking booking, String sequenceNumber) {
+	private boolean calcSplitCopy(Booking booking, String sequenceNumber) {
 
 		List<BookingDetail> allSplits = booking.getDetails().stream()
 				.filter(bookingDetail -> bookingDetail.getState().isCarrierStatus())
@@ -206,7 +210,7 @@ public class S3ArchiveHandler {
 				.collect(Collectors.toList());
 
 		String sequenceNumberOfLastSplit = allSplits.get(allSplits.size() - 1).getSequenceNumber();
-		
+
 		// if current version is split but not the last split then its a split copy
 		return !sequenceNumberOfLastSplit.equals(sequenceNumber);
 	}
@@ -218,4 +222,5 @@ public class S3ArchiveHandler {
 	private boolean hasMigratedParty(EnrichedAttributes enrichedAttributes) {
 		return enrichedAttributes != null && enrichedAttributes.isBookingWithMigratedParties();
 	}
+	
 }
