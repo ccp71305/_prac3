@@ -56,10 +56,16 @@ public class DiffGenerator {
             Contract previousContract = booking.getDetails().get(booking.getDetails().size() - 2).getPayload();
 
             //compare Equipment
-            changesDetected.add(equipmentDiff.translate(this.util.compare(previousContract.calcEquipment(), inContract.calcEquipment()), inContract.calcEquipment(), previousContract.calcEquipment().size()));
+            changesDetected.add(equipmentDiff.translate(
+                    this.util.compare(previousContract.calcEquipment(), inContract.calcEquipment())
+                    , inContract.calcEquipment()
+                    , previousContract.calcEquipment().size()));
 
             //compare Cargo
-            changesDetected.add(packageDetailsDiff.translate(this.util.compare(previousContract.calcPackageDetails(), inContract.calcPackageDetails()), inContract.calcPackageDetails(), previousContract.calcPackageDetails().size()));
+            changesDetected.add(packageDetailsDiff.translate(
+                    this.util.compare(previousContract.calcPackageDetails(), inContract.calcPackageDetails())
+                    , inContract.calcPackageDetails()
+                    , previousContract.calcPackageDetails().size()));
         }
         changesDetected.removeAll(Collections.singletonList(null));
         return changesDetected;

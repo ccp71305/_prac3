@@ -417,11 +417,11 @@ public class OutboundServiceImpl implements OutboundService {
         if (resultSubscriptionList != null && !resultSubscriptionList.isEmpty()) {
             List<TranslatedDiff> diff = new ArrayList<>();
             //commenting for this release -- 02/28/2019
-            if(inputContract.getBookingStateValue().equals(BookingState.AMEND)){
-                try{
-                diff =  diffGenerator.generateDiff(booking);
-                }catch(Exception ex){
-                    log.info("Error in Diff :" + ex.getMessage() );
+            if (inputContract.getBookingStateValue().equals(BookingState.AMEND)) {
+                try {
+                    diff = diffGenerator.generateDiff(booking);
+                } catch (Exception ex) {
+                    log.info("Error in Diff :" + ex.getMessage());
                 }
             }
             for (Subscription subscription : resultSubscriptionList) {
