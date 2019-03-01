@@ -5,9 +5,9 @@ import lombok.Getter;
 
 public enum ChangeType {
     Changes("Changes"),
-    Additions("Additions"),
+    Additions("Newly Added"),
     Deletions("Deletions"),
-    Reefer("Reefer");
+    Reefer("Reefer Settings");
 
     @Getter
     private String description;

@@ -1,7 +1,8 @@
 package com.inttra.mercury.booking.outbound.diffGenerator;
 
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
-import com.inttra.mercury.booking.outbound.diffGenerator.model.ChangeType;
+import com.inttra.mercury.booking.outbound.diffGenerator.model.ArtifactType;
+import com.inttra.mercury.booking.outbound.diffGenerator.model.TranslatedDiff;
 import org.apache.commons.lang3.StringUtils;
 import org.javers.core.diff.Diff;
 
@@ -12,49 +13,37 @@ import java.util.Map;
 
 public class EquipmentDiff {
 
-    private static final String ADDED = "Added";
-    private static final String CHANGES = "Changes";
+    private static final String COUNT = "count";
+    private static final String COUNT_Message = "QTY: %s Description: %s";
 
-    private static final String COUNT = "QTY: %s Description: %s";
+    //produces differences list of strings
+    public TranslatedDiff translate(Map<Integer, Diff> diffMap, List<Equipment> presentEquipment, int previousEquipSize) {
+        List<String> newChanges = new ArrayList<>();
+        List<String> newAdditions = new ArrayList<>();
 
-    //compare Equipment List and produces differences list of strings
-    public void translate(Diff diff, Equipment newEquipment, Map<ChangeType, List<String>> changes) {
-        List<String> newChanges = getList(changes, ChangeType.Changes);
-        List<String> newAdditions = getList(changes, ChangeType.Additions);
-
-        Util.returnValueChanges(diff).forEach(valueChange -> {
-            if (valueChange.getPropertyName().equalsIgnoreCase("count")) {
-                countChanges(newEquipment, newChanges, COUNT);
+        diffMap.forEach((key, value) -> Util.returnValueChanges(value).forEach(valueChange -> {
+            if (Util.testEquals.test(valueChange.getPropertyName(), COUNT)) {
+                countChanges(presentEquipment.get(key), newChanges, COUNT_Message);
             }
-        });
+        }));
 
-        changes.put(ChangeType.Additions, newAdditions);
-        changes.put(ChangeType.Changes, newChanges);
-    }
-
-    public void translateAdditions(List<Equipment> equipment, Map<ChangeType, List<String>> changes) {
-        List<String> newAdditions = getList(changes, ChangeType.Additions);
-        for (int i = 0; i < equipment.size() ; i++) {
-            countChanges(equipment.get(i), newAdditions, COUNT);
+        if (presentEquipment.size() > previousEquipSize) {
+            translateAdditions(presentEquipment.subList(previousEquipSize, presentEquipment.size()), newAdditions);
         }
 
-        changes.put(ChangeType.Additions, newAdditions);
+        return  Util.returnTranslatedDiff(newChanges, newAdditions, ArtifactType.EquipmentChanges);
     }
 
-    private List<String> getList(Map<ChangeType, List<String>> changes, ChangeType type) {
-        if (changes.containsKey(type)) {
-            return changes.get(type);
-        } else {
-            return new ArrayList<>();
+    public void translateAdditions(List<Equipment> equipment, List<String> newAdditions) {
+        for (Equipment anEquipment : equipment) {
+            countChanges(anEquipment, newAdditions, COUNT_Message);
         }
     }
 
-
-    private void countChanges(Equipment equipment, List<String> changes, String message) {
-        changes.add(String.format(message
+    private void countChanges(Equipment equipment, List<String> newChanges, String message) {
+        newChanges.add(String.format(message
                 , equipment.getCount()
                 , StringUtils.isNotBlank(equipment.getEquipmentSizeCode().getSizeCodeDescription()) ? equipment.getEquipmentSizeCode().getSizeCodeDescription() : equipment.getEquipmentSizeCode().getSizeCodeValue()));
-
     }
 
 
