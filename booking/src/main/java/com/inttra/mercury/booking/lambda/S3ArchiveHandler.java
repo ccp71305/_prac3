@@ -14,7 +14,8 @@ import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
-import com.inttra.mercury.util.JsonSupport;
+import static com.inttra.mercury.booking.lambda.HandlerSupport.*;
+import static com.inttra.mercury.util.JsonSupport.toS3Json;
 
 import java.time.OffsetDateTime;
 import java.time.temporal.ChronoField;
@@ -34,7 +35,7 @@ public class S3ArchiveHandler {
 	private static final Logger logger = LoggerFactory.getLogger(S3ArchiveHandler.class);
 
 	static {
-		HandlerSupport.configureLogging();
+		configureLogging();
 	}
 
 	public static final String S3_ARCHIVE_BUCKET_PROPERTY = "s3ArchiveBucket";
@@ -57,22 +58,22 @@ public class S3ArchiveHandler {
 	private AmazonS3 s3;
 
 	public S3ArchiveHandler() {
-		this(HandlerSupport.newBookingDetailDao(), HandlerSupport.getenv(S3_ARCHIVE_BUCKET_PROPERTY, x -> x),
+		this(newBookingDetailDao(), getenv(S3_ARCHIVE_BUCKET_PROPERTY, x -> x),
 				AmazonS3ClientBuilder.standard()
 						.withClientConfiguration(new ClientConfiguration()
-								.withMaxErrorRetry(HandlerSupport.getenv(MAX_RETRIES_PROPERTY, Integer::parseInt, 5)))
-						.build(), HandlerSupport.getTNTApi(), HandlerSupport.getTokenEnv(), HandlerSupport.getTntEnabled());
+								.withMaxErrorRetry(getenv(MAX_RETRIES_PROPERTY, Integer::parseInt, 5)))
+						.build(), getTNTApi(), getTokenEnv(), getTntEnabled());
 	}
 
 	public S3ArchiveHandler(BookingDetailDao bookingDetailDao, String s3ArchiveBucket, AmazonS3 s3) {
-		this.objectMapper = HandlerSupport.newObjectMapper();
+		this.objectMapper = newObjectMapper();
 		this.s3ArchiveBucket = s3ArchiveBucket;
 		this.s3 = s3;
 		this.bookingDetailDao = bookingDetailDao;
 	}
 
 	public S3ArchiveHandler(BookingDetailDao bookingDetailDao, String s3ArchiveBucket, AmazonS3 s3, String tntAPI, String tokenEnv, String tntEnabled) {
-		this.objectMapper = HandlerSupport.newObjectMapper();
+		this.objectMapper = newObjectMapper();
 		this.s3ArchiveBucket = s3ArchiveBucket;
 		this.s3 = s3;
 		this.bookingDetailDao = bookingDetailDao;
@@ -83,8 +84,8 @@ public class S3ArchiveHandler {
 
 	public boolean handle(SQSEvent sqsEvent) {
 		for (SQSMessage sqsMessage : sqsEvent.getRecords()) {
-			SNS sns = HandlerSupport.extractSns(objectMapper, sqsMessage);
-			DynamodbEvent dynamoDbEvent = HandlerSupport.extractDynamoDbEvent(objectMapper, sns);
+			SNS sns = extractSns(objectMapper, sqsMessage);
+			DynamodbEvent dynamoDbEvent = extractDynamoDbEvent(objectMapper, sns);
 			for (DynamodbStreamRecord dynamoDbRecord : dynamoDbEvent.getRecords()) {
 				Map<String, AttributeValue> keys = dynamoDbRecord.getDynamodb().getKeys();
 				String bookingId = keys.get("bookingId").getS();
@@ -106,7 +107,7 @@ public class S3ArchiveHandler {
 						if (!StringUtils.isBlank(tntAPI) && !StringUtils.isBlank(tokenEnv)) {
 							//writeToTrackAndTrace(bookingDetail, tntAPI, parameterStoreLookup.lookup(tokenEnv));
 							writeToTrackAndTrace(bookingDetail, tntAPI, tokenEnv);
-							logger.debug(String.format("Sent booking version %d to track and trace", versionId));
+							logger.info(String.format("Sent booking version %d to track and trace", versionId));
 						} else {
 							logger.info(String.format("tntAPI: %s , tokenEnv: %s .", tntAPI, tokenEnv));
 							logger.error("Please configure environment variables for track and trace");
@@ -122,14 +123,12 @@ public class S3ArchiveHandler {
 
 	public void writeToTrackAndTrace(BookingDetail bookingDetail, String tntAPI, String token) {
 
-		// process all inttra Bookings and process non Inttra with migrated parties only
 		boolean inttraBooking = !bookingDetail.isNonInttraBooking();
 		boolean migratedNonInttra = isNonInttraWithMigratedParty(bookingDetail);
-		logger.info(String.format("inttraBooking: %s, migratedNonInttra: %s", inttraBooking, migratedNonInttra));
+		// process all inttra Bookings and process non Inttra with migrated parties only
 		if (inttraBooking || migratedNonInttra) {
-			String convertedPayload = JsonSupport.toS3Json(bookingDetail);
+			String convertedPayload = toS3Json(bookingDetail);
 			try {
-				logger.info("Calling TNT API");
 				TrackAndTraceService.sendToTNT(convertedPayload, tntAPI, token);
 			} catch (Exception e) {
 				logger.error(String.format("Unexpected exception occurred  in track and trace call, %s", e.getMessage()));
@@ -157,7 +156,7 @@ public class S3ArchiveHandler {
 
 	public String writeToS3(BookingDetail bookingDetail) {
 		String key = calcKey(bookingDetail.getAudit().getCreatedDateUtc(), bookingDetail.getBookingId(), bookingDetail.getSequenceNumber());
-		String convertedPayload = JsonSupport.toS3Json(bookingDetail);
+		String convertedPayload = toS3Json(bookingDetail);
 		return writeToS3(key, convertedPayload);
 	}
 
@@ -222,5 +221,5 @@ public class S3ArchiveHandler {
 	private boolean hasMigratedParty(EnrichedAttributes enrichedAttributes) {
 		return enrichedAttributes != null && enrichedAttributes.isBookingWithMigratedParties();
 	}
-	
+
 }
