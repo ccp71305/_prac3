@@ -14,7 +14,6 @@ import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
-import com.inttra.mercury.util.JsonSupport;
 import static com.inttra.mercury.booking.lambda.HandlerSupport.*;
 import static com.inttra.mercury.util.JsonSupport.toS3Json;
 
@@ -108,7 +107,7 @@ public class S3ArchiveHandler {
 						if (!StringUtils.isBlank(tntAPI) && !StringUtils.isBlank(tokenEnv)) {
 							//writeToTrackAndTrace(bookingDetail, tntAPI, parameterStoreLookup.lookup(tokenEnv));
 							writeToTrackAndTrace(bookingDetail, tntAPI, tokenEnv);
-							logger.debug(String.format("Sent booking version %d to track and trace", versionId));
+							logger.info(String.format("Sent booking version %d to track and trace", versionId));
 						} else {
 							logger.info(String.format("tntAPI: %s , tokenEnv: %s .", tntAPI, tokenEnv));
 							logger.error("Please configure environment variables for track and trace");
@@ -124,14 +123,12 @@ public class S3ArchiveHandler {
 
 	public void writeToTrackAndTrace(BookingDetail bookingDetail, String tntAPI, String token) {
 
-		// process all inttra Bookings and process non Inttra with migrated parties only
 		boolean inttraBooking = !bookingDetail.isNonInttraBooking();
 		boolean migratedNonInttra = isNonInttraWithMigratedParty(bookingDetail);
-		logger.info(String.format("inttraBooking: %s, migratedNonInttra: %s", inttraBooking, migratedNonInttra));
+		// process all inttra Bookings and process non Inttra with migrated parties only
 		if (inttraBooking || migratedNonInttra) {
 			String convertedPayload = toS3Json(bookingDetail);
 			try {
-				logger.info("Calling TNT API");
 				TrackAndTraceService.sendToTNT(convertedPayload, tntAPI, token);
 			} catch (Exception e) {
 				logger.error(String.format("Unexpected exception occurred  in track and trace call, %s", e.getMessage()));
