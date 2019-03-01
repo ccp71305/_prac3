@@ -6,6 +6,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
+import static java.util.Arrays.asList;
 import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.toList;
 
@@ -25,12 +26,16 @@ public class CsvRecordToUnresolvedRateMapper {
                 .collect(toList());
 
         List<UnresolvedRate> rates = recordsSplitByContainerType.stream()
-                .collect(groupingBy(rate -> rate.getKey().getContainerType()))
+                .collect(groupingBy(this::containerTypeKey))
                 .values().stream()
                 .map(this::squashByKey)
                 .collect(toList());
 
         return rates;
+    }
+
+    private List<?> containerTypeKey(UnresolvedRate rate) {
+        return asList(rate.getKey().getContainerType(), rate.getKey().isNonOperatingReefer());
     }
 
 

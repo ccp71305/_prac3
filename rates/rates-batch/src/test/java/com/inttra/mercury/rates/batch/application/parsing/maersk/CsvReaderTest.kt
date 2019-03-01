@@ -190,130 +190,7 @@ class CsvReaderTest {
                     "lastAcceptance": "08-01-2018 00:00:00",
                     "contractNumber": "8206755",
                     "carrier": "SAFM",
-                    "containerType": "20DRY",
-                    "nonOperatingReefer": false
-                },
-                "charges": [
-                    {
-                        "chargeCode": "BAS",
-                        "rateBasis": "PER_CONTAINER",
-                        "cost": {
-                            "amount": "1155",
-                            "currency": "USD"
-                        }
-                    },
-                    {
-                        "chargeCode": "CFD",
-                        "rateBasis": "PER_CONTAINER",
-                        "cost": {
-                            "amount": "0",
-                            "currency": "USD"
-                        }
-                    },
-                    {
-                        "chargeCode": "CFO",
-                        "rateBasis": "PER_CONTAINER",
-                        "cost": {
-                            "amount": "0",
-                            "currency": "USD"
-                        }
-                    },
-                    {
-                        "chargeCode": "DDF",
-                        "rateBasis": "PER_DOC",
-                        "cost": {
-                            "amount": "450",
-                            "currency": "CNY"
-                        }
-                    },
-                    {
-                        "chargeCode": "DHC",
-                        "rateBasis": "PER_CONTAINER",
-                        "cost": {
-                            "amount": "625",
-                            "currency": "CNY"
-                        }
-                    },
-                    {
-                        "chargeCode": "IMP",
-                        "rateBasis": "PER_CONTAINER",
-                        "cost": {
-                            "amount": "74",
-                            "currency": "CNY"
-                        }
-                    },
-                    {
-                        "chargeCode": "ODF",
-                        "rateBasis": "PER_DOC",
-                        "cost": {
-                            "amount": "310",
-                            "currency": "MAD"
-                        }
-                    },
-                    {
-                        "chargeCode": "PSS",
-                        "rateBasis": "PER_CONTAINER",
-                        "cost": {
-                            "amount": "0",
-                            "currency": "USD"
-                        }
-                    },
-                    {
-                        "chargeCode": "OHC",
-                        "rateBasis": "PER_CONTAINER",
-                        "cost": {
-                            "amount": "1110",
-                            "currency": "MAD"
-                        }
-                    },
-                    {
-                        "chargeCode": "EBS",
-                        "rateBasis": "PER_CONTAINER",
-                        "cost": {
-                            "amount": "60",
-                            "currency": "USD"
-                        }
-                    },
-                    {
-                        "chargeCode": "FRI",
-                        "rateBasis": "PER_CONTAINER",
-                        "cost": {
-                            "amount": "230",
-                            "currency": "MAD"
-                        }
-                    },
-                    {
-                        "chargeCode": "GTE",
-                        "rateBasis": "PER_CONTAINER",
-                        "cost": {
-                            "amount": "9",
-                            "currency": "MAD"
-                        }
-                    }
-                ]
-            },
-            {
-                "key": {
-                    "receipt": "MAAGA",
-                    "portOfLoad": "",
-                    "portOfDischarge": "",
-                    "delivery": "CNAQG",
-                    "effectiveDate": "01-Aug-2018",
-                    "expiryDate": "31-Aug-2018",
-                    "serviceMode": "CY / CY",
-                    "commodityName": "FAK",
-                    "inclusiveSurcharges": [
-                        "DPA",
-                        "ERS",
-                        "OPA",
-                        "SBF"
-                    ],
-                    "quoteNumber": "QT-SAFM-30513238-2",
-                    "customerName": "AGILITY TRANSITARIOS, LDA",
-                    "lastAcceptance": "08-01-2018 00:00:00",
-                    "contractNumber": "8206755",
-                    "carrier": "SAFM",
-                    "containerType": "40DRY",
+                    "containerType": "40HDRY",
                     "nonOperatingReefer": false
                 },
                 "charges": [
@@ -329,7 +206,7 @@ class CsvReaderTest {
                         "chargeCode": "CFD",
                         "rateBasis": "PER_CONTAINER",
                         "cost": {
-                            "amount": "0 USD",
+                            "amount": "0",
                             "currency": "USD"
                         }
                     },
@@ -337,7 +214,7 @@ class CsvReaderTest {
                         "chargeCode": "CFO",
                         "rateBasis": "PER_CONTAINER",
                         "cost": {
-                            "amount": "0 USD",
+                            "amount": "0",
                             "currency": "USD"
                         }
                     },
@@ -436,7 +313,7 @@ class CsvReaderTest {
                     "lastAcceptance": "08-01-2018 00:00:00",
                     "contractNumber": "8206755",
                     "carrier": "SAFM",
-                    "containerType": "40HDRY",
+                    "containerType": "40DRY",
                     "nonOperatingReefer": false
                 },
                 "charges": [
@@ -452,7 +329,7 @@ class CsvReaderTest {
                         "chargeCode": "CFD",
                         "rateBasis": "PER_CONTAINER",
                         "cost": {
-                            "amount": "0",
+                            "amount": "0 USD",
                             "currency": "USD"
                         }
                     },
@@ -460,7 +337,7 @@ class CsvReaderTest {
                         "chargeCode": "CFO",
                         "rateBasis": "PER_CONTAINER",
                         "cost": {
-                            "amount": "0",
+                            "amount": "0 USD",
                             "currency": "USD"
                         }
                     },
@@ -666,7 +543,7 @@ class CsvReaderTest {
                     "receipt": "MAAGA",
                     "portOfLoad": "",
                     "portOfDischarge": "",
-                    "delivery": "THBKK",
+                    "delivery": "CNAQG",
                     "effectiveDate": "01-Aug-2018",
                     "expiryDate": "31-Aug-2018",
                     "serviceMode": "CY / CY",
@@ -690,7 +567,7 @@ class CsvReaderTest {
                         "chargeCode": "BAS",
                         "rateBasis": "PER_CONTAINER",
                         "cost": {
-                            "amount": "1070",
+                            "amount": "1155",
                             "currency": "USD"
                         }
                     },
@@ -714,24 +591,24 @@ class CsvReaderTest {
                         "chargeCode": "DDF",
                         "rateBasis": "PER_DOC",
                         "cost": {
-                            "amount": "1200",
-                            "currency": "THB"
+                            "amount": "450",
+                            "currency": "CNY"
                         }
                     },
                     {
                         "chargeCode": "DHC",
                         "rateBasis": "PER_CONTAINER",
                         "cost": {
-                            "amount": "2800",
-                            "currency": "THB"
+                            "amount": "625",
+                            "currency": "CNY"
                         }
                     },
                     {
                         "chargeCode": "IMP",
                         "rateBasis": "PER_CONTAINER",
                         "cost": {
-                            "amount": "1950",
-                            "currency": "THB"
+                            "amount": "74",
+                            "currency": "CNY"
                         }
                     },
                     {
@@ -805,7 +682,7 @@ class CsvReaderTest {
                     "lastAcceptance": "08-01-2018 00:00:00",
                     "contractNumber": "8206755",
                     "carrier": "SAFM",
-                    "containerType": "40DRY",
+                    "containerType": "40HDRY",
                     "nonOperatingReefer": false
                 },
                 "charges": [
@@ -928,7 +805,7 @@ class CsvReaderTest {
                     "lastAcceptance": "08-01-2018 00:00:00",
                     "contractNumber": "8206755",
                     "carrier": "SAFM",
-                    "containerType": "40HDRY",
+                    "containerType": "40DRY",
                     "nonOperatingReefer": false
                 },
                 "charges": [
@@ -1152,7 +1029,131 @@ class CsvReaderTest {
                         }
                     }
                 ]
+            },
+            {
+                "key": {
+                    "receipt": "MAAGA",
+                    "portOfLoad": "",
+                    "portOfDischarge": "",
+                    "delivery": "THBKK",
+                    "effectiveDate": "01-Aug-2018",
+                    "expiryDate": "31-Aug-2018",
+                    "serviceMode": "CY / CY",
+                    "commodityName": "FAK",
+                    "inclusiveSurcharges": [
+                        "DPA",
+                        "ERS",
+                        "OPA",
+                        "SBF"
+                    ],
+                    "quoteNumber": "QT-SAFM-30513238-2",
+                    "customerName": "AGILITY TRANSITARIOS, LDA",
+                    "lastAcceptance": "08-01-2018 00:00:00",
+                    "contractNumber": "8206755",
+                    "carrier": "SAFM",
+                    "containerType": "20DRY",
+                    "nonOperatingReefer": false
+                },
+                "charges": [
+                    {
+                        "chargeCode": "BAS",
+                        "rateBasis": "PER_CONTAINER",
+                        "cost": {
+                            "amount": "1070",
+                            "currency": "USD"
+                        }
+                    },
+                    {
+                        "chargeCode": "CFD",
+                        "rateBasis": "PER_CONTAINER",
+                        "cost": {
+                            "amount": "0",
+                            "currency": "USD"
+                        }
+                    },
+                    {
+                        "chargeCode": "CFO",
+                        "rateBasis": "PER_CONTAINER",
+                        "cost": {
+                            "amount": "0",
+                            "currency": "USD"
+                        }
+                    },
+                    {
+                        "chargeCode": "DDF",
+                        "rateBasis": "PER_DOC",
+                        "cost": {
+                            "amount": "1200",
+                            "currency": "THB"
+                        }
+                    },
+                    {
+                        "chargeCode": "DHC",
+                        "rateBasis": "PER_CONTAINER",
+                        "cost": {
+                            "amount": "2800",
+                            "currency": "THB"
+                        }
+                    },
+                    {
+                        "chargeCode": "IMP",
+                        "rateBasis": "PER_CONTAINER",
+                        "cost": {
+                            "amount": "1950",
+                            "currency": "THB"
+                        }
+                    },
+                    {
+                        "chargeCode": "ODF",
+                        "rateBasis": "PER_DOC",
+                        "cost": {
+                            "amount": "310",
+                            "currency": "MAD"
+                        }
+                    },
+                    {
+                        "chargeCode": "PSS",
+                        "rateBasis": "PER_CONTAINER",
+                        "cost": {
+                            "amount": "0",
+                            "currency": "USD"
+                        }
+                    },
+                    {
+                        "chargeCode": "OHC",
+                        "rateBasis": "PER_CONTAINER",
+                        "cost": {
+                            "amount": "1110",
+                            "currency": "MAD"
+                        }
+                    },
+                    {
+                        "chargeCode": "EBS",
+                        "rateBasis": "PER_CONTAINER",
+                        "cost": {
+                            "amount": "60",
+                            "currency": "USD"
+                        }
+                    },
+                    {
+                        "chargeCode": "FRI",
+                        "rateBasis": "PER_CONTAINER",
+                        "cost": {
+                            "amount": "230",
+                            "currency": "MAD"
+                        }
+                    },
+                    {
+                        "chargeCode": "GTE",
+                        "rateBasis": "PER_CONTAINER",
+                        "cost": {
+                            "amount": "9",
+                            "currency": "MAD"
+                        }
+                    }
+                ]
             }
+        ]
         ]"""
     }
 
