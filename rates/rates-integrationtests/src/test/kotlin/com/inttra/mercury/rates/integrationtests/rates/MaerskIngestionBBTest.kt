@@ -281,7 +281,7 @@ class MaerskIngestionBBTest {
 
         awaitUntilAsserted {
             try {
-                val log = s3Client.getObjectAsString(bbRule.fileStorageBucket, "rates/logs/ingestion/2018-08-06/3.log")
+                val log = s3Client.getObjectAsString(bbRule.fileStorageBucket, "rates/logs/ingestion/20180806/INTTRA_SAFM_E2E_FAK_293908213_1.csv.3.log")
                 assertThat(log).isEqualTo("""
                 INFO [2018-08-06 10:15:30 000] - Message for processing: {
                     "messageId": "f25cc753-20e1-465f-b316-6dce05b0d60b",
@@ -594,7 +594,7 @@ class MaerskIngestionBBTest {
 
         awaitUntilAsserted {
             try {
-                val log = s3Client.getObjectAsString(bbRule.fileStorageBucket, "rates/logs/ingestion/2018-08-06/4.log")
+                val log = s3Client.getObjectAsString(bbRule.fileStorageBucket, "rates/logs/ingestion/20180806/INTTRA_SAFM_E2E_FAK_293908213_1.csv.4.log")
                 assertThat(log).isEqualTo("""
                 INFO [2018-08-06 10:15:30 000] - Message for processing: {
                     "messageId": "f25cc753-20e1-465f-b316-6dce05b0d60b",
@@ -900,7 +900,7 @@ class MaerskIngestionBBTest {
 
         awaitUntilAsserted {
             try {
-                val log = s3Client.getObjectAsString(bbRule.fileStorageBucket, "rates/logs/ingestion/2018-08-06/3.log")
+                val log = s3Client.getObjectAsString(bbRule.fileStorageBucket, "rates/logs/ingestion/20180806/INTTRA_SAFM_E2E_FAK_293908213_1.csv.3.log")
                 assertThat(log).isEqualTo("""
                 INFO [2018-08-06 10:15:30 000] - Message for processing: {
                     "messageId": "f25cc753-20e1-465f-b316-6dce05b0d60b",

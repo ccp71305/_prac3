@@ -69,7 +69,7 @@ public class RatesFileDispatcher implements QueueMessagesHandler {
             ratesFileProcessor.process(fileStorageItem, spy);
             spy.obtainInfoData("File processing finished.");
 
-            spyWriter.writeData(spy);
+            spyWriter.writeData(fileStorageItem, spy);
             txTracking.logSplitterSuccessCloseWorkflow(metaData);
             txTracking.logFileSuccessCloseRun(metaData, startRunEvent, message.getBody(), 0);
 
