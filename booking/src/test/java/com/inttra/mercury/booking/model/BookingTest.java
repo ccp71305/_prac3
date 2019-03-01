@@ -203,7 +203,7 @@ public class BookingTest {
     	
     }
 
-    private Booking newBookingWithLegs(Leg reqLeg, Leg confLeg, Leg amendLeg) {
+    private Booking newBookingWithLegs(Leg reqLeg, List<Leg> confLegs, Leg amendLeg) {
 
 		String bookingId = TestSupport.genRandomString("BOOKING_");
     	String inttraReferenceNumber = TestSupport.genRandomString("INTTRARef");
@@ -218,7 +218,9 @@ public class BookingTest {
 
     	ConfirmPendingMessage conf = new ConfirmPendingMessage();
     	conf.setBookingState(BookingState.CONFIRM);
-    	conf.addTransportLeg(confLeg);
+    	for (Leg confLeg : confLegs) {
+    		conf.addTransportLeg(confLeg);
+    	}
     			
     	BookingDetail detail1 = new BookingDetail(bookingId, inttraReferenceNumber, conf, expiresOn);
     	detail1.setState(BookingState.CONFIRM);
@@ -264,7 +266,7 @@ public class BookingTest {
     	amendLeg.setVesselName(TestSupport.genRandomString("BR_VESSEL_"));
     	amendLeg.setConveyanceNumber(TestSupport.genRandomString("BR_CONVEYANCE_NUMBER_"));
 
-    	Booking booking = newBookingWithLegs(reqLeg, confLeg, amendLeg);
+    	Booking booking = newBookingWithLegs(reqLeg, CollectionSupport.list(confLeg), amendLeg);
 
     	
     	List<TransportLeg> legs = booking.calcTransportLegs();
@@ -723,7 +725,7 @@ public class BookingTest {
     	amendLeg.setVesselName(TestSupport.genRandomString("BC_VESSEL_"));
     	amendLeg.setStartLocation(amendStartLocation);
     	
-    	Booking booking0 = newBookingWithLegs(reqLeg, confLeg, null);
+    	Booking booking0 = newBookingWithLegs(reqLeg, CollectionSupport.list(confLeg), null);
     	
     	Location portOfLoad0 = booking0.calcPortOfLoad();
     	
@@ -735,7 +737,7 @@ public class BookingTest {
     	Assert.assertNotNull(portOfLoadEarliestDepartureDate0);
     	Assert.assertEquals(portOfLoadEarliestDepartureDate0, confStartLocation.getLocationDate());
     	
-    	Booking booking1 = newBookingWithLegs(reqLeg, confLeg, amendLeg);
+    	Booking booking1 = newBookingWithLegs(reqLeg, CollectionSupport.list(confLeg), amendLeg);
     	
     	Location portOfLoad1 = booking1.calcPortOfLoad();
     	
@@ -779,7 +781,7 @@ public class BookingTest {
     	amendLeg.setVesselName(TestSupport.genRandomString("BC_VESSEL_"));
     	amendLeg.setStartLocation(amendStartLocation);
     	
-    	Booking booking0 = newBookingWithLegs(reqLeg, confLeg, null);
+    	Booking booking0 = newBookingWithLegs(reqLeg, CollectionSupport.list(confLeg), null);
     	
     	Location portOfLoad0 = booking0.calcPortOfLoad();
     	
@@ -791,7 +793,7 @@ public class BookingTest {
     	Assert.assertNotNull(portOfLoadEstimatedDepartureDate0);
     	Assert.assertEquals(portOfLoadEstimatedDepartureDate0, confStartLocation.getLocationDate());
     	
-    	Booking booking1 = newBookingWithLegs(reqLeg, confLeg, amendLeg);
+    	Booking booking1 = newBookingWithLegs(reqLeg, CollectionSupport.list(confLeg), amendLeg);
     	
     	Location portOfLoad1 = booking1.calcPortOfLoad();
     	
@@ -816,15 +818,24 @@ public class BookingTest {
     	reqLeg.setVesselName(TestSupport.genRandomString("BR_VESSEL_"));
     	reqLeg.setEndLocation(reqEndLocation);
     	
-    	TransportLocation confEndLocation = Mockito.mock(TransportLocation.class);
-    	Mockito.when(confEndLocation.getLocationDate()).thenReturn(new LocationDate(LocationDateType.EstimatedArrivalDate, "20180419", DateFormat.CCYYMMDD));
-    	Mockito.when(confEndLocation.getIdentifierValue()).thenReturn("USSAV");
+    	TransportLocation confEndLocation0 = Mockito.mock(TransportLocation.class);
+    	Mockito.when(confEndLocation0.getLocationDate()).thenReturn(new LocationDate(LocationDateType.EstimatedArrivalDate, "20180419", DateFormat.CCYYMMDD));
+    	Mockito.when(confEndLocation0.getIdentifierValue()).thenReturn("USSAV");
 
-        Leg confLeg = new Leg();
-    	confLeg.setStage(TransportStageType.MainCarriage);
-    	confLeg.setVesselName(TestSupport.genRandomString("BC_VESSEL_"));
-    	confLeg.setEndLocation(confEndLocation);
-    	
+    	TransportLocation confEndLocation1 = Mockito.mock(TransportLocation.class);
+    	Mockito.when(confEndLocation1.getLocationDate()).thenReturn(new LocationDate(LocationDateType.EstimatedArrivalDate, "20180422", DateFormat.CCYYMMDD));
+    	Mockito.when(confEndLocation1.getIdentifierValue()).thenReturn("USERI");
+
+        Leg confLeg0 = new Leg();
+    	confLeg0.setStage(TransportStageType.MainCarriage);
+    	confLeg0.setVesselName(TestSupport.genRandomString("BC_VESSEL_"));
+    	confLeg0.setEndLocation(confEndLocation0);
+
+        Leg confLeg1 = new Leg();
+    	confLeg1.setStage(TransportStageType.MainCarriage);
+    	confLeg1.setVesselName(TestSupport.genRandomString("BC_VESSEL_"));
+    	confLeg1.setEndLocation(confEndLocation1);
+
     	TransportLocation amendEndLocation = Mockito.mock(TransportLocation.class);
     	Mockito.when(amendEndLocation.getLocationDate()).thenReturn(new LocationDate(LocationDateType.EstimatedArrivalDate, "20180419", DateFormat.CCYYMMDD));
     	Mockito.when(amendEndLocation.getIdentifierValue()).thenReturn("USNYC");
@@ -834,19 +845,19 @@ public class BookingTest {
     	amendLeg.setVesselName(TestSupport.genRandomString("BC_VESSEL_"));
     	amendLeg.setEndLocation(amendEndLocation);
     	
-    	Booking booking0 = newBookingWithLegs(reqLeg, confLeg, null);
+    	Booking booking0 = newBookingWithLegs(reqLeg, CollectionSupport.list(confLeg0, confLeg1), null);
     	
     	Location portOfDischarge0 = booking0.calcPortOfDischarge();
     	
     	Assert.assertNotNull(portOfDischarge0);
-    	Assert.assertEquals(portOfDischarge0, confEndLocation);
+    	Assert.assertEquals(portOfDischarge0, confEndLocation1);
     	
     	LocationDate portOfDischargeEstimatedArrivalDate0 = booking0.calcPortOfDischargeEstimatedArrivalDate();
     	
     	Assert.assertNotNull(portOfDischargeEstimatedArrivalDate0);
-    	Assert.assertEquals(portOfDischargeEstimatedArrivalDate0, confEndLocation.getLocationDate());
+    	Assert.assertEquals(portOfDischargeEstimatedArrivalDate0, confEndLocation1.getLocationDate());
     	
-    	Booking booking1 = newBookingWithLegs(reqLeg, confLeg, amendLeg);
+    	Booking booking1 = newBookingWithLegs(reqLeg, CollectionSupport.list(confLeg0, confLeg1), amendLeg);
     	
     	Location portOfDischarge1 = booking1.calcPortOfDischarge();
     	
@@ -872,15 +883,24 @@ public class BookingTest {
     	reqLeg.setVesselName(TestSupport.genRandomString("BR_VESSEL_"));
     	reqLeg.setEndLocation(reqEndLocation);
     	
-    	TransportLocation confEndLocation = Mockito.mock(TransportLocation.class);
-    	Mockito.when(confEndLocation.getLocationDate()).thenReturn(new LocationDate(LocationDateType.LatestDeliveryDate, "20180419", DateFormat.CCYYMMDD));
-    	Mockito.when(confEndLocation.getIdentifierValue()).thenReturn("USSAV");
+    	TransportLocation confEndLocation0 = Mockito.mock(TransportLocation.class);
+    	Mockito.when(confEndLocation0.getLocationDate()).thenReturn(new LocationDate(LocationDateType.LatestDeliveryDate, "20180419", DateFormat.CCYYMMDD));
+    	Mockito.when(confEndLocation0.getIdentifierValue()).thenReturn("USSAV");
 
-        Leg confLeg = new Leg();
-    	confLeg.setStage(TransportStageType.MainCarriage);
-    	confLeg.setVesselName(TestSupport.genRandomString("BC_VESSEL_"));
-    	confLeg.setEndLocation(confEndLocation);
-    	
+    	TransportLocation confEndLocation1 = Mockito.mock(TransportLocation.class);
+    	Mockito.when(confEndLocation1.getLocationDate()).thenReturn(new LocationDate(LocationDateType.LatestDeliveryDate, "20180426", DateFormat.CCYYMMDD));
+    	Mockito.when(confEndLocation1.getIdentifierValue()).thenReturn("USERI");
+
+        Leg confLeg0 = new Leg();
+    	confLeg0.setStage(TransportStageType.MainCarriage);
+    	confLeg0.setVesselName(TestSupport.genRandomString("BC_VESSEL_"));
+    	confLeg0.setEndLocation(confEndLocation0);
+
+        Leg confLeg1 = new Leg();
+    	confLeg1.setStage(TransportStageType.MainCarriage);
+    	confLeg1.setVesselName(TestSupport.genRandomString("BC_VESSEL_"));
+    	confLeg1.setEndLocation(confEndLocation1);
+
     	TransportLocation amendEndLocation = Mockito.mock(TransportLocation.class);
     	Mockito.when(amendEndLocation.getLocationDate()).thenReturn(new LocationDate(LocationDateType.LatestDeliveryDate, "20180419", DateFormat.CCYYMMDD));
     	Mockito.when(amendEndLocation.getIdentifierValue()).thenReturn("USNYC");
@@ -890,19 +910,19 @@ public class BookingTest {
     	amendLeg.setVesselName(TestSupport.genRandomString("BC_VESSEL_"));
     	amendLeg.setEndLocation(amendEndLocation);
     	
-    	Booking booking0 = newBookingWithLegs(reqLeg, confLeg, null);
+    	Booking booking0 = newBookingWithLegs(reqLeg, CollectionSupport.list(confLeg0, confLeg1), null);
     	
     	Location portOfDischarge0 = booking0.calcPortOfDischarge();
     	
     	Assert.assertNotNull(portOfDischarge0);
-    	Assert.assertEquals(portOfDischarge0, confEndLocation);
+    	Assert.assertEquals(portOfDischarge0, confEndLocation1);
     	
     	LocationDate portOfDischargeLatestDeliveryDate0 = booking0.calcPortOfDischargeLatestDeliveryDate();
     	
     	Assert.assertNotNull(portOfDischargeLatestDeliveryDate0);
-    	Assert.assertEquals(portOfDischargeLatestDeliveryDate0, confEndLocation.getLocationDate());
+    	Assert.assertEquals(portOfDischargeLatestDeliveryDate0, confEndLocation1.getLocationDate());
     	
-    	Booking booking1 = newBookingWithLegs(reqLeg, confLeg, amendLeg);
+    	Booking booking1 = newBookingWithLegs(reqLeg, CollectionSupport.list(confLeg0, confLeg1), amendLeg);
     	
     	Location portOfDischarge1 = booking1.calcPortOfDischarge();
     	
