@@ -40,6 +40,7 @@
         <jacoco.branch.percentage>0.38</jacoco.branch.percentage>
         <jacoco.complexity.max>15</jacoco.complexity.max>
         <dropwizard.version>1.1.0</dropwizard.version>
+        <jest.version>5.3.3</jest.version>
     </properties>
 
     <profiles>
@@ -71,7 +72,7 @@
         <dependency>
             <groupId>io.searchbox</groupId>
             <artifactId>jest</artifactId>
-            <version>5.3.3</version>
+            <version>${jest.version}</version>
             <exclusions>
                 <exclusion>
                     <groupId>org.slf4j</groupId>
@@ -82,7 +83,7 @@
         <dependency>
             <groupId>io.searchbox</groupId>
             <artifactId>jest-common</artifactId>
-            <version>5.3.3</version>
+            <version>${jest.version}</version>
         </dependency>
         <dependency>
             <groupId>com.inttra.mercury</groupId>
@@ -370,7 +371,7 @@
         <dependency>
             <groupId>org.elasticsearch</groupId>
             <artifactId>elasticsearch-hadoop</artifactId>
-            <version>5.6.3</version>
+            <version>6.4.0</version>
             <exclusions>
                 <exclusion>
                     <groupId>log4j</groupId>
