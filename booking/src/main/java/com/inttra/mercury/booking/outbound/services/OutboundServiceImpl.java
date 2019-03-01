@@ -351,7 +351,7 @@ public class OutboundServiceImpl implements OutboundService {
 
             Event event = eventLogger.logStartRunEvent(metaData, "-email");
         	Map<String, String> tokens = new HashMap<String, String>();
-        	List<Action> actionsPerformed =  processEmail(booking, metaData, bookingDetail, booking.getChannel(), copyOfContract, tokens, emailActions, Collections.emptyList());
+        	List<Action> actionsPerformed =  processEmail(booking, metaData, bookingDetail, booking.getChannel(), copyOfContract, tokens, emailActions, generateDiff(bookingDetail.getPayload(),booking));
         	eventLogger.logCloseRunEvent(event, metaData, true, tokens);
 
         	return actionsPerformed;
@@ -415,15 +415,7 @@ public class OutboundServiceImpl implements OutboundService {
         List<Action> actionsPerformed = new ArrayList<Action>();
 
         if (resultSubscriptionList != null && !resultSubscriptionList.isEmpty()) {
-            List<TranslatedDiff> diff = new ArrayList<>();
-            //commenting for this release -- 02/28/2019
-            if (inputContract.getBookingStateValue().equals(BookingState.AMEND)) {
-                try {
-                    diff = diffGenerator.generateDiff(booking);
-                } catch (Exception ex) {
-                    log.info("Error in Diff :" + ex.getMessage());
-                }
-            }
+
             for (Subscription subscription : resultSubscriptionList) {
                 Event subscriptionEvent = eventLogger.logStartRunEvent(metaData,"-subscription");
                 Map<String, String> subscriptionTokens = new HashMap<>();
@@ -452,7 +444,7 @@ public class OutboundServiceImpl implements OutboundService {
                 //Send INTTRA Accepted APERAK if subscription exists
                 sendOutboundAperakEdi(copyOfContract, null, event, subscription, metaData, subscriptionTokens);
 
-                actionsPerformed.addAll(processEmail(booking, metaData, detail, channel, copyOfContract, subscriptionTokens, emailActions, diff));
+                actionsPerformed.addAll(processEmail(booking, metaData, detail, channel, copyOfContract, subscriptionTokens, emailActions, generateDiff(inputContract,booking)));
 
                 eventLogger.logCloseRunEvent(subscriptionEvent, metaData, true, subscriptionTokens);
             }
@@ -816,6 +808,18 @@ public class OutboundServiceImpl implements OutboundService {
     	else {
     		throw new IllegalArgumentException(String.format("No booking %s", inttraReferenceNumber));
     	}
+    }
+
+    private List<TranslatedDiff> generateDiff(Contract inputContract,Booking booking){
+        List<TranslatedDiff> diff = new ArrayList<>();
+        if (inputContract.getBookingStateValue().equals(BookingState.AMEND)) {
+            try {
+                diff = diffGenerator.generateDiff(booking);
+            } catch (Exception ex) {
+                log.info("Error in Diff :" + ex.getMessage());
+            }
+        }
+        return diff;
     }
     
 }
