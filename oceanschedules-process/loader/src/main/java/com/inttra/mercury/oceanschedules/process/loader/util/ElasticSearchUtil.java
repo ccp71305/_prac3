@@ -26,7 +26,6 @@ import java.io.InputStream;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -89,13 +88,13 @@ public class ElasticSearchUtil {
      * Finds all index names which contain the given filter
      * @param filter - Substring to be found within an index name
      * @return Returns a list of index names containing the provided filter
-     * @throws IOException
+     * @throws IOException - If request is not successful
      */
     private List<String> getMatchingIndices(String filter) throws IOException {
         CatResult result = jestClient.execute(new Cat.IndicesBuilder().build());
         List<String> carrierDateIndices = new ArrayList<>();
         if (!result.isSucceeded()) {
-            throw new IOException(String.format("Unable to retrieve list of indices %s", result.getErrorMessage()));
+            throw new IOException(String.format("Unable to retrieve list of indices due to %s - with error message %s, and error code %s", result.getJsonString(), result.getErrorMessage(), result.getResponseCode()));
         } else if (result.getJsonObject() == null || result.getJsonObject().entrySet().size() == 0) {
             log.warn("No Elasticsearch indices found!");
             return carrierDateIndices;
@@ -148,9 +147,9 @@ public class ElasticSearchUtil {
     }
 
     private void createIndex(String indexName) throws IOException {
-        JestResult create = jestClient.execute(new CreateIndex.Builder(indexName).build());
-        if (!create.isSucceeded()) {
-            throw new IOException(String.format("Unable to create index: %s due to %s", indexName, create.getErrorMessage()));
+        JestResult result = jestClient.execute(new CreateIndex.Builder(indexName).build());
+        if (!result.isSucceeded()) {
+            throw new IOException(String.format("Unable to create index %s due to %s - with error message %s, and error code %s", indexName, result.getJsonString(), result.getErrorMessage(), result.getResponseCode()));
         }
     }
 
@@ -181,7 +180,7 @@ public class ElasticSearchUtil {
                 elasticSearchConfig.getEsResourceType(),
                 getIndexMapping(OS_INDEX_RESOURCE_FILENAME)).build());
         if (!mappingResult.isSucceeded()) {
-            throw new IOException(String.format("Unable to create mapping: for index %s, with error %s", indexName, mappingResult.getErrorMessage()));
+            throw new IOException(String.format("Unable to create mapping for index %s due to %s - with error message %s, and error code %s", indexName, mappingResult.getJsonString(), mappingResult.getErrorMessage(), mappingResult.getResponseCode()));
         }
         log.info(String.format("Set mapping for %s", indexName));
     }
@@ -193,8 +192,8 @@ public class ElasticSearchUtil {
      * @param scac - SCAC Code
      * @param processDatetime - Datetime when oceanschedules port-pairs are uploaded
      * @return The name of the index which was created
-     * @throws IOException
-     * @throws InterruptedException
+     * @throws IOException - If index already exists
+     * @throws InterruptedException - If interrupt is thrown while waiting for index to be created
      */
     public String createCarrierDatetimeIndex(String scac, ZonedDateTime processDatetime) throws IOException, InterruptedException {
         String processDatetimeAsString = INDEX_DATE_TIME_FORMATTER.format(processDatetime);
@@ -230,7 +229,7 @@ public class ElasticSearchUtil {
      * Delete indices that have expired.
      *
      * @param scac - SCAC Code
-     * @throws IOException
+     * @throws IOException - If an index cannot be deleted
      */
     public void deleteExpiredIndices(String scac) throws IOException {
         List<String> indicesToDelete = getExpiredIndices(scac);
@@ -243,12 +242,12 @@ public class ElasticSearchUtil {
      * Delete specified index
      *
      * @param indexName - Index to be deleted
-     * @throws IOException
+     * @throws IOException - If delete was not successful
      */
     public void deleteIndex(String indexName) throws IOException {
         JestResult deleteResult = jestClient.execute(new DeleteIndex.Builder(indexName).build());
         if (!deleteResult.isSucceeded()) {
-            throw new IOException(String.format("Unable to delete index %s, due to %s", indexName, deleteResult.getErrorMessage()));
+            throw new IOException(String.format("Unable to delete index %s due to %s - with error message %s, and error code %s", indexName, deleteResult.getJsonString(), deleteResult.getErrorMessage(), deleteResult.getResponseCode()));
         }
         log.info("Deleted expired index {}", indexName);
     }
@@ -257,7 +256,7 @@ public class ElasticSearchUtil {
      * Determines if an alias is assigned to an index
      * @param alias: Alias name to be checked
      * @param indexName: Name of index to be checked
-     * @throws IOException
+     * @throws IOException - if assigning or removing an alias fails
      */
     private boolean isAliasAssignedToIndex(String alias, String indexName) throws IOException {
         AliasExists aliasExists = new AliasExists.Builder().addIndex(indexName).alias(alias).build();
@@ -269,7 +268,7 @@ public class ElasticSearchUtil {
      * Removes the alias name from each index with the list of indices
      * @param alias Alias name to be removed
      * @param indices List of indices
-     * @throws IOException
+     * @throws IOException - if removing an alias fails
      */
     private void removeAliasFromIndices(String alias, List<String> indices) throws IOException {
         for(String indexName : indices) {
@@ -277,7 +276,7 @@ public class ElasticSearchUtil {
                 ModifyAliases modifyAliases = new ModifyAliases.Builder(new RemoveAliasMapping.Builder(indexName, alias).build()).build();
                 JestResult aliasResult = jestClient.execute(modifyAliases);
                 if (!aliasResult.isSucceeded()) {
-                    throw new IOException(String.format("Unable to remove alias %s from index %s, due to %s", alias, indexName, aliasResult.getErrorMessage()));
+                    throw new IOException(String.format("Unable to remove alias %s from index %s, due to %s - with error message %s, and error code %s", alias, indexName, aliasResult.getJsonString(), aliasResult.getErrorMessage(), aliasResult.getResponseCode()));
                 }
                 log.info("Removed alias from {}", indexName);
             } else {
@@ -290,7 +289,7 @@ public class ElasticSearchUtil {
         ModifyAliases modifyAliases = new ModifyAliases.Builder(new AddAliasMapping.Builder((indexName), alias).build()).build();
         JestResult aliasResult = jestClient.execute(modifyAliases);
         if (!aliasResult.isSucceeded()) {
-            throw new IOException(String.format("Unable to add alias %s to index %s, due to %s", alias, indexName, aliasResult.getErrorMessage()));
+            throw new IOException(String.format("Unable to add alias %s to index %s, due to %s - with error message %s, and error code %s", alias, indexName, aliasResult.getJsonString(), aliasResult.getErrorMessage(), aliasResult.getResponseCode()));
         }
         log.info("Added alias {} to {}", alias, indexName);
     }
@@ -299,7 +298,7 @@ public class ElasticSearchUtil {
      * Assign alias to latest carrier index
      *
      * @param scac - SCAC Code
-     * @throws IOException
+     * @throws IOException - If assignment of alias to latest index failed
      */
     public void assignAliasToMostRecentIndex(String scac) throws IOException {
         String alias = elasticSearchConfig.getEsAliasName();
