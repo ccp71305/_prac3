@@ -46,6 +46,25 @@ CHANGE SUMMARY:
 
 {{!-- Clean line break --}}
 
+{{~#isNotEmpty diff }}
+--------------------------------------------------
+INTTRA DETECTED CHANGES
+--------------------------------------------------
+{{~#each diff }}
+    ----------------------------------------------
+    {{this.diffType.description}}
+    ----------------------------------------------
+    {{~#each this.changes }}
+        {{@key.description}}
+        {{~#each this }}
+            {{this}}
+        {{~/each ~}}
+    {{~/each ~}}
+{{~/each ~}}
+{{~/isNotEmpty~}}
+
+{{!-- Clean line break --}}
+
 BOOKING OFFICE
 {{~#if BookingOffice }}
     City:  {{#equals 'UNLOC' BookingOffice.identifierType}}{{BookingOffice.identifierValue}}{{/equals}}/{{BookingOffice.city}}
