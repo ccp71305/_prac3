@@ -53,6 +53,7 @@ public class SequenceIdGenerator {
                 logger.info("Retrying :  " + retry);
                 generateSequenceId();
             } else {
+                retry = 0;
                 throw  new ConditionalCheckFailedException("Failed to generate sequence Id after 10 re-tries!");
             }
         }
