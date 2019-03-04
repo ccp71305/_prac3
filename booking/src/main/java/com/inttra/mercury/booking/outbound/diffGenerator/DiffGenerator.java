@@ -67,6 +67,12 @@ public class DiffGenerator {
                     , inContract.calcPackageDetails()
                     , previousContract.calcPackageDetails().size()));
 
+            //Transport Plan
+            changesDetected.add(transportLegDiff.translate(
+                    this.util.compare(previousContract.calcTrasnportLegs(), inContract.calcTrasnportLegs())
+                    , inContract.calcTrasnportLegs()
+                    , previousContract.calcPackageDetails().size()));
+
             //removed any null values in List
             changesDetected.removeAll(Collections.singletonList(null));
         }
