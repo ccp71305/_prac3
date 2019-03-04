@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import static com.inttra.mercury.booking.outbound.diffGenerator.Util.returnTranslatedDiff;
 import static com.inttra.mercury.booking.outbound.diffGenerator.Util.returnValueChanges;
 import static com.inttra.mercury.booking.outbound.diffGenerator.Util.testEquals;
 import static java.lang.String.format;
@@ -48,7 +49,7 @@ public class TransportLegDiff {
             translateAdditions(presentLeg.subList(previousLegSize, presentLeg.size()), newAdditions);
         }
 
-        return Util.returnTranslatedDiff(new ArrayList<>(newChanges), newAdditions, ArtifactType.EquipmentChanges);
+        return returnTranslatedDiff(new ArrayList<>(newChanges), newAdditions, ArtifactType.EquipmentChanges);
     }
 
     private void translateAdditions(List<TransportLeg> transportLegs, List<String> newAdditions) {
