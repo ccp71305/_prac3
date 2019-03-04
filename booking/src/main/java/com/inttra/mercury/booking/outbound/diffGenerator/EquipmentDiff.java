@@ -34,7 +34,7 @@ public class EquipmentDiff {
         return  Util.returnTranslatedDiff(newChanges, newAdditions, ArtifactType.EquipmentChanges);
     }
 
-    public void translateAdditions(List<Equipment> equipment, List<String> newAdditions) {
+    private void translateAdditions(List<Equipment> equipment, List<String> newAdditions) {
         for (Equipment anEquipment : equipment) {
             countChanges(anEquipment, newAdditions, COUNT_Message);
         }
