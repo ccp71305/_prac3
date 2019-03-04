@@ -3,9 +3,9 @@ package com.inttra.mercury.booking.outbound.diffGenerator.model;
 import lombok.Getter;
 
 public enum ArtifactType {
-    EquipmentChanges("Equipment Changes"),
-    TransportLegChanges("Transport Leg Changes"),
-    CargoChanges("Cargo Changes");
+    EquipmentChanges("CONTAINER"),
+    TransportLegChanges("TRANSPORT PLAN"),
+    CargoChanges("CARGO");
 
     @Getter
     private String description;
