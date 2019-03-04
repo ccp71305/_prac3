@@ -52,9 +52,7 @@ public class TransportLegDiff {
     }
 
     private void translateAdditions(List<TransportLeg> transportLegs, List<String> newAdditions) {
-        for (TransportLeg leg : transportLegs) {
-            legAdd((Leg) leg, newAdditions, LEG_ADD);
-        }
+        transportLegs.forEach(leg -> legAdd((Leg) leg, newAdditions, LEG_ADD));
     }
 
     private void legChanges(TransportLeg presentLeg, Set<String> newChanges, String message) {
