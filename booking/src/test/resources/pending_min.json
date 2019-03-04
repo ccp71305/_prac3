@@ -7,14 +7,14 @@
         "dateFormat": "YYMMDDHHMM"
     },
     "creationDate": {
-        "dateValue": "201804101455",
+        "dateValue": "201904101455",
         "dateFormat": "CCYYMMDDHHMM"
     },
     "vgmDueDate": null,
     "bookingResponseType": "Pending",
     "carrierReferenceNumber": null,
     "siDueDate": {
-        "dateValue": "20180430",
+        "dateValue": "20190430",
         "dateFormat": "CCYYMMDD"
     },
     "transactionContact": {

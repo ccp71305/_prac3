@@ -6,7 +6,7 @@
     "dateFormat": "CCYYMMDDHHMM"
   },
   "creationDate": {
-    "dateValue": "20180910",
+    "dateValue": "20190910",
     "dateFormat": "CCYYMMDD"
   },
   "shipmentId": "SHAH191102",
@@ -61,7 +61,7 @@
       "endLocation": {
         "locationType": "PlaceOfDischarge",
         "locationDates": [
-          {"dateValue": "201808122345",
+          {"dateValue": "201908122345",
             "dateFormat": "CCYYMMDDHHMM",
             "type": "EstimatedArrivalDate"
           }],
@@ -91,7 +91,7 @@
       "startLocation": {
         "locationType": "PlaceOfLoad",
         "locationDates": [
-          {"dateValue": "20180901",
+          {"dateValue": "20190901",
             "dateFormat": "CCYYMMDD",
             "type": "EstimatedDepartureDate"
           }],
@@ -108,7 +108,7 @@
       "endLocation": {
         "locationType": "PlaceOfDischarge",
         "locationDates": [
-          {"dateValue": "20180904",
+          {"dateValue": "20190904",
             "dateFormat": "CCYYMMDD",
             "type": "EstimatedArrivalDate"
           }],
@@ -139,7 +139,7 @@
       "startLocation": {
         "locationType": "PlaceOfLoad",
         "locationDates": [
-          {"dateValue": "20180904",
+          {"dateValue": "20190904",
             "dateFormat": "CCYYMMDD",
             "type": "EstimatedDepartureDate"
           }],
@@ -148,7 +148,7 @@
       "endLocation": {
         "locationType": "PlaceOfDischarge",
         "locationDates": [
-          {"dateValue": "20180905",
+          {"dateValue": "20190905",
             "dateFormat": "CCYYMMDD",
             "type": "EstimatedArrivalDate"
           }],
@@ -179,7 +179,7 @@
       "startLocation": {
         "locationType": "PlaceOfLoad",
         "locationDates": [
-          {"dateValue": "20180910",
+          {"dateValue": "20190910",
             "dateFormat": "CCYYMMDD",
             "type": "EstimatedDepartureDate"
           }],
@@ -196,7 +196,7 @@
       "endLocation": {
         "locationType": "PlaceOfDischarge",
         "locationDates": [
-          {"dateValue": "20180915",
+          {"dateValue": "20190915",
             "dateFormat": "CCYYMMDD",
             "type": "EstimatedArrivalDate"
           }],
@@ -227,7 +227,7 @@
       "startLocation": {
         "locationType": "PlaceOfLoad",
         "locationDates": [
-          {"dateValue": "20180916",
+          {"dateValue": "20190916",
             "dateFormat": "CCYYMMDD",
             "type": "EstimatedDepartureDate"
           }],
@@ -244,7 +244,7 @@
       "endLocation": {
         "locationType": "PlaceOfDischarge",
         "locationDates": [
-          {"dateValue": "20180920",
+          {"dateValue": "20190920",
             "dateFormat": "CCYYMMDD",
             "type": "EstimatedArrivalDate"
           }],
@@ -275,7 +275,7 @@
       "startLocation": {
         "locationType": "PlaceOfLoad",
         "locationDates": [
-          {"dateValue": "20180920",
+          {"dateValue": "20190920",
             "dateFormat": "CCYYMMDD",
             "type": "EstimatedDepartureDate"
           }],
@@ -292,7 +292,7 @@
       "endLocation": {
         "locationType": "PlaceOfDischarge",
         "locationDates": [
-          {"dateValue": "201809260000",
+          {"dateValue": "201909260000",
             "dateFormat": "CCYYMMDDHHMM",
             "type": "EstimatedArrivalDate"
           }],
@@ -311,7 +311,7 @@
     {"locationType": "PlaceOfDelivery",
       "locationDates": [
         {"type": "LatestDeliveryDate",
-          "dateValue": "201809120045",
+          "dateValue": "201909120045",
           "dateFormat": "CCYYMMDDHHMM"
         }],
       "identifierType": "PartnerAlias",
@@ -348,7 +348,7 @@
     {"locationType": "PlaceOfReceipt",
       "locationDates": [
         {"type": "EarliestDepartureDate",
-          "dateValue": "20180911",
+          "dateValue": "20190911",
           "dateFormat": "CCYYMMDD"
         }],
       "identifierType": "UNLOC",
@@ -380,8 +380,8 @@
     {"referenceType": "ExportLicenseNumber",
       "referenceValue": "LICENUMB",
       "dateFormat": "CCYYMMDD",
-      "issueDate": "20180910",
-      "expiryDate": "20180930"
+      "issueDate": "20190910",
+      "expiryDate": "20190930"
     },
     {"referenceType": "PurchaseOrderNumber",
       "referenceValue": "Purchase Oreder"
@@ -835,8 +835,8 @@
         {"type": "ExportLicenseNumber",
           "dateFormat": "CCYYMMDD",
           "value": "EXPORT LICENSE NUMBER1AN35",
-          "issueDate": "20180811",
-          "expiryDate": "20180911"
+          "issueDate": "20190811",
+          "expiryDate": "20190911"
         },
         {"type": "PurchaseOrderNumber",
           "value": "PURCHASE ORDER NUMBER1AN35"

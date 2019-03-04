@@ -3,11 +3,11 @@
   "senderID": null,
   "payloadID": null,
   "messageDate": {
-    "dateValue": "201809121309",
+    "dateValue": "201909121309",
     "dateFormat": "CCYYMMDDHHMM"
   },
   "creationDate": {
-    "dateValue": "201809121309",
+    "dateValue": "201909121309",
     "dateFormat": "CCYYMMDDHHMM"
   },
   "transactionContact": {
@@ -55,7 +55,7 @@
       "locationSystemLiteral": null,
       "locationDates": [
         {
-          "dateValue": "20180912",
+          "dateValue": "20190912",
           "dateFormat": "CCYYMMDD",
           "type": "EarliestDepartureDate"
         }

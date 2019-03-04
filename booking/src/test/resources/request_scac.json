@@ -115,14 +115,14 @@
     {
       "referenceType": "ShipperReferenceNumber",
       "dateFormat": "CCYYMMDD",
-      "issueDate": "ISSUEDATE_TT21Y",
-      "expiryDate": "EXPIRYDATE_Ufxux7"
+      "issueDate": "20190304",
+      "expiryDate": "20191231"
     },
     {
       "referenceType": "ContractNumber",
       "dateFormat": "CCYYMMDD",
-      "issueDate": "ISSUEDATE_rZ9RG0LT",
-      "expiryDate": "EXPIRYDATE_n6zxn"
+      "issueDate": "20190304",
+      "expiryDate": "20191231"
     }
   ],
   "parties": [
@@ -399,14 +399,14 @@
       "type": "ExportLicenseNumber",
       "dateFormat": "CCYYMMDD",
       "value": "VALUE_C0wDiekax",
-      "issueDate": "20180504",
-      "expiryDate": "20181014"
+      "issueDate": "20190504",
+      "expiryDate": "20191014"
     }, {
       "type": "VehicleIdentificationNumber",
       "dateFormat": "CCYYMMDD",
       "value": "VALUE_PHcOt",
-      "issueDate": "20180504",
-      "expiryDate": "20181014"
+      "issueDate": "20190504",
+      "expiryDate": "20191014"
     }
     ],
     "marks": ["_2djcT", "_ttH2mOX"],
@@ -469,14 +469,14 @@
       "type": "ExportLicenseNumber",
       "dateFormat": "CCYYMMDD",
       "value": "VALUE_aY2lPWm",
-      "issueDate": "20180504",
-      "expiryDate": "20181014"
+      "issueDate": "20190504",
+      "expiryDate": "20191014"
     }, {
       "type": "StockKeepingUnit",
       "dateFormat": "CCYYMMDD",
       "value": "VALUE_KBwOD9uFR",
-      "issueDate": "20180504",
-      "expiryDate": "20181014"
+      "issueDate": "20190504",
+      "expiryDate": "20191014"
     }
     ],
     "marks": ["_Yd2CP43", "_bmVYi"],

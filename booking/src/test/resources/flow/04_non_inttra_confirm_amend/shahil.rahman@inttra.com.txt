@@ -23,7 +23,7 @@ TRANSACTION SUMMARY:
 
     INTTRA Reference Number:  {{ inttraReferenceNumber }}
     EDI Details:
-        EDI Message Creation Date:  2018-08-30 04:00
+        EDI Message Creation Date:  2019-08-30 04:00
         Sender EDI ID:  
         Sender Company Name:  
         Interchange Control Number:  

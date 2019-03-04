@@ -2,7 +2,7 @@ INTTRA is sending you this message because you requested it or because a party t
 
 BOOKING CANCELLATION
 --------------------------------------------------
-The following Booking Cancellation was processed by INTTRA on Friday, Apr 20, 2018 at 20:03 GMT
+The following Booking Cancellation was processed by INTTRA on Saturday, Apr 20, 2019 at 20:03 GMT
 
 --------------------------------------------------
 BOOKING CANCELLATION SUMMARY:
@@ -10,7 +10,7 @@ BOOKING CANCELLATION SUMMARY:
 Booking Status:  Cancelled
 Customer Shipment ID:  1
 
-Customer Transaction Assembled Date:  2018-02-01
+Customer Transaction Assembled Date:  2019-02-01
 
 CARRIER
    Company ID (INTTRA):  888999

@@ -36,7 +36,7 @@ ERROR MESSAGES:  (LOG ID: 96d57bdd-4abc-4716-ab51-98b7d121e726)
 
     Error 215079: Package Type Code 'Bag1' is invalid.Cargo Item Number: 1; Package Level: Outer Pack
 
-    Error 215295: Closing Date '20180413' for Subcontractor Company is invalid. When format is 'CCYYMMDDHH24MI' the date must include time component between 0000 and 2359. Equipment Loop: 1; Equipment Size/Type: 22EG0
+    Error 215295: Closing Date '20190413' for Subcontractor Company is invalid. When format is 'CCYYMMDDHH24MI' the date must include time component between 0000 and 2359. Equipment Loop: 1; Equipment Size/Type: 22EG0
 
     Error 215094: Gross Weight '8,111889.99' is invalid. It may only be a positive number with maximum precision of 3 decimal places, a single decimal and no commas. Cargo Line Number: 1; Package Level: Outer Pack
 
@@ -64,11 +64,11 @@ ERROR MESSAGES:  (LOG ID: 96d57bdd-4abc-4716-ab51-98b7d121e726)
 
     Error 206106: Estimated Departure Date '20200410' is not within 400 days of '{{ nowShort }}'.Transport Stage: Main Carriage; Start Location: |BahamasName
 
-    Error 215328: Estimated Departure Date '13-Apr-2018' at Place/Port of Load can only be provided when Place/Port of Load is provided.Transport Stage: Pre Carriage
+    Error 215328: Estimated Departure Date '13-Apr-2019' at Place/Port of Load can only be provided when Place/Port of Load is provided.Transport Stage: Pre Carriage
 
-    Error 224092: Closing Date '20-Apr-2018' at Place/Port of Load can only be provided when Place/Port of Load is provided.Transport Stage: Pre Carriage
+    Error 224092: Closing Date '20-Apr-2019' at Place/Port of Load can only be provided when Place/Port of Load is provided.Transport Stage: Pre Carriage
 
-    Error 215327: Estimated Arrival Date '24-Mar-2018' at Place/Port of Discharge can only be provided when Place/Port of Discharge is provided. Transport Stage: Pre Carriage
+    Error 215327: Estimated Arrival Date '24-Mar-2019' at Place/Port of Discharge can only be provided when Place/Port of Discharge is provided. Transport Stage: Pre Carriage
 
     Error 224091: Place/Port of Discharge code 'SGTGA' is invalid. It must be an INTTRA registered partner alias. Transport Plan Leg: 2; Transport Stage: Pre Carriage
 
@@ -87,13 +87,13 @@ TRANSACTION SUMMARY:
 
     INTTRA Reference Number:  {{ inttraReferenceNumber }}
     EDI Details:
-        EDI Message Creation Date:  2018-05-22 07:05
+        EDI Message Creation Date:  2019-05-22 07:05
         Sender EDI ID:  CABK001
         Sender Company Name:  CABK001mftFTP
         Interchange Control Number:  00000000000001
         Document Control Number:  00000000000001
         FTP ID:  CA987
-        Actual File Name:  301_IFTMBC/20181019/carriers/CA987/909091-BusinessValidations.txt
+        Actual File Name:  301_IFTMBC/20191019/carriers/CA987/909091-BusinessValidations.txt
 
     MESSAGE CONTACT(S)
         Name: Carrier 1 Contact Name

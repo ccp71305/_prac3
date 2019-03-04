@@ -2,7 +2,7 @@
   "bookingState": "CONFIRM",
   "senderID": "CA2000",
   "messageDate": {
-    "dateValue": "201803140601",
+    "dateValue": "201903140601",
     "dateFormat": "CCYYMMDDHHMM"
   },
   "creationDate": {
@@ -513,14 +513,14 @@
       "type": "ExportLicenseNumber",
       "dateFormat": "CCYYMMDD",
       "value": "VALUE_C0wDiekax",
-      "issueDate": "20180504",
-      "expiryDate": "20181014"
+      "issueDate": "20190504",
+      "expiryDate": "20191014"
     }, {
       "type": "VehicleIdentificationNumber",
       "dateFormat": "CCYYMMDD",
       "value": "VALUE_PHcOt",
-      "issueDate": "20180504",
-      "expiryDate": "20181014"
+      "issueDate": "20190504",
+      "expiryDate": "20191014"
     }
     ],
     "marks": ["_2djcT", "_ttH2mOX"],
@@ -583,14 +583,14 @@
       "type": "ExportLicenseNumber",
       "dateFormat": "CCYYMMDD",
       "value": "VALUE_aY2lPWm",
-      "issueDate": "20180504",
-      "expiryDate": "20181014"
+      "issueDate": "20190504",
+      "expiryDate": "20191014"
     }, {
       "type": "StockKeepingUnit",
       "dateFormat": "CCYYMMDD",
       "value": "VALUE_KBwOD9uFR",
-      "issueDate": "20180504",
-      "expiryDate": "20181014"
+      "issueDate": "20190504",
+      "expiryDate": "20191014"
     }
     ],
     "marks": ["_Yd2CP43", "_bmVYi"],

@@ -1,18 +1,18 @@
 {
   "bookingState": "CONFIRM",
   "messageDate": {
-    "dateValue": "201803140601",
+    "dateValue": "201903140601",
     "dateFormat": "YYMMDDHHMM"
   },
   "creationDate": {
-    "dateValue": "201804101455",
+    "dateValue": "201904101455",
     "dateFormat": "CCYYMMDDHHMM"
   },
   "inttraReference": "02912912702080007",
   "bookingResponseType": "AcceptedU",
   "carrierReferenceNumber": "CABKNUM001",
   "siDueDate": {
-    "dateValue": "201804121900",
+    "dateValue": "201904121900",
     "dateFormat": "CCYYMMDDHHMM"
   },
   "transactionContact": {
@@ -43,7 +43,7 @@
       "city": "BOSTON",
       "locationType": "FirstUSPort",
       "locationDates": [{
-        "dateValue": "201804120800",
+        "dateValue": "201904120800",
         "dateFormat": "CCYYMMDDHHMM",
         "type": "EstimatedArrivalDate"
       }]
@@ -53,7 +53,7 @@
       "city": "HONG KONG",
       "locationType": "FinalPortForAMSDocumentation",
       "locationDates": [{
-        "dateValue": "20180414",
+        "dateValue": "20190414",
         "dateFormat": "CCYYMMDD",
         "type": "AMSFilingDueDate"
       }]
@@ -213,14 +213,14 @@
       "type": "ExportLicenseNumber",
       "dateFormat": "CCYYMMDD",
       "value": "VALUE_C0wDiekax",
-      "issueDate": "20180504",
-      "expiryDate": "20181014"
+      "issueDate": "20190504",
+      "expiryDate": "20191014"
     }, {
       "type": "VehicleIdentificationNumber",
       "dateFormat": "CCYYMMDD",
       "value": "VALUE_PHcOt",
-      "issueDate": "20180504",
-      "expiryDate": "20181014"
+      "issueDate": "20190504",
+      "expiryDate": "20191014"
     }
     ],
     "marks": ["_2djcT", "_ttH2mOX"],
@@ -283,14 +283,14 @@
       "type": "ExportLicenseNumber",
       "dateFormat": "CCYYMMDD",
       "value": "VALUE_aY2lPWm",
-      "issueDate": "20180504",
-      "expiryDate": "20181014"
+      "issueDate": "20190504",
+      "expiryDate": "20191014"
     }, {
       "type": "StockKeepingUnit",
       "dateFormat": "CCYYMMDD",
       "value": "VALUE_KBwOD9uFR",
-      "issueDate": "20180504",
-      "expiryDate": "20181014"
+      "issueDate": "20190504",
+      "expiryDate": "20191014"
     }
     ],
     "marks": ["_Yd2CP43", "_bmVYi"],
@@ -360,11 +360,11 @@
             "role": "ShipFrom"
           },
             "dates": [
-              {"dateValue": "201804151448",
+              {"dateValue": "201904151448",
                 "dateFormat": "CCYYMMDDHHMM",
                 "haulageDateType": "EmptyPositioningDate"
               },
-              {"dateValue": "201804101448",
+              {"dateValue": "201904101448",
                 "dateFormat": "CCYYMMDDHHMM",
                 "haulageDateType": "FullPickUpDateTime"
               }]

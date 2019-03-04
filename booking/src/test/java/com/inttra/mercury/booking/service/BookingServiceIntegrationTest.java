@@ -1078,7 +1078,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
 		LocalDateTime estimatedDepartureDate = indexedBooking.getPlaceOfCarrierReceiptEstimatedDepartureDate();
 		Assert.assertNotNull(estimatedDepartureDate);
-		Assert.assertEquals(estimatedDepartureDate, LocalDateTime.parse("2018-04-25T01:23:45"));
+		Assert.assertEquals(estimatedDepartureDate, LocalDateTime.parse("2019-04-25T01:23:45"));
 
 		IndexedLocation placeOfCarrierDelivery = indexedBooking.getPlaceOfCarrierDelivery();
 
@@ -1093,7 +1093,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
 		LocalDateTime estimatedArrivalDate = indexedBooking.getPlaceOfCarrierDeliveryEstimatedArrivalDate();
 		Assert.assertNotNull(estimatedArrivalDate);
-		Assert.assertEquals(estimatedArrivalDate, LocalDateTime.parse("2018-05-18T14:30:00"));
+		Assert.assertEquals(estimatedArrivalDate, LocalDateTime.parse("2019-05-18T14:30:00"));
 
 		IndexedLocation portOfLoad = indexedBooking.getPortOfLoad();
 
@@ -1108,7 +1108,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
 
 		LocalDateTime portOfLoadEstimatedDepartureDate = indexedBooking.getPortOfLoadEstimatedDepartureDate();
 		Assert.assertNotNull(portOfLoadEstimatedDepartureDate);
-		Assert.assertEquals(portOfLoadEstimatedDepartureDate, LocalDateTime.parse("2018-04-29T03:30:00"));
+		Assert.assertEquals(portOfLoadEstimatedDepartureDate, LocalDateTime.parse("2019-04-29T03:30:00"));
 
     }
 

@@ -74,7 +74,7 @@ steps:
         integrationProfileId: 18
         ediId: CABK001
         mftId: CA987
-        pickupFileName: 301_IFTMBC/20181019/carriers/CA987/909091-BusinessValidations.txt
+        pickupFileName: 301_IFTMBC/20191019/carriers/CA987/909091-BusinessValidations.txt
         documentControlNumber: 00000000000001
         interchangeControlReferenceNumber: 00000000000001
     expectedErrors:

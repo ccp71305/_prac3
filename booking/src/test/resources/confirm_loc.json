@@ -2,18 +2,18 @@
   "bookingState": "CONFIRM",
   "senderID": "SENDERID_QzDswVXl",
   "messageDate": {
-    "dateValue": "20180126",
+    "dateValue": "20190126",
     "dateFormat": "CCYYMMDD"
   },
   "creationDate": {
-    "dateValue": "20180126000000",
+    "dateValue": "20190126000000",
     "dateFormat": "CCYYMMDDHHMMSS"
   },
   "inttraReference": "16282-161441519-358590514",
   "bookingResponseType": "ConditionallyAccepted",
   "carrierReferenceNumber": "CARRIERREFERENCENUMBER_QGQjpmJMj",
   "siDueDate": {
-    "dateValue": "20180126",
+    "dateValue": "20190126",
     "dateFormat": "CCYYMMDD"
   },
     "transportLegs" : [
@@ -24,7 +24,7 @@
 	    "startLocation" : {
 		"locationDates" : [{
 		    "type": "EstimatedDepartureDate",
-		    "dateValue" : "20180425012345",
+		    "dateValue" : "20190425012345",
 		    "dateFormat" : "CCYYMMDDHHMMSS"
 		}],
  		"identifierType": "UNLOC",
@@ -39,7 +39,7 @@
 	    "endLocation" : {
 		"locationDates" : [{
 		    "type": "EstimatedArrivalDate",
-		    "dateValue" : "20180426184300",
+		    "dateValue" : "20190426184300",
 		    "dateFormat" : "CCYYMMDDHHMMSS"
 		}],
 		"locationType" : "PlaceOfDischarge",
@@ -59,7 +59,7 @@
 	    "startLocation" : {
 		"locationDates" : [{
 		    "type": "EstimatedDepartureDate",
-		    "dateValue" : "20180429033000",
+		    "dateValue" : "20190429033000",
 		    "dateFormat" : "CCYYMMDDHHMMSS"
 		}],
 		"locationType" : "PlaceOfLoad",
@@ -74,7 +74,7 @@
 	    "endLocation" : {
 		"locationDates" : [{
 		    "type": "EstimatedArrivalDate",
-		    "dateValue" : "20180518143000",
+		    "dateValue" : "20190518143000",
 		    "dateFormat" : "CCYYMMDDHHMMSS"
 		}],
 		"identifierType": "UNLOC",
@@ -125,7 +125,7 @@
     "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_HvbnvTex",
     "locationType": "FirstForeignPortOfAcceptance",
     "locationDates": [{
-      "dateValue": "201801260000",
+      "dateValue": "201901260000",
       "dateFormat": "CCYYMMDDHHMM",
       "type": "EstimatedArrivalDate"
     }]
@@ -142,7 +142,7 @@
     "locationSystemLiteral": "LOCATIONSYSTEMLITERAL_07aZ7",
     "locationType": "FinalPortForAMSDocumentation",
     "locationDates": [{
-      "dateValue": "20180126",
+      "dateValue": "20190126",
       "dateFormat": "CCYYMMDD",
       "type": "EstimatedArrivalDate"
     }]
@@ -160,64 +160,64 @@
     "referenceType": "BookingNumber",
     "referenceValue": "ExportLicenseNumber_12345_conf",
     "dateFormat": "CCYYMMDD",
-    "issueDate": "ISSUEDATE_k46UN",
-    "expiryDate": "EXPIRYDATE_MOjBoFxDw"
+    "issueDate": "20190304",
+    "expiryDate": "20191231"
   }, {
       "referenceType": "VehicleIdentificationNumber",
       "referenceValue" : "Number_12345_conf",
     "dateFormat": "CCYYMMDDHHMM",
-    "issueDate": "ISSUEDATE_fgD4DR4HY",
-    "expiryDate": "EXPIRYDATE_W1WYq"
+    "issueDate": "201903040000",
+    "expiryDate": "201912310000"
   },
 {
       "referenceType": "ShipperReferenceNumber",
       "referenceValue" : "ShipperReferenceNumber_12345_conf",
     "dateFormat": "CCYYMMDD",
-    "issueDate": "ISSUEDATE_TT21Y",
-    "expiryDate": "EXPIRYDATE_Ufxux7"
+    "issueDate": "20190304",
+    "expiryDate": "20191231"
   },
  {
     "referenceType": "FreightTariffNumber",
       "referenceValue" : "FreightTariffNumber_12345_conf",
     "dateFormat": "CCYYMMDD",
-    "issueDate": "ISSUEDATE_rZ9RG0LT",
-    "expiryDate": "EXPIRYDATE_n6zxn"
+    "issueDate": "20190304",
+    "expiryDate": "20191231"
  },
  {
     "referenceType": "PurchaseOrderNumber",
       "referenceValue" : "PurchaseOrderNumber_12345_conf",
     "dateFormat": "CCYYMMDD",
-    "issueDate": "ISSUEDATE_rZ9RG0LT",
-    "expiryDate": "EXPIRYDATE_n6zxn"
+    "issueDate": "20190304",
+    "expiryDate": "20191231"
  },
  {
     "referenceType": "BillOfLadingNumber",
       "referenceValue" : "BillOfLadingNumber_12345_conf",
     "dateFormat": "CCYYMMDD",
-    "issueDate": "ISSUEDATE_rZ9RG0LT",
-    "expiryDate": "EXPIRYDATE_n6zxn"
+    "issueDate": "20190304",
+    "expiryDate": "20191231"
  },
  {
     "referenceType": "FreightForwarderRefNumber",
       "referenceValue" : "Number_12345_conf",
     "dateFormat": "CCYYMMDD",
-    "issueDate": "ISSUEDATE_rZ9RG0LT",
-    "expiryDate": "EXPIRYDATE_n6zxn"
+    "issueDate": "20190304",
+    "expiryDate": "20191231"
  },
  {
     "referenceType": "ConsigneeReferenceNumber",
       "referenceValue" : "ConsigneeReferenceNumber_12345_conf",
     "dateFormat": "CCYYMMDD",
-    "issueDate": "ISSUEDATE_rZ9RG0LT",
-    "expiryDate": "EXPIRYDATE_n6zxn"
+    "issueDate": "20190304",
+    "expiryDate": "20191231"
  },
 		 
  {
     "referenceType": "ContractPartyReferenceNumber",
       "referenceValue" : "Number_12345_conf",
     "dateFormat": "CCYYMMDD",
-    "issueDate": "ISSUEDATE_rZ9RG0LT",
-    "expiryDate": "EXPIRYDATE_n6zxn"
+    "issueDate": "20190304",
+    "expiryDate": "20191231"
   }		 
   ],
   "parties": [{
@@ -317,14 +317,14 @@
       "type": "ExportLicenseNumber",
       "dateFormat": "CCYYMMDD",
       "value": "VALUE_C0wDiekax",
-      "issueDate": "20180504",
-      "expiryDate": "20181014"
+      "issueDate": "20190504",
+      "expiryDate": "20191014"
     }, {
       "type": "VehicleIdentificationNumber",
       "dateFormat": "CCYYMMDD",
       "value": "VALUE_PHcOt",
-      "issueDate": "20180504",
-      "expiryDate": "20181014"
+      "issueDate": "20190504",
+      "expiryDate": "20191014"
     }
     ],
     "marks": ["_2djcT", "_ttH2mOX"],
@@ -387,14 +387,14 @@
       "type": "ExportLicenseNumber",
       "dateFormat": "CCYYMMDD",
       "value": "VALUE_aY2lPWm",
-      "issueDate": "20180504",
-      "expiryDate": "20181014"
+      "issueDate": "20190504",
+      "expiryDate": "20191014"
     }, {
       "type": "StockKeepingUnit",
       "dateFormat": "CCYYMMDD",
       "value": "VALUE_KBwOD9uFR",
-      "issueDate": "20180504",
-      "expiryDate": "20181014"
+      "issueDate": "20190504",
+      "expiryDate": "20191014"
     }
     ],
     "marks": ["_Yd2CP43", "_bmVYi"],
