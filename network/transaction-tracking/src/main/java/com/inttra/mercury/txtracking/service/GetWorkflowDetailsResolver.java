@@ -28,6 +28,9 @@ import java.util.stream.Collectors;
 @Log4j
 public class GetWorkflowDetailsResolver {
     private S3SignatureService s3SignatureService;
+    private static final String TOKEN_inboundS3FileName = "inboundS3FileName";
+    private static final String TOKEN_s3DeliveryFileName = "s3DeliveryFileName";
+
 
     @Inject
     public GetWorkflowDetailsResolver(S3SignatureService s3SignatureService) {
@@ -100,6 +103,22 @@ public class GetWorkflowDetailsResolver {
         String runId = (String) hit.source.get(EventStoreConstants.RUN_ID);
         Component det = matchRun(returnList, runId);
         det.setEndTimestamp((String) hit.source.get(EventStoreConstants.END_TIMESTAMP));
+        det.setName((String) hit.source.get(EventStoreConstants.COMPONENT));
+        det.setRunId((String) hit.source.get(EventStoreConstants.RUN_ID));
+        det.setEndRunEventId((String) hit.source.get(EventStoreConstants.EVENT_ID));
+        Map<String, String> maps = (Map) hit.source.get(EventStoreConstants.TOKENS);
+        String fileName = null;
+        if (maps != null) {
+            for (Map.Entry<String, String> entry : maps.entrySet()) {
+                if (TOKEN_s3DeliveryFileName.equals(entry.getKey())
+                        || TOKEN_inboundS3FileName.equals(entry.getKey())) {
+                    fileName = entry.getValue();
+                }
+                
+                det.addTokens(new KeyValue(entry.getKey(), entry.getValue()));
+            }
+        }
+
         Map map = (Map) hit.source.get(EventStoreConstants.META_DATA);
         if (map == null) {
             det.setExitStatus(EventStoreConstants.SUCCESS_EXIT_STATUS);
@@ -107,7 +126,7 @@ public class GetWorkflowDetailsResolver {
             det.setExitStatus((String) map.get("exitStatus"));
             String preSignedUrl = "";
             try {
-                preSignedUrl = s3SignatureService.getPresignedUrl((String) map.get("bucket"), (String) map.get("fileName"));
+                preSignedUrl = s3SignatureService.getPresignedUrl((String) map.get("bucket"), (String) map.get("fileName"), fileName);
             } catch (Exception ex) {
                 log.error("Exception in S3 URL Signature " + ex);
             }
@@ -121,15 +140,6 @@ public class GetWorkflowDetailsResolver {
                 det.setExceptions(annotations.getAnnotations());
             } catch (Exception ex) {
                 log.error(ex);
-            }
-        }
-        det.setName((String) hit.source.get(EventStoreConstants.COMPONENT));
-        det.setRunId((String) hit.source.get(EventStoreConstants.RUN_ID));
-        det.setEndRunEventId((String) hit.source.get(EventStoreConstants.EVENT_ID));
-        Map<String, String> maps = (Map) hit.source.get(EventStoreConstants.TOKENS);
-        if (maps != null) {
-            for (Map.Entry<String, String> entry : maps.entrySet()) {
-                det.addTokens(new KeyValue(entry.getKey(), entry.getValue()));
             }
         }
     }
