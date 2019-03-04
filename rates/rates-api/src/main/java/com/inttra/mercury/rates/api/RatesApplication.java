@@ -9,6 +9,7 @@ import com.inttra.mercury.rates.api.infrastructure.dropwizard.JerseySetupHook;
 import com.inttra.mercury.rates.api.infrastructure.dropwizard.RatesApplicationConfig;
 import com.inttra.mercury.rates.api.infrastructure.dropwizard.RatesBootstrapModule;
 import com.inttra.mercury.rates.api.infrastructure.fxrates.FxRateModule;
+import com.inttra.mercury.rates.api.infrastructure.persistence.PersistenceModule;
 import com.inttra.mercury.rates.api.resources.AddonSearchResource;
 import com.inttra.mercury.rates.api.resources.AddonsResource;
 import com.inttra.mercury.rates.api.resources.FxRatesResource;
@@ -95,7 +96,7 @@ public class RatesApplication extends InttraServer<RatesApplicationConfig> {
         modules.add(new XmlMapperModule());
         modules.add(new FxRateModule());
         modules.add(new TenancyContextModule());
-
+        modules.add(new PersistenceModule());
         return modules;
     }
 

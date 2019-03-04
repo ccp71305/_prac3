@@ -1,6 +1,7 @@
 package com.inttra.mercury.rates.integrationtests.functions
 
 import com.inttra.atlantida.utils.toJson
+import com.inttra.mercury.rates.api.application.searchhistory.SearchHistoryDto
 import com.inttra.mercury.rates.api.resources.response.RatesSearchResponse
 import com.inttra.mercury.rates.commons.api.v1.Rates
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate
@@ -58,5 +59,18 @@ object RatesFunctions {
         then.apply(assertBlock)
 
         return then.extract().body().`as`(RatesSearchResponse::class.java)
+    }
+
+    fun searchHistory(assertBlock: ValidatableResponse.() -> Unit = {}): SearchHistoryDto {
+        val then = RestAssured.given()
+                .contentType(ContentType.JSON)
+                .header(HttpHeaders.AUTHORIZATION, userAccessToken)
+                .`when`()
+                .get("/rates/search/history")
+                .then()
+
+        then.apply(assertBlock)
+
+        return then.extract().body().`as`(SearchHistoryDto::class.java)
     }
 }

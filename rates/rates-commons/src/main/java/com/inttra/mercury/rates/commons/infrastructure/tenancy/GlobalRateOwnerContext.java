@@ -8,4 +8,5 @@ import lombok.Data;
 @Builder
 public class GlobalRateOwnerContext implements RateOwnerContext {
     private int globalRateOwnerId;
+    private int userId;
 }

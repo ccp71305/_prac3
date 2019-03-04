@@ -10,6 +10,8 @@ public interface RateOwnerContext extends Predicate<RateOwnerSpecific> {
 
     int getGlobalRateOwnerId();
 
+    int getUserId();
+
     default boolean test(RateOwnerSpecific rateOwnerSpecific) {
         RateOwner rateOwner = rateOwnerSpecific.getRateOwner();
         if (rateOwner != null) {

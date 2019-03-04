@@ -7,6 +7,7 @@ import com.inttra.atlantida.rules.FileBasedClockRule
 import com.inttra.atlantida.rules.RestAssuredRule
 import com.inttra.atlantida.rules.SnsToFileLoggerRule
 import com.inttra.atlantida.rules.WireMockServerRule
+import com.inttra.mercury.rates.api.infrastructure.persistence.SearchHistoryResourceCreator
 import com.inttra.mercury.rates.commons.infrastructure.repository.DynamoResourceCreator
 import com.inttra.mercury.rates.integrationtests.rules.apps.RatesAPIRuleFactory
 import com.inttra.mercury.rates.integrationtests.rules.apps.RatesBatchRuleFactory
@@ -31,6 +32,7 @@ class RatesBBRule : TestRule {
 
     val embeddedDynamoDBRule = EmbeddedDynamoDBRule {
         DynamoResourceCreator().createResources(this, tablePrefix)
+        SearchHistoryResourceCreator().createResource(this, tablePrefix)
     }
 
     val embeddedS3Rule = EmbeddedS3Rule {
