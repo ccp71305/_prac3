@@ -27,8 +27,12 @@ public class S3SignatureService {
         GeneratePresignedUrlRequest generatePresignedUrlRequest =
                 new GeneratePresignedUrlRequest(bucketName, objectKey)
                         .withMethod(HttpMethod.GET)
-                        .withExpiration(expiration)
-                .withResponseHeaders( new ResponseHeaderOverrides().withContentDisposition(fileName));
+                        .withExpiration(expiration);
+
+        if(fileName != null){
+            generatePresignedUrlRequest = generatePresignedUrlRequest
+                    .withResponseHeaders( new ResponseHeaderOverrides().withContentDisposition(fileName));
+        }
         URL url = s3Client.generatePresignedUrl(generatePresignedUrlRequest);
         return url.toString();
     }
