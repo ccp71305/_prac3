@@ -9,11 +9,7 @@ import com.inttra.mercury.booking.outbound.diffGenerator.model.TranslatedDiff;
 import org.apache.commons.lang3.StringUtils;
 import org.javers.core.diff.Diff;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 import static com.inttra.mercury.booking.outbound.diffGenerator.Util.returnTranslatedDiff;
 import static com.inttra.mercury.booking.outbound.diffGenerator.Util.returnValueChanges;
@@ -94,9 +90,7 @@ public class TransportLegDiff {
                 .getLocationDates()
                 .stream()
                 .filter(d -> d.getType().equals(dateType))
-                .findAny()
-                .map(Date::getDateValue)
-                .toString();
+                .map(Date::getDateValue).findFirst().orElse("");
     }
 
 }
