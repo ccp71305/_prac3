@@ -31,6 +31,9 @@ public class TokenWrapper implements DynamoHashKey<String> {
     @DynamoDBAttribute
     private String principalDetails;
 
+    @DynamoDBAttribute
+    private Long ttl;
+
     public TokenWrapper() {
     }
 
@@ -41,7 +44,8 @@ public class TokenWrapper implements DynamoHashKey<String> {
         } else {
             this.principalId = String.valueOf(token.getUserId());
         }
-        this.expiresOn = token.getTokenTtl() + (24*60*60);
+        // set the ttl as 1 (20*60*60) day after the expiredtime
+        this.ttl = token.getExpirationDateInEpocSecond() + (72000L);
         this.token = token;
         this.principalDetails = token.getPrincipalDetails();
     }

@@ -122,4 +122,20 @@ public class Token {
         return ZonedDateTime.ofInstant(date.toInstant(), ZoneOffset.UTC)
                 .plus(seconds, ChronoUnit.SECONDS);
     }
+
+    @JsonIgnore
+    public Long getExpirationDateInEpocSecond() {
+
+        switch (tokenExpiryType) {
+            case INACTIVITY_TIMEOUT:
+                return addSeconds(tokenLastAccessUtc, tokenTtl).toEpochSecond();
+
+            case FIXED_TIMEOUT:
+            case ONE_TIME_USE:
+                return addSeconds(tokenGeneratedUtc, tokenTtl).toEpochSecond();
+
+                default:
+                    return null;
+        }
+    }
 }
