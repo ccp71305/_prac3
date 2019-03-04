@@ -3,11 +3,11 @@
   "senderID": null,
   "payloadID": null,
   "messageDate": {
-    "dateValue": "201808201559",
+    "dateValue": "201908201559",
     "dateFormat": "CCYYMMDDHHMM"
   },
   "creationDate": {
-    "dateValue": "201808201559",
+    "dateValue": "201908201559",
     "dateFormat": "CCYYMMDDHHMM"
   },
   "inttraReference": "7926730046026755",
@@ -58,7 +58,7 @@
       "locationSystemLiteral": null,
       "locationDates": [
         {
-          "dateValue": "20180817",
+          "dateValue": "20190817",
           "dateFormat": "CCYYMMDD",
           "type": "EarliestDepartureDate"
         }
@@ -424,7 +424,7 @@
         "locationSystemLiteral": null,
         "locationDates": [
           {
-            "dateValue": "20180817",
+            "dateValue": "20190817",
             "dateFormat": "CCYYMMDD",
             "type": "EstimatedDepartureDate"
           }
@@ -445,7 +445,7 @@
         "locationSystemLiteral": null,
         "locationDates": [
           {
-            "dateValue": "20180930",
+            "dateValue": "20190930",
             "dateFormat": "CCYYMMDD",
             "type": "EstimatedArrivalDate"
           }
@@ -476,14 +476,14 @@
       "type": "ExportLicenseNumber",
       "dateFormat": "CCYYMMDD",
       "value": "VALUE_C0wDiekax",
-      "issueDate": "20180504",
-      "expiryDate": "20181014"
+      "issueDate": "20190504",
+      "expiryDate": "20191014"
     }, {
       "type": "VehicleIdentificationNumber",
       "dateFormat": "CCYYMMDD",
       "value": "VALUE_PHcOt",
-      "issueDate": "20180504",
-      "expiryDate": "20181014"
+      "issueDate": "20190504",
+      "expiryDate": "20191014"
     }
     ],
     "marks": ["_2djcT", "_ttH2mOX"],
@@ -546,14 +546,14 @@
       "type": "ExportLicenseNumber",
       "dateFormat": "CCYYMMDD",
       "value": "VALUE_aY2lPWm",
-      "issueDate": "20180504",
-      "expiryDate": "20181014"
+      "issueDate": "20190504",
+      "expiryDate": "20191014"
     }, {
       "type": "StockKeepingUnit",
       "dateFormat": "CCYYMMDD",
       "value": "VALUE_KBwOD9uFR",
-      "issueDate": "20180504",
-      "expiryDate": "20181014"
+      "issueDate": "20190504",
+      "expiryDate": "20191014"
     }
     ],
     "marks": ["_Yd2CP43", "_bmVYi"],

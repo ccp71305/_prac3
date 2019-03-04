@@ -20,7 +20,7 @@
                 "SizeBytes": 1659,
                 "StreamViewType": "NEW_IMAGE"
             },
-            "eventSourceARN": "arn:aws:dynamodb:us-west-2:944131843519:table/local_BookingDetail/stream/2018-05-31T12:54:49.089"
+            "eventSourceARN": "arn:aws:dynamodb:us-west-2:944131843519:table/local_BookingDetail/stream/2019-05-31T12:54:49.089"
         }
     ]
 }

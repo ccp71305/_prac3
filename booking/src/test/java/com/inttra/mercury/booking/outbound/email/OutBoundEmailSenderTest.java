@@ -89,7 +89,7 @@ public class OutBoundEmailSenderTest {
         successSubjectGenerator = new SuccessSubjectGenerator();
         errorEmailSubjectGenerator = new ErrorEmailSubjectGenerator();
         bookingConfig.setEmailSenderConfig(emailSenderConfig);
-        Clock clock = Clock.fixed(OffsetDateTime.parse("2018-04-20T20:03:00Z").toInstant(), ZoneOffset.UTC.normalized());
+        Clock clock = Clock.fixed(OffsetDateTime.parse("2019-04-20T20:03:00Z").toInstant(), ZoneOffset.UTC.normalized());
         requestAmendEmailVariablesConverter = spy(new RequestAmendEmailVariablesConverter(bookingConfig.getEmailSenderConfig(), clock));
         confirmPendingEmailVariablesConverter = spy(new ConfirmPendingEmailVariablesConverter(bookingConfig.getEmailSenderConfig(), clock));
         declineReplaceEmailVariablesConverter = spy(new DeclineReplaceEmailVariablesConverter(bookingConfig.getEmailSenderConfig(), clock));

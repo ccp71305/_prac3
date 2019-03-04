@@ -2,14 +2,14 @@ INTTRA is sending you this message because you requested it or because a party t
 
 BOOKING DECLINED
 --------------------------------------------------
-The following Booking Declined was processed by INTTRA on Friday, Apr 20, 2018 at 20:03 GMT
+The following Booking Declined was processed by INTTRA on Saturday, Apr 20, 2019 at 20:03 GMT
 
 --------------------------------------------------
 BOOKING DECLINED SUMMARY:
 --------------------------------------------------
 Booking Status:  Declined
 
-Carrier Response Date:  2018-01-26 00:00
+Carrier Response Date:  2019-01-26 00:00
 INTTRA Reference Number:  inttraRef
 Carrier Booking Number:  CARRIERREFERENCENUMBER_QGQjpmJMj
 

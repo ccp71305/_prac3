@@ -2,7 +2,7 @@ INTTRA is sending you this message because you requested it or because a party t
 
 BOOKING CONFIRMATION
 --------------------------------------------------
-The following Booking Confirmation was processed by INTTRA on Friday, Apr 20, 2018 at 20:03 GMT
+The following Booking Confirmation was processed by INTTRA on Saturday, Apr 20, 2019 at 20:03 GMT
 
 --------------------------------------------------
 1. BOOKING SUMMARY:
@@ -71,8 +71,8 @@ MESSAGE CONTACT(S)
 2. GENERAL INFORMATION:
 --------------------------------------------------
 Move Type:  Door To Port
-Carrier Response Date:  2018-01-26 00:00
-SI Document Due Date:  2018-01-26
+Carrier Response Date:  2019-01-26 00:00
+SI Document Due Date:  2019-01-26
 
 NATURE OF CARGO
 
@@ -98,7 +98,7 @@ AMS FILING INFORMATION:
    Subdivision Name:  SUBDIVISION_DBcvtcCJ4
 
    AMS FILING DUE DATE
-      2018-01-26
+      2019-01-26
 
    --------------------------------------------------
    FINAL FOREIGN PORT OF ACCEPTANCE
@@ -109,18 +109,18 @@ AMS FILING INFORMATION:
    Subdivision Name:  SUBDIVISION_rEL2l0Hi
 
    AMS FILING DUE DATE
-      2018-01-26
+      2019-01-26
 
 --------------------------------------------------
 3. REFERENCE NUMBERS:
 --------------------------------------------------
 Tariff Number:  Number_12345_conf
-   Issue Date:  2018-05-04
-   Expiry Date:  2018-10-04
+   Issue Date:  2019-05-04
+   Expiry Date:  2019-10-04
 INTTRA Reference Number:  16282-161441519-358590514
 Carrier Booking Number:  ExportLicenseNumber_12345_conf
-   Issue Date:  2018-05-04
-   Expiry Date:  2018-10-04
+   Issue Date:  2019-05-04
+   Expiry Date:  2019-10-04
 
 --------------------------------------------------
 CONTRACT PARTY REFERENCE NUMBER(S)
@@ -162,7 +162,7 @@ PRE CARRIAGE:
       Subdivision Name:  Dailan
 
       ESTIMATED DEPARTURE DATE
-         2018-04-25
+         2019-04-25
 
    END LOCATION
       UNLOC:  CNSHA
@@ -172,7 +172,7 @@ PRE CARRIAGE:
       Subdivision Name:  Shanghai
 
       ESTIMATED ARRIVAL DATE
-         2018-04-26
+         2019-04-26
 
 --------------------------------------------------
 MAIN CARRIAGE:
@@ -187,7 +187,7 @@ MAIN CARRIAGE:
       Subdivision Name:  Shanghai
 
       ESTIMATED DEPARTURE DATE
-         2018-04-29
+         2019-04-29
 
    END LOCATION
       UNLOC:  USSAV
@@ -197,7 +197,7 @@ MAIN CARRIAGE:
       Subdivision Name:  GA
 
       ESTIMATED ARRIVAL DATE
-         2018-05-18
+         2019-05-18
 
 --------------------------------------------------
 5. CARGO DETAILS:
@@ -223,8 +223,8 @@ OUTER PACK 1 DETAILS:
    Unique Consignment Number:  VALUE_phwxt1jrw
    Purchase Order Number(s):  VALUE_MzCte4i
    Export License Number:  VALUE_MzCte4e
-      Issue Date:  2018-05-04
-      Expiry Date:  2018-10-04
+      Issue Date:  2019-05-04
+      Expiry Date:  2019-10-04
    SKU Number:  VALUE_MzCte4h
    Canadian Cargo Control Number:  VALUE_MzCte4g
 
@@ -357,7 +357,7 @@ Container Number:  HLCU1234567 (Actual)
          Fax Number:  _PMSuAdE, _fUg6Tb
 
       STOP-OFF POSITIONING DATE
-         2018-01-26 00:00
+         2019-01-26 00:00
 
    --------------------------------------------------
    INTERMEDIATE EXPORT STOP OFF LOCATION
@@ -391,7 +391,7 @@ Container Number:  HLCU1234567 (Actual)
          Fax Number:  _F6N6os, _Nd36ye82b
 
       STOP-OFF POSITIONING DATE
-         2018-01-26 00:00
+         2019-01-26 00:00
 
 --------------------------------------------------
 Container Number:  HLCU1234568 (Actual)
@@ -458,7 +458,7 @@ Container Number:  HLCU1234568 (Actual)
          Fax Number:  _kSz8hAcx5, _IxcKXrg
 
       REQUESTED EMPTY POSITIONING DATE
-         2018-01-26 00:00
+         2019-01-26 00:00
 
    --------------------------------------------------
    SHIP TO
@@ -492,7 +492,7 @@ Container Number:  HLCU1234568 (Actual)
          Fax Number:  _8sIgl7, _yjRap
 
       ESTIMATED DELIVERY DATE
-         2018-01-26 00:00
+         2019-01-26 00:00
 
 --------------------------------------------------
 7. PARTIES:

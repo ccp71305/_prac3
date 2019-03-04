@@ -2,7 +2,7 @@ INTTRA is sending you this message because you requested it or because a party t
 
 BOOKING AMENDMENT
 --------------------------------------------------
-The following Booking Amendment was processed by INTTRA on Friday, Apr 20, 2018 at 20:03 GMT
+The following Booking Amendment was processed by INTTRA on Saturday, Apr 20, 2019 at 20:03 GMT
 
 --------------------------------------------------
 1. BOOKING SUMMARY:
@@ -83,7 +83,7 @@ PLACE OF DELIVERY
 3. REFERENCE NUMBERS:
 --------------------------------------------------
 Contract Number:  NUMBER_123
-   Issue Date:  2018-04-20
+   Issue Date:  2019-04-20
    Expiry Date:  2019-10-28
 
 --------------------------------------------------
@@ -117,8 +117,8 @@ OUTER PACK 1 DETAILS:
    Cargo Weight (Excluding Tare):  617.094 Pounds
    Gross Volume:  504.3678 Cubic Feet
    Export License Number:  VALUE_aY2lPWm
-      Issue Date:  2018-05-04
-      Expiry Date:  2018-10-14
+      Issue Date:  2019-05-04
+      Expiry Date:  2019-10-14
    SKU Number:  VALUE_KBwOD9uFR
 
    OUT OF GAUGE CARGO DIMENSIONS
@@ -157,8 +157,8 @@ OUTER PACK 2 DETAILS:
    Gross Volume:  208.053 Cubic Feet
    Vehicle Identification Number(s):  VALUE_PHcOt
    Export License Number:  VALUE_C0wDiekax
-      Issue Date:  2018-05-04
-      Expiry Date:  2018-10-14
+      Issue Date:  2019-05-04
+      Expiry Date:  2019-10-14
 
    OUT OF GAUGE CARGO DIMENSIONS
       Cargo Length:  232.31989892135 Meter

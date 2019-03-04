@@ -5,18 +5,18 @@
     "dateFormat": "YYMMDDHHMM"
   },
   "creationDate": {
-    "dateValue": "201805220705",
+    "dateValue": "201905220705",
     "dateFormat": "CCYYMMDDHHMM"
   },
   "inttraReference": "133478191894533",
   "bookingResponseType": "ConditionallyAccepted",
   "carrierReferenceNumber": "BN-Split0822",
   "vgmDueDate": {
-    "dateValue": "201805240705",
+    "dateValue": "201905240705",
     "dateFormat": "CCYYMMDDHHMM"
   },
   "siDueDate": {
-    "dateValue": "20180523",
+    "dateValue": "20190523",
     "dateFormat": "CCYYMMDD"
   },
   "transactionContact": {
@@ -106,7 +106,7 @@
       "locationType": "FinalPortForAMSDocumentation",
       "locationDates": [
         {
-          "dateValue": "201806021300",
+          "dateValue": "201906021300",
           "dateFormat": "CCYYMMDDHHMM",
           "type": "AMSFilingDueDate"
         }
@@ -124,7 +124,7 @@
       "locationType": "FirstUSPort",
       "locationDates": [
         {
-          "dateValue": "20180622",
+          "dateValue": "20190622",
           "dateFormat": "CCYYMMDD",
           "type": "EstimatedArrivalDate"
         }
@@ -242,7 +242,7 @@
       "referenceType": "ExportLicenseNumber",
       "referenceValue": "Export License Number",
       "dateFormat": "CCYYMMDD",
-      "issueDate": "20181212",
+      "issueDate": "20191212",
       "expiryDate": "20190102"
     }
   ],
@@ -390,12 +390,12 @@
         "locationType": "PlaceOfLoad",
         "locationDates": [
           {
-            "dateValue": "201803241000",
+            "dateValue": "201903241000",
             "dateFormat": "CCYYMMDDHHMM",
             "type": "ClosingDate"
           },
           {
-            "dateValue": "201803241600",
+            "dateValue": "201903241600",
             "dateFormat": "CCYYMMDDHHMM",
             "type": "EstimatedDepartureDate"
           }
@@ -413,7 +413,7 @@
         "locationType": "PlaceOfDischarge",
         "locationDates": [
           {
-            "dateValue": "20180413",
+            "dateValue": "20190413",
             "dateFormat": "CCYYMMDD",
             "type": "EstimatedArrivalDate"
           }
@@ -446,12 +446,12 @@
         "locationType": "PlaceOfLoad",
         "locationDates": [
           {
-            "dateValue": "20180401",
+            "dateValue": "20190401",
             "dateFormat": "CCYYMMDD",
             "type": "ClosingDate"
           },
           {
-            "dateValue": "20180401",
+            "dateValue": "20190401",
             "dateFormat": "CCYYMMDD",
             "type": "EstimatedDepartureDate"
           }
@@ -470,7 +470,7 @@
         "locationType": "PlaceOfDischarge",
         "locationDates": [
           {
-            "dateValue": "20180405",
+            "dateValue": "20190405",
             "dateFormat": "CCYYMMDD",
             "type": "EstimatedArrivalDate"
           }
@@ -504,12 +504,12 @@
         "locationType": "PlaceOfLoad",
         "locationDates": [
           {
-            "dateValue": "20180410",
+            "dateValue": "20190410",
             "dateFormat": "CCYYMMDD",
             "type": "ClosingDate"
           },
           {
-            "dateValue": "20180410",
+            "dateValue": "20190410",
             "dateFormat": "CCYYMMDD",
             "type": "EstimatedDepartureDate"
           }
@@ -521,7 +521,7 @@
         "locationType": "PlaceOfDischarge",
         "locationDates": [
           {
-            "dateValue": "20180415",
+            "dateValue": "20190415",
             "dateFormat": "CCYYMMDD",
             "type": "EstimatedArrivalDate"
           }
@@ -555,12 +555,12 @@
         "locationType": "PlaceOfLoad",
         "locationDates": [
           {
-            "dateValue": "20180410",
+            "dateValue": "20190410",
             "dateFormat": "CCYYMMDD",
             "type": "ClosingDate"
           },
           {
-            "dateValue": "20180410",
+            "dateValue": "20190410",
             "dateFormat": "CCYYMMDD",
             "type": "EstimatedDepartureDate"
           }
@@ -579,7 +579,7 @@
         "locationType": "PlaceOfDischarge",
         "locationDates": [
           {
-            "dateValue": "20180415",
+            "dateValue": "20190415",
             "dateFormat": "CCYYMMDD",
             "type": "EstimatedArrivalDate"
           }
@@ -613,12 +613,12 @@
         "locationType": "PlaceOfLoad",
         "locationDates": [
           {
-            "dateValue": "20180416",
+            "dateValue": "20190416",
             "dateFormat": "CCYYMMDD",
             "type": "ClosingDate"
           },
           {
-            "dateValue": "20180916",
+            "dateValue": "20190916",
             "dateFormat": "CCYYMMDD",
             "type": "EstimatedDepartureDate"
           }
@@ -637,7 +637,7 @@
         "locationType": "PlaceOfDischarge",
         "locationDates": [
           {
-            "dateValue": "20180420",
+            "dateValue": "20190420",
             "dateFormat": "CCYYMMDD",
             "type": "EstimatedArrivalDate"
           }
@@ -671,12 +671,12 @@
         "locationType": "PlaceOfLoad",
         "locationDates": [
           {
-            "dateValue": "20180420",
+            "dateValue": "20190420",
             "dateFormat": "CCYYMMDD",
             "type": "ClosingDate"
           },
           {
-            "dateValue": "20180420",
+            "dateValue": "20190420",
             "dateFormat": "CCYYMMDD",
             "type": "EstimatedDepartureDate"
           }
@@ -695,7 +695,7 @@
         "locationType": "PlaceOfDischarge",
         "locationDates": [
           {
-            "dateValue": "201804261100",
+            "dateValue": "201904261100",
             "dateFormat": "CCYYMMDDHHMM",
             "type": "EstimatedArrivalDate"
           }
@@ -733,14 +733,14 @@
       "type": "ExportLicenseNumber",
       "dateFormat": "CCYYMMDD",
       "value": "VALUE_C0wDiekax",
-      "issueDate": "20180504",
-      "expiryDate": "20181014"
+      "issueDate": "20190504",
+      "expiryDate": "20191014"
     }, {
       "type": "VehicleIdentificationNumber",
       "dateFormat": "CCYYMMDD",
       "value": "VALUE_PHcOt",
-      "issueDate": "20180504",
-      "expiryDate": "20181014"
+      "issueDate": "20190504",
+      "expiryDate": "20191014"
     }
     ],
     "marks": ["_2djcT", "_ttH2mOX"],
@@ -803,14 +803,14 @@
       "type": "ExportLicenseNumber",
       "dateFormat": "CCYYMMDD",
       "value": "VALUE_aY2lPWm",
-      "issueDate": "20180504",
-      "expiryDate": "20181014"
+      "issueDate": "20190504",
+      "expiryDate": "20191014"
     }, {
       "type": "StockKeepingUnit",
       "dateFormat": "CCYYMMDD",
       "value": "VALUE_KBwOD9uFR",
-      "issueDate": "20180504",
-      "expiryDate": "20181014"
+      "issueDate": "20190504",
+      "expiryDate": "20191014"
     }
     ],
     "marks": ["_Yd2CP43", "_bmVYi"],
@@ -960,7 +960,7 @@
             },
             "dates": [
               {
-                "dateValue": "201804112345",
+                "dateValue": "201904112345",
                 "dateFormat": "CCYYMMDDHHMM",
                 "haulageDateType": "EmptyPickupDate"
               }
@@ -1036,12 +1036,12 @@
             },
             "dates": [
               {
-                "dateValue": "201804121400",
+                "dateValue": "201904121400",
                 "dateFormat": "CCYYMMDDHHMM",
                 "haulageDateType": "EarliestDropOffDate"
               },
               {
-                "dateValue": "201804130900",
+                "dateValue": "201904130900",
                 "dateFormat": "CCYYMMDDHHMM",
                 "haulageDateType": "ClosingDate"
               }

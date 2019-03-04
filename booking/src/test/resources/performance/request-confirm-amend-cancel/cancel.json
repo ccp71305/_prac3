@@ -3,11 +3,11 @@
   "senderID" : "INTTRA",
   "payloadID" : "PAYLOADID_ThH6QohC01234567813498732874243",
   "messageDate" : {
-    "dateValue" : "20180201",
+    "dateValue" : "20190201",
     "dateFormat" : "CCYYMMDD"
   },
   "creationDate" : {
-    "dateValue" : "20180201",
+    "dateValue" : "20190201",
     "dateFormat" : "CCYYMMDD"
   },
   "contractVersion" : "CONTRACTVERSION_oCQ3wG",

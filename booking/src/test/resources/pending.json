@@ -3,18 +3,18 @@
   "senderID": "SENDERID_QzDswVXl",
   "payloadID": "PAYLOADID_IJ8U7J1q",
   "messageDate": {
-    "dateValue": "20180126",
+    "dateValue": "20190126",
     "dateFormat": "CCYYMMDD"
   },
   "creationDate": {
-    "dateValue": "201801260000",
+    "dateValue": "201901260000",
     "dateFormat": "CCYYMMDDHHMM"
   },
   "inttraReference": "INTTRAREFERENCE_G5tHXHX",
   "bookingResponseType": "Pending",
   "carrierReferenceNumber": "CARRIERREFERENCENUMBER_QGQjpmJMj",
   "siDueDate": {
-    "dateValue": "20180126",
+    "dateValue": "20190126",
     "dateFormat": "CCYYMMDD"
   },
   "transactionContact": {
@@ -82,7 +82,7 @@
       "locationType": "FirstForeignPortOfAcceptance",
       "locationDates": [
         {
-          "dateValue": "201801260000",
+          "dateValue": "201901260000",
           "dateFormat": "CCYYMMDDHHMM",
           "type": "EstimatedArrivalDate"
         }
@@ -102,7 +102,7 @@
       "locationType": "FinalPortForAMSDocumentation",
       "locationDates": [
         {
-          "dateValue": "20180126",
+          "dateValue": "20190126",
           "dateFormat": "CCYYMMDD",
           "type": "EstimatedArrivalDate"
         }
@@ -123,13 +123,13 @@
     {
       "referenceType": "BookingNumber",
       "dateFormat": "CCYYMMDD",
-      "issueDate": "20180408",
+      "issueDate": "20190408",
       "expiryDate": "20190529"
     },
     {
       "referenceType": "VehicleIdentificationNumber",
       "dateFormat": "CCYYMMDDHHMM",
-      "issueDate": "20180408",
+      "issueDate": "20190408",
       "expiryDate": "20190529"
     }
   ],
@@ -269,7 +269,7 @@
       "startLocation": {
         "locationDates": [
           {
-            "dateValue": "20180126",
+            "dateValue": "20190126",
             "dateFormat": "CCYYMMDD",
             "type": "EstimatedDepartureDate"
           }
@@ -289,7 +289,7 @@
       "endLocation": {
         "locationDates": [
           {
-            "dateValue": "20180126000000",
+            "dateValue": "20190126000000",
             "dateFormat": "CCYYMMDDHHMMSS",
             "type": "EstimatedArrivalDate"
           }
@@ -324,7 +324,7 @@
       "startLocation": {
         "locationDates": [
           {
-            "dateValue": "20180126000000",
+            "dateValue": "20190126000000",
             "dateFormat": "CCYYMMDDHHMMSS",
             "type": "EstimatedDepartureDate"
           }
@@ -344,7 +344,7 @@
       "endLocation": {
         "locationDates": [
           {
-            "dateValue": "201801260000",
+            "dateValue": "201901260000",
             "dateFormat": "CCYYMMDDHHMM",
             "type": "EstimatedArrivalDate"
           }
@@ -385,14 +385,14 @@
           "type": "UniqueConsignmentNumber",
           "dateFormat": "CCYYMMDD",
           "value": "VALUE_phwxt1jrw",
-          "issueDate": "20180408",
+          "issueDate": "20190408",
           "expiryDate": "20190529"
         },
         {
           "type": "VehicleIdentificationNumber",
           "dateFormat": "CCYYMMDD",
           "value": "VALUE_MzCte4p",
-          "issueDate": "20180408",
+          "issueDate": "20190408",
           "expiryDate": "20190529"
         }
       ],
@@ -462,14 +462,14 @@
           "type": "UniqueConsignmentNumber",
           "dateFormat": "CCYYMMDD",
           "value": "VALUE_EhEWDrH",
-          "issueDate": "20180408",
+          "issueDate": "20190408",
           "expiryDate": "20190529"
         },
         {
           "type": "UniqueConsignmentNumber",
           "dateFormat": "CCYYMMDD",
           "value": "VALUE_Gzndnui",
-          "issueDate": "20180408",
+          "issueDate": "20190408",
           "expiryDate": "20190529"
         }
       ],
@@ -642,7 +642,7 @@
             },
             "dates": [
               {
-                "dateValue": "201801260000",
+                "dateValue": "201901260000",
                 "dateFormat": "CCYYMMDDHHMM",
                 "haulageDateType": "StopOffPositioningDate"
               }
@@ -709,7 +709,7 @@
             },
             "dates": [
               {
-                "dateValue": "20180126",
+                "dateValue": "20190126",
                 "dateFormat": "CCYYMMDD",
                 "haulageDateType": "StopOffPositioningDate"
               }
@@ -840,7 +840,7 @@
             },
             "dates": [
               {
-                "dateValue": "20180126000000",
+                "dateValue": "20190126000000",
                 "dateFormat": "CCYYMMDDHHMMSS",
                 "haulageDateType": "EstimatedDoorDeliveryDate"
               }
@@ -907,7 +907,7 @@
             },
             "dates": [
               {
-                "dateValue": "20180126000000",
+                "dateValue": "20190126000000",
                 "dateFormat": "CCYYMMDDHHMMSS",
                 "haulageDateType": "EmptyPositioningDate"
               }

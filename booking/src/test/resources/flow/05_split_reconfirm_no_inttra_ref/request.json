@@ -33,7 +33,7 @@
   "contractVersion": null,
   "creationDate": {
     "dateFormat": "CCYYMMDDHHMM",
-    "dateValue": "201809270958"
+    "dateValue": "201909270958"
   },
   "customerChangeSummary": [],
   "equipments": [
@@ -64,7 +64,7 @@
   "generalComments": [],
   "messageDate": {
     "dateFormat": "CCYYMMDDHHMM",
-    "dateValue": "201809270958"
+    "dateValue": "201909270958"
   },
   "moveType": "PortToPort",
   "notifyMe": true,
@@ -193,7 +193,7 @@
       "locationDates": [
         {
           "dateFormat": "CCYYMMDD",
-          "dateValue": "20180927",
+          "dateValue": "20190927",
           "type": "EarliestDepartureDate"
         }
       ],

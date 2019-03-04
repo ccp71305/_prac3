@@ -99,13 +99,13 @@ TRANSACTION SUMMARY:
 
     INTTRA Reference Number:  {{ inttraReferenceNumber }}
     EDI Details:
-        EDI Message Creation Date:  2018-05-22 07:05
+        EDI Message Creation Date:  2019-05-22 07:05
         Sender EDI ID:  CABK001
         Sender Company Name:  CABK001mftFTP
         Interchange Control Number:  00000000000001
         Document Control Number:  00000000000001
         FTP ID:  CA987
-        Actual File Name:  301_IFTMBC/20181019/carriers/CA987/EDIStructuralFTXCHECL-909091.txt
+        Actual File Name:  301_IFTMBC/20191019/carriers/CA987/EDIStructuralFTXCHECL-909091.txt
 
     MESSAGE CONTACT(S)
         Name: Carrier Contact NameNAN35

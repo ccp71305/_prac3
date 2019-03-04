@@ -2,7 +2,7 @@ INTTRA is sending you this message because you requested it or because a party t
 
 SPLIT BOOKING CONFIRMATION
 --------------------------------------------------
-The following Split Booking Confirmation was processed by INTTRA on Friday, Apr 20, 2018 at 20:03 GMT
+The following Split Booking Confirmation was processed by INTTRA on Saturday, Apr 20, 2019 at 20:03 GMT
 
 --------------------------------------------------
 1. BOOKING SUMMARY:
@@ -87,9 +87,9 @@ MESSAGE CONTACT(S)
 Move Type:  Door To Door
 Unique Consignment Number:  UCN
 Cargo Control Number:  Canadian Cargo Control Number23
-Carrier Response Date:  2018-05-22 07:05
-VGM Cut-Off Date:  2018-05-24 07:05
-SI Document Due Date:  2018-05-23
+Carrier Response Date:  2019-05-22 07:05
+VGM Cut-Off Date:  2019-05-24 07:05
+SI Document Due Date:  2019-05-23
 
 NATURE OF CARGO
    Out of Gauge Cargo
@@ -128,7 +128,7 @@ AMS FILING INFORMATION:
    Country Name:  Hong Kong
 
    AMS FILING DUE DATE
-      2018-06-02
+      2019-06-02
 
    --------------------------------------------------
    FIRST US PORT VISITED
@@ -138,7 +138,7 @@ AMS FILING INFORMATION:
    Country Name:  INDIA
 
    ARRIVAL DATE AT US FIRST US PORT
-      2018-06-22
+      2019-06-22
 
 --------------------------------------------------
 3. REFERENCE NUMBERS:
@@ -150,7 +150,7 @@ INTTRA Reference Number:  133478191894533
 Agent's Reference Number:  Outbound Booking Agent AN35
 Carrier Booking Number:  BN-Split0822
 Carrier Source Booking Number:  CarrierSorce Booking NumberExport License Number:  Export License Number
-   Issue Date:  2018-12-12
+   Issue Date:  2019-12-12
    Expiry Date:  2019-01-02
 
 --------------------------------------------------
@@ -202,10 +202,10 @@ PRE CARRIAGE:
       Country Name:  Mozimabuq
 
       CLOSING DATE
-         2018-03-24
+         2019-03-24
 
       ESTIMATED DEPARTURE DATE
-         2018-03-24
+         2019-03-24
 
    END LOCATION
       UNLOC:  SGCHG
@@ -215,7 +215,7 @@ PRE CARRIAGE:
       Subdivision Name:  Changi
 
       ESTIMATED ARRIVAL DATE
-         2018-04-13
+         2019-04-13
 
 --------------------------------------------------
 PRE CARRIAGE:
@@ -236,10 +236,10 @@ PRE CARRIAGE:
       Subdivision Name:  Singapore
 
       CLOSING DATE
-         2018-04-01
+         2019-04-01
 
       ESTIMATED DEPARTURE DATE
-         2018-04-01
+         2019-04-01
 
    END LOCATION
       UNLOC:  SGTGA
@@ -249,7 +249,7 @@ PRE CARRIAGE:
       Subdivision Name:  Tengah
 
       ESTIMATED ARRIVAL DATE
-         2018-04-05
+         2019-04-05
 
 --------------------------------------------------
 MAIN CARRIAGE:
@@ -267,10 +267,10 @@ MAIN CARRIAGE:
       UNLOC:  BSBIM
 
       CLOSING DATE
-         2018-04-10
+         2019-04-10
 
       ESTIMATED DEPARTURE DATE
-         2018-04-10
+         2019-04-10
 
    END LOCATION
       UNLOC:  INCOK
@@ -280,7 +280,7 @@ MAIN CARRIAGE:
       Subdivision Name:  COCHIN-INDIA
 
       ESTIMATED ARRIVAL DATE
-         2018-04-15
+         2019-04-15
 
 --------------------------------------------------
 MAIN CARRIAGE:
@@ -302,10 +302,10 @@ MAIN CARRIAGE:
       Subdivision Name:  Singapore
 
       CLOSING DATE
-         2018-04-10
+         2019-04-10
 
       ESTIMATED DEPARTURE DATE
-         2018-04-10
+         2019-04-10
 
    END LOCATION
       UNLOC:  AUCUY
@@ -315,7 +315,7 @@ MAIN CARRIAGE:
       Subdivision Name:  AUS
 
       ESTIMATED ARRIVAL DATE
-         2018-04-15
+         2019-04-15
 
 --------------------------------------------------
 ON CARRIAGE:
@@ -337,10 +337,10 @@ ON CARRIAGE:
       Subdivision Name:  AUS
 
       CLOSING DATE
-         2018-04-16
+         2019-04-16
 
       ESTIMATED DEPARTURE DATE
-         2018-09-16
+         2019-09-16
 
    END LOCATION
       UNLOC:  NZGOR
@@ -350,7 +350,7 @@ ON CARRIAGE:
       Subdivision Name:  UnitedStates
 
       ESTIMATED ARRIVAL DATE
-         2018-04-20
+         2019-04-20
 
 --------------------------------------------------
 ON CARRIAGE:
@@ -372,10 +372,10 @@ ON CARRIAGE:
       Subdivision Name:  UnitedStates
 
       CLOSING DATE
-         2018-04-20
+         2019-04-20
 
       ESTIMATED DEPARTURE DATE
-         2018-04-20
+         2019-04-20
 
    END LOCATION
       UNLOC:  INBOM
@@ -385,7 +385,7 @@ ON CARRIAGE:
       Subdivision Name:  INDIA
 
       ESTIMATED ARRIVAL DATE
-         2018-04-26
+         2019-04-26
 
 --------------------------------------------------
 5. CARGO DETAILS:
@@ -409,8 +409,8 @@ OUTER PACK 1 DETAILS:
    Gross Volume:  208.053 Cubic Feet
    Vehicle Identification Number(s):  VALUE_PHcOt
    Export License Number:  VALUE_C0wDiekax
-      Issue Date:  2018-05-04
-      Expiry Date:  2018-10-14
+      Issue Date:  2019-05-04
+      Expiry Date:  2019-10-14
 
    OUT OF GAUGE CARGO DIMENSIONS
       Cargo Length:  232.31989892135 Meter
@@ -446,8 +446,8 @@ OUTER PACK 2 DETAILS:
    Cargo Weight (Excluding Tare):  617.094 Pounds
    Gross Volume:  504.3678 Cubic Feet
    Export License Number:  VALUE_aY2lPWm
-      Issue Date:  2018-05-04
-      Expiry Date:  2018-10-14
+      Issue Date:  2019-05-04
+      Expiry Date:  2019-10-14
    SKU Number:  VALUE_KBwOD9uFR
 
    OUT OF GAUGE CARGO DIMENSIONS
@@ -579,7 +579,7 @@ Container Number:  Not Provided
        Not Provided
 
       EMPTY PICK-UP DATE
-         2018-04-11 23:45
+         2019-04-11 23:45
 
    --------------------------------------------------
    INTERMEDIATE EXPORT STOP OFF LOCATION
@@ -612,10 +612,10 @@ Container Number:  Not Provided
        Not Provided
 
       EARLIEST DROP-OFF DATE
-         2018-04-12 14:00
+         2019-04-12 14:00
 
       CLOSING DATE
-         2018-04-13 09:00
+         2019-04-13 09:00
 
    --------------------------------------------------
       Company Name:  Name and Adreess Name and Adreessna
