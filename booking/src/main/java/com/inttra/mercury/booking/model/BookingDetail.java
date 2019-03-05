@@ -25,12 +25,16 @@ import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
 
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
 @DynamoDBTable(tableName = "BookingDetail")
 @Data
+@Builder
+@AllArgsConstructor
 @NoArgsConstructor
 @EqualsAndHashCode(exclude={"enrichedAttributes"})//XXX
 @DynamoDBStream(StreamViewType.KEYS_ONLY)

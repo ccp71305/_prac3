@@ -28,6 +28,8 @@ import com.inttra.mercury.booking.util.IdGenerator;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.booking.util.SequenceIdProvider;
 import com.inttra.mercury.booking.validation.ValidationContext;
+import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
+import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
 import com.inttra.mercury.util.CollectionSupport;
 import lombok.extern.slf4j.Slf4j;
 
@@ -708,5 +710,18 @@ public class BookingService {
                 .collect(Collectors.toList());
         return resolvedCustomerParties.stream().anyMatch(migrationLogic :: isParticipantMigrated);
     }
-    
+
+    public BookingResult delete(String inttraRef) throws DBRecordNotFoundException {
+        Booking booking = getBooking(inttraRef);
+        for (BookingDetail bookingDetail : booking.getDetails()) {
+            final DynamoHashAndSortKey<String, String> id = BookingDetail.builder()
+                    .bookingId(bookingDetail.getBookingId())
+                    .sequenceNumber(bookingDetail.getSequenceNumber())
+                    .build();
+            bookingDetailDao.deleteById(id);
+            log.info(String.format("Deleted booking with bookingID: %s, sequenceNumber: %s, sequenceNumber: %s",
+                    bookingDetail.getBookingId(), bookingDetail.getInttraReferenceNumber(), bookingDetail.getSequenceNumber()));
+        }
+        return new BookingResult(booking, Collections.emptyList(), BookingDisposition.DELETED);
+    }
 }

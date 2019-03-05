@@ -6,6 +6,7 @@ import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Requ
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.when;
 
 import com.google.common.collect.Lists;
 import com.inttra.mercury.auth.model.InttraPrincipal;
@@ -59,6 +60,7 @@ import com.inttra.mercury.booking.validation.PartyValidations;
 import com.inttra.mercury.booking.validation.RequestLegValidations;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationPlanFactory;
+import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
 import com.inttra.mercury.util.CollectionSupport;
 
 import java.time.OffsetDateTime;
@@ -1132,6 +1134,43 @@ public class BookingServiceTest {
 
         Mockito.verifyNoMoreInteractions(bookingDetailDao);
 
+    }
+
+    @Test
+    public void testDeleteConfirm() throws Exception {
+        String carrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_");
+        TransactionParty carrier = SimpleParty.builder().partyRole(PartyRole.Carrier).partyScac("0BEL").partyName1(TestSupport.genRandomString("CARRIER_")).partyINTTRACompanyId("888999").build();
+        TransactionParty booker = SimpleParty.builder().partyRole(PartyRole.Booker).partyName1(TestSupport.genRandomString("BOOKER_")).partyINTTRACompanyId("999999").build();
+
+        ConfirmPendingMessage confirm = new ConfirmPendingMessage();
+        confirm.setBookingState(BookingState.CONFIRM);
+        confirm.setCarrierReferenceNumber(carrierReferenceNumber);
+        confirm.addTransactionParty(carrier);
+        confirm.addTransactionParty(booker);
+        confirm.setChannel(Channel.EDI);
+        setup();
+        Mockito.when(partyLocator.resolveParty(Mockito.any(), Mockito.any())).thenAnswer(new Answer<TransactionParty>() {
+            @Override
+            public TransactionParty answer(InvocationOnMock invocation) throws Throwable {
+                return invocation.getArgument(0);
+            }
+        });
+
+
+        InttraPrincipal actor = TestSupport.genRandomClient(888999, "BOOKING_CPD");
+        BookingResult result = bookingService.confirm(actor, confirm, new MetaData());
+
+        Assert.assertNotNull(result);
+        Assert.assertEquals(result.getDisposition(), BookingDisposition.APPLIED);
+        Booking booking = result.getBooking();
+        Mockito.when(bookingLocator.findByInttraReferenceNumber(booking.getInttraReferenceNumber())).thenReturn(booking);
+        BookingResult deleteResult = bookingService.delete(booking.getInttraReferenceNumber());
+        DynamoHashAndSortKey<String, String> id = BookingDetail.builder()
+                .bookingId(booking.getBookingId())
+                .sequenceNumber(booking.getLatestCarrierBookingDetail().getSequenceNumber())
+                .build();
+        Mockito.verify(bookingDetailDao).deleteById(Mockito.eq(id));
+        Assert.assertEquals(deleteResult.getDisposition(), BookingDisposition.DELETED);
     }
 
     @Test

@@ -22,6 +22,7 @@ import com.inttra.mercury.booking.service.BookingService;
 import com.inttra.mercury.booking.service.ValidationService;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.ValidationContext;
+import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
@@ -33,6 +34,7 @@ import javax.annotation.security.RolesAllowed;
 import javax.inject.Inject;
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
+import javax.ws.rs.DELETE;
 import javax.ws.rs.GET;
 import javax.ws.rs.NotFoundException;
 import javax.ws.rs.POST;
@@ -198,6 +200,21 @@ public class CustomerBookingResource {
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
         contract.setChannel(BookingResourceUtil.calcDefaultChannel(actor));
         return validationService.validate(actor, contract);
+    }
+
+    @Timed
+    @DELETE
+    @Path("{inttraReferenceId}")
+    @RolesAllowed({"BOOKING_ADMIN"})
+    @ApiOperation(value = "Delete all booking versions for a given inttraRef", notes = "BOOKING_ADMIN role is required")
+    @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
+    public Response delete(@Context SecurityContext sc,
+                          @NotNull @NotEmpty @PathParam("inttraReferenceId") String inttraReference) {
+        try {
+            return BookingResourceUtil.calcResponse(bookingService.delete(inttraReference));
+        } catch (DBRecordNotFoundException ex){
+            throw new NotFoundException(String.format("Booking not found in db %s",inttraReference));
+        }
     }
 
     private void setBooker(InttraPrincipal principal, TransactionParty party) {

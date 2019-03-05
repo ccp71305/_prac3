@@ -29,6 +29,10 @@ public class BookingResourceUtil {
                 return Response.ok(bookingResult).build();
             case REJECTED:
                 return Response.status(Response.Status.BAD_REQUEST).entity(bookingResult).build();
+            case DELETED:
+                return Response.ok(String.format("Successfully deleted booking. InttraRef: %s",
+                        bookingResult.getBooking().getInttraReferenceNumber()))
+                        .build();
             default:
                 throw new IllegalArgumentException(String.format("Unknown BookingDisposition %s", bookingResult.getDisposition()));
         }
