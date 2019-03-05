@@ -7,6 +7,7 @@ import com.inttra.atlantida.appianway.AppianWayConstants;
 import lombok.Data;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Data
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -23,4 +24,5 @@ public class SimpleTxTrackingWorkflow implements TxTrackingWorkflow {
     private LocalDateTime startTimestamp;
     @JsonFormat(pattern = AppianWayConstants.DEFAULT_DATE_TIME_PATTERN)
     private LocalDateTime endTimestamp;
+    private List<SimpleComponent> components;
 }

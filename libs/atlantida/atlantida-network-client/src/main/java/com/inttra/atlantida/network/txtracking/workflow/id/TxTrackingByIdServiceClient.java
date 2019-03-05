@@ -1,4 +1,4 @@
-package com.inttra.atlantida.network.txtracking.id;
+package com.inttra.atlantida.network.txtracking.workflow.id;
 
 import com.google.inject.Inject;
 import com.inttra.atlantida.network.NetworkServiceConfig;

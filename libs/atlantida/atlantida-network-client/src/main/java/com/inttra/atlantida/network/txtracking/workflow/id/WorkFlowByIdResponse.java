@@ -1,4 +1,4 @@
-package com.inttra.atlantida.network.txtracking.id;
+package com.inttra.atlantida.network.txtracking.workflow.id;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.inttra.atlantida.network.txtracking.SimpleTxTrackingWorkflow;

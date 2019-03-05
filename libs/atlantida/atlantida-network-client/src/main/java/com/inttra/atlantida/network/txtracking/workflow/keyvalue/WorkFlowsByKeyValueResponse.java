@@ -1,4 +1,4 @@
-package com.inttra.atlantida.network.txtracking.keyvalue;
+package com.inttra.atlantida.network.txtracking.workflow.keyvalue;
 
 import com.inttra.atlantida.network.txtracking.SimpleTxTrackingWorkflow;
 import com.inttra.atlantida.network.txtracking.TxTrackingWorkflowList;
