@@ -31,9 +31,9 @@ public class UnexpiredRateFinder {
     }
 
     public List<CanonicalRate> findEvergreenUnexpiredRates(RateOwnerContext context,
-                                                  String originUnloc,
-                                                  String destinationUnloc,
-                                                  LocalDate sinceDate) {
+                                                           String originUnloc,
+                                                           String destinationUnloc,
+                                                           LocalDate sinceDate) {
         String hashKey = rateKeyFactory.createEvergreenSearchHashKey(context.getGlobalRateOwnerId(), originUnloc, destinationUnloc);
         return rateDao.findEvergreenUpperRange(hashKey, new RangeKeyEffectiveUntil(sinceDate))
                 .stream().filter(context).collect(toList());

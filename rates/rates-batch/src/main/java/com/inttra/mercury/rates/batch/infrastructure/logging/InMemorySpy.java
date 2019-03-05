@@ -29,7 +29,7 @@ public class InMemorySpy implements Spy {
     public void obtainWarnData(String message) {
         messages.add(message);
     }
-    
+
     @Override
     public void obtainErrorData(String message) {
         messages.add(message);

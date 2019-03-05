@@ -27,7 +27,7 @@ class DynamoDummyWriterPerformanceTest {
         //given
         val launchpad = DynamoDummyWriterLaunchpadHook()
         val environment = Environment(null, null, null, MetricRegistry(), null)
-        val throttledWriter = injector.getInstance(object: Key<ThrottledWriter<CanonicalRate>>(){})
+        val throttledWriter = injector.getInstance(object : Key<ThrottledWriter<CanonicalRate>>() {})
         val rates = (0..1000).map { canonicalRate() }
 
         //when/then

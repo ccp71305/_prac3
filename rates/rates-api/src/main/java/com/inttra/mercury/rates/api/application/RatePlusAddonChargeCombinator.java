@@ -71,7 +71,7 @@ public class RatePlusAddonChargeCombinator {
 
     private FxRatesConfig getFxRatesConfig() {
         return fxRatesProvider.getFxRatesConfig()
-                    .orElseThrow(() -> new RuntimeException("No fx rates found."));
+                .orElseThrow(() -> new RuntimeException("No fx rates found."));
     }
 
     private Optional<CanonicalCharge> getBaseRate(List<CanonicalCharge> rateCharges) {

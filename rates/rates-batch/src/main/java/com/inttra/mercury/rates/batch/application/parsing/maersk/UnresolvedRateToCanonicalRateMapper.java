@@ -3,7 +3,13 @@ package com.inttra.mercury.rates.batch.application.parsing.maersk;
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.rates.commons.application.aliasing.ChargeCodeToDescriptionLookup;
+import com.inttra.mercury.rates.commons.application.aliasing.CompanyToIdLookup;
+import com.inttra.mercury.rates.commons.application.aliasing.ContainerCodeToInttraLookup;
+import com.inttra.mercury.rates.commons.application.aliasing.MoveTypeToInttraLookup;
+import com.inttra.mercury.rates.commons.application.aliasing.RateBasisToInttraLookup;
 import com.inttra.mercury.rates.commons.application.aliasing.TradeLaneToDescriptionLookup;
+import com.inttra.mercury.rates.commons.application.aliasing.UnlocCodeToAliasLookup;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalCharge;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalLocation;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
@@ -12,12 +18,6 @@ import com.inttra.mercury.rates.commons.domain.model.Money;
 import com.inttra.mercury.rates.commons.domain.model.RateOwner;
 import com.inttra.mercury.rates.commons.domain.validation.Result;
 import com.inttra.mercury.rates.commons.infrastructure.CarrierBindings;
-import com.inttra.mercury.rates.commons.application.aliasing.ChargeCodeToDescriptionLookup;
-import com.inttra.mercury.rates.commons.application.aliasing.CompanyToIdLookup;
-import com.inttra.mercury.rates.commons.application.aliasing.ContainerCodeToInttraLookup;
-import com.inttra.mercury.rates.commons.application.aliasing.MoveTypeToInttraLookup;
-import com.inttra.mercury.rates.commons.application.aliasing.RateBasisToInttraLookup;
-import com.inttra.mercury.rates.commons.application.aliasing.UnlocCodeToAliasLookup;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
@@ -54,7 +54,6 @@ public class UnresolvedRateToCanonicalRateMapper {
                                                @CarrierBindings.MaerskSpecific RateBasisToInttraLookup rateBasisService,
                                                @CarrierBindings.MaerskSpecific TradeLaneToDescriptionLookup descriptionLookup,
                                                @CarrierBindings.MaerskSpecific UnlocCodeToAliasLookup unlocCodeAliasService) {
-
 
 
         this.companyToIdLookup = companyToIdLookup;

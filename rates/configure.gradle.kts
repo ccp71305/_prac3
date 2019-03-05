@@ -1,12 +1,3 @@
-import com.uchuhimo.konf.Config
-import com.uchuhimo.konf.ConfigSpec
-import com.uchuhimo.konf.source.yaml.toYaml
-import java.io.File
-import java.io.FileWriter
-import java.io.FileInputStream
-import java.nio.file.Files
-import java.nio.file.Paths
-
 /**
  * Generates configs per app using definitions below.
  *
@@ -326,7 +317,7 @@ class EvergreenCompanyNameToInttraIdMapping(val env: Environment) : ConfigSpec("
 }
 
 class SwaggerEnabled(val env: Environment) : ConfigSpec() {
-    val swaggerEnabled by optional (env.swaggerEnabled)
+    val swaggerEnabled by optional(env.swaggerEnabled)
 }
 
 class AppianWayConfig(val env: Environment) : ConfigSpec("appianWayConfig") {

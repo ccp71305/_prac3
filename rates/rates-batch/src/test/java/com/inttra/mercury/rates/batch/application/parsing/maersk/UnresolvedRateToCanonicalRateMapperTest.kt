@@ -4,7 +4,14 @@ import com.google.inject.Guice
 import com.google.inject.Key
 import com.inttra.mercury.rates.batch.utils.shouldBe
 import com.inttra.mercury.rates.batch.utils.toJson
-import com.inttra.mercury.rates.commons.application.aliasing.*
+import com.inttra.mercury.rates.commons.application.aliasing.AliasModule
+import com.inttra.mercury.rates.commons.application.aliasing.ChargeCodeToDescriptionLookup
+import com.inttra.mercury.rates.commons.application.aliasing.CompanyToIdLookup
+import com.inttra.mercury.rates.commons.application.aliasing.ContainerCodeToInttraLookup
+import com.inttra.mercury.rates.commons.application.aliasing.MoveTypeToInttraLookup
+import com.inttra.mercury.rates.commons.application.aliasing.RateBasisToInttraLookup
+import com.inttra.mercury.rates.commons.application.aliasing.TradeLaneToDescriptionLookup
+import com.inttra.mercury.rates.commons.application.aliasing.UnlocCodeToAliasLookup
 import com.inttra.mercury.rates.commons.infrastructure.CarrierBindings
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.Test

@@ -6,7 +6,6 @@ import com.inttra.mercury.rates.commons.domain.model.CanonicalAddon
 import com.inttra.mercury.rates.commons.domain.model.CanonicalLocation
 import com.inttra.mercury.rates.commons.infrastructure.AddonRepository
 import com.inttra.mercury.rates.commons.infrastructure.dropwizard.PodConfiguration
-import com.inttra.mercury.rates.commons.infrastructure.repository.DynamoDbModule
 import com.inttra.mercury.rates.commons.infrastructure.repository.DynamoResourceCreator
 import com.inttra.mercury.rates.commons.infrastructure.repository.StaleDataException
 import com.inttra.mercury.rates.integrationtests.utils.StandAloneDynamoDBModule
@@ -103,7 +102,7 @@ class AddonRepositoryTest {
     }
 
     private fun createCanonicalAddon(effectiveFrom: LocalDate,
-                                    effectiveUntil: LocalDate): CanonicalAddon {
+                                     effectiveUntil: LocalDate): CanonicalAddon {
         return CanonicalAddon.builder()
                 .addOnLocation(CanonicalLocation.builder()
                         .unloCode("CNHGH")

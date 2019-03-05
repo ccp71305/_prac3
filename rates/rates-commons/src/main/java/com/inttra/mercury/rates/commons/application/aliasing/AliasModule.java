@@ -39,7 +39,7 @@ public class AliasModule extends AbstractModule {
     @Singleton
     @CarrierBindings.MaerskSpecific
     TradeLaneToDescriptionLookup getMaerskTradeLaneDescriptionLookup(YamlConfigReader configReader) throws IOException {
-        TradeLaneDescriptionConfig config =  configReader.readConfig("aliases/MaerskTradeLaneDescription.yaml",
+        TradeLaneDescriptionConfig config = configReader.readConfig("aliases/MaerskTradeLaneDescription.yaml",
                 TradeLaneDescriptionConfig.class);
         return new ConfigTradeLaneToDescriptionLookup(config);
     }

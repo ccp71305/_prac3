@@ -1,7 +1,6 @@
 package com.inttra.mercury.rates.commons.domain.validation.validators;
 
 import com.google.inject.Singleton;
-import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
 import com.inttra.mercury.rates.commons.domain.validation.Result;
 import com.inttra.mercury.rates.commons.domain.validation.Validator;
 

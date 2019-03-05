@@ -3,8 +3,6 @@ package com.inttra.mercury.rates.commons.domain.model;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
-import java.util.Arrays;
-
 /**
  * Commonly used charge codes
  */

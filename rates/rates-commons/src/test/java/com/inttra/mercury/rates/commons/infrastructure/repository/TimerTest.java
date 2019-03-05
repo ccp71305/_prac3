@@ -3,10 +3,10 @@ package com.inttra.mercury.rates.commons.infrastructure.repository;
 import org.junit.Test;
 
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
-import java.time.Duration;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

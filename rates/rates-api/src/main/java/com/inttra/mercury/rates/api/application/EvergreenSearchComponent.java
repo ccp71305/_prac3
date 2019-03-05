@@ -1,6 +1,5 @@
 package com.inttra.mercury.rates.api.application;
 
-import com.google.common.collect.Lists;
 import com.inttra.mercury.rates.commons.api.v1.ServiceModeLocationType;
 import com.inttra.mercury.rates.commons.application.EffectiveDateRangeOverlap;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalAddon;

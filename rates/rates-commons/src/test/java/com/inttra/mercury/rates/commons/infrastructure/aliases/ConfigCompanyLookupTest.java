@@ -1,8 +1,8 @@
 package com.inttra.mercury.rates.commons.infrastructure.aliases;
 
 import com.google.common.collect.ImmutableMap;
-import com.inttra.mercury.rates.commons.application.aliasing.config.CompanyNameToIdConfig;
 import com.inttra.mercury.rates.commons.application.aliasing.CompanyToIdLookup;
+import com.inttra.mercury.rates.commons.application.aliasing.config.CompanyNameToIdConfig;
 import com.inttra.mercury.rates.commons.application.aliasing.configlookup.ConfigCompanyToIdLookup;
 import org.junit.Before;
 import org.junit.Test;

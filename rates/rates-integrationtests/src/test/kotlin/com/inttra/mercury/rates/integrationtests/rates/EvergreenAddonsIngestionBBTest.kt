@@ -6,7 +6,6 @@ import com.inttra.atlantida.utils.toJson
 import com.inttra.mercury.rates.integrationtests.functions.AddonsFunctions
 import com.inttra.mercury.rates.integrationtests.functions.AddonsXmlTemplates
 import com.inttra.mercury.rates.integrationtests.rules.RatesBBRule
-import com.inttra.mercury.rates.integrationtests.utils.*
 import org.junit.Rule
 import org.junit.Test
 

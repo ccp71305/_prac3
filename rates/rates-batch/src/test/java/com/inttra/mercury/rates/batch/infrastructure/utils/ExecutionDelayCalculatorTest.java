@@ -8,7 +8,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 public class ExecutionDelayCalculatorTest {
     private static final int PERIOD = 60;
-    
+
     @Test
     public void shouldCalculateDelayWithNoJitter() {
         //given
