@@ -47,6 +47,7 @@ public class SequenceIdGenerator {
         try {
             sequenceIdDao.save(sequenceId);
             logger.info("Saved sequence Range: " + sequenceId);
+            retry = 0;
         } catch (ConditionalCheckFailedException ccfe) {
             if (retry < MAX_RETRIES) {
                 retry++;
