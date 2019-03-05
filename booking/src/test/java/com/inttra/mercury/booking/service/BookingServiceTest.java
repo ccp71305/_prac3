@@ -6,6 +6,7 @@ import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Requ
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.when;
 
 import com.google.common.collect.Lists;
 import com.inttra.mercury.auth.model.InttraPrincipal;
@@ -59,6 +60,7 @@ import com.inttra.mercury.booking.validation.PartyValidations;
 import com.inttra.mercury.booking.validation.RequestLegValidations;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationPlanFactory;
+import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
 import com.inttra.mercury.util.CollectionSupport;
 
 import java.time.OffsetDateTime;
@@ -1161,12 +1163,13 @@ public class BookingServiceTest {
         Assert.assertNotNull(result);
         Assert.assertEquals(result.getDisposition(), BookingDisposition.APPLIED);
         Booking booking = result.getBooking();
-        Assert.assertNotNull(booking);
-        Assert.assertNotNull(booking.getInttraReferenceNumber());
-        Assert.assertEquals(booking.calcState(), BookingState.CONFIRM);
-        BookingDetail bookingDetail = booking.getLatestCarrierBookingDetail();
-
-        BookingResult deleteResult = bookingService.delete(bookingDetail.getInttraReferenceNumber() + bookingDetail.getSequenceNumber());
+        Mockito.when(bookingLocator.findByInttraReferenceNumber(booking.getInttraReferenceNumber())).thenReturn(booking);
+        BookingResult deleteResult = bookingService.delete(booking.getInttraReferenceNumber());
+        DynamoHashAndSortKey<String, String> id = BookingDetail.builder()
+                .bookingId(booking.getBookingId())
+                .build();
+        Mockito.verify(bookingDetailDao).deleteById(Mockito.eq(id));
+        Assert.assertEquals(deleteResult.getDisposition(), BookingDisposition.DELETED);
     }
 
     @Test

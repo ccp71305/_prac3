@@ -22,6 +22,7 @@ import com.inttra.mercury.booking.service.BookingService;
 import com.inttra.mercury.booking.service.ValidationService;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.ValidationContext;
+import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
@@ -209,7 +210,11 @@ public class CustomerBookingResource {
     @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
     public Response delete(@Context SecurityContext sc,
                           @NotNull @NotEmpty @PathParam("inttraReferenceId") String inttraReference) {
-        return BookingResourceUtil.calcResponse(bookingService.delete(inttraReference));
+        try {
+            return BookingResourceUtil.calcResponse(bookingService.delete(inttraReference));
+        } catch (DBRecordNotFoundException ex){
+            throw new NotFoundException(String.format("Booking not found in db %s",inttraReference));
+        }
     }
 
     private void setBooker(InttraPrincipal principal, TransactionParty party) {

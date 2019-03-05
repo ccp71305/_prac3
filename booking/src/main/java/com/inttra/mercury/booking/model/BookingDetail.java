@@ -23,20 +23,25 @@ import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.dynamo.annotation.DynamoDBStream;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
 
+import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
 @DynamoDBTable(tableName = "BookingDetail")
 @Data
+@Builder
+@AllArgsConstructor
 @NoArgsConstructor
 @EqualsAndHashCode(exclude={"enrichedAttributes"})//XXX
 @DynamoDBStream(StreamViewType.KEYS_ONLY)
 @JsonIgnoreProperties(ignoreUnknown=true)
 @ApiModel(description = "A model contains the key information that extracted from the Contract Payload for handful usage, along with the enriched party attributes.")
-public class BookingDetail implements Expires, DynamoHashAndSortKey<String, String> {
+public class BookingDetail implements Expires, DynamoHashAndSortKey<String, String>, DynamoHashKey<String> {
 
     public static final String CARRIER_ID_CARRIER_REFERENCE_NUMBER_INDEX =
         "carrierId_carrierReferenceNumber";
