@@ -56,22 +56,34 @@ public class DiffGenerator {
             Contract previousContract = booking.getDetails().get(booking.getDetails().size() - 2).getPayload();
 
             //compare Equipment
-            changesDetected.add(equipmentDiff.translate(
-                    this.util.compare(previousContract.calcEquipment(), inContract.calcEquipment())
-                    , inContract.calcEquipment()
-                    , previousContract.calcEquipment().size()));
+            try {
+                changesDetected.add(equipmentDiff.translate(
+                        this.util.compare(previousContract.calcEquipment(), inContract.calcEquipment())
+                        , inContract.calcEquipment()
+                        , previousContract.calcEquipment().size()));
+            } catch (Exception ex) {
+                log.info("Error in Equipment Diff :" + ex.getMessage());
+            }
 
             //compare Cargo
-            changesDetected.add(packageDetailsDiff.translate(
-                    this.util.compare(previousContract.calcPackageDetails(), inContract.calcPackageDetails())
-                    , inContract.calcPackageDetails()
-                    , previousContract.calcPackageDetails().size()));
+            try {
+                changesDetected.add(packageDetailsDiff.translate(
+                        this.util.compare(previousContract.calcPackageDetails(), inContract.calcPackageDetails())
+                        , inContract.calcPackageDetails()
+                        , previousContract.calcPackageDetails().size()));
+            } catch (Exception ex) {
+                log.info("Error in Cargo Diff :" + ex.getMessage());
+            }
 
             //Transport Plan
-            changesDetected.add(transportLegDiff.translate(
-                    this.util.compare(previousContract.calcTrasnportLegs(), inContract.calcTrasnportLegs())
-                    , inContract.calcTrasnportLegs()
-                    , previousContract.calcPackageDetails().size()));
+            try {
+                changesDetected.add(transportLegDiff.translate(
+                        this.util.compare(previousContract.calcTrasnportLegs(), inContract.calcTrasnportLegs())
+                        , inContract.calcTrasnportLegs()
+                        , previousContract.calcTrasnportLegs().size()));
+            } catch (Exception ex) {
+                log.info("Error in Transport Plan Diff :" + ex.getMessage());
+            }
 
             //removed any null values in List
             changesDetected.removeAll(Collections.singletonList(null));
