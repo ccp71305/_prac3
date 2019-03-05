@@ -701,7 +701,7 @@ public class BookingService {
         TransactionParty carrier = booking.calcCarrier() !=null ? booking.calcCarrier() : declineReplaceMessage.getSingleParty(PartyRole.Carrier);
         return CollectionSupport.list(booker, carrier);
     }
-    
+
     private boolean hasMigratedParties(ValidationContext context) {
         List<TransactionParty> resolvedCustomerParties = context.getResolvedParties().entrySet()
                 .stream()

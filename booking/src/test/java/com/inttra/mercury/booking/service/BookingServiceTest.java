@@ -1167,6 +1167,7 @@ public class BookingServiceTest {
         BookingResult deleteResult = bookingService.delete(booking.getInttraReferenceNumber());
         DynamoHashAndSortKey<String, String> id = BookingDetail.builder()
                 .bookingId(booking.getBookingId())
+                .sequenceNumber(booking.getLatestCarrierBookingDetail().getSequenceNumber())
                 .build();
         Mockito.verify(bookingDetailDao).deleteById(Mockito.eq(id));
         Assert.assertEquals(deleteResult.getDisposition(), BookingDisposition.DELETED);
