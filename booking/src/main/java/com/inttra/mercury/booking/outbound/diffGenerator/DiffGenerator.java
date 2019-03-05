@@ -80,7 +80,7 @@ public class DiffGenerator {
                 changesDetected.add(transportLegDiff.translate(
                         this.util.compare(previousContract.calcTrasnportLegs(), inContract.calcTrasnportLegs())
                         , inContract.calcTrasnportLegs()
-                        , previousContract.calcPackageDetails().size()));
+                        , previousContract.calcTrasnportLegs().size()));
             } catch (Exception ex) {
                 log.info("Error in Transport Plan Diff :" + ex.getMessage());
             }

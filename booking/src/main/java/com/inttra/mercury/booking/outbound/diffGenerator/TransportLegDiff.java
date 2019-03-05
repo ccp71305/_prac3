@@ -9,15 +9,9 @@ import com.inttra.mercury.booking.outbound.diffGenerator.model.TranslatedDiff;
 import org.apache.commons.lang3.StringUtils;
 import org.javers.core.diff.Diff;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
-import static com.inttra.mercury.booking.outbound.diffGenerator.Util.returnTranslatedDiff;
-import static com.inttra.mercury.booking.outbound.diffGenerator.Util.returnValueChanges;
-import static com.inttra.mercury.booking.outbound.diffGenerator.Util.testEquals;
+import static com.inttra.mercury.booking.outbound.diffGenerator.Util.*;
 import static java.lang.String.format;
 
 public class TransportLegDiff {
@@ -94,24 +88,30 @@ public class TransportLegDiff {
     private void addEstimatedDepartureDate(TransportLeg presentLeg) {
         if (presentLeg.getStartLocation() != null && presentLeg.getStartLocation().getLocationDates() != null) {
             stringBuilder.append(", ETD: ");
-            stringBuilder.append(presentLeg
+            Optional<String> dateValue = presentLeg
                     .getStartLocation()
                     .getLocationDates()
                     .stream()
                     .filter(d -> d.getType().equals(LocationDateType.EstimatedDepartureDate))
-                    .map(Date::getDateValue).findFirst());
+                    .map(Date::getDateValue).findFirst();
+            if (dateValue.isPresent()) {
+                stringBuilder.append(dateValue.toString());
+            }
         }
     }
 
     private void addEstimatedArrivalDate(TransportLeg presentLeg) {
         if (presentLeg.getEndLocation() != null && presentLeg.getStartLocation().getLocationDates() != null) {
             stringBuilder.append(", ETA: ");
-            stringBuilder.append(presentLeg
+            Optional<String> dateValue = presentLeg
                     .getEndLocation()
                     .getLocationDates()
                     .stream()
                     .filter(d -> d.getType().equals(LocationDateType.EstimatedArrivalDate))
-                    .map(Date::getDateValue).findFirst());
+                    .map(Date::getDateValue).findFirst();
+            if (dateValue.isPresent()) {
+                stringBuilder.append(dateValue.toString());
+            }
         }
     }
 
