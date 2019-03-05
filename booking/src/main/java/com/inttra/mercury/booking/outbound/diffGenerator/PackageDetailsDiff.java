@@ -34,7 +34,7 @@ public class PackageDetailsDiff {
     }
 
     private void hsCodeChanges(int lineNum, PackageDetails packageDetails, List<String> changes, String message) {
-        changes.add(String.format(message, lineNum, packageDetails.getGoodsClassificationValue(), packageDetails.getGoodsDescription()));
+        changes.add(String.format(message, ++lineNum, packageDetails.getGoodsClassificationValue(), packageDetails.getGoodsDescription()));
     }
 
     private void translateAdditions(List<PackageDetails> packageDetails, List<String> newAdditions, int previousCargoSize) {

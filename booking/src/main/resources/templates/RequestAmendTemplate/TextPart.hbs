@@ -5,7 +5,25 @@
 BOOKING {{#equals 'REQUEST' Contract.bookingStateValue }}REQUEST{{else equals 'AMEND' Contract.bookingStateValue }}AMENDMENT{{/equals}}
 --------------------------------------------------
 The following Booking {{#equals 'REQUEST' Contract.bookingStateValue }}Request{{else equals 'AMEND' Contract.bookingStateValue }}Amendment{{/equals}} was processed by INTTRA on {{ProcessedTimeInGMT }}
+{{!-- Clean line break --}}
 
+{{~#isNotEmpty diff }}
+-------------------------------------------------
+INTTRA DETECTED CHANGES
+-------------------------------------------------
+   {{~#each diff }}
+   ----------------------------------------------
+   {{this.diffType.description}}
+   ----------------------------------------------
+   {{~#each this.changes }}
+       {{@key.description}}
+        {{~#each this }}
+           {{this}}
+        {{~/each ~}}
+        {{~/each ~}}
+    {{~/each ~}}
+{{~/isNotEmpty~}}
+{{!-- Clean line break --}}
 --------------------------------------------------
 1. BOOKING SUMMARY:
 --------------------------------------------------
@@ -43,25 +61,6 @@ CHANGE SUMMARY:
    Not Provided
 {{~/each ~}}
 {{~/equals ~}}
-
-{{!-- Clean line break --}}
-
-{{~#isNotEmpty diff }}
---------------------------------------------------
-INTTRA DETECTED CHANGES
---------------------------------------------------
-{{~#each diff }}
-    ----------------------------------------------
-    {{this.diffType.description}}
-    ----------------------------------------------
-    {{~#each this.changes }}
-        {{@key.description}}
-        {{~#each this }}
-            {{this}}
-        {{~/each ~}}
-    {{~/each ~}}
-{{~/each ~}}
-{{~/isNotEmpty~}}
 
 {{!-- Clean line break --}}
 

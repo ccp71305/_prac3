@@ -88,30 +88,22 @@ public class TransportLegDiff {
     private void addEstimatedDepartureDate(TransportLeg presentLeg) {
         if (presentLeg.getStartLocation() != null && presentLeg.getStartLocation().getLocationDates() != null) {
             stringBuilder.append(", ETD: ");
-            Optional<String> dateValue = presentLeg
-                    .getStartLocation()
+            presentLeg.getStartLocation()
                     .getLocationDates()
                     .stream()
                     .filter(d -> d.getType().equals(LocationDateType.EstimatedDepartureDate))
-                    .map(Date::getDateValue).findFirst();
-            if (dateValue.isPresent()) {
-                stringBuilder.append(dateValue.toString());
-            }
+                    .map(Date::getDateValue).findFirst().ifPresent(s -> stringBuilder.append(s));
         }
     }
 
     private void addEstimatedArrivalDate(TransportLeg presentLeg) {
         if (presentLeg.getEndLocation() != null && presentLeg.getStartLocation().getLocationDates() != null) {
             stringBuilder.append(", ETA: ");
-            Optional<String> dateValue = presentLeg
-                    .getEndLocation()
+            presentLeg.getEndLocation()
                     .getLocationDates()
                     .stream()
                     .filter(d -> d.getType().equals(LocationDateType.EstimatedArrivalDate))
-                    .map(Date::getDateValue).findFirst();
-            if (dateValue.isPresent()) {
-                stringBuilder.append(dateValue.toString());
-            }
+                    .map(Date::getDateValue).findFirst().ifPresent(s -> stringBuilder.append(s));
         }
     }
 
