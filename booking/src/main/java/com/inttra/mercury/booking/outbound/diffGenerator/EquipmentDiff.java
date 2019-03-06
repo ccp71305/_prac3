@@ -12,7 +12,12 @@ import org.javers.core.diff.changetype.NewObject;
 import org.javers.core.diff.changetype.ValueChange;
 import org.javers.core.metamodel.object.ValueObjectId;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import static com.inttra.mercury.booking.outbound.diffGenerator.Util.*;
 
@@ -54,9 +59,9 @@ public class EquipmentDiff {
         }
 
         Map<ChangeType, List<String>> changes = new HashMap<>();
-        Util.addListToChanges(ChangeType.Additions, new ArrayList<>(newAdditions), changes);
-        Util.addListToChanges(ChangeType.Changes, new ArrayList<>(newChanges), changes);
-        Util.addListToChanges(ChangeType.Reefer, new ArrayList<>(reeferChanges), changes);
+        addListToChanges(ChangeType.Additions, new ArrayList<>(newAdditions), changes);
+        addListToChanges(ChangeType.Changes, new ArrayList<>(newChanges), changes);
+        addListToChanges(ChangeType.Reefer, new ArrayList<>(reeferChanges), changes);
 
         if (changes.size() > 0) {
             return TranslatedDiff.builder().diffType(ArtifactType.EquipmentChanges).changes(changes).build();
