@@ -29,9 +29,9 @@ public class RetryingReprocessEventSericeClient implements TxTrackingReprocessEv
     }
 
     @Override
-    public TxTrackingReprocessEvent reprocessEvents(String workflowId, String runId) {
+    public TxTrackingReprocessEvent reprocessEvent(String workflowId, String runId) {
         try {
-            return retryer.call(() -> reprocessEventServiceClient.reprocessEvents(workflowId, runId));
+            return retryer.call(() -> reprocessEventServiceClient.reprocessEvent(workflowId, runId));
         } catch (ExecutionException | RetryException e) {
             log.error("Failed to get reprocess events after several attempts", e);
             throw new RuntimeException(e.getMessage());

@@ -10,11 +10,10 @@ import com.inttra.mercury.rates.batch.infrastructure.dropwizard.DynamoDummyWrite
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate
 import com.inttra.mercury.rates.commons.infrastructure.repository.ThrottledWriter
 import io.dropwizard.setup.Environment
-import kotlinx.coroutines.experimental.delay
-import kotlinx.coroutines.experimental.runBlocking
 import org.junit.Ignore
 import org.junit.Test
 import java.util.UUID
+import java.util.concurrent.TimeUnit
 
 @Ignore
 class DynamoDummyWriterPerformanceTest {
@@ -35,7 +34,7 @@ class DynamoDummyWriterPerformanceTest {
         rates.forEach {
             throttledWriter.write(it)
         }
-        runBlocking { delay(60 * 60 * 1000) }
+        TimeUnit.SECONDS.sleep(60 * 60)
     }
 
     private fun canonicalRate(): CanonicalRate {

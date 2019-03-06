@@ -11,5 +11,5 @@ public interface TxTrackingWorkflow extends WorkflowAware {
     String getStatus();
     LocalDateTime getStartTimestamp();
     LocalDateTime getEndTimestamp();
-    List<TxTrackingComponent> getComponents();
+    List<? extends TxTrackingComponent> getComponents();
 }

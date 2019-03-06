@@ -11,6 +11,7 @@ import java.time.LocalDateTime;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class SimpleEvent implements TxTrackingEvent {
     private String eventId;
+    private String runId;
     @JsonFormat(pattern = AppianWayConstants.DEFAULT_DATE_TIME_PATTERN)
     private LocalDateTime startTimestamp;
     @JsonFormat(pattern = AppianWayConstants.DEFAULT_DATE_TIME_PATTERN)

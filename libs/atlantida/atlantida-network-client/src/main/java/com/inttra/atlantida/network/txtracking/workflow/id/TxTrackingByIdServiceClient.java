@@ -15,7 +15,7 @@ import javax.ws.rs.core.MediaType;
 import java.util.Optional;
 
 public class TxTrackingByIdServiceClient implements TxTrackingByIdClient {
-    private static final String GET_BY_ID_PATH = "/network/utility/tx-tracking/{workflowId}";
+    private static final String GET_BY_ID_PATH = "/network/utility/tx-tracking/workflow/{workflowId}";
     private static final String ERROR_MESSAGE = "Cannot retrieve the transaction tracking workflow via workflowId";
 
     private final Client jerseyClient;
