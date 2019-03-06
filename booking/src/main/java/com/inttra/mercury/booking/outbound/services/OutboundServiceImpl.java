@@ -415,6 +415,7 @@ public class OutboundServiceImpl implements OutboundService {
         List<Action> actionsPerformed = new ArrayList<Action>();
 
         if (resultSubscriptionList != null && !resultSubscriptionList.isEmpty()) {
+            List<TranslatedDiff> diff = generateDiff(inputContract, booking);
 
             for (Subscription subscription : resultSubscriptionList) {
                 Event subscriptionEvent = eventLogger.logStartRunEvent(metaData,"-subscription");
@@ -444,7 +445,7 @@ public class OutboundServiceImpl implements OutboundService {
                 //Send INTTRA Accepted APERAK if subscription exists
                 sendOutboundAperakEdi(copyOfContract, null, event, subscription, metaData, subscriptionTokens);
 
-                actionsPerformed.addAll(processEmail(booking, metaData, detail, channel, copyOfContract, subscriptionTokens, emailActions, generateDiff(inputContract,booking)));
+                actionsPerformed.addAll(processEmail(booking, metaData, detail, channel, copyOfContract, subscriptionTokens, emailActions, diff));
 
                 eventLogger.logCloseRunEvent(subscriptionEvent, metaData, true, subscriptionTokens);
             }
