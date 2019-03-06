@@ -7,21 +7,19 @@ import com.inttra.mercury.oceanschedules.process.inbound.models.InboundReport;
 import com.inttra.mercury.oceanschedules.process.inbound.util.PortPairPredicateProperties;
 import lombok.extern.slf4j.Slf4j;
 
-import java.io.IOException;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiPredicate;
-import java.util.function.Predicate;
 
 @Slf4j
 public class PortPairPredicates {
 
     private static final String ORIGIN_PORT_MISSING = "Origin Port missing due to prior error";
     private static final String DESTINATION_PORT_MISSING = "Destination Port missing due to prior error";
-    private static final String ORIGIN_DESTINATION_PORT_EQUAL = "Origin Destination Port equal";
-    private static final String DATE_RANGE_GREATER_THAN_UPPER_LIMIT = String.format("Date Range greater than %s days", PortPairPredicateProperties.DATE_UPPER_LIMIT.getAttribute()) ;
-    private static final String DATE_RANGE_LESS_THAN_LOWER_LIMIT = String.format("Transit time Is less than %s hours", PortPairPredicateProperties.HOUR_LOWER_LIMIT.getAttribute());
+    private static final String ORIGIN_DESTINATION_PORT_EQUAL = "Origin and Destination Ports are the same - %s";
+    private static final String DATE_RANGE_GREATER_THAN_UPPER_LIMIT = "%s:%s - %s:%s Date Range greater than %s days";
+    private static final String DATE_RANGE_LESS_THAN_LOWER_LIMIT = "%s:%s - %s:%s Transit time Is less than %s hours";
     private static final Integer TRANSIT_TIME_UPPER_LIMIT_IN_MINUTES = Integer.parseInt(PortPairPredicateProperties.DATE_UPPER_LIMIT.getAttribute()) * 24 * 60;
     private static final Integer TRANSIT_TIME_LOWER_LIMIT_IN_MINUTES = Integer.parseInt(PortPairPredicateProperties.HOUR_LOWER_LIMIT.getAttribute()) * 60;
 
@@ -53,7 +51,7 @@ public class PortPairPredicates {
             if (portPairSchedule.getLoadPortLocationId().intValue() != portPairSchedule.getDestinationPortLocationId().intValue()) {
                 return true;
             } else {
-                InboundReport.writeReport(processDate, canonicalSchedule, informationLogger, ORIGIN_DESTINATION_PORT_EQUAL);
+                InboundReport.writeReport(processDate, canonicalSchedule, informationLogger, String.format(ORIGIN_DESTINATION_PORT_EQUAL, portPairSchedule.getLoadPortUnLocCode()));
                 return false;
             }
         };
@@ -64,7 +62,14 @@ public class PortPairPredicates {
             if (upperLimitTest(portPairSchedule)) {
                 return true;
             } else {
-                InboundReport.writeReport(processDate, canonicalSchedule, informationLogger, DATE_RANGE_GREATER_THAN_UPPER_LIMIT);
+                InboundReport.writeReport(processDate, canonicalSchedule, informationLogger,
+                        String.format(DATE_RANGE_GREATER_THAN_UPPER_LIMIT,
+                                portPairSchedule.getLoadPortUnLocCode(),
+                                portPairSchedule.getLoadPortDepartureDate(),
+                                portPairSchedule.getDestinationPortUnLocCode(),
+                                portPairSchedule.getDestinationPortArrivalDate(),
+                                PortPairPredicateProperties.DATE_UPPER_LIMIT.getAttribute())
+                );
                 return false;
             }
         };
@@ -75,6 +80,14 @@ public class PortPairPredicates {
             if (lowerLimitTest(portPairSchedule)) {
                 return true;
             } else {
+                InboundReport.writeReport(processDate, canonicalSchedule, informationLogger,
+                        String.format(DATE_RANGE_LESS_THAN_LOWER_LIMIT,
+                                portPairSchedule.getLoadPortUnLocCode(),
+                                portPairSchedule.getLoadPortDepartureDate(),
+                                portPairSchedule.getDestinationPortUnLocCode(),
+                                portPairSchedule.getDestinationPortArrivalDate(),
+                                PortPairPredicateProperties.HOUR_LOWER_LIMIT.getAttribute())
+                );
                 InboundReport.writeReport(processDate, canonicalSchedule, informationLogger, DATE_RANGE_LESS_THAN_LOWER_LIMIT);
                 return false;
             }
