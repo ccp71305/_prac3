@@ -119,9 +119,9 @@ public class EquipmentDiff {
             addReeferDataValue("Super Freezer Service: ", reeferHandling.isSuperFreezerService());
             addReeferDataValue("GenSet Required: ", reeferHandling.isGenSetRequired());
             addReeferDataValue("Humidity: ", reeferHandling.isHumidity());
-            addReeferDataValue("Number Of USD Probes For Ict Service: ", reeferHandling.getNumberOfUSDProbesForIctService().toString());
+            addReeferDataValue("Number Of USD Probes For Ict Service: ", reeferHandling.getNumberOfUSDProbesForIctService());
             addReeferDataValue("In Transit Cold Sterilization: ", reeferHandling.isInTransitColdSterilization());
-            addReeferDataValue("Number Of Temperature Probes Requested: ", reeferHandling.getNumberOfTemperatureProbesRequested().toString());
+            addReeferDataValue("Number Of Temperature Probes Requested: ", reeferHandling.getNumberOfTemperatureProbesRequested());
             addReeferDataValue("Temperature Variance: ", reeferHandling.getTemperatureVariance());
             addReeferDataValue("Vent Opened: ", reeferHandling.isVentOpened());
             addReeferDataValue("Vent Closed: ", reeferHandling.isVentClosed());
