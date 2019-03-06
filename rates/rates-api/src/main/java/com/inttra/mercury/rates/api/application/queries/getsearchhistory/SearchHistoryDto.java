@@ -1,4 +1,4 @@
-package com.inttra.mercury.rates.api.application.searchhistory;
+package com.inttra.mercury.rates.api.application.queries.getsearchhistory;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;

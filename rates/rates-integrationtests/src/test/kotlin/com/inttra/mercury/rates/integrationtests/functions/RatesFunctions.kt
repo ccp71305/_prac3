@@ -1,7 +1,7 @@
 package com.inttra.mercury.rates.integrationtests.functions
 
 import com.inttra.atlantida.utils.toJson
-import com.inttra.mercury.rates.api.application.searchhistory.SearchHistoryDto
+import com.inttra.mercury.rates.api.application.queries.getsearchhistory.SearchHistoryDto
 import com.inttra.mercury.rates.api.resources.response.RatesSearchResponse
 import com.inttra.mercury.rates.commons.api.v1.Rates
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate

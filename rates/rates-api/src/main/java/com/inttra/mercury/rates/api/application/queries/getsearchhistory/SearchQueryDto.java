@@ -1,4 +1,4 @@
-package com.inttra.mercury.rates.api.application.searchhistory;
+package com.inttra.mercury.rates.api.application.queries.getsearchhistory;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalLocation;

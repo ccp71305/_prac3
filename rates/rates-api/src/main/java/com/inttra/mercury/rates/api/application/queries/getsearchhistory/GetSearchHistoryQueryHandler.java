@@ -1,9 +1,10 @@
-package com.inttra.mercury.rates.api.application.searchhistory;
+package com.inttra.mercury.rates.api.application.queries.getsearchhistory;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.rates.api.domain.model.SearchHistory;
 import com.inttra.mercury.rates.api.domain.model.SearchHistoryRepository;
+import com.inttra.mercury.rates.api.infrastructure.application.QueryHandler;
 import com.inttra.mercury.rates.commons.infrastructure.RateOwnerContext;
 import org.modelmapper.ModelMapper;
 
@@ -12,20 +13,21 @@ import java.util.Optional;
 import static java.util.Collections.emptyList;
 
 @Singleton
-public class SearchHistorySearchService {
+public class GetSearchHistoryQueryHandler implements QueryHandler<GetSearchHistoryQuery, SearchHistoryDto> {
     private final SearchHistoryRepository searchHistoryRepository;
     private final ModelMapper modelMapper;
 
     @Inject
-    public SearchHistorySearchService(SearchHistoryRepository searchHistoryRepository, ModelMapper modelMapper) {
+    public GetSearchHistoryQueryHandler(SearchHistoryRepository searchHistoryRepository, ModelMapper modelMapper) {
         this.searchHistoryRepository = searchHistoryRepository;
         this.modelMapper = modelMapper;
     }
 
-    public SearchHistoryDto searchHistory(RateOwnerContext rateOwnerContext) {
-        Optional<SearchHistory> searchHistoryOrEmpty = searchHistoryRepository.searchHistoryBy(rateOwnerContext);
+    @Override
+    public SearchHistoryDto handle(GetSearchHistoryQuery request) {
+        Optional<SearchHistory> searchHistoryOrEmpty = searchHistoryRepository.searchHistoryBy(request.getRateOwnerContext());
         return searchHistoryOrEmpty.map(searchHistory -> modelMapper.map(searchHistory, SearchHistoryDto.class))
-                .orElse(emptySearchHistoryDto(rateOwnerContext));
+                .orElse(emptySearchHistoryDto(request.getRateOwnerContext()));
     }
 
     private SearchHistoryDto emptySearchHistoryDto(RateOwnerContext rateOwnerContext) {

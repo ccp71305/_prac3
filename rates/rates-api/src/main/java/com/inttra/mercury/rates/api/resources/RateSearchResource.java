@@ -3,8 +3,9 @@ package com.inttra.mercury.rates.api.resources;
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.inttra.mercury.rates.api.application.RateSearchService;
-import com.inttra.mercury.rates.api.application.searchhistory.SearchHistoryDto;
-import com.inttra.mercury.rates.api.application.searchhistory.SearchHistorySearchService;
+import com.inttra.mercury.rates.api.application.queries.getsearchhistory.GetSearchHistoryQuery;
+import com.inttra.mercury.rates.api.application.queries.getsearchhistory.GetSearchHistoryQueryHandler;
+import com.inttra.mercury.rates.api.application.queries.getsearchhistory.SearchHistoryDto;
 import com.inttra.mercury.rates.api.resources.response.RatesSearchResponse;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
 import com.inttra.mercury.rates.commons.infrastructure.RateOwnerContext;
@@ -34,16 +35,16 @@ import java.util.List;
 public class RateSearchResource {
     private final RateSearchService rateSearchService;
     private final RateOwnerContextFactory rateOwnerContextFactory;
-    private final SearchHistorySearchService searchHistorySearchService;
+    private final GetSearchHistoryQueryHandler getSearchHistoryQueryHandler;
 
     @Inject
     public RateSearchResource(
             RateSearchService rateSearchService,
             RateOwnerContextFactory rateOwnerContextFactory,
-            SearchHistorySearchService searchHistorySearchService) {
+            GetSearchHistoryQueryHandler getSearchHistoryQueryHandler) {
         this.rateSearchService = rateSearchService;
         this.rateOwnerContextFactory = rateOwnerContextFactory;
-        this.searchHistorySearchService = searchHistorySearchService;
+        this.getSearchHistoryQueryHandler = getSearchHistoryQueryHandler;
     }
 
     @GET
@@ -75,14 +76,17 @@ public class RateSearchResource {
     @GET
     @Timed
     @Path("/search/history")
-    public Response searchHistory(@Context SecurityContext securityContext) {
+    public SearchHistoryDto searchHistory(@Context SecurityContext securityContext) {
         try {
             RateOwnerContext context = rateOwnerContextFactory.createContext(securityContext.getUserPrincipal());
-            SearchHistoryDto searchHistory = searchHistorySearchService.searchHistory(context);
-            return Response.ok(searchHistory).build();
+            SearchHistoryDto searchHistory = getSearchHistoryQueryHandler.handle(
+                    GetSearchHistoryQuery.builder()
+                            .rateOwnerContext(context)
+                            .build());
+            return searchHistory;
         } catch (NetworkRateOwnerContextFactory.UnableObtainRateOwnerContextException ex) {
             log.error("searchHistory", ex);
-            return Response.status(Response.Status.UNAUTHORIZED).entity(ex).build();
+            throw new WebApplicationException(ex, Response.Status.UNAUTHORIZED);
         }
     }
 }

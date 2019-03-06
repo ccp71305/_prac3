@@ -8,6 +8,8 @@ import com.inttra.mercury.rates.api.infrastructure.dropwizard.DynamoTableCommand
 import com.inttra.mercury.rates.api.infrastructure.dropwizard.JerseySetupHook;
 import com.inttra.mercury.rates.api.infrastructure.dropwizard.RatesApplicationConfig;
 import com.inttra.mercury.rates.api.infrastructure.dropwizard.RatesBootstrapModule;
+import com.inttra.mercury.rates.api.infrastructure.eventbus.EventBusLaunchpadHook;
+import com.inttra.mercury.rates.api.infrastructure.eventbus.EventBusModule;
 import com.inttra.mercury.rates.api.infrastructure.fxrates.FxRateModule;
 import com.inttra.mercury.rates.api.infrastructure.persistence.PersistenceModule;
 import com.inttra.mercury.rates.api.resources.AddonSearchResource;
@@ -59,7 +61,7 @@ public class RatesApplication extends InttraServer<RatesApplicationConfig> {
     }
 
     private static List<PostSetupHook<RatesApplicationConfig>> getPostSetupHooks() {
-        return Collections.singletonList(new JerseySetupHook());
+        return asList(new JerseySetupHook(), new EventBusLaunchpadHook());
     }
 
     private static List<Bundle> getBundles() {
@@ -97,6 +99,7 @@ public class RatesApplication extends InttraServer<RatesApplicationConfig> {
         modules.add(new FxRateModule());
         modules.add(new TenancyContextModule());
         modules.add(new PersistenceModule());
+        modules.add(new EventBusModule());
         return modules;
     }
 
