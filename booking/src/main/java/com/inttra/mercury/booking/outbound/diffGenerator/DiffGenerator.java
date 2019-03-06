@@ -75,7 +75,7 @@ public class DiffGenerator {
                 log.info("Error in Cargo Diff :" + ex.getMessage());
             }
 
-            //Transport Plan
+            /*//Transport Plan
             try {
                 changesDetected.add(transportLegDiff.translate(
                         this.util.compare(previousContract.calcTrasnportLegs(), inContract.calcTrasnportLegs())
@@ -83,7 +83,7 @@ public class DiffGenerator {
                         , previousContract.calcTrasnportLegs().size()));
             } catch (Exception ex) {
                 log.info("Error in Transport Plan Diff :" + ex.getMessage());
-            }
+            }*/
 
             //removed any null values in List
             changesDetected.removeAll(Collections.singletonList(null));

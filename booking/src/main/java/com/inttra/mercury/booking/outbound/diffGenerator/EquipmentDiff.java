@@ -94,7 +94,8 @@ public class EquipmentDiff {
     }
 
     private void reeferTemperatureChange(ValueChange valueChange, int key, List<Equipment> presentEquipment) {
-        if (((ValueObjectId) valueChange.getAffectedGlobalId()).getFragment().equalsIgnoreCase("temperature")) {
+        if (valueChange.getAffectedObject().isPresent()) {
+            if(valueChange.getAffectedObject().get() instanceof  Temperature)
             temperatureValue(key, presentEquipment);
         }
     }
