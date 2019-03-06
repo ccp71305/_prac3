@@ -62,6 +62,8 @@ public class CanonicalRate implements RateOwnerSpecific, HasKey, EffectiveDateRa
     private String serviceName;
 
     private String tradeLane;
+
+    @DynamoDBIgnore
     private String tradeLaneDescription;
 
     private String moveType;

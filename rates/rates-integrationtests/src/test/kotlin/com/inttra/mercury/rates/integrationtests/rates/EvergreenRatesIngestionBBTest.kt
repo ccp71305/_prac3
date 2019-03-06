@@ -16,10 +16,10 @@ class EvergreenRatesIngestionBBTest {
     val s3Client = bbRule.embeddedS3Rule.createS3Client()
 
     @Test
-    fun `should ingest evergreen xml correctly`() {
+    fun `should ingest evergreen rate with replaced tradelane name`() {
         //given
         val fileName = "INTTRA_EGLV_201909221322.xml"
-        val ratesXml = RatesXmlTemplates.createRates()
+        val ratesXml = RatesXmlTemplates.createRates(scacCode = "EGLV", tradeLane = "603")
         val notification = createNotification(bbRule.fileStorageBucket, fileName)
 
         //when
@@ -40,10 +40,10 @@ class EvergreenRatesIngestionBBTest {
                             "inttraCompanyId": 1000
                         },
                         "carrier": {
-                            "id": 125,
-                            "name": "MSC",
-                            "inttraCompanyId": 800541,
-                            "scac": "MSCU"
+                            "id": 170,
+                            "name": "EVERGREEN LINE",
+                            "inttraCompanyId": 842655,
+                            "scac": "EGLV"
                         },
                         "origin": {
                             "locationId": 211076,
@@ -88,8 +88,8 @@ class EvergreenRatesIngestionBBTest {
                         "containerTypeDescription": "20 Standard Dry",
                         "containerDisplayCategory":"General Purpose",
                         "serviceName": "TA1",
-                        "tradeLane":"EU-NA",
-                        "tradeLaneDescription":"EU-NA",
+                        "tradeLane": "603",
+                        "tradeLaneDescription": "USA, PUERTO RICO TO FAR EAST & I.S.C.",
                         "moveType": "PORT_TO_PORT",
                         "moveTypeDescription": "Port To Port",
                         "transitTimeInDays": 21,
@@ -164,8 +164,10 @@ class EvergreenRatesIngestionBBTest {
                         "hashKey": "2",
                         "searchHashKey": "119|BEANR|USNYC",
                         "searchRangeKey": "2018-12-31",
-                        "version": 1,
-                        "amountOfTransshipments": 0
+                        "evergreenSearchHashKey":"119|BEANR|USNYC",
+                        "evergreenSearchRangeKey":"2018-12-31",
+                        "version":1,"routing":[],
+                        "amountOfTransshipments":0
                     }
                 ]
             }
@@ -174,10 +176,10 @@ class EvergreenRatesIngestionBBTest {
     }
 
     @Test
-    fun `should ingest evergreen rate with replaced tradelane name`() {
+    fun `should ingest evergreen xml correctly`() {
         //given
         val fileName = "INTTRA_EGLV_201909221322.xml"
-        val ratesXml = RatesXmlTemplates.createRates(tradeLane = "603")
+        val ratesXml = RatesXmlTemplates.createRates()
         val notification = createNotification(bbRule.fileStorageBucket, fileName)
 
         //when
@@ -246,8 +248,8 @@ class EvergreenRatesIngestionBBTest {
                         "containerTypeDescription": "20 Standard Dry",
                         "containerDisplayCategory":"General Purpose",
                         "serviceName": "TA1",
-                        "tradeLane": "603",
-                        "tradeLaneDescription": "USA, PUERTO RICO TO FAR EAST & I.S.C.",
+                        "tradeLane":"EU-NA",
+                        "tradeLaneDescription":"EU-NA",
                         "moveType": "PORT_TO_PORT",
                         "moveTypeDescription": "Port To Port",
                         "transitTimeInDays": 21,

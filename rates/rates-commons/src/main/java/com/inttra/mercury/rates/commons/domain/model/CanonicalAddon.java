@@ -51,6 +51,7 @@ public class CanonicalAddon implements HasKey, EffectiveDateRange {
      * EG specific trade lane code
      */
     private String tradeLane;
+    @DynamoDBIgnore
     private String tradeLaneDescription;
 
     @DynamoDBTypeConverted(converter = LocalDateTypeConverter.class)

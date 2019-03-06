@@ -29,12 +29,10 @@ class UnresolvedRateToCanonicalRateMapperTest {
             CarrierBindings.MaerskSpecific::class.java))
     private val rateBasisService = injector.getInstance(Key.get(RateBasisToInttraLookup::class.java,
             CarrierBindings.MaerskSpecific::class.java))
-    private val descriptionLookup = injector.getInstance(Key.get(TradeLaneToDescriptionLookup::class.java,
-            CarrierBindings.MaerskSpecific::class.java))
     private val unlocCodeAliasService = injector.getInstance(Key.get(UnlocCodeToAliasLookup::class.java,
             CarrierBindings.MaerskSpecific::class.java))
     private val mapper = UnresolvedRateToCanonicalRateMapper(companyToIdLookup, chargeCodeDescriptionService, containerCodeService, moveTypeService,
-            rateBasisService, descriptionLookup, unlocCodeAliasService)
+            rateBasisService, unlocCodeAliasService)
 
     @Test
     fun `should map unresolved rate to canonical rate`() {
@@ -91,7 +89,6 @@ class UnresolvedRateToCanonicalRateMapperTest {
             "effectiveUntil": "2018-07-31",
             "containerType": "22G0",
             "tradeLane":"E2E",
-            "tradeLaneDescription":"EUROPE (MEDITERRANEAN) - FAR EAST",
             "moveType": "PORT_TO_PORT",
             "charges": [{
                 "name": "Basic Ocean Freight",

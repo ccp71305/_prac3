@@ -11,14 +11,17 @@ public class RateOutboundEnricher {
     private final OceanFreightEnricher oceanFreightEnricher;
     private final ContainerTypeCodeRemover containerTypeCodeRemover;
     private final RoutingEnricher routingEnricher;
+    private final TradeLaneDescriptionEnricher tradeLaneDescriptionEnricher;
 
     @Inject
     public RateOutboundEnricher(MoneyCalculator moneyCalculator, OceanFreightEnricher oceanFreightEnricher,
-                                ContainerTypeCodeRemover containerTypeCodeRemover, RoutingEnricher routingEnricher) {
+                                ContainerTypeCodeRemover containerTypeCodeRemover, RoutingEnricher routingEnricher,
+                                TradeLaneDescriptionEnricher tradeLaneDescriptionEnricher) {
         this.moneyCalculator = moneyCalculator;
         this.oceanFreightEnricher = oceanFreightEnricher;
         this.containerTypeCodeRemover = containerTypeCodeRemover;
         this.routingEnricher = routingEnricher;
+        this.tradeLaneDescriptionEnricher = tradeLaneDescriptionEnricher;
     }
 
     public void enrich(CanonicalRate canonicalRate) {
@@ -27,5 +30,6 @@ public class RateOutboundEnricher {
         Money totalRate = moneyCalculator.calculateTotal(canonicalRate.getCharges());
         canonicalRate.setTotalRate(totalRate);
         routingEnricher.enrich(canonicalRate);
+        tradeLaneDescriptionEnricher.enrichWithTradeLaneDesription(canonicalRate);
     }
 }

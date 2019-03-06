@@ -82,7 +82,6 @@ class AddonByIdBBTest {
                 "serviceMode": "RAMP",
                 "transMode": "RAIL",
                 "tradeLane": "618",
-                "tradeLaneDescription": "ASIA, E & S, AFRICA / USA, PUERTO RICO",
                 "effectiveFrom": "2018-09-01",
                 "effectiveUntil": "2018-10-31",
                 "audit": {

@@ -7,7 +7,6 @@ import com.inttra.mercury.rates.commons.api.v1.NetworkParticipant;
 import com.inttra.mercury.rates.commons.api.v1.Rate;
 import com.inttra.mercury.rates.commons.api.v1.RateBasis;
 import com.inttra.mercury.rates.commons.application.aliasing.CompanyToIdLookup;
-import com.inttra.mercury.rates.commons.application.aliasing.TradeLaneToDescriptionLookup;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalCharge;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalLocation;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
@@ -29,13 +28,10 @@ import java.util.stream.Collectors;
 @Singleton
 public class RateToCanonicalMapper implements Function<Rate, CanonicalRate> {
     private final CompanyToIdLookup companyToIdLookup;
-    private final TradeLaneToDescriptionLookup descriptionLookup;
 
     @Inject
-    public RateToCanonicalMapper(@CarrierBindings.EvergreenSpecific CompanyToIdLookup companyToIdLookup,
-                                 @CarrierBindings.EvergreenSpecific TradeLaneToDescriptionLookup descriptionLookup) {
+    public RateToCanonicalMapper(@CarrierBindings.EvergreenSpecific CompanyToIdLookup companyToIdLookup) {
         this.companyToIdLookup = companyToIdLookup;
-        this.descriptionLookup = descriptionLookup;
     }
 
     @Override
@@ -50,7 +46,6 @@ public class RateToCanonicalMapper implements Function<Rate, CanonicalRate> {
                 .transitTimeInDays(rate.getTransitTimeInDays())
                 .contractNumber(rate.getContractNumber())
                 .tradeLane(rate.getTradeLaneName())
-                .tradeLaneDescription(tradeLaneDescriptionFrom(rate.getTradeLaneName()))
                 .serviceName(rate.getServiceName())
                 .reeferDryUseIndicator(rate.isReeferDryUseIndicator())
                 .moveType(asString(rate.getServiceMode()))
@@ -185,10 +180,6 @@ public class RateToCanonicalMapper implements Function<Rate, CanonicalRate> {
             default:
                 return null;
         }
-    }
-
-    private String tradeLaneDescriptionFrom(String tradeLane) {
-        return descriptionLookup.lookupTradeLaneDescription(tradeLane).orElse(tradeLane);
     }
 
     private static String asString(Enum<?> enm) {

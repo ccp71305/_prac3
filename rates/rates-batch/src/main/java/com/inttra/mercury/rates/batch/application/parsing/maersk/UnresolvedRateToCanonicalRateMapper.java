@@ -8,7 +8,6 @@ import com.inttra.mercury.rates.commons.application.aliasing.CompanyToIdLookup;
 import com.inttra.mercury.rates.commons.application.aliasing.ContainerCodeToInttraLookup;
 import com.inttra.mercury.rates.commons.application.aliasing.MoveTypeToInttraLookup;
 import com.inttra.mercury.rates.commons.application.aliasing.RateBasisToInttraLookup;
-import com.inttra.mercury.rates.commons.application.aliasing.TradeLaneToDescriptionLookup;
 import com.inttra.mercury.rates.commons.application.aliasing.UnlocCodeToAliasLookup;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalCharge;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalLocation;
@@ -43,7 +42,6 @@ public class UnresolvedRateToCanonicalRateMapper {
     private final ContainerCodeToInttraLookup containerCodeService;
     private final MoveTypeToInttraLookup moveTypeService;
     private final RateBasisToInttraLookup rateBasisService;
-    private final TradeLaneToDescriptionLookup descriptionLookup;
     private final UnlocCodeToAliasLookup unlocCodeAliasService;
 
     @Inject
@@ -52,16 +50,12 @@ public class UnresolvedRateToCanonicalRateMapper {
                                                @CarrierBindings.MaerskSpecific ContainerCodeToInttraLookup containerCodeService,
                                                @CarrierBindings.MaerskSpecific MoveTypeToInttraLookup moveTypeService,
                                                @CarrierBindings.MaerskSpecific RateBasisToInttraLookup rateBasisService,
-                                               @CarrierBindings.MaerskSpecific TradeLaneToDescriptionLookup descriptionLookup,
                                                @CarrierBindings.MaerskSpecific UnlocCodeToAliasLookup unlocCodeAliasService) {
-
-
         this.companyToIdLookup = companyToIdLookup;
         this.chargeCodeDescriptionService = chargeCodeDescriptionService;
         this.containerCodeService = containerCodeService;
         this.moveTypeService = moveTypeService;
         this.rateBasisService = rateBasisService;
-        this.descriptionLookup = descriptionLookup;
         this.unlocCodeAliasService = unlocCodeAliasService;
     }
 
@@ -105,7 +99,6 @@ public class UnresolvedRateToCanonicalRateMapper {
                             .portOfDischarge(portOfDischarge.get())
                             .reeferDryUseIndicator(key.isNonOperatingReefer())
                             .tradeLane(tradeCodeName.get())
-                            .tradeLaneDescription(tradeCodeNameDescriptionFrom(key.getTradeCode()))
                             .build()
             );
         }
@@ -153,10 +146,6 @@ public class UnresolvedRateToCanonicalRateMapper {
         }
 
         return Result.success(tradeCode);
-    }
-
-    private String tradeCodeNameDescriptionFrom(String tradeCode) {
-        return descriptionLookup.lookupTradeLaneDescription(tradeCode).orElse(tradeCode);
     }
 
     private Result<CanonicalLocation> locationFrom(String unloCodeAlias) {
