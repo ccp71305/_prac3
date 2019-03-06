@@ -88,7 +88,6 @@ public class PortPairPredicates {
                                 portPairSchedule.getDestinationPortArrivalDate(),
                                 PortPairPredicateProperties.HOUR_LOWER_LIMIT.getAttribute())
                 );
-                InboundReport.writeReport(processDate, canonicalSchedule, informationLogger, DATE_RANGE_LESS_THAN_LOWER_LIMIT);
                 return false;
             }
         };
