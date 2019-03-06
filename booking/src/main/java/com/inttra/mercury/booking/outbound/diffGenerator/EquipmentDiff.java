@@ -39,6 +39,7 @@ public class EquipmentDiff {
                     returnValueChanges(value).forEach(valueChange -> {
                         getCountChanges(valueChange, key, presentEquipment);
                         reeferValueChanges(valueChange);
+                        reeferTemperatureChange(valueChange, key, presentEquipment);
                     });
 
                     returnNewObjects(value).forEach(newObject -> {
@@ -83,14 +84,24 @@ public class EquipmentDiff {
 
     private void reeferTemperatureAdditions(NewObject newObject, int key, List<Equipment> presentEquipment) {
         if (((ValueObjectId) newObject.getAffectedGlobalId()).getFragment().equalsIgnoreCase("temperature")) {
-            Temperature temperature = presentEquipment.get(key).getTemperature();
-            stringBuilder = new StringBuilder();
-            stringBuilder.append("Temperature: ");
-            stringBuilder.append(temperature.getValue());
-            stringBuilder.append(" ");
-            stringBuilder.append(temperature.getType());
-            newChanges.add(stringBuilder.toString());
+            temperatureValue(key, presentEquipment);
         }
+    }
+
+    private void reeferTemperatureChange(ValueChange valueChange, int key, List<Equipment> presentEquipment) {
+        if (((ValueObjectId) valueChange.getAffectedGlobalId()).getFragment().equalsIgnoreCase("temperature")) {
+            temperatureValue(key, presentEquipment);
+        }
+    }
+
+    private void temperatureValue(int key, List<Equipment> presentEquipment) {
+        Temperature temperature = presentEquipment.get(key).getTemperature();
+        stringBuilder = new StringBuilder();
+        stringBuilder.append("Temperature: ");
+        stringBuilder.append(temperature.getValue());
+        stringBuilder.append(" ");
+        stringBuilder.append(temperature.getType());
+        reeferChanges.add(stringBuilder.toString());
     }
 
     private void reeferHandlingAdditions(NewObject newObject, int key, List<Equipment> presentEquipment) {

@@ -89,6 +89,7 @@ public class OutboundServiceImpl implements OutboundService {
     private static final MessageSupport messages = new MessageSupport("BookingLocator");
     static final String CODE_999999 = "999999";
     static final String PARTYID_ROLE_FRMT = "%s_%s";
+    List<TranslatedDiff> diff;
 
 
     @Inject
@@ -151,6 +152,9 @@ public class OutboundServiceImpl implements OutboundService {
 
         BookingDetail detail = booking.getDetails().get(booking.getDetails().size()-1);
         Contract inputContract = detail.getPayload();
+
+        //generate Diff
+        diff = generateDiff(inputContract, booking);
 
         Map<String, String> tokenAccumalator = calcTokens(booking);
 
@@ -415,7 +419,6 @@ public class OutboundServiceImpl implements OutboundService {
         List<Action> actionsPerformed = new ArrayList<Action>();
 
         if (resultSubscriptionList != null && !resultSubscriptionList.isEmpty()) {
-            List<TranslatedDiff> diff = generateDiff(inputContract, booking);
 
             for (Subscription subscription : resultSubscriptionList) {
                 Event subscriptionEvent = eventLogger.logStartRunEvent(metaData,"-subscription");
