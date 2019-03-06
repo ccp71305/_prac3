@@ -30,7 +30,7 @@ public class Util {
                 .build();
     }
 
-    public Diff compare(Object oldObj, Object newObj) {
+    private Diff compare(Object oldObj, Object newObj) {
         return this.javers.compare(oldObj, newObj);
     }
 
@@ -47,7 +47,7 @@ public class Util {
         return diff.getChangesByType(ObjectRemoved.class);
     }
 
-    public static List<NewObject> returnNewObjects(Diff diff) {
+    static List<NewObject> returnNewObjects(Diff diff) {
         if(diff.getChangesByType(NewObject.class) !=null) {
             return diff.getChangesByType(NewObject.class);
         }
@@ -84,4 +84,10 @@ public class Util {
     }
 
     public static BiPredicate<String, String> testEquals = String::equalsIgnoreCase;
+
+    public static void addListToChanges(ChangeType changeType, List<String> listOfChanges, Map<ChangeType, List<String>> changes) {
+        if (listOfChanges != null && listOfChanges.size() > 0) {
+            changes.put(changeType, listOfChanges);
+        }
+    }
 }
