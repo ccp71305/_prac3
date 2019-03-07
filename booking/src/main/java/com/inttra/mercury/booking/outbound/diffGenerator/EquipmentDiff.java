@@ -62,7 +62,7 @@ public class EquipmentDiff {
         }
 
         valueChanges.forEach(valueChange -> {
-            reeferTemperatureChange(valueChange, equipment);
+            reeferTemperatureChange(valueChange);
             reeferValueChanges(valueChange);
         });
 
@@ -92,7 +92,7 @@ public class EquipmentDiff {
                         equipment.getEquipmentSizeCode().getSizeCodeValue());
     }
 
-    private void reeferTemperatureChange(ValueChange valueChange,Equipment equipment) {
+    private void reeferTemperatureChange(ValueChange valueChange) {
 
         if (valueChange.getAffectedObject().isPresent()) {
             if (valueChange.getAffectedObject().get() instanceof Temperature) {
