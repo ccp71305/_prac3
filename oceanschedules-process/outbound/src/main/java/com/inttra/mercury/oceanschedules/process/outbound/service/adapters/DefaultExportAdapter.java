@@ -33,10 +33,11 @@ public class DefaultExportAdapter extends  ExportAdapter implements Serializable
                                 OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration,
                                 S3WorkspaceService s3WorkspaceService,
                                 SQSClient sqsClient,
-                                EdifactControlNumGenerator edifactControlNumGenerator) {
+                                EdifactControlNumGenerator edifactControlNumGenerator,
+                                TokenResolver tokenResolver) {
         super(integrationProfileServiceImpl, integrationProfileFormatServiceImpl,
                 informationLogger, oceanSchedulesOutboundProcessorConfiguration, s3WorkspaceService,
-                sqsClient, edifactControlNumGenerator);
+                sqsClient, edifactControlNumGenerator, tokenResolver);
     }
 
 

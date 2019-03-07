@@ -1,7 +1,5 @@
 package com.inttra.mercury.oceanschedules.process.outbound.service.adapters;
 
-import com.google.inject.Guice;
-import com.google.inject.Injector;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.EventHandlerConfig;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
@@ -12,7 +10,6 @@ import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.outbound.config.OceanSchedulesOutboundProcessorConfiguration;
 import com.inttra.mercury.oceanschedules.process.outbound.config.S3Config;
 import com.inttra.mercury.oceanschedules.process.outbound.config.SparkConfig;
-import com.inttra.mercury.oceanschedules.process.outbound.module.OceanSchedulesOutboundProcessModule;
 import com.inttra.mercury.oceanschedules.process.outbound.service.CSVWrite;
 import com.inttra.mercury.oceanschedules.process.outbound.service.EdifactControlNumGenerator;
 import mockit.Mocked;
@@ -47,6 +44,9 @@ public class ExportAdapterFactoryTest {
     CSVWrite csvWrite;
 
     @Mocked
+    TokenResolver tokenResolver;
+
+    @Mocked
     EdifactControlNumGenerator edifactControlNumGenerator;
 
     DefaultExportAdapter defaultExportAdapter;
@@ -57,9 +57,9 @@ public class ExportAdapterFactoryTest {
     @Before
     public void setup() {
         OceanSchedulesOutboundProcessorConfiguration config = createConfig();
-        defaultExportAdapter = new DefaultExportAdapter(integrationProfileServiceImpl, integrationProfileFormatServiceImpl, informationLogger, config, s3WorkspaceService, sqsClient, edifactControlNumGenerator);
-        adapterForAgility = new ExportAdapterForAgility(integrationProfileServiceImpl, integrationProfileFormatServiceImpl, informationLogger, config, s3WorkspaceService, sqsClient, edifactControlNumGenerator);
-        adapterForCng = new ExportAdapterForCng(integrationProfileServiceImpl, integrationProfileFormatServiceImpl, informationLogger, config, s3WorkspaceService, sqsClient, csvWrite, edifactControlNumGenerator);
+        defaultExportAdapter = new DefaultExportAdapter(integrationProfileServiceImpl, integrationProfileFormatServiceImpl, informationLogger, config, s3WorkspaceService, sqsClient, edifactControlNumGenerator, tokenResolver);
+        adapterForAgility = new ExportAdapterForAgility(integrationProfileServiceImpl, integrationProfileFormatServiceImpl, informationLogger, config, s3WorkspaceService, sqsClient, edifactControlNumGenerator, tokenResolver);
+        adapterForCng = new ExportAdapterForCng(integrationProfileServiceImpl, integrationProfileFormatServiceImpl, informationLogger, config, s3WorkspaceService, sqsClient, csvWrite, edifactControlNumGenerator, tokenResolver);
     }
 
     private OceanSchedulesOutboundProcessorConfiguration createConfig() {

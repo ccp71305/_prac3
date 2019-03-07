@@ -48,12 +48,11 @@ public abstract class ExportAdapter implements Serializable {
     protected final static String RECEIVER_ID_ATTRIBUTE = "receiverEDIId";
     protected final static String FILE_DELIVERY_PATH_ATTRIBUTE = "fileDeliveryPath";
     protected final static String FILE_ARCHIVE_PATH_ATTRIBUTE = "fileArchivePath";
-    protected final static String DATE_PATTERN = "YYYYMMDD";
-    protected final static String DATE_FORMAT = "yyyyMMdd";
     protected final static String FILE_NAME_PATTERN_ATTRIBUTE = "fileNamePattern";
     protected final static String SENDER_ID_ATTRIBUTE = "senderEDIId";
     protected final static String FILE_SUFFIX = "fileNameSuffix";
     protected final static String ZIP_COMPRESSION = "zipCompression";
+    protected final static String TP_CODE_ATTRIBUTE = "inttraTPId";
 
     protected final IntegrationProfileServiceImpl integrationProfileServiceImpl;
     protected final IntegrationProfileFormatServiceImpl integrationProfileFormatServiceImpl;
@@ -62,6 +61,7 @@ public abstract class ExportAdapter implements Serializable {
     protected final S3WorkspaceService s3WorkspaceService;
     protected final SQSClient sqsClient;
     protected final EdifactControlNumGenerator edifactControlNumGenerator;
+    private final TokenResolver tokenResolver;
 
 
     public ExportAdapter(IntegrationProfileServiceImpl integrationProfileServiceImpl,
@@ -70,7 +70,8 @@ public abstract class ExportAdapter implements Serializable {
                          OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration,
                          S3WorkspaceService s3WorkspaceService,
                          SQSClient sqsClient,
-                         EdifactControlNumGenerator edifactControlNumGenerator) {
+                         EdifactControlNumGenerator edifactControlNumGenerator,
+                         TokenResolver tokenResolver) {
         this.integrationProfileServiceImpl = integrationProfileServiceImpl;
         this.integrationProfileFormatServiceImpl = integrationProfileFormatServiceImpl;
         this.informationLogger = informationLogger;
@@ -78,6 +79,7 @@ public abstract class ExportAdapter implements Serializable {
         this.s3WorkspaceService = s3WorkspaceService;
         this.sqsClient = sqsClient;
         this.edifactControlNumGenerator = edifactControlNumGenerator;
+        this.tokenResolver = tokenResolver;
     }
 
     public abstract void saveToS3(JavaRDD<DeltaPortPairSchedule> sparkPortPairScheduleJavaRDD,
@@ -206,5 +208,11 @@ public abstract class ExportAdapter implements Serializable {
         return path;
     }
 
+    protected String patternResolver(String pattern, String inttraCompanyId, String scacOrAlias, IntegrationProfileFormat integrationProfileFormat, IntegrationProfile integrationProfile) throws Exception {
+        String format = String.valueOf(integrationProfileFormat.getFormatId());
+        String mftId = getMftId(inttraCompanyId, integrationProfile);
+        String tpId = getIntegrationProfileAttribute(inttraCompanyId, integrationProfile, TP_CODE_ATTRIBUTE);
+        return tokenResolver.resolve(pattern, scacOrAlias, format, mftId, tpId, integrationProfile.getName());
+    }
 
 }
