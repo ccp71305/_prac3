@@ -15,12 +15,25 @@ INTTRA DETECTED CHANGES
    ----------------------------------------------
    {{this.diffType.description}}
    ----------------------------------------------
-   {{~#each this.changes }}
-       {{@key.description}}
-        {{~#each this }}
+   {{~#isNotEmpty this.changes }}
+     Changes
+     {{~#each this.changes }}
+       {{this.change}}
+       {{~#isNotEmpty this.subChanges }}
+       {{~#each this.subChanges }}
+         {{this.changeType.description}}
+         {{~#each this.changes }}
            {{this}}
-        {{~/each ~}}
-        {{~/each ~}}
+         {{~/each ~}}
+       {{~/each ~}}
+       {{~/isNotEmpty~}}
+     {{~/each ~}}
+       {{!-- Clean line break --}}
+     Newly Added
+       {{~#each this.additions }}
+       {{this}}
+       {{~/each ~}}
+   {{~/isNotEmpty~}}
     {{~/each ~}}
 {{~/isNotEmpty~}}
 {{!-- Clean line break --}}

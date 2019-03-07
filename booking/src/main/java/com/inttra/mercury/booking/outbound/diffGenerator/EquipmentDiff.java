@@ -3,21 +3,16 @@ package com.inttra.mercury.booking.outbound.diffGenerator;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.ReeferHandling;
 import com.inttra.mercury.booking.model.Common.Artifacts.Temperature;
-import com.inttra.mercury.booking.outbound.diffGenerator.model.ArtifactType;
-import com.inttra.mercury.booking.outbound.diffGenerator.model.ChangeType;
-import com.inttra.mercury.booking.outbound.diffGenerator.model.TranslatedDiff;
+import com.inttra.mercury.booking.outbound.diffGenerator.model.*;
 import org.apache.commons.lang3.StringUtils;
 import org.javers.core.diff.Diff;
 import org.javers.core.diff.changetype.NewObject;
 import org.javers.core.diff.changetype.ValueChange;
-import org.javers.core.metamodel.object.ValueObjectId;
 
 import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 import static com.inttra.mercury.booking.outbound.diffGenerator.Util.*;
 
@@ -25,83 +20,89 @@ import static com.inttra.mercury.booking.outbound.diffGenerator.Util.*;
 public class EquipmentDiff {
 
     private static final String COUNT = "count";
+    private static final String ADDED = "Added";
+    private static final String REMOVED = "Removed";
     private static final String SIZECODEVALUE = "sizeCodeValue";
     private static final String SIZECODEDESCRIPTION = "sizeCodeDescription";
     private static final String COUNT_Message = "QTY: %s Description: %s";
 
-    private Set<String> newChanges;
-    private Set<String> newAdditions;
+    private List<Change> newChanges;
+    private List<String> newAdditions;
+
+
     private List<String> reeferChanges;
     private StringBuilder stringBuilder;
 
     //produces differences list of strings
     public TranslatedDiff translate(Map<Integer, Diff> diffMap, List<Equipment> presentEquipment, int previousEquipSize) {
-        newChanges = new HashSet<>();
-        newAdditions = new HashSet<>();
-        reeferChanges = new ArrayList<>();
+        newChanges = new ArrayList<>();
+        newAdditions = new ArrayList<>();
 
-        diffMap.forEach((key, value) -> {
-                    returnValueChanges(value).forEach(valueChange -> {
-                        getCountChanges(valueChange, key, presentEquipment);
-                        reeferValueChanges(valueChange);
-                        reeferTemperatureChange(valueChange, key, presentEquipment);
-                    });
-
-                    returnNewObjects(value).forEach(newObject -> {
-                        reeferTemperatureAdditions(newObject, key, presentEquipment);
-                        reeferHandlingAdditions(newObject, key, presentEquipment);
-                    });
-                }
-        );
+        diffMap.forEach((key, value) -> populateChanges(value, key, presentEquipment));
 
         if (presentEquipment.size() > previousEquipSize) {
-            translateAdditions(presentEquipment.subList(previousEquipSize, presentEquipment.size()));
+            presentEquipment
+                    .subList(previousEquipSize, presentEquipment.size())
+                    .forEach(anEquipment ->
+                            newAdditions.add(countChanges(anEquipment)));
         }
 
-        Map<ChangeType, List<String>> changes = new HashMap<>();
-        addListToChanges(ChangeType.Additions, new ArrayList<>(newAdditions), changes);
-        addListToChanges(ChangeType.Changes, new ArrayList<>(newChanges), changes);
-        addListToChanges(ChangeType.Reefer, new ArrayList<>(reeferChanges), changes);
+        return TranslatedDiff.builder().diffType(ArtifactType.EquipmentChanges).changes(newChanges).additions(newAdditions).build();
+    }
 
-        if (changes.size() > 0) {
-            return TranslatedDiff.builder().diffType(ArtifactType.EquipmentChanges).changes(changes).build();
+    private void populateChanges(Diff diff, int seq, List<Equipment> presentEquipment) {
+        Change change = new Change();
+        String changeString = "";
+        reeferChanges = new ArrayList<>();
+        Equipment equipment = presentEquipment.get(seq);
+        List<ValueChange> valueChanges = returnValueChanges(diff);
+        List<NewObject> newObjects = returnNewObjects(diff);
+
+        if (valueChanges.stream().anyMatch(c -> testEquals.test(c.getPropertyName(), COUNT)
+                || testEquals.test(c.getPropertyName(), SIZECODEVALUE)
+                || testEquals.test(c.getPropertyName(), SIZECODEDESCRIPTION))) {
+            changeString = countChanges(equipment);
         }
-        return null;
+
+        valueChanges.forEach(valueChange -> {
+            reeferTemperatureChange(valueChange);
+            reeferValueChanges(valueChange);
+        });
+
+        newObjects.forEach(newObject -> {
+            reeferTemperatureAdditions(newObject);
+            reeferHandlingAdditions(newObject);
+        });
+
+        if (StringUtils.isBlank(changeString) && reeferChanges.size() > 0) {
+            changeString = countChanges(equipment);
+        }
+
+        if (reeferChanges.size() > 0) {
+            change.setSubChanges(Collections.singletonList(SubChanges.builder().changeType(ChangeType.Reefer).changes(reeferChanges).build()));
+        }
+        if (StringUtils.isNotBlank(changeString)) {
+            change.setChange(changeString);
+            newChanges.add(change);
+        }
     }
 
-    private void translateAdditions(List<Equipment> equipment) {
-        equipment.forEach(anEquipment -> countChanges(anEquipment, newAdditions, COUNT_Message));
-    }
-
-    private void countChanges(Equipment equipment, Set<String> newChanges, String message) {
-        newChanges.add(String.format(message
+    private String countChanges(Equipment equipment) {
+        return String.format(COUNT_Message
                 , equipment.getCount()
-                , StringUtils.isNotBlank(equipment.getEquipmentSizeCode().getSizeCodeDescription()) ? equipment.getEquipmentSizeCode().getSizeCodeDescription() : equipment.getEquipmentSizeCode().getSizeCodeValue()));
+                , StringUtils.isNotBlank(equipment.getEquipmentSizeCode().getSizeCodeDescription()) ?
+                        equipment.getEquipmentSizeCode().getSizeCodeDescription() :
+                        equipment.getEquipmentSizeCode().getSizeCodeValue());
     }
 
-    private void getCountChanges(ValueChange valueChange, int key, List<Equipment> presentEquipment) {
-        if (testEquals.test(valueChange.getPropertyName(), COUNT)
-                || testEquals.test(valueChange.getPropertyName(), SIZECODEVALUE)
-                || testEquals.test(valueChange.getPropertyName(), SIZECODEDESCRIPTION)) {
-            countChanges(presentEquipment.get(key), newChanges, COUNT_Message);
-        }
-    }
-
-    private void reeferTemperatureAdditions(NewObject newObject, int key, List<Equipment> presentEquipment) {
-        if (((ValueObjectId) newObject.getAffectedGlobalId()).getFragment().equalsIgnoreCase("temperature")) {
-            temperatureValue(key, presentEquipment);
-        }
-    }
-
-    private void reeferTemperatureChange(ValueChange valueChange, int key, List<Equipment> presentEquipment) {
+    private void reeferTemperatureChange(ValueChange valueChange) {
         if (valueChange.getAffectedObject().isPresent()) {
-            if(valueChange.getAffectedObject().get() instanceof  Temperature)
-            temperatureValue(key, presentEquipment);
+            if (valueChange.getAffectedObject().get() instanceof Temperature)
+                temperatureValue((Temperature) valueChange.getAffectedObject().get());
         }
     }
 
-    private void temperatureValue(int key, List<Equipment> presentEquipment) {
-        Temperature temperature = presentEquipment.get(key).getTemperature();
+    private void temperatureValue(Temperature temperature) {
         stringBuilder = new StringBuilder();
         stringBuilder.append("Temperature: ");
         stringBuilder.append(temperature.getValue());
@@ -110,53 +111,72 @@ public class EquipmentDiff {
         reeferChanges.add(stringBuilder.toString());
     }
 
-    private void reeferHandlingAdditions(NewObject newObject, int key, List<Equipment> presentEquipment) {
-        if (((ValueObjectId) newObject.getAffectedGlobalId()).getFragment().equalsIgnoreCase("reeferHandling")) {
-            ReeferHandling reeferHandling = presentEquipment.get(key).getReeferHandling();
-
-            addReeferDataValue("Comments: ", reeferHandling.getComments());
-            addReeferDataValue("Equipment Controlled Atmosphere: ", reeferHandling.isEquipmentControlledAtmosphere());
-            addReeferDataValue("Super Freezer Service: ", reeferHandling.isSuperFreezerService());
-            addReeferDataValue("GenSet Required: ", reeferHandling.isGenSetRequired());
-            addReeferDataValue("Humidity: ", reeferHandling.isHumidity());
-            addReeferDataValue("Number Of USD Probes For Ict Service: ", reeferHandling.getNumberOfUSDProbesForIctService());
-            addReeferDataValue("In Transit Cold Sterilization: ", reeferHandling.isInTransitColdSterilization());
-            addReeferDataValue("Number Of Temperature Probes Requested: ", reeferHandling.getNumberOfTemperatureProbesRequested());
-            addReeferDataValue("Temperature Variance: ", reeferHandling.getTemperatureVariance());
-            addReeferDataValue("Vent Opened: ", reeferHandling.isVentOpened());
-            addReeferDataValue("Vent Closed: ", reeferHandling.isVentClosed());
-        }
-    }
-
-    private <T> void addReeferDataValue(String message, T object) {
-        if (object != null && (StringUtils.isNotBlank(object.toString()) || testEquals.test(object.toString(), "true"))) {
-            stringBuilder = new StringBuilder();
-            stringBuilder.append(message);
-            stringBuilder.append(object);
-            reeferChanges.add(stringBuilder.toString());
-        }
-    }
-
     private void reeferValueChanges(ValueChange valueChange) {
-        checkReeferValue(valueChange, "nonActiveReefer", "Non Active Reefer: ");
-        checkReeferValue(valueChange, "comments", "Comments: ");
-        checkReeferValue(valueChange, "equipmentControlledAtmosphere", "Equipment Controlled Atmosphere: ");
-        checkReeferValue(valueChange, "superFreezerService", "Super Freezer Service: ");
-        checkReeferValue(valueChange, "genSetRequired", "Gen Set Required: ");
-        checkReeferValue(valueChange, "humidity", "Humidity: ");
-        checkReeferValue(valueChange, "numberOfUSDProbesForIctService", "Number Of USD Probes For Ict Service: ");
-        checkReeferValue(valueChange, "inTransitColdSterilization", "In Transit Cold Sterilization: ");
-        checkReeferValue(valueChange, "numberOfTemperatureProbesRequested", "Number Of Temperature Probes Requested: ");
-        checkReeferValue(valueChange, "temperatureVariance", "Temperature Variance: ");
-        checkReeferValue(valueChange, "ventClosed", "Vent Closed: ");
-        checkReeferValue(valueChange, "ventOpened", "Vent Opened ");
+        checkReeferValue(valueChange, "nonActiveReefer", "Non Active Reefer ", true);
+        checkReeferValue(valueChange, "comments", "Comments : ", false);
+        checkReeferValue(valueChange, "equipmentControlledAtmosphere", "Equipment Controlled Atmosphere ", true);
+        checkReeferValue(valueChange, "superFreezerService", "Super Freezer Service ", true);
+        checkReeferValue(valueChange, "genSetRequired", "Gen Set Required ", true);
+        checkReeferValue(valueChange, "humidity", "Humidity ", true);
+        checkReeferValue(valueChange, "numberOfUSDProbesForIctService", "Number Of USD Probes For Ict Service : ", false);
+        checkReeferValue(valueChange, "inTransitColdSterilization", "In Transit Cold Sterilization ", true);
+        checkReeferValue(valueChange, "numberOfTemperatureProbesRequested", "Number Of Temperature Probes Requested : ", false);
+        checkReeferValue(valueChange, "temperatureVariance", "Temperature Variance : ", false);
+        checkReeferValue(valueChange, "ventClosed", "Vent Closed ", true);
+        checkReeferValue(valueChange, "ventOpened", "Vent Opened ", true);
     }
 
-    private void checkReeferValue(ValueChange valueChange, String propertyName, String message) {
+    private void checkReeferValue(ValueChange valueChange, String propertyName, String message, boolean isBoolean) {
         if (testEquals.test(valueChange.getPropertyName(), propertyName)) {
-            reeferChanges.add(message.concat(valueChange.getRight().toString()));
+            if (isBoolean) {
+                if ((boolean) valueChange.getRight()) {
+                    reeferChanges.add(message.concat(ADDED));
+                } else {
+                    reeferChanges.add(message.concat(REMOVED));
+                }
+            } else {
+                reeferChanges.add(message.concat(valueChange.getRight().toString()));
+            }
+        }
+    }
+
+    private void reeferTemperatureAdditions(NewObject newObject) {
+        if (newObject.getAffectedObject().isPresent()) {
+            if (newObject.getAffectedObject().get() instanceof Temperature)
+                temperatureValue((Temperature) newObject.getAffectedObject().get());
+        }
+    }
+
+    private void reeferHandlingAdditions(NewObject newObject) {
+        if (newObject.getAffectedObject().isPresent()) {
+            if (newObject.getAffectedObject().get() instanceof ReeferHandling) {
+                ReeferHandling reeferHandling = (ReeferHandling) newObject.getAffectedObject().get();
+
+                addReeferDataValue("Comments : ", reeferHandling.getComments());
+                addReeferDataValue("Equipment Controlled Atmosphere ", reeferHandling.isEquipmentControlledAtmosphere());
+                addReeferDataValue("Super Freezer Service ", reeferHandling.isSuperFreezerService());
+                addReeferDataValue("GenSet Required ", reeferHandling.isGenSetRequired());
+                addReeferDataValue("Humidity ", reeferHandling.isHumidity());
+                addReeferDataValue("Number Of USD Probes For Ict Service: ", reeferHandling.getNumberOfUSDProbesForIctService());
+                addReeferDataValue("In Transit Cold Sterilization ", reeferHandling.isInTransitColdSterilization());
+                addReeferDataValue("Number Of Temperature Probes Requested : ", reeferHandling.getNumberOfTemperatureProbesRequested());
+                addReeferDataValue("Temperature Variance : ", reeferHandling.getTemperatureVariance());
+                addReeferDataValue("Vent Opened ", reeferHandling.isVentOpened());
+                addReeferDataValue("Vent Closed ", reeferHandling.isVentClosed());
+            }
         }
     }
 
 
+    private void addReeferDataValue(String message, Object object) {
+        if (object != null && StringUtils.isNotBlank(object.toString())) {
+            try {
+                if ((boolean) object) {
+                    reeferChanges.add(message.concat(ADDED));
+                }
+            } catch (Exception ex) {
+                reeferChanges.add(message.concat(object.toString()));
+            }
+        }
+    }
 }

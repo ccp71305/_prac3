@@ -1,22 +1,21 @@
 package com.inttra.mercury.booking.outbound.diffGenerator.model;
 
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.util.List;
-import java.util.Map;
 
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+@Data
 public class TranslatedDiff {
 
-    @Getter
     private ArtifactType diffType;
 
-    @Getter
-    private Map<ChangeType,List<String>> changes;
+    private List<Change> changes;
+
+    private List<String> additions;
+
+    private List<String> deletions;
 
 }
