@@ -1,3 +1,12 @@
+import com.uchuhimo.konf.Config
+import com.uchuhimo.konf.ConfigSpec
+import com.uchuhimo.konf.source.yaml.toYaml
+import java.io.File
+import java.io.FileWriter
+import java.io.FileInputStream
+import java.nio.file.Files
+import java.nio.file.Paths
+
 /**
  * Generates configs per app using definitions below.
  *
@@ -67,7 +76,7 @@ val maerskCompanyMapping = mapOf(
                 "hillebrand" to 803506,
                 "rim" to 819332,
                 "agility" to 803701,
-                "seko" to 817594,
+                "seko" to 842022,
                 "seaquest" to 808622,
                 "triumph" to 823524,
                 "craft" to 816495,
@@ -94,6 +103,7 @@ val maerskCompanyMapping = mapOf(
                 "kerry" to 842081,
                 "hillebrand" to 803506,
                 "rim" to 970304,
+                "seko" to 842022,
                 "triumph" to 884879,
                 "craft" to 838498,
                 "sync" to 929639
@@ -141,7 +151,7 @@ val evergreenCompanyMapping = mapOf(
                 "hillebrand" to 803506,
                 "rim" to 819332,
                 "agility" to 803701,
-                "seko" to 817594,
+                "seko" to 842022,
                 "seaquest" to 808622,
                 "triumph" to 823524,
                 "craft" to 816495,
@@ -169,6 +179,7 @@ val evergreenCompanyMapping = mapOf(
                 "kerry" to 842081,
                 "hillebrand" to 803506,
                 "rim" to 970304,
+                "seko" to 842022,
                 "triumph" to 884879,
                 "craft" to 838498,
                 "sync" to 929639
