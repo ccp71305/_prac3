@@ -274,12 +274,14 @@
                 {{~/each ~}}
                 {{!-- Clean line break --}}
                 {{!-- Clean line break --}}
+                {{~#isNotEmpty this.additions }}
             <strong>
                 Newly Added<br/>
             </strong>
                 {{~#each this.additions }}
                     {{this}}<br/>
                 {{~/each ~}}
+                {{~/isNotEmpty~}}
             {{~/isNotEmpty~}}
         </span>
             </td>
