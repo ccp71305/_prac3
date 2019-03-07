@@ -28,24 +28,13 @@ import java.io.IOException;
 import java.io.Serializable;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
-import java.util.Arrays;
 import java.util.Iterator;
-import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
 @Slf4j
 public class ExportAdapterForAgility extends ExportAdapter implements Serializable {
-    private final static String DATE_FORMAT = "yyyyMMdd";
-    private final static String GMT_DATE_FORMAT = "yyyyMMddHHmmss";
-    private final static List<String> FILE_NAME_PATTERNS = Arrays.asList(
-            "[scac]", "[randomSequence]", "[randomSequence1]", "[gmtDateTime]"
-    );
-
-    private final static List<String> FILE_PATH_PATTERNS = Arrays.asList(
-            "[mftId]", "[YYYYMMDD]"
-    );
     private final static int ZIP_BUFFER = 4096;
 
     @Inject
@@ -55,10 +44,11 @@ public class ExportAdapterForAgility extends ExportAdapter implements Serializab
                                    OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration,
                                    S3WorkspaceService s3WorkspaceService,
                                    SQSClient sqsClient,
-                                   EdifactControlNumGenerator edifactControlNumGenerator) {
+                                   EdifactControlNumGenerator edifactControlNumGenerator,
+                                   TokenResolver tokenResolver) {
         super(integrationProfileServiceImpl, integrationProfileFormatServiceImpl,
                 informationLogger, oceanSchedulesOutboundProcessorConfiguration, s3WorkspaceService,
-                sqsClient, edifactControlNumGenerator);
+                sqsClient, edifactControlNumGenerator, tokenResolver);
     }
 
 
@@ -82,7 +72,7 @@ public class ExportAdapterForAgility extends ExportAdapter implements Serializab
             IntegrationProfileFormat ipf = getIntegrationProfileFormatById(inttraCompanyId, integrationProfileFormatId);
             IntegrationProfile ip = getIntegrationProfileById(inttraCompanyId, ipf.getIntegrationProfileId().toString());
 
-            String tempFilename = "/tmp/" + createFileName(inttraCompanyId, aliasOrScac, ipf);
+            String tempFilename = createTempFileName(inttraCompanyId, aliasOrScac, ipf, ip);
             informationLogger.addInfoLog(String.format("%s - Writing to temp file: %s", inttraCompanyId, tempFilename));
             String interchangeControlRefNum = edifactControlNumGenerator.getUniqueId();
             try (BufferedWriter bw = createFile(tempFilename, inttraCompanyId, ipf, now, interchangeControlRefNum)) {
@@ -100,7 +90,7 @@ public class ExportAdapterForAgility extends ExportAdapter implements Serializab
                 endInterchange(bw, interchangeControlRefNum, messageCount);
             }
             File tempFile = new File(tempFilename);
-            writeToS3(tempFile, inttraCompanyId, ip, ipf, scheduleExportSummary);
+            writeToS3(tempFile, inttraCompanyId, aliasOrScac, ip, ipf, scheduleExportSummary);
             if (tempFile.exists()) {
                 tempFile.delete();
                 informationLogger.addInfoLog(String.format("%s - Successfully deleted temp file: %s", inttraCompanyId, tempFile.getAbsolutePath()));
@@ -111,14 +101,14 @@ public class ExportAdapterForAgility extends ExportAdapter implements Serializab
         }
     }
 
-    private String createFileName(String inttraCompanyId, String aliasOrScac, IntegrationProfileFormat integrationProfileFormat) throws Exception {
+    private String createTempFileName(String inttraCompanyId, String aliasOrScac, IntegrationProfileFormat integrationProfileFormat, IntegrationProfile integrationProfile) throws Exception {
         String filePattern = getIntegrationProfileFormatAttribute(inttraCompanyId, integrationProfileFormat, FILE_NAME_PATTERN_ATTRIBUTE);
-        String fileName = createFileNameFromPattern(filePattern, aliasOrScac);
+        String fileName = patternResolver(filePattern, inttraCompanyId, aliasOrScac, integrationProfileFormat, integrationProfile);
         String fileExtension =  getIntegrationProfileFormatAttribute(inttraCompanyId, integrationProfileFormat, FILE_SUFFIX);
         if (Strings.isNullOrEmpty(fileExtension)) {
             return fileName;
         }
-        return fileName + "." + fileExtension;
+        return "/tmp/" + fileName + "." + fileExtension;
     }
 
     private BufferedWriter createFile(String tempFilename, String inttraCompanyId,  IntegrationProfileFormat integrationProfileFormat, String now, String interchangeControlRefNum) throws Exception  {
@@ -192,6 +182,7 @@ public class ExportAdapterForAgility extends ExportAdapter implements Serializab
 
     private void writeToS3(File tempFile,
                            String inttraCompanyId,
+                           String aliasOrScac,
                            IntegrationProfile ip,
                            IntegrationProfileFormat ipf,
                            ScheduleExportSummary scheduleExportSummary) throws Exception {
@@ -211,8 +202,8 @@ public class ExportAdapterForAgility extends ExportAdapter implements Serializab
         String fileDeliveryPathPattern = getIntegrationProfileFormatAttribute(inttraCompanyId, ipf, FILE_DELIVERY_PATH_ATTRIBUTE);
         String fileArchivePathPattern = getIntegrationProfileFormatAttribute(inttraCompanyId, ipf, FILE_ARCHIVE_PATH_ATTRIBUTE);
 
-        String deliveryPath = createPathFromPattern(fileDeliveryPathPattern, inttraCompanyId, ip);
-        String archivePath = createPathFromPattern(fileArchivePathPattern, inttraCompanyId, ip);
+        String deliveryPath = patternResolver(fileDeliveryPathPattern, inttraCompanyId, aliasOrScac, ipf, ip);
+        String archivePath = patternResolver(fileArchivePathPattern, inttraCompanyId, aliasOrScac, ipf, ip);
 
         String bridgeBucket = oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3BridgeBucket();
         String bridgeTarget = deliveryPath + sourceFile.getName();
@@ -253,27 +244,4 @@ public class ExportAdapterForAgility extends ExportAdapter implements Serializab
         return new File(zipFileName);
     }
 
-    private String createFileNameFromPattern(String filePattern, String aliasOrScac) {
-        List<String> values = Arrays.asList(
-                aliasOrScac,
-                generateRandomNumber(),
-                generateRandomNumber(),
-                generateDate(GMT_DATE_FORMAT));
-        return replacePatten(filePattern, FILE_NAME_PATTERNS, values);
-    }
-
-
-    private String createPathFromPattern(String filePathPattern,String inttraCompanyId, IntegrationProfile integrationProfile) throws Exception {
-        List<String> values = Arrays.asList(
-                getMftId(inttraCompanyId, integrationProfile),
-                generateDate(DATE_FORMAT));
-        return replacePatten(validatePath(filePathPattern), FILE_PATH_PATTERNS, values);
-    }
-
-    private String replacePatten(String sourcePattern, List<String> patterns, List<String> values) {
-        for (int i = 0; i < patterns.size(); i++) {
-            sourcePattern = sourcePattern.replace(patterns.get(i), values.get(i));
-        }
-        return sourcePattern;
-    }
 }

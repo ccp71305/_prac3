@@ -27,13 +27,6 @@ import java.util.Iterator;
 public class ExportAdapterForCng extends ExportAdapter implements Serializable {
 
     private CSVWrite csvWrite;
-    private String inttraCompanyId;
-    private String fileName;
-    private String mftId;
-    private String receiverId;
-    private String fileDeliveryPath;
-    private String fileArchivePath;
-    private ScheduleExportSummary scheduleExportSummary;
 
     @Inject
     public ExportAdapterForCng(IntegrationProfileServiceImpl integrationProfileServiceImpl,
@@ -43,10 +36,11 @@ public class ExportAdapterForCng extends ExportAdapter implements Serializable {
                                S3WorkspaceService s3WorkspaceService,
                                SQSClient sqsClient,
                                CSVWrite csvWrite,
-                               EdifactControlNumGenerator edifactControlNumGenerator) {
+                               EdifactControlNumGenerator edifactControlNumGenerator,
+                               TokenResolver tokenResolver) {
         super(integrationProfileServiceImpl, integrationProfileFormatServiceImpl,
                 informationLogger, oceanSchedulesOutboundProcessorConfiguration, s3WorkspaceService,
-                sqsClient, edifactControlNumGenerator);
+                sqsClient, edifactControlNumGenerator, tokenResolver);
         this.csvWrite = csvWrite;
     }
 
@@ -54,11 +48,11 @@ public class ExportAdapterForCng extends ExportAdapter implements Serializable {
     public void saveToS3(JavaRDD<DeltaPortPairSchedule> sparkPortPairScheduleJavaRDD,
                          ScheduleExportSummary scheduleExportSummary,
                          String outboundProcessingDate) {
+        String inttraCompanyId = scheduleExportSummary.getLogContext().getInttraCompanyId();
         try {
-            this.scheduleExportSummary = scheduleExportSummary;
-            this.inttraCompanyId = scheduleExportSummary.getLogContext().getInttraCompanyId();
-            String rootWorkflowId = scheduleExportSummary.getLogContext().getRootWorkflowId();
-            setFileDetails();
+            IntegrationProfileFormat ipf = getIntegrationProfileFormatById(inttraCompanyId, scheduleExportSummary.getIntegrationProfileFormatId());
+            IntegrationProfile ip = getIntegrationProfileById(inttraCompanyId, ipf.getIntegrationProfileId().toString());
+
             List<List<List<DeltaPortPairSchedule>>> sparkPortPairScheduleGroupList = new ArrayList<>();
             List<List<DeltaPortPairSchedule>> sparkPortPairScheduleList = new ArrayList<>();
             Map<String, List<DeltaPortPairSchedule>> listMap = new HashMap<>();
@@ -77,20 +71,14 @@ public class ExportAdapterForCng extends ExportAdapter implements Serializable {
                         listMap = new HashMap<>();
                         count = 0;
                         if (sparkPortPairScheduleGroupList.size() == transactionsPerFile) {
-                            fileName = generateFileName();
-                            int countOfSchedules = getCount(sparkPortPairScheduleGroupList);
-                            String controlNumber = generateControlNumber();
-                            csvWrite.writeCSVFiles(sparkPortPairScheduleGroupList, scheduleExportSummary, receiverId, fileDeliveryPath, fileArchivePath, fileName, countOfSchedules, controlNumber, rootWorkflowId);
+                            writeFile(inttraCompanyId, ip, ipf, scheduleExportSummary, sparkPortPairScheduleGroupList);
                             sparkPortPairScheduleGroupList.clear();
                         }
                     }
                 }
                 if (count != 0) {
                     addToScheduleGroupList(listMap, sparkPortPairScheduleList, sparkPortPairScheduleGroupList);
-                    fileName = generateFileName();
-                    int countOfSchedules = getCount(sparkPortPairScheduleGroupList);
-                    String controlNumber = generateControlNumber();
-                    csvWrite.writeCSVFiles(sparkPortPairScheduleGroupList, scheduleExportSummary, receiverId, fileDeliveryPath, fileArchivePath, fileName, countOfSchedules, controlNumber, rootWorkflowId);
+                    writeFile(inttraCompanyId, ip, ipf, scheduleExportSummary, sparkPortPairScheduleGroupList);
                 }
             } else {
                 informationLogger.addErrorLog(String.format("%s - Transactions per file cannot be null", inttraCompanyId));
@@ -100,29 +88,29 @@ public class ExportAdapterForCng extends ExportAdapter implements Serializable {
         }
     }
 
-    private void setFileDetails() throws Exception {
-        IntegrationProfileFormat ipf = getIntegrationProfileFormatById(inttraCompanyId, scheduleExportSummary.getIntegrationProfileFormatId());
-        IntegrationProfile ip = getIntegrationProfileById(inttraCompanyId, ipf.getIntegrationProfileId().toString());
-        receiverId = getIntegrationProfileFormatAttribute(inttraCompanyId, ipf, RECEIVER_ID_ATTRIBUTE);
-        mftId = getMftId(inttraCompanyId, ip);
+    private void writeFile(String inttraCompanyId,
+                           IntegrationProfile ip,
+                           IntegrationProfileFormat ipf,
+                           ScheduleExportSummary scheduleExportSummary,
+                           List<List<List<DeltaPortPairSchedule>>> sparkPortPairScheduleGroupList) throws Exception {
+        String rootWorkflowId = scheduleExportSummary.getLogContext().getRootWorkflowId();
+        String scacOrAlias = scheduleExportSummary.getLogContext().getAliasOrScac();
+        String receiverId = getIntegrationProfileFormatAttribute(inttraCompanyId, ipf, RECEIVER_ID_ATTRIBUTE);
 
-        fileDeliveryPath = getIntegrationProfileFormatAttribute(inttraCompanyId, ipf, FILE_DELIVERY_PATH_ATTRIBUTE);
+        String fileDeliveryPath = getIntegrationProfileFormatAttribute(inttraCompanyId, ipf, FILE_DELIVERY_PATH_ATTRIBUTE);
         fileDeliveryPath = validatePath(fileDeliveryPath);
-        fileDeliveryPath = replacePattern(fileDeliveryPath, MFT_ID_ATTRIBUTE, mftId);
-        fileDeliveryPath = replacePattern(fileDeliveryPath, DATE_PATTERN, generateDate(DATE_FORMAT));
+        fileDeliveryPath = patternResolver(fileDeliveryPath, inttraCompanyId, scacOrAlias, ipf, ip);
 
-        fileArchivePath = getIntegrationProfileFormatAttribute(inttraCompanyId, ipf, FILE_ARCHIVE_PATH_ATTRIBUTE);
+        String fileArchivePath = getIntegrationProfileFormatAttribute(inttraCompanyId, ipf, FILE_ARCHIVE_PATH_ATTRIBUTE);
         fileArchivePath = validatePath(fileArchivePath);
-        fileArchivePath = replacePattern(fileArchivePath, MFT_ID_ATTRIBUTE, mftId);
-        fileArchivePath = replacePattern(fileArchivePath, DATE_PATTERN, generateDate(DATE_FORMAT));
+        fileArchivePath = patternResolver(fileArchivePath, inttraCompanyId, scacOrAlias, ipf, ip);
+
+        String fileName = getIntegrationProfileFormatAttribute(inttraCompanyId, ipf, FILE_NAME_PATTERN_ATTRIBUTE);
+        fileName = patternResolver(fileName, inttraCompanyId, scacOrAlias, ipf, ip);
+
+        int countOfSchedules = getCount(sparkPortPairScheduleGroupList);
+        String controlNumber = generateControlNumber();
+        csvWrite.writeCSVFiles(sparkPortPairScheduleGroupList, scheduleExportSummary, receiverId, fileDeliveryPath, fileArchivePath, fileName, countOfSchedules, controlNumber, rootWorkflowId);
     }
 
-    private String generateFileName() {
-        String randomNumberFirst = generateRandomNumber();
-        String randomNumberSecond = generateRandomNumber();
-        String DATE_FORMAT = "yyyyMMddHHmmss";
-        String date = generateDate(DATE_FORMAT);
-        String fileName = randomNumberFirst + "_" + randomNumberSecond + "_" + date + ".csv";
-        return fileName;
-    }
 }
