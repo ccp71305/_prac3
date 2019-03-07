@@ -18,6 +18,7 @@ import com.inttra.mercury.rates.commons.domain.validation.validators.LocationCom
 import com.inttra.mercury.rates.commons.domain.validation.validators.LocationValidator;
 import com.inttra.mercury.rates.commons.domain.validation.validators.MoveTypeValidator;
 import com.inttra.mercury.rates.commons.domain.validation.validators.RateOwnerValidator;
+import com.inttra.mercury.rates.commons.domain.validation.validators.UniqueChargesValidator;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.Collections;
@@ -37,13 +38,15 @@ public class RatesValidator implements Validator<CanonicalRate, RateDataValidate
     private final MoveTypeValidator moveTypeValidator;
     private final CommodityCategoryValidator commodityValidator;
     private final LocationCombinationValidator locationCombinationValidator;
+    private final UniqueChargesValidator uniqueChargesValidator;
 
     @Inject
     public RatesValidator(RateOwnerValidator rateOwnerValidator, CarrierValidator carrierValidator,
                           EffectiveDatesValidator effectiveDatesValidator, LocationValidator locationValidator,
                           ContainerTypeValidator containerTypeValidator, ChargeValidator chargeValidator,
                           MoveTypeValidator moveTypeValidator, CommodityCategoryValidator commodityValidator,
-                          LocationCombinationValidator locationCombinationValidator) {
+                          LocationCombinationValidator locationCombinationValidator,
+                          UniqueChargesValidator uniqueChargesValidator) {
         this.containerTypeValidator = containerTypeValidator;
         this.rateOwnerValidator = rateOwnerValidator;
         this.carrierValidator = carrierValidator;
@@ -53,6 +56,7 @@ public class RatesValidator implements Validator<CanonicalRate, RateDataValidate
         this.moveTypeValidator = moveTypeValidator;
         this.commodityValidator = commodityValidator;
         this.locationCombinationValidator = locationCombinationValidator;
+        this.uniqueChargesValidator = uniqueChargesValidator;
     }
 
     @Timed
@@ -71,6 +75,7 @@ public class RatesValidator implements Validator<CanonicalRate, RateDataValidate
         Result<MoveType> moveTypeResult = moveTypeValidator.validate(value.getMoveType());
         Result<Void> commodityResult = commodityValidator.validate(value);
         Result<Void> locationCombinationResult = locationCombinationValidator.validate(value);
+        Result<Void> uniqueChargesResult = uniqueChargesValidator.validate(value);
 
         List<Result<Void>> chargesResults;
         if (value.getCharges() != null && !value.getCharges().isEmpty()) {
@@ -83,8 +88,9 @@ public class RatesValidator implements Validator<CanonicalRate, RateDataValidate
 
         List<Result<?>> allResults = ImmutableList.<Result<?>>builder()
                 .addAll(chargesResults)
-                .add(rateOwnerResult, carrierResult, originResult, commodityResult, portOfLoadResult, locationCombinationResult)
-                .add(destinationResult, containerTypeResult, effectivePeriod, moveTypeResult, portOfDischargeResult)
+                .add(rateOwnerResult, carrierResult, originResult, commodityResult)
+                .add(portOfLoadResult, destinationResult, containerTypeResult, effectivePeriod)
+                .add(locationCombinationResult, moveTypeResult, portOfDischargeResult, uniqueChargesResult)
                 .build();
         boolean valid = allResults.stream()
                 .allMatch(Result::isSuccess);
