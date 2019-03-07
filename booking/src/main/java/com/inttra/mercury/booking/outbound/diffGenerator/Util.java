@@ -1,8 +1,6 @@
 package com.inttra.mercury.booking.outbound.diffGenerator;
 
-import com.inttra.mercury.booking.outbound.diffGenerator.model.ArtifactType;
 import com.inttra.mercury.booking.outbound.diffGenerator.model.ChangeType;
-import com.inttra.mercury.booking.outbound.diffGenerator.model.TranslatedDiff;
 import org.javers.core.Javers;
 import org.javers.core.JaversBuilder;
 import org.javers.core.diff.Diff;
@@ -66,21 +64,6 @@ public class Util {
 
     public static void removeEmptyLists(Map<ChangeType, List<String>> changes){
         changes.entrySet().removeIf(r -> r.getValue() == null || r.getValue().size() == 0);
-    }
-
-    public static TranslatedDiff returnTranslatedDiff(List<String> newChanges, List<String> newAdditions, ArtifactType artifactType) {
-        if (newChanges.size() > 0 || newAdditions.size() > 0) {
-            Map<ChangeType, List<String>> changes = new HashMap<>();
-            if (newChanges.size() > 0) {
-                changes.put(ChangeType.Changes, newChanges);
-            }
-
-            if (newAdditions.size() > 0) {
-                changes.put(ChangeType.Additions, newAdditions);
-            }
-            return TranslatedDiff.builder().diffType(artifactType).changes(changes).build();
-        }
-        return null;
     }
 
     public static BiPredicate<String, String> testEquals = String::equalsIgnoreCase;

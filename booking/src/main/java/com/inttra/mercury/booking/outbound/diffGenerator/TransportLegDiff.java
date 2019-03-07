@@ -4,14 +4,14 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
-import com.inttra.mercury.booking.outbound.diffGenerator.model.ArtifactType;
 import com.inttra.mercury.booking.outbound.diffGenerator.model.TranslatedDiff;
 import org.apache.commons.lang3.StringUtils;
 import org.javers.core.diff.Diff;
 
 import java.util.*;
 
-import static com.inttra.mercury.booking.outbound.diffGenerator.Util.*;
+import static com.inttra.mercury.booking.outbound.diffGenerator.Util.returnValueChanges;
+import static com.inttra.mercury.booking.outbound.diffGenerator.Util.testEquals;
 import static java.lang.String.format;
 
 public class TransportLegDiff {
@@ -42,7 +42,8 @@ public class TransportLegDiff {
             translateAdditions(presentLeg.subList(previousLegSize, presentLeg.size()), newAdditions, previousLegSize);
         }
 
-        return returnTranslatedDiff(new ArrayList<>(newChanges), newAdditions, ArtifactType.TransportLegChanges);
+        //return returnTranslatedDiff(new ArrayList<>(newChanges), newAdditions, ArtifactType.TransportLegChanges);
+        return  null;
     }
 
     private void translateAdditions(List<TransportLeg> transportLegs, List<String> newAdditions, int previousLegSize) {

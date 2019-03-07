@@ -256,16 +256,33 @@
                 <br/>
             </strong>
 
-            {{~#each this.changes }}
-                <strong>
-                    {{@key.description}}<br/>
-                </strong>
-
-                {{~#each this }}
+            {{~#isNotEmpty this.changes }}
+            <strong>
+                Changes<br/>
+            </strong>
+                {{~#each this.changes }}
+                    {{this.change}}<br/>
+                    {{~#isNotEmpty this.subChanges }}
+                        {{~#each this.subChanges }}
+                        <strong>{{this.changeType.description}}:</strong><br/>
+                            {{~#each this.changes }}
+                                {{this}}<br/>
+                            {{~/each ~}}
+                        {{~/each ~}}
+                    {{~/isNotEmpty~}}
+                    <br/>
+                {{~/each ~}}
+                {{!-- Clean line break --}}
+                {{!-- Clean line break --}}
+                {{~#isNotEmpty this.additions }}
+            <strong>
+                Newly Added<br/>
+            </strong>
+                {{~#each this.additions }}
                     {{this}}<br/>
                 {{~/each ~}}
-                <br/>
-            {{~/each ~}}
+                {{~/isNotEmpty~}}
+            {{~/isNotEmpty~}}
         </span>
             </td>
         </tr>
@@ -273,6 +290,7 @@
         </tbody>
     </table>
 {{~/isNotEmpty~}}
+
 
 {{~#isNotEmpty Contract.generalComments }}
 <table cellspacing="0" cellpadding="2" width="100%" border="0" class="blBody">

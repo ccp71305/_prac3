@@ -62,8 +62,6 @@ ERROR MESSAGES:  (LOG ID: 96d57bdd-4abc-4716-ab51-98b7d121e726)
 
     Error 206763: Number of Containers '2' must equal 1 if Equipment Number is provided. Equipment Loop: 2; Equipment Size/Type: 22B0; Equipment Number: ABCDE1234567
 
-    Error 206106: Estimated Departure Date '20200410' is not within 400 days of '{{ nowShort }}'.Transport Stage: Main Carriage; Start Location: |BahamasName
-
     Error 215328: Estimated Departure Date '13-Apr-2019' at Place/Port of Load can only be provided when Place/Port of Load is provided.Transport Stage: Pre Carriage
 
     Error 224092: Closing Date '20-Apr-2019' at Place/Port of Load can only be provided when Place/Port of Load is provided.Transport Stage: Pre Carriage

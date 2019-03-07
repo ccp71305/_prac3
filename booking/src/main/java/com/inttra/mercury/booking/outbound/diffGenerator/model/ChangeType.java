@@ -4,7 +4,7 @@ package com.inttra.mercury.booking.outbound.diffGenerator.model;
 import lombok.Getter;
 
 public enum ChangeType {
-    Changes("Changes"),
+    Changes("Change"),
     Additions("Newly Added"),
     Deletions("Deletions"),
     Reefer("Reefer Settings");
