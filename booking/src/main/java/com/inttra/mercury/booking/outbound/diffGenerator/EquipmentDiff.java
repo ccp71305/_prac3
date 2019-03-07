@@ -25,15 +25,11 @@ public class EquipmentDiff {
     private static final String ADDED = "Added";
     private static final String REMOVED = "Removed";
     private static final String SIZECODEVALUE = "sizeCodeValue";
-    private static final String SIZECODEDESCRIPTION = "sizeCodeDescription";
     private static final String COUNT_Message = "QTY: %s Description: %s";
 
     private List<Change> newChanges;
     private List<String> newAdditions;
-
-
     private List<String> reeferChanges;
-    private StringBuilder stringBuilder;
 
     //produces differences list of strings
     public TranslatedDiff translate(Map<Integer, Diff> diffMap, List<Equipment> presentEquipment, int previousEquipSize) {
@@ -109,7 +105,9 @@ public class EquipmentDiff {
                 buildValue("AirFlow : ", airFlow.getType().name(), airFlow.getValue().toString());
             }
 
-            if (valueChange.getAffectedObject().get() instanceof Atmosphere) {
+            if (StringUtils.isNotBlank(valueChange.getPropertyName())
+                    && testEquals.test(valueChange.getPropertyName(), "settingValue")
+                    && valueChange.getAffectedObject().get() instanceof Atmosphere) {
                 Atmosphere atmosphere = (Atmosphere) valueChange.getAffectedObject().get();
                 switch (atmosphere.getGasType()) {
                     case CARBON_DIOXIDE:
@@ -131,12 +129,8 @@ public class EquipmentDiff {
     }
 
     private void buildValue(String message, String type, String value) {
-        stringBuilder = new StringBuilder();
-        stringBuilder.append(message);
-        stringBuilder.append(value);
-        stringBuilder.append(" ");
-        stringBuilder.append(type);
-        reeferChanges.add(stringBuilder.toString());
+        String stringBuilder = message + value + " " + type;
+        reeferChanges.add(stringBuilder);
     }
 
     private void reeferValueChanges(ValueChange valueChange) {
