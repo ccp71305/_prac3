@@ -269,20 +269,20 @@
                                 {{this}}<br/>
                             {{~/each ~}}
                         {{~/each ~}}
+                        <br/>
                     {{~/isNotEmpty~}}
-                    <br/>
                 {{~/each ~}}
+            {{~/isNotEmpty~}}
                 {{!-- Clean line break --}}
-                {{!-- Clean line break --}}
-                {{~#isNotEmpty this.additions }}
+            {{~#isNotEmpty this.additions }}
             <strong>
                 Newly Added<br/>
             </strong>
                 {{~#each this.additions }}
                     {{this}}<br/>
                 {{~/each ~}}
-                {{~/isNotEmpty~}}
             {{~/isNotEmpty~}}
+
         </span>
             </td>
         </tr>

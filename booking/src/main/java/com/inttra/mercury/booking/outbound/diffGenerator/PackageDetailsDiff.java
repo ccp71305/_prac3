@@ -28,6 +28,15 @@ public class PackageDetailsDiff {
     public TranslatedDiff translate(Map<Integer, Diff> diffMap, List<PackageDetails> presentCargo, int previousCargoSize) {
         newChanges = new ArrayList<>();
         newAdditions = new ArrayList<>();
+        if (previousCargoSize == 0 && presentCargo.size() > 0) {
+            for (int i = 0; i < presentCargo.size(); i++) {
+                newAdditions.add(hsCodeChanges(previousCargoSize + i + 1
+                        , presentCargo.get(i).getGoodsClassificationValue()
+                        , presentCargo.get(i).getGoodsDescription())
+                );
+            }
+            return TranslatedDiff.builder().diffType(ArtifactType.CargoChanges).changes(newChanges).additions(newAdditions).build();
+        }
 
         diffMap.forEach((key, value) -> populateChanges(value, key, presentCargo));
 

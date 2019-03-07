@@ -1,8 +1,10 @@
 package com.inttra.mercury.booking.outbound.diffGenerator;
 
+import com.inttra.mercury.booking.model.Common.Artifacts.AirFlow;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.ReeferHandling;
 import com.inttra.mercury.booking.model.Common.Artifacts.Temperature;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Atmosphere;
 import com.inttra.mercury.booking.outbound.diffGenerator.model.*;
 import org.apache.commons.lang3.StringUtils;
 import org.javers.core.diff.Diff;
@@ -59,8 +61,7 @@ public class EquipmentDiff {
         List<NewObject> newObjects = returnNewObjects(diff);
 
         if (valueChanges.stream().anyMatch(c -> testEquals.test(c.getPropertyName(), COUNT)
-                || testEquals.test(c.getPropertyName(), SIZECODEVALUE)
-                || testEquals.test(c.getPropertyName(), SIZECODEDESCRIPTION))) {
+                || testEquals.test(c.getPropertyName(), SIZECODEVALUE))) {
             changeString = countChanges(equipment);
         }
 
@@ -96,18 +97,45 @@ public class EquipmentDiff {
     }
 
     private void reeferTemperatureChange(ValueChange valueChange) {
+
         if (valueChange.getAffectedObject().isPresent()) {
-            if (valueChange.getAffectedObject().get() instanceof Temperature)
-                temperatureValue((Temperature) valueChange.getAffectedObject().get());
+            if (valueChange.getAffectedObject().get() instanceof Temperature) {
+                Temperature temperature = (Temperature) valueChange.getAffectedObject().get();
+                buildValue("Temperature : ", temperature.getType().getDescription(), temperature.getValue());
+            }
+
+            if (valueChange.getAffectedObject().get() instanceof AirFlow) {
+                AirFlow airFlow = (AirFlow) valueChange.getAffectedObject().get();
+                buildValue("AirFlow : ", airFlow.getType().name(), airFlow.getValue().toString());
+            }
+
+            if (valueChange.getAffectedObject().get() instanceof Atmosphere) {
+                Atmosphere atmosphere = (Atmosphere) valueChange.getAffectedObject().get();
+                switch (atmosphere.getGasType()) {
+                    case CARBON_DIOXIDE:
+                        buildValue("CARBON DIOXIDE : ", atmosphere.getAtmosphereSettingType().getDescription(), atmosphere.getSettingValue());
+                        break;
+                    case NITROGEN:
+                        buildValue("NITROGEN : ", atmosphere.getAtmosphereSettingType().getDescription(), atmosphere.getSettingValue());
+                        break;
+                    case OXYGEN:
+                        buildValue("OXYGEN : ", atmosphere.getAtmosphereSettingType().getDescription(), atmosphere.getSettingValue());
+                        break;
+                    case HUMIDITY:
+                        buildValue("HUMIDITY : ", atmosphere.getAtmosphereSettingType().getDescription(), atmosphere.getSettingValue());
+                        break;
+                }
+            }
+
         }
     }
 
-    private void temperatureValue(Temperature temperature) {
+    private void buildValue(String message, String type, String value) {
         stringBuilder = new StringBuilder();
-        stringBuilder.append("Temperature: ");
-        stringBuilder.append(temperature.getValue());
+        stringBuilder.append(message);
+        stringBuilder.append(value);
         stringBuilder.append(" ");
-        stringBuilder.append(temperature.getType());
+        stringBuilder.append(type);
         reeferChanges.add(stringBuilder.toString());
     }
 
@@ -142,8 +170,10 @@ public class EquipmentDiff {
 
     private void reeferTemperatureAdditions(NewObject newObject) {
         if (newObject.getAffectedObject().isPresent()) {
-            if (newObject.getAffectedObject().get() instanceof Temperature)
-                temperatureValue((Temperature) newObject.getAffectedObject().get());
+            if (newObject.getAffectedObject().get() instanceof Temperature) {
+                Temperature temperature = (Temperature) newObject.getAffectedObject().get();
+                buildValue("Temperature : ", temperature.getType().getDescription(), temperature.getValue());
+            }
         }
     }
 
@@ -155,7 +185,7 @@ public class EquipmentDiff {
                 addReeferDataValue("Comments : ", reeferHandling.getComments());
                 addReeferDataValue("Equipment Controlled Atmosphere ", reeferHandling.isEquipmentControlledAtmosphere());
                 addReeferDataValue("Super Freezer Service ", reeferHandling.isSuperFreezerService());
-                addReeferDataValue("GenSet Required ", reeferHandling.isGenSetRequired());
+                addReeferDataValue("Gen Set Required ", reeferHandling.isGenSetRequired());
                 addReeferDataValue("Humidity ", reeferHandling.isHumidity());
                 addReeferDataValue("Number Of USD Probes For Ict Service: ", reeferHandling.getNumberOfUSDProbesForIctService());
                 addReeferDataValue("In Transit Cold Sterilization ", reeferHandling.isInTransitColdSterilization());
