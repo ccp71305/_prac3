@@ -256,14 +256,8 @@ public class OSProcessService {
     }
 
     private MetaData createMetaDataByScacAndInttraCompanyId(String scac, String inttraCompanyIds) {
-        MetaData metaData = new MetaData();
-        String workflowId = UUID.randomUUID().toString();
-        metaData.setMessageId(UUID.randomUUID().toString());
-        metaData.setRootWorkflowId(workflowId);
-        metaData.setParentWorkflowId(workflowId);
-        metaData.setWorkflowId(workflowId);
-        Map<String, String> projections = new HashMap<>();
-        projections.put(SCAC, scac);
+        MetaData metaData = createMetaDataByScac(scac);
+        Map<String, String> projections = metaData.getProjections();
         projections.put(INTTRA_COMPANY_ID, inttraCompanyIds);
         metaData.setProjections(projections);
         return metaData;
