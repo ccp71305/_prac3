@@ -31,9 +31,9 @@ public class EmailSender {
         //TODO: Handle Message Send Failure
     }
 
-    public void sendUserActivationEmail(String firstName, String lastName, String loginName, String communicationEmail, String resetPasswordLink, String resetPasswordLinkExpiryTime, String fromEmail) {
-        sendPasswordEmail(firstName, lastName, loginName, communicationEmail, resetPasswordLink, resetPasswordLinkExpiryTime, fromEmail, ACTIVATE_USER_EMAIL_TEMPLATE_NAME);
-        sendPasswordEmail(firstName, lastName, loginName, copyToEmailAddress, resetPasswordLink, resetPasswordLinkExpiryTime, fromEmail, ACTIVATE_USER_EMAIL_TEMPLATE_NAME);
+    public void sendUserActivationEmail(String firstName, String lastName, String loginName, String communicationEmail, String resetPasswordLink, String resetPasswordLinkExpiryTime, String fromEmail, String preferredLanguage) {
+        sendPasswordEmail(firstName, lastName, loginName, communicationEmail, resetPasswordLink, resetPasswordLinkExpiryTime, fromEmail, ACTIVATE_USER_EMAIL_TEMPLATE_NAME, preferredLanguage);
+        sendPasswordEmail(firstName, lastName, loginName, copyToEmailAddress, resetPasswordLink, resetPasswordLinkExpiryTime, fromEmail, ACTIVATE_USER_EMAIL_TEMPLATE_NAME, preferredLanguage);
     }
 
     public void sendChangePwdConfirmationEmail(String firstName, String lastName, String loginName, String communicationEmail, String fromEmail) {
@@ -73,6 +73,7 @@ public class EmailSender {
         emailSender.sendTemplateEmail(emailTemplateName, communicationEmail, firstName + " " + lastName, vars);
     }
 
+    @Deprecated
     private void sendPasswordEmail(String firstName, String lastName, String loginName, String communicationEmail, String resetPasswordLink, String resetPasswordLinkExpiryTime, String fromEmail, String templateToUse) {
         Map<String, Object> vars = new HashMap<>();
         vars.put("firstName", firstName);
@@ -86,4 +87,22 @@ public class EmailSender {
         emailSender.sendTemplateEmail(templateToUse, communicationEmail, firstName + " " + lastName, vars);
     }
 
+    /**
+     * Method is overloaded to prevent modifying existing methods that do not support language yet.
+     *
+     * TODO: Delete deprecated version of sendPasswordEmail() once all methods properly migrated over
+     */
+    private void sendPasswordEmail(String firstName, String lastName, String loginName, String communicationEmail, String resetPasswordLink, String resetPasswordLinkExpiryTime, String fromEmail, String templateToUse, String preferredLanguage) {
+        Map<String, Object> vars = new HashMap<>();
+        vars.put("firstName", firstName);
+        vars.put("lastName", lastName);
+        vars.put("loginName", loginName);
+        vars.put("communicationEmail", communicationEmail);
+        vars.put("resetPasswordLink", resetPasswordLink);
+        vars.put("resetPasswordLinkExpiryTime", resetPasswordLinkExpiryTime);
+        vars.put("fromEmail", fromEmail);
+        vars.put("preferredLanguage", preferredLanguage);
+
+        emailSender.sendTemplateEmail(templateToUse, communicationEmail, firstName + " " + lastName, vars);
+    }
 }

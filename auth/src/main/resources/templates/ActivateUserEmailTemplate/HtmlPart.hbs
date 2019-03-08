@@ -1,4 +1,76 @@
 <img alt="INTTRA Logo" height="35" src="https://www.ship.inttra.com/portal/images/inttra_logo_lg.png" width="143">
+
+{{~#equals preferredLanguage 'es' ~}}
+    <div>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    {{firstName}},</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    El registro de la cuenta de usuario INTTRA para {{loginName}} casi ha finalizado.</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    Haga clic en el siguiente enlace para crear la contraseña de su cuenta y activar su cuenta (este enlace caducará en {{resetPasswordLinkExpiryTime}}):</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    <a href="{{resetPasswordLink}}" id="reset-password-link"><b>Activar</b></a></p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    Si usted no ha realizado esta petición, póngase en contacto con el administrador de su cuenta o visite la página del <a href="https://www.inttra.com/services/customer-service">servicio al cliente de INTTRA</a> para solicitar más ayuda.</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-style: italic;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    Este es un mensaje de respuesta automática por correo electrónico. Por favor, no responda. </p>
+    </div>
+
+{{~else equals preferredLanguage 'pt' ~}}
+    <div>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    {{firstName}},</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    O registro de sua conta de usuário INTTRA para {{loginName}} está quase concluído!</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    Clique no link abaixo para criar a senha da sua conta e ative sua conta (este link perderá a validade em {{resetPasswordLinkExpiryTime}}):</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    <a href="{{resetPasswordLink}}" id="reset-password-link"><b>Ativar</b></a></p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    Se você não fez esta solicitação, entre em contato com o administrador interno da conta ou visite a página de <a href="https://www.inttra.com/services/customer-service">Atendimento ao cliente INTTRA</a> para solicitar assistência.</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-style: italic;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    Esta é um e-mail de resposta automático. Não responda. </p>
+    </div>
+
+{{~else equals preferredLanguage 'zh_CN' ~}}
+    <div>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    {{firstName}}，</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    您对于 {{loginName}} 的 INTTRA 用户帐户的注册已基本完成！</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    请点击以下链接创建您的帐户密码并激活您的帐户（此链接将在{{resetPasswordLinkExpiryTime}}后失效）：</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    <a href="{{resetPasswordLink}}" id="reset-password-link"><b>激活</b></a></p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    如果您未提出此请求，请与您的内部帐户管理员联系，或访问 <a href="https://www.inttra.com/services/customer-service">INTTRA 客户服务</a>页面以获取进一步的帮助。</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-style: italic;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    这是一封自动回复的邮件。请勿回复此邮件。 </p>
+    </div>
+
+{{~else equals preferredLanguage 'fr_FR' ~}}
+    <div>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    {{firstName}},</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    L'enregistrement de votre compte d'utilisateur INTTRA pour {{loginName}} est presque terminé !</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    Veuillez cliquer sur le lien ci-dessous pour créer le mot de passe de votre compte et activer votre compte (ce lien expirera dans {{resetPasswordLinkExpiryTime}}) :</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    <a href="{{resetPasswordLink}}" id="reset-password-link"><b>Activer</b></a></p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    Si vous n'avez pas effectué cette demande, veuillez contacter votre administrateur de comptes interne ou consulter la page du service clientèle <a href="https://www.inttra.com/services/customer-service">INTTRA Customer Service</a> pour demander de l'aide.</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-style: italic;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    Ceci est une réponse par e-mail automatique. Merci de ne pas répondre à ce message. </p>
+    </div>
+
+{{~else equals preferredLanguage 'tr_TR' ~}}
+    <div>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    {{firstName}}</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    {{loginName}} INTTRA kullanıcı hesabı kaydınız tamamlanmak üzere!</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    Hesap parolanızı oluşturmak ve hesabınızı etkinleştirmek için aşağıdaki bağlantıya tıklayın (Bu bağlantının süresi {{resetPasswordLinkExpiryTime}} içinde dolacaktır):</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    <a href="{{resetPasswordLink}}" id="reset-password-link"><b>Etkinleştir</b></a></p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    Böyle bir istekte bulunmadıysanız, lütfen dahili hesap yöneticinize başvurun veya daha fazla yardım almak için <a href="https://www.inttra.com/services/customer-service">INTTRA Müşteri Hizmeti</a> sayfasını ziyaret edin.</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-style: italic;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    Bu otomatik bir e-posta yanıtıdır. Lütfen yanıt yazmayın. </p>
+    </div>
+
+{{~else equals preferredLanguage 'zh_TW' ~}}
+    <div>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    {{firstName}}，</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    {{loginName}} 的 INTTRA 使用者帳戶的註冊已基本完成！</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    請點按以下連結建立您的帳戶密碼並啟動您的帳戶（此連結將在{{resetPasswordLinkExpiryTime}}後失效）：</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    <a href="{{resetPasswordLink}}" id="reset-password-link"><b>啟動</b></a></p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    如果您未提出此要求，請與您的內部帳戶管理員聯絡，或瀏覽 <a href="https://www.inttra.com/services/customer-service">INTTRA 客戶服務</a>頁面以獲取進一步的協助。</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-style: italic;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    這是一封自動回覆的郵件。請勿回覆此郵件。 </p>
+    </div>
+
+{{~else equals preferredLanguage 'ja_JP' ~}}
+    <div>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    {{firstName}} 様、</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    {{loginName}} の INTTRA ユーザーアカウント登録がまもなく完了します。</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    以下のリンクをクリックしてアカウントのパスワードを作成し、アカウントを有効化してください（このリンクは {{resetPasswordLinkExpiryTime}} まで有効です）。</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    <a href="{{resetPasswordLink}}" id="reset-password-link"><b>アカウントの有効化</b></a></p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    このアカウント認証リクエストに心当たりがない場合は、社内のアカウント管理者に連絡するか、<a href="https://www.inttra.com/services/customer-service">INTTRA カスタマーサービス</a> ページからアシスタンスをご依頼ください。</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-style: italic;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    これは自動送信メールです。本メールには返信しないでください。 </p>
+    </div>
+
+{{~else ~}}
 <div>
     <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    {{firstName}},</p>
     <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    Your INTTRA user account registration for {{loginName}} is almost complete!</p>
@@ -7,3 +79,5 @@
     <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    If you did not make this request, please contact your internal account administrator or please visit the <a href="https://www.inttra.com/services/customer-service">INTTRA Customer Service</a> page to request further assistance.</p>
     <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-style: italic;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    This is an automated email response. Please do not reply. </p>
 </div>
+
+{{~/equals ~}}
