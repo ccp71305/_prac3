@@ -19,20 +19,7 @@ import java.util.Arrays
 
 class UnresolvedRateToCanonicalRateMapperTest {
     private val injector = Guice.createInjector(Arrays.asList(CompanyNameToIdConfigModule(), AliasModule()))
-    private val companyToIdLookup = injector.getInstance(Key.get(CompanyToIdLookup::class.java,
-            CarrierBindings.MaerskSpecific::class.java))
-    private val chargeCodeDescriptionService = injector.getInstance(Key.get(ChargeCodeToDescriptionLookup::class.java,
-            CarrierBindings.MaerskSpecific::class.java))
-    private val containerCodeService = injector.getInstance(Key.get(ContainerCodeToInttraLookup::class.java,
-            CarrierBindings.MaerskSpecific::class.java))
-    private val moveTypeService = injector.getInstance(Key.get(MoveTypeToInttraLookup::class.java,
-            CarrierBindings.MaerskSpecific::class.java))
-    private val rateBasisService = injector.getInstance(Key.get(RateBasisToInttraLookup::class.java,
-            CarrierBindings.MaerskSpecific::class.java))
-    private val unlocCodeAliasService = injector.getInstance(Key.get(UnlocCodeToAliasLookup::class.java,
-            CarrierBindings.MaerskSpecific::class.java))
-    private val mapper = UnresolvedRateToCanonicalRateMapper(companyToIdLookup, chargeCodeDescriptionService, containerCodeService, moveTypeService,
-            rateBasisService, unlocCodeAliasService)
+    private val mapper = injector.getInstance(UnresolvedRateToCanonicalRateMapper::class.java)
 
     @Test
     fun `should map unresolved rate to canonical rate`() {

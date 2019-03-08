@@ -3,6 +3,7 @@ package com.inttra.mercury.rates.batch.application.parsing.maersk;
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.atlantida.helper.Predicates;
 import com.inttra.mercury.rates.commons.application.aliasing.ChargeCodeToDescriptionLookup;
 import com.inttra.mercury.rates.commons.application.aliasing.CompanyToIdLookup;
 import com.inttra.mercury.rates.commons.application.aliasing.ContainerCodeToInttraLookup;
@@ -13,6 +14,7 @@ import com.inttra.mercury.rates.commons.domain.model.CanonicalCharge;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalLocation;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
 import com.inttra.mercury.rates.commons.domain.model.Carrier;
+import com.inttra.mercury.rates.commons.domain.model.CommodityCategory;
 import com.inttra.mercury.rates.commons.domain.model.Money;
 import com.inttra.mercury.rates.commons.domain.model.RateOwner;
 import com.inttra.mercury.rates.commons.domain.validation.Result;
@@ -23,6 +25,7 @@ import org.apache.commons.lang3.StringUtils;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeFormatterBuilder;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -36,6 +39,7 @@ public class UnresolvedRateToCanonicalRateMapper {
             .parseCaseInsensitive()
             .appendPattern("dd-MMM-yyyy")
             .toFormatter(Locale.ENGLISH);
+    public static final String COMMA = ",";
 
     private final CompanyToIdLookup companyToIdLookup;
     private final ChargeCodeToDescriptionLookup chargeCodeDescriptionService;
@@ -76,9 +80,10 @@ public class UnresolvedRateToCanonicalRateMapper {
         Result<CanonicalLocation> portOfDischarge = StringUtils.isBlank(key.getPortOfDischarge())
                 ? Result.success() : locationFrom(key.getPortOfDischarge());
         Result<String> tradeCodeName = tradeCodeNameFrom(key.getTradeCode());
+        Result<List<String>> commodities = includedCommoditiesFrom(key.getCommodityName());
 
         Result<Void> combinedResult = Result.combineToVoid(effectiveFrom, effectiveUntil, moveType, containerCode,
-                rateOwner, origin, destination, charges, tradeCodeName, portOfLoad, portOfDischarge);
+                rateOwner, origin, destination, charges, tradeCodeName, portOfLoad, portOfDischarge, commodities);
         if (combinedResult.isFailure()) {
             return Result.failure(combinedResult.getErrors());
         } else {
@@ -88,7 +93,8 @@ public class UnresolvedRateToCanonicalRateMapper {
                             .contractNumber(key.getContractNumber())
                             .effectiveFrom(effectiveFrom.get())
                             .effectiveUntil(effectiveUntil.get())
-                            .commodityCategory(key.getCommodityName())
+                            .commodityCategory(CommodityCategory.FAK.getCode())
+                            .includedCommodities(commodities.orElse(null))
                             .moveType(moveType.get())
                             .containerType(containerCode.get())
                             .rateOwner(rateOwner.get())
@@ -229,5 +235,24 @@ public class UnresolvedRateToCanonicalRateMapper {
                 .amount(Double.parseDouble(cost.getAmount()))
                 .currency(cost.getCurrency())
                 .build();
+    }
+
+    private Result<List<String>> includedCommoditiesFrom(String csvCommodityName) {
+        if (StringUtils.isBlank(csvCommodityName)) {
+            return Result.failure("Commodity name cannot be blank");
+        } else {
+            String commodityNameTrimmed = csvCommodityName.trim();
+            if (CommodityCategory.NAC.getCode().equals(commodityNameTrimmed.toUpperCase())) {
+                return Result.failure("NAC is not supported for Maersk");
+            } else if (CommodityCategory.FAK.getCode().equals(commodityNameTrimmed.toUpperCase())) {
+                return Result.success();
+            } else {
+                List<String> includedCommodities = Arrays.stream(csvCommodityName.split(COMMA))
+                        .map(String::trim)
+                        .filter(Predicates::isNotBlank)
+                        .collect(toList());
+                return Result.success(includedCommodities);
+            }
+        }
     }
 }

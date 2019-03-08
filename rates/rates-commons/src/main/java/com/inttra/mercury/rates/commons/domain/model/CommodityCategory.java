@@ -2,15 +2,18 @@ package com.inttra.mercury.rates.commons.domain.model;
 
 import lombok.Getter;
 
+import static java.util.Objects.requireNonNull;
+
 @Getter
 public enum CommodityCategory {
     FAK("FAK"),
     NAC("NAC"),
     UNDEFINED("UNDEFINED");
 
-    private final String description;
+    private final String code;
 
-    CommodityCategory(String description) {
-        this.description = description;
+    CommodityCategory(String code) {
+        requireNonNull(code);
+        this.code = code;
     }
 }
