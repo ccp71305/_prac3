@@ -5,7 +5,11 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.ReeferHandling;
 import com.inttra.mercury.booking.model.Common.Artifacts.Temperature;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Atmosphere;
-import com.inttra.mercury.booking.outbound.diffGenerator.model.*;
+import com.inttra.mercury.booking.outbound.diffGenerator.model.ArtifactType;
+import com.inttra.mercury.booking.outbound.diffGenerator.model.Change;
+import com.inttra.mercury.booking.outbound.diffGenerator.model.ChangeType;
+import com.inttra.mercury.booking.outbound.diffGenerator.model.SubChanges;
+import com.inttra.mercury.booking.outbound.diffGenerator.model.TranslatedDiff;
 import org.apache.commons.lang3.StringUtils;
 import org.javers.core.diff.Diff;
 import org.javers.core.diff.changetype.NewObject;
@@ -44,7 +48,8 @@ public class EquipmentDiff {
                     .forEach(anEquipment ->
                             newAdditions.add(countChanges(anEquipment)));
         }
-
+        newChanges.removeAll(Collections.singletonList(null));
+        newAdditions.removeAll(Collections.singletonList(null));
         return TranslatedDiff.builder().diffType(ArtifactType.EquipmentChanges).changes(newChanges).additions(newAdditions).build();
     }
 
@@ -74,7 +79,7 @@ public class EquipmentDiff {
         if (StringUtils.isBlank(changeString) && reeferChanges.size() > 0) {
             changeString = countChanges(equipment);
         }
-
+        reeferChanges.removeAll(Collections.singletonList(null));
         if (reeferChanges.size() > 0) {
             change.setSubChanges(Collections.singletonList(SubChanges.builder().changeType(ChangeType.Reefer).changes(reeferChanges).build()));
         }

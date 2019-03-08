@@ -66,9 +66,11 @@ public class TransportLegDiff {
             Map<Integer, Diff> diffMap = this.util.compare(previousCarriage, presentCarriage);
             diffMap.forEach((key, value) -> populateChanges(value, key + 1, stage));
             if (presentCarriage.size() > previousCarriage.size()) {
-                presentCarriage
-                        .subList(previousCarriage.size(), presentCarriage.size())
-                        .forEach(p -> constructAdditionMessage(previousCarriage.size(), (Leg) p));
+                List<TransportLeg> newLeg = presentCarriage
+                        .subList(previousCarriage.size(), presentCarriage.size());
+                for (int i = 0; i < newLeg.size(); i++) {
+                    constructAdditionMessage(previousCarriage.size() + i + 1, (Leg) newLeg.get(i));
+                }
             }
         }
     }
@@ -82,9 +84,9 @@ public class TransportLegDiff {
         List<ValueChange> valueChanges = returnValueChanges(diff);
         if (diff.getChanges().size() > 0) {
             translateLocation(valueChanges, LocationType.PlaceOfLoad, STARTLOC, "startLocation.identifierValue", changeStrings);
-            // changeStrings.add(translateDateValue(valueChanges, LocationDateType.EstimatedDepartureDate, ETD));
+            translateDateValue(valueChanges, LocationDateType.EstimatedDepartureDate, ETD, "startLocation", changeStrings);
             translateLocation(valueChanges, LocationType.PlaceOfDischarge, ENDLOC, "endLocation.identifierValue", changeStrings);
-            // changeStrings.add(translateDateValue(valueChange, LocationDateType.EstimatedArrivalDate, ETA));
+            translateDateValue(valueChanges, LocationDateType.EstimatedArrivalDate, ETA, "endLocation", changeStrings);
 
             valueChanges.forEach(valueChange -> {
                 translateValueChanges(valueChange, changeStrings);
@@ -144,22 +146,24 @@ public class TransportLegDiff {
         });
     }
 
-    private String translateDateValue(ValueChange valueChange, LocationDateType locationDateType, String template) {
+    private void translateDateValue(List<ValueChange> valueChanges, LocationDateType locationDateType, String template, String locationType, List<String> changeStrings) {
         try {
-            if (testEquals.test(valueChange.getPropertyName(), "dateValue")) {
-                if (valueChange.getAffectedObject().isPresent()) {
-                    if (valueChange.getAffectedObject().get() instanceof LocationDate) {
-                        LocationDate locationDate = (LocationDate) valueChange.getAffectedObject().get();
-                        if (locationDate.getType().equals(locationDateType)) {
-                            return format(template, locationDate.getFormattedDate());
+            valueChanges.stream()
+                    .filter(v -> testEquals.test(v.getPropertyName(), "dateValue"))
+                    .filter(f -> f.getPropertyNameWithPath().contains(locationType))
+                    .findFirst()
+                    .ifPresent(s -> {
+                        if (s.getAffectedObject().get() instanceof LocationDate) {
+                            LocationDate locationDate = (LocationDate) s.getAffectedObject().get();
+                            if (locationDate.getType().equals(locationDateType)) {
+                                changeStrings.add(format(template, locationDate.getFormattedDate()));
+                            }
                         }
-                    }
-                }
-            }
+                    });
+
         } catch (Exception ex) {
             //skip the exception
         }
-        return null;
     }
 
     private void addEstimatedDepartureDate(TransportLeg presentLeg, List<String> changeStrings) {

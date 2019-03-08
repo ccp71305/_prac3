@@ -9,6 +9,7 @@ import org.javers.core.diff.Diff;
 import org.javers.core.diff.changetype.ValueChange;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -35,6 +36,9 @@ public class PackageDetailsDiff {
                         , presentCargo.get(i).getGoodsDescription())
                 );
             }
+
+            newChanges.removeAll(Collections.singletonList(null));
+            newAdditions.removeAll(Collections.singletonList(null));
             return TranslatedDiff.builder().diffType(ArtifactType.CargoChanges).changes(newChanges).additions(newAdditions).build();
         }
 
