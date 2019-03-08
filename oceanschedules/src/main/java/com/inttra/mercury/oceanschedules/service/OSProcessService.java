@@ -19,13 +19,7 @@ import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -38,6 +32,7 @@ public class OSProcessService {
     private static final String EMPTY_SCAC = "";
     private static final String SCAC = "scac";
     private static final String INTTRA_COMPANY_ID = "inttraCompanyIds";
+    private static final String INVALID_SCAC_OR_INTTRA_COMPANY_ID_FAILURE = "SCAC code or Inttra Company Id is invalid";
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper()
             .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
             .configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false);
@@ -171,11 +166,11 @@ public class OSProcessService {
                     try {
                         if (entry.getValue()) {
                             sendSnsMessageByScacAndInttraCompanyId(scac, inttraCompanyIds, snsTopic);
-                            log.info("Submitted SCAC code {} to SNS {}", scac, snsTopic);
+                            log.info("Submitted SCAC code {} with Inttra Company Ids {} to SNS {}", scac, inttraCompanyIds, snsTopic);
                             return ImmutableMap.of(scac, createNewProcessStatus(SUCCESS));
                         } else {
-                            log.error("Provided SCAC code is invalid {}", scac);
-                            return ImmutableMap.of(scac, createNewProcessStatus(INVALID_SCAC_FAILURE));
+                            log.error("Provided SCAC code {} or Inttra Company Ids {} is invalid", scac, inttraCompanyIds);
+                            return ImmutableMap.of(scac, createNewProcessStatus(INVALID_SCAC_OR_INTTRA_COMPANY_ID_FAILURE));
                         }
                     } catch (Exception ex) {
                         log.error("Error while submitting staging message to SNS for carrier {}", scac, ex);
