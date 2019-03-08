@@ -33,7 +33,7 @@ public class OSProcessResource {
     private final OSProcessService osProcessService;
 
     @Inject
-    public OSProcessResource(OSProcessService osProcessService){
+    public OSProcessResource(OSProcessService osProcessService) {
         this.osProcessService = osProcessService;
     }
 
@@ -156,6 +156,7 @@ public class OSProcessResource {
         List<Map> result;
         Response.StatusType returnStatus;
         List<String> scacs = getScacCodes(uriInfo);
+        String inttraCompanyIds = getInttraCompanyIds(uriInfo);
         // scacs == null: ERROR - User sent query parameter which was not 'scacs'
         // metadata == null & scacs == 0:  ERROR - User sent no data
         // metadata == null & scacs > 0: Valid - User sent one or more scac codes
@@ -170,7 +171,11 @@ public class OSProcessResource {
                 result = ImmutableList.of(ImmutableMap.of("ERROR", "Missing input. Must provide metadata object in body or at least one value in 'scacs' query parameter."));
             } else {
                 returnStatus = Response.Status.OK;
-                result = osProcessService.startOutbound(scacs);
+                if (inttraCompanyIds != null) {
+                    result = osProcessService.startOutbound(scacs, inttraCompanyIds);
+                } else {
+                    result = osProcessService.startOutbound(scacs);
+                }
             }
         } else {
             if (scacs.size() > 0) {
@@ -212,6 +217,19 @@ public class OSProcessResource {
         }
         return Arrays.asList(scacCodes.split(","));
     }
-    
+
+    private String getInttraCompanyIds(UriInfo uriInfo) {
+        if (uriInfo == null ||
+                uriInfo.getQueryParameters() == null ||
+                uriInfo.getQueryParameters().isEmpty()) {
+            return null;
+        }
+        String inttraCompanyIds = uriInfo.getQueryParameters().getFirst("inttraCompanyIds");
+        if (Strings.isNullOrEmpty(inttraCompanyIds)) {
+            return null;
+        }
+        return inttraCompanyIds;
+    }
+
 
 }

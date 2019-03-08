@@ -37,6 +37,7 @@ public class OSProcessService {
     private static final String EMPTY_SCAC_FAILURE = "SCAC code is missing";
     private static final String EMPTY_SCAC = "";
     private static final String SCAC = "scac";
+    private static final String INTTRA_COMPANY_ID = "inttraCompanyIds";
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper()
             .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
             .configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false);
@@ -46,7 +47,7 @@ public class OSProcessService {
 
 
     @Inject
-    public OSProcessService(CarrierService carrierService, SNSClient snsClient, OceanSchedulesConfig oceanSchedulesConfig){
+    public OSProcessService(CarrierService carrierService, SNSClient snsClient, OceanSchedulesConfig oceanSchedulesConfig) {
         this.carrierService = carrierService;
         this.snsClient = snsClient;
         this.oceanSchedulesConfig = oceanSchedulesConfig;
@@ -55,6 +56,7 @@ public class OSProcessService {
 
     /**
      * Start staging process (send new MetaData message to Staging SNS)
+     *
      * @param scacCodes - One or more scac codes to be processed
      * @return List of maps containing the result of each scac SNS submission
      */
@@ -66,6 +68,7 @@ public class OSProcessService {
     /**
      * Start loader process for the given metadata message
      * Sends MetaData message to Loader SNS
+     *
      * @param metaData - Metadata object from staging process
      * @return List of maps containing the result of each SNS submission
      */
@@ -77,6 +80,7 @@ public class OSProcessService {
     /**
      * Start loader process for the given SCAC Code
      * Sends new MetaData message to Loader SNS
+     *
      * @param scacCodes - One or more scac codes to be processed
      * @return List of maps containing the result of each SNS submission
      */
@@ -88,6 +92,7 @@ public class OSProcessService {
     /**
      * Start outbound process for the given metadata message
      * Sends MetaData message to Outbound SNS
+     *
      * @param metaData - Metadata object from staging process
      * @return List of maps containing the result of each SNS submission
      */
@@ -99,12 +104,18 @@ public class OSProcessService {
     /**
      * Start outbound process for the given metadata message
      * Sends new MetaData message to Outbound SNS
+     *
      * @param scacCodes - One or more scac codes to be processed
      * @return List of maps containing the result of each SNS submission
      */
     public List<Map> startOutbound(List<String> scacCodes) {
         String snsTopic = oceanSchedulesConfig.getSNSConfig().getOceanSchedulesOutboundArn();
         return startProcessByScac(scacCodes, snsTopic);
+    }
+
+    public List<Map> startOutbound(List<String> scacCodes, String inttraCompanyIds) {
+        String snsTopic = oceanSchedulesConfig.getSNSConfig().getOceanSchedulesOutboundArn();
+        return startProcessByScacAndInttraCompanyId(scacCodes, inttraCompanyIds, snsTopic);
     }
 
     private List<Map> startProcessByScac(List<String> scacCodes, String snsTopic) {
@@ -135,26 +146,49 @@ public class OSProcessService {
         String scac = getScacFromMetaData(metaData);
         if (Strings.isNullOrEmpty(scac)) {
             log.error("SCAC code is null within MetaData {}", metaData);
-            result.add( ImmutableMap.of(EMPTY_SCAC, createNewProcessStatus(EMPTY_SCAC_FAILURE)));
+            result.add(ImmutableMap.of(EMPTY_SCAC, createNewProcessStatus(EMPTY_SCAC_FAILURE)));
         } else if (!scacCodeIsValid(scac, ediDataScacCodes)) {
             log.error("SCAC code is invalid within MetaData {}", metaData);
-            result.add( ImmutableMap.of(scac, createNewProcessStatus(INVALID_SCAC_FAILURE)));
+            result.add(ImmutableMap.of(scac, createNewProcessStatus(INVALID_SCAC_FAILURE)));
         } else {
             try {
                 sendSnsMessageByMetaData(metaData, snsTopic);
                 log.info("Submitted SCAC code {} to SNS {}", scac, snsTopic);
-                result.add( ImmutableMap.of(scac, createNewProcessStatus(SUCCESS)));
+                result.add(ImmutableMap.of(scac, createNewProcessStatus(SUCCESS)));
             } catch (Exception ex) {
                 log.error("Error while submitting loader message to SNS for carrier {}", scac, ex);
-                result.add( ImmutableMap.of(scac, createNewProcessStatus(FAILURE)));
+                result.add(ImmutableMap.of(scac, createNewProcessStatus(FAILURE)));
             }
         }
         return result;
     }
 
+    private List<Map> startProcessByScacAndInttraCompanyId(List<String> scacCodes, String inttraCompanyIds, String snsTopic) {
+        Map<String, Boolean> validScacCodes = validateOrGetScacCodeList(scacCodes);
+        return validScacCodes.entrySet().stream()
+                .map(entry -> {
+                    String scac = entry.getKey();
+                    try {
+                        if (entry.getValue()) {
+                            sendSnsMessageByScacAndInttraCompanyId(scac, inttraCompanyIds, snsTopic);
+                            log.info("Submitted SCAC code {} to SNS {}", scac, snsTopic);
+                            return ImmutableMap.of(scac, createNewProcessStatus(SUCCESS));
+                        } else {
+                            log.error("Provided SCAC code is invalid {}", scac);
+                            return ImmutableMap.of(scac, createNewProcessStatus(INVALID_SCAC_FAILURE));
+                        }
+                    } catch (Exception ex) {
+                        log.error("Error while submitting staging message to SNS for carrier {}", scac, ex);
+                        return ImmutableMap.of(scac, createNewProcessStatus(FAILURE));
+                    }
+                })
+                .collect(Collectors.toList());
+    }
+
     /**
      * If scacCodes list to be validated is null or empty, then return all Scac Codes found in S3 folders (providied by EDI)
      * If scacCodes list to be validated is not null and not empty, then validate each scac code in list
+     *
      * @param scacCodes - List of scac codes to be validated
      * @return Map with SCAC code as key and validated status as value
      */
@@ -171,7 +205,8 @@ public class OSProcessService {
 
     /**
      * Validates Scac Code
-     * @param scacCode - Code to be validated
+     *
+     * @param scacCode         - Code to be validated
      * @param ediDataScacCodes - List of scac codes from S3 bucket (provided via EDI)
      * @return True if scac code is found in list of known scac codes. False otherwise
      */
@@ -188,12 +223,17 @@ public class OSProcessService {
     }
 
     private void sendSnsMessageByMetaData(MetaData metaData, String snsTopic) throws IOException {
-        MetaData updatedMetaData =  updateMetaData(metaData);
+        MetaData updatedMetaData = updateMetaData(metaData);
         sendSnsMessage(updatedMetaData, snsTopic);
     }
 
     private void sendSnsMessageByScac(String scac, String snsTopic) throws IOException {
-        MetaData metaData =  createMetaDataByScac(scac);
+        MetaData metaData = createMetaDataByScac(scac);
+        sendSnsMessage(metaData, snsTopic);
+    }
+
+    private void sendSnsMessageByScacAndInttraCompanyId(String scac, String inttraCompanyIds, String snsTopic) throws IOException {
+        MetaData metaData = createMetaDataByScacAndInttraCompanyId(scac, inttraCompanyIds);
         sendSnsMessage(metaData, snsTopic);
     }
 
@@ -215,6 +255,20 @@ public class OSProcessService {
         return metaData;
     }
 
+    private MetaData createMetaDataByScacAndInttraCompanyId(String scac, String inttraCompanyIds) {
+        MetaData metaData = new MetaData();
+        String workflowId = UUID.randomUUID().toString();
+        metaData.setMessageId(UUID.randomUUID().toString());
+        metaData.setRootWorkflowId(workflowId);
+        metaData.setParentWorkflowId(workflowId);
+        metaData.setWorkflowId(workflowId);
+        Map<String, String> projections = new HashMap<>();
+        projections.put(SCAC, scac);
+        projections.put(INTTRA_COMPANY_ID, inttraCompanyIds);
+        metaData.setProjections(projections);
+        return metaData;
+    }
+
     private MetaData updateMetaData(MetaData metaData) {
         metaData.setMessageId(UUID.randomUUID().toString());
         metaData.setWorkflowId(UUID.randomUUID().toString());
@@ -223,6 +277,7 @@ public class OSProcessService {
 
     /**
      * Purge SCAC data
+     *
      * @param scac - SCAC code to be deleted from Elastic Search and S3
      * @return List of maps containing the result of purge
      */
