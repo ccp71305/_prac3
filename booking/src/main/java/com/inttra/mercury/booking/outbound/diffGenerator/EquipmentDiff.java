@@ -50,7 +50,10 @@ public class EquipmentDiff {
         }
         newChanges.removeAll(Collections.singletonList(null));
         newAdditions.removeAll(Collections.singletonList(null));
-        return TranslatedDiff.builder().diffType(ArtifactType.EquipmentChanges).changes(newChanges).additions(newAdditions).build();
+        if (newChanges.size() > 0 || newAdditions.size() > 0) {
+            return TranslatedDiff.builder().diffType(ArtifactType.EquipmentChanges).changes(newChanges).additions(newAdditions).build();
+        }
+        return  null;
     }
 
     private void populateChanges(Diff diff, int seq, List<Equipment> presentEquipment) {

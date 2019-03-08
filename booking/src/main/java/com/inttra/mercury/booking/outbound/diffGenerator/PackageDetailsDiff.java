@@ -36,10 +36,8 @@ public class PackageDetailsDiff {
                         , presentCargo.get(i).getGoodsDescription())
                 );
             }
-
-            newChanges.removeAll(Collections.singletonList(null));
-            newAdditions.removeAll(Collections.singletonList(null));
             return TranslatedDiff.builder().diffType(ArtifactType.CargoChanges).changes(newChanges).additions(newAdditions).build();
+
         }
 
         diffMap.forEach((key, value) -> populateChanges(value, key, presentCargo));
@@ -53,7 +51,12 @@ public class PackageDetailsDiff {
                 );
             }
         }
-        return TranslatedDiff.builder().diffType(ArtifactType.CargoChanges).changes(newChanges).additions(newAdditions).build();
+        newChanges.removeAll(Collections.singletonList(null));
+        newAdditions.removeAll(Collections.singletonList(null));
+        if (newChanges.size() > 0 || newAdditions.size() > 0) {
+            return TranslatedDiff.builder().diffType(ArtifactType.CargoChanges).changes(newChanges).additions(newAdditions).build();
+        }
+        return null;
     }
 
     private void populateChanges(Diff diff, int key, List<PackageDetails> presentCargo) {
