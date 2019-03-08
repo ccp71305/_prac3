@@ -3,108 +3,182 @@ package com.inttra.mercury.booking.outbound.diffGenerator;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
+import com.inttra.mercury.booking.outbound.diffGenerator.model.ArtifactType;
+import com.inttra.mercury.booking.outbound.diffGenerator.model.Change;
 import com.inttra.mercury.booking.outbound.diffGenerator.model.TranslatedDiff;
-import org.apache.commons.lang3.StringUtils;
 import org.javers.core.diff.Diff;
+import org.javers.core.diff.changetype.ValueChange;
 
-import java.util.*;
+import javax.inject.Inject;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType.*;
 import static com.inttra.mercury.booking.outbound.diffGenerator.Util.returnValueChanges;
 import static com.inttra.mercury.booking.outbound.diffGenerator.Util.testEquals;
 import static java.lang.String.format;
 
 public class TransportLegDiff {
 
-    private static final String LEG_CHANGE = "Leg %s %s";
-    private static final String LEG_ADD = "Leg %s %s Start Location: %s";
+    private Util util;
 
-    private StringBuilder stringBuilder;
+    @Inject
+    public TransportLegDiff(Util util) {
+        this.util = util;
+    }
 
-    //compare Transport Legs List and produces differences list of strings
-    public TranslatedDiff translate(Map<Integer, Diff> diffMap, List<TransportLeg> presentLeg, int previousLegSize) {
-        Set<String> newChanges = new HashSet<>();
-        List<String> newAdditions = new ArrayList<>();
+    private static final String LEG = "Leg %s %s";
+    private static final String STARTLOC = "Start Location: %s";
+    private static final String ETD = "ETD: %s";
+    private static final String ENDLOC = "End Location: %s";
+    private static final String ETA = "ETA: %s";
+    private static final String MODE = "Transport Mode: %s";
+    private List<Change> newChanges;
+    private List<String> newAdditions;
 
+    public TranslatedDiff translate(List<TransportLeg> presentLegs, List<TransportLeg> previousLegs) {
+        newChanges = new ArrayList<>();
+        newAdditions = new ArrayList<>();
 
-        diffMap.forEach((key, value) -> returnValueChanges(value).forEach(valueChange -> {
-            if (testEquals.test(valueChange.getPropertyName(), "stage")
-                    || testEquals.test(valueChange.getPropertyName(), "mode")
-                    || testEquals.test(valueChange.getPropertyName(), "means")
-                    || testEquals.test(valueChange.getPropertyName(), "vesselName")
-                    || testEquals.test(valueChange.getPropertyName(), "conveyanceNumber")
-                    || testEquals.test(valueChange.getPropertyName(), "lloydsCode")) {
-                legChanges(key, presentLeg.get(key), newChanges, LEG_CHANGE);
+        translateCarriage(presentLegs, previousLegs, PreCarriage);
+        translateCarriage(presentLegs, previousLegs, MainCarriage);
+        translateCarriage(presentLegs, previousLegs, OnCarriage);
+
+        return TranslatedDiff.builder().diffType(ArtifactType.TransportLegChanges).changes(newChanges).additions(newAdditions).build();
+    }
+
+    private void translateCarriage(List<TransportLeg> presentLegs, List<TransportLeg> previousLegs, TransportStageType stage) {
+        List<TransportLeg> previousCarriage = getStages(previousLegs, stage);
+        List<TransportLeg> presentCarriage = getStages(presentLegs, stage);
+        if (previousCarriage.size() == 0 && presentCarriage.size() > 0) {
+            for (int i = 0; i < presentCarriage.size(); i++) {
+                constructAdditionMessage(i + 1, (Leg) presentCarriage.get(i));
             }
-        }));
-
-        if (presentLeg.size() > previousLegSize) {
-            translateAdditions(presentLeg.subList(previousLegSize, presentLeg.size()), newAdditions, previousLegSize);
-        }
-
-        //return returnTranslatedDiff(new ArrayList<>(newChanges), newAdditions, ArtifactType.TransportLegChanges);
-        return  null;
-    }
-
-    private void translateAdditions(List<TransportLeg> transportLegs, List<String> newAdditions, int previousLegSize) {
-        transportLegs.forEach(leg -> legAdd(previousLegSize, (Leg) leg, newAdditions, LEG_ADD));
-    }
-
-    private void legChanges(int seq, TransportLeg presentLeg, Set<String> newChanges, String message) {
-        stringBuilder = new StringBuilder();
-        stringBuilder.append(format(message,
-                ++seq,
-                presentLeg.getStage()));
-
-        addEstimatedDepartureDate(presentLeg);
-        appendString(presentLeg.getVesselName(), ", Vessel: ");
-        appendString(presentLeg.getConveyanceNumber(), ", Voyage: ");
-
-        newChanges.add(stringBuilder.toString());
-    }
-
-    private void legAdd(int seq, Leg presentLeg, List<String> newAdditions, String message) {
-        stringBuilder = new StringBuilder();
-
-        stringBuilder.append(format(message,
-                ++seq,
-                presentLeg.getStage(),
-                presentLeg.getStartLocation().getCity()));
-
-
-        addEstimatedDepartureDate(presentLeg);
-        appendString(presentLeg.getEndLocation().getCity(), ", End Location: ");
-        addEstimatedArrivalDate(presentLeg);
-        appendString(presentLeg.getMode(), ", Mode: ");
-        newAdditions.add(stringBuilder.toString());
-    }
-
-    private <T> void appendString(T property, String message) {
-        if (property != null && StringUtils.isNotBlank(property.toString())) {
-            stringBuilder.append(message);
-            stringBuilder.append(property);
+        } else {
+            Map<Integer, Diff> diffMap = this.util.compare(previousCarriage, presentCarriage);
+            diffMap.forEach((key, value) -> populateChanges(value, key + 1, stage));
+            if (presentCarriage.size() > previousCarriage.size()) {
+                presentCarriage
+                        .subList(previousCarriage.size(), presentCarriage.size())
+                        .forEach(p -> constructAdditionMessage(previousCarriage.size(), (Leg) p));
+            }
         }
     }
 
-    private void addEstimatedDepartureDate(TransportLeg presentLeg) {
+    private List<TransportLeg> getStages(List<TransportLeg> legs, TransportStageType stage) {
+        return legs.stream().filter(f -> f.getStage().equals(stage)).collect(Collectors.toList());
+    }
+
+    private void populateChanges(Diff diff, int seq, TransportStageType stage) {
+        List<String> changeStrings = new ArrayList<>();
+        List<ValueChange> valueChanges = returnValueChanges(diff);
+        if (diff.getChanges().size() > 0) {
+            translateLocation(valueChanges, LocationType.PlaceOfLoad, STARTLOC, "startLocation.identifierValue", changeStrings);
+            // changeStrings.add(translateDateValue(valueChanges, LocationDateType.EstimatedDepartureDate, ETD));
+            translateLocation(valueChanges, LocationType.PlaceOfDischarge, ENDLOC, "endLocation.identifierValue", changeStrings);
+            // changeStrings.add(translateDateValue(valueChange, LocationDateType.EstimatedArrivalDate, ETA));
+
+            valueChanges.forEach(valueChange -> {
+                translateValueChanges(valueChange, changeStrings);
+            });
+
+            changeStrings.removeAll(Collections.singletonList(null));
+            if (changeStrings.size() > 0) {
+                newChanges.add(Change
+                        .builder()
+                        .change(format(LEG, seq, stage)
+                                .concat(" ")
+                                .concat(changeStrings.stream().collect(Collectors.joining(", "))))
+                        .build());
+            }
+        }
+    }
+
+    private void constructAdditionMessage(int seq, Leg leg) {
+        List<String> changeStrings = new ArrayList<>();
+        changeStrings.add(format(STARTLOC, leg.getStartLocation().getFormattedLocation()));
+        addEstimatedDepartureDate(leg, changeStrings);
+        changeStrings.add(format(ENDLOC, leg.getEndLocation().getFormattedLocation()));
+        addEstimatedArrivalDate(leg, changeStrings);
+        changeStrings.add(format(MODE, leg.getMode()));
+        changeStrings.removeAll(Collections.singletonList(null));
+        newAdditions.add(format(LEG, seq, leg.getStage())
+                .concat(" ")
+                .concat(changeStrings.stream().collect(Collectors.joining(", "))));
+    }
+
+    private void translateValueChanges(ValueChange valueChange, List<String> changeStrings) {
+        translateValueChanges("mode", valueChange, changeStrings, "Mode: ");
+        //translateValueChanges("means", valueChange, changeStrings, "Means: ");
+        translateValueChanges("vesselName", valueChange, changeStrings, "Vessel: ");
+        translateValueChanges("conveyanceNumber", valueChange, changeStrings, "Voyage: ");
+        //translateValueChanges("lloydsCode", valueChange, changeStrings, "Lloyd's Code: ");
+    }
+
+    private void translateValueChanges(String name, ValueChange valueChange, List<String> changeStrings, String message) {
+        if (testEquals.test(valueChange.getPropertyName(), name)) {
+            if (valueChange.getRight() != null) {
+                changeStrings.add(message.concat(valueChange.getRight().toString()));
+            }
+        }
+    }
+
+    private void translateLocation(List<ValueChange> valueChanges, LocationType locationType, String template, String propertyName, List<String> changeStrings) {
+        valueChanges.stream().filter(v -> testEquals.test(v.getPropertyNameWithPath(), propertyName)).findFirst().ifPresent(valueChange -> {
+            if (valueChange.getAffectedObject().isPresent()) {
+                if (valueChange.getAffectedObject().get() instanceof Location) {
+                    Location location = (Location) valueChange.getAffectedObject().get();
+                    if (location.getLocationType().equals(locationType)) {
+                        changeStrings.add(format(template, location.getFormattedLocation()));
+                    }
+                }
+            }
+        });
+    }
+
+    private String translateDateValue(ValueChange valueChange, LocationDateType locationDateType, String template) {
+        try {
+            if (testEquals.test(valueChange.getPropertyName(), "dateValue")) {
+                if (valueChange.getAffectedObject().isPresent()) {
+                    if (valueChange.getAffectedObject().get() instanceof LocationDate) {
+                        LocationDate locationDate = (LocationDate) valueChange.getAffectedObject().get();
+                        if (locationDate.getType().equals(locationDateType)) {
+                            return format(template, locationDate.getFormattedDate());
+                        }
+                    }
+                }
+            }
+        } catch (Exception ex) {
+            //skip the exception
+        }
+        return null;
+    }
+
+    private void addEstimatedDepartureDate(TransportLeg presentLeg, List<String> changeStrings) {
         if (presentLeg.getStartLocation() != null && presentLeg.getStartLocation().getLocationDates() != null) {
-            stringBuilder.append(", ETD: ");
             presentLeg.getStartLocation()
                     .getLocationDates()
                     .stream()
                     .filter(d -> d.getType().equals(LocationDateType.EstimatedDepartureDate))
-                    .map(Date::getDateValue).findFirst().ifPresent(s -> stringBuilder.append(s));
+                    .map(Date::getFormattedDate).findFirst().ifPresent(s -> changeStrings.add(format(ETD, s)));
         }
     }
 
-    private void addEstimatedArrivalDate(TransportLeg presentLeg) {
+    private void addEstimatedArrivalDate(TransportLeg presentLeg, List<String> changeStrings) {
         if (presentLeg.getEndLocation() != null && presentLeg.getStartLocation().getLocationDates() != null) {
-            stringBuilder.append(", ETA: ");
             presentLeg.getEndLocation()
                     .getLocationDates()
                     .stream()
                     .filter(d -> d.getType().equals(LocationDateType.EstimatedArrivalDate))
-                    .map(Date::getDateValue).findFirst().ifPresent(s -> stringBuilder.append(s));
+                    .map(Date::getFormattedDate).findFirst().ifPresent(s -> changeStrings.add(format(ETA, s)));
         }
     }
 
