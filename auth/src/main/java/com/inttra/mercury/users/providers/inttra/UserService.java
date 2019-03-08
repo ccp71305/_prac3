@@ -549,7 +549,7 @@ public class UserService {
 
         emailSender.sendUserActivationEmail(newUser.getFirstName(), newUser.getSurName(), newUser.getLoginName(),
                 newUser.getEmailAddress(), activationLink, resetPasswordLinkExpiryDays + " days",
-                userMgmtCommEmailAddress);
+                userMgmtCommEmailAddress, newUser.getPreferredLanguage());
     }
 
     public void sendChangePwdConfEmail(User user) {
