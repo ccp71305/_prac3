@@ -545,7 +545,8 @@ public class UserService {
 
         String landingPage = determineLandingPage(newUser);
         String activationLink = resetPasswordLink + "?token=" + token.getAccessToken()
-                + "&activate=true" + "&redirect_url=" + Base64.encodeBase64URLSafeString(landingPage.getBytes());
+                + "&activate=true" + "&redirect_url=" + Base64.encodeBase64URLSafeString(landingPage.getBytes())
+                + "&preferredLanguage=" + newUser.getPreferredLanguage();
 
         emailSender.sendUserActivationEmail(newUser.getFirstName(), newUser.getSurName(), newUser.getLoginName(),
                 newUser.getEmailAddress(), activationLink, resetPasswordLinkExpiryDays + " days",
