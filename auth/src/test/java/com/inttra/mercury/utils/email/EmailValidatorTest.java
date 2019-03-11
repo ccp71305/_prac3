@@ -9,7 +9,7 @@ public class EmailValidatorTest {
     @Test
     public void validate() {
         EmailValidator emailValidator = new EmailValidator();
-        assertTrue(emailValidator.validate("abcde"));
+        assertFalse(emailValidator.validate("abcde"));
         assertTrue(emailValidator.validate("a@b.com"));
 
         assertTrue(emailValidator.validate("user@domain.com"));
@@ -30,6 +30,7 @@ public class EmailValidatorTest {
         assertTrue(emailValidator.validate("username@yahoo.corporate"));
 
         assertFalse(emailValidator.validate("random@mailinator.com"));
+        assertFalse(emailValidator.validate("random@mailiNAtor.com  "));
         assertFalse(emailValidator.validate("mailinator.com"));
     }
 

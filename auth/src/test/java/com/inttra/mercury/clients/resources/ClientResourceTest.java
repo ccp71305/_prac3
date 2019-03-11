@@ -157,7 +157,7 @@ public class ClientResourceTest {
             assertEquals(MISSING_EMAIL_ERROR_MESSAGE, wae.getMessage());
         }
 
-        clientBase.setEmailAddress("random@mailinator.com");
+        clientBase.setEmailAddress("acom");
 
         // Test invalid email
         try {

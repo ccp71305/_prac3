@@ -35,7 +35,11 @@ public class EmailValidator {
      * @return true email domain not on blacklist, false email domain on blacklist
      */
     public boolean validate(final String email) {
-        String domain = email.substring(email.indexOf("@") + 1);
+        if (!email.contains("@")) {
+            return false;
+        }
+
+        String domain = email.substring(email.indexOf("@") + 1).trim().toLowerCase();
 
         return !blacklistDomains.contains(domain);
     }
