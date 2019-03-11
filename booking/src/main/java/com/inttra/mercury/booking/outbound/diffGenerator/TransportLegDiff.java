@@ -11,6 +11,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
 import com.inttra.mercury.booking.outbound.diffGenerator.model.ArtifactType;
 import com.inttra.mercury.booking.outbound.diffGenerator.model.Change;
 import com.inttra.mercury.booking.outbound.diffGenerator.model.TranslatedDiff;
+import org.apache.commons.lang3.StringUtils;
 import org.javers.core.diff.Diff;
 import org.javers.core.diff.changetype.ValueChange;
 
@@ -41,6 +42,8 @@ public class TransportLegDiff {
     private static final String ENDLOC = "End Location: %s";
     private static final String ETA = "ETA: %s";
     private static final String MODE = "Transport Mode: %s";
+    private static final String VESSEL = "Vessel: %s";
+    private static final String VOYAGE = "Voyage: %s";
     private List<Change> newChanges;
     private List<String> newAdditions;
 
@@ -57,7 +60,7 @@ public class TransportLegDiff {
         if (newChanges.size() > 0 || newAdditions.size() > 0) {
             return TranslatedDiff.builder().diffType(ArtifactType.TransportLegChanges).changes(newChanges).additions(newAdditions).build();
         }
-        return  null;
+        return null;
     }
 
     private void translateCarriage(List<TransportLeg> presentLegs, List<TransportLeg> previousLegs, TransportStageType stage) {
@@ -108,11 +111,19 @@ public class TransportLegDiff {
 
     private void constructAdditionMessage(int seq, Leg leg) {
         List<String> changeStrings = new ArrayList<>();
-        changeStrings.add(format(STARTLOC, leg.getStartLocation().getFormattedLocation()));
+        changeStrings.add(format(STARTLOC, leg.getStartLocation().getCity()));
         addEstimatedDepartureDate(leg, changeStrings);
-        changeStrings.add(format(ENDLOC, leg.getEndLocation().getFormattedLocation()));
+        changeStrings.add(format(ENDLOC, leg.getEndLocation().getCity()));
         addEstimatedArrivalDate(leg, changeStrings);
-        changeStrings.add(format(MODE, leg.getMode()));
+        if (leg.getMode() != null && StringUtils.isNotBlank(leg.getMode().getDescription()))
+            changeStrings.add(format(MODE, leg.getMode()));
+
+        if (StringUtils.isNotBlank(leg.getVesselName()))
+            changeStrings.add(format(VESSEL, leg.getVesselName()));
+
+        if (StringUtils.isNotBlank(leg.getConveyanceNumber()))
+            changeStrings.add(format(VOYAGE, leg.getConveyanceNumber()));
+
         changeStrings.removeAll(Collections.singletonList(null));
         newAdditions.add(format(LEG, seq, leg.getStage())
                 .concat(" ")
@@ -141,7 +152,7 @@ public class TransportLegDiff {
                 if (valueChange.getAffectedObject().get() instanceof Location) {
                     Location location = (Location) valueChange.getAffectedObject().get();
                     if (location.getLocationType().equals(locationType)) {
-                        changeStrings.add(format(template, location.getFormattedLocation()));
+                        changeStrings.add(format(template, location.getCity()));
                     }
                 }
             }
