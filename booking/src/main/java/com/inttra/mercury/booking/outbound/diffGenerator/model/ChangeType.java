@@ -7,7 +7,8 @@ public enum ChangeType {
     Changes("Change"),
     Additions("Newly Added"),
     Deletions("Deletions"),
-    Reefer("Reefer Settings");
+    Reefer("Reefer Settings"),
+    Hazmat("Hazmat details");
 
     @Getter
     private String description;
