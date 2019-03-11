@@ -7,9 +7,9 @@ import static org.junit.Assert.*;
 public class EmailValidatorTest {
 
     @Test
-    public void validate() throws Exception {
+    public void validate() {
         EmailValidator emailValidator = new EmailValidator();
-        assertFalse(emailValidator.validate("abcde"));
+        assertTrue(emailValidator.validate("abcde"));
         assertTrue(emailValidator.validate("a@b.com"));
 
         assertTrue(emailValidator.validate("user@domain.com"));
@@ -23,11 +23,14 @@ public class EmailValidatorTest {
         assertTrue(emailValidator.validate("username.!#$%&'*+-/=?^_`{|}~@yahoo.corporate.in.fun"));
         assertTrue(emailValidator.validate("username...@yahoo.corporate.in.fun"));
 
-        assertFalse(emailValidator.validate(".username@yahoo.com"));
-        assertFalse(emailValidator.validate("username@yahoo..com"));
-        assertFalse(emailValidator.validate("username@yahoo.c"));
-        assertFalse(emailValidator.validate("username@yahoo.com."));
-        assertFalse(emailValidator.validate("username@yahoo.corporate"));
+        assertTrue(emailValidator.validate(".username@yahoo.com"));
+        assertTrue(emailValidator.validate("username@yahoo..com"));
+        assertTrue(emailValidator.validate("username@yahoo.c"));
+        assertTrue(emailValidator.validate("username@yahoo.com."));
+        assertTrue(emailValidator.validate("username@yahoo.corporate"));
+
+        assertFalse(emailValidator.validate("random@mailinator.com"));
+        assertFalse(emailValidator.validate("mailinator.com"));
     }
 
 }
