@@ -115,7 +115,7 @@ public class TransportLegDiff {
         addEstimatedDepartureDate(leg, changeStrings);
         changeStrings.add(format(ENDLOC, leg.getEndLocation().getCity()));
         addEstimatedArrivalDate(leg, changeStrings);
-        if (leg.getMode() != null && StringUtils.isNotBlank(leg.getMode().toString()))
+        if (leg.getMode() != null && StringUtils.isNotBlank(leg.getMode().getDescription()))
             changeStrings.add(format(MODE, leg.getMode()));
 
         if (StringUtils.isNotBlank(leg.getVesselName()))
