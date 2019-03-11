@@ -52,7 +52,12 @@ public class TransportLegDiff {
         translateCarriage(presentLegs, previousLegs, MainCarriage);
         translateCarriage(presentLegs, previousLegs, OnCarriage);
 
-        return TranslatedDiff.builder().diffType(ArtifactType.TransportLegChanges).changes(newChanges).additions(newAdditions).build();
+        newChanges.removeAll(Collections.singletonList(null));
+        newAdditions.removeAll(Collections.singletonList(null));
+        if (newChanges.size() > 0 || newAdditions.size() > 0) {
+            return TranslatedDiff.builder().diffType(ArtifactType.TransportLegChanges).changes(newChanges).additions(newAdditions).build();
+        }
+        return  null;
     }
 
     private void translateCarriage(List<TransportLeg> presentLegs, List<TransportLeg> previousLegs, TransportStageType stage) {
@@ -87,10 +92,7 @@ public class TransportLegDiff {
             translateDateValue(valueChanges, LocationDateType.EstimatedDepartureDate, ETD, "startLocation", changeStrings);
             translateLocation(valueChanges, LocationType.PlaceOfDischarge, ENDLOC, "endLocation.identifierValue", changeStrings);
             translateDateValue(valueChanges, LocationDateType.EstimatedArrivalDate, ETA, "endLocation", changeStrings);
-
-            valueChanges.forEach(valueChange -> {
-                translateValueChanges(valueChange, changeStrings);
-            });
+            valueChanges.forEach(valueChange -> translateValueChanges(valueChange, changeStrings));
 
             changeStrings.removeAll(Collections.singletonList(null));
             if (changeStrings.size() > 0) {
@@ -153,7 +155,7 @@ public class TransportLegDiff {
                     .filter(f -> f.getPropertyNameWithPath().contains(locationType))
                     .findFirst()
                     .ifPresent(s -> {
-                        if (s.getAffectedObject().get() instanceof LocationDate) {
+                        if (s.getAffectedObject().isPresent() && s.getAffectedObject().get() instanceof LocationDate) {
                             LocationDate locationDate = (LocationDate) s.getAffectedObject().get();
                             if (locationDate.getType().equals(locationDateType)) {
                                 changeStrings.add(format(template, locationDate.getFormattedDate()));
