@@ -1,12 +1,19 @@
 package com.inttra.mercury.booking.outbound.diffGenerator;
 
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
-import com.inttra.mercury.booking.outbound.diffGenerator.model.*;
+import com.inttra.mercury.booking.outbound.diffGenerator.model.ArtifactType;
+import com.inttra.mercury.booking.outbound.diffGenerator.model.Change;
+import com.inttra.mercury.booking.outbound.diffGenerator.model.ChangeType;
+import com.inttra.mercury.booking.outbound.diffGenerator.model.SubChanges;
+import com.inttra.mercury.booking.outbound.diffGenerator.model.TranslatedDiff;
 import org.apache.commons.lang3.StringUtils;
 import org.javers.core.diff.Diff;
 import org.javers.core.diff.changetype.ValueChange;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
 
 import static com.inttra.mercury.booking.outbound.diffGenerator.Util.returnValueChanges;
 import static com.inttra.mercury.booking.outbound.diffGenerator.Util.testEquals;
