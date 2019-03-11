@@ -158,7 +158,7 @@ public class UserResourceTest {
         user.setFirstName("Joe");
         user.setSurName("Co");
 
-        user.setEmailAddress("sdbsd");
+        user.setEmailAddress("random@mailinator.com");
 
         try {
             userResource.updateUser(securityContext, user, user.getUserId());
@@ -168,7 +168,7 @@ public class UserResourceTest {
         }
 
         user.setEmailAddress("sdbsd@asd.com");
-        user.setSecondaryEmailAddress("asdf");
+        user.setSecondaryEmailAddress("random@mailinator.com");
 
         try {
             userResource.updateUser(securityContext, user, user.getUserId());
@@ -190,6 +190,7 @@ public class UserResourceTest {
                 .primaryPhone("+1 (973) 906 3906").companyName("dev org").build();
         try {
             userResource.addUser(securityContext, user);
+            fail("addUser should have failed");
         } catch (WebApplicationException wae) {
             assertTrue(400 == wae.getResponse().getStatus());
         }
@@ -198,15 +199,18 @@ public class UserResourceTest {
 
         try {
             userResource.addUser(securityContext, user);
+            fail("addUser should have failed");
         } catch (WebApplicationException wae) {
             assertTrue(400 == wae.getResponse().getStatus());
             assertTrue(wae.getMessage().equals(MISSING_COMPANY_ID_ERROR_MESSAGE));
         }
 
         user.setCompanyId(1000);
+        user.setLoginName("random@mailinator.com");
 
         try {
             userResource.addUser(securityContext, user);
+            fail("addUser should have failed");
         } catch (WebApplicationException wae) {
             assertTrue(400 == wae.getResponse().getStatus());
             assertTrue(wae.getMessage().equals(LOGIN_SHOULD_BE_VALID_EMAIL_ADDRESS_ERROR_MESSAGE));
@@ -216,26 +220,29 @@ public class UserResourceTest {
 
         try {
             userResource.addUser(securityContext, user);
+            fail("addUser should have failed");
         } catch (WebApplicationException wae) {
             assertTrue(400 == wae.getResponse().getStatus());
             assertTrue(wae.getMessage().equals(USER_ALREADY_EXISTS_ERROR_MESSAGE));
         }
 
         user.setLoginName("a@b.com");
-        user.setEmailAddress("abc");
+        user.setEmailAddress("random@mailinator.com");
 
         try {
             userResource.addUser(securityContext, user);
+            fail("addUser should have failed");
         } catch (WebApplicationException wae) {
             assertTrue(400 == wae.getResponse().getStatus());
             assertTrue(wae.getMessage().equals(EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE));
         }
 
         user.setEmailAddress("sa@ba.com");
-        user.setSecondaryEmailAddress("bhah");
+        user.setSecondaryEmailAddress("random@mailinator.net");
 
         try {
             userResource.addUser(securityContext, user);
+            fail("addUser should have failed");
         } catch (WebApplicationException wae) {
             assertTrue(400 == wae.getResponse().getStatus());
             assertTrue(wae.getMessage().equals(SECONDARY_EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE));
@@ -248,6 +255,7 @@ public class UserResourceTest {
 
         try {
             userResource.addUser(securityContext, user);
+            fail("addUser should have failed");
         } catch (WebApplicationException wae) {
             try {
                 userService.getUserByLogin(user.getLoginName());
