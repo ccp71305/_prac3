@@ -1,13 +1,11 @@
 package com.inttra.mercury.booking.outbound.diffGenerator;
 
+import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
-import com.inttra.mercury.booking.outbound.diffGenerator.model.ArtifactType;
-import com.inttra.mercury.booking.outbound.diffGenerator.model.Change;
-import com.inttra.mercury.booking.outbound.diffGenerator.model.ChangeType;
-import com.inttra.mercury.booking.outbound.diffGenerator.model.SubChanges;
-import com.inttra.mercury.booking.outbound.diffGenerator.model.TranslatedDiff;
+import com.inttra.mercury.booking.outbound.diffGenerator.model.*;
 import org.apache.commons.lang3.StringUtils;
 import org.javers.core.diff.Diff;
+import org.javers.core.diff.changetype.NewObject;
 import org.javers.core.diff.changetype.ValueChange;
 
 import java.util.ArrayList;
@@ -15,8 +13,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
-import static com.inttra.mercury.booking.outbound.diffGenerator.Util.returnValueChanges;
-import static com.inttra.mercury.booking.outbound.diffGenerator.Util.testEquals;
+import static com.inttra.mercury.booking.outbound.diffGenerator.Util.*;
 import static java.lang.String.format;
 
 public class PackageDetailsDiff {
@@ -24,11 +21,11 @@ public class PackageDetailsDiff {
     private static final String HSCODE = "goodsClassificationValue";
     private static final String GOODSDESCRIPTION = "goodsDescription";
     private static final String HSCODE_Message = "Line %s: HS Code: %s Description: %s";
-    private static final String PACKAGE = "Package Count: %s";
+    private static final String PACKAGECOUNT = "Package Count: %s";
     private static final String UN = "UN Number: %s";
     private static final String IMOCLASS = "IMO Class: %s";
     private static final String PSHIPPING = "Proper Shipping Name: %s";
-    private static final String PACKAGECOUNT = "Package Type: %s";
+    private static final String PACKAGE = "Package Type: %s";
 
 
     private List<Change> newChanges;
@@ -73,11 +70,14 @@ public class PackageDetailsDiff {
         String cargoChange = "";
         PackageDetails cargo = presentCargo.get(key);
         List<ValueChange> valueChanges = returnValueChanges(diff);
+        List<NewObject> newObjects = returnNewObjects(diff);
+
         if (valueChanges.stream().anyMatch(valueChange -> testEquals.test(valueChange.getPropertyName(), HSCODE)
                 || testEquals.test(valueChange.getPropertyName(), GOODSDESCRIPTION))) {
             cargoChange = hsCodeChanges(++key, cargo.getGoodsClassificationValue(), cargo.getGoodsDescription());
         }
         hazmatChanges(valueChanges);
+
         if (StringUtils.isBlank(cargoChange) && newHazmat.size() > 0) {
             cargoChange = hsCodeChanges(++key, cargo.getGoodsClassificationValue(), cargo.getGoodsDescription());
         }
@@ -99,10 +99,16 @@ public class PackageDetailsDiff {
 
     private void packageChanges(List<ValueChange> valueChanges) {
         valueChanges.stream().filter(f -> testEquals.test(f.getPropertyName(), "count")).findFirst().ifPresent(p -> {
-            newHazmat.add(format(PACKAGECOUNT, p.getRight()));
+            if (p.getRight() != null) {
+                newHazmat.add(format(PACKAGECOUNT, p.getRight()));
+            }
         });
         valueChanges.stream().filter(f -> testEquals.test(f.getPropertyName(), "typeValue")).findFirst().ifPresent(p -> {
-            newHazmat.add(format(PACKAGE, p.getRight()));
+            if (p.getRight() != null
+                    && p.getAffectedObject().isPresent()
+                    && p.getAffectedObject().get() instanceof PackageDetails) {
+                newHazmat.add(format(PACKAGE, ((PackageDetails) p.getAffectedObject().get()).getTypeDescription()));
+            }
         });
     }
 
@@ -119,6 +125,23 @@ public class PackageDetailsDiff {
             }
         });
         packageChanges(valueChanges);
+    }
+
+    private void hazmatAdditions(List<NewObject> newObjects, List<ValueChange> valueChanges) {
+        newObjects.stream()
+                .filter(f -> f.getAffectedObject().isPresent() && f.getAffectedObject().get() instanceof DangerousGoods)
+                .forEach(g -> {
+                    DangerousGoods dangerousGoods = (DangerousGoods) g.getAffectedObject().get();
+                    if (StringUtils.isNotBlank(dangerousGoods.getUndgNumber())) {
+                        newHazmat.add(format(UN, dangerousGoods.getUndgNumber()));
+                    }
+                    if (StringUtils.isNotBlank(dangerousGoods.getCode())) {
+                        newHazmat.add(format(IMOCLASS, dangerousGoods.getCode()));
+                    }
+                    if (StringUtils.isNotBlank(dangerousGoods.getShippingName())) {
+                        newHazmat.add(format(PSHIPPING, dangerousGoods.getShippingName()));
+                    }
+                });
     }
 
 }
