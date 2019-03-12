@@ -4,6 +4,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.io.*;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Scanner;
 
@@ -18,9 +19,10 @@ public class EmailValidator {
         try {
             InputStream inputStream = getClass().getClassLoader().getResourceAsStream(EMAIL_DOMAIN_BLACKLIST_FILE);
             Scanner scanner = new Scanner(inputStream).useDelimiter("\\A");
-            while (scanner.hasNext()) {
-                blacklistDomains.add(scanner.nextLine());
+            if (!scanner.hasNext()) {
+                throw new Exception("Error: " + EMAIL_DOMAIN_BLACKLIST_FILE + " has no data!");
             }
+            blacklistDomains = Arrays.asList(scanner.next().split("[\\r\\n]+"));
             log.info("EmailValidator loaded " + EMAIL_DOMAIN_BLACKLIST_FILE);
         } catch (Exception e) {
             log.error("EmailValidator::EmailValidator() error with loading " + EMAIL_DOMAIN_BLACKLIST_FILE, e);
