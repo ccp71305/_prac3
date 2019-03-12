@@ -1,14 +1,11 @@
 package com.inttra.mercury.utils.email;
 
 import lombok.extern.slf4j.Slf4j;
-import org.apache.ibatis.io.Resources;
 
-import java.io.BufferedReader;
-import java.io.FileReader;
-import java.io.IOException;
+import java.io.*;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
+import java.util.Scanner;
 
 @Slf4j
 public class EmailValidator {
@@ -19,12 +16,15 @@ public class EmailValidator {
     public EmailValidator() {
         log.info("EmailValidator loading " + EMAIL_DOMAIN_BLACKLIST_FILE);
         try {
-            BufferedReader reader = new BufferedReader(new FileReader(Resources.getResourceAsFile(EMAIL_DOMAIN_BLACKLIST_FILE)));
-            blacklistDomains = reader.lines().collect(Collectors.toList());
-        } catch (IOException e) {
+            InputStream inputStream = getClass().getClassLoader().getResourceAsStream(EMAIL_DOMAIN_BLACKLIST_FILE);
+            Scanner scanner = new Scanner(inputStream).useDelimiter("\\A");
+            while (scanner.hasNext()) {
+                blacklistDomains.add(scanner.nextLine());
+            }
+            log.info("EmailValidator loaded " + EMAIL_DOMAIN_BLACKLIST_FILE);
+        } catch (Exception e) {
             log.error("EmailValidator::EmailValidator() error with loading " + EMAIL_DOMAIN_BLACKLIST_FILE, e);
         }
-        log.info("EmailValidator loaded " + EMAIL_DOMAIN_BLACKLIST_FILE);
     }
 
     /**
