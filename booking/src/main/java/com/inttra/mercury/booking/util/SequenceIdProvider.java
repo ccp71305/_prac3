@@ -1,31 +1,70 @@
 package com.inttra.mercury.booking.util;
 
+import com.amazonaws.services.dynamodbv2.model.ConditionalCheckFailedException;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Singleton
 @Slf4j
 public class SequenceIdProvider {
-    private LowerBoundGenerator lowerBoundGenerator;
+    private static final long INCREMENT_RANGE = 1000L;
+    private static final int MAX_RETRIES = 10;
+    private static final long SEED_VALUE = 2 * 1000 * 1000 * 1000L;
+
+    private SequenceIdDao sequenceIdDao;
+    private int retry = 0;
     private long currentValue;
     private long upperBound;
 
     @Inject
-    public SequenceIdProvider(LowerBoundGenerator lowerBoundGenerator) {
-        this.lowerBoundGenerator = lowerBoundGenerator;
-        this.currentValue = lowerBoundGenerator.increaseLowerBound();
-        this.upperBound = currentValue + LowerBoundGenerator.INCREMENT_RANGE - 1L;
+    public SequenceIdProvider(SequenceIdDao sequenceIdDao) {
+        this.sequenceIdDao = sequenceIdDao;
+        this.currentValue = increaseLowerBound();
+        this.upperBound = currentValue + INCREMENT_RANGE - 1L;
     }
 
     synchronized String nextSequenceId() {
         if (currentValue >= upperBound) {
-            currentValue = lowerBoundGenerator.increaseLowerBound();
-            upperBound = currentValue + LowerBoundGenerator.INCREMENT_RANGE - 1L;
+            currentValue = increaseLowerBound();
+            upperBound = currentValue + INCREMENT_RANGE - 1L;
             log.info("Upper bound is set to {}", upperBound);
         }
         currentValue += 1;
         return String.valueOf(currentValue);
+    }
+
+    private Long increaseLowerBound() {
+        List<SequenceId> existingIds = new ArrayList<>(sequenceIdDao.findAllWithReadConsistency());
+        SequenceId sequenceId = new SequenceId();
+        sequenceId.setKeyId("SequenceId");
+        sequenceId.setId(SEED_VALUE);
+
+        if (!existingIds.isEmpty()) {
+            if (existingIds.size() > 1) {
+                log.error("SequenceId generation failed!");
+                throw new RuntimeException("More than one sequence range found!");
+            }
+            sequenceId = existingIds.get(0);
+        }
+        sequenceId.setId(sequenceId.getId() + INCREMENT_RANGE);
+        try {
+            sequenceIdDao.save(sequenceId);
+            log.info("Saved sequence Range: " + sequenceId);
+            retry = 0;
+        } catch (ConditionalCheckFailedException ccfe) {
+            if (retry < MAX_RETRIES) {
+                retry++;
+                log.info("Retrying :  " + retry);
+                increaseLowerBound();
+            } else {
+                throw  new ConditionalCheckFailedException("Failed to generate sequence Id after 10 re-tries!");
+            }
+        }
+        return sequenceId.getId();
     }
 
 }
