@@ -23,13 +23,13 @@ public class SequenceIdProvider {
     @Inject
     public SequenceIdProvider(SequenceIdDao sequenceIdDao) {
         this.sequenceIdDao = sequenceIdDao;
-        this.currentValue = increaseLowerBound();
+        this.currentValue = nextLowerBound();
         this.upperBound = currentValue + INCREMENT_RANGE - 1L;
     }
 
     synchronized String nextSequenceId() {
         if (currentValue >= upperBound) {
-            currentValue = increaseLowerBound();
+            currentValue = nextLowerBound();
             upperBound = currentValue + INCREMENT_RANGE - 1L;
             log.info("Upper bound is set to {}", upperBound);
         }
@@ -37,7 +37,7 @@ public class SequenceIdProvider {
         return String.valueOf(currentValue);
     }
 
-    private Long increaseLowerBound() {
+    private Long nextLowerBound() {
         List<SequenceId> existingIds = new ArrayList<>(sequenceIdDao.findAllWithReadConsistency());
         SequenceId sequenceId = new SequenceId();
         sequenceId.setKeyId("SequenceId");
@@ -59,7 +59,7 @@ public class SequenceIdProvider {
             if (retry < MAX_RETRIES) {
                 retry++;
                 log.info("Retrying :  " + retry);
-                increaseLowerBound();
+                nextLowerBound();
             } else {
                 throw  new ConditionalCheckFailedException("Failed to generate sequence Id after 10 re-tries!");
             }
