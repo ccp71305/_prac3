@@ -5,32 +5,26 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import lombok.Getter;
 
 import java.util.ArrayList;
 import java.util.List;
 
 @Singleton
-public class SequenceIdGenerator {
+public class UpperBoundGenerator {
+    static final long INCREMENT_RANGE = 1000L;
+
     private static final int MAX_RETRIES = 10;
     private int retry = 0;
     private SequenceIdDao sequenceIdDao;
-    private static final Logger logger = LoggerFactory.getLogger(SequenceIdGenerator.class);
+    private static final Logger logger = LoggerFactory.getLogger(UpperBoundGenerator.class);
     private static final long SEED_VALUE = 2 * 1000 * 1000 * 1000L;
 
-    @Getter
-    private static final long INCREMENT_RANGE = 1000L;
-
-    //@Getter
-    //private long nextSequence;
-
     @Inject
-    public SequenceIdGenerator (SequenceIdDao sequenceIdDao) {
+    public UpperBoundGenerator(SequenceIdDao sequenceIdDao) {
         this.sequenceIdDao = sequenceIdDao;
-        //this.nextSequence = generateSequenceId();
     }
 
-    synchronized Long generateSequenceId() {
+    synchronized Long increaseUpperBound() {
         List<SequenceId> existingIds = new ArrayList<>(sequenceIdDao.findAllWithReadConsistency());
         SequenceId sequenceId = new SequenceId();
         sequenceId.setKeyId("SequenceId");
@@ -52,7 +46,7 @@ public class SequenceIdGenerator {
             if (retry < MAX_RETRIES) {
                 retry++;
                 logger.info("Retrying :  " + retry);
-                generateSequenceId();
+                increaseUpperBound();
             } else {
                 throw  new ConditionalCheckFailedException("Failed to generate sequence Id after 10 re-tries!");
             }

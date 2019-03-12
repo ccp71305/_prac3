@@ -2,36 +2,30 @@ package com.inttra.mercury.booking.util;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import lombok.Getter;
-
-import java.util.concurrent.atomic.AtomicLong;
+import lombok.extern.slf4j.Slf4j;
 
 @Singleton
+@Slf4j
 public class SequenceIdProvider {
-    private SequenceIdGenerator sequenceIdGenerator;
-    private AtomicLong currentValue;
+    private UpperBoundGenerator upperBoundGenerator;
+    private long currentValue;
     private long upperBound;
 
     @Inject
-    public SequenceIdProvider(SequenceIdGenerator sequenceIdGenerator) {
-        this.sequenceIdGenerator = sequenceIdGenerator;
-        this.currentValue = new AtomicLong(sequenceIdGenerator.generateSequenceId());
-        this.upperBound = currentValue.get() + SequenceIdGenerator.getINCREMENT_RANGE() - 1L;
+    public SequenceIdProvider(UpperBoundGenerator upperBoundGenerator) {
+        this.upperBoundGenerator = upperBoundGenerator;
+        this.currentValue = upperBoundGenerator.increaseUpperBound();
+        this.upperBound = currentValue + UpperBoundGenerator.INCREMENT_RANGE - 1L;
     }
 
-    String getSequenceId() {
-
-        if (currentValue.get() == upperBound) {
-            updateRange();
+    synchronized String nextSequenceId() {
+        if (currentValue >= upperBound) {
+            currentValue = upperBoundGenerator.increaseUpperBound();
+            upperBound = currentValue + UpperBoundGenerator.INCREMENT_RANGE - 1L;
+            log.info("Upper bound is set to {}", upperBound);
         }
-        return String.valueOf(currentValue.incrementAndGet());
-    }
-
-    private synchronized void updateRange() {
-        if (currentValue.get() == upperBound) {
-            currentValue.set(sequenceIdGenerator.generateSequenceId());
-            upperBound = currentValue.get() + SequenceIdGenerator.getINCREMENT_RANGE() - 1L;
-        }
+        currentValue += 1;
+        return String.valueOf(currentValue);
     }
 
 }

@@ -1,10 +1,8 @@
 package com.inttra.mercury.booking.util;
 
 import com.inttra.mercury.booking.config.BookingConfig;
-import lombok.Getter;
 
 import java.time.Instant;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
@@ -48,7 +46,7 @@ public class IdGenerator {
 
     public String getUniqueId(String inttraCompanyId) {
         if (useSequenceAsId) {
-            return sequenceIdProvider.getSequenceId();
+            return sequenceIdProvider.nextSequenceId();
         }
         return getUniqueId(Instant.now().toEpochMilli(), inttraCompanyId);
     }
