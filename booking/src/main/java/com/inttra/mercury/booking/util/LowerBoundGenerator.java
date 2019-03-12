@@ -10,21 +10,21 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Singleton
-public class UpperBoundGenerator {
+public class LowerBoundGenerator {
     static final long INCREMENT_RANGE = 1000L;
 
     private static final int MAX_RETRIES = 10;
     private int retry = 0;
     private SequenceIdDao sequenceIdDao;
-    private static final Logger logger = LoggerFactory.getLogger(UpperBoundGenerator.class);
+    private static final Logger logger = LoggerFactory.getLogger(LowerBoundGenerator.class);
     private static final long SEED_VALUE = 2 * 1000 * 1000 * 1000L;
 
     @Inject
-    public UpperBoundGenerator(SequenceIdDao sequenceIdDao) {
+    public LowerBoundGenerator(SequenceIdDao sequenceIdDao) {
         this.sequenceIdDao = sequenceIdDao;
     }
 
-    synchronized Long increaseUpperBound() {
+    synchronized Long increaseLowerBound() {
         List<SequenceId> existingIds = new ArrayList<>(sequenceIdDao.findAllWithReadConsistency());
         SequenceId sequenceId = new SequenceId();
         sequenceId.setKeyId("SequenceId");
@@ -46,7 +46,7 @@ public class UpperBoundGenerator {
             if (retry < MAX_RETRIES) {
                 retry++;
                 logger.info("Retrying :  " + retry);
-                increaseUpperBound();
+                increaseLowerBound();
             } else {
                 throw  new ConditionalCheckFailedException("Failed to generate sequence Id after 10 re-tries!");
             }
