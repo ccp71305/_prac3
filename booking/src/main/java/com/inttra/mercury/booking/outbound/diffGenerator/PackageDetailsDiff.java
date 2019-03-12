@@ -2,7 +2,11 @@ package com.inttra.mercury.booking.outbound.diffGenerator;
 
 import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
-import com.inttra.mercury.booking.outbound.diffGenerator.model.*;
+import com.inttra.mercury.booking.outbound.diffGenerator.model.ArtifactType;
+import com.inttra.mercury.booking.outbound.diffGenerator.model.Change;
+import com.inttra.mercury.booking.outbound.diffGenerator.model.ChangeType;
+import com.inttra.mercury.booking.outbound.diffGenerator.model.SubChanges;
+import com.inttra.mercury.booking.outbound.diffGenerator.model.TranslatedDiff;
 import org.apache.commons.lang3.StringUtils;
 import org.javers.core.diff.Diff;
 import org.javers.core.diff.changetype.NewObject;
@@ -13,7 +17,9 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
-import static com.inttra.mercury.booking.outbound.diffGenerator.Util.*;
+import static com.inttra.mercury.booking.outbound.diffGenerator.Util.returnNewObjects;
+import static com.inttra.mercury.booking.outbound.diffGenerator.Util.returnValueChanges;
+import static com.inttra.mercury.booking.outbound.diffGenerator.Util.testEquals;
 import static java.lang.String.format;
 
 public class PackageDetailsDiff {
@@ -77,19 +83,23 @@ public class PackageDetailsDiff {
             cargoChange = hsCodeChanges(++key, cargo.getGoodsClassificationValue(), cargo.getGoodsDescription());
         }
         hazmatChanges(valueChanges);
+        hazmatAdditions(newObjects);
 
         if (StringUtils.isBlank(cargoChange) && newHazmat.size() > 0) {
             cargoChange = hsCodeChanges(++key, cargo.getGoodsClassificationValue(), cargo.getGoodsDescription());
         }
+
         if (StringUtils.isNotBlank(cargoChange)) {
-            newChanges.add(Change.builder()
-                    .change(cargoChange)
-                    .subChanges(Collections.singletonList(SubChanges
-                            .builder()
-                            .changeType(ChangeType.Hazmat)
-                            .changes(newHazmat)
-                            .build()))
-                    .build());
+            Change change = new Change();
+            change.setChange(cargoChange);
+            if (newHazmat.size() > 0) {
+                change.setSubChanges(Collections.singletonList(SubChanges
+                        .builder()
+                        .changeType(ChangeType.Hazmat)
+                        .changes(newHazmat)
+                        .build()));
+            }
+            newChanges.add(change);
         }
     }
 
@@ -127,7 +137,7 @@ public class PackageDetailsDiff {
         packageChanges(valueChanges);
     }
 
-    private void hazmatAdditions(List<NewObject> newObjects, List<ValueChange> valueChanges) {
+    private void hazmatAdditions(List<NewObject> newObjects) {
         newObjects.stream()
                 .filter(f -> f.getAffectedObject().isPresent() && f.getAffectedObject().get() instanceof DangerousGoods)
                 .forEach(g -> {
