@@ -16,7 +16,11 @@ public class EmailValidator {
     public EmailValidator() {
         log.info("EmailValidator loading " + EMAIL_DOMAIN_BLACKLIST_FILE);
         try {
-            blacklistDomains = Arrays.asList(ResourceHelper.getResourceAsString(EMAIL_DOMAIN_BLACKLIST_FILE).split("[\\r\\n]+"));
+            String blackListDomainsAsString = ResourceHelper.getResourceAsString(EMAIL_DOMAIN_BLACKLIST_FILE);
+            if (blackListDomainsAsString.isEmpty()) {
+                throw new Exception("Error: " + EMAIL_DOMAIN_BLACKLIST_FILE + " has no data!");
+            }
+            blacklistDomains = Arrays.asList(blackListDomainsAsString.split("[\\r\\n]+"));
             log.info("EmailValidator loaded " + EMAIL_DOMAIN_BLACKLIST_FILE);
         } catch (Exception e) {
             log.error("EmailValidator::EmailValidator() error with loading " + EMAIL_DOMAIN_BLACKLIST_FILE, e);
