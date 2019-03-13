@@ -1,0 +1,267 @@
+service: inttratracking
+plugins:
+  - serverless-dynamodb-local
+  - serverless-offline
+
+provider:
+  name: aws
+  runtime: nodejs8.10
+
+  # please deploy using serverless --stage parameter
+  stage: ${opt:stage, self:provider.defaultStage}
+  defaultStage: invalid
+  region: us-west-2
+
+  # additional permissions our lambda needs
+  iamRoleStatements:
+    - Effect: Allow
+      Action:
+        - dynamodb:Query
+        - dynamodb:Scan
+        - dynamodb:PutItem
+        - dynamodb:GetItem
+        - dynamodb:UpdateItem
+        - dynamodb:DeleteItem
+      Resource:
+        - Fn::Join:
+          - "/"
+          - - Fn::Join:
+              - ":"
+              - - arn:aws:dynamodb
+                - Ref: AWS::Region
+                - Ref: AWS::AccountId
+                - table
+            - Ref: ThingsTable
+        - Fn::Join:
+          - "/"
+          - - Fn::Join:
+              - ":"
+              - - arn:aws:dynamodb
+                - Ref: AWS::Region
+                - Ref: AWS::AccountId
+                - table
+            - Ref: DataTable
+    - Effect: Allow
+      Action:
+        - kinesis:GetRecords
+        - kinesis:GetShardIterator
+        - kinesis:DescribeStream
+        - kinesis:ListStreams
+      Resource:
+        - Fn::GetAtt:
+          - DataStream
+          - Arn
+
+  # you can define service wide environment variables here
+  environment:
+    thingsTable:
+      Ref: ThingsTable
+    dataTable:
+      Ref: DataTable
+
+# Lambda functions and triggering events
+functions:
+
+  iotHandler:
+    handler: cloud/entry/iotHandler.handler
+    events:
+      - iot:
+          sql: "SELECT * FROM '${self:service}/${self:provider.stage}/+/data'"
+
+  getThingsHandler:
+    handler: cloud/entry/restHandler.getThings
+    events:
+      - http:
+          path: things/
+          cors: true
+          method: get
+          authorizer:
+            type: COGNITO_USER_POOLS
+            authorizerId:
+               Ref: ApiGatewayAuthorizer
+
+  getThingHandler:
+    handler: cloud/entry/restHandler.getThing
+    events:
+      - http:
+          path: things/{thingId}
+          cors: true
+          method: get
+          authorizer:
+            type: COGNITO_USER_POOLS
+            authorizerId:
+               Ref: ApiGatewayAuthorizer
+
+  getThingDataHandler:
+    handler: cloud/entry/restHandler.getThingData
+    events:
+      - http:
+          path: things/{thingId}/data
+          cors: true
+          method: get
+          authorizer:
+            type: COGNITO_USER_POOLS
+            authorizerId:
+               Ref: ApiGatewayAuthorizer
+
+  kinesisEventHandler:
+    handler: cloud/entry/kinesisHandler.processEvent
+    events:
+      - stream:
+          type: kinesis
+          arn:
+            Fn::GetAtt:
+              - DataStream
+              - Arn
+          batchSize: 100
+          startingPosition: TRIM_HORIZON
+
+# CloudFormation resources
+resources:
+  Resources:
+    UserPool:
+      Type: AWS::Cognito::UserPool
+      Properties:
+        UserPoolName: ${self:provider.stage}-inttra-user-pool
+        UsernameAttributes:
+          - email
+        AutoVerifiedAttributes:
+          - email
+        Schema:
+          - AttributeDataType: String
+            Mutable: true
+            Name: 'roles'
+          - AttributeDataType: String
+            Name: email
+            Required: true
+    UserPoolClient:
+      Type: AWS::Cognito::UserPoolClient
+      Properties:
+        ClientName: inttra-dashboard-client
+        UserPoolId:
+          Ref: UserPool
+        GenerateSecret: false
+        RefreshTokenValidity: 30
+        ReadAttributes:
+          - "custom:roles"
+          - family_name
+          - given_name
+          - updated_at
+          - email
+        WriteAttributes:
+          - "custom:roles"
+          - family_name
+          - given_name
+          - updated_at
+          - email
+    ApiGatewayAuthorizer:
+      Type: AWS::ApiGateway::Authorizer
+      Properties:
+        AuthorizerResultTtlInSeconds: 300
+        IdentitySource: method.request.header.Authorization
+        Name: Cognito
+        RestApiId:
+          Ref: ApiGatewayRestApi
+        Type: COGNITO_USER_POOLS
+        ProviderARNs:
+          - Fn::GetAtt:
+            - UserPool
+            - Arn
+    # Table to store things
+    ThingsTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: ${self:service}-${self:provider.stage}-things
+        AttributeDefinitions:
+          - AttributeName: thingId
+            AttributeType: S
+        KeySchema:
+          - AttributeName: thingId
+            KeyType: HASH
+        ProvisionedThroughput:
+          ReadCapacityUnits: 5
+          WriteCapacityUnits: 5
+
+    # Table to store data records
+    DataTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: ${self:service}-${self:provider.stage}-data
+        AttributeDefinitions:
+          - AttributeName: thingId
+            AttributeType: S
+          # - AttributeName: receiveTime
+          #   AttributeType: N
+          - AttributeName: time
+            AttributeType: N
+        KeySchema:
+          - AttributeName: thingId
+            KeyType: HASH
+          - AttributeName: time
+            KeyType: RANGE
+        # LocalSecondaryIndexes:
+        #   - IndexName: thing-receiveTime
+        #     Projection:
+        #       ProjectionType: ALL
+        #     KeySchema:
+        #       - AttributeName: thingId
+        #         KeyType: HASH
+        #       - AttributeName: receiveTime
+        #         KeyType: RANGE
+        ProvisionedThroughput:
+          ReadCapacityUnits: 5
+          WriteCapacityUnits: 5
+
+    # Kinesis stream for IoT records
+    DataStream:
+      Type: AWS::Kinesis::Stream
+      Properties:
+        Name: ${self:service}-${self:provider.stage}-data
+        ShardCount: 1
+
+    # Role assigned to IoT to Kinesis rule
+    KinesisRuleRole:
+      Type: AWS::IAM::Role
+      Properties:
+        Path: /
+        RoleName: ${self:service}-${self:provider.stage}-kinesisRuleRole
+        AssumeRolePolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+            - Effect: Allow
+              Principal:
+                Service:
+                  - iot.amazonaws.com
+              Action: sts:AssumeRole
+        Policies:
+          - PolicyName: ${self:service}-${self:provider.stage}-kinesisRulePolicy
+            PolicyDocument:
+              Version: '2012-10-17'
+              Statement:
+                - Effect: Allow
+                  Action:
+                    - kinesis:PutRecord
+                    - kinesis:PutRecords
+                  Resource:
+                    - Fn::GetAtt:
+                        - DataStream
+                        - Arn
+
+    # IoT rule that forwards messages to Kinesis
+    KinesisRule:
+      Type: AWS::IoT::TopicRule
+      Properties:
+        RuleName: ${self:service}_${self:provider.stage}_sendToKinesis
+        TopicRulePayload:
+          Sql: "SELECT * FROM '${self:service}/${self:provider.stage}/+/data'"
+          RuleDisabled: false
+          Actions:
+            - Kinesis:
+                StreamName:
+                  Ref: DataStream
+                RoleArn:
+                  Fn::GetAtt:
+                    - KinesisRuleRole
+                    - Arn
+                PartitionKey:
+                  Fn::Join: ['', ['$', '{newuuid()}']]

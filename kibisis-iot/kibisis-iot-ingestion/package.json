@@ -1,0 +1,21 @@
+{
+  "name": "inttra-tracking-backend",
+  "version": "0.1.0",
+  "description": "Serverless Workspace Sample",
+  "dependencies": {
+    "serverless-dynamodb-local": "^0.2.36"
+  },
+  "devDependencies": {
+    "aws-sdk": "2.54.0",
+    "serverless": "^1.37.1",
+    "serverless-offline": "^4.6.0"
+  },
+  "scripts": {
+    "start": "node scripts/deploy.js",
+    "setStage": "node scripts/setStage.js",
+    "df": "node scripts/deployFunction.js",
+    "if": "node scripts/invokeFunction.js"
+  },
+  "author": "Onica",
+  "private": true
+}
