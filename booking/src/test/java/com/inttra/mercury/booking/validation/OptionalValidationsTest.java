@@ -552,7 +552,6 @@ public class OptionalValidationsTest {
 		Equipment equipment1 = new Equipment();
 		equipment1.setNonActiveReefer(true);
 		equipment1.setEquipmentSizeCode(EquipmentSizeCode.builder().sizeCodeValue(hybridTypeCode).build());
-		equipment1.setTemperature(new Temperature(TemperatureType.CEL, "999.0"));
 
 		Equipment equipment2 = new Equipment();
 		equipment2.setEquipmentSizeCode(EquipmentSizeCode.builder().sizeCodeValue(reeferTypeCode).build());
@@ -571,7 +570,8 @@ public class OptionalValidationsTest {
 		List<ValidationError<BookingRequestContract>> errors = optional.consistentTemperatureSettingsRequired(contract, context);
 
 		Assert.assertNotNull(errors);
-		Assert.assertTrue(errors.isEmpty());
+		Assert.assertEquals(errors.size(), 1);
+		Assert.assertEquals(errors.get(0).getCode(), OptionalValidations.ERROR_200617);
 	}
 	
 	@Test
