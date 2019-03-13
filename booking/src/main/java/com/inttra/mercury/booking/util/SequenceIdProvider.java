@@ -32,8 +32,9 @@ public class SequenceIdProvider {
             currentValue = nextLowerBound();
             upperBound = currentValue + INCREMENT_RANGE - 1L;
             log.info("Upper bound is set to {}", upperBound);
+        } else {
+            currentValue += 1;
         }
-        currentValue += 1;
         return String.valueOf(currentValue);
     }
 
