@@ -8,10 +8,12 @@ import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.util.MessageSupport;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -19,6 +21,7 @@ import java.util.stream.Collectors;
  * Logic for deriving booking records from inputs.
  */
 @Singleton
+@Slf4j
 public class BookingLocator {
 
     static final String CODE_206084 = "206084";
@@ -211,11 +214,14 @@ public class BookingLocator {
             } else if (bookings.size() == 1) {
                 return bookings.get(0);
             } else {
-                //the booking number provided must be checked when INTTRA Ref is not present.
-                //If the booking number is active and used in another booking, then the transaction must be failed with 224002
-                throw new ResolutionException(CODE_224002, messages.resolveMessage(
-                        CODE_224002, MessageSupport.newELContext("bookingState", input.getBookingStateValue().getDisplayCode())),
-                        input, null);
+                // Issue happens when non-inttra booking with the same carrierReferenceNumber is saved, and dynamodb is not able to check uniqueness(Strong consistency) on GSI
+                // So basically it is not abel to make sure the one to one relationship between inttraRef and CarrierReferenceNumber when multiple requests come in within a very short time.
+                // The temporary solution is to return the latest booking.
+                // TODO: how to prevent duplicate happens or remove duplicate?
+                bookings.sort(Comparator.comparing(Booking::calcCreatedDateUtc).thenComparing(Booking::getInttraReferenceNumber));
+                Booking booking = bookings.get(bookings.size() - 1);
+                log.error("Duplicate booking for carrier reference number {}, return the latest booking {}", carrierReferenceNumberToUse, booking.getInttraReferenceNumber());
+                return booking;
             }
         } else {
             if (BookingState.CONFIRM == input.getBookingStateValue()) {
