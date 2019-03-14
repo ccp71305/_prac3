@@ -10,6 +10,7 @@ import com.github.rholder.retry.StopStrategies;
 import com.github.rholder.retry.WaitStrategies;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.atlantida.appianway.MetaData;
 import com.inttra.atlantida.network.retry.LoggingRetryListener;
 import com.inttra.atlantida.queue.DropOffQueue;
 import com.inttra.atlantida.queue.SimpleQueueMessage;
@@ -39,10 +40,10 @@ public class RatesPersistenceQueue {
     }
 
     @Timed
-    public void put(QueueCommand command) {
+    public void put(MetaData metaData, QueueCommand command) {
         try {
             retryer.call(() -> {
-                sendToQueue(command);
+                sendToQueue(metaData, command);
                 return null;
             });
         } catch (ExecutionException | RetryException e) {
@@ -50,11 +51,13 @@ public class RatesPersistenceQueue {
         }
     }
 
-    private void sendToQueue(QueueCommand command) {
+    private void sendToQueue(MetaData metaData, QueueCommand command) {
         try {
-            String json = objectMapper.writeValueAsString(command);
+            String commandJson = objectMapper.writeValueAsString(command);
+            metaData.getProjections().put(QueueCommand.COMMAND, commandJson);
+            String metaDataJson = objectMapper.writeValueAsString(metaData);
             persistenceQueue.put(SimpleQueueMessage.builder()
-                    .body(json)
+                    .body(metaDataJson)
                     .build());
         } catch (JsonProcessingException e) {
             log.error("Unable to convert save command to json: " + command, e);

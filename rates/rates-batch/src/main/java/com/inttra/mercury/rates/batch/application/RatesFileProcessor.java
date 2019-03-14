@@ -2,9 +2,11 @@ package com.inttra.mercury.rates.batch.application;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.atlantida.appianway.MetaData;
 import com.inttra.mercury.rates.batch.application.format.detection.CarrierSpecificFormat;
 import com.inttra.mercury.rates.batch.application.format.detection.CompositeFormatDetector;
 import com.inttra.mercury.rates.batch.application.parsing.BatchJobFactory;
+import com.inttra.mercury.rates.batch.application.txtracking.BatchWorkResult;
 import com.inttra.mercury.rates.batch.infrastructure.Spy;
 import com.inttra.mercury.rates.batch.infrastructure.filestorage.FileStorageItem;
 import lombok.extern.slf4j.Slf4j;
@@ -21,10 +23,10 @@ public class RatesFileProcessor {
         this.batchJobFactory = batchJobFactory;
     }
 
-    void process(FileStorageItem fileStorageItem, Spy spy) {
+    BatchWorkResult process(FileStorageItem fileStorageItem, Spy spy, MetaData workflow) {
         CarrierSpecificFormat format = formatDetector.detect(fileStorageItem);
         spy.obtainInfoData("Format detected: " + format);
 
-        batchJobFactory.newJob(format).start(fileStorageItem, spy);
+        return batchJobFactory.newJob(format).start(fileStorageItem, spy, workflow);
     }
 }

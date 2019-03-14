@@ -33,6 +33,10 @@ public final class UploadStatus implements TenantSpecific {
     private StatusType statusType;
     private List<String> errors;
 
+    // TODO amountOfItems (double check if we don't already have it)
+    // TODO amountOfSuccessfulItems
+    // TODO amountOfFailedItems
+
     public UploadStatus(
             String fileName,
             String dataApplication,
@@ -88,7 +92,7 @@ public final class UploadStatus implements TenantSpecific {
         this.statusType = StatusType.TIMEOUT;
     }
 
-    public void registerStatusCheck(LocalDateTime lastUpdateDateTime) {
+    public void registerStatusCheckOccurred(LocalDateTime lastUpdateDateTime) {
         this.lastUpdateDateTime = checkNotNull(lastUpdateDateTime, "lastUpdateDateTime cannot be null");
     }
 }

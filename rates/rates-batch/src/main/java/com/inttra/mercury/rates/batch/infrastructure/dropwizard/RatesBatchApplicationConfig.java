@@ -5,6 +5,7 @@ import com.inttra.atlantida.network.CachingConfigsProvider;
 import com.inttra.atlantida.network.NetworkServiceConfig;
 import com.inttra.atlantida.network.auth.AuthServiceConfig;
 import com.inttra.atlantida.network.cache.CachingConfigs;
+import com.inttra.atlantida.network.upload.UploadServiceConfig;
 import com.inttra.atlantida.persistence.SimpleDynamoDbConfig;
 import com.inttra.atlantida.queue.SimpleQueueConfig;
 import com.inttra.mercury.config.ApplicationConfiguration;
@@ -60,6 +61,10 @@ public class RatesBatchApplicationConfig extends ApplicationConfiguration implem
     @Valid
     @NotNull
     private CompanyNameToIdConfig evergreenCompanyNameToIdConfig;
+
+    @Valid
+    @NotNull
+    private UploadServiceConfig uploadServiceConfig;
 
     private TestingPurposeConfig testingPurposeConfig;
 }

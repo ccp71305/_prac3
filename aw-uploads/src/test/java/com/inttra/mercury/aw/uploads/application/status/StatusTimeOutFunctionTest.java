@@ -25,7 +25,7 @@ public class StatusTimeOutFunctionTest {
                 StatusType.PROCESSING,
                 null,
                 Collections.emptyList());
-        status.registerStatusCheck(clock11min);
+        status.registerStatusCheckOccurred(clock11min);
         StatusTimeOutFunction statusTimeOutFunction = new StatusTimeOutFunction(clock11min, 60);
         UploadStatus newStatus = statusTimeOutFunction.apply(status);
 

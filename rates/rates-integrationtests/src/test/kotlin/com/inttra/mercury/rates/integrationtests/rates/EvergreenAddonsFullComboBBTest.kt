@@ -56,173 +56,173 @@ class EvergreenAddonsFullComboBBTest {
             val rates = RatesFunctions.searchRates("USPIT", "BEZEE", "2018-09-01", "2018-10-01")
             rates.toJson() shouldBe """
             {
-               "rates": [
-                  {
-                     "rateOwner": {
-                        "id": 119,
-                        "globalParentId": 119,
-                        "name": "INTTRA",
-                        "inttraCompanyId": 1000
-                     },
-                     "carrier": {
-                        "id": 170,
-                        "name": "EVERGREEN LINE",
-                        "inttraCompanyId": 842655,
-                        "scac": "EGLV"
-                     },
-                     "origin": {
-                        "locationId": 305595,
-                        "unloCode": "USPIT",
-                        "countryId": 2075,
-                        "locationName": "Pittsburgh",
-                        "subdivisionName": "Pennsylvania",
-                        "countryName": "UNITED STATES",
-                        "countryCode": "US"
-                     },
-                     "destination": {
-                        "locationId": 211076,
-                        "unloCode": "BEZEE",
-                        "countryId": 1863,
-                        "locationName": "Zeebrugge",
-                        "subdivisionName": "Zeebrugge",
-                        "countryName": "Belgium",
-                        "countryCode": "BE"
-                     },
-                     "portOfDischarge": {
-                        "locationId": 211076,
-                        "unloCode": "BEANR",
-                        "countryId": 1863,
-                        "locationName": "Antwerpen",
-                        "subdivisionName": "Antwerpen",
-                        "countryName": "BELGIUM",
-                        "countryCode": "BE"
-                    },
-                    "portOfLoad": {
-                        "locationId": 304030,
-                        "unloCode": "USNYC",
-                        "countryId": 2075,
-                        "locationName": "New York",
-                        "subdivisionName": "New York",
-                        "countryName": "UNITED STATES",
-                        "countryCode": "US"
-                    },
-                     "contractNumber": "7720006",
-                     "effectiveFrom": "2018-09-01",
-                     "effectiveUntil": "2018-10-01",
-                     "containerType": "4EG0",
-                     "containerTypeDescription": "40 High Cube Dry",
-                     "containerDisplayCategory": "General Purpose",
-                     "tradeLane": "618",
-                     "tradeLaneDescription": "ASIA, E & S, AFRICA / USA, PUERTO RICO",
-                     "moveType": "RAMP_TO_DOOR",
-                     "moveTypeDescription": "Ramp To Door",
-                     "originTransportMode": "RAIL",
-                     "originTransportModeCode": "Rail",
-                     "destinationTransportMode": "TRUCK",
-                     "destinationTransportModeCode": "Truck",
-                     "routing": [
-                        {
-                           "locationId": 304030,
-                           "unloCode": "USNYC",
-                           "countryId": 2075,
-                           "locationName": "New York",
-                           "subdivisionName": "New York",
-                           "countryName": "UNITED STATES",
-                           "countryCode": "US"
+                "rates": [
+                    {
+                        "rateOwner": {
+                            "id": 119,
+                            "globalParentId": 119,
+                            "name": "INTTRA",
+                            "inttraCompanyId": 1000
                         },
-                        {
-                           "locationId": 211076,
-                           "unloCode": "BEANR",
-                           "countryId": 1863,
-                           "locationName": "Antwerpen",
-                           "subdivisionName": "Antwerpen",
-                           "countryName": "BELGIUM",
-                           "countryCode": "BE"
-                        }
-                     ],
-                     "transshipments": [],
-                     "totalRate": {
-                        "amount": 1300.0,
-                        "currency": "USD"
-                     },
-                     "charges": [
-                        {
-                           "name": "Ocean Freight",
-                           "code": "O.F.",
-                           "cost": {
-                              "amount": 1300.0,
-                              "currency": "USD"
-                           },
-                           "rateBasis": "PER_CONTAINER",
-                           "fxRate": 1.0,
-                           "baseCurrencyCost": {
-                              "amount": 1300.0,
-                              "currency": "USD"
-                           },
-                           "applicable": true,
-                           "included": false
+                        "carrier": {
+                            "id": 170,
+                            "name": "EVERGREEN LINE",
+                            "inttraCompanyId": 842655,
+                            "scac": "EGLV"
                         },
-                        {
-                           "name": "Congestion Fee Origin",
-                           "code": "CFO",
-                           "cost": {
-                              "amount": 31.0,
-                              "currency": "USD"
-                           },
-                           "rateBasis": "PER_CONTAINER",
-                           "fxRate": 1.0,
-                           "baseCurrencyCost": {
-                              "amount": 31.0,
-                              "currency": "USD"
-                           },
-                           "applicable": true,
-                           "included": true
+                        "origin": {
+                            "locationId": 305595,
+                            "unloCode": "USPIT",
+                            "countryId": 2075,
+                            "locationName": "Pittsburgh",
+                            "subdivisionName": "Pennsylvania",
+                            "countryName": "UNITED STATES",
+                            "countryCode": "US"
                         },
-                        {
-                           "name": "Peak Season Surcharge",
-                           "code": "PSS",
-                           "cost": {
-                              "amount": 51.0,
-                              "currency": "USD"
-                           },
-                           "rateBasis": "PER_CONTAINER",
-                           "fxRate": 1.0,
-                           "baseCurrencyCost": {
-                              "amount": 51.0,
-                              "currency": "USD"
-                           },
-                           "applicable": true,
-                           "included": true
-                        }
-                     ],
-                     "dangerousGoodsIndicator": false,
-                     "reeferDryUseIndicator": false,
-                     "calculationType": "TEU",
-                     "commodityCategory": "FAK",
-                     "audit": {
-                        "changeLog": [
-                           {
-                              "dateTimeUtc": "2018-08-06T10:15:30",
-                              "updateTrigger": "FILE",
-                              "byFilename": "INTTRA_EGLV_201909221322.xml"
-                           }
+                        "destination": {
+                            "locationId": 211076,
+                            "unloCode": "BEZEE",
+                            "countryId": 1863,
+                            "locationName": "Zeebrugge",
+                            "subdivisionName": "Zeebrugge",
+                            "countryName": "Belgium",
+                            "countryCode": "BE"
+                        },
+                        "portOfLoad": {
+                            "locationId": 304030,
+                            "unloCode": "USNYC",
+                            "countryId": 2075,
+                            "locationName": "New York",
+                            "subdivisionName": "New York",
+                            "countryName": "UNITED STATES",
+                            "countryCode": "US"
+                        },
+                        "portOfDischarge": {
+                            "locationId": 211076,
+                            "unloCode": "BEANR",
+                            "countryId": 1863,
+                            "locationName": "Antwerpen",
+                            "subdivisionName": "Antwerpen",
+                            "countryName": "BELGIUM",
+                            "countryCode": "BE"
+                        },
+                        "contractNumber": "7720006",
+                        "effectiveFrom": "2018-09-01",
+                        "effectiveUntil": "2018-10-01",
+                        "containerType": "4EG0",
+                        "containerTypeDescription": "40 High Cube Dry",
+                        "containerDisplayCategory": "General Purpose",
+                        "tradeLane": "618",
+                        "tradeLaneDescription": "ASIA, E & S, AFRICA / USA, PUERTO RICO",
+                        "moveType": "RAMP_TO_DOOR",
+                        "moveTypeDescription": "Ramp To Door",
+                        "originTransportMode": "RAIL",
+                        "originTransportModeCode": "Rail",
+                        "destinationTransportMode": "TRUCK",
+                        "destinationTransportModeCode": "Truck",
+                        "transshipments": [],
+                        "totalRate": {
+                            "amount": 1300.0,
+                            "currency": "USD"
+                        },
+                        "charges": [
+                            {
+                                "name": "Ocean Freight",
+                                "code": "O.F.",
+                                "cost": {
+                                    "amount": 1300.0,
+                                    "currency": "USD"
+                                },
+                                "rateBasis": "PER_CONTAINER",
+                                "fxRate": 1.0,
+                                "baseCurrencyCost": {
+                                    "amount": 1300.0,
+                                    "currency": "USD"
+                                },
+                                "included": false,
+                                "applicable": true
+                            },
+                            {
+                                "name": "Congestion Fee Origin",
+                                "code": "CFO",
+                                "cost": {
+                                    "amount": 31.0,
+                                    "currency": "USD"
+                                },
+                                "rateBasis": "PER_CONTAINER",
+                                "fxRate": 1.0,
+                                "baseCurrencyCost": {
+                                    "amount": 31.0,
+                                    "currency": "USD"
+                                },
+                                "included": true,
+                                "applicable": true
+                            },
+                            {
+                                "name": "Peak Season Surcharge",
+                                "code": "PSS",
+                                "cost": {
+                                    "amount": 51.0,
+                                    "currency": "USD"
+                                },
+                                "rateBasis": "PER_CONTAINER",
+                                "fxRate": 1.0,
+                                "baseCurrencyCost": {
+                                    "amount": 51.0,
+                                    "currency": "USD"
+                                },
+                                "included": true,
+                                "applicable": true
+                            }
                         ],
-                        "metaData": {
-                           "leftAddonId": "9",
-                           "rightAddonId": "10"
+                        "dangerousGoodsIndicator": false,
+                        "reeferDryUseIndicator": false,
+                        "calculationType": "TEU",
+                        "commodityCategory": "FAK",
+                        "audit": {
+                            "changeLog": [
+                                {
+                                    "dateTimeUtc": "2018-08-06T10:15:30",
+                                    "updateTrigger": "FILE",
+                                    "byFilename": "INTTRA_EGLV_201909221322.xml"
+                                }
+                            ],
+                            "metaData": {
+                                "leftAddonId": "${rates.rates.first().audit.metaData["leftAddonId"]}",
+                                "rightAddonId": "${rates.rates.first().audit.metaData["rightAddonId"]}"
+                            },
+                            "lastUpdatedUtc": "2018-08-06T10:15:30",
+                            "createdUtc": "2018-08-06T10:15:30"
                         },
-                        "createdUtc": "2018-08-06T10:15:30",
-                        "lastUpdatedUtc": "2018-08-06T10:15:30"
-                     },
-                     "hashKey": "2",
-                     "searchHashKey": "119|USNYC|BEANR",
-                     "searchRangeKey": "2018-10-01",
-                     "evergreenSearchHashKey": "119|USNYC|BEANR",
-                     "evergreenSearchRangeKey": "2018-10-01",
-                     "version": 1,
-                     "amountOfTransshipments": 0
-                  }
-               ]
+                        "hashKey": "5",
+                        "searchHashKey": "119|USNYC|BEANR",
+                        "searchRangeKey": "2018-10-01",
+                        "evergreenSearchHashKey": "119|USNYC|BEANR",
+                        "evergreenSearchRangeKey": "2018-10-01",
+                        "version": 1,
+                        "routing": [
+                            {
+                                "locationId": 304030,
+                                "unloCode": "USNYC",
+                                "countryId": 2075,
+                                "locationName": "New York",
+                                "subdivisionName": "New York",
+                                "countryName": "UNITED STATES",
+                                "countryCode": "US"
+                            },
+                            {
+                                "locationId": 211076,
+                                "unloCode": "BEANR",
+                                "countryId": 1863,
+                                "locationName": "Antwerpen",
+                                "subdivisionName": "Antwerpen",
+                                "countryName": "BELGIUM",
+                                "countryCode": "BE"
+                            }
+                        ],
+                        "amountOfTransshipments": 0
+                    }
+                ]
             }
             """.trimIndent()
         }

@@ -286,7 +286,7 @@ class MaerskIngestionWithRouteBBTest {
                             "lastUpdatedUtc": "2018-08-06T10:15:30",
                             "createdUtc": "2018-08-06T10:15:30"
                         },
-                        "hashKey": "2",
+                        "hashKey": "5",
                         "searchHashKey": "119|MAAGA|JPAXT",
                         "searchRangeKey": "2018-08-31",
                         "version": 1,

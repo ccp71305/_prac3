@@ -4,11 +4,11 @@ server:
   applicationContextPath: /
   adminContextPath: /admin
   applicationConnectors:
-    - type: http
-      port: 8080
+  - type: http
+    port: 8080
   adminConnectors:
-    - type: http
-      port: 8081
+  - type: http
+    port: 8081
   detailedJsonProcessingExceptionMapper: true
 logging:
   level: INFO
@@ -34,6 +34,8 @@ securityResources:
   userPrincipalUri: https://api-alpha.inttra.com/auth/principal
 networkServiceConfig:
   uri: https://api-alpha.inttra.com
+uploadServiceConfig:
+  uri: https://upload-alpha.inttra.com
 authServiceConfig:
   uri: https://api-alpha.inttra.com
   clientId: ${awsps:/inttra/int/rates/mercuryservices/authclientid}
@@ -109,10 +111,10 @@ evergreenCompanyNameToIdConfig:
 metrics:
   frequency: 5 second
   reporters:
-    - type: datadog
-      host: https://app.datadoghq.com/api/
-      tags:
-        - rates-batch:int
-      transport:
-        type: http
-        apiKey: 6e7a9baece7a210a6b377b816338620a
+  - type: datadog
+    host: https://app.datadoghq.com/api/
+    tags:
+    - rates-batch:int
+    transport:
+      type: http
+      apiKey: 6e7a9baece7a210a6b377b816338620a

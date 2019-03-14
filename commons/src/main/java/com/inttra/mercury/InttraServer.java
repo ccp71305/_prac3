@@ -118,14 +118,18 @@ public class InttraServer<T extends ApplicationConfiguration> extends Applicatio
 
     @Override
     public void initialize(Bootstrap<T> bootstrap) {
-        bootstrap.setConfigurationFactoryFactory(new CustomConfigurationFactoryFactory<>(
-                configurationClass));
+        setupConfigurationFactoryFactory(bootstrap);
         if (bundles != null) {
         	for (Bundle bundle : bundles) {
         		bootstrap.addBundle(bundle);
         	}
         }
         super.initialize(bootstrap);
+    }
+
+    protected void setupConfigurationFactoryFactory(Bootstrap<T> bootstrap) {
+        bootstrap.setConfigurationFactoryFactory(new CustomConfigurationFactoryFactory<>(
+                configurationClass));
     }
 
     @Override

@@ -11,6 +11,7 @@ import com.inttra.atlantida.id.IdFactory;
 import com.inttra.atlantida.id.RandomIdFactory;
 import com.inttra.atlantida.network.CachingConfigsProvider;
 import com.inttra.atlantida.network.NetworkServicesModule;
+import com.inttra.atlantida.network.upload.UploadModule;
 import com.inttra.atlantida.persistence.DynamoClientModule;
 import com.inttra.atlantida.persistence.DynamoDbConfig;
 import com.inttra.atlantida.queue.SQSClientModule;
@@ -52,6 +53,7 @@ public final class RatesBatchBootstrapModule extends AbstractModule {
         install(new DynamoClientModule(config.getDynamoDbOptions(),
                 testingPurposeConfig != null ? testingPurposeConfig.getDynamoAWSEndpoint() : null));
         install(new S3ClientModule(testingPurposeConfig != null ? testingPurposeConfig.getS3AWSEndpoint() : null));
+        install(new UploadModule(config.getUploadServiceConfig()));
 
         // configurable commands does not have environment
         if (environment != null) {

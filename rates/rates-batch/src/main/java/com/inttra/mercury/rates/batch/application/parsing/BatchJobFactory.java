@@ -3,6 +3,7 @@ package com.inttra.mercury.rates.batch.application.parsing;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.rates.batch.application.format.detection.CarrierSpecificFormat;
+import com.inttra.mercury.rates.batch.application.txtracking.BatchWorkResult;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -35,6 +36,9 @@ public class BatchJobFactory {
                 log.info("Unsupported format of inbound file.");
             }
         }
-        return (fileItem, spy) -> spy.obtainInfoData("Skip job for " + fileItem);
+        return (fileItem, spy, workflow) -> {
+            spy.obtainInfoData("Skip job for " + fileItem);
+            return BatchWorkResult.failure();
+        };
     }
 }

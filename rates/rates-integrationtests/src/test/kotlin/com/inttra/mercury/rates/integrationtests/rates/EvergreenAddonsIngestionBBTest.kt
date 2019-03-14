@@ -102,7 +102,7 @@ class EvergreenAddonsIngestionBBTest {
                         "amount": 2374.381377009391,
                         "currency": "USD"
                      },
-                     "hashKey": "2",
+                     "hashKey": "5",
                      "searchHashKey": "BEZEE|BEANR",
                      "searchRangeKey": "2018-10-31",
                      "hashAddonLocationKey": "BEZEE",
@@ -203,7 +203,7 @@ class EvergreenAddonsIngestionBBTest {
                         "amount": 2374.381377009391,
                         "currency": "USD"
                      },
-                     "hashKey": "2",
+                     "hashKey": "5",
                      "searchHashKey": "BEZEE|BEANR",
                      "searchRangeKey": "2018-09-14",
                      "hashAddonLocationKey": "BEZEE",
@@ -284,7 +284,7 @@ class EvergreenAddonsIngestionBBTest {
                         "amount": 2374.381377009391,
                         "currency": "USD"
                      },
-                     "hashKey": "8",
+                     "hashKey": "18",
                      "searchHashKey": "BEZEE|BEANR",
                      "searchRangeKey": "2018-10-20",
                      "hashAddonLocationKey": "BEZEE",

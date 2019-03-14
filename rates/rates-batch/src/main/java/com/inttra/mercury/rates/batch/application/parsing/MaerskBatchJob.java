@@ -2,12 +2,14 @@ package com.inttra.mercury.rates.batch.application.parsing;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.atlantida.appianway.MetaData;
 import com.inttra.mercury.rates.batch.application.parsing.maersk.CsvReader;
 import com.inttra.mercury.rates.batch.application.parsing.maersk.CsvReaderFactory;
 import com.inttra.mercury.rates.batch.application.parsing.maersk.TradeLaneExtractor;
 import com.inttra.mercury.rates.batch.application.parsing.maersk.UnresolvedRate;
 import com.inttra.mercury.rates.batch.application.parsing.maersk.UnresolvedRateKey;
 import com.inttra.mercury.rates.batch.application.parsing.maersk.UnresolvedRateToCanonicalRateMapper;
+import com.inttra.mercury.rates.batch.application.txtracking.BatchWorkResult;
 import com.inttra.mercury.rates.batch.infrastructure.FileStorage;
 import com.inttra.mercury.rates.batch.infrastructure.Spy;
 import com.inttra.mercury.rates.batch.infrastructure.filestorage.FileStorageItem;
@@ -34,7 +36,7 @@ public class MaerskBatchJob implements BatchJob {
     }
 
     @Override
-    public void start(FileStorageItem fileStorageItem, Spy spy) {
+    public BatchWorkResult start(FileStorageItem fileStorageItem, Spy spy, MetaData workflow) {
         spy.obtainDebugData("File download: " + fileStorageItem);
 
         String content = fileStorage.get(fileStorageItem.getBucket(), fileStorageItem.getPath());
@@ -53,7 +55,7 @@ public class MaerskBatchJob implements BatchJob {
 
                 Result<CanonicalRate> canonicalRateOrError = unresolvedRateToCanonicalRateMapper.map(unresolvedRate);
                 if (canonicalRateOrError.isSuccess()) {
-                    postParsingRateHandler.handle(canonicalRateOrError.get(), spy, fileStorageItem);
+                    postParsingRateHandler.handle(canonicalRateOrError.get(), spy, fileStorageItem, workflow);
                 } else {
                     spy.obtainErrorData("Error during mapping to canonical rate. " + canonicalRateOrError.getErrorString());
                 }
@@ -62,8 +64,14 @@ public class MaerskBatchJob implements BatchJob {
             if (objectCounter.duplicates()) {
                 spy.obtainWarnData("Duplicate rates detected.");
             }
+
+            return BatchWorkResult.builder()
+                    .isSuccessful(true)
+                    .batchSize(objectCounter.count())
+                    .build();
         } catch (Exception ex) {
             spy.obtainErrorData("Error during processing", ex);
+            return BatchWorkResult.failure();
         }
     }
 }

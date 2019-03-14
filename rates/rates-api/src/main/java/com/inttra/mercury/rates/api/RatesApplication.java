@@ -30,6 +30,7 @@ import io.dropwizard.bundles.redirect.PathRedirect;
 import io.dropwizard.bundles.redirect.RedirectBundle;
 import io.dropwizard.cli.Command;
 import io.dropwizard.servlets.tasks.Task;
+import io.dropwizard.setup.Bootstrap;
 import io.dropwizard.setup.Environment;
 
 import javax.ws.rs.ext.ExceptionMapper;
@@ -58,6 +59,11 @@ public class RatesApplication extends InttraServer<RatesApplicationConfig> {
                 getExceptionMappers(),
                 getBundles(),
                 getPostSetupHooks());
+    }
+
+    @Override
+    protected void setupConfigurationFactoryFactory(Bootstrap<RatesApplicationConfig> bootstrap) {
+        // we want to keep the default ConfigurationFactoryFactory such that ConfigOverride prefixes work
     }
 
     private static List<PostSetupHook<RatesApplicationConfig>> getPostSetupHooks() {

@@ -3,6 +3,8 @@ package com.inttra.mercury.rates.batch.application.parsing;
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.atlantida.appianway.MetaData;
+import com.inttra.mercury.rates.batch.application.txtracking.BatchWorkResult;
 import com.inttra.mercury.rates.batch.infrastructure.FileStorage;
 import com.inttra.mercury.rates.batch.infrastructure.Spy;
 import com.inttra.mercury.rates.batch.infrastructure.filestorage.FileStorageItem;
@@ -32,15 +34,21 @@ public class EvergreenRateBatchJob implements BatchJob {
     }
 
     @Override
-    public void start(FileStorageItem fileStorageItem, Spy spy) {
+    public BatchWorkResult start(FileStorageItem fileStorageItem, Spy spy, MetaData workflow) {
         try {
             List<CanonicalRate> canonicalRates = getCanonicalRates(fileStorageItem, spy);
 
             for (CanonicalRate canonicalRate : canonicalRates) {
-                postParsingRateHandler.handle(canonicalRate, spy, fileStorageItem);
+                postParsingRateHandler.handle(canonicalRate, spy, fileStorageItem, workflow);
             }
+
+            return BatchWorkResult.builder()
+                    .isSuccessful(true)
+                    .batchSize(canonicalRates.size())
+                    .build();
         } catch (Exception ex) {
             spy.obtainErrorData("Error processing rates", ex);
+            return BatchWorkResult.failure();
         }
     }
 

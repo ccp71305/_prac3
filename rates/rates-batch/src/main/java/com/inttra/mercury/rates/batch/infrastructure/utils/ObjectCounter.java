@@ -12,4 +12,8 @@ public class ObjectCounter<T> {
     public boolean duplicates() {
         return countByObject.values().stream().anyMatch(count -> count > 1);
     }
+
+    public int count() {
+        return countByObject.values().stream().mapToInt(i -> i).sum();
+    }
 }

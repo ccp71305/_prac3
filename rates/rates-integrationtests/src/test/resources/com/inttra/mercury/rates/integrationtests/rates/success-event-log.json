@@ -1,0 +1,527 @@
+[
+  [
+    {
+      "eventId": "2",
+      "runId": "1",
+      "runTag": "ratesRun",
+      "category": "system",
+      "component": "rates",
+      "timestamp": "2018-08-06 10:15:30.00",
+      "workflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "parentWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2018-08-06 10:15:30.00",
+      "type": "startRun",
+      "eventContent": {
+        "messageId": "f25cc753-20e1-465f-b316-6dce05b0d60b",
+        "workflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+        "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+        "parentWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+        "bucket": "test-rates-workspace",
+        "fileName": "INTTRA_SAFM_E2E_FAK_293908213_1.csv",
+        "component": "router",
+        "exitStatus": "success",
+        "timestamp": "2018-09-10 09:59:10.33",
+        "projections": {
+          "pickupFileName": "INTTRA_SAFM_E2E_FAK_293908213_1.csv",
+          "formatId": "128",
+          "mftId": "CA2000",
+          "s3EventCreationTime": "2018-09-10 09:59:08.94",
+          "dispatcherStartRunTime": "2018-09-10 09:59:09.07",
+          "contextCode": "publishRate",
+          "integrationProfileId": "2",
+          "fileType": "Rates_v1",
+          "integrationProfileFormatId": "365"
+        }
+      },
+      "tokens": {
+        "pickupQueue": "http://localhost:sqs/queue/test_sqs_rates_inbound"
+      }
+    }
+  ],
+  [
+    {
+      "eventId": "4",
+      "category": "system",
+      "component": "rates",
+      "timestamp": "2018-08-06 10:15:30.00",
+      "workflowId": "3",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2018-08-06 10:15:30.00",
+      "type": "startWorkflow",
+      "status": "success"
+    }
+  ],
+  [
+    {
+      "eventId": "7",
+      "runId": "6",
+      "runTag": "ratesRun",
+      "category": "system",
+      "component": "rates",
+      "timestamp": "2018-08-06 10:15:30.00",
+      "workflowId": "3",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2018-08-06 10:15:30.00",
+      "type": "startRun",
+      "eventContent": {
+        "@type": "CanonicalRateSaveCommand",
+        "byFilename": "INTTRA_SAFM_E2E_FAK_293908213_1.csv",
+        "canonicalRate": {
+          "rateOwner": {
+            "id": 119,
+            "globalParentId": 119,
+            "name": "INTTRA",
+            "inttraCompanyId": 1000
+          },
+          "carrier": {
+            "id": 122,
+            "name": "SAFMARINE",
+            "inttraCompanyId": 800100,
+            "scac": "SAFM"
+          },
+          "origin": {
+            "locationId": 275638,
+            "unloCode": "MAAGA",
+            "countryId": 1979,
+            "locationName": "Agadir",
+            "countryName": "MOROCCO",
+            "countryCode": "MA"
+          },
+          "destination": {
+            "locationId": 272283,
+            "unloCode": "JPAXT",
+            "countryId": 1956,
+            "locationName": "Akita",
+            "subdivisionName": "Akita",
+            "countryName": "JAPAN",
+            "countryCode": "JP"
+          },
+          "contractNumber": "8206755",
+          "effectiveFrom": "2018-08-01",
+          "effectiveUntil": "2018-08-31",
+          "containerType": "4EG0",
+          "containerTypeDescription": "40 High Cube Dry (4EG0)",
+          "containerDisplayCategory": "General Purpose",
+          "tradeLane": "E2E",
+          "moveType": "PORT_TO_PORT",
+          "moveTypeDescription": "Port To Port",
+          "charges": [
+            {
+              "name": "Basic Ocean Freight",
+              "code": "BAS",
+              "cost": {
+                "amount": 2200.0,
+                "currency": "USD"
+              },
+              "rateBasis": "PER_CONTAINER",
+              "fxRate": 0.0,
+              "included": false,
+              "applicable": true
+            }
+          ],
+          "dangerousGoodsIndicator": false,
+          "reeferDryUseIndicator": false,
+          "commodityCategory": "FAK",
+          "hashKey": "5",
+          "searchHashKey": "119|MAAGA|JPAXT",
+          "searchRangeKey": "2018-08-31",
+          "amountOfTransshipments": 0
+        },
+        "commandTrigger": "FILE",
+        "created": [
+          2018,
+          8,
+          6,
+          10,
+          15,
+          30
+        ]
+      },
+      "tokens": {
+        "pickupQueue": "http://localhost:sqs/queue/test_sqs_rates_dynamo"
+      }
+    }
+  ],
+  [
+    {
+      "eventId": "9",
+      "category": "system",
+      "component": "rates",
+      "timestamp": "2018-08-06 10:15:30.00",
+      "workflowId": "8",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2018-08-06 10:15:30.00",
+      "type": "startWorkflow",
+      "status": "success"
+    }
+  ],
+  [
+    {
+      "eventId": "12",
+      "category": "system",
+      "component": "rates",
+      "timestamp": "2018-08-06 10:15:30.00",
+      "workflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "parentWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2018-08-06 10:15:30.00",
+      "type": "closeWorkflow",
+      "status": "success"
+    }
+  ],
+  [
+    {
+      "eventId": "13",
+      "runId": "1",
+      "runTag": "ratesRun",
+      "category": "system",
+      "component": "rates",
+      "timestamp": "2018-08-06 10:15:30.00",
+      "workflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "parentWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2018-08-06 10:15:30.00",
+      "endTimestamp": "2018-08-06 10:15:30.00",
+      "type": "closeRun",
+      "status": "success",
+      "eventContent": {
+        "messageId": "f25cc753-20e1-465f-b316-6dce05b0d60b",
+        "workflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+        "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+        "parentWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+        "bucket": "test-rates-workspace",
+        "fileName": "INTTRA_SAFM_E2E_FAK_293908213_1.csv",
+        "component": "router",
+        "exitStatus": "success",
+        "timestamp": "2018-09-10 09:59:10.33",
+        "projections": {
+          "pickupFileName": "INTTRA_SAFM_E2E_FAK_293908213_1.csv",
+          "formatId": "128",
+          "mftId": "CA2000",
+          "s3EventCreationTime": "2018-09-10 09:59:08.94",
+          "dispatcherStartRunTime": "2018-09-10 09:59:09.07",
+          "contextCode": "publishRate",
+          "integrationProfileId": "2",
+          "fileType": "Rates_v1",
+          "integrationProfileFormatId": "365"
+        }
+      },
+      "tokens": {
+        "aw-uploads-tracking-id": "0",
+        "aw-uploads-batch-size": "2"
+      }
+    }
+  ],
+  [
+    {
+      "eventId": "14",
+      "category": "system",
+      "component": "rates",
+      "timestamp": "2018-08-06 10:15:30.00",
+      "workflowId": "3",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2018-08-06 10:15:30.00",
+      "type": "closeWorkflow",
+      "status": "success"
+    }
+  ],
+  [
+    {
+      "eventId": "15",
+      "runId": "6",
+      "runTag": "ratesRun",
+      "category": "system",
+      "component": "rates",
+      "timestamp": "2018-08-06 10:15:30.00",
+      "workflowId": "3",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2018-08-06 10:15:30.00",
+      "endTimestamp": "2018-08-06 10:15:30.00",
+      "type": "closeRun",
+      "status": "success",
+      "eventContent": {
+        "@type": "CanonicalRateSaveCommand",
+        "byFilename": "INTTRA_SAFM_E2E_FAK_293908213_1.csv",
+        "canonicalRate": {
+          "rateOwner": {
+            "id": 119,
+            "globalParentId": 119,
+            "name": "INTTRA",
+            "inttraCompanyId": 1000
+          },
+          "carrier": {
+            "id": 122,
+            "name": "SAFMARINE",
+            "inttraCompanyId": 800100,
+            "scac": "SAFM"
+          },
+          "origin": {
+            "locationId": 275638,
+            "unloCode": "MAAGA",
+            "countryId": 1979,
+            "locationName": "Agadir",
+            "countryName": "MOROCCO",
+            "countryCode": "MA"
+          },
+          "destination": {
+            "locationId": 272283,
+            "unloCode": "JPAXT",
+            "countryId": 1956,
+            "locationName": "Akita",
+            "subdivisionName": "Akita",
+            "countryName": "JAPAN",
+            "countryCode": "JP"
+          },
+          "contractNumber": "8206755",
+          "effectiveFrom": "2018-08-01",
+          "effectiveUntil": "2018-08-31",
+          "containerType": "4EG0",
+          "containerTypeDescription": "40 High Cube Dry (4EG0)",
+          "containerDisplayCategory": "General Purpose",
+          "tradeLane": "E2E",
+          "moveType": "PORT_TO_PORT",
+          "moveTypeDescription": "Port To Port",
+          "charges": [
+            {
+              "name": "Basic Ocean Freight",
+              "code": "BAS",
+              "cost": {
+                "amount": 2200.0,
+                "currency": "USD"
+              },
+              "rateBasis": "PER_CONTAINER",
+              "fxRate": 0.0,
+              "included": false,
+              "applicable": true
+            }
+          ],
+          "dangerousGoodsIndicator": false,
+          "reeferDryUseIndicator": false,
+          "commodityCategory": "FAK",
+          "hashKey": "5",
+          "searchHashKey": "119|MAAGA|JPAXT",
+          "searchRangeKey": "2018-08-31",
+          "amountOfTransshipments": 0
+        },
+        "commandTrigger": "FILE",
+        "created": [
+          2018,
+          8,
+          6,
+          10,
+          15,
+          30
+        ]
+      },
+      "tokens": {
+        "aw-uploads-tracking-success": "0"
+      }
+    }
+  ],
+  [
+    {
+      "eventId": "17",
+      "runId": "16",
+      "runTag": "ratesRun",
+      "category": "system",
+      "component": "rates",
+      "timestamp": "2018-08-06 10:15:30.00",
+      "workflowId": "8",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2018-08-06 10:15:30.00",
+      "type": "startRun",
+      "eventContent": {
+        "@type": "CanonicalRateSaveCommand",
+        "byFilename": "INTTRA_SAFM_E2E_FAK_293908213_1.csv",
+        "canonicalRate": {
+          "rateOwner": {
+            "id": 119,
+            "globalParentId": 119,
+            "name": "INTTRA",
+            "inttraCompanyId": 1000
+          },
+          "carrier": {
+            "id": 122,
+            "name": "SAFMARINE",
+            "inttraCompanyId": 800100,
+            "scac": "SAFM"
+          },
+          "origin": {
+            "locationId": 275638,
+            "unloCode": "MAAGA",
+            "countryId": 1979,
+            "locationName": "Agadir",
+            "countryName": "MOROCCO",
+            "countryCode": "MA"
+          },
+          "destination": {
+            "locationId": 211076,
+            "unloCode": "BEANR",
+            "countryId": 1863,
+            "locationName": "Antwerpen",
+            "subdivisionName": "Antwerpen",
+            "countryName": "BELGIUM",
+            "countryCode": "BE"
+          },
+          "contractNumber": "8206755",
+          "effectiveFrom": "2018-08-01",
+          "effectiveUntil": "2018-08-31",
+          "containerType": "4EG0",
+          "containerTypeDescription": "40 High Cube Dry (4EG0)",
+          "containerDisplayCategory": "General Purpose",
+          "tradeLane": "E2E",
+          "moveType": "PORT_TO_PORT",
+          "moveTypeDescription": "Port To Port",
+          "charges": [
+            {
+              "name": "Congestion Fee Destination",
+              "code": "CFD",
+              "cost": {
+                "amount": 0.0,
+                "currency": "USD"
+              },
+              "rateBasis": "PER_CONTAINER",
+              "fxRate": 0.0,
+              "included": false,
+              "applicable": true
+            }
+          ],
+          "dangerousGoodsIndicator": false,
+          "reeferDryUseIndicator": false,
+          "commodityCategory": "FAK",
+          "hashKey": "10",
+          "searchHashKey": "119|MAAGA|BEANR",
+          "searchRangeKey": "2018-08-31",
+          "amountOfTransshipments": 0
+        },
+        "commandTrigger": "FILE",
+        "created": [
+          2018,
+          8,
+          6,
+          10,
+          15,
+          30
+        ]
+      },
+      "tokens": {
+        "pickupQueue": "http://localhost:sqs/queue/test_sqs_rates_dynamo"
+      }
+    }
+  ],
+  [
+    {
+      "eventId": "18",
+      "category": "system",
+      "component": "rates",
+      "timestamp": "2018-08-06 10:15:30.00",
+      "workflowId": "8",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2018-08-06 10:15:30.00",
+      "type": "closeWorkflow",
+      "status": "success"
+    }
+  ],
+  [
+    {
+      "eventId": "19",
+      "runId": "16",
+      "runTag": "ratesRun",
+      "category": "system",
+      "component": "rates",
+      "timestamp": "2018-08-06 10:15:30.00",
+      "workflowId": "8",
+      "parentWorkflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
+      "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
+      "startTimestamp": "2018-08-06 10:15:30.00",
+      "endTimestamp": "2018-08-06 10:15:30.00",
+      "type": "closeRun",
+      "status": "success",
+      "eventContent": {
+        "@type": "CanonicalRateSaveCommand",
+        "byFilename": "INTTRA_SAFM_E2E_FAK_293908213_1.csv",
+        "canonicalRate": {
+          "rateOwner": {
+            "id": 119,
+            "globalParentId": 119,
+            "name": "INTTRA",
+            "inttraCompanyId": 1000
+          },
+          "carrier": {
+            "id": 122,
+            "name": "SAFMARINE",
+            "inttraCompanyId": 800100,
+            "scac": "SAFM"
+          },
+          "origin": {
+            "locationId": 275638,
+            "unloCode": "MAAGA",
+            "countryId": 1979,
+            "locationName": "Agadir",
+            "countryName": "MOROCCO",
+            "countryCode": "MA"
+          },
+          "destination": {
+            "locationId": 211076,
+            "unloCode": "BEANR",
+            "countryId": 1863,
+            "locationName": "Antwerpen",
+            "subdivisionName": "Antwerpen",
+            "countryName": "BELGIUM",
+            "countryCode": "BE"
+          },
+          "contractNumber": "8206755",
+          "effectiveFrom": "2018-08-01",
+          "effectiveUntil": "2018-08-31",
+          "containerType": "4EG0",
+          "containerTypeDescription": "40 High Cube Dry (4EG0)",
+          "containerDisplayCategory": "General Purpose",
+          "tradeLane": "E2E",
+          "moveType": "PORT_TO_PORT",
+          "moveTypeDescription": "Port To Port",
+          "charges": [
+            {
+              "name": "Congestion Fee Destination",
+              "code": "CFD",
+              "cost": {
+                "amount": 0.0,
+                "currency": "USD"
+              },
+              "rateBasis": "PER_CONTAINER",
+              "fxRate": 0.0,
+              "included": false,
+              "applicable": true
+            }
+          ],
+          "dangerousGoodsIndicator": false,
+          "reeferDryUseIndicator": false,
+          "commodityCategory": "FAK",
+          "hashKey": "10",
+          "searchHashKey": "119|MAAGA|BEANR",
+          "searchRangeKey": "2018-08-31",
+          "amountOfTransshipments": 0
+        },
+        "commandTrigger": "FILE",
+        "created": [
+          2018,
+          8,
+          6,
+          10,
+          15,
+          30
+        ]
+      },
+      "tokens": {
+        "aw-uploads-tracking-success": "0"
+      }
+    }
+  ]
+]

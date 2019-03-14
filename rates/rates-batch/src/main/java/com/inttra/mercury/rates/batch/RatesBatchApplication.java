@@ -17,6 +17,7 @@ import com.inttra.mercury.rates.commons.infrastructure.xml.XmlMapperModule;
 import io.dropwizard.Bundle;
 import io.dropwizard.cli.Command;
 import io.dropwizard.servlets.tasks.Task;
+import io.dropwizard.setup.Bootstrap;
 import io.dropwizard.setup.Environment;
 
 import javax.ws.rs.ext.ExceptionMapper;
@@ -44,6 +45,11 @@ public class RatesBatchApplication extends InttraServer<RatesBatchApplicationCon
                 getExceptionMappers(),
                 getBundles(),
                 getPostSetupHooks());
+    }
+
+    @Override
+    protected void setupConfigurationFactoryFactory(Bootstrap<RatesBatchApplicationConfig> bootstrap) {
+        // we want to keep the default ConfigurationFactoryFactory such that ConfigOverride prefixes work
     }
 
     private static List<PostSetupHook<RatesBatchApplicationConfig>> getPostSetupHooks() {

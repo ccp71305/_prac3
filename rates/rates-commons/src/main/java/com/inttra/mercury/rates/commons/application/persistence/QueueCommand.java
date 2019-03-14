@@ -23,6 +23,7 @@ import static com.fasterxml.jackson.annotation.JsonTypeInfo.Id.NAME;
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public interface QueueCommand {
+    String COMMAND = "rates-batch-command";
 
     void visit(QueueCommandHandler handler);
 

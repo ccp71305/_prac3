@@ -161,7 +161,7 @@ class EvergreenRatesIngestionBBTest {
                             "createdUtc": "2018-08-06T10:15:30",
                             "lastUpdatedUtc": "2018-08-06T10:15:30"
                         },
-                        "hashKey": "2",
+                        "hashKey": "5",
                         "searchHashKey": "119|BEANR|USNYC",
                         "searchRangeKey": "2018-12-31",
                         "evergreenSearchHashKey":"119|BEANR|USNYC",
@@ -321,7 +321,7 @@ class EvergreenRatesIngestionBBTest {
                             "createdUtc": "2018-08-06T10:15:30",
                             "lastUpdatedUtc": "2018-08-06T10:15:30"
                         },
-                        "hashKey": "2",
+                        "hashKey": "5",
                         "searchHashKey": "119|BEANR|USNYC",
                         "searchRangeKey": "2018-12-31",
                         "version": 1,
@@ -498,7 +498,7 @@ class EvergreenRatesIngestionBBTest {
                             "lastUpdatedUtc": "2018-08-06T10:15:30",
                             "createdUtc": "2018-08-06T10:15:30"
                         },
-                        "hashKey": "2",
+                        "hashKey": "5",
                         "searchHashKey": "119|BEZEE|USPIT",
                         "searchRangeKey": "2018-12-31",
                         "version": 1,

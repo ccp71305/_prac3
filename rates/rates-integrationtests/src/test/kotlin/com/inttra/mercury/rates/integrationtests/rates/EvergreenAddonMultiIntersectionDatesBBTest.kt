@@ -76,434 +76,183 @@ class EvergreenAddonMultiIntersectionDatesBBTest {
         awaitUntilAsserted {
             val rates = RatesFunctions.searchRates("BEZEE", "USPIT", "2019-01-01", "2019-01-25")
             rates.toJson() shouldBe """
-                {
-                    "rates":[
-                        {
-                            "rateOwner":{
-                                "id":119,
-                                "globalParentId":119,
-                                "name":"INTTRA",
-                                "inttraCompanyId":1000
-                            },
-                            "carrier":{
-                                "id":170,
-                                "name":"EVERGREEN LINE",
-                                "inttraCompanyId":842655,
-                                "scac":"EGLV"
-                            },
-                            "origin":{
-                                "locationId":211076,
-                                "unloCode":"BEZEE",
-                                "countryId":1863,
-                                "locationName":"Zeebrugge",
-                                "subdivisionName":"Zeebrugge",
-                                "countryName":"Belgium",
-                                "countryCode":"BE"
-                            },
-                            "destination":{
-                                "locationId":305595,
-                                "unloCode":"USPIT",
-                                "countryId":2075,
-                                "locationName":"Pittsburgh",
-                                "subdivisionName":"Pennsylvania",
-                                "countryName":"UNITED STATES",
-                                "countryCode":"US"
-                            },
-                            "portOfLoad": {
-                                "locationId": 211076,
-                                "unloCode": "BEANR",
-                                "countryId": 1863,
-                                "locationName": "Antwerpen",
-                                "subdivisionName": "Antwerpen",
-                                "countryName": "BELGIUM",
-                                "countryCode": "BE"
-                            },
-                            "portOfDischarge": {
-                                "locationId": 304030,
-                                "unloCode": "USNYC",
-                                "countryId": 2075,
-                                "locationName": "New York",
-                                "subdivisionName": "New York",
-                                "countryName": "UNITED STATES",
-                                "countryCode": "US"
-                            },
-                            "contractNumber":"12345",
-                            "effectiveFrom":"2019-01-05",
-                            "effectiveUntil":"2019-01-10",
-                            "containerType":"22G0",
-                            "containerTypeDescription":"20 Standard Dry",
-                            "containerDisplayCategory":"General Purpose",
-                            "serviceName":"TA1",
-                            "tradeLane":"618",
-                            "tradeLaneDescription":"ASIA, E & S, AFRICA / USA, PUERTO RICO",
-                            "moveType":"RAMP_TO_RAMP",
-                            "moveTypeDescription":"Ramp To Ramp",
-                            "transitTimeInDays":21,
-                            "originTransportMode":"RAIL",
-                            "originTransportModeCode":"Rail",
-                            "destinationTransportMode":"RAIL",
-                            "destinationTransportModeCode":"Rail",
-                            "routing":[
-                                {
-                                    "locationId":211076,
-                                    "unloCode":"BEANR",
-                                    "countryId":1863,
-                                    "locationName":"Antwerpen",
-                                    "subdivisionName":"Antwerpen",
-                                    "countryName":"BELGIUM",
-                                    "countryCode":"BE"
-                                },
-                                {
-                                    "locationId":304030,
-                                    "unloCode":"USNYC",
-                                    "countryId":2075,
-                                    "locationName":"New York",
-                                    "subdivisionName":"New York",
-                                    "countryName":"UNITED STATES",
-                                    "countryCode":"US"
-                                }
-                            ],
-                            "transshipments":[
-                
-                            ],
-                            "totalRate":{
-                                "amount":3994.381377009391,
-                                "currency":"USD"
-                            },
-                            "charges":[
-                                {
-                                    "name":"Base Ocean Freight",
-                                    "code":"BAS",
-                                    "cost":{
-                                        "amount":3300.0,
-                                        "currency":"USD"
-                                    },
-                                    "rateBasis":"PER_CONTAINER",
-                                    "fxRate":1.0,
-                                    "baseCurrencyCost":{
-                                        "amount":3300.0,
-                                        "currency":"USD"
-                                    },
-                                    "applicable":true,
-                                    "included":false
-                                },
-                                {
-                                    "name":"Bunker Charge",
-                                    "code":"BUC",
-                                    "cost":{
-                                        "amount":320.0,
-                                        "currency":"EUR"
-                                    },
-                                    "rateBasis":"PER_CONTAINER",
-                                    "fxRate":1.1699418031543471,
-                                    "baseCurrencyCost":{
-                                        "amount":374.3813770093911,
-                                        "currency":"USD"
-                                    },
-                                    "applicable":true,
-                                    "included":false
-                                },
-                                {
-                                    "name":"Congestion Fee Origin",
-                                    "code":"CFO",
-                                    "cost":{
-                                        "amount":320.0,
-                                        "currency":"USD"
-                                    },
-                                    "rateBasis":"PER_CONTAINER",
-                                    "fxRate":1.0,
-                                    "baseCurrencyCost":{
-                                        "amount":320.0,
-                                        "currency":"USD"
-                                    },
-                                    "applicable":true,
-                                    "included":false
-                                },
-                                {
-                                    "name":"Congestion Fee Origin",
-                                    "code":"CFO",
-                                    "cost":{
-                                        "amount":320.0,
-                                        "currency":"USD"
-                                    },
-                                    "rateBasis":"PER_CONTAINER",
-                                    "fxRate":1.0,
-                                    "baseCurrencyCost":{
-                                        "amount":320.0,
-                                        "currency":"USD"
-                                    },
-                                    "applicable":false,
-                                    "included":true
-                                }
-                            ],
-                            "dangerousGoodsIndicator":false,
-                            "reeferDryUseIndicator":false,
-                            "calculationType":"FIXED",
-                            "commodityCategory":"FAK",
-                            "nacCustomer":{
-                                "name":"Siemex Solutions HQ"
-                            },
-                            "includedCommodities":[
-                                "Boats",
-                                "Clay",
-                                "Cotton"
-                            ],
-                            "excludedCommodities":[
-                                "Hazardous Fertilizers"
-                            ],
-                            "comments":"string",
-                            "audit":{
-                                "changeLog":[
-                                    {
-                                        "dateTimeUtc":"2018-08-06T10:15:30",
-                                        "updateTrigger":"FILE",
-                                        "byFilename":"INTTRA_EGLV_201909221322.xml"
-                                    }
-                                ],
-                                "metaData":{
-                                    "leftAddonId": "8",
-                                    "rightAddonId": "20"
-                                },
-                                "lastUpdatedUtc":"2018-08-06T10:15:30",
-                                "createdUtc":"2018-08-06T10:15:30"
-                            },
-                            "hashKey":"2",
-                            "searchHashKey":"119|BEANR|USNYC",
-                            "searchRangeKey":"2019-01-20",
-                            "evergreenSearchHashKey":"119|BEANR|USNYC",
-                            "evergreenSearchRangeKey":"2019-01-20",
-                            "version":1,
-                            "amountOfTransshipments":0
+            {
+                "rates": [
+                    {
+                        "rateOwner": {
+                            "id": 119,
+                            "globalParentId": 119,
+                            "name": "INTTRA",
+                            "inttraCompanyId": 1000
                         },
-                        {
-                            "rateOwner":{
-                                "id":119,
-                                "globalParentId":119,
-                                "name":"INTTRA",
-                                "inttraCompanyId":1000
-                            },
-                            "carrier":{
-                                "id":170,
-                                "name":"EVERGREEN LINE",
-                                "inttraCompanyId":842655,
-                                "scac":"EGLV"
-                            },
-                            "origin":{
-                                "locationId":211076,
-                                "unloCode":"BEZEE",
-                                "countryId":1863,
-                                "locationName":"Zeebrugge",
-                                "subdivisionName":"Zeebrugge",
-                                "countryName":"Belgium",
-                                "countryCode":"BE"
-                            },
-                            "destination":{
-                                "locationId":305595,
-                                "unloCode":"USPIT",
-                                "countryId":2075,
-                                "locationName":"Pittsburgh",
-                                "subdivisionName":"Pennsylvania",
-                                "countryName":"UNITED STATES",
-                                "countryCode":"US"
-                            },
-                            "portOfLoad": {
-                                "locationId": 211076,
-                                "unloCode": "BEANR",
-                                "countryId": 1863,
-                                "locationName": "Antwerpen",
-                                "subdivisionName": "Antwerpen",
-                                "countryName": "BELGIUM",
-                                "countryCode": "BE"
-                            },
-                            "portOfDischarge": {
-                                "locationId": 304030,
-                                "unloCode": "USNYC",
-                                "countryId": 2075,
-                                "locationName": "New York",
-                                "subdivisionName": "New York",
-                                "countryName": "UNITED STATES",
-                                "countryCode": "US"
-                            },
-                            "contractNumber":"12345",
-                            "effectiveFrom":"2019-01-11",
-                            "effectiveUntil":"2019-01-14",
-                            "containerType":"22G0",
-                            "containerTypeDescription":"20 Standard Dry",
-                            "containerDisplayCategory":"General Purpose",
-                            "serviceName":"TA1",
-                            "tradeLane":"618",
-                            "tradeLaneDescription":"ASIA, E & S, AFRICA / USA, PUERTO RICO",
-                            "moveType":"RAMP_TO_RAMP",
-                            "moveTypeDescription":"Ramp To Ramp",
-                            "transitTimeInDays":21,
-                            "originTransportMode":"RAIL",
-                            "originTransportModeCode":"Rail",
-                            "destinationTransportMode":"RAIL",
-                            "destinationTransportModeCode":"Rail",
-                            "routing":[
-                                {
-                                    "locationId":211076,
-                                    "unloCode":"BEANR",
-                                    "countryId":1863,
-                                    "locationName":"Antwerpen",
-                                    "subdivisionName":"Antwerpen",
-                                    "countryName":"BELGIUM",
-                                    "countryCode":"BE"
-                                },
-                                {
-                                    "locationId":304030,
-                                    "unloCode":"USNYC",
-                                    "countryId":2075,
-                                    "locationName":"New York",
-                                    "subdivisionName":"New York",
-                                    "countryName":"UNITED STATES",
-                                    "countryCode":"US"
-                                }
-                            ],
-                            "transshipments":[
-                
-                            ],
-                            "totalRate":{
-                                "amount":4374.381377009391,
-                                "currency":"USD"
-                            },
-                            "charges":[
-                                {
-                                    "name":"Base Ocean Freight",
-                                    "code":"BAS",
-                                    "cost":{
-                                        "amount":4000.0,
-                                        "currency":"USD"
-                                    },
-                                    "rateBasis":"PER_CONTAINER",
-                                    "fxRate":1.0,
-                                    "baseCurrencyCost":{
-                                        "amount":4000.0,
-                                        "currency":"USD"
-                                    },
-                                    "applicable":true,
-                                    "included":false
-                                },
-                                {
-                                    "name":"Bunker Charge",
-                                    "code":"BUC",
-                                    "cost":{
-                                        "amount":320.0,
-                                        "currency":"EUR"
-                                    },
-                                    "rateBasis":"PER_CONTAINER",
-                                    "fxRate":1.1699418031543471,
-                                    "baseCurrencyCost":{
-                                        "amount":374.3813770093911,
-                                        "currency":"USD"
-                                    },
-                                    "applicable":true,
-                                    "included":false
-                                },
-                                {
-                                    "name":"Congestion Fee Origin",
-                                    "code":"CFO",
-                                    "cost":{
-                                        "amount":320.0,
-                                        "currency":"USD"
-                                    },
-                                    "rateBasis":"PER_CONTAINER",
-                                    "fxRate":1.0,
-                                    "baseCurrencyCost":{
-                                        "amount":320.0,
-                                        "currency":"USD"
-                                    },
-                                    "applicable":false,
-                                    "included":true
-                                },
-                                {
-                                    "name":"Congestion Fee Origin",
-                                    "code":"CFO",
-                                    "cost":{
-                                        "amount":320.0,
-                                        "currency":"USD"
-                                    },
-                                    "rateBasis":"PER_CONTAINER",
-                                    "fxRate":1.0,
-                                    "baseCurrencyCost":{
-                                        "amount":320.0,
-                                        "currency":"USD"
-                                    },
-                                    "applicable":false,
-                                    "included":true
-                                }
-                            ],
-                            "dangerousGoodsIndicator":false,
-                            "reeferDryUseIndicator":false,
-                            "calculationType":"FIXED",
-                            "commodityCategory":"FAK",
-                            "nacCustomer":{
-                                "name":"Siemex Solutions HQ"
-                            },
-                            "includedCommodities":[
-                                "Boats",
-                                "Clay",
-                                "Cotton"
-                            ],
-                            "excludedCommodities":[
-                                "Hazardous Fertilizers"
-                            ],
-                            "comments":"string",
-                            "audit":{
-                                "changeLog":[
-                                    {
-                                        "dateTimeUtc":"2018-08-06T10:15:30",
-                                        "updateTrigger":"FILE",
-                                        "byFilename":"INTTRA_EGLV_201909221322.xml"
-                                    }
-                                ],
-                                "metaData":{
-                                    "leftAddonId": "14",
-                                    "rightAddonId": "20"
-                                },
-                                "lastUpdatedUtc":"2018-08-06T10:15:30",
-                                "createdUtc":"2018-08-06T10:15:30"
-                            },
-                            "hashKey":"2",
-                            "searchHashKey":"119|BEANR|USNYC",
-                            "searchRangeKey":"2019-01-20",
-                            "evergreenSearchHashKey":"119|BEANR|USNYC",
-                            "evergreenSearchRangeKey":"2019-01-20",
-                            "version":1,
-                            "amountOfTransshipments":0
+                        "carrier": {
+                            "id": 170,
+                            "name": "EVERGREEN LINE",
+                            "inttraCompanyId": 842655,
+                            "scac": "EGLV"
                         },
-                        {
-                            "rateOwner":{
-                                "id":119,
-                                "globalParentId":119,
-                                "name":"INTTRA",
-                                "inttraCompanyId":1000
+                        "origin": {
+                            "locationId": 211076,
+                            "unloCode": "BEZEE",
+                            "countryId": 1863,
+                            "locationName": "Zeebrugge",
+                            "subdivisionName": "Zeebrugge",
+                            "countryName": "Belgium",
+                            "countryCode": "BE"
+                        },
+                        "destination": {
+                            "locationId": 305595,
+                            "unloCode": "USPIT",
+                            "countryId": 2075,
+                            "locationName": "Pittsburgh",
+                            "subdivisionName": "Pennsylvania",
+                            "countryName": "UNITED STATES",
+                            "countryCode": "US"
+                        },
+                        "portOfLoad": {
+                            "locationId": 211076,
+                            "unloCode": "BEANR",
+                            "countryId": 1863,
+                            "locationName": "Antwerpen",
+                            "subdivisionName": "Antwerpen",
+                            "countryName": "BELGIUM",
+                            "countryCode": "BE"
+                        },
+                        "portOfDischarge": {
+                            "locationId": 304030,
+                            "unloCode": "USNYC",
+                            "countryId": 2075,
+                            "locationName": "New York",
+                            "subdivisionName": "New York",
+                            "countryName": "UNITED STATES",
+                            "countryCode": "US"
+                        },
+                        "contractNumber": "12345",
+                        "effectiveFrom": "2019-01-05",
+                        "effectiveUntil": "2019-01-10",
+                        "containerType": "22G0",
+                        "containerTypeDescription": "20 Standard Dry",
+                        "containerDisplayCategory": "General Purpose",
+                        "serviceName": "TA1",
+                        "tradeLane": "618",
+                        "tradeLaneDescription": "ASIA, E & S, AFRICA / USA, PUERTO RICO",
+                        "moveType": "RAMP_TO_RAMP",
+                        "moveTypeDescription": "Ramp To Ramp",
+                        "transitTimeInDays": 21,
+                        "originTransportMode": "RAIL",
+                        "originTransportModeCode": "Rail",
+                        "destinationTransportMode": "RAIL",
+                        "destinationTransportModeCode": "Rail",
+                        "transshipments": [],
+                        "totalRate": {
+                            "amount": 3994.381377009391,
+                            "currency": "USD"
+                        },
+                        "charges": [
+                            {
+                                "name": "Base Ocean Freight",
+                                "code": "BAS",
+                                "cost": {
+                                    "amount": 3300.0,
+                                    "currency": "USD"
+                                },
+                                "rateBasis": "PER_CONTAINER",
+                                "fxRate": 1.0,
+                                "baseCurrencyCost": {
+                                    "amount": 3300.0,
+                                    "currency": "USD"
+                                },
+                                "applicable": true,
+                                "included": false
                             },
-                            "carrier":{
-                                "id":170,
-                                "name":"EVERGREEN LINE",
-                                "inttraCompanyId":842655,
-                                "scac":"EGLV"
+                            {
+                                "name": "Bunker Charge",
+                                "code": "BUC",
+                                "cost": {
+                                    "amount": 320.0,
+                                    "currency": "EUR"
+                                },
+                                "rateBasis": "PER_CONTAINER",
+                                "fxRate": 1.1699418031543472,
+                                "baseCurrencyCost": {
+                                    "amount": 374.3813770093911,
+                                    "currency": "USD"
+                                },
+                                "applicable": true,
+                                "included": false
                             },
-                            "origin":{
-                                "locationId":211076,
-                                "unloCode":"BEZEE",
-                                "countryId":1863,
-                                "locationName":"Zeebrugge",
-                                "subdivisionName":"Zeebrugge",
-                                "countryName":"Belgium",
-                                "countryCode":"BE"
+                            {
+                                "name": "Congestion Fee Origin",
+                                "code": "CFO",
+                                "cost": {
+                                    "amount": 320.0,
+                                    "currency": "USD"
+                                },
+                                "rateBasis": "PER_CONTAINER",
+                                "fxRate": 1.0,
+                                "baseCurrencyCost": {
+                                    "amount": 320.0,
+                                    "currency": "USD"
+                                },
+                                "applicable": true,
+                                "included": false
                             },
-                            "destination":{
-                                "locationId":305595,
-                                "unloCode":"USPIT",
-                                "countryId":2075,
-                                "locationName":"Pittsburgh",
-                                "subdivisionName":"Pennsylvania",
-                                "countryName":"UNITED STATES",
-                                "countryCode":"US"
+                            {
+                                "name": "Congestion Fee Origin",
+                                "code": "CFO",
+                                "cost": {
+                                    "amount": 320.0,
+                                    "currency": "USD"
+                                },
+                                "rateBasis": "PER_CONTAINER",
+                                "fxRate": 1.0,
+                                "baseCurrencyCost": {
+                                    "amount": 320.0,
+                                    "currency": "USD"
+                                },
+                                "applicable": false,
+                                "included": true
+                            }
+                        ],
+                        "dangerousGoodsIndicator": false,
+                        "reeferDryUseIndicator": false,
+                        "calculationType": "FIXED",
+                        "commodityCategory": "FAK",
+                        "nacCustomer": {
+                            "name": "Siemex Solutions HQ"
+                        },
+                        "includedCommodities": [
+                            "Boats",
+                            "Clay",
+                            "Cotton"
+                        ],
+                        "excludedCommodities": [
+                            "Hazardous Fertilizers"
+                        ],
+                        "comments": "string",
+                        "audit": {
+                            "changeLog": [
+                                {
+                                    "dateTimeUtc": "2018-08-06T10:15:30",
+                                    "updateTrigger": "FILE",
+                                    "byFilename": "INTTRA_EGLV_201909221322.xml"
+                                }
+                            ],
+                            "metaData": {
+                                "leftAddonId": "16",
+                                "rightAddonId": "44"
                             },
-                            "portOfLoad": {
+                            "lastUpdatedUtc": "2018-08-06T10:15:30",
+                            "createdUtc": "2018-08-06T10:15:30"
+                        },
+                        "hashKey": "5",
+                        "searchHashKey": "119|BEANR|USNYC",
+                        "searchRangeKey": "2019-01-20",
+                        "evergreenSearchHashKey": "119|BEANR|USNYC",
+                        "evergreenSearchRangeKey": "2019-01-20",
+                        "version": 1,
+                        "routing": [
+                            {
                                 "locationId": 211076,
                                 "unloCode": "BEANR",
                                 "countryId": 1863,
@@ -512,7 +261,7 @@ class EvergreenAddonMultiIntersectionDatesBBTest {
                                 "countryName": "BELGIUM",
                                 "countryCode": "BE"
                             },
-                            "portOfDischarge": {
+                            {
                                 "locationId": 304030,
                                 "unloCode": "USNYC",
                                 "countryId": 2075,
@@ -520,157 +269,402 @@ class EvergreenAddonMultiIntersectionDatesBBTest {
                                 "subdivisionName": "New York",
                                 "countryName": "UNITED STATES",
                                 "countryCode": "US"
-                            },
-                            "contractNumber":"12345",
-                            "effectiveFrom":"2019-01-15",
-                            "effectiveUntil":"2019-01-20",
-                            "containerType":"22G0",
-                            "containerTypeDescription":"20 Standard Dry",
-                            "containerDisplayCategory":"General Purpose",
-                            "serviceName":"TA1",
-                            "tradeLane":"618",
-                            "tradeLaneDescription":"ASIA, E & S, AFRICA / USA, PUERTO RICO",
-                            "moveType":"RAMP_TO_RAMP",
-                            "moveTypeDescription":"Ramp To Ramp",
-                            "transitTimeInDays":21,
-                            "originTransportMode":"RAIL",
-                            "originTransportModeCode":"Rail",
-                            "destinationTransportMode":"RAIL",
-                            "destinationTransportModeCode":"Rail",
-                            "routing":[
-                                {
-                                    "locationId":211076,
-                                    "unloCode":"BEANR",
-                                    "countryId":1863,
-                                    "locationName":"Antwerpen",
-                                    "subdivisionName":"Antwerpen",
-                                    "countryName":"BELGIUM",
-                                    "countryCode":"BE"
+                            }
+                        ],
+                        "amountOfTransshipments": 0
+                    },
+                    {
+                        "rateOwner": {
+                            "id": 119,
+                            "globalParentId": 119,
+                            "name": "INTTRA",
+                            "inttraCompanyId": 1000
+                        },
+                        "carrier": {
+                            "id": 170,
+                            "name": "EVERGREEN LINE",
+                            "inttraCompanyId": 842655,
+                            "scac": "EGLV"
+                        },
+                        "origin": {
+                            "locationId": 211076,
+                            "unloCode": "BEZEE",
+                            "countryId": 1863,
+                            "locationName": "Zeebrugge",
+                            "subdivisionName": "Zeebrugge",
+                            "countryName": "Belgium",
+                            "countryCode": "BE"
+                        },
+                        "destination": {
+                            "locationId": 305595,
+                            "unloCode": "USPIT",
+                            "countryId": 2075,
+                            "locationName": "Pittsburgh",
+                            "subdivisionName": "Pennsylvania",
+                            "countryName": "UNITED STATES",
+                            "countryCode": "US"
+                        },
+                        "portOfLoad": {
+                            "locationId": 211076,
+                            "unloCode": "BEANR",
+                            "countryId": 1863,
+                            "locationName": "Antwerpen",
+                            "subdivisionName": "Antwerpen",
+                            "countryName": "BELGIUM",
+                            "countryCode": "BE"
+                        },
+                        "portOfDischarge": {
+                            "locationId": 304030,
+                            "unloCode": "USNYC",
+                            "countryId": 2075,
+                            "locationName": "New York",
+                            "subdivisionName": "New York",
+                            "countryName": "UNITED STATES",
+                            "countryCode": "US"
+                        },
+                        "contractNumber": "12345",
+                        "effectiveFrom": "2019-01-11",
+                        "effectiveUntil": "2019-01-14",
+                        "containerType": "22G0",
+                        "containerTypeDescription": "20 Standard Dry",
+                        "containerDisplayCategory": "General Purpose",
+                        "serviceName": "TA1",
+                        "tradeLane": "618",
+                        "tradeLaneDescription": "ASIA, E & S, AFRICA / USA, PUERTO RICO",
+                        "moveType": "RAMP_TO_RAMP",
+                        "moveTypeDescription": "Ramp To Ramp",
+                        "transitTimeInDays": 21,
+                        "originTransportMode": "RAIL",
+                        "originTransportModeCode": "Rail",
+                        "destinationTransportMode": "RAIL",
+                        "destinationTransportModeCode": "Rail",
+                        "transshipments": [],
+                        "totalRate": {
+                            "amount": 4374.381377009391,
+                            "currency": "USD"
+                        },
+                        "charges": [
+                            {
+                                "name": "Base Ocean Freight",
+                                "code": "BAS",
+                                "cost": {
+                                    "amount": 4000.0,
+                                    "currency": "USD"
                                 },
+                                "rateBasis": "PER_CONTAINER",
+                                "fxRate": 1.0,
+                                "baseCurrencyCost": {
+                                    "amount": 4000.0,
+                                    "currency": "USD"
+                                },
+                                "applicable": true,
+                                "included": false
+                            },
+                            {
+                                "name": "Bunker Charge",
+                                "code": "BUC",
+                                "cost": {
+                                    "amount": 320.0,
+                                    "currency": "EUR"
+                                },
+                                "rateBasis": "PER_CONTAINER",
+                                "fxRate": 1.1699418031543472,
+                                "baseCurrencyCost": {
+                                    "amount": 374.3813770093911,
+                                    "currency": "USD"
+                                },
+                                "applicable": true,
+                                "included": false
+                            },
+                            {
+                                "name": "Congestion Fee Origin",
+                                "code": "CFO",
+                                "cost": {
+                                    "amount": 320.0,
+                                    "currency": "USD"
+                                },
+                                "rateBasis": "PER_CONTAINER",
+                                "fxRate": 1.0,
+                                "baseCurrencyCost": {
+                                    "amount": 320.0,
+                                    "currency": "USD"
+                                },
+                                "applicable": false,
+                                "included": true
+                            },
+                            {
+                                "name": "Congestion Fee Origin",
+                                "code": "CFO",
+                                "cost": {
+                                    "amount": 320.0,
+                                    "currency": "USD"
+                                },
+                                "rateBasis": "PER_CONTAINER",
+                                "fxRate": 1.0,
+                                "baseCurrencyCost": {
+                                    "amount": 320.0,
+                                    "currency": "USD"
+                                },
+                                "applicable": false,
+                                "included": true
+                            }
+                        ],
+                        "dangerousGoodsIndicator": false,
+                        "reeferDryUseIndicator": false,
+                        "calculationType": "FIXED",
+                        "commodityCategory": "FAK",
+                        "nacCustomer": {
+                            "name": "Siemex Solutions HQ"
+                        },
+                        "includedCommodities": [
+                            "Boats",
+                            "Clay",
+                            "Cotton"
+                        ],
+                        "excludedCommodities": [
+                            "Hazardous Fertilizers"
+                        ],
+                        "comments": "string",
+                        "audit": {
+                            "changeLog": [
                                 {
-                                    "locationId":304030,
-                                    "unloCode":"USNYC",
-                                    "countryId":2075,
-                                    "locationName":"New York",
-                                    "subdivisionName":"New York",
-                                    "countryName":"UNITED STATES",
-                                    "countryCode":"US"
+                                    "dateTimeUtc": "2018-08-06T10:15:30",
+                                    "updateTrigger": "FILE",
+                                    "byFilename": "INTTRA_EGLV_201909221322.xml"
                                 }
                             ],
-                            "transshipments":[
-                
-                            ],
-                            "totalRate":{
-                                "amount":4374.381377009391,
-                                "currency":"USD"
+                            "metaData": {
+                                "leftAddonId": "31",
+                                "rightAddonId": "44"
                             },
-                            "charges":[
-                                {
-                                    "name":"Base Ocean Freight",
-                                    "code":"BAS",
-                                    "cost":{
-                                        "amount":4000.0,
-                                        "currency":"USD"
-                                    },
-                                    "rateBasis":"PER_CONTAINER",
-                                    "fxRate":1.0,
-                                    "baseCurrencyCost":{
-                                        "amount":4000.0,
-                                        "currency":"USD"
-                                    },
-                                    "applicable":true,
-                                    "included":false
+                            "lastUpdatedUtc": "2018-08-06T10:15:30",
+                            "createdUtc": "2018-08-06T10:15:30"
+                        },
+                        "hashKey": "5",
+                        "searchHashKey": "119|BEANR|USNYC",
+                        "searchRangeKey": "2019-01-20",
+                        "evergreenSearchHashKey": "119|BEANR|USNYC",
+                        "evergreenSearchRangeKey": "2019-01-20",
+                        "version": 1,
+                        "routing": [
+                            {
+                                "locationId": 211076,
+                                "unloCode": "BEANR",
+                                "countryId": 1863,
+                                "locationName": "Antwerpen",
+                                "subdivisionName": "Antwerpen",
+                                "countryName": "BELGIUM",
+                                "countryCode": "BE"
+                            },
+                            {
+                                "locationId": 304030,
+                                "unloCode": "USNYC",
+                                "countryId": 2075,
+                                "locationName": "New York",
+                                "subdivisionName": "New York",
+                                "countryName": "UNITED STATES",
+                                "countryCode": "US"
+                            }
+                        ],
+                        "amountOfTransshipments": 0
+                    },
+                    {
+                        "rateOwner": {
+                            "id": 119,
+                            "globalParentId": 119,
+                            "name": "INTTRA",
+                            "inttraCompanyId": 1000
+                        },
+                        "carrier": {
+                            "id": 170,
+                            "name": "EVERGREEN LINE",
+                            "inttraCompanyId": 842655,
+                            "scac": "EGLV"
+                        },
+                        "origin": {
+                            "locationId": 211076,
+                            "unloCode": "BEZEE",
+                            "countryId": 1863,
+                            "locationName": "Zeebrugge",
+                            "subdivisionName": "Zeebrugge",
+                            "countryName": "Belgium",
+                            "countryCode": "BE"
+                        },
+                        "destination": {
+                            "locationId": 305595,
+                            "unloCode": "USPIT",
+                            "countryId": 2075,
+                            "locationName": "Pittsburgh",
+                            "subdivisionName": "Pennsylvania",
+                            "countryName": "UNITED STATES",
+                            "countryCode": "US"
+                        },
+                        "portOfLoad": {
+                            "locationId": 211076,
+                            "unloCode": "BEANR",
+                            "countryId": 1863,
+                            "locationName": "Antwerpen",
+                            "subdivisionName": "Antwerpen",
+                            "countryName": "BELGIUM",
+                            "countryCode": "BE"
+                        },
+                        "portOfDischarge": {
+                            "locationId": 304030,
+                            "unloCode": "USNYC",
+                            "countryId": 2075,
+                            "locationName": "New York",
+                            "subdivisionName": "New York",
+                            "countryName": "UNITED STATES",
+                            "countryCode": "US"
+                        },
+                        "contractNumber": "12345",
+                        "effectiveFrom": "2019-01-15",
+                        "effectiveUntil": "2019-01-20",
+                        "containerType": "22G0",
+                        "containerTypeDescription": "20 Standard Dry",
+                        "containerDisplayCategory": "General Purpose",
+                        "serviceName": "TA1",
+                        "tradeLane": "618",
+                        "tradeLaneDescription": "ASIA, E & S, AFRICA / USA, PUERTO RICO",
+                        "moveType": "RAMP_TO_RAMP",
+                        "moveTypeDescription": "Ramp To Ramp",
+                        "transitTimeInDays": 21,
+                        "originTransportMode": "RAIL",
+                        "originTransportModeCode": "Rail",
+                        "destinationTransportMode": "RAIL",
+                        "destinationTransportModeCode": "Rail",
+                        "transshipments": [],
+                        "totalRate": {
+                            "amount": 4374.381377009391,
+                            "currency": "USD"
+                        },
+                        "charges": [
+                            {
+                                "name": "Base Ocean Freight",
+                                "code": "BAS",
+                                "cost": {
+                                    "amount": 4000.0,
+                                    "currency": "USD"
                                 },
-                                {
-                                    "name":"Bunker Charge",
-                                    "code":"BUC",
-                                    "cost":{
-                                        "amount":320.0,
-                                        "currency":"EUR"
-                                    },
-                                    "rateBasis":"PER_CONTAINER",
-                                    "fxRate":1.1699418031543471,
-                                    "baseCurrencyCost":{
-                                        "amount":374.3813770093911,
-                                        "currency":"USD"
-                                    },
-                                    "applicable":true,
-                                    "included":false
+                                "rateBasis": "PER_CONTAINER",
+                                "fxRate": 1.0,
+                                "baseCurrencyCost": {
+                                    "amount": 4000.0,
+                                    "currency": "USD"
                                 },
-                                {
-                                    "name":"Congestion Fee Origin",
-                                    "code":"CFO",
-                                    "cost":{
-                                        "amount":320.0,
-                                        "currency":"USD"
-                                    },
-                                    "rateBasis":"PER_CONTAINER",
-                                    "fxRate":1.0,
-                                    "baseCurrencyCost":{
-                                        "amount":320.0,
-                                        "currency":"USD"
-                                    },
-                                    "applicable":false,
-                                    "included":true
+                                "applicable": true,
+                                "included": false
+                            },
+                            {
+                                "name": "Bunker Charge",
+                                "code": "BUC",
+                                "cost": {
+                                    "amount": 320.0,
+                                    "currency": "EUR"
                                 },
+                                "rateBasis": "PER_CONTAINER",
+                                "fxRate": 1.1699418031543472,
+                                "baseCurrencyCost": {
+                                    "amount": 374.3813770093911,
+                                    "currency": "USD"
+                                },
+                                "applicable": true,
+                                "included": false
+                            },
+                            {
+                                "name": "Congestion Fee Origin",
+                                "code": "CFO",
+                                "cost": {
+                                    "amount": 320.0,
+                                    "currency": "USD"
+                                },
+                                "rateBasis": "PER_CONTAINER",
+                                "fxRate": 1.0,
+                                "baseCurrencyCost": {
+                                    "amount": 320.0,
+                                    "currency": "USD"
+                                },
+                                "applicable": false,
+                                "included": true
+                            },
+                            {
+                                "name": "Congestion Fee Origin",
+                                "code": "CFO",
+                                "cost": {
+                                    "amount": 320.0,
+                                    "currency": "USD"
+                                },
+                                "rateBasis": "PER_CONTAINER",
+                                "fxRate": 1.0,
+                                "baseCurrencyCost": {
+                                    "amount": 320.0,
+                                    "currency": "USD"
+                                },
+                                "applicable": false,
+                                "included": true
+                            }
+                        ],
+                        "dangerousGoodsIndicator": false,
+                        "reeferDryUseIndicator": false,
+                        "calculationType": "FIXED",
+                        "commodityCategory": "FAK",
+                        "nacCustomer": {
+                            "name": "Siemex Solutions HQ"
+                        },
+                        "includedCommodities": [
+                            "Boats",
+                            "Clay",
+                            "Cotton"
+                        ],
+                        "excludedCommodities": [
+                            "Hazardous Fertilizers"
+                        ],
+                        "comments": "string",
+                        "audit": {
+                            "changeLog": [
                                 {
-                                    "name":"Congestion Fee Origin",
-                                    "code":"CFO",
-                                    "cost":{
-                                        "amount":320.0,
-                                        "currency":"USD"
-                                    },
-                                    "rateBasis":"PER_CONTAINER",
-                                    "fxRate":1.0,
-                                    "baseCurrencyCost":{
-                                        "amount":320.0,
-                                        "currency":"USD"
-                                    },
-                                    "applicable":false,
-                                    "included":true
+                                    "dateTimeUtc": "2018-08-06T10:15:30",
+                                    "updateTrigger": "FILE",
+                                    "byFilename": "INTTRA_EGLV_201909221322.xml"
                                 }
                             ],
-                            "dangerousGoodsIndicator":false,
-                            "reeferDryUseIndicator":false,
-                            "calculationType":"FIXED",
-                            "commodityCategory":"FAK",
-                            "nacCustomer":{
-                                "name":"Siemex Solutions HQ"
+                            "metaData": {
+                                "leftAddonId": "31",
+                                "rightAddonId": "57"
                             },
-                            "includedCommodities":[
-                                "Boats",
-                                "Clay",
-                                "Cotton"
-                            ],
-                            "excludedCommodities":[
-                                "Hazardous Fertilizers"
-                            ],
-                            "comments":"string",
-                            "audit":{
-                                "changeLog":[
-                                    {
-                                        "dateTimeUtc":"2018-08-06T10:15:30",
-                                        "updateTrigger":"FILE",
-                                        "byFilename":"INTTRA_EGLV_201909221322.xml"
-                                    }
-                                ],
-                                "metaData":{
-                                    "leftAddonId": "14",
-                                    "rightAddonId": "26"
-                                },
-                                "lastUpdatedUtc":"2018-08-06T10:15:30",
-                                "createdUtc":"2018-08-06T10:15:30"
+                            "lastUpdatedUtc": "2018-08-06T10:15:30",
+                            "createdUtc": "2018-08-06T10:15:30"
+                        },
+                        "hashKey": "5",
+                        "searchHashKey": "119|BEANR|USNYC",
+                        "searchRangeKey": "2019-01-20",
+                        "evergreenSearchHashKey": "119|BEANR|USNYC",
+                        "evergreenSearchRangeKey": "2019-01-20",
+                        "version": 1,
+                        "routing": [
+                            {
+                                "locationId": 211076,
+                                "unloCode": "BEANR",
+                                "countryId": 1863,
+                                "locationName": "Antwerpen",
+                                "subdivisionName": "Antwerpen",
+                                "countryName": "BELGIUM",
+                                "countryCode": "BE"
                             },
-                            "hashKey":"2",
-                            "searchHashKey":"119|BEANR|USNYC",
-                            "searchRangeKey":"2019-01-20",
-                            "evergreenSearchHashKey":"119|BEANR|USNYC",
-                            "evergreenSearchRangeKey":"2019-01-20",
-                            "version":1,
-                            "amountOfTransshipments":0
-                        }
-                    ]
-                }
+                            {
+                                "locationId": 304030,
+                                "unloCode": "USNYC",
+                                "countryId": 2075,
+                                "locationName": "New York",
+                                "subdivisionName": "New York",
+                                "countryName": "UNITED STATES",
+                                "countryCode": "US"
+                            }
+                        ],
+                        "amountOfTransshipments": 0
+                    }
+                ]
+            }
             """.trimIndent()
         }
     }

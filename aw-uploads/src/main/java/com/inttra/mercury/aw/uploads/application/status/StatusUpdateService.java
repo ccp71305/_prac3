@@ -24,20 +24,20 @@ public final class StatusUpdateService {
 
     public void markSuccessful(UploadStatus status) {
         status.markSuccessful();
-        status.registerStatusCheck(LocalDateTime.now(clock.get()));
+        status.registerStatusCheckOccurred(LocalDateTime.now(clock.get()));
         uploadStatusRepository.save(status);
     }
 
     public void markFailed(UploadStatus status, List<String> errors) {
         status.markFailed(errors);
-        status.registerStatusCheck(LocalDateTime.now(clock.get()));
+        status.registerStatusCheckOccurred(LocalDateTime.now(clock.get()));
         uploadStatusRepository.save(status);
     }
 
     public void statusChecked(UploadStatus status) {
         LocalDateTime now = LocalDateTime.now(clock.get());
         UploadStatus updatedStatus = new StatusTimeOutFunction(now, SECONDS_IN_DAY).apply(status);
-        updatedStatus.registerStatusCheck(now);
+        updatedStatus.registerStatusCheckOccurred(now);
         uploadStatusRepository.save(updatedStatus);
     }
 }

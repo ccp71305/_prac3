@@ -277,6 +277,10 @@ class NetworkServiceConfig(val env: Environment) : ConfigSpec("networkServiceCon
     val uri by optional(env.apiHost())
 }
 
+class UploadServiceConfig(val env: Environment) : ConfigSpec("uploadServiceConfig") {
+    val uri by optional(env.uploadHost())
+}
+
 class CurrencyLayerConfig() : ConfigSpec("currencyLayerConfig") {
     val uri by optional("https://apilayer.net")
     val accessKey by optional("5083c79c0e2a5578e5782da12b446dbe")
@@ -385,6 +389,7 @@ fun createRatesBatchConfig(targetConfig: String, env: Environment) {
         addSpec(JerseyClientSpec)
         addSpec(SecurityResources(env))
         addSpec(NetworkServiceConfig(env))
+        addSpec(UploadServiceConfig(env))
         addSpec(AuthServiceConfig(env))
         addSpec(DynamoDbOptions(env, "rates_"))
         addSpec(QueueConfig("fileQueueConfig", env, "sqs_rates_inbound", 1, 7200))

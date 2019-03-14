@@ -114,6 +114,9 @@ cachingConfigs:
     cacheMaxSize: 20
     invalidationTimeInSeconds: 7200
 
+uploadServiceConfig:
+  uri: http://localhost:100002
+
 maerskCompanyNameToIdConfig:
   companyNameToId:
     inttra: 1000

@@ -3,6 +3,7 @@ package com.inttra.mercury.rates.batch.application.persistence
 
 import com.inttra.atlantida.queue.PickUpQueue
 import com.inttra.atlantida.queue.SimpleQueueMessage
+import com.inttra.mercury.rates.batch.infrastructure.appianway.TxTracking
 import com.inttra.mercury.rates.commons.application.persistence.QueueCommand
 import com.inttra.mercury.rates.commons.application.persistence.QueueCommandHandler
 import io.dropwizard.jackson.Jackson
@@ -12,20 +13,21 @@ import org.mockito.BDDMockito.given
 import org.mockito.Mockito
 import org.mockito.Mockito.mock
 import org.mockito.Mockito.verify
+import java.lang.RuntimeException
 
 class RatesDynamoWriterTest {
+    private val txTracking: TxTracking = Mockito.mock(TxTracking::class.java)
 
     @Test
     fun shouldHandleCommandMessages() {
         //given
         val queueCommandHandler = mock(QueueCommandHandler::class.java)
         val messageQueue = mock(PickUpQueue::class.java)
-        val writer = RatesDynamoWriter(OBJECT_MAPPER, queueCommandHandler)
+        val writer = RatesDynamoWriter(OBJECT_MAPPER, queueCommandHandler, txTracking)
         val command = """
                 {
-                    "@type": "CanonicalRateSaveCommand",
-                    "canonicalRate": {
-                        "hashKey": "key"
+                    "projections": {
+                        "rates-batch-command": "{\"@type\":\"CanonicalRateSaveCommand\",\"canonicalRate\": {\"hashKey\": \"key\"}}"
                     }
                 }
                 """
@@ -47,14 +49,13 @@ class RatesDynamoWriterTest {
     fun shouldFailCommandMessagesProcessingOnException() {
         //given
         val queueCommandHandler = mock(QueueCommandHandler::class.java)
-        given(queueCommandHandler.onCanonicalRateSaveCommand(any())).willThrow(RuntimeException())
+        given(queueCommandHandler.onCanonicalRateSaveCommand(any())).willThrow(RuntimeException::class.java)
         val messageQueue = mock(PickUpQueue::class.java)
-        val writer = RatesDynamoWriter(OBJECT_MAPPER, queueCommandHandler)
+        val writer = RatesDynamoWriter(OBJECT_MAPPER, queueCommandHandler, txTracking)
         val command = """
                 {
-                    "@type": "CanonicalRateSaveCommand",
-                    "canonicalRate": {
-                        "hashKey": "key"
+                    "projections": {
+                        "rates-batch-command": "{\"@type\":\"CanonicalRateSaveCommand\",\"canonicalRate\": {\"hashKey\": \"key\"}}"
                     }
                 }
                 """
@@ -78,13 +79,12 @@ class RatesDynamoWriterTest {
         //given
         val queueCommandHandler = mock(QueueCommandHandler::class.java)
         val messageQueue = mock(PickUpQueue::class.java)
-        val writer = RatesDynamoWriter(OBJECT_MAPPER, queueCommandHandler)
+        val writer = RatesDynamoWriter(OBJECT_MAPPER, queueCommandHandler, txTracking)
         val invalidCommand = "{}"
         val command = """
                 {
-                    "@type": "CanonicalRateSaveCommand",
-                    "canonicalRate": {
-                        "hashKey": "key"
+                    "projections": {
+                        "rates-batch-command": "{\"@type\":\"CanonicalRateSaveCommand\",\"canonicalRate\": {\"hashKey\": \"key\"}}"
                     }
                 }
                 """
