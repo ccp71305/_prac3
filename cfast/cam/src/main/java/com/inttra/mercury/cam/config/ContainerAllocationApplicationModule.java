@@ -24,6 +24,7 @@ import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import com.google.inject.TypeLiteral;
 import com.google.inject.servlet.GuiceFilter;
+import com.inttra.atlantida.clock.DeterministicClockProvider;
 import com.inttra.atlantida.id.CompactIntegerIdFactory;
 import com.inttra.atlantida.id.IdFactory;
 import com.inttra.atlantida.id.RandomIdFactory;
@@ -200,8 +201,12 @@ public class ContainerAllocationApplicationModule extends AbstractModule {
 
     private Provider<Clock> clockProvider() {
         TestingPurposeConfig testingConfig = config.getTestingConfig();
-        return testingConfig != null
-                ? new DeterministicClockProvider(testingConfig.getClockFilePath())
-                : Clock::systemUTC;
+        return testingConfig != null ? deterministicClockProvider(testingConfig) : Clock::systemUTC;
+    }
+
+    private Provider<Clock> deterministicClockProvider(TestingPurposeConfig testingPurposeConfig) {
+        DeterministicClockProvider deterministicClockProvider =
+                new DeterministicClockProvider(testingPurposeConfig.getClockFilePath());
+        return deterministicClockProvider::get;
     }
 }

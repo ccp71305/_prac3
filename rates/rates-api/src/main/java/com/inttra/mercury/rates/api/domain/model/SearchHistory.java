@@ -5,6 +5,7 @@ import lombok.Getter;
 import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Optional;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -38,9 +39,14 @@ public class SearchHistory {
     }
 
     public void addQuery(SearchQuery searchQuery) {
+        Optional<SearchQuery> existingEqualSearchQuery = queries.stream()
+                .filter(new EqualSearchQuerySpecification(searchQuery)).findFirst();
+        existingEqualSearchQuery.ifPresent(query -> queries.remove(query));
+
         while (queries.size() >= MAX_AMOUNT_OF_STORED_QUERIES) {
             queries.removeLast();
         }
+
         queries.addFirst(searchQuery);
     }
 }

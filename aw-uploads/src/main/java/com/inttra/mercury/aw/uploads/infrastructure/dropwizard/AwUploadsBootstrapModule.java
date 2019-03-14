@@ -3,13 +3,13 @@ package com.inttra.mercury.aw.uploads.infrastructure.dropwizard;
 import com.google.inject.AbstractModule;
 import com.google.inject.Provider;
 import com.inttra.atlantida.bbtests.TestingPurposeConfig;
+import com.inttra.atlantida.clock.DeterministicClockProvider;
 import com.inttra.atlantida.filestorage.FileStorageConfig;
 import com.inttra.atlantida.filestorage.S3ClientModule;
 import com.inttra.atlantida.network.auth.AuthModule;
 import com.inttra.atlantida.network.networkparticipant.NetworkParticipantModule;
 import com.inttra.atlantida.network.txtracking.TxTrackingModule;
 import com.inttra.atlantida.persistence.DynamoClientModule;
-import com.inttra.mercury.aw.uploads.infrastructure.clock.DeterministicClockProvider;
 import com.inttra.mercury.aw.uploads.infrastructure.id.CompactIntegerIdFactory;
 import com.inttra.mercury.aw.uploads.infrastructure.id.IdFactory;
 import com.inttra.mercury.aw.uploads.infrastructure.id.RandomIdFactory;
@@ -19,7 +19,6 @@ import com.inttra.mercury.aw.uploads.infrastructure.uploadtype.UploadTypeConfigs
 import io.dropwizard.setup.Environment;
 
 import java.time.Clock;
-import java.time.Instant;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -67,10 +66,14 @@ public final class AwUploadsBootstrapModule extends AbstractModule {
     }
 
     private Provider<Clock> clockProvider() {
-        final TestingPurposeConfig testingPurposeConfig = configuration.getTestingPurposeConfig();
-        return testingPurposeConfig != null
-                ? new DeterministicClockProvider(testingPurposeConfig.getClockFilePath())
-                : Clock::systemUTC;
+        TestingPurposeConfig testingPurposeConfig = configuration.getTestingPurposeConfig();
+        return testingPurposeConfig != null ? deterministicClockProvider(testingPurposeConfig) : Clock::systemUTC;
+    }
+
+    private Provider<Clock> deterministicClockProvider(TestingPurposeConfig testingPurposeConfig) {
+        DeterministicClockProvider deterministicClockProvider =
+                new DeterministicClockProvider(testingPurposeConfig.getClockFilePath());
+        return deterministicClockProvider::get;
     }
 
     private IdFactory idFactory() {

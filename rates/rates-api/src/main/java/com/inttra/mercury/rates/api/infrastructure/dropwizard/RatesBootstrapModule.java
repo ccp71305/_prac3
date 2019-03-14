@@ -4,8 +4,10 @@ package com.inttra.mercury.rates.api.infrastructure.dropwizard;
 import com.codahale.metrics.MetricRegistry;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.AbstractModule;
+import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import com.inttra.atlantida.bbtests.TestingPurposeConfig;
+import com.inttra.atlantida.clock.DeterministicClockProvider;
 import com.inttra.atlantida.id.CompactIntegerIdFactory;
 import com.inttra.atlantida.id.IdFactory;
 import com.inttra.atlantida.id.RandomIdFactory;
@@ -19,10 +21,6 @@ import com.palominolabs.metrics.guice.MetricsInstrumentationModule;
 import io.dropwizard.setup.Environment;
 
 import java.time.Clock;
-import java.time.Instant;
-import java.time.ZoneOffset;
-
-import static org.apache.commons.lang3.StringUtils.isNotBlank;
 
 public final class RatesBootstrapModule extends AbstractModule {
     private final RatesApplicationConfig config;
@@ -36,7 +34,7 @@ public final class RatesBootstrapModule extends AbstractModule {
     @Override
     protected void configure() {
         bindConfigurationOptions();
-        bind(Clock.class).toInstance(initClock());
+        bind(Clock.class).toProvider(clockProvider());
         bind(IdFactory.class).to(getIdFactory()).in(Singleton.class);
 
         install(new NetworkServicesModule(config.getNetworkServiceConfig(),
@@ -78,13 +76,15 @@ public final class RatesBootstrapModule extends AbstractModule {
                 .build();
     }
 
-    private Clock initClock() {
+    private Provider<Clock> clockProvider() {
         TestingPurposeConfig testingPurposeConfig = config.getTestingPurposeConfig();
-        if (testingPurposeConfig != null && isNotBlank(testingPurposeConfig.getClockTime())) {
-            return Clock.fixed(Instant.parse(testingPurposeConfig.getClockTime()), ZoneOffset.UTC);
-        } else {
-            return Clock.systemUTC();
-        }
+        return testingPurposeConfig != null ? deterministicClockProvider(testingPurposeConfig) : Clock::systemUTC;
+    }
+
+    private Provider<Clock> deterministicClockProvider(TestingPurposeConfig testingPurposeConfig) {
+        DeterministicClockProvider deterministicClockProvider =
+                new DeterministicClockProvider(testingPurposeConfig.getClockFilePath());
+        return deterministicClockProvider::get;
     }
 
     private Class<? extends IdFactory> getIdFactory() {
