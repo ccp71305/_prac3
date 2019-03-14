@@ -22,7 +22,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import static com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType.*;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType.MainCarriage;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType.OnCarriage;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType.PreCarriage;
 import static com.inttra.mercury.booking.outbound.diffGenerator.Util.returnValueChanges;
 import static com.inttra.mercury.booking.outbound.diffGenerator.Util.testEquals;
 import static java.lang.String.format;
@@ -101,7 +103,7 @@ public class TransportLegDiff {
             if (changeStrings.size() > 0) {
                 newChanges.add(Change
                         .builder()
-                        .change(format(LEG, seq, stage)
+                        .change(format(LEG, seq, stage.getDescription())
                                 .concat(" ")
                                 .concat(changeStrings.stream().collect(Collectors.joining(", "))))
                         .build());
@@ -116,7 +118,7 @@ public class TransportLegDiff {
         changeStrings.add(format(ENDLOC, leg.getEndLocation().getCity()));
         addEstimatedArrivalDate(leg, changeStrings);
         if (leg.getMode() != null && StringUtils.isNotBlank(leg.getMode().getDescription()))
-            changeStrings.add(format(MODE, leg.getMode()));
+            changeStrings.add(format(MODE, leg.getMode().getDescription()));
 
         if (StringUtils.isNotBlank(leg.getVesselName()))
             changeStrings.add(format(VESSEL, leg.getVesselName()));
@@ -125,7 +127,7 @@ public class TransportLegDiff {
             changeStrings.add(format(VOYAGE, leg.getConveyanceNumber()));
 
         changeStrings.removeAll(Collections.singletonList(null));
-        newAdditions.add(format(LEG, seq, leg.getStage())
+        newAdditions.add(format(LEG, seq, leg.getStage().getDescription())
                 .concat(" ")
                 .concat(changeStrings.stream().collect(Collectors.joining(", "))));
     }
