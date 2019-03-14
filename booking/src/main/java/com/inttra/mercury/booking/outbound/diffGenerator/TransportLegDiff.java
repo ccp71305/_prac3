@@ -49,7 +49,7 @@ public class TransportLegDiff {
     private List<Change> newChanges;
     private List<String> newAdditions;
 
-    public TranslatedDiff translate(List<TransportLeg> presentLegs, List<TransportLeg> previousLegs) {
+    TranslatedDiff translate(List<TransportLeg> presentLegs, List<TransportLeg> previousLegs) {
         newChanges = new ArrayList<>();
         newAdditions = new ArrayList<>();
 
@@ -105,7 +105,7 @@ public class TransportLegDiff {
                         .builder()
                         .change(format(LEG, seq, stage.getDescription())
                                 .concat(" ")
-                                .concat(changeStrings.stream().collect(Collectors.joining(", "))))
+                                .concat(String.join(", ", changeStrings)))
                         .build());
             }
         }
@@ -129,7 +129,7 @@ public class TransportLegDiff {
         changeStrings.removeAll(Collections.singletonList(null));
         newAdditions.add(format(LEG, seq, leg.getStage().getDescription())
                 .concat(" ")
-                .concat(changeStrings.stream().collect(Collectors.joining(", "))));
+                .concat(String.join(", ", changeStrings)));
     }
 
     private void translateValueChanges(ValueChange valueChange, List<String> changeStrings) {

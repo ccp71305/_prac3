@@ -22,7 +22,7 @@ import static com.inttra.mercury.booking.outbound.diffGenerator.Util.returnValue
 import static com.inttra.mercury.booking.outbound.diffGenerator.Util.testEquals;
 import static java.lang.String.format;
 
-public class PackageDetailsDiff {
+class PackageDetailsDiff {
 
     private static final String HSCODE = "goodsClassificationValue";
     private static final String GOODSDESCRIPTION = "goodsDescription";
@@ -37,7 +37,7 @@ public class PackageDetailsDiff {
     private List<Change> newChanges;
     private List<String> newHazmat;
 
-    public TranslatedDiff translate(Map<Integer, Diff> diffMap, List<PackageDetails> presentCargo, int previousCargoSize) {
+    TranslatedDiff translate(Map<Integer, Diff> diffMap, List<PackageDetails> presentCargo, int previousCargoSize) {
         newChanges = new ArrayList<>();
 
         List<String> newAdditions = new ArrayList<>();
@@ -123,17 +123,23 @@ public class PackageDetailsDiff {
     }
 
     private void hazmatChanges(List<ValueChange> valueChanges) {
-        valueChanges.stream().filter(f -> f.getPropertyNameWithPath().contains("dangerousGoods")).forEach(valueChange -> {
-            if (testEquals.test(valueChange.getPropertyName(), "undgNumber")) {
-                newHazmat.add(format(UN, valueChange.getRight()));
-            }
-            if (testEquals.test(valueChange.getPropertyName(), "code")) {
-                newHazmat.add(format(IMOCLASS, valueChange.getRight()));
-            }
-            if (testEquals.test(valueChange.getPropertyName(), "shippingName")) {
-                newHazmat.add(format(PSHIPPING, valueChange.getRight()));
-            }
-        });
+        valueChanges.stream()
+                .filter(f -> f.getPropertyNameWithPath().contains("dangerousGoods"))
+                .filter(f -> testEquals.test(f.getPropertyName(), "undgNumber"))
+                .findFirst()
+                .ifPresent(p -> newHazmat.add(format(UN, p.getRight())));
+
+        valueChanges.stream()
+                .filter(f -> f.getPropertyNameWithPath().contains("dangerousGoods"))
+                .filter(f -> testEquals.test(f.getPropertyName(), "code"))
+                .findFirst()
+                .ifPresent(p -> newHazmat.add(format(IMOCLASS, p.getRight())));
+
+        valueChanges.stream()
+                .filter(f -> f.getPropertyNameWithPath().contains("dangerousGoods"))
+                .filter(f -> testEquals.test(f.getPropertyName(), "shippingName"))
+                .findFirst()
+                .ifPresent(p -> newHazmat.add(format(PSHIPPING, p.getRight())));
         packageChanges(valueChanges);
     }
 
