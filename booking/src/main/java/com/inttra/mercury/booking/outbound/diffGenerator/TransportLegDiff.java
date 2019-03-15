@@ -192,7 +192,7 @@ public class TransportLegDiff {
     }
 
     private void addEstimatedArrivalDate(TransportLeg presentLeg, List<String> changeStrings) {
-        if (presentLeg.getEndLocation() != null && presentLeg.getStartLocation().getLocationDates() != null) {
+        if (presentLeg.getEndLocation() != null && presentLeg.getEndLocation().getLocationDates() != null) {
             presentLeg.getEndLocation()
                     .getLocationDates()
                     .stream()
