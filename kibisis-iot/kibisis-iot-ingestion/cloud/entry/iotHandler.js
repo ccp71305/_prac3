@@ -1,6 +1,6 @@
 'use strict'
 
-const thingRepository = require('cloud/repository/thingRepository')
+const thingRepository = require('../repository/thingRepository');
 
 module.exports.handler = function(event, context, callback) {
   console.log("Event", event)
