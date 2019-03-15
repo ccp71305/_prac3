@@ -1,56 +1,22 @@
-service: inttratracking
+service: tracking
 plugins:
-  - serverless-dynamodb-local
-  - serverless-offline
+#  - serverless-dynamodb-local
+#  - serverless-offline
 
 provider:
   name: aws
   runtime: nodejs8.10
 
-  # please deploy using serverless --stage parameter
+  # please deploy using serverless --stage {STAGE} --account {ACCOUNT} --prefix {PREFIX}
   stage: ${opt:stage, self:provider.defaultStage}
-  defaultStage: invalid
-  region: us-west-2
-
-  # additional permissions our lambda needs
-  iamRoleStatements:
-    - Effect: Allow
-      Action:
-        - dynamodb:Query
-        - dynamodb:Scan
-        - dynamodb:PutItem
-        - dynamodb:GetItem
-        - dynamodb:UpdateItem
-        - dynamodb:DeleteItem
-      Resource:
-        - Fn::Join:
-          - "/"
-          - - Fn::Join:
-              - ":"
-              - - arn:aws:dynamodb
-                - Ref: AWS::Region
-                - Ref: AWS::AccountId
-                - table
-            - Ref: ThingsTable
-        - Fn::Join:
-          - "/"
-          - - Fn::Join:
-              - ":"
-              - - arn:aws:dynamodb
-                - Ref: AWS::Region
-                - Ref: AWS::AccountId
-                - table
-            - Ref: DataTable
-    - Effect: Allow
-      Action:
-        - kinesis:GetRecords
-        - kinesis:GetShardIterator
-        - kinesis:DescribeStream
-        - kinesis:ListStreams
-      Resource:
-        - Fn::GetAtt:
-          - DataStream
-          - Arn
+  defaultStage: int
+  prefix: ${opt:prefix, self:provider.defaultPrefix}
+  defaultPrefix: inttra  # inttra for int, inttra2 for qa/cvt
+  account: ${opt:account, self:provider.defaultAccount}
+  defaultAccount: 081020446316  # 081020446316 for int, 642960533737 for qa/cvt
+  region: us-east-1
+  deploymentBucket: 
+    name: cf-templates-1nc6vccstadq5-us-east-1
 
   # you can define service wide environment variables here
   environment:
@@ -64,48 +30,15 @@ functions:
 
   iotHandler:
     handler: cloud/entry/iotHandler.handler
+    role: arn:aws:iam::${opt:account}:role/INTTRA-LAMBDA-INT-TRACKER
     events:
       - iot:
-          sql: "SELECT * FROM '${self:service}/${self:provider.stage}/+/data'"
+          sql: "SELECT * FROM '${self:provider.prefix}/${self:provider.stage}/${self:service}/+/data'"
 
-  getThingsHandler:
-    handler: cloud/entry/restHandler.getThings
-    events:
-      - http:
-          path: things/
-          cors: true
-          method: get
-          authorizer:
-            type: COGNITO_USER_POOLS
-            authorizerId:
-               Ref: ApiGatewayAuthorizer
-
-  getThingHandler:
-    handler: cloud/entry/restHandler.getThing
-    events:
-      - http:
-          path: things/{thingId}
-          cors: true
-          method: get
-          authorizer:
-            type: COGNITO_USER_POOLS
-            authorizerId:
-               Ref: ApiGatewayAuthorizer
-
-  getThingDataHandler:
-    handler: cloud/entry/restHandler.getThingData
-    events:
-      - http:
-          path: things/{thingId}/data
-          cors: true
-          method: get
-          authorizer:
-            type: COGNITO_USER_POOLS
-            authorizerId:
-               Ref: ApiGatewayAuthorizer
 
   kinesisEventHandler:
     handler: cloud/entry/kinesisHandler.processEvent
+    role: arn:aws:iam::${opt:account}:role/INTTRA-LAMBDA-INT-TRACKER
     events:
       - stream:
           type: kinesis
@@ -119,59 +52,11 @@ functions:
 # CloudFormation resources
 resources:
   Resources:
-    UserPool:
-      Type: AWS::Cognito::UserPool
-      Properties:
-        UserPoolName: ${self:provider.stage}-inttra-user-pool
-        UsernameAttributes:
-          - email
-        AutoVerifiedAttributes:
-          - email
-        Schema:
-          - AttributeDataType: String
-            Mutable: true
-            Name: 'roles'
-          - AttributeDataType: String
-            Name: email
-            Required: true
-    UserPoolClient:
-      Type: AWS::Cognito::UserPoolClient
-      Properties:
-        ClientName: inttra-dashboard-client
-        UserPoolId:
-          Ref: UserPool
-        GenerateSecret: false
-        RefreshTokenValidity: 30
-        ReadAttributes:
-          - "custom:roles"
-          - family_name
-          - given_name
-          - updated_at
-          - email
-        WriteAttributes:
-          - "custom:roles"
-          - family_name
-          - given_name
-          - updated_at
-          - email
-    ApiGatewayAuthorizer:
-      Type: AWS::ApiGateway::Authorizer
-      Properties:
-        AuthorizerResultTtlInSeconds: 300
-        IdentitySource: method.request.header.Authorization
-        Name: Cognito
-        RestApiId:
-          Ref: ApiGatewayRestApi
-        Type: COGNITO_USER_POOLS
-        ProviderARNs:
-          - Fn::GetAtt:
-            - UserPool
-            - Arn
     # Table to store things
     ThingsTable:
       Type: AWS::DynamoDB::Table
       Properties:
-        TableName: ${self:service}-${self:provider.stage}-things
+        TableName: ${self:provider.prefix}_${self:provider.stage}_${self:service}_things
         AttributeDefinitions:
           - AttributeName: thingId
             AttributeType: S
@@ -186,7 +71,7 @@ resources:
     DataTable:
       Type: AWS::DynamoDB::Table
       Properties:
-        TableName: ${self:service}-${self:provider.stage}-data
+        TableName: ${self:provider.prefix}_${self:provider.stage}_${self:service}_things_data
         AttributeDefinitions:
           - AttributeName: thingId
             AttributeType: S
@@ -216,42 +101,14 @@ resources:
     DataStream:
       Type: AWS::Kinesis::Stream
       Properties:
-        Name: ${self:service}-${self:provider.stage}-data
+        Name: ${self:provider.prefix}-${self:provider.stage}-${self:service}-things-data
         ShardCount: 1
-
-    # Role assigned to IoT to Kinesis rule
-    KinesisRuleRole:
-      Type: AWS::IAM::Role
-      Properties:
-        Path: /
-        RoleName: ${self:service}-${self:provider.stage}-kinesisRuleRole
-        AssumeRolePolicyDocument:
-          Version: '2012-10-17'
-          Statement:
-            - Effect: Allow
-              Principal:
-                Service:
-                  - iot.amazonaws.com
-              Action: sts:AssumeRole
-        Policies:
-          - PolicyName: ${self:service}-${self:provider.stage}-kinesisRulePolicy
-            PolicyDocument:
-              Version: '2012-10-17'
-              Statement:
-                - Effect: Allow
-                  Action:
-                    - kinesis:PutRecord
-                    - kinesis:PutRecords
-                  Resource:
-                    - Fn::GetAtt:
-                        - DataStream
-                        - Arn
 
     # IoT rule that forwards messages to Kinesis
     KinesisRule:
       Type: AWS::IoT::TopicRule
       Properties:
-        RuleName: ${self:service}_${self:provider.stage}_sendToKinesis
+        RuleName: inttra_${self:provider.stage}_${self:service}_sendToKinesis
         TopicRulePayload:
           Sql: "SELECT * FROM '${self:service}/${self:provider.stage}/+/data'"
           RuleDisabled: false
@@ -259,9 +116,6 @@ resources:
             - Kinesis:
                 StreamName:
                   Ref: DataStream
-                RoleArn:
-                  Fn::GetAtt:
-                    - KinesisRuleRole
-                    - Arn
+                RoleArn: arn:aws:iam::${self:provider.account}:role/INTTRA-IOT-INT-TRACKER
                 PartitionKey:
                   Fn::Join: ['', ['$', '{newuuid()}']]
