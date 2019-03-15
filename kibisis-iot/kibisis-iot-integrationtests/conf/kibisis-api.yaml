@@ -37,8 +37,8 @@ networkServiceConfig:
   uri: http://localhost
 authServiceConfig:
   uri: http://localhost
-  clientId: AIS_APP
-  clientSecret: AIS_SECRET
+  clientId: KIBISIS_APP
+  clientSecret: KIBISIS_APP_PWD
 cachingConfigs:
   geographyConfig:
     cacheMaxSize: 1000

@@ -8,6 +8,7 @@ import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughput;
 import com.amazonaws.services.dynamodbv2.util.TableUtils;
 import com.inttra.atlantida.persistence.DynamoDbUtilities;
 import com.inttra.mercury.kibisis.api.model.Thing;
+import com.inttra.mercury.kibisis.api.model.ThingData;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.tuple.ImmutablePair;
 
@@ -30,6 +31,7 @@ public class DynamoResourceCreator {
 
         List<CreateTableRequest> creationRequests = new ArrayList<>();
         creationRequests.add(DynamoDbUtilities.createTableRequest(dynamoDBMapper, throughput, Thing.class));
+        creationRequests.add(DynamoDbUtilities.createTableRequest(dynamoDBMapper, throughput, ThingData.class));
 
         Map<String, Boolean> tableNameToCreated = creationRequests.parallelStream()
                 .map(createTableRequest -> {
