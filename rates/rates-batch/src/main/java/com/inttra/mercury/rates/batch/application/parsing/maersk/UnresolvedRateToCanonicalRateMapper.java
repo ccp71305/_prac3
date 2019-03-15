@@ -239,12 +239,12 @@ public class UnresolvedRateToCanonicalRateMapper {
 
     private Result<List<String>> includedCommoditiesFrom(String csvCommodityName) {
         if (StringUtils.isBlank(csvCommodityName)) {
-            return Result.failure("Commodity name cannot be blank");
+            return Result.success();
         } else {
             String commodityNameTrimmed = csvCommodityName.trim();
-            if (CommodityCategory.NAC.getCode().equals(commodityNameTrimmed.toUpperCase())) {
+            if (CommodityCategory.NAC.getCode().equalsIgnoreCase(commodityNameTrimmed)) {
                 return Result.failure("NAC is not supported for Maersk");
-            } else if (CommodityCategory.FAK.getCode().equals(commodityNameTrimmed.toUpperCase())) {
+            } else if (CommodityCategory.FAK.getCode().equalsIgnoreCase(commodityNameTrimmed)) {
                 return Result.success();
             } else {
                 List<String> includedCommodities = Arrays.stream(csvCommodityName.split(COMMA))

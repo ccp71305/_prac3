@@ -5,7 +5,6 @@ import com.inttra.atlantida.utils.shouldBe
 import com.inttra.atlantida.utils.toJson
 import com.inttra.mercury.rates.integrationtests.functions.RatesFunctions
 import com.inttra.mercury.rates.integrationtests.rules.RatesBBRule
-import org.assertj.core.api.Assertions
 import org.junit.Rule
 import org.junit.Test
 
@@ -106,7 +105,7 @@ class MaerskCommodityBBTest {
                         "lastUpdatedUtc": "2018-08-06T10:15:30",
                         "createdUtc": "2018-08-06T10:15:30"
                     },
-                    "hashKey": "2",
+                    "hashKey": "5",
                     "searchHashKey": "119|MAAGA|JPAXT",
                     "searchRangeKey": "2018-08-31",
                     "version": 1,
@@ -114,68 +113,6 @@ class MaerskCommodityBBTest {
                 }]
             }
             """.trimIndent()
-        }
-    }
-
-    @Test
-    fun `should reject rate with empty commodity name`() {
-        //given
-        val fileName = "rates_v1/INTTRA_SAFM_E2E_FAK_293908213_1.csv"
-        val csv = createOneRate(commodity = "")
-        val notification = createNotification(bbRule.fileStorageBucket, fileName)
-
-        //when
-        s3Client.putObject(bbRule.fileStorageBucket, fileName, csv)
-        sqsClient.sendMessage("queue/${bbRule.inboundQueue}", notification)
-
-        //then
-        awaitUntilAsserted(20) {
-            val rates = RatesFunctions.searchRates("MAAGA", "JPAXT", "2018-07-01", "2018-09-30")
-            rates.toJson() shouldBe """
-            {
-                "rates": []
-            }
-            """.trimIndent()
-        }
-
-
-        awaitUntilAsserted {
-            try {
-                val logFileName = s3Client.listObjects(bbRule.fileStorageBucket)
-                        .objectSummaries.first().key
-                val log = s3Client.getObjectAsString(bbRule.fileStorageBucket, logFileName)
-                Assertions.assertThat(log).isEqualTo("""
-                INFO [2018-08-06 10:15:30 000] - Message for processing: {
-                    "messageId": "f25cc753-20e1-465f-b316-6dce05b0d60b",
-                    "workflowId": "f0a51e53-63cf-4760-b221-6daa0713e961",
-                    "rootWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
-                    "parentWorkflowId": "ab2c61d0-6db5-494c-8971-6f9927d9412b",
-                    "bucket": "test-rates-workspace",
-                    "fileName": "rates_v1/INTTRA_SAFM_E2E_FAK_293908213_1.csv",
-                    "component": "router",
-                    "exitStatus": "success",
-                    "timestamp": "2018-09-10 09:59:10.33",
-                    "projections": {
-                        "pickupFileName": "rates_v1/INTTRA_SAFM_E2E_FAK_293908213_1.csv",
-                        "formatId": "128",
-                        "mftId": "CA2000",
-                        "s3EventCreationTime": "2018-09-10 09:59:08.94",
-                        "dispatcherStartRunTime": "2018-09-10 09:59:09.07",
-                        "contextCode": "publishRate",
-                        "integrationProfileId": "2",
-                        "fileType": "Rates_v1",
-                        "integrationProfileFormatId": "365"
-                    }
-                }
-                INFO [2018-08-06 10:15:30 000] - File processing started: rates_v1/INTTRA_SAFM_E2E_FAK_293908213_1.csv
-                INFO [2018-08-06 10:15:30 000] - Format detected: MAERSK_CSV
-                DEBUG [2018-08-06 10:15:30 000] - File download: FileStorageItem(bucket=test-rates-workspace, path=rates_v1/INTTRA_SAFM_E2E_FAK_293908213_1.csv, originalFileName=rates_v1/INTTRA_SAFM_E2E_FAK_293908213_1.csv)
-                ERROR [2018-08-06 10:15:30 000] - Error during mapping to canonical rate. Commodity name cannot be blank
-                INFO [2018-08-06 10:15:30 000] - File processing finished.
-            """.trimIndent())
-            } catch (ex: Exception) {
-                Assertions.fail("S3 bucket log has not been created", ex)
-            }
         }
     }
 
