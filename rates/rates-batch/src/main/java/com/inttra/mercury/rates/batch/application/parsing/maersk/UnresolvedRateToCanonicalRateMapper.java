@@ -14,6 +14,7 @@ import com.inttra.mercury.rates.commons.domain.model.CanonicalCharge;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalLocation;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
 import com.inttra.mercury.rates.commons.domain.model.Carrier;
+import com.inttra.mercury.rates.commons.domain.model.ChargeCodes;
 import com.inttra.mercury.rates.commons.domain.model.CommodityCategory;
 import com.inttra.mercury.rates.commons.domain.model.Money;
 import com.inttra.mercury.rates.commons.domain.model.RateOwner;
@@ -28,6 +29,7 @@ import java.time.format.DateTimeFormatterBuilder;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Optional;
 
 import static java.util.stream.Collectors.toList;
@@ -39,7 +41,7 @@ public class UnresolvedRateToCanonicalRateMapper {
             .parseCaseInsensitive()
             .appendPattern("dd-MMM-yyyy")
             .toFormatter(Locale.ENGLISH);
-    public static final String COMMA = ",";
+    private static final String COMMA = ",";
 
     private final CompanyToIdLookup companyToIdLookup;
     private final ChargeCodeToDescriptionLookup chargeCodeDescriptionService;
@@ -81,9 +83,11 @@ public class UnresolvedRateToCanonicalRateMapper {
                 ? Result.success() : locationFrom(key.getPortOfDischarge());
         Result<String> tradeCodeName = tradeCodeNameFrom(key.getTradeCode());
         Result<List<String>> commodities = includedCommoditiesFrom(key.getCommodityName());
+        Result<Void> isBaseChargePresent = isBaseChargePresent(unresolvedRate.getCharges());
 
         Result<Void> combinedResult = Result.combineToVoid(effectiveFrom, effectiveUntil, moveType, containerCode,
-                rateOwner, origin, destination, charges, tradeCodeName, portOfLoad, portOfDischarge, commodities);
+                rateOwner, origin, destination, charges, tradeCodeName, portOfLoad, portOfDischarge,
+                commodities, isBaseChargePresent);
         if (combinedResult.isFailure()) {
             return Result.failure(combinedResult.getErrors());
         } else {
@@ -254,5 +258,10 @@ public class UnresolvedRateToCanonicalRateMapper {
                 return Result.success(includedCommodities);
             }
         }
+    }
+
+    private Result<Void> isBaseChargePresent(List<CsvCharge> charges) {
+        return charges.stream().anyMatch(charge -> Objects.equals(charge.getChargeCode(), ChargeCodes.BAS.getChargeCode()))
+                ? Result.success() : Result.failure("Base charge code BAS is not present.");
     }
 }

@@ -108,6 +108,31 @@ class UnresolvedRateToCanonicalRateMapperTest {
         }"""
     }
 
+    @Test
+    fun `should not map if base charge is not present`() {
+        //given
+        val unresolvedRate = UnresolvedRate.builder()
+                .key(unresolvedRateKeyBuilder().build())
+                .charges(listOf(
+                        CsvCharge.builder()
+                                .chargeCode("ODF")
+                                .rateBasis("PER_DOC")
+                                .cost(CsvCost.builder()
+                                        .amount("754")
+                                        .currency("EUR")
+                                        .build())
+                                .build()
+                ))
+                .build()
+
+        //when
+        val rate = mapper.map(unresolvedRate)
+
+        //then
+        assertThat(rate.isSuccess).isFalse()
+        assertThat(rate.errorString).contains("BAS")
+    }
+
     private fun unresolvedRateKeyBuilder(): UnresolvedRateKey.UnresolvedRateKeyBuilder {
         return UnresolvedRateKey.builder()
                 .receipt("CNAQG")
