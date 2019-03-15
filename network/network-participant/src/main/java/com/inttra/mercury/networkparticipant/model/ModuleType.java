@@ -15,7 +15,8 @@ public enum ModuleType {
     Pipeline("pipeline"),
     Rates("rates"),
     Uploads("uploads"),
-    AIS("ais");
+    AIS("ais"),
+    IOT("iot");
 
     @Getter
     private String code;
@@ -54,6 +55,8 @@ public enum ModuleType {
                 return Uploads;
             case "ais":
                 return AIS;
+            case "iot":
+                return IOT;
             default:
                 try {
                     return valueOf(code);
