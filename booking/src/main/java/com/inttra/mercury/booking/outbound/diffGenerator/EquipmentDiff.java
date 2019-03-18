@@ -20,7 +20,9 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
-import static com.inttra.mercury.booking.outbound.diffGenerator.Util.*;
+import static com.inttra.mercury.booking.outbound.diffGenerator.Util.returnNewObjects;
+import static com.inttra.mercury.booking.outbound.diffGenerator.Util.returnValueChanges;
+import static com.inttra.mercury.booking.outbound.diffGenerator.Util.testEquals;
 
 
 public class EquipmentDiff {
