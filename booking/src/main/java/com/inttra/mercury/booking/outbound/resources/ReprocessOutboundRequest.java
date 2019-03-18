@@ -15,14 +15,14 @@ public class ReprocessOutboundRequest {
 	@NotEmpty
 	private String sequenceNumber;
 
-	@NotNull
-	@NotEmpty
 	private String subscriptionHashKey;
+
+	private Integer inttraCompanyId;
 
 	@NotNull
 	@NotEmpty
 	private String workflowId;
-	
+
 	private String parentWorkflowId;
 	
 	private String rootWorkflowId;

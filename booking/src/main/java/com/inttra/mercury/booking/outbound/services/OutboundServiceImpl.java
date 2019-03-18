@@ -313,25 +313,45 @@ public class OutboundServiceImpl implements OutboundService {
     /**
      * Entry point for manually (re)processing outbound for a single subscription.
      */
-    public List<Action> reprocessOutbound(String inttraReferenceNumber, String sequenceNumber, String subscriptionHashKey, String rootWorkflowId, String parentWorkflowId, String workflowId) {
+    public List<Action> reprocessOutbound(String inttraReferenceNumber, String sequenceNumber, String subscriptionHashKey, Integer inttraCompanyId, String rootWorkflowId, String parentWorkflowId, String workflowId) {
     	MetaData metaData = eventLogger.buildInitialMetaData(
     			StringUtils.isBlank(rootWorkflowId) ? workflowId : rootWorkflowId,
     			StringUtils.isBlank(parentWorkflowId) ? workflowId : parentWorkflowId,
     			workflowId);
-    	return withBooking(inttraReferenceNumber, sequenceNumber, (booking, bookingDetail) -> processSubscription(booking, metaData, bookingDetail, subscriptionHashKey));
+    	return withBooking(inttraReferenceNumber, sequenceNumber, (booking, bookingDetail) ->
+        {
+            if (subscriptionHashKey != null) {
+                return processSubscription(booking, metaData, bookingDetail, subscriptionHashKey);
+            } else {
+                return processAllSubscriptions(booking, metaData, bookingDetail, inttraCompanyId);
+            }
+        });
     }
 
     List<Action> processSubscription(Booking booking, MetaData metaData, BookingDetail bookingDetail, String subscriptionHashKey) {
-    	Subscription subscription = subscriptionService.findByHashKey(subscriptionHashKey);
-    	if (subscription != null) {
-			Event event = eventLogger.logStartRunEvent(metaData, "-outbound");
-			eventLogger.logCloseRunEvent(event, metaData, true, calcTokens(booking));
-			return processSubscriptions(CollectionSupport.list(subscription), booking, metaData, event, bookingDetail, bookingDetail.getPayload(),
+        Subscription subscription = subscriptionService.findByHashKey(subscriptionHashKey);
+        if (subscription != null) {
+            Event event = eventLogger.logStartRunEvent(metaData, "-outbound");
+            eventLogger.logCloseRunEvent(event, metaData, true, calcTokens(booking));
+            return processSubscriptions(CollectionSupport.list(subscription), booking, metaData, event, bookingDetail, bookingDetail.getPayload(),
                     booking.getChannel(), bookingDetail.getEnrichedAttributes(), true);
-    	}
-    	else {
-    		throw new IllegalArgumentException(String.format("No subscription %s", subscriptionHashKey));
-    	}
+        }
+        else {
+            throw new IllegalArgumentException(String.format("No subscription %s", subscriptionHashKey));
+        }
+    }
+
+    List<Action> processAllSubscriptions(Booking booking, MetaData metaData, BookingDetail bookingDetail, Integer inttraCompanyId) {
+        List<Subscription> subscriptionList = subscriptionService.getSubscriptions(inttraCompanyId);
+        if (subscriptionList.size() > 0) {
+            Event event = eventLogger.logStartRunEvent(metaData, "-outbound");
+            eventLogger.logCloseRunEvent(event, metaData, true, calcTokens(booking));
+            return processSubscriptions(subscriptionList, booking, metaData, event, bookingDetail, bookingDetail.getPayload(),
+                    booking.getChannel(), bookingDetail.getEnrichedAttributes(), true);
+        }
+        else {
+            throw new IllegalArgumentException(String.format("No subscriptions found"));
+        }
     }
 
     /**
