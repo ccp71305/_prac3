@@ -650,7 +650,37 @@ public class OptionalValidationsTest {
 		Assert.assertEquals(errors.size(), 1);
 		Assert.assertEquals(errors.get(0).getCode(), OptionalValidations.ERROR_200617);
 	}
-	
+
+	@Test
+	public void testConsistentTemperatureSettingsRequiredInvalidOneNOP() {
+
+		String reeferTypeCode = TestSupport.genRandomString("REEFER_");
+		ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
+		Mockito.when(referenceDataService.getContainersByTypeCategory(
+				Mockito.eq(CollectionSupport.set(ContainerType.TYPE_CATEGORY_REEFER,
+						ContainerType.TYPE_CATEGORY_HYBRID))))
+				.thenReturn(CollectionSupport.list(
+						ContainerType.builder().typeCode(reeferTypeCode).typeCategory(ContainerType.TYPE_CATEGORY_REEFER).build()));
+
+		Equipment equipment0 = new Equipment();
+		equipment0.setEquipmentSizeCode(EquipmentSizeCode.builder().sizeCodeValue(reeferTypeCode).build());
+
+		BookingRequestContract contract = new BookingRequestContract();
+		contract.setBookingState(BookingState.REQUEST);
+
+		contract.setEquipments(CollectionSupport.list(equipment0));
+
+		ValidationContext context = Mockito.mock(ValidationContext.class);
+		Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
+
+		OptionalValidations optional = new OptionalValidations(referenceDataService, Clock.systemUTC());
+
+		List<ValidationError<BookingRequestContract>> errors = optional.consistentTemperatureSettingsRequired(contract, context);
+
+		Assert.assertNotNull(errors);
+		Assert.assertEquals(errors.size(), 0);
+	}
+
 	@Test
 	public void testNoDecimalsAllowedInTemperatureSettingsEquipment() {
 		

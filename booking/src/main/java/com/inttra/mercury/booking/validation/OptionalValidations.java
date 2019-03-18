@@ -283,7 +283,7 @@ public class OptionalValidations {
 							&& reeferAndHybridContainerTypes.contains(x.getEquipmentSizeCode().getSizeCodeValue()))
 					.map(Equipment::getTemperature)
 					.collect(Collectors.toList());
-			if (!temperatures.stream().allMatch(x -> x != null && x.equals(temperatures.get(0)))) {
+			if (temperatures.size() > 1 && !temperatures.stream().allMatch(x -> x != null && x.equals(temperatures.get(0)))) {
 				errors.add(ValidationError.builder(messages, ERROR_200617).build());
 			}
 		}
