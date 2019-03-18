@@ -37,6 +37,10 @@ public final class StorageItemAddressResolver {
         UploadTypeConfig uploadTypeConfig = uploadTypeConfigOrEmpty.orElseThrow(() -> new RuntimeException(
                 "Could not locate the corresponding uploadTypeConfig for " + application + "/" + type));
 
+        if (uploadTypeConfig.getArchiveFormatType() == null || uploadTypeConfig.getMftId() == null) {
+            throw new RuntimeException("Could not locate the archiveFormatType and/or mftId");
+        }
+
         String currentDate = LocalDateTime.now(clock.get()).format(dateTimeFormatter);
         String path = uploadTypeConfig.getArchiveFormatType() + "/" + currentDate + "/internal/"
                 + uploadTypeConfig.getMftId() + "/" + uniqueId;

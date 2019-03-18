@@ -84,6 +84,8 @@ uploadTypeConfigs:
       allowedRoles: [ SUPPLY_EDIT, SUPPLY_SUPER ]
       archiveFormatType: CFast_Supply
       mftId: CFast_UI_Submission
+    - application: rates
+      type: rate
 
 cachingConfigs:
   networkParticipantByCompanyIdConfig:
