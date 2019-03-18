@@ -10,7 +10,7 @@
         "equalTo": "Bearer {{user_access_token}}"
       },
       "rootPath": {
-        "equalTo": "kibisis"
+        "equalTo": "iot"
       }
     }
   },

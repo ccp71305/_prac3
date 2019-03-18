@@ -1,6 +1,6 @@
 server:
   type: default
-  rootPath: /kibisis
+  rootPath: /iot
   applicationContextPath: /
   adminContextPath: /admin
   applicationConnectors:

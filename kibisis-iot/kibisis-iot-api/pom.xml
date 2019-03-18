@@ -297,7 +297,7 @@
                             <locations>
                                 <location>com.inttra.mercury.kibisis.api.resources</location>
                             </locations>
-                            <basePath>/kibisis</basePath>
+                            <basePath>/iot</basePath>
                             <schemes>https</schemes>
                             <info>
                                 <title>Kibisis IoT API</title>
