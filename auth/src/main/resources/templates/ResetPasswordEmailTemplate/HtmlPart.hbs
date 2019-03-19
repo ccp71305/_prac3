@@ -1,9 +1,75 @@
 <img alt="INTTRA Logo" height="35" src="https://www.ship.inttra.com/portal/images/inttra_logo_lg.png" width="143">
-<div>
-    <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    {{firstName}},</p>
-    <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    A password reset request was made for your INTTRA user account: {{loginName}}</p>
-    <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    Click the link below and follow the instructions (This link will expire in {{resetPasswordLinkExpiryTime}}):</p>
-    <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    <a href="{{resetPasswordLink}}" id="reset-password-link"><b>Reset Password</b></a></p>
-    <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    If you did not make this request, please contact your internal account administrator or please visit the <a href="https://www.inttra.com/services/customer-service">INTTRA Customer Service</a> page to request further assistance.</p>
-    <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-style: italic;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    This is an automated email response. Please do not reply. </p>
-</div>
+
+{{~#equals preferredLanguage 'es' ~}}
+    <div>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    {{firstName}},</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    Se ha realizado una petición de restablecimiento de contraseña para su cuenta de usuario INTTRA: {{loginName}}</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    Haga clic en el siguiente enlace y siga las instrucciones (este enlace caducará en {{resetPasswordLinkExpiryTime}}):</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    <a href="{{resetPasswordLink}}" id="reset-password-link"><b>Restablecer contraseña</b></a></p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    Si usted no ha realizado esta petición, póngase en contacto con el administrador de su cuenta o visite la página del <a href="https://www.inttra.com/services/customer-service">servicio al cliente de INTTRA</a> para solicitar más ayuda.</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-style: italic;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    Este es un mensaje de respuesta automática por correo electrónico. Por favor, no responda. </p>
+    </div>
+{{~else equals preferredLanguage 'pt' ~}}
+    <div>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    {{firstName}},</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    Uma solicitação de redefinição de senha foi feita para sua conta de usuário INTTRA: {{loginName}}</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    Clique no link abaixo e siga as instruções (este link perderá a validade em {{resetPasswordLinkExpiryTime}}):</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    <a href="{{resetPasswordLink}}" id="reset-password-link"><b>Redefinir senha</b></a></p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    Se você não fez esta solicitação, entre em contato com o administrador interno da conta ou visite a página de <a href="https://www.inttra.com/services/customer-service">Atendimento ao cliente INTTRA</a> para solicitar assistência.</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-style: italic;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    Este é um e-mail automático de resposta. Não responda. </p>
+    </div>
+{{~else equals preferredLanguage 'zh_CN' ~}}
+    <div>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    {{firstName}}，</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    为您的下列 INTTRA 用户帐户请求密码重置：{{loginName}}</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    点击下列链接并按照说明操作（此链接将在{{resetPasswordLinkExpiryTime}}后失效）：</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    <a href="{{resetPasswordLink}}" id="reset-password-link"><b>重置密码</b></a></p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    如果您未提出此请求，请与您的内部帐户管理员联系，或访问 <a href="https://www.inttra.com/services/customer-service">INTTRA 客户服务</a>页面以获取进一步的帮助。</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-style: italic;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    这是一封自动回复的邮件。请勿回复此邮件。 </p>
+    </div>
+{{~else equals preferredLanguage 'fr_FR' ~}}
+    <div>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    {{firstName}},</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    Une demande de réinitialisation du mot de passe a été effectuée pour votre compte d'utilisateur INTTRA : {{loginName}}</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    Cliquez sur le lien ci-dessous et suivez les instructions (ce lien expirera dans {{resetPasswordLinkExpiryTime}}) :</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    <a href="{{resetPasswordLink}}" id="reset-password-link"><b>Réinitialiser le mot de passe</b></a></p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    Si vous n'avez pas effectué cette demande, veuillez contacter votre administrateur de comptes interne ou consulter la page du service clientèle <a href="https://www.inttra.com/services/customer-service">INTTRA Customer Service</a> pour demander de l'aide.</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-style: italic;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    Ceci est une réponse par e-mail automatique. Merci de ne pas répondre à ce message. </p>
+    </div>
+{{~else equals preferredLanguage 'tr_TR' ~}}
+    <div>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    {{firstName}}</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    INTTRA kullanıcı hesabınız için parola sıfırlama isteğinde bulunuldu: {{loginName}}</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    Aşağıdaki bağlantıya tıklayıp talimatları uygulayın (Bu bağlantının süresi {{resetPasswordLinkExpiryTime}} içinde dolacaktır):</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    <a href="{{resetPasswordLink}}" id="reset-password-link"><b>Parolayı Sıfırla</b></a></p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    Böyle bir istekte bulunmadıysanız, lütfen dahili hesap yöneticinize başvurun veya daha fazla yardım almak için <a href="https://www.inttra.com/services/customer-service">INTTRA Müşteri Hizmeti</a> sayfasını ziyaret edin.</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-style: italic;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    Bu otomatik bir e-posta yanıtıdır. Lütfen yanıt yazmayın. </p>
+    </div>
+{{~else equals preferredLanguage 'zh_TW' ~}}
+    <div>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    {{firstName}}，</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    為您的下列 INTTRA 使用者帳戶要求密碼重設：{{loginName}}</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    點按下列連結並按照指示操作（此連結將在{{resetPasswordLinkExpiryTime}}後失效）：</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    <a href="{{resetPasswordLink}}" id="reset-password-link"><b>重設密碼</b></a></p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    如果您未提出此要求，請與您的內部帳戶管理員聯絡，或瀏覽 <a href="https://www.inttra.com/services/customer-service">INTTRA 客戶服務</a>頁面以獲取進一步的協助。</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-style: italic;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    這是一封自動回覆的郵件。請勿回覆此郵件。 </p>
+    </div>
+{{~else equals preferredLanguage 'ja_JP' ~}}
+    <div>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    {{firstName}} 様、</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    お客様の INTTRA ユーザーアカウント {{loginName}} のパスワードをリセットするリクエストが送信されました。</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    以下のリンクをクリックして指示に従ってください（このリンクは {{resetPasswordLinkExpiryTime}} まで有効です）。</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    <a href="{{resetPasswordLink}}" id="reset-password-link"><b>パスワードのリセット</b></a></p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    このアカウント認証リクエストに心当たりがない場合は、社内のアカウント管理者に連絡するか、<a href="https://www.inttra.com/services/customer-service">INTTRA カスタマーサービス</a> ページからアシスタンスをご依頼ください。</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-style: italic;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    これは自動送信メールです。本メールには返信しないでください。 </p>
+    </div>
+{{~else ~}}
+    <div>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    {{firstName}},</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    A password reset request was made for your INTTRA user account: {{loginName}}</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    Click the link below and follow the instructions (This link will expire in {{resetPasswordLinkExpiryTime}}):</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    <a href="{{resetPasswordLink}}" id="reset-password-link"><b>Reset Password</b></a></p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    If you did not make this request, please contact your internal account administrator or please visit the <a href="https://www.inttra.com/services/customer-service">INTTRA Customer Service</a> page to request further assistance.</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-style: italic;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    This is an automated email response. Please do not reply. </p>
+    </div>
+{{~/equals ~}}

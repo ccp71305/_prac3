@@ -520,12 +520,15 @@ public class UserService {
         Token token = fetchOneTimeToken(newUser, resendFlag);
 
         String landingPage = determineLandingPage(newUser);
-        String activationLink = activateLink + "?token=" + token.getAccessToken()
-                + "&activate=true" + "&redirect_url=" + Base64.encodeBase64URLSafeString(landingPage.getBytes());
+        String activationLink = activateLink
+                + "?token=" + token.getAccessToken()
+                + "&activate=true"
+                + "&redirect_url=" + Base64.encodeBase64URLSafeString(landingPage.getBytes())
+                + "&preferredLanguage=" + newUser.getPreferredLanguage();
 
         emailSender.sendUserMigrationEmail(newUser.getFirstName(), newUser.getSurName(), newUser.getLoginName(),
                 newUser.getEmailAddress(), activationLink, activateLinkExpiryDays + " days",
-                userMgmtCommEmailAddress);
+                userMgmtCommEmailAddress, newUser.getPreferredLanguage());
     }
 
     private Token fetchOneTimeToken(User newUser, Boolean resendFlag) {
@@ -554,11 +557,11 @@ public class UserService {
     }
 
     public void sendChangePwdConfEmail(User user) {
-        emailSender.sendChangePwdConfirmationEmail(user.getFirstName(), user.getSurName(), user.getLoginName(), user.getEmailAddress(), userMgmtCommEmailAddress);
+        emailSender.sendChangePwdConfirmationEmail(user.getFirstName(), user.getSurName(), user.getLoginName(), user.getEmailAddress(), userMgmtCommEmailAddress, user.getPreferredLanguage());
     }
 
     public void sendMigrationConfirmationEmail(User user) {
-        emailSender.sendMigrationConfirmationEmail(user.getFirstName(), user.getSurName(), user.getLoginName(), user.getEmailAddress(), userMgmtCommEmailAddress);
+        emailSender.sendMigrationConfirmationEmail(user.getFirstName(), user.getSurName(), user.getLoginName(), user.getEmailAddress(), userMgmtCommEmailAddress, user.getPreferredLanguage());
     }
 
     public List<UserRole> getConsolidatedRoleObjects(User user) {
