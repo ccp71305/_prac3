@@ -11,6 +11,7 @@ import com.inttra.atlantida.network.geography.GeographyClient;
 import com.inttra.atlantida.network.geography.GeographyNotFoundException;
 import com.inttra.atlantida.network.geography.SimpleGeography;
 import com.inttra.mercury.rates.api.domain.model.SearchQuery;
+import com.inttra.mercury.rates.api.infrastructure.utils.DateTimeUtils;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalLocation;
 import lombok.extern.slf4j.Slf4j;
 
@@ -46,7 +47,8 @@ public class SearchQueryFactory {
         }
 
         return Optional.of(new SearchQuery(originOrEmpty.get(), destinationOrEmpty.get(),
-                effectiveFrom, effectiveUntil, LocalDateTime.now(clockProvider.get())));
+                effectiveFrom, effectiveUntil, LocalDateTime.now(clockProvider.get()),
+                DateTimeUtils.amountOfWeeksBetween(effectiveFrom, effectiveUntil)));
     }
 
     private Optional<CanonicalLocation> canonicalLocation(String unLoCode) {
