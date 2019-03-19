@@ -96,10 +96,13 @@ public class UserPasswordResource {
                     landingPage = cfastLandingPage;
                 }
 
-                String resetPwdLink = resetPasswordLink + "?token=" + token.getAccessToken() + "&redirect_url=" + Base64.encodeBase64URLSafeString(landingPage.getBytes());
+                String resetPwdLink = resetPasswordLink
+                        + "?token=" + token.getAccessToken()
+                        + "&redirect_url=" + Base64.encodeBase64URLSafeString(landingPage.getBytes())
+                        + "&preferredLanguage=" + user.getPreferredLanguage();
                 emailSender.sendResetPwdEmail(user.getFirstName(), user.getSurName(), user.getLoginName(),
                         user.getEmailAddress(), resetPwdLink, resetPasswordLinkExpiryDays + " days",
-                        userMgmtCommEmailAddress);
+                        userMgmtCommEmailAddress, user.getPreferredLanguage());
             } catch (Exception e) {
                 log.error("Reset Password Failure for user: " + user.getLoginName(), e);
             }
@@ -131,7 +134,7 @@ public class UserPasswordResource {
                         userService.setPassword(changePasswordRequest);
                     }
                     tokenService.invalidateToken(changePasswordRequest.getToken());
-                    emailSender.sendChangePwdConfirmationEmail(user.getFirstName(), user.getSurName(), user.getLoginName(), user.getEmailAddress(), userMgmtCommEmailAddress);
+                    emailSender.sendChangePwdConfirmationEmail(user.getFirstName(), user.getSurName(), user.getLoginName(), user.getEmailAddress(), userMgmtCommEmailAddress, user.getPreferredLanguage());
                 } else {
                     throw new WebApplicationException(Response.Status.UNAUTHORIZED);
                 }
@@ -153,7 +156,7 @@ public class UserPasswordResource {
                 throw new WebApplicationException(Response.Status.BAD_REQUEST);
             }
 
-            emailSender.sendChangePwdConfirmationEmail(user.getFirstName(), user.getSurName(), user.getLoginName(), user.getEmailAddress(), userMgmtCommEmailAddress);
+            emailSender.sendChangePwdConfirmationEmail(user.getFirstName(), user.getSurName(), user.getLoginName(), user.getEmailAddress(), userMgmtCommEmailAddress, user.getPreferredLanguage());
         }
     }
 
