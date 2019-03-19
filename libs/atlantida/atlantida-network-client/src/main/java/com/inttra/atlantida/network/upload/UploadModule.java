@@ -1,6 +1,7 @@
 package com.inttra.atlantida.network.upload;
 
 import com.google.inject.AbstractModule;
+import com.google.inject.Key;
 import com.google.inject.Provides;
 import com.google.inject.Singleton;
 import com.inttra.atlantida.network.Bindings;
@@ -17,7 +18,8 @@ public class UploadModule extends AbstractModule {
 
     @Override
     protected void configure() {
-        bind(UploadClient.class).to(RetryerUploadClient.class);
+        bind(UploadClient.class).annotatedWith(Bindings.Retryer.class).to(RetryerUploadClient.class);
+        bind(UploadClient.class).to(Key.get(UploadClient.class, Bindings.Retryer.class));
     }
 
     @Provides
