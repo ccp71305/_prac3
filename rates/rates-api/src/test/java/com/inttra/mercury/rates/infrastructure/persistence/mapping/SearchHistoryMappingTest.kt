@@ -34,8 +34,9 @@ class SearchHistoryMappingTest {
                         canonicalLocation("BEANR"),
                                 canonicalLocation("BEZEE"),
                         LocalDate.of(2019, 1, 10),
-                        LocalDate.of(2019, 1, 15),
-                        LocalDateTime.of(2019, 2, 27, 10, 11))))
+                        LocalDate.of(2019, 1, 17),
+                        LocalDateTime.of(2019, 2, 27, 10, 11),
+                        1)))
         )
 
         //when
@@ -61,8 +62,9 @@ class SearchHistoryMappingTest {
                         "countryId": 0
                     },
                     "effectiveFrom": "2019-01-10",
-                    "effectiveUntil": "2019-01-15",
-                    "timeOfSearch": "2019-02-27T10:11:00"
+                    "effectiveUntil": "2019-01-17",
+                    "timeOfSearch": "2019-02-27T10:11:00",
+                    "amountOfWeeksOut": 1
                 }
             ]
         }
@@ -109,7 +111,8 @@ class SearchHistoryMappingTest {
                     },
                     "effectiveFrom": "2019-01-10",
                     "effectiveUntil": "2019-01-15",
-                    "timeOfSearch": "2019-02-27T10:11:00"
+                    "timeOfSearch": "2019-02-27T10:11:00",
+                    "amountOfWeeksOut": 0
                 }
             ]
         }

@@ -1,4 +1,5 @@
 service: tracking
+
 plugins:
 #  - serverless-dynamodb-local
 #  - serverless-offline
@@ -15,7 +16,7 @@ provider:
   account: ${opt:account, self:provider.defaultAccount}
   defaultAccount: 081020446316  # 081020446316 for int, 642960533737 for qa/cvt
   region: us-east-1
-  deploymentBucket: 
+  deploymentBucket:
     name: cf-templates-1nc6vccstadq5-us-east-1
 
   # you can define service wide environment variables here
@@ -30,7 +31,7 @@ functions:
 
   iotHandler:
     handler: cloud/entry/iotHandler.handler
-    role: arn:aws:iam::${opt:account}:role/INTTRA-LAMBDA-INT-TRACKER
+    role: arn:aws:iam::${self:provider.account}:role/INTTRA-LAMBDA-INT-TRACKER
     events:
       - iot:
           sql: "SELECT * FROM '${self:provider.prefix}/${self:provider.stage}/${self:service}/+/data'"
@@ -38,7 +39,7 @@ functions:
 
   kinesisEventHandler:
     handler: cloud/entry/kinesisHandler.processEvent
-    role: arn:aws:iam::${opt:account}:role/INTTRA-LAMBDA-INT-TRACKER
+    role: arn:aws:iam::${self:provider.account}:role/INTTRA-LAMBDA-INT-TRACKER
     events:
       - stream:
           type: kinesis
@@ -108,9 +109,9 @@ resources:
     KinesisRule:
       Type: AWS::IoT::TopicRule
       Properties:
-        RuleName: inttra_${self:provider.stage}_${self:service}_sendToKinesis
+        RuleName: ${self:provider.prefix}_${self:provider.stage}_${self:service}_sendToKinesis
         TopicRulePayload:
-          Sql: "SELECT * FROM '${self:service}/${self:provider.stage}/+/data'"
+          Sql: "SELECT * FROM '${self:provider.prefix}/${self:provider.stage}/${self:service}/+/data'"
           RuleDisabled: false
           Actions:
             - Kinesis:

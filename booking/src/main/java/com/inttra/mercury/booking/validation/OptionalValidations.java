@@ -31,7 +31,9 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
@@ -276,15 +278,15 @@ public class OptionalValidations {
 		if (contract instanceof BookingRequestContract) {
 			Set<String> reeferAndHybridContainerTypes = calcReeferAndHybridContainerTypes();
 			BookingRequestContract request = (BookingRequestContract)contract;
-			List<Temperature> temperatures = Optional.ofNullable(request.getEquipments())
+
+			HashSet<Temperature> temperatureHashSet = Optional.ofNullable(request.getEquipments())
 					.orElse(Collections.emptyList())
 					.stream()
-					.filter(x -> x.getEquipmentSizeCode() != null 
-							&& !x.isNonActiveReefer()
+					.filter(x -> x.getEquipmentSizeCode() != null
 							&& reeferAndHybridContainerTypes.contains(x.getEquipmentSizeCode().getSizeCodeValue()))
-					.map(x -> x.getTemperature())
-					.collect(Collectors.toList());
-			if (!temperatures.stream().allMatch(x -> x != null && x.equals(temperatures.get(0)))) {
+					.map(Equipment::getTemperature).collect(Collectors.toCollection(HashSet::new));
+
+			if (temperatureHashSet.size() >  1) {
 				errors.add(ValidationError.builder(messages, ERROR_200617).build());
 			}
 		}

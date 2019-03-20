@@ -15,7 +15,7 @@ object KibisisFunctions {
                 .contentType(ContentType.JSON)
                 .header(HttpHeaders.AUTHORIZATION, userAccessToken)
                 .`when`()
-                .get("/kibisis/swagger.json")
+                .get("/iot/swagger.json")
                 .then()
 
         then.apply(assertBlock)
@@ -29,7 +29,7 @@ object KibisisFunctions {
                 .contentType(ContentType.JSON)
                 .header(HttpHeaders.AUTHORIZATION, userAccessToken)
                 .`when`()
-                .get("/kibisis/things")
+                .get("/iot/things")
                 .then()
 
         then.apply(assertBlock)
@@ -43,7 +43,7 @@ object KibisisFunctions {
                 .contentType(ContentType.JSON)
                 .header(HttpHeaders.AUTHORIZATION, userAccessToken)
                 .`when`()
-                .get("/kibisis/things/$thingId")
+                .get("/iot/things/$thingId")
                 .then()
 
         then.apply(assertBlock)
@@ -54,7 +54,7 @@ object KibisisFunctions {
                 .contentType(ContentType.JSON)
                 .header(HttpHeaders.AUTHORIZATION, userAccessToken)
                 .`when`()
-                .get("/kibisis/things/$thingId/history?days=$days")
+                .get("/iot/things/$thingId/history?days=$days")
                 .then()
 
         then.apply(assertBlock)

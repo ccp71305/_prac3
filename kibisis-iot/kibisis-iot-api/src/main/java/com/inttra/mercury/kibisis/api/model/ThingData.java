@@ -12,7 +12,7 @@ import lombok.NoArgsConstructor;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@DynamoDBTable(tableName = "ThingsDataTable")
+@DynamoDBTable(tableName = "things_data")
 public class ThingData {
     @DynamoDBHashKey
     private String thingId;

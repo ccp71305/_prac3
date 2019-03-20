@@ -27,4 +27,5 @@ public class SearchHistoryQueryDynamoDB {
     private LocalDate effectiveUntil;
     @DynamoDBTypeConverted(converter = LocalDateTimeTypeConverter.class)
     private LocalDateTime timeOfSearch;
+    private Integer amountOfWeeksOut;
 }

@@ -101,7 +101,7 @@ public class ClientResourceTest {
         expectInttraClientResult = Client.builder().clientId("7").clientName("Test").clientSecret(CLIENT_SECRET)
                 .companyId(1000).clientType("Application").status("Active").callbackUrl("https://inttra.com")
                 .domain("*.inttra.com").networkParticipantId(119).roles(Collections.emptySet())
-                .entitlements(Stream.of("Rates", "ContainerAllocationManagement", "Network", "Booking", "OceanSchedule").collect(Collectors.toSet())).build();
+                .entitlements(Stream.of("Rates", "ContainerAllocationManagement", "Network", "Booking", "OceanSchedule", "IOT").collect(Collectors.toSet())).build();
         testDeactivateClient = Client.builder().clientId("8").clientName("Test").clientSecret(CLIENT_SECRET)
                 .companyId(1000).clientType("Application").status(Status.ACTIVE).callbackUrl("https://inttra.com")
                 .domain("*.inttra.com").networkParticipantId(119).roles(Collections.emptySet())

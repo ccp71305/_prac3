@@ -7,6 +7,7 @@ import com.inttra.mercury.rates.integrationtests.functions.RatesFunctions
 import com.inttra.mercury.rates.integrationtests.rules.RatesAPIBBRule
 import org.junit.Rule
 import org.junit.Test
+import java.time.LocalDate
 
 class SearchHistoryBBTest {
     @get:Rule
@@ -15,9 +16,10 @@ class SearchHistoryBBTest {
     @Test
     fun `should have search history after queries`() {
         //given
+        val from = LocalDate.of(2019, 1, 1)
         for (counter in 1..15) {
             RatesFunctions.searchRates("BEANR", "USPIT",
-                    "2019-01-${counter.toString().padStart(2, '0')}", "2019-01-30") {
+                    from.toString(), from.plusWeeks(counter.toLong()).toString()) {
                 statusCode(200)
             }
         }
@@ -28,7 +30,7 @@ class SearchHistoryBBTest {
                 statusCode(200)
             }
             searchHistory.toJson() shouldBe """
-            {
+             {
                 "globalParticipantId": 119,
                 "userId": 100000,
                 "queries": [
@@ -51,9 +53,10 @@ class SearchHistoryBBTest {
                             "countryName": "UNITED STATES",
                             "countryCode": "US"
                         },
-                        "effectiveFrom": "2019-01-15",
-                        "effectiveUntil": "2019-01-30",
-                        "timeOfSearch": "2018-08-06T10:15:30"
+                        "effectiveFrom": "2019-01-01",
+                        "effectiveUntil": "2019-04-16",
+                        "timeOfSearch": "2018-08-06T10:15:30",
+                        "amountOfWeeksOut": 15
                     },
                     {
                         "origin": {
@@ -74,9 +77,10 @@ class SearchHistoryBBTest {
                             "countryName": "UNITED STATES",
                             "countryCode": "US"
                         },
-                        "effectiveFrom": "2019-01-14",
-                        "effectiveUntil": "2019-01-30",
-                        "timeOfSearch": "2018-08-06T10:15:30"
+                        "effectiveFrom": "2019-01-01",
+                        "effectiveUntil": "2019-04-09",
+                        "timeOfSearch": "2018-08-06T10:15:30",
+                        "amountOfWeeksOut": 14
                     },
                     {
                         "origin": {
@@ -97,9 +101,10 @@ class SearchHistoryBBTest {
                             "countryName": "UNITED STATES",
                             "countryCode": "US"
                         },
-                        "effectiveFrom": "2019-01-13",
-                        "effectiveUntil": "2019-01-30",
-                        "timeOfSearch": "2018-08-06T10:15:30"
+                        "effectiveFrom": "2019-01-01",
+                        "effectiveUntil": "2019-04-02",
+                        "timeOfSearch": "2018-08-06T10:15:30",
+                        "amountOfWeeksOut": 13
                     },
                     {
                         "origin": {
@@ -120,9 +125,10 @@ class SearchHistoryBBTest {
                             "countryName": "UNITED STATES",
                             "countryCode": "US"
                         },
-                        "effectiveFrom": "2019-01-12",
-                        "effectiveUntil": "2019-01-30",
-                        "timeOfSearch": "2018-08-06T10:15:30"
+                        "effectiveFrom": "2019-01-01",
+                        "effectiveUntil": "2019-03-26",
+                        "timeOfSearch": "2018-08-06T10:15:30",
+                        "amountOfWeeksOut": 12
                     },
                     {
                         "origin": {
@@ -143,9 +149,10 @@ class SearchHistoryBBTest {
                             "countryName": "UNITED STATES",
                             "countryCode": "US"
                         },
-                        "effectiveFrom": "2019-01-11",
-                        "effectiveUntil": "2019-01-30",
-                        "timeOfSearch": "2018-08-06T10:15:30"
+                        "effectiveFrom": "2019-01-01",
+                        "effectiveUntil": "2019-03-19",
+                        "timeOfSearch": "2018-08-06T10:15:30",
+                        "amountOfWeeksOut": 11
                     },
                     {
                         "origin": {
@@ -166,9 +173,10 @@ class SearchHistoryBBTest {
                             "countryName": "UNITED STATES",
                             "countryCode": "US"
                         },
-                        "effectiveFrom": "2019-01-10",
-                        "effectiveUntil": "2019-01-30",
-                        "timeOfSearch": "2018-08-06T10:15:30"
+                        "effectiveFrom": "2019-01-01",
+                        "effectiveUntil": "2019-03-12",
+                        "timeOfSearch": "2018-08-06T10:15:30",
+                        "amountOfWeeksOut": 10
                     },
                     {
                         "origin": {
@@ -189,9 +197,10 @@ class SearchHistoryBBTest {
                             "countryName": "UNITED STATES",
                             "countryCode": "US"
                         },
-                        "effectiveFrom": "2019-01-09",
-                        "effectiveUntil": "2019-01-30",
-                        "timeOfSearch": "2018-08-06T10:15:30"
+                        "effectiveFrom": "2019-01-01",
+                        "effectiveUntil": "2019-03-05",
+                        "timeOfSearch": "2018-08-06T10:15:30",
+                        "amountOfWeeksOut": 9
                     },
                     {
                         "origin": {
@@ -212,9 +221,10 @@ class SearchHistoryBBTest {
                             "countryName": "UNITED STATES",
                             "countryCode": "US"
                         },
-                        "effectiveFrom": "2019-01-08",
-                        "effectiveUntil": "2019-01-30",
-                        "timeOfSearch": "2018-08-06T10:15:30"
+                        "effectiveFrom": "2019-01-01",
+                        "effectiveUntil": "2019-02-26",
+                        "timeOfSearch": "2018-08-06T10:15:30",
+                        "amountOfWeeksOut": 8
                     },
                     {
                         "origin": {
@@ -235,9 +245,10 @@ class SearchHistoryBBTest {
                             "countryName": "UNITED STATES",
                             "countryCode": "US"
                         },
-                        "effectiveFrom": "2019-01-07",
-                        "effectiveUntil": "2019-01-30",
-                        "timeOfSearch": "2018-08-06T10:15:30"
+                        "effectiveFrom": "2019-01-01",
+                        "effectiveUntil": "2019-02-19",
+                        "timeOfSearch": "2018-08-06T10:15:30",
+                        "amountOfWeeksOut": 7
                     },
                     {
                         "origin": {
@@ -258,9 +269,10 @@ class SearchHistoryBBTest {
                             "countryName": "UNITED STATES",
                             "countryCode": "US"
                         },
-                        "effectiveFrom": "2019-01-06",
-                        "effectiveUntil": "2019-01-30",
-                        "timeOfSearch": "2018-08-06T10:15:30"
+                        "effectiveFrom": "2019-01-01",
+                        "effectiveUntil": "2019-02-12",
+                        "timeOfSearch": "2018-08-06T10:15:30",
+                        "amountOfWeeksOut": 6
                     },
                     {
                         "origin": {
@@ -281,9 +293,10 @@ class SearchHistoryBBTest {
                             "countryName": "UNITED STATES",
                             "countryCode": "US"
                         },
-                        "effectiveFrom": "2019-01-05",
-                        "effectiveUntil": "2019-01-30",
-                        "timeOfSearch": "2018-08-06T10:15:30"
+                        "effectiveFrom": "2019-01-01",
+                        "effectiveUntil": "2019-02-05",
+                        "timeOfSearch": "2018-08-06T10:15:30",
+                        "amountOfWeeksOut": 5
                     },
                     {
                         "origin": {
@@ -304,9 +317,10 @@ class SearchHistoryBBTest {
                             "countryName": "UNITED STATES",
                             "countryCode": "US"
                         },
-                        "effectiveFrom": "2019-01-04",
-                        "effectiveUntil": "2019-01-30",
-                        "timeOfSearch": "2018-08-06T10:15:30"
+                        "effectiveFrom": "2019-01-01",
+                        "effectiveUntil": "2019-01-29",
+                        "timeOfSearch": "2018-08-06T10:15:30",
+                        "amountOfWeeksOut": 4
                     }
                 ]
             }
@@ -323,7 +337,7 @@ class SearchHistoryBBTest {
         }
         bbRule.clockRule.tickHour()
         RatesFunctions.searchRates("BEANR", "USPIT",
-                "2019-01-11", "2019-01-30") {
+                "2019-03-11", "2019-03-30") {
             statusCode(200)
         }
 
@@ -356,9 +370,10 @@ class SearchHistoryBBTest {
                             "countryName": "UNITED STATES",
                             "countryCode": "US"
                         },
-                        "effectiveFrom": "2019-01-11",
-                        "effectiveUntil": "2019-01-30",
-                        "timeOfSearch": "2018-08-06T11:15:30"
+                        "effectiveFrom": "2019-03-11",
+                        "effectiveUntil": "2019-03-30",
+                        "timeOfSearch": "2018-08-06T11:15:30",
+                        "amountOfWeeksOut": 2
                     }
                 ]
             }

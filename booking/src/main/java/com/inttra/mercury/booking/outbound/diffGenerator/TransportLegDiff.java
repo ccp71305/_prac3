@@ -7,6 +7,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportModeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
 import com.inttra.mercury.booking.outbound.diffGenerator.model.ArtifactType;
 import com.inttra.mercury.booking.outbound.diffGenerator.model.Change;
@@ -143,7 +144,11 @@ public class TransportLegDiff {
     private void translateValueChanges(String name, ValueChange valueChange, List<String> changeStrings, String message) {
         if (testEquals.test(valueChange.getPropertyName(), name)) {
             if (valueChange.getRight() != null) {
-                changeStrings.add(message.concat(valueChange.getRight().toString()));
+                if (testEquals.test(name, "mode")) {
+                    changeStrings.add(message.concat(((TransportModeType) valueChange.getRight()).getDescription()));
+                } else {
+                    changeStrings.add(message.concat(valueChange.getRight().toString()));
+                }
             }
         }
     }
@@ -192,7 +197,7 @@ public class TransportLegDiff {
     }
 
     private void addEstimatedArrivalDate(TransportLeg presentLeg, List<String> changeStrings) {
-        if (presentLeg.getEndLocation() != null && presentLeg.getStartLocation().getLocationDates() != null) {
+        if (presentLeg.getEndLocation() != null && presentLeg.getEndLocation().getLocationDates() != null) {
             presentLeg.getEndLocation()
                     .getLocationDates()
                     .stream()

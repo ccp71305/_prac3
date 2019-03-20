@@ -8,9 +8,9 @@ import com.inttra.atlantida.appianway.AppianWayConstants;
 import com.inttra.atlantida.appianway.MetaData;
 import com.inttra.atlantida.appianway.event.Event;
 import com.inttra.atlantida.network.upload.SimpleUploadTrackingInfo;
-import com.inttra.atlantida.network.upload.UploadTrackingInfo;
 import com.inttra.atlantida.network.upload.UnableToTrackUploadException;
 import com.inttra.atlantida.network.upload.UploadClient;
+import com.inttra.atlantida.network.upload.UploadTrackingInfo;
 import com.inttra.atlantida.queue.PickUpQueue;
 import com.inttra.atlantida.queue.QueueMessage;
 import com.inttra.atlantida.queue.QueueMessagesHandler;
@@ -85,8 +85,6 @@ public class RatesFileDispatcher implements QueueMessagesHandler {
             }
             FileStorageItem fileStorageItem = FileStorageItem.from(metaData);
 
-            trackUpload(metaData);
-
             spy.obtainInfoData("File processing started: " + fileStorageItem.getOriginalFileName());
             batchWorkResult = ratesFileProcessor.process(fileStorageItem, spy, metaData);
             spy.obtainInfoData("File processing finished.");
@@ -117,7 +115,7 @@ public class RatesFileDispatcher implements QueueMessagesHandler {
             String uploadTrackingId = metaData.getProjections().get(AppianWayConstants.Projection.UPLOAD_TRACKING_ID);
             uploadClient.trackUpload(APPLICATION, TYPE, uploadTrackingId, uploadTrackingInfo);
         } catch (UnableToTrackUploadException ex) {
-            throw new RuntimeException("File has to be registered as upload to proceed. Retrying.", ex);
+            throw new RuntimeException("Cannot track progress of upload.", ex);
         }
     }
 }

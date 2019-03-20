@@ -11,10 +11,12 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@DynamoDBTable(tableName = "ThingsTable")
+@DynamoDBTable(tableName = "things")
 public class Thing {
     @DynamoDBHashKey
     private String thingId;
+
+    private Boolean connected;
 
     private Long lastUpdateTime;
 

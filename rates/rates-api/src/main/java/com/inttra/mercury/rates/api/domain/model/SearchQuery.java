@@ -24,12 +24,16 @@ public class SearchQuery {
     @Getter
     private LocalDateTime timeOfSearch;
 
+    @Getter
+    private Integer amountOfWeeksOut;
+
     public SearchQuery(CanonicalLocation origin, CanonicalLocation destination, LocalDate effectiveFrom,
-                       LocalDate effectiveUntil, LocalDateTime timeOfSearch) {
+                       LocalDate effectiveUntil, LocalDateTime timeOfSearch, Integer amountOfWeeksOut) {
         this.origin = checkNotNull(origin, "origin");
         this.destination = checkNotNull(destination, "destination");
         this.effectiveFrom = checkNotNull(effectiveFrom, "effectiveFrom");
         this.effectiveUntil = checkNotNull(effectiveUntil, "effectiveUntil");
         this.timeOfSearch = checkNotNull(timeOfSearch, "timeOfSearch");
+        this.amountOfWeeksOut = checkNotNull(amountOfWeeksOut, "amountOfWeeksOut");
     }
 }

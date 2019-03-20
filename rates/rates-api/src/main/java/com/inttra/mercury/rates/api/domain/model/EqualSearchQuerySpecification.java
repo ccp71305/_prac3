@@ -14,7 +14,6 @@ public class EqualSearchQuerySpecification implements Predicate<SearchQuery> {
     public boolean test(SearchQuery searchQuery) {
         return Objects.equals(sourceSearchQuery.getDestination(), searchQuery.getDestination())
                 && Objects.equals(sourceSearchQuery.getOrigin(), searchQuery.getOrigin())
-                && Objects.equals(sourceSearchQuery.getEffectiveFrom(), searchQuery.getEffectiveFrom())
-                && Objects.equals(sourceSearchQuery.getEffectiveUntil(), searchQuery.getEffectiveUntil());
+                && Objects.equals(sourceSearchQuery.getAmountOfWeeksOut(), searchQuery.getAmountOfWeeksOut());
     }
 }

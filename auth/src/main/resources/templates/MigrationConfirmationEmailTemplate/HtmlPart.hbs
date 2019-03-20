@@ -1,8 +1,67 @@
 <img alt="INTTRA Logo" height="35" src="https://www.ship.inttra.com/portal/images/inttra_logo_lg.png" width="143">
-<div>
-    <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    {{firstName}},</p>
-    <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    Your INTTRA user account security update was completed successfully.</p>
-    <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    Your new User ID: {{loginName}} and newly created password must be used to log in to the INTTRA Portal.</p>
-    <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    If you experience difficulties accessing your account, please visit the <a href="https://www.inttra.com/services/customer-service">INTTRA Customer Service</a> page to request further assistance.</p>
-    <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;font-style: italic;line-height: 1.4;margin: 16.0px 0 0;">    This is an automated email response. Please do not reply. </p>
-</div>
+
+{{~#equals preferredLanguage 'es' ~}}
+    <div>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    {{firstName}},</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    La actualización de seguridad de la cuenta de usuario INTTRA se ha completado con éxito.</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    Debe usar su nuevo ID de usuario: {{loginName}} y su nueva contraseña para iniciar sesión en el portal de INTTRA.</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    Si tiene dificultades de acceso a su cuenta, visite la página del <a href="https://www.inttra.com/services/customer-service">servicio al cliente de INTTRA</a> para solicitar más ayuda.</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;font-style: italic;line-height: 1.4;margin: 16.0px 0 0;">    Este es un mensaje de respuesta automática por correo electrónico. Por favor, no responda. </p>
+    </div>
+{{~else equals preferredLanguage 'pt' ~}}
+    <div>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    {{firstName}},</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    A atualização de segurança da sua conta de usuário INTTRA foi concluída com sucesso.</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    Sua nova ID de usuário: {{loginName}} e a senha recém-criada precisam ser usadas para acessar o Portal INTTRA.</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    Em caso de dificuldade para acessar sua conta, visite a página de <a href="https://www.inttra.com/services/customer-service">Atendimento ao cliente INTTRA</a> para solicitar assistência.</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;font-style: italic;line-height: 1.4;margin: 16.0px 0 0;">    Este é um e-mail automático de resposta. Não responda. </p>
+    </div>
+{{~else equals preferredLanguage 'zh_CN' ~}}
+    <div>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    {{firstName}}，</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    您的 INTTRA 用户帐户的安全更新已成功完成！</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    必须使用您的新用户 ID：{{loginName}}和新创建的密码登录INTTRA 门户。</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    如果使用您的帐户时出现问题，请访问 <a href="https://www.inttra.com/services/customer-service">INTTRA 客户服务</a>页面以获取进一步的帮助。</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;font-style: italic;line-height: 1.4;margin: 16.0px 0 0;">    这是一封自动回复的邮件。请勿回复此邮件。 </p>
+    </div>
+{{~else equals preferredLanguage 'fr_FR' ~}}
+    <div>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    {{firstName}},</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    La mise à jour de sécurité de votre compte d'utilisateur INTTRA a été correctement effectuée.</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    Vous devez utiliser votre nouvel ID utilisateur : {{loginName}} et votre nouveau mot de passe pour vous connecter au portail INTTRA.</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    Si vous avez du mal à accéder à votre compte, veuillez consulter la page du service clientèle <a href="https://www.inttra.com/services/customer-service">INTTRA Customer Service</a> pour demander de l'aide.</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;font-style: italic;line-height: 1.4;margin: 16.0px 0 0;">    Ceci est une réponse par e-mail automatique. Merci de ne pas répondre à ce message. </p>
+    </div>
+{{~else equals preferredLanguage 'tr_TR' ~}}
+    <div>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    {{firstName}}</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    INTTRA kullanıcı hesabınızın güvenlik güncellemesi başarıyla tamamlandı.</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    INTTRA Portalı'nda oturum açmak için {{loginName}} olan yeni Kullanıcı Kimliğiniz ve yeni oluşturduğunuz parola kullanılmalıdır.</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    Hesabınıza erişmekte güçlükler yaşarsanız, daha fazla yardım istemek için lütfen <a href="https://www.inttra.com/services/customer-service">INTTRA Müşteri Hizmeti</a> sayfasını ziyaret edin.</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;font-style: italic;line-height: 1.4;margin: 16.0px 0 0;">    Bu otomatik bir e-posta yanıtıdır. Lütfen yanıt yazmayın. </p>
+    </div>
+{{~else equals preferredLanguage 'zh_TW' ~}}
+    <div>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    {{firstName}}，</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    您的 INTTRA 使用者帳戶的安全更新已成功完成！</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    必須使用您的新使用者 ID：{{loginName}}和新建立的密碼登入 INTTRA 入口網站。</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    如果使用您的帳戶時出現問題，請瀏覽 <a href="https://www.inttra.com/services/customer-service">INTTRA 客戶服務</a>頁面以獲取進一步的協助。</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;font-style: italic;line-height: 1.4;margin: 16.0px 0 0;">    這是一封自動回覆的郵件。請勿回覆此郵件。 </p>
+    </div>
+{{~else equals preferredLanguage 'ja_JP' ~}}
+    <div>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    {{firstName}} 様、</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    お客様の INTTRA ユーザーアカウントのセキュリティアップデートが正常に完了しました。</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    お客様の新しいユーザー ID は {{loginName}} です。今回新たに作成したパスワードを使用して INTTRA ポータルにログインしてください。</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    アカウントに正常にアクセスできない場合は、<a href="https://www.inttra.com/services/customer-service">INTTRA カスタマーサービス</a> ページからアシスタンスをご依頼ください。</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;font-style: italic;line-height: 1.4;margin: 16.0px 0 0;">    これは自動送信メールです。本メールには返信しないでください。 </p>
+    </div>
+{{~else ~}}
+    <div>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    {{firstName}},</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    Your INTTRA user account security update was completed successfully.</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    Your new User ID: {{loginName}} and newly created password must be used to log in to the INTTRA Portal.</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    If you experience difficulties accessing your account, please visit the <a href="https://www.inttra.com/services/customer-service">INTTRA Customer Service</a> page to request further assistance.</p>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;font-style: italic;line-height: 1.4;margin: 16.0px 0 0;">    This is an automated email response. Please do not reply. </p>
+    </div>
+{{~/equals ~}}

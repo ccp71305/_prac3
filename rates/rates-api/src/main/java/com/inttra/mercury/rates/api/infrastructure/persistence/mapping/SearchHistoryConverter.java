@@ -4,6 +4,7 @@ import com.inttra.mercury.rates.api.domain.model.SearchHistory;
 import com.inttra.mercury.rates.api.domain.model.SearchQuery;
 import com.inttra.mercury.rates.api.infrastructure.persistence.model.SearchHistoryDynamoDB;
 import com.inttra.mercury.rates.api.infrastructure.persistence.model.SearchHistoryQueryDynamoDB;
+import com.inttra.mercury.rates.api.infrastructure.utils.DateTimeUtils;
 import org.modelmapper.Converter;
 import org.modelmapper.spi.MappingContext;
 
@@ -29,7 +30,15 @@ public class SearchHistoryConverter implements Converter<SearchHistoryDynamoDB, 
                 source.getDestination(),
                 source.getEffectiveFrom(),
                 source.getEffectiveUntil(),
-                source.getTimeOfSearch()
+                source.getTimeOfSearch(),
+                amountOfWeeksOut(source)
         );
+    }
+
+    private Integer amountOfWeeksOut(SearchHistoryQueryDynamoDB source) {
+        Integer amountOfWeeksOut = source.getAmountOfWeeksOut();
+        return amountOfWeeksOut != null
+                ? amountOfWeeksOut
+                : DateTimeUtils.amountOfWeeksBetween(source.getEffectiveFrom(), source.getEffectiveUntil());
     }
 }

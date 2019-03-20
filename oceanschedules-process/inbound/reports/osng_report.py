@@ -10,6 +10,7 @@ import boto3
 from zipfile import ZipFile, ZIP_DEFLATED
 from email import encoders
 from email.mime.multipart import MIMEMultipart, MIMEBase
+from email.mime.text import MIMEText
 import re
 import logging
 
@@ -75,6 +76,16 @@ with ZipFile("Schedule_Errors.zip", "w", ZIP_DEFLATED) as zip:
 
 s3Client.upload_file("Schedule_Errors.zip", s3Bucket, s3Prefix + "Schedule_Errors.zip")
 
+# Generate presigned url
+key = s3Prefix + "Schedule_Errors.zip"
+url = s3Client.generate_presigned_url(
+    ClientMethod='get_object',
+    Params={
+        'Bucket': s3Bucket,
+        'Key': key
+    })
+
+
 # Create SES Client
 sesClient = boto3.client(service_name='ses', region_name='us-east-1')
 
@@ -86,14 +97,8 @@ recipients = toAddress
 # What a recipient sees if they don't use an email reader
 msg.preamble = 'Multipart message.\n'
 
-# the attachment
-part = MIMEBase('application', 'zip')
-part.set_payload(open('Schedule_Errors.zip', 'rb').read())
-encoders.encode_base64(part)
-part.add_header(
-    'Content-Disposition', 'attachment',
-    filename=u'{}.zip'.format("Schedule_Errors"),
-)
+# The url as body
+part = MIMEText(url, 'plain')
 msg.attach(part)
 
 # Send Email
