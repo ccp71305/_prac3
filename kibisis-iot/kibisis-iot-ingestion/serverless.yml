@@ -107,7 +107,7 @@ resources:
       Properties:
         RuleName: ${self:provider.prefix}_${self:provider.stage}_${self:service}_sendToKinesis
         TopicRulePayload:
-          Sql: "SELECT * FROM '${self:provider.prefix}_${self:service}/${self:provider.stage}/+/data'"
+          Sql: "SELECT * FROM '${self:provider.prefix}/${self:provider.stage}/${self:service}/+/data'"
           RuleDisabled: false
           Actions:
             - Kinesis:
