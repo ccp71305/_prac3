@@ -84,6 +84,7 @@ class PackageDetailsDiff {
         }
         hazmatChanges(valueChanges);
         hazmatAdditions(newObjects);
+        packageChanges(valueChanges);
 
         if (StringUtils.isBlank(cargoChange) && newHazmat.size() > 0) {
             cargoChange = hsCodeChanges(++key, cargo.getGoodsClassificationValue(), cargo.getGoodsDescription());
@@ -140,7 +141,6 @@ class PackageDetailsDiff {
                 .filter(f -> testEquals.test(f.getPropertyName(), "shippingName"))
                 .findFirst()
                 .ifPresent(p -> newHazmat.add(format(PSHIPPING, p.getRight())));
-        packageChanges(valueChanges);
     }
 
     private void hazmatAdditions(List<NewObject> newObjects) {
