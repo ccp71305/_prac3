@@ -50,8 +50,8 @@ public class KibisisApplication extends InttraServer<KibisisApplicationConfig> {
 
     private static List<Bundle> getBundles() {
         return asList(
-                new AssetsBundle("/META-INF/resources/webjars/swagger-ui/3.0.19", "/ais/swagger", "index.html"),
-                new RedirectBundle(new PathRedirect("/ais/swagger", "/ais/swagger/index.html?url=/ais/swagger.json"))
+                new AssetsBundle("/META-INF/resources/webjars/swagger-ui/3.0.19", "/iot/swagger", "index.html"),
+                new RedirectBundle(new PathRedirect("/iot/swagger", "/iot/swagger/index.html?url=/iot/swagger.json"))
         );
     }
 

@@ -55,7 +55,7 @@ cachingConfigs:
     cacheMaxSize: 10
     invalidationTimeInSeconds: 300
 dynamoDbConfig:
-  tablesPrefix: inttra2_test_kibisis_
+  tablesPrefix: inttra2_test_tracking_
 swaggerEnabled: false
 metrics:
   frequency: 5 second
@@ -63,7 +63,7 @@ metrics:
   - type: datadog
     host: https://app.datadoghq.com/api/
     tags:
-    - ais-api:cvt
+    - iot-api:cvt
     transport:
       type: http
       apiKey: 6e7a9baece7a210a6b377b816338620a

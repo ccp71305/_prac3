@@ -15,8 +15,6 @@ class KibisisBBRule : TestRule {
     val wireMockServerRule = WireMockServerRule(
             "src/test/kotlin/com/inttra/mercury/kibisis/api/wiremock")
 
-    val fileStorageBucket = "test-ais-workspace"
-
     val initTime = "2019-02-27T04:40:30.023Z"
     val clockRule = FileBasedClockRule(initTime)
 
