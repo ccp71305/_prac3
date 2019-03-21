@@ -1,5 +1,9 @@
 service: tracking
 
+plugins:
+#  - serverless-dynamodb-local
+#  - serverless-offline
+
 provider:
   name: aws
   runtime: nodejs8.10
@@ -116,3 +120,15 @@ resources:
                 RoleArn: arn:aws:iam::${self:provider.account}:role/INTTRA-IOT-INT-TRACKER
                 PartitionKey:
                   Fn::Join: ['', ['$', '{newuuid()}']]
+
+    # Define which Lambda to attach to Kinesis Stream
+    StreamLambda:
+      Type: AWS::Kinesis::StreamConsumer
+      Properties:
+        ConsumerName: 
+          Ref: KinesisEventHandlerLambdaFunction
+        StreamARN:
+          Fn::GetAtt:
+            - DataStream
+            - Arn
+          
