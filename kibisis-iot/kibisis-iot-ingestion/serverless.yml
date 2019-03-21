@@ -8,16 +8,29 @@ provider:
   name: aws
   runtime: nodejs8.10
 
-  # please deploy using serverless --stage {STAGE} --account {ACCOUNT} --prefix {PREFIX}
+  # please deploy using serverless --stage {stage} --ENV {ENV} --account {ACCOUNT} --prefix {prefix} --PREFIX {PREFIX} --deployBucket {deploymentS3BucketName}
   stage: ${opt:stage, self:provider.defaultStage}
   defaultStage: int
+
+  ENV: ${opt:ENV, self:provider.defaultENV}
+  defaultENV: INT
+
   prefix: ${opt:prefix, self:provider.defaultPrefix}
   defaultPrefix: inttra  # inttra for int, inttra2 for qa/cvt
+
+  PREFIX: ${opt:PREFIX, self:provider.defaultPREFIX}
+  defaultPREFIX: INTTRA  # INTTRA for int, INTTRA2 for qa/cvt
+
   account: ${opt:account, self:provider.defaultAccount}
   defaultAccount: 081020446316  # 081020446316 for int, 642960533737 for qa/cvt
+
+  deployBucket: ${opt:deployBucket, self:provider.defaultDeploymentBucket}
+  defaultDeploymentBucket: cf-templates-1nc6vccstadq5-us-east-1
+
   region: us-east-1
+
   deploymentBucket:
-    name: cf-templates-1nc6vccstadq5-us-east-1
+    name: ${self:provider.deployBucket}
 
   # you can define service wide environment variables here
   environment:
@@ -31,7 +44,7 @@ functions:
 
   iotHandler:
     handler: cloud/entry/iotHandler.handler
-    role: arn:aws:iam::${self:provider.account}:role/INTTRA-LAMBDA-INT-TRACKER
+    role: arn:aws:iam::${self:provider.account}:role/${self:provider.PREFIX}-LAMBDA-${self:provider.ENV}-TRACKER
     events:
       - iot:
           sql: "SELECT * FROM '${self:provider.prefix}/${self:provider.stage}/${self:service}/+/data'"
@@ -39,7 +52,7 @@ functions:
 
   kinesisEventHandler:
     handler: cloud/entry/kinesisHandler.processEvent
-    role: arn:aws:iam::${self:provider.account}:role/INTTRA-LAMBDA-INT-TRACKER
+    role: arn:aws:iam::${self:provider.account}:role/${self:provider.PREFIX}-LAMBDA-${self:provider.ENV}-TRACKER
     events:
       - stream:
           type: kinesis
