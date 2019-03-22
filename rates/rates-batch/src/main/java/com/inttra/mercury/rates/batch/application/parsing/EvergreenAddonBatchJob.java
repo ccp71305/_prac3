@@ -47,7 +47,7 @@ public class EvergreenAddonBatchJob implements BatchJob {
                     .batchSize(canonicalAddons.size())
                     .build();
         } catch (Exception ex) {
-            spy.obtainErrorData("Error processing addons", ex);
+            spy.obtainErrorData("ERR: " + fileStorageItem.getOriginalFileName() + ", could not process evergreen addons file", ex);
             return BatchWorkResult.failure();
         }
     }

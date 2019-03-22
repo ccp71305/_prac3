@@ -47,7 +47,7 @@ public class EvergreenRateBatchJob implements BatchJob {
                     .batchSize(canonicalRates.size())
                     .build();
         } catch (Exception ex) {
-            spy.obtainErrorData("Error processing rates", ex);
+            spy.obtainErrorData("ERR: " + fileStorageItem.getOriginalFileName() + ", could not process evergreen rates file", ex);
             return BatchWorkResult.failure();
         }
     }

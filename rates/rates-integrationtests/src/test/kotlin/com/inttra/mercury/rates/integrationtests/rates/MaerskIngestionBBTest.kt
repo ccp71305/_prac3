@@ -643,7 +643,7 @@ class MaerskIngestionBBTest {
                 ERROR [2018-08-06 10:15:30 000] - ERR: INTTRA_SAFM_E2E_FAK_293908213_1.csv, INTTRA/SAFM, MAAGA > CNAQG, 2018-08-01 to 2018-08-31 22R1=2200.0, reasons: [Cannot resolve unloCode: CNAQG]
                 ERROR [2018-08-06 10:15:30 000] - ERR: INTTRA_SAFM_E2E_FAK_293908213_1.csv, INTTRA/SAFM, MAAGA > CNAQG, 2018-08-01 to 2018-08-31 22G0=1155.0, reasons: [Cannot resolve unloCode: CNAQG]
                 INFO [2018-08-06 10:15:30 000] - OK: INTTRA_SAFM_E2E_FAK_293908213_1.csv, 119/SAFM, MAAGA > JPAXT, 2018-08-01 to 2018-08-31 4EG0=1900.0
-                WARNING [2018-08-06 10:15:30 000] - Duplicate rates detected.
+                WARNING [2018-08-06 10:15:30 000] - ERR: INTTRA_SAFM_E2E_FAK_293908213_1.csv, duplicate rates detected
                 INFO [2018-08-06 10:15:30 000] - File processing finished.
             """.trimIndent())
             } catch (ex: Exception) {

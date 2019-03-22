@@ -57,12 +57,13 @@ public class MaerskBatchJob implements BatchJob {
                 if (canonicalRateOrError.isSuccess()) {
                     postParsingRateHandler.handle(canonicalRateOrError.get(), spy, fileStorageItem, workflow);
                 } else {
-                    spy.obtainErrorData("Error during mapping to canonical rate. " + canonicalRateOrError.getErrorString());
+                    spy.obtainErrorData("ERR: " + fileStorageItem.getOriginalFileName() + ", could not map to canonical rate, "
+                            + canonicalRateOrError.getErrorString());
                 }
             }
 
             if (objectCounter.duplicates()) {
-                spy.obtainWarnData("Duplicate rates detected.");
+                spy.obtainWarnData("ERR: " + fileStorageItem.getOriginalFileName() + ", duplicate rates detected");
             }
 
             return BatchWorkResult.builder()
@@ -70,7 +71,7 @@ public class MaerskBatchJob implements BatchJob {
                     .batchSize(objectCounter.count())
                     .build();
         } catch (Exception ex) {
-            spy.obtainErrorData("Error during processing", ex);
+            spy.obtainErrorData("ERR: " + fileStorageItem.getOriginalFileName() + ", could not process maersk rates file", ex);
             return BatchWorkResult.failure();
         }
     }
