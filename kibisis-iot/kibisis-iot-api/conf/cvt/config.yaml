@@ -55,7 +55,7 @@ cachingConfigs:
     cacheMaxSize: 10
     invalidationTimeInSeconds: 300
 dynamoDbConfig:
-  tablesPrefix: inttra2_test_tracking_
+  tablesPrefix: inttra2_cv_tracking_
 swaggerEnabled: false
 metrics:
   frequency: 5 second
