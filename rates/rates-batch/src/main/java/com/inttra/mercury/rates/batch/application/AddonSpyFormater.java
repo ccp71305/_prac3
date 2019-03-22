@@ -15,17 +15,18 @@ public class AddonSpyFormater implements SpyFormater<CanonicalAddon> {
     private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
     @Override
-    public String formatItem(CanonicalAddon item) {
+    public String formatItem(String originalFileName, CanonicalAddon item) {
         List<String> rejectionReasons = item.getRejectionReasons();
         if (rejectionReasons == null || rejectionReasons.isEmpty()) {
-            return logKey(item);
+            return logKey(originalFileName, item);
         } else {
-            return logKey(item) + ", reasons: [" + String.join(", ", rejectionReasons) + "]";
+            return logKey(originalFileName, item) + ", reasons: [" + String.join(", ", rejectionReasons) + "]";
         }
     }
 
-    private String logKey(CanonicalAddon canonicalAddon) {
+    private String logKey(String originalFileName, CanonicalAddon canonicalAddon) {
         StringBuilder stringBuilder = new StringBuilder();
+        stringBuilder.append(originalFileName).append(", ");
         if (canonicalAddon.getAddOnLocation() != null) {
             stringBuilder.append(canonicalAddon.getAddOnLocation().getUnloCode()).append(" > ");
         }

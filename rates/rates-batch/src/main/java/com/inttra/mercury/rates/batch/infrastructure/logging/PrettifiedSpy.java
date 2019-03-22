@@ -51,8 +51,8 @@ public class PrettifiedSpy implements Spy {
     }
 
     @Override
-    public String formatReportItem(CanonicalRate canonicalRate) {
-        return recruiter.formatReportItem(canonicalRate);
+    public String formatReportItem(String originalFileName, CanonicalRate canonicalRate) {
+        return recruiter.formatReportItem(originalFileName, canonicalRate);
     }
 
     private String addWithDate(String level, String message) {

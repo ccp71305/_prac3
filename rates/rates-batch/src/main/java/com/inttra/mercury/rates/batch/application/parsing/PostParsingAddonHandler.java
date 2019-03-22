@@ -92,7 +92,7 @@ public class PostParsingAddonHandler {
                 .build();
 
         ratesPersistenceQueue.put(dynamoMetadata, rateSaveCommand);
-        spy.obtainInfoData("OK: " + spyFormater.formatItem(canonicalAddon));
+        spy.obtainInfoData("OK: " + spyFormater.formatItem(workflow.getOriginalFilename().get(), canonicalAddon));
     }
 
     private void onError(CanonicalAddon canonicalAddon, MetaData workflow, Spy spy, List<String> errors) {
@@ -110,7 +110,7 @@ public class PostParsingAddonHandler {
         txTracking.logDynamoFailCloseRun(dynamoMetadata, startRunEvent, metaDataJson, String.join(DELIMITER, errors));
 
         canonicalAddon.onAddonRejected(errors);
-        spy.obtainErrorData("ERR: " + spyFormater.formatItem(canonicalAddon));
+        spy.obtainErrorData("ERR: " + spyFormater.formatItem(workflow.getOriginalFilename().get(), canonicalAddon));
     }
 
     private String toJson(Object object) {

@@ -88,7 +88,7 @@ public class PostParsingRateHandler {
                 .build();
 
         ratesPersistenceQueue.put(dynamoMetadata, rateSaveCommand);
-        spy.obtainInfoData("OK: " + spy.formatReportItem(canonicalRate));
+        spy.obtainInfoData("OK: " + spy.formatReportItem(workflow.getOriginalFilename().get(), canonicalRate));
     }
 
     private void onError(CanonicalRate canonicalRate, MetaData workflow, Spy spy, List<String> errors) {
@@ -106,7 +106,7 @@ public class PostParsingRateHandler {
         txTracking.logDynamoFailCloseRun(dynamoMetadata, startRunEvent, metaDataJson, String.join(DELIMITER, errors));
 
         canonicalRate.onRateRejected(errors);
-        spy.obtainErrorData("ERR: " + spy.formatReportItem(canonicalRate));
+        spy.obtainErrorData("ERR: " + spy.formatReportItem(workflow.getOriginalFilename().get(), canonicalRate));
     }
 
     private String toJson(Object object) {

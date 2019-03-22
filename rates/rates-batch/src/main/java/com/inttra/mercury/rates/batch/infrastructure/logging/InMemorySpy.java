@@ -46,17 +46,18 @@ public class InMemorySpy implements Spy {
     }
 
     @Override
-    public String formatReportItem(CanonicalRate canonicalRate) {
+    public String formatReportItem(String originalFileName, CanonicalRate canonicalRate) {
         List<String> rejectionReasons = canonicalRate.getRejectionReasons();
         if (rejectionReasons == null || rejectionReasons.isEmpty()) {
-            return logKey(canonicalRate);
+            return logKey(originalFileName, canonicalRate);
         } else {
-            return logKey(canonicalRate) + ", reasons: [" + String.join(", ", rejectionReasons) + "]";
+            return logKey(originalFileName, canonicalRate) + ", reasons: [" + String.join(", ", rejectionReasons) + "]";
         }
     }
 
-    private String logKey(CanonicalRate canonicalRate) {
+    private String logKey(String originalFileName, CanonicalRate canonicalRate) {
         StringBuilder stringBuilder = new StringBuilder();
+        stringBuilder.append(originalFileName).append(", ");
         if (canonicalRate.getRateOwner() != null) {
             Integer globalParentId = canonicalRate.getRateOwner().getGlobalParentId();
             if (globalParentId != null) {

@@ -17,5 +17,5 @@ public interface Spy {
 
     List<String> getData();
 
-    String formatReportItem(CanonicalRate canonicalRate);
+    String formatReportItem(String originalFileName, CanonicalRate canonicalRate);
 }
