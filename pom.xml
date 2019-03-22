@@ -44,6 +44,7 @@
         <module>network/referencedata</module>
         <module>shipment</module>
         <module>rates</module>
+        <module>kibisis-iot</module>
         <module>aw-uploads</module>
         <module>libs/subscriptionhelper</module>
         <module>libs/authhelper</module>
