@@ -64,6 +64,7 @@ public final class Event implements WorkflowAware {
     public static class Builder {
         // Required parameters
         private String eventId;
+        @JsonFormat(pattern = AppianWayConstants.DEFAULT_DATE_TIME_PATTERN)
         private LocalDateTime timestamp;
         private String workflowId;
         private String parentWorkflowId;
@@ -74,7 +75,9 @@ public final class Event implements WorkflowAware {
         private String runTag;
         private String category;
         private String component;
+        @JsonFormat(pattern = AppianWayConstants.DEFAULT_DATE_TIME_PATTERN)
         private LocalDateTime startTimestamp;
+        @JsonFormat(pattern = AppianWayConstants.DEFAULT_DATE_TIME_PATTERN)
         private LocalDateTime endTimestamp;
         private String type;
         private String status;

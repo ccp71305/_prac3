@@ -56,11 +56,11 @@ public class RatesDynamoWriter implements QueueMessagesHandler {
         } catch (IOException e) {
             log.error("Unable to read the message: " + message, e);
             txTracking.logFailCloseDynamoWorkflow(metaData);
-            txTracking.logDynamoFailCloseRun(metaData, startRunEvent, command, e.getMessage());
+            txTracking.logDynamoFailCloseRun(metaData, startRunEvent, e.getMessage());
         } catch (Exception e) {
             log.error("Unable to handle backpressure message: " + message, e);
             txTracking.logFailCloseDynamoWorkflow(metaData);
-            txTracking.logDynamoFailCloseRun(metaData, startRunEvent, command, e.getMessage());
+            txTracking.logDynamoFailCloseRun(metaData, startRunEvent, e.getMessage());
         }
     }
 

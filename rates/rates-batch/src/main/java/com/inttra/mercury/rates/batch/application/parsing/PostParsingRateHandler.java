@@ -103,7 +103,7 @@ public class PostParsingRateHandler {
         String pickUpQueue = workflow.getProjections().getOrDefault(AppianWayConstants.Token.PICK_UP_QUEUE, "");
         Event startRunEvent = txTracking.logStartRunEvent(dynamoMetadata, pickUpQueue, metaDataJson);
         txTracking.logFailCloseDynamoWorkflow(dynamoMetadata);
-        txTracking.logDynamoFailCloseRun(dynamoMetadata, startRunEvent, metaDataJson, String.join(DELIMITER, errors));
+        txTracking.logDynamoFailCloseRun(dynamoMetadata, startRunEvent, String.join(DELIMITER, errors));
 
         canonicalRate.onRateRejected(errors);
         spy.obtainErrorData("ERR: " + spy.formatReportItem(workflow.getOriginalFilename().get(), canonicalRate));

@@ -110,7 +110,7 @@ public class CfastBatchFileDispatcher implements QueueMessagesHandler {
                 txTracker.logFileSuccessCloseRun(metaData, startEvent, message.getBody(), batchWorkResult.getBatchSize());
             } else {
                 txTracker.logSplitterFailCloseWorkflow(metaData);
-                txTracker.logFailureCloseEvent(metaData, startEvent, message.getBody(), null, batchWorkResult.getBatchSize());
+                txTracker.logFailureCloseEvent(metaData, startEvent, null, batchWorkResult.getBatchSize());
             }
 
             sourceQueue.ack(message.getReceiptHandle());
@@ -119,7 +119,7 @@ public class CfastBatchFileDispatcher implements QueueMessagesHandler {
         } catch (Exception ex) {
             log.error("Error importing data", ex);
             txTracker.logSplitterFailCloseWorkflow(metaData);
-            txTracker.logFailureCloseEvent(metaData, startEvent, message.getBody(), ex.getMessage(), batchWorkResult.getBatchSize());
+            txTracker.logFailureCloseEvent(metaData, startEvent, ex.getMessage(), batchWorkResult.getBatchSize());
         }
     }
 

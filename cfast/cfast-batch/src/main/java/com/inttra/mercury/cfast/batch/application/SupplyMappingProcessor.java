@@ -147,7 +147,7 @@ public class SupplyMappingProcessor {
         String pickUpQueue = metaData.getProjections().getOrDefault(AppianWayConstants.Token.PICK_UP_QUEUE, "");
         Event startRunEvent = txTracker.logStartRunEvent(dynamoMetadata, pickUpQueue, metaDataJson);
         txTracker.logFailCloseDynamoWorkflow(dynamoMetadata);
-        txTracker.logDynamoFailCloseRun(dynamoMetadata, startRunEvent, metaDataJson, error);
+        txTracker.logDynamoFailCloseRun(dynamoMetadata, startRunEvent, error);
     }
 
     private void sendToQueue(MetaData dynamoMetadata, QueueCommand command) {

@@ -99,7 +99,7 @@ public class RatesFileDispatcher implements QueueMessagesHandler {
             spyWriter.writeData(spy);
 
             txTracking.logSplitterFailCloseWorkflow(metaData);
-            txTracking.logFailureCloseEvent(metaData, startRunEvent, message.getBody(), ex.getMessage(), batchWorkResult.getBatchSize());
+            txTracking.logFailureCloseEvent(metaData, startRunEvent, ex.getMessage(), batchWorkResult.getBatchSize());
         }
     }
 

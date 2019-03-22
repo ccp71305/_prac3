@@ -53,7 +53,7 @@ public class CfastBatchDynamoWriter implements QueueMessagesHandler {
         } catch (Exception e) {
             log.error("Unable to handle backpressure message: " + message, e);
             txTracker.logFailCloseDynamoWorkflow(metaData);
-            txTracker.logDynamoFailCloseRun(metaData, startRunEvent, command, e.getMessage());
+            txTracker.logDynamoFailCloseRun(metaData, startRunEvent, e.getMessage());
         }
     }
 

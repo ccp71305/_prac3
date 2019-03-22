@@ -3,7 +3,9 @@ package com.inttra.mercury.rates.integrationtests.rates
 import com.github.tomakehurst.wiremock.http.RequestMethod
 import com.github.tomakehurst.wiremock.matching.RequestPatternBuilder
 import com.github.tomakehurst.wiremock.matching.UrlPattern
+import com.inttra.atlantida.appianway.event.Event
 import com.inttra.atlantida.utils.awaitUntilAsserted
+import com.inttra.atlantida.utils.fromJson
 import com.inttra.atlantida.utils.shouldBe
 import com.inttra.atlantida.utils.toJson
 import com.inttra.mercury.rates.integrationtests.functions.RatesFunctions
@@ -324,7 +326,21 @@ class MaerskIngestionBBTest {
             }
         }
 
+        println(">>>>>>>>" + bbRule.snsLogRule.getSnsLog())
+        assertFiledCloseRunsHaveNoBucketFilename()
+
         assertAuthRequestsCount()
+    }
+
+    private fun assertFiledCloseRunsHaveNoBucketFilename() {
+        val failedCloseRun = bbRule.snsLogRule.getSnsLog().fromJson(Array<Array<Event>>::class.java)
+                .flatten()
+                .filter { it.status == "failure" && it.type == "closeRun" }
+        assertThat(failedCloseRun.size).isGreaterThan(0)
+        failedCloseRun.forEach {
+            assertThat(it.eventContent["bucket"]).isNull()
+            assertThat(it.eventContent["fileName"]).isNull()
+        }
     }
 
     @Test
