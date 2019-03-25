@@ -4,6 +4,10 @@ import com.inttra.mercury.rates.api.infrastructure.FxRatesProvider;
 import com.inttra.mercury.rates.api.infrastructure.fxrates.FxRatesConfig;
 import com.inttra.mercury.rates.commons.domain.model.Currency;
 import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiParam;
+import io.swagger.annotations.ApiResponse;
+import io.swagger.annotations.ApiResponses;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
@@ -19,7 +23,6 @@ import java.util.Optional;
 @Slf4j
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
-@Api(value = "FX API")
 public class FxRatesResource {
     private final FxRatesProvider fxRatesProvider;
 
@@ -35,7 +38,7 @@ public class FxRatesResource {
 
     @GET
     @Path("/{currency}")
-    public Optional<Double> getFxRatesConfig(@PathParam("currency") Currency currency) {
+    public Optional<Double> getFxRatesConfig(@ApiParam(value = "Currency code e.g. EUR") @PathParam("currency") Currency currency) {
         return fxRatesProvider.getFxRatesConfig()
                 .flatMap(fxRatesConfig -> fxRatesConfig.getFxRate(currency));
     }

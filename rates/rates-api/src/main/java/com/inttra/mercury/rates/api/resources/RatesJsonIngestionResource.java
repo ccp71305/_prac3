@@ -7,8 +7,6 @@ import com.inttra.mercury.rates.commons.api.v1.Rates;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
 import com.inttra.mercury.rates.commons.infrastructure.RateOwnerContext;
 import com.inttra.mercury.rates.commons.infrastructure.RateOwnerContextFactory;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiParam;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.Consumes;
@@ -22,7 +20,6 @@ import java.util.List;
 
 @Path("/import/json")
 @Slf4j
-@Api("Rates JSON Ingestion API")
 public class RatesJsonIngestionResource {
     private final RateOwnerContextFactory rateOwnerContextFactory;
     private final RateApiService rateApiService;
@@ -36,7 +33,7 @@ public class RatesJsonIngestionResource {
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
-    public List<CanonicalRate> save(@Context SecurityContext securityContext, @ApiParam Rates rates) {
+    public List<CanonicalRate> save(@Context SecurityContext securityContext, Rates rates) {
         RateOwnerContext rateOwnerContext = rateOwnerContextFactory.createContext(securityContext.getUserPrincipal());
         return rateApiService.saveRates(rateOwnerContext, rates.getRateItem());
     }

@@ -6,7 +6,6 @@ import com.inttra.mercury.rates.api.application.AddonSearchService;
 import com.inttra.mercury.rates.api.resources.response.AddonsSearchResponse;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalAddon;
 import io.dropwizard.jersey.jsr310.LocalDateParam;
-import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.validation.constraints.NotNull;
@@ -26,7 +25,6 @@ import java.util.List;
 @Slf4j
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
-@Api(value = "Addons Search API")
 public class AddonSearchResource {
     private final AddonSearchService addonSearchService;
 

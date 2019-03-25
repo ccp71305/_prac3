@@ -8,7 +8,6 @@ import com.inttra.mercury.rates.commons.api.v1.Rates;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
 import com.inttra.mercury.rates.commons.infrastructure.RateOwnerContext;
 import com.inttra.mercury.rates.commons.infrastructure.RateOwnerContextFactory;
-import io.swagger.annotations.Api;
 import lombok.extern.slf4j.Slf4j;
 import org.glassfish.jersey.media.multipart.FormDataContentDisposition;
 import org.glassfish.jersey.media.multipart.FormDataParam;
@@ -30,7 +29,6 @@ import java.util.List;
 @Slf4j
 @Consumes({MediaType.APPLICATION_JSON})
 @Produces(MediaType.APPLICATION_JSON)
-@Api(value = "Rates File Upload API")
 public class RatesFileIngestionResource {
     private final RateOwnerContextFactory rateOwnerContextFactory;
     private final RateApiService rateApiService;
