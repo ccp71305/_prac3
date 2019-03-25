@@ -60,7 +60,7 @@ public class SequenceIdProvider {
             if (retry < MAX_RETRIES) {
                 retry++;
                 log.info("Retrying :  " + retry);
-                nextLowerBound();
+                return nextLowerBound();
             } else {
                 throw  new ConditionalCheckFailedException("Failed to generate sequence Id after 10 re-tries!");
             }
