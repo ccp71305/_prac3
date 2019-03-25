@@ -21,6 +21,9 @@ $M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn package -pl ${
 bld_dir=/tmp/${app}_tmp
 mkdir -p ${bld_dir}
 
+# copy swagger json
+cp ${app_dir}/target/classes/rates-api-1.0.json /app/rates-api-1.0.json
+
 cp ${app_dir}/target/rates-api-1.0.jar ${bld_dir}/${rel_name}.jar
 
 # deploy home on target machine

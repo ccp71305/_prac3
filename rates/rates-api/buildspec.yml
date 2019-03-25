@@ -15,5 +15,6 @@ phases:
 artifacts:
   files:
     - /app/*.gz
+    - /app/rates-api-1.0.json
   discard-paths: yes
 
