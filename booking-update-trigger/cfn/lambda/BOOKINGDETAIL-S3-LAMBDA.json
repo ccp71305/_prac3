@@ -103,6 +103,18 @@
 		"tntEnabled" : {
 			"Description" : "Enable or Disable",
 			"Type" : "String"
+		},
+		"SecurityGroupId": {
+			"Description": "VPC Security Group Id",
+			"Type": "String"
+		},
+		"SubnetId1": {
+			"Description": "VPC SubnetId 1",
+			"Type": "String"
+		},
+		"SubnetId2": {
+			"Description": "VPC SubnetId 2",
+			"Type": "String"
 		}
 	},
 	"Resources":{
@@ -150,6 +162,10 @@
 							"Fn::Sub":"${tntEnabled}"
 						}
 					}
+				},
+				"VpcConfig": {
+					"SecurityGroupIds" : [ {"Ref":  "SecurityGroupId" } ],
+					"SubnetIds" : [ {"Ref": "SubnetId1" },{"Ref": "SubnetId2" } ]
 				},
 				"Code":{
 					"S3Bucket":{
