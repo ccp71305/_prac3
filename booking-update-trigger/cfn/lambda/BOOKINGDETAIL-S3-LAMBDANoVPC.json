@@ -1,0 +1,275 @@
+{
+	"AWSTemplateFormatVersion":"2010-09-09",
+	"Description":"Copies BookingDetail payload data to an S3 bucket for archiving",
+	"Parameters":{
+		"TableStreamTopicArn":{
+			"Description":"ARN of the topic that publishes streaming events",
+			"Type":"String"
+		},
+		"LogGroupRetentionInDays":{
+			"Description":"Retain Lambda logs for this many days",
+			"Type":"Number",
+			"Default":14
+		},
+		"Account":{
+			"Description":"AWS Account component for resource names in this stack, e.g. inttra or inttra2",
+			"Type":"String"
+		},
+		"Environment":{
+			"Description":"Environment component for resource names in this stack, e.g. int, qa, cv, pr",
+			"Type":"String"
+		},
+		"Application":{
+			"Description":"Application-specific component for resource names in this stack, e.g. bookingBookingDetail",
+			"Type":"String"
+		},
+		"CodeS3Bucket":{
+			"Description":"S3 bucket containing the code assets",
+			"Type":"String"
+		},
+		"CodeS3Key":{
+			"Description":"Name of the JAR file containing Lambda code",
+			"Type":"String",
+			"Default":"booking-1.0.jar"
+		},
+		"Timeout":{
+			"Description":"Timeout for Lambda invocation",
+			"Type":"Number",
+			"Default":120
+		},
+		"MemorySize":{
+			"Description":"Memory in MB for Lambda code",
+			"Type":"Number",
+			"Default":512
+		},
+		"S3ArchiveBucketExpirationInDays":{
+			"Description":"Days before S3 objects are deleted",
+			"Type":"Number",
+			"Default":2556
+		},
+		"ProcessingQueueMessageRetentionPeriod":{
+			"Description":"Automatically delete unprocessed messages after this many seconds",
+			"Type":"Number",
+			"Default":345600
+		},
+		"ProcessingQueueMaxReceiveCount":{
+			"Description":"Number of times to attempt processing before a message is sent to the error queue",
+			"Type":"Number",
+			"Default":5
+		},
+		"ProcessingQueueVisibilityTimeout":{
+			"Description":"Max time in seconds before a message becomes available for reprocessing",
+			"Type":"Number",
+			"Default":120
+		},
+		"ErrorQueueMessageRetentionPeriod":{
+			"Description":"Automatically delete unprocessed messages after this many seconds",
+			"Type":"Number",
+			"Default":1209600
+		},
+		"ErrorQueueVisibilityTimeout":{
+			"Description":"Max time in seconds before a message becomes available for reprocessing",
+			"Type":"Number",
+			"Default":30
+		},
+		"s3ArchiveBucket":{
+			"Description": "Bucket that stores output of S3ArchiveLambda function",
+			"Type": "String"
+		},
+		"DynamoDbEnvironment":{
+			"Description":"Prefix to attach to Dynamo DB table names, e.g. inttra_int_booking",
+			"Type":"String"
+		},
+		"S3ArchiveLambdaRoleArn": {
+			"Description": "ARN of the IAM Role used by the S3ArchiveLambda function",
+			"Type": "String"
+		},
+		"BucketAccessRoleArn" : {
+			"Description" : "Grant access to S3 bucket to this role via the bucket policy",
+			"Type" : "String"
+		},
+		"BucketLoggingDestinationBucket" : {
+			"Description" : "Send S3 bucket logs here",
+			"Type" : "String"
+		},
+		"tokenEnv" : {
+			"Description" : "tokenEnv",
+			"Type" : "String"
+		},
+		"tntAPI" : {
+			"Description" : "tntAPI",
+			"Type" : "String"
+		},
+		"tntEnabled" : {
+			"Description" : "Enable or Disable",
+			"Type" : "String"
+		}
+	},
+	"Resources":{
+		"S3ArchiveLambdaLogGroup":{
+			"Type":"AWS::Logs::LogGroup",
+			"Properties":{
+				"LogGroupName":{
+					"Fn::Sub":"/aws/lambda/${S3ArchiveLambda}"
+				},
+				"RetentionInDays":{
+					"Ref":"LogGroupRetentionInDays"
+				}
+			}
+		},
+		"S3ArchiveLambda":{
+			"Type":"AWS::Lambda::Function",
+			"Properties":{
+				"FunctionName":{
+					"Fn::Sub":"${Account}-${Environment}-lambda-${Application}-S3ArchiveLambda"
+				},
+				"Runtime":"java8",
+				"Handler":"com.inttra.mercury.booking.lambda.S3ArchiveHandler::handle",
+				"Role":{ "Ref" : "S3ArchiveLambdaRoleArn" },
+				"Timeout":{
+					"Ref":"Timeout"
+				},
+				"MemorySize":{
+					"Ref":"MemorySize"
+				},
+				"Environment":{
+					"Variables":{
+						"s3ArchiveBucket":{
+							"Fn::Sub":"${s3ArchiveBucket}"
+						},
+						"dynamoDbEnvironment":{
+							"Fn::Sub":"${DynamoDbEnvironment}"
+						},
+						"tntAPI":{
+							"Fn::Sub":"${tntAPI}"
+						},
+						"tokenEnv":{
+							"Fn::Sub":"${tokenEnv}"
+						},
+						"tntEnabled":{
+							"Fn::Sub":"${tntEnabled}"
+						}
+					}
+				},
+				"Code":{
+					"S3Bucket":{
+						"Ref":"CodeS3Bucket"
+					},
+					"S3Key":{
+						"Ref":"CodeS3Key"
+					}
+				}
+			}
+		},
+		"TableStreamTopicSubscription":{
+			"Type":"AWS::SNS::Subscription",
+			"Properties":{
+				"Endpoint":{
+					"Fn::GetAtt":[
+						"ProcessingQueue",
+						"Arn"
+					]
+				},
+				"Protocol":"sqs",
+				"TopicArn":{
+					"Ref":"TableStreamTopicArn"
+				}
+			}
+		},
+		"ProcessingQueue":{
+			"Type":"AWS::SQS::Queue",
+			"Properties":{
+				"QueueName":{
+					"Fn::Sub":"${Account}-${Environment}-sqs-${Application}-s3"
+				},
+				"DelaySeconds":0,
+				"MaximumMessageSize":262144,
+				"ReceiveMessageWaitTimeSeconds":5,
+				"VisibilityTimeout":{
+					"Ref":"ProcessingQueueVisibilityTimeout"
+				},
+				"MessageRetentionPeriod":{
+					"Ref":"ProcessingQueueMessageRetentionPeriod"
+				},
+				"RedrivePolicy":{
+					"deadLetterTargetArn":{
+						"Fn::GetAtt":[
+							"ErrorQueue",
+							"Arn"
+						]
+					},
+					"maxReceiveCount":{
+						"Ref":"ProcessingQueueMaxReceiveCount"
+					}
+				}
+			}
+		},
+		"ProcessingQueuePolicy":{
+			"Type":"AWS::SQS::QueuePolicy",
+			"Properties":{
+				"PolicyDocument":{
+					"Version":"2012-10-17",
+					"Id":"AppthwackQueuePolicy",
+					"Statement":[
+						{
+							"Sid":"",
+							"Effect":"Allow",
+							"Principal":{
+								"AWS":"*"
+							},
+							"Action":[
+								"sqs:SendMessage"
+							],
+							"Resource":"*",
+							"Condition":{
+								"ArnEquals":{
+									"aws:SourceArn":{
+										"Ref":"TableStreamTopicArn"
+									}
+								}
+							}
+						}
+					]
+				},
+				"Queues":[
+					{
+						"Ref":"ProcessingQueue"
+					}
+				]
+			}
+		},
+		"ErrorQueue":{
+			"Type":"AWS::SQS::Queue",
+			"Properties":{
+				"QueueName":{
+					"Fn::Sub":"${Account}-${Environment}-sqs-${Application}-s3_dlq"
+				},
+				"DelaySeconds":0,
+				"MaximumMessageSize":262144,
+				"ReceiveMessageWaitTimeSeconds":5,
+				"VisibilityTimeout":{
+					"Ref":"ErrorQueueVisibilityTimeout"
+				},
+				"MessageRetentionPeriod":{
+					"Ref":"ErrorQueueMessageRetentionPeriod"
+				}
+			}
+		},
+		"S3ArchiveLambdaEventSource":{
+			"Type":"AWS::Lambda::EventSourceMapping",
+			"Properties":{
+				"BatchSize":1,
+				"Enabled":true,
+				"EventSourceArn":{
+					"Fn::GetAtt":[
+						"ProcessingQueue",
+						"Arn"
+					]
+				},
+				"FunctionName":{
+					"Ref":"S3ArchiveLambda"
+				}
+			}
+		}
+	}
+}
