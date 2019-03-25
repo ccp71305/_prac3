@@ -203,6 +203,30 @@ public class ValidationContext {
 			} else {
 				return false;
 			}
+		case PLACE_OF_DELIVERY_COUNTRY_ID:
+			if (addInfo != null) {
+				Set<String> countryIds =
+						addInfo
+						.stream()
+						.filter(x -> x.getCountry() != null && LocationType.PlaceOfDelivery == x.getLocationType())
+						.map(x -> String.valueOf(x.getCountry().getId()))
+						.collect(Collectors.toSet());
+				return test(condition.getOperator(), countryIds, condition.getValues());
+			} else {
+				return false;
+			}
+		case PLACE_OF_DELIVERY_LOCATION_ID:
+			if (addInfo != null) {
+				Set<String> locationIds =
+						addInfo
+						.stream()
+						.filter(x -> x.getGeography() != null && LocationType.PlaceOfDelivery == x.getLocationType())
+						.map(x -> String.valueOf(x.getGeography().getLocationId()))
+						.collect(Collectors.toSet());
+				return test(condition.getOperator(), locationIds, condition.getValues());
+			} else {
+				return false;
+			}
 		default:
 			throw new IllegalArgumentException(String.format("Unknown target %s", target));
 		}

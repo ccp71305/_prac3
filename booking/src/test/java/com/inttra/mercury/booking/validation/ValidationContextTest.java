@@ -177,66 +177,128 @@ public class ValidationContextTest {
 	@Test
 	public void testIsActivatedLocationIdIn() {
 		
-		Condition condition = new Condition(ConditionTarget.PLACE_OF_RECEIPT_LOCATION_ID, ConditionOperator.IN, CollectionSupport.set("206153"));
+		Condition placeOfReceiptCondition = new Condition(ConditionTarget.PLACE_OF_RECEIPT_LOCATION_ID, ConditionOperator.IN, CollectionSupport.set("206153"));
 		
 		List<ValidationContext> contexts = genLocationCountryValidationContexts();
 		
 		// 206153/1844 -> 294418/2075 matches 
-		Assert.assertTrue(contexts.get(0).isActivated(condition));
+		Assert.assertTrue(contexts.get(0).isActivated(placeOfReceiptCondition));
 
 		// 206153/1844 -> none matches
-		Assert.assertTrue(contexts.get(1).isActivated(condition));
+		Assert.assertTrue(contexts.get(1).isActivated(placeOfReceiptCondition));
 
 		// 223017/1892 -> doesn't match
-		Assert.assertFalse(contexts.get(2).isActivated(condition));
+		Assert.assertFalse(contexts.get(2).isActivated(placeOfReceiptCondition));
 
 		// none -> none doesn't match
-		Assert.assertFalse(contexts.get(3).isActivated(condition));
+		Assert.assertFalse(contexts.get(3).isActivated(placeOfReceiptCondition));
 
 		// 294418/2075 -> 206153/1844 doesn't match 
-		Assert.assertFalse(contexts.get(4).isActivated(condition));
+		Assert.assertFalse(contexts.get(4).isActivated(placeOfReceiptCondition));
 
 		// none -> 206153/1844 doesn't match
-		Assert.assertFalse(contexts.get(5).isActivated(condition));
+		Assert.assertFalse(contexts.get(5).isActivated(placeOfReceiptCondition));
 
 		// none -> 294418/2075 doesn't match
-		Assert.assertFalse(contexts.get(6).isActivated(condition));
+		Assert.assertFalse(contexts.get(6).isActivated(placeOfReceiptCondition));
 
 		// 206155/1844 -> 294418/2075 doesn't match 
-		Assert.assertFalse(contexts.get(7).isActivated(condition));
+		Assert.assertFalse(contexts.get(7).isActivated(placeOfReceiptCondition));
+
+		// 223017/1892 -> 222222/1890 doesn't match
+		Assert.assertFalse(contexts.get(8).isActivated(placeOfReceiptCondition));
+		
+		Condition placeOfDeliveryCondition = new Condition(ConditionTarget.PLACE_OF_DELIVERY_LOCATION_ID, ConditionOperator.IN, CollectionSupport.set("294418"));
+
+		// 206153/1844 -> 294418/2075 matches 
+		Assert.assertTrue(contexts.get(0).isActivated(placeOfDeliveryCondition));
+
+		// 206153/1844 -> none doesn't match
+		Assert.assertFalse(contexts.get(1).isActivated(placeOfDeliveryCondition));
+
+		// 223017/1892 -> doesn't match
+		Assert.assertFalse(contexts.get(2).isActivated(placeOfDeliveryCondition));
+
+		// none -> none doesn't match
+		Assert.assertFalse(contexts.get(3).isActivated(placeOfDeliveryCondition));
+
+		// 294418/2075 -> 206153/1844 doesn't match 
+		Assert.assertFalse(contexts.get(4).isActivated(placeOfDeliveryCondition));
+
+		// none -> 206153/1844 doesn't match
+		Assert.assertFalse(contexts.get(5).isActivated(placeOfDeliveryCondition));
+
+		// none -> 294418/2075 matches
+		Assert.assertTrue(contexts.get(6).isActivated(placeOfDeliveryCondition));
+
+		// 206155/1844 -> 294418/2075 matches
+		Assert.assertTrue(contexts.get(7).isActivated(placeOfDeliveryCondition));
+
+		// 223017/1892 -> 222222/1890 doesn't match
+		Assert.assertFalse(contexts.get(8).isActivated(placeOfDeliveryCondition));
 
 	}
 	
 	@Test
 	public void testIsActivatedLocationIdNotIn() {
 		
-		Condition condition = new Condition(ConditionTarget.PLACE_OF_RECEIPT_LOCATION_ID, ConditionOperator.NOT_IN, CollectionSupport.set("206153"));
+		Condition placeOfReceiptCondition = new Condition(ConditionTarget.PLACE_OF_RECEIPT_LOCATION_ID, ConditionOperator.NOT_IN, CollectionSupport.set("206153"));
 
 		List<ValidationContext> contexts = genLocationCountryValidationContexts();
 
 		// 206153/1844 -> 294418/2075 doesn't match 
-		Assert.assertFalse(contexts.get(0).isActivated(condition));
+		Assert.assertFalse(contexts.get(0).isActivated(placeOfReceiptCondition));
 
 		// 206153/1844 -> none doesn't match
-		Assert.assertFalse(contexts.get(1).isActivated(condition));
+		Assert.assertFalse(contexts.get(1).isActivated(placeOfReceiptCondition));
 
 		// 223017/1892 -> matches
-		Assert.assertTrue(contexts.get(2).isActivated(condition));
+		Assert.assertTrue(contexts.get(2).isActivated(placeOfReceiptCondition));
 
 		// none -> none doesn't match
-		Assert.assertFalse(contexts.get(3).isActivated(condition));
+		Assert.assertFalse(contexts.get(3).isActivated(placeOfReceiptCondition));
 
 		// 294418/2075 -> 206153/1844 matches
-		Assert.assertTrue(contexts.get(4).isActivated(condition));
+		Assert.assertTrue(contexts.get(4).isActivated(placeOfReceiptCondition));
 
 		// none -> 206153/1844 doesn't match
-		Assert.assertFalse(contexts.get(5).isActivated(condition));
+		Assert.assertFalse(contexts.get(5).isActivated(placeOfReceiptCondition));
 
 		// none -> 294418/2075 doesn't match
-		Assert.assertFalse(contexts.get(6).isActivated(condition));
+		Assert.assertFalse(contexts.get(6).isActivated(placeOfReceiptCondition));
 
 		// 206155/1844 -> 294418/2075 matches 
-		Assert.assertTrue(contexts.get(7).isActivated(condition));
+		Assert.assertTrue(contexts.get(7).isActivated(placeOfReceiptCondition));
+
+		// delivery location NOT 294418/2075
+		Condition placeOfDeliveryCondition = new Condition(ConditionTarget.PLACE_OF_DELIVERY_LOCATION_ID, ConditionOperator.NOT_IN, CollectionSupport.set("294418"));
+
+		// 206153/1844 -> 294418/2075 doesn't match 
+		Assert.assertFalse(contexts.get(0).isActivated(placeOfDeliveryCondition));
+
+		// 206153/1844 -> none doesn't match
+		Assert.assertFalse(contexts.get(1).isActivated(placeOfDeliveryCondition));
+
+		// 223017/1892 -> none doesn't match
+		Assert.assertFalse(contexts.get(2).isActivated(placeOfDeliveryCondition));
+
+		// none -> none doesn't match
+		Assert.assertFalse(contexts.get(3).isActivated(placeOfDeliveryCondition));
+
+		// 294418/2075 -> 206153/1844 matches
+		Assert.assertTrue(contexts.get(4).isActivated(placeOfDeliveryCondition));
+
+		// none -> 206153/1844 matches
+		Assert.assertTrue(contexts.get(5).isActivated(placeOfDeliveryCondition));
+
+		// none -> 294418/2075 doesn't match
+		Assert.assertFalse(contexts.get(6).isActivated(placeOfDeliveryCondition));
+
+		// 206155/1844 -> 294418/2075 doesn't match 
+		Assert.assertFalse(contexts.get(7).isActivated(placeOfDeliveryCondition));
+		
+		// 223017/1892 -> 222222/1890 matches
+		Assert.assertTrue(contexts.get(8).isActivated(placeOfDeliveryCondition));
 
 	}
 	
@@ -344,6 +406,23 @@ public class ValidationContextTest {
 								"294418",
 								TestSupport.genRandomString("COUNTRYIDENTIFIER_"))
 						)));
+		
+		// 223017/1892 -> 222222/1890
+		
+		contexts.add(newValidationContextWithMocks(
+				Collections.emptySet(),
+				CollectionSupport.set(
+						new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
+								new Geography(223017, TestSupport.genRandomString("GEO_"), null, 1892, null, null, null),
+								new Country(1892, TestSupport.genRandomString("COUNTRY_"), null, null),
+								"223017",
+								TestSupport.genRandomString("COUNTRYIDENTIFIER_")),
+						new LocationAdditionalInfo(LocationType.PlaceOfDelivery, 
+								new Geography(222222, TestSupport.genRandomString("GEO_"), null, 1890, null, null, null),
+								new Country(1890, TestSupport.genRandomString("COUNTRY_"), null, null),
+								"222222",
+								TestSupport.genRandomString("COUNTRYIDENTIFIER_"))
+						)));
 
 		return contexts;
 	}
@@ -351,33 +430,62 @@ public class ValidationContextTest {
 	@Test
 	public void testIsActivatedCountryIdIn() {
 
-		Condition condition = new Condition(ConditionTarget.PLACE_OF_RECEIPT_COUNTRY_ID, ConditionOperator.IN, CollectionSupport.set("1844"));
+		Condition placeOfReceiptCondition = new Condition(ConditionTarget.PLACE_OF_RECEIPT_COUNTRY_ID, ConditionOperator.IN, CollectionSupport.set("1844"));
 		
 		List<ValidationContext> contexts = genLocationCountryValidationContexts();
 		
 		// 206153/1844 -> 294418/2075 matches 
-		Assert.assertTrue(contexts.get(0).isActivated(condition));
+		Assert.assertTrue(contexts.get(0).isActivated(placeOfReceiptCondition));
 
 		// 206153/1844 -> none matches
-		Assert.assertTrue(contexts.get(1).isActivated(condition));
+		Assert.assertTrue(contexts.get(1).isActivated(placeOfReceiptCondition));
 
 		// 223017/1892 -> none doesn't match
-		Assert.assertFalse(contexts.get(2).isActivated(condition));
+		Assert.assertFalse(contexts.get(2).isActivated(placeOfReceiptCondition));
 
 		// none -> none doesn't match
-		Assert.assertFalse(contexts.get(3).isActivated(condition));
+		Assert.assertFalse(contexts.get(3).isActivated(placeOfReceiptCondition));
 
 		// 294418/2075 -> 206153/1844 doesn't match
-		Assert.assertFalse(contexts.get(4).isActivated(condition));
+		Assert.assertFalse(contexts.get(4).isActivated(placeOfReceiptCondition));
 
 		// none -> 206153/1844
-		Assert.assertFalse(contexts.get(5).isActivated(condition));
+		Assert.assertFalse(contexts.get(5).isActivated(placeOfReceiptCondition));
 
 		// none -> 294418/2075
-		Assert.assertFalse(contexts.get(6).isActivated(condition));
+		Assert.assertFalse(contexts.get(6).isActivated(placeOfReceiptCondition));
 
 		// 206155/1844 -> 294418/2075 matches 
-		Assert.assertTrue(contexts.get(7).isActivated(condition));
+		Assert.assertTrue(contexts.get(7).isActivated(placeOfReceiptCondition));
+
+		Condition placeOfDeliveryCondition = new Condition(ConditionTarget.PLACE_OF_DELIVERY_COUNTRY_ID, ConditionOperator.IN, CollectionSupport.set("2075"));
+
+		// 206153/1844 -> 294418/2075 matches 
+		Assert.assertTrue(contexts.get(0).isActivated(placeOfDeliveryCondition));
+
+		// 206153/1844 -> doesn't match
+		Assert.assertFalse(contexts.get(1).isActivated(placeOfDeliveryCondition));
+
+		// 223017/1892 -> none doesn't match
+		Assert.assertFalse(contexts.get(2).isActivated(placeOfDeliveryCondition));
+
+		// none -> none doesn't match
+		Assert.assertFalse(contexts.get(3).isActivated(placeOfDeliveryCondition));
+
+		// 294418/2075 -> 206153/1844 doesn't match
+		Assert.assertFalse(contexts.get(4).isActivated(placeOfDeliveryCondition));
+
+		// none -> 206153/1844
+		Assert.assertFalse(contexts.get(5).isActivated(placeOfDeliveryCondition));
+
+		// none -> 294418/2075 matches
+		Assert.assertTrue(contexts.get(6).isActivated(placeOfDeliveryCondition));
+
+		// 206155/1844 -> 294418/2075 matches 
+		Assert.assertTrue(contexts.get(7).isActivated(placeOfDeliveryCondition));
+		
+		// 223017/1892 -> 222222/1890 doesn't match
+		Assert.assertFalse(contexts.get(8).isActivated(placeOfDeliveryCondition));
 
 	}
 	
@@ -428,33 +536,65 @@ public class ValidationContextTest {
 	@Test
 	public void testIsActivatedCountryIdNotIn() {
 
-		Condition condition = new Condition(ConditionTarget.PLACE_OF_RECEIPT_COUNTRY_ID, ConditionOperator.NOT_IN, CollectionSupport.set("1844"));
+		Condition placeOfReceiptCondition = new Condition(ConditionTarget.PLACE_OF_RECEIPT_COUNTRY_ID, ConditionOperator.NOT_IN, CollectionSupport.set("1844"));
 		
 		List<ValidationContext> contexts = genLocationCountryValidationContexts();
 		
 		// 206153/1844 -> 294418/2075 doesn't match 
-		Assert.assertFalse(contexts.get(0).isActivated(condition));
+		Assert.assertFalse(contexts.get(0).isActivated(placeOfReceiptCondition));
 
 		// 206153/1844 -> none doesn't match
-		Assert.assertFalse(contexts.get(1).isActivated(condition));
+		Assert.assertFalse(contexts.get(1).isActivated(placeOfReceiptCondition));
 
 		// 223017/1892 -> matches
-		Assert.assertTrue(contexts.get(2).isActivated(condition));
+		Assert.assertTrue(contexts.get(2).isActivated(placeOfReceiptCondition));
 
 		// none -> none doesn't match
-		Assert.assertFalse(contexts.get(3).isActivated(condition));
+		Assert.assertFalse(contexts.get(3).isActivated(placeOfReceiptCondition));
 
 		// 294418/2075 -> 206153/1844 matches
-		Assert.assertTrue(contexts.get(4).isActivated(condition));
+		Assert.assertTrue(contexts.get(4).isActivated(placeOfReceiptCondition));
 
 		// none -> 206153/1844 doesn't match
-		Assert.assertFalse(contexts.get(5).isActivated(condition));
+		Assert.assertFalse(contexts.get(5).isActivated(placeOfReceiptCondition));
 
 		// none -> 294418/2075 doesn't match
-		Assert.assertFalse(contexts.get(6).isActivated(condition));
+		Assert.assertFalse(contexts.get(6).isActivated(placeOfReceiptCondition));
 
 		// 206155/1844 -> 294418/2075 doesn't match 
-		Assert.assertFalse(contexts.get(7).isActivated(condition));
+		Assert.assertFalse(contexts.get(7).isActivated(placeOfReceiptCondition));
+		
+		// 223017/1892 -> 222222/1890 matches
+		Assert.assertTrue(contexts.get(8).isActivated(placeOfReceiptCondition));
+
+		Condition placeOfDeliveryCondition = new Condition(ConditionTarget.PLACE_OF_DELIVERY_COUNTRY_ID, ConditionOperator.NOT_IN, CollectionSupport.set("2075"));
+
+		// 206153/1844 -> 294418/2075 doesn't match 
+		Assert.assertFalse(contexts.get(0).isActivated(placeOfDeliveryCondition));
+
+		// 206153/1844 -> none doesn't match
+		Assert.assertFalse(contexts.get(1).isActivated(placeOfDeliveryCondition));
+
+		// 223017/1892 -> none doesn't match
+		Assert.assertFalse(contexts.get(2).isActivated(placeOfDeliveryCondition));
+
+		// none -> none doesn't match
+		Assert.assertFalse(contexts.get(3).isActivated(placeOfDeliveryCondition));
+
+		// 294418/2075 -> 206153/1844 matches
+		Assert.assertTrue(contexts.get(4).isActivated(placeOfDeliveryCondition));
+
+		// none -> 206153/1844 matches
+		Assert.assertTrue(contexts.get(5).isActivated(placeOfDeliveryCondition));
+
+		// none -> 294418/2075 doesn't match
+		Assert.assertFalse(contexts.get(6).isActivated(placeOfDeliveryCondition));
+
+		// 206155/1844 -> 294418/2075 doesn't match 
+		Assert.assertFalse(contexts.get(7).isActivated(placeOfDeliveryCondition));
+		
+		// 223017/1892 -> 222222/1890 matches
+		Assert.assertTrue(contexts.get(8).isActivated(placeOfDeliveryCondition));
 
 	}
 	
