@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.inttra.mercury.util.CollectionSupport;
 import lombok.Builder;
 import lombok.Data;
@@ -29,6 +30,8 @@ public class User extends InttraPrincipal {
     private Integer companyId;
 
     private String loginName;
+
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String password;
 
     private String primaryPhone;
