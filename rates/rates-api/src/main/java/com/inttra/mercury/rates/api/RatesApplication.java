@@ -15,6 +15,7 @@ import com.inttra.mercury.rates.api.infrastructure.persistence.PersistenceModule
 import com.inttra.mercury.rates.api.resources.AddonSearchResource;
 import com.inttra.mercury.rates.api.resources.AddonsResource;
 import com.inttra.mercury.rates.api.resources.FxRatesResource;
+import com.inttra.mercury.rates.api.resources.RateSearchHistoryResource;
 import com.inttra.mercury.rates.api.resources.RateSearchResource;
 import com.inttra.mercury.rates.api.resources.RatesFileIngestionResource;
 import com.inttra.mercury.rates.api.resources.RatesJsonIngestionResource;
@@ -116,6 +117,7 @@ public class RatesApplication extends InttraServer<RatesApplicationConfig> {
         resourceList.add(RatesXmlIngestionResource.class);
         resourceList.add(FxRatesResource.class);
         resourceList.add(RateSearchResource.class);
+        resourceList.add(RateSearchHistoryResource.class);
         resourceList.add(AddonSearchResource.class);
         resourceList.add(StaticSwaggerResource.class);
         resourceList.add(AddonsResource.class);

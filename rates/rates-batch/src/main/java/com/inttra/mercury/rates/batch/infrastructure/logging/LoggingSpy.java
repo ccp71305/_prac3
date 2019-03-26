@@ -1,7 +1,6 @@
 package com.inttra.mercury.rates.batch.infrastructure.logging;
 
 import com.inttra.mercury.rates.batch.infrastructure.Spy;
-import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -50,11 +49,6 @@ public class LoggingSpy implements Spy {
         if (log.isErrorEnabled()) {
             recruiter.obtainErrorData(message, ex);
         }
-    }
-
-    @Override
-    public String formatReportItem(String originalFileName, CanonicalRate canonicalRate) {
-        return recruiter.formatReportItem(originalFileName, canonicalRate);
     }
 
     @Override

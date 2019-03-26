@@ -4,6 +4,7 @@ import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.atlantida.appianway.MetaData;
+import com.inttra.mercury.rates.batch.application.spy.FilenamePrepender;
 import com.inttra.mercury.rates.batch.application.txtracking.BatchWorkResult;
 import com.inttra.mercury.rates.batch.infrastructure.FileStorage;
 import com.inttra.mercury.rates.batch.infrastructure.Spy;
@@ -23,14 +24,16 @@ public class EvergreenAddonBatchJob implements BatchJob {
     private final XmlMapper xmlMapper;
     private final AddonToCanonicalMapper addonToCanonicalMapper;
     private final PostParsingAddonHandler postParsingAddonHandler;
+    private final FilenamePrepender filenamePrepender;
 
     @Inject
     public EvergreenAddonBatchJob(FileStorage fileStorage, XmlMapper xmlMapper, AddonToCanonicalMapper addonToCanonicalMapper,
-                                  PostParsingAddonHandler postParsingAddonHandler) {
+                                  PostParsingAddonHandler postParsingAddonHandler, FilenamePrepender filenamePrepender) {
         this.fileStorage = fileStorage;
         this.xmlMapper = xmlMapper;
         this.postParsingAddonHandler = postParsingAddonHandler;
         this.addonToCanonicalMapper = addonToCanonicalMapper;
+        this.filenamePrepender = filenamePrepender;
     }
 
     @Override
@@ -47,7 +50,8 @@ public class EvergreenAddonBatchJob implements BatchJob {
                     .batchSize(canonicalAddons.size())
                     .build();
         } catch (Exception ex) {
-            spy.obtainErrorData("ERR: " + fileStorageItem.getOriginalFileName() + ", could not process evergreen addons file", ex);
+            spy.obtainErrorData("ERR: " + filenamePrepender.prependFilename(
+                    fileStorageItem.getOriginalFileName(), "could not process evergreen addons file"), ex);
             return BatchWorkResult.failure();
         }
     }
@@ -61,7 +65,6 @@ public class EvergreenAddonBatchJob implements BatchJob {
                     .map(addonToCanonicalMapper)
                     .collect(Collectors.toList());
         } catch (IOException ex) {
-            spy.obtainErrorData("Error reading rates xml", ex);
             throw new UncheckedIOException(ex);
         }
     }

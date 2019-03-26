@@ -9,6 +9,8 @@ import com.inttra.atlantida.appianway.MetaData;
 import com.inttra.atlantida.appianway.event.Event;
 import com.inttra.atlantida.id.IdFactory;
 import com.inttra.mercury.rates.batch.application.persistence.RatesPersistenceQueue;
+import com.inttra.mercury.rates.batch.application.spy.FilenamePrepender;
+import com.inttra.mercury.rates.batch.application.spy.RateSpyFormatter;
 import com.inttra.mercury.rates.batch.infrastructure.Spy;
 import com.inttra.mercury.rates.batch.infrastructure.appianway.RatesAppianWayConfig;
 import com.inttra.mercury.rates.batch.infrastructure.appianway.TxTracking;
@@ -30,6 +32,7 @@ import java.util.List;
 @Singleton
 public class PostParsingRateHandler {
     private static final String DELIMITER = ", ";
+    private static final String UNKNOWN_FILENAME = "UNKNOWN_FILENAME";
 
     private final RatesPersistenceQueue ratesPersistenceQueue;
     private final RatesValidator ratesValidator;
@@ -39,11 +42,14 @@ public class PostParsingRateHandler {
     private final ObjectMapper objectMapper;
     private final RatesAppianWayConfig appianWayConfig;
     private final IdFactory idFactory;
+    private final FilenamePrepender filenamePrepender;
+    private final RateSpyFormatter rateSpyFormatter;
 
     @Inject
     PostParsingRateHandler(RatesPersistenceQueue ratesPersistenceQueue, RatesValidator ratesValidator,
                            IRateKeyFactory rateKeyFactory, Clock clock, TxTracking txTracking,
-                           ObjectMapper objectMapper, RatesAppianWayConfig appianWayConfig, IdFactory idFactory) {
+                           ObjectMapper objectMapper, RatesAppianWayConfig appianWayConfig, IdFactory idFactory,
+                           FilenamePrepender filenamePrepender, RateSpyFormatter rateSpyFormatter) {
         this.ratesPersistenceQueue = ratesPersistenceQueue;
         this.ratesValidator = ratesValidator;
         this.rateKeyFactory = rateKeyFactory;
@@ -52,6 +58,8 @@ public class PostParsingRateHandler {
         this.objectMapper = objectMapper;
         this.appianWayConfig = appianWayConfig;
         this.idFactory = idFactory;
+        this.filenamePrepender = filenamePrepender;
+        this.rateSpyFormatter = rateSpyFormatter;
     }
 
     void handle(CanonicalRate canonicalRate, Spy spy, FileStorageItem fileStorageItem, MetaData workflow) {
@@ -88,7 +96,8 @@ public class PostParsingRateHandler {
                 .build();
 
         ratesPersistenceQueue.put(dynamoMetadata, rateSaveCommand);
-        spy.obtainInfoData("OK: " + spy.formatReportItem(workflow.getOriginalFilename().get(), canonicalRate));
+        spy.obtainInfoData("OK: " + filenamePrepender.prependFilename(
+                workflow.getOriginalFilename().get(), rateSpyFormatter.format(canonicalRate)));
     }
 
     private void onError(CanonicalRate canonicalRate, MetaData workflow, Spy spy, List<String> errors) {
@@ -106,7 +115,8 @@ public class PostParsingRateHandler {
         txTracking.logDynamoFailCloseRun(dynamoMetadata, startRunEvent, String.join(DELIMITER, errors));
 
         canonicalRate.onRateRejected(errors);
-        spy.obtainErrorData("ERR: " + spy.formatReportItem(workflow.getOriginalFilename().get(), canonicalRate));
+        spy.obtainErrorData("ERR: " + filenamePrepender.prependFilename(
+                workflow.getOriginalFilename().orElse(UNKNOWN_FILENAME), rateSpyFormatter.format(canonicalRate)));
     }
 
     private String toJson(Object object) {

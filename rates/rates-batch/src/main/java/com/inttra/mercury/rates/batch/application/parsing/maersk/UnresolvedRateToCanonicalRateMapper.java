@@ -4,6 +4,8 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.atlantida.helper.Predicates;
+import com.inttra.mercury.rates.batch.application.spy.RateSpyFormatter;
+import com.inttra.mercury.rates.batch.application.spy.RateSpyKey;
 import com.inttra.mercury.rates.commons.application.aliasing.ChargeCodeToDescriptionLookup;
 import com.inttra.mercury.rates.commons.application.aliasing.CompanyToIdLookup;
 import com.inttra.mercury.rates.commons.application.aliasing.ContainerCodeToInttraLookup;
@@ -49,6 +51,7 @@ public class UnresolvedRateToCanonicalRateMapper {
     private final MoveTypeToInttraLookup moveTypeService;
     private final RateBasisToInttraLookup rateBasisService;
     private final UnlocCodeToAliasLookup unlocCodeAliasService;
+    private final RateSpyFormatter rateSpyFormatter;
 
     @Inject
     public UnresolvedRateToCanonicalRateMapper(@CarrierBindings.MaerskSpecific CompanyToIdLookup companyToIdLookup,
@@ -56,13 +59,15 @@ public class UnresolvedRateToCanonicalRateMapper {
                                                @CarrierBindings.MaerskSpecific ContainerCodeToInttraLookup containerCodeService,
                                                @CarrierBindings.MaerskSpecific MoveTypeToInttraLookup moveTypeService,
                                                @CarrierBindings.MaerskSpecific RateBasisToInttraLookup rateBasisService,
-                                               @CarrierBindings.MaerskSpecific UnlocCodeToAliasLookup unlocCodeAliasService) {
+                                               @CarrierBindings.MaerskSpecific UnlocCodeToAliasLookup unlocCodeAliasService,
+                                               RateSpyFormatter rateSpyFormatter) {
         this.companyToIdLookup = companyToIdLookup;
         this.chargeCodeDescriptionService = chargeCodeDescriptionService;
         this.containerCodeService = containerCodeService;
         this.moveTypeService = moveTypeService;
         this.rateBasisService = rateBasisService;
         this.unlocCodeAliasService = unlocCodeAliasService;
+        this.rateSpyFormatter = rateSpyFormatter;
     }
 
     @Timed
@@ -89,7 +94,17 @@ public class UnresolvedRateToCanonicalRateMapper {
                 rateOwner, origin, destination, charges, tradeCodeName, portOfLoad, portOfDischarge,
                 commodities, isBaseChargePresent);
         if (combinedResult.isFailure()) {
-            return Result.failure(combinedResult.getErrors());
+            RateSpyKey rateSpyKey = RateSpyKey.builder()
+                    .rateOwner(rateOwner.orElse(null))
+                    .carrier(key.getCarrier() != null ? Carrier.builder().scac(key.getCarrier()).build() : null)
+                    .origin(origin.orElse(null))
+                    .destination(destination.orElse(null))
+                    .effectiveFrom(effectiveFrom.orElse(null))
+                    .effectiveUntil(effectiveUntil.orElse(null))
+                    .charges(charges.orElse(null))
+                    .containerType(containerCode.orElse(null))
+                    .build();
+            return Result.failure(rateSpyFormatter.format(rateSpyKey, combinedResult.getErrors()));
         } else {
             return Result.success(
                     CanonicalRate.builder()

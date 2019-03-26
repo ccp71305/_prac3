@@ -4,6 +4,7 @@ import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.atlantida.appianway.MetaData;
+import com.inttra.mercury.rates.batch.application.spy.FilenamePrepender;
 import com.inttra.mercury.rates.batch.application.txtracking.BatchWorkResult;
 import com.inttra.mercury.rates.batch.infrastructure.FileStorage;
 import com.inttra.mercury.rates.batch.infrastructure.Spy;
@@ -23,14 +24,16 @@ public class EvergreenRateBatchJob implements BatchJob {
     private final XmlMapper xmlMapper;
     private final RateToCanonicalMapper rateToCanonicalMapper;
     private final PostParsingRateHandler postParsingRateHandler;
+    private final FilenamePrepender filenamePrepender;
 
     @Inject
     public EvergreenRateBatchJob(FileStorage fileStorage, XmlMapper xmlMapper, RateToCanonicalMapper rateToCanonicalMapper,
-                                 PostParsingRateHandler postParsingRateHandler) {
+                                 PostParsingRateHandler postParsingRateHandler, FilenamePrepender filenamePrepender) {
         this.fileStorage = fileStorage;
         this.xmlMapper = xmlMapper;
         this.rateToCanonicalMapper = rateToCanonicalMapper;
         this.postParsingRateHandler = postParsingRateHandler;
+        this.filenamePrepender = filenamePrepender;
     }
 
     @Override
@@ -47,11 +50,11 @@ public class EvergreenRateBatchJob implements BatchJob {
                     .batchSize(canonicalRates.size())
                     .build();
         } catch (Exception ex) {
-            spy.obtainErrorData("ERR: " + fileStorageItem.getOriginalFileName() + ", could not process evergreen rates file", ex);
+            spy.obtainErrorData("ERR: " + filenamePrepender.prependFilename(
+                    fileStorageItem.getOriginalFileName(), "could not process evergreen rates file"), ex);
             return BatchWorkResult.failure();
         }
     }
-
 
     private List<CanonicalRate> getCanonicalRates(FileStorageItem fileStorageItem, Spy spy) {
         try {
@@ -60,7 +63,6 @@ public class EvergreenRateBatchJob implements BatchJob {
             Rates rates = xmlMapper.readValue(ratesXml, Rates.class);
             return rates.getRateItem().stream().map(rateToCanonicalMapper).collect(Collectors.toList());
         } catch (IOException ex) {
-            spy.obtainErrorData("Error reading rates xml", ex);
             throw new UncheckedIOException(ex);
         }
     }

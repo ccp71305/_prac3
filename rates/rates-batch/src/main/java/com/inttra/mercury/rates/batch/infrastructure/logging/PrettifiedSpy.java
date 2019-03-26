@@ -50,11 +50,6 @@ public class PrettifiedSpy implements Spy {
         return recruiter.getData();
     }
 
-    @Override
-    public String formatReportItem(String originalFileName, CanonicalRate canonicalRate) {
-        return recruiter.formatReportItem(originalFileName, canonicalRate);
-    }
-
     private String addWithDate(String level, String message) {
         return level + " [" + LocalDateTime.now(clock).format(DATE_TIME_FORMATTER) + "] - " + message;
     }

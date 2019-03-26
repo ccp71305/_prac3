@@ -1,7 +1,7 @@
-package com.inttra.mercury.rates.batch.application;
+package com.inttra.mercury.rates.batch.application.spy;
 
 import com.google.inject.Singleton;
-import com.inttra.mercury.rates.batch.infrastructure.SpyFormater;
+import com.inttra.mercury.rates.batch.infrastructure.SpyFormatter;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalAddon;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalCharge;
 import com.inttra.mercury.rates.commons.domain.model.ChargeCodes;
@@ -11,27 +11,27 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 @Singleton
-public class AddonSpyFormater implements SpyFormater<CanonicalAddon> {
+public class AddonSpyFormatter implements SpyFormatter<CanonicalAddon> {
+    private static final String DELIMITER = " | ";
     private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
     @Override
-    public String formatItem(String originalFileName, CanonicalAddon item) {
+    public String formatItem(CanonicalAddon item) {
         List<String> rejectionReasons = item.getRejectionReasons();
         if (rejectionReasons == null || rejectionReasons.isEmpty()) {
-            return logKey(originalFileName, item);
+            return logKey(item);
         } else {
-            return logKey(originalFileName, item) + ", reasons: [" + String.join(", ", rejectionReasons) + "]";
+            return logKey(item) + DELIMITER + "reasons: [" + String.join(", ", rejectionReasons) + "]";
         }
     }
 
-    private String logKey(String originalFileName, CanonicalAddon canonicalAddon) {
+    private String logKey(CanonicalAddon canonicalAddon) {
         StringBuilder stringBuilder = new StringBuilder();
-        stringBuilder.append(originalFileName).append(", ");
         if (canonicalAddon.getAddOnLocation() != null) {
             stringBuilder.append(canonicalAddon.getAddOnLocation().getUnloCode()).append(" > ");
         }
         if (canonicalAddon.getPortLocation() != null) {
-            stringBuilder.append(canonicalAddon.getPortLocation().getUnloCode()).append(", ");
+            stringBuilder.append(canonicalAddon.getPortLocation().getUnloCode()).append(DELIMITER);
         }
         if (canonicalAddon.getEffectiveFrom() != null) {
             stringBuilder.append(canonicalAddon.getEffectiveFrom().format(FORMATTER)).append(" to ");

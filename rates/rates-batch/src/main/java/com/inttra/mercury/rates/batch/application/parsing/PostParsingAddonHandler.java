@@ -8,8 +8,9 @@ import com.inttra.atlantida.appianway.AppianWayConstants;
 import com.inttra.atlantida.appianway.MetaData;
 import com.inttra.atlantida.appianway.event.Event;
 import com.inttra.atlantida.id.IdFactory;
-import com.inttra.mercury.rates.batch.application.AddonSpyFormater;
 import com.inttra.mercury.rates.batch.application.persistence.RatesPersistenceQueue;
+import com.inttra.mercury.rates.batch.application.spy.AddonSpyFormatter;
+import com.inttra.mercury.rates.batch.application.spy.FilenamePrepender;
 import com.inttra.mercury.rates.batch.infrastructure.Spy;
 import com.inttra.mercury.rates.batch.infrastructure.appianway.RatesAppianWayConfig;
 import com.inttra.mercury.rates.batch.infrastructure.appianway.TxTracking;
@@ -31,22 +32,24 @@ import java.util.List;
 @Singleton
 public class PostParsingAddonHandler {
     private static final String DELIMITER = ", ";
+    private static final String UNKNOWN_FILENAME = "UNKNOWN_FILENAME";
 
     private final RatesPersistenceQueue ratesPersistenceQueue;
     private final AddonValidator addonValidator;
     private final IAddonKeyFactory addonKeyFactory;
     private final Clock clock;
-    private final AddonSpyFormater spyFormater;
+    private final AddonSpyFormatter spyFormater;
     private final TxTracking txTracking;
     private final ObjectMapper objectMapper;
     private final RatesAppianWayConfig appianWayConfig;
     private final IdFactory idFactory;
+    private final FilenamePrepender filenamePrepender;
 
     @Inject
     PostParsingAddonHandler(RatesPersistenceQueue ratesPersistenceQueue, AddonValidator addonValidator,
-                            IAddonKeyFactory addonKeyFactory, Clock clock, AddonSpyFormater spyFormater,
+                            IAddonKeyFactory addonKeyFactory, Clock clock, AddonSpyFormatter spyFormater,
                             TxTracking txTracking, ObjectMapper objectMapper, RatesAppianWayConfig appianWayConfig,
-                            IdFactory idFactory) {
+                            IdFactory idFactory, FilenamePrepender filenamePrepender) {
         this.ratesPersistenceQueue = ratesPersistenceQueue;
         this.addonValidator = addonValidator;
         this.addonKeyFactory = addonKeyFactory;
@@ -56,6 +59,7 @@ public class PostParsingAddonHandler {
         this.objectMapper = objectMapper;
         this.appianWayConfig = appianWayConfig;
         this.idFactory = idFactory;
+        this.filenamePrepender = filenamePrepender;
     }
 
     void handle(CanonicalAddon canonicalAddon, Spy spy, FileStorageItem fileStorageItem, MetaData workflow) {
@@ -92,7 +96,8 @@ public class PostParsingAddonHandler {
                 .build();
 
         ratesPersistenceQueue.put(dynamoMetadata, rateSaveCommand);
-        spy.obtainInfoData("OK: " + spyFormater.formatItem(workflow.getOriginalFilename().get(), canonicalAddon));
+        spy.obtainInfoData("OK: " + filenamePrepender.prependFilename(
+                fileStorageItem.getOriginalFileName(), spyFormater.formatItem(canonicalAddon)));
     }
 
     private void onError(CanonicalAddon canonicalAddon, MetaData workflow, Spy spy, List<String> errors) {
@@ -110,7 +115,8 @@ public class PostParsingAddonHandler {
         txTracking.logDynamoFailCloseRun(dynamoMetadata, startRunEvent, String.join(DELIMITER, errors));
 
         canonicalAddon.onAddonRejected(errors);
-        spy.obtainErrorData("ERR: " + spyFormater.formatItem(workflow.getOriginalFilename().get(), canonicalAddon));
+        spy.obtainErrorData("ERR: " + filenamePrepender.prependFilename(
+                workflow.getOriginalFilename().orElse(UNKNOWN_FILENAME), spyFormater.formatItem(canonicalAddon)));
     }
 
     private String toJson(Object object) {

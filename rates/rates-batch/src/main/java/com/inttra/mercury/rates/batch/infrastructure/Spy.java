@@ -1,7 +1,5 @@
 package com.inttra.mercury.rates.batch.infrastructure;
 
-import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
-
 import java.util.List;
 
 public interface Spy {
@@ -16,6 +14,4 @@ public interface Spy {
     void obtainErrorData(String message, Exception ex);
 
     List<String> getData();
-
-    String formatReportItem(String originalFileName, CanonicalRate canonicalRate);
 }

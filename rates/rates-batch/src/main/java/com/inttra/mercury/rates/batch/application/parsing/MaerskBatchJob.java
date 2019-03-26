@@ -9,6 +9,7 @@ import com.inttra.mercury.rates.batch.application.parsing.maersk.TradeLaneExtrac
 import com.inttra.mercury.rates.batch.application.parsing.maersk.UnresolvedRate;
 import com.inttra.mercury.rates.batch.application.parsing.maersk.UnresolvedRateKey;
 import com.inttra.mercury.rates.batch.application.parsing.maersk.UnresolvedRateToCanonicalRateMapper;
+import com.inttra.mercury.rates.batch.application.spy.FilenamePrepender;
 import com.inttra.mercury.rates.batch.application.txtracking.BatchWorkResult;
 import com.inttra.mercury.rates.batch.infrastructure.FileStorage;
 import com.inttra.mercury.rates.batch.infrastructure.Spy;
@@ -25,14 +26,17 @@ public class MaerskBatchJob implements BatchJob {
     private final UnresolvedRateToCanonicalRateMapper unresolvedRateToCanonicalRateMapper;
     private final PostParsingRateHandler postParsingRateHandler;
     private final TradeLaneExtractor tradeLaneExtractor;
+    private final FilenamePrepender filenamePrepender;
 
     @Inject
     public MaerskBatchJob(FileStorage fileStorage, UnresolvedRateToCanonicalRateMapper unresolvedRateToCanonicalRateMapper,
-                          PostParsingRateHandler postParsingRateHandler, TradeLaneExtractor tradeLaneExtractor) {
+                          PostParsingRateHandler postParsingRateHandler, TradeLaneExtractor tradeLaneExtractor,
+                          FilenamePrepender filenamePrepender) {
         this.fileStorage = fileStorage;
         this.unresolvedRateToCanonicalRateMapper = unresolvedRateToCanonicalRateMapper;
         this.postParsingRateHandler = postParsingRateHandler;
         this.tradeLaneExtractor = tradeLaneExtractor;
+        this.filenamePrepender = filenamePrepender;
     }
 
     @Override
@@ -57,13 +61,14 @@ public class MaerskBatchJob implements BatchJob {
                 if (canonicalRateOrError.isSuccess()) {
                     postParsingRateHandler.handle(canonicalRateOrError.get(), spy, fileStorageItem, workflow);
                 } else {
-                    spy.obtainErrorData("ERR: " + fileStorageItem.getOriginalFileName() + ", could not map to canonical rate, "
-                            + canonicalRateOrError.getErrorString());
+                    spy.obtainErrorData("ERR: " + filenamePrepender.prependFilename(
+                            fileStorageItem.getOriginalFileName(), canonicalRateOrError.getErrorString()));
                 }
             }
 
             if (objectCounter.duplicates()) {
-                spy.obtainWarnData("ERR: " + fileStorageItem.getOriginalFileName() + ", duplicate rates detected");
+                spy.obtainWarnData("ERR: " + filenamePrepender.prependFilename(
+                        fileStorageItem.getOriginalFileName(), "duplicate rates detected"));
             }
 
             return BatchWorkResult.builder()
@@ -71,7 +76,8 @@ public class MaerskBatchJob implements BatchJob {
                     .batchSize(objectCounter.count())
                     .build();
         } catch (Exception ex) {
-            spy.obtainErrorData("ERR: " + fileStorageItem.getOriginalFileName() + ", could not process maersk rates file", ex);
+            spy.obtainErrorData("ERR: " + filenamePrepender.prependFilename(
+                    fileStorageItem.getOriginalFileName(), "could not process maersk rates file"), ex);
             return BatchWorkResult.failure();
         }
     }
