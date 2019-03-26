@@ -18,9 +18,13 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.EquipmentSizeCode;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentSizeCodeType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageTypeCodeType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
@@ -30,7 +34,11 @@ import com.inttra.mercury.booking.validation.PartyValidations;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationPlan;
 import com.inttra.mercury.booking.validation.ValidationPlanFactory;
+import com.inttra.mercury.booking.validation.ValidationRule;
+import com.inttra.mercury.util.CollectionSupport;
+
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
@@ -240,4 +248,27 @@ public class ValidationService {
         enrichedAttributes.setTransactionPartyList(new ArrayList<>(resolvedParties));
         return enrichedAttributes;
     }
+    
+    public List<String> calcCarrierRules(InttraPrincipal actor, String carrierId, String bookerId, String placeOfReceiptLocationCode, String placeOfDeliveryLocationCode, Channel channel) {
+
+    	TransactionParty bookerParty = TransactionParty.builder().partyINTTRACompanyId(String.valueOf(bookerId)).partyRole(String.valueOf(PartyRole.Booker)).build();
+
+    	BookingRequestContract request = new BookingRequestContract();
+    	request.setParties(CollectionSupport.list(
+    			TransactionParty.builder().partyINTTRACompanyId(String.valueOf(carrierId)).partyRole(String.valueOf(PartyRole.Carrier)).build(),
+    			bookerParty));
+    	request.setTransactionLocations(CollectionSupport.list(
+    			Location.builder().identifierValue(placeOfReceiptLocationCode).locationType(LocationType.PlaceOfReceipt).build(),
+    			Location.builder().identifierValue(placeOfDeliveryLocationCode).locationType(LocationType.PlaceOfDelivery).build()));
+    	request.setChannel(channel);
+
+    	final Set<TransactionParty> resolvedParties = this.collectParties(request, bookerParty);
+
+    	final List<LocationAdditionalInfo> locationAdditionalInfos = locationEnrichment.enrichTransactionLocation(request, bookerId);
+
+    	ValidationContext context = new ValidationContext(actor, null, resolvedParties, new HashSet<>(locationAdditionalInfos), channel, Collections.emptySet(), Collections.emptySet());
+
+    	return validationPlanFactory.calcCarrierRules(context).stream().map(x -> x.getRuleName()).collect(Collectors.toList());
+    }
+
 }
