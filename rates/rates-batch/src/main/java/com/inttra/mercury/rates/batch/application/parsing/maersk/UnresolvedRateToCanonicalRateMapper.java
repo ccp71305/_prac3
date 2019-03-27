@@ -28,6 +28,7 @@ import org.apache.commons.lang3.StringUtils;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeFormatterBuilder;
+import java.time.format.DateTimeParseException;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
@@ -162,7 +163,11 @@ public class UnresolvedRateToCanonicalRateMapper {
         if (StringUtils.isBlank(date)) {
             return Result.failure("Date cannot be blank");
         }
-        return Result.success(LocalDate.parse(date, DATE_TIME_FORMATTER));
+        try {
+            return Result.success(LocalDate.parse(date, DATE_TIME_FORMATTER));
+        } catch (DateTimeParseException ex) {
+            return Result.failure("Could not parse as date: " + date);
+        }
     }
 
     private Result<String> tradeCodeNameFrom(String tradeCode) {
@@ -225,11 +230,16 @@ public class UnresolvedRateToCanonicalRateMapper {
             return Result.failure(rateBasisOrError.getErrors());
         }
 
+        Result<Money> moneyResult = moneyFrom(csvCharge.getCost());
+        if (moneyResult.isFailure()) {
+            return Result.failure(moneyResult.getErrors());
+        }
+
         return Result.success(
                 CanonicalCharge.builder()
                         .code(csvCharge.getChargeCode())
                         .name(chargeCodeDescription)
-                        .cost(moneyFrom(csvCharge.getCost()))
+                        .cost(moneyResult.get())
                         .rateBasis(rateBasisOrError.get())
                         .isApplicable(true)
                         .isIncluded(isIncluded)
@@ -246,14 +256,19 @@ public class UnresolvedRateToCanonicalRateMapper {
         return rateBasisOrEmpty
                 .map(Result::success)
                 .orElse(Result.failure("Could not resolve Maersk-specific rate basis " + rateBasis));
-
     }
 
-    private Money moneyFrom(CsvCost cost) {
-        return Money.builder()
-                .amount(Double.parseDouble(cost.getAmount()))
-                .currency(cost.getCurrency())
-                .build();
+    private Result<Money> moneyFrom(CsvCost cost) {
+        try {
+            return Result.success(
+                    Money.builder()
+                            .amount(Double.parseDouble(cost.getAmount()))
+                            .currency(cost.getCurrency())
+                            .build()
+            );
+        } catch (NumberFormatException ex) {
+            return Result.failure("Could not parse as double: " + cost.getAmount());
+        }
     }
 
     private Result<List<String>> includedCommoditiesFrom(String csvCommodityName) {
