@@ -310,15 +310,15 @@ class MaerskIngestionBBTest {
                 INFO [2018-08-06 10:15:30 000] - File processing started: INTTRA_SAFM_E2E_FAK_293908213_1.csv
                 INFO [2018-08-06 10:15:30 000] - Format detected: MAERSK_CSV
                 DEBUG [2018-08-06 10:15:30 000] - File download: FileStorageItem(bucket=test-rates-workspace, path=INTTRA_SAFM_E2E_FAK_293908213_1.csv, originalFileName=INTTRA_SAFM_E2E_FAK_293908213_1.csv)
-                INFO [2018-08-06 10:15:30 000] - OK: INTTRA_SAFM_E2E_FAK_293908213_1.csv | 119/SAFM | MAAGA > JPAXT | 2018-08-01 to 2018-08-31 4EG0=2200.0
-                ERROR [2018-08-06 10:15:30 000] - ERR: INTTRA_SAFM_E2E_FAK_293908213_1.csv | INTTRA/SAFM | MAAGA > CNAQG | 2018-08-01 to 2018-08-31 4EG0=1700.0 | reasons: [Cannot resolve unloCode: CNAQG]
-                ERROR [2018-08-06 10:15:30 000] - ERR: INTTRA_SAFM_E2E_FAK_293908213_1.csv | INTTRA/SAFM | MAAGA > CNAQG | 2018-08-01 to 2018-08-31 42G0=1700.0 | reasons: [Cannot resolve unloCode: CNAQG]
-                ERROR [2018-08-06 10:15:30 000] - ERR: INTTRA_SAFM_E2E_FAK_293908213_1.csv | INTTRA/SAFM | MAAGA > CNAQG | 2018-08-01 to 2018-08-31 22R1=2200.0 | reasons: [Cannot resolve unloCode: CNAQG]
-                ERROR [2018-08-06 10:15:30 000] - ERR: INTTRA_SAFM_E2E_FAK_293908213_1.csv | INTTRA/SAFM | MAAGA > CNAQG | 2018-08-01 to 2018-08-31 22G0=1155.0 | reasons: [Cannot resolve unloCode: CNAQG]
-                ERROR [2018-08-06 10:15:30 000] - ERR: INTTRA_SAFM_E2E_FAK_293908213_1.csv | INTTRA/SAFM | MAAGA > THBKK | 2018-08-01 to 2018-08-31 4EG0=1475.0 | reasons: [Cannot resolve unloCode: THBKK]
-                ERROR [2018-08-06 10:15:30 000] - ERR: INTTRA_SAFM_E2E_FAK_293908213_1.csv | INTTRA/SAFM | MAAGA > THBKK | 2018-08-01 to 2018-08-31 42G0=1475.0 | reasons: [Cannot resolve unloCode: THBKK]
-                ERROR [2018-08-06 10:15:30 000] - ERR: INTTRA_SAFM_E2E_FAK_293908213_1.csv | INTTRA/SAFM | MAAGA > THBKK | 2018-08-01 to 2018-08-31 22R1=1975.0 | reasons: [Cannot resolve unloCode: THBKK]
-                ERROR [2018-08-06 10:15:30 000] - ERR: INTTRA_SAFM_E2E_FAK_293908213_1.csv | INTTRA/SAFM | MAAGA > THBKK | 2018-08-01 to 2018-08-31 22G0=1070.0 | reasons: [Cannot resolve unloCode: THBKK]
+                INFO [2018-08-06 10:15:30 000] - OK: INTTRA_SAFM_E2E_FAK_293908213_1.csv | 119/SAFM | MAAGA > JPAXT | 2018-08-01 to 2018-08-31 | 4EG0=2200.0
+                ERROR [2018-08-06 10:15:30 000] - ERR: INTTRA_SAFM_E2E_FAK_293908213_1.csv | INTTRA/SAFM | MAAGA > CNAQG | 2018-08-01 to 2018-08-31 | 4EG0=1700.0 | reasons: [Cannot resolve unloCode: CNAQG]
+                ERROR [2018-08-06 10:15:30 000] - ERR: INTTRA_SAFM_E2E_FAK_293908213_1.csv | INTTRA/SAFM | MAAGA > CNAQG | 2018-08-01 to 2018-08-31 | 42G0=1700.0 | reasons: [Cannot resolve unloCode: CNAQG]
+                ERROR [2018-08-06 10:15:30 000] - ERR: INTTRA_SAFM_E2E_FAK_293908213_1.csv | INTTRA/SAFM | MAAGA > CNAQG | 2018-08-01 to 2018-08-31 | 22R1=2200.0 | reasons: [Cannot resolve unloCode: CNAQG]
+                ERROR [2018-08-06 10:15:30 000] - ERR: INTTRA_SAFM_E2E_FAK_293908213_1.csv | INTTRA/SAFM | MAAGA > CNAQG | 2018-08-01 to 2018-08-31 | 22G0=1155.0 | reasons: [Cannot resolve unloCode: CNAQG]
+                ERROR [2018-08-06 10:15:30 000] - ERR: INTTRA_SAFM_E2E_FAK_293908213_1.csv | INTTRA/SAFM | MAAGA > THBKK | 2018-08-01 to 2018-08-31 | 4EG0=1475.0 | reasons: [Cannot resolve unloCode: THBKK]
+                ERROR [2018-08-06 10:15:30 000] - ERR: INTTRA_SAFM_E2E_FAK_293908213_1.csv | INTTRA/SAFM | MAAGA > THBKK | 2018-08-01 to 2018-08-31 | 42G0=1475.0 | reasons: [Cannot resolve unloCode: THBKK]
+                ERROR [2018-08-06 10:15:30 000] - ERR: INTTRA_SAFM_E2E_FAK_293908213_1.csv | INTTRA/SAFM | MAAGA > THBKK | 2018-08-01 to 2018-08-31 | 22R1=1975.0 | reasons: [Cannot resolve unloCode: THBKK]
+                ERROR [2018-08-06 10:15:30 000] - ERR: INTTRA_SAFM_E2E_FAK_293908213_1.csv | INTTRA/SAFM | MAAGA > THBKK | 2018-08-01 to 2018-08-31 | 22G0=1070.0 | reasons: [Cannot resolve unloCode: THBKK]
                 INFO [2018-08-06 10:15:30 000] - File processing finished.
             """.trimIndent())
             } catch (ex: Exception) {
@@ -637,12 +637,12 @@ class MaerskIngestionBBTest {
                 INFO [2018-08-06 10:15:30 000] - File processing started: INTTRA_SAFM_E2E_FAK_293908213_1.csv
                 INFO [2018-08-06 10:15:30 000] - Format detected: MAERSK_CSV
                 DEBUG [2018-08-06 10:15:30 000] - File download: FileStorageItem(bucket=test-rates-workspace, path=INTTRA_SAFM_E2E_FAK_293908213_1.csv, originalFileName=INTTRA_SAFM_E2E_FAK_293908213_1.csv)
-                INFO [2018-08-06 10:15:30 000] - OK: INTTRA_SAFM_E2E_FAK_293908213_1.csv | 119/SAFM | MAAGA > JPAXT | 2018-08-01 to 2018-08-31 4EG0=2200.0
-                ERROR [2018-08-06 10:15:30 000] - ERR: INTTRA_SAFM_E2E_FAK_293908213_1.csv | INTTRA/SAFM | MAAGA > CNAQG | 2018-08-01 to 2018-08-31 4EG0=1700.0 | reasons: [Cannot resolve unloCode: CNAQG]
-                ERROR [2018-08-06 10:15:30 000] - ERR: INTTRA_SAFM_E2E_FAK_293908213_1.csv | INTTRA/SAFM | MAAGA > CNAQG | 2018-08-01 to 2018-08-31 42G0=1700.0 | reasons: [Cannot resolve unloCode: CNAQG]
-                ERROR [2018-08-06 10:15:30 000] - ERR: INTTRA_SAFM_E2E_FAK_293908213_1.csv | INTTRA/SAFM | MAAGA > CNAQG | 2018-08-01 to 2018-08-31 22R1=2200.0 | reasons: [Cannot resolve unloCode: CNAQG]
-                ERROR [2018-08-06 10:15:30 000] - ERR: INTTRA_SAFM_E2E_FAK_293908213_1.csv | INTTRA/SAFM | MAAGA > CNAQG | 2018-08-01 to 2018-08-31 22G0=1155.0 | reasons: [Cannot resolve unloCode: CNAQG]
-                INFO [2018-08-06 10:15:30 000] - OK: INTTRA_SAFM_E2E_FAK_293908213_1.csv | 119/SAFM | MAAGA > JPAXT | 2018-08-01 to 2018-08-31 4EG0=1900.0
+                INFO [2018-08-06 10:15:30 000] - OK: INTTRA_SAFM_E2E_FAK_293908213_1.csv | 119/SAFM | MAAGA > JPAXT | 2018-08-01 to 2018-08-31 | 4EG0=2200.0
+                ERROR [2018-08-06 10:15:30 000] - ERR: INTTRA_SAFM_E2E_FAK_293908213_1.csv | INTTRA/SAFM | MAAGA > CNAQG | 2018-08-01 to 2018-08-31 | 4EG0=1700.0 | reasons: [Cannot resolve unloCode: CNAQG]
+                ERROR [2018-08-06 10:15:30 000] - ERR: INTTRA_SAFM_E2E_FAK_293908213_1.csv | INTTRA/SAFM | MAAGA > CNAQG | 2018-08-01 to 2018-08-31 | 42G0=1700.0 | reasons: [Cannot resolve unloCode: CNAQG]
+                ERROR [2018-08-06 10:15:30 000] - ERR: INTTRA_SAFM_E2E_FAK_293908213_1.csv | INTTRA/SAFM | MAAGA > CNAQG | 2018-08-01 to 2018-08-31 | 22R1=2200.0 | reasons: [Cannot resolve unloCode: CNAQG]
+                ERROR [2018-08-06 10:15:30 000] - ERR: INTTRA_SAFM_E2E_FAK_293908213_1.csv | INTTRA/SAFM | MAAGA > CNAQG | 2018-08-01 to 2018-08-31 | 22G0=1155.0 | reasons: [Cannot resolve unloCode: CNAQG]
+                INFO [2018-08-06 10:15:30 000] - OK: INTTRA_SAFM_E2E_FAK_293908213_1.csv | 119/SAFM | MAAGA > JPAXT | 2018-08-01 to 2018-08-31 | 4EG0=1900.0
                 WARNING [2018-08-06 10:15:30 000] - ERR: INTTRA_SAFM_E2E_FAK_293908213_1.csv | duplicate rates detected
                 INFO [2018-08-06 10:15:30 000] - File processing finished.
             """.trimIndent())
@@ -943,15 +943,15 @@ class MaerskIngestionBBTest {
                 INFO [2018-08-06 10:15:30 000] - File processing started: rates_v1/INTTRA_SAFM_E2E_FAK_293908213_1.csv
                 INFO [2018-08-06 10:15:30 000] - Format detected: MAERSK_CSV
                 DEBUG [2018-08-06 10:15:30 000] - File download: FileStorageItem(bucket=test-rates-workspace, path=rates_v1/INTTRA_SAFM_E2E_FAK_293908213_1.csv, originalFileName=rates_v1/INTTRA_SAFM_E2E_FAK_293908213_1.csv)
-                INFO [2018-08-06 10:15:30 000] - OK: rates_v1/INTTRA_SAFM_E2E_FAK_293908213_1.csv | 119/SAFM | MAAGA > JPAXT | 2018-08-01 to 2018-08-31 4EG0=2200.0
-                ERROR [2018-08-06 10:15:30 000] - ERR: rates_v1/INTTRA_SAFM_E2E_FAK_293908213_1.csv | INTTRA/SAFM | MAAGA > CNAQG | 2018-08-01 to 2018-08-31 4EG0=1700.0 | reasons: [Cannot resolve unloCode: CNAQG]
-                ERROR [2018-08-06 10:15:30 000] - ERR: rates_v1/INTTRA_SAFM_E2E_FAK_293908213_1.csv | INTTRA/SAFM | MAAGA > CNAQG | 2018-08-01 to 2018-08-31 42G0=1700.0 | reasons: [Cannot resolve unloCode: CNAQG]
-                ERROR [2018-08-06 10:15:30 000] - ERR: rates_v1/INTTRA_SAFM_E2E_FAK_293908213_1.csv | INTTRA/SAFM | MAAGA > CNAQG | 2018-08-01 to 2018-08-31 22R1=2200.0 | reasons: [Cannot resolve unloCode: CNAQG]
-                ERROR [2018-08-06 10:15:30 000] - ERR: rates_v1/INTTRA_SAFM_E2E_FAK_293908213_1.csv | INTTRA/SAFM | MAAGA > CNAQG | 2018-08-01 to 2018-08-31 22G0=1155.0 | reasons: [Cannot resolve unloCode: CNAQG]
-                ERROR [2018-08-06 10:15:30 000] - ERR: rates_v1/INTTRA_SAFM_E2E_FAK_293908213_1.csv | INTTRA/SAFM | MAAGA > THBKK | 2018-08-01 to 2018-08-31 4EG0=1475.0 | reasons: [Cannot resolve unloCode: THBKK]
-                ERROR [2018-08-06 10:15:30 000] - ERR: rates_v1/INTTRA_SAFM_E2E_FAK_293908213_1.csv | INTTRA/SAFM | MAAGA > THBKK | 2018-08-01 to 2018-08-31 42G0=1475.0 | reasons: [Cannot resolve unloCode: THBKK]
-                ERROR [2018-08-06 10:15:30 000] - ERR: rates_v1/INTTRA_SAFM_E2E_FAK_293908213_1.csv | INTTRA/SAFM | MAAGA > THBKK | 2018-08-01 to 2018-08-31 22R1=1975.0 | reasons: [Cannot resolve unloCode: THBKK]
-                ERROR [2018-08-06 10:15:30 000] - ERR: rates_v1/INTTRA_SAFM_E2E_FAK_293908213_1.csv | INTTRA/SAFM | MAAGA > THBKK | 2018-08-01 to 2018-08-31 22G0=1070.0 | reasons: [Cannot resolve unloCode: THBKK]
+                INFO [2018-08-06 10:15:30 000] - OK: rates_v1/INTTRA_SAFM_E2E_FAK_293908213_1.csv | 119/SAFM | MAAGA > JPAXT | 2018-08-01 to 2018-08-31 | 4EG0=2200.0
+                ERROR [2018-08-06 10:15:30 000] - ERR: rates_v1/INTTRA_SAFM_E2E_FAK_293908213_1.csv | INTTRA/SAFM | MAAGA > CNAQG | 2018-08-01 to 2018-08-31 | 4EG0=1700.0 | reasons: [Cannot resolve unloCode: CNAQG]
+                ERROR [2018-08-06 10:15:30 000] - ERR: rates_v1/INTTRA_SAFM_E2E_FAK_293908213_1.csv | INTTRA/SAFM | MAAGA > CNAQG | 2018-08-01 to 2018-08-31 | 42G0=1700.0 | reasons: [Cannot resolve unloCode: CNAQG]
+                ERROR [2018-08-06 10:15:30 000] - ERR: rates_v1/INTTRA_SAFM_E2E_FAK_293908213_1.csv | INTTRA/SAFM | MAAGA > CNAQG | 2018-08-01 to 2018-08-31 | 22R1=2200.0 | reasons: [Cannot resolve unloCode: CNAQG]
+                ERROR [2018-08-06 10:15:30 000] - ERR: rates_v1/INTTRA_SAFM_E2E_FAK_293908213_1.csv | INTTRA/SAFM | MAAGA > CNAQG | 2018-08-01 to 2018-08-31 | 22G0=1155.0 | reasons: [Cannot resolve unloCode: CNAQG]
+                ERROR [2018-08-06 10:15:30 000] - ERR: rates_v1/INTTRA_SAFM_E2E_FAK_293908213_1.csv | INTTRA/SAFM | MAAGA > THBKK | 2018-08-01 to 2018-08-31 | 4EG0=1475.0 | reasons: [Cannot resolve unloCode: THBKK]
+                ERROR [2018-08-06 10:15:30 000] - ERR: rates_v1/INTTRA_SAFM_E2E_FAK_293908213_1.csv | INTTRA/SAFM | MAAGA > THBKK | 2018-08-01 to 2018-08-31 | 42G0=1475.0 | reasons: [Cannot resolve unloCode: THBKK]
+                ERROR [2018-08-06 10:15:30 000] - ERR: rates_v1/INTTRA_SAFM_E2E_FAK_293908213_1.csv | INTTRA/SAFM | MAAGA > THBKK | 2018-08-01 to 2018-08-31 | 22R1=1975.0 | reasons: [Cannot resolve unloCode: THBKK]
+                ERROR [2018-08-06 10:15:30 000] - ERR: rates_v1/INTTRA_SAFM_E2E_FAK_293908213_1.csv | INTTRA/SAFM | MAAGA > THBKK | 2018-08-01 to 2018-08-31 | 22G0=1070.0 | reasons: [Cannot resolve unloCode: THBKK]
                 INFO [2018-08-06 10:15:30 000] - File processing finished.
             """.trimIndent())
             } catch (ex: Exception) {

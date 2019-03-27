@@ -21,7 +21,7 @@ import static java.util.stream.Collectors.toList;
  * For convenience successful result will always contain empty errors collection.
  */
 public abstract class Result<T> {
-    private static final String ERROR_DELIMITER = " ";
+    private static final String ERROR_DELIMITER = ", ";
 
     private final T value;
     private final List<String> errors;

@@ -51,21 +51,30 @@ public final class RateSpyFormatter {
         if (key.getCarrier() != null) {
             stringBuilder.append(key.getCarrier().getScac()).append(DELIMITER);
         }
-        if (key.getOrigin() != null) {
-            stringBuilder.append(key.getOrigin().getUnloCode()).append(" > ");
+
+        if (key.getOrigin() != null || key.getDestination() != null) {
+            if (key.getOrigin() != null) {
+                stringBuilder.append(key.getOrigin().getUnloCode());
+            }
+            stringBuilder.append(" > ");
+            if (key.getDestination() != null) {
+                stringBuilder.append(key.getDestination().getUnloCode());
+            }
+            stringBuilder.append(DELIMITER);
         }
-        if (key.getDestination() != null) {
-            stringBuilder.append(key.getDestination().getUnloCode()).append(DELIMITER);
+
+        if (key.getEffectiveFrom() != null || key.getEffectiveUntil() != null) {
+            if (key.getEffectiveFrom() != null) {
+                stringBuilder.append(key.getEffectiveFrom().format(FORMATTER));
+            }
+            stringBuilder.append(" to ");
+            if (key.getEffectiveUntil() != null) {
+                stringBuilder.append(key.getEffectiveUntil().format(FORMATTER));
+            }
+            stringBuilder.append(DELIMITER);
         }
-        if (key.getEffectiveFrom() != null) {
-            stringBuilder.append(key.getEffectiveFrom().format(FORMATTER)).append(" to ");
-        }
-        if (key.getEffectiveUntil() != null) {
-            stringBuilder.append(key.getEffectiveUntil().format(FORMATTER))
-                    .append(" ")
-                    .append(key.getContainerType())
-                    .append("=");
-        }
+
+        stringBuilder.append(key.getContainerType()).append("=");
         if (key.getCharges() != null) {
             stringBuilder.append(key.getCharges().stream()
                     .filter(charge -> ChargeCodes.isBaseCharge(charge.getCode()))
