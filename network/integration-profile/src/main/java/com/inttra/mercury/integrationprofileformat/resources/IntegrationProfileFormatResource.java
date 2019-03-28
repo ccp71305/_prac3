@@ -4,15 +4,34 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.integrationprofile.model.IntegrationProfile;
+import com.inttra.mercury.integrationprofile.persistence.IntegrationProfileDao;
 import com.inttra.mercury.integrationprofileformat.model.IntegrationProfileFormat;
 import com.inttra.mercury.integrationprofileformat.model.IntegrationProfileFormats;
+import com.inttra.mercury.integrationprofileformat.model.SubscriptionIPF;
 import com.inttra.mercury.integrationprofileformat.persistence.IntegrationProfileFormatDao;
+import com.inttra.mercury.message.model.Format;
+import com.inttra.mercury.message.persistence.FormatDao;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import lombok.extern.java.Log;
 
 import javax.annotation.security.RolesAllowed;
-import javax.ws.rs.*;
+import javax.ws.rs.Consumes;
+import javax.ws.rs.DELETE;
+import javax.ws.rs.GET;
+import javax.ws.rs.POST;
+import javax.ws.rs.PUT;
+import javax.ws.rs.Path;
+import javax.ws.rs.PathParam;
+import javax.ws.rs.Produces;
+import javax.ws.rs.QueryParam;
+import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * A web service resource for retrieving and manipulating IntegrationProfileFormat resources.
@@ -25,10 +44,17 @@ import javax.ws.rs.core.Response;
 public class IntegrationProfileFormatResource {
 
     private final IntegrationProfileFormatDao persistenceLayer;
+    private final NetworkParticipantService networkParticipantService;
+    private final IntegrationProfileDao integrationProfileDao;
+    private final FormatDao formatDao;
 
     @Inject
-    public IntegrationProfileFormatResource(IntegrationProfileFormatDao persistenceLayer) {
+    public IntegrationProfileFormatResource(IntegrationProfileFormatDao persistenceLayer, NetworkParticipantService networkParticipantService,
+                                            IntegrationProfileDao integrationProfileDao, FormatDao formatDao) {
         this.persistenceLayer = persistenceLayer;
+        this.networkParticipantService = networkParticipantService;
+        this.integrationProfileDao = integrationProfileDao;
+        this.formatDao = formatDao;
     }
 
     /**
@@ -67,6 +93,56 @@ public class IntegrationProfileFormatResource {
         } else {
             return new IntegrationProfileFormats(persistenceLayer.getIntegrationProfileFormat(buildIntegrationProfileFormat(integrationProfileId, formatId, format, envelopeVersion, directionCode, transformer, active, formatCode)));
         }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @GET
+    @Timed
+    @Path("/inttracompanyid/{inttraCompanyId}")
+    public List<SubscriptionIPF> getIntegrationProfileFormatsForInttraCompanyId(@PathParam("inttraCompanyId") int inttraCompanyId) {
+        NetworkParticipant networkParticipant = networkParticipantService.findNetworkParticipant(inttraCompanyId).orElse(null);
+        List<IntegrationProfile> integrationProfileList = new ArrayList<>();
+
+        if(networkParticipant != null) {
+            IntegrationProfile ip = IntegrationProfile.builder().networkParticipantId(networkParticipant.getId()).build();
+            integrationProfileList.addAll(integrationProfileDao.getIntegrationProfile(ip));
+            if(networkParticipant.getGlobalParentId() != null) {
+                integrationProfileList.addAll(integrationProfileDao.getIntegrationProfile(IntegrationProfile.builder()
+                        .networkParticipantId(networkParticipant.getGlobalParentId()).build()));
+            }
+        }
+
+        List<SubscriptionIPF> subscriptionIPFList = new ArrayList<>();
+        List<Format> formatList = formatDao.getFormat();
+        for (IntegrationProfile ip : integrationProfileList) {
+
+            List<IntegrationProfileFormat> ipfList = persistenceLayer.getIntegrationProfileFormat(IntegrationProfileFormat.builder()
+                    .integrationProfileId(ip.getIntegrationProfileId()).build());
+
+            subscriptionIPFList.addAll(ipfList.stream().map(ipf -> SubscriptionIPF.builder()
+                    .networkParticipantId(ip.getNetworkParticipantId())
+                    .integrationProfileFormatId(ipf.getIntegrationProfileFormatId())
+                    .integrationProfileId(ip.getIntegrationProfileId())
+                    .formatId(ipf.getFormatId())
+                    .ediId(ip.getEDIId())
+                    .mftId(ip.getMFTId())
+                    .formatDescription(formatList.stream().filter(f -> f.getId() == ipf.getFormatId())
+                            .map(Format::getDescription).findFirst().orElse(""))
+                    .active(ipf.getActive())
+                    .isParent(networkParticipant.getGlobalParentId() != null && networkParticipant.getGlobalParentId() == ip.getNetworkParticipantId())
+                    .createdBy(ipf.getCreatedBy())
+                    .createdDateUtc(ipf.getCreatedDateUtc())
+                    .lastModifiedBy(ipf.getLastModifiedBy())
+                    .lastModifiedByDateUtc(ipf.getLastModifiedByDateUtc())
+                    .build()).collect(Collectors.toList()));
+        }
+
+
+
+        return subscriptionIPFList;
+
     }
 
     @POST
