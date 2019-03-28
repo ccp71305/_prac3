@@ -19,7 +19,7 @@
         <argparse4j.version>0.7.0</argparse4j.version>
         <testng.version>6.8</testng.version>
         <mockito.version>2.7.13</mockito.version>
-        <dropwizard.version>1.1.0</dropwizard.version>
+        <dropwizard.version>1.3.9</dropwizard.version>
         <hystrix.version>1.5.12</hystrix.version>
         <hystrix.dropwizard.version>0.6</hystrix.dropwizard.version>
         <unitofmeasure.version>1.0.8</unitofmeasure.version>
