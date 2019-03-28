@@ -815,7 +815,8 @@ public class OutboundServiceTest {
     public void testReprocessOutboundNoSuchBooking() {
     	String inttraReferenceNumber = TestSupport.genRandomString("INTTRA_");
     	String sequenceNumber = TestSupport.genRandomString("SEQUENCE_NUMBER_");
-    	String subscriptionHashKey = TestSupport.genRandomString("SUBSCRIPTION_");
+        String subscriptionHashKey = TestSupport.genRandomString("SUBSCRIPTION_");
+    	Integer inttraCompanyId = 11111111;
     	String workflowId = TestSupport.genRandomString("WORKFLOW_ID_");
 
     	EventLogger eventLogger = mock(EventLogger.class);
@@ -828,7 +829,7 @@ public class OutboundServiceTest {
                         subscriptionConditionEvaluator, mock(CustomizationHandler.class), bookingDetailDao, Executors.newSingleThreadExecutor(),
                         migrationLogic, diffGenerator);
 
-    	outboundService.reprocessOutbound(inttraReferenceNumber, sequenceNumber, subscriptionHashKey, workflowId, workflowId, workflowId);
+    	outboundService.reprocessOutbound(inttraReferenceNumber, sequenceNumber, subscriptionHashKey,inttraCompanyId, workflowId, workflowId, workflowId);
 
     	verify(bookingDetailDao).findByInttraReferenceNumber(inttraReferenceNumber);
 
@@ -842,7 +843,8 @@ public class OutboundServiceTest {
     public void testReprocessOutboundNoSuchBookingDetail() {
     	String inttraReferenceNumber = TestSupport.genRandomString("INTTRA_");
     	String sequenceNumber = TestSupport.genRandomString("SEQUENCE_NUMBER_");
-    	String subscriptionHashKey = TestSupport.genRandomString("SUBSCRIPTION_");
+        String subscriptionHashKey = TestSupport.genRandomString("SUBSCRIPTION_");
+        Integer inttraCompanyId = 11111111;
     	String workflowId = TestSupport.genRandomString("WORKFLOW_ID_");
 
     	EventLogger eventLogger = mock(EventLogger.class);
@@ -860,7 +862,7 @@ public class OutboundServiceTest {
                         subscriptionConditionEvaluator, mock(CustomizationHandler.class), bookingDetailDao, Executors.newSingleThreadExecutor(),
                         migrationLogic, diffGenerator);
 
-    	outboundService.reprocessOutbound(inttraReferenceNumber, sequenceNumber, subscriptionHashKey, workflowId, workflowId, workflowId);
+    	outboundService.reprocessOutbound(inttraReferenceNumber, sequenceNumber, subscriptionHashKey, inttraCompanyId, workflowId, workflowId, workflowId);
 
     	verify(bookingDetailDao).findByInttraReferenceNumber(inttraReferenceNumber);
 

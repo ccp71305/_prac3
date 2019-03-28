@@ -55,8 +55,9 @@ public class OutboundResource {
                                           @NotNull @NotEmpty @PathParam("inttraReferenceNumber") String inttraReferenceNumber,
                                           @Valid ReprocessOutboundRequest request) {
 		return outboundService.reprocessOutbound(inttraReferenceNumber, 
-				request.getSequenceNumber(), 
+				request.getSequenceNumber(),
 				request.getSubscriptionHashKey(),
+				request.getInttraCompanyId(),
 				request.getRootWorkflowId(),
 				request.getParentWorkflowId(),
 				request.getWorkflowId());	
