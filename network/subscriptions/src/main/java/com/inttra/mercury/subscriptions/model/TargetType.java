@@ -16,7 +16,8 @@ public enum TargetType {
     PORT_PAIR_COMBINATION("Port_Pair_Combination", ValueType.PORT_PAIR_COMBINATION),
     BOOKING_STATE("Booking State", ValueType.BOOKING_STATE),
     IS_DGS_BOOKING("Is DGS Booking", ValueType.BOOLEAN),
-    BOOKING_SOURCE("Booking Source", ValueType.BOOKING_SOURCE);
+    BOOKING_SOURCE("Booking Source", ValueType.BOOKING_SOURCE),
+    TRANSACTION_PARTY("Transaction Party", ValueType.INTTRA_COMPANY_ID);
 
     @Getter
     private String description;

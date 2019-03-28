@@ -1,13 +1,14 @@
 package com.inttra.mercury.subscription.model;
 
 import com.inttra.mercury.subscription.ConditionEvaluator;
-import java.util.List;
-import java.util.Map;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+
+import java.util.List;
+import java.util.Map;
 
 @Data
 @AllArgsConstructor
@@ -43,6 +44,7 @@ public class Condition {
             case ConditionEvaluator.CONDITION_BOOKING_STATE:
             case ConditionEvaluator.CONDITION_BOOKING_SOURCE:
             case ConditionEvaluator.CONDITION_BOOKER_INTTRACOMPANYID:
+            case ConditionEvaluator.CONDITION_TRANSACTIONPARTY_INTTRACOMPANYID:
                 result = ConditionEvaluator.evaluateValue(sourceValue, operator, values, false);
                 break;
 

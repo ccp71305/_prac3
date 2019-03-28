@@ -6,6 +6,7 @@ import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
@@ -27,8 +28,12 @@ import com.inttra.mercury.subscription.model.Condition;
 import com.inttra.mercury.subscription.model.ConditionOperator;
 import com.inttra.mercury.subscription.model.Subscription;
 import com.inttra.mercury.subscription.model.TargetType;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -36,8 +41,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
 
 @Slf4j
 public class SubscriptionConditionEvaluator {
@@ -160,8 +163,25 @@ public class SubscriptionConditionEvaluator {
         //BookerId
         valuesMap.put(ConditionEvaluator.CONDITION_BOOKER_INTTRACOMPANYID, booking.getBookerId());
 
+        // TransactionParty
+        getAllTransactionPartyId(booking).forEach(partyId -> {
+            valuesMap.put(ConditionEvaluator.CONDITION_TRANSACTIONPARTY_INTTRACOMPANYID, partyId);
+        });
+
         return valuesMap;
 
+    }
+
+    private List<String> getAllTransactionPartyId(Booking booking) {
+        BookingDetail detail = booking.getDetails().get(booking.getDetails().size()-1);
+        EnrichedAttributes enrichedAttributes = detail.getEnrichedAttributes();
+
+        if(enrichedAttributes != null && enrichedAttributes.getTransactionPartyList() != null) {
+            return enrichedAttributes.getTransactionPartyList().stream().filter(Objects::nonNull)
+                    .filter(t -> !Strings.isNullOrEmpty(t.getPartyINTTRACompanyId()))
+                    .map(TransactionParty::getPartyINTTRACompanyId).distinct().collect(Collectors.toList());
+        }
+        return Collections.emptyList();
     }
 
     private String getUnlocCode(Geography geography) {
