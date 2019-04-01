@@ -130,7 +130,7 @@ resources:
             - Kinesis:
                 StreamName:
                   Ref: DataStream
-                RoleArn: arn:aws:iam::${self:provider.account}:role/INTTRA-IOT-INT-TRACKER
+                RoleArn: arn:aws:iam::${self:provider.account}:role/${self:provider.PREFIX}-IOT-${self:provider.ENV}-TRACKER
                 PartitionKey:
                   Fn::Join: ['', ['$', '{newuuid()}']]
 
