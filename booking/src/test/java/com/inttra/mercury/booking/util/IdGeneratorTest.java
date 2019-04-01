@@ -1,15 +1,15 @@
 package com.inttra.mercury.booking.util;
 
+import com.inttra.mercury.booking.config.BookingConfig;
+import org.mockito.Mockito;
+import org.testng.Assert;
+import org.testng.annotations.Test;
+
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
-
-import com.inttra.mercury.booking.config.BookingConfig;
-import org.mockito.Mockito;
-import org.testng.Assert;
-import org.testng.annotations.Test;
 
 public class IdGeneratorTest {
 	
@@ -79,6 +79,6 @@ public class IdGeneratorTest {
 		long currentTimeStamp = System.currentTimeMillis();
 		String uniqueIdSmall = idGenerator.getUniqueId(currentTimeStamp, "888999");
 		String uniqueIdLarge = idGenerator.getUniqueId(currentTimeStamp, null);
-		Assert.assertTrue(uniqueIdLarge.length() - uniqueIdSmall.length() < 3);
+		Assert.assertTrue(uniqueIdLarge.length() - uniqueIdSmall.length() < 4);
 	}
 }
