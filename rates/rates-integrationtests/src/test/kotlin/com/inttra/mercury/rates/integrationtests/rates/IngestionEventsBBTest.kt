@@ -18,7 +18,7 @@ class IngestionEventsBBTest {
     fun `should generate correct events for maersk rates ingestion`() {
         //given
         val fileName = "INTTRA_SAFM_E2E_FAK_293908213_1.csv"
-        val csv = maerskCsvWithTwoRates()
+        val csv = maerskCsvWithTwoCorrectRatesAndOneFaultyRate()
         val notification = createNotification(bbRule.fileStorageBucket, fileName)
 
         //when
@@ -71,9 +71,10 @@ class IngestionEventsBBTest {
         """.trimIndent()
     }
 
-    private fun maerskCsvWithTwoRates(): String {
+    private fun maerskCsvWithTwoCorrectRatesAndOneFaultyRate(): String {
         return """Receipt;Load Port;Discharge Port;Delivery;Effective Date;Expiry Date;Service Mode;Commodity Name;Inclusive Surcharges;Charge;Rate Basis;Currency;CNTR_20DRY;CNTR_40DRY;CNTR_40HDRY;CNTR_20REEF   NOR;Quote Number;Customer Name;Last Acceptance Date;Contract Number;Carrier
-                "MAAGA;;;JPAXT;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;BAS;PER_CONTAINER;USD;;;2200;;QT-SAFM-30513238-2;INTTRA;08-01-2018 00:00:00;8206755;SAFM"
-                "MAAGA;;;BEANR;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;BAS;PER_CONTAINER;USD;;;0;;QT-SAFM-30513238-2;INTTRA;08-01-2018 00:00:00;8206755;SAFM"""".trimIndent()
+                "MAAGA;;;BEANR;01-Aug-2018;31-Aug-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;BAS;PER_CONTAINER;USD;;;2200;;QT-SAFM-30513238-2;INTTRA;08-01-2018 00:00:00;8206755;SAFM"
+                "MAAGA;;;BEANR;01-Sep-2018;31-Sep-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;CFD;PER_CONTAINER;USD;;;2200;;QT-SAFM-30513238-2;INTTRA;08-01-2018 00:00:00;8206755;SAFM"
+                "MAAGA;;;BEANR;01-Oct-2018;31-Oct-2018;CY / CY;FAK;DPA,ERS,OPA,SBF,;BAS;PER_CONTAINER;USD;;;2200;;QT-SAFM-30513238-2;INTTRA;08-01-2018 00:00:00;8206755;SAFM"""".trimIndent()
     }
 }

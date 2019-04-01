@@ -22,14 +22,19 @@ public final class StatusUpdateService {
         this.clock = clock;
     }
 
-    public void markSuccessful(UploadStatus status) {
-        status.markSuccessful();
-        status.registerStatusCheckOccurred(LocalDateTime.now(clock.get()));
-        uploadStatusRepository.save(status);
+    public void updateStatus(UploadStatus status, int amountOfItems, int amountOfSuccessfulItems,
+                             int amountOfFailedItems, List<String> errors) {
+        status.updateStatus(amountOfItems, amountOfSuccessfulItems, amountOfFailedItems, errors);
+
+        LocalDateTime now = LocalDateTime.now(clock.get());
+        status.registerStatusCheckOccurred(now);
+        UploadStatus uploadStatus = new StatusTimeOutFunction(now, SECONDS_IN_DAY).apply(status);
+
+        uploadStatusRepository.save(uploadStatus);
     }
 
-    public void markFailed(UploadStatus status, List<String> errors) {
-        status.markFailed(errors);
+    public void markAsFailed(UploadStatus status, List<String> errors) {
+        status.markAsFailed(errors);
         status.registerStatusCheckOccurred(LocalDateTime.now(clock.get()));
         uploadStatusRepository.save(status);
     }

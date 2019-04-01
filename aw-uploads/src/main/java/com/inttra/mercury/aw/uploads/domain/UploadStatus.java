@@ -33,9 +33,9 @@ public final class UploadStatus implements TenantSpecific {
     private StatusType statusType;
     private List<String> errors;
 
-    // TODO amountOfItems (double check if we don't already have it)
-    // TODO amountOfSuccessfulItems
-    // TODO amountOfFailedItems
+    private Integer amountOfItems;
+    private Integer amountOfSuccessfulItems;
+    private Integer amountOfFailedItems;
 
     public UploadStatus(
             String fileName,
@@ -48,7 +48,10 @@ public final class UploadStatus implements TenantSpecific {
             String uploadedBy,
             StatusType uploadStatusType,
             Integer version,
-            List<String> errors) {
+            List<String> errors,
+            Integer amountOfItems,
+            Integer amountOfSuccessfulItems,
+            Integer amountOfFailedItems) {
         checkArgument(StringUtils.isNotBlank(fileName), "fileName cannot be blank");
         checkArgument(StringUtils.isNotBlank(dataApplication), "dataApplication cannot be blank");
         checkArgument(StringUtils.isNotBlank(type), "type cannot be blank");
@@ -69,26 +72,43 @@ public final class UploadStatus implements TenantSpecific {
         this.uploadedBy = uploadedBy;
         this.statusType = uploadStatusType;
         this.errors = errors;
+        this.amountOfItems = amountOfItems;
+        this.amountOfSuccessfulItems = amountOfSuccessfulItems;
+        this.amountOfFailedItems = amountOfFailedItems;
     }
 
     private UploadStatus() {
     }
 
-    public void markSuccessful() {
-        this.statusType = StatusType.SUCCESSFUL;
+    public void updateStatus(int amountOfItems, int amountOfSuccessfulItems,
+                             int amountOfFailedItems, List<String> errors) {
+        this.amountOfItems = amountOfItems;
+        this.amountOfSuccessfulItems = amountOfSuccessfulItems;
+        this.amountOfFailedItems = amountOfFailedItems;
+        this.errors = errors;
+        this.statusType = deriveStatusType(amountOfItems, amountOfSuccessfulItems, amountOfFailedItems);
     }
 
-    public void markFailed(TxErrorCollector txErrorCollector) {
+    private StatusType deriveStatusType(int amountOfItems, int amountOfSuccessfulItems, int amountOfFailedItems) {
+        if (amountOfItems == amountOfSuccessfulItems) {
+            return StatusType.SUCCESSFUL;
+        } else if (amountOfFailedItems + amountOfSuccessfulItems >= amountOfItems) {
+            return StatusType.FAILED;
+        } else {
+            return StatusType.PROCESSING;
+        }
+    }
+
+    public void fillInErrors(TxErrorCollector txErrorCollector) {
         this.errors = txErrorCollector.collectErrorsFor(this);
-        this.statusType = StatusType.FAILED;
     }
 
-    public void markFailed(List<String> errors) {
-        this.errors = checkNotNull(errors, "errors cannot be null");
+    public void markAsFailed(List<String> errors) {
         this.statusType = StatusType.FAILED;
+        this.errors = checkNotNull(errors, "errors");
     }
 
-    public void markTimeout() {
+    public void markAsTimedOut() {
         this.statusType = StatusType.TIMEOUT;
     }
 

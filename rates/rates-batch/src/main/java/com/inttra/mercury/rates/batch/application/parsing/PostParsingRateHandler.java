@@ -1,19 +1,13 @@
 package com.inttra.mercury.rates.batch.application.parsing;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.atlantida.appianway.AppianWayConstants;
 import com.inttra.atlantida.appianway.MetaData;
-import com.inttra.atlantida.appianway.event.Event;
-import com.inttra.atlantida.id.IdFactory;
 import com.inttra.mercury.rates.batch.application.persistence.RatesPersistenceQueue;
 import com.inttra.mercury.rates.batch.application.spy.FilenamePrepender;
 import com.inttra.mercury.rates.batch.application.spy.RateSpyFormatter;
 import com.inttra.mercury.rates.batch.infrastructure.Spy;
-import com.inttra.mercury.rates.batch.infrastructure.appianway.RatesAppianWayConfig;
-import com.inttra.mercury.rates.batch.infrastructure.appianway.TxTracking;
+import com.inttra.mercury.rates.batch.infrastructure.appianway.SimpleTxTracking;
 import com.inttra.mercury.rates.batch.infrastructure.filestorage.FileStorageItem;
 import com.inttra.mercury.rates.commons.application.persistence.QueueCommand;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
@@ -31,33 +25,25 @@ import java.util.List;
 @Slf4j
 @Singleton
 public class PostParsingRateHandler {
-    private static final String DELIMITER = ", ";
     private static final String UNKNOWN_FILENAME = "UNKNOWN_FILENAME";
 
     private final RatesPersistenceQueue ratesPersistenceQueue;
     private final RatesValidator ratesValidator;
     private final IRateKeyFactory rateKeyFactory;
     private final Clock clock;
-    private final TxTracking txTracking;
-    private final ObjectMapper objectMapper;
-    private final RatesAppianWayConfig appianWayConfig;
-    private final IdFactory idFactory;
     private final FilenamePrepender filenamePrepender;
     private final RateSpyFormatter rateSpyFormatter;
+    private final SimpleTxTracking simpleTxTracking;
 
     @Inject
     PostParsingRateHandler(RatesPersistenceQueue ratesPersistenceQueue, RatesValidator ratesValidator,
-                           IRateKeyFactory rateKeyFactory, Clock clock, TxTracking txTracking,
-                           ObjectMapper objectMapper, RatesAppianWayConfig appianWayConfig, IdFactory idFactory,
+                           IRateKeyFactory rateKeyFactory, Clock clock, SimpleTxTracking simpleTxTracking,
                            FilenamePrepender filenamePrepender, RateSpyFormatter rateSpyFormatter) {
         this.ratesPersistenceQueue = ratesPersistenceQueue;
         this.ratesValidator = ratesValidator;
         this.rateKeyFactory = rateKeyFactory;
         this.clock = clock;
-        this.txTracking = txTracking;
-        this.objectMapper = objectMapper;
-        this.appianWayConfig = appianWayConfig;
-        this.idFactory = idFactory;
+        this.simpleTxTracking = simpleTxTracking;
         this.filenamePrepender = filenamePrepender;
         this.rateSpyFormatter = rateSpyFormatter;
     }
@@ -68,7 +54,7 @@ public class PostParsingRateHandler {
             if (validated.isSuccess()) {
                 onSuccess(canonicalRate, workflow, spy, fileStorageItem, validated);
             } else {
-                onError(canonicalRate, workflow,spy, validated.getErrors());
+                onError(canonicalRate, workflow, spy, validated.getErrors());
             }
         } catch (Exception ex) {
             onError(canonicalRate, workflow, spy, Collections.singletonList("Unable to process rate: " + ex.getMessage()));
@@ -77,13 +63,7 @@ public class PostParsingRateHandler {
 
     private void onSuccess(CanonicalRate canonicalRate, MetaData workflow, Spy spy,
                            FileStorageItem fileStorageItem, Result<RateDataValidated> validated) {
-        MetaData dynamoMetadata = new MetaData.Builder(workflow)
-                .setWorkflowId(idFactory.get())
-                .setParentWorkflowId(workflow.getWorkflowId())
-                .setComponent(appianWayConfig.getComponentName())
-                .setExitStatus(AppianWayConstants.Events.STATUS_SUCCESS)
-                .build();
-        txTracking.logStartDynamoWorkflow(dynamoMetadata);
+        MetaData dynamoMetadata = simpleTxTracking.onSuccess(workflow);
 
         canonicalRate.onRateDataValidated(validated.get());
         canonicalRate.assignKeys(rateKeyFactory);
@@ -97,37 +77,14 @@ public class PostParsingRateHandler {
 
         ratesPersistenceQueue.put(dynamoMetadata, rateSaveCommand);
         spy.obtainInfoData("OK: " + filenamePrepender.prependFilename(
-                workflow.getOriginalFilename().get(), rateSpyFormatter.format(canonicalRate)));
+                fileStorageItem.getOriginalFileName(), rateSpyFormatter.format(canonicalRate)));
     }
 
     private void onError(CanonicalRate canonicalRate, MetaData workflow, Spy spy, List<String> errors) {
-        MetaData dynamoMetadata = new MetaData.Builder(workflow)
-                .setWorkflowId(idFactory.get())
-                .setParentWorkflowId(workflow.getWorkflowId())
-                .setComponent(appianWayConfig.getComponentName())
-                .setExitStatus(AppianWayConstants.Events.STATUS_FAILURE)
-                .build();
-        txTracking.logStartDynamoWorkflow(dynamoMetadata);
-        String metaDataJson = toJson(dynamoMetadata);
-        String pickUpQueue = workflow.getProjections().getOrDefault(AppianWayConstants.Token.PICK_UP_QUEUE, "");
-        Event startRunEvent = txTracking.logStartRunEvent(dynamoMetadata, pickUpQueue, metaDataJson);
-        txTracking.logFailCloseDynamoWorkflow(dynamoMetadata);
-        txTracking.logDynamoFailCloseRun(dynamoMetadata, startRunEvent, String.join(DELIMITER, errors));
+        simpleTxTracking.onError(workflow, errors);
 
         canonicalRate.onRateRejected(errors);
         spy.obtainErrorData("ERR: " + filenamePrepender.prependFilename(
                 workflow.getOriginalFilename().orElse(UNKNOWN_FILENAME), rateSpyFormatter.format(canonicalRate)));
-    }
-
-    private String toJson(Object object) {
-        try {
-            return objectMapper.writeValueAsString(object);
-        } catch (JsonProcessingException e) {
-            log.error("Unable to convert to json: " + object, e);
-            throw new RuntimeException(e);
-        } catch (Exception e) {
-            log.error("Unable to send command to queue", e);
-            throw e;
-        }
     }
 }

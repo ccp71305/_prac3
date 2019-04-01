@@ -58,7 +58,7 @@ public final class StatusService {
 
         uploadStatusOrEmpty
                 .filter(failedSpecification)
-                .ifPresent(uploadStatus -> uploadStatus.markFailed(txErrorCollector));
+                .ifPresent(uploadStatus -> uploadStatus.fillInErrors(txErrorCollector));
 
         return uploadStatusOrEmpty;
     }

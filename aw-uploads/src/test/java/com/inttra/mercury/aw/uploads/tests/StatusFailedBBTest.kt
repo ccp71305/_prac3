@@ -8,6 +8,7 @@ import com.inttra.atlantida.utils.awaitUntilAsserted
 import com.inttra.atlantida.utils.shouldBe
 import com.inttra.atlantida.utils.toJson
 import com.inttra.mercury.aw.uploads.functions.StatusFunctions
+import com.inttra.mercury.aw.uploads.functions.TxWorkflowMockFunctions
 import com.inttra.mercury.aw.uploads.functions.UploadFunctions
 import com.inttra.mercury.aw.uploads.rules.AwUploadsBBRule
 import org.hamcrest.Matchers
@@ -66,7 +67,10 @@ class StatusFailedBBTest {
                         "globalParticipantId": 119,
                         "uploadedBy": "dev test",
                         "statusType": "FAILED",
-                        "errors": ["Errors fetched ok."]
+                        "errors": ["Errors fetched ok."],
+                        "amountOfItems": 1007,
+                        "amountOfSuccessfulItems": 0,
+                        "amountOfFailedItems": 1007
                     }""".trimIndent()
         }
 
@@ -84,7 +88,10 @@ class StatusFailedBBTest {
                             "globalParticipantId": 119,
                             "uploadedBy": "dev test",
                             "statusType": "FAILED",
-                            "errors": []
+                            "errors": [],
+                            "amountOfItems": 1007,
+                            "amountOfSuccessfulItems": 0,
+                            "amountOfFailedItems": 1007
                         }]
                     }""".trimIndent()
         }
@@ -103,7 +110,10 @@ class StatusFailedBBTest {
                         "globalParticipantId": 119,
                         "uploadedBy": "dev test",
                         "statusType": "FAILED",
-                        "errors": []
+                        "errors": [],
+                        "amountOfItems": 1007,
+                        "amountOfSuccessfulItems": 0,
+                        "amountOfFailedItems": 1007
                     }]
                 }""".trimIndent()
         }

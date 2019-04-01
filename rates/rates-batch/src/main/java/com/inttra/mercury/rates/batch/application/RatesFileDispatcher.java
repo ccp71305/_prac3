@@ -85,6 +85,8 @@ public class RatesFileDispatcher implements QueueMessagesHandler {
             }
             FileStorageItem fileStorageItem = FileStorageItem.from(metaData);
 
+            trackUpload(metaData);
+
             spy.obtainInfoData("File processing started: " + fileStorageItem.getOriginalFileName());
             batchWorkResult = ratesFileProcessor.process(fileStorageItem, spy, metaData);
             spy.obtainInfoData("File processing finished.");
@@ -108,14 +110,11 @@ public class RatesFileDispatcher implements QueueMessagesHandler {
             UploadTrackingInfo uploadTrackingInfo = SimpleUploadTrackingInfo.builder()
                     .fileName(metaData.getProjections().get(AppianWayConstants.Projection.PICKUP_FILENAME))
                     .inttraCompanyId(Integer.parseInt(metaData.getProjections().get(AppianWayConstants.Projection.INTTRA_COMPANY_ID)))
-                    .userLoginName(metaData.getProjections().get(AppianWayConstants.Projection.LOGIN_NAME_ATTRIBUTE))
-                    .userName(metaData.getProjections().get(AppianWayConstants.Projection.FIRST_NAME_ATTRIBUTE))
-                    .userSurname(metaData.getProjections().get(AppianWayConstants.Projection.SUR_NAME_ATTRIBUTE))
                     .build();
             String uploadTrackingId = metaData.getProjections().get(AppianWayConstants.Projection.UPLOAD_TRACKING_ID);
             uploadClient.trackUpload(APPLICATION, TYPE, uploadTrackingId, uploadTrackingInfo);
         } catch (UnableToTrackUploadException ex) {
-            throw new RuntimeException("Cannot track progress of upload.", ex);
+            log.error("Cannot track progress of upload.", ex);
         }
     }
 }

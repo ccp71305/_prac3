@@ -12,11 +12,7 @@ import java.util.Map;
 
 @Singleton
 public final class MetaDataEnricher {
-    private static final String LOGIN_NAME = "SYSTEM";
-    private static final String FIRST_NAME = "SYSTEM";
-    private static final String SUR_NAME = "SYSTEM";
-    private static final String USER_ID = "1001";
-    private static final String COMPANY_ID = "1000";
+    private static final String INTTRA_COMPANY_ID = "-1";
 
     private final IdFactory idFactory;
 
@@ -28,16 +24,10 @@ public final class MetaDataEnricher {
     public void enrich(MetaData metaData) {
         Map<String, String> projections = metaData.getProjections();
 
-        projections.put(AppianWayConstants.Projection.UPLOAD_TRACKING_ID, idFactory.get());
-
         String pickupFilename = projections.get(AppianWayConstants.Projection.PICKUP_FILENAME);
         projections.put(AppianWayConstants.Projection.BASE64_PICKUP_FILENAME, base64Encode(pickupFilename));
-
-        projections.put(AppianWayConstants.Projection.INTTRA_COMPANY_ID, COMPANY_ID);
-        projections.put(AppianWayConstants.Projection.USER_ID_ATTRIBUTE, USER_ID);
-        projections.put(AppianWayConstants.Projection.LOGIN_NAME_ATTRIBUTE, LOGIN_NAME);
-        projections.put(AppianWayConstants.Projection.FIRST_NAME_ATTRIBUTE, FIRST_NAME);
-        projections.put(AppianWayConstants.Projection.SUR_NAME_ATTRIBUTE, SUR_NAME);
+        projections.put(AppianWayConstants.Projection.UPLOAD_TRACKING_ID, idFactory.get());
+        projections.put(AppianWayConstants.Projection.INTTRA_COMPANY_ID, INTTRA_COMPANY_ID);
     }
 
     private String base64Encode(String pickupFilename) {

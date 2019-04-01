@@ -39,7 +39,8 @@ public class UploadStatusFactory {
                 tenantContext.getUserName(),
                 StatusType.PROCESSING,
                 null,
-                Collections.emptyList()
+                Collections.emptyList(),
+                null, null, null
         );
     }
 

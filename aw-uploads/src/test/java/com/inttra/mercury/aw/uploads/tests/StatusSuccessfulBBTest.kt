@@ -8,6 +8,7 @@ import com.inttra.atlantida.utils.awaitUntilAsserted
 import com.inttra.atlantida.utils.shouldBe
 import com.inttra.atlantida.utils.toJson
 import com.inttra.mercury.aw.uploads.functions.StatusFunctions
+import com.inttra.mercury.aw.uploads.functions.TxWorkflowMockFunctions
 import com.inttra.mercury.aw.uploads.functions.UploadFunctions
 import com.inttra.mercury.aw.uploads.rules.AwUploadsBBRule
 import org.hamcrest.Matchers
@@ -58,7 +59,10 @@ class StatusSuccessfulBBTest {
                         "globalParticipantId": 119,
                         "uploadedBy": "dev test",
                         "statusType": "SUCCESSFUL",
-                        "errors": []
+                        "errors": [],
+                        "amountOfItems": 3,
+                        "amountOfSuccessfulItems": 3,
+                        "amountOfFailedItems": 0
                     }
                     """.trimIndent()
         }
@@ -77,7 +81,10 @@ class StatusSuccessfulBBTest {
                             "globalParticipantId": 119,
                             "uploadedBy": "dev test",
                             "statusType": "SUCCESSFUL",
-                            "errors": []
+                            "errors": [],
+                            "amountOfItems": 3,
+                            "amountOfSuccessfulItems": 3,
+                            "amountOfFailedItems": 0
                         }]
                     }""".trimIndent()
         }
@@ -96,7 +103,10 @@ class StatusSuccessfulBBTest {
                         "globalParticipantId": 119,
                         "uploadedBy": "dev test",
                         "statusType": "SUCCESSFUL",
-                        "errors": []
+                        "errors": [],
+                        "amountOfItems": 3,
+                        "amountOfSuccessfulItems": 3,
+                        "amountOfFailedItems": 0
                     }]
                 }""".trimIndent()
         }

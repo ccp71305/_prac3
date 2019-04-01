@@ -13,11 +13,13 @@ import com.inttra.mercury.rates.batch.application.spy.FilenamePrepender;
 import com.inttra.mercury.rates.batch.application.txtracking.BatchWorkResult;
 import com.inttra.mercury.rates.batch.infrastructure.FileStorage;
 import com.inttra.mercury.rates.batch.infrastructure.Spy;
+import com.inttra.mercury.rates.batch.infrastructure.appianway.SimpleTxTracking;
 import com.inttra.mercury.rates.batch.infrastructure.filestorage.FileStorageItem;
 import com.inttra.mercury.rates.batch.infrastructure.utils.ObjectCounter;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
 import com.inttra.mercury.rates.commons.domain.validation.Result;
 
+import java.util.Collections;
 import java.util.Optional;
 
 @Singleton
@@ -26,16 +28,18 @@ public class MaerskBatchJob implements BatchJob {
     private final UnresolvedRateToCanonicalRateMapper unresolvedRateToCanonicalRateMapper;
     private final PostParsingRateHandler postParsingRateHandler;
     private final TradeLaneExtractor tradeLaneExtractor;
+    private final SimpleTxTracking simpleTxTracking;
     private final FilenamePrepender filenamePrepender;
 
     @Inject
     public MaerskBatchJob(FileStorage fileStorage, UnresolvedRateToCanonicalRateMapper unresolvedRateToCanonicalRateMapper,
                           PostParsingRateHandler postParsingRateHandler, TradeLaneExtractor tradeLaneExtractor,
-                          FilenamePrepender filenamePrepender) {
+                          SimpleTxTracking simpleTxTracking, FilenamePrepender filenamePrepender) {
         this.fileStorage = fileStorage;
         this.unresolvedRateToCanonicalRateMapper = unresolvedRateToCanonicalRateMapper;
         this.postParsingRateHandler = postParsingRateHandler;
         this.tradeLaneExtractor = tradeLaneExtractor;
+        this.simpleTxTracking = simpleTxTracking;
         this.filenamePrepender = filenamePrepender;
     }
 
@@ -61,8 +65,8 @@ public class MaerskBatchJob implements BatchJob {
                 if (canonicalRateOrError.isSuccess()) {
                     postParsingRateHandler.handle(canonicalRateOrError.get(), spy, fileStorageItem, workflow);
                 } else {
-                    spy.obtainErrorData("ERR: " + filenamePrepender.prependFilename(
-                            fileStorageItem.getOriginalFileName(), canonicalRateOrError.getErrorString()));
+                    simpleTxTracking.onError(workflow, Collections.singletonList("ERR: " + filenamePrepender.prependFilename(
+                            fileStorageItem.getOriginalFileName(), canonicalRateOrError.getErrorString())));
                 }
             }
 

@@ -35,6 +35,9 @@ public final class UploadStatusMapper {
                                 uploadStatus.getGlobalParticipantId(),
                                 uploadStatus.getDataApplication(),
                                 uploadStatus.getType()))
+                .amountOfItems(uploadStatus.getAmountOfItems())
+                .amountOfSuccessfulItems(uploadStatus.getAmountOfSuccessfulItems())
+                .amountOfFailedItems(uploadStatus.getAmountOfFailedItems())
                 .build();
     }
 
@@ -50,7 +53,10 @@ public final class UploadStatusMapper {
                 uploadStatusDynamoDB.getUploadedBy(),
                 uploadStatusDynamoDB.getStatusType(),
                 uploadStatusDynamoDB.getVersion(),
-                uploadStatusDynamoDB.getErrors()
+                uploadStatusDynamoDB.getErrors(),
+                uploadStatusDynamoDB.getAmountOfItems(),
+                uploadStatusDynamoDB.getAmountOfSuccessfulItems(),
+                uploadStatusDynamoDB.getAmountOfFailedItems()
         );
     }
 }

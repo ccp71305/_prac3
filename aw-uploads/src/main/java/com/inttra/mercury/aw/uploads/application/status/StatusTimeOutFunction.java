@@ -23,7 +23,7 @@ public final class StatusTimeOutFunction implements Function<UploadStatus, Uploa
         if (needsUpdate.test(uploadStatus) && uploadStatusRequestedBefore(uploadStatus)) {
             long secondsInPendingState = uploadStatus.getUploadDate().until(now, SECONDS);
             if (secondsInPendingState >= secondsToTimeOut) {
-                uploadStatus.markTimeout();
+                uploadStatus.markAsTimedOut();
             }
         }
         return uploadStatus;

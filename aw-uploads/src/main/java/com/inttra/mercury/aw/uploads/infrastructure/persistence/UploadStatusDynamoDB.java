@@ -46,4 +46,7 @@ public class UploadStatusDynamoDB {
     private String searchByAppHashKey;
     @DynamoDBIndexHashKey(globalSecondaryIndexName = SEARCH_BY_APP_AND_TYPE_INDEX)
     private String searchByAppAndTypeHashKey;
+    private Integer amountOfItems;
+    private Integer amountOfSuccessfulItems;
+    private Integer amountOfFailedItems;
 }

@@ -63,7 +63,7 @@ public final class UpdateStatusCommandHandler implements CommandHandler<UpdateSt
                 .findFirst();
 
         if (failedRootTxError.isPresent()) {
-            statusUpdateService.markFailed(uploadStatus, ImmutableList.of(failedRootTxError.get()));
+            statusUpdateService.markAsFailed(uploadStatus, ImmutableList.of(failedRootTxError.get()));
             return;
         }
 
@@ -78,27 +78,20 @@ public final class UpdateStatusCommandHandler implements CommandHandler<UpdateSt
                     .findAny();
             if (failedWorkflow.isPresent()) {
                 String errorMessage = failedWorkflow.get().getErrorMessage();
-                statusUpdateService.markFailed(uploadStatus,
+                statusUpdateService.markAsFailed(uploadStatus,
                         errorMessage != null ? ImmutableList.of(errorMessage) : ImmutableList.of());
             } else {
                 statusUpdateService.statusChecked(uploadStatus);
             }
             return;
         }
+
         TxTrackingWorkflowList successWorkflows = getTx(AppianWayConstants.Token.UPLOAD_TRACKING_SUCCESS,
                 command.getUploadTrackingId(), SIZE0);
-        if (successWorkflows.getTotal() == batchSize) {
-            // even if there are failures - retry attempt was successful
-            statusUpdateService.markSuccessful(uploadStatus);
-        } else {
-            TxTrackingWorkflowList failedWorkflows = getTx(AppianWayConstants.Token.UPLOAD_TRACKING_FAILURE,
-                    command.getUploadTrackingId(), SIZE0);
-            if (failedWorkflows.getTotal() >= batchSize) {
-                statusUpdateService.markFailed(uploadStatus, emptyList());
-            } else {
-                statusUpdateService.statusChecked(uploadStatus);
-            }
-        }
+        TxTrackingWorkflowList failedWorkflows = getTx(AppianWayConstants.Token.UPLOAD_TRACKING_FAILURE,
+                command.getUploadTrackingId(), SIZE0);
+        statusUpdateService.updateStatus(uploadStatus, batchSize, successWorkflows.getTotal(),
+                failedWorkflows.getTotal(), emptyList());
     }
 
     private TxTrackingWorkflowList getTx(String field, String uploadTrackingId, int size) {

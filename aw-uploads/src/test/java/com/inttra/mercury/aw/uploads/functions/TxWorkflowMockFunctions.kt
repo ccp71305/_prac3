@@ -1,4 +1,4 @@
-package com.inttra.mercury.aw.uploads.tests
+package com.inttra.mercury.aw.uploads.functions
 
 import com.github.tomakehurst.wiremock.client.WireMock
 import com.github.tomakehurst.wiremock.junit.WireMockRule
