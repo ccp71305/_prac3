@@ -90,6 +90,10 @@ public class ExportService implements Serializable {
         sparkConf.set("spark.executor.memory", oceanSchedulesOutboundProcessorConfiguration.getSparkConfig().getExecutorMemory());
         sparkConf.set("spark.driver.maxResultSize", oceanSchedulesOutboundProcessorConfiguration.getSparkConfig().getDriverMaxResultSize());
         sparkConf.set("spark.dynamicAllocation.enabled", oceanSchedulesOutboundProcessorConfiguration.getSparkConfig().getDynamicAllocation());
+        // cleanup worker directories, check every 5 minutes, with time-to-live of 2 hours
+        sparkConf.set("spark.worker.cleanup.enabled", "true");
+        sparkConf.set("spark.worker.cleanup.interval", "600");
+        sparkConf.set("spark.worker.cleanup.appDataTtl", "7200");
         LogManager.getLogger("org").setLevel(Level.ERROR);
         LogManager.getLogger("akka").setLevel(Level.ERROR);
     }
@@ -105,26 +109,35 @@ public class ExportService implements Serializable {
         if (scheduleExportSummaries == null || scheduleExportSummaries.isEmpty()) {
             throw new IllegalArgumentException(String.format("Could not convert any OS Subscriptions to Schedule Export Summaries. Could not process data for this SCAC %s", scac));
         }
-        jsc = JavaSparkContext.fromSparkContext(SparkContext.getOrCreate(sparkConf));
-        spark = SparkSession.builder().sparkContext(jsc.sc()).getOrCreate();
-        fullJavaRDD = getJavaRdd(oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3Bucket(),
-                oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3InputPath(), scac, fullDateFolder);
-        informationLogger.addInfoLog("Count of Full Dataset port pairs - " + fullJavaRDD.count());
-        if (deltaDateFolder != null) {
-            deltaJavaRDD = getDeltaJavaRDD(oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3Bucket(),
-                    oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3DeltaPath(), scac, deltaDateFolder);
-            informationLogger.addInfoLog("Count of Delta Dataset port pairs - " + deltaJavaRDD.count());
-        } else {
-            informationLogger.addWarnLog("Date for delta folder was not provided");
-        }
-        informationLogger.addInfoLog(String.format("Available threads are: %s", Runtime.getRuntime().availableProcessors()));
-        ForkJoinPool forkJoinPool = new ForkJoinPool(6);
         final AtomicBoolean outputToAllCustomers = new AtomicBoolean(true);
-        forkJoinPool.submit(() ->
-            scheduleExportSummaries.parallelStream().forEach((ScheduleExportSummary scheduleExportSummary) ->
-                outputToAllCustomers.compareAndSet(true, loadOsDataPerCustomer(scheduleExportSummary, deltaDateFolder, outboundProcessingDate)))
-        ).get();
-        forkJoinPool.shutdown();
+        try (JavaSparkContext jsc = JavaSparkContext.fromSparkContext(SparkContext.getOrCreate(sparkConf))) {
+            try (SparkSession spark = SparkSession.builder().sparkContext(jsc.sc()).getOrCreate()) {
+                this.jsc = jsc;
+                this.spark = spark;
+                fullJavaRDD = getJavaRdd(oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3Bucket(),
+                        oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3InputPath(), scac, fullDateFolder);
+                informationLogger.addInfoLog("Count of Full Dataset port pairs - " + fullJavaRDD.count());
+                if (deltaDateFolder != null) {
+                    deltaJavaRDD = getDeltaJavaRDD(oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3Bucket(),
+                            oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3DeltaPath(), scac, deltaDateFolder);
+                    informationLogger.addInfoLog("Count of Delta Dataset port pairs - " + deltaJavaRDD.count());
+                } else {
+                    informationLogger.addWarnLog("Date for delta folder was not provided");
+                }
+                informationLogger.addInfoLog(String.format("Available threads are: %s", Runtime.getRuntime().availableProcessors()));
+                ForkJoinPool forkJoinPool = new ForkJoinPool(6);
+                forkJoinPool.submit(() ->
+                        scheduleExportSummaries.parallelStream().forEach((ScheduleExportSummary scheduleExportSummary) ->
+                                outputToAllCustomers.compareAndSet(true, loadOsDataPerCustomer(scheduleExportSummary, deltaDateFolder, outboundProcessingDate)))
+                ).get();
+                forkJoinPool.shutdown();
+                spark.catalog().clearCache();
+                jsc.stop();
+            }
+        } finally {
+            this.spark = null;
+            this.jsc  = null;
+        }
         if (!outputToAllCustomers.get()) {
             throw new Exception("FAILED TO CREATE OS OUTBOUND FILES FOR ALL CUSTOMERS");
         }
