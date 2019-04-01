@@ -47,6 +47,20 @@ public class ConditionEvaluator {
         return evaluateValue(sourceValue, operator, configuredValues);
     }
 
+    public static boolean evaluateValueArray (List<String> sourceValueArray, Operator operator, List<String> configuredValues, boolean ignoreCase) {
+        if(sourceValueArray == null && sourceValueArray.size() == 0) {
+            return false;
+        }
+
+        if(ignoreCase) {
+            List<String> sourceValueLowerArr = sourceValueArray.stream().map(val -> val.toLowerCase()).collect(Collectors.toList());
+            List<String> configuredValuesToLower = configuredValues.stream().map(val -> val.toLowerCase()).collect(Collectors.toList());
+            return sourceValueLowerArr.stream().anyMatch(sValue -> evaluateValue(sValue, operator, configuredValuesToLower));
+        }
+
+        return sourceValueArray.stream().anyMatch(sValue -> evaluateValue(sValue, operator, configuredValues));
+    }
+
     private static boolean evaluateValue(String sourceValue, Operator operator, List<String> configuredValues) {
         switch (operator) {
             case EQ:

@@ -7,6 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -26,9 +27,9 @@ public class Condition {
     private List<String> values;
 
 
-    public boolean evaluateCondition(Map<String, String> sourceValueMap) {
+    public boolean evaluateCondition(Map<String, Object> sourceValueMap) {
         final String ruleName = ConditionEvaluator.getRuleName(targetType, valueType);
-        String sourceValue = sourceValueMap.getOrDefault(ruleName, STR_EMPTY);
+        Object sourceValue = sourceValueMap.getOrDefault(ruleName, null);
         boolean result = false;
         switch (ruleName) {
 
@@ -44,12 +45,16 @@ public class Condition {
             case ConditionEvaluator.CONDITION_BOOKING_STATE:
             case ConditionEvaluator.CONDITION_BOOKING_SOURCE:
             case ConditionEvaluator.CONDITION_BOOKER_INTTRACOMPANYID:
+                result = ConditionEvaluator.evaluateValue(sourceValue.toString(), operator, values, false);
+                break;
+
             case ConditionEvaluator.CONDITION_TRANSACTIONPARTY_INTTRACOMPANYID:
-                result = ConditionEvaluator.evaluateValue(sourceValue, operator, values, false);
+                List<String> sourceValueArray = (ArrayList) sourceValue;
+                result =  ConditionEvaluator.evaluateValueArray(sourceValueArray, operator, values, false);
                 break;
 
             case ConditionEvaluator.CONDITION_IS_DGS_BOOKING:
-                result = ConditionEvaluator.evaluateValue(sourceValue, operator, values, true);
+                result = ConditionEvaluator.evaluateValue(sourceValue.toString(), operator, values, true);
                 break;
 
             default:

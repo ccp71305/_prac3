@@ -428,7 +428,7 @@ public class OutboundServiceTest {
         BookingDetailDao bookingDetailDao = mock(BookingDetailDao.class);
 
         subscriptionConditionEvaluator = mock(SubscriptionConditionEvaluator.class);
-        HashMap<String, String> conditionValueMap = new HashMap<>();
+        HashMap<String, Object> conditionValueMap = new HashMap<>();
         conditionValueMap.put("CONDITION_CONTEXT_CODE","requestBooking");
         when(subscriptionConditionEvaluator.getValuesForConditionEvaluation(any(Booking.class))).thenReturn(conditionValueMap);
         when(subscriptionConditionEvaluator.evaluateSubscriptionConditions(any(), any(Map.class), any())).thenCallRealMethod();
@@ -509,7 +509,7 @@ public class OutboundServiceTest {
         BookingDetailDao bookingDetailDao = mock(BookingDetailDao.class);
 
         subscriptionConditionEvaluator = mock(SubscriptionConditionEvaluator.class);
-        HashMap<String, String> conditionValueMap = new HashMap<>();
+        HashMap<String, Object> conditionValueMap = new HashMap<>();
         conditionValueMap.put("CONDITION_CONTEXT_CODE","requestBooking");
         when(subscriptionConditionEvaluator.getValuesForConditionEvaluation(any(Booking.class))).thenReturn(conditionValueMap);
         when(subscriptionConditionEvaluator.evaluateSubscriptionConditions(any(), any(Map.class), any())).thenCallRealMethod();

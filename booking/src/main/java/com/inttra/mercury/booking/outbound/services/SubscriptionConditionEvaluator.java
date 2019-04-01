@@ -58,11 +58,11 @@ public class SubscriptionConditionEvaluator {
         if (subscriptionList == null || subscriptionList.isEmpty()) {
             return subscriptionList;
         }
-        Map<String, String> conditionValueMap = getValuesForConditionEvaluation(booking);
+        Map<String, Object> conditionValueMap = getValuesForConditionEvaluation(booking);
         return evaluateSubscriptionConditions(subscriptionList, conditionValueMap, actionPredicate);
     }
 
-    public List<Subscription> evaluateSubscriptionConditions(List<Subscription> subscriptionList , Map<String, String> conditionValueMap, Function<List<Action>, Boolean> actionPredicate) {
+    public List<Subscription> evaluateSubscriptionConditions(List<Subscription> subscriptionList , Map<String, Object> conditionValueMap, Function<List<Action>, Boolean> actionPredicate) {
         List<Subscription> resultSubscriptionList = new ArrayList<>();
         if (subscriptionList == null || subscriptionList.isEmpty()) {
             return subscriptionList;
@@ -76,7 +76,7 @@ public class SubscriptionConditionEvaluator {
         return resultSubscriptionList;
     }
 
-    public boolean evaluateSubscriptionCondition(Subscription subscription , Map<String, String> conditionValueMap, Function<List<Action>, Boolean> actionPredicate) {
+    public boolean evaluateSubscriptionCondition(Subscription subscription , Map<String, Object> conditionValueMap, Function<List<Action>, Boolean> actionPredicate) {
         if (subscription != null && subscription.getActions() != null && actionPredicate.apply(subscription.getActions())) {
             if (subscription.getConditions() != null && !subscription.getConditions().isEmpty()) {
 
@@ -117,8 +117,8 @@ public class SubscriptionConditionEvaluator {
         return false;
     }
 
-    public Map<String, String> getValuesForConditionEvaluation(Booking booking) {
-        Map<String, String> valuesMap = new HashMap<>();
+    public Map<String, Object> getValuesForConditionEvaluation(Booking booking) {
+        Map<String, Object> valuesMap = new HashMap<>();
         Geography placeOfReceipt = getPlaceOfReceipt(booking);
         Geography portOfLoad = getPortOfLoad(booking);
         Geography bookingOffice = getBookingOffice(booking);
@@ -164,10 +164,7 @@ public class SubscriptionConditionEvaluator {
         valuesMap.put(ConditionEvaluator.CONDITION_BOOKER_INTTRACOMPANYID, booking.getBookerId());
 
         // TransactionParty
-        getAllTransactionPartyId(booking).forEach(partyId -> {
-            valuesMap.put(ConditionEvaluator.CONDITION_TRANSACTIONPARTY_INTTRACOMPANYID, partyId);
-        });
-
+        valuesMap.put(ConditionEvaluator.CONDITION_TRANSACTIONPARTY_INTTRACOMPANYID, getAllTransactionPartyId(booking));
         return valuesMap;
 
     }
