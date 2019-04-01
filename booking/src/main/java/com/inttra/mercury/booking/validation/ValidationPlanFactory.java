@@ -167,12 +167,18 @@ public class ValidationPlanFactory {
 			rules.add(requestAmendEquipmentValidations::checkEquipmentCount);
 			rules.add(requestAmendCargoValidations::checkCargoCount);
             rules.add(carrierValidations::doesCarrierAllowSMBN);
-            addCarrierRules(rules, context);
+            rules.addAll(calcCarrierRules(context)
+					.stream()
+					.map(x -> getOptionalValidationRule(x.getRuleName()))
+					.collect(Collectors.toList()));
         } else if (bookingRequestContract.getBookingStateValue() == BookingState.AMEND) {
             rules.add(bookerValidations::carrierReferenceNumberMustMatch);
             rules.add(carrierValidations::matchCarrierOnRecord);
             rules.add(bookerValidations::rejectIfNonInttra);
-            addCarrierRules(rules, context);
+            rules.addAll(calcCarrierRules(context)
+					.stream()
+					.map(x -> getOptionalValidationRule(x.getRuleName()))
+					.collect(Collectors.toList()));
         }
 
         rules.add(requestAmendEquipmentValidations::executeEquipmentValidations);
@@ -230,24 +236,20 @@ public class ValidationPlanFactory {
 		return new ValidationPlan(rules);
 	}
 
-	void addCarrierRules(List<ValidationRule<BookingRequestContract>> rules, ValidationContext context) {
+	public List<CarrierRule> calcCarrierRules(ValidationContext context) {
+		List<CarrierRule> activatedRules = new ArrayList<CarrierRule>();
 		Party carrier = context.getCarrier();
 		if (carrier != null && carrier.getPartyId()!=null) {
 			List<CarrierRule> carrierRules = carrierRuleDao.findByCarrierId(carrier.getPartyId());
 			if (carrierRules != null) {
-				Map<String, CarrierRule> activatedRules = new HashMap<String, CarrierRule>();
 				for (CarrierRule carrierRule : carrierRules) {
 					if (context.isActivated(carrierRule.getConditions())) {
-						activatedRules.put(carrierRule.getRuleName(), carrierRule);
+						activatedRules.add(carrierRule);
 					}
 				}
-				rules.addAll(activatedRules.values()
-						.stream()
-						.map(x -> getOptionalValidationRule(x.getRuleName()))
-						.collect(Collectors.toList()));
 			}
 		}
-
+		return activatedRules;
 	}
 	
 	public Set<String> getOptionalValidationRuleNames() {

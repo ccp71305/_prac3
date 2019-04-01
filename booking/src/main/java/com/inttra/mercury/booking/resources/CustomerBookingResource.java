@@ -8,6 +8,7 @@ import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.CancelRequest;
+import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.Address;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Country;
@@ -22,6 +23,7 @@ import com.inttra.mercury.booking.service.BookingService;
 import com.inttra.mercury.booking.service.ValidationService;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.ValidationContext;
+import com.inttra.mercury.booking.validation.ValidationRule;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
@@ -41,6 +43,7 @@ import javax.ws.rs.POST;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
+import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
@@ -264,5 +267,20 @@ public class CustomerBookingResource {
         }
 
     }
+
+	@GET
+	@Timed
+	@Path("/ov/{carrierId}")
+	@ApiOperation(value = "List the optional validations configured for the specified carrier for the supplied places of receipt/delivery and channel")
+	@ApiImplicitParams({@ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
+	public List<String> calcCarrierRules(
+			@Context SecurityContext secCtx,
+			@NotNull @PathParam("carrierId") Integer carrierId,
+			@QueryParam("placeOfReceiptLocationCode") String placeOfReceiptLocationCode,
+			@QueryParam("placeOfDeliveryLocationCode") String placeOfDeliveryLocationCode,
+			@QueryParam("channel") Channel channel) {
+        final InttraPrincipal actor = (InttraPrincipal) secCtx.getUserPrincipal();
+		return validationService.calcCarrierRules(actor, String.valueOf(carrierId), String.valueOf(actor.getCompanyId()), placeOfReceiptLocationCode, placeOfDeliveryLocationCode, channel);
+	}
 
 }
