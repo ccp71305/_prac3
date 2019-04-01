@@ -9,6 +9,7 @@ import com.google.common.collect.Lists;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.kibisis.api.model.ThingData;
+import lombok.extern.slf4j.Slf4j;
 
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
@@ -16,6 +17,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+@Slf4j
 @Singleton
 final class ThingDataRepository {
     private final DynamoDBMapper dynamoDBMapper;
@@ -53,5 +55,18 @@ final class ThingDataRepository {
         final PaginatedQueryList<ThingData> queryResult = dynamoDBMapper.query(ThingData.class, queryExpression);
         queryResult.loadAllResults();
         return Lists.newArrayList(queryResult);
+    }
+
+    List<ThingData> delete(String thingId) {
+        List<ThingData> allThingData = getAllThingData(thingId);
+        List<DynamoDBMapper.FailedBatch> failedBatches = dynamoDBMapper.batchDelete(allThingData);
+        if (!failedBatches.isEmpty()) {
+            for (DynamoDBMapper.FailedBatch batch : failedBatches) {
+                log.error("Failed to delete items: " + batch.getException());
+                log.error("Unable to delete " + batch.getUnprocessedItems());
+            }
+            throw new RuntimeException(failedBatches.toString());
+        }
+        return allThingData;
     }
 }

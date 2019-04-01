@@ -23,4 +23,8 @@ public final class ThingsService {
     public Optional<Thing> getThing(String thingId) {
         return thingsRepository.getById(thingId);
     }
+
+    public Optional<Thing> delete(String thingId) {
+        return thingsRepository.deleteById(thingId);
+    }
 }

@@ -30,4 +30,12 @@ final class ThingsRepository {
         Thing thing = dynamoDBMapper.load(Thing.class, thingId);
         return Optional.ofNullable(thing);
     }
+
+    Optional<Thing> deleteById(String thingId) {
+        Thing thing = dynamoDBMapper.load(Thing.class, thingId);
+        if (thing != null) {
+            dynamoDBMapper.delete(thing);
+        }
+        return Optional.ofNullable(thing);
+    }
 }

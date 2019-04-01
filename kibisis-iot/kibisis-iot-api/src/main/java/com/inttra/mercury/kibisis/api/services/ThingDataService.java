@@ -37,4 +37,8 @@ public final class ThingDataService {
             return thingDataRepository.getThingData(thingId, from, to);
         }
     }
+
+    public List<ThingData> delete(String thingId) {
+        return thingDataRepository.delete(thingId);
+    }
 }

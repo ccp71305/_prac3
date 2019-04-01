@@ -37,6 +37,17 @@ object KibisisFunctions {
         return then.extract().body().`as`(Array<Thing>::class.java)
     }
 
+    fun deleteThing(thingId: String, assertBlock: ValidatableResponse.() -> Unit = {}) {
+        val then = RestAssured.given()
+                .contentType(ContentType.JSON)
+                .header(HttpHeaders.AUTHORIZATION, userAccessToken)
+                .`when`()
+                .delete("/iot/things/$thingId")
+                .then()
+
+        then.apply(assertBlock)
+    }
+
 
     fun getThing(thingId: String, assertBlock: ValidatableResponse.() -> Unit = {}) {
         val then = RestAssured.given()
@@ -60,5 +71,16 @@ object KibisisFunctions {
         then.apply(assertBlock)
 
         return then.extract().body().`as`(Array<ThingData>::class.java)
+    }
+
+    fun deleteThingData(thingId: String, assertBlock: ValidatableResponse.() -> Unit = {}) {
+        val then = RestAssured.given()
+                .contentType(ContentType.JSON)
+                .header(HttpHeaders.AUTHORIZATION, userAccessToken)
+                .`when`()
+                .delete("/iot/things/$thingId/history")
+                .then()
+
+        then.apply(assertBlock)
     }
 }
