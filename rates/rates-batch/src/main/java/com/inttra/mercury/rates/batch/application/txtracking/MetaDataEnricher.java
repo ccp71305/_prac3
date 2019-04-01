@@ -12,7 +12,7 @@ import java.util.Map;
 
 @Singleton
 public final class MetaDataEnricher {
-    private static final String INTTRA_COMPANY_ID = "-1";
+    private static final String INTTRA_COMPANY_ID = "1000";
 
     private final IdFactory idFactory;
 
