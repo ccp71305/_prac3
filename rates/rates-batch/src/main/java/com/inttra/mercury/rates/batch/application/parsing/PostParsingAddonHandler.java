@@ -81,10 +81,10 @@ public class PostParsingAddonHandler {
     }
 
     private void onError(CanonicalAddon canonicalAddon, MetaData workflow, Spy spy, List<String> errors) {
-        simpleTxTracking.onError(workflow, errors);
-
         canonicalAddon.onAddonRejected(errors);
-        spy.obtainErrorData("ERR: " + filenamePrepender.prependFilename(
-                workflow.getOriginalFilename().orElse(UNKNOWN_FILENAME), spyFormatter.formatItem(canonicalAddon)));
+        String errorMessage = "ERR: " + filenamePrepender.prependFilename(
+                workflow.getOriginalFilename().orElse(UNKNOWN_FILENAME), spyFormatter.formatItem(canonicalAddon));
+        simpleTxTracking.onError(workflow, Collections.singletonList(errorMessage));
+        spy.obtainErrorData(errorMessage);
     }
 }

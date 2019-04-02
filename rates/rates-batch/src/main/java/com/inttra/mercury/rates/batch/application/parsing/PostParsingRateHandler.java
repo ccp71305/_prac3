@@ -81,10 +81,10 @@ public class PostParsingRateHandler {
     }
 
     private void onError(CanonicalRate canonicalRate, MetaData workflow, Spy spy, List<String> errors) {
-        simpleTxTracking.onError(workflow, errors);
-
         canonicalRate.onRateRejected(errors);
-        spy.obtainErrorData("ERR: " + filenamePrepender.prependFilename(
-                workflow.getOriginalFilename().orElse(UNKNOWN_FILENAME), rateSpyFormatter.format(canonicalRate)));
+        String errorMessage = "ERR: " + filenamePrepender.prependFilename(
+                workflow.getOriginalFilename().orElse(UNKNOWN_FILENAME), rateSpyFormatter.format(canonicalRate));
+        simpleTxTracking.onError(workflow, Collections.singletonList(errorMessage));
+        spy.obtainErrorData(errorMessage);
     }
 }

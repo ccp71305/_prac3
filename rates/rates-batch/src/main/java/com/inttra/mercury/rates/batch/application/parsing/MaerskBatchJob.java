@@ -65,8 +65,10 @@ public class MaerskBatchJob implements BatchJob {
                 if (canonicalRateOrError.isSuccess()) {
                     postParsingRateHandler.handle(canonicalRateOrError.get(), spy, fileStorageItem, workflow);
                 } else {
-                    simpleTxTracking.onError(workflow, Collections.singletonList("ERR: " + filenamePrepender.prependFilename(
-                            fileStorageItem.getOriginalFileName(), canonicalRateOrError.getErrorString())));
+                    String errorMessage = "ERR: " + filenamePrepender.prependFilename(
+                            fileStorageItem.getOriginalFileName(), canonicalRateOrError.getErrorString());
+                    spy.obtainErrorData(errorMessage);
+                    simpleTxTracking.onError(workflow, Collections.singletonList(errorMessage));
                 }
             }
 
