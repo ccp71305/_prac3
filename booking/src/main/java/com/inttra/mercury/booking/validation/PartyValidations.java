@@ -96,7 +96,7 @@ public class PartyValidations {
 
       // check for ChargeType
       List<ChargeType> chargeTypeList = bookingRequestContract.getTransactionParties().stream()
-          .map(TransactionParty::getCharges).flatMap(List::stream).map(Charge::getChargeType)
+          .map(TransactionParty::getCharges).filter(Objects::nonNull).flatMap(List::stream).map(Charge::getChargeType)
           .collect(Collectors.toList());
       Arrays.asList(ChargeType.values()).forEach(chargeType -> {
           if(Collections.frequency(chargeTypeList, chargeType) > 1) {
