@@ -57,8 +57,6 @@ public class ExportService implements Serializable {
     private final static String STAR = "*";
     private final static String MOST_RECENT_PORT_PAIR = "most_recent_port_pair";
     private final static String S3_Prefix = "s3://";
-    private SparkSession spark;
-    private JavaSparkContext jsc;
     private JavaRDD<Row> fullJavaRDD;
     private JavaRDD<Row> deltaJavaRDD;
     private final AliasServiceImpl aliasServiceImpl;
@@ -90,10 +88,12 @@ public class ExportService implements Serializable {
         sparkConf.set("spark.executor.memory", oceanSchedulesOutboundProcessorConfiguration.getSparkConfig().getExecutorMemory());
         sparkConf.set("spark.driver.maxResultSize", oceanSchedulesOutboundProcessorConfiguration.getSparkConfig().getDriverMaxResultSize());
         sparkConf.set("spark.dynamicAllocation.enabled", oceanSchedulesOutboundProcessorConfiguration.getSparkConfig().getDynamicAllocation());
-        // cleanup worker directories, check every 5 minutes, with time-to-live of 2 hours
+        // cleanup worker directories, check every 5 minutes
         sparkConf.set("spark.worker.cleanup.enabled", "true");
         sparkConf.set("spark.worker.cleanup.interval", "600");
-        sparkConf.set("spark.worker.cleanup.appDataTtl", "7200");
+        sparkConf.set("spark.yarn.executor.memoryOverhead","1000");
+        sparkConf.set("spark.yarn.driver.memoryOverhead","1000");
+        sparkConf.set("spark.yarn.am.memoryOverhead","1000");
         LogManager.getLogger("org").setLevel(Level.ERROR);
         LogManager.getLogger("akka").setLevel(Level.ERROR);
     }
@@ -112,14 +112,12 @@ public class ExportService implements Serializable {
         final AtomicBoolean outputToAllCustomers = new AtomicBoolean(true);
         try (JavaSparkContext jsc = JavaSparkContext.fromSparkContext(SparkContext.getOrCreate(sparkConf))) {
             try (SparkSession spark = SparkSession.builder().sparkContext(jsc.sc()).getOrCreate()) {
-                this.jsc = jsc;
-                this.spark = spark;
                 fullJavaRDD = getJavaRdd(oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3Bucket(),
-                        oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3InputPath(), scac, fullDateFolder);
+                        oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3InputPath(), scac, fullDateFolder, spark);
                 informationLogger.addInfoLog("Count of Full Dataset port pairs - " + fullJavaRDD.count());
                 if (deltaDateFolder != null) {
                     deltaJavaRDD = getDeltaJavaRDD(oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3Bucket(),
-                            oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3DeltaPath(), scac, deltaDateFolder);
+                            oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3DeltaPath(), scac, deltaDateFolder, spark);
                     informationLogger.addInfoLog("Count of Delta Dataset port pairs - " + deltaJavaRDD.count());
                 } else {
                     informationLogger.addWarnLog("Date for delta folder was not provided");
@@ -128,22 +126,19 @@ public class ExportService implements Serializable {
                 ForkJoinPool forkJoinPool = new ForkJoinPool(6);
                 forkJoinPool.submit(() ->
                         scheduleExportSummaries.parallelStream().forEach((ScheduleExportSummary scheduleExportSummary) ->
-                                outputToAllCustomers.compareAndSet(true, loadOsDataPerCustomer(scheduleExportSummary, deltaDateFolder, outboundProcessingDate)))
+                                outputToAllCustomers.compareAndSet(true, loadOsDataPerCustomer(scheduleExportSummary, deltaDateFolder, outboundProcessingDate, jsc)))
                 ).get();
                 forkJoinPool.shutdown();
                 spark.catalog().clearCache();
                 jsc.stop();
             }
-        } finally {
-            this.spark = null;
-            this.jsc  = null;
         }
         if (!outputToAllCustomers.get()) {
             throw new Exception("FAILED TO CREATE OS OUTBOUND FILES FOR ALL CUSTOMERS");
         }
     }
 
-    private boolean loadOsDataPerCustomer(ScheduleExportSummary scheduleExportSummary, String deltaDateFolder, String outboundProcessingDate) {
+    private boolean loadOsDataPerCustomer(ScheduleExportSummary scheduleExportSummary, String deltaDateFolder, String outboundProcessingDate, JavaSparkContext jsc) {
         String inttraCompanyId = scheduleExportSummary.getLogContext().getInttraCompanyId();
         informationLogger.addInfoLog(String.format("%s - Start Company Export", inttraCompanyId));
         try {
@@ -257,13 +252,13 @@ public class ExportService implements Serializable {
     }
 
 
-    private JavaRDD<Row> getJavaRdd(String bucket, String folder, String scac, String processDate) {
+    private JavaRDD<Row> getJavaRdd(String bucket, String folder, String scac, String processDate, SparkSession spark) {
         String fileName = bucket + BACK_SLASH + folder + BACK_SLASH + scac + BACK_SLASH + processDate + BACK_SLASH + MOST_RECENT_PORT_PAIR + BACK_SLASH + STAR;
         Dataset<Row> outboundPortPairs = spark.read().schema(SPARK_PORT_PAIR_STRUCT).json(S3_Prefix + fileName);
         return outboundPortPairs.javaRDD();
     }
 
-    private JavaRDD<Row> getDeltaJavaRDD(String bucket, String folder, String scac, String processDate) {
+    private JavaRDD<Row> getDeltaJavaRDD(String bucket, String folder, String scac, String processDate, SparkSession spark) {
         String fileName = bucket + BACK_SLASH + folder + BACK_SLASH + scac + BACK_SLASH + processDate + BACK_SLASH + STAR;
         Dataset<Row> outboundPortPairs = spark.read().schema(SPARK_PORT_PAIR_STRUCT).json(S3_Prefix + fileName);
         return outboundPortPairs.javaRDD();
