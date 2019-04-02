@@ -633,7 +633,7 @@ public class BookingProcessorTaskTest {
         Consumer<Message> successCallback = mock(Consumer.class);
         Future<?> f = processor.process(Collections.singletonList(message), successCallback);
 
-        Mockito.doThrow(new RuntimeException()).when(eventLogger).logCloseRunEvent(any(), eq(metaData), anyBoolean(), any());
+        Mockito.doThrow(RuntimeException.class).when(eventLogger).logCloseRunEvent(any(), eq(metaData), anyBoolean(), any());
         
         //Then
         try {

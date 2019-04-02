@@ -38,6 +38,7 @@ import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -364,6 +365,7 @@ public class BookingRequestContract implements Contract {
     public List<Charge> getAllCharges() {
         return parties.stream()
             .map(party -> party.getCharges())
+            .filter(Objects::nonNull)
             .flatMap(List::stream)
             .collect(Collectors.toList());
     }
