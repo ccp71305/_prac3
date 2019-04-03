@@ -33,6 +33,7 @@ import com.inttra.mercury.booking.service.BookingValidationException;
 import com.inttra.mercury.util.CollectionSupport;
 
 import java.time.OffsetDateTime;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -48,7 +49,25 @@ public class OptionalValidationsIntegrationTest extends AbstractIntegrationTest 
 	
 	private static final Logger logger = LoggerFactory.getLogger(OptionalValidationsIntegrationTest.class);
 
-	private void createRuleIfNecessary(String ruleName) throws Exception {
+	private CarrierRule createRuleIfNecessary(String ruleName) throws Exception {
+
+		List<Condition> conditions = CollectionSupport.list(
+				Condition.builder()
+				.target(ConditionTarget.CHANNEL)
+				.operator(ConditionOperator.IN)
+				.value(String.valueOf(Channel.WEB))
+				.build(),
+				Condition.builder()
+				.target(ConditionTarget.PLACE_OF_RECEIPT_COUNTRY_ID)
+				.operator(ConditionOperator.IN)
+				.value("1844")
+				.value("1845")
+				.build());
+		
+		return createRuleIfNecessary(ruleName, conditions);
+	}
+	
+	private CarrierRule createRuleIfNecessary(String ruleName, List<Condition> conditions) throws Exception {
 
 		User admin = TestSupport.genRandomUser(1000, "BOOKING_ADMIN");
 		
@@ -56,43 +75,30 @@ public class OptionalValidationsIntegrationTest extends AbstractIntegrationTest 
 		
 		Optional<CarrierRule> rule = configService.getCarrierRules("888999")
 				.stream()
-				.filter(x -> x.getRuleName().equals(ruleName))
+				.filter(x -> x.getRuleName().equals(ruleName) && x.getConditions().equals(conditions))
 				.findFirst();
 
 		if (!rule.isPresent()) {
 			
-			configService.createCarrierRule(admin, 
+			rule = Optional.of(configService.createCarrierRule(admin, 
 					"888999", 
 					ruleName,
-					CollectionSupport.list(
-							Condition.builder()
-							.target(ConditionTarget.CHANNEL)
-							.operator(ConditionOperator.IN)
-							.value(String.valueOf(Channel.WEB))
-							.build(),
-							Condition.builder()
-							.target(ConditionTarget.PLACE_OF_RECEIPT_COUNTRY_ID)
-							.operator(ConditionOperator.IN)
-							.value("1844")
-							.value("1845")
-							.build()));
+					conditions));
 		}
+		
+		return rule.get();
 		
 	}	
 	
-	private void deleteRuleIfNecessary(String ruleName) throws Exception {
+	private void deleteRuleIfNecessary(CarrierRule rule) throws Exception {
 		
-		User admin = TestSupport.genRandomUser(1000, "BOOKING_ADMIN");
-		
-		ConfigurationService configService = getInstance(ConfigurationService.class);
-		
-		Optional<CarrierRule> rule = configService.getCarrierRules("888999")
-				.stream()
-				.filter(x -> x.getRuleName().equals(ruleName))
-				.findFirst();
+		if (rule != null) {
 
-		if (rule.isPresent()) {
-			configService.deleteCarrierRule(admin, "888999", rule.get().getRuleId());
+			User admin = TestSupport.genRandomUser(1000, "BOOKING_ADMIN");
+
+			ConfigurationService configService = getInstance(ConfigurationService.class);
+
+			configService.deleteCarrierRule(admin, "888999", rule.getRuleId());
 		}
 		
 	}
@@ -130,9 +136,10 @@ public class OptionalValidationsIntegrationTest extends AbstractIntegrationTest 
 	@SuppressWarnings("rawtypes")
 	private void testAmendInvalid(String ruleName, Consumer<BookingRequestContract> fn) throws Exception {
 		
+		CarrierRule rule = null;
 		try {
 			
-			createRuleIfNecessary(ruleName);
+			rule = createRuleIfNecessary(ruleName);
 			
 			User booker = Mockito.mock(User.class);
 			Mockito.when(booker.getCompanyId()).thenReturn(999999);
@@ -171,8 +178,7 @@ public class OptionalValidationsIntegrationTest extends AbstractIntegrationTest 
 
 		}
 		finally {
-			
-			deleteRuleIfNecessary(ruleName);
+			deleteRuleIfNecessary(rule);
 		}
 
 
@@ -180,9 +186,11 @@ public class OptionalValidationsIntegrationTest extends AbstractIntegrationTest 
 
 	private void testAmendValid(String ruleName) throws Exception {
 		
+		CarrierRule rule = null;
+		
 		try {
 			
-			createRuleIfNecessary(ruleName);
+			rule = createRuleIfNecessary(ruleName);
 			
 			User booker = Mockito.mock(User.class);
 			Mockito.when(booker.getCompanyId()).thenReturn(999999);
@@ -214,7 +222,7 @@ public class OptionalValidationsIntegrationTest extends AbstractIntegrationTest 
 		}
 		finally {
 			
-			deleteRuleIfNecessary(ruleName);
+			deleteRuleIfNecessary(rule);
 		}
 
 
@@ -342,9 +350,11 @@ public class OptionalValidationsIntegrationTest extends AbstractIntegrationTest 
 	@SuppressWarnings("rawtypes")
 	private void testRequestValidAndInvalid(String ruleName, Consumer<BookingRequestContract> invalidFn, Consumer<BookingRequestContract> validFn) throws Exception {
 		
+		CarrierRule rule = null;
+		
 		try {
 			
-			createRuleIfNecessary(ruleName);
+			rule = createRuleIfNecessary(ruleName);
 			
 			User booker = Mockito.mock(User.class);
 			Mockito.when(booker.getCompanyId()).thenReturn(999999);
@@ -387,9 +397,46 @@ public class OptionalValidationsIntegrationTest extends AbstractIntegrationTest 
 		}
 		finally {
 			
-			deleteRuleIfNecessary(ruleName);
+			deleteRuleIfNecessary(rule);
 		}
  
+	}
+	
+	@Test(groups = "integration")
+	public void testRuleWithNoConditionsFiresAlways() throws Exception {
+		CarrierRule rule = null;
+		try {
+
+			rule = createRuleIfNecessary("hsCodeRequired", Collections.emptyList());
+			
+			User booker = Mockito.mock(User.class);
+			Mockito.when(booker.getCompanyId()).thenReturn(999994);
+
+			BookingService bookingService = getInstance(BookingService.class);
+
+			
+			// invalid request; use the supplied function to
+			// deform the request so that the rule is triggered and fails.  
+			BookingRequestContract req1 = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+			req1.setChannel(Channel.WEB);
+			req1.calcPackageDetails().forEach(x -> x.setGoodsClassificationValue(null));
+			
+			try {
+				bookingService.request(booker, req1, null);
+				Assert.fail();
+			}
+			catch (BookingValidationException e) {
+				logger.info(String.format("Received expected error(s) for rule %s: %s", "hsCodeRequired", e.getErrors().stream().map(x -> x.getCode()).collect(Collectors.joining(","))));
+				List<ValidationError> errors = e.getErrors();
+				Assert.assertNotNull(errors);
+				Assert.assertFalse(errors.isEmpty());
+				Assert.assertTrue(errors.stream().filter(x -> OptionalValidations.ERROR_201228.equals(x.getCode())).findFirst().isPresent());
+			}
+
+		}
+		finally {
+			deleteRuleIfNecessary(rule);
+		}
 	}
 
 }
