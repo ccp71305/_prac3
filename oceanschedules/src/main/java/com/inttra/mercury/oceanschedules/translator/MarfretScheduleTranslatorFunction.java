@@ -72,8 +72,7 @@ public class MarfretScheduleTranslatorFunction extends ScheduleTranslatorFunctio
         List<Map> externalSchedules = (List<Map>)externalScheduleList.get(0).getOrDefault(scheduleType, new ArrayList<>());;
         externalSchedules.stream().parallel()
                 .map((Map scheduleMap) -> {
-                    Schedule translatedSchedule = mapper.apply(scheduleMap, scheduleType);
-                    return translatedSchedule;
+                    return mapper.apply(scheduleMap, scheduleType);
                 }).filter(Objects::nonNull)
                 .forEachOrdered((Schedule translatedSchedule) -> {
                     inttraSchedules.add(translatedSchedule);

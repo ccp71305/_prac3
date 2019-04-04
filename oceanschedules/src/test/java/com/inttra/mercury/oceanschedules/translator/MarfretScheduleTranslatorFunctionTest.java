@@ -145,7 +145,7 @@ public class MarfretScheduleTranslatorFunctionTest {
     public void setUp() throws Exception {
         marfretScheduleTranslatorFunction = new MarfretScheduleTranslatorFunction();
         externalScheduleList = objectMapper.readValue(sourceJSON, List.class);
-        List<Map> externalSchedules = (List<Map>)externalScheduleList.get(0).getOrDefault("direct", new ArrayList<>());;
+        List<Map> externalSchedules = (List<Map>)externalScheduleList.get(0).getOrDefault("direct", new ArrayList<>());
         externalDirectSchedule = externalSchedules.get(0);
     }
 
