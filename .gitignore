@@ -89,3 +89,8 @@ booking/generated/
 /oceanschedules-process/reporter/nbactions.xml
 /oceanschedules-process/reporter/nbproject/
 /auth/nbactions.xml
+cfast/cfast-dashboards/native-libs/sqlite4java-win32-x86-1.0.392.dll
+cfast/cfast-dashboards/native-libs/sqlite4java-win32-x64-1.0.392.dll
+cfast/cfast-dashboards/native-libs/libsqlite4java-osx-1.0.392.dylib
+cfast/cfast-dashboards/native-libs/libsqlite4java-linux-i386-1.0.392.so
+cfast/cfast-dashboards/native-libs/libsqlite4java-linux-amd64-1.0.392.so

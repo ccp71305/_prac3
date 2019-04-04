@@ -284,6 +284,19 @@ serviceDiscovery:
         Authorization: '5422031a52353002aae49d9ae744930b031742b1 : 7110eda4d09e062aa5e4a390b0a572ac0d2c0220'
       payload:
       authorizationRequired: false
+    - type: schedule
+      id: 410
+      owner: mfus
+      method: GET
+      protocol: http
+      domain: api.marfret.fr
+      port: 80
+      baseUri: /
+      path: schedule
+      queryParams:
+      headers:
+      payload:
+      authorizationRequired: false
 
 surroundingPortMapping:
   USEWR: 'NEW_YORK_NY_UNITED_STATES'

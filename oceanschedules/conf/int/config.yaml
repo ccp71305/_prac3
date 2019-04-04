@@ -249,7 +249,7 @@ serviceDiscovery:
     payload:
     authorizationRequired: false
   - type: schedule
-    id: 808731
+    id: 383
     owner: spnu
     method: POST
     protocol: http
@@ -263,9 +263,9 @@ serviceDiscovery:
     payload:
     authorizationRequired: false
   - type: schedule
-    id: 1
+    id: 410
     owner: mfus
-    method: POST
+    method: GET
     protocol: http
     domain: api.marfret.fr
     port: 80

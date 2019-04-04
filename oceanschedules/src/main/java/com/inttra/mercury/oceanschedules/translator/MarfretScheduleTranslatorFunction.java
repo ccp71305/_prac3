@@ -1,7 +1,18 @@
 package com.inttra.mercury.oceanschedules.translator;
 
-import static com.inttra.mercury.oceanschedules.util.ScheduleSearchHelper.verifyAndParseDate;
+import com.inttra.mercury.oceanschedules.rto.Schedule;
+import com.inttra.mercury.oceanschedules.rto.TransportLeg;
 import com.inttra.mercury.oceanschedules.util.ScheduleType;
+
+import java.time.ZonedDateTime;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.function.BiFunction;
+
+import static com.inttra.mercury.oceanschedules.util.ScheduleSearchHelper.verifyAndParseDate;
 import static com.inttra.mercury.oceanschedules.util.TimeAttribute.MARFRET_SCHEDULE_DATE_PATTERN;
 import static com.inttra.mercury.oceanschedules.util.WecLinesScheduleDataResponse.BK_CUTOFF;
 import static com.inttra.mercury.oceanschedules.util.WecLinesScheduleDataResponse.CARRIER_NAME;
@@ -25,15 +36,93 @@ import static com.inttra.mercury.oceanschedules.util.WecLinesScheduleDataRespons
 import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.calculateTransitDuration;
 import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.extractListOfMapAttributes;
 import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.extractSingleMapAttribute;
-import java.time.ZonedDateTime;
-import java.util.List;
-import java.util.Map;
 
 /**
  * handles data extraction from wec lines schedule data
  *
  */
 public class MarfretScheduleTranslatorFunction extends ScheduleTranslatorFunction {
+
+    private final WecLinesTransportLegTranslatorFunction legMapper = new WecLinesTransportLegTranslatorFunction();
+
+    /**
+     * Customized mapping for Marfret to INTTRA schedules
+     * Marfret send direct and transshipment schedules in separate lists
+     * The method will process each list and merge results into one list of
+     * INTTRA Schedules
+     *
+     * @param externalScheduleList - List of schedules returned by Marfret's OS API
+     * @return List<Schedule> - List of INTTRA schedules
+     */
+    @Override
+    public List<Schedule> translate(List<Map> externalScheduleList) {
+        List<Schedule> scheduleList = new ArrayList<>();
+        if (externalScheduleList != null) {
+            BiFunction<Map, String, Schedule> mapper = (externalMap, scheduleType) -> directMapper(externalMap, scheduleType);
+            scheduleList.addAll(mapSchedules(externalScheduleList, mapper, ScheduleType.DIRECT.getType()));
+
+            mapper = (externalMap, scheduleType) -> transshipmentMapper(externalMap, scheduleType);
+            scheduleList.addAll(mapSchedules(externalScheduleList, mapper, ScheduleType.TRANSSHIPMENT.getType()));
+        }
+        return scheduleList;
+    }
+
+    private List<Schedule> mapSchedules(List<Map> externalScheduleList, BiFunction<Map, String, Schedule> mapper, String scheduleType) {
+        List<Schedule> inttraSchedules = new ArrayList<>();
+        List<Map> externalSchedules = (List<Map>)externalScheduleList.get(0).getOrDefault(scheduleType, new ArrayList<>());;
+        externalSchedules.stream().parallel()
+                .map((Map scheduleMap) -> {
+                    Schedule translatedSchedule = mapper.apply(scheduleMap, scheduleType);
+                    return translatedSchedule;
+                }).filter(Objects::nonNull)
+                .forEachOrdered((Schedule translatedSchedule) -> {
+                    inttraSchedules.add(translatedSchedule);
+                });
+
+        return inttraSchedules;
+    }
+
+    private Schedule directMapper(Map externalScheduleMap, String scheduleType) {
+        if (externalScheduleMap == null) {
+            return null;
+        }
+        Schedule inttraSchedule = new Schedule();
+        inttraSchedule.setScac(getScac(externalScheduleMap));
+        inttraSchedule.setCarrierName(getCarrierName(externalScheduleMap));
+        inttraSchedule.setServiceName(getServiceName(externalScheduleMap));
+        inttraSchedule.setVesselName(getVesselName(externalScheduleMap));
+        inttraSchedule.setVoyageNumber(getVoyageNumber(externalScheduleMap));
+        inttraSchedule.setImoNumber(getImoNumber(externalScheduleMap));
+        inttraSchedule.setOriginUnloc(getOriginUnloc(externalScheduleMap));
+        inttraSchedule.setOriginTerminal(getOriginTerminal(externalScheduleMap));
+        inttraSchedule.setDestinationUnloc(getDestinationUnloc(externalScheduleMap));
+        inttraSchedule.setDestinationTerminal(getDestinationTerminal(externalScheduleMap));
+        inttraSchedule.setOriginDepartureDate(getOriginDepartureDate(externalScheduleMap));
+        inttraSchedule.setDestinationArrivalDate(getDestinationArrivalDate(externalScheduleMap));
+        inttraSchedule.setTerminalCutoff(getTerminalCutoff(externalScheduleMap));
+        inttraSchedule.setBkCutoff(getBkCutoff(externalScheduleMap));
+        inttraSchedule.setSiCutoff(getSiCutoff(externalScheduleMap));
+        inttraSchedule.setHazBkCutoff(getHazBkCutoff(externalScheduleMap));
+        inttraSchedule.setVgmCutoff(getVgmCutoff(externalScheduleMap));
+        inttraSchedule.setReeferCutoff(getReeferCutoff(externalScheduleMap));
+        inttraSchedule.setTotalDuration(getTotalDuration(externalScheduleMap));
+        inttraSchedule.setScheduleType(scheduleType);
+        return inttraSchedule;
+    }
+
+    private Schedule transshipmentMapper(Map externalScheduleMap, String scheduleType) {
+        Schedule inttraSchedule = directMapper(externalScheduleMap, scheduleType);
+        if (inttraSchedule != null) {
+            List<Map<String, Object>> transportLegs = getTransportLegs(externalScheduleMap);
+            List<TransportLeg> translatedTransportLegs = legMapper.translate(transportLegs);
+            if (translatedTransportLegs != null) {
+                inttraSchedule.setLegs(translatedTransportLegs);
+            } else {
+                inttraSchedule.setLegs(Collections.EMPTY_LIST);
+            }
+        }
+        return inttraSchedule;
+    }
 
     @Override
     public String getScac(Map<String, Object> scheduleData) {
@@ -145,22 +234,6 @@ public class MarfretScheduleTranslatorFunction extends ScheduleTranslatorFunctio
     public Integer getTotalDuration(Map scheduleDataHit) {
         return calculateTransitDuration().apply(getOriginDepartureDate(
                 scheduleDataHit), getDestinationArrivalDate(scheduleDataHit));
-    }
-
-    @Override
-    public String getScheduleType(Map scheduleDataHit) {
-        if (scheduleDataHit == null) {
-            return null;
-        }
-        if (getTransportLegs(scheduleDataHit).size() > 0) {
-            return ScheduleType.TRANSSHIPMENT.getType();
-        }
-        return ScheduleType.DIRECT.getType();
-    }
-
-    @Override
-    public TransportLegTranslatorFunction getTransportLegTranslatorFunction() {
-        return new WecLinesTransportLegTranslatorFunction();
     }
 
     @Override
