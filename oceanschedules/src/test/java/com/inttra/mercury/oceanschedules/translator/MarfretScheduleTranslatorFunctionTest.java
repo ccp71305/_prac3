@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 @RunWith(JMockit.class)
@@ -49,7 +50,7 @@ public class MarfretScheduleTranslatorFunctionTest {
             "   \"terminalCutoff\": \"2018-11-05 00:00:00\"," +
             "   \"totalDuration\": \"3\"," +
             "   \"vesselName\": \"HSL NIKE\"," +
-            "   \"vgmCutoff\": \"2018-11-05 00:00:00\"," +
+            "   \"vgmCutoff\": \"\"," +
             "   \"voyageNumber\": \"18050044\"," +
             "   \"legs\": []," +
             "   \"firstLegIsFeeder\": false" +
@@ -226,7 +227,7 @@ public class MarfretScheduleTranslatorFunctionTest {
 
     @Test
     public void getVgmCutoff() {
-        assertEquals(marfretScheduleTranslatorFunction.getVgmCutoff(externalDirectSchedule), departureDate);
+        assertNull(marfretScheduleTranslatorFunction.getVgmCutoff(externalDirectSchedule));
     }
 
     @Test
