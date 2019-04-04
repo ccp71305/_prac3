@@ -2,20 +2,19 @@ package com.inttra.mercury.oceanschedules.translator;
 
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.rto.TransportLeg;
+import lombok.extern.slf4j.Slf4j;
+
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import lombok.extern.slf4j.Slf4j;
 
 /**
  * handles translation of schedule objects based on provided ScheduleTranslator ScheduleTranslator
  * is set based on schedule data source
  *
- * @param <T>
- * @param <R>
  */
 @Slf4j
 public class ScheduleTranslatorFunction implements
@@ -29,7 +28,7 @@ public class ScheduleTranslatorFunction implements
      * @return
      */
     @Override
-    public final List<Schedule> translate(List<Map> scheduleDataList) {
+    public List<Schedule> translate(List<Map> scheduleDataList) {
         List<Schedule> scheduleList = new ArrayList<>();
         if (null != scheduleDataList) {
             scheduleDataList.stream().parallel()

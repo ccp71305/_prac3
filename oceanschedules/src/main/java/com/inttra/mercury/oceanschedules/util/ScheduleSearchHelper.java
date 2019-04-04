@@ -3,8 +3,9 @@ package com.inttra.mercury.oceanschedules.util;
 import com.google.common.base.Strings;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSRequestException;
 import com.inttra.mercury.oceanschedules.rto.SearchDateType;
-import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.convertToZonedDateTimeByPattern;
-import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapContainsKey;
+import lombok.extern.slf4j.Slf4j;
+
+import javax.ws.rs.core.MultivaluedMap;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.ZonedDateTime;
@@ -16,8 +17,9 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
-import javax.ws.rs.core.MultivaluedMap;
-import lombok.extern.slf4j.Slf4j;
+
+import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.convertToZonedDateTimeByPattern;
+import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapContainsKey;
 
 /**
  * Helper class for resolving valid values from query params used in searching
@@ -72,7 +74,7 @@ public class ScheduleSearchHelper {
     }
 
     public static boolean enforceDatePattern(String date, TimeAttribute timeAttribute) {
-        if (date != null) {
+        if (!Strings.isNullOrEmpty(date)) {
             try {
                 SimpleDateFormat scheduleQueryParamDateFormat = new SimpleDateFormat(timeAttribute.
                         getAttribute());
