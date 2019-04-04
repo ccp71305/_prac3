@@ -769,4 +769,26 @@ public class ValidationContextTest {
 		Assert.assertEquals(locale, Locale.getDefault());
 	}
 
+	@Test
+	public void testIsActivatedAlways() {
+
+		// a rule with no conditions should always activate
+		
+		List<Condition> conditions1 = CollectionSupport.list();
+
+		ValidationContext context = newValidationContextWithMocks(
+				CollectionSupport.set(SimpleParty.builder()
+						.partyRole(PartyRole.Booker)
+						.partyId("999999")
+						.partyName1(TestSupport.genRandomString("BOOKER_"))
+						.build()),
+				CollectionSupport.set(new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
+						new Geography(222349, TestSupport.genRandomString("GEO_"), null, 1890, null, null, null),
+						new Country(1890, TestSupport.genRandomString("COUNTRY_"), null, null),
+						"222349",
+						TestSupport.genRandomString("COUNTRYIDENTIFIER_"))));
+
+		Assert.assertTrue(context.isActivated(conditions1));
+		
+	}
 }
