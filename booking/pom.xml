@@ -155,12 +155,6 @@
             <artifactId>jackson-module-afterburner</artifactId>
             <version>2.9.8</version>
         </dependency>
-        <!-- https://mvnrepository.com/artifact/org.codehaus.jackson/jackson-mapper-asl -->
-        <dependency>
-            <groupId>org.codehaus.jackson</groupId>
-            <artifactId>jackson-mapper-asl</artifactId>
-            <version>1.9.13</version>
-        </dependency>
         <!-- exclude commons-logging from any dependencies, prefer jcl-over-slf4j -->
         <dependency>
             <groupId>commons-logging</groupId>
