@@ -24,7 +24,6 @@
         <module>network/blacklist-email</module>
         <module>network/network-participant</module>
         <module>network/geography</module>
-        <module>network/integration-profile</module>
         <module>network/server</module>
         <module>oceanschedules</module>
         <module>oceanschedules-loader</module>
