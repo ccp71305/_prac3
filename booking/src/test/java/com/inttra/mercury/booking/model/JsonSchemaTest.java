@@ -16,9 +16,9 @@ import org.testng.annotations.Test;
 
 public class JsonSchemaTest {
 
-	public static final String LATEST_SCHEMA = "canary/20181119/schema.json";
+	public static final String LATEST_SCHEMA = "canary/20190404/schema.json";
 
-	public static final String[] ALL_VERSIONS = { "20180829", "20181119", "20181126" };
+	public static final String[] ALL_VERSIONS = { "20180829", "20181119", "20181126", "20190404" };
 	
 	private static final List<JsonSchema> generateSchema() throws Exception {
 
