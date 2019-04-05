@@ -208,6 +208,13 @@ public abstract class ExportAdapter implements Serializable {
         return path;
     }
 
+    /**
+     * A pattern may contain one or more tokens in it.
+     * Each if statement will check for a known token
+     * If the token is found, then replace it with a value
+     *
+     * The final result will be a string where the tokens were replaced with values.
+     */
     protected String patternResolver(String pattern, String inttraCompanyId, String scacOrAlias, IntegrationProfileFormat integrationProfileFormat, IntegrationProfile integrationProfile) throws Exception {
         ZonedDateTime now = ZonedDateTime.now(ZoneId.of("UTC"));
         if (tokenResolver.hasScacToken(pattern)) {
