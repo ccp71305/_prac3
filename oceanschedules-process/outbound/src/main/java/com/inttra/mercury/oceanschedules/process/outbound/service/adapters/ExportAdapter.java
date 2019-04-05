@@ -209,10 +209,39 @@ public abstract class ExportAdapter implements Serializable {
     }
 
     protected String patternResolver(String pattern, String inttraCompanyId, String scacOrAlias, IntegrationProfileFormat integrationProfileFormat, IntegrationProfile integrationProfile) throws Exception {
-        String format = String.valueOf(integrationProfileFormat.getFormatId());
-        String mftId = getMftId(inttraCompanyId, integrationProfile);
-        String tpId = getIntegrationProfileAttribute(inttraCompanyId, integrationProfile, TP_CODE_ATTRIBUTE);
-        return tokenResolver.resolve(pattern, scacOrAlias, format, mftId, tpId, integrationProfile.getName());
+        ZonedDateTime now = ZonedDateTime.now(ZoneId.of("UTC"));
+        if (tokenResolver.hasScacToken(pattern)) {
+            pattern = tokenResolver.resolveScacToken(pattern, scacOrAlias);
+        }
+        if (tokenResolver.hasRandomSeqToken(pattern)) {
+            pattern = tokenResolver.resolveRandomSeqToken(pattern);
+        }
+        if (tokenResolver.hasRandomSeq1Token(pattern)) {
+            pattern = tokenResolver.resolveRandomSeq1Token(pattern);
+        }
+        if (tokenResolver.hasGmtDateToken(pattern)) {
+            pattern = tokenResolver.resolveGmtDateToken(pattern, now);
+        }
+        if (tokenResolver.hasDateToken(pattern)) {
+            pattern = tokenResolver.resolveDateToken(pattern, now);
+        }
+        if (tokenResolver.hasFormatToken(pattern)) {
+            String format = String.valueOf(integrationProfileFormat.getFormatId());
+            pattern = tokenResolver.resolveFormatToken(pattern, format);
+        }
+        if (tokenResolver.hasMftIdToken(pattern)) {
+            String mftId = getMftId(inttraCompanyId, integrationProfile);
+            pattern = tokenResolver.resolveMftIdToken(pattern, mftId);
+        }
+        if (tokenResolver.hasIpNameToken(pattern)) {
+            String ipName = integrationProfile.getName();
+            pattern = tokenResolver.resolveIpNameToken(pattern, ipName);
+        }
+        if (tokenResolver.hasTpCodeToken(pattern)) {
+            String tpCode = integrationProfile.getName();
+            pattern = tokenResolver.resolveTpCodeToken(pattern, tpCode);
+        }
+        return pattern;
     }
 
 }
