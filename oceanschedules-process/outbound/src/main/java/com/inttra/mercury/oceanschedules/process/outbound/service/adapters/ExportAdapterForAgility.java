@@ -203,7 +203,9 @@ public class ExportAdapterForAgility extends ExportAdapter implements Serializab
         String fileArchivePathPattern = getIntegrationProfileFormatAttribute(inttraCompanyId, ipf, FILE_ARCHIVE_PATH_ATTRIBUTE);
 
         String deliveryPath = patternResolver(fileDeliveryPathPattern, inttraCompanyId, aliasOrScac, ipf, ip);
+        deliveryPath = validatePath(deliveryPath);
         String archivePath = patternResolver(fileArchivePathPattern, inttraCompanyId, aliasOrScac, ipf, ip);
+        archivePath = validatePath(archivePath);
 
         String bridgeBucket = oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3BridgeBucket();
         String bridgeTarget = deliveryPath + sourceFile.getName();
