@@ -22,7 +22,7 @@ bld_dir=/tmp/${app}_tmp
 mkdir -p ${bld_dir}
 
 # copy swagger json
-cp ${app_dir}/target/classes/rates-api-1.0.json /app/rates-api-1.0.json
+cp ${app_dir}/generated/swagger-ui/rates-api-1.0.json /app/rates-api-1.0.json
 
 cp ${app_dir}/target/rates-api-1.0.jar ${bld_dir}/${rel_name}.jar
 
