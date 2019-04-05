@@ -415,7 +415,7 @@ public class OutboundServiceImpl implements OutboundService {
         List<Subscription> resultSubscriptionList = new ArrayList<>();
 
         // Get values from Booking.
-        Map<String, String> conditionValueMap = subscriptionConditionEvaluator.getValuesForConditionEvaluation(booking);
+        Map<String, Object> conditionValueMap = subscriptionConditionEvaluator.getValuesForConditionEvaluation(booking);
 
         // fetch non-grouped subscriptions.
         List<Subscription> nonGroupedSubscriptions = subscriptionList.stream().filter(subscription -> Strings.isNullOrEmpty(subscription.getGroupName())).collect(Collectors.toList());
@@ -473,7 +473,7 @@ public class OutboundServiceImpl implements OutboundService {
         return actionsPerformed;
     }
 
-    private List<Subscription> evaluateGroupedSubscriptions(Map<String, List<Subscription>> groupedSubscriptions, Map<String, String> conditionValueMap) {
+    private List<Subscription> evaluateGroupedSubscriptions(Map<String, List<Subscription>> groupedSubscriptions, Map<String, Object> conditionValueMap) {
         List<Subscription> result = new ArrayList<>();
         // get CompanyDefault grouped Subscription. This Subscription should be used, when all other grouped subscription failed.
         // Key for company default = "{inttraCompanyId}_DEFAULT";

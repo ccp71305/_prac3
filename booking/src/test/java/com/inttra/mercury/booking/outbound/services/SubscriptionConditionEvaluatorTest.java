@@ -2,22 +2,28 @@ package com.inttra.mercury.booking.outbound.services;
 
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.Booking;
+import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
+import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.subscription.model.BookingSource;
 import com.inttra.mercury.subscription.model.Condition;
 import com.inttra.mercury.subscription.model.Operator;
 import com.inttra.mercury.subscription.model.Subscription;
 import com.inttra.mercury.subscription.model.TargetType;
 import com.inttra.mercury.subscription.model.ValueType;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
-import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
+
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 public class SubscriptionConditionEvaluatorTest {
 
@@ -26,19 +32,28 @@ public class SubscriptionConditionEvaluatorTest {
     NetworkParticipantServiceImpl networkParticipantService;
     Booking booking;
     Condition contextCondition;
+    BookingDetail bookingDetail;
 
     @BeforeMethod
     private void setUp(){
-        geographyService = Mockito.mock(GeographyService.class);
-        networkParticipantService = Mockito.mock(NetworkParticipantServiceImpl.class);
+        geographyService = mock(GeographyService.class);
+        networkParticipantService = mock(NetworkParticipantServiceImpl.class);
         subscriptionConditionEvaluator = new SubscriptionConditionEvaluator(geographyService, networkParticipantService);
-        booking = Mockito.mock(Booking.class);
+        booking = mock(Booking.class);
         contextCondition = getCondition(TargetType.CONTEXT_CODE, Operator.EQ, ValueType.CONTEXT_CODE, Arrays.asList("requestBooking", "confirmBooking"));
+        bookingDetail = mock(BookingDetail.class);
+
+        TransactionParty party = TransactionParty.builder().partyINTTRACompanyId("888888").build();
+        TransactionParty party2 = TransactionParty.builder().partyINTTRACompanyId("666666").build();
+        TransactionParty party3 = TransactionParty.builder().partyINTTRACompanyId("999999").build();
+        EnrichedAttributes enrichedAttributes = EnrichedAttributes.builder().transactionPartyList(Arrays.asList(party, party2, party3)).build();
+        when(bookingDetail.getEnrichedAttributes()).thenReturn(enrichedAttributes);
+        when(booking.getDetails()).thenReturn(Collections.singletonList(bookingDetail));
     }
 
     @Test
     public void testForBookingStateCondition() {
-        Mockito.when(booking.calcState()).thenReturn(BookingState.REQUEST);
+        when(booking.calcState()).thenReturn(BookingState.REQUEST);
         Condition bookingStateCondition = getCondition(TargetType.BOOKING_STATE, Operator.EQ,
             ValueType.BOOKING_STATE, Arrays.asList(BookingState.REQUEST.toString()));
         Subscription bookingStateSubscription = Subscription.builder().conditions(Arrays.asList(contextCondition, bookingStateCondition))
@@ -48,7 +63,7 @@ public class SubscriptionConditionEvaluatorTest {
         Assert.assertNotNull(resultSubscriptionList);
         Assert.assertEquals(resultSubscriptionList.size(),1);
 
-        Mockito.when(booking.calcState()).thenReturn(BookingState.CONFIRM);
+        when(booking.calcState()).thenReturn(BookingState.CONFIRM);
         resultSubscriptionList = subscriptionConditionEvaluator.evaluateSubscriptionConditions(Arrays.asList(bookingStateSubscription), booking, a -> true);
         Assert.assertNotNull(resultSubscriptionList);
         Assert.assertEquals(resultSubscriptionList.size(),0);
@@ -57,7 +72,7 @@ public class SubscriptionConditionEvaluatorTest {
 
     @Test
     public void testForIsDGSBooking() {
-        Mockito.when(booking.calcState()).thenReturn(BookingState.CONFIRM);
+        when(booking.calcState()).thenReturn(BookingState.CONFIRM);
         Condition isDGSBookingCondition = getCondition(TargetType.IS_DGS_BOOKING, Operator.EQ,
             ValueType.BOOLEAN, Arrays.asList(Boolean.FALSE.toString()));
         Subscription isDGSSubscription = Subscription.builder().conditions(Arrays.asList(contextCondition, isDGSBookingCondition))
@@ -76,7 +91,7 @@ public class SubscriptionConditionEvaluatorTest {
 
     @Test
     public void testForBookingSource() {
-        Mockito.when(booking.isNonInttraBooking()).thenReturn(true);
+        when(booking.isNonInttraBooking()).thenReturn(true);
         Condition bookingSourceCondition = getCondition(TargetType.BOOKING_SOURCE, Operator.EQ,
             ValueType.BOOKING_SOURCE, Arrays.asList(BookingSource.NON_INTTRA.toString()));
         Subscription testSubscription = Subscription.builder().conditions(Arrays.asList(bookingSourceCondition))
@@ -102,12 +117,24 @@ public class SubscriptionConditionEvaluatorTest {
     @Test
     public void testForBookerInttraCompanyId() {
         String bookerId = TestSupport.genRandomString("BOOKER_");
-        Mockito.when(booking.getBookerId()).thenReturn(bookerId);
-
+        when(booking.getBookerId()).thenReturn(bookerId);
         Condition bookerInttraCompanyIdCondition = getCondition(TargetType.BOOKER, Operator.EQ,
             ValueType.INTTRA_COMPANY_ID, Arrays.asList(bookerId));
         Subscription testSubscription = Subscription.builder().conditions(Arrays.asList(bookerInttraCompanyIdCondition))
             .actions(Collections.emptyList()).build();
+
+        List<Subscription> resultSubscriptionList = subscriptionConditionEvaluator.evaluateSubscriptionConditions(Arrays.asList(testSubscription), booking, a -> true);
+        Assert.assertNotNull(resultSubscriptionList);
+        Assert.assertEquals(resultSubscriptionList.size(),1);
+
+    }
+
+    @Test
+    public void testForTransactionPartyCondition() {
+        Condition condition = getCondition(TargetType.TRANSACTION_PARTY, Operator.CONTAINS,
+                ValueType.INTTRA_COMPANY_ID, Arrays.asList("666666"));
+        Subscription testSubscription = Subscription.builder().conditions(Arrays.asList(condition))
+                .actions(Collections.emptyList()).build();
 
         List<Subscription> resultSubscriptionList = subscriptionConditionEvaluator.evaluateSubscriptionConditions(Arrays.asList(testSubscription), booking, a -> true);
         Assert.assertNotNull(resultSubscriptionList);

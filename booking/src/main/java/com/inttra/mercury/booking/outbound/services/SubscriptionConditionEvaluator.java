@@ -6,6 +6,7 @@ import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
@@ -23,21 +24,19 @@ import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.subscription.ConditionEvaluator;
 import com.inttra.mercury.subscription.model.Action;
 import com.inttra.mercury.subscription.model.BookingSource;
-import com.inttra.mercury.subscription.model.Condition;
-import com.inttra.mercury.subscription.model.ConditionOperator;
 import com.inttra.mercury.subscription.model.Subscription;
-import com.inttra.mercury.subscription.model.TargetType;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
 
 @Slf4j
 public class SubscriptionConditionEvaluator {
@@ -55,11 +54,11 @@ public class SubscriptionConditionEvaluator {
         if (subscriptionList == null || subscriptionList.isEmpty()) {
             return subscriptionList;
         }
-        Map<String, String> conditionValueMap = getValuesForConditionEvaluation(booking);
+        Map<String, Object> conditionValueMap = getValuesForConditionEvaluation(booking);
         return evaluateSubscriptionConditions(subscriptionList, conditionValueMap, actionPredicate);
     }
 
-    public List<Subscription> evaluateSubscriptionConditions(List<Subscription> subscriptionList , Map<String, String> conditionValueMap, Function<List<Action>, Boolean> actionPredicate) {
+    public List<Subscription> evaluateSubscriptionConditions(List<Subscription> subscriptionList , Map<String, Object> conditionValueMap, Function<List<Action>, Boolean> actionPredicate) {
         List<Subscription> resultSubscriptionList = new ArrayList<>();
         if (subscriptionList == null || subscriptionList.isEmpty()) {
             return subscriptionList;
@@ -73,49 +72,16 @@ public class SubscriptionConditionEvaluator {
         return resultSubscriptionList;
     }
 
-    public boolean evaluateSubscriptionCondition(Subscription subscription , Map<String, String> conditionValueMap, Function<List<Action>, Boolean> actionPredicate) {
+    public boolean evaluateSubscriptionCondition(Subscription subscription , Map<String, Object> conditionValueMap, Function<List<Action>, Boolean> actionPredicate) {
         if (subscription != null && subscription.getActions() != null && actionPredicate.apply(subscription.getActions())) {
-            if (subscription.getConditions() != null && !subscription.getConditions().isEmpty()) {
-
-                // check for Contextcode.
-                Optional<Condition> contextCodeCondition = subscription.getConditions().stream()
-                    .filter(c -> c.getTargetType().equals(TargetType.CONTEXT_CODE)).findFirst();
-
-                // if Context Code is missing. move to next condition set.
-                boolean contextStatus = contextCodeCondition.isPresent() ?
-                    contextCodeCondition.map(con -> con.evaluateCondition(conditionValueMap)).orElse(false) : true;
-                log.info(String.format("CONTEXT_CODE Status --> %s", contextStatus));
-                boolean subscriptionStatus = false;
-                if(contextStatus) {
-                    List<Boolean> conditionStatuses = subscription.getConditions().stream().filter(c -> !c.getTargetType().equals(TargetType.CONTEXT_CODE))
-                        .map(condition -> condition.evaluateCondition(conditionValueMap)).collect(Collectors.toList());
-                    if(conditionStatuses != null && !conditionStatuses.isEmpty()) {
-                        if(subscription.getConditionOperator().equals(ConditionOperator.AND)) {
-                            subscriptionStatus = conditionStatuses.stream().reduce((statusX, statusY) -> statusX && statusY).orElse(false);
-                        }else if(subscription.getConditionOperator().equals(ConditionOperator.OR)) {
-                            subscriptionStatus = conditionStatuses.stream().reduce((statusX, statusY) -> statusX || statusY).orElse(false);
-                        }
-                        log.info(String.format("Condition Operator '%s' , Final SubscriptionStatus --> %s ", subscription.getConditionOperator(), subscriptionStatus));
-                    }
-                    else{
-                        // no conditions left.
-                        subscriptionStatus = true;
-                    }
-                }
-
-                if (contextStatus && subscriptionStatus) {
-                    return true;
-                }
-            } else {
-                return true;
-            }
+            return ConditionEvaluator.evaluateConditions(subscription.getConditions(), subscription.getConditionOperator(), conditionValueMap);
         }
 
         return false;
     }
 
-    public Map<String, String> getValuesForConditionEvaluation(Booking booking) {
-        Map<String, String> valuesMap = new HashMap<>();
+    public Map<String, Object> getValuesForConditionEvaluation(Booking booking) {
+        Map<String, Object> valuesMap = new HashMap<>();
         Geography placeOfReceipt = getPlaceOfReceipt(booking);
         Geography portOfLoad = getPortOfLoad(booking);
         Geography bookingOffice = getBookingOffice(booking);
@@ -160,8 +126,22 @@ public class SubscriptionConditionEvaluator {
         //BookerId
         valuesMap.put(ConditionEvaluator.CONDITION_BOOKER_INTTRACOMPANYID, booking.getBookerId());
 
+        // TransactionParty
+        valuesMap.put(ConditionEvaluator.CONDITION_TRANSACTIONPARTY_INTTRACOMPANYID, getAllTransactionPartyId(booking));
         return valuesMap;
 
+    }
+
+    private List<String> getAllTransactionPartyId(Booking booking) {
+        BookingDetail detail = booking.getDetails().get(booking.getDetails().size()-1);
+        EnrichedAttributes enrichedAttributes = detail.getEnrichedAttributes();
+
+        if(enrichedAttributes != null && enrichedAttributes.getTransactionPartyList() != null) {
+            return enrichedAttributes.getTransactionPartyList().stream().filter(Objects::nonNull)
+                    .filter(t -> !Strings.isNullOrEmpty(t.getPartyINTTRACompanyId()))
+                    .map(TransactionParty::getPartyINTTRACompanyId).distinct().collect(Collectors.toList());
+        }
+        return Collections.emptyList();
     }
 
     private String getUnlocCode(Geography geography) {
