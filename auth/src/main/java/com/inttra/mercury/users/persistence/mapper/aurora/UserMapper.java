@@ -66,7 +66,7 @@ public interface UserMapper {
             "(userId, login, password, networkParticipantId, firstName, middleName, surName, companyName, " +
             "emailAddress, secondaryEmailAddress, primaryPhone, mobilePhone, fax, " +
             "lastLegalAgreementId, lastLegalAgreementDate, preferredLanguage, createdDate, createdBy, userStatus, loginFailure, userType) " +
-            "VALUES(null, #{loginName}, #{password}, (Select Id from NetworkParticipant where inttraCompanyId=#{companyId})," +
+            "VALUES(null, #{loginName}, #{password}, (Select Id from NetworkParticipant where inttraCompanyId=#{companyId} AND status='Active')," +
             " #{firstName}, #{middleName}, #{surName}, #{companyName}, " +
             "#{emailAddress}, #{secondaryEmailAddress}, #{primaryPhone}, #{mobilePhone}, #{fax}, " +
             "#{lastLegalAgreementId}, #{lastLegalAgreementDate}, #{preferredLanguage}, CURRENT_TIMESTAMP, #{createdBy}, 'STAGED', 0, #{userType})")
