@@ -19,7 +19,7 @@ public class BookingPIApplication {
     }
 
     public static void main(final String[] args) throws Exception {
-        logger.info("Cores available: " + Runtime.getRuntime().availableProcessors());
+        logger.info("Starting BookingPIApplication...");
         InttraServer<BookingPIApplicationConfig> server = newServer();
         server.run(args);
     }
