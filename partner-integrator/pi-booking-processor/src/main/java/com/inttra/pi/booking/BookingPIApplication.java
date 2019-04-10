@@ -15,6 +15,7 @@ public class BookingPIApplication {
 
     public static InttraServer<BookingPIApplicationConfig> newServer() {
         return InttraServer.<BookingPIApplicationConfig>builder()
+                .configurationClass(BookingPIApplicationConfig.class)
                 .build();
     }
 
