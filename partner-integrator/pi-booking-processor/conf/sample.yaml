@@ -1,0 +1,73 @@
+server:
+  type: default
+  rootPath: /partner-integrator
+  applicationContextPath: /
+  adminContextPath: /admin
+  applicationConnectors:
+  - type: http
+    port: 8080
+  adminConnectors:
+  - type: http
+    port: 8081
+  detailedJsonProcessingExceptionMapper: true
+logging:
+  level: INFO
+  loggers:
+    org.eclipse.jetty:
+      level: INFO
+    org.apache.http:
+      level: INFO
+    org.coursera.metrics.datadog.transport:
+      level: INFO
+swaggerEnabled: false
+jerseyClient:
+  minThreads: 32
+  maxThreads: 128
+  workQueueSize: 8
+  gzipEnabled: true
+  gzipEnabledForRequests: false
+  chunkedEncodingEnabled: false
+  retries: 2
+  timeout: 10s
+securityResources:
+  oauthTokenValidationUri: http://localhost/auth/validate
+  userInfoUri: http://localhost/auth/validate-user
+  userPrincipalUri: http://localhost/auth/principal
+networkServiceConfig:
+  uri: http://localhost
+authServiceConfig:
+  uri: http://localhost
+  clientId: RATES_APP
+  clientSecret: RATES_SECRET
+dynamoDbOptions:
+  tablesPrefix: test_rates_
+currencyLayerConfig:
+  uri: https://apilayer.net
+  accessKey: 5083c79c0e2a5578e5782da12b446dbe
+cachingConfigs:
+  geographyConfig:
+    cacheMaxSize: 1000
+    invalidationTimeInSeconds: 300
+  countryConfig:
+    cacheMaxSize: 250
+    invalidationTimeInSeconds: 300
+  networkParticipantByScacConfig:
+    cacheMaxSize: 5
+    invalidationTimeInSeconds: 300
+  networkParticipantByCompanyIdConfig:
+    cacheMaxSize: 10
+    invalidationTimeInSeconds: 60
+  containerTypeConfig:
+    cacheMaxSize: 10
+    invalidationTimeInSeconds: 300
+
+metrics:
+  frequency: 5 second
+  reporters:
+  - type: datadog
+    host: https://app.datadoghq.com/api/
+    tags:
+    - rates-api:bbtest
+    transport:
+      type: http
+      apiKey: 6e7a9baece7a210a6b377b816338620a
