@@ -22,7 +22,7 @@ public interface PTUIUserMapper {
             "LU.DEPARTMENT as department, LU.PREFERRED_LANGUAGE as preferredLanguage, LU.COMPANY_ID as inttraCompanyId, " +
             "np.Id as networkParticipantId, LU.ADMIN as admin, LU.FORCE_MIGRATION as forceMigration, LU.PREFERRED_LANGUAGE as preferredLanguage " +
             "FROM Network.LEGACY_USERS LU " +
-            "JOIN Network.NetworkParticipant np on np.inttraCompanyId = LU.COMPANY_ID ";
+            "JOIN Network.NetworkParticipant np on np.inttraCompanyId = LU.COMPANY_ID and np.status = 'Active' ";
 
     @Select(SELECT_LEGACY_USER + "where LU.LOGIN_NAME = #{loginName} and LU.MIGRATED = 0 and LU.USER_ACCOUNT_STATUS <> 'DEL' ")
     List<PTUIUserDetails> getUserDetailsByLogin(String loginName);

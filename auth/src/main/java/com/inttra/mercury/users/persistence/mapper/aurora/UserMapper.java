@@ -111,7 +111,7 @@ public interface UserMapper {
 
     @Select("SELECT uc.userId, uc.inttraCompanyId, np.Id as networkParticipantId, LU.USER_ID as legacyUserId, np.name as companyName, uc.preferred, uc.lastModifiedBy, uc.lastModifiedDate as lastModifiedDateUtc " +
             "FROM UserCompany uc " +
-            "JOIN NetworkParticipant np on np.inttraCompanyId = uc.inttraCompanyId " +
+            "JOIN NetworkParticipant np on np.inttraCompanyId = uc.inttraCompanyId AND np.status = 'Active' " +
             "LEFT OUTER JOIN LEGACY_USERS LU on LU.NEW_USER_ID = uc.userId and LU.COMPANY_ID = uc.inttraCompanyId " +
             "where uc.userId = #{userId}")
     List<UserCompany> getUserCompanies(int userId);
