@@ -2,6 +2,7 @@
 package com.inttra.shared.ilog;
 
 import com.inttra.common.EException;
+import com.inttra.common.ERuntime;
 
 // TODO: Auto-generated Javadoc
 /**
@@ -73,7 +74,7 @@ public enum NIEventType {
                 return type;
         }
         
-        throw new RuntimeException("not valid ilog event type : " + code);
+        throw new ERuntime("not valid ilog event type : " + code);
         
     }
     

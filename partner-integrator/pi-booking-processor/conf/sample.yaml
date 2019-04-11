@@ -32,4 +32,11 @@ securityResources:
   oauthTokenValidationUri: http://localhost:8095/network/auth/validate
   userInfoUri: http://localhost:8095/network/auth/validate-user
   userPrincipalUri: http://localhost:8095/network/auth/principal
-
+mqPickupConfig:
+  hostName: 10.1.37.92
+  channel: JAVA_CHANNEL1
+  port: 1424
+  queueMgrName: QMGR1
+  queueName: APPWAY.BRIDGE.PKP
+  backoutQueue: APPWAY.BRIDGE.PKP.ERR
+  backoutThreshold: 3
