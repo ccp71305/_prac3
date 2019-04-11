@@ -459,7 +459,7 @@
                             <url>${booking-model-s3-repo-url}</url>
                             <groupId>com.inttra.mercury</groupId>
                             <artifactId>booking</artifactId>
-                            <version>${project.version}</version>
+                            <version>${project.version}-M</version>
                         </configuration>
                     </execution>
                 </executions>
