@@ -34,20 +34,20 @@
           "name" : "effectiveFrom",
           "in" : "query",
           "description" : "Valid from date e.g. 2018-09-20",
-          "required" : false,
+          "required" : true,
           "type" : "string"
         }, {
           "name" : "effectiveUntil",
           "in" : "query",
           "description" : "Valid till date e.g. 2018-09-21",
-          "required" : false,
+          "required" : true,
           "type" : "string"
         } ],
         "responses" : {
           "200" : {
             "description" : "successful operation",
             "schema" : {
-              "$ref" : "#/definitions/RatesSearchResponse"
+              "$ref" : "#/definitions/Response"
             }
           }
         }
@@ -70,321 +70,162 @@
       "properties" : {
         "changeLog" : {
           "type" : "array",
+          "description" : "Defines list of audit update log",
           "items" : {
             "$ref" : "#/definitions/UpdateLogItem"
           }
         },
         "metaData" : {
           "type" : "object",
+          "description" : "Custom audit data, for debug purposes",
           "additionalProperties" : {
             "type" : "object"
           }
         },
-        "lastUpdatedUtc" : {
-          "type" : "string",
-          "format" : "date-time",
-          "readOnly" : true
-        },
         "createdUtc" : {
           "type" : "string",
           "format" : "date-time",
+          "example" : "2019-03-14[T]15:15:45",
+          "description" : "Rate creation date-time in UTC",
+          "readOnly" : true
+        },
+        "lastUpdatedUtc" : {
+          "type" : "string",
+          "format" : "date-time",
+          "example" : "2019-03-14[T]15:15:45",
+          "description" : "Rate last update date-time in UTC",
           "readOnly" : true
         }
-      }
-    },
-    "CanonicalCharge" : {
-      "type" : "object",
-      "properties" : {
-        "name" : {
-          "type" : "string"
-        },
-        "code" : {
-          "type" : "string"
-        },
-        "cost" : {
-          "$ref" : "#/definitions/Money"
-        },
-        "percentage" : {
-          "$ref" : "#/definitions/Percentage"
-        },
-        "rateBasis" : {
-          "type" : "string"
-        },
-        "fxRate" : {
-          "type" : "number",
-          "format" : "double"
-        },
-        "baseCurrencyCost" : {
-          "$ref" : "#/definitions/Money"
-        },
-        "included" : {
-          "type" : "boolean"
-        },
-        "applicable" : {
-          "type" : "boolean"
-        }
-      }
-    },
-    "CanonicalLocation" : {
-      "type" : "object",
-      "properties" : {
-        "locationId" : {
-          "type" : "integer",
-          "format" : "int32"
-        },
-        "unloCode" : {
-          "type" : "string"
-        },
-        "countryId" : {
-          "type" : "integer",
-          "format" : "int32"
-        },
-        "locationName" : {
-          "type" : "string"
-        },
-        "subdivisionName" : {
-          "type" : "string"
-        },
-        "countryName" : {
-          "type" : "string"
-        },
-        "countryCode" : {
-          "type" : "string"
-        }
-      }
-    },
-    "CanonicalRate" : {
-      "type" : "object",
-      "properties" : {
-        "carrierRateId" : {
-          "type" : "string"
-        },
-        "rateOwner" : {
-          "$ref" : "#/definitions/RateOwner"
-        },
-        "carrier" : {
-          "$ref" : "#/definitions/Carrier"
-        },
-        "origin" : {
-          "$ref" : "#/definitions/CanonicalLocation"
-        },
-        "destination" : {
-          "$ref" : "#/definitions/CanonicalLocation"
-        },
-        "portOfLoad" : {
-          "$ref" : "#/definitions/CanonicalLocation"
-        },
-        "portOfDischarge" : {
-          "$ref" : "#/definitions/CanonicalLocation"
-        },
-        "contractNumber" : {
-          "type" : "string"
-        },
-        "contractAmendmentVersion" : {
-          "type" : "string"
-        },
-        "effectiveFrom" : {
-          "type" : "string",
-          "format" : "date"
-        },
-        "effectiveUntil" : {
-          "type" : "string",
-          "format" : "date"
-        },
-        "containerType" : {
-          "type" : "string"
-        },
-        "containerTypeDescription" : {
-          "type" : "string"
-        },
-        "containerDisplayCategory" : {
-          "type" : "string"
-        },
-        "serviceName" : {
-          "type" : "string"
-        },
-        "tradeLane" : {
-          "type" : "string"
-        },
-        "tradeLaneDescription" : {
-          "type" : "string"
-        },
-        "moveType" : {
-          "type" : "string"
-        },
-        "moveTypeDescription" : {
-          "type" : "string"
-        },
-        "transitTimeInDays" : {
-          "type" : "integer",
-          "format" : "int32"
-        },
-        "originTransportMode" : {
-          "type" : "string"
-        },
-        "originTransportModeCode" : {
-          "type" : "string"
-        },
-        "destinationTransportMode" : {
-          "type" : "string"
-        },
-        "destinationTransportModeCode" : {
-          "type" : "string"
-        },
-        "transshipments" : {
-          "type" : "array",
-          "items" : {
-            "$ref" : "#/definitions/CanonicalLocation"
-          }
-        },
-        "totalRate" : {
-          "$ref" : "#/definitions/Money"
-        },
-        "charges" : {
-          "type" : "array",
-          "items" : {
-            "$ref" : "#/definitions/CanonicalCharge"
-          }
-        },
-        "dangerousGoodsIndicator" : {
-          "type" : "boolean"
-        },
-        "reeferDryUseIndicator" : {
-          "type" : "boolean"
-        },
-        "calculationType" : {
-          "type" : "string"
-        },
-        "commodityCategory" : {
-          "type" : "string"
-        },
-        "nacCustomer" : {
-          "$ref" : "#/definitions/Customer"
-        },
-        "includedCommodities" : {
-          "type" : "array",
-          "items" : {
-            "type" : "string"
-          }
-        },
-        "excludedCommodities" : {
-          "type" : "array",
-          "items" : {
-            "type" : "string"
-          }
-        },
-        "freeTimeExceptions" : {
-          "type" : "array",
-          "items" : {
-            "$ref" : "#/definitions/FreeTime"
-          }
-        },
-        "comments" : {
-          "type" : "string"
-        },
-        "partiesWithViewRights" : {
-          "type" : "array",
-          "items" : {
-            "$ref" : "#/definitions/ViewParty"
-          }
-        },
-        "rejectionReasons" : {
-          "type" : "array",
-          "items" : {
-            "type" : "string"
-          }
-        },
-        "audit" : {
-          "$ref" : "#/definitions/Audit"
-        },
-        "hashKey" : {
-          "type" : "string"
-        },
-        "searchHashKey" : {
-          "type" : "string"
-        },
-        "searchRangeKey" : {
-          "type" : "string"
-        },
-        "evergreenSearchHashKey" : {
-          "type" : "string"
-        },
-        "evergreenSearchRangeKey" : {
-          "type" : "string"
-        },
-        "version" : {
-          "type" : "integer",
-          "format" : "int32"
-        },
-        "routing" : {
-          "type" : "array",
-          "items" : {
-            "$ref" : "#/definitions/CanonicalLocation"
-          }
-        },
-        "amountOfTransshipments" : {
-          "type" : "integer",
-          "format" : "int32"
-        }
-      }
+      },
+      "description" : "Audit keeps info about date and source of changes done to the rate"
     },
     "Carrier" : {
       "type" : "object",
       "properties" : {
         "id" : {
           "type" : "integer",
-          "format" : "int32"
+          "format" : "int32",
+          "description" : "Inttra-specific carrier identifier"
         },
         "name" : {
-          "type" : "string"
+          "type" : "string",
+          "example" : "MSC"
         },
         "inttraCompanyId" : {
           "type" : "integer",
-          "format" : "int32"
+          "format" : "int32",
+          "description" : "Inttra specific company identifier"
         },
         "alias" : {
-          "type" : "string"
+          "type" : "string",
+          "description" : "Rates supplier specific alias for the carrier"
         },
         "scac" : {
-          "type" : "string"
+          "type" : "string",
+          "example" : "MSCU",
+          "description" : "Standard Carrier Alpha Code"
         }
       }
+    },
+    "Charge" : {
+      "type" : "object",
+      "properties" : {
+        "name" : {
+          "type" : "string",
+          "example" : "Basic Ocean Freight",
+          "description" : "Charge name"
+        },
+        "code" : {
+          "type" : "string",
+          "example" : "BAS",
+          "description" : "Charge code"
+        },
+        "cost" : {
+          "description" : "Charge cost as combination of amount and currency. Optional for included charges.",
+          "$ref" : "#/definitions/Money"
+        },
+        "percentage" : {
+          "description" : "Percentage from base rate. Optional",
+          "$ref" : "#/definitions/Percentage"
+        },
+        "rateBasis" : {
+          "type" : "string",
+          "description" : "Rate basis of charge, e.g. per container, per ton, etc.",
+          "enum" : [ "PER_CONTAINER", "PER_DOCUMENT", "PER_TON", "PER_OCEAN_FREIGHT" ]
+        },
+        "fxRate" : {
+          "type" : "number",
+          "format" : "double",
+          "description" : "USD-based fx rate for the charge cost currency"
+        },
+        "baseCurrencyCost" : {
+          "description" : "Calculated cost in base currency (USD)",
+          "$ref" : "#/definitions/Money"
+        },
+        "applicable" : {
+          "type" : "boolean"
+        },
+        "included" : {
+          "type" : "boolean"
+        }
+      },
+      "description" : "Represents single charge"
     },
     "Customer" : {
       "type" : "object",
       "properties" : {
         "name" : {
-          "type" : "string"
+          "type" : "string",
+          "description" : "Customer name"
         },
         "inttraCompanyId" : {
           "type" : "integer",
-          "format" : "int32"
+          "format" : "int32",
+          "description" : "Optional Inttra internal id"
         },
         "alias" : {
-          "type" : "string"
+          "type" : "string",
+          "description" : "Optional rate supplier-specific alias for the customer"
         }
-      }
+      },
+      "description" : "NAC customer for NAC commodity rates"
     },
-    "FreeTime" : {
+    "Location" : {
       "type" : "object",
       "properties" : {
-        "valueInDays" : {
+        "locationId" : {
           "type" : "integer",
-          "format" : "int32"
+          "format" : "int32",
+          "description" : "Inttra-specific location identifier"
         },
-        "type" : {
+        "unloCode" : {
           "type" : "string",
-          "enum" : [ "DEMURRAGE", "DETENTION", "COMBINED" ]
+          "example" : "USNYC",
+          "description" : "UN Location code"
         },
-        "dayKind" : {
+        "countryId" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "Inttra-specific country identifier"
+        },
+        "locationName" : {
           "type" : "string",
-          "enum" : [ "CALENDAR", "WORKING" ]
+          "example" : "New York",
+          "description" : "City/Location name"
         },
-        "location" : {
-          "$ref" : "#/definitions/CanonicalLocation"
+        "subdivisionName" : {
+          "type" : "string",
+          "example" : "New York",
+          "description" : "State/Subdivision name"
         },
-        "containerType" : {
-          "type" : "string"
+        "countryName" : {
+          "type" : "string",
+          "example" : "UNITED STATES"
+        },
+        "countryCode" : {
+          "type" : "string",
+          "example" : "US",
+          "description" : "ISO Alpha 2 country code"
         }
       }
     },
@@ -398,7 +239,8 @@
         "currency" : {
           "type" : "string"
         }
-      }
+      },
+      "description" : "Describes money as combination of amount and currency"
     },
     "Percentage" : {
       "type" : "object",
@@ -409,77 +251,295 @@
         }
       }
     },
+    "Rate" : {
+      "type" : "object",
+      "properties" : {
+        "carrierRateId" : {
+          "type" : "string",
+          "description" : "Rate-supplier specific rate identifier. Optional"
+        },
+        "rateOwner" : {
+          "description" : "Defines owner of the rate",
+          "$ref" : "#/definitions/RateOwner"
+        },
+        "carrier" : {
+          "description" : "Carrier, supplier of the rate",
+          "$ref" : "#/definitions/Carrier"
+        },
+        "origin" : {
+          "description" : "Origin location (can be inland)",
+          "$ref" : "#/definitions/Location"
+        },
+        "destination" : {
+          "description" : "Destination location (can be inland)",
+          "$ref" : "#/definitions/Location"
+        },
+        "portOfLoad" : {
+          "description" : "Port of load, next after origin. Optional",
+          "$ref" : "#/definitions/Location"
+        },
+        "portOfDischarge" : {
+          "description" : "Port of discharge, before destination. Optional",
+          "$ref" : "#/definitions/Location"
+        },
+        "contractNumber" : {
+          "type" : "string",
+          "description" : "Negotiated rate contract number"
+        },
+        "contractAmendmentVersion" : {
+          "type" : "string",
+          "description" : "Contract version. Optional"
+        },
+        "effectiveFrom" : {
+          "type" : "string",
+          "format" : "date",
+          "example" : "2019-03-15",
+          "description" : "Effective from"
+        },
+        "effectiveUntil" : {
+          "type" : "string",
+          "format" : "date",
+          "example" : "2019-03-15",
+          "description" : "Effective until"
+        },
+        "containerType" : {
+          "type" : "string",
+          "example" : "22G0",
+          "description" : "Container type"
+        },
+        "containerTypeDescription" : {
+          "type" : "string",
+          "example" : "20 Standard Dry",
+          "description" : "Provides description for container type"
+        },
+        "containerDisplayCategory" : {
+          "type" : "string",
+          "example" : "General Purpose",
+          "description" : "Defines container display category"
+        },
+        "serviceName" : {
+          "type" : "string",
+          "description" : "Carrier service name"
+        },
+        "tradeLane" : {
+          "type" : "string",
+          "example" : "E1E",
+          "description" : "Carrier-specific trade lane"
+        },
+        "tradeLaneDescription" : {
+          "type" : "string",
+          "example" : "EUROPE (NORTH) - FAR EAST",
+          "description" : "Trade lane full name"
+        },
+        "moveType" : {
+          "type" : "string",
+          "example" : "PORT_TO_DOOR",
+          "description" : "Move type/Service type code"
+        },
+        "moveTypeDescription" : {
+          "type" : "string",
+          "example" : "Port To Door",
+          "description" : "Move type/Service type code description"
+        },
+        "transitTimeInDays" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "Number of days in transit"
+        },
+        "originTransportMode" : {
+          "type" : "string",
+          "description" : "Origin transport mode",
+          "enum" : [ "RAIL", "TRUCK", "BARGE", "RAIL_TRUCK", "BARGE_TRUCK" ]
+        },
+        "originTransportModeCode" : {
+          "type" : "string",
+          "description" : "Origin transport mode",
+          "enum" : [ "Rail", "Truck", "Barge", "Rail+Truck", "Barge+Truck" ]
+        },
+        "destinationTransportMode" : {
+          "type" : "string",
+          "description" : "Destination transport mode",
+          "enum" : [ "RAIL", "TRUCK", "BARGE", "RAIL_TRUCK", "BARGE_TRUCK" ]
+        },
+        "destinationTransportModeCode" : {
+          "type" : "string",
+          "description" : "Destination transport mode",
+          "enum" : [ "Rail", "Truck", "Barge", "Rail+Truck", "Barge+Truck" ]
+        },
+        "transshipments" : {
+          "type" : "array",
+          "description" : "Transshipment locations",
+          "items" : {
+            "$ref" : "#/definitions/Location"
+          }
+        },
+        "totalRate" : {
+          "description" : "Total cost of rate with charges in base currency (USD)",
+          "$ref" : "#/definitions/Money"
+        },
+        "charges" : {
+          "type" : "array",
+          "description" : "List of charges",
+          "items" : {
+            "$ref" : "#/definitions/Charge"
+          }
+        },
+        "dangerousGoodsIndicator" : {
+          "type" : "boolean",
+          "description" : "Dangerous goods if true"
+        },
+        "reeferDryUseIndicator" : {
+          "type" : "boolean",
+          "description" : "Non Operating Refeer (NOR) if true"
+        },
+        "calculationType" : {
+          "type" : "string",
+          "description" : "Defines calculation type",
+          "enum" : [ "UNITARY", "PERCENTAGE", "FIXED", "TEU", "METRIC_TON" ]
+        },
+        "commodityCategory" : {
+          "type" : "string",
+          "description" : "Defines commodity category",
+          "enum" : [ "FAK", "NAC" ]
+        },
+        "nacCustomer" : {
+          "description" : "Defines nac customer",
+          "$ref" : "#/definitions/Customer"
+        },
+        "includedCommodities" : {
+          "type" : "array",
+          "example" : "WOOD, PAPER",
+          "description" : "Included commodities",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "excludedCommodities" : {
+          "type" : "array",
+          "example" : "WOOD, PAPER",
+          "description" : "Excluded commodities",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "comments" : {
+          "type" : "string",
+          "description" : "Defines comments for rate"
+        },
+        "rejectionReasons" : {
+          "type" : "array",
+          "description" : "Provides list of rate rejection reason if rate was not ingested",
+          "items" : {
+            "type" : "string"
+          }
+        },
+        "audit" : {
+          "description" : "Provides rate audit information",
+          "$ref" : "#/definitions/Audit"
+        },
+        "hashKey" : {
+          "type" : "string",
+          "description" : "Reserved for internal usage"
+        },
+        "searchHashKey" : {
+          "type" : "string",
+          "description" : "Reserved for internal usage"
+        },
+        "searchRangeKey" : {
+          "type" : "string",
+          "description" : "Reserved for internal usage"
+        },
+        "evergreenSearchHashKey" : {
+          "type" : "string",
+          "description" : "Reserved for internal usage"
+        },
+        "evergreenSearchRangeKey" : {
+          "type" : "string",
+          "description" : "Reserved for internal usage"
+        },
+        "version" : {
+          "type" : "integer",
+          "format" : "int32",
+          "description" : "Reserved for internal usage"
+        },
+        "routing" : {
+          "type" : "array",
+          "items" : {
+            "$ref" : "#/definitions/Location"
+          }
+        },
+        "amountOfTransshipments" : {
+          "type" : "integer",
+          "format" : "int32"
+        }
+      },
+      "description" : "Describes rate's charges"
+    },
     "RateOwner" : {
       "type" : "object",
       "properties" : {
         "id" : {
           "type" : "integer",
-          "format" : "int32"
+          "format" : "int32",
+          "description" : "Inttra-specific rate owner identifier (child)"
         },
         "globalParentId" : {
           "type" : "integer",
-          "format" : "int32"
+          "format" : "int32",
+          "description" : "Inttra-specific rate owner parent identifier. Optional"
         },
         "name" : {
-          "type" : "string"
+          "type" : "string",
+          "description" : "Rate owner company name"
         },
         "inttraCompanyId" : {
           "type" : "integer",
-          "format" : "int32"
+          "format" : "int32",
+          "description" : "Inttra-specific company id"
         },
         "alias" : {
-          "type" : "string"
+          "type" : "string",
+          "description" : "Rate supplier specific alias. Optional"
         }
       }
     },
-    "RatesSearchResponse" : {
+    "Response" : {
       "type" : "object",
       "properties" : {
         "rates" : {
           "type" : "array",
           "items" : {
-            "$ref" : "#/definitions/CanonicalRate"
+            "$ref" : "#/definitions/Rate"
           }
         }
-      }
+      },
+      "description" : "Response object with list of rates"
     },
     "UpdateLogItem" : {
       "type" : "object",
       "properties" : {
         "dateTimeUtc" : {
           "type" : "string",
-          "format" : "date-time"
+          "format" : "date-time",
+          "example" : "2019-03-14[T]15:15:45",
+          "description" : "When the change happened in UTC"
         },
         "updateTrigger" : {
-          "type" : "string"
+          "type" : "string",
+          "description" : "Change triggered by Rest API or file processing",
+          "enum" : [ "API_REQUEST", "FILE" ]
         },
         "byRateOwner" : {
           "type" : "integer",
-          "format" : "int32"
+          "format" : "int32",
+          "description" : "Inttra-specific rate owner id that triggers the update (if available)"
         },
         "byFilename" : {
-          "type" : "string"
+          "type" : "string",
+          "description" : "Points to source file name if rate was obtained from file"
         }
-      }
-    },
-    "ViewParty" : {
-      "type" : "object",
-      "properties" : {
-        "id" : {
-          "type" : "integer",
-          "format" : "int32"
-        },
-        "name" : {
-          "type" : "string"
-        },
-        "inttraCompanyId" : {
-          "type" : "integer",
-          "format" : "int32"
-        },
-        "alias" : {
-          "type" : "string"
-        }
-      }
+      },
+      "description" : "Designates single change to rate"
     }
   }
 }

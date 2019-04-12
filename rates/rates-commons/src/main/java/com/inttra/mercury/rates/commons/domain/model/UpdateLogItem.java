@@ -6,6 +6,8 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.inttra.mercury.rates.commons.application.persistence.QueueCommand;
 import com.inttra.mercury.rates.commons.infrastructure.RateOwnerContext;
 import com.inttra.mercury.rates.commons.infrastructure.repository.LocalDateTimeTypeConverter;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -19,12 +21,20 @@ import java.util.Optional;
 @AllArgsConstructor
 @NoArgsConstructor
 @DynamoDBDocument
+@ApiModel(description = "Designates single change to rate")
 public class UpdateLogItem {
     @DynamoDBTypeConverted(converter = LocalDateTimeTypeConverter.class)
     @JsonFormat(pattern = "yyyy-MM-dd['T']HH:mm:ss")
+    @ApiModelProperty(value = "When the change happened in UTC", example = "2019-03-14[T]15:15:45")
     private LocalDateTime dateTimeUtc;
+
+    @ApiModelProperty(value = "Change triggered by Rest API or file processing", allowableValues = "API_REQUEST, FILE")
     private String updateTrigger;
+
+    @ApiModelProperty(value = "Inttra-specific rate owner id that triggers the update (if available)")
     private Integer byRateOwner;
+
+    @ApiModelProperty(value = "Points to source file name if rate was obtained from file")
     private String byFilename;
 
     public static UpdateLogItem from(QueueCommand.CanonicalRateSaveCommand command) {

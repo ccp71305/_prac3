@@ -15,10 +15,14 @@ import lombok.NoArgsConstructor;
 @DynamoDBDocument
 public class FreeTime {
     private int valueInDays;
+
     @DynamoDBTypeConvertedEnum
     private FreeTimeType type;
+
     @DynamoDBTypeConvertedEnum
     private DayType dayKind;
+
     private CanonicalLocation location;
+
     private String containerType;
 }

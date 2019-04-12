@@ -50,8 +50,12 @@ public class RateSearchResource {
             @Context SecurityContext securityContext,
             @ApiParam(value = "Origin upper-case UNLOCODE e.g. BEANR") @QueryParam("origin") String originUnloc,
             @ApiParam(value = "Destination upper-case UNLOCODE e.g. USNYC") @QueryParam("destination") String destinationUnloc,
-            @ApiParam(value = "Valid from date e.g. 2018-09-20") @QueryParam("effectiveFrom") LocalDateParam effectiveFrom,
-            @ApiParam(value = "Valid till date e.g. 2018-09-21") @QueryParam("effectiveUntil") LocalDateParam effectiveUntil) {
+            @ApiParam(value = "Valid from date e.g. 2018-09-20", required = true)
+            @QueryParam("effectiveFrom")
+                    LocalDateParam effectiveFrom,
+            @ApiParam(value = "Valid till date e.g. 2018-09-21", required = true)
+            @QueryParam("effectiveUntil")
+                    LocalDateParam effectiveUntil) {
         if (effectiveFrom == null || effectiveUntil == null) {
             throw new WebApplicationException("effectiveFrom and effectiveUntil are required in format e.g. 2018-09-20",
                     Response.Status.BAD_REQUEST);
