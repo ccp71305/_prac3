@@ -6,6 +6,7 @@ import com.inttra.mercury.integrationprofile.resources.IntegrationProfileResourc
 import com.inttra.mercury.integrationprofileformat.model.IntegrationProfileFormat;
 import com.inttra.mercury.integrationprofileformat.persistence.IntegrationProfileFormatDao;
 import com.inttra.mercury.integrationprofileformat.resources.IntegrationProfileFormatResource;
+import com.inttra.mercury.message.persistence.FormatDao;
 import io.dropwizard.testing.junit.ResourceTestRule;
 import org.junit.After;
 import org.junit.Before;
@@ -15,11 +16,14 @@ import org.junit.Test;
 import org.junit.rules.ExpectedException;
 
 import javax.ws.rs.WebApplicationException;
+import java.util.Collections;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 import static org.mockito.Matchers.eq;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.reset;
+import static org.mockito.Mockito.when;
 
 
 /**
@@ -29,6 +33,7 @@ public class IntegrationProfileWebServiceTest {
 
     private static final IntegrationProfileDao integrationProfileDao = mock(IntegrationProfileDao.class);
     private static final IntegrationProfileFormatDao integrationProfileFormatDao = mock(IntegrationProfileFormatDao.class);
+    private static final FormatDao formatDao = mock(FormatDao.class);
 
     @ClassRule
     public static final ResourceTestRule resources = ResourceTestRule.builder()
@@ -49,6 +54,9 @@ public class IntegrationProfileWebServiceTest {
 
     @Before
     public void setUp() {
+
+        when(formatDao.getFormat()).thenReturn(Collections.emptyList());
+
         expectedResultNoUid = new IntegrationProfile();
         expectedResultNoUid.setIntegrationProfileId(1);
         expectedResultNoUid.setName("Henry the Eighth, I am");

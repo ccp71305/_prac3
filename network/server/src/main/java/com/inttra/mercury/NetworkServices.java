@@ -41,6 +41,7 @@ import com.inttra.mercury.integrationprofile.persistence.mapper.aurora.Integrati
 import com.inttra.mercury.integrationprofile.resources.IntegrationProfileResource;
 import com.inttra.mercury.integrationprofileformat.persistence.mapper.aurora.IntegrationProfileFormatMapper;
 import com.inttra.mercury.integrationprofileformat.resources.IntegrationProfileFormatResource;
+import com.inttra.mercury.integrationprofileformat.resources.SubscriptionIPFResource;
 import com.inttra.mercury.message.persistence.FormatMapper;
 import com.inttra.mercury.message.resources.FormatResource;
 import com.inttra.mercury.messageRegister.resources.MessageRegisterResource;
@@ -120,7 +121,8 @@ public class NetworkServices {
                 PackageTypeResource.class,
                 PartnershipResource.class,
                 HSCodeResource.class,
-                BlacklistEmailResource.class));
+                BlacklistEmailResource.class,
+                SubscriptionIPFResource.class));
 
         List<Task> taskList = new ArrayList<>(Arrays.asList(
                 new CountryMasterDataUpload(),

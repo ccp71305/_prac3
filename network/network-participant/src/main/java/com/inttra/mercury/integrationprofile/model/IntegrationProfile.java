@@ -11,6 +11,7 @@ import lombok.NoArgsConstructor;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Integration Profile Object
@@ -46,5 +47,26 @@ public class IntegrationProfile {
 
     @JsonIgnore
     private Long version;
+
+
+    @JsonIgnore
+    public String getEDIId() {
+        if(this.integrationProfileAttributes != null) {
+            return this.integrationProfileAttributes.stream().filter(ipAtt -> "ediId".equalsIgnoreCase(ipAtt.getCode()))
+                    .filter(Objects::nonNull)
+                    .map(IntegrationProfileAttribute::getValue).findFirst().orElse("");
+        }
+        return "";
+    }
+
+    @JsonIgnore
+    public String getMFTId() {
+        if(this.integrationProfileAttributes != null) {
+            return this.integrationProfileAttributes.stream().filter(ipAtt -> "mftId".equalsIgnoreCase(ipAtt.getCode()))
+                    .filter(Objects::nonNull)
+                    .map(IntegrationProfileAttribute::getValue).findFirst().orElse("");
+        }
+        return "";
+    }
 
 }

@@ -1,10 +1,12 @@
 package com.inttra.mercury.integrationprofileformat.resources;
 
+import com.inttra.mercury.integrationprofile.persistence.IntegrationProfileDao;
 import com.inttra.mercury.integrationprofileformat.model.IntegrationProfileFormat;
 import com.inttra.mercury.integrationprofileformat.model.IntegrationProfileFormatAttribute;
 import com.inttra.mercury.integrationprofileformat.model.IntegrationProfileFormats;
 import com.inttra.mercury.integrationprofileformat.persistence.IntegrationProfileFormatDao;
-import com.inttra.mercury.integrationprofileformat.resources.IntegrationProfileFormatResource;
+import com.inttra.mercury.message.persistence.FormatDao;
+import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.Mock;
@@ -30,6 +32,10 @@ public class IntegrationProfileFormatResourceTest {
     private static IntegrationProfileFormat expectedIntegrationProfileFormatResult = null;
     private static IntegrationProfileFormat expectedUpdateIntegrationProfileFormatResult = null;
     private static List<IntegrationProfileFormat> expectedIntegrationProfileFormatList = null;
+    private static final NetworkParticipantService networkParticipantService = mock(NetworkParticipantService.class);
+    private static final FormatDao formatDao = mock(FormatDao.class);
+    private static final IntegrationProfileDao integrationProfileDao = mock(IntegrationProfileDao.class);
+
 
     @Before
     public void setUp() throws Exception {
