@@ -37,11 +37,6 @@
             <name>booking-model-s3-release</name>
             <url>${booking-model-s3-repo-url}/release</url>
         </repository>
-        <snapshotRepository>
-            <id>booking-model-s3-snapshot</id>
-            <name>booking-model-s3-snapshot</name>
-            <url>${booking-model-s3-repo-url}/shapshot</url>
-        </snapshotRepository>
     </distributionManagement>
     <dependencies>
         <dependency>
@@ -384,6 +379,7 @@
     </dependency>
     </dependencies>
     <build>
+        <finalName>booking-${project.version}</finalName>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -425,13 +421,43 @@
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>booking-model</id>
+                        <goals><goal>jar</goal></goals>
+                        <phase>package</phase>
+                        <configuration>
+                            <finalName>booking-model-${project.version}</finalName>
+                            <includes>
+                                <include>com/inttra/mercury/booking/model/**/*.*</include>
+                                <include>com/inttra/mercury/booking/inbound/**/*.*</include>
+                                <include>com/inttra/mercury/booking/dynamodb/**/*.*</include>
+                                <include>com/inttra/mercury/booking/exceptions/**/*.*</include>
+                                <include>com/inttra/mercury/booking/util/**/*.*</include>
+                            </includes>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-deploy-plugin</artifactId>
                 <version>3.0.0-M1</version>
                 <executions>
                     <execution>
                         <id>booking-model-deploy</id>
-                        <goals><goal>deploy</goal></goals>
+                        <goals><goal>deploy-file</goal></goals>
                         <phase>package</phase>
+                        <configuration>
+                            <file>${project.build.directory}/booking-model-${project.version}.jar</file>
+                            <repositoryId>booking-model-s3-release</repositoryId>
+                            <url>${booking-model-s3-repo-url}/release</url>
+                            <groupId>com.inttra.mercury</groupId>
+                            <artifactId>booking</artifactId>
+                            <version>${project.version}.M</version>
+                            <generatePom>false</generatePom>
+                        </configuration>
                     </execution>
                 </executions>
             </plugin>
