@@ -4,21 +4,21 @@ import java.math.BigDecimal;
 import java.util.List;
 
 import com.inttra.mercury.bkfeed.util.CBKFeedUtil;
-import com.inttra.mercury.shared.schema.bkws.core.v1.HazardousDetailsType;
-import com.inttra.mercury.shared.schema.bkws.core.v1.HazardousGoodsType;
-import com.inttra.mercury.shared.schema.bkws.core.v1.PackageDetailsType;
-import com.inttra.mercury.shared.schema.visibility.core.v1.VolumeUOMTypeValues;
-import com.inttra.mercury.shared.schema.visibility.core.v1.WeightUOMTypeValues;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIBRHazardousDetailsType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIBRHazardousGoodsType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIBRInnerInnerPackageType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIBRInnerPackageType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIBROuterPackageType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIBRPackageDetailsType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIPackageMarksType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIVolumeType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIWeightType;
-import com.inttra.mercury.shared.visibility.util.CIntegratorUtil;
+import com.inttra.mercury.common.schema.bkws.core.v1.HazardousDetailsType;
+import com.inttra.mercury.common.schema.bkws.core.v1.HazardousGoodsType;
+import com.inttra.mercury.common.schema.bkws.core.v1.PackageDetailsType;
+import com.inttra.mercury.common.schema.visibility.core.v1.VolumeUOMTypeValues;
+import com.inttra.mercury.common.schema.visibility.core.v1.WeightUOMTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHazardousDetailsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHazardousGoodsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRInnerInnerPackageType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRInnerPackageType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBROuterPackageType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRPackageDetailsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIPackageMarksType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIVolumeType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIWeightType;
+import com.inttra.mercury.common.util.CIntegratorUtil;
 import lombok.extern.slf4j.Slf4j;
 
 /**

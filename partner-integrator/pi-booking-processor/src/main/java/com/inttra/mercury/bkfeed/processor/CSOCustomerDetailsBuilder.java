@@ -4,12 +4,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.inttra.mercury.bkfeed.vo.CBookingVO;
-import com.inttra.mercury.shared.schema.bkws.core.v1.ReferenceType;
-import com.inttra.mercury.shared.schema.bkws.core.v1.ReferencesType;
-import com.inttra.mercury.shared.schema.bkws.validate.v1.DetailsType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIBRDetailsType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIBRHdrReferenceType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIBRHdrReferenceTypeValues;
+import com.inttra.mercury.common.schema.bkws.core.v1.ReferenceType;
+import com.inttra.mercury.common.schema.bkws.core.v1.ReferencesType;
+import com.inttra.mercury.common.schema.bkws.validate.v1.DetailsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRDetailsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrReferenceType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrReferenceTypeValues;
 import lombok.extern.slf4j.Slf4j;
 
 /**

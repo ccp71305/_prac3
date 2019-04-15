@@ -15,9 +15,8 @@ import com.inttra.mercury.bkfeed.vo.CBookingVO;
 import com.inttra.mercury.bkfeed.vo.CContactVO;
 import com.inttra.mercury.bkfeed.vo.CLineItemReeferVO;
 import com.inttra.mercury.bkfeed.vo.CTransportLocationVO;
-import com.inttra.mercury.common.persistence.EPersistence;
-import com.inttra.mercury.shared.booking.NChargeType;
-import com.inttra.mercury.shared.booking.NLocationType;
+import com.inttra.mercury.bkfeed.util.NChargeType;
+import com.inttra.mercury.bkfeed.util.NLocationType;
 
 
 /**

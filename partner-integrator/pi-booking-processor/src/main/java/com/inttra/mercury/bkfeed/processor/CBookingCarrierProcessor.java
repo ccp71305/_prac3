@@ -4,20 +4,20 @@ package com.inttra.mercury.bkfeed.processor;
 import java.util.List;
 
 import com.inttra.mercury.bkfeed.vo.CBookingVO;
-import com.inttra.mercury.ejb.shared.processor.CProcessorVO;
-import com.inttra.mercury.ejb.shared.processor.IFeedProcessor;
-import com.inttra.mercury.shared.schema.bkws.validate.v1.ValidateAdditionalSync;
-import com.inttra.mercury.shared.schema.bkws.validate.v1.ValidateAdditionalSyncContentType;
-import com.inttra.mercury.shared.schema.bkws.validate.v1.ValidateAdditionalSyncTransactionType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.ExportBCPartInt;
-import com.inttra.mercury.shared.schema.visibility.export.v1.ExportPIBCTransactionType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIBCContentType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIBCDetailsType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIBCPropertiesType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIPartiesWithAccessType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIPartyIdentifierType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIPartyIdentifierTypeValues;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PITransactionTypeValues;
+import com.inttra.mercury.common.processor.CProcessorVO;
+import com.inttra.mercury.common.processor.IFeedProcessor;
+import com.inttra.mercury.common.schema.bkws.validate.v1.ValidateAdditionalSync;
+import com.inttra.mercury.common.schema.bkws.validate.v1.ValidateAdditionalSyncContentType;
+import com.inttra.mercury.common.schema.bkws.validate.v1.ValidateAdditionalSyncTransactionType;
+import com.inttra.mercury.common.schema.visibility.export.v1.ExportBCPartInt;
+import com.inttra.mercury.common.schema.visibility.export.v1.ExportPIBCTransactionType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCContentType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCDetailsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCPropertiesType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIPartiesWithAccessType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIPartyIdentifierType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIPartyIdentifierTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PITransactionTypeValues;
 import lombok.extern.slf4j.Slf4j;
 
 /** This processor class is responsible for

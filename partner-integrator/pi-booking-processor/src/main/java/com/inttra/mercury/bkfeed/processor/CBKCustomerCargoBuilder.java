@@ -10,57 +10,57 @@ import com.inttra.mercury.bkfeed.vo.CAtmosphereSettingsVO;
 import com.inttra.mercury.bkfeed.vo.CBookingVO;
 import com.inttra.mercury.bkfeed.vo.CLineItemReeferVO;
 import com.inttra.mercury.common.util.CUtil;
-import com.inttra.mercury.shared.schema.bkws.core.v1.CargoType;
-import com.inttra.mercury.shared.schema.bkws.core.v1.ContactType;
-import com.inttra.mercury.shared.schema.bkws.core.v1.HazardousGoodsType;
-import com.inttra.mercury.shared.schema.bkws.core.v1.InnerPackageType;
-import com.inttra.mercury.shared.schema.bkws.core.v1.MeasurementType;
-import com.inttra.mercury.shared.schema.bkws.core.v1.OuterPackageType;
-import com.inttra.mercury.shared.schema.bkws.core.v1.PackageDetailsType;
-import com.inttra.mercury.shared.schema.bkws.core.v1.ReferenceType;
-import com.inttra.mercury.shared.schema.bkws.core.v1.ReferencesType;
-import com.inttra.mercury.shared.schema.bkws.core.v1.SplitGoodsType;
-import com.inttra.mercury.shared.schema.bkws.validate.v1.DetailsType;
-import com.inttra.mercury.shared.schema.shared.v3.StringAttributeCodeType;
-import com.inttra.mercury.shared.schema.shared.v3.StringAttributeTypeType;
-import com.inttra.mercury.shared.schema.visibility.core.v1.AirFlowUOMTypeValues;
-import com.inttra.mercury.shared.schema.visibility.core.v1.ControlledAtmosphereGasValues;
-import com.inttra.mercury.shared.schema.visibility.core.v1.IndicatorTypeValues;
-import com.inttra.mercury.shared.schema.visibility.core.v1.PackingGroupCodeTypeValues;
-import com.inttra.mercury.shared.schema.visibility.core.v1.TemperatureUOMTypeValues;
-import com.inttra.mercury.shared.schema.visibility.core.v1.VentSettingValues;
-import com.inttra.mercury.shared.schema.visibility.core.v1.VolumeUOMTypeValues;
-import com.inttra.mercury.shared.schema.visibility.core.v1.WeightUOMTypeValues;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIAirFlowType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIBKClassificationType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIBKClassificationTypeValues;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIBKControlledAtmosphereType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIBKGoodsReeferDetailsType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIBKGoodsReferenceType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIBKGoodsReferenceTypeValues;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIBKHazardousGoodsContactsType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIBRCargoType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIBRDetailsType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIBRHazardousDetailsType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIBRHazardousGoodsType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIBRInnerInnerPackageType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIBRInnerPackageType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIBROuterPackageType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIBRPackageDetailsType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIBRPackageDetailsType.GoodsClassification;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIBRPackageDetailsType.GoodsReferences;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIBRPackageDetailsType.SplitGoodsDetails;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIControlledAtmosUOMTypeValues;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIDateFormatValues;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIHazardousGoodsContactType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIHumidityType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIHumidityUOMTypeValues;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIPackageTypeType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PISplitGoodsType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PITemperatureType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIVolumeType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIWeightType;
-import com.inttra.mercury.shared.visibility.util.CIntegratorUtil;
+import com.inttra.mercury.common.schema.bkws.core.v1.CargoType;
+import com.inttra.mercury.common.schema.bkws.core.v1.ContactType;
+import com.inttra.mercury.common.schema.bkws.core.v1.HazardousGoodsType;
+import com.inttra.mercury.common.schema.bkws.core.v1.InnerPackageType;
+import com.inttra.mercury.common.schema.bkws.core.v1.MeasurementType;
+import com.inttra.mercury.common.schema.bkws.core.v1.OuterPackageType;
+import com.inttra.mercury.common.schema.bkws.core.v1.PackageDetailsType;
+import com.inttra.mercury.common.schema.bkws.core.v1.ReferenceType;
+import com.inttra.mercury.common.schema.bkws.core.v1.ReferencesType;
+import com.inttra.mercury.common.schema.bkws.core.v1.SplitGoodsType;
+import com.inttra.mercury.common.schema.bkws.validate.v1.DetailsType;
+import com.inttra.mercury.common.schema.shared.v3.StringAttributeCodeType;
+import com.inttra.mercury.common.schema.shared.v3.StringAttributeTypeType;
+import com.inttra.mercury.common.schema.visibility.core.v1.AirFlowUOMTypeValues;
+import com.inttra.mercury.common.schema.visibility.core.v1.ControlledAtmosphereGasValues;
+import com.inttra.mercury.common.schema.visibility.core.v1.IndicatorTypeValues;
+import com.inttra.mercury.common.schema.visibility.core.v1.PackingGroupCodeTypeValues;
+import com.inttra.mercury.common.schema.visibility.core.v1.TemperatureUOMTypeValues;
+import com.inttra.mercury.common.schema.visibility.core.v1.VentSettingValues;
+import com.inttra.mercury.common.schema.visibility.core.v1.VolumeUOMTypeValues;
+import com.inttra.mercury.common.schema.visibility.core.v1.WeightUOMTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIAirFlowType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBKClassificationType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBKClassificationTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBKControlledAtmosphereType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBKGoodsReeferDetailsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBKGoodsReferenceType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBKGoodsReferenceTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBKHazardousGoodsContactsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRCargoType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRDetailsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHazardousDetailsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHazardousGoodsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRInnerInnerPackageType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRInnerPackageType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBROuterPackageType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRPackageDetailsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRPackageDetailsType.GoodsClassification;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRPackageDetailsType.GoodsReferences;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRPackageDetailsType.SplitGoodsDetails;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIControlledAtmosUOMTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIDateFormatValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIHazardousGoodsContactType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIHumidityType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIHumidityUOMTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIPackageTypeType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PISplitGoodsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PITemperatureType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIVolumeType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIWeightType;
+import com.inttra.mercury.common.util.CIntegratorUtil;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -148,7 +148,7 @@ public abstract class CBKCustomerCargoBuilder {
 	 */
 	private void populateOuterPackage(
 			PIBRCargoType.CargoLine keBRCargoTypeCargoLine,
-			com.inttra.mercury.shared.schema.bkws.core.v1.CargoType.CargoLine bkHarmCargoLine,
+			com.inttra.mercury.common.schema.bkws.core.v1.CargoType.CargoLine bkHarmCargoLine,
 			CBookingVO bookingVO) {
 
 		log.debug("[Method Entry][CBKCustomerCargoBuilder:populateOuterPackage]");
@@ -598,9 +598,9 @@ public abstract class CBKCustomerCargoBuilder {
 		}
 		if (null != bkHarmInnerPackageType.getInnerInnerPackage()
 				&& bkHarmInnerPackageType.getInnerInnerPackage().size() > 0) {
-			List<com.inttra.mercury.shared.schema.bkws.core.v1.InnerInnerPackageType> innerInnerPackageTypeList = bkHarmInnerPackageType
+			List<com.inttra.mercury.common.schema.bkws.core.v1.InnerInnerPackageType> innerInnerPackageTypeList = bkHarmInnerPackageType
 					.getInnerInnerPackage();
-			for (com.inttra.mercury.shared.schema.bkws.core.v1.InnerInnerPackageType innerInnerPackageType : innerInnerPackageTypeList) {
+			for (com.inttra.mercury.common.schema.bkws.core.v1.InnerInnerPackageType innerInnerPackageType : innerInnerPackageTypeList) {
 				if (null != innerInnerPackageType.getPackageDetails()) {
 					PIBRInnerInnerPackageType kebrInnerInnerPackageType = new PIBRInnerInnerPackageType();
 					populateCargoInnerPackageDetailsType(

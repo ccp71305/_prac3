@@ -3,15 +3,13 @@ package com.inttra.mercury.bkfeed.processor;
 import java.math.BigDecimal;
 
 import com.inttra.mercury.bkfeed.util.CBKFeedUtil;
-import com.inttra.mercury.shared.schema.bkws.core.v1.MeasurementType;
-import com.inttra.mercury.shared.schema.visibility.core.v1.VolumeUOMTypeValues;
-import com.inttra.mercury.shared.schema.visibility.core.v1.WeightUOMTypeValues;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIVolumeType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIWeightType;
-import com.inttra.mercury.shared.visibility.util.CIntegratorUtil;
+import com.inttra.mercury.common.schema.bkws.core.v1.MeasurementType;
+import com.inttra.mercury.common.schema.visibility.core.v1.VolumeUOMTypeValues;
+import com.inttra.mercury.common.schema.visibility.core.v1.WeightUOMTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIVolumeType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIWeightType;
+import com.inttra.mercury.common.util.CIntegratorUtil;
 import lombok.extern.slf4j.Slf4j;
-
-import javax.validation.constraints.Size;
 
 /**
  * Class to populate measurement types details specific to booking

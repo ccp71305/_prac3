@@ -4,19 +4,19 @@ import java.math.BigDecimal;
 import java.util.List;
 
 import com.inttra.mercury.bkfeed.util.CBKFeedUtil;
-import com.inttra.mercury.shared.schema.bkws.core.v1.ContactType;
-import com.inttra.mercury.shared.schema.bkws.core.v1.MeasurementType;
-import com.inttra.mercury.shared.schema.bkws.core.v1.StructuredAddressType;
-import com.inttra.mercury.shared.schema.bkws.core.v1.UnstructuredAddressType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PICommunicationDetailsType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIContactType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PICountryCodeType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PICountryCodeTypeValues;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIDimensionType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIDimensionUOMTypeValues;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PISIStructuredAddressType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PISIUnstructuredAddressType;
-import com.inttra.mercury.shared.visibility.util.CIntegratorUtil;
+import com.inttra.mercury.common.schema.bkws.core.v1.ContactType;
+import com.inttra.mercury.common.schema.bkws.core.v1.MeasurementType;
+import com.inttra.mercury.common.schema.bkws.core.v1.StructuredAddressType;
+import com.inttra.mercury.common.schema.bkws.core.v1.UnstructuredAddressType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PICommunicationDetailsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIContactType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PICountryCodeType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PICountryCodeTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIDimensionType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIDimensionUOMTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PISIStructuredAddressType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PISIUnstructuredAddressType;
+import com.inttra.mercury.common.util.CIntegratorUtil;
 import lombok.extern.slf4j.Slf4j;
 
 /**

@@ -10,14 +10,14 @@ import java.util.List;
 import java.util.Map;
 
 
-import com.inttra.mercury.ejb.shared.processor.CProcessorVO;
+import com.inttra.mercury.common.processor.CProcessorVO;
 
-import com.inttra.mercury.shared.booking.NChargeType;
-import com.inttra.mercury.shared.booking.NLocationType;
-import com.inttra.mercury.shared.ilog.NDataFeedSubType;
-import com.inttra.mercury.shared.schema.bkws.validate.v1.ValidateAdditionalSync;
-import com.inttra.mercury.shared.schema.visibility.export.v1.ExportCoreHeaderType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIDocumentType;
+import com.inttra.mercury.bkfeed.util.NChargeType;
+import com.inttra.mercury.bkfeed.util.NLocationType;
+import com.inttra.mercury.common.ilog.NDataFeedSubType;
+import com.inttra.mercury.common.schema.bkws.validate.v1.ValidateAdditionalSync;
+import com.inttra.mercury.common.schema.visibility.export.v1.ExportCoreHeaderType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIDocumentType;
 
 /**
  * The Booking VO class for holding the booking feed details.

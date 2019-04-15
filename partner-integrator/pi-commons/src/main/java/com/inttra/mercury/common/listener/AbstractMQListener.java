@@ -1,0 +1,107 @@
+package com.inttra.mercury.common.listener;
+
+import com.ibm.mq.MQException;
+import com.ibm.mq.MQMessage;
+import com.inttra.mercury.common.exception.NonRecoverableException;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
+public abstract class AbstractMQListener implements Listener {
+    protected final MQConfig configuration;
+    protected MQService mqService;
+    protected volatile boolean _interrupted = false;
+
+    public AbstractMQListener(MQConfig configuration, MQService mqservice) {
+        this.mqService = mqservice;
+        this.configuration = configuration;
+    }
+
+    public void shutdown(){
+    }
+
+    public void startup() {
+        try {
+            MQMessage retrievedMessage = null;
+            while (!isStop()) {
+                try {
+                    long startTime = System.currentTimeMillis();
+                    retrievedMessage = new MQMessage();
+                    String content = mqService.getMessage(retrievedMessage);
+                    log.info("Received message -" + content);
+
+                    process(content);
+
+                    mqService.commit();
+                    log.info("Processed message in " + (System.currentTimeMillis() - startTime) +
+                            "ms - " + retrievedMessage.messageId);
+                } catch (MQException ex) {
+                    handleMQExceptions(ex, configuration);
+                } catch (NonRecoverableException ex) {
+                    try {
+                        handleNonRecoverableException(ex, retrievedMessage, configuration);
+                    } catch (MQException mqEx) {
+                        handleMQExceptions(mqEx, configuration);
+                    }
+                } catch (Exception ex) {
+                    try {
+                        handleException(ex, retrievedMessage, configuration);
+                    } catch (MQException mqEx) {
+                        handleMQExceptions(mqEx, configuration);
+                    }
+                }
+            }
+        } catch (Exception ex) {
+            log.error("Exception in AbstractMQListener :" + ex);
+        } finally {
+            try {
+                mqService.close();
+            } catch (Exception e) {
+                log.warn("Exception while closing :" + e);
+            }
+        }
+        log.info("Bridge service is being shutdown...");
+    }
+
+    public void handleMQExceptions(MQException mqex, MQConfig configuration) throws Exception {
+        if (mqex.reasonCode == MQException.MQRC_NO_MSG_AVAILABLE) {
+            log.trace("no message found");
+        } else if (mqex.reasonCode == MQException.MQRC_CONNECTION_BROKEN) {
+            log.info("MQRC_CONNECTION_BROKEN Exception; will create new connection");
+            mqService = new MQService(configuration);
+        } else {
+            throw mqex;
+        }
+    }
+
+    public abstract void process(String content) throws Exception;
+
+    private void handleNonRecoverableException(Throwable throwable, MQMessage retrievedMessage, MQConfig configuration)
+            throws Exception {
+        log.error("Error in AbstractMQListener -" + throwable.getMessage());
+        mqService.sendToQueue(configuration.getBackoutQueue(), retrievedMessage);
+        log.error("Message moved to Backout queue");
+        mqService.commit();
+    }
+
+    private void handleException(Throwable throwable, MQMessage retrievedMessage, MQConfig configuration)
+            throws Exception {
+        int boThresh = configuration.getBackoutThreshold();
+        if (retrievedMessage.backoutCount <= boThresh) {
+            log.warn("BackoutCount: " + retrievedMessage.backoutCount + " of " + boThresh);
+            mqService.rollback();
+        } else {
+            log.error("Error in AbstractMQListener -" + throwable.getMessage());
+            mqService.sendToQueue(configuration.getBackoutQueue(), retrievedMessage);
+            log.info("Message is poison, moved to DLQ - " + configuration.getBackoutQueue());
+            mqService.commit();
+        }
+    }
+
+    public void stop() {
+        _interrupted = true;
+    }
+
+    private boolean isStop() {
+        return Thread.currentThread().isInterrupted() || _interrupted;
+    }
+}

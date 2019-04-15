@@ -1,6 +1,6 @@
 package com.inttra.mercury.bkfeed.vo;
 
-import com.inttra.mercury.shared.booking.NTransportStageType;
+import com.inttra.mercury.bkfeed.util.NTransportStageType;
 
 public class CTransportLocationVO {
 

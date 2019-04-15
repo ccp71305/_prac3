@@ -5,31 +5,31 @@ import java.util.List;
 
 import com.inttra.mercury.bkfeed.util.CBKFeedUtil;
 import com.inttra.mercury.common.util.CUtil;
-import com.inttra.mercury.shared.schema.bkws.core.v1.CommentsType;
-import com.inttra.mercury.shared.schema.bkws.core.v1.EquipmentType;
-import com.inttra.mercury.shared.schema.bkws.core.v1.HaulagePointType;
-import com.inttra.mercury.shared.schema.bkws.core.v1.MeasurementType;
-import com.inttra.mercury.shared.schema.bkws.core.v1.PartyType;
-import com.inttra.mercury.shared.schema.bkws.core.v1.ReeferDetailsType;
-import com.inttra.mercury.shared.schema.shared.v3.StringAttributeTypeType;
-import com.inttra.mercury.shared.schema.visibility.core.v1.AirFlowUOMTypeValues;
-import com.inttra.mercury.shared.schema.visibility.core.v1.EquipmentSupplierTypeValues;
-import com.inttra.mercury.shared.schema.visibility.core.v1.IndicatorTypeValues;
-import com.inttra.mercury.shared.schema.visibility.core.v1.TemperatureUOMTypeValues;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIAirFlowType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIBKEquipCommentTypeValues;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIBKEquipmentCommentType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIBKServiceTypeValues;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIBREquipReeferDetailsType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIBREquipmentType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIBREquipmentsType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIBRReeferPartiesType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIBRReeferPartyType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIEquipmentCodeType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIEquipmentCodeTypeValues;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIEquipmentTypeType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PITemperatureType;
-import com.inttra.mercury.shared.visibility.util.CIntegratorUtil;
+import com.inttra.mercury.common.schema.bkws.core.v1.CommentsType;
+import com.inttra.mercury.common.schema.bkws.core.v1.EquipmentType;
+import com.inttra.mercury.common.schema.bkws.core.v1.HaulagePointType;
+import com.inttra.mercury.common.schema.bkws.core.v1.MeasurementType;
+import com.inttra.mercury.common.schema.bkws.core.v1.PartyType;
+import com.inttra.mercury.common.schema.bkws.core.v1.ReeferDetailsType;
+import com.inttra.mercury.common.schema.shared.v3.StringAttributeTypeType;
+import com.inttra.mercury.common.schema.visibility.core.v1.AirFlowUOMTypeValues;
+import com.inttra.mercury.common.schema.visibility.core.v1.EquipmentSupplierTypeValues;
+import com.inttra.mercury.common.schema.visibility.core.v1.IndicatorTypeValues;
+import com.inttra.mercury.common.schema.visibility.core.v1.TemperatureUOMTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIAirFlowType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBKEquipCommentTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBKEquipmentCommentType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBKServiceTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBREquipReeferDetailsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBREquipmentType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBREquipmentsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRReeferPartiesType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRReeferPartyType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIEquipmentCodeType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIEquipmentCodeTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIEquipmentTypeType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PITemperatureType;
+import com.inttra.mercury.common.util.CIntegratorUtil;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -89,13 +89,13 @@ public abstract class CBKCustomerEquipmentBuilder {
 			EquipmentType bkHarmEquipmentType) {
 
 		log.debug("[Method Entry][CBKCustomerEquipmentBuilder:populateEquipmentIdentifier]");
-		com.inttra.mercury.shared.schema.bkws.core.v1.EquipmentIdentifierType bkHarmEquipmentIdentifier = bkHarmEquipmentType
+		com.inttra.mercury.common.schema.bkws.core.v1.EquipmentIdentifierType bkHarmEquipmentIdentifier = bkHarmEquipmentType
 				.getEquipmentIdentifier();
 		if (null != bkHarmEquipmentIdentifier) {
 			if (!CBKFeedUtil.isEmpty(bkHarmEquipmentIdentifier.getActual())
 					&& !CBKFeedUtil.isEmpty(bkHarmEquipmentIdentifier
 							.getValue())) {
-				com.inttra.mercury.shared.schema.visibility.core.v1.EquipmentIdentifierType equipmentIdentifierType = new com.inttra.mercury.shared.schema.visibility.core.v1.EquipmentIdentifierType();
+				com.inttra.mercury.common.schema.visibility.core.v1.EquipmentIdentifierType equipmentIdentifierType = new com.inttra.mercury.common.schema.visibility.core.v1.EquipmentIdentifierType();
 				if (IBookingFeedConstants.EXPORT_BR__BK_HARM_TRUE
 						.equals(bkHarmEquipmentIdentifier.getActual())) {
 					equipmentIdentifierType.setActual(IndicatorTypeValues.TRUE);

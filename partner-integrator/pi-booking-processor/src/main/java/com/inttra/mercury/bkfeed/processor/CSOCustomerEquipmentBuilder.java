@@ -5,18 +5,18 @@ import java.util.List;
 
 import com.inttra.mercury.bkfeed.util.CBKFeedUtil;
 import com.inttra.mercury.bkfeed.vo.CBookingVO;
-import com.inttra.mercury.shared.schema.bkws.core.v1.EquipmentType;
-import com.inttra.mercury.shared.schema.bkws.core.v1.EquipmentsType;
-import com.inttra.mercury.shared.schema.bkws.core.v1.MeasurementType;
-import com.inttra.mercury.shared.schema.bkws.validate.v1.DetailsType;
-import com.inttra.mercury.shared.schema.visibility.core.v1.VolumeUOMTypeValues;
-import com.inttra.mercury.shared.schema.visibility.core.v1.WeightUOMTypeValues;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIBRDetailsType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIBREquipmentType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIBREquipmentsType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIVolumeType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIWeightType;
-import com.inttra.mercury.shared.visibility.util.CIntegratorUtil;
+import com.inttra.mercury.common.schema.bkws.core.v1.EquipmentType;
+import com.inttra.mercury.common.schema.bkws.core.v1.EquipmentsType;
+import com.inttra.mercury.common.schema.bkws.core.v1.MeasurementType;
+import com.inttra.mercury.common.schema.bkws.validate.v1.DetailsType;
+import com.inttra.mercury.common.schema.visibility.core.v1.VolumeUOMTypeValues;
+import com.inttra.mercury.common.schema.visibility.core.v1.WeightUOMTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRDetailsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBREquipmentType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBREquipmentsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIVolumeType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIWeightType;
+import com.inttra.mercury.common.util.CIntegratorUtil;
 import lombok.extern.slf4j.Slf4j;
 
 /**

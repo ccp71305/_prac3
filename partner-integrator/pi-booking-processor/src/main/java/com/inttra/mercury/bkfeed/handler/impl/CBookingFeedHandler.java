@@ -6,20 +6,17 @@ import com.inttra.mercury.bkfeed.processor.CBookingCustomerProcessor;
 import com.inttra.mercury.bkfeed.service.CBookingFeedService;
 import com.inttra.mercury.bkfeed.util.CBKFeedUtil;
 import com.inttra.mercury.bkfeed.vo.CBookingVO;
-import com.inttra.mercury.common.EException;
-import com.inttra.mercury.common.persistence.EPersistence;
-import com.inttra.mercury.common.util.CStringUtil;
-import com.inttra.mercury.ejb.shared.handler.CFeedHandler;
-import com.inttra.mercury.ejb.shared.handler.IFeedHandler;
-import com.inttra.mercury.ejb.shared.processor.IFeedProcessor;
-import com.inttra.mercury.ejb.shared.util.CMessageContext;
-import com.inttra.mercury.shared.alerts.IAlertConstants;
-import com.inttra.mercury.shared.booking.NStatus;
-import com.inttra.mercury.shared.ilog.CILogContext;
-import com.inttra.mercury.shared.ilog.NDataFeedSubType;
-import com.inttra.mercury.shared.schema.bkws.validate.v1.ValidateAdditionalSync;
-import com.inttra.mercury.shared.visibility.exception.EDataSupplementationException;
-import com.inttra.mercury.shared.visibility.exception.EInvalidMessageException;
+import com.inttra.mercury.common.exception.EException;
+import com.inttra.mercury.common.exception.ERuntime;
+import com.inttra.mercury.common.handler.CFeedHandler;
+import com.inttra.mercury.common.handler.IFeedHandler;
+import com.inttra.mercury.common.processor.IFeedProcessor;
+import com.inttra.mercury.common.util.CMessageContext;
+import com.inttra.mercury.bkfeed.util.NStatus;
+import com.inttra.mercury.common.ilog.CILogContext;
+import com.inttra.mercury.common.ilog.NDataFeedSubType;
+import com.inttra.mercury.common.schema.bkws.validate.v1.ValidateAdditionalSync;
+import com.inttra.mercury.common.exception.EDataSupplementationException;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -34,24 +31,6 @@ public class CBookingFeedHandler extends CFeedHandler {
 	private static CBookingFeedHandler self = new CBookingFeedHandler();
 	// Booking status property in the integrator message
 	private static String BOOKING_STATUS	= "BookingStatus";
-	// tolerance limit hours defaulted to 18 hours
-	private static int TOLERANCE_LIMIT_HOURS = 18;
-
-	/* Load the tolerance limit hours required for alert registering
-	 * from the System properties
-	 */
-	static{
-		String limit_time = null;
-		try{
-			limit_time = System.getProperty(IAlertConstants.BK_NTR_TOLERANCE_LIMIT_TIME_PROPERTY);
-			// Parse the tolerance limit time to hours (1 sec = 1/3600 hours)
-			TOLERANCE_LIMIT_HOURS = CStringUtil.parseSeconds(limit_time)/3600;
-			log.debug("BK NTR TOLERANCE LIMIT HOURS value is set to :"+TOLERANCE_LIMIT_HOURS);
-		} catch (Throwable e){
-			log.error("Configured "+IAlertConstants.BK_NTR_TOLERANCE_LIMIT_TIME_PROPERTY+" value is invalid: "+limit_time);
-			log.error(e.getMessage());
-		}
-	}
 
 	private CBookingFeedHandler(){
 		//Made singleton
@@ -71,7 +50,7 @@ public class CBookingFeedHandler extends CFeedHandler {
 	@Override
 	public void processMessage(CMessageContext messageContext, CILogContext logContext) throws EException {
 		log.debug("[Method Entry][process]");
-		final String PACKAGE_NAME= "com.inttra.mercury.shared.schema.bkws.validate.v1";
+		final String PACKAGE_NAME= "com.inttra.mercury.common.schema.bkws.validate.v1";
 		try {
 			/* Retrieve data feed sub type, version_id
 			 * from Integrator message context and validate
@@ -80,9 +59,9 @@ public class CBookingFeedHandler extends CFeedHandler {
 			BigDecimal version_id = messageContext.getTransactionId();
 
 			if (version_id == null)
-				throw new EInvalidMessageException("Booking version id is missing ");
+				throw new ERuntime.EInvalidMessageException("Booking version id is missing ");
 			if (datSubType == null)
-				throw new EInvalidMessageException("Datafeed subtype is null for vesrion "+version_id);
+				throw new ERuntime.EInvalidMessageException("Datafeed subtype is null for vesrion "+version_id);
 
 			String bkHarmPayload=null;
 	        ValidateAdditionalSync validateAdditionalSync = null;
@@ -108,7 +87,7 @@ public class CBookingFeedHandler extends CFeedHandler {
 						bkHarmPayload, ValidateAdditionalSync.class,
 						PACKAGE_NAME);
 			} else {
-				throw new EInvalidMessageException(
+				throw new ERuntime.EInvalidMessageException(
 						"BK HARM payload is null for version " + version_id);
 			}
 
@@ -142,7 +121,7 @@ public class CBookingFeedHandler extends CFeedHandler {
 
 			log.debug(" feedProcessor completed :");
 
-		} catch (EInvalidMessageException e) {
+		} catch (ERuntime.EInvalidMessageException e) {
 			log.error("Exception :" + e.getMessage());
 			throw e;
 		} catch (EDataSupplementationException e) {

@@ -4,22 +4,22 @@ import java.util.List;
 
 import com.inttra.mercury.bkfeed.util.CBKFeedUtil;
 import com.inttra.mercury.bkfeed.vo.CBookingVO;
-import com.inttra.mercury.shared.schema.bkws.core.v1.ContactType;
-import com.inttra.mercury.shared.schema.bkws.core.v1.PartyType;
-import com.inttra.mercury.shared.schema.bkws.core.v1.StructuredAddressType;
-import com.inttra.mercury.shared.schema.bkws.core.v1.UnstructuredAddressType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIAddressType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIBRHdrPartiesType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIBRHdrPartyType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIBRHdrPartyTypeValues;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PICommunicationDetailsType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIContactType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIContactTypeValues;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIContactsType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIPartyIdentifierType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIPartyIdentifierTypeValues;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PISIStructuredAddressType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PISIUnstructuredAddressType;
+import com.inttra.mercury.common.schema.bkws.core.v1.ContactType;
+import com.inttra.mercury.common.schema.bkws.core.v1.PartyType;
+import com.inttra.mercury.common.schema.bkws.core.v1.StructuredAddressType;
+import com.inttra.mercury.common.schema.bkws.core.v1.UnstructuredAddressType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIAddressType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrPartiesType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrPartyType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrPartyTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PICommunicationDetailsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIContactType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIContactTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIContactsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIPartyIdentifierType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIPartyIdentifierTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PISIStructuredAddressType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PISIUnstructuredAddressType;
 import lombok.extern.slf4j.Slf4j;
 
 /**

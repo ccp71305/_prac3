@@ -1,13 +1,13 @@
 package com.inttra.mercury.bkfeed.processor;
 
 import com.inttra.mercury.bkfeed.vo.CBookingVO;
-import com.inttra.mercury.shared.schema.bkws.core.v1.PartiesType;
-import com.inttra.mercury.shared.schema.bkws.core.v1.PartyType;
-import com.inttra.mercury.shared.schema.bkws.validate.v1.DetailsType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIBRDetailsType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIBRHdrPartiesType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIBRHdrPartyType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIBRHdrPartyTypeValues;
+import com.inttra.mercury.common.schema.bkws.core.v1.PartiesType;
+import com.inttra.mercury.common.schema.bkws.core.v1.PartyType;
+import com.inttra.mercury.common.schema.bkws.validate.v1.DetailsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRDetailsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrPartiesType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrPartyType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrPartyTypeValues;
 import lombok.extern.slf4j.Slf4j;
 
 /**

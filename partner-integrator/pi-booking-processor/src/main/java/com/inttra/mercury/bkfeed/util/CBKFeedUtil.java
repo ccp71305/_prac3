@@ -7,10 +7,8 @@ import java.util.HashMap;
 import java.util.List;
 
 import com.inttra.mercury.common.util.CStringUtil;
-import com.inttra.mercury.shared.booking.NChargeType;
-import com.inttra.mercury.shared.booking.NLocationType;
-import com.inttra.mercury.shared.schema.visibility.core.v1.ChargeTypeValues;
-import com.inttra.mercury.shared.schema.visibility.core.v1.LocationTypeValues;
+import com.inttra.mercury.common.schema.visibility.core.v1.ChargeTypeValues;
+import com.inttra.mercury.common.schema.visibility.core.v1.LocationTypeValues;
 
 
 /** The Util class for validating booking

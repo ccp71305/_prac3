@@ -1,11 +1,11 @@
 package com.inttra.mercury.bkfeed.processor;
 
 import com.inttra.mercury.bkfeed.vo.CBookingVO;
-import com.inttra.mercury.ejb.shared.processor.IFeedProcessor;
-import com.inttra.mercury.shared.schema.bkws.validate.v1.DetailsType;
-import com.inttra.mercury.shared.schema.bkws.validate.v1.PropertiesType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIBRDetailsType;
-import com.inttra.mercury.shared.schema.visibility.export.v1.PIBRPropertiesType;
+import com.inttra.mercury.common.processor.IFeedProcessor;
+import com.inttra.mercury.common.schema.bkws.validate.v1.DetailsType;
+import com.inttra.mercury.common.schema.bkws.validate.v1.PropertiesType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRDetailsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRPropertiesType;
 import lombok.extern.slf4j.Slf4j;
 
 /**
