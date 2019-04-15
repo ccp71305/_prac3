@@ -87,7 +87,6 @@ public class TransactionParty implements Party {
     @JsonIgnore
     private String partyScac;
 
-    @java.beans.ConstructorProperties( {"partyRole", "partyINTTRACompanyId", "partyAlias", "partyName1", "partyName2", "dunsNumber", "passThroughCode", "address", "contacts", "requestedDocuments", "charges", "partyResolvedAlias", "partyScac"})
     public TransactionParty(String partyRole, String partyINTTRACompanyId, String partyAlias, String partyName1, String partyName2, String dunsNumber, String passThroughCode, Address address, List<Contact> contacts, List<Document> requestedDocuments, List<Charge> charges, String partyResolvedAlias, String partyScac) {
         this.partyRole = partyRole;
         this.partyINTTRACompanyId = partyINTTRACompanyId;
