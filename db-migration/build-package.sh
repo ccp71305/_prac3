@@ -6,7 +6,7 @@ set -o pipefail
 
 app=db-migration
 
-$M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn package verify -pl ${app} -DskipTests=false --also-make
+$M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn package verify -P=dw-1.3.9 -pl ${app} -DskipTests=false --also-make
 
 # maven compile and package
 rel_name=${app}-${ReleaseNumber}.${BuildNumber}
