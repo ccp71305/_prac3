@@ -2,6 +2,7 @@ package com.inttra.mercury.integrationprofileformat.resources;
 
 
 import com.codahale.metrics.annotation.Timed;
+import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.integrationprofile.model.IntegrationProfile;
 import com.inttra.mercury.integrationprofile.persistence.IntegrationProfileDao;
@@ -36,6 +37,7 @@ public class SubscriptionIPFResource {
     private final FormatDao formatDao;
     private final IntegrationProfileFormatDao integrationProfileFormatDao;
 
+    @Inject
     public SubscriptionIPFResource(NetworkParticipantService networkParticipantService, IntegrationProfileDao integrationProfileDao,
                                    FormatDao formatDao, IntegrationProfileFormatDao integrationProfileFormatDao) {
         this.networkParticipantService = networkParticipantService;
