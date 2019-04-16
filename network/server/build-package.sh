@@ -18,7 +18,7 @@ src_dir=$(pwd)
 rel_name=${app}-${RELEASE}
 jar_s3_key=inttra-deployment/${app}/${RELEASE}/build/${rel_name}.jar.gz
 
-$M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn package -P=dw-1.3.9 -pl ${app_dir} --also-make -Dbuild.number=${rel_name}
+$M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn package -P dw-1.3.9 -pl ${app_dir} --also-make -Dbuild.number=${rel_name}
 
 # create release jar.gz
 cd ${app_dir}/target

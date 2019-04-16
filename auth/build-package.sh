@@ -9,7 +9,7 @@ app_dir=auth
 
 src_dir=$(pwd)
 
-$M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn verify package -P=dw-1.3.9 -pl ${app_dir} --also-make
+$M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn verify package -P dw-1.3.9 -pl ${app_dir} --also-make
 
 # maven compile and package
 rel_name=${app}-${ReleaseNumber}.${BuildNumber}

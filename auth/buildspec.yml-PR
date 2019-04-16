@@ -3,5 +3,5 @@ version: 0.2
 phases:
   build:
     commands:
-      - $M2_HOME/bin/mvn -q -Dsurefire.printSummary=false -Dorg.slf4j.simpleLogger.defaultLogLevel=warn test -P=dw-1.3.9 -pl auth --also-make 
+      - $M2_HOME/bin/mvn -q -Dsurefire.printSummary=false -Dorg.slf4j.simpleLogger.defaultLogLevel=warn test -P dw-1.3.9 -pl auth --also-make 
 
