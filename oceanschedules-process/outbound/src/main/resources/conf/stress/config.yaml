@@ -34,6 +34,8 @@ serviceDefinitions:
     uri: https://api-gamma.inttra.com/network/participant/integrationProfile/format
   - name: integrationProfile
     uri: https://api-gamma.inttra.com/network/participant/integrationProfile
+  - name: format
+    uri: https://api-gamma.inttra.com/network/message/format
 
 inQueueUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_st_sqs_os_outbound
 waitTimeSeconds: 20

@@ -141,9 +141,9 @@ public class DefaultExportAdapter extends  ExportAdapter implements Serializable
         s3WorkspaceService.multiPartUpload(bucketName, fileName, file);
         informationLogger.addInfoLog(String.format("%s - File Written to S3", inttraCompanyId));
         if (file.delete()) {
-            informationLogger.addInfoLog(String.format("%s - Successfully deleted temp file", inttraCompanyId));
+            informationLogger.addInfoLog(String.format("%s - Successfully deleted temp file %s", inttraCompanyId, tempFilename));
         } else {
-            informationLogger.addWarnLog(String.format("%s - Failed to delete temp file", inttraCompanyId));
+            informationLogger.addWarnLog(String.format("%s - Failed to delete temp file %s", inttraCompanyId, tempFilename));
         }
     }
     private void createMetaDataAndSendSQSMessage(ScheduleExportSummary scheduleExportSummary, String transformerOutputFileName, String inttraCompanyId) {
