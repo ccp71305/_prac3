@@ -14,6 +14,7 @@ import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
 import java.nio.ByteBuffer;
+import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
 
@@ -70,7 +71,7 @@ public class LockClientTest {
     }
 
     @Test
-    public void shouldNeverDeleteLockOnRelease3() throws Exception{
+    public void shouldNeverDeleteLockOnRelease3() throws Exception {
         //when
         lockClient.tryAcquireLock(LOCK_NAME);
 
@@ -102,7 +103,7 @@ public class LockClientTest {
     }
 
     @Test
-    public void shouldNeverReplaceStoredLockDataOnAcquisition() throws Exception{
+    public void shouldNeverReplaceStoredLockDataOnAcquisition() throws Exception {
         //when
         lockClient.tryAcquireLock(LOCK_NAME);
 
@@ -126,11 +127,12 @@ public class LockClientTest {
 
     private void assertData(ReleaseLockOptions actualReleaseLockOptions, String expectedData) {
         assertThat(actualReleaseLockOptions)
-                .extracting("data").satisfies((Consumer<Object[]>) objects -> {
-            Optional<ByteBuffer> optionalByteBuffer = (Optional<ByteBuffer>) objects[0];
-            assertThat(optionalByteBuffer).isPresent();
-            optionalByteBuffer.ifPresent(value ->
-                    assertThat(new String(value.array())).isEqualTo(expectedData));
-        });
+                .extracting("data")
+                .satisfies(objects -> {
+                    Optional<ByteBuffer> optionalByteBuffer = (Optional<ByteBuffer>) objects.get(0);
+                    assertThat(optionalByteBuffer).isPresent();
+                    optionalByteBuffer.ifPresent(value ->
+                            assertThat(new String(value.array())).isEqualTo(expectedData));
+                });
     }
 }

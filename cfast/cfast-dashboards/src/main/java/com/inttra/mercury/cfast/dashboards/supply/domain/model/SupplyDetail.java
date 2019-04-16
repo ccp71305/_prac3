@@ -1,15 +1,20 @@
 package com.inttra.mercury.cfast.dashboards.supply.domain.model;
 
+import lombok.AllArgsConstructor;
 import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 import lombok.Value;
 
-@Value
+@AllArgsConstructor
+@NoArgsConstructor
+@Data
 @Builder
 public class SupplyDetail {
-    private final int serviceId;
-    private final int totalSupply;
-    private final int allocatedQty;
-    private final int bookedQty;
-    private final double allocatedPercentage;
-    private final double bookedPercentage;
+    private int serviceId;
+    private int totalSupply;
+    private int allocatedQty;
+    private int bookedQty;
+    private double allocatedPercentage;
+    private double bookedPercentage;
 }

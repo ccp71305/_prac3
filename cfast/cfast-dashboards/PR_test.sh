@@ -7,4 +7,4 @@ set -o pipefail
 app=CFAST-Dashboard
 app_dir=cfast/cfast-dashboards
 
-$M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn verify -pl ${app_dir} --also-make
+$M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn verify -pl ${app_dir} --also-make -P dw-1.3.9

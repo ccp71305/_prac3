@@ -3,23 +3,28 @@ package com.inttra.mercury.cfast.dashboards.core.forecast;
 import com.inttra.mercury.cfast.dashboards.framework.HasKey;
 import com.inttra.mercury.cfast.ddbmodel.Versioned;
 import com.inttra.mercury.cfast.dashboards.util.TradeLane;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 import lombok.Value;
 
 @Builder
-@Value
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
 public final class LightForecast implements HasKey<String>, Versioned {
-    private final String uniqueId;
-    private final int globalParticipantId;
-    private final int yearAndWeek;
-    private final double teuQuantity;
-    private final int allocatedQty;
-    private final int allocationBookedQty;
-    private final String customerKey;
-    private final TradeLane tradeLane;
-    private final int portOfLoad;
-    private final int portOfDischarge;
-    private final Integer version;
+    private String uniqueId;
+    private int globalParticipantId;
+    private int yearAndWeek;
+    private double teuQuantity;
+    private int allocatedQty;
+    private int allocationBookedQty;
+    private String customerKey;
+    private TradeLane tradeLane;
+    private int portOfLoad;
+    private int portOfDischarge;
+    private Integer version;
 
     @Override
     public String getKey() {

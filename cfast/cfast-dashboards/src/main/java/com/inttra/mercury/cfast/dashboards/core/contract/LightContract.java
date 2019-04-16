@@ -3,13 +3,18 @@ package com.inttra.mercury.cfast.dashboards.core.contract;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.inttra.mercury.cfast.dashboards.framework.HasKey;
 import com.inttra.mercury.cfast.ddbmodel.Versioned;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 import lombok.Value;
 
 import java.time.LocalDate;
 
-@Value
+@Data
 @Builder
+@AllArgsConstructor
+@NoArgsConstructor
 public class LightContract implements HasKey<String>, Versioned {
     private String uniqueId;
     private int globalParticipantId;
