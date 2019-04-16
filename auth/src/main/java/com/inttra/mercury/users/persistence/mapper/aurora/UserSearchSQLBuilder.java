@@ -20,7 +20,7 @@ public class UserSearchSQLBuilder {
                         "u.userStatus, u.lastLogin, u.loginFailure, u.firstFailure, u.userType, u.preferredLanguage ")
                         .FROM("`User` u")
                         .JOIN("UserCompany uc on u.userId = uc.userId and uc.preferred = 1")
-                        .JOIN("NetworkParticipant np on np.inttraCompanyId = uc.inttraCompanyId ")
+                        .JOIN("NetworkParticipant np on np.inttraCompanyId = uc.inttraCompanyId and np.status = 'Active' ")
                         .LEFT_OUTER_JOIN("UserOfacStatus uos on uos.userId = u.userId and uos.lastModifiedDate = (select MAX(lastModifiedDate) from UserOfacStatus where userId = u.userId) ")
                         .LEFT_OUTER_JOIN("LEGACY_USERS LU on LU.NEW_USER_ID = u.userId and LU.COMPANY_ID = np.inttraCompanyId ");
 

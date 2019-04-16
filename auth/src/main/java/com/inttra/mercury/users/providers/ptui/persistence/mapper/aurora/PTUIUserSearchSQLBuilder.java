@@ -17,7 +17,7 @@ public class PTUIUserSearchSQLBuilder {
                         "LU.DEPARTMENT as department, LU.PREFERRED_LANGUAGE as preferredLanguage, LU.COMPANY_ID as inttraCompanyId, " +
                         "np.Id as networkParticipantId, uos.ofacStatus as userOfacStatus, LU.ADMIN as admin, LU.FORCE_MIGRATION as forceMigration, LU.PREFERRED_LANGUAGE as preferredLanguage ")
                     .FROM ("Network.LEGACY_USERS LU ")
-                    .JOIN("Network.NetworkParticipant np on np.inttraCompanyId = LU.COMPANY_ID ")
+                    .JOIN("Network.NetworkParticipant np on np.inttraCompanyId = LU.COMPANY_ID and np.status = 'Active' ")
                     .LEFT_OUTER_JOIN("UserOfacStatus uos on uos.userId = LU.USER_ID and uos.lastModifiedDate = (select MAX(lastModifiedDate) from UserOfacStatus where userId = LU.USER_ID) ");
 
                 if (!Strings.isNullOrEmpty(userSearchRequest.getLoginName())) {
