@@ -1,6 +1,8 @@
 package com.inttra.mercury.bkfeed.handler.impl;
 
+import com.inttra.mercury.bkfeed.processor.CBookingCarrierProcessor;
 import com.inttra.mercury.bkfeed.processor.CBookingCustomerProcessor;
+import com.inttra.mercury.bkfeed.processor.CSOCustomerProcessor;
 import com.inttra.mercury.bkfeed.service.CBookingFeedService;
 import com.inttra.mercury.bkfeed.util.CBKFeedUtil;
 import com.inttra.mercury.bkfeed.util.NStatus;
@@ -90,6 +92,7 @@ public class CBookingFeedHandler extends CFeedHandler {
             processorVO.setHarmObj(validateAdditionalSync);
 
             // Retrieve Booking details from DB
+
             bookingFeedService.getBookingDetailsForPartnerPayLoad(processorVO);
 
 			/* invoke the process() method of the Processor class to create the partner object
@@ -100,7 +103,17 @@ public class CBookingFeedHandler extends CFeedHandler {
 			feedProcessor.process(processorVO);
 			*/
 
-            IFeedProcessor feedProcessor = new CBookingCustomerProcessor();
+            IFeedProcessor feedProcessor;
+            if("BOOKING_CUSTOMER".equals(datSubType.toString())){
+                feedProcessor = new CBookingCustomerProcessor();
+            } else if("BOOKING_CARRIER".equals(datSubType.toString())){
+                feedProcessor = new CBookingCarrierProcessor();
+            } else if("SO_CUSTOMER".equals(datSubType.toString())){
+                feedProcessor = new CSOCustomerProcessor();
+            } else {
+                throw new RuntimeException("Error ");
+            }
+
             feedProcessor.process(processorVO);
 
 			/* Marshal the object to Partner XML and set in message context

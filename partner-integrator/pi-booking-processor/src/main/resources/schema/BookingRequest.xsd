@@ -1,0 +1,1890 @@
+<?xml version="1.0" ?>
+<xs:schema attributeFormDefault="unqualified" elementFormDefault="qualified" targetNamespace="http://xml.inttra.com/core/services/01"
+  xmlns:ns0="http://xml.inttra.com/core/services/01"
+  xmlns:xs="http://www.w3.org/2001/XMLSchema">
+
+  <xs:complexType name="PIBRHaulagePointType">
+    <xs:sequence>
+      <xs:element name="HaulageAddress" type="ns0:PIBRHaulagePartyType"/>
+      <xs:element name="Date" minOccurs="0" maxOccurs="2" type="ns0:PIBRHaulageDateType"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="PIPackageTypeType">
+    <xs:simpleContent>
+      <xs:restriction base="xs:string">
+        <xs:minLength value="1"/>
+        <xs:maxLength value="35"/>
+        <xs:attribute name="Code">
+          <xs:simpleType>
+            <xs:restriction base="xs:string">
+              <xs:minLength value="1"/>
+              <xs:maxLength value="3"/>
+            </xs:restriction>
+          </xs:simpleType>
+        </xs:attribute>
+      </xs:restriction>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:complexType name="PIBRHdrCommentType">
+    <xs:simpleContent>
+      <xs:restriction base="xs:string">
+        <xs:minLength value="1"/>
+        <xs:maxLength value="1024"/>
+        <xs:attribute name="Type" use="required">
+          <xs:simpleType>
+            <xs:restriction base="xs:token">
+              <xs:enumeration value="GeneralComments"/>
+              <xs:enumeration value="RoutingInstructions"/>
+            </xs:restriction>
+          </xs:simpleType>
+        </xs:attribute>
+      </xs:restriction>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:complexType name="PIOutOfGaugeDetailsType">
+    <xs:sequence>
+      <xs:element name="Length" minOccurs="0" type="ns0:PIDimensionType"/>
+      <xs:element name="Width" minOccurs="0" type="ns0:PIDimensionType"/>
+      <xs:element name="Height" minOccurs="0" type="ns0:PIDimensionType"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="PIBKGoodsReeferDetailsType">
+    <xs:sequence>
+      <xs:element name="Temperature" minOccurs="0" type="ns0:PITemperatureType"/>
+      <xs:element name="VentSetting" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:token">
+            <xs:enumeration value="Closed"/>
+            <xs:enumeration value="Open"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="AirFlow" minOccurs="0" type="ns0:PIAirFlowType"/>
+      <xs:element name="HumidificationRequested" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:token">
+            <xs:enumeration value="False"/>
+            <xs:enumeration value="True"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="PercentHumidity" minOccurs="0" type="ns0:PIHumidityType"/>
+      <xs:element name="GensetRequested" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:token">
+            <xs:enumeration value="False"/>
+            <xs:enumeration value="True"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="ControlledAtmosphereRequested" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:token">
+            <xs:enumeration value="False"/>
+            <xs:enumeration value="True"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="ControlledAtmosphereSettings" minOccurs="0" maxOccurs="3" type="ns0:PIBKControlledAtmosphereType"/>
+      <xs:element name="TemperatureControlInstructions" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:maxLength value="1024"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="PIBRSplitHazardousGoodsType">
+    <xs:sequence>
+      <xs:element name="EquipmentIdentifier">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:maxLength value="17"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="PackageCount" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:integer">
+            <xs:maxInclusive value="99999999"/>
+            <xs:minInclusive value="1"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="NetNetWeight" minOccurs="0" type="ns0:PIWeightType"/>
+      <xs:element name="NetVolume" minOccurs="0" type="ns0:PIVolumeType"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="PIBKLocationType">
+    <xs:sequence>
+      <xs:element name="LocationIdentifier" minOccurs="0" type="ns0:PILocationIdentifierType"/>
+      <xs:element name="City" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:maxLength value="256"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="SubDivision" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:maxLength value="70"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="Country" minOccurs="0" type="ns0:PICountryType"/>
+      <xs:element name="LocationSystemLiteral" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:maxLength value="256"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="PIBRHdrReferencesType">
+    <xs:sequence>
+      <xs:element name="Reference" maxOccurs="99" type="ns0:PIBRHdrReferenceType"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="PIBRHazardousDetailsType">
+    <xs:sequence>
+      <xs:element name="HazardousGoods" maxOccurs="99" type="ns0:PIBRHazardousGoodsType"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="PICountryType">
+    <xs:sequence>
+      <xs:element name="Code" minOccurs="0" type="ns0:PICountryCodeType"/>
+      <xs:element name="Name">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:maxLength value="35"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="PIPackageMarksType">
+    <xs:sequence>
+      <xs:element name="Marks" maxOccurs="50">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:maxLength value="35"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="ExportPIBRTransactionType">
+    <xs:sequence>
+      <xs:element name="CoreTransactionType">
+        <xs:simpleType>
+          <xs:restriction base="xs:token">
+            <xs:enumeration value="BookingConfirmation"/>
+            <xs:enumeration value="BookingRequest"/>
+            <xs:enumeration value="ShippingInstruction"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="ContentSchemaVersion">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:maxLength value="5"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="PartiesWithAccess" type="ns0:PIPartiesWithAccessType"/>
+      <xs:element name="Content" type="ns0:PIBRContentType"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="PITemperatureType">
+    <xs:simpleContent>
+      <xs:restriction base="xs:decimal">
+        <xs:totalDigits value="38"/>
+        <xs:fractionDigits value="1"/>
+        <xs:attribute name="UOM" use="required">
+          <xs:simpleType>
+            <xs:restriction base="xs:token">
+              <xs:enumeration value="CEL"/>
+              <xs:enumeration value="FAH"/>
+            </xs:restriction>
+          </xs:simpleType>
+        </xs:attribute>
+      </xs:restriction>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:complexType name="TransLocVesselType">
+    <xs:sequence>
+      <xs:element name="VesselName">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:maxLength value="35"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="LloydsCode" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:maxLength value="9"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="VesselFlagCountryCode" minOccurs="0" type="ns0:PICountryCodeType"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="PIRadioactivityType">
+    <xs:simpleContent>
+      <xs:restriction base="xs:decimal">
+        <xs:totalDigits value="38"/>
+        <xs:fractionDigits value="4"/>
+        <xs:attribute name="UOM" use="required">
+          <xs:simpleType>
+            <xs:restriction base="xs:token">
+              <xs:enumeration value="MegaBecquerels"/>
+            </xs:restriction>
+          </xs:simpleType>
+        </xs:attribute>
+      </xs:restriction>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:complexType name="PIWeightType">
+    <xs:simpleContent>
+      <xs:restriction base="xs:decimal">
+        <xs:totalDigits value="38"/>
+        <xs:fractionDigits value="4"/>
+        <xs:attribute name="UOM" use="required">
+          <xs:simpleType>
+            <xs:restriction base="xs:token">
+              <xs:enumeration value="KGM"/>
+              <xs:enumeration value="LBR"/>
+            </xs:restriction>
+          </xs:simpleType>
+        </xs:attribute>
+      </xs:restriction>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:complexType name="PIBKControlledAtmosphereType">
+    <xs:simpleContent>
+      <xs:restriction base="xs:decimal">
+        <xs:totalDigits value="38"/>
+        <xs:fractionDigits value="4"/>
+        <xs:attribute name="Gas" use="required">
+          <xs:simpleType>
+            <xs:restriction base="xs:token">
+              <xs:enumeration value="CarbonDioxide"/>
+              <xs:enumeration value="Nitrogen"/>
+              <xs:enumeration value="Oxygen"/>
+            </xs:restriction>
+          </xs:simpleType>
+        </xs:attribute>
+        <xs:attribute name="UOM" use="required">
+          <xs:simpleType>
+            <xs:restriction base="xs:token">
+              <xs:enumeration value="Percent"/>
+            </xs:restriction>
+          </xs:simpleType>
+        </xs:attribute>
+      </xs:restriction>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:complexType name="PIDimensionType">
+    <xs:simpleContent>
+      <xs:restriction base="xs:decimal">
+        <xs:totalDigits value="38"/>
+        <xs:fractionDigits value="4"/>
+        <xs:attribute name="UOM" use="required">
+          <xs:simpleType>
+            <xs:restriction base="xs:token">
+              <xs:enumeration value="Feet"/>
+              <xs:enumeration value="Meter"/>
+            </xs:restriction>
+          </xs:simpleType>
+        </xs:attribute>
+      </xs:restriction>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:complexType name="PISIUnstructuredAddressType">
+    <xs:sequence>
+      <xs:element name="AddressLine" minOccurs="0" maxOccurs="4">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:maxLength value="35"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="PIBRHdrReferenceType">
+    <xs:simpleContent>
+      <xs:restriction base="xs:string">
+        <xs:minLength value="1"/>
+        <xs:maxLength value="35"/>
+        <xs:attribute name="Type" use="required">
+          <xs:simpleType>
+            <xs:restriction base="xs:token">
+              <xs:enumeration value="BillOfLadingNumber"/>
+              <xs:enumeration value="BookingNumber"/>
+              <xs:enumeration value="CanadianCargoControlNumber"/>
+              <xs:enumeration value="ConsigneeOrderNumber"/>
+              <xs:enumeration value="ConsigneeReferenceNumber"/>
+              <xs:enumeration value="ContractLineItemNumber"/>
+              <xs:enumeration value="ContractNumber"/>
+              <xs:enumeration value="ContractPartyReferenceNumber"/>
+              <xs:enumeration value="ExportLicenseNumber"/>
+              <xs:enumeration value="ExportersReferenceNumber"/>
+              <xs:enumeration value="FreightForwarderRefNumber"/>
+              <xs:enumeration value="FreightTariffNumber"/>
+              <xs:enumeration value="GovtAssignedIdentifier"/>
+              <xs:enumeration value="INTTRAReferenceNumber"/>
+              <xs:enumeration value="InternalTransactionNumber"/>
+              <xs:enumeration value="InvoiceNumber"/>
+              <xs:enumeration value="OutboundBookingAgentRefNumber"/>
+              <xs:enumeration value="PurchaseOrderNumber"/>
+              <xs:enumeration value="ShipmentID"/>
+              <xs:enumeration value="ShipperReferenceNumber"/>
+              <xs:enumeration value="UniqueConsignmentNumber"/>
+              <xs:enumeration value="VehicleIdentificationNumber"/>
+            </xs:restriction>
+          </xs:simpleType>
+        </xs:attribute>
+        <xs:attribute name="IssueDate">
+          <xs:simpleType>
+            <xs:restriction base="xs:string">
+              <xs:minLength value="1"/>
+              <xs:maxLength value="15"/>
+            </xs:restriction>
+          </xs:simpleType>
+        </xs:attribute>
+        <xs:attribute name="ExpiryDate">
+          <xs:simpleType>
+            <xs:restriction base="xs:string">
+              <xs:minLength value="1"/>
+              <xs:maxLength value="15"/>
+            </xs:restriction>
+          </xs:simpleType>
+        </xs:attribute>
+        <xs:attribute name="DateFormat">
+          <xs:simpleType>
+            <xs:restriction base="xs:string">
+              <xs:minLength value="8"/>
+              <xs:maxLength value="14"/>
+              <xs:enumeration value="CCYYMMDD"/>
+              <xs:enumeration value="CCYYMMDDHHMM"/>
+              <xs:enumeration value="CCYYMMDDHHMMSS"/>
+            </xs:restriction>
+          </xs:simpleType>
+        </xs:attribute>
+      </xs:restriction>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:complexType name="PIBKSpecialServicesType">
+    <xs:sequence>
+      <xs:element name="Stowage" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:token">
+            <xs:enumeration value="AboveDeck"/>
+            <xs:enumeration value="BelowDeck"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="FoodGradeEquipmentRequested" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:token">
+            <xs:enumeration value="False"/>
+            <xs:enumeration value="True"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="FumigationRequested" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:token">
+            <xs:enumeration value="False"/>
+            <xs:enumeration value="True"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="GarmentOnHangersRequested" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:token">
+            <xs:enumeration value="False"/>
+            <xs:enumeration value="True"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="HeavyWeightTestedRequested" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:token">
+            <xs:enumeration value="False"/>
+            <xs:enumeration value="True"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="SweptEquipmentRequested" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:token">
+            <xs:enumeration value="False"/>
+            <xs:enumeration value="True"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="CleanEquipmentRequested" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:token">
+            <xs:enumeration value="False"/>
+            <xs:enumeration value="True"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="EquipmentSubstituted" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:token">
+            <xs:enumeration value="False"/>
+            <xs:enumeration value="True"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="PIBKHazardousGoodsContactsType">
+    <xs:sequence>
+      <xs:element name="Contact" maxOccurs="9" type="ns0:PIContactType"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="PIBRChargePartyType">
+    <xs:sequence>
+      <xs:element name="Role">
+        <xs:simpleType>
+          <xs:restriction base="xs:token">
+            <xs:enumeration value="Booker"/>
+            <xs:enumeration value="Carrier"/>
+            <xs:enumeration value="Consignee"/>
+            <xs:enumeration value="ContractParty"/>
+            <xs:enumeration value="Exporter"/>
+            <xs:enumeration value="FirstAdditionalNotifyParty"/>
+            <xs:enumeration value="Forwarder"/>
+            <xs:enumeration value="FreightPayer"/>
+            <xs:enumeration value="MainNotifyParty"/>
+            <xs:enumeration value="MessageRecipient"/>
+            <xs:enumeration value="Requestor"/>
+            <xs:enumeration value="SecondAdditionalNotifyParty"/>
+            <xs:enumeration value="ShipAgentParty"/>
+            <xs:enumeration value="ShipFromDoor"/>
+            <xs:enumeration value="ShipToDoor"/>
+            <xs:enumeration value="Shipper"/>
+            <xs:enumeration value="UltimateConsignee"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="PartyIdentifier" maxOccurs="unbounded" type="ns0:PIPartyIdentifierType"/>
+      <xs:element name="PartyName" minOccurs="0" maxOccurs="2">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:maxLength value="35"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="DUNSNumber" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:maxLength value="80"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="PassThroughCode" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:maxLength value="80"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="Address" minOccurs="0" type="ns0:PIAddressType"/>
+      <xs:element name="Contacts" minOccurs="0" type="ns0:PIContactsType"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="PIBROuterPackageType">
+    <xs:sequence>
+      <xs:element name="PackageDetails" type="ns0:PIBRPackageDetailsType"/>
+      <xs:element name="ReeferDetails" minOccurs="0" type="ns0:PIBKGoodsReeferDetailsType"/>
+      <xs:element name="InnerPackage" minOccurs="0" maxOccurs="998" type="ns0:PIBRInnerPackageType"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="PIBRHdrLocationType">
+    <xs:sequence>
+      <xs:element name="LocationType">
+        <xs:simpleType>
+          <xs:restriction base="xs:token">
+            <xs:enumeration value="BLReleaseOffice"/>
+            <xs:enumeration value="BookingOffice"/>
+            <xs:enumeration value="GoodsOrigin"/>
+            <xs:enumeration value="PlaceOfDelivery"/>
+            <xs:enumeration value="PlaceOfPayment"/>
+            <xs:enumeration value="PlaceOfReceipt"/>
+            <xs:enumeration value="ProhibitedTransshipmentLocation"/>
+            <xs:enumeration value="RequestedTransshipmentLocation"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="Location" type="ns0:PIBKLocationType"/>
+      <xs:element name="LocationDate" minOccurs="0" type="ns0:PIBRHdrLocDateDetailsType"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="PIBRHazardousGoodsType">
+    <xs:sequence>
+      <xs:element name="IMOClassCode" maxOccurs="3">
+        <xs:simpleType>
+          <xs:restriction base="xs:token">
+            <xs:enumeration value="1"/>
+            <xs:enumeration value="1.1"/>
+            <xs:enumeration value="1.1A"/>
+            <xs:enumeration value="1.1B"/>
+            <xs:enumeration value="1.1C"/>
+            <xs:enumeration value="1.1D"/>
+            <xs:enumeration value="1.1E"/>
+            <xs:enumeration value="1.1F"/>
+            <xs:enumeration value="1.1G"/>
+            <xs:enumeration value="1.1J"/>
+            <xs:enumeration value="1.1L"/>
+            <xs:enumeration value="1.2"/>
+            <xs:enumeration value="1.2B"/>
+            <xs:enumeration value="1.2C"/>
+            <xs:enumeration value="1.2D"/>
+            <xs:enumeration value="1.2E"/>
+            <xs:enumeration value="1.2F"/>
+            <xs:enumeration value="1.2G"/>
+            <xs:enumeration value="1.2H"/>
+            <xs:enumeration value="1.2J"/>
+            <xs:enumeration value="1.2K"/>
+            <xs:enumeration value="1.2L"/>
+            <xs:enumeration value="1.3"/>
+            <xs:enumeration value="1.3C"/>
+            <xs:enumeration value="1.3F"/>
+            <xs:enumeration value="1.3G"/>
+            <xs:enumeration value="1.3H"/>
+            <xs:enumeration value="1.3J"/>
+            <xs:enumeration value="1.3K"/>
+            <xs:enumeration value="1.3L"/>
+            <xs:enumeration value="1.4"/>
+            <xs:enumeration value="1.4B"/>
+            <xs:enumeration value="1.4C"/>
+            <xs:enumeration value="1.4D"/>
+            <xs:enumeration value="1.4E"/>
+            <xs:enumeration value="1.4F"/>
+            <xs:enumeration value="1.4G"/>
+            <xs:enumeration value="1.4S"/>
+            <xs:enumeration value="1.5"/>
+            <xs:enumeration value="1.5D"/>
+            <xs:enumeration value="1.6"/>
+            <xs:enumeration value="1.6N"/>
+            <xs:enumeration value="2"/>
+            <xs:enumeration value="2.1"/>
+            <xs:enumeration value="2.2"/>
+            <xs:enumeration value="2.3"/>
+            <xs:enumeration value="3"/>
+            <xs:enumeration value="3.1"/>
+            <xs:enumeration value="3.2"/>
+            <xs:enumeration value="3.3"/>
+            <xs:enumeration value="4"/>
+            <xs:enumeration value="4.1"/>
+            <xs:enumeration value="4.2"/>
+            <xs:enumeration value="4.3"/>
+            <xs:enumeration value="5"/>
+            <xs:enumeration value="5.1"/>
+            <xs:enumeration value="5.2"/>
+            <xs:enumeration value="6"/>
+            <xs:enumeration value="6.1"/>
+            <xs:enumeration value="6.2"/>
+            <xs:enumeration value="7"/>
+            <xs:enumeration value="8"/>
+            <xs:enumeration value="9"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="IMDGPageNumber" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:maxLength value="7"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="IMDGVersionNumber" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:maxLength value="10"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="PackingGroupCode" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:token">
+            <xs:enumeration value="GreatDanger"/>
+            <xs:enumeration value="MediumDanger"/>
+            <xs:enumeration value="MinorDanger"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="UNDGNumber">
+        <xs:simpleType>
+          <xs:restriction base="xs:integer">
+            <xs:pattern value="[0-9][0-9][0-9][0-9]"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="ProperShippingName">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:maxLength value="1024"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="FlashpointTemperature" minOccurs="0" type="ns0:PITemperatureType"/>
+      <xs:element name="EMSNumber" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:maxLength value="6"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="TremCardNumber" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:maxLength value="10"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="TransportInLimitedQuantitiesIndicator" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:token">
+            <xs:enumeration value="False"/>
+            <xs:enumeration value="True"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="MarinePollutantStatus" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:token">
+            <xs:enumeration value="MarinePollutant"/>
+            <xs:enumeration value="NotMarinePollutant"/>
+            <xs:enumeration value="SevereMarinePollutant"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="AggregationState" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:token">
+            <xs:enumeration value="Gas"/>
+            <xs:enumeration value="Liquid"/>
+            <xs:enumeration value="Solid"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="InhalantHazardIndicator" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:token">
+            <xs:enumeration value="False"/>
+            <xs:enumeration value="True"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="EmptyUncleanReceptacleIndicator" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:token">
+            <xs:enumeration value="False"/>
+            <xs:enumeration value="True"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="TechnicalName" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:maxLength value="1024"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="PlacardInformation" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:maxLength value="1024"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="HazardousGoodsComments" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:maxLength value="1024"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="RadioactiveGoodsInformation" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:maxLength value="1024"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="IBCPackageCode" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:maxLength value="17"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="RegulatoryInformation" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:maxLength value="1024"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="NetNetWeight" minOccurs="0" type="ns0:PIWeightType"/>
+      <xs:element name="NetVolume" minOccurs="0" type="ns0:PIVolumeType"/>
+      <xs:element name="RadioactivityMeasure" minOccurs="0" type="ns0:PIRadioactivityType"/>
+      <xs:element name="AcidConcentration" minOccurs="0" type="ns0:PIAcidConcentrationType"/>
+      <xs:element name="SplitHazardousGoodsDetails" minOccurs="0" maxOccurs="999" type="ns0:PIBRSplitHazardousGoodsType"/>
+      <xs:element name="HazardousGoodsContacts" minOccurs="0" type="ns0:PIBKHazardousGoodsContactsType"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="PISplitGoodsType">
+    <xs:sequence>
+      <xs:element name="EquipmentIdentifier">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:maxLength value="17"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="PackageCount" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:integer">
+            <xs:maxInclusive value="99999999"/>
+            <xs:minInclusive value="1"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="GrossWeight" minOccurs="0" type="ns0:PIWeightType"/>
+      <xs:element name="GrossVolume" minOccurs="0" type="ns0:PIVolumeType"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="PIAddressType">
+    <xs:sequence>
+      <xs:element name="UnstructuredAddress" minOccurs="0" type="ns0:PISIUnstructuredAddressType"/>
+      <xs:element name="StructuredAddress" minOccurs="0" type="ns0:PISIStructuredAddressType"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="PIAirFlowType">
+    <xs:simpleContent>
+      <xs:restriction base="xs:decimal">
+        <xs:totalDigits value="38"/>
+        <xs:fractionDigits value="4"/>
+        <xs:attribute name="UOM" use="required">
+          <xs:simpleType>
+            <xs:restriction base="xs:token">
+              <xs:enumeration value="CBF"/>
+              <xs:enumeration value="CBM"/>
+            </xs:restriction>
+          </xs:simpleType>
+        </xs:attribute>
+      </xs:restriction>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:complexType name="PIBRCargoType">
+    <xs:sequence>
+      <xs:element name="CargoLine" maxOccurs="999" type="ns0:Type1"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="ExportCoreHeaderType">
+    <xs:sequence>
+      <xs:element name="SenderId" type="xs:string"/>
+      <xs:element name="PayloadId">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:maxLength value="36"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="DateTimeStamp" type="xs:dateTime"/>
+      <xs:element name="ExportXlogId">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:maxLength value="35"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="TracingTokens" minOccurs="0">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="TracingToken" minOccurs="0" maxOccurs="unbounded" type="ns0:LabelValueType"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="PIBKComplianceDetailsType">
+    <xs:sequence>
+      <xs:element name="ManifestFilingStatus" type="ns0:PIBKManifestFilingStatusType"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="PIPartiesWithAccessType">
+    <xs:sequence>
+      <xs:element name="PartyIdentifier" maxOccurs="unbounded" type="ns0:PIPartyIdentifierType"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="PIHdrDateDetailsType">
+    <xs:simpleContent>
+      <xs:extension base="xs:string">
+        <xs:attribute name="Format" use="required">
+          <xs:simpleType>
+            <xs:restriction base="xs:string">
+              <xs:minLength value="8"/>
+              <xs:maxLength value="14"/>
+              <xs:enumeration value="CCYYMMDD"/>
+              <xs:enumeration value="CCYYMMDDHHMM"/>
+              <xs:enumeration value="CCYYMMDDHHMMSS"/>
+            </xs:restriction>
+          </xs:simpleType>
+        </xs:attribute>
+        <xs:attribute name="Type" use="required">
+          <xs:simpleType>
+            <xs:restriction base="xs:token">
+              <xs:enumeration value="CreationDate"/>
+              <xs:enumeration value="MessageDate"/>
+            </xs:restriction>
+          </xs:simpleType>
+        </xs:attribute>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:complexType name="PIBRHdrPartiesType">
+    <xs:sequence>
+      <xs:element name="Party" maxOccurs="16" type="ns0:PIBRHdrPartyType"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="PIBRTransportType">
+    <xs:sequence>
+      <xs:element name="Leg" maxOccurs="99" type="ns0:PIBRCarriageType"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="PIAcidConcentrationType">
+    <xs:simpleContent>
+      <xs:restriction base="xs:decimal">
+        <xs:totalDigits value="38"/>
+        <xs:fractionDigits value="4"/>
+        <xs:attribute name="UOM" use="required">
+          <xs:simpleType>
+            <xs:restriction base="xs:token">
+              <xs:enumeration value="PercantageOfAcidvsWater"/>
+            </xs:restriction>
+          </xs:simpleType>
+        </xs:attribute>
+      </xs:restriction>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:complexType name="PIBRInnerInnerPackageType">
+    <xs:sequence>
+      <xs:element name="PackageDetails" type="ns0:PIBRPackageDetailsType"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="PISIStructuredAddressType">
+    <xs:sequence>
+      <xs:element name="Street" minOccurs="0" maxOccurs="2">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:maxLength value="35"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="City" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:maxLength value="256"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="State" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:maxLength value="9"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="PostalCode" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:maxLength value="17"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="Country" minOccurs="0" type="ns0:PICountryType"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="PIBRPackageDetailsType">
+    <xs:sequence>
+      <xs:element name="PackageCount" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:integer">
+            <xs:maxInclusive value="99999999"/>
+            <xs:minInclusive value="1"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="PackageType" minOccurs="0" type="ns0:PIPackageTypeType"/>
+      <xs:element name="GoodsDescription" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:maxLength value="1024"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="GoodsClassification" minOccurs="0">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="Classification" maxOccurs="2" type="ns0:PIBKClassificationType"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="GoodsGrossWeight" minOccurs="0" type="ns0:PIWeightType"/>
+      <xs:element name="GoodsGrossVolume" minOccurs="0" type="ns0:PIVolumeType"/>
+      <xs:element name="GoodsReferences" minOccurs="0">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="Reference" maxOccurs="99" type="ns0:PIBRHdrReferenceType"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="PackageMarks" minOccurs="0" type="ns0:PIPackageMarksType"/>
+      <xs:element name="OutOfGaugeDetails" minOccurs="0" type="ns0:PIOutOfGaugeDetailsType"/>
+      <xs:element name="SplitGoodsDetails" minOccurs="0">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="SplitGoods" maxOccurs="999" type="ns0:PISplitGoodsType"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="HazardousDetails" minOccurs="0" maxOccurs="99" type="ns0:PIBRHazardousDetailsType"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="PIBRHdrLocDateDetailsType">
+    <xs:simpleContent>
+      <xs:extension base="xs:string">
+        <xs:attribute name="Format" use="required">
+          <xs:simpleType>
+            <xs:restriction base="xs:string">
+              <xs:minLength value="8"/>
+              <xs:maxLength value="14"/>
+              <xs:enumeration value="CCYYMMDD"/>
+              <xs:enumeration value="CCYYMMDDHHMM"/>
+              <xs:enumeration value="CCYYMMDDHHMMSS"/>
+            </xs:restriction>
+          </xs:simpleType>
+        </xs:attribute>
+        <xs:attribute name="Type" use="required">
+          <xs:simpleType>
+            <xs:restriction base="xs:token">
+              <xs:enumeration value="BLReleaseDate"/>
+              <xs:enumeration value="EarliestDepartureDate"/>
+              <xs:enumeration value="LatestDeliveryDate"/>
+            </xs:restriction>
+          </xs:simpleType>
+        </xs:attribute>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:complexType name="PIContactType">
+    <xs:sequence>
+      <xs:element name="Name">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:maxLength value="35"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="CommunicationDetails" minOccurs="0" type="ns0:PICommunicationDetailsType"/>
+    </xs:sequence>
+    <xs:attribute name="Type" use="required">
+      <xs:simpleType>
+        <xs:restriction base="xs:string">
+          <xs:enumeration value="AlternateContact"/>
+          <xs:enumeration value="InformationContact"/>
+          <xs:enumeration value="NotificationContact"/>
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:attribute>
+  </xs:complexType>
+
+  <xs:complexType name="PIBRContentType">
+    <xs:sequence>
+      <xs:element name="Properties" type="ns0:PIBRPropertiesType"/>
+      <xs:element name="Details" type="ns0:PIBRDetailsType"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="PITransactionIdentifiersType">
+    <xs:simpleContent>
+      <xs:restriction base="xs:string">
+        <xs:minLength value="1"/>
+        <xs:maxLength value="35"/>
+        <xs:attribute name="Type" use="required">
+          <xs:simpleType>
+            <xs:restriction base="xs:token">
+              <xs:enumeration value="CurrentVersionIdentifier"/>
+              <xs:enumeration value="INTTRAReference"/>
+            </xs:restriction>
+          </xs:simpleType>
+        </xs:attribute>
+      </xs:restriction>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:complexType name="PIBRChargeType">
+    <xs:sequence>
+      <xs:element name="ChargeType">
+        <xs:simpleType>
+          <xs:restriction base="xs:token">
+            <xs:enumeration value="Additional"/>
+            <xs:enumeration value="AllCharges"/>
+            <xs:enumeration value="DestinationHaulage"/>
+            <xs:enumeration value="DestinationTerminalHandling"/>
+            <xs:enumeration value="OceanFreight"/>
+            <xs:enumeration value="OriginHaulage"/>
+            <xs:enumeration value="OriginTerminalHandling"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="PaymentTerm">
+        <xs:simpleType>
+          <xs:restriction base="xs:token">
+            <xs:enumeration value="Collect"/>
+            <xs:enumeration value="PayableElsewhere"/>
+            <xs:enumeration value="Prepaid"/>
+            <xs:enumeration value="ThirdPartyToPay"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="ChargeParty" minOccurs="0" type="ns0:PIBRChargePartyType"/>
+      <xs:element name="ChargeLocation" minOccurs="0" type="ns0:PIBRChargeLocationType"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="PICountryCodeType">
+    <xs:simpleContent>
+      <xs:extension base="xs:string">
+        <xs:attribute name="Type" use="required">
+          <xs:simpleType>
+            <xs:restriction base="xs:string">
+              <xs:minLength value="1"/>
+              <xs:maxLength value="3"/>
+              <xs:enumeration value="ISO"/>
+            </xs:restriction>
+          </xs:simpleType>
+        </xs:attribute>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:complexType name="PIRequestedDocumentsType">
+    <xs:sequence>
+      <xs:element name="Document" minOccurs="0" maxOccurs="9" type="ns0:PIDocumentType"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="PIBRHdrLocationsType">
+    <xs:sequence>
+      <xs:element name="LocationDetails" maxOccurs="5" type="ns0:PIBRHdrLocationType"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="PIBKManifestFilingStatusType">
+    <xs:sequence>
+      <xs:element name="Filer">
+        <xs:simpleType>
+          <xs:restriction base="xs:token">
+            <xs:enumeration value="Carrier"/>
+            <xs:enumeration value="NotCarrier"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="FilerID" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:maxLength value="4"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="PIBREquipHaulageType">
+    <xs:sequence>
+      <xs:element name="HaulageArrangement">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:enumeration value="CarrierCarrier"/>
+            <xs:enumeration value="CarrierMerchant"/>
+            <xs:enumeration value="MerchantCarrier"/>
+            <xs:enumeration value="MerchantMerchant"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="HaulagePoint" minOccurs="0" maxOccurs="9" type="ns0:PIBRHaulagePointType"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="PIDocumentType">
+    <xs:sequence>
+      <xs:element name="BLType" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:token">
+            <xs:enumeration value="BillOfLadingCopy"/>
+            <xs:enumeration value="BillOfLadingOriginal"/>
+            <xs:enumeration value="HouseBill"/>
+            <xs:enumeration value="SeaWayBill"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="BLStatus" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:token">
+            <xs:enumeration value="Freighted"/>
+            <xs:enumeration value="NotFreighted"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="Quantity" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:integer">
+            <xs:maxInclusive value="99"/>
+            <xs:minInclusive value="0"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="HouseBillNumber" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:maxLength value="35"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="PIBREquipmentType">
+    <xs:sequence>
+      <xs:element name="EquipmentCount">
+        <xs:simpleType>
+          <xs:restriction base="xs:integer">
+            <xs:maxInclusive value="99999999"/>
+            <xs:minInclusive value="1"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="EquipmentIdentifier">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:maxLength value="17"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="EquipmentSizeType" minOccurs="0" type="ns0:PIEquipmentTypeType"/>
+      <xs:element name="EquipmentSupplier" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:token">
+            <xs:enumeration value="CarrierSupplied"/>
+            <xs:enumeration value="ShipperSupplied"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="ServiceType" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:token">
+            <xs:enumeration value="FCLFCL"/>
+            <xs:enumeration value="LCLLCL"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="FullIndicator" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:token">
+            <xs:enumeration value="False"/>
+            <xs:enumeration value="True"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="EquipmentNetWeight" minOccurs="0" type="ns0:PIWeightType"/>
+      <xs:element name="EquipmentNetVolume" minOccurs="0" type="ns0:PIVolumeType"/>
+      <xs:element name="EquipmentReferences" minOccurs="0">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="Reference" maxOccurs="99" type="ns0:PIBRHdrReferenceType"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="Comments" minOccurs="0">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="Comment" maxOccurs="99" type="ns0:PIBRHdrCommentType"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="ReeferDetails" minOccurs="0" type="ns0:PIBKGoodsReeferDetailsType"/>
+      <xs:element name="SpecialServices" minOccurs="0" type="ns0:PIBKSpecialServicesType"/>
+      <xs:element name="EquipmentOutOfGaugeDetails" minOccurs="0" type="ns0:PIOutOfGaugeDetailsType"/>
+      <xs:element name="EquipmentHaulage" minOccurs="0" type="ns0:PIBREquipHaulageType"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="PIBRHaulageDateType">
+    <xs:simpleContent>
+      <xs:extension base="xs:string">
+        <xs:attribute name="Format" use="required">
+          <xs:simpleType>
+            <xs:restriction base="xs:string">
+              <xs:minLength value="8"/>
+              <xs:maxLength value="14"/>
+              <xs:enumeration value="CCYYMMDD"/>
+              <xs:enumeration value="CCYYMMDDHHMM"/>
+              <xs:enumeration value="CCYYMMDDHHMMSS"/>
+            </xs:restriction>
+          </xs:simpleType>
+        </xs:attribute>
+        <xs:attribute name="Type" use="required">
+          <xs:simpleType>
+            <xs:restriction base="xs:token">
+              <xs:enumeration value="EmptyPositioningDate"/>
+              <xs:enumeration value="FullPickUpDateTime"/>
+              <xs:enumeration value="RequestedDoorDeliveryDate"/>
+              <xs:enumeration value="RequestedEmptyPickUpDate"/>
+              <xs:enumeration value="RequestedPositionDateAtStopOff"/>
+            </xs:restriction>
+          </xs:simpleType>
+        </xs:attribute>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:complexType name="PIContactsType">
+    <xs:sequence>
+      <xs:element name="Contact" maxOccurs="9" type="ns0:PIContactType"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="PIEquipmentTypeType">
+    <xs:sequence>
+      <xs:element name="Code" minOccurs="0" type="ns0:PICountryCodeType"/>
+      <xs:element name="Description" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:maxLength value="35"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="PILocationIdentifierType">
+    <xs:simpleContent>
+      <xs:restriction base="xs:string">
+        <xs:length value="5"/>
+        <xs:attribute name="Type" use="required">
+          <xs:simpleType>
+            <xs:restriction base="xs:string">
+              <xs:minLength value="1"/>
+              <xs:maxLength value="5"/>
+              <xs:enumeration value="UNLOC"/>
+            </xs:restriction>
+          </xs:simpleType>
+        </xs:attribute>
+      </xs:restriction>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:complexType name="PIBRHaulagePartyType">
+    <xs:sequence>
+      <xs:element name="Role">
+        <xs:simpleType>
+          <xs:restriction base="xs:token">
+            <xs:enumeration value="Booker"/>
+            <xs:enumeration value="Carrier"/>
+            <xs:enumeration value="Consignee"/>
+            <xs:enumeration value="ContractParty"/>
+            <xs:enumeration value="Exporter"/>
+            <xs:enumeration value="FirstAdditionalNotifyParty"/>
+            <xs:enumeration value="Forwarder"/>
+            <xs:enumeration value="FreightPayer"/>
+            <xs:enumeration value="MainNotifyParty"/>
+            <xs:enumeration value="MessageRecipient"/>
+            <xs:enumeration value="Requestor"/>
+            <xs:enumeration value="SecondAdditionalNotifyParty"/>
+            <xs:enumeration value="ShipAgentParty"/>
+            <xs:enumeration value="ShipFromDoor"/>
+            <xs:enumeration value="ShipToDoor"/>
+            <xs:enumeration value="Shipper"/>
+            <xs:enumeration value="UltimateConsignee"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="PartyIdentifier" maxOccurs="unbounded" type="ns0:PIPartyIdentifierType"/>
+      <xs:element name="PartyName" minOccurs="0" maxOccurs="2">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:maxLength value="35"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="DUNSNumber" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:maxLength value="80"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="PassThroughCode" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:maxLength value="80"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="Address" minOccurs="0" type="ns0:PIAddressType"/>
+      <xs:element name="Contacts" minOccurs="0" type="ns0:PIContactsType"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="PIBRChargeLocationType">
+    <xs:sequence>
+      <xs:element name="LocationType">
+        <xs:simpleType>
+          <xs:restriction base="xs:token">
+            <xs:enumeration value="BLReleaseOffice"/>
+            <xs:enumeration value="BookingOffice"/>
+            <xs:enumeration value="GoodsOrigin"/>
+            <xs:enumeration value="PlaceOfDelivery"/>
+            <xs:enumeration value="PlaceOfPayment"/>
+            <xs:enumeration value="PlaceOfReceipt"/>
+            <xs:enumeration value="ProhibitedTransshipmentLocation"/>
+            <xs:enumeration value="RequestedTransshipmentLocation"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="LocationIdentifier" minOccurs="0" type="ns0:PILocationIdentifierType"/>
+      <xs:element name="City" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:maxLength value="256"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="SubDivision" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:maxLength value="70"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="Country" minOccurs="0" type="ns0:PICountryType"/>
+      <xs:element name="LocationSystemLiteral" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:maxLength value="256"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="PIBRHdrPartyType">
+    <xs:sequence>
+      <xs:element name="Role">
+        <xs:simpleType>
+          <xs:restriction base="xs:token">
+            <xs:enumeration value="Booker"/>
+            <xs:enumeration value="Carrier"/>
+            <xs:enumeration value="Consignee"/>
+            <xs:enumeration value="ContractParty"/>
+            <xs:enumeration value="Exporter"/>
+            <xs:enumeration value="FirstAdditionalNotifyParty"/>
+            <xs:enumeration value="Forwarder"/>
+            <xs:enumeration value="FreightPayer"/>
+            <xs:enumeration value="MainNotifyParty"/>
+            <xs:enumeration value="MessageRecipient"/>
+            <xs:enumeration value="Requestor"/>
+            <xs:enumeration value="SecondAdditionalNotifyParty"/>
+            <xs:enumeration value="ShipAgentParty"/>
+            <xs:enumeration value="ShipFromDoor"/>
+            <xs:enumeration value="ShipToDoor"/>
+            <xs:enumeration value="Shipper"/>
+            <xs:enumeration value="UltimateConsignee"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="PartyIdentifier" maxOccurs="unbounded" type="ns0:PIPartyIdentifierType"/>
+      <xs:element name="PartyName" minOccurs="0" maxOccurs="2">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:maxLength value="35"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="DUNSNumber" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:maxLength value="80"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="PassThroughCode" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:maxLength value="80"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="Address" minOccurs="0" type="ns0:PIAddressType"/>
+      <xs:element name="Contacts" minOccurs="0" type="ns0:PIContactsType"/>
+      <xs:element name="RequestedDocuments" minOccurs="0" type="ns0:PIRequestedDocumentsType"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="PIBRInnerPackageType">
+    <xs:sequence>
+      <xs:element name="PackageDetails" type="ns0:PIBRPackageDetailsType"/>
+      <xs:element name="InnerInnerPackage" minOccurs="0" maxOccurs="997" type="ns0:PIBRInnerInnerPackageType"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="PIControlTotalsType">
+    <xs:sequence>
+      <xs:element name="TotalEquipmentCount" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:integer">
+            <xs:maxInclusive value="1000000000000000000"/>
+            <xs:minInclusive value="0"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="TotalPackageCount" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:integer">
+            <xs:maxInclusive value="1000000000000000000"/>
+            <xs:minInclusive value="0"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="TotalGrossWeight" minOccurs="0" type="ns0:PIWeightType"/>
+      <xs:element name="TotalGrossVolume" minOccurs="0" type="ns0:PIVolumeType"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="PIBRDetailsType">
+    <xs:sequence>
+      <xs:element name="References" minOccurs="0" type="ns0:PIBRHdrReferencesType"/>
+      <xs:element name="Parties" type="ns0:PIBRHdrPartiesType"/>
+      <xs:element name="Transport" minOccurs="0" type="ns0:PIBRTransportType"/>
+      <xs:element name="Cargo" minOccurs="0" type="ns0:PIBRCargoType"/>
+      <xs:element name="Equipments" minOccurs="0" type="ns0:PIBREquipmentsType"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="PIPartyIdentifierType">
+    <xs:simpleContent>
+      <xs:restriction base="xs:string">
+        <xs:minLength value="1"/>
+        <xs:maxLength value="10"/>
+        <xs:attribute name="Type" use="required">
+          <xs:simpleType>
+            <xs:restriction base="xs:token">
+              <xs:enumeration value="INTTRACompanyID"/>
+            </xs:restriction>
+          </xs:simpleType>
+        </xs:attribute>
+      </xs:restriction>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:complexType name="PICommunicationDetailsType">
+    <xs:sequence>
+      <xs:element name="Phone" minOccurs="0" maxOccurs="9">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:maxLength value="512"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="Fax" minOccurs="0" maxOccurs="9">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:maxLength value="512"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="Email" minOccurs="0" maxOccurs="9">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:maxLength value="512"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="PIBKClassificationType">
+    <xs:simpleContent>
+      <xs:restriction base="xs:string">
+        <xs:minLength value="1"/>
+        <xs:maxLength value="35"/>
+        <xs:attribute name="Type" use="required">
+          <xs:simpleType>
+            <xs:restriction base="xs:token">
+              <xs:enumeration value="SchedB"/>
+              <xs:enumeration value="WCO"/>
+            </xs:restriction>
+          </xs:simpleType>
+        </xs:attribute>
+      </xs:restriction>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:complexType name="PIBRPropertiesType">
+    <xs:sequence>
+      <xs:element name="BRType">
+        <xs:simpleType>
+          <xs:restriction base="xs:token">
+            <xs:enumeration value="BookingRequest"/>
+            <xs:enumeration value="ShippingOrderRequest"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="BRTransactionIdentifiers" minOccurs="2" maxOccurs="2" type="ns0:PITransactionIdentifiersType"/>
+      <xs:element name="BKTransactionSequence">
+        <xs:simpleType>
+          <xs:restriction base="xs:integer">
+            <xs:maxInclusive value="999999"/>
+            <xs:minInclusive value="0"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="BRTransactionState">
+        <xs:simpleType>
+          <xs:restriction base="xs:token">
+            <xs:enumeration value="BookingAmendment"/>
+            <xs:enumeration value="BookingCancellation"/>
+            <xs:enumeration value="BookingRequest"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="BRTransactionDate" minOccurs="2" maxOccurs="2" type="ns0:PIHdrDateDetailsType"/>
+      <xs:element name="BRTransactionContact" type="ns0:PIContactType"/>
+      <xs:element name="Comments" minOccurs="0">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="Comment" maxOccurs="99" type="ns0:PIBRHdrCommentType"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="ControlTotals" minOccurs="0" type="ns0:PIControlTotalsType"/>
+      <xs:element name="NatureOfCargo" minOccurs="0" type="ns0:PIBKCargoNatureType"/>
+      <xs:element name="MoveType" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:token">
+            <xs:enumeration value="DoorToDoor"/>
+            <xs:enumeration value="DoorToPort"/>
+            <xs:enumeration value="PortToDoor"/>
+            <xs:enumeration value="PortToPort"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="ServiceType" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:token">
+            <xs:enumeration value="FCLFCL"/>
+            <xs:enumeration value="LCLLCL"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="Locations" minOccurs="0" type="ns0:PIBRHdrLocationsType"/>
+      <xs:element name="Charges" minOccurs="0">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="Charge" maxOccurs="6" type="ns0:PIBRChargeType"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="ComplianceDetails" minOccurs="0" type="ns0:PIBKComplianceDetailsType"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="PIHumidityType">
+    <xs:simpleContent>
+      <xs:restriction base="xs:decimal">
+        <xs:totalDigits value="38"/>
+        <xs:fractionDigits value="4"/>
+        <xs:attribute name="UOM" use="required">
+          <xs:simpleType>
+            <xs:restriction base="xs:token">
+              <xs:enumeration value="PercentOfMoistureInAir"/>
+            </xs:restriction>
+          </xs:simpleType>
+        </xs:attribute>
+      </xs:restriction>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:complexType name="PIVolumeType">
+    <xs:simpleContent>
+      <xs:restriction base="xs:decimal">
+        <xs:totalDigits value="38"/>
+        <xs:fractionDigits value="4"/>
+        <xs:attribute name="UOM" use="required">
+          <xs:simpleType>
+            <xs:restriction base="xs:token">
+              <xs:enumeration value="FTQ"/>
+              <xs:enumeration value="MTQ"/>
+            </xs:restriction>
+          </xs:simpleType>
+        </xs:attribute>
+      </xs:restriction>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:complexType name="Type1">
+    <xs:sequence>
+      <xs:element name="OuterPackage" type="ns0:PIBROuterPackageType"/>
+    </xs:sequence>
+    <xs:attribute name="LineNumber" use="required">
+      <xs:simpleType>
+        <xs:restriction base="xs:integer">
+          <xs:maxInclusive value="99999"/>
+          <xs:minInclusive value="0"/>
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:attribute>
+  </xs:complexType>
+
+  <xs:complexType name="PIBREquipmentsType">
+    <xs:sequence>
+      <xs:element name="Equipment" minOccurs="0" maxOccurs="999" type="ns0:PIBREquipmentType"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="PIBKCargoNatureType">
+    <xs:sequence>
+      <xs:element name="HazardousIndicator" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:token">
+            <xs:enumeration value="False"/>
+            <xs:enumeration value="True"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="ControlledEnvironmentIndicator" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:token">
+            <xs:enumeration value="False"/>
+            <xs:enumeration value="True"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="EnvironmentalPollutantIndicator" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:token">
+            <xs:enumeration value="False"/>
+            <xs:enumeration value="True"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="OutofGaugeIndicator" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:token">
+            <xs:enumeration value="False"/>
+            <xs:enumeration value="True"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="LabelValueType">
+    <xs:simpleContent>
+      <xs:extension base="xs:string">
+        <xs:attribute name="label" use="required" type="xs:string"/>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:complexType name="PIBRCarriageType">
+    <xs:sequence>
+      <xs:element name="TransportStage">
+        <xs:simpleType>
+          <xs:restriction base="xs:token">
+            <xs:enumeration value="MainCarriage"/>
+            <xs:enumeration value="OnCarriage"/>
+            <xs:enumeration value="PreCarriage"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="CarrierSCAC" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:maxLength value="4"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="Mode" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:token">
+            <xs:enumeration value="InlandWaterTransport"/>
+            <xs:enumeration value="MaritimeTransport"/>
+            <xs:enumeration value="Rail-RoadTransport"/>
+            <xs:enumeration value="Rail-WaterTransport"/>
+            <xs:enumeration value="RailTransport"/>
+            <xs:enumeration value="Road-WaterTransport"/>
+            <xs:enumeration value="RoadTransport"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="Means" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:token">
+            <xs:enumeration value="Barge"/>
+            <xs:enumeration value="BulkCarrier"/>
+            <xs:enumeration value="ContainerShip"/>
+            <xs:enumeration value="FeederVessel"/>
+            <xs:enumeration value="NotSpecified"/>
+            <xs:enumeration value="OceanVessel"/>
+            <xs:enumeration value="Other"/>
+            <xs:enumeration value="Rail"/>
+            <xs:enumeration value="RailOrRoad"/>
+            <xs:enumeration value="Road"/>
+            <xs:enumeration value="Ship"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="Vessel" minOccurs="0" type="ns0:TransLocVesselType"/>
+      <xs:element name="ConveyanceNumber" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:maxLength value="17"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="ServiceName" minOccurs="0">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:maxLength value="35"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+      <xs:element name="Locations" minOccurs="0" type="ns0:PIBRHdrLocationsType"/>
+    </xs:sequence>
+    <xs:attribute name="SequenceNo" type="xs:string"/>
+  </xs:complexType>
+
+  <xs:element name="ExportBRPartInt">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="Header" type="ns0:ExportCoreHeaderType"/>
+        <xs:element name="Transactions">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="Transaction" type="ns0:ExportPIBRTransactionType"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+</xs:schema>

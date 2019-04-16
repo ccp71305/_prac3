@@ -17,6 +17,9 @@ import javax.xml.validation.SchemaFactory;
 import javax.xml.validation.Validator;
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.Reader;
 import java.io.StringReader;
 import java.io.StringWriter;
 import java.util.concurrent.ConcurrentHashMap;
@@ -67,6 +70,14 @@ public class CSchemaValidator {
         Validator validator = schema.newValidator();
         validator.validate(new StreamSource(new StringReader(contents)));
     }
+
+    public static void validateXmlString(String schemaLocation, Reader schemaReader, String contents) throws SAXException, IOException {
+        Schema schema = getSchema(schemaLocation, schemaReader);
+        Validator validator = schema.newValidator();
+        validator.validate(new StreamSource(new StringReader(contents)));
+    }
+
+
 
     public static void validateXmlDOM(String schemaLocation, Node xmlNode) throws SAXException, IOException {
         /*Schema schema = getSchema(schemaLocation);
@@ -119,9 +130,20 @@ public class CSchemaValidator {
 	 * =========================================================================
 	 */
 
+	private void method(String path){
+        try {
+            InputStream resourceAsStream = this.getClass().getClassLoader().getResourceAsStream(path);
+            Reader reader = new InputStreamReader(resourceAsStream, "UTF-8");
+            StreamSource ss = new StreamSource(reader);
+        } catch (Exception ex){
+
+        }
+    }
     private static Schema getSchema(String schemaLocation) throws SAXException {
         String language = XMLConstants.W3C_XML_SCHEMA_NS_URI;
         SchemaFactory factory = SchemaFactory.newInstance(language);
+
+
 
         Schema schema = null;
         if (schemaCache.get(schemaLocation) == null) {
@@ -138,5 +160,23 @@ public class CSchemaValidator {
         return schema;
     }
 
+    private static Schema getSchema(String schemaLocation, Reader schemaReader) throws SAXException {
+        String language = XMLConstants.W3C_XML_SCHEMA_NS_URI;
+        SchemaFactory factory = SchemaFactory.newInstance(language);
+
+        Schema schema = null;
+        if (schemaCache.get(schemaLocation) == null) {
+            StreamSource ss = new StreamSource(schemaReader);
+            schema = factory.newSchema(ss);
+            //Double check because multiple thread are expected
+            if (schemaCache.get(schemaLocation) == null)
+                schemaCache.put(schemaLocation, schema);
+
+        } else {
+            schema = schemaCache.get(schemaLocation);
+        }
+
+        return schema;
+    }
 
 }

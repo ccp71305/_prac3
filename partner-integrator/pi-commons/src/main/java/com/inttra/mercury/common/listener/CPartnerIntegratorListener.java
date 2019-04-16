@@ -22,6 +22,9 @@ import org.xml.sax.SAXException;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.Reader;
 import java.math.BigDecimal;
 import java.util.HashMap;
 
@@ -131,6 +134,7 @@ public abstract class CPartnerIntegratorListener {
         // Message context initialization
         messageContext = CMessageContext.getMessageContext(message);
         //messageContext.setValidateSchema((!suppressSchemaValidation())); JPV
+        messageContext.setValidateSchema((true));
 //		messageContext.setValidateSchemaForFTPRouter((!ftpRouterSuppressSchemaValidation())); JPV
         populateMessageDetails(messageContext, icx);
 		/*
@@ -161,7 +165,7 @@ public abstract class CPartnerIntegratorListener {
         partnerMsg = messageContext.getPartnerPayload();
         // Validating the schema if suppress schema validation is false
         if (messageContext.isValidateSchema()) {
-            //	validateSchema(partnerMsg, icx); JPV
+            	validateSchema(partnerMsg, icx);
         } else {
             log.warn("Schema Validation is Suppressed");
         }
@@ -313,10 +317,12 @@ public abstract class CPartnerIntegratorListener {
         log.debug("[Method Entry][validateSchema]");
         try {
             //String rootPath = CModule.getServerRoot(); JPV
-            String rootPath = null;
-            String schemaFullPath = rootPath + File.separator + getSchemaPath();
-            log.debug("schemaFullPath" + schemaFullPath);
-            CSchemaValidator.validateXmlString(schemaFullPath, partnerXml);
+            String schemaPath = "schema/BookingRequest.xsd";
+            InputStream resourceAsStream = this.getClass().getClassLoader().getResourceAsStream(schemaPath);
+            Reader reader = new InputStreamReader(resourceAsStream, "UTF-8");
+
+            log.debug("schemaFullPath" + schemaPath);
+            CSchemaValidator.validateXmlString(schemaPath, reader, partnerXml);
 
         } catch (SAXException e) {
             icx.setArchive(partnerXml);
