@@ -77,13 +77,11 @@ public class ExportAdapterForAgility extends ExportAdapter implements Serializab
             informationLogger.addInfoLog(String.format("%s - Writing to temp file: %s", inttraCompanyId, tempFilename));
             String interchangeControlRefNum = edifactControlNumGenerator.getUniqueId();
             try (BufferedWriter bw = createFile(tempFilename, inttraCompanyId, ipf, now, interchangeControlRefNum)) {
-                informationLogger.addInfoLog(String.format("%s - Opened file  %s", inttraCompanyId, tempFilename));
                 startMessage(bw, now, ++unhCount, segmentCount);
                 while (iterator.hasNext()) {
                     addTDT(bw, iterator.next(), segmentCount);
                     if (++tdtCount == SPARK_PORT_PAIR_GROUP) {
                         endMessage(bw, aliasOrScac, unhCount, segmentCount, messageCount);
-                        informationLogger.addInfoLog(String.format("%s - Writing new UNH to file  %s", inttraCompanyId, tempFilename));
                         tdtCount = 0;
                         segmentCount.set(0);
                         startMessage(bw, now, ++unhCount, segmentCount);
@@ -92,7 +90,6 @@ public class ExportAdapterForAgility extends ExportAdapter implements Serializab
                 endMessage(bw, aliasOrScac, unhCount, segmentCount, messageCount);
                 endInterchange(bw, interchangeControlRefNum, messageCount);
             }
-            informationLogger.addInfoLog(String.format("%s - Closed file  %s", inttraCompanyId, tempFilename));
             File tempFile = new File(tempFilename);
             writeToS3(tempFile, inttraCompanyId, aliasOrScac, ip, ipf, scheduleExportSummary);
             if (tempFile.exists()) {
