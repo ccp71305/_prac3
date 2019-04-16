@@ -78,7 +78,6 @@ public class CSchemaValidator {
     }
 
 
-
     public static void validateXmlDOM(String schemaLocation, Node xmlNode) throws SAXException, IOException {
         /*Schema schema = getSchema(schemaLocation);
 		Validator validator = schema.newValidator();
@@ -130,20 +129,9 @@ public class CSchemaValidator {
 	 * =========================================================================
 	 */
 
-	private void method(String path){
-        try {
-            InputStream resourceAsStream = this.getClass().getClassLoader().getResourceAsStream(path);
-            Reader reader = new InputStreamReader(resourceAsStream, "UTF-8");
-            StreamSource ss = new StreamSource(reader);
-        } catch (Exception ex){
-
-        }
-    }
     private static Schema getSchema(String schemaLocation) throws SAXException {
         String language = XMLConstants.W3C_XML_SCHEMA_NS_URI;
         SchemaFactory factory = SchemaFactory.newInstance(language);
-
-
 
         Schema schema = null;
         if (schemaCache.get(schemaLocation) == null) {
@@ -178,5 +166,4 @@ public class CSchemaValidator {
 
         return schema;
     }
-
 }

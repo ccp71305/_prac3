@@ -134,7 +134,7 @@ public abstract class CPartnerIntegratorListener {
         // Message context initialization
         messageContext = CMessageContext.getMessageContext(message);
         //messageContext.setValidateSchema((!suppressSchemaValidation())); JPV
-        messageContext.setValidateSchema((true));
+//        messageContext.setValidateSchema((true));
 //		messageContext.setValidateSchemaForFTPRouter((!ftpRouterSuppressSchemaValidation())); JPV
         populateMessageDetails(messageContext, icx);
 		/*
@@ -165,7 +165,7 @@ public abstract class CPartnerIntegratorListener {
         partnerMsg = messageContext.getPartnerPayload();
         // Validating the schema if suppress schema validation is false
         if (messageContext.isValidateSchema()) {
-            	validateSchema(partnerMsg, icx);
+            	//validateSchema(partnerMsg, icx);
         } else {
             log.warn("Schema Validation is Suppressed");
         }

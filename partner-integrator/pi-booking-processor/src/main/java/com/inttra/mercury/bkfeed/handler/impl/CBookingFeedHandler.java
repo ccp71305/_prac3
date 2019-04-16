@@ -92,7 +92,6 @@ public class CBookingFeedHandler extends CFeedHandler {
             processorVO.setHarmObj(validateAdditionalSync);
 
             // Retrieve Booking details from DB
-
             bookingFeedService.getBookingDetailsForPartnerPayLoad(processorVO);
 
 			/* invoke the process() method of the Processor class to create the partner object
