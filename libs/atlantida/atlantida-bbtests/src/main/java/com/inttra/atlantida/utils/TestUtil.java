@@ -75,6 +75,10 @@ public class TestUtil {
         return prettify(Resources.toString(file.toURI().toURL(), Charsets.UTF_8));
     }
 
+    public static JsonNode createNode(String value) {
+        return JSON_MAPPER.valueToTree(value);
+    }
+
     @SneakyThrows(IOException.class)
     public static String readFile(String pathToFile) {
         return Resources.toString(Resources.getResource(pathToFile), Charsets.UTF_8);

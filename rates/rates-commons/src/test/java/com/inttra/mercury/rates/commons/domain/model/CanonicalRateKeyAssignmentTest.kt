@@ -13,6 +13,7 @@ class CanonicalRateKeyAssignmentTest {
     fun `should assign evergreen-search-index keys to rate`() {
         //given
         val rate = CanonicalRate.builder()
+                .carrier(Carrier.builder().scac("EGLV").build())
                 .effectiveFrom(LocalDate.of(2019, 1, 9))
                 .effectiveUntil(LocalDate.of(2019, 1, 10))
                 .origin(CanonicalLocation.builder().unloCode("USPIT").build())

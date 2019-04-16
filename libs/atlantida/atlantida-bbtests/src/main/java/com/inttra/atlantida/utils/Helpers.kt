@@ -9,6 +9,26 @@ fun Any.toJson(): String {
     return TestUtil.toJson(this)
 }
 
+fun Any.toJsonIgnoring(vararg ignore: String): JsonNode {
+    val toJson = TestUtil.toJson(this).toJsonTree()
+    toJson.search(arrayOf(*ignore)) {
+        this.setValue(TestUtil.createNode("<IGNORED>"))
+    }
+    return toJson
+}
+
+private fun JsonNode.search(names: Array<String>, action: MutableMap.MutableEntry<String, JsonNode>.() -> Unit) {
+    this.fields().forEach { field ->
+        if (field.value.isContainerNode) {
+            for (child in field.value) {
+                child.search(names, action)
+            }
+        } else if (names.contains(field.key)) {
+            field.apply(action)
+        }
+    }
+}
+
 fun String.toJsonTree(): JsonNode {
     return TestUtil.toTree(this)
 }
@@ -21,6 +41,13 @@ infix fun String.shouldBe(json: String) {
     ObjectAssert(this.toJsonTree())
             .isEqualTo(json.toJsonTree())
 }
+
+
+infix fun JsonNode.shouldBe(json: String) {
+    ObjectAssert(this)
+            .isEqualTo(json.toJsonTree())
+}
+
 
 fun Any.toXml(): String {
     return TestUtil.toXml(this)

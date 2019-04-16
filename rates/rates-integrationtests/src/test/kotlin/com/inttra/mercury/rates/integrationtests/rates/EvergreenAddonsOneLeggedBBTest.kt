@@ -308,6 +308,7 @@ class EvergreenAddonsOneLeggedBBTest {
                                 "included": true
                             }
                         ],
+                        "dangerousGoodsIndicator":false,
                         "reeferDryUseIndicator": false,
                         "calculationType": "TEU",
                         "commodityCategory": "FAK",

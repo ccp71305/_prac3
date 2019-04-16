@@ -3,6 +3,7 @@ package com.inttra.mercury.rates.integrationtests.rates
 import com.inttra.atlantida.utils.awaitUntilAsserted
 import com.inttra.atlantida.utils.shouldBe
 import com.inttra.atlantida.utils.toJson
+import com.inttra.atlantida.utils.toJsonIgnoring
 import com.inttra.mercury.rates.integrationtests.functions.RatesFunctions
 import com.inttra.mercury.rates.integrationtests.functions.RatesXmlTemplates
 import com.inttra.mercury.rates.integrationtests.rules.RatesBBRule
@@ -75,7 +76,7 @@ class EvergreenAddonMultiIntersectionDatesBBTest {
         //when/then
         awaitUntilAsserted {
             val rates = RatesFunctions.searchRates("BEZEE", "USPIT", "2019-01-01", "2019-01-25")
-            rates.toJson() shouldBe """
+            rates.toJsonIgnoring("leftAddonId", "rightAddonId") shouldBe """
             {
                 "rates": [
                     {
@@ -239,8 +240,8 @@ class EvergreenAddonMultiIntersectionDatesBBTest {
                                 }
                             ],
                             "metaData": {
-                                "leftAddonId": "16",
-                                "rightAddonId": "44"
+                                "leftAddonId": "<IGNORED>",
+                                "rightAddonId": "<IGNORED>"
                             },
                             "lastUpdatedUtc": "2018-08-06T10:15:30",
                             "createdUtc": "2018-08-06T10:15:30"
@@ -434,8 +435,8 @@ class EvergreenAddonMultiIntersectionDatesBBTest {
                                 }
                             ],
                             "metaData": {
-                                "leftAddonId": "31",
-                                "rightAddonId": "44"
+                                "leftAddonId": "<IGNORED>",
+                                "rightAddonId": "<IGNORED>"
                             },
                             "lastUpdatedUtc": "2018-08-06T10:15:30",
                             "createdUtc": "2018-08-06T10:15:30"
@@ -629,8 +630,8 @@ class EvergreenAddonMultiIntersectionDatesBBTest {
                                 }
                             ],
                             "metaData": {
-                                "leftAddonId": "31",
-                                "rightAddonId": "57"
+                                "leftAddonId": "<IGNORED>",
+                                "rightAddonId": "<IGNORED>"
                             },
                             "lastUpdatedUtc": "2018-08-06T10:15:30",
                             "createdUtc": "2018-08-06T10:15:30"

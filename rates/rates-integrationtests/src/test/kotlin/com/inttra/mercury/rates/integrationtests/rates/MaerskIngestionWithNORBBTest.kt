@@ -3,6 +3,7 @@ package com.inttra.mercury.rates.integrationtests.rates
 import com.inttra.atlantida.utils.awaitUntilAsserted
 import com.inttra.atlantida.utils.shouldBe
 import com.inttra.atlantida.utils.toJson
+import com.inttra.atlantida.utils.toJsonIgnoring
 import com.inttra.mercury.rates.integrationtests.functions.RatesFunctions
 import com.inttra.mercury.rates.integrationtests.rules.RatesBBRule
 import org.junit.Rule
@@ -28,7 +29,7 @@ class MaerskIngestionWithNORBBTest {
         //then
         awaitUntilAsserted(20) {
             val rates = RatesFunctions.searchRates("MAAGA", "JPAXT", "2018-07-01", "2018-09-30")
-            rates.toJson() shouldBe """
+            rates.toJsonIgnoring("hashKey") shouldBe """
             {
                 "rates": [
                     {
@@ -108,7 +109,7 @@ class MaerskIngestionWithNORBBTest {
                             "lastUpdatedUtc": "2018-08-06T10:15:30",
                             "createdUtc": "2018-08-06T10:15:30"
                         },
-                        "hashKey": "10",
+                        "hashKey": "<IGNORED>",
                         "searchHashKey": "119|MAAGA|JPAXT",
                         "searchRangeKey": "2018-08-31",
                         "version": 1,
@@ -192,7 +193,7 @@ class MaerskIngestionWithNORBBTest {
                             "lastUpdatedUtc": "2018-08-06T10:15:30",
                             "createdUtc": "2018-08-06T10:15:30"
                         },
-                        "hashKey": "13",
+                        "hashKey": "<IGNORED>",
                         "searchHashKey": "119|MAAGA|JPAXT",
                         "searchRangeKey": "2018-08-31",
                         "version": 1,
@@ -276,7 +277,7 @@ class MaerskIngestionWithNORBBTest {
                             "lastUpdatedUtc": "2018-08-06T10:15:30",
                             "createdUtc": "2018-08-06T10:15:30"
                         },
-                        "hashKey": "5",
+                        "hashKey": "<IGNORED>",
                         "searchHashKey": "119|MAAGA|JPAXT",
                         "searchRangeKey": "2018-08-31",
                         "version": 1,
