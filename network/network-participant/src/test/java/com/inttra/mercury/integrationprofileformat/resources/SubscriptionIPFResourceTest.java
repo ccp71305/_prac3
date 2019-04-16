@@ -44,7 +44,7 @@ public class SubscriptionIPFResourceTest {
         integrationProfileAttributeList.add(IntegrationProfileAttribute.builder().code("mftId").value("CU2000").build());
         IntegrationProfile integrationProfileExpected = IntegrationProfile.builder().networkParticipantId(networkParticipantId)
                 .integrationProfileId(111).integrationProfileAttributes(integrationProfileAttributeList).build();
-        Format format = Format.builder().id(formatId).description("IFTMBC_D99B_IN").build();
+        Format format = Format.builder().id(formatId).format("IFTMBC").description("IFTMBC_D99B_IN").build();
 
         IntegrationProfileFormatAttribute integrationProfileFormatAttribute = IntegrationProfileFormatAttribute.builder()
                 .code("FTP_ID").value("TestInsert").createdDateUtc(new Date()).createdBy("100").lastModifiedByDateUtc(new Date()).lastModifiedBy("100").build();
