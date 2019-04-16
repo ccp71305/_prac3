@@ -180,5 +180,25 @@
                 </configuration>
             </plugin>
         </plugins>
+        <extensions>
+            <extension>
+                <groupId>com.github.platform-team</groupId>
+                <artifactId>aws-maven</artifactId>
+                <version>6.0.0</version>
+            </extension>
+        </extensions>
     </build>
+    <repositories>
+        <repository>
+            <id>remote-repo-ibm-mq-repo</id>
+            <name>remote-repo-ibm-mq-repo</name>
+            <url>s3://inttra-deployment/remote-repo/ibm-mq-repo/</url>
+        </repository>
+        <repository>
+            <id>remote-repo-oracle-repo</id>
+            <name>remote-repo-oracle-repo</name>
+            <url>s3://inttra-deployment/remote-repo/oracle-repo/</url>
+        </repository>
+    </repositories>
+
 </project>
