@@ -17,6 +17,7 @@ import com.inttra.mercury.oceanschedules.process.outbound.service.EdifactControl
 import com.inttra.mercury.oceanschedules.process.outbound.service.QualifierMap;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FilenameUtils;
+import org.apache.commons.lang.exception.ExceptionUtils;
 import org.apache.spark.api.java.JavaRDD;
 
 import java.io.BufferedWriter;
@@ -97,7 +98,7 @@ public class ExportAdapterForAgility extends ExportAdapter implements Serializab
             }
 
         } catch (Exception e) {
-            informationLogger.addErrorLog(String.format("%s - Failed to create Agility file due to %s",inttraCompanyId, e));
+            informationLogger.addErrorLog(String.format("%s - Failed to create Agility file due to %s",inttraCompanyId, ExceptionUtils.getStackTrace(e)));
         }
     }
 
