@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for PIAmountsType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PIAmountsType">
  *   &lt;complexContent>
@@ -30,12 +30,10 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PIAmountsType", propOrder = {
-    "amount"
+        "amount"
 })
 public class PIAmountsType {
 
@@ -44,11 +42,9 @@ public class PIAmountsType {
 
     /**
      * Gets the value of the amount property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PISIAmountType }
-     *     
+     *
+     * @return possible object is
+     * {@link PISIAmountType }
      */
     public PISIAmountType getAmount() {
         return amount;
@@ -56,11 +52,9 @@ public class PIAmountsType {
 
     /**
      * Sets the value of the amount property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PISIAmountType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PISIAmountType }
      */
     public void setAmount(PISIAmountType value) {
         this.amount = value;

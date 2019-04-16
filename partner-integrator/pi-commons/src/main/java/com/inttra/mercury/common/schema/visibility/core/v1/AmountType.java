@@ -8,20 +8,20 @@
 
 package com.inttra.mercury.common.schema.visibility.core.v1;
 
-import java.util.ArrayList;
-import java.util.List;
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlAttribute;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
  * <p>Java class for AmountType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="AmountType">
  *   &lt;complexContent>
@@ -35,13 +35,11 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "AmountType", propOrder = {
-    "value",
-    "currencyCode"
+        "value",
+        "currencyCode"
 })
 public class AmountType {
 
@@ -54,11 +52,9 @@ public class AmountType {
 
     /**
      * Gets the value of the value property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getValue() {
         return value;
@@ -66,11 +62,9 @@ public class AmountType {
 
     /**
      * Sets the value of the value property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setValue(String value) {
         this.value = value;
@@ -78,25 +72,23 @@ public class AmountType {
 
     /**
      * Gets the value of the currencyCode property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the currencyCode property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getCurrencyCode().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link CurrencyCodeType }
-     * 
-     * 
      */
     public List<CurrencyCodeType> getCurrencyCode() {
         if (currencyCode == null) {
@@ -107,11 +99,9 @@ public class AmountType {
 
     /**
      * Gets the value of the type property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link AmountTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link AmountTypeValues }
      */
     public AmountTypeValues getType() {
         return type;
@@ -119,11 +109,9 @@ public class AmountType {
 
     /**
      * Sets the value of the type property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link AmountTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link AmountTypeValues }
      */
     public void setType(AmountTypeValues value) {
         this.type = value;

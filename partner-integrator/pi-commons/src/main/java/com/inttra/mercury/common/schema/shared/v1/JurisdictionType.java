@@ -8,23 +8,22 @@
 
 package com.inttra.mercury.common.schema.shared.v1;
 
-import java.util.ArrayList;
-import java.util.List;
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
- * 
- * 			Structure used to identify details of regulatory jurisdictions applicable to a transaction.  
- * 			
- * 
+ * Structure used to identify details of regulatory jurisdictions applicable to a transaction.
+ * <p>
+ * <p>
  * <p>Java class for JurisdictionType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="JurisdictionType">
  *   &lt;complexContent>
@@ -38,14 +37,12 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "JurisdictionType", propOrder = {
-    "exportPoint",
-    "importPoint",
-    "transitPoint"
+        "exportPoint",
+        "importPoint",
+        "transitPoint"
 })
 public class JurisdictionType {
 
@@ -58,11 +55,9 @@ public class JurisdictionType {
 
     /**
      * Gets the value of the exportPoint property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link JurisdictionPointType }
-     *     
+     *
+     * @return possible object is
+     * {@link JurisdictionPointType }
      */
     public JurisdictionPointType getExportPoint() {
         return exportPoint;
@@ -70,11 +65,9 @@ public class JurisdictionType {
 
     /**
      * Sets the value of the exportPoint property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link JurisdictionPointType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link JurisdictionPointType }
      */
     public void setExportPoint(JurisdictionPointType value) {
         this.exportPoint = value;
@@ -82,11 +75,9 @@ public class JurisdictionType {
 
     /**
      * Gets the value of the importPoint property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link JurisdictionPointType }
-     *     
+     *
+     * @return possible object is
+     * {@link JurisdictionPointType }
      */
     public JurisdictionPointType getImportPoint() {
         return importPoint;
@@ -94,11 +85,9 @@ public class JurisdictionType {
 
     /**
      * Sets the value of the importPoint property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link JurisdictionPointType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link JurisdictionPointType }
      */
     public void setImportPoint(JurisdictionPointType value) {
         this.importPoint = value;
@@ -106,25 +95,23 @@ public class JurisdictionType {
 
     /**
      * Gets the value of the transitPoint property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the transitPoint property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getTransitPoint().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link JurisdictionPointType }
-     * 
-     * 
      */
     public List<JurisdictionPointType> getTransitPoint() {
         if (transitPoint == null) {

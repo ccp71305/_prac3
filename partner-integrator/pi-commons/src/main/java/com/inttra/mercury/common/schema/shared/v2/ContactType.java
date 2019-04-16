@@ -15,14 +15,13 @@ import javax.xml.bind.annotation.XmlType;
 
 
 /**
- * 
- * 			Structure for Contact Names and Coordinates
- * 			
- * 
+ * Structure for Contact Names and Coordinates
+ * <p>
+ * <p>
  * <p>Java class for ContactType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="ContactType">
  *   &lt;complexContent>
@@ -36,14 +35,12 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "ContactType", propOrder = {
-    "type",
-    "name",
-    "coordinates"
+        "type",
+        "name",
+        "coordinates"
 })
 public class ContactType {
 
@@ -56,11 +53,9 @@ public class ContactType {
 
     /**
      * Gets the value of the type property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link ContactTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link ContactTypeValues }
      */
     public ContactTypeValues getType() {
         return type;
@@ -68,11 +63,9 @@ public class ContactType {
 
     /**
      * Sets the value of the type property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link ContactTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link ContactTypeValues }
      */
     public void setType(ContactTypeValues value) {
         this.type = value;
@@ -80,11 +73,9 @@ public class ContactType {
 
     /**
      * Gets the value of the name property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getName() {
         return name;
@@ -92,11 +83,9 @@ public class ContactType {
 
     /**
      * Sets the value of the name property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setName(String value) {
         this.name = value;
@@ -104,11 +93,9 @@ public class ContactType {
 
     /**
      * Gets the value of the coordinates property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link ContactCoordinateType }
-     *     
+     *
+     * @return possible object is
+     * {@link ContactCoordinateType }
      */
     public ContactCoordinateType getCoordinates() {
         return coordinates;
@@ -116,11 +103,9 @@ public class ContactType {
 
     /**
      * Sets the value of the coordinates property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link ContactCoordinateType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link ContactCoordinateType }
      */
     public void setCoordinates(ContactCoordinateType value) {
         this.coordinates = value;

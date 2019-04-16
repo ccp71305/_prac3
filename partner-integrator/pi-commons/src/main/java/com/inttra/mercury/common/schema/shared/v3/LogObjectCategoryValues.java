@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for LogObjectCategoryValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -26,7 +26,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "LogObjectCategoryValues")
 @XmlEnum
@@ -35,14 +34,12 @@ public enum LogObjectCategoryValues {
 
     /**
      * Batch/Original, Xlog Type ID 1
-     * 
      */
     @XmlEnumValue("Original")
     ORIGINAL("Original"),
 
     /**
      * Split/Preprocessed, Xlog Type ID 2
-     * 
      */
     @XmlEnumValue("Preprocessed")
     PREPROCESSED("Preprocessed");
@@ -52,17 +49,17 @@ public enum LogObjectCategoryValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static LogObjectCategoryValues fromValue(String v) {
-        for (LogObjectCategoryValues c: LogObjectCategoryValues.values()) {
+        for (LogObjectCategoryValues c : LogObjectCategoryValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

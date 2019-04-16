@@ -10,17 +10,20 @@ import java.time.Clock;
 @Slf4j
 public class MQListener extends AbstractMQListener {
     private Clock clock;
+    private CBookingFeedTask task;
 
     public MQListener(BookingPIApplicationConfig configuration, MQService mqService,
-                      Clock clock) {
+                      Clock clock,
+                      CBookingFeedTask task) {
         super(configuration.getMqPickupConfig(), mqService);
         this.clock = clock;
-}
+        this.task = task;
+    }
 
     @Override
     public void process(String content) throws Exception {
         log.info("Content -> " + content);
-        new CBookingFeedTask().processMessage(content, null);
+        task.processMessage(content, null);
         log.info("DOne -> ");
     }
 }

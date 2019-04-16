@@ -8,23 +8,22 @@
 
 package com.inttra.mercury.common.schema.shared.v3;
 
-import java.util.ArrayList;
-import java.util.List;
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
- * 
- * 			Structure for Operational and Contract Locations
- * 			
- * 
+ * Structure for Operational and Contract Locations
+ * <p>
+ * <p>
  * <p>Java class for LocationType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="LocationType">
  *   &lt;complexContent>
@@ -43,19 +42,17 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "LocationType", propOrder = {
-    "context",
-    "type",
-    "identifier",
-    "name",
-    "city",
-    "subdivision",
-    "countryName",
-    "countryCode"
+        "context",
+        "type",
+        "identifier",
+        "name",
+        "city",
+        "subdivision",
+        "countryName",
+        "countryCode"
 })
 public class LocationType {
 
@@ -78,11 +75,9 @@ public class LocationType {
 
     /**
      * Gets the value of the context property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link ContextType }
-     *     
+     *
+     * @return possible object is
+     * {@link ContextType }
      */
     public ContextType getContext() {
         return context;
@@ -90,11 +85,9 @@ public class LocationType {
 
     /**
      * Sets the value of the context property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link ContextType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link ContextType }
      */
     public void setContext(ContextType value) {
         this.context = value;
@@ -102,11 +95,9 @@ public class LocationType {
 
     /**
      * Gets the value of the type property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link LocationTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link LocationTypeValues }
      */
     public LocationTypeValues getType() {
         return type;
@@ -114,11 +105,9 @@ public class LocationType {
 
     /**
      * Sets the value of the type property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link LocationTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link LocationTypeValues }
      */
     public void setType(LocationTypeValues value) {
         this.type = value;
@@ -126,25 +115,23 @@ public class LocationType {
 
     /**
      * Gets the value of the identifier property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the identifier property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getIdentifier().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link LocationIdentifierType }
-     * 
-     * 
      */
     public List<LocationIdentifierType> getIdentifier() {
         if (identifier == null) {
@@ -155,11 +142,9 @@ public class LocationType {
 
     /**
      * Gets the value of the name property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link TextType }
-     *     
+     *
+     * @return possible object is
+     * {@link TextType }
      */
     public TextType getName() {
         return name;
@@ -167,11 +152,9 @@ public class LocationType {
 
     /**
      * Sets the value of the name property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link TextType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link TextType }
      */
     public void setName(TextType value) {
         this.name = value;
@@ -179,11 +162,9 @@ public class LocationType {
 
     /**
      * Gets the value of the city property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getCity() {
         return city;
@@ -191,11 +172,9 @@ public class LocationType {
 
     /**
      * Sets the value of the city property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setCity(String value) {
         this.city = value;
@@ -203,11 +182,9 @@ public class LocationType {
 
     /**
      * Gets the value of the subdivision property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getSubdivision() {
         return subdivision;
@@ -215,11 +192,9 @@ public class LocationType {
 
     /**
      * Sets the value of the subdivision property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setSubdivision(String value) {
         this.subdivision = value;
@@ -227,11 +202,9 @@ public class LocationType {
 
     /**
      * Gets the value of the countryName property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getCountryName() {
         return countryName;
@@ -239,11 +212,9 @@ public class LocationType {
 
     /**
      * Sets the value of the countryName property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setCountryName(String value) {
         this.countryName = value;
@@ -251,11 +222,9 @@ public class LocationType {
 
     /**
      * Gets the value of the countryCode property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getCountryCode() {
         return countryCode;
@@ -263,11 +232,9 @@ public class LocationType {
 
     /**
      * Sets the value of the countryCode property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setCountryCode(String value) {
         this.countryCode = value;

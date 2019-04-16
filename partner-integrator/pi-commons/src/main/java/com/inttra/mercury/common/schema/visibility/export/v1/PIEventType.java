@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for PIEventType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PIEventType">
  *   &lt;complexContent>
@@ -31,13 +31,11 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PIEventType", propOrder = {
-    "eventCode",
-    "description"
+        "eventCode",
+        "description"
 })
 public class PIEventType {
 
@@ -48,11 +46,9 @@ public class PIEventType {
 
     /**
      * Gets the value of the eventCode property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIEventCodeType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIEventCodeType }
      */
     public PIEventCodeType getEventCode() {
         return eventCode;
@@ -60,11 +56,9 @@ public class PIEventType {
 
     /**
      * Sets the value of the eventCode property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIEventCodeType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIEventCodeType }
      */
     public void setEventCode(PIEventCodeType value) {
         this.eventCode = value;
@@ -72,11 +66,9 @@ public class PIEventType {
 
     /**
      * Gets the value of the description property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getDescription() {
         return description;
@@ -84,11 +76,9 @@ public class PIEventType {
 
     /**
      * Sets the value of the description property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setDescription(String value) {
         this.description = value;

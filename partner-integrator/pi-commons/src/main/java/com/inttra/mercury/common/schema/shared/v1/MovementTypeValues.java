@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for MovementTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -28,7 +28,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "MovementTypeValues")
 @XmlEnum
@@ -48,17 +47,17 @@ public enum MovementTypeValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static MovementTypeValues fromValue(String v) {
-        for (MovementTypeValues c: MovementTypeValues.values()) {
+        for (MovementTypeValues c : MovementTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

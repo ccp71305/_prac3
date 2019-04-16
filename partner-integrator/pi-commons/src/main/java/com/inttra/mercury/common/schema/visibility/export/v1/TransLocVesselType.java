@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for TransLocVesselType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="TransLocVesselType">
  *   &lt;complexContent>
@@ -32,14 +32,12 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "TransLocVesselType", propOrder = {
-    "vesselName",
-    "lloydsCode",
-    "vesselFlagCountryCode"
+        "vesselName",
+        "lloydsCode",
+        "vesselFlagCountryCode"
 })
 public class TransLocVesselType {
 
@@ -52,11 +50,9 @@ public class TransLocVesselType {
 
     /**
      * Gets the value of the vesselName property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getVesselName() {
         return vesselName;
@@ -64,11 +60,9 @@ public class TransLocVesselType {
 
     /**
      * Sets the value of the vesselName property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setVesselName(String value) {
         this.vesselName = value;
@@ -76,11 +70,9 @@ public class TransLocVesselType {
 
     /**
      * Gets the value of the lloydsCode property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getLloydsCode() {
         return lloydsCode;
@@ -88,11 +80,9 @@ public class TransLocVesselType {
 
     /**
      * Sets the value of the lloydsCode property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setLloydsCode(String value) {
         this.lloydsCode = value;
@@ -100,11 +90,9 @@ public class TransLocVesselType {
 
     /**
      * Gets the value of the vesselFlagCountryCode property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PICountryCodeType }
-     *     
+     *
+     * @return possible object is
+     * {@link PICountryCodeType }
      */
     public PICountryCodeType getVesselFlagCountryCode() {
         return vesselFlagCountryCode;
@@ -112,11 +100,9 @@ public class TransLocVesselType {
 
     /**
      * Sets the value of the vesselFlagCountryCode property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PICountryCodeType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PICountryCodeType }
      */
     public void setVesselFlagCountryCode(PICountryCodeType value) {
         this.vesselFlagCountryCode = value;

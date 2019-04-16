@@ -18,9 +18,9 @@ import javax.xml.bind.annotation.XmlValue;
 
 /**
  * <p>Java class for ExportAuthorizationType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="ExportAuthorizationType">
  *   &lt;simpleContent>
@@ -30,12 +30,10 @@ import javax.xml.bind.annotation.XmlValue;
  *   &lt;/simpleContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "ExportAuthorizationType", propOrder = {
-    "value"
+        "value"
 })
 public class ExportAuthorizationType {
 
@@ -47,11 +45,9 @@ public class ExportAuthorizationType {
 
     /**
      * Gets the value of the value property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getValue() {
         return value;
@@ -59,11 +55,9 @@ public class ExportAuthorizationType {
 
     /**
      * Sets the value of the value property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setValue(String value) {
         this.value = value;
@@ -71,11 +65,9 @@ public class ExportAuthorizationType {
 
     /**
      * Gets the value of the licenseOrPermitType property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getLicenseOrPermitType() {
         return licenseOrPermitType;
@@ -83,11 +75,9 @@ public class ExportAuthorizationType {
 
     /**
      * Sets the value of the licenseOrPermitType property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setLicenseOrPermitType(String value) {
         this.licenseOrPermitType = value;

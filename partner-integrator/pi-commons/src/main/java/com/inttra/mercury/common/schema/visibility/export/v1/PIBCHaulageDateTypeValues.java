@@ -8,15 +8,16 @@
 
 package com.inttra.mercury.common.schema.visibility.export.v1;
 
+import com.inttra.mercury.common.schema.visibility.core.v1.DateTypeValues;
+
 import javax.xml.bind.annotation.XmlEnum;
 import javax.xml.bind.annotation.XmlEnumValue;
 import javax.xml.bind.annotation.XmlType;
-import com.inttra.mercury.common.schema.visibility.core.v1.DateTypeValues;
 
 
 /**
  * <p>Java class for PIBCHaulageDateTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -32,7 +33,6 @@ import com.inttra.mercury.common.schema.visibility.core.v1.DateTypeValues;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "PIBCHaulageDateTypeValues")
 @XmlEnum(DateTypeValues.class)
@@ -41,49 +41,42 @@ public enum PIBCHaulageDateTypeValues {
 
     /**
      * Date Empty will be Positioned at Ship From or Intermediate Export Stop Off. Edifact 181
-     * 
      */
     @XmlEnumValue("EmptyPositioningDate")
     EMPTY_POSITIONING_DATE(DateTypeValues.EMPTY_POSITIONING_DATE),
 
     /**
      * Date Carrier is Requested to Pick Up Loaded Container at Ship From or Intermediate Export Stop Off.  Edifact 200
-     * 
      */
     @XmlEnumValue("FullPickUpDateTime")
     FULL_PICK_UP_DATE_TIME(DateTypeValues.FULL_PICK_UP_DATE_TIME),
 
     /**
      * Estimated Date of Delivery at Ship To Door.  Edifact 17
-     * 
      */
     @XmlEnumValue("EstimatedDoorDeliveryDate")
     ESTIMATED_DOOR_DELIVERY_DATE(DateTypeValues.ESTIMATED_DOOR_DELIVERY_DATE),
 
     /**
      * Earliest Date Container may be dropped at Terminal.  Edifact 64
-     * 
      */
     @XmlEnumValue("EarliestDropOffDate")
     EARLIEST_DROP_OFF_DATE(DateTypeValues.EARLIEST_DROP_OFF_DATE),
 
     /**
      * Date Terminal Gate Closes for Container Delivery. Edifact 180
-     * 
      */
     @XmlEnumValue("ClosingDate")
     CLOSING_DATE(DateTypeValues.CLOSING_DATE),
 
     /**
      * Date Empty Container May be Picked Up. Edifact 392
-     * 
      */
     @XmlEnumValue("EmptyPickupDate")
     EMPTY_PICKUP_DATE(DateTypeValues.EMPTY_PICKUP_DATE),
 
     /**
      * Date Container will be Positioned at Intermediate Export Stop Off Location.  Edifact 395
-     * 
      */
     @XmlEnumValue("StopOffPositioningDate")
     STOP_OFF_POSITIONING_DATE(DateTypeValues.STOP_OFF_POSITIONING_DATE);
@@ -93,17 +86,17 @@ public enum PIBCHaulageDateTypeValues {
         value = v;
     }
 
-    public DateTypeValues value() {
-        return value;
-    }
-
     public static PIBCHaulageDateTypeValues fromValue(DateTypeValues v) {
-        for (PIBCHaulageDateTypeValues c: PIBCHaulageDateTypeValues.values()) {
+        for (PIBCHaulageDateTypeValues c : PIBCHaulageDateTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v.toString());
+    }
+
+    public DateTypeValues value() {
+        return value;
     }
 
 }

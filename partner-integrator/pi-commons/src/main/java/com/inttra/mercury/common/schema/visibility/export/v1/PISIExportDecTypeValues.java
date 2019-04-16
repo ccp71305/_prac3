@@ -8,14 +8,15 @@
 
 package com.inttra.mercury.common.schema.visibility.export.v1;
 
+import com.inttra.mercury.common.schema.visibility.core.v1.ExportDeclarationTypeValues;
+
 import javax.xml.bind.annotation.XmlEnum;
 import javax.xml.bind.annotation.XmlType;
-import com.inttra.mercury.common.schema.visibility.core.v1.ExportDeclarationTypeValues;
 
 
 /**
  * <p>Java class for PISIExportDecTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -27,7 +28,6 @@ import com.inttra.mercury.common.schema.visibility.core.v1.ExportDeclarationType
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "PISIExportDecTypeValues")
 @XmlEnum(ExportDeclarationTypeValues.class)
@@ -36,28 +36,25 @@ public enum PISIExportDecTypeValues {
 
     /**
      * Brazilian Standard Export Declaration.
-     * 
      */
     DE,
 
     /**
      * Brazilian Simplified Export Declaration.
-     * 
      */
     DSE,
 
     /**
      * Brazilian PCI Export Declaration..
-     * 
      */
     PCI;
 
-    public String value() {
-        return name();
-    }
-
     public static PISIExportDecTypeValues fromValue(String v) {
         return valueOf(v);
+    }
+
+    public String value() {
+        return name();
     }
 
 }

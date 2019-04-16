@@ -8,19 +8,20 @@
 
 package com.inttra.mercury.common.schema.visibility.export.v1;
 
+import com.inttra.mercury.common.schema.visibility.core.v1.BillOfLadingStatusTypeValues;
+import com.inttra.mercury.common.schema.visibility.core.v1.BillOfLadingTypeValues;
+
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
-import com.inttra.mercury.common.schema.visibility.core.v1.BillOfLadingStatusTypeValues;
-import com.inttra.mercury.common.schema.visibility.core.v1.BillOfLadingTypeValues;
 
 
 /**
  * <p>Java class for PIDocumentType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PIDocumentType">
  *   &lt;complexContent>
@@ -35,15 +36,13 @@ import com.inttra.mercury.common.schema.visibility.core.v1.BillOfLadingTypeValue
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PIDocumentType", propOrder = {
-    "blType",
-    "blStatus",
-    "quantity",
-    "houseBillNumber"
+        "blType",
+        "blStatus",
+        "quantity",
+        "houseBillNumber"
 })
 public class PIDocumentType {
 
@@ -58,11 +57,9 @@ public class PIDocumentType {
 
     /**
      * Gets the value of the blType property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link BillOfLadingTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link BillOfLadingTypeValues }
      */
     public BillOfLadingTypeValues getBLType() {
         return blType;
@@ -70,11 +67,9 @@ public class PIDocumentType {
 
     /**
      * Sets the value of the blType property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link BillOfLadingTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link BillOfLadingTypeValues }
      */
     public void setBLType(BillOfLadingTypeValues value) {
         this.blType = value;
@@ -82,11 +77,9 @@ public class PIDocumentType {
 
     /**
      * Gets the value of the blStatus property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link BillOfLadingStatusTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link BillOfLadingStatusTypeValues }
      */
     public BillOfLadingStatusTypeValues getBLStatus() {
         return blStatus;
@@ -94,11 +87,9 @@ public class PIDocumentType {
 
     /**
      * Sets the value of the blStatus property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link BillOfLadingStatusTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link BillOfLadingStatusTypeValues }
      */
     public void setBLStatus(BillOfLadingStatusTypeValues value) {
         this.blStatus = value;
@@ -106,11 +97,9 @@ public class PIDocumentType {
 
     /**
      * Gets the value of the quantity property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link Integer }
-     *     
+     *
+     * @return possible object is
+     * {@link Integer }
      */
     public Integer getQuantity() {
         return quantity;
@@ -118,11 +107,9 @@ public class PIDocumentType {
 
     /**
      * Sets the value of the quantity property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link Integer }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link Integer }
      */
     public void setQuantity(Integer value) {
         this.quantity = value;
@@ -130,11 +117,9 @@ public class PIDocumentType {
 
     /**
      * Gets the value of the houseBillNumber property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getHouseBillNumber() {
         return houseBillNumber;
@@ -142,11 +127,9 @@ public class PIDocumentType {
 
     /**
      * Sets the value of the houseBillNumber property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setHouseBillNumber(String value) {
         this.houseBillNumber = value;

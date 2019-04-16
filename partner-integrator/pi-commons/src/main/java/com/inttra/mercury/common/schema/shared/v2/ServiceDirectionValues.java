@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for ServiceDirectionValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -27,7 +27,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "ServiceDirectionValues")
 @XmlEnum
@@ -36,21 +35,18 @@ public enum ServiceDirectionValues {
 
     /**
      * Transaction Direction ID 1
-     * 
      */
     @XmlEnumValue("InBound")
     IN_BOUND("InBound"),
 
     /**
      * Transaction Direction ID 2
-     * 
      */
     @XmlEnumValue("OutBound")
     OUT_BOUND("OutBound"),
 
     /**
      * Transaction Direction ID 3
-     * 
      */
     @XmlEnumValue("Mixed")
     MIXED("Mixed");
@@ -60,17 +56,17 @@ public enum ServiceDirectionValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static ServiceDirectionValues fromValue(String v) {
-        for (ServiceDirectionValues c: ServiceDirectionValues.values()) {
+        for (ServiceDirectionValues c : ServiceDirectionValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

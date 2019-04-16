@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for HaulageTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -28,7 +28,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "HaulageTypeValues")
 @XmlEnum
@@ -37,28 +36,24 @@ public enum HaulageTypeValues {
 
     /**
      * Haulage supplied by Carrier at Origin. Haulage supplied by Carrier at Destination
-     * 
      */
     @XmlEnumValue("CarrierCarrier")
     CARRIER_CARRIER("CarrierCarrier"),
 
     /**
      * Haulage supplied by Carrier at Origin. Haulage supplied by Merchant at Destination
-     * 
      */
     @XmlEnumValue("CarrierMerchant")
     CARRIER_MERCHANT("CarrierMerchant"),
 
     /**
      * Haulage supplied by Merchant at Origin. Haulage supplied by Carrier at Destination
-     * 
      */
     @XmlEnumValue("MerchantCarrier")
     MERCHANT_CARRIER("MerchantCarrier"),
 
     /**
      * Haulage supplied by Merchant at Origin. Haulage supplied by Merchant at Destination
-     * 
      */
     @XmlEnumValue("MerchantMerchant")
     MERCHANT_MERCHANT("MerchantMerchant");
@@ -68,17 +63,17 @@ public enum HaulageTypeValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static HaulageTypeValues fromValue(String v) {
-        for (HaulageTypeValues c: HaulageTypeValues.values()) {
+        for (HaulageTypeValues c : HaulageTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

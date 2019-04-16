@@ -14,7 +14,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for ServiceTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -29,7 +29,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "ServiceTypeValues")
 @XmlEnum
@@ -38,46 +37,40 @@ public enum ServiceTypeValues {
 
     /**
      * Full Container Load
-     * 
      */
     FCL,
 
     /**
      * Less Than Container Load
-     * 
      */
     LCL,
 
     /**
      * Full Container Load at Origin and Destination
-     * 
      */
     FCLFCL,
 
     /**
      * Full Container Load at Origin. Less Than Container Load at Destination.
-     * 
      */
     FCLLCL,
 
     /**
      * Less Than Container Load at Origin. Full Container Load at Destination.
-     * 
      */
     LCLFCL,
 
     /**
      * Less Than Container Load at Origin. Less Than Container Load at Destination.
-     * 
      */
     LCLLCL;
 
-    public String value() {
-        return name();
-    }
-
     public static ServiceTypeValues fromValue(String v) {
         return valueOf(v);
+    }
+
+    public String value() {
+        return name();
     }
 
 }

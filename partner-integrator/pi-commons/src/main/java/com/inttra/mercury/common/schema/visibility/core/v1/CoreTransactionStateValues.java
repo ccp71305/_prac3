@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for CoreTransactionStateValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -35,7 +35,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "CoreTransactionStateValues")
 @XmlEnum
@@ -44,77 +43,66 @@ public enum CoreTransactionStateValues {
 
     /**
      * First Version of a Shipment Instruction or Status Event
-     * 
      */
     @XmlEnumValue("SIOriginal")
     SI_ORIGINAL("SIOriginal"),
 
     /**
      * Version replacing a prior version of a Shipment Instruction or Status Event
-     * 
      */
     @XmlEnumValue("SIReplace")
     SI_REPLACE("SIReplace"),
 
     /**
      * Carrier's Draft version of a Bill of Lading
-     * 
      */
     @XmlEnumValue("BLDraft")
     BL_DRAFT("BLDraft"),
 
     /**
      * Carrier's Final version of a Bill of Lading
-     * 
      */
     @XmlEnumValue("BLFinal")
     BL_FINAL("BLFinal"),
 
     /**
      * Customer's Original Request for a Booking
-     * 
      */
     @XmlEnumValue("BookingRequest")
     BOOKING_REQUEST("BookingRequest"),
 
     /**
      * Carrier has Replaced Booking with Splits
-     * 
      */
     @XmlEnumValue("BookingReplace")
     BOOKING_REPLACE("BookingReplace"),
 
     /**
      * Carrier's Confirmation is Pending for a Booking Requested or Amended by a Customer
-     * 
      */
     @XmlEnumValue("BookingPending")
     BOOKING_PENDING("BookingPending"),
 
     /**
      * Carrier's Confirmation of a Booking Requested or Amended by a Customer
-     * 
      */
     @XmlEnumValue("BookingConfirmation")
     BOOKING_CONFIRMATION("BookingConfirmation"),
 
     /**
      * Customer's Amended version of a Booking
-     * 
      */
     @XmlEnumValue("BookingAmendment")
     BOOKING_AMENDMENT("BookingAmendment"),
 
     /**
      * Customer's Cancellation of a Booking
-     * 
      */
     @XmlEnumValue("BookingCancellation")
     BOOKING_CANCELLATION("BookingCancellation"),
 
     /**
      * Carrier's Termination of a Booking
-     * 
      */
     @XmlEnumValue("BookingDeclination")
     BOOKING_DECLINATION("BookingDeclination");
@@ -124,17 +112,17 @@ public enum CoreTransactionStateValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static CoreTransactionStateValues fromValue(String v) {
-        for (CoreTransactionStateValues c: CoreTransactionStateValues.values()) {
+        for (CoreTransactionStateValues c : CoreTransactionStateValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

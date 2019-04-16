@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for CargoNatureType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="CargoNatureType">
  *   &lt;complexContent>
@@ -33,15 +33,13 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "CargoNatureType", propOrder = {
-    "hazardousIndicator",
-    "controlledEnvironmentIndicator",
-    "environmentalPollutantIndicator",
-    "outofGaugeIndicator"
+        "hazardousIndicator",
+        "controlledEnvironmentIndicator",
+        "environmentalPollutantIndicator",
+        "outofGaugeIndicator"
 })
 public class CargoNatureType {
 
@@ -56,11 +54,9 @@ public class CargoNatureType {
 
     /**
      * Gets the value of the hazardousIndicator property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getHazardousIndicator() {
         return hazardousIndicator;
@@ -68,11 +64,9 @@ public class CargoNatureType {
 
     /**
      * Sets the value of the hazardousIndicator property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setHazardousIndicator(String value) {
         this.hazardousIndicator = value;
@@ -80,11 +74,9 @@ public class CargoNatureType {
 
     /**
      * Gets the value of the controlledEnvironmentIndicator property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getControlledEnvironmentIndicator() {
         return controlledEnvironmentIndicator;
@@ -92,11 +84,9 @@ public class CargoNatureType {
 
     /**
      * Sets the value of the controlledEnvironmentIndicator property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setControlledEnvironmentIndicator(String value) {
         this.controlledEnvironmentIndicator = value;
@@ -104,11 +94,9 @@ public class CargoNatureType {
 
     /**
      * Gets the value of the environmentalPollutantIndicator property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getEnvironmentalPollutantIndicator() {
         return environmentalPollutantIndicator;
@@ -116,11 +104,9 @@ public class CargoNatureType {
 
     /**
      * Sets the value of the environmentalPollutantIndicator property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setEnvironmentalPollutantIndicator(String value) {
         this.environmentalPollutantIndicator = value;
@@ -128,11 +114,9 @@ public class CargoNatureType {
 
     /**
      * Gets the value of the outofGaugeIndicator property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getOutofGaugeIndicator() {
         return outofGaugeIndicator;
@@ -140,11 +124,9 @@ public class CargoNatureType {
 
     /**
      * Sets the value of the outofGaugeIndicator property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setOutofGaugeIndicator(String value) {
         this.outofGaugeIndicator = value;

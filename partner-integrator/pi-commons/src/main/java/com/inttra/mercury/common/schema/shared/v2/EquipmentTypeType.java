@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for EquipmentTypeType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="EquipmentTypeType">
  *   &lt;complexContent>
@@ -31,13 +31,11 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "EquipmentTypeType", propOrder = {
-    "equipmentTypeCode",
-    "equipmentDescription"
+        "equipmentTypeCode",
+        "equipmentDescription"
 })
 public class EquipmentTypeType {
 
@@ -48,11 +46,9 @@ public class EquipmentTypeType {
 
     /**
      * Gets the value of the equipmentTypeCode property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getEquipmentTypeCode() {
         return equipmentTypeCode;
@@ -60,11 +56,9 @@ public class EquipmentTypeType {
 
     /**
      * Sets the value of the equipmentTypeCode property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setEquipmentTypeCode(String value) {
         this.equipmentTypeCode = value;
@@ -72,11 +66,9 @@ public class EquipmentTypeType {
 
     /**
      * Gets the value of the equipmentDescription property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getEquipmentDescription() {
         return equipmentDescription;
@@ -84,11 +76,9 @@ public class EquipmentTypeType {
 
     /**
      * Sets the value of the equipmentDescription property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setEquipmentDescription(String value) {
         this.equipmentDescription = value;

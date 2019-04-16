@@ -1,36 +1,28 @@
 package com.inttra.mercury.common.exception;
 
-import com.inttra.mercury.common.exception.EException;
-
 /**
  * @author sja002
- * 
  */
-public class EStagingException extends EException
-{
-	private static final long	serialVersionUID	= -5911794121260090671L;
-	private String				message;
-	private static final String	DEFAULT_MESSAGE		= "The message is invalid or message generation failed";
+public class EStagingException extends EException {
+    private static final long serialVersionUID = -5911794121260090671L;
+    private static final String DEFAULT_MESSAGE = "The message is invalid or message generation failed";
+    private String message;
 
-	public EStagingException()
-	{
-		super();
-		message = DEFAULT_MESSAGE;
-	}
+    public EStagingException() {
+        super();
+        message = DEFAULT_MESSAGE;
+    }
 
-	public EStagingException(final String message)
-	{
-		super();
-		this.message = message;
-	}
+    public EStagingException(final String message) {
+        super();
+        this.message = message;
+    }
 
-	public String getMessage()
-	{
-		return message;
-	}
+    public String getMessage() {
+        return message;
+    }
 
-	public void setMessage(final String strMessage)
-	{
-		this.message = strMessage;
-	}
+    public void setMessage(final String strMessage) {
+        this.message = strMessage;
+    }
 }

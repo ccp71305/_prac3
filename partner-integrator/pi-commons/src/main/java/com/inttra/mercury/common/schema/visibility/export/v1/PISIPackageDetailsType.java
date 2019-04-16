@@ -8,19 +8,19 @@
 
 package com.inttra.mercury.common.schema.visibility.export.v1;
 
-import java.util.ArrayList;
-import java.util.List;
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
  * <p>Java class for PISIPackageDetailsType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PISIPackageDetailsType">
  *   &lt;complexContent>
@@ -72,22 +72,20 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PISIPackageDetailsType", propOrder = {
-    "packageCount",
-    "packageType",
-    "goodsDescription",
-    "goodsClassification",
-    "goodsGrossWeight",
-    "goodsGrossVolume",
-    "goodsReferences",
-    "packageMarks",
-    "splitGoodsDetails",
-    "hazardousDetails",
-    "exportDeclarationType"
+        "packageCount",
+        "packageType",
+        "goodsDescription",
+        "goodsClassification",
+        "goodsGrossWeight",
+        "goodsGrossVolume",
+        "goodsReferences",
+        "packageMarks",
+        "splitGoodsDetails",
+        "hazardousDetails",
+        "exportDeclarationType"
 })
 public class PISIPackageDetailsType {
 
@@ -116,11 +114,9 @@ public class PISIPackageDetailsType {
 
     /**
      * Gets the value of the packageCount property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link Integer }
-     *     
+     *
+     * @return possible object is
+     * {@link Integer }
      */
     public Integer getPackageCount() {
         return packageCount;
@@ -128,11 +124,9 @@ public class PISIPackageDetailsType {
 
     /**
      * Sets the value of the packageCount property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link Integer }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link Integer }
      */
     public void setPackageCount(Integer value) {
         this.packageCount = value;
@@ -140,11 +134,9 @@ public class PISIPackageDetailsType {
 
     /**
      * Gets the value of the packageType property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIPackageTypeType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIPackageTypeType }
      */
     public PIPackageTypeType getPackageType() {
         return packageType;
@@ -152,11 +144,9 @@ public class PISIPackageDetailsType {
 
     /**
      * Sets the value of the packageType property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIPackageTypeType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIPackageTypeType }
      */
     public void setPackageType(PIPackageTypeType value) {
         this.packageType = value;
@@ -164,25 +154,23 @@ public class PISIPackageDetailsType {
 
     /**
      * Gets the value of the goodsDescription property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the goodsDescription property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getGoodsDescription().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link String }
-     * 
-     * 
      */
     public List<String> getGoodsDescription() {
         if (goodsDescription == null) {
@@ -193,11 +181,9 @@ public class PISIPackageDetailsType {
 
     /**
      * Gets the value of the goodsClassification property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link GoodsClassification }
-     *     
+     *
+     * @return possible object is
+     * {@link GoodsClassification }
      */
     public GoodsClassification getGoodsClassification() {
         return goodsClassification;
@@ -205,11 +191,9 @@ public class PISIPackageDetailsType {
 
     /**
      * Sets the value of the goodsClassification property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link GoodsClassification }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link GoodsClassification }
      */
     public void setGoodsClassification(GoodsClassification value) {
         this.goodsClassification = value;
@@ -217,11 +201,9 @@ public class PISIPackageDetailsType {
 
     /**
      * Gets the value of the goodsGrossWeight property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIWeightType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIWeightType }
      */
     public PIWeightType getGoodsGrossWeight() {
         return goodsGrossWeight;
@@ -229,11 +211,9 @@ public class PISIPackageDetailsType {
 
     /**
      * Sets the value of the goodsGrossWeight property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIWeightType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIWeightType }
      */
     public void setGoodsGrossWeight(PIWeightType value) {
         this.goodsGrossWeight = value;
@@ -241,11 +221,9 @@ public class PISIPackageDetailsType {
 
     /**
      * Gets the value of the goodsGrossVolume property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIVolumeType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIVolumeType }
      */
     public PIVolumeType getGoodsGrossVolume() {
         return goodsGrossVolume;
@@ -253,11 +231,9 @@ public class PISIPackageDetailsType {
 
     /**
      * Sets the value of the goodsGrossVolume property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIVolumeType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIVolumeType }
      */
     public void setGoodsGrossVolume(PIVolumeType value) {
         this.goodsGrossVolume = value;
@@ -265,11 +241,9 @@ public class PISIPackageDetailsType {
 
     /**
      * Gets the value of the goodsReferences property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link GoodsReferences }
-     *     
+     *
+     * @return possible object is
+     * {@link GoodsReferences }
      */
     public GoodsReferences getGoodsReferences() {
         return goodsReferences;
@@ -277,11 +251,9 @@ public class PISIPackageDetailsType {
 
     /**
      * Sets the value of the goodsReferences property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link GoodsReferences }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link GoodsReferences }
      */
     public void setGoodsReferences(GoodsReferences value) {
         this.goodsReferences = value;
@@ -289,11 +261,9 @@ public class PISIPackageDetailsType {
 
     /**
      * Gets the value of the packageMarks property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIPackageMarksType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIPackageMarksType }
      */
     public PIPackageMarksType getPackageMarks() {
         return packageMarks;
@@ -301,11 +271,9 @@ public class PISIPackageDetailsType {
 
     /**
      * Sets the value of the packageMarks property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIPackageMarksType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIPackageMarksType }
      */
     public void setPackageMarks(PIPackageMarksType value) {
         this.packageMarks = value;
@@ -313,11 +281,9 @@ public class PISIPackageDetailsType {
 
     /**
      * Gets the value of the splitGoodsDetails property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link SplitGoodsDetails }
-     *     
+     *
+     * @return possible object is
+     * {@link SplitGoodsDetails }
      */
     public SplitGoodsDetails getSplitGoodsDetails() {
         return splitGoodsDetails;
@@ -325,11 +291,9 @@ public class PISIPackageDetailsType {
 
     /**
      * Sets the value of the splitGoodsDetails property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link SplitGoodsDetails }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link SplitGoodsDetails }
      */
     public void setSplitGoodsDetails(SplitGoodsDetails value) {
         this.splitGoodsDetails = value;
@@ -337,11 +301,9 @@ public class PISIPackageDetailsType {
 
     /**
      * Gets the value of the hazardousDetails property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PISIHazardousDetailsType }
-     *     
+     *
+     * @return possible object is
+     * {@link PISIHazardousDetailsType }
      */
     public PISIHazardousDetailsType getHazardousDetails() {
         return hazardousDetails;
@@ -349,11 +311,9 @@ public class PISIPackageDetailsType {
 
     /**
      * Sets the value of the hazardousDetails property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PISIHazardousDetailsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PISIHazardousDetailsType }
      */
     public void setHazardousDetails(PISIHazardousDetailsType value) {
         this.hazardousDetails = value;
@@ -361,11 +321,9 @@ public class PISIPackageDetailsType {
 
     /**
      * Gets the value of the exportDeclarationType property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PISIExportDecTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link PISIExportDecTypeValues }
      */
     public PISIExportDecTypeValues getExportDeclarationType() {
         return exportDeclarationType;
@@ -373,11 +331,9 @@ public class PISIPackageDetailsType {
 
     /**
      * Sets the value of the exportDeclarationType property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PISIExportDecTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PISIExportDecTypeValues }
      */
     public void setExportDeclarationType(PISIExportDecTypeValues value) {
         this.exportDeclarationType = value;
@@ -386,9 +342,9 @@ public class PISIPackageDetailsType {
 
     /**
      * <p>Java class for anonymous complex type.
-     * 
+     * <p>
      * <p>The following schema fragment specifies the expected content contained within this class.
-     * 
+     * <p>
      * <pre>
      * &lt;complexType>
      *   &lt;complexContent>
@@ -400,12 +356,10 @@ public class PISIPackageDetailsType {
      *   &lt;/complexContent>
      * &lt;/complexType>
      * </pre>
-     * 
-     * 
      */
     @XmlAccessorType(XmlAccessType.FIELD)
     @XmlType(name = "", propOrder = {
-        "classification"
+            "classification"
     })
     public static class GoodsClassification {
 
@@ -414,25 +368,23 @@ public class PISIPackageDetailsType {
 
         /**
          * Gets the value of the classification property.
-         * 
+         * <p>
          * <p>
          * This accessor method returns a reference to the live list,
          * not a snapshot. Therefore any modification you make to the
          * returned list will be present inside the JAXB object.
          * This is why there is not a <CODE>set</CODE> method for the classification property.
-         * 
+         * <p>
          * <p>
          * For example, to add a new item, do as follows:
          * <pre>
          *    getClassification().add(newItem);
          * </pre>
-         * 
-         * 
+         * <p>
+         * <p>
          * <p>
          * Objects of the following type(s) are allowed in the list
          * {@link PISIClassificationType }
-         * 
-         * 
          */
         public List<PISIClassificationType> getClassification() {
             if (classification == null) {
@@ -446,9 +398,9 @@ public class PISIPackageDetailsType {
 
     /**
      * <p>Java class for anonymous complex type.
-     * 
+     * <p>
      * <p>The following schema fragment specifies the expected content contained within this class.
-     * 
+     * <p>
      * <pre>
      * &lt;complexType>
      *   &lt;complexContent>
@@ -460,12 +412,10 @@ public class PISIPackageDetailsType {
      *   &lt;/complexContent>
      * &lt;/complexType>
      * </pre>
-     * 
-     * 
      */
     @XmlAccessorType(XmlAccessType.FIELD)
     @XmlType(name = "", propOrder = {
-        "reference"
+            "reference"
     })
     public static class GoodsReferences {
 
@@ -474,25 +424,23 @@ public class PISIPackageDetailsType {
 
         /**
          * Gets the value of the reference property.
-         * 
+         * <p>
          * <p>
          * This accessor method returns a reference to the live list,
          * not a snapshot. Therefore any modification you make to the
          * returned list will be present inside the JAXB object.
          * This is why there is not a <CODE>set</CODE> method for the reference property.
-         * 
+         * <p>
          * <p>
          * For example, to add a new item, do as follows:
          * <pre>
          *    getReference().add(newItem);
          * </pre>
-         * 
-         * 
+         * <p>
+         * <p>
          * <p>
          * Objects of the following type(s) are allowed in the list
          * {@link PISIGoodsReferenceType }
-         * 
-         * 
          */
         public List<PISIGoodsReferenceType> getReference() {
             if (reference == null) {
@@ -506,9 +454,9 @@ public class PISIPackageDetailsType {
 
     /**
      * <p>Java class for anonymous complex type.
-     * 
+     * <p>
      * <p>The following schema fragment specifies the expected content contained within this class.
-     * 
+     * <p>
      * <pre>
      * &lt;complexType>
      *   &lt;complexContent>
@@ -520,12 +468,10 @@ public class PISIPackageDetailsType {
      *   &lt;/complexContent>
      * &lt;/complexType>
      * </pre>
-     * 
-     * 
      */
     @XmlAccessorType(XmlAccessType.FIELD)
     @XmlType(name = "", propOrder = {
-        "splitGoods"
+            "splitGoods"
     })
     public static class SplitGoodsDetails {
 
@@ -534,25 +480,23 @@ public class PISIPackageDetailsType {
 
         /**
          * Gets the value of the splitGoods property.
-         * 
+         * <p>
          * <p>
          * This accessor method returns a reference to the live list,
          * not a snapshot. Therefore any modification you make to the
          * returned list will be present inside the JAXB object.
          * This is why there is not a <CODE>set</CODE> method for the splitGoods property.
-         * 
+         * <p>
          * <p>
          * For example, to add a new item, do as follows:
          * <pre>
          *    getSplitGoods().add(newItem);
          * </pre>
-         * 
-         * 
+         * <p>
+         * <p>
          * <p>
          * Objects of the following type(s) are allowed in the list
          * {@link PISplitGoodsType }
-         * 
-         * 
          */
         public List<PISplitGoodsType> getSplitGoods() {
             if (splitGoods == null) {

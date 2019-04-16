@@ -8,20 +8,21 @@
 
 package com.inttra.mercury.common.schema.bkws.core.v1;
 
-import java.util.ArrayList;
-import java.util.List;
+import com.inttra.mercury.common.schema.shared.v3.StringAttributeTypeType;
+
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
-import com.inttra.mercury.common.schema.shared.v3.StringAttributeTypeType;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
  * <p>Java class for CommentsType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="CommentsType">
  *   &lt;complexContent>
@@ -33,12 +34,10 @@ import com.inttra.mercury.common.schema.shared.v3.StringAttributeTypeType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "CommentsType", propOrder = {
-    "comment"
+        "comment"
 })
 public class CommentsType {
 
@@ -47,25 +46,23 @@ public class CommentsType {
 
     /**
      * Gets the value of the comment property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the comment property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getComment().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link StringAttributeTypeType }
-     * 
-     * 
      */
     public List<StringAttributeTypeType> getComment() {
         if (comment == null) {

@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for TransactionIdentifierTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -31,7 +31,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "TransactionIdentifierTypeValues", namespace = "http://xml.inttra.com/shared/core/services/02")
 @XmlEnum
@@ -40,49 +39,42 @@ public enum TransactionIdentifierTypeValues {
 
     /**
      * Unique Identifier assigned by INTTRA to a Booking
-     * 
      */
     @XmlEnumValue("INTTRAReference")
     INTTRA_REFERENCE("INTTRAReference"),
 
     /**
      * Unique Identifier assigned by INTTRA to the Original Version of this Transaction
-     * 
      */
     @XmlEnumValue("OriginalVersionIdentifier")
     ORIGINAL_VERSION_IDENTIFIER("OriginalVersionIdentifier"),
 
     /**
      * Unique Identifier assigned by INTTRA to the Current Version of this Transaction
-     * 
      */
     @XmlEnumValue("CurrentVersionIdentifier")
     CURRENT_VERSION_IDENTIFIER("CurrentVersionIdentifier"),
 
     /**
      * Identifier assigned by the Customer Originating this Transaction.  Will be unique in combination with ID of Originating Customer
-     * 
      */
     @XmlEnumValue("CustomerShipmentID")
     CUSTOMER_SHIPMENT_ID("CustomerShipmentID"),
 
     /**
      * Identifier assigned to a Booking by the Carrier.  Will be unique in combination with ID of Carrier
-     * 
      */
     @XmlEnumValue("CarrierBookingNumber")
     CARRIER_BOOKING_NUMBER("CarrierBookingNumber"),
 
     /**
      * Identifier assigned to a Bill Of Lading by the Carrier.  Will be unique in combination with ID of Carrier
-     * 
      */
     @XmlEnumValue("CarrierBLNumber")
     CARRIER_BL_NUMBER("CarrierBLNumber"),
 
     /**
      * Xlog ID (log identifier) assigned by INTTRA to a Transaction
-     * 
      */
     XLOGID("XLOGID");
     private final String value;
@@ -91,17 +83,17 @@ public enum TransactionIdentifierTypeValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static TransactionIdentifierTypeValues fromValue(String v) {
-        for (TransactionIdentifierTypeValues c: TransactionIdentifierTypeValues.values()) {
+        for (TransactionIdentifierTypeValues c : TransactionIdentifierTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

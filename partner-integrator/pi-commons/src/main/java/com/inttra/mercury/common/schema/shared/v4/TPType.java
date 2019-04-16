@@ -17,9 +17,9 @@ import javax.xml.bind.annotation.XmlValue;
 
 /**
  * <p>Java class for TPType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="TPType">
  *   &lt;simpleContent>
@@ -29,12 +29,10 @@ import javax.xml.bind.annotation.XmlValue;
  *   &lt;/simpleContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "TPType", propOrder = {
-    "value"
+        "value"
 })
 public class TPType {
 
@@ -45,11 +43,9 @@ public class TPType {
 
     /**
      * Gets the value of the value property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getValue() {
         return value;
@@ -57,11 +53,9 @@ public class TPType {
 
     /**
      * Sets the value of the value property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setValue(String value) {
         this.value = value;
@@ -69,11 +63,9 @@ public class TPType {
 
     /**
      * Gets the value of the type property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link TPTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link TPTypeValues }
      */
     public TPTypeValues getType() {
         return type;
@@ -81,11 +73,9 @@ public class TPType {
 
     /**
      * Sets the value of the type property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link TPTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link TPTypeValues }
      */
     public void setType(TPTypeValues value) {
         this.type = value;

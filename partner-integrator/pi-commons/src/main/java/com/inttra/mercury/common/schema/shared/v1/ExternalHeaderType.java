@@ -20,9 +20,9 @@ import javax.xml.datatype.XMLGregorianCalendar;
 
 /**
  * <p>Java class for ExternalHeaderType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="ExternalHeaderType">
  *   &lt;complexContent>
@@ -38,16 +38,14 @@ import javax.xml.datatype.XMLGregorianCalendar;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "ExternalHeaderType", propOrder = {
-    "senderId",
-    "receiverId",
-    "dateTimeStamp",
-    "id",
-    "schemaVersion"
+        "senderId",
+        "receiverId",
+        "dateTimeStamp",
+        "id",
+        "schemaVersion"
 })
 public class ExternalHeaderType {
 
@@ -67,11 +65,9 @@ public class ExternalHeaderType {
 
     /**
      * Gets the value of the senderId property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getSenderId() {
         return senderId;
@@ -79,11 +75,9 @@ public class ExternalHeaderType {
 
     /**
      * Sets the value of the senderId property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setSenderId(String value) {
         this.senderId = value;
@@ -91,11 +85,9 @@ public class ExternalHeaderType {
 
     /**
      * Gets the value of the receiverId property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getReceiverId() {
         return receiverId;
@@ -103,11 +95,9 @@ public class ExternalHeaderType {
 
     /**
      * Sets the value of the receiverId property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setReceiverId(String value) {
         this.receiverId = value;
@@ -115,11 +105,9 @@ public class ExternalHeaderType {
 
     /**
      * Gets the value of the dateTimeStamp property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link XMLGregorianCalendar }
-     *     
+     *
+     * @return possible object is
+     * {@link XMLGregorianCalendar }
      */
     public XMLGregorianCalendar getDateTimeStamp() {
         return dateTimeStamp;
@@ -127,11 +115,9 @@ public class ExternalHeaderType {
 
     /**
      * Sets the value of the dateTimeStamp property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link XMLGregorianCalendar }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link XMLGregorianCalendar }
      */
     public void setDateTimeStamp(XMLGregorianCalendar value) {
         this.dateTimeStamp = value;
@@ -139,11 +125,9 @@ public class ExternalHeaderType {
 
     /**
      * Gets the value of the id property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getID() {
         return id;
@@ -151,11 +135,9 @@ public class ExternalHeaderType {
 
     /**
      * Sets the value of the id property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setID(String value) {
         this.id = value;
@@ -163,11 +145,9 @@ public class ExternalHeaderType {
 
     /**
      * Gets the value of the schemaVersion property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getSchemaVersion() {
         return schemaVersion;
@@ -175,11 +155,9 @@ public class ExternalHeaderType {
 
     /**
      * Sets the value of the schemaVersion property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setSchemaVersion(String value) {
         this.schemaVersion = value;

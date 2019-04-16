@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for EnvelopeTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -33,7 +33,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "EnvelopeTypeValues")
 @XmlEnum
@@ -42,57 +41,48 @@ public enum EnvelopeTypeValues {
 
     /**
      * Envelope ID 1
-     * 
      */
     ANSI("ANSI"),
 
     /**
      * Envelope ID 2
-     * 
      */
     EDIFACT("EDIFACT"),
 
     /**
      * Envelope  ID 3
-     * 
      */
     XML("XML"),
 
     /**
      * Envelope  ID 4
-     * 
      */
     @XmlEnumValue("FlatFile")
     FLAT_FILE("FlatFile"),
 
     /**
      * Envelope  ID 5
-     * 
      */
     CSV("CSV"),
 
     /**
      * Envelope  ID 6
-     * 
      */
     @XmlEnumValue("Custom")
     CUSTOM("Custom"),
 
     /**
      * Envelope  ID 7
-     * 
      */
     ZIP("ZIP"),
 
     /**
      * Envelope  ID 8
-     * 
      */
     MIME("MIME"),
 
     /**
      * Envelope  ID 9
-     * 
      */
     HTML("HTML");
     private final String value;
@@ -101,17 +91,17 @@ public enum EnvelopeTypeValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static EnvelopeTypeValues fromValue(String v) {
-        for (EnvelopeTypeValues c: EnvelopeTypeValues.values()) {
+        for (EnvelopeTypeValues c : EnvelopeTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

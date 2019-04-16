@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for ControlledAtmosphereGasUOMValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -25,7 +25,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "ControlledAtmosphereGasUOMValues")
 @XmlEnum
@@ -39,17 +38,17 @@ public enum ControlledAtmosphereGasUOMValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static ControlledAtmosphereGasUOMValues fromValue(String v) {
-        for (ControlledAtmosphereGasUOMValues c: ControlledAtmosphereGasUOMValues.values()) {
+        for (ControlledAtmosphereGasUOMValues c : ControlledAtmosphereGasUOMValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

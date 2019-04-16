@@ -8,18 +8,18 @@
 
 package com.inttra.mercury.common.schema.visibility.export.md.v1;
 
-import java.math.BigInteger;
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
+import java.math.BigInteger;
 
 
 /**
  * <p>Java class for GeoInformation complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="GeoInformation">
  *   &lt;complexContent>
@@ -97,20 +97,18 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "GeoInformation", propOrder = {
-    "geoSno",
-    "uncode",
-    "cityCode",
-    "cityName",
-    "countryCode",
-    "countryName",
-    "stateInformation",
-    "approved",
-    "active"
+        "geoSno",
+        "uncode",
+        "cityCode",
+        "cityName",
+        "countryCode",
+        "countryName",
+        "stateInformation",
+        "approved",
+        "active"
 })
 public class GeoInformation {
 
@@ -135,11 +133,9 @@ public class GeoInformation {
 
     /**
      * Gets the value of the geoSno property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link BigInteger }
-     *     
+     *
+     * @return possible object is
+     * {@link BigInteger }
      */
     public BigInteger getGeoSno() {
         return geoSno;
@@ -147,11 +143,9 @@ public class GeoInformation {
 
     /**
      * Sets the value of the geoSno property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link BigInteger }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link BigInteger }
      */
     public void setGeoSno(BigInteger value) {
         this.geoSno = value;
@@ -159,11 +153,9 @@ public class GeoInformation {
 
     /**
      * Gets the value of the uncode property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getUNCODE() {
         return uncode;
@@ -171,11 +163,9 @@ public class GeoInformation {
 
     /**
      * Sets the value of the uncode property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setUNCODE(String value) {
         this.uncode = value;
@@ -183,11 +173,9 @@ public class GeoInformation {
 
     /**
      * Gets the value of the cityCode property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getCityCode() {
         return cityCode;
@@ -195,11 +183,9 @@ public class GeoInformation {
 
     /**
      * Sets the value of the cityCode property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setCityCode(String value) {
         this.cityCode = value;
@@ -207,11 +193,9 @@ public class GeoInformation {
 
     /**
      * Gets the value of the cityName property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getCityName() {
         return cityName;
@@ -219,11 +203,9 @@ public class GeoInformation {
 
     /**
      * Sets the value of the cityName property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setCityName(String value) {
         this.cityName = value;
@@ -231,11 +213,9 @@ public class GeoInformation {
 
     /**
      * Gets the value of the countryCode property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getCountryCode() {
         return countryCode;
@@ -243,11 +223,9 @@ public class GeoInformation {
 
     /**
      * Sets the value of the countryCode property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setCountryCode(String value) {
         this.countryCode = value;
@@ -255,11 +233,9 @@ public class GeoInformation {
 
     /**
      * Gets the value of the countryName property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getCountryName() {
         return countryName;
@@ -267,11 +243,9 @@ public class GeoInformation {
 
     /**
      * Sets the value of the countryName property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setCountryName(String value) {
         this.countryName = value;
@@ -279,11 +253,9 @@ public class GeoInformation {
 
     /**
      * Gets the value of the stateInformation property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link StateInformation }
-     *     
+     *
+     * @return possible object is
+     * {@link StateInformation }
      */
     public StateInformation getStateInformation() {
         return stateInformation;
@@ -291,11 +263,9 @@ public class GeoInformation {
 
     /**
      * Sets the value of the stateInformation property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link StateInformation }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link StateInformation }
      */
     public void setStateInformation(StateInformation value) {
         this.stateInformation = value;
@@ -303,11 +273,9 @@ public class GeoInformation {
 
     /**
      * Gets the value of the approved property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getApproved() {
         return approved;
@@ -315,11 +283,9 @@ public class GeoInformation {
 
     /**
      * Sets the value of the approved property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setApproved(String value) {
         this.approved = value;
@@ -327,11 +293,9 @@ public class GeoInformation {
 
     /**
      * Gets the value of the active property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getActive() {
         return active;
@@ -339,11 +303,9 @@ public class GeoInformation {
 
     /**
      * Sets the value of the active property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setActive(String value) {
         this.active = value;

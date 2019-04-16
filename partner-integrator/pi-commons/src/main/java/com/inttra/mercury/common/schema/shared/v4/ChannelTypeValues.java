@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for ChannelTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -28,7 +28,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "ChannelTypeValues")
 @XmlEnum
@@ -37,28 +36,24 @@ public enum ChannelTypeValues {
 
     /**
      * INTTRA ACT
-     * 
      */
     @XmlEnumValue("I-ACT")
     I_ACT("I-ACT"),
 
     /**
      * INTTRA LINK
-     * 
      */
     @XmlEnumValue("I-LINK")
     I_LINK("I-LINK"),
 
     /**
      * INTTRA DESKTOP
-     * 
      */
     @XmlEnumValue("I-DESKTOP")
     I_DESKTOP("I-DESKTOP"),
 
     /**
      * INTTRA WEB SERVICE
-     * 
      */
     @XmlEnumValue("I-WEBSERVICE")
     I_WEBSERVICE("I-WEBSERVICE");
@@ -68,17 +63,17 @@ public enum ChannelTypeValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static ChannelTypeValues fromValue(String v) {
-        for (ChannelTypeValues c: ChannelTypeValues.values()) {
+        for (ChannelTypeValues c : ChannelTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

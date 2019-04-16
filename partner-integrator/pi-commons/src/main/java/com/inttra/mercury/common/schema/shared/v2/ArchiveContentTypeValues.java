@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for ArchiveContentTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -29,7 +29,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "ArchiveContentTypeValues")
 @XmlEnum
@@ -38,32 +37,27 @@ public enum ArchiveContentTypeValues {
 
     /**
      * Content Type ID 1
-     * 
      */
     @XmlEnumValue("Text")
     TEXT("Text"),
 
     /**
      * Content Type ID 2
-     * 
      */
     XML("XML"),
 
     /**
      * Content Type ID 3
-     * 
      */
     ZIP("ZIP"),
 
     /**
      * Content Type ID 4
-     * 
      */
     PDF("PDF"),
 
     /**
      * Content Type ID 5
-     * 
      */
     @XmlEnumValue("ByteStream")
     BYTE_STREAM("ByteStream");
@@ -73,17 +67,17 @@ public enum ArchiveContentTypeValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static ArchiveContentTypeValues fromValue(String v) {
-        for (ArchiveContentTypeValues c: ArchiveContentTypeValues.values()) {
+        for (ArchiveContentTypeValues c : ArchiveContentTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

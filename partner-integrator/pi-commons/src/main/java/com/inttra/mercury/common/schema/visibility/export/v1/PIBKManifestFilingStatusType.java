@@ -8,18 +8,19 @@
 
 package com.inttra.mercury.common.schema.visibility.export.v1;
 
+import com.inttra.mercury.common.schema.visibility.core.v1.ManifestFilerTypeValues;
+
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
-import com.inttra.mercury.common.schema.visibility.core.v1.ManifestFilerTypeValues;
 
 
 /**
  * <p>Java class for PIBKManifestFilingStatusType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PIBKManifestFilingStatusType">
  *   &lt;complexContent>
@@ -32,13 +33,11 @@ import com.inttra.mercury.common.schema.visibility.core.v1.ManifestFilerTypeValu
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PIBKManifestFilingStatusType", propOrder = {
-    "filer",
-    "filerID"
+        "filer",
+        "filerID"
 })
 public class PIBKManifestFilingStatusType {
 
@@ -49,11 +48,9 @@ public class PIBKManifestFilingStatusType {
 
     /**
      * Gets the value of the filer property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link ManifestFilerTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link ManifestFilerTypeValues }
      */
     public ManifestFilerTypeValues getFiler() {
         return filer;
@@ -61,11 +58,9 @@ public class PIBKManifestFilingStatusType {
 
     /**
      * Sets the value of the filer property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link ManifestFilerTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link ManifestFilerTypeValues }
      */
     public void setFiler(ManifestFilerTypeValues value) {
         this.filer = value;
@@ -73,11 +68,9 @@ public class PIBKManifestFilingStatusType {
 
     /**
      * Gets the value of the filerID property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getFilerID() {
         return filerID;
@@ -85,11 +78,9 @@ public class PIBKManifestFilingStatusType {
 
     /**
      * Sets the value of the filerID property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setFilerID(String value) {
         this.filerID = value;

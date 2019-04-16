@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for TransportModeTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -31,7 +31,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "TransportModeTypeValues", namespace = "http://xml.inttra.com/shared/core/services/02")
 @XmlEnum
@@ -40,49 +39,42 @@ public enum TransportModeTypeValues {
 
     /**
      * XXX
-     * 
      */
     @XmlEnumValue("MaritimeTransport")
     MARITIME_TRANSPORT("MaritimeTransport"),
 
     /**
      * XXX
-     * 
      */
     @XmlEnumValue("RailTransport")
     RAIL_TRANSPORT("RailTransport"),
 
     /**
      * XXX
-     * 
      */
     @XmlEnumValue("RoadTransport")
     ROAD_TRANSPORT("RoadTransport"),
 
     /**
      * XXX
-     * 
      */
     @XmlEnumValue("InlandWaterTransport")
     INLAND_WATER_TRANSPORT("InlandWaterTransport"),
 
     /**
      * XXX
-     * 
      */
     @XmlEnumValue("Rail-WaterTransport")
     RAIL_WATER_TRANSPORT("Rail-WaterTransport"),
 
     /**
      * XXX
-     * 
      */
     @XmlEnumValue("Rail-RoadTransport")
     RAIL_ROAD_TRANSPORT("Rail-RoadTransport"),
 
     /**
      * XXX
-     * 
      */
     @XmlEnumValue("Road-WaterTransport")
     ROAD_WATER_TRANSPORT("Road-WaterTransport");
@@ -92,17 +84,17 @@ public enum TransportModeTypeValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static TransportModeTypeValues fromValue(String v) {
-        for (TransportModeTypeValues c: TransportModeTypeValues.values()) {
+        for (TransportModeTypeValues c : TransportModeTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

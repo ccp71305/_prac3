@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for PISETransLocType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PISETransLocType">
  *   &lt;complexContent>
@@ -31,13 +31,11 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PISETransLocType", propOrder = {
-    "carriage",
-    "locations"
+        "carriage",
+        "locations"
 })
 public class PISETransLocType {
 
@@ -48,11 +46,9 @@ public class PISETransLocType {
 
     /**
      * Gets the value of the carriage property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link TransLocCarriageType }
-     *     
+     *
+     * @return possible object is
+     * {@link TransLocCarriageType }
      */
     public TransLocCarriageType getCarriage() {
         return carriage;
@@ -60,11 +56,9 @@ public class PISETransLocType {
 
     /**
      * Sets the value of the carriage property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link TransLocCarriageType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link TransLocCarriageType }
      */
     public void setCarriage(TransLocCarriageType value) {
         this.carriage = value;
@@ -72,11 +66,9 @@ public class PISETransLocType {
 
     /**
      * Gets the value of the locations property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PISETransLocLocationsType }
-     *     
+     *
+     * @return possible object is
+     * {@link PISETransLocLocationsType }
      */
     public PISETransLocLocationsType getLocations() {
         return locations;
@@ -84,11 +76,9 @@ public class PISETransLocType {
 
     /**
      * Sets the value of the locations property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PISETransLocLocationsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PISETransLocLocationsType }
      */
     public void setLocations(PISETransLocLocationsType value) {
         this.locations = value;

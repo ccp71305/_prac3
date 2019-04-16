@@ -8,21 +8,22 @@
 
 package com.inttra.mercury.common.schema.visibility.export.v1;
 
-import java.util.ArrayList;
-import java.util.List;
+import com.inttra.mercury.common.schema.visibility.core.v1.EventCategoryValues;
+import com.inttra.mercury.common.schema.visibility.core.v1.EventSourceValues;
+
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
-import com.inttra.mercury.common.schema.visibility.core.v1.EventCategoryValues;
-import com.inttra.mercury.common.schema.visibility.core.v1.EventSourceValues;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
  * <p>Java class for PIEventDetailsType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PIEventDetailsType">
  *   &lt;complexContent>
@@ -50,18 +51,16 @@ import com.inttra.mercury.common.schema.visibility.core.v1.EventSourceValues;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PIEventDetailsType", propOrder = {
-    "eventCategory",
-    "eventSource",
-    "reportingEntity",
-    "eventType",
-    "eventLocation",
-    "eventDate",
-    "eventReferences"
+        "eventCategory",
+        "eventSource",
+        "reportingEntity",
+        "eventType",
+        "eventLocation",
+        "eventDate",
+        "eventReferences"
 })
 public class PIEventDetailsType {
 
@@ -82,11 +81,9 @@ public class PIEventDetailsType {
 
     /**
      * Gets the value of the eventCategory property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link EventCategoryValues }
-     *     
+     *
+     * @return possible object is
+     * {@link EventCategoryValues }
      */
     public EventCategoryValues getEventCategory() {
         return eventCategory;
@@ -94,11 +91,9 @@ public class PIEventDetailsType {
 
     /**
      * Sets the value of the eventCategory property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link EventCategoryValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link EventCategoryValues }
      */
     public void setEventCategory(EventCategoryValues value) {
         this.eventCategory = value;
@@ -106,11 +101,9 @@ public class PIEventDetailsType {
 
     /**
      * Gets the value of the eventSource property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link EventSourceValues }
-     *     
+     *
+     * @return possible object is
+     * {@link EventSourceValues }
      */
     public EventSourceValues getEventSource() {
         return eventSource;
@@ -118,11 +111,9 @@ public class PIEventDetailsType {
 
     /**
      * Sets the value of the eventSource property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link EventSourceValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link EventSourceValues }
      */
     public void setEventSource(EventSourceValues value) {
         this.eventSource = value;
@@ -130,11 +121,9 @@ public class PIEventDetailsType {
 
     /**
      * Gets the value of the reportingEntity property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getReportingEntity() {
         return reportingEntity;
@@ -142,11 +131,9 @@ public class PIEventDetailsType {
 
     /**
      * Sets the value of the reportingEntity property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setReportingEntity(String value) {
         this.reportingEntity = value;
@@ -154,11 +141,9 @@ public class PIEventDetailsType {
 
     /**
      * Gets the value of the eventType property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIEventType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIEventType }
      */
     public PIEventType getEventType() {
         return eventType;
@@ -166,11 +151,9 @@ public class PIEventDetailsType {
 
     /**
      * Sets the value of the eventType property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIEventType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIEventType }
      */
     public void setEventType(PIEventType value) {
         this.eventType = value;
@@ -178,11 +161,9 @@ public class PIEventDetailsType {
 
     /**
      * Gets the value of the eventLocation property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIEventLocationType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIEventLocationType }
      */
     public PIEventLocationType getEventLocation() {
         return eventLocation;
@@ -190,11 +171,9 @@ public class PIEventDetailsType {
 
     /**
      * Sets the value of the eventLocation property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIEventLocationType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIEventLocationType }
      */
     public void setEventLocation(PIEventLocationType value) {
         this.eventLocation = value;
@@ -202,25 +181,23 @@ public class PIEventDetailsType {
 
     /**
      * Gets the value of the eventDate property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the eventDate property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getEventDate().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link PIEventDateType }
-     * 
-     * 
      */
     public List<PIEventDateType> getEventDate() {
         if (eventDate == null) {
@@ -231,11 +208,9 @@ public class PIEventDetailsType {
 
     /**
      * Gets the value of the eventReferences property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link EventReferences }
-     *     
+     *
+     * @return possible object is
+     * {@link EventReferences }
      */
     public EventReferences getEventReferences() {
         return eventReferences;
@@ -243,11 +218,9 @@ public class PIEventDetailsType {
 
     /**
      * Sets the value of the eventReferences property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link EventReferences }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link EventReferences }
      */
     public void setEventReferences(EventReferences value) {
         this.eventReferences = value;
@@ -256,9 +229,9 @@ public class PIEventDetailsType {
 
     /**
      * <p>Java class for anonymous complex type.
-     * 
+     * <p>
      * <p>The following schema fragment specifies the expected content contained within this class.
-     * 
+     * <p>
      * <pre>
      * &lt;complexType>
      *   &lt;complexContent>
@@ -270,12 +243,10 @@ public class PIEventDetailsType {
      *   &lt;/complexContent>
      * &lt;/complexType>
      * </pre>
-     * 
-     * 
      */
     @XmlAccessorType(XmlAccessType.FIELD)
     @XmlType(name = "", propOrder = {
-        "reference"
+            "reference"
     })
     public static class EventReferences {
 
@@ -284,25 +255,23 @@ public class PIEventDetailsType {
 
         /**
          * Gets the value of the reference property.
-         * 
+         * <p>
          * <p>
          * This accessor method returns a reference to the live list,
          * not a snapshot. Therefore any modification you make to the
          * returned list will be present inside the JAXB object.
          * This is why there is not a <CODE>set</CODE> method for the reference property.
-         * 
+         * <p>
          * <p>
          * For example, to add a new item, do as follows:
          * <pre>
          *    getReference().add(newItem);
          * </pre>
-         * 
-         * 
+         * <p>
+         * <p>
          * <p>
          * Objects of the following type(s) are allowed in the list
          * {@link PIEventReferenceType }
-         * 
-         * 
          */
         public List<PIEventReferenceType> getReference() {
             if (reference == null) {

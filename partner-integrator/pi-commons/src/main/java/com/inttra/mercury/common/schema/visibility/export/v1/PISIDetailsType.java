@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for PISIDetailsType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PISIDetailsType">
  *   &lt;complexContent>
@@ -34,16 +34,14 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PISIDetailsType", propOrder = {
-    "references",
-    "parties",
-    "transport",
-    "cargo",
-    "equipments"
+        "references",
+        "parties",
+        "transport",
+        "cargo",
+        "equipments"
 })
 public class PISIDetailsType {
 
@@ -60,11 +58,9 @@ public class PISIDetailsType {
 
     /**
      * Gets the value of the references property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PISIHdrReferencesType }
-     *     
+     *
+     * @return possible object is
+     * {@link PISIHdrReferencesType }
      */
     public PISIHdrReferencesType getReferences() {
         return references;
@@ -72,11 +68,9 @@ public class PISIDetailsType {
 
     /**
      * Sets the value of the references property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PISIHdrReferencesType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PISIHdrReferencesType }
      */
     public void setReferences(PISIHdrReferencesType value) {
         this.references = value;
@@ -84,11 +78,9 @@ public class PISIDetailsType {
 
     /**
      * Gets the value of the parties property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PISIHdrPartiesType }
-     *     
+     *
+     * @return possible object is
+     * {@link PISIHdrPartiesType }
      */
     public PISIHdrPartiesType getParties() {
         return parties;
@@ -96,11 +88,9 @@ public class PISIDetailsType {
 
     /**
      * Sets the value of the parties property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PISIHdrPartiesType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PISIHdrPartiesType }
      */
     public void setParties(PISIHdrPartiesType value) {
         this.parties = value;
@@ -108,11 +98,9 @@ public class PISIDetailsType {
 
     /**
      * Gets the value of the transport property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PITransLocType }
-     *     
+     *
+     * @return possible object is
+     * {@link PITransLocType }
      */
     public PITransLocType getTransport() {
         return transport;
@@ -120,11 +108,9 @@ public class PISIDetailsType {
 
     /**
      * Sets the value of the transport property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PITransLocType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PITransLocType }
      */
     public void setTransport(PITransLocType value) {
         this.transport = value;
@@ -132,11 +118,9 @@ public class PISIDetailsType {
 
     /**
      * Gets the value of the cargo property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PISICargoType }
-     *     
+     *
+     * @return possible object is
+     * {@link PISICargoType }
      */
     public PISICargoType getCargo() {
         return cargo;
@@ -144,11 +128,9 @@ public class PISIDetailsType {
 
     /**
      * Sets the value of the cargo property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PISICargoType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PISICargoType }
      */
     public void setCargo(PISICargoType value) {
         this.cargo = value;
@@ -156,11 +138,9 @@ public class PISIDetailsType {
 
     /**
      * Gets the value of the equipments property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PISIEquipmentsType }
-     *     
+     *
+     * @return possible object is
+     * {@link PISIEquipmentsType }
      */
     public PISIEquipmentsType getEquipments() {
         return equipments;
@@ -168,11 +148,9 @@ public class PISIDetailsType {
 
     /**
      * Sets the value of the equipments property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PISIEquipmentsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PISIEquipmentsType }
      */
     public void setEquipments(PISIEquipmentsType value) {
         this.equipments = value;

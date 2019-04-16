@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for PIHazardousGoodsContactsType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PIHazardousGoodsContactsType">
  *   &lt;complexContent>
@@ -30,12 +30,10 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PIHazardousGoodsContactsType", propOrder = {
-    "contact"
+        "contact"
 })
 public class PIHazardousGoodsContactsType {
 
@@ -44,11 +42,9 @@ public class PIHazardousGoodsContactsType {
 
     /**
      * Gets the value of the contact property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIHazardousGoodsContactType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIHazardousGoodsContactType }
      */
     public PIHazardousGoodsContactType getContact() {
         return contact;
@@ -56,11 +52,9 @@ public class PIHazardousGoodsContactsType {
 
     /**
      * Sets the value of the contact property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIHazardousGoodsContactType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIHazardousGoodsContactType }
      */
     public void setContact(PIHazardousGoodsContactType value) {
         this.contact = value;

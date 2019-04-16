@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for TransactionTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -32,7 +32,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "TransactionTypeValues")
 @XmlEnum
@@ -60,17 +59,17 @@ public enum TransactionTypeValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static TransactionTypeValues fromValue(String v) {
-        for (TransactionTypeValues c: TransactionTypeValues.values()) {
+        for (TransactionTypeValues c : TransactionTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

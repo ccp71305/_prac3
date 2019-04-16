@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for CommentTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -54,7 +54,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "CommentTypeValues")
 @XmlEnum
@@ -63,210 +62,180 @@ public enum CommentTypeValues {
 
     /**
      * xx
-     * 
      */
     @XmlEnumValue("CustomerComments")
     CUSTOMER_COMMENTS("CustomerComments"),
 
     /**
      * xx
-     * 
      */
     @XmlEnumValue("CarrierComments")
     CARRIER_COMMENTS("CarrierComments"),
 
     /**
      * xx
-     * 
      */
     @XmlEnumValue("SplitSpecifics")
     SPLIT_SPECIFICS("SplitSpecifics"),
 
     /**
      * xx
-     * 
      */
     @XmlEnumValue("CarrierTermsAndConditions")
     CARRIER_TERMS_AND_CONDITIONS("CarrierTermsAndConditions"),
 
     /**
      * xx
-     * 
      */
     @XmlEnumValue("CarrierCommoditySummary")
     CARRIER_COMMODITY_SUMMARY("CarrierCommoditySummary"),
 
     /**
      * EDIFACT Code: AES
-     * 
      */
     @XmlEnumValue("CarrierReasonForChange")
     CARRIER_REASON_FOR_CHANGE("CarrierReasonForChange"),
 
     /**
      * xx
-     * 
      */
     @XmlEnumValue("CarrierHazardousSummary")
     CARRIER_HAZARDOUS_SUMMARY("CarrierHazardousSummary"),
 
     /**
      * xx
-     * 
      */
     @XmlEnumValue("VesselRateOfExchange")
     VESSEL_RATE_OF_EXCHANGE("VesselRateOfExchange"),
 
     /**
      * xx
-     * 
      */
     @XmlEnumValue("INTTRABookingChanges")
     INTTRA_BOOKING_CHANGES("INTTRABookingChanges"),
 
     /**
      * xx
-     * 
      */
     @XmlEnumValue("GeneralHazmatComments")
     GENERAL_HAZMAT_COMMENTS("GeneralHazmatComments"),
 
     /**
      * xx
-     * 
      */
     @XmlEnumValue("RadioactiveGoodsAdditionalInstructions")
     RADIOACTIVE_GOODS_ADDITIONAL_INSTRUCTIONS("RadioactiveGoodsAdditionalInstructions"),
 
     /**
      * xx
-     * 
      */
     @XmlEnumValue("HazmatHandlingInstructions")
     HAZMAT_HANDLING_INSTRUCTIONS("HazmatHandlingInstructions"),
 
     /**
      * xx
-     * 
      */
     @XmlEnumValue("TemperatureControlInstructions")
     TEMPERATURE_CONTROL_INSTRUCTIONS("TemperatureControlInstructions"),
 
     /**
      * xx
-     * 
      */
     @XmlEnumValue("HazmatPlacardInformation")
     HAZMAT_PLACARD_INFORMATION("HazmatPlacardInformation"),
 
     /**
      * xx
-     * 
      */
     @XmlEnumValue("RegulatoryInformation")
     REGULATORY_INFORMATION("RegulatoryInformation"),
 
     /**
      * xx
-     * 
      */
     @XmlEnumValue("EquipmentComments")
     EQUIPMENT_COMMENTS("EquipmentComments"),
 
     /**
      * xx
-     * 
      */
     @XmlEnumValue("SplitDescription")
     SPLIT_DESCRIPTION("SplitDescription"),
 
     /**
      * xx
-     * 
      */
     @XmlEnumValue("PendingDescription")
     PENDING_DESCRIPTION("PendingDescription"),
 
     /**
      * xx
-     * 
      */
     @XmlEnumValue("CarrierChangeSummary")
     CARRIER_CHANGE_SUMMARY("CarrierChangeSummary"),
 
     /**
      * xxs
-     * 
      */
     @XmlEnumValue("CustomerChangeSummary")
     CUSTOMER_CHANGE_SUMMARY("CustomerChangeSummary"),
 
     /**
      * xx
-     * 
      */
     @XmlEnumValue("GeneralComments")
     GENERAL_COMMENTS("GeneralComments"),
 
     /**
      * xx
-     * 
      */
     @XmlEnumValue("RoutingInstructions")
     ROUTING_INSTRUCTIONS("RoutingInstructions"),
 
     /**
      * xx
-     * 
      */
     @XmlEnumValue("HandlingInstructions")
     HANDLING_INSTRUCTIONS("HandlingInstructions"),
 
     /**
      * xx
-     * 
      */
     @XmlEnumValue("PartyToBeBilledInstructions")
     PARTY_TO_BE_BILLED_INSTRUCTIONS("PartyToBeBilledInstructions"),
 
     /**
      * xx
-     * 
      */
     @XmlEnumValue("TermsOfPayment")
     TERMS_OF_PAYMENT("TermsOfPayment"),
 
     /**
      * xx
-     * 
      */
     @XmlEnumValue("DescriptionOfAmount")
     DESCRIPTION_OF_AMOUNT("DescriptionOfAmount"),
 
     /**
      * xx
-     * 
      */
     @XmlEnumValue("ExchangeRateInstructions")
     EXCHANGE_RATE_INSTRUCTIONS("ExchangeRateInstructions"),
 
     /**
      * xx
-     * 
      */
     @XmlEnumValue("SummaryMarksAndNumbers")
     SUMMARY_MARKS_AND_NUMBERS("SummaryMarksAndNumbers"),
 
     /**
      * xx
-     * 
      */
     @XmlEnumValue("StorageObligation")
     STORAGE_OBLIGATION("StorageObligation"),
 
     /**
      * xx
-     * 
      */
     @XmlEnumValue("SpecialInstructions")
     SPECIAL_INSTRUCTIONS("SpecialInstructions");
@@ -276,17 +245,17 @@ public enum CommentTypeValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static CommentTypeValues fromValue(String v) {
-        for (CommentTypeValues c: CommentTypeValues.values()) {
+        for (CommentTypeValues c : CommentTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

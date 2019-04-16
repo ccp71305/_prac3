@@ -8,19 +8,19 @@
 
 package com.inttra.mercury.common.schema.visibility.export.v1;
 
-import java.util.ArrayList;
-import java.util.List;
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
  * <p>Java class for PIAlertDetailType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PIAlertDetailType">
  *   &lt;complexContent>
@@ -55,21 +55,19 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PIAlertDetailType", propOrder = {
-    "name",
-    "id",
-    "status",
-    "revisionID",
-    "revisionSequence",
-    "date",
-    "condition",
-    "containerNumber",
-    "expiration",
-    "partiesWithAccess"
+        "name",
+        "id",
+        "status",
+        "revisionID",
+        "revisionSequence",
+        "date",
+        "condition",
+        "containerNumber",
+        "expiration",
+        "partiesWithAccess"
 })
 public class PIAlertDetailType {
 
@@ -96,11 +94,9 @@ public class PIAlertDetailType {
 
     /**
      * Gets the value of the name property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getName() {
         return name;
@@ -108,11 +104,9 @@ public class PIAlertDetailType {
 
     /**
      * Sets the value of the name property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setName(String value) {
         this.name = value;
@@ -120,11 +114,9 @@ public class PIAlertDetailType {
 
     /**
      * Gets the value of the id property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getID() {
         return id;
@@ -132,11 +124,9 @@ public class PIAlertDetailType {
 
     /**
      * Sets the value of the id property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setID(String value) {
         this.id = value;
@@ -144,11 +134,9 @@ public class PIAlertDetailType {
 
     /**
      * Gets the value of the status property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIAlertStatusTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link PIAlertStatusTypeValues }
      */
     public PIAlertStatusTypeValues getStatus() {
         return status;
@@ -156,11 +144,9 @@ public class PIAlertDetailType {
 
     /**
      * Sets the value of the status property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIAlertStatusTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIAlertStatusTypeValues }
      */
     public void setStatus(PIAlertStatusTypeValues value) {
         this.status = value;
@@ -168,11 +154,9 @@ public class PIAlertDetailType {
 
     /**
      * Gets the value of the revisionID property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getRevisionID() {
         return revisionID;
@@ -180,11 +164,9 @@ public class PIAlertDetailType {
 
     /**
      * Sets the value of the revisionID property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setRevisionID(String value) {
         this.revisionID = value;
@@ -192,11 +174,9 @@ public class PIAlertDetailType {
 
     /**
      * Gets the value of the revisionSequence property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link Integer }
-     *     
+     *
+     * @return possible object is
+     * {@link Integer }
      */
     public Integer getRevisionSequence() {
         return revisionSequence;
@@ -204,11 +184,9 @@ public class PIAlertDetailType {
 
     /**
      * Sets the value of the revisionSequence property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link Integer }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link Integer }
      */
     public void setRevisionSequence(Integer value) {
         this.revisionSequence = value;
@@ -216,25 +194,23 @@ public class PIAlertDetailType {
 
     /**
      * Gets the value of the date property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the date property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getDate().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link PIAlertDateType }
-     * 
-     * 
      */
     public List<PIAlertDateType> getDate() {
         if (date == null) {
@@ -245,11 +221,9 @@ public class PIAlertDetailType {
 
     /**
      * Gets the value of the condition property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getCondition() {
         return condition;
@@ -257,11 +231,9 @@ public class PIAlertDetailType {
 
     /**
      * Sets the value of the condition property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setCondition(String value) {
         this.condition = value;
@@ -269,11 +241,9 @@ public class PIAlertDetailType {
 
     /**
      * Gets the value of the containerNumber property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getContainerNumber() {
         return containerNumber;
@@ -281,11 +251,9 @@ public class PIAlertDetailType {
 
     /**
      * Sets the value of the containerNumber property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setContainerNumber(String value) {
         this.containerNumber = value;
@@ -293,11 +261,9 @@ public class PIAlertDetailType {
 
     /**
      * Gets the value of the expiration property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link Integer }
-     *     
+     *
+     * @return possible object is
+     * {@link Integer }
      */
     public Integer getExpiration() {
         return expiration;
@@ -305,11 +271,9 @@ public class PIAlertDetailType {
 
     /**
      * Sets the value of the expiration property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link Integer }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link Integer }
      */
     public void setExpiration(Integer value) {
         this.expiration = value;
@@ -317,11 +281,9 @@ public class PIAlertDetailType {
 
     /**
      * Gets the value of the partiesWithAccess property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIPartiesWithAccessType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIPartiesWithAccessType }
      */
     public PIPartiesWithAccessType getPartiesWithAccess() {
         return partiesWithAccess;
@@ -329,11 +291,9 @@ public class PIAlertDetailType {
 
     /**
      * Sets the value of the partiesWithAccess property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIPartiesWithAccessType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIPartiesWithAccessType }
      */
     public void setPartiesWithAccess(PIPartiesWithAccessType value) {
         this.partiesWithAccess = value;

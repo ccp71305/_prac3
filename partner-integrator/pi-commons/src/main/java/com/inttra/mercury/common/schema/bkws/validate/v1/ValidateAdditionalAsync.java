@@ -8,19 +8,20 @@
 
 package com.inttra.mercury.common.schema.bkws.validate.v1;
 
+import com.inttra.mercury.common.schema.shared.v3.IPayloadHeaderType;
+
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlRootElement;
 import javax.xml.bind.annotation.XmlType;
-import com.inttra.mercury.common.schema.shared.v3.IPayloadHeaderType;
 
 
 /**
  * <p>Java class for anonymous complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType>
  *   &lt;complexContent>
@@ -33,13 +34,11 @@ import com.inttra.mercury.common.schema.shared.v3.IPayloadHeaderType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "", propOrder = {
-    "iPayloadHeader",
-    "iPayloadBody"
+        "iPayloadHeader",
+        "iPayloadBody"
 })
 @XmlRootElement(name = "ValidateAdditionalAsync")
 public class ValidateAdditionalAsync {
@@ -51,11 +50,9 @@ public class ValidateAdditionalAsync {
 
     /**
      * Gets the value of the iPayloadHeader property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link IPayloadHeaderType }
-     *     
+     *
+     * @return possible object is
+     * {@link IPayloadHeaderType }
      */
     public IPayloadHeaderType getIPayloadHeader() {
         return iPayloadHeader;
@@ -63,11 +60,9 @@ public class ValidateAdditionalAsync {
 
     /**
      * Sets the value of the iPayloadHeader property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link IPayloadHeaderType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link IPayloadHeaderType }
      */
     public void setIPayloadHeader(IPayloadHeaderType value) {
         this.iPayloadHeader = value;
@@ -75,11 +70,9 @@ public class ValidateAdditionalAsync {
 
     /**
      * Gets the value of the iPayloadBody property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link ValidateAdditionalSyncIPayloadBodyType }
-     *     
+     *
+     * @return possible object is
+     * {@link ValidateAdditionalSyncIPayloadBodyType }
      */
     public ValidateAdditionalSyncIPayloadBodyType getIPayloadBody() {
         return iPayloadBody;
@@ -87,11 +80,9 @@ public class ValidateAdditionalAsync {
 
     /**
      * Sets the value of the iPayloadBody property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link ValidateAdditionalSyncIPayloadBodyType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link ValidateAdditionalSyncIPayloadBodyType }
      */
     public void setIPayloadBody(ValidateAdditionalSyncIPayloadBodyType value) {
         this.iPayloadBody = value;

@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for PICountryType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PICountryType">
  *   &lt;complexContent>
@@ -31,13 +31,11 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PICountryType", propOrder = {
-    "code",
-    "name"
+        "code",
+        "name"
 })
 public class PICountryType {
 
@@ -48,11 +46,9 @@ public class PICountryType {
 
     /**
      * Gets the value of the code property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PICountryCodeType }
-     *     
+     *
+     * @return possible object is
+     * {@link PICountryCodeType }
      */
     public PICountryCodeType getCode() {
         return code;
@@ -60,11 +56,9 @@ public class PICountryType {
 
     /**
      * Sets the value of the code property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PICountryCodeType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PICountryCodeType }
      */
     public void setCode(PICountryCodeType value) {
         this.code = value;
@@ -72,11 +66,9 @@ public class PICountryType {
 
     /**
      * Gets the value of the name property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getName() {
         return name;
@@ -84,11 +76,9 @@ public class PICountryType {
 
     /**
      * Sets the value of the name property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setName(String value) {
         this.name = value;

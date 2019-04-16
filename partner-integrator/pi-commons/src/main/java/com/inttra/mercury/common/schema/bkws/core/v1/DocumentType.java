@@ -8,19 +8,19 @@
 
 package com.inttra.mercury.common.schema.bkws.core.v1;
 
-import java.util.ArrayList;
-import java.util.List;
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
  * <p>Java class for DocumentType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="DocumentType">
  *   &lt;complexContent>
@@ -36,16 +36,14 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "DocumentType", propOrder = {
-    "blType",
-    "blStatus",
-    "quantity",
-    "houseBillNumber",
-    "requestorCompany"
+        "blType",
+        "blStatus",
+        "quantity",
+        "houseBillNumber",
+        "requestorCompany"
 })
 public class DocumentType {
 
@@ -62,11 +60,9 @@ public class DocumentType {
 
     /**
      * Gets the value of the blType property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getBLType() {
         return blType;
@@ -74,11 +70,9 @@ public class DocumentType {
 
     /**
      * Sets the value of the blType property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setBLType(String value) {
         this.blType = value;
@@ -86,11 +80,9 @@ public class DocumentType {
 
     /**
      * Gets the value of the blStatus property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getBLStatus() {
         return blStatus;
@@ -98,11 +90,9 @@ public class DocumentType {
 
     /**
      * Sets the value of the blStatus property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setBLStatus(String value) {
         this.blStatus = value;
@@ -110,11 +100,9 @@ public class DocumentType {
 
     /**
      * Gets the value of the quantity property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getQuantity() {
         return quantity;
@@ -122,11 +110,9 @@ public class DocumentType {
 
     /**
      * Sets the value of the quantity property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setQuantity(String value) {
         this.quantity = value;
@@ -134,11 +120,9 @@ public class DocumentType {
 
     /**
      * Gets the value of the houseBillNumber property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getHouseBillNumber() {
         return houseBillNumber;
@@ -146,11 +130,9 @@ public class DocumentType {
 
     /**
      * Sets the value of the houseBillNumber property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setHouseBillNumber(String value) {
         this.houseBillNumber = value;
@@ -158,25 +140,23 @@ public class DocumentType {
 
     /**
      * Gets the value of the requestorCompany property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the requestorCompany property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getRequestorCompany().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link PartyType }
-     * 
-     * 
      */
     public List<PartyType> getRequestorCompany() {
         if (requestorCompany == null) {

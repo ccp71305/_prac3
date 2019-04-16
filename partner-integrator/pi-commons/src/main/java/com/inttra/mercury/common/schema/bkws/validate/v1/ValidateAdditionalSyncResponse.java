@@ -8,20 +8,21 @@
 
 package com.inttra.mercury.common.schema.bkws.validate.v1;
 
+import com.inttra.mercury.common.schema.shared.v3.IPayloadHeaderType;
+import com.inttra.mercury.common.schema.shared.v3.IPayloadProcessingExceptionType;
+
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlRootElement;
 import javax.xml.bind.annotation.XmlType;
-import com.inttra.mercury.common.schema.shared.v3.IPayloadHeaderType;
-import com.inttra.mercury.common.schema.shared.v3.IPayloadProcessingExceptionType;
 
 
 /**
  * <p>Java class for anonymous complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType>
  *   &lt;complexContent>
@@ -35,14 +36,12 @@ import com.inttra.mercury.common.schema.shared.v3.IPayloadProcessingExceptionTyp
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "", propOrder = {
-    "iPayloadHeader",
-    "iPayloadBody",
-    "iPayloadProcessingException"
+        "iPayloadHeader",
+        "iPayloadBody",
+        "iPayloadProcessingException"
 })
 @XmlRootElement(name = "ValidateAdditionalSyncResponse")
 public class ValidateAdditionalSyncResponse {
@@ -55,11 +54,9 @@ public class ValidateAdditionalSyncResponse {
 
     /**
      * Gets the value of the iPayloadHeader property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link IPayloadHeaderType }
-     *     
+     *
+     * @return possible object is
+     * {@link IPayloadHeaderType }
      */
     public IPayloadHeaderType getIPayloadHeader() {
         return iPayloadHeader;
@@ -67,11 +64,9 @@ public class ValidateAdditionalSyncResponse {
 
     /**
      * Sets the value of the iPayloadHeader property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link IPayloadHeaderType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link IPayloadHeaderType }
      */
     public void setIPayloadHeader(IPayloadHeaderType value) {
         this.iPayloadHeader = value;
@@ -79,11 +74,9 @@ public class ValidateAdditionalSyncResponse {
 
     /**
      * Gets the value of the iPayloadBody property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link ValidateAdditionalSyncResponseIPayloadBodyType }
-     *     
+     *
+     * @return possible object is
+     * {@link ValidateAdditionalSyncResponseIPayloadBodyType }
      */
     public ValidateAdditionalSyncResponseIPayloadBodyType getIPayloadBody() {
         return iPayloadBody;
@@ -91,11 +84,9 @@ public class ValidateAdditionalSyncResponse {
 
     /**
      * Sets the value of the iPayloadBody property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link ValidateAdditionalSyncResponseIPayloadBodyType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link ValidateAdditionalSyncResponseIPayloadBodyType }
      */
     public void setIPayloadBody(ValidateAdditionalSyncResponseIPayloadBodyType value) {
         this.iPayloadBody = value;
@@ -103,11 +94,9 @@ public class ValidateAdditionalSyncResponse {
 
     /**
      * Gets the value of the iPayloadProcessingException property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link IPayloadProcessingExceptionType }
-     *     
+     *
+     * @return possible object is
+     * {@link IPayloadProcessingExceptionType }
      */
     public IPayloadProcessingExceptionType getIPayloadProcessingException() {
         return iPayloadProcessingException;
@@ -115,11 +104,9 @@ public class ValidateAdditionalSyncResponse {
 
     /**
      * Sets the value of the iPayloadProcessingException property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link IPayloadProcessingExceptionType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link IPayloadProcessingExceptionType }
      */
     public void setIPayloadProcessingException(IPayloadProcessingExceptionType value) {
         this.iPayloadProcessingException = value;

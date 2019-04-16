@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for BillOfLadingTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -28,7 +28,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "BillOfLadingTypeValues", namespace = "http://xml.inttra.com/shared/core/services/02")
 @XmlEnum
@@ -37,28 +36,24 @@ public enum BillOfLadingTypeValues {
 
     /**
      * xx
-     * 
      */
     @XmlEnumValue("BillOfLadingOriginal")
     BILL_OF_LADING_ORIGINAL("BillOfLadingOriginal"),
 
     /**
      * xx
-     * 
      */
     @XmlEnumValue("BillOfLadingCopy")
     BILL_OF_LADING_COPY("BillOfLadingCopy"),
 
     /**
      * xx
-     * 
      */
     @XmlEnumValue("SeaWayBill")
     SEA_WAY_BILL("SeaWayBill"),
 
     /**
      * xx
-     * 
      */
     @XmlEnumValue("HouseBill")
     HOUSE_BILL("HouseBill");
@@ -68,17 +63,17 @@ public enum BillOfLadingTypeValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static BillOfLadingTypeValues fromValue(String v) {
-        for (BillOfLadingTypeValues c: BillOfLadingTypeValues.values()) {
+        for (BillOfLadingTypeValues c : BillOfLadingTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

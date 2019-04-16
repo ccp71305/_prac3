@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for SealingPartyTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -29,7 +29,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "SealingPartyTypeValues")
 @XmlEnum
@@ -38,35 +37,30 @@ public enum SealingPartyTypeValues {
 
     /**
      * Container is Sealed by the Carrier.
-     * 
      */
     @XmlEnumValue("Carrier")
     CARRIER("Carrier"),
 
     /**
      * Container is Sealed by the Shipper.
-     * 
      */
     @XmlEnumValue("Shipper")
     SHIPPER("Shipper"),
 
     /**
      * Container is Sealed by the Customs Authority.
-     * 
      */
     @XmlEnumValue("Customs")
     CUSTOMS("Customs"),
 
     /**
      * Container is Sealed by a Veterinary Authority.
-     * 
      */
     @XmlEnumValue("Veterinary")
     VETERINARY("Veterinary"),
 
     /**
      * Container is Sealed by the Terminal Operator.
-     * 
      */
     @XmlEnumValue("TerminalOperator")
     TERMINAL_OPERATOR("TerminalOperator");
@@ -76,17 +70,17 @@ public enum SealingPartyTypeValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static SealingPartyTypeValues fromValue(String v) {
-        for (SealingPartyTypeValues c: SealingPartyTypeValues.values()) {
+        for (SealingPartyTypeValues c : SealingPartyTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

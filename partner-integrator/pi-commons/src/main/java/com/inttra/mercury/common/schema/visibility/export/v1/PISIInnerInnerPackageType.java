@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for PISIInnerInnerPackageType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PISIInnerInnerPackageType">
  *   &lt;complexContent>
@@ -31,13 +31,11 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PISIInnerInnerPackageType", propOrder = {
-    "packageDetails",
-    "houseBillDetails"
+        "packageDetails",
+        "houseBillDetails"
 })
 public class PISIInnerInnerPackageType {
 
@@ -48,11 +46,9 @@ public class PISIInnerInnerPackageType {
 
     /**
      * Gets the value of the packageDetails property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PISIPackageDetailsType }
-     *     
+     *
+     * @return possible object is
+     * {@link PISIPackageDetailsType }
      */
     public PISIPackageDetailsType getPackageDetails() {
         return packageDetails;
@@ -60,11 +56,9 @@ public class PISIInnerInnerPackageType {
 
     /**
      * Sets the value of the packageDetails property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PISIPackageDetailsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PISIPackageDetailsType }
      */
     public void setPackageDetails(PISIPackageDetailsType value) {
         this.packageDetails = value;
@@ -72,11 +66,9 @@ public class PISIInnerInnerPackageType {
 
     /**
      * Gets the value of the houseBillDetails property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PISIGoodsHouseBillDetailsType }
-     *     
+     *
+     * @return possible object is
+     * {@link PISIGoodsHouseBillDetailsType }
      */
     public PISIGoodsHouseBillDetailsType getHouseBillDetails() {
         return houseBillDetails;
@@ -84,11 +76,9 @@ public class PISIInnerInnerPackageType {
 
     /**
      * Sets the value of the houseBillDetails property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PISIGoodsHouseBillDetailsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PISIGoodsHouseBillDetailsType }
      */
     public void setHouseBillDetails(PISIGoodsHouseBillDetailsType value) {
         this.houseBillDetails = value;

@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for PISETransactionContentType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PISETransactionContentType">
  *   &lt;complexContent>
@@ -31,13 +31,11 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PISETransactionContentType", propOrder = {
-    "properties",
-    "details"
+        "properties",
+        "details"
 })
 public class PISETransactionContentType {
 
@@ -48,11 +46,9 @@ public class PISETransactionContentType {
 
     /**
      * Gets the value of the properties property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PISETransactionPropertiesType }
-     *     
+     *
+     * @return possible object is
+     * {@link PISETransactionPropertiesType }
      */
     public PISETransactionPropertiesType getProperties() {
         return properties;
@@ -60,11 +56,9 @@ public class PISETransactionContentType {
 
     /**
      * Sets the value of the properties property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PISETransactionPropertiesType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PISETransactionPropertiesType }
      */
     public void setProperties(PISETransactionPropertiesType value) {
         this.properties = value;
@@ -72,11 +66,9 @@ public class PISETransactionContentType {
 
     /**
      * Gets the value of the details property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PISETransactionDetailsType }
-     *     
+     *
+     * @return possible object is
+     * {@link PISETransactionDetailsType }
      */
     public PISETransactionDetailsType getDetails() {
         return details;
@@ -84,11 +76,9 @@ public class PISETransactionContentType {
 
     /**
      * Sets the value of the details property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PISETransactionDetailsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PISETransactionDetailsType }
      */
     public void setDetails(PISETransactionDetailsType value) {
         this.details = value;

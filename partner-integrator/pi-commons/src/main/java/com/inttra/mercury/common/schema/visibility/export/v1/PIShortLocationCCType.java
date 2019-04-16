@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for PIShortLocationCCType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PIShortLocationCCType">
  *   &lt;complexContent>
@@ -33,15 +33,13 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PIShortLocationCCType", propOrder = {
-    "locationIdentifier",
-    "city",
-    "country",
-    "locationSystemLiteral"
+        "locationIdentifier",
+        "city",
+        "country",
+        "locationSystemLiteral"
 })
 public class PIShortLocationCCType {
 
@@ -56,11 +54,9 @@ public class PIShortLocationCCType {
 
     /**
      * Gets the value of the locationIdentifier property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PILocationIdentifierType }
-     *     
+     *
+     * @return possible object is
+     * {@link PILocationIdentifierType }
      */
     public PILocationIdentifierType getLocationIdentifier() {
         return locationIdentifier;
@@ -68,11 +64,9 @@ public class PIShortLocationCCType {
 
     /**
      * Sets the value of the locationIdentifier property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PILocationIdentifierType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PILocationIdentifierType }
      */
     public void setLocationIdentifier(PILocationIdentifierType value) {
         this.locationIdentifier = value;
@@ -80,11 +74,9 @@ public class PIShortLocationCCType {
 
     /**
      * Gets the value of the city property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getCity() {
         return city;
@@ -92,11 +84,9 @@ public class PIShortLocationCCType {
 
     /**
      * Sets the value of the city property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setCity(String value) {
         this.city = value;
@@ -104,11 +94,9 @@ public class PIShortLocationCCType {
 
     /**
      * Gets the value of the country property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PICountryCodeType }
-     *     
+     *
+     * @return possible object is
+     * {@link PICountryCodeType }
      */
     public PICountryCodeType getCountry() {
         return country;
@@ -116,11 +104,9 @@ public class PIShortLocationCCType {
 
     /**
      * Sets the value of the country property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PICountryCodeType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PICountryCodeType }
      */
     public void setCountry(PICountryCodeType value) {
         this.country = value;
@@ -128,11 +114,9 @@ public class PIShortLocationCCType {
 
     /**
      * Gets the value of the locationSystemLiteral property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getLocationSystemLiteral() {
         return locationSystemLiteral;
@@ -140,11 +124,9 @@ public class PIShortLocationCCType {
 
     /**
      * Sets the value of the locationSystemLiteral property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setLocationSystemLiteral(String value) {
         this.locationSystemLiteral = value;

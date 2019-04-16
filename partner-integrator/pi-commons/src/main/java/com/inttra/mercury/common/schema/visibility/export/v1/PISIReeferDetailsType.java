@@ -8,20 +8,21 @@
 
 package com.inttra.mercury.common.schema.visibility.export.v1;
 
-import java.util.ArrayList;
-import java.util.List;
+import com.inttra.mercury.common.schema.visibility.core.v1.IndicatorTypeValues;
+
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
-import com.inttra.mercury.common.schema.visibility.core.v1.IndicatorTypeValues;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
  * <p>Java class for PISIReeferDetailsType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PISIReeferDetailsType">
  *   &lt;complexContent>
@@ -36,15 +37,13 @@ import com.inttra.mercury.common.schema.visibility.core.v1.IndicatorTypeValues;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PISIReeferDetailsType", propOrder = {
-    "inactiveReeferIndicator",
-    "temperature",
-    "airFlow",
-    "temperatureControlInstructions"
+        "inactiveReeferIndicator",
+        "temperature",
+        "airFlow",
+        "temperatureControlInstructions"
 })
 public class PISIReeferDetailsType {
 
@@ -59,11 +58,9 @@ public class PISIReeferDetailsType {
 
     /**
      * Gets the value of the inactiveReeferIndicator property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link IndicatorTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link IndicatorTypeValues }
      */
     public IndicatorTypeValues getInactiveReeferIndicator() {
         return inactiveReeferIndicator;
@@ -71,11 +68,9 @@ public class PISIReeferDetailsType {
 
     /**
      * Sets the value of the inactiveReeferIndicator property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link IndicatorTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link IndicatorTypeValues }
      */
     public void setInactiveReeferIndicator(IndicatorTypeValues value) {
         this.inactiveReeferIndicator = value;
@@ -83,11 +78,9 @@ public class PISIReeferDetailsType {
 
     /**
      * Gets the value of the temperature property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PITemperatureType }
-     *     
+     *
+     * @return possible object is
+     * {@link PITemperatureType }
      */
     public PITemperatureType getTemperature() {
         return temperature;
@@ -95,11 +88,9 @@ public class PISIReeferDetailsType {
 
     /**
      * Sets the value of the temperature property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PITemperatureType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PITemperatureType }
      */
     public void setTemperature(PITemperatureType value) {
         this.temperature = value;
@@ -107,11 +98,9 @@ public class PISIReeferDetailsType {
 
     /**
      * Gets the value of the airFlow property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIAirFlowType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIAirFlowType }
      */
     public PIAirFlowType getAirFlow() {
         return airFlow;
@@ -119,11 +108,9 @@ public class PISIReeferDetailsType {
 
     /**
      * Sets the value of the airFlow property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIAirFlowType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIAirFlowType }
      */
     public void setAirFlow(PIAirFlowType value) {
         this.airFlow = value;
@@ -131,25 +118,23 @@ public class PISIReeferDetailsType {
 
     /**
      * Gets the value of the temperatureControlInstructions property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the temperatureControlInstructions property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getTemperatureControlInstructions().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link String }
-     * 
-     * 
      */
     public List<String> getTemperatureControlInstructions() {
         if (temperatureControlInstructions == null) {

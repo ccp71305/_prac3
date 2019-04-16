@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for DateTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -48,7 +48,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "DateTypeValues", namespace = "http://xml.inttra.com/shared/core/services/02")
 @XmlEnum
@@ -56,169 +55,145 @@ public enum DateTypeValues {
 
 
     /**
-     *  Date from BGM, Edifact 137.  bk_version.assembled_date.
-     * 
+     * Date from BGM, Edifact 137.  bk_version.assembled_date.
      */
     @XmlEnumValue("MessageDate")
     MESSAGE_DATE("MessageDate"),
 
     /**
      * Constant for life of Transaction.  bk_version.created_date, si.creation_date
-     * 
      */
     @XmlEnumValue("CreationDate")
     CREATION_DATE("CreationDate"),
 
     /**
      * Date this version was created. bk_version.version_date  si.last_modified_date
-     * 
      */
     @XmlEnumValue("VersionDate")
     VERSION_DATE("VersionDate"),
 
     /**
      * Date Shipping Instruction is Due. Edifact 407
-     * 
      */
     @XmlEnumValue("SIDueDate")
     SI_DUE_DATE("SIDueDate"),
 
     /**
      * Date Manifest must be Filed with AMS.  Edifact 150
-     * 
      */
     @XmlEnumValue("AMSFilingDueDate")
     AMS_FILING_DUE_DATE("AMSFilingDueDate"),
 
     /**
-     * Date Document Authorization Expires. Edifact 36 
-     * 
+     * Date Document Authorization Expires. Edifact 36
      */
     @XmlEnumValue("ExpiryDate")
     EXPIRY_DATE("ExpiryDate"),
 
     /**
      * Date Document Authorized. Edifact 182
-     * 
      */
     @XmlEnumValue("IssueDate")
     ISSUE_DATE("IssueDate"),
 
     /**
      * Earliest Date of Departure at Place of Receipt. Edifact 196
-     * 
      */
     @XmlEnumValue("EarliestDepartureDate")
     EARLIEST_DEPARTURE_DATE("EarliestDepartureDate"),
 
     /**
      * Latest Date at which Container may be Delivered by Carrier to Place of Delivery. Edifact 63
-     * 
      */
     @XmlEnumValue("LatestDeliveryDate")
     LATEST_DELIVERY_DATE("LatestDeliveryDate"),
 
     /**
      * Estimated Date of Departure (ETD). Edifact 133
-     * 
      */
     @XmlEnumValue("EstimatedDepartureDate")
     ESTIMATED_DEPARTURE_DATE("EstimatedDepartureDate"),
 
     /**
      * Estimated Date of Arrival (ETA). Edifact 132
-     * 
      */
     @XmlEnumValue("EstimatedlArrivalDate")
     ESTIMATEDL_ARRIVAL_DATE("EstimatedlArrivalDate"),
 
     /**
      * Estimated Date of Delivery at Ship To Door.  Edifact 17
-     * 
      */
     @XmlEnumValue("EstimatedDoorDeliveryDate")
     ESTIMATED_DOOR_DELIVERY_DATE("EstimatedDoorDeliveryDate"),
 
     /**
      * Requested Date of Delivery at Ship To Door. Edifact 2
-     * 
      */
     @XmlEnumValue("RequestedDoorDeliveryDate")
     REQUESTED_DOOR_DELIVERY_DATE("RequestedDoorDeliveryDate"),
 
     /**
      * Date Empty will be Positioned at Ship From or Intermediate Export Stop Off. Edifact 181
-     * 
      */
     @XmlEnumValue("EmptyPositioningDate")
     EMPTY_POSITIONING_DATE("EmptyPositioningDate"),
 
     /**
      * Date Carrier is Requested to Pick Up Loaded Container at Ship From or Intermediate Export Stop Off.  Edifact 200
-     * 
      */
     @XmlEnumValue("FullPickUpDateTime")
     FULL_PICK_UP_DATE_TIME("FullPickUpDateTime"),
 
     /**
      * Date Carrier is requested to position container at Intermediate Export Stop Off location. Edifact 396
-     * 
      */
     @XmlEnumValue("RequestedPositionDateAtStopOff")
     REQUESTED_POSITION_DATE_AT_STOP_OFF("RequestedPositionDateAtStopOff"),
 
     /**
      * Date Container will be Positioned at Intermediate Export Stop Off Location.  Edifact 395
-     * 
      */
     @XmlEnumValue("StopOffPositioningDate")
     STOP_OFF_POSITIONING_DATE("StopOffPositioningDate"),
 
     /**
      * Earliest Date Container may be dropped at Terminal.  Edifact 64
-     * 
      */
     @XmlEnumValue("EarliestDropOffDate")
     EARLIEST_DROP_OFF_DATE("EarliestDropOffDate"),
 
     /**
      * Date Terminal Gate Closes for Container Delivery. Edifact 180
-     * 
      */
     @XmlEnumValue("ClosingDate")
     CLOSING_DATE("ClosingDate"),
 
     /**
      * Requested Date to Pick Up Empty Container. Edifact 393
-     * 
      */
     @XmlEnumValue("RequestedEmptyPickUpDate")
     REQUESTED_EMPTY_PICK_UP_DATE("RequestedEmptyPickUpDate"),
 
     /**
      * Date Empty Container May be Picked Up. Edifact 392
-     * 
      */
     @XmlEnumValue("EmptyPickupDate")
     EMPTY_PICKUP_DATE("EmptyPickupDate"),
 
     /**
-     *  Date Bill of Lading is to be Released.Edifact 95
-     * 
+     * Date Bill of Lading is to be Released.Edifact 95
      */
     @XmlEnumValue("BLReleaseDate")
     BL_RELEASE_DATE("BLReleaseDate"),
 
     /**
-     *  Date of SI Acknowledgement. Edifact 334
-     * 
+     * Date of SI Acknowledgement. Edifact 334
      */
     @XmlEnumValue("AcknowledgementDate")
     ACKNOWLEDGEMENT_DATE("AcknowledgementDate"),
 
     /**
-     *  Date of SI Acknowledgement. Edifact 334
-     * 
+     * Date of SI Acknowledgement. Edifact 334
      */
     @XmlEnumValue("StatusEventDate")
     STATUS_EVENT_DATE("StatusEventDate");
@@ -228,17 +203,17 @@ public enum DateTypeValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static DateTypeValues fromValue(String v) {
-        for (DateTypeValues c: DateTypeValues.values()) {
+        for (DateTypeValues c : DateTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

@@ -8,20 +8,21 @@
 
 package com.inttra.mercury.common.schema.visibility.export.v1;
 
-import java.util.ArrayList;
-import java.util.List;
+import com.inttra.mercury.common.schema.visibility.core.v1.MoveTypeValues;
+
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
-import com.inttra.mercury.common.schema.visibility.core.v1.MoveTypeValues;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
  * <p>Java class for PIBRPropertiesType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PIBRPropertiesType">
  *   &lt;complexContent>
@@ -73,25 +74,23 @@ import com.inttra.mercury.common.schema.visibility.core.v1.MoveTypeValues;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PIBRPropertiesType", propOrder = {
-    "brType",
-    "brTransactionIdentifiers",
-    "bkTransactionSequence",
-    "brTransactionState",
-    "brTransactionDate",
-    "brTransactionContact",
-    "comments",
-    "controlTotals",
-    "natureOfCargo",
-    "moveType",
-    "serviceType",
-    "locations",
-    "charges",
-    "complianceDetails"
+        "brType",
+        "brTransactionIdentifiers",
+        "bkTransactionSequence",
+        "brTransactionState",
+        "brTransactionDate",
+        "brTransactionContact",
+        "comments",
+        "controlTotals",
+        "natureOfCargo",
+        "moveType",
+        "serviceType",
+        "locations",
+        "charges",
+        "complianceDetails"
 })
 public class PIBRPropertiesType {
 
@@ -126,11 +125,9 @@ public class PIBRPropertiesType {
 
     /**
      * Gets the value of the brType property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIBRTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link PIBRTypeValues }
      */
     public PIBRTypeValues getBRType() {
         return brType;
@@ -138,11 +135,9 @@ public class PIBRPropertiesType {
 
     /**
      * Sets the value of the brType property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIBRTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIBRTypeValues }
      */
     public void setBRType(PIBRTypeValues value) {
         this.brType = value;
@@ -150,25 +145,23 @@ public class PIBRPropertiesType {
 
     /**
      * Gets the value of the brTransactionIdentifiers property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the brTransactionIdentifiers property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getBRTransactionIdentifiers().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link PITransactionIdentifiersType }
-     * 
-     * 
      */
     public List<PITransactionIdentifiersType> getBRTransactionIdentifiers() {
         if (brTransactionIdentifiers == null) {
@@ -179,7 +172,6 @@ public class PIBRPropertiesType {
 
     /**
      * Gets the value of the bkTransactionSequence property.
-     * 
      */
     public int getBKTransactionSequence() {
         return bkTransactionSequence;
@@ -187,7 +179,6 @@ public class PIBRPropertiesType {
 
     /**
      * Sets the value of the bkTransactionSequence property.
-     * 
      */
     public void setBKTransactionSequence(int value) {
         this.bkTransactionSequence = value;
@@ -195,11 +186,9 @@ public class PIBRPropertiesType {
 
     /**
      * Gets the value of the brTransactionState property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIBRMessageStateTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link PIBRMessageStateTypeValues }
      */
     public PIBRMessageStateTypeValues getBRTransactionState() {
         return brTransactionState;
@@ -207,11 +196,9 @@ public class PIBRPropertiesType {
 
     /**
      * Sets the value of the brTransactionState property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIBRMessageStateTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIBRMessageStateTypeValues }
      */
     public void setBRTransactionState(PIBRMessageStateTypeValues value) {
         this.brTransactionState = value;
@@ -219,25 +206,23 @@ public class PIBRPropertiesType {
 
     /**
      * Gets the value of the brTransactionDate property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the brTransactionDate property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getBRTransactionDate().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link PIHdrDateDetailsType }
-     * 
-     * 
      */
     public List<PIHdrDateDetailsType> getBRTransactionDate() {
         if (brTransactionDate == null) {
@@ -248,11 +233,9 @@ public class PIBRPropertiesType {
 
     /**
      * Gets the value of the brTransactionContact property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIContactType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIContactType }
      */
     public PIContactType getBRTransactionContact() {
         return brTransactionContact;
@@ -260,11 +243,9 @@ public class PIBRPropertiesType {
 
     /**
      * Sets the value of the brTransactionContact property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIContactType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIContactType }
      */
     public void setBRTransactionContact(PIContactType value) {
         this.brTransactionContact = value;
@@ -272,11 +253,9 @@ public class PIBRPropertiesType {
 
     /**
      * Gets the value of the comments property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link Comments }
-     *     
+     *
+     * @return possible object is
+     * {@link Comments }
      */
     public Comments getComments() {
         return comments;
@@ -284,11 +263,9 @@ public class PIBRPropertiesType {
 
     /**
      * Sets the value of the comments property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link Comments }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link Comments }
      */
     public void setComments(Comments value) {
         this.comments = value;
@@ -296,11 +273,9 @@ public class PIBRPropertiesType {
 
     /**
      * Gets the value of the controlTotals property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIControlTotalsType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIControlTotalsType }
      */
     public PIControlTotalsType getControlTotals() {
         return controlTotals;
@@ -308,11 +283,9 @@ public class PIBRPropertiesType {
 
     /**
      * Sets the value of the controlTotals property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIControlTotalsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIControlTotalsType }
      */
     public void setControlTotals(PIControlTotalsType value) {
         this.controlTotals = value;
@@ -320,11 +293,9 @@ public class PIBRPropertiesType {
 
     /**
      * Gets the value of the natureOfCargo property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIBKCargoNatureType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIBKCargoNatureType }
      */
     public PIBKCargoNatureType getNatureOfCargo() {
         return natureOfCargo;
@@ -332,11 +303,9 @@ public class PIBRPropertiesType {
 
     /**
      * Sets the value of the natureOfCargo property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIBKCargoNatureType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIBKCargoNatureType }
      */
     public void setNatureOfCargo(PIBKCargoNatureType value) {
         this.natureOfCargo = value;
@@ -344,11 +313,9 @@ public class PIBRPropertiesType {
 
     /**
      * Gets the value of the moveType property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link MoveTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link MoveTypeValues }
      */
     public MoveTypeValues getMoveType() {
         return moveType;
@@ -356,11 +323,9 @@ public class PIBRPropertiesType {
 
     /**
      * Sets the value of the moveType property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link MoveTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link MoveTypeValues }
      */
     public void setMoveType(MoveTypeValues value) {
         this.moveType = value;
@@ -368,11 +333,9 @@ public class PIBRPropertiesType {
 
     /**
      * Gets the value of the serviceType property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PISOServiceTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link PISOServiceTypeValues }
      */
     public PISOServiceTypeValues getServiceType() {
         return serviceType;
@@ -380,11 +343,9 @@ public class PIBRPropertiesType {
 
     /**
      * Sets the value of the serviceType property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PISOServiceTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PISOServiceTypeValues }
      */
     public void setServiceType(PISOServiceTypeValues value) {
         this.serviceType = value;
@@ -392,11 +353,9 @@ public class PIBRPropertiesType {
 
     /**
      * Gets the value of the locations property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIBRHdrLocationsType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIBRHdrLocationsType }
      */
     public PIBRHdrLocationsType getLocations() {
         return locations;
@@ -404,11 +363,9 @@ public class PIBRPropertiesType {
 
     /**
      * Sets the value of the locations property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIBRHdrLocationsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIBRHdrLocationsType }
      */
     public void setLocations(PIBRHdrLocationsType value) {
         this.locations = value;
@@ -416,11 +373,9 @@ public class PIBRPropertiesType {
 
     /**
      * Gets the value of the charges property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link Charges }
-     *     
+     *
+     * @return possible object is
+     * {@link Charges }
      */
     public Charges getCharges() {
         return charges;
@@ -428,11 +383,9 @@ public class PIBRPropertiesType {
 
     /**
      * Sets the value of the charges property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link Charges }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link Charges }
      */
     public void setCharges(Charges value) {
         this.charges = value;
@@ -440,11 +393,9 @@ public class PIBRPropertiesType {
 
     /**
      * Gets the value of the complianceDetails property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIBKComplianceDetailsType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIBKComplianceDetailsType }
      */
     public PIBKComplianceDetailsType getComplianceDetails() {
         return complianceDetails;
@@ -452,11 +403,9 @@ public class PIBRPropertiesType {
 
     /**
      * Sets the value of the complianceDetails property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIBKComplianceDetailsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIBKComplianceDetailsType }
      */
     public void setComplianceDetails(PIBKComplianceDetailsType value) {
         this.complianceDetails = value;
@@ -465,9 +414,9 @@ public class PIBRPropertiesType {
 
     /**
      * <p>Java class for anonymous complex type.
-     * 
+     * <p>
      * <p>The following schema fragment specifies the expected content contained within this class.
-     * 
+     * <p>
      * <pre>
      * &lt;complexType>
      *   &lt;complexContent>
@@ -479,12 +428,10 @@ public class PIBRPropertiesType {
      *   &lt;/complexContent>
      * &lt;/complexType>
      * </pre>
-     * 
-     * 
      */
     @XmlAccessorType(XmlAccessType.FIELD)
     @XmlType(name = "", propOrder = {
-        "charge"
+            "charge"
     })
     public static class Charges {
 
@@ -493,25 +440,23 @@ public class PIBRPropertiesType {
 
         /**
          * Gets the value of the charge property.
-         * 
+         * <p>
          * <p>
          * This accessor method returns a reference to the live list,
          * not a snapshot. Therefore any modification you make to the
          * returned list will be present inside the JAXB object.
          * This is why there is not a <CODE>set</CODE> method for the charge property.
-         * 
+         * <p>
          * <p>
          * For example, to add a new item, do as follows:
          * <pre>
          *    getCharge().add(newItem);
          * </pre>
-         * 
-         * 
+         * <p>
+         * <p>
          * <p>
          * Objects of the following type(s) are allowed in the list
          * {@link PIBRChargeType }
-         * 
-         * 
          */
         public List<PIBRChargeType> getCharge() {
             if (charge == null) {
@@ -525,9 +470,9 @@ public class PIBRPropertiesType {
 
     /**
      * <p>Java class for anonymous complex type.
-     * 
+     * <p>
      * <p>The following schema fragment specifies the expected content contained within this class.
-     * 
+     * <p>
      * <pre>
      * &lt;complexType>
      *   &lt;complexContent>
@@ -539,12 +484,10 @@ public class PIBRPropertiesType {
      *   &lt;/complexContent>
      * &lt;/complexType>
      * </pre>
-     * 
-     * 
      */
     @XmlAccessorType(XmlAccessType.FIELD)
     @XmlType(name = "", propOrder = {
-        "comment"
+            "comment"
     })
     public static class Comments {
 
@@ -553,25 +496,23 @@ public class PIBRPropertiesType {
 
         /**
          * Gets the value of the comment property.
-         * 
+         * <p>
          * <p>
          * This accessor method returns a reference to the live list,
          * not a snapshot. Therefore any modification you make to the
          * returned list will be present inside the JAXB object.
          * This is why there is not a <CODE>set</CODE> method for the comment property.
-         * 
+         * <p>
          * <p>
          * For example, to add a new item, do as follows:
          * <pre>
          *    getComment().add(newItem);
          * </pre>
-         * 
-         * 
+         * <p>
+         * <p>
          * <p>
          * Objects of the following type(s) are allowed in the list
          * {@link PIBRHdrCommentType }
-         * 
-         * 
          */
         public List<PIBRHdrCommentType> getComment() {
             if (comment == null) {

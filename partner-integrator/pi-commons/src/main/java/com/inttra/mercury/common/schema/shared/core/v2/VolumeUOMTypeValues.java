@@ -14,7 +14,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for VolumeUOMTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -25,7 +25,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "VolumeUOMTypeValues", namespace = "http://xml.inttra.com/shared/core/services/02")
 @XmlEnum(UOMTypeValues.class)
@@ -34,12 +33,12 @@ public enum VolumeUOMTypeValues {
     FTQ,
     MTQ;
 
-    public String value() {
-        return name();
-    }
-
     public static VolumeUOMTypeValues fromValue(String v) {
         return valueOf(v);
+    }
+
+    public String value() {
+        return name();
     }
 
 }

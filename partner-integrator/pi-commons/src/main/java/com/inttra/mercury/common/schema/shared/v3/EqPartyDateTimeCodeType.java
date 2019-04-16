@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for EqPartyDateTimeCodeType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="EqPartyDateTimeCodeType">
  *   &lt;simpleContent>
@@ -28,25 +28,20 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/simpleContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "EqPartyDateTimeCodeType")
 public class EqPartyDateTimeCodeType
-    extends DateTimeCodeType
-{
+        extends DateTimeCodeType {
 
     @XmlAttribute(name = "DateType", required = true)
     protected EqPartyDateTypeValues dateType;
 
     /**
      * Gets the value of the dateType property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link EqPartyDateTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link EqPartyDateTypeValues }
      */
     public EqPartyDateTypeValues getDateType() {
         return dateType;
@@ -54,11 +49,9 @@ public class EqPartyDateTimeCodeType
 
     /**
      * Sets the value of the dateType property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link EqPartyDateTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link EqPartyDateTypeValues }
      */
     public void setDateType(EqPartyDateTypeValues value) {
         this.dateType = value;

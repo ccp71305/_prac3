@@ -16,14 +16,13 @@ import javax.xml.bind.annotation.XmlValue;
 
 
 /**
- * 
- * 			Identifiers for Transaction Revisions
- * 			
- * 
+ * Identifiers for Transaction Revisions
+ * <p>
+ * <p>
  * <p>Java class for RevisionIdentifierType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="RevisionIdentifierType">
  *   &lt;simpleContent>
@@ -33,12 +32,10 @@ import javax.xml.bind.annotation.XmlValue;
  *   &lt;/simpleContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "RevisionIdentifierType", propOrder = {
-    "value"
+        "value"
 })
 public class RevisionIdentifierType {
 
@@ -49,11 +46,9 @@ public class RevisionIdentifierType {
 
     /**
      * Gets the value of the value property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getValue() {
         return value;
@@ -61,11 +56,9 @@ public class RevisionIdentifierType {
 
     /**
      * Sets the value of the value property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setValue(String value) {
         this.value = value;
@@ -73,11 +66,9 @@ public class RevisionIdentifierType {
 
     /**
      * Gets the value of the type property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link RevisionIdentifierTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link RevisionIdentifierTypeValues }
      */
     public RevisionIdentifierTypeValues getType() {
         return type;
@@ -85,11 +76,9 @@ public class RevisionIdentifierType {
 
     /**
      * Sets the value of the type property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link RevisionIdentifierTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link RevisionIdentifierTypeValues }
      */
     public void setType(RevisionIdentifierTypeValues value) {
         this.type = value;

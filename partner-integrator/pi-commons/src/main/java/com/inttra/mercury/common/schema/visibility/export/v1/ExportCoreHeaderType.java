@@ -8,22 +8,23 @@
 
 package com.inttra.mercury.common.schema.visibility.export.v1;
 
-import java.util.ArrayList;
-import java.util.List;
+import com.inttra.mercury.common.schema.shared.v4.LabelValueType;
+
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlSchemaType;
 import javax.xml.bind.annotation.XmlType;
 import javax.xml.datatype.XMLGregorianCalendar;
-import com.inttra.mercury.common.schema.shared.v4.LabelValueType;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
  * <p>Java class for ExportCoreHeaderType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="ExportCoreHeaderType">
  *   &lt;complexContent>
@@ -56,16 +57,14 @@ import com.inttra.mercury.common.schema.shared.v4.LabelValueType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "ExportCoreHeaderType", propOrder = {
-    "senderId",
-    "payloadId",
-    "dateTimeStamp",
-    "exportXlogId",
-    "tracingTokens"
+        "senderId",
+        "payloadId",
+        "dateTimeStamp",
+        "exportXlogId",
+        "tracingTokens"
 })
 public class ExportCoreHeaderType {
 
@@ -83,11 +82,9 @@ public class ExportCoreHeaderType {
 
     /**
      * Gets the value of the senderId property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getSenderId() {
         return senderId;
@@ -95,11 +92,9 @@ public class ExportCoreHeaderType {
 
     /**
      * Sets the value of the senderId property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setSenderId(String value) {
         this.senderId = value;
@@ -107,11 +102,9 @@ public class ExportCoreHeaderType {
 
     /**
      * Gets the value of the payloadId property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getPayloadId() {
         return payloadId;
@@ -119,11 +112,9 @@ public class ExportCoreHeaderType {
 
     /**
      * Sets the value of the payloadId property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setPayloadId(String value) {
         this.payloadId = value;
@@ -131,11 +122,9 @@ public class ExportCoreHeaderType {
 
     /**
      * Gets the value of the dateTimeStamp property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link XMLGregorianCalendar }
-     *     
+     *
+     * @return possible object is
+     * {@link XMLGregorianCalendar }
      */
     public XMLGregorianCalendar getDateTimeStamp() {
         return dateTimeStamp;
@@ -143,11 +132,9 @@ public class ExportCoreHeaderType {
 
     /**
      * Sets the value of the dateTimeStamp property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link XMLGregorianCalendar }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link XMLGregorianCalendar }
      */
     public void setDateTimeStamp(XMLGregorianCalendar value) {
         this.dateTimeStamp = value;
@@ -155,11 +142,9 @@ public class ExportCoreHeaderType {
 
     /**
      * Gets the value of the exportXlogId property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getExportXlogId() {
         return exportXlogId;
@@ -167,11 +152,9 @@ public class ExportCoreHeaderType {
 
     /**
      * Sets the value of the exportXlogId property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setExportXlogId(String value) {
         this.exportXlogId = value;
@@ -179,11 +162,9 @@ public class ExportCoreHeaderType {
 
     /**
      * Gets the value of the tracingTokens property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link TracingTokens }
-     *     
+     *
+     * @return possible object is
+     * {@link TracingTokens }
      */
     public TracingTokens getTracingTokens() {
         return tracingTokens;
@@ -191,11 +172,9 @@ public class ExportCoreHeaderType {
 
     /**
      * Sets the value of the tracingTokens property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link TracingTokens }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link TracingTokens }
      */
     public void setTracingTokens(TracingTokens value) {
         this.tracingTokens = value;
@@ -204,9 +183,9 @@ public class ExportCoreHeaderType {
 
     /**
      * <p>Java class for anonymous complex type.
-     * 
+     * <p>
      * <p>The following schema fragment specifies the expected content contained within this class.
-     * 
+     * <p>
      * <pre>
      * &lt;complexType>
      *   &lt;complexContent>
@@ -218,12 +197,10 @@ public class ExportCoreHeaderType {
      *   &lt;/complexContent>
      * &lt;/complexType>
      * </pre>
-     * 
-     * 
      */
     @XmlAccessorType(XmlAccessType.FIELD)
     @XmlType(name = "", propOrder = {
-        "tracingToken"
+            "tracingToken"
     })
     public static class TracingTokens {
 
@@ -232,25 +209,23 @@ public class ExportCoreHeaderType {
 
         /**
          * Gets the value of the tracingToken property.
-         * 
+         * <p>
          * <p>
          * This accessor method returns a reference to the live list,
          * not a snapshot. Therefore any modification you make to the
          * returned list will be present inside the JAXB object.
          * This is why there is not a <CODE>set</CODE> method for the tracingToken property.
-         * 
+         * <p>
          * <p>
          * For example, to add a new item, do as follows:
          * <pre>
          *    getTracingToken().add(newItem);
          * </pre>
-         * 
-         * 
+         * <p>
+         * <p>
          * <p>
          * Objects of the following type(s) are allowed in the list
          * {@link LabelValueType }
-         * 
-         * 
          */
         public List<LabelValueType> getTracingToken() {
             if (tracingToken == null) {

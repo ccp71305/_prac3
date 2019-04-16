@@ -8,15 +8,16 @@
 
 package com.inttra.mercury.common.schema.visibility.export.v1;
 
+import com.inttra.mercury.common.schema.visibility.core.v1.ReferenceTypeValues;
+
 import javax.xml.bind.annotation.XmlEnum;
 import javax.xml.bind.annotation.XmlEnumValue;
 import javax.xml.bind.annotation.XmlType;
-import com.inttra.mercury.common.schema.visibility.core.v1.ReferenceTypeValues;
 
 
 /**
  * <p>Java class for PIBREquipReferenceTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -30,7 +31,6 @@ import com.inttra.mercury.common.schema.visibility.core.v1.ReferenceTypeValues;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "PIBREquipReferenceTypeValues")
 @XmlEnum(ReferenceTypeValues.class)
@@ -52,17 +52,17 @@ public enum PIBREquipReferenceTypeValues {
         value = v;
     }
 
-    public ReferenceTypeValues value() {
-        return value;
-    }
-
     public static PIBREquipReferenceTypeValues fromValue(ReferenceTypeValues v) {
-        for (PIBREquipReferenceTypeValues c: PIBREquipReferenceTypeValues.values()) {
+        for (PIBREquipReferenceTypeValues c : PIBREquipReferenceTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v.toString());
+    }
+
+    public ReferenceTypeValues value() {
+        return value;
     }
 
 }

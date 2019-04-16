@@ -8,15 +8,16 @@
 
 package com.inttra.mercury.common.schema.visibility.export.v1;
 
+import com.inttra.mercury.common.schema.visibility.core.v1.CommodityClassificationTypeValues;
+
 import javax.xml.bind.annotation.XmlEnum;
 import javax.xml.bind.annotation.XmlEnumValue;
 import javax.xml.bind.annotation.XmlType;
-import com.inttra.mercury.common.schema.visibility.core.v1.CommodityClassificationTypeValues;
 
 
 /**
  * <p>Java class for PIBKClassificationTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -27,7 +28,6 @@ import com.inttra.mercury.common.schema.visibility.core.v1.CommodityClassificati
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "PIBKClassificationTypeValues")
 @XmlEnum(CommodityClassificationTypeValues.class)
@@ -36,13 +36,11 @@ public enum PIBKClassificationTypeValues {
 
     /**
      * World Customs Organization (WCO) 6 Digit Commodity Classification.
-     * 
      */
     WCO(CommodityClassificationTypeValues.WCO),
 
     /**
      * US Schedule B (Export).
-     * 
      */
     @XmlEnumValue("SchedB")
     SCHED_B(CommodityClassificationTypeValues.SCHED_B);
@@ -52,17 +50,17 @@ public enum PIBKClassificationTypeValues {
         value = v;
     }
 
-    public CommodityClassificationTypeValues value() {
-        return value;
-    }
-
     public static PIBKClassificationTypeValues fromValue(CommodityClassificationTypeValues v) {
-        for (PIBKClassificationTypeValues c: PIBKClassificationTypeValues.values()) {
+        for (PIBKClassificationTypeValues c : PIBKClassificationTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v.toString());
+    }
+
+    public CommodityClassificationTypeValues value() {
+        return value;
     }
 
 }

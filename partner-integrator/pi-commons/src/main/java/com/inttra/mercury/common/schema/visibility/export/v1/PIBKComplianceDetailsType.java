@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for PIBKComplianceDetailsType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PIBKComplianceDetailsType">
  *   &lt;complexContent>
@@ -30,12 +30,10 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PIBKComplianceDetailsType", propOrder = {
-    "manifestFilingStatus"
+        "manifestFilingStatus"
 })
 public class PIBKComplianceDetailsType {
 
@@ -44,11 +42,9 @@ public class PIBKComplianceDetailsType {
 
     /**
      * Gets the value of the manifestFilingStatus property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIBKManifestFilingStatusType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIBKManifestFilingStatusType }
      */
     public PIBKManifestFilingStatusType getManifestFilingStatus() {
         return manifestFilingStatus;
@@ -56,11 +52,9 @@ public class PIBKComplianceDetailsType {
 
     /**
      * Sets the value of the manifestFilingStatus property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIBKManifestFilingStatusType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIBKManifestFilingStatusType }
      */
     public void setManifestFilingStatus(PIBKManifestFilingStatusType value) {
         this.manifestFilingStatus = value;

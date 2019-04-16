@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for PISIEquipmentLocationType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PISIEquipmentLocationType">
  *   &lt;complexContent>
@@ -31,13 +31,11 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PISIEquipmentLocationType", propOrder = {
-    "locationType",
-    "location"
+        "locationType",
+        "location"
 })
 public class PISIEquipmentLocationType {
 
@@ -48,11 +46,9 @@ public class PISIEquipmentLocationType {
 
     /**
      * Gets the value of the locationType property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PISIEquipmentLocTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link PISIEquipmentLocTypeValues }
      */
     public PISIEquipmentLocTypeValues getLocationType() {
         return locationType;
@@ -60,11 +56,9 @@ public class PISIEquipmentLocationType {
 
     /**
      * Sets the value of the locationType property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PISIEquipmentLocTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PISIEquipmentLocTypeValues }
      */
     public void setLocationType(PISIEquipmentLocTypeValues value) {
         this.locationType = value;
@@ -72,11 +66,9 @@ public class PISIEquipmentLocationType {
 
     /**
      * Gets the value of the location property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIShortLocationCCType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIShortLocationCCType }
      */
     public PIShortLocationCCType getLocation() {
         return location;
@@ -84,11 +76,9 @@ public class PISIEquipmentLocationType {
 
     /**
      * Sets the value of the location property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIShortLocationCCType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIShortLocationCCType }
      */
     public void setLocation(PIShortLocationCCType value) {
         this.location = value;

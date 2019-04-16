@@ -17,9 +17,9 @@ import javax.xml.bind.annotation.XmlValue;
 
 /**
  * <p>Java class for PIBCHdrReferenceType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PIBCHdrReferenceType">
  *   &lt;simpleContent>
@@ -32,12 +32,10 @@ import javax.xml.bind.annotation.XmlValue;
  *   &lt;/simpleContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PIBCHdrReferenceType", propOrder = {
-    "value"
+        "value"
 })
 public class PIBCHdrReferenceType {
 
@@ -54,11 +52,9 @@ public class PIBCHdrReferenceType {
 
     /**
      * Structure can also be used for ReferenceType
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getValue() {
         return value;
@@ -66,11 +62,9 @@ public class PIBCHdrReferenceType {
 
     /**
      * Sets the value of the value property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setValue(String value) {
         this.value = value;
@@ -78,11 +72,9 @@ public class PIBCHdrReferenceType {
 
     /**
      * Gets the value of the type property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIBCHdrReferenceTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link PIBCHdrReferenceTypeValues }
      */
     public PIBCHdrReferenceTypeValues getType() {
         return type;
@@ -90,11 +82,9 @@ public class PIBCHdrReferenceType {
 
     /**
      * Sets the value of the type property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIBCHdrReferenceTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIBCHdrReferenceTypeValues }
      */
     public void setType(PIBCHdrReferenceTypeValues value) {
         this.type = value;
@@ -102,11 +92,9 @@ public class PIBCHdrReferenceType {
 
     /**
      * Gets the value of the dateFormat property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIDateFormatValues }
-     *     
+     *
+     * @return possible object is
+     * {@link PIDateFormatValues }
      */
     public PIDateFormatValues getDateFormat() {
         return dateFormat;
@@ -114,11 +102,9 @@ public class PIBCHdrReferenceType {
 
     /**
      * Sets the value of the dateFormat property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIDateFormatValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIDateFormatValues }
      */
     public void setDateFormat(PIDateFormatValues value) {
         this.dateFormat = value;
@@ -126,11 +112,9 @@ public class PIBCHdrReferenceType {
 
     /**
      * Gets the value of the issueDate property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getIssueDate() {
         return issueDate;
@@ -138,11 +122,9 @@ public class PIBCHdrReferenceType {
 
     /**
      * Sets the value of the issueDate property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setIssueDate(String value) {
         this.issueDate = value;
@@ -150,11 +132,9 @@ public class PIBCHdrReferenceType {
 
     /**
      * Gets the value of the expiryDate property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getExpiryDate() {
         return expiryDate;
@@ -162,11 +142,9 @@ public class PIBCHdrReferenceType {
 
     /**
      * Sets the value of the expiryDate property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setExpiryDate(String value) {
         this.expiryDate = value;

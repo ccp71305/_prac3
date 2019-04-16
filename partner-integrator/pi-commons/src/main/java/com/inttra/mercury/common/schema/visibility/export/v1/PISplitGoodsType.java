@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for PISplitGoodsType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PISplitGoodsType">
  *   &lt;complexContent>
@@ -33,15 +33,13 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PISplitGoodsType", propOrder = {
-    "equipmentIdentifier",
-    "packageCount",
-    "grossWeight",
-    "grossVolume"
+        "equipmentIdentifier",
+        "packageCount",
+        "grossWeight",
+        "grossVolume"
 })
 public class PISplitGoodsType {
 
@@ -56,11 +54,9 @@ public class PISplitGoodsType {
 
     /**
      * Gets the value of the equipmentIdentifier property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getEquipmentIdentifier() {
         return equipmentIdentifier;
@@ -68,11 +64,9 @@ public class PISplitGoodsType {
 
     /**
      * Sets the value of the equipmentIdentifier property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setEquipmentIdentifier(String value) {
         this.equipmentIdentifier = value;
@@ -80,11 +74,9 @@ public class PISplitGoodsType {
 
     /**
      * Gets the value of the packageCount property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link Integer }
-     *     
+     *
+     * @return possible object is
+     * {@link Integer }
      */
     public Integer getPackageCount() {
         return packageCount;
@@ -92,11 +84,9 @@ public class PISplitGoodsType {
 
     /**
      * Sets the value of the packageCount property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link Integer }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link Integer }
      */
     public void setPackageCount(Integer value) {
         this.packageCount = value;
@@ -104,11 +94,9 @@ public class PISplitGoodsType {
 
     /**
      * Gets the value of the grossWeight property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIWeightType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIWeightType }
      */
     public PIWeightType getGrossWeight() {
         return grossWeight;
@@ -116,11 +104,9 @@ public class PISplitGoodsType {
 
     /**
      * Sets the value of the grossWeight property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIWeightType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIWeightType }
      */
     public void setGrossWeight(PIWeightType value) {
         this.grossWeight = value;
@@ -128,11 +114,9 @@ public class PISplitGoodsType {
 
     /**
      * Gets the value of the grossVolume property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIVolumeType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIVolumeType }
      */
     public PIVolumeType getGrossVolume() {
         return grossVolume;
@@ -140,11 +124,9 @@ public class PISplitGoodsType {
 
     /**
      * Sets the value of the grossVolume property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIVolumeType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIVolumeType }
      */
     public void setGrossVolume(PIVolumeType value) {
         this.grossVolume = value;

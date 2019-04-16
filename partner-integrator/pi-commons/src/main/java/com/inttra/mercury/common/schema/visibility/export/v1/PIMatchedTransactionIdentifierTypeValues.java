@@ -8,15 +8,16 @@
 
 package com.inttra.mercury.common.schema.visibility.export.v1;
 
+import com.inttra.mercury.common.schema.visibility.core.v1.TransactionIdentifierTypeValues;
+
 import javax.xml.bind.annotation.XmlEnum;
 import javax.xml.bind.annotation.XmlEnumValue;
 import javax.xml.bind.annotation.XmlType;
-import com.inttra.mercury.common.schema.visibility.core.v1.TransactionIdentifierTypeValues;
 
 
 /**
  * <p>Java class for PIMatchedTransactionIdentifierTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -26,7 +27,6 @@ import com.inttra.mercury.common.schema.visibility.core.v1.TransactionIdentifier
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "PIMatchedTransactionIdentifierTypeValues")
 @XmlEnum(TransactionIdentifierTypeValues.class)
@@ -35,7 +35,6 @@ public enum PIMatchedTransactionIdentifierTypeValues {
 
     /**
      * Unique Identifier assigned by INTTRA to a Transaction
-     * 
      */
     @XmlEnumValue("INTTRAReference")
     INTTRA_REFERENCE(TransactionIdentifierTypeValues.INTTRA_REFERENCE);
@@ -45,17 +44,17 @@ public enum PIMatchedTransactionIdentifierTypeValues {
         value = v;
     }
 
-    public TransactionIdentifierTypeValues value() {
-        return value;
-    }
-
     public static PIMatchedTransactionIdentifierTypeValues fromValue(TransactionIdentifierTypeValues v) {
-        for (PIMatchedTransactionIdentifierTypeValues c: PIMatchedTransactionIdentifierTypeValues.values()) {
+        for (PIMatchedTransactionIdentifierTypeValues c : PIMatchedTransactionIdentifierTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v.toString());
+    }
+
+    public TransactionIdentifierTypeValues value() {
+        return value;
     }
 
 }

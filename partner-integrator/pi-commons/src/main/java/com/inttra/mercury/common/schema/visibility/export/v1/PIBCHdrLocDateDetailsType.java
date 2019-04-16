@@ -17,9 +17,9 @@ import javax.xml.bind.annotation.XmlValue;
 
 /**
  * <p>Java class for PIBCHdrLocDateDetailsType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PIBCHdrLocDateDetailsType">
  *   &lt;simpleContent>
@@ -30,12 +30,10 @@ import javax.xml.bind.annotation.XmlValue;
  *   &lt;/simpleContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PIBCHdrLocDateDetailsType", propOrder = {
-    "value"
+        "value"
 })
 public class PIBCHdrLocDateDetailsType {
 
@@ -48,11 +46,9 @@ public class PIBCHdrLocDateDetailsType {
 
     /**
      * Gets the value of the value property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getValue() {
         return value;
@@ -60,11 +56,9 @@ public class PIBCHdrLocDateDetailsType {
 
     /**
      * Sets the value of the value property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setValue(String value) {
         this.value = value;
@@ -72,11 +66,9 @@ public class PIBCHdrLocDateDetailsType {
 
     /**
      * Gets the value of the type property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIBCHdrLocDateTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link PIBCHdrLocDateTypeValues }
      */
     public PIBCHdrLocDateTypeValues getType() {
         return type;
@@ -84,11 +76,9 @@ public class PIBCHdrLocDateDetailsType {
 
     /**
      * Sets the value of the type property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIBCHdrLocDateTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIBCHdrLocDateTypeValues }
      */
     public void setType(PIBCHdrLocDateTypeValues value) {
         this.type = value;
@@ -96,11 +86,9 @@ public class PIBCHdrLocDateDetailsType {
 
     /**
      * Gets the value of the format property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIDateFormatValues }
-     *     
+     *
+     * @return possible object is
+     * {@link PIDateFormatValues }
      */
     public PIDateFormatValues getFormat() {
         return format;
@@ -108,11 +96,9 @@ public class PIBCHdrLocDateDetailsType {
 
     /**
      * Sets the value of the format property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIDateFormatValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIDateFormatValues }
      */
     public void setFormat(PIDateFormatValues value) {
         this.format = value;

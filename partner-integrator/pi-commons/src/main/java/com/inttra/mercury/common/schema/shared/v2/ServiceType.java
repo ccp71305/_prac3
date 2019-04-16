@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for ServiceType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="ServiceType">
  *   &lt;complexContent>
@@ -32,14 +32,12 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "ServiceType", propOrder = {
-    "service",
-    "_interface",
-    "direction"
+        "service",
+        "_interface",
+        "direction"
 })
 public class ServiceType {
 
@@ -52,11 +50,9 @@ public class ServiceType {
 
     /**
      * Gets the value of the service property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link ServiceTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link ServiceTypeValues }
      */
     public ServiceTypeValues getService() {
         return service;
@@ -64,11 +60,9 @@ public class ServiceType {
 
     /**
      * Sets the value of the service property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link ServiceTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link ServiceTypeValues }
      */
     public void setService(ServiceTypeValues value) {
         this.service = value;
@@ -76,11 +70,9 @@ public class ServiceType {
 
     /**
      * Gets the value of the interface property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link InterfaceTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link InterfaceTypeValues }
      */
     public InterfaceTypeValues getInterface() {
         return _interface;
@@ -88,11 +80,9 @@ public class ServiceType {
 
     /**
      * Sets the value of the interface property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link InterfaceTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link InterfaceTypeValues }
      */
     public void setInterface(InterfaceTypeValues value) {
         this._interface = value;
@@ -100,11 +90,9 @@ public class ServiceType {
 
     /**
      * Gets the value of the direction property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link ServiceDirectionValues }
-     *     
+     *
+     * @return possible object is
+     * {@link ServiceDirectionValues }
      */
     public ServiceDirectionValues getDirection() {
         return direction;
@@ -112,11 +100,9 @@ public class ServiceType {
 
     /**
      * Sets the value of the direction property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link ServiceDirectionValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link ServiceDirectionValues }
      */
     public void setDirection(ServiceDirectionValues value) {
         this.direction = value;

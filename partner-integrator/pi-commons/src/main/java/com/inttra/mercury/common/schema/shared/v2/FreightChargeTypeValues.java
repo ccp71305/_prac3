@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for FreightChargeTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -27,7 +27,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "FreightChargeTypeValues")
 @XmlEnum(ChargeTypeValues.class)
@@ -36,21 +35,18 @@ public enum FreightChargeTypeValues {
 
     /**
      * Bunker Charge.
-     * 
      */
     @XmlEnumValue("BunkerAdjustment")
     BUNKER_ADJUSTMENT(ChargeTypeValues.BUNKER_ADJUSTMENT),
 
     /**
      * Ocean Freight Charge.
-     * 
      */
     @XmlEnumValue("OceanFreight")
     OCEAN_FREIGHT(ChargeTypeValues.OCEAN_FREIGHT),
 
     /**
      * Charge for Exchanbge Rate Adjustment.
-     * 
      */
     @XmlEnumValue("ExchangeRateAdjustment")
     EXCHANGE_RATE_ADJUSTMENT(ChargeTypeValues.EXCHANGE_RATE_ADJUSTMENT);
@@ -60,17 +56,17 @@ public enum FreightChargeTypeValues {
         value = v;
     }
 
-    public ChargeTypeValues value() {
-        return value;
-    }
-
     public static FreightChargeTypeValues fromValue(ChargeTypeValues v) {
-        for (FreightChargeTypeValues c: FreightChargeTypeValues.values()) {
+        for (FreightChargeTypeValues c : FreightChargeTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v.toString());
+    }
+
+    public ChargeTypeValues value() {
+        return value;
     }
 
 }

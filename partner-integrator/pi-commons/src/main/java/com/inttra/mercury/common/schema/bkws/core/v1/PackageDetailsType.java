@@ -8,20 +8,21 @@
 
 package com.inttra.mercury.common.schema.bkws.core.v1;
 
-import java.util.ArrayList;
-import java.util.List;
+import com.inttra.mercury.common.schema.shared.v3.StringAttributeCodeType;
+
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
-import com.inttra.mercury.common.schema.shared.v3.StringAttributeCodeType;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
  * <p>Java class for PackageDetailsType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PackageDetailsType">
  *   &lt;complexContent>
@@ -47,26 +48,24 @@ import com.inttra.mercury.common.schema.shared.v3.StringAttributeCodeType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PackageDetailsType", propOrder = {
-    "packageCount",
-    "packageType",
-    "goodsDescription",
-    "goodsClassification",
-    "goodsGrossWeight",
-    "goodsGrossVolume",
-    "goodsReferences",
-    "packageMarks",
-    "outOfGaugeDetails",
-    "splitGoodsDetails",
-    "hazardousDetails",
-    "exportDeclarationType",
-    "complianceDetails",
-    "goodsParties",
-    "comments"
+        "packageCount",
+        "packageType",
+        "goodsDescription",
+        "goodsClassification",
+        "goodsGrossWeight",
+        "goodsGrossVolume",
+        "goodsReferences",
+        "packageMarks",
+        "outOfGaugeDetails",
+        "splitGoodsDetails",
+        "hazardousDetails",
+        "exportDeclarationType",
+        "complianceDetails",
+        "goodsParties",
+        "comments"
 })
 public class PackageDetailsType {
 
@@ -103,11 +102,9 @@ public class PackageDetailsType {
 
     /**
      * Gets the value of the packageCount property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getPackageCount() {
         return packageCount;
@@ -115,11 +112,9 @@ public class PackageDetailsType {
 
     /**
      * Sets the value of the packageCount property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setPackageCount(String value) {
         this.packageCount = value;
@@ -127,25 +122,23 @@ public class PackageDetailsType {
 
     /**
      * Gets the value of the packageType property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the packageType property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getPackageType().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link StringAttributeCodeType }
-     * 
-     * 
      */
     public List<StringAttributeCodeType> getPackageType() {
         if (packageType == null) {
@@ -156,25 +149,23 @@ public class PackageDetailsType {
 
     /**
      * Gets the value of the goodsDescription property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the goodsDescription property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getGoodsDescription().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link String }
-     * 
-     * 
      */
     public List<String> getGoodsDescription() {
         if (goodsDescription == null) {
@@ -185,11 +176,9 @@ public class PackageDetailsType {
 
     /**
      * Gets the value of the goodsClassification property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link GoodsClassificationType }
-     *     
+     *
+     * @return possible object is
+     * {@link GoodsClassificationType }
      */
     public GoodsClassificationType getGoodsClassification() {
         return goodsClassification;
@@ -197,11 +186,9 @@ public class PackageDetailsType {
 
     /**
      * Sets the value of the goodsClassification property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link GoodsClassificationType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link GoodsClassificationType }
      */
     public void setGoodsClassification(GoodsClassificationType value) {
         this.goodsClassification = value;
@@ -209,11 +196,9 @@ public class PackageDetailsType {
 
     /**
      * Gets the value of the goodsGrossWeight property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link MeasurementType }
-     *     
+     *
+     * @return possible object is
+     * {@link MeasurementType }
      */
     public MeasurementType getGoodsGrossWeight() {
         return goodsGrossWeight;
@@ -221,11 +206,9 @@ public class PackageDetailsType {
 
     /**
      * Sets the value of the goodsGrossWeight property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link MeasurementType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link MeasurementType }
      */
     public void setGoodsGrossWeight(MeasurementType value) {
         this.goodsGrossWeight = value;
@@ -233,11 +216,9 @@ public class PackageDetailsType {
 
     /**
      * Gets the value of the goodsGrossVolume property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link MeasurementType }
-     *     
+     *
+     * @return possible object is
+     * {@link MeasurementType }
      */
     public MeasurementType getGoodsGrossVolume() {
         return goodsGrossVolume;
@@ -245,11 +226,9 @@ public class PackageDetailsType {
 
     /**
      * Sets the value of the goodsGrossVolume property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link MeasurementType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link MeasurementType }
      */
     public void setGoodsGrossVolume(MeasurementType value) {
         this.goodsGrossVolume = value;
@@ -257,11 +236,9 @@ public class PackageDetailsType {
 
     /**
      * Gets the value of the goodsReferences property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link ReferencesType }
-     *     
+     *
+     * @return possible object is
+     * {@link ReferencesType }
      */
     public ReferencesType getGoodsReferences() {
         return goodsReferences;
@@ -269,11 +246,9 @@ public class PackageDetailsType {
 
     /**
      * Sets the value of the goodsReferences property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link ReferencesType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link ReferencesType }
      */
     public void setGoodsReferences(ReferencesType value) {
         this.goodsReferences = value;
@@ -281,11 +256,9 @@ public class PackageDetailsType {
 
     /**
      * Gets the value of the packageMarks property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PackageMarksType }
-     *     
+     *
+     * @return possible object is
+     * {@link PackageMarksType }
      */
     public PackageMarksType getPackageMarks() {
         return packageMarks;
@@ -293,11 +266,9 @@ public class PackageDetailsType {
 
     /**
      * Sets the value of the packageMarks property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PackageMarksType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PackageMarksType }
      */
     public void setPackageMarks(PackageMarksType value) {
         this.packageMarks = value;
@@ -305,11 +276,9 @@ public class PackageDetailsType {
 
     /**
      * Gets the value of the outOfGaugeDetails property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link OutOfGaugeDetailsType }
-     *     
+     *
+     * @return possible object is
+     * {@link OutOfGaugeDetailsType }
      */
     public OutOfGaugeDetailsType getOutOfGaugeDetails() {
         return outOfGaugeDetails;
@@ -317,11 +286,9 @@ public class PackageDetailsType {
 
     /**
      * Sets the value of the outOfGaugeDetails property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link OutOfGaugeDetailsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link OutOfGaugeDetailsType }
      */
     public void setOutOfGaugeDetails(OutOfGaugeDetailsType value) {
         this.outOfGaugeDetails = value;
@@ -329,11 +296,9 @@ public class PackageDetailsType {
 
     /**
      * Gets the value of the splitGoodsDetails property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link SplitGoodsDetailsType }
-     *     
+     *
+     * @return possible object is
+     * {@link SplitGoodsDetailsType }
      */
     public SplitGoodsDetailsType getSplitGoodsDetails() {
         return splitGoodsDetails;
@@ -341,11 +306,9 @@ public class PackageDetailsType {
 
     /**
      * Sets the value of the splitGoodsDetails property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link SplitGoodsDetailsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link SplitGoodsDetailsType }
      */
     public void setSplitGoodsDetails(SplitGoodsDetailsType value) {
         this.splitGoodsDetails = value;
@@ -353,11 +316,9 @@ public class PackageDetailsType {
 
     /**
      * Gets the value of the hazardousDetails property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link HazardousDetailsType }
-     *     
+     *
+     * @return possible object is
+     * {@link HazardousDetailsType }
      */
     public HazardousDetailsType getHazardousDetails() {
         return hazardousDetails;
@@ -365,11 +326,9 @@ public class PackageDetailsType {
 
     /**
      * Sets the value of the hazardousDetails property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link HazardousDetailsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link HazardousDetailsType }
      */
     public void setHazardousDetails(HazardousDetailsType value) {
         this.hazardousDetails = value;
@@ -377,25 +336,23 @@ public class PackageDetailsType {
 
     /**
      * Gets the value of the exportDeclarationType property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the exportDeclarationType property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getExportDeclarationType().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link String }
-     * 
-     * 
      */
     public List<String> getExportDeclarationType() {
         if (exportDeclarationType == null) {
@@ -406,11 +363,9 @@ public class PackageDetailsType {
 
     /**
      * Gets the value of the complianceDetails property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link ComplianceDetailsType }
-     *     
+     *
+     * @return possible object is
+     * {@link ComplianceDetailsType }
      */
     public ComplianceDetailsType getComplianceDetails() {
         return complianceDetails;
@@ -418,11 +373,9 @@ public class PackageDetailsType {
 
     /**
      * Sets the value of the complianceDetails property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link ComplianceDetailsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link ComplianceDetailsType }
      */
     public void setComplianceDetails(ComplianceDetailsType value) {
         this.complianceDetails = value;
@@ -430,11 +383,9 @@ public class PackageDetailsType {
 
     /**
      * Gets the value of the goodsParties property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PartiesType }
-     *     
+     *
+     * @return possible object is
+     * {@link PartiesType }
      */
     public PartiesType getGoodsParties() {
         return goodsParties;
@@ -442,11 +393,9 @@ public class PackageDetailsType {
 
     /**
      * Sets the value of the goodsParties property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PartiesType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PartiesType }
      */
     public void setGoodsParties(PartiesType value) {
         this.goodsParties = value;
@@ -454,11 +403,9 @@ public class PackageDetailsType {
 
     /**
      * Gets the value of the comments property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link CommentsType }
-     *     
+     *
+     * @return possible object is
+     * {@link CommentsType }
      */
     public CommentsType getComments() {
         return comments;
@@ -466,11 +413,9 @@ public class PackageDetailsType {
 
     /**
      * Sets the value of the comments property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link CommentsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link CommentsType }
      */
     public void setComments(CommentsType value) {
         this.comments = value;

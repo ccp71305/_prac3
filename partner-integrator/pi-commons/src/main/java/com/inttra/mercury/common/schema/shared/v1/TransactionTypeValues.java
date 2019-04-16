@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for TransactionTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -29,12 +29,11 @@ import javax.xml.bind.annotation.XmlType;
  *     &lt;enumeration value="GISBatchTranslation"/>
  *     &lt;enumeration value="OceanSchedulesInquiry"/>
  *     &lt;enumeration value="StatusEvent"/>
- *     &lt;enumeration value="MasterDataService"/> 
- *     &lt;enumeration value="Registration"/>     
+ *     &lt;enumeration value="MasterDataService"/>
+ *     &lt;enumeration value="Registration"/>
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "TransactionTypeValues")
 @XmlEnum
@@ -61,24 +60,24 @@ public enum TransactionTypeValues {
     @XmlEnumValue("OAuth2")
     OAUTH2("OAuth2"),
     @XmlEnumValue("Registration")
-   REGISTRATION("Registration");
+    REGISTRATION("Registration");
     private final String value;
 
     TransactionTypeValues(String v) {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static TransactionTypeValues fromValue(String v) {
-        for (TransactionTypeValues c: TransactionTypeValues.values()) {
+        for (TransactionTypeValues c : TransactionTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

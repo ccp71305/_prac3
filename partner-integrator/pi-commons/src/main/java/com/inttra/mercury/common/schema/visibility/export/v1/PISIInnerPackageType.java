@@ -8,19 +8,19 @@
 
 package com.inttra.mercury.common.schema.visibility.export.v1;
 
-import java.util.ArrayList;
-import java.util.List;
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
  * <p>Java class for PISIInnerPackageType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PISIInnerPackageType">
  *   &lt;complexContent>
@@ -34,14 +34,12 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PISIInnerPackageType", propOrder = {
-    "packageDetails",
-    "houseBillDetails",
-    "innerInnerPackage"
+        "packageDetails",
+        "houseBillDetails",
+        "innerInnerPackage"
 })
 public class PISIInnerPackageType {
 
@@ -54,11 +52,9 @@ public class PISIInnerPackageType {
 
     /**
      * Gets the value of the packageDetails property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PISIPackageDetailsType }
-     *     
+     *
+     * @return possible object is
+     * {@link PISIPackageDetailsType }
      */
     public PISIPackageDetailsType getPackageDetails() {
         return packageDetails;
@@ -66,11 +62,9 @@ public class PISIInnerPackageType {
 
     /**
      * Sets the value of the packageDetails property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PISIPackageDetailsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PISIPackageDetailsType }
      */
     public void setPackageDetails(PISIPackageDetailsType value) {
         this.packageDetails = value;
@@ -78,11 +72,9 @@ public class PISIInnerPackageType {
 
     /**
      * Gets the value of the houseBillDetails property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PISIGoodsHouseBillDetailsType }
-     *     
+     *
+     * @return possible object is
+     * {@link PISIGoodsHouseBillDetailsType }
      */
     public PISIGoodsHouseBillDetailsType getHouseBillDetails() {
         return houseBillDetails;
@@ -90,11 +82,9 @@ public class PISIInnerPackageType {
 
     /**
      * Sets the value of the houseBillDetails property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PISIGoodsHouseBillDetailsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PISIGoodsHouseBillDetailsType }
      */
     public void setHouseBillDetails(PISIGoodsHouseBillDetailsType value) {
         this.houseBillDetails = value;
@@ -102,25 +92,23 @@ public class PISIInnerPackageType {
 
     /**
      * Gets the value of the innerInnerPackage property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the innerInnerPackage property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getInnerInnerPackage().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link PISIInnerInnerPackageType }
-     * 
-     * 
      */
     public List<PISIInnerInnerPackageType> getInnerInnerPackage() {
         if (innerInnerPackage == null) {

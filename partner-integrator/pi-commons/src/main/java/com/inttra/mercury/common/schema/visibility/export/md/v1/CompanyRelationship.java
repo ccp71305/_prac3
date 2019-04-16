@@ -8,19 +8,20 @@
 
 package com.inttra.mercury.common.schema.visibility.export.md.v1;
 
+import com.inttra.mercury.common.schema.visibility.export.v1.ExportCoreHeaderType;
+
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlRootElement;
 import javax.xml.bind.annotation.XmlType;
-import com.inttra.mercury.common.schema.visibility.export.v1.ExportCoreHeaderType;
 
 
 /**
  * <p>Java class for anonymous complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType>
  *   &lt;complexContent>
@@ -33,13 +34,11 @@ import com.inttra.mercury.common.schema.visibility.export.v1.ExportCoreHeaderTyp
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "", propOrder = {
-    "header",
-    "companyRelationshipInformation"
+        "header",
+        "companyRelationshipInformation"
 })
 @XmlRootElement(name = "CompanyRelationship")
 public class CompanyRelationship {
@@ -51,11 +50,9 @@ public class CompanyRelationship {
 
     /**
      * Gets the value of the header property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link ExportCoreHeaderType }
-     *     
+     *
+     * @return possible object is
+     * {@link ExportCoreHeaderType }
      */
     public ExportCoreHeaderType getHeader() {
         return header;
@@ -63,11 +60,9 @@ public class CompanyRelationship {
 
     /**
      * Sets the value of the header property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link ExportCoreHeaderType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link ExportCoreHeaderType }
      */
     public void setHeader(ExportCoreHeaderType value) {
         this.header = value;
@@ -75,11 +70,9 @@ public class CompanyRelationship {
 
     /**
      * Gets the value of the companyRelationshipInformation property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link CompanyRelationshipInformation }
-     *     
+     *
+     * @return possible object is
+     * {@link CompanyRelationshipInformation }
      */
     public CompanyRelationshipInformation getCompanyRelationshipInformation() {
         return companyRelationshipInformation;
@@ -87,11 +80,9 @@ public class CompanyRelationship {
 
     /**
      * Sets the value of the companyRelationshipInformation property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link CompanyRelationshipInformation }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link CompanyRelationshipInformation }
      */
     public void setCompanyRelationshipInformation(CompanyRelationshipInformation value) {
         this.companyRelationshipInformation = value;

@@ -8,25 +8,25 @@
 
 package com.inttra.mercury.common.schema.shared.v1;
 
-import java.util.ArrayList;
-import java.util.List;
+import org.w3c.dom.Element;
+
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlAnyElement;
 import javax.xml.bind.annotation.XmlMixed;
 import javax.xml.bind.annotation.XmlType;
-import org.w3c.dom.Element;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
- * 
- * 			Type to allow for Markup, Internationalization, etc. in Free Form Elements.
- * 			
- * 
+ * Type to allow for Markup, Internationalization, etc. in Free Form Elements.
+ * <p>
+ * <p>
  * <p>Java class for TextType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="TextType">
  *   &lt;complexContent>
@@ -38,12 +38,10 @@ import org.w3c.dom.Element;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "TextType", propOrder = {
-    "content"
+        "content"
 })
 public class TextType {
 
@@ -52,30 +50,27 @@ public class TextType {
     protected List<Object> content;
 
     /**
-     * 
-     * 			Type to allow for Markup, Internationalization, etc. in Free Form Elements.
-     * 			Gets the value of the content property.
-     * 
+     * Type to allow for Markup, Internationalization, etc. in Free Form Elements.
+     * Gets the value of the content property.
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the content property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getContent().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link Element }
      * {@link String }
      * {@link Object }
-     * 
-     * 
      */
     public List<Object> getContent() {
         if (content == null) {

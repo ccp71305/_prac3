@@ -17,9 +17,9 @@ import javax.xml.bind.annotation.XmlValue;
 
 /**
  * <p>Java class for ReferenceType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="ReferenceType">
  *   &lt;simpleContent>
@@ -33,12 +33,10 @@ import javax.xml.bind.annotation.XmlValue;
  *   &lt;/simpleContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "ReferenceType", propOrder = {
-    "value"
+        "value"
 })
 public class ReferenceType {
 
@@ -57,11 +55,9 @@ public class ReferenceType {
 
     /**
      * Gets the value of the value property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getValue() {
         return value;
@@ -69,11 +65,9 @@ public class ReferenceType {
 
     /**
      * Sets the value of the value property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setValue(String value) {
         this.value = value;
@@ -81,11 +75,9 @@ public class ReferenceType {
 
     /**
      * Gets the value of the type property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getType() {
         return type;
@@ -93,11 +85,9 @@ public class ReferenceType {
 
     /**
      * Sets the value of the type property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setType(String value) {
         this.type = value;
@@ -105,11 +95,9 @@ public class ReferenceType {
 
     /**
      * Gets the value of the issueDateFormat property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getIssueDateFormat() {
         return issueDateFormat;
@@ -117,11 +105,9 @@ public class ReferenceType {
 
     /**
      * Sets the value of the issueDateFormat property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setIssueDateFormat(String value) {
         this.issueDateFormat = value;
@@ -129,11 +115,9 @@ public class ReferenceType {
 
     /**
      * Gets the value of the issueDate property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getIssueDate() {
         return issueDate;
@@ -141,11 +125,9 @@ public class ReferenceType {
 
     /**
      * Sets the value of the issueDate property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setIssueDate(String value) {
         this.issueDate = value;
@@ -153,11 +135,9 @@ public class ReferenceType {
 
     /**
      * Gets the value of the expiryDateFormat property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getExpiryDateFormat() {
         return expiryDateFormat;
@@ -165,11 +145,9 @@ public class ReferenceType {
 
     /**
      * Sets the value of the expiryDateFormat property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setExpiryDateFormat(String value) {
         this.expiryDateFormat = value;
@@ -177,11 +155,9 @@ public class ReferenceType {
 
     /**
      * Gets the value of the expiryDate property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getExpiryDate() {
         return expiryDate;
@@ -189,11 +165,9 @@ public class ReferenceType {
 
     /**
      * Sets the value of the expiryDate property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setExpiryDate(String value) {
         this.expiryDate = value;

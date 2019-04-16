@@ -17,14 +17,13 @@ import javax.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
 
 
 /**
- * 
- * 			Structure to Record Filing Status at a Jurisdiction Point. 
- * 			
- * 
+ * Structure to Record Filing Status at a Jurisdiction Point.
+ * <p>
+ * <p>
  * <p>Java class for FilingStatusType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="FilingStatusType">
  *   &lt;complexContent>
@@ -45,14 +44,12 @@ import javax.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "FilingStatusType", propOrder = {
-    "filer",
-    "filingProgram",
-    "filerID"
+        "filer",
+        "filingProgram",
+        "filerID"
 })
 public class FilingStatusType {
 
@@ -66,11 +63,9 @@ public class FilingStatusType {
 
     /**
      * Gets the value of the filer property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getFiler() {
         return filer;
@@ -78,11 +73,9 @@ public class FilingStatusType {
 
     /**
      * Sets the value of the filer property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setFiler(String value) {
         this.filer = value;
@@ -90,11 +83,9 @@ public class FilingStatusType {
 
     /**
      * Gets the value of the filingProgram property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link FilingProgramValues }
-     *     
+     *
+     * @return possible object is
+     * {@link FilingProgramValues }
      */
     public FilingProgramValues getFilingProgram() {
         return filingProgram;
@@ -102,11 +93,9 @@ public class FilingStatusType {
 
     /**
      * Sets the value of the filingProgram property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link FilingProgramValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link FilingProgramValues }
      */
     public void setFilingProgram(FilingProgramValues value) {
         this.filingProgram = value;
@@ -114,11 +103,9 @@ public class FilingStatusType {
 
     /**
      * Gets the value of the filerID property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PartyIdentifierType }
-     *     
+     *
+     * @return possible object is
+     * {@link PartyIdentifierType }
      */
     public PartyIdentifierType getFilerID() {
         return filerID;
@@ -126,11 +113,9 @@ public class FilingStatusType {
 
     /**
      * Sets the value of the filerID property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PartyIdentifierType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PartyIdentifierType }
      */
     public void setFilerID(PartyIdentifierType value) {
         this.filerID = value;

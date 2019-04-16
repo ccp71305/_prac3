@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for PIBKLocationType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PIBKLocationType">
  *   &lt;complexContent>
@@ -34,16 +34,14 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PIBKLocationType", propOrder = {
-    "locationIdentifier",
-    "city",
-    "subDivision",
-    "country",
-    "locationSystemLiteral"
+        "locationIdentifier",
+        "city",
+        "subDivision",
+        "country",
+        "locationSystemLiteral"
 })
 public class PIBKLocationType {
 
@@ -60,11 +58,9 @@ public class PIBKLocationType {
 
     /**
      * Gets the value of the locationIdentifier property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PILocationIdentifierType }
-     *     
+     *
+     * @return possible object is
+     * {@link PILocationIdentifierType }
      */
     public PILocationIdentifierType getLocationIdentifier() {
         return locationIdentifier;
@@ -72,11 +68,9 @@ public class PIBKLocationType {
 
     /**
      * Sets the value of the locationIdentifier property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PILocationIdentifierType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PILocationIdentifierType }
      */
     public void setLocationIdentifier(PILocationIdentifierType value) {
         this.locationIdentifier = value;
@@ -84,11 +78,9 @@ public class PIBKLocationType {
 
     /**
      * Gets the value of the city property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getCity() {
         return city;
@@ -96,11 +88,9 @@ public class PIBKLocationType {
 
     /**
      * Sets the value of the city property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setCity(String value) {
         this.city = value;
@@ -108,11 +98,9 @@ public class PIBKLocationType {
 
     /**
      * Gets the value of the subDivision property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getSubDivision() {
         return subDivision;
@@ -120,11 +108,9 @@ public class PIBKLocationType {
 
     /**
      * Sets the value of the subDivision property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setSubDivision(String value) {
         this.subDivision = value;
@@ -132,11 +118,9 @@ public class PIBKLocationType {
 
     /**
      * Gets the value of the country property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PICountryType }
-     *     
+     *
+     * @return possible object is
+     * {@link PICountryType }
      */
     public PICountryType getCountry() {
         return country;
@@ -144,11 +128,9 @@ public class PIBKLocationType {
 
     /**
      * Sets the value of the country property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PICountryType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PICountryType }
      */
     public void setCountry(PICountryType value) {
         this.country = value;
@@ -156,11 +138,9 @@ public class PIBKLocationType {
 
     /**
      * Gets the value of the locationSystemLiteral property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getLocationSystemLiteral() {
         return locationSystemLiteral;
@@ -168,11 +148,9 @@ public class PIBKLocationType {
 
     /**
      * Sets the value of the locationSystemLiteral property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setLocationSystemLiteral(String value) {
         this.locationSystemLiteral = value;

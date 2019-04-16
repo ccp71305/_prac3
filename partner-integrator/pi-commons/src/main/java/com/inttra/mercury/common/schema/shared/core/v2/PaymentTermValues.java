@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for PaymentTermValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -27,7 +27,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "PaymentTermValues", namespace = "http://xml.inttra.com/shared/core/services/02")
 @XmlEnum
@@ -36,21 +35,18 @@ public enum PaymentTermValues {
 
     /**
      * Charge is Prepaid at Origin
-     * 
      */
     @XmlEnumValue("Prepaid")
     PREPAID("Prepaid"),
 
     /**
      * Charge is Payable at Delivery
-     * 
      */
     @XmlEnumValue("Collect")
     COLLECT("Collect"),
 
     /**
      * Charge is Payable at a location other than Origin or Destination
-     * 
      */
     @XmlEnumValue("PayableElsewhere")
     PAYABLE_ELSEWHERE("PayableElsewhere");
@@ -60,17 +56,17 @@ public enum PaymentTermValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static PaymentTermValues fromValue(String v) {
-        for (PaymentTermValues c: PaymentTermValues.values()) {
+        for (PaymentTermValues c : PaymentTermValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

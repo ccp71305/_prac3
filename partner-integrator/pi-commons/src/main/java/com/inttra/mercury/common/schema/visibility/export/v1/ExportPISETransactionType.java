@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for ExportPISETransactionType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="ExportPISETransactionType">
  *   &lt;complexContent>
@@ -31,13 +31,11 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "ExportPISETransactionType", propOrder = {
-    "contentSchemaVersion",
-    "content"
+        "contentSchemaVersion",
+        "content"
 })
 public class ExportPISETransactionType {
 
@@ -48,11 +46,9 @@ public class ExportPISETransactionType {
 
     /**
      * Gets the value of the contentSchemaVersion property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getContentSchemaVersion() {
         return contentSchemaVersion;
@@ -60,11 +56,9 @@ public class ExportPISETransactionType {
 
     /**
      * Sets the value of the contentSchemaVersion property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setContentSchemaVersion(String value) {
         this.contentSchemaVersion = value;
@@ -72,11 +66,9 @@ public class ExportPISETransactionType {
 
     /**
      * Gets the value of the content property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PISETransactionContentType }
-     *     
+     *
+     * @return possible object is
+     * {@link PISETransactionContentType }
      */
     public PISETransactionContentType getContent() {
         return content;
@@ -84,11 +76,9 @@ public class ExportPISETransactionType {
 
     /**
      * Sets the value of the content property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PISETransactionContentType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PISETransactionContentType }
      */
     public void setContent(PISETransactionContentType value) {
         this.content = value;

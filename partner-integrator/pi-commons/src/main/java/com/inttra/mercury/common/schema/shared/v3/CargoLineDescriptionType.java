@@ -8,23 +8,22 @@
 
 package com.inttra.mercury.common.schema.shared.v3;
 
-import java.util.ArrayList;
-import java.util.List;
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
- * 
- * 			Structure for the Narrative Description of a Commodity or Cargo Line.
- * 			
- * 
+ * Structure for the Narrative Description of a Commodity or Cargo Line.
+ * <p>
+ * <p>
  * <p>Java class for CargoLineDescriptionType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="CargoLineDescriptionType">
  *   &lt;complexContent>
@@ -38,14 +37,12 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "CargoLineDescriptionType", propOrder = {
-    "context",
-    "description",
-    "marksandNumbers"
+        "context",
+        "description",
+        "marksandNumbers"
 })
 public class CargoLineDescriptionType {
 
@@ -58,11 +55,9 @@ public class CargoLineDescriptionType {
 
     /**
      * Gets the value of the context property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link ContextType }
-     *     
+     *
+     * @return possible object is
+     * {@link ContextType }
      */
     public ContextType getContext() {
         return context;
@@ -70,11 +65,9 @@ public class CargoLineDescriptionType {
 
     /**
      * Sets the value of the context property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link ContextType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link ContextType }
      */
     public void setContext(ContextType value) {
         this.context = value;
@@ -82,11 +75,9 @@ public class CargoLineDescriptionType {
 
     /**
      * Gets the value of the description property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link TextType }
-     *     
+     *
+     * @return possible object is
+     * {@link TextType }
      */
     public TextType getDescription() {
         return description;
@@ -94,11 +85,9 @@ public class CargoLineDescriptionType {
 
     /**
      * Sets the value of the description property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link TextType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link TextType }
      */
     public void setDescription(TextType value) {
         this.description = value;
@@ -106,25 +95,23 @@ public class CargoLineDescriptionType {
 
     /**
      * Gets the value of the marksandNumbers property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the marksandNumbers property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getMarksandNumbers().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link TextType }
-     * 
-     * 
      */
     public List<TextType> getMarksandNumbers() {
         if (marksandNumbers == null) {

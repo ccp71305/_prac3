@@ -8,8 +8,6 @@
 
 package com.inttra.mercury.common.schema.shared.v1;
 
-import java.util.ArrayList;
-import java.util.List;
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
@@ -17,15 +15,17 @@ import javax.xml.bind.annotation.XmlSchemaType;
 import javax.xml.bind.annotation.XmlType;
 import javax.xml.bind.annotation.adapters.CollapsedStringAdapter;
 import javax.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
  * Details for Event Message (Detail) Creation
- * 
+ * <p>
  * <p>Java class for TransactionEventMessageType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="TransactionEventMessageType">
  *   &lt;complexContent>
@@ -38,13 +38,11 @@ import javax.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "TransactionEventMessageType", propOrder = {
-    "inttraMessageCode",
-    "messageTokens"
+        "inttraMessageCode",
+        "messageTokens"
 })
 public class TransactionEventMessageType {
 
@@ -57,11 +55,9 @@ public class TransactionEventMessageType {
 
     /**
      * Gets the value of the inttraMessageCode property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getINTTRAMessageCode() {
         return inttraMessageCode;
@@ -69,11 +65,9 @@ public class TransactionEventMessageType {
 
     /**
      * Sets the value of the inttraMessageCode property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setINTTRAMessageCode(String value) {
         this.inttraMessageCode = value;
@@ -81,25 +75,23 @@ public class TransactionEventMessageType {
 
     /**
      * Gets the value of the messageTokens property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the messageTokens property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getMessageTokens().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link MessageTokenType }
-     * 
-     * 
      */
     public List<MessageTokenType> getMessageTokens() {
         if (messageTokens == null) {

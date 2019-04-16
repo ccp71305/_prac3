@@ -8,18 +8,19 @@
 
 package com.inttra.mercury.common.schema.visibility.export.v1;
 
+import com.inttra.mercury.common.schema.visibility.core.v1.PaymentTermValues;
+
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
-import com.inttra.mercury.common.schema.visibility.core.v1.PaymentTermValues;
 
 
 /**
  * <p>Java class for PIBRChargeType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PIBRChargeType">
  *   &lt;complexContent>
@@ -34,15 +35,13 @@ import com.inttra.mercury.common.schema.visibility.core.v1.PaymentTermValues;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PIBRChargeType", propOrder = {
-    "chargeType",
-    "paymentTerm",
-    "chargeParty",
-    "chargeLocation"
+        "chargeType",
+        "paymentTerm",
+        "chargeParty",
+        "chargeLocation"
 })
 public class PIBRChargeType {
 
@@ -57,11 +56,9 @@ public class PIBRChargeType {
 
     /**
      * Gets the value of the chargeType property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIChargeTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link PIChargeTypeValues }
      */
     public PIChargeTypeValues getChargeType() {
         return chargeType;
@@ -69,11 +66,9 @@ public class PIBRChargeType {
 
     /**
      * Sets the value of the chargeType property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIChargeTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIChargeTypeValues }
      */
     public void setChargeType(PIChargeTypeValues value) {
         this.chargeType = value;
@@ -81,11 +76,9 @@ public class PIBRChargeType {
 
     /**
      * Gets the value of the paymentTerm property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PaymentTermValues }
-     *     
+     *
+     * @return possible object is
+     * {@link PaymentTermValues }
      */
     public PaymentTermValues getPaymentTerm() {
         return paymentTerm;
@@ -93,11 +86,9 @@ public class PIBRChargeType {
 
     /**
      * Sets the value of the paymentTerm property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PaymentTermValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PaymentTermValues }
      */
     public void setPaymentTerm(PaymentTermValues value) {
         this.paymentTerm = value;
@@ -105,11 +96,9 @@ public class PIBRChargeType {
 
     /**
      * Gets the value of the chargeParty property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIBRChargePartyType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIBRChargePartyType }
      */
     public PIBRChargePartyType getChargeParty() {
         return chargeParty;
@@ -117,11 +106,9 @@ public class PIBRChargeType {
 
     /**
      * Sets the value of the chargeParty property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIBRChargePartyType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIBRChargePartyType }
      */
     public void setChargeParty(PIBRChargePartyType value) {
         this.chargeParty = value;
@@ -129,11 +116,9 @@ public class PIBRChargeType {
 
     /**
      * Gets the value of the chargeLocation property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIBRChargeLocationType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIBRChargeLocationType }
      */
     public PIBRChargeLocationType getChargeLocation() {
         return chargeLocation;
@@ -141,11 +126,9 @@ public class PIBRChargeType {
 
     /**
      * Sets the value of the chargeLocation property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIBRChargeLocationType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIBRChargeLocationType }
      */
     public void setChargeLocation(PIBRChargeLocationType value) {
         this.chargeLocation = value;

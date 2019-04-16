@@ -8,20 +8,21 @@
 
 package com.inttra.mercury.common.schema.visibility.export.v1;
 
-import java.math.BigDecimal;
+import com.inttra.mercury.common.schema.visibility.core.v1.VolumeUOMTypeValues;
+
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlAttribute;
 import javax.xml.bind.annotation.XmlType;
 import javax.xml.bind.annotation.XmlValue;
-import com.inttra.mercury.common.schema.visibility.core.v1.VolumeUOMTypeValues;
+import java.math.BigDecimal;
 
 
 /**
  * <p>Java class for PIVolumeType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PIVolumeType">
  *   &lt;simpleContent>
@@ -31,12 +32,10 @@ import com.inttra.mercury.common.schema.visibility.core.v1.VolumeUOMTypeValues;
  *   &lt;/simpleContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PIVolumeType", propOrder = {
-    "value"
+        "value"
 })
 public class PIVolumeType {
 
@@ -47,11 +46,9 @@ public class PIVolumeType {
 
     /**
      * Gets the value of the value property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link BigDecimal }
-     *     
+     *
+     * @return possible object is
+     * {@link BigDecimal }
      */
     public BigDecimal getValue() {
         return value;
@@ -59,11 +56,9 @@ public class PIVolumeType {
 
     /**
      * Sets the value of the value property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link BigDecimal }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link BigDecimal }
      */
     public void setValue(BigDecimal value) {
         this.value = value;
@@ -71,11 +66,9 @@ public class PIVolumeType {
 
     /**
      * Gets the value of the uom property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link VolumeUOMTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link VolumeUOMTypeValues }
      */
     public VolumeUOMTypeValues getUOM() {
         return uom;
@@ -83,11 +76,9 @@ public class PIVolumeType {
 
     /**
      * Sets the value of the uom property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link VolumeUOMTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link VolumeUOMTypeValues }
      */
     public void setUOM(VolumeUOMTypeValues value) {
         this.uom = value;

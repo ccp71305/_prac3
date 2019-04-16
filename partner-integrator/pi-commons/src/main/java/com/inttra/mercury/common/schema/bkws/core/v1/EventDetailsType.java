@@ -8,18 +8,19 @@
 
 package com.inttra.mercury.common.schema.bkws.core.v1;
 
+import com.inttra.mercury.common.schema.shared.v3.StringAttributeCodeType;
+
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
-import com.inttra.mercury.common.schema.shared.v3.StringAttributeCodeType;
 
 
 /**
  * <p>Java class for EventDetailsType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="EventDetailsType">
  *   &lt;complexContent>
@@ -35,16 +36,14 @@ import com.inttra.mercury.common.schema.shared.v3.StringAttributeCodeType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "EventDetailsType", propOrder = {
-    "eventCategory",
-    "eventSource",
-    "eventType",
-    "eventLocation",
-    "date"
+        "eventCategory",
+        "eventSource",
+        "eventType",
+        "eventLocation",
+        "date"
 })
 public class EventDetailsType {
 
@@ -61,11 +60,9 @@ public class EventDetailsType {
 
     /**
      * Gets the value of the eventCategory property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getEventCategory() {
         return eventCategory;
@@ -73,11 +70,9 @@ public class EventDetailsType {
 
     /**
      * Sets the value of the eventCategory property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setEventCategory(String value) {
         this.eventCategory = value;
@@ -85,11 +80,9 @@ public class EventDetailsType {
 
     /**
      * Gets the value of the eventSource property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getEventSource() {
         return eventSource;
@@ -97,11 +90,9 @@ public class EventDetailsType {
 
     /**
      * Sets the value of the eventSource property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setEventSource(String value) {
         this.eventSource = value;
@@ -109,11 +100,9 @@ public class EventDetailsType {
 
     /**
      * Gets the value of the eventType property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link StringAttributeCodeType }
-     *     
+     *
+     * @return possible object is
+     * {@link StringAttributeCodeType }
      */
     public StringAttributeCodeType getEventType() {
         return eventType;
@@ -121,11 +110,9 @@ public class EventDetailsType {
 
     /**
      * Sets the value of the eventType property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link StringAttributeCodeType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link StringAttributeCodeType }
      */
     public void setEventType(StringAttributeCodeType value) {
         this.eventType = value;
@@ -133,11 +120,9 @@ public class EventDetailsType {
 
     /**
      * Gets the value of the eventLocation property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link LocationType }
-     *     
+     *
+     * @return possible object is
+     * {@link LocationType }
      */
     public LocationType getEventLocation() {
         return eventLocation;
@@ -145,11 +130,9 @@ public class EventDetailsType {
 
     /**
      * Sets the value of the eventLocation property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link LocationType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link LocationType }
      */
     public void setEventLocation(LocationType value) {
         this.eventLocation = value;
@@ -157,11 +140,9 @@ public class EventDetailsType {
 
     /**
      * Gets the value of the date property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link DateType }
-     *     
+     *
+     * @return possible object is
+     * {@link DateType }
      */
     public DateType getDate() {
         return date;
@@ -169,11 +150,9 @@ public class EventDetailsType {
 
     /**
      * Sets the value of the date property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link DateType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link DateType }
      */
     public void setDate(DateType value) {
         this.date = value;

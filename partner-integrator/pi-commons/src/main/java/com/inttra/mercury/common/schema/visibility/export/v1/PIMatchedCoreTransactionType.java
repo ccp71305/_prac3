@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for PIMatchedCoreTransactionType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PIMatchedCoreTransactionType">
  *   &lt;complexContent>
@@ -31,13 +31,11 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PIMatchedCoreTransactionType", propOrder = {
-    "type",
-    "identifiers"
+        "type",
+        "identifiers"
 })
 public class PIMatchedCoreTransactionType {
 
@@ -48,11 +46,9 @@ public class PIMatchedCoreTransactionType {
 
     /**
      * Gets the value of the type property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIMatchedTransactionTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link PIMatchedTransactionTypeValues }
      */
     public PIMatchedTransactionTypeValues getType() {
         return type;
@@ -60,11 +56,9 @@ public class PIMatchedCoreTransactionType {
 
     /**
      * Sets the value of the type property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIMatchedTransactionTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIMatchedTransactionTypeValues }
      */
     public void setType(PIMatchedTransactionTypeValues value) {
         this.type = value;
@@ -72,11 +66,9 @@ public class PIMatchedCoreTransactionType {
 
     /**
      * Gets the value of the identifiers property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIMatchedTransactionIdentifiersType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIMatchedTransactionIdentifiersType }
      */
     public PIMatchedTransactionIdentifiersType getIdentifiers() {
         return identifiers;
@@ -84,11 +76,9 @@ public class PIMatchedCoreTransactionType {
 
     /**
      * Sets the value of the identifiers property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIMatchedTransactionIdentifiersType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIMatchedTransactionIdentifiersType }
      */
     public void setIdentifiers(PIMatchedTransactionIdentifiersType value) {
         this.identifiers = value;

@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for BillOfLadingStatusTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -26,7 +26,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "BillOfLadingStatusTypeValues")
 @XmlEnum
@@ -35,14 +34,12 @@ public enum BillOfLadingStatusTypeValues {
 
     /**
      * xx
-     * 
      */
     @XmlEnumValue("Freighted")
     FREIGHTED("Freighted"),
 
     /**
      * xx
-     * 
      */
     @XmlEnumValue("NotFreighted")
     NOT_FREIGHTED("NotFreighted");
@@ -52,17 +49,17 @@ public enum BillOfLadingStatusTypeValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static BillOfLadingStatusTypeValues fromValue(String v) {
-        for (BillOfLadingStatusTypeValues c: BillOfLadingStatusTypeValues.values()) {
+        for (BillOfLadingStatusTypeValues c : BillOfLadingStatusTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

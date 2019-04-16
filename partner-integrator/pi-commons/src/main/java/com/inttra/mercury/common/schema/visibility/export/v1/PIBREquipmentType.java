@@ -8,22 +8,23 @@
 
 package com.inttra.mercury.common.schema.visibility.export.v1;
 
-import java.util.ArrayList;
-import java.util.List;
-import javax.xml.bind.annotation.XmlAccessType;
-import javax.xml.bind.annotation.XmlAccessorType;
-import javax.xml.bind.annotation.XmlElement;
-import javax.xml.bind.annotation.XmlType;
 import com.inttra.mercury.common.schema.visibility.core.v1.EquipmentIdentifierType;
 import com.inttra.mercury.common.schema.visibility.core.v1.EquipmentSupplierTypeValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.IndicatorTypeValues;
 
+import javax.xml.bind.annotation.XmlAccessType;
+import javax.xml.bind.annotation.XmlAccessorType;
+import javax.xml.bind.annotation.XmlElement;
+import javax.xml.bind.annotation.XmlType;
+import java.util.ArrayList;
+import java.util.List;
+
 
 /**
  * <p>Java class for PIBREquipmentType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PIBREquipmentType">
  *   &lt;complexContent>
@@ -58,25 +59,23 @@ import com.inttra.mercury.common.schema.visibility.core.v1.IndicatorTypeValues;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PIBREquipmentType", propOrder = {
-    "equipmentCount",
-    "equipmentIdentifier",
-    "equipmentSizeType",
-    "equipmentSupplier",
-    "serviceType",
-    "fullIndicator",
-    "equipmentNetWeight",
-    "equipmentNetVolume",
-    "equipmentReferences",
-    "comments",
-    "reeferDetails",
-    "specialServices",
-    "equipmentOutOfGaugeDetails",
-    "equipmentHaulage"
+        "equipmentCount",
+        "equipmentIdentifier",
+        "equipmentSizeType",
+        "equipmentSupplier",
+        "serviceType",
+        "fullIndicator",
+        "equipmentNetWeight",
+        "equipmentNetVolume",
+        "equipmentReferences",
+        "comments",
+        "reeferDetails",
+        "specialServices",
+        "equipmentOutOfGaugeDetails",
+        "equipmentHaulage"
 })
 public class PIBREquipmentType {
 
@@ -111,7 +110,6 @@ public class PIBREquipmentType {
 
     /**
      * Gets the value of the equipmentCount property.
-     * 
      */
     public int getEquipmentCount() {
         return equipmentCount;
@@ -119,7 +117,6 @@ public class PIBREquipmentType {
 
     /**
      * Sets the value of the equipmentCount property.
-     * 
      */
     public void setEquipmentCount(int value) {
         this.equipmentCount = value;
@@ -127,11 +124,9 @@ public class PIBREquipmentType {
 
     /**
      * Gets the value of the equipmentIdentifier property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link EquipmentIdentifierType }
-     *     
+     *
+     * @return possible object is
+     * {@link EquipmentIdentifierType }
      */
     public EquipmentIdentifierType getEquipmentIdentifier() {
         return equipmentIdentifier;
@@ -139,11 +134,9 @@ public class PIBREquipmentType {
 
     /**
      * Sets the value of the equipmentIdentifier property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link EquipmentIdentifierType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link EquipmentIdentifierType }
      */
     public void setEquipmentIdentifier(EquipmentIdentifierType value) {
         this.equipmentIdentifier = value;
@@ -151,11 +144,9 @@ public class PIBREquipmentType {
 
     /**
      * Gets the value of the equipmentSizeType property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIEquipmentTypeType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIEquipmentTypeType }
      */
     public PIEquipmentTypeType getEquipmentSizeType() {
         return equipmentSizeType;
@@ -163,11 +154,9 @@ public class PIBREquipmentType {
 
     /**
      * Sets the value of the equipmentSizeType property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIEquipmentTypeType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIEquipmentTypeType }
      */
     public void setEquipmentSizeType(PIEquipmentTypeType value) {
         this.equipmentSizeType = value;
@@ -175,11 +164,9 @@ public class PIBREquipmentType {
 
     /**
      * Gets the value of the equipmentSupplier property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link EquipmentSupplierTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link EquipmentSupplierTypeValues }
      */
     public EquipmentSupplierTypeValues getEquipmentSupplier() {
         return equipmentSupplier;
@@ -187,11 +174,9 @@ public class PIBREquipmentType {
 
     /**
      * Sets the value of the equipmentSupplier property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link EquipmentSupplierTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link EquipmentSupplierTypeValues }
      */
     public void setEquipmentSupplier(EquipmentSupplierTypeValues value) {
         this.equipmentSupplier = value;
@@ -199,11 +184,9 @@ public class PIBREquipmentType {
 
     /**
      * Gets the value of the serviceType property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIBKServiceTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link PIBKServiceTypeValues }
      */
     public PIBKServiceTypeValues getServiceType() {
         return serviceType;
@@ -211,11 +194,9 @@ public class PIBREquipmentType {
 
     /**
      * Sets the value of the serviceType property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIBKServiceTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIBKServiceTypeValues }
      */
     public void setServiceType(PIBKServiceTypeValues value) {
         this.serviceType = value;
@@ -223,11 +204,9 @@ public class PIBREquipmentType {
 
     /**
      * Gets the value of the fullIndicator property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link IndicatorTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link IndicatorTypeValues }
      */
     public IndicatorTypeValues getFullIndicator() {
         return fullIndicator;
@@ -235,11 +214,9 @@ public class PIBREquipmentType {
 
     /**
      * Sets the value of the fullIndicator property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link IndicatorTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link IndicatorTypeValues }
      */
     public void setFullIndicator(IndicatorTypeValues value) {
         this.fullIndicator = value;
@@ -247,11 +224,9 @@ public class PIBREquipmentType {
 
     /**
      * Gets the value of the equipmentNetWeight property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIWeightType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIWeightType }
      */
     public PIWeightType getEquipmentNetWeight() {
         return equipmentNetWeight;
@@ -259,11 +234,9 @@ public class PIBREquipmentType {
 
     /**
      * Sets the value of the equipmentNetWeight property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIWeightType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIWeightType }
      */
     public void setEquipmentNetWeight(PIWeightType value) {
         this.equipmentNetWeight = value;
@@ -271,11 +244,9 @@ public class PIBREquipmentType {
 
     /**
      * Gets the value of the equipmentNetVolume property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIVolumeType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIVolumeType }
      */
     public PIVolumeType getEquipmentNetVolume() {
         return equipmentNetVolume;
@@ -283,11 +254,9 @@ public class PIBREquipmentType {
 
     /**
      * Sets the value of the equipmentNetVolume property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIVolumeType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIVolumeType }
      */
     public void setEquipmentNetVolume(PIVolumeType value) {
         this.equipmentNetVolume = value;
@@ -295,11 +264,9 @@ public class PIBREquipmentType {
 
     /**
      * Gets the value of the equipmentReferences property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link EquipmentReferences }
-     *     
+     *
+     * @return possible object is
+     * {@link EquipmentReferences }
      */
     public EquipmentReferences getEquipmentReferences() {
         return equipmentReferences;
@@ -307,11 +274,9 @@ public class PIBREquipmentType {
 
     /**
      * Sets the value of the equipmentReferences property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link EquipmentReferences }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link EquipmentReferences }
      */
     public void setEquipmentReferences(EquipmentReferences value) {
         this.equipmentReferences = value;
@@ -319,11 +284,9 @@ public class PIBREquipmentType {
 
     /**
      * Gets the value of the comments property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIBKEquipmentCommentType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIBKEquipmentCommentType }
      */
     public PIBKEquipmentCommentType getComments() {
         return comments;
@@ -331,11 +294,9 @@ public class PIBREquipmentType {
 
     /**
      * Sets the value of the comments property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIBKEquipmentCommentType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIBKEquipmentCommentType }
      */
     public void setComments(PIBKEquipmentCommentType value) {
         this.comments = value;
@@ -343,11 +304,9 @@ public class PIBREquipmentType {
 
     /**
      * Gets the value of the reeferDetails property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIBREquipReeferDetailsType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIBREquipReeferDetailsType }
      */
     public PIBREquipReeferDetailsType getReeferDetails() {
         return reeferDetails;
@@ -355,11 +314,9 @@ public class PIBREquipmentType {
 
     /**
      * Sets the value of the reeferDetails property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIBREquipReeferDetailsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIBREquipReeferDetailsType }
      */
     public void setReeferDetails(PIBREquipReeferDetailsType value) {
         this.reeferDetails = value;
@@ -367,11 +324,9 @@ public class PIBREquipmentType {
 
     /**
      * Gets the value of the specialServices property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIBKSpecialServicesType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIBKSpecialServicesType }
      */
     public PIBKSpecialServicesType getSpecialServices() {
         return specialServices;
@@ -379,11 +334,9 @@ public class PIBREquipmentType {
 
     /**
      * Sets the value of the specialServices property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIBKSpecialServicesType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIBKSpecialServicesType }
      */
     public void setSpecialServices(PIBKSpecialServicesType value) {
         this.specialServices = value;
@@ -391,11 +344,9 @@ public class PIBREquipmentType {
 
     /**
      * Gets the value of the equipmentOutOfGaugeDetails property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIOutOfGaugeDetailsType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIOutOfGaugeDetailsType }
      */
     public PIOutOfGaugeDetailsType getEquipmentOutOfGaugeDetails() {
         return equipmentOutOfGaugeDetails;
@@ -403,11 +354,9 @@ public class PIBREquipmentType {
 
     /**
      * Sets the value of the equipmentOutOfGaugeDetails property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIOutOfGaugeDetailsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIOutOfGaugeDetailsType }
      */
     public void setEquipmentOutOfGaugeDetails(PIOutOfGaugeDetailsType value) {
         this.equipmentOutOfGaugeDetails = value;
@@ -415,11 +364,9 @@ public class PIBREquipmentType {
 
     /**
      * Gets the value of the equipmentHaulage property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIBREquipHaulageType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIBREquipHaulageType }
      */
     public PIBREquipHaulageType getEquipmentHaulage() {
         return equipmentHaulage;
@@ -427,11 +374,9 @@ public class PIBREquipmentType {
 
     /**
      * Sets the value of the equipmentHaulage property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIBREquipHaulageType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIBREquipHaulageType }
      */
     public void setEquipmentHaulage(PIBREquipHaulageType value) {
         this.equipmentHaulage = value;
@@ -440,9 +385,9 @@ public class PIBREquipmentType {
 
     /**
      * <p>Java class for anonymous complex type.
-     * 
+     * <p>
      * <p>The following schema fragment specifies the expected content contained within this class.
-     * 
+     * <p>
      * <pre>
      * &lt;complexType>
      *   &lt;complexContent>
@@ -454,12 +399,10 @@ public class PIBREquipmentType {
      *   &lt;/complexContent>
      * &lt;/complexType>
      * </pre>
-     * 
-     * 
      */
     @XmlAccessorType(XmlAccessType.FIELD)
     @XmlType(name = "", propOrder = {
-        "reference"
+            "reference"
     })
     public static class EquipmentReferences {
 
@@ -468,25 +411,23 @@ public class PIBREquipmentType {
 
         /**
          * Gets the value of the reference property.
-         * 
+         * <p>
          * <p>
          * This accessor method returns a reference to the live list,
          * not a snapshot. Therefore any modification you make to the
          * returned list will be present inside the JAXB object.
          * This is why there is not a <CODE>set</CODE> method for the reference property.
-         * 
+         * <p>
          * <p>
          * For example, to add a new item, do as follows:
          * <pre>
          *    getReference().add(newItem);
          * </pre>
-         * 
-         * 
+         * <p>
+         * <p>
          * <p>
          * Objects of the following type(s) are allowed in the list
          * {@link PIBREquipReferenceType }
-         * 
-         * 
          */
         public List<PIBREquipReferenceType> getReference() {
             if (reference == null) {

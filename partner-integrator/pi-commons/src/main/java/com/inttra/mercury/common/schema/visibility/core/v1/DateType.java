@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for DateType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="DateType">
  *   &lt;complexContent>
@@ -30,12 +30,10 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "DateType", propOrder = {
-    "date"
+        "date"
 })
 public class DateType {
 
@@ -44,11 +42,9 @@ public class DateType {
 
     /**
      * Gets the value of the date property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link DateDetailsType }
-     *     
+     *
+     * @return possible object is
+     * {@link DateDetailsType }
      */
     public DateDetailsType getDate() {
         return date;
@@ -56,11 +52,9 @@ public class DateType {
 
     /**
      * Sets the value of the date property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link DateDetailsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link DateDetailsType }
      */
     public void setDate(DateDetailsType value) {
         this.date = value;

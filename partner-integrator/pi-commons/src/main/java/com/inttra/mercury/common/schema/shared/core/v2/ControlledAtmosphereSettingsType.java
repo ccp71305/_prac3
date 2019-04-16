@@ -17,9 +17,9 @@ import javax.xml.bind.annotation.XmlValue;
 
 /**
  * <p>Java class for ControlledAtmosphereSettingsType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="ControlledAtmosphereSettingsType">
  *   &lt;simpleContent>
@@ -30,12 +30,10 @@ import javax.xml.bind.annotation.XmlValue;
  *   &lt;/simpleContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "ControlledAtmosphereSettingsType", propOrder = {
-    "value"
+        "value"
 })
 public class ControlledAtmosphereSettingsType {
 
@@ -48,11 +46,9 @@ public class ControlledAtmosphereSettingsType {
 
     /**
      * Gets the value of the value property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getValue() {
         return value;
@@ -60,11 +56,9 @@ public class ControlledAtmosphereSettingsType {
 
     /**
      * Sets the value of the value property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setValue(String value) {
         this.value = value;
@@ -72,11 +66,9 @@ public class ControlledAtmosphereSettingsType {
 
     /**
      * Gets the value of the uom property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getUOM() {
         return uom;
@@ -84,11 +76,9 @@ public class ControlledAtmosphereSettingsType {
 
     /**
      * Sets the value of the uom property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setUOM(String value) {
         this.uom = value;
@@ -96,11 +86,9 @@ public class ControlledAtmosphereSettingsType {
 
     /**
      * Gets the value of the gas property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getGas() {
         return gas;
@@ -108,11 +96,9 @@ public class ControlledAtmosphereSettingsType {
 
     /**
      * Sets the value of the gas property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setGas(String value) {
         this.gas = value;

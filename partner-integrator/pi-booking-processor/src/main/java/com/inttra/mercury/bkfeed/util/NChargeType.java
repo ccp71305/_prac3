@@ -10,128 +10,127 @@ import com.inttra.mercury.common.exception.EException;
 
 public enum NChargeType { //JPV implements ITnxEnum {
 
-	BasicFreight(2),
+    BasicFreight(2),
 
-	DestinationPortCharges(4),
+    DestinationPortCharges(4),
 
-	OriginPortCharges(6),
+    OriginPortCharges(6),
 
-	DestinationHaulageCharges(3),
+    DestinationHaulageCharges(3),
 
-	AllCharges(7),
+    AllCharges(7),
 
-	OriginHaulageCharges(5),
+    OriginHaulageCharges(5),
 
-	AdditionalCharges(1);
+    AdditionalCharges(1);
 
-	Integer fChargeTypeId = null;
+    Integer fChargeTypeId = null;
 
-	String fDescription = null;
-	
-	String fEdifactCode = null;
-	
-	String fXMLCode = null;	
+    String fDescription = null;
 
-	/* JPV
-	@AEnumTable(table = "BK_CHARGE_TYPE", primaryKey = "CHARGE_TYPE_ID", columns = {
-	
-	@AEnumColumn(column = "EDIFACT_CODE", method = "setEdifactCode"),
+    String fEdifactCode = null;
 
-	@AEnumColumn(column = "DESCRIPTION", method = "setDescription"),
+    String fXMLCode = null;
 
-	@AEnumColumn(column = "XML_CODE", method = "setXMLCode")
+    /* JPV
+    @AEnumTable(table = "BK_CHARGE_TYPE", primaryKey = "CHARGE_TYPE_ID", columns = {
 
-	}
+    @AEnumColumn(column = "EDIFACT_CODE", method = "setEdifactCode"),
 
-	) */
-	// Constructors
-	// default constuctor
-	private NChargeType(Integer key) {
-		fChargeTypeId = key;
-	}
+    @AEnumColumn(column = "DESCRIPTION", method = "setDescription"),
 
-	private void setDescription(String str) {
+    @AEnumColumn(column = "XML_CODE", method = "setXMLCode")
 
-		fDescription = str;
+    }
 
-	}
+    ) */
+    // Constructors
+    // default constuctor
+    private NChargeType(Integer key) {
+        fChargeTypeId = key;
+    }
 
-	public String getDescription() {
-		return fDescription;
-	}
-	
-	private void setEdifactCode(String str) {
+    public static NChargeType resolve(Integer code) {
+        if (code == null)
+            return null;
+        NChargeType[] all = values();
+        for (NChargeType each : all) {
+            if (each.getCode() == code)
+                return each;
+        }
+        throw new RuntimeException("NChargeType : Invalid Code:" + code);
+    }
 
-		fEdifactCode = str;
+    public static NChargeType resolve(String name) throws EException {
+        if (name == null)
+            return null;
+        try {
+            NChargeType f = valueOf(NChargeType.class, name);
+            if (f == null)
+                throw new EException("Unable to resolve NChargeType " + name);
+            return f;
+        } catch (IllegalArgumentException e) {
+            throw new EException("Unable to resolve NChargeType " + name);
+        }
+    }
 
-	}
-	
+    public static NChargeType resolveEdifactCode(String edifactCode) {
+        if (edifactCode == null)
+            return null;
+        NChargeType[] all = values();
+        for (NChargeType each : all) {
+            if (each.getEdifactCode().equals(edifactCode))
+                return each;
+        }
+        return null;
+        //throw new ERuntime("NChargeType : Invalid Edifact Code:" + edifactCode);
+    }
 
-	public String getEdifactCode() {
-		return fEdifactCode;
-	}
+    public static NChargeType resolveXMLCode(String xmlCode) {
+        if (xmlCode == null)
+            return null;
+        NChargeType[] all = values();
+        for (NChargeType each : all) {
+            if (each.getXMLCode().equals(xmlCode))
+                return each;
+        }
+        return null;
+    }
 
-	public int getCode() {
-		return fChargeTypeId;
-	}
+    public String getDescription() {
+        return fDescription;
+    }
 
-	public String getXMLCode() {
-		return fXMLCode;
-	}
+    private void setDescription(String str) {
 
-	public void setXMLCode(String code) {
-		fXMLCode = code;
-	}
+        fDescription = str;
 
-	public String getName() {
-		return name();
-	}
+    }
 
-	public static NChargeType resolve(Integer code) {
-		if (code == null)
-			return null;
-		NChargeType[] all = values();
-		for (NChargeType each : all) {
-			if (each.getCode() == code)
-				return each;
-		}
-		throw new RuntimeException("NChargeType : Invalid Code:" + code);
-	}
+    public String getEdifactCode() {
+        return fEdifactCode;
+    }
 
-	public static NChargeType resolve(String name) throws EException {
-		if (name == null)
-			return null;
-		try {
-			NChargeType f = valueOf(NChargeType.class, name);
-			if (f == null)
-				throw new EException("Unable to resolve NChargeType " + name);
-			return f;
-		} catch (IllegalArgumentException e) {
-			throw new EException("Unable to resolve NChargeType " + name);
-		}
-	}
-	
-	public static NChargeType resolveEdifactCode(String edifactCode) {
-		if (edifactCode == null)
-			return null;
-		NChargeType[] all = values();
-		for (NChargeType each : all) {
-			if (each.getEdifactCode().equals(edifactCode))
-				return each;
-		}
-		return null;
-		//throw new ERuntime("NChargeType : Invalid Edifact Code:" + edifactCode);
-	}
+    private void setEdifactCode(String str) {
 
-	public static NChargeType resolveXMLCode(String xmlCode) {
-		if (xmlCode == null)
-			return null;
-		NChargeType[] all = values();
-		for (NChargeType each : all) {
-			if (each.getXMLCode().equals(xmlCode))
-				return each;
-		}
-		return null;
-	}
-	
+        fEdifactCode = str;
+
+    }
+
+    public int getCode() {
+        return fChargeTypeId;
+    }
+
+    public String getXMLCode() {
+        return fXMLCode;
+    }
+
+    public void setXMLCode(String code) {
+        fXMLCode = code;
+    }
+
+    public String getName() {
+        return name();
+    }
+
 }

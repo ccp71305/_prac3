@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for CommodityClassificationTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -28,7 +28,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "CommodityClassificationTypeValues", namespace = "http://xml.inttra.com/shared/core/services/02")
 @XmlEnum
@@ -37,25 +36,21 @@ public enum CommodityClassificationTypeValues {
 
     /**
      * US Harmonized Tariff Schedule.
-     * 
      */
     USHTS("USHTS"),
 
     /**
      * Nomenclatura Comum do MERCOSUL.
-     * 
      */
     NCM("NCM"),
 
     /**
      * World Customs Organization (WCO) 6 Digit Commodity Classification.
-     * 
      */
     WCO("WCO"),
 
     /**
      * US Schedule B (Export).
-     * 
      */
     @XmlEnumValue("SchedB")
     SCHED_B("SchedB");
@@ -65,17 +60,17 @@ public enum CommodityClassificationTypeValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static CommodityClassificationTypeValues fromValue(String v) {
-        for (CommodityClassificationTypeValues c: CommodityClassificationTypeValues.values()) {
+        for (CommodityClassificationTypeValues c : CommodityClassificationTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

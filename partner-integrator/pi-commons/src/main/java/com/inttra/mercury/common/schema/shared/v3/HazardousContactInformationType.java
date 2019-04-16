@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for HazardousContactInformationType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="HazardousContactInformationType">
  *   &lt;complexContent>
@@ -32,14 +32,12 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "HazardousContactInformationType", propOrder = {
-    "type",
-    "name",
-    "communicationDetails"
+        "type",
+        "name",
+        "communicationDetails"
 })
 public class HazardousContactInformationType {
 
@@ -52,11 +50,9 @@ public class HazardousContactInformationType {
 
     /**
      * Gets the value of the type property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link ContactTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link ContactTypeValues }
      */
     public ContactTypeValues getType() {
         return type;
@@ -64,11 +60,9 @@ public class HazardousContactInformationType {
 
     /**
      * Sets the value of the type property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link ContactTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link ContactTypeValues }
      */
     public void setType(ContactTypeValues value) {
         this.type = value;
@@ -76,11 +70,9 @@ public class HazardousContactInformationType {
 
     /**
      * Gets the value of the name property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getName() {
         return name;
@@ -88,11 +80,9 @@ public class HazardousContactInformationType {
 
     /**
      * Sets the value of the name property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setName(String value) {
         this.name = value;
@@ -100,11 +90,9 @@ public class HazardousContactInformationType {
 
     /**
      * Gets the value of the communicationDetails property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link HazardousCoordinatesType }
-     *     
+     *
+     * @return possible object is
+     * {@link HazardousCoordinatesType }
      */
     public HazardousCoordinatesType getCommunicationDetails() {
         return communicationDetails;
@@ -112,11 +100,9 @@ public class HazardousContactInformationType {
 
     /**
      * Sets the value of the communicationDetails property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link HazardousCoordinatesType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link HazardousCoordinatesType }
      */
     public void setCommunicationDetails(HazardousCoordinatesType value) {
         this.communicationDetails = value;

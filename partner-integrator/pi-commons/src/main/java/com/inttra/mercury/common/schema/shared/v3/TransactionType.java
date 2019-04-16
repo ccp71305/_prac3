@@ -8,25 +8,26 @@
 
 package com.inttra.mercury.common.schema.shared.v3;
 
-import java.util.ArrayList;
-import java.util.List;
+import com.inttra.mercury.common.schema.bkws.validate.v1.ValidateAdditionalSyncResponseTransactionType;
+import com.inttra.mercury.common.schema.bkws.validate.v1.ValidateAdditionalSyncTransactionType;
+
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlSeeAlso;
 import javax.xml.bind.annotation.XmlType;
-import com.inttra.mercury.common.schema.bkws.validate.v1.ValidateAdditionalSyncResponseTransactionType;
-import com.inttra.mercury.common.schema.bkws.validate.v1.ValidateAdditionalSyncTransactionType;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
- * Generic Transaction Type.  Must be Extended (extension base = "TransactionType") 
- * 			to include Operation-specific transactional content in the iPayloadBody of Operation Schemas.
- * 
+ * Generic Transaction Type.  Must be Extended (extension base = "TransactionType")
+ * to include Operation-specific transactional content in the iPayloadBody of Operation Schemas.
+ * <p>
  * <p>Java class for TransactionType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="TransactionType">
  *   &lt;complexContent>
@@ -72,26 +73,24 @@ import com.inttra.mercury.common.schema.bkws.validate.v1.ValidateAdditionalSyncT
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "TransactionType", propOrder = {
-    "message",
-    "xlog",
-    "service",
-    "serviceVersion",
-    "channel",
-    "channelVersion",
-    "_interface",
-    "interfaceVersion",
-    "preferences",
-    "exception",
-    "contentSchemaVersion"
+        "message",
+        "xlog",
+        "service",
+        "serviceVersion",
+        "channel",
+        "channelVersion",
+        "_interface",
+        "interfaceVersion",
+        "preferences",
+        "exception",
+        "contentSchemaVersion"
 })
 @XmlSeeAlso({
-    ValidateAdditionalSyncTransactionType.class,
-    ValidateAdditionalSyncResponseTransactionType.class
+        ValidateAdditionalSyncTransactionType.class,
+        ValidateAdditionalSyncResponseTransactionType.class
 })
 public class TransactionType {
 
@@ -120,11 +119,9 @@ public class TransactionType {
 
     /**
      * Gets the value of the message property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link Message }
-     *     
+     *
+     * @return possible object is
+     * {@link Message }
      */
     public Message getMessage() {
         return message;
@@ -132,11 +129,9 @@ public class TransactionType {
 
     /**
      * Sets the value of the message property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link Message }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link Message }
      */
     public void setMessage(Message value) {
         this.message = value;
@@ -144,11 +139,9 @@ public class TransactionType {
 
     /**
      * Gets the value of the xlog property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link XlogType }
-     *     
+     *
+     * @return possible object is
+     * {@link XlogType }
      */
     public XlogType getXlog() {
         return xlog;
@@ -156,11 +149,9 @@ public class TransactionType {
 
     /**
      * Sets the value of the xlog property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link XlogType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link XlogType }
      */
     public void setXlog(XlogType value) {
         this.xlog = value;
@@ -168,11 +159,9 @@ public class TransactionType {
 
     /**
      * Gets the value of the service property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link ServiceTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link ServiceTypeValues }
      */
     public ServiceTypeValues getService() {
         return service;
@@ -180,11 +169,9 @@ public class TransactionType {
 
     /**
      * Sets the value of the service property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link ServiceTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link ServiceTypeValues }
      */
     public void setService(ServiceTypeValues value) {
         this.service = value;
@@ -192,11 +179,9 @@ public class TransactionType {
 
     /**
      * Gets the value of the serviceVersion property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getServiceVersion() {
         return serviceVersion;
@@ -204,11 +189,9 @@ public class TransactionType {
 
     /**
      * Sets the value of the serviceVersion property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setServiceVersion(String value) {
         this.serviceVersion = value;
@@ -216,11 +199,9 @@ public class TransactionType {
 
     /**
      * Gets the value of the channel property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link ChannelTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link ChannelTypeValues }
      */
     public ChannelTypeValues getChannel() {
         return channel;
@@ -228,11 +209,9 @@ public class TransactionType {
 
     /**
      * Sets the value of the channel property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link ChannelTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link ChannelTypeValues }
      */
     public void setChannel(ChannelTypeValues value) {
         this.channel = value;
@@ -240,11 +219,9 @@ public class TransactionType {
 
     /**
      * Gets the value of the channelVersion property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getChannelVersion() {
         return channelVersion;
@@ -252,11 +229,9 @@ public class TransactionType {
 
     /**
      * Sets the value of the channelVersion property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setChannelVersion(String value) {
         this.channelVersion = value;
@@ -264,11 +239,9 @@ public class TransactionType {
 
     /**
      * Gets the value of the interface property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link InterfaceTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link InterfaceTypeValues }
      */
     public InterfaceTypeValues getInterface() {
         return _interface;
@@ -276,11 +249,9 @@ public class TransactionType {
 
     /**
      * Sets the value of the interface property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link InterfaceTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link InterfaceTypeValues }
      */
     public void setInterface(InterfaceTypeValues value) {
         this._interface = value;
@@ -288,11 +259,9 @@ public class TransactionType {
 
     /**
      * Gets the value of the interfaceVersion property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getInterfaceVersion() {
         return interfaceVersion;
@@ -300,11 +269,9 @@ public class TransactionType {
 
     /**
      * Sets the value of the interfaceVersion property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setInterfaceVersion(String value) {
         this.interfaceVersion = value;
@@ -312,11 +279,9 @@ public class TransactionType {
 
     /**
      * Gets the value of the preferences property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link Preferences }
-     *     
+     *
+     * @return possible object is
+     * {@link Preferences }
      */
     public Preferences getPreferences() {
         return preferences;
@@ -324,11 +289,9 @@ public class TransactionType {
 
     /**
      * Sets the value of the preferences property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link Preferences }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link Preferences }
      */
     public void setPreferences(Preferences value) {
         this.preferences = value;
@@ -336,25 +299,23 @@ public class TransactionType {
 
     /**
      * Gets the value of the exception property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the exception property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getException().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link ExceptionType }
-     * 
-     * 
      */
     public List<ExceptionType> getException() {
         if (exception == null) {
@@ -365,11 +326,9 @@ public class TransactionType {
 
     /**
      * Gets the value of the contentSchemaVersion property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getContentSchemaVersion() {
         return contentSchemaVersion;
@@ -377,11 +336,9 @@ public class TransactionType {
 
     /**
      * Sets the value of the contentSchemaVersion property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setContentSchemaVersion(String value) {
         this.contentSchemaVersion = value;
@@ -390,9 +347,9 @@ public class TransactionType {
 
     /**
      * <p>Java class for anonymous complex type.
-     * 
+     * <p>
      * <p>The following schema fragment specifies the expected content contained within this class.
-     * 
+     * <p>
      * <pre>
      * &lt;complexType>
      *   &lt;complexContent>
@@ -408,16 +365,14 @@ public class TransactionType {
      *   &lt;/complexContent>
      * &lt;/complexType>
      * </pre>
-     * 
-     * 
      */
     @XmlAccessorType(XmlAccessType.FIELD)
     @XmlType(name = "", propOrder = {
-        "formatCode",
-        "formatVersion",
-        "customFormat",
-        "direction",
-        "urgency"
+            "formatCode",
+            "formatVersion",
+            "customFormat",
+            "direction",
+            "urgency"
     })
     public static class Message {
 
@@ -434,11 +389,9 @@ public class TransactionType {
 
         /**
          * Gets the value of the formatCode property.
-         * 
-         * @return
-         *     possible object is
-         *     {@link String }
-         *     
+         *
+         * @return possible object is
+         * {@link String }
          */
         public String getFormatCode() {
             return formatCode;
@@ -446,11 +399,9 @@ public class TransactionType {
 
         /**
          * Sets the value of the formatCode property.
-         * 
-         * @param value
-         *     allowed object is
-         *     {@link String }
-         *     
+         *
+         * @param value allowed object is
+         *              {@link String }
          */
         public void setFormatCode(String value) {
             this.formatCode = value;
@@ -458,11 +409,9 @@ public class TransactionType {
 
         /**
          * Gets the value of the formatVersion property.
-         * 
-         * @return
-         *     possible object is
-         *     {@link String }
-         *     
+         *
+         * @return possible object is
+         * {@link String }
          */
         public String getFormatVersion() {
             return formatVersion;
@@ -470,11 +419,9 @@ public class TransactionType {
 
         /**
          * Sets the value of the formatVersion property.
-         * 
-         * @param value
-         *     allowed object is
-         *     {@link String }
-         *     
+         *
+         * @param value allowed object is
+         *              {@link String }
          */
         public void setFormatVersion(String value) {
             this.formatVersion = value;
@@ -482,11 +429,9 @@ public class TransactionType {
 
         /**
          * Gets the value of the customFormat property.
-         * 
-         * @return
-         *     possible object is
-         *     {@link String }
-         *     
+         *
+         * @return possible object is
+         * {@link String }
          */
         public String getCustomFormat() {
             return customFormat;
@@ -494,11 +439,9 @@ public class TransactionType {
 
         /**
          * Sets the value of the customFormat property.
-         * 
-         * @param value
-         *     allowed object is
-         *     {@link String }
-         *     
+         *
+         * @param value allowed object is
+         *              {@link String }
          */
         public void setCustomFormat(String value) {
             this.customFormat = value;
@@ -506,11 +449,9 @@ public class TransactionType {
 
         /**
          * Gets the value of the direction property.
-         * 
-         * @return
-         *     possible object is
-         *     {@link ServiceDirectionValues }
-         *     
+         *
+         * @return possible object is
+         * {@link ServiceDirectionValues }
          */
         public ServiceDirectionValues getDirection() {
             return direction;
@@ -518,11 +459,9 @@ public class TransactionType {
 
         /**
          * Sets the value of the direction property.
-         * 
-         * @param value
-         *     allowed object is
-         *     {@link ServiceDirectionValues }
-         *     
+         *
+         * @param value allowed object is
+         *              {@link ServiceDirectionValues }
          */
         public void setDirection(ServiceDirectionValues value) {
             this.direction = value;
@@ -530,11 +469,9 @@ public class TransactionType {
 
         /**
          * Gets the value of the urgency property.
-         * 
-         * @return
-         *     possible object is
-         *     {@link String }
-         *     
+         *
+         * @return possible object is
+         * {@link String }
          */
         public String getUrgency() {
             return urgency;
@@ -542,11 +479,9 @@ public class TransactionType {
 
         /**
          * Sets the value of the urgency property.
-         * 
-         * @param value
-         *     allowed object is
-         *     {@link String }
-         *     
+         *
+         * @param value allowed object is
+         *              {@link String }
          */
         public void setUrgency(String value) {
             this.urgency = value;
@@ -557,9 +492,9 @@ public class TransactionType {
 
     /**
      * <p>Java class for anonymous complex type.
-     * 
+     * <p>
      * <p>The following schema fragment specifies the expected content contained within this class.
-     * 
+     * <p>
      * <pre>
      * &lt;complexType>
      *   &lt;complexContent>
@@ -571,12 +506,10 @@ public class TransactionType {
      *   &lt;/complexContent>
      * &lt;/complexType>
      * </pre>
-     * 
-     * 
      */
     @XmlAccessorType(XmlAccessType.FIELD)
     @XmlType(name = "", propOrder = {
-        "preference"
+            "preference"
     })
     public static class Preferences {
 
@@ -585,25 +518,23 @@ public class TransactionType {
 
         /**
          * Gets the value of the preference property.
-         * 
+         * <p>
          * <p>
          * This accessor method returns a reference to the live list,
          * not a snapshot. Therefore any modification you make to the
          * returned list will be present inside the JAXB object.
          * This is why there is not a <CODE>set</CODE> method for the preference property.
-         * 
+         * <p>
          * <p>
          * For example, to add a new item, do as follows:
          * <pre>
          *    getPreference().add(newItem);
          * </pre>
-         * 
-         * 
+         * <p>
+         * <p>
          * <p>
          * Objects of the following type(s) are allowed in the list
          * {@link PreferenceType }
-         * 
-         * 
          */
         public List<PreferenceType> getPreference() {
             if (preference == null) {

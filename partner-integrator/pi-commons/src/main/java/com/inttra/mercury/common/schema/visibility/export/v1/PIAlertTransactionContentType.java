@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for PIAlertTransactionContentType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PIAlertTransactionContentType">
  *   &lt;complexContent>
@@ -31,13 +31,11 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PIAlertTransactionContentType", propOrder = {
-    "properties",
-    "details"
+        "properties",
+        "details"
 })
 public class PIAlertTransactionContentType {
 
@@ -48,11 +46,9 @@ public class PIAlertTransactionContentType {
 
     /**
      * Gets the value of the properties property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIAlertTransactionPropertiesType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIAlertTransactionPropertiesType }
      */
     public PIAlertTransactionPropertiesType getProperties() {
         return properties;
@@ -60,11 +56,9 @@ public class PIAlertTransactionContentType {
 
     /**
      * Sets the value of the properties property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIAlertTransactionPropertiesType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIAlertTransactionPropertiesType }
      */
     public void setProperties(PIAlertTransactionPropertiesType value) {
         this.properties = value;
@@ -72,11 +66,9 @@ public class PIAlertTransactionContentType {
 
     /**
      * Gets the value of the details property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIAlertTransactionDetailsType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIAlertTransactionDetailsType }
      */
     public PIAlertTransactionDetailsType getDetails() {
         return details;
@@ -84,11 +76,9 @@ public class PIAlertTransactionContentType {
 
     /**
      * Sets the value of the details property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIAlertTransactionDetailsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIAlertTransactionDetailsType }
      */
     public void setDetails(PIAlertTransactionDetailsType value) {
         this.details = value;

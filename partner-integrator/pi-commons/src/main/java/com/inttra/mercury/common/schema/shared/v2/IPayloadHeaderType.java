@@ -8,8 +8,8 @@
 
 package com.inttra.mercury.common.schema.shared.v2;
 
-import java.util.ArrayList;
-import java.util.List;
+import org.w3c.dom.Element;
+
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlAnyElement;
@@ -19,18 +19,18 @@ import javax.xml.bind.annotation.XmlType;
 import javax.xml.bind.annotation.adapters.CollapsedStringAdapter;
 import javax.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
 import javax.xml.datatype.XMLGregorianCalendar;
-import org.w3c.dom.Element;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
- * 
- * 			Header Type for INTTRA Standard iPayload Structure.  Modelled on the combination of RequestHeaderType and ResponseHeaderType. 
- * 			
- * 
+ * Header Type for INTTRA Standard iPayload Structure.  Modelled on the combination of RequestHeaderType and ResponseHeaderType.
+ * <p>
+ * <p>
  * <p>Java class for iPayloadHeaderType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="iPayloadHeaderType">
  *   &lt;complexContent>
@@ -71,23 +71,21 @@ import org.w3c.dom.Element;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "iPayloadHeaderType", propOrder = {
-    "senderId",
-    "receiverId",
-    "id",
-    "dateTimeStamp",
-    "status",
-    "correlationId",
-    "submitterID",
-    "submitterPassword",
-    "serviceClass",
-    "payloadVersion",
-    "tracingTokens",
-    "any"
+        "senderId",
+        "receiverId",
+        "id",
+        "dateTimeStamp",
+        "status",
+        "correlationId",
+        "submitterID",
+        "submitterPassword",
+        "serviceClass",
+        "payloadVersion",
+        "tracingTokens",
+        "any"
 })
 public class IPayloadHeaderType {
 
@@ -122,11 +120,9 @@ public class IPayloadHeaderType {
 
     /**
      * Gets the value of the senderId property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getSenderId() {
         return senderId;
@@ -134,11 +130,9 @@ public class IPayloadHeaderType {
 
     /**
      * Sets the value of the senderId property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setSenderId(String value) {
         this.senderId = value;
@@ -146,11 +140,9 @@ public class IPayloadHeaderType {
 
     /**
      * Gets the value of the receiverId property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getReceiverId() {
         return receiverId;
@@ -158,11 +150,9 @@ public class IPayloadHeaderType {
 
     /**
      * Sets the value of the receiverId property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setReceiverId(String value) {
         this.receiverId = value;
@@ -170,11 +160,9 @@ public class IPayloadHeaderType {
 
     /**
      * Gets the value of the id property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getId() {
         return id;
@@ -182,11 +170,9 @@ public class IPayloadHeaderType {
 
     /**
      * Sets the value of the id property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setId(String value) {
         this.id = value;
@@ -194,11 +180,9 @@ public class IPayloadHeaderType {
 
     /**
      * Gets the value of the dateTimeStamp property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link XMLGregorianCalendar }
-     *     
+     *
+     * @return possible object is
+     * {@link XMLGregorianCalendar }
      */
     public XMLGregorianCalendar getDateTimeStamp() {
         return dateTimeStamp;
@@ -206,11 +190,9 @@ public class IPayloadHeaderType {
 
     /**
      * Sets the value of the dateTimeStamp property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link XMLGregorianCalendar }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link XMLGregorianCalendar }
      */
     public void setDateTimeStamp(XMLGregorianCalendar value) {
         this.dateTimeStamp = value;
@@ -218,11 +200,9 @@ public class IPayloadHeaderType {
 
     /**
      * Gets the value of the status property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getStatus() {
         return status;
@@ -230,11 +210,9 @@ public class IPayloadHeaderType {
 
     /**
      * Sets the value of the status property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setStatus(String value) {
         this.status = value;
@@ -242,11 +220,9 @@ public class IPayloadHeaderType {
 
     /**
      * Gets the value of the correlationId property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getCorrelationId() {
         return correlationId;
@@ -254,11 +230,9 @@ public class IPayloadHeaderType {
 
     /**
      * Sets the value of the correlationId property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setCorrelationId(String value) {
         this.correlationId = value;
@@ -266,11 +240,9 @@ public class IPayloadHeaderType {
 
     /**
      * Gets the value of the submitterID property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getSubmitterID() {
         return submitterID;
@@ -278,11 +250,9 @@ public class IPayloadHeaderType {
 
     /**
      * Sets the value of the submitterID property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setSubmitterID(String value) {
         this.submitterID = value;
@@ -290,11 +260,9 @@ public class IPayloadHeaderType {
 
     /**
      * Gets the value of the submitterPassword property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getSubmitterPassword() {
         return submitterPassword;
@@ -302,11 +270,9 @@ public class IPayloadHeaderType {
 
     /**
      * Sets the value of the submitterPassword property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setSubmitterPassword(String value) {
         this.submitterPassword = value;
@@ -314,11 +280,9 @@ public class IPayloadHeaderType {
 
     /**
      * Gets the value of the serviceClass property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link ServiceClassValues }
-     *     
+     *
+     * @return possible object is
+     * {@link ServiceClassValues }
      */
     public ServiceClassValues getServiceClass() {
         return serviceClass;
@@ -326,11 +290,9 @@ public class IPayloadHeaderType {
 
     /**
      * Sets the value of the serviceClass property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link ServiceClassValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link ServiceClassValues }
      */
     public void setServiceClass(ServiceClassValues value) {
         this.serviceClass = value;
@@ -338,11 +300,9 @@ public class IPayloadHeaderType {
 
     /**
      * Gets the value of the payloadVersion property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getPayloadVersion() {
         return payloadVersion;
@@ -350,11 +310,9 @@ public class IPayloadHeaderType {
 
     /**
      * Sets the value of the payloadVersion property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setPayloadVersion(String value) {
         this.payloadVersion = value;
@@ -362,11 +320,9 @@ public class IPayloadHeaderType {
 
     /**
      * Gets the value of the tracingTokens property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link TracingTokens }
-     *     
+     *
+     * @return possible object is
+     * {@link TracingTokens }
      */
     public TracingTokens getTracingTokens() {
         return tracingTokens;
@@ -374,11 +330,9 @@ public class IPayloadHeaderType {
 
     /**
      * Sets the value of the tracingTokens property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link TracingTokens }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link TracingTokens }
      */
     public void setTracingTokens(TracingTokens value) {
         this.tracingTokens = value;
@@ -386,26 +340,24 @@ public class IPayloadHeaderType {
 
     /**
      * Gets the value of the any property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the any property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getAny().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link Element }
      * {@link Object }
-     * 
-     * 
      */
     public List<Object> getAny() {
         if (any == null) {
@@ -417,9 +369,9 @@ public class IPayloadHeaderType {
 
     /**
      * <p>Java class for anonymous complex type.
-     * 
+     * <p>
      * <p>The following schema fragment specifies the expected content contained within this class.
-     * 
+     * <p>
      * <pre>
      * &lt;complexType>
      *   &lt;complexContent>
@@ -431,12 +383,10 @@ public class IPayloadHeaderType {
      *   &lt;/complexContent>
      * &lt;/complexType>
      * </pre>
-     * 
-     * 
      */
     @XmlAccessorType(XmlAccessType.FIELD)
     @XmlType(name = "", propOrder = {
-        "tracingToken"
+            "tracingToken"
     })
     public static class TracingTokens {
 
@@ -445,25 +395,23 @@ public class IPayloadHeaderType {
 
         /**
          * Gets the value of the tracingToken property.
-         * 
+         * <p>
          * <p>
          * This accessor method returns a reference to the live list,
          * not a snapshot. Therefore any modification you make to the
          * returned list will be present inside the JAXB object.
          * This is why there is not a <CODE>set</CODE> method for the tracingToken property.
-         * 
+         * <p>
          * <p>
          * For example, to add a new item, do as follows:
          * <pre>
          *    getTracingToken().add(newItem);
          * </pre>
-         * 
-         * 
+         * <p>
+         * <p>
          * <p>
          * Objects of the following type(s) are allowed in the list
          * {@link LabelValueType }
-         * 
-         * 
          */
         public List<LabelValueType> getTracingToken() {
             if (tracingToken == null) {

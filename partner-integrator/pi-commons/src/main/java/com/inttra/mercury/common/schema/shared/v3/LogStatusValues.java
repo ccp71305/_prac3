@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for LogStatusValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -28,7 +28,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "LogStatusValues")
 @XmlEnum
@@ -37,28 +36,24 @@ public enum LogStatusValues {
 
     /**
      * Xlog Status ID 0
-     * 
      */
     @XmlEnumValue("Success")
     SUCCESS("Success"),
 
     /**
      * Xlog Status ID 1
-     * 
      */
     @XmlEnumValue("Failure")
     FAILURE("Failure"),
 
     /**
      * Xlog Status ID 2
-     * 
      */
     @XmlEnumValue("Processing")
     PROCESSING("Processing"),
 
     /**
      * Xlog Status ID 3
-     * 
      */
     @XmlEnumValue("Hold")
     HOLD("Hold");
@@ -68,17 +63,17 @@ public enum LogStatusValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static LogStatusValues fromValue(String v) {
-        for (LogStatusValues c: LogStatusValues.values()) {
+        for (LogStatusValues c : LogStatusValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

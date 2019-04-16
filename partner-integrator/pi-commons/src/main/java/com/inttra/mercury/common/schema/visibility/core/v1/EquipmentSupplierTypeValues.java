@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for EquipmentSupplierTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -26,7 +26,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "EquipmentSupplierTypeValues")
 @XmlEnum
@@ -35,14 +34,12 @@ public enum EquipmentSupplierTypeValues {
 
     /**
      * Container is Supplied by the Shipper.
-     * 
      */
     @XmlEnumValue("ShipperSupplied")
     SHIPPER_SUPPLIED("ShipperSupplied"),
 
     /**
      * Container is Supplied by the Carrier.
-     * 
      */
     @XmlEnumValue("CarrierSupplied")
     CARRIER_SUPPLIED("CarrierSupplied");
@@ -52,17 +49,17 @@ public enum EquipmentSupplierTypeValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static EquipmentSupplierTypeValues fromValue(String v) {
-        for (EquipmentSupplierTypeValues c: EquipmentSupplierTypeValues.values()) {
+        for (EquipmentSupplierTypeValues c : EquipmentSupplierTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

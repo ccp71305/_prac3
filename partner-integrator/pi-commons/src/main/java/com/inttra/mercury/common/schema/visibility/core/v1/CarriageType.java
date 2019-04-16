@@ -8,20 +8,20 @@
 
 package com.inttra.mercury.common.schema.visibility.core.v1;
 
-import java.util.ArrayList;
-import java.util.List;
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlAttribute;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
  * <p>Java class for CarriageType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="CarriageType">
  *   &lt;complexContent>
@@ -41,19 +41,17 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "CarriageType", propOrder = {
-    "transportStage",
-    "carrierSCAC",
-    "mode",
-    "means",
-    "vessel",
-    "conveyanceNumber",
-    "serviceName",
-    "locations"
+        "transportStage",
+        "carrierSCAC",
+        "mode",
+        "means",
+        "vessel",
+        "conveyanceNumber",
+        "serviceName",
+        "locations"
 })
 public class CarriageType {
 
@@ -78,11 +76,9 @@ public class CarriageType {
 
     /**
      * Gets the value of the transportStage property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link TransportStageTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link TransportStageTypeValues }
      */
     public TransportStageTypeValues getTransportStage() {
         return transportStage;
@@ -90,11 +86,9 @@ public class CarriageType {
 
     /**
      * Sets the value of the transportStage property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link TransportStageTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link TransportStageTypeValues }
      */
     public void setTransportStage(TransportStageTypeValues value) {
         this.transportStage = value;
@@ -102,11 +96,9 @@ public class CarriageType {
 
     /**
      * Gets the value of the carrierSCAC property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getCarrierSCAC() {
         return carrierSCAC;
@@ -114,11 +106,9 @@ public class CarriageType {
 
     /**
      * Sets the value of the carrierSCAC property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setCarrierSCAC(String value) {
         this.carrierSCAC = value;
@@ -126,11 +116,9 @@ public class CarriageType {
 
     /**
      * Gets the value of the mode property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link TransportModeTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link TransportModeTypeValues }
      */
     public TransportModeTypeValues getMode() {
         return mode;
@@ -138,11 +126,9 @@ public class CarriageType {
 
     /**
      * Sets the value of the mode property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link TransportModeTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link TransportModeTypeValues }
      */
     public void setMode(TransportModeTypeValues value) {
         this.mode = value;
@@ -150,11 +136,9 @@ public class CarriageType {
 
     /**
      * Gets the value of the means property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link TransportMeansTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link TransportMeansTypeValues }
      */
     public TransportMeansTypeValues getMeans() {
         return means;
@@ -162,11 +146,9 @@ public class CarriageType {
 
     /**
      * Sets the value of the means property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link TransportMeansTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link TransportMeansTypeValues }
      */
     public void setMeans(TransportMeansTypeValues value) {
         this.means = value;
@@ -174,11 +156,9 @@ public class CarriageType {
 
     /**
      * Gets the value of the vessel property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link VesselType }
-     *     
+     *
+     * @return possible object is
+     * {@link VesselType }
      */
     public VesselType getVessel() {
         return vessel;
@@ -186,11 +166,9 @@ public class CarriageType {
 
     /**
      * Sets the value of the vessel property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link VesselType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link VesselType }
      */
     public void setVessel(VesselType value) {
         this.vessel = value;
@@ -198,11 +176,9 @@ public class CarriageType {
 
     /**
      * Gets the value of the conveyanceNumber property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getConveyanceNumber() {
         return conveyanceNumber;
@@ -210,11 +186,9 @@ public class CarriageType {
 
     /**
      * Sets the value of the conveyanceNumber property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setConveyanceNumber(String value) {
         this.conveyanceNumber = value;
@@ -222,25 +196,23 @@ public class CarriageType {
 
     /**
      * Gets the value of the serviceName property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the serviceName property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getServiceName().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link String }
-     * 
-     * 
      */
     public List<String> getServiceName() {
         if (serviceName == null) {
@@ -251,11 +223,9 @@ public class CarriageType {
 
     /**
      * Gets the value of the locations property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link LegLocationsType }
-     *     
+     *
+     * @return possible object is
+     * {@link LegLocationsType }
      */
     public LegLocationsType getLocations() {
         return locations;
@@ -263,11 +233,9 @@ public class CarriageType {
 
     /**
      * Sets the value of the locations property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link LegLocationsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link LegLocationsType }
      */
     public void setLocations(LegLocationsType value) {
         this.locations = value;
@@ -275,11 +243,9 @@ public class CarriageType {
 
     /**
      * Gets the value of the sequenceNo property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getSequenceNo() {
         return sequenceNo;
@@ -287,11 +253,9 @@ public class CarriageType {
 
     /**
      * Sets the value of the sequenceNo property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setSequenceNo(String value) {
         this.sequenceNo = value;

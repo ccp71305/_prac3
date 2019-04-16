@@ -12,18 +12,17 @@ import javax.xml.bind.annotation.XmlRegistry;
 
 
 /**
- * This object contains factory methods for each 
- * Java content interface and Java element interface 
+ * This object contains factory methods for each
+ * Java content interface and Java element interface
  * generated in the com.inttra.mercury.common.schema.shared.core.v2 package.
- * <p>An ObjectFactory allows you to programatically 
- * construct new instances of the Java representation 
- * for XML content. The Java representation of XML 
- * content can consist of schema derived interfaces 
- * and classes representing the binding of schema 
- * type definitions, element declarations and model 
- * groups.  Factory methods for each of these are 
+ * <p>An ObjectFactory allows you to programatically
+ * construct new instances of the Java representation
+ * for XML content. The Java representation of XML
+ * content can consist of schema derived interfaces
+ * and classes representing the binding of schema
+ * type definitions, element declarations and model
+ * groups.  Factory methods for each of these are
  * provided in this class.
- * 
  */
 @XmlRegistry
 public class ObjectFactory {
@@ -31,14 +30,12 @@ public class ObjectFactory {
 
     /**
      * Create a new ObjectFactory that can be used to create new instances of schema derived classes for package: com.inttra.mercury.common.schema.shared.core.v2
-     * 
      */
     public ObjectFactory() {
     }
 
     /**
      * Create an instance of {@link EquipmentsType }
-     * 
      */
     public EquipmentsType createEquipmentsType() {
         return new EquipmentsType();
@@ -46,7 +43,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link CoordinateType }
-     * 
      */
     public CoordinateType createCoordinateType() {
         return new CoordinateType();
@@ -54,7 +50,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link HazardousGoodsType }
-     * 
      */
     public HazardousGoodsType createHazardousGoodsType() {
         return new HazardousGoodsType();
@@ -62,7 +57,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link EquipmentIdentifierType }
-     * 
      */
     public EquipmentIdentifierType createEquipmentIdentifierType() {
         return new EquipmentIdentifierType();
@@ -70,7 +64,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link ControlTotalsType }
-     * 
      */
     public ControlTotalsType createControlTotalsType() {
         return new ControlTotalsType();
@@ -78,7 +71,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link BLDetailsType }
-     * 
      */
     public BLDetailsType createBLDetailsType() {
         return new BLDetailsType();
@@ -86,7 +78,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link LegLocationsType }
-     * 
      */
     public LegLocationsType createLegLocationsType() {
         return new LegLocationsType();
@@ -94,7 +85,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link DateType }
-     * 
      */
     public DateType createDateType() {
         return new DateType();
@@ -102,7 +92,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link ChargeType }
-     * 
      */
     public ChargeType createChargeType() {
         return new ChargeType();
@@ -110,7 +99,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link ContactsType }
-     * 
      */
     public ContactsType createContactsType() {
         return new ContactsType();
@@ -118,7 +106,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link SpecialServicesType }
-     * 
      */
     public SpecialServicesType createSpecialServicesType() {
         return new SpecialServicesType();
@@ -126,7 +113,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link TransportType }
-     * 
      */
     public TransportType createTransportType() {
         return new TransportType();
@@ -134,7 +120,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link ReeferDetailsType }
-     * 
      */
     public ReeferDetailsType createReeferDetailsType() {
         return new ReeferDetailsType();
@@ -142,7 +127,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PackageDetailsType }
-     * 
      */
     public PackageDetailsType createPackageDetailsType() {
         return new PackageDetailsType();
@@ -150,7 +134,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link UnstructuredAddressType }
-     * 
      */
     public UnstructuredAddressType createUnstructuredAddressType() {
         return new UnstructuredAddressType();
@@ -158,7 +141,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link OutOfGaugeDetailsType }
-     * 
      */
     public OutOfGaugeDetailsType createOutOfGaugeDetailsType() {
         return new OutOfGaugeDetailsType();
@@ -166,7 +148,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link SplitGoodsType }
-     * 
      */
     public SplitGoodsType createSplitGoodsType() {
         return new SplitGoodsType();
@@ -174,7 +155,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link CountryType }
-     * 
      */
     public CountryType createCountryType() {
         return new CountryType();
@@ -182,7 +162,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link ManifestFilingStatusType }
-     * 
      */
     public ManifestFilingStatusType createManifestFilingStatusType() {
         return new ManifestFilingStatusType();
@@ -190,7 +169,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link EquipmentSizeTypeType }
-     * 
      */
     public EquipmentSizeTypeType createEquipmentSizeTypeType() {
         return new EquipmentSizeTypeType();
@@ -198,7 +176,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link ReferenceType }
-     * 
      */
     public ReferenceType createReferenceType() {
         return new ReferenceType();
@@ -206,7 +183,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link CargoType }
-     * 
      */
     public CargoType createCargoType() {
         return new CargoType();
@@ -214,7 +190,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link ChargesType }
-     * 
      */
     public ChargesType createChargesType() {
         return new ChargesType();
@@ -222,7 +197,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link InnerPackageType }
-     * 
      */
     public InnerPackageType createInnerPackageType() {
         return new InnerPackageType();
@@ -230,7 +204,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link EquipmentHaulageType }
-     * 
      */
     public EquipmentHaulageType createEquipmentHaulageType() {
         return new EquipmentHaulageType();
@@ -238,7 +211,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link StructuredAddressType }
-     * 
      */
     public StructuredAddressType createStructuredAddressType() {
         return new StructuredAddressType();
@@ -246,7 +218,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link InnerInnerPackageType }
-     * 
      */
     public InnerInnerPackageType createInnerInnerPackageType() {
         return new InnerInnerPackageType();
@@ -254,7 +225,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PackageMarksType }
-     * 
      */
     public PackageMarksType createPackageMarksType() {
         return new PackageMarksType();
@@ -262,7 +232,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link EquipmentType }
-     * 
      */
     public EquipmentType createEquipmentType() {
         return new EquipmentType();
@@ -270,7 +239,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link CoordinatesType }
-     * 
      */
     public CoordinatesType createCoordinatesType() {
         return new CoordinatesType();
@@ -278,7 +246,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link VesselType }
-     * 
      */
     public VesselType createVesselType() {
         return new VesselType();
@@ -286,7 +253,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link OuterPackageType }
-     * 
      */
     public OuterPackageType createOuterPackageType() {
         return new OuterPackageType();
@@ -294,7 +260,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link SplitHazardousGoodsType }
-     * 
      */
     public SplitHazardousGoodsType createSplitHazardousGoodsType() {
         return new SplitHazardousGoodsType();
@@ -302,7 +267,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link LocationDetailsType }
-     * 
      */
     public LocationDetailsType createLocationDetailsType() {
         return new LocationDetailsType();
@@ -310,7 +274,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link AmountsType }
-     * 
      */
     public AmountsType createAmountsType() {
         return new AmountsType();
@@ -318,7 +281,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link CommentsType }
-     * 
      */
     public CommentsType createCommentsType() {
         return new CommentsType();
@@ -326,7 +288,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link LocationType }
-     * 
      */
     public LocationType createLocationType() {
         return new LocationType();
@@ -334,7 +295,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link SplitHazardousGoodsDetailsType }
-     * 
      */
     public SplitHazardousGoodsDetailsType createSplitHazardousGoodsDetailsType() {
         return new SplitHazardousGoodsDetailsType();
@@ -342,7 +302,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link MeasurementType }
-     * 
      */
     public MeasurementType createMeasurementType() {
         return new MeasurementType();
@@ -350,7 +309,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link ContactType }
-     * 
      */
     public ContactType createContactType() {
         return new ContactType();
@@ -358,7 +316,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link SplitGoodsDetailsType }
-     * 
      */
     public SplitGoodsDetailsType createSplitGoodsDetailsType() {
         return new SplitGoodsDetailsType();
@@ -366,7 +323,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link DocumentType }
-     * 
      */
     public DocumentType createDocumentType() {
         return new DocumentType();
@@ -374,7 +330,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link BLClausesType }
-     * 
      */
     public BLClausesType createBLClausesType() {
         return new BLClausesType();
@@ -382,7 +337,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link AddressType }
-     * 
      */
     public AddressType createAddressType() {
         return new AddressType();
@@ -390,7 +344,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link ComplianceDetailsType }
-     * 
      */
     public ComplianceDetailsType createComplianceDetailsType() {
         return new ComplianceDetailsType();
@@ -398,7 +351,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link ReferencesType }
-     * 
      */
     public ReferencesType createReferencesType() {
         return new ReferencesType();
@@ -406,7 +358,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link EventDetailsType }
-     * 
      */
     public EventDetailsType createEventDetailsType() {
         return new EventDetailsType();
@@ -414,7 +365,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link AmountType }
-     * 
      */
     public AmountType createAmountType() {
         return new AmountType();
@@ -422,7 +372,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link LocationsType }
-     * 
      */
     public LocationsType createLocationsType() {
         return new LocationsType();
@@ -430,7 +379,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link CargoType.CargoLine }
-     * 
      */
     public CargoType.CargoLine createCargoTypeCargoLine() {
         return new CargoType.CargoLine();
@@ -438,7 +386,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link RequestedDocumentsType }
-     * 
      */
     public RequestedDocumentsType createRequestedDocumentsType() {
         return new RequestedDocumentsType();
@@ -446,7 +393,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PartiesType }
-     * 
      */
     public PartiesType createPartiesType() {
         return new PartiesType();
@@ -454,7 +400,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link CommunicationDetailsType }
-     * 
      */
     public CommunicationDetailsType createCommunicationDetailsType() {
         return new CommunicationDetailsType();
@@ -462,7 +407,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link HaulagePointType }
-     * 
      */
     public HaulagePointType createHaulagePointType() {
         return new HaulagePointType();
@@ -470,7 +414,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link GoodsClassificationType }
-     * 
      */
     public GoodsClassificationType createGoodsClassificationType() {
         return new GoodsClassificationType();
@@ -478,7 +421,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link ControlledAtmosphereSettingsType }
-     * 
      */
     public ControlledAtmosphereSettingsType createControlledAtmosphereSettingsType() {
         return new ControlledAtmosphereSettingsType();
@@ -486,7 +428,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link EquipmentSealType }
-     * 
      */
     public EquipmentSealType createEquipmentSealType() {
         return new EquipmentSealType();
@@ -494,7 +435,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link CarriageType }
-     * 
      */
     public CarriageType createCarriageType() {
         return new CarriageType();
@@ -502,7 +442,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link HazardousDetailsType }
-     * 
      */
     public HazardousDetailsType createHazardousDetailsType() {
         return new HazardousDetailsType();
@@ -510,7 +449,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PartyType }
-     * 
      */
     public PartyType createPartyType() {
         return new PartyType();

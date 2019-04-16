@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for ControlTotalsType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="ControlTotalsType">
  *   &lt;complexContent>
@@ -33,15 +33,13 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "ControlTotalsType", propOrder = {
-    "totalEquipmentCount",
-    "totalPackageCount",
-    "totalGrossWeight",
-    "totalGrossVolume"
+        "totalEquipmentCount",
+        "totalPackageCount",
+        "totalGrossWeight",
+        "totalGrossVolume"
 })
 public class ControlTotalsType {
 
@@ -56,11 +54,9 @@ public class ControlTotalsType {
 
     /**
      * Gets the value of the totalEquipmentCount property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getTotalEquipmentCount() {
         return totalEquipmentCount;
@@ -68,11 +64,9 @@ public class ControlTotalsType {
 
     /**
      * Sets the value of the totalEquipmentCount property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setTotalEquipmentCount(String value) {
         this.totalEquipmentCount = value;
@@ -80,11 +74,9 @@ public class ControlTotalsType {
 
     /**
      * Gets the value of the totalPackageCount property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getTotalPackageCount() {
         return totalPackageCount;
@@ -92,11 +84,9 @@ public class ControlTotalsType {
 
     /**
      * Sets the value of the totalPackageCount property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setTotalPackageCount(String value) {
         this.totalPackageCount = value;
@@ -104,11 +94,9 @@ public class ControlTotalsType {
 
     /**
      * Gets the value of the totalGrossWeight property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link MeasurementType }
-     *     
+     *
+     * @return possible object is
+     * {@link MeasurementType }
      */
     public MeasurementType getTotalGrossWeight() {
         return totalGrossWeight;
@@ -116,11 +104,9 @@ public class ControlTotalsType {
 
     /**
      * Sets the value of the totalGrossWeight property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link MeasurementType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link MeasurementType }
      */
     public void setTotalGrossWeight(MeasurementType value) {
         this.totalGrossWeight = value;
@@ -128,11 +114,9 @@ public class ControlTotalsType {
 
     /**
      * Gets the value of the totalGrossVolume property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link MeasurementType }
-     *     
+     *
+     * @return possible object is
+     * {@link MeasurementType }
      */
     public MeasurementType getTotalGrossVolume() {
         return totalGrossVolume;
@@ -140,11 +124,9 @@ public class ControlTotalsType {
 
     /**
      * Sets the value of the totalGrossVolume property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link MeasurementType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link MeasurementType }
      */
     public void setTotalGrossVolume(MeasurementType value) {
         this.totalGrossVolume = value;

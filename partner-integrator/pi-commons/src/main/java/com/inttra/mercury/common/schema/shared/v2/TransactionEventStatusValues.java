@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for TransactionEventStatusValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -28,7 +28,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "TransactionEventStatusValues")
 @XmlEnum
@@ -37,28 +36,24 @@ public enum TransactionEventStatusValues {
 
     /**
      * Xlog Event Status ID 1
-     * 
      */
     @XmlEnumValue("Success")
     SUCCESS("Success"),
 
     /**
      * Xlog Event Status ID 2
-     * 
      */
     @XmlEnumValue("SuccessWithWarnings")
     SUCCESS_WITH_WARNINGS("SuccessWithWarnings"),
 
     /**
      * Xlog Event Status ID 3
-     * 
      */
     @XmlEnumValue("Failure")
     FAILURE("Failure"),
 
     /**
      * Xlog Event Status ID 4
-     * 
      */
     @XmlEnumValue("Fatal")
     FATAL("Fatal");
@@ -68,17 +63,17 @@ public enum TransactionEventStatusValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static TransactionEventStatusValues fromValue(String v) {
-        for (TransactionEventStatusValues c: TransactionEventStatusValues.values()) {
+        for (TransactionEventStatusValues c : TransactionEventStatusValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

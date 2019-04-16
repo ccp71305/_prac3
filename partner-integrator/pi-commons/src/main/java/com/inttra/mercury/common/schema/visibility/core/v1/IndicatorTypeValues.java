@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for IndicatorTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -26,7 +26,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "IndicatorTypeValues")
 @XmlEnum
@@ -35,14 +34,12 @@ public enum IndicatorTypeValues {
 
     /**
      * Indicator Is Active (Checked or True)
-     * 
      */
     @XmlEnumValue("True")
     TRUE("True"),
 
     /**
      * Indicator Is Inactive (Not Checked or False)
-     * 
      */
     @XmlEnumValue("False")
     FALSE("False");
@@ -52,17 +49,17 @@ public enum IndicatorTypeValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static IndicatorTypeValues fromValue(String v) {
-        for (IndicatorTypeValues c: IndicatorTypeValues.values()) {
+        for (IndicatorTypeValues c : IndicatorTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

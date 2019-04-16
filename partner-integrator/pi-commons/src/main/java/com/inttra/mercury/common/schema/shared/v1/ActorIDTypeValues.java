@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for ActorIDTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -31,7 +31,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "ActorIDTypeValues")
 @XmlEnum
@@ -52,7 +51,6 @@ public enum ActorIDTypeValues {
 
     /**
      * Unique Identifier for Web Service Consumers and Providers
-     * 
      */
     @XmlEnumValue("WebServiceID")
     WEB_SERVICE_ID("WebServiceID");
@@ -62,17 +60,17 @@ public enum ActorIDTypeValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static ActorIDTypeValues fromValue(String v) {
-        for (ActorIDTypeValues c: ActorIDTypeValues.values()) {
+        for (ActorIDTypeValues c : ActorIDTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

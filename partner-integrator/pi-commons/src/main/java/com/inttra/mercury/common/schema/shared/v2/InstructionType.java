@@ -15,14 +15,13 @@ import javax.xml.bind.annotation.XmlType;
 
 
 /**
- * 
- * 			Structure for Free Form (Free Text) Comments and Instructions.
- * 			
- * 
+ * Structure for Free Form (Free Text) Comments and Instructions.
+ * <p>
+ * <p>
  * <p>Java class for InstructionType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="InstructionType">
  *   &lt;complexContent>
@@ -36,14 +35,12 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "InstructionType", propOrder = {
-    "context",
-    "category",
-    "text"
+        "context",
+        "category",
+        "text"
 })
 public class InstructionType {
 
@@ -56,11 +53,9 @@ public class InstructionType {
 
     /**
      * Gets the value of the context property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link ContextType }
-     *     
+     *
+     * @return possible object is
+     * {@link ContextType }
      */
     public ContextType getContext() {
         return context;
@@ -68,11 +63,9 @@ public class InstructionType {
 
     /**
      * Sets the value of the context property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link ContextType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link ContextType }
      */
     public void setContext(ContextType value) {
         this.context = value;
@@ -80,11 +73,9 @@ public class InstructionType {
 
     /**
      * Gets the value of the category property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link InstructionCategoryValues }
-     *     
+     *
+     * @return possible object is
+     * {@link InstructionCategoryValues }
      */
     public InstructionCategoryValues getCategory() {
         return category;
@@ -92,11 +83,9 @@ public class InstructionType {
 
     /**
      * Sets the value of the category property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link InstructionCategoryValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link InstructionCategoryValues }
      */
     public void setCategory(InstructionCategoryValues value) {
         this.category = value;
@@ -104,11 +93,9 @@ public class InstructionType {
 
     /**
      * Gets the value of the text property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link TextType }
-     *     
+     *
+     * @return possible object is
+     * {@link TextType }
      */
     public TextType getText() {
         return text;
@@ -116,11 +103,9 @@ public class InstructionType {
 
     /**
      * Sets the value of the text property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link TextType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link TextType }
      */
     public void setText(TextType value) {
         this.text = value;

@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for LocationTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -43,7 +43,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "LocationTypeValues")
 @XmlEnum
@@ -52,56 +51,48 @@ public enum LocationTypeValues {
 
     /**
      * Edifact 9
-     * 
      */
     @XmlEnumValue("PortOfLoad")
     PORT_OF_LOAD("PortOfLoad"),
 
     /**
      * Edifact 11
-     * 
      */
     @XmlEnumValue("PortOfDischarge")
     PORT_OF_DISCHARGE("PortOfDischarge"),
 
     /**
      * Edifact 88
-     * 
      */
     @XmlEnumValue("PlaceOfReceipt")
     PLACE_OF_RECEIPT("PlaceOfReceipt"),
 
     /**
      * Edifact 7
-     * 
      */
     @XmlEnumValue("PlaceOfDelivery")
     PLACE_OF_DELIVERY("PlaceOfDelivery"),
 
     /**
      * ANSI I
-     * 
      */
     @XmlEnumValue("TransshipmentLocation")
     TRANSSHIPMENT_LOCATION("TransshipmentLocation"),
 
     /**
      * Edifact 74
-     * 
      */
     @XmlEnumValue("ProhibitedTransshipmentLocation")
     PROHIBITED_TRANSSHIPMENT_LOCATION("ProhibitedTransshipmentLocation"),
 
     /**
      * Edifact 75
-     * 
      */
     @XmlEnumValue("RequestedTransshipmentLocation")
     REQUESTED_TRANSSHIPMENT_LOCATION("RequestedTransshipmentLocation"),
 
     /**
      * Edifact 57
-     * 
      */
     @XmlEnumValue("PlaceOfPayment")
     PLACE_OF_PAYMENT("PlaceOfPayment"),
@@ -112,63 +103,54 @@ public enum LocationTypeValues {
 
     /**
      * Edifact 73.  AKA Place of Issue.
-     * 
      */
     @XmlEnumValue("BLReleaseOffice")
     BL_RELEASE_OFFICE("BLReleaseOffice"),
 
     /**
      * Edifact 197
-     * 
      */
     @XmlEnumValue("BookingOffice")
     BOOKING_OFFICE("BookingOffice"),
 
     /**
      * Edifact 198
-     * 
      */
     @XmlEnumValue("GoodsOrigin")
     GOODS_ORIGIN("GoodsOrigin"),
 
     /**
      * Edifact CS (Implemented as NAD in IFTMIN)
-     * 
      */
     @XmlEnumValue("ContainerStuffingLocation")
     CONTAINER_STUFFING_LOCATION("ContainerStuffingLocation"),
 
     /**
      * Edifact 125
-     * 
      */
     @XmlEnumValue("LastNonUSPort")
     LAST_NON_US_PORT("LastNonUSPort"),
 
     /**
      * Edifact 87
-     * 
      */
     @XmlEnumValue("FirstUSPort")
     FIRST_US_PORT("FirstUSPort"),
 
     /**
      * Edifact 10
-     * 
      */
     @XmlEnumValue("FirstForeignPortOfAcceptance")
     FIRST_FOREIGN_PORT_OF_ACCEPTANCE("FirstForeignPortOfAcceptance"),
 
     /**
      * Edifact 24
-     * 
      */
     @XmlEnumValue("FinalPortForAMSDocumentation")
     FINAL_PORT_FOR_AMS_DOCUMENTATION("FinalPortForAMSDocumentation"),
 
     /**
      * xx
-     * 
      */
     @XmlEnumValue("ContainerEventLocation")
     CONTAINER_EVENT_LOCATION("ContainerEventLocation");
@@ -178,17 +160,17 @@ public enum LocationTypeValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static LocationTypeValues fromValue(String v) {
-        for (LocationTypeValues c: LocationTypeValues.values()) {
+        for (LocationTypeValues c : LocationTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

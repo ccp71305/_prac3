@@ -7,7 +7,6 @@ import com.ibm.mq.MQPutMessageOptions;
 import com.ibm.mq.MQQueue;
 import com.ibm.mq.MQQueueManager;
 import com.ibm.msg.client.wmq.v6.base.internal.MQC;
-import com.inttra.mercury.common.listener.MQConfig;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j

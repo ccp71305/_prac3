@@ -15,14 +15,13 @@ import javax.xml.bind.annotation.XmlType;
 
 
 /**
- * 
- * 			Element for ISO 3166 2 Character Country Codes
- * 			
- * 
+ * Element for ISO 3166 2 Character Country Codes
+ * <p>
+ * <p>
  * <p>Java class for V_ISOCountryCodeType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="V_ISOCountryCodeType">
  *   &lt;complexContent>
@@ -41,13 +40,11 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "V_ISOCountryCodeType", propOrder = {
-    "countryCode",
-    "validationBase"
+        "countryCode",
+        "validationBase"
 })
 public class VISOCountryCodeType {
 
@@ -58,11 +55,9 @@ public class VISOCountryCodeType {
 
     /**
      * Gets the value of the countryCode property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getCountryCode() {
         return countryCode;
@@ -70,11 +65,9 @@ public class VISOCountryCodeType {
 
     /**
      * Sets the value of the countryCode property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setCountryCode(String value) {
         this.countryCode = value;
@@ -82,11 +75,9 @@ public class VISOCountryCodeType {
 
     /**
      * Gets the value of the validationBase property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getValidationBase() {
         return validationBase;
@@ -94,11 +85,9 @@ public class VISOCountryCodeType {
 
     /**
      * Sets the value of the validationBase property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setValidationBase(String value) {
         this.validationBase = value;

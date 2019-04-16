@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for ReferenceInformationDateType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="ReferenceInformationDateType">
  *   &lt;simpleContent>
@@ -28,25 +28,20 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/simpleContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "ReferenceInformationDateType")
 public class ReferenceInformationDateType
-    extends DateTimeCodeType
-{
+        extends DateTimeCodeType {
 
     @XmlAttribute(name = "DateType", required = true)
     protected ReferenceInformationDateTypeValues dateType;
 
     /**
      * Gets the value of the dateType property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link ReferenceInformationDateTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link ReferenceInformationDateTypeValues }
      */
     public ReferenceInformationDateTypeValues getDateType() {
         return dateType;
@@ -54,11 +49,9 @@ public class ReferenceInformationDateType
 
     /**
      * Sets the value of the dateType property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link ReferenceInformationDateTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link ReferenceInformationDateTypeValues }
      */
     public void setDateType(ReferenceInformationDateTypeValues value) {
         this.dateType = value;

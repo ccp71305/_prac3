@@ -8,19 +8,19 @@
 
 package com.inttra.mercury.common.schema.visibility.export.v1;
 
-import java.math.BigDecimal;
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlSeeAlso;
 import javax.xml.bind.annotation.XmlType;
+import java.math.BigDecimal;
 
 
 /**
  * <p>Java class for PIAmountType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PIAmountType">
  *   &lt;complexContent>
@@ -40,16 +40,14 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PIAmountType", propOrder = {
-    "value",
-    "currency"
+        "value",
+        "currency"
 })
 @XmlSeeAlso({
-    PISIAmountType.class
+        PISIAmountType.class
 })
 public class PIAmountType {
 
@@ -60,11 +58,9 @@ public class PIAmountType {
 
     /**
      * Gets the value of the value property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link BigDecimal }
-     *     
+     *
+     * @return possible object is
+     * {@link BigDecimal }
      */
     public BigDecimal getValue() {
         return value;
@@ -72,11 +68,9 @@ public class PIAmountType {
 
     /**
      * Sets the value of the value property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link BigDecimal }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link BigDecimal }
      */
     public void setValue(BigDecimal value) {
         this.value = value;
@@ -84,11 +78,9 @@ public class PIAmountType {
 
     /**
      * Gets the value of the currency property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PICurrencyCodeType }
-     *     
+     *
+     * @return possible object is
+     * {@link PICurrencyCodeType }
      */
     public PICurrencyCodeType getCurrency() {
         return currency;
@@ -96,11 +88,9 @@ public class PIAmountType {
 
     /**
      * Sets the value of the currency property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PICurrencyCodeType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PICurrencyCodeType }
      */
     public void setCurrency(PICurrencyCodeType value) {
         this.currency = value;

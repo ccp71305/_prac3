@@ -8,21 +8,21 @@
 
 package com.inttra.mercury.common.schema.shared.v3;
 
-import java.util.ArrayList;
-import java.util.List;
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlAttribute;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
 import javax.xml.bind.annotation.XmlValue;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
  * <p>Java class for LoggedTransactionCharacteristicType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="LoggedTransactionCharacteristicType">
  *   &lt;complexContent>
@@ -44,14 +44,12 @@ import javax.xml.bind.annotation.XmlValue;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "LoggedTransactionCharacteristicType", propOrder = {
-    "envelopeType",
-    "formatType",
-    "other"
+        "envelopeType",
+        "formatType",
+        "other"
 })
 public class LoggedTransactionCharacteristicType {
 
@@ -64,11 +62,9 @@ public class LoggedTransactionCharacteristicType {
 
     /**
      * Gets the value of the envelopeType property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link EnvelopeTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link EnvelopeTypeValues }
      */
     public EnvelopeTypeValues getEnvelopeType() {
         return envelopeType;
@@ -76,11 +72,9 @@ public class LoggedTransactionCharacteristicType {
 
     /**
      * Sets the value of the envelopeType property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link EnvelopeTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link EnvelopeTypeValues }
      */
     public void setEnvelopeType(EnvelopeTypeValues value) {
         this.envelopeType = value;
@@ -88,11 +82,9 @@ public class LoggedTransactionCharacteristicType {
 
     /**
      * Gets the value of the formatType property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getFormatType() {
         return formatType;
@@ -100,11 +92,9 @@ public class LoggedTransactionCharacteristicType {
 
     /**
      * Sets the value of the formatType property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setFormatType(String value) {
         this.formatType = value;
@@ -112,25 +102,23 @@ public class LoggedTransactionCharacteristicType {
 
     /**
      * Gets the value of the other property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the other property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getOther().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link Other }
-     * 
-     * 
      */
     public List<Other> getOther() {
         if (other == null) {
@@ -142,9 +130,9 @@ public class LoggedTransactionCharacteristicType {
 
     /**
      * <p>Java class for anonymous complex type.
-     * 
+     * <p>
      * <p>The following schema fragment specifies the expected content contained within this class.
-     * 
+     * <p>
      * <pre>
      * &lt;complexType>
      *   &lt;simpleContent>
@@ -154,12 +142,10 @@ public class LoggedTransactionCharacteristicType {
      *   &lt;/simpleContent>
      * &lt;/complexType>
      * </pre>
-     * 
-     * 
      */
     @XmlAccessorType(XmlAccessType.FIELD)
     @XmlType(name = "", propOrder = {
-        "value"
+            "value"
     })
     public static class Other {
 
@@ -170,11 +156,9 @@ public class LoggedTransactionCharacteristicType {
 
         /**
          * Gets the value of the value property.
-         * 
-         * @return
-         *     possible object is
-         *     {@link String }
-         *     
+         *
+         * @return possible object is
+         * {@link String }
          */
         public String getValue() {
             return value;
@@ -182,11 +166,9 @@ public class LoggedTransactionCharacteristicType {
 
         /**
          * Sets the value of the value property.
-         * 
-         * @param value
-         *     allowed object is
-         *     {@link String }
-         *     
+         *
+         * @param value allowed object is
+         *              {@link String }
          */
         public void setValue(String value) {
             this.value = value;
@@ -194,11 +176,9 @@ public class LoggedTransactionCharacteristicType {
 
         /**
          * Gets the value of the type property.
-         * 
-         * @return
-         *     possible object is
-         *     {@link String }
-         *     
+         *
+         * @return possible object is
+         * {@link String }
          */
         public String getType() {
             return type;
@@ -206,11 +186,9 @@ public class LoggedTransactionCharacteristicType {
 
         /**
          * Sets the value of the type property.
-         * 
-         * @param value
-         *     allowed object is
-         *     {@link String }
-         *     
+         *
+         * @param value allowed object is
+         *              {@link String }
          */
         public void setType(String value) {
             this.type = value;

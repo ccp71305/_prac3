@@ -8,18 +8,19 @@
 
 package com.inttra.mercury.common.schema.visibility.export.v1;
 
+import com.inttra.mercury.common.schema.visibility.core.v1.DateDetailsType;
+
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
-import com.inttra.mercury.common.schema.visibility.core.v1.DateDetailsType;
 
 
 /**
  * <p>Java class for PIDateType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PIDateType">
  *   &lt;complexContent>
@@ -31,12 +32,10 @@ import com.inttra.mercury.common.schema.visibility.core.v1.DateDetailsType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PIDateType", propOrder = {
-    "date"
+        "date"
 })
 public class PIDateType {
 
@@ -45,11 +44,9 @@ public class PIDateType {
 
     /**
      * Gets the value of the date property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link DateDetailsType }
-     *     
+     *
+     * @return possible object is
+     * {@link DateDetailsType }
      */
     public DateDetailsType getDate() {
         return date;
@@ -57,11 +54,9 @@ public class PIDateType {
 
     /**
      * Sets the value of the date property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link DateDetailsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link DateDetailsType }
      */
     public void setDate(DateDetailsType value) {
         this.date = value;

@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for EventArchiveTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -36,7 +36,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "EventArchiveTypeValues")
 @XmlEnum
@@ -45,84 +44,72 @@ public enum EventArchiveTypeValues {
 
     /**
      * Event Archive Type ID 1
-     * 
      */
     @XmlEnumValue("FlatFile")
     FLAT_FILE("FlatFile"),
 
     /**
      * Event Archive Type ID 2
-     * 
      */
     @XmlEnumValue("GentranErrorLog")
     GENTRAN_ERROR_LOG("GentranErrorLog"),
 
     /**
      * Event Archive Type ID 3
-     * 
      */
     @XmlEnumValue("GentranXMLErrorLog")
     GENTRAN_XML_ERROR_LOG("GentranXMLErrorLog"),
 
     /**
      * Event Archive Type ID 4
-     * 
      */
     @XmlEnumValue("FuncAckFile")
     FUNC_ACK_FILE("FuncAckFile"),
 
     /**
      * Event Archive Type ID 5
-     * 
      */
     @XmlEnumValue("FormattedMsgLftran")
     FORMATTED_MSG_LFTRAN("FormattedMsgLftran"),
 
     /**
      * Event Archive Type ID 6
-     * 
      */
     @XmlEnumValue("OBFailedFile")
     OB_FAILED_FILE("OBFailedFile"),
 
     /**
      * Event Archive Type ID 7
-     * 
      */
     @XmlEnumValue("FilePreConversion")
     FILE_PRE_CONVERSION("FilePreConversion"),
 
     /**
      * Event Archive Type ID 8
-     * 
      */
     @XmlEnumValue("IBInternalXML")
     IB_INTERNAL_XML("IBInternalXML"),
 
     /**
      * Event Archive Type ID 9
-     * 
      */
     @XmlEnumValue("OBInternalXML")
     OB_INTERNAL_XML("OBInternalXML"),
 
     /**
      * Event Archive Type ID 10
-     * 
      */
     @XmlEnumValue("CarrierInboundIFTMBFLFTRANConvertedFormat")
     CARRIER_INBOUND_IFTMBFLFTRAN_CONVERTED_FORMAT("CarrierInboundIFTMBFLFTRANConvertedFormat"),
 
     /**
      * Event Archive Type ID 11
-     * 
      */
     @XmlEnumValue("ServicePayload")
     SERVICE_PAYLOAD("ServicePayload"),
 
     /**
      * Event Archive Type ID 12
-     * 
      */
     @XmlEnumValue("OBBinaryFile")
     OB_BINARY_FILE("OBBinaryFile");
@@ -132,17 +119,17 @@ public enum EventArchiveTypeValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static EventArchiveTypeValues fromValue(String v) {
-        for (EventArchiveTypeValues c: EventArchiveTypeValues.values()) {
+        for (EventArchiveTypeValues c : EventArchiveTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for PISIGoodsHouseBillDetailsType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PISIGoodsHouseBillDetailsType">
  *   &lt;complexContent>
@@ -33,15 +33,13 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PISIGoodsHouseBillDetailsType", propOrder = {
-    "houseBillNumber",
-    "carrierBookingNumber",
-    "complianceDetails",
-    "goodsParties"
+        "houseBillNumber",
+        "carrierBookingNumber",
+        "complianceDetails",
+        "goodsParties"
 })
 public class PISIGoodsHouseBillDetailsType {
 
@@ -56,11 +54,9 @@ public class PISIGoodsHouseBillDetailsType {
 
     /**
      * Gets the value of the houseBillNumber property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getHouseBillNumber() {
         return houseBillNumber;
@@ -68,11 +64,9 @@ public class PISIGoodsHouseBillDetailsType {
 
     /**
      * Sets the value of the houseBillNumber property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setHouseBillNumber(String value) {
         this.houseBillNumber = value;
@@ -80,11 +74,9 @@ public class PISIGoodsHouseBillDetailsType {
 
     /**
      * Gets the value of the carrierBookingNumber property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getCarrierBookingNumber() {
         return carrierBookingNumber;
@@ -92,11 +84,9 @@ public class PISIGoodsHouseBillDetailsType {
 
     /**
      * Sets the value of the carrierBookingNumber property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setCarrierBookingNumber(String value) {
         this.carrierBookingNumber = value;
@@ -104,11 +94,9 @@ public class PISIGoodsHouseBillDetailsType {
 
     /**
      * Gets the value of the complianceDetails property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIGoodsComplianceDetailsType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIGoodsComplianceDetailsType }
      */
     public PIGoodsComplianceDetailsType getComplianceDetails() {
         return complianceDetails;
@@ -116,11 +104,9 @@ public class PISIGoodsHouseBillDetailsType {
 
     /**
      * Sets the value of the complianceDetails property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIGoodsComplianceDetailsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIGoodsComplianceDetailsType }
      */
     public void setComplianceDetails(PIGoodsComplianceDetailsType value) {
         this.complianceDetails = value;
@@ -128,11 +114,9 @@ public class PISIGoodsHouseBillDetailsType {
 
     /**
      * Gets the value of the goodsParties property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PISIGoodsPartiesType }
-     *     
+     *
+     * @return possible object is
+     * {@link PISIGoodsPartiesType }
      */
     public PISIGoodsPartiesType getGoodsParties() {
         return goodsParties;
@@ -140,11 +124,9 @@ public class PISIGoodsHouseBillDetailsType {
 
     /**
      * Sets the value of the goodsParties property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PISIGoodsPartiesType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PISIGoodsPartiesType }
      */
     public void setGoodsParties(PISIGoodsPartiesType value) {
         this.goodsParties = value;

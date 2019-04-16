@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for ReferenceTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -58,7 +58,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "ReferenceTypeValues")
 @XmlEnum
@@ -67,238 +66,204 @@ public enum ReferenceTypeValues {
 
     /**
      * Edifact ADU.  Customs House Broker Ref.
-     * 
      */
     @XmlEnumValue("BrokerReferenceNumber")
     BROKER_REFERENCE_NUMBER("BrokerReferenceNumber"),
 
     /**
      * Edifact AFG.  Refers to Freight Rate Tariff.
-     * 
      */
     @XmlEnumValue("FreightTariffNumber")
     FREIGHT_TARIFF_NUMBER("FreightTariffNumber"),
 
     /**
      * Reference XX
-     * 
      */
     @XmlEnumValue("ContractPartyReferenceNumber")
     CONTRACT_PARTY_REFERENCE_NUMBER("ContractPartyReferenceNumber"),
 
     /**
      * Reference XX
-     * 
      */
     @XmlEnumValue("OutboundBookingAgentRefNumber")
     OUTBOUND_BOOKING_AGENT_REF_NUMBER("OutboundBookingAgentRefNumber"),
 
     /**
      * Reference XX
-     * 
      */
     @XmlEnumValue("VehicleIdentificationNumber")
     VEHICLE_IDENTIFICATION_NUMBER("VehicleIdentificationNumber"),
 
     /**
      * Reference XX
-     * 
      */
     @XmlEnumValue("ConsigneeReferenceNumber")
     CONSIGNEE_REFERENCE_NUMBER("ConsigneeReferenceNumber"),
 
     /**
      * Reference XX
-     * 
      */
     @XmlEnumValue("BillOfLadingNumber")
     BILL_OF_LADING_NUMBER("BillOfLadingNumber"),
 
     /**
      * Reference XX
-     * 
      */
     @XmlEnumValue("BookingNumber")
     BOOKING_NUMBER("BookingNumber"),
 
     /**
      * Reference XX
-     * 
      */
     @XmlEnumValue("CarrierSourceBookingNumber")
     CARRIER_SOURCE_BOOKING_NUMBER("CarrierSourceBookingNumber"),
 
     /**
      * Reference XX
-     * 
      */
     @XmlEnumValue("LocalBookingNumber")
     LOCAL_BOOKING_NUMBER("LocalBookingNumber"),
 
     /**
      * Reference XX
-     * 
      */
     @XmlEnumValue("ContractNumber")
     CONTRACT_NUMBER("ContractNumber"),
 
     /**
      * Edifact IV
-     * 
      */
     @XmlEnumValue("InvoiceNumber")
     INVOICE_NUMBER("InvoiceNumber"),
 
     /**
      * Reference XX
-     * 
      */
     @XmlEnumValue("FreightForwarderRefNumber")
     FREIGHT_FORWARDER_REF_NUMBER("FreightForwarderRefNumber"),
 
     /**
      * Reference XX
-     * 
      */
     @XmlEnumValue("ContractLineItemNumber")
     CONTRACT_LINE_ITEM_NUMBER("ContractLineItemNumber"),
 
     /**
      * Reference XX
-     * 
      */
     @XmlEnumValue("PurchaseOrderNumber")
     PURCHASE_ORDER_NUMBER("PurchaseOrderNumber"),
 
     /**
      * Reference XX
-     * 
      */
     @XmlEnumValue("ShipperReferenceNumber")
     SHIPPER_REFERENCE_NUMBER("ShipperReferenceNumber"),
 
     /**
      * Reference XX
-     * 
      */
     @XmlEnumValue("INTTRAReferenceNumber")
     INTTRA_REFERENCE_NUMBER("INTTRAReferenceNumber"),
 
     /**
      * Reference XX
-     * 
      */
     @XmlEnumValue("StockKeepingUnit")
     STOCK_KEEPING_UNIT("StockKeepingUnit"),
 
     /**
      * Canadian Cargo Control Number
-     * 
      */
     @XmlEnumValue("CanadianCargoControlNumber")
     CANADIAN_CARGO_CONTROL_NUMBER("CanadianCargoControlNumber"),
 
     /**
      * US AES TN.  Edifact TN
-     * 
      */
     @XmlEnumValue("InternalTransactionNumber")
     INTERNAL_TRANSACTION_NUMBER("InternalTransactionNumber"),
 
     /**
      * Edifact LC
-     * 
      */
     @XmlEnumValue("LetterOfCreditNumber")
     LETTER_OF_CREDIT_NUMBER("LetterOfCreditNumber"),
 
     /**
      * Edifact GN. Govt Tax ID or FMC Number
-     * 
      */
     @XmlEnumValue("GovtAssignedIdentifier")
     GOVT_ASSIGNED_IDENTIFIER("GovtAssignedIdentifier"),
 
     /**
      * Edifact RF.  Used for Brazil Export Registry Number, SI
-     * 
      */
     @XmlEnumValue("ExportRegistryNumber")
     EXPORT_REGISTRY_NUMBER("ExportRegistryNumber"),
 
     /**
      * Edifact EX
-     * 
      */
     @XmlEnumValue("ExportLicenseNumber")
     EXPORT_LICENSE_NUMBER("ExportLicenseNumber"),
 
     /**
      * Edifact ERN.  SI
-     * 
      */
     @XmlEnumValue("ExportersReferenceNumber")
     EXPORTERS_REFERENCE_NUMBER("ExportersReferenceNumber"),
 
     /**
      * UK Unique Consignment Number
-     * 
      */
     @XmlEnumValue("UniqueConsignmentNumber")
     UNIQUE_CONSIGNMENT_NUMBER("UniqueConsignmentNumber"),
 
     /**
      * Edifact AEF
-     * 
      */
     @XmlEnumValue("CustomerLoadReference")
     CUSTOMER_LOAD_REFERENCE("CustomerLoadReference"),
 
     /**
      * Edifact CG.  Distinct from Consignee Reference.
-     * 
      */
     @XmlEnumValue("ConsigneeOrderNumber")
     CONSIGNEE_ORDER_NUMBER("ConsigneeOrderNumber"),
 
     /**
      * Custom Reference Type, SAM
-     * 
      */
     @XmlEnumValue("SamsungExtendedInformation")
     SAMSUNG_EXTENDED_INFORMATION("SamsungExtendedInformation"),
 
     /**
      * Edifact RE. AKA Release Number
-     * 
      */
     @XmlEnumValue("ContainerReleaseNumber")
     CONTAINER_RELEASE_NUMBER("ContainerReleaseNumber"),
 
     /**
      * Edifact AHZ
-     * 
      */
     @XmlEnumValue("CustomsReleaseCode")
     CUSTOMS_RELEASE_CODE("CustomsReleaseCode"),
 
     /**
      * Edifact BH
-     * 
      */
     @XmlEnumValue("HouseBillNumber")
     HOUSE_BILL_NUMBER("HouseBillNumber"),
 
     /**
      * Edifact AGP.  Used to map to Actual Number in Confirmation
-     * 
      */
     @XmlEnumValue("LogicalContainerNumber")
     LOGICAL_CONTAINER_NUMBER("LogicalContainerNumber"),
 
     /**
      * Edifact BGM-C106-1004 Segment.  Unique Shipment Identification Number
-     * 
      */
     @XmlEnumValue("ShipmentID")
     SHIPMENT_ID("ShipmentID");
@@ -308,17 +273,17 @@ public enum ReferenceTypeValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static ReferenceTypeValues fromValue(String v) {
-        for (ReferenceTypeValues c: ReferenceTypeValues.values()) {
+        for (ReferenceTypeValues c : ReferenceTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

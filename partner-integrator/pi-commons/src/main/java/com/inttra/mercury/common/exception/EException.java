@@ -1,6 +1,6 @@
 /**
  * $Id: //Eng/Sch/JBoss/MAIN/gen2/modules/common/src/com/inttra/common/EException.java#1 $
- * Copyright (c) 2006 INTTRA. 
+ * Copyright (c) 2006 INTTRA.
  * All rights Reserved.
  */
 package com.inttra.mercury.common.exception;
@@ -12,20 +12,18 @@ package com.inttra.mercury.common.exception;
  * @see ENotFound
  * @see ERecordNotFound
  */
-public class EException extends Exception
-{
+public class EException extends Exception {
     /**
-	 * 
-	 */
-	private static final long serialVersionUID = 7962944549293171860L;
-	private static final String DEFAULT_ERR_MESSAGE = "Unexpected exception.";
+     *
+     */
+    private static final long serialVersionUID = 7962944549293171860L;
+    private static final String DEFAULT_ERR_MESSAGE = "Unexpected exception.";
 
     /**
      * Display default error message
      * @since 1.0
      */
-    public EException()
-    {
+    public EException() {
         super(DEFAULT_ERR_MESSAGE);
     }
 
@@ -34,21 +32,20 @@ public class EException extends Exception
      * @since 1.0
      * @param s - message to display
      */
-    public EException( String s )
-    {
+    public EException(String s) {
         super(s);
     }
-        
+
     /**
      * Constructor
      * @param s Error message
      * @param t Throwable cause
      */
-    public EException( String s, Throwable t) {
+    public EException(String s, Throwable t) {
         super(s, t);
     }
-    
-    public EException( Throwable t ) {
-    	super(t);
+
+    public EException(Throwable t) {
+        super(t);
     }
 }

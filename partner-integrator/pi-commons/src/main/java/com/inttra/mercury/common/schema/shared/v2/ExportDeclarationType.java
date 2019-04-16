@@ -17,9 +17,9 @@ import javax.xml.bind.annotation.XmlValue;
 
 /**
  * <p>Java class for ExportDeclarationType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="ExportDeclarationType">
  *   &lt;simpleContent>
@@ -29,12 +29,10 @@ import javax.xml.bind.annotation.XmlValue;
  *   &lt;/simpleContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "ExportDeclarationType", propOrder = {
-    "value"
+        "value"
 })
 public class ExportDeclarationType {
 
@@ -45,11 +43,9 @@ public class ExportDeclarationType {
 
     /**
      * Gets the value of the value property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getValue() {
         return value;
@@ -57,11 +53,9 @@ public class ExportDeclarationType {
 
     /**
      * Sets the value of the value property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setValue(String value) {
         this.value = value;
@@ -69,11 +63,9 @@ public class ExportDeclarationType {
 
     /**
      * Gets the value of the type property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link ExportDeclarationTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link ExportDeclarationTypeValues }
      */
     public ExportDeclarationTypeValues getType() {
         return type;
@@ -81,11 +73,9 @@ public class ExportDeclarationType {
 
     /**
      * Sets the value of the type property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link ExportDeclarationTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link ExportDeclarationTypeValues }
      */
     public void setType(ExportDeclarationTypeValues value) {
         this.type = value;

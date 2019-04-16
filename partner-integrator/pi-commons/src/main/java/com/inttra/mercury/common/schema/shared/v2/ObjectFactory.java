@@ -12,18 +12,17 @@ import javax.xml.bind.annotation.XmlRegistry;
 
 
 /**
- * This object contains factory methods for each 
- * Java content interface and Java element interface 
- * generated in the com.inttra.shared.schema.shared.v2 package. 
- * <p>An ObjectFactory allows you to programatically 
- * construct new instances of the Java representation 
- * for XML content. The Java representation of XML 
- * content can consist of schema derived interfaces 
- * and classes representing the binding of schema 
- * type definitions, element declarations and model 
- * groups.  Factory methods for each of these are 
+ * This object contains factory methods for each
+ * Java content interface and Java element interface
+ * generated in the com.inttra.shared.schema.shared.v2 package.
+ * <p>An ObjectFactory allows you to programatically
+ * construct new instances of the Java representation
+ * for XML content. The Java representation of XML
+ * content can consist of schema derived interfaces
+ * and classes representing the binding of schema
+ * type definitions, element declarations and model
+ * groups.  Factory methods for each of these are
  * provided in this class.
- * 
  */
 @XmlRegistry
 public class ObjectFactory {
@@ -31,14 +30,12 @@ public class ObjectFactory {
 
     /**
      * Create a new ObjectFactory that can be used to create new instances of schema derived classes for package: com.inttra.shared.schema.shared.v2
-     * 
      */
     public ObjectFactory() {
     }
 
     /**
      * Create an instance of {@link ConveyanceType }
-     * 
      */
     public ConveyanceType createConveyanceType() {
         return new ConveyanceType();
@@ -46,7 +43,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link QualifiedEventAttributeType }
-     * 
      */
     public QualifiedEventAttributeType createQualifiedEventAttributeType() {
         return new QualifiedEventAttributeType();
@@ -54,7 +50,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link ErrorType }
-     * 
      */
     public ErrorType createErrorType() {
         return new ErrorType();
@@ -62,7 +57,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link LoggedTransactionCharacteristicType }
-     * 
      */
     public LoggedTransactionCharacteristicType createLoggedTransactionCharacteristicType() {
         return new LoggedTransactionCharacteristicType();
@@ -70,7 +64,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link ContextType }
-     * 
      */
     public ContextType createContextType() {
         return new ContextType();
@@ -78,7 +71,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link ExportDetailsType }
-     * 
      */
     public ExportDetailsType createExportDetailsType() {
         return new ExportDetailsType();
@@ -86,7 +78,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link RequestHeaderType.TracingTokens }
-     * 
      */
     public RequestHeaderType.TracingTokens createRequestHeaderTypeTracingTokens() {
         return new RequestHeaderType.TracingTokens();
@@ -94,7 +85,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link TareWeightType }
-     * 
      */
     public TareWeightType createTareWeightType() {
         return new TareWeightType();
@@ -102,7 +92,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link ResponseHeaderType.TracingTokens }
-     * 
      */
     public ResponseHeaderType.TracingTokens createResponseHeaderTypeTracingTokens() {
         return new ResponseHeaderType.TracingTokens();
@@ -110,7 +99,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PartyType }
-     * 
      */
     public PartyType createPartyType() {
         return new PartyType();
@@ -118,7 +106,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link ConveyanceOperatorIDType }
-     * 
      */
     public ConveyanceOperatorIDType createConveyanceOperatorIDType() {
         return new ConveyanceOperatorIDType();
@@ -126,7 +113,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link MessageTokenType }
-     * 
      */
     public MessageTokenType createMessageTokenType() {
         return new MessageTokenType();
@@ -134,7 +120,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link DateRangeType }
-     * 
      */
     public DateRangeType createDateRangeType() {
         return new DateRangeType();
@@ -142,7 +127,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link LogAttributeType }
-     * 
      */
     public LogAttributeType createLogAttributeType() {
         return new LogAttributeType();
@@ -150,7 +134,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link ContainerSealType }
-     * 
      */
     public ContainerSealType createContainerSealType() {
         return new ContainerSealType();
@@ -158,7 +141,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link LogQualifiedAttributeType.AdditionalParameters }
-     * 
      */
     public LogQualifiedAttributeType.AdditionalParameters createLogQualifiedAttributeTypeAdditionalParameters() {
         return new LogQualifiedAttributeType.AdditionalParameters();
@@ -166,7 +148,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link InstructionType }
-     * 
      */
     public InstructionType createInstructionType() {
         return new InstructionType();
@@ -174,7 +155,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link SplitGoodsDetailsType }
-     * 
      */
     public SplitGoodsDetailsType createSplitGoodsDetailsType() {
         return new SplitGoodsDetailsType();
@@ -182,7 +162,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link GeneralInformationType }
-     * 
      */
     public GeneralInformationType createGeneralInformationType() {
         return new GeneralInformationType();
@@ -190,7 +169,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link LoadedCommodityType }
-     * 
      */
     public LoadedCommodityType createLoadedCommodityType() {
         return new LoadedCommodityType();
@@ -198,7 +176,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link VISOCountryCodeType }
-     * 
      */
     public VISOCountryCodeType createVISOCountryCodeType() {
         return new VISOCountryCodeType();
@@ -206,7 +183,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link AttachmentRefType }
-     * 
      */
     public AttachmentRefType createAttachmentRefType() {
         return new AttachmentRefType();
@@ -214,7 +190,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link ContactType }
-     * 
      */
     public ContactType createContactType() {
         return new ContactType();
@@ -222,7 +197,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link EventArchiveType }
-     * 
      */
     public EventArchiveType createEventArchiveType() {
         return new EventArchiveType();
@@ -230,7 +204,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link IPayloadBodyType.Transactions }
-     * 
      */
     public IPayloadBodyType.Transactions createIPayloadBodyTypeTransactions() {
         return new IPayloadBodyType.Transactions();
@@ -238,7 +211,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link EventAttributeType }
-     * 
      */
     public EventAttributeType createEventAttributeType() {
         return new EventAttributeType();
@@ -246,7 +218,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link IPayloadHeaderType.TracingTokens }
-     * 
      */
     public IPayloadHeaderType.TracingTokens createIPayloadHeaderTypeTracingTokens() {
         return new IPayloadHeaderType.TracingTokens();
@@ -254,7 +225,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link OBDeliveryDetailType }
-     * 
      */
     public OBDeliveryDetailType createOBDeliveryDetailType() {
         return new OBDeliveryDetailType();
@@ -262,7 +232,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link ExternalHeaderType }
-     * 
      */
     public ExternalHeaderType createExternalHeaderType() {
         return new ExternalHeaderType();
@@ -270,7 +239,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link HumidityType }
-     * 
      */
     public HumidityType createHumidityType() {
         return new HumidityType();
@@ -278,7 +246,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link ResponseHeaderType.ProcessingExceptions }
-     * 
      */
     public ResponseHeaderType.ProcessingExceptions createResponseHeaderTypeProcessingExceptions() {
         return new ResponseHeaderType.ProcessingExceptions();
@@ -286,7 +253,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link LoggedTransactionType }
-     * 
      */
     public LoggedTransactionType createLoggedTransactionType() {
         return new LoggedTransactionType();
@@ -294,7 +260,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link VISOCurrencyCodeType }
-     * 
      */
     public VISOCurrencyCodeType createVISOCurrencyCodeType() {
         return new VISOCurrencyCodeType();
@@ -302,7 +267,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link JurisdictionType }
-     * 
      */
     public JurisdictionType createJurisdictionType() {
         return new JurisdictionType();
@@ -310,7 +274,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link EquipmentIdentifierType }
-     * 
      */
     public EquipmentIdentifierType createEquipmentIdentifierType() {
         return new EquipmentIdentifierType();
@@ -318,7 +281,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link HazardousCargoIDType }
-     * 
      */
     public HazardousCargoIDType createHazardousCargoIDType() {
         return new HazardousCargoIDType();
@@ -326,7 +288,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link ActorType }
-     * 
      */
     public ActorType createActorType() {
         return new ActorType();
@@ -334,7 +295,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link AddressType }
-     * 
      */
     public AddressType createAddressType() {
         return new AddressType();
@@ -342,7 +302,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link ExportControlNumberType }
-     * 
      */
     public ExportControlNumberType createExportControlNumberType() {
         return new ExportControlNumberType();
@@ -350,7 +309,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link QualifiedEventAttributeType.AdditionalParameters }
-     * 
      */
     public QualifiedEventAttributeType.AdditionalParameters createQualifiedEventAttributeTypeAdditionalParameters() {
         return new QualifiedEventAttributeType.AdditionalParameters();
@@ -358,7 +316,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link TransactionEventMessageType }
-     * 
      */
     public TransactionEventMessageType createTransactionEventMessageType() {
         return new TransactionEventMessageType();
@@ -366,7 +323,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PreferenceType }
-     * 
      */
     public PreferenceType createPreferenceType() {
         return new PreferenceType();
@@ -374,7 +330,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link ConveyanceIdentifierType }
-     * 
      */
     public ConveyanceIdentifierType createConveyanceIdentifierType() {
         return new ConveyanceIdentifierType();
@@ -382,7 +337,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link IPayloadProcessingExceptionType.ProcessingExceptions }
-     * 
      */
     public IPayloadProcessingExceptionType.ProcessingExceptions createIPayloadProcessingExceptionTypeProcessingExceptions() {
         return new IPayloadProcessingExceptionType.ProcessingExceptions();
@@ -390,7 +344,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link AirFlowType }
-     * 
      */
     public AirFlowType createAirFlowType() {
         return new AirFlowType();
@@ -398,7 +351,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link GrossWeightType }
-     * 
      */
     public GrossWeightType createGrossWeightType() {
         return new GrossWeightType();
@@ -406,7 +358,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link DateTimeCodeType }
-     * 
      */
     public DateTimeCodeType createDateTimeCodeType() {
         return new DateTimeCodeType();
@@ -414,7 +365,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link TPType }
-     * 
      */
     public TPType createTPType() {
         return new TPType();
@@ -422,7 +372,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link TransactionIdentifierType }
-     * 
      */
     public TransactionIdentifierType createTransactionIdentifierType() {
         return new TransactionIdentifierType();
@@ -430,7 +379,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link TransportDateType }
-     * 
      */
     public TransportDateType createTransportDateType() {
         return new TransportDateType();
@@ -438,7 +386,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link TemperatureType }
-     * 
      */
     public TemperatureType createTemperatureType() {
         return new TemperatureType();
@@ -446,7 +393,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link IPayloadProcessingExceptionType }
-     * 
      */
     public IPayloadProcessingExceptionType createIPayloadProcessingExceptionType() {
         return new IPayloadProcessingExceptionType();
@@ -454,7 +400,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link CoordinatesType }
-     * 
      */
     public CoordinatesType createCoordinatesType() {
         return new CoordinatesType();
@@ -462,7 +407,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link LoggedTransactionIdentifiersType }
-     * 
      */
     public LoggedTransactionIdentifiersType createLoggedTransactionIdentifiersType() {
         return new LoggedTransactionIdentifiersType();
@@ -470,7 +414,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link RadioactivityType }
-     * 
      */
     public RadioactivityType createRadioactivityType() {
         return new RadioactivityType();
@@ -478,7 +421,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link TransactionContentExtensionType }
-     * 
      */
     public TransactionContentExtensionType createTransactionContentExtensionType() {
         return new TransactionContentExtensionType();
@@ -486,7 +428,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link TransactionType }
-     * 
      */
     public TransactionType createTransactionType() {
         return new TransactionType();
@@ -494,7 +435,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link LoggedTransactionEventType }
-     * 
      */
     public LoggedTransactionEventType createLoggedTransactionEventType() {
         return new LoggedTransactionEventType();
@@ -502,7 +442,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link ControlledAtmosphereType }
-     * 
      */
     public ControlledAtmosphereType createControlledAtmosphereType() {
         return new ControlledAtmosphereType();
@@ -510,7 +449,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link LabelValueType }
-     * 
      */
     public LabelValueType createLabelValueType() {
         return new LabelValueType();
@@ -518,7 +456,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link IPayloadHeaderType }
-     * 
      */
     public IPayloadHeaderType createIPayloadHeaderType() {
         return new IPayloadHeaderType();
@@ -526,7 +463,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link ReferenceInformationDateType }
-     * 
      */
     public ReferenceInformationDateType createReferenceInformationDateType() {
         return new ReferenceInformationDateType();
@@ -534,7 +470,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link RegulatoryShipmentIDType }
-     * 
      */
     public RegulatoryShipmentIDType createRegulatoryShipmentIDType() {
         return new RegulatoryShipmentIDType();
@@ -542,7 +477,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link FilingStatusType }
-     * 
      */
     public FilingStatusType createFilingStatusType() {
         return new FilingStatusType();
@@ -550,7 +484,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link TransactionType.Preferences }
-     * 
      */
     public TransactionType.Preferences createTransactionTypePreferences() {
         return new TransactionType.Preferences();
@@ -558,7 +491,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link GrossVolumeType }
-     * 
      */
     public GrossVolumeType createGrossVolumeType() {
         return new GrossVolumeType();
@@ -566,7 +498,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link SolutionConcentrationType }
-     * 
      */
     public SolutionConcentrationType createSolutionConcentrationType() {
         return new SolutionConcentrationType();
@@ -574,7 +505,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link EventAttributesType }
-     * 
      */
     public EventAttributesType createEventAttributesType() {
         return new EventAttributesType();
@@ -582,7 +512,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link ArchiveType.SoapAttachmentCID }
-     * 
      */
     public ArchiveType.SoapAttachmentCID createArchiveTypeSoapAttachmentCID() {
         return new ArchiveType.SoapAttachmentCID();
@@ -590,7 +519,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PartyIdentifierType }
-     * 
      */
     public PartyIdentifierType createPartyIdentifierType() {
         return new PartyIdentifierType();
@@ -598,7 +526,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link RequestHeaderType.TransactionIdentifiers }
-     * 
      */
     public RequestHeaderType.TransactionIdentifiers createRequestHeaderTypeTransactionIdentifiers() {
         return new RequestHeaderType.TransactionIdentifiers();
@@ -606,7 +533,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link TransactionEventMessageType.MessageCode }
-     * 
      */
     public TransactionEventMessageType.MessageCode createTransactionEventMessageTypeMessageCode() {
         return new TransactionEventMessageType.MessageCode();
@@ -614,7 +540,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link ArchiveType }
-     * 
      */
     public ArchiveType createArchiveType() {
         return new ArchiveType();
@@ -622,7 +547,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link SummaryFreightChargeType }
-     * 
      */
     public SummaryFreightChargeType createSummaryFreightChargeType() {
         return new SummaryFreightChargeType();
@@ -630,7 +554,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link GasLiquidVolumeType }
-     * 
      */
     public GasLiquidVolumeType createGasLiquidVolumeType() {
         return new GasLiquidVolumeType();
@@ -638,7 +561,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link CommodityClassificationType }
-     * 
      */
     public CommodityClassificationType createCommodityClassificationType() {
         return new CommodityClassificationType();
@@ -646,7 +568,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link TextType }
-     * 
      */
     public TextType createTextType() {
         return new TextType();
@@ -654,7 +575,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link ServiceType }
-     * 
      */
     public ServiceType createServiceType() {
         return new ServiceType();
@@ -662,7 +582,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link EventAttributesType.AttributeAdditions }
-     * 
      */
     public EventAttributesType.AttributeAdditions createEventAttributesTypeAttributeAdditions() {
         return new EventAttributesType.AttributeAdditions();
@@ -670,7 +589,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link ActorIDType }
-     * 
      */
     public ActorIDType createActorIDType() {
         return new ActorIDType();
@@ -678,7 +596,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PrepaidCollectorType }
-     * 
      */
     public PrepaidCollectorType createPrepaidCollectorType() {
         return new PrepaidCollectorType();
@@ -686,7 +603,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link EquipmentIdentifierTypeWithLength }
-     * 
      */
     public EquipmentIdentifierTypeWithLength createEquipmentIdentifierTypeWithLength() {
         return new EquipmentIdentifierTypeWithLength();
@@ -694,7 +610,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link ExceptionType }
-     * 
      */
     public ExceptionType createExceptionType() {
         return new ExceptionType();
@@ -702,7 +617,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link ContactCoordinateType }
-     * 
      */
     public ContactCoordinateType createContactCoordinateType() {
         return new ContactCoordinateType();
@@ -710,7 +624,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link MessagesType }
-     * 
      */
     public MessagesType createMessagesType() {
         return new MessagesType();
@@ -718,7 +631,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link ExportDeclarationType }
-     * 
      */
     public ExportDeclarationType createExportDeclarationType() {
         return new ExportDeclarationType();
@@ -726,7 +638,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link RevisionIdentifierType }
-     * 
      */
     public RevisionIdentifierType createRevisionIdentifierType() {
         return new RevisionIdentifierType();
@@ -734,7 +645,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link RequestHeaderType }
-     * 
      */
     public RequestHeaderType createRequestHeaderType() {
         return new RequestHeaderType();
@@ -742,7 +652,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link IPayloadBodyType }
-     * 
      */
     public IPayloadBodyType createIPayloadBodyType() {
         return new IPayloadBodyType();
@@ -750,7 +659,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link CargoLineDescriptionType }
-     * 
      */
     public CargoLineDescriptionType createCargoLineDescriptionType() {
         return new CargoLineDescriptionType();
@@ -758,7 +666,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link EqPartyDateTimeCodeType }
-     * 
      */
     public EqPartyDateTimeCodeType createEqPartyDateTimeCodeType() {
         return new EqPartyDateTimeCodeType();
@@ -766,7 +673,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link TransactionType.Message }
-     * 
      */
     public TransactionType.Message createTransactionTypeMessage() {
         return new TransactionType.Message();
@@ -774,7 +680,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link LoggedTransactionCharacteristicType.Other }
-     * 
      */
     public LoggedTransactionCharacteristicType.Other createLoggedTransactionCharacteristicTypeOther() {
         return new LoggedTransactionCharacteristicType.Other();
@@ -782,7 +687,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link ErrorsType }
-     * 
      */
     public ErrorsType createErrorsType() {
         return new ErrorsType();
@@ -790,7 +694,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link HazardousContactInformationType }
-     * 
      */
     public HazardousContactInformationType createHazardousContactInformationType() {
         return new HazardousContactInformationType();
@@ -798,7 +701,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link EventAttributesType.AttributeUpdates }
-     * 
      */
     public EventAttributesType.AttributeUpdates createEventAttributesTypeAttributeUpdates() {
         return new EventAttributesType.AttributeUpdates();
@@ -806,7 +708,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link ResponseHeaderType }
-     * 
      */
     public ResponseHeaderType createResponseHeaderType() {
         return new ResponseHeaderType();
@@ -814,7 +715,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link JurisdictionPointType }
-     * 
      */
     public JurisdictionPointType createJurisdictionPointType() {
         return new JurisdictionPointType();
@@ -822,7 +722,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link HazardousCoordinatesType }
-     * 
      */
     public HazardousCoordinatesType createHazardousCoordinatesType() {
         return new HazardousCoordinatesType();
@@ -830,7 +729,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link LogQualifiedAttributeType }
-     * 
      */
     public LogQualifiedAttributeType createLogQualifiedAttributeType() {
         return new LogQualifiedAttributeType();
@@ -838,7 +736,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link LoggedTransactionPartnerType }
-     * 
      */
     public LoggedTransactionPartnerType createLoggedTransactionPartnerType() {
         return new LoggedTransactionPartnerType();
@@ -846,7 +743,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link LocationIdentifierType }
-     * 
      */
     public LocationIdentifierType createLocationIdentifierType() {
         return new LocationIdentifierType();
@@ -854,7 +750,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link EquipmentTypeType }
-     * 
      */
     public EquipmentTypeType createEquipmentTypeType() {
         return new EquipmentTypeType();
@@ -862,7 +757,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link DimensionsType }
-     * 
      */
     public DimensionsType createDimensionsType() {
         return new DimensionsType();
@@ -870,7 +764,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link ExportAuthorizationType }
-     * 
      */
     public ExportAuthorizationType createExportAuthorizationType() {
         return new ExportAuthorizationType();
@@ -878,7 +771,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link VISOContainerCodeType }
-     * 
      */
     public VISOContainerCodeType createVISOContainerCodeType() {
         return new VISOContainerCodeType();
@@ -886,7 +778,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link LocationType }
-     * 
      */
     public LocationType createLocationType() {
         return new LocationType();
@@ -894,7 +785,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link AttachmentRefType.SoapAttachmentCID }
-     * 
      */
     public AttachmentRefType.SoapAttachmentCID createAttachmentRefTypeSoapAttachmentCID() {
         return new AttachmentRefType.SoapAttachmentCID();

@@ -8,9 +8,6 @@
 
 package com.inttra.mercury.common.schema.shared.v2;
 
-import java.math.BigInteger;
-import java.util.ArrayList;
-import java.util.List;
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
@@ -19,17 +16,19 @@ import javax.xml.bind.annotation.XmlType;
 import javax.xml.bind.annotation.adapters.CollapsedStringAdapter;
 import javax.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
 import javax.xml.datatype.XMLGregorianCalendar;
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
- * 
- * 			INTTRA Internal Web Service Standard Response Header. 
- * 			
- * 
+ * INTTRA Internal Web Service Standard Response Header.
+ * <p>
+ * <p>
  * <p>Java class for ResponseHeaderType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="ResponseHeaderType">
  *   &lt;complexContent>
@@ -86,21 +85,19 @@ import javax.xml.datatype.XMLGregorianCalendar;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "ResponseHeaderType", propOrder = {
-    "senderId",
-    "receiverId",
-    "correlationId",
-    "responseDateTimeStamp",
-    "responseMessageVersion",
-    "responseStatus",
-    "responseId",
-    "requestXlogID",
-    "tracingTokens",
-    "processingExceptions"
+        "senderId",
+        "receiverId",
+        "correlationId",
+        "responseDateTimeStamp",
+        "responseMessageVersion",
+        "responseStatus",
+        "responseId",
+        "requestXlogID",
+        "tracingTokens",
+        "processingExceptions"
 })
 public class ResponseHeaderType {
 
@@ -131,11 +128,9 @@ public class ResponseHeaderType {
 
     /**
      * Gets the value of the senderId property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getSenderId() {
         return senderId;
@@ -143,11 +138,9 @@ public class ResponseHeaderType {
 
     /**
      * Sets the value of the senderId property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setSenderId(String value) {
         this.senderId = value;
@@ -155,11 +148,9 @@ public class ResponseHeaderType {
 
     /**
      * Gets the value of the receiverId property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getReceiverId() {
         return receiverId;
@@ -167,11 +158,9 @@ public class ResponseHeaderType {
 
     /**
      * Sets the value of the receiverId property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setReceiverId(String value) {
         this.receiverId = value;
@@ -179,11 +168,9 @@ public class ResponseHeaderType {
 
     /**
      * Gets the value of the correlationId property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getCorrelationId() {
         return correlationId;
@@ -191,11 +178,9 @@ public class ResponseHeaderType {
 
     /**
      * Sets the value of the correlationId property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setCorrelationId(String value) {
         this.correlationId = value;
@@ -203,11 +188,9 @@ public class ResponseHeaderType {
 
     /**
      * Gets the value of the responseDateTimeStamp property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link XMLGregorianCalendar }
-     *     
+     *
+     * @return possible object is
+     * {@link XMLGregorianCalendar }
      */
     public XMLGregorianCalendar getResponseDateTimeStamp() {
         return responseDateTimeStamp;
@@ -215,11 +198,9 @@ public class ResponseHeaderType {
 
     /**
      * Sets the value of the responseDateTimeStamp property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link XMLGregorianCalendar }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link XMLGregorianCalendar }
      */
     public void setResponseDateTimeStamp(XMLGregorianCalendar value) {
         this.responseDateTimeStamp = value;
@@ -227,11 +208,9 @@ public class ResponseHeaderType {
 
     /**
      * Gets the value of the responseMessageVersion property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getResponseMessageVersion() {
         return responseMessageVersion;
@@ -239,11 +218,9 @@ public class ResponseHeaderType {
 
     /**
      * Sets the value of the responseMessageVersion property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setResponseMessageVersion(String value) {
         this.responseMessageVersion = value;
@@ -251,11 +228,9 @@ public class ResponseHeaderType {
 
     /**
      * Gets the value of the responseStatus property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getResponseStatus() {
         return responseStatus;
@@ -263,11 +238,9 @@ public class ResponseHeaderType {
 
     /**
      * Sets the value of the responseStatus property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setResponseStatus(String value) {
         this.responseStatus = value;
@@ -275,11 +248,9 @@ public class ResponseHeaderType {
 
     /**
      * Gets the value of the responseId property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getResponseId() {
         return responseId;
@@ -287,11 +258,9 @@ public class ResponseHeaderType {
 
     /**
      * Sets the value of the responseId property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setResponseId(String value) {
         this.responseId = value;
@@ -299,11 +268,9 @@ public class ResponseHeaderType {
 
     /**
      * Gets the value of the requestXlogID property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link BigInteger }
-     *     
+     *
+     * @return possible object is
+     * {@link BigInteger }
      */
     public BigInteger getRequestXlogID() {
         return requestXlogID;
@@ -311,11 +278,9 @@ public class ResponseHeaderType {
 
     /**
      * Sets the value of the requestXlogID property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link BigInteger }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link BigInteger }
      */
     public void setRequestXlogID(BigInteger value) {
         this.requestXlogID = value;
@@ -323,11 +288,9 @@ public class ResponseHeaderType {
 
     /**
      * Gets the value of the tracingTokens property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link TracingTokens }
-     *     
+     *
+     * @return possible object is
+     * {@link TracingTokens }
      */
     public TracingTokens getTracingTokens() {
         return tracingTokens;
@@ -335,11 +298,9 @@ public class ResponseHeaderType {
 
     /**
      * Sets the value of the tracingTokens property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link TracingTokens }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link TracingTokens }
      */
     public void setTracingTokens(TracingTokens value) {
         this.tracingTokens = value;
@@ -347,11 +308,9 @@ public class ResponseHeaderType {
 
     /**
      * Gets the value of the processingExceptions property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link ProcessingExceptions }
-     *     
+     *
+     * @return possible object is
+     * {@link ProcessingExceptions }
      */
     public ProcessingExceptions getProcessingExceptions() {
         return processingExceptions;
@@ -359,11 +318,9 @@ public class ResponseHeaderType {
 
     /**
      * Sets the value of the processingExceptions property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link ProcessingExceptions }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link ProcessingExceptions }
      */
     public void setProcessingExceptions(ProcessingExceptions value) {
         this.processingExceptions = value;
@@ -372,9 +329,9 @@ public class ResponseHeaderType {
 
     /**
      * <p>Java class for anonymous complex type.
-     * 
+     * <p>
      * <p>The following schema fragment specifies the expected content contained within this class.
-     * 
+     * <p>
      * <pre>
      * &lt;complexType>
      *   &lt;complexContent>
@@ -394,13 +351,11 @@ public class ResponseHeaderType {
      *   &lt;/complexContent>
      * &lt;/complexType>
      * </pre>
-     * 
-     * 
      */
     @XmlAccessorType(XmlAccessType.FIELD)
     @XmlType(name = "", propOrder = {
-        "responsibleParty",
-        "exception"
+            "responsibleParty",
+            "exception"
     })
     public static class ProcessingExceptions {
 
@@ -412,11 +367,9 @@ public class ResponseHeaderType {
 
         /**
          * Gets the value of the responsibleParty property.
-         * 
-         * @return
-         *     possible object is
-         *     {@link String }
-         *     
+         *
+         * @return possible object is
+         * {@link String }
          */
         public String getResponsibleParty() {
             return responsibleParty;
@@ -424,11 +377,9 @@ public class ResponseHeaderType {
 
         /**
          * Sets the value of the responsibleParty property.
-         * 
-         * @param value
-         *     allowed object is
-         *     {@link String }
-         *     
+         *
+         * @param value allowed object is
+         *              {@link String }
          */
         public void setResponsibleParty(String value) {
             this.responsibleParty = value;
@@ -436,25 +387,23 @@ public class ResponseHeaderType {
 
         /**
          * Gets the value of the exception property.
-         * 
+         * <p>
          * <p>
          * This accessor method returns a reference to the live list,
          * not a snapshot. Therefore any modification you make to the
          * returned list will be present inside the JAXB object.
          * This is why there is not a <CODE>set</CODE> method for the exception property.
-         * 
+         * <p>
          * <p>
          * For example, to add a new item, do as follows:
          * <pre>
          *    getException().add(newItem);
          * </pre>
-         * 
-         * 
+         * <p>
+         * <p>
          * <p>
          * Objects of the following type(s) are allowed in the list
          * {@link ExceptionType }
-         * 
-         * 
          */
         public List<ExceptionType> getException() {
             if (exception == null) {
@@ -468,9 +417,9 @@ public class ResponseHeaderType {
 
     /**
      * <p>Java class for anonymous complex type.
-     * 
+     * <p>
      * <p>The following schema fragment specifies the expected content contained within this class.
-     * 
+     * <p>
      * <pre>
      * &lt;complexType>
      *   &lt;complexContent>
@@ -482,12 +431,10 @@ public class ResponseHeaderType {
      *   &lt;/complexContent>
      * &lt;/complexType>
      * </pre>
-     * 
-     * 
      */
     @XmlAccessorType(XmlAccessType.FIELD)
     @XmlType(name = "", propOrder = {
-        "tracingToken"
+            "tracingToken"
     })
     public static class TracingTokens {
 
@@ -496,25 +443,23 @@ public class ResponseHeaderType {
 
         /**
          * Gets the value of the tracingToken property.
-         * 
+         * <p>
          * <p>
          * This accessor method returns a reference to the live list,
          * not a snapshot. Therefore any modification you make to the
          * returned list will be present inside the JAXB object.
          * This is why there is not a <CODE>set</CODE> method for the tracingToken property.
-         * 
+         * <p>
          * <p>
          * For example, to add a new item, do as follows:
          * <pre>
          *    getTracingToken().add(newItem);
          * </pre>
-         * 
-         * 
+         * <p>
+         * <p>
          * <p>
          * Objects of the following type(s) are allowed in the list
          * {@link LabelValueType }
-         * 
-         * 
          */
         public List<LabelValueType> getTracingToken() {
             if (tracingToken == null) {

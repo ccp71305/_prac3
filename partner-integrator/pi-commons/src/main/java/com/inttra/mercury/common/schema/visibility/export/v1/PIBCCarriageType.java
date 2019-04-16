@@ -8,21 +8,22 @@
 
 package com.inttra.mercury.common.schema.visibility.export.v1;
 
+import com.inttra.mercury.common.schema.visibility.core.v1.TransportMeansTypeValues;
+import com.inttra.mercury.common.schema.visibility.core.v1.TransportModeTypeValues;
+import com.inttra.mercury.common.schema.visibility.core.v1.TransportStageTypeValues;
+
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlAttribute;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
-import com.inttra.mercury.common.schema.visibility.core.v1.TransportMeansTypeValues;
-import com.inttra.mercury.common.schema.visibility.core.v1.TransportModeTypeValues;
-import com.inttra.mercury.common.schema.visibility.core.v1.TransportStageTypeValues;
 
 
 /**
  * <p>Java class for PIBCCarriageType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PIBCCarriageType">
  *   &lt;complexContent>
@@ -41,18 +42,16 @@ import com.inttra.mercury.common.schema.visibility.core.v1.TransportStageTypeVal
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PIBCCarriageType", propOrder = {
-    "transportStage",
-    "carrierSCAC",
-    "mode",
-    "means",
-    "vessel",
-    "conveyanceNumber",
-    "locations"
+        "transportStage",
+        "carrierSCAC",
+        "mode",
+        "means",
+        "vessel",
+        "conveyanceNumber",
+        "locations"
 })
 public class PIBCCarriageType {
 
@@ -75,11 +74,9 @@ public class PIBCCarriageType {
 
     /**
      * Gets the value of the transportStage property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link TransportStageTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link TransportStageTypeValues }
      */
     public TransportStageTypeValues getTransportStage() {
         return transportStage;
@@ -87,11 +84,9 @@ public class PIBCCarriageType {
 
     /**
      * Sets the value of the transportStage property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link TransportStageTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link TransportStageTypeValues }
      */
     public void setTransportStage(TransportStageTypeValues value) {
         this.transportStage = value;
@@ -99,11 +94,9 @@ public class PIBCCarriageType {
 
     /**
      * Gets the value of the carrierSCAC property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getCarrierSCAC() {
         return carrierSCAC;
@@ -111,11 +104,9 @@ public class PIBCCarriageType {
 
     /**
      * Sets the value of the carrierSCAC property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setCarrierSCAC(String value) {
         this.carrierSCAC = value;
@@ -123,11 +114,9 @@ public class PIBCCarriageType {
 
     /**
      * Gets the value of the mode property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link TransportModeTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link TransportModeTypeValues }
      */
     public TransportModeTypeValues getMode() {
         return mode;
@@ -135,11 +124,9 @@ public class PIBCCarriageType {
 
     /**
      * Sets the value of the mode property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link TransportModeTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link TransportModeTypeValues }
      */
     public void setMode(TransportModeTypeValues value) {
         this.mode = value;
@@ -147,11 +134,9 @@ public class PIBCCarriageType {
 
     /**
      * Gets the value of the means property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link TransportMeansTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link TransportMeansTypeValues }
      */
     public TransportMeansTypeValues getMeans() {
         return means;
@@ -159,11 +144,9 @@ public class PIBCCarriageType {
 
     /**
      * Sets the value of the means property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link TransportMeansTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link TransportMeansTypeValues }
      */
     public void setMeans(TransportMeansTypeValues value) {
         this.means = value;
@@ -171,11 +154,9 @@ public class PIBCCarriageType {
 
     /**
      * Gets the value of the vessel property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link TransLocVesselType }
-     *     
+     *
+     * @return possible object is
+     * {@link TransLocVesselType }
      */
     public TransLocVesselType getVessel() {
         return vessel;
@@ -183,11 +164,9 @@ public class PIBCCarriageType {
 
     /**
      * Sets the value of the vessel property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link TransLocVesselType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link TransLocVesselType }
      */
     public void setVessel(TransLocVesselType value) {
         this.vessel = value;
@@ -195,11 +174,9 @@ public class PIBCCarriageType {
 
     /**
      * Gets the value of the conveyanceNumber property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getConveyanceNumber() {
         return conveyanceNumber;
@@ -207,11 +184,9 @@ public class PIBCCarriageType {
 
     /**
      * Sets the value of the conveyanceNumber property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setConveyanceNumber(String value) {
         this.conveyanceNumber = value;
@@ -219,11 +194,9 @@ public class PIBCCarriageType {
 
     /**
      * Gets the value of the locations property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIBCLegLocationsType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIBCLegLocationsType }
      */
     public PIBCLegLocationsType getLocations() {
         return locations;
@@ -231,11 +204,9 @@ public class PIBCCarriageType {
 
     /**
      * Sets the value of the locations property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIBCLegLocationsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIBCLegLocationsType }
      */
     public void setLocations(PIBCLegLocationsType value) {
         this.locations = value;
@@ -243,11 +214,9 @@ public class PIBCCarriageType {
 
     /**
      * Gets the value of the sequenceNo property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getSequenceNo() {
         return sequenceNo;
@@ -255,11 +224,9 @@ public class PIBCCarriageType {
 
     /**
      * Sets the value of the sequenceNo property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setSequenceNo(String value) {
         this.sequenceNo = value;

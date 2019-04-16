@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for EventSourceValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -26,7 +26,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "EventSourceValues", namespace = "http://xml.inttra.com/shared/core/services/02")
 @XmlEnum
@@ -35,14 +34,12 @@ public enum EventSourceValues {
 
     /**
      * Event pertains to Container Movement
-     * 
      */
     @XmlEnumValue("ProvidedByCarrier")
     PROVIDED_BY_CARRIER("ProvidedByCarrier"),
 
     /**
      * Event pertains to activity in the Shipment / Transaction Life Cycle
-     * 
      */
     @XmlEnumValue("DerivedByINTTRA")
     DERIVED_BY_INTTRA("DerivedByINTTRA");
@@ -52,17 +49,17 @@ public enum EventSourceValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static EventSourceValues fromValue(String v) {
-        for (EventSourceValues c: EventSourceValues.values()) {
+        for (EventSourceValues c : EventSourceValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

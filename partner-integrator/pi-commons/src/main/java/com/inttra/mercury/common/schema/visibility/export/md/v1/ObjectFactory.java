@@ -12,18 +12,17 @@ import javax.xml.bind.annotation.XmlRegistry;
 
 
 /**
- * This object contains factory methods for each 
- * Java content interface and Java element interface 
- * generated in the com.inttra.shared.schema.visibility.export.md.v1 package. 
- * <p>An ObjectFactory allows you to programatically 
- * construct new instances of the Java representation 
- * for XML content. The Java representation of XML 
- * content can consist of schema derived interfaces 
- * and classes representing the binding of schema 
- * type definitions, element declarations and model 
- * groups.  Factory methods for each of these are 
+ * This object contains factory methods for each
+ * Java content interface and Java element interface
+ * generated in the com.inttra.shared.schema.visibility.export.md.v1 package.
+ * <p>An ObjectFactory allows you to programatically
+ * construct new instances of the Java representation
+ * for XML content. The Java representation of XML
+ * content can consist of schema derived interfaces
+ * and classes representing the binding of schema
+ * type definitions, element declarations and model
+ * groups.  Factory methods for each of these are
  * provided in this class.
- * 
  */
 @XmlRegistry
 public class ObjectFactory {
@@ -31,14 +30,12 @@ public class ObjectFactory {
 
     /**
      * Create a new ObjectFactory that can be used to create new instances of schema derived classes for package: com.inttra.shared.schema.visibility.export.md.v1
-     * 
      */
     public ObjectFactory() {
     }
 
     /**
      * Create an instance of {@link CompanyRelationshipInformation }
-     * 
      */
     public CompanyRelationshipInformation createCompanyRelationshipInformation() {
         return new CompanyRelationshipInformation();
@@ -46,7 +43,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link GeoInformation }
-     * 
      */
     public GeoInformation createGeoInformation() {
         return new GeoInformation();
@@ -54,7 +50,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link RelationCompany }
-     * 
      */
     public RelationCompany createRelationCompany() {
         return new RelationCompany();
@@ -62,7 +57,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link Address }
-     * 
      */
     public Address createAddress() {
         return new Address();
@@ -70,7 +64,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link CompanyInformation }
-     * 
      */
     public CompanyInformation createCompanyInformation() {
         return new CompanyInformation();
@@ -78,7 +71,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link StateInformation }
-     * 
      */
     public StateInformation createStateInformation() {
         return new StateInformation();
@@ -86,7 +78,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link UserInformation }
-     * 
      */
     public UserInformation createUserInformation() {
         return new UserInformation();
@@ -94,7 +85,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link Geo }
-     * 
      */
     public Geo createGeo() {
         return new Geo();
@@ -102,7 +92,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link RelationCompanies }
-     * 
      */
     public RelationCompanies createRelationCompanies() {
         return new RelationCompanies();
@@ -110,7 +99,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link CompanyRelationship }
-     * 
      */
     public CompanyRelationship createCompanyRelationship() {
         return new CompanyRelationship();
@@ -118,7 +106,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link User }
-     * 
      */
     public User createUser() {
         return new User();
@@ -126,7 +113,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link Company }
-     * 
      */
     public Company createCompany() {
         return new Company();

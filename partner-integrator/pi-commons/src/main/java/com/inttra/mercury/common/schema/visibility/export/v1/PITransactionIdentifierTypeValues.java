@@ -8,15 +8,16 @@
 
 package com.inttra.mercury.common.schema.visibility.export.v1;
 
+import com.inttra.mercury.common.schema.visibility.core.v1.TransactionIdentifierTypeValues;
+
 import javax.xml.bind.annotation.XmlEnum;
 import javax.xml.bind.annotation.XmlEnumValue;
 import javax.xml.bind.annotation.XmlType;
-import com.inttra.mercury.common.schema.visibility.core.v1.TransactionIdentifierTypeValues;
 
 
 /**
  * <p>Java class for PITransactionIdentifierTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -27,7 +28,6 @@ import com.inttra.mercury.common.schema.visibility.core.v1.TransactionIdentifier
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "PITransactionIdentifierTypeValues")
 @XmlEnum(TransactionIdentifierTypeValues.class)
@@ -36,14 +36,12 @@ public enum PITransactionIdentifierTypeValues {
 
     /**
      * Unique Identifier assigned by INTTRA to a Transaction
-     * 
      */
     @XmlEnumValue("INTTRAReference")
     INTTRA_REFERENCE(TransactionIdentifierTypeValues.INTTRA_REFERENCE),
 
     /**
      * Unique Identifier assigned by INTTRA to the Current Version of this Transaction
-     * 
      */
     @XmlEnumValue("CurrentVersionIdentifier")
     CURRENT_VERSION_IDENTIFIER(TransactionIdentifierTypeValues.CURRENT_VERSION_IDENTIFIER);
@@ -53,17 +51,17 @@ public enum PITransactionIdentifierTypeValues {
         value = v;
     }
 
-    public TransactionIdentifierTypeValues value() {
-        return value;
-    }
-
     public static PITransactionIdentifierTypeValues fromValue(TransactionIdentifierTypeValues v) {
-        for (PITransactionIdentifierTypeValues c: PITransactionIdentifierTypeValues.values()) {
+        for (PITransactionIdentifierTypeValues c : PITransactionIdentifierTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v.toString());
+    }
+
+    public TransactionIdentifierTypeValues value() {
+        return value;
     }
 
 }

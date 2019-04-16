@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for VesselType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="VesselType">
  *   &lt;complexContent>
@@ -32,14 +32,12 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "VesselType", propOrder = {
-    "vesselName",
-    "lloydsCode",
-    "country"
+        "vesselName",
+        "lloydsCode",
+        "country"
 })
 public class VesselType {
 
@@ -52,11 +50,9 @@ public class VesselType {
 
     /**
      * Gets the value of the vesselName property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getVesselName() {
         return vesselName;
@@ -64,11 +60,9 @@ public class VesselType {
 
     /**
      * Sets the value of the vesselName property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setVesselName(String value) {
         this.vesselName = value;
@@ -76,11 +70,9 @@ public class VesselType {
 
     /**
      * Gets the value of the lloydsCode property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getLloydsCode() {
         return lloydsCode;
@@ -88,11 +80,9 @@ public class VesselType {
 
     /**
      * Sets the value of the lloydsCode property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setLloydsCode(String value) {
         this.lloydsCode = value;
@@ -100,11 +90,9 @@ public class VesselType {
 
     /**
      * Gets the value of the country property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link CountryType }
-     *     
+     *
+     * @return possible object is
+     * {@link CountryType }
      */
     public CountryType getCountry() {
         return country;
@@ -112,11 +100,9 @@ public class VesselType {
 
     /**
      * Sets the value of the country property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link CountryType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link CountryType }
      */
     public void setCountry(CountryType value) {
         this.country = value;

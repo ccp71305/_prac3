@@ -8,19 +8,19 @@
 
 package com.inttra.mercury.common.schema.visibility.export.v1;
 
-import java.util.ArrayList;
-import java.util.List;
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
  * <p>Java class for PIBCLocationDetailsType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PIBCLocationDetailsType">
  *   &lt;complexContent>
@@ -37,17 +37,15 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PIBCLocationDetailsType", propOrder = {
-    "locationIdentifier",
-    "city",
-    "subDivision",
-    "country",
-    "locationSystemLiteral",
-    "dates"
+        "locationIdentifier",
+        "city",
+        "subDivision",
+        "country",
+        "locationSystemLiteral",
+        "dates"
 })
 public class PIBCLocationDetailsType {
 
@@ -66,11 +64,9 @@ public class PIBCLocationDetailsType {
 
     /**
      * Gets the value of the locationIdentifier property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PILocationIdentifierType }
-     *     
+     *
+     * @return possible object is
+     * {@link PILocationIdentifierType }
      */
     public PILocationIdentifierType getLocationIdentifier() {
         return locationIdentifier;
@@ -78,11 +74,9 @@ public class PIBCLocationDetailsType {
 
     /**
      * Sets the value of the locationIdentifier property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PILocationIdentifierType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PILocationIdentifierType }
      */
     public void setLocationIdentifier(PILocationIdentifierType value) {
         this.locationIdentifier = value;
@@ -90,11 +84,9 @@ public class PIBCLocationDetailsType {
 
     /**
      * Gets the value of the city property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getCity() {
         return city;
@@ -102,11 +94,9 @@ public class PIBCLocationDetailsType {
 
     /**
      * Sets the value of the city property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setCity(String value) {
         this.city = value;
@@ -114,11 +104,9 @@ public class PIBCLocationDetailsType {
 
     /**
      * Gets the value of the subDivision property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getSubDivision() {
         return subDivision;
@@ -126,11 +114,9 @@ public class PIBCLocationDetailsType {
 
     /**
      * Sets the value of the subDivision property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setSubDivision(String value) {
         this.subDivision = value;
@@ -138,11 +124,9 @@ public class PIBCLocationDetailsType {
 
     /**
      * Gets the value of the country property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PICountryType }
-     *     
+     *
+     * @return possible object is
+     * {@link PICountryType }
      */
     public PICountryType getCountry() {
         return country;
@@ -150,11 +134,9 @@ public class PIBCLocationDetailsType {
 
     /**
      * Sets the value of the country property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PICountryType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PICountryType }
      */
     public void setCountry(PICountryType value) {
         this.country = value;
@@ -162,11 +144,9 @@ public class PIBCLocationDetailsType {
 
     /**
      * Gets the value of the locationSystemLiteral property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getLocationSystemLiteral() {
         return locationSystemLiteral;
@@ -174,11 +154,9 @@ public class PIBCLocationDetailsType {
 
     /**
      * Sets the value of the locationSystemLiteral property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setLocationSystemLiteral(String value) {
         this.locationSystemLiteral = value;
@@ -186,25 +164,23 @@ public class PIBCLocationDetailsType {
 
     /**
      * Gets the value of the dates property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the dates property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getDates().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link PIBCLegDateType }
-     * 
-     * 
      */
     public List<PIBCLegDateType> getDates() {
         if (dates == null) {

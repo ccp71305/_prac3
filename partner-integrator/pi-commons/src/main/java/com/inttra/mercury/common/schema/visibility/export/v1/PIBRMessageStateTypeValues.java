@@ -8,15 +8,16 @@
 
 package com.inttra.mercury.common.schema.visibility.export.v1;
 
+import com.inttra.mercury.common.schema.visibility.core.v1.CoreTransactionStateValues;
+
 import javax.xml.bind.annotation.XmlEnum;
 import javax.xml.bind.annotation.XmlEnumValue;
 import javax.xml.bind.annotation.XmlType;
-import com.inttra.mercury.common.schema.visibility.core.v1.CoreTransactionStateValues;
 
 
 /**
  * <p>Java class for PIBRMessageStateTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -28,7 +29,6 @@ import com.inttra.mercury.common.schema.visibility.core.v1.CoreTransactionStateV
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "PIBRMessageStateTypeValues")
 @XmlEnum(CoreTransactionStateValues.class)
@@ -46,17 +46,17 @@ public enum PIBRMessageStateTypeValues {
         value = v;
     }
 
-    public CoreTransactionStateValues value() {
-        return value;
-    }
-
     public static PIBRMessageStateTypeValues fromValue(CoreTransactionStateValues v) {
-        for (PIBRMessageStateTypeValues c: PIBRMessageStateTypeValues.values()) {
+        for (PIBRMessageStateTypeValues c : PIBRMessageStateTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v.toString());
+    }
+
+    public CoreTransactionStateValues value() {
+        return value;
     }
 
 }

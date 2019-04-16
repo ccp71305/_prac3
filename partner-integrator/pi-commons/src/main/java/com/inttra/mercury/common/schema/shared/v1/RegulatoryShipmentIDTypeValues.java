@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for RegulatoryShipmentIDTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -29,7 +29,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "RegulatoryShipmentIDTypeValues")
 @XmlEnum
@@ -38,31 +37,26 @@ public enum RegulatoryShipmentIDTypeValues {
 
     /**
      * US AES Export Filing Receipt.
-     * 
      */
     ITN("ITN"),
 
     /**
      * Canadian Cargo Control Number.
-     * 
      */
     CCN("CCN"),
 
     /**
      * UK Unique Consignment Number.
-     * 
      */
     UCR("UCR"),
 
     /**
      * Brazilian Export Registry Number, Export Shipping Document Protocol Number.
-     * 
      */
     ERN("ERN"),
 
     /**
      * Customs House Broker Reference (used initially for SISCARGA, EDD).
-     * 
      */
     @XmlEnumValue("CHBRef")
     CHB_REF("CHBRef");
@@ -72,17 +66,17 @@ public enum RegulatoryShipmentIDTypeValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static RegulatoryShipmentIDTypeValues fromValue(String v) {
-        for (RegulatoryShipmentIDTypeValues c: RegulatoryShipmentIDTypeValues.values()) {
+        for (RegulatoryShipmentIDTypeValues c : RegulatoryShipmentIDTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

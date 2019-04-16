@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for PIEventLocationType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PIEventLocationType">
  *   &lt;complexContent>
@@ -33,15 +33,13 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PIEventLocationType", propOrder = {
-    "locationType",
-    "locationIdentifier",
-    "locationName",
-    "locationSystemLiteral"
+        "locationType",
+        "locationIdentifier",
+        "locationName",
+        "locationSystemLiteral"
 })
 public class PIEventLocationType {
 
@@ -56,11 +54,9 @@ public class PIEventLocationType {
 
     /**
      * Gets the value of the locationType property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIEventLocIdentifierTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link PIEventLocIdentifierTypeValues }
      */
     public PIEventLocIdentifierTypeValues getLocationType() {
         return locationType;
@@ -68,11 +64,9 @@ public class PIEventLocationType {
 
     /**
      * Sets the value of the locationType property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIEventLocIdentifierTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIEventLocIdentifierTypeValues }
      */
     public void setLocationType(PIEventLocIdentifierTypeValues value) {
         this.locationType = value;
@@ -80,11 +74,9 @@ public class PIEventLocationType {
 
     /**
      * Gets the value of the locationIdentifier property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PILocationIdentifierType }
-     *     
+     *
+     * @return possible object is
+     * {@link PILocationIdentifierType }
      */
     public PILocationIdentifierType getLocationIdentifier() {
         return locationIdentifier;
@@ -92,11 +84,9 @@ public class PIEventLocationType {
 
     /**
      * Sets the value of the locationIdentifier property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PILocationIdentifierType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PILocationIdentifierType }
      */
     public void setLocationIdentifier(PILocationIdentifierType value) {
         this.locationIdentifier = value;
@@ -104,11 +94,9 @@ public class PIEventLocationType {
 
     /**
      * Gets the value of the locationName property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getLocationName() {
         return locationName;
@@ -116,11 +104,9 @@ public class PIEventLocationType {
 
     /**
      * Sets the value of the locationName property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setLocationName(String value) {
         this.locationName = value;
@@ -128,11 +114,9 @@ public class PIEventLocationType {
 
     /**
      * Gets the value of the locationSystemLiteral property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getLocationSystemLiteral() {
         return locationSystemLiteral;
@@ -140,11 +124,9 @@ public class PIEventLocationType {
 
     /**
      * Sets the value of the locationSystemLiteral property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setLocationSystemLiteral(String value) {
         this.locationSystemLiteral = value;

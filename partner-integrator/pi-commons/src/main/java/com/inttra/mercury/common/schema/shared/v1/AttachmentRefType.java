@@ -8,23 +8,22 @@
 
 package com.inttra.mercury.common.schema.shared.v1;
 
-import java.math.BigInteger;
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlAttribute;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
+import java.math.BigInteger;
 
 
 /**
- * 
- * 			Structure used to reference iPayload Attachments.  
- * 			
- * 
+ * Structure used to reference iPayload Attachments.
+ * <p>
+ * <p>
  * <p>Java class for AttachmentRefType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="AttachmentRefType">
  *   &lt;complexContent>
@@ -48,16 +47,14 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "AttachmentRefType", propOrder = {
-    "attachmentType",
-    "soapAttachmentCID",
-    "attachmentContentType",
-    "size",
-    "fileName"
+        "attachmentType",
+        "soapAttachmentCID",
+        "attachmentContentType",
+        "size",
+        "fileName"
 })
 public class AttachmentRefType {
 
@@ -74,11 +71,9 @@ public class AttachmentRefType {
 
     /**
      * Gets the value of the attachmentType property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link AttachmentTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link AttachmentTypeValues }
      */
     public AttachmentTypeValues getAttachmentType() {
         return attachmentType;
@@ -86,11 +81,9 @@ public class AttachmentRefType {
 
     /**
      * Sets the value of the attachmentType property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link AttachmentTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link AttachmentTypeValues }
      */
     public void setAttachmentType(AttachmentTypeValues value) {
         this.attachmentType = value;
@@ -98,11 +91,9 @@ public class AttachmentRefType {
 
     /**
      * Gets the value of the soapAttachmentCID property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link SoapAttachmentCID }
-     *     
+     *
+     * @return possible object is
+     * {@link SoapAttachmentCID }
      */
     public SoapAttachmentCID getSoapAttachmentCID() {
         return soapAttachmentCID;
@@ -110,11 +101,9 @@ public class AttachmentRefType {
 
     /**
      * Sets the value of the soapAttachmentCID property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link SoapAttachmentCID }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link SoapAttachmentCID }
      */
     public void setSoapAttachmentCID(SoapAttachmentCID value) {
         this.soapAttachmentCID = value;
@@ -122,11 +111,9 @@ public class AttachmentRefType {
 
     /**
      * Gets the value of the attachmentContentType property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link AttachmentContentTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link AttachmentContentTypeValues }
      */
     public AttachmentContentTypeValues getAttachmentContentType() {
         return attachmentContentType;
@@ -134,11 +121,9 @@ public class AttachmentRefType {
 
     /**
      * Sets the value of the attachmentContentType property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link AttachmentContentTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link AttachmentContentTypeValues }
      */
     public void setAttachmentContentType(AttachmentContentTypeValues value) {
         this.attachmentContentType = value;
@@ -146,11 +131,9 @@ public class AttachmentRefType {
 
     /**
      * Gets the value of the size property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link BigInteger }
-     *     
+     *
+     * @return possible object is
+     * {@link BigInteger }
      */
     public BigInteger getSize() {
         return size;
@@ -158,11 +141,9 @@ public class AttachmentRefType {
 
     /**
      * Sets the value of the size property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link BigInteger }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link BigInteger }
      */
     public void setSize(BigInteger value) {
         this.size = value;
@@ -170,11 +151,9 @@ public class AttachmentRefType {
 
     /**
      * Gets the value of the fileName property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getFileName() {
         return fileName;
@@ -182,11 +161,9 @@ public class AttachmentRefType {
 
     /**
      * Sets the value of the fileName property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setFileName(String value) {
         this.fileName = value;
@@ -195,9 +172,9 @@ public class AttachmentRefType {
 
     /**
      * <p>Java class for anonymous complex type.
-     * 
+     * <p>
      * <p>The following schema fragment specifies the expected content contained within this class.
-     * 
+     * <p>
      * <pre>
      * &lt;complexType>
      *   &lt;complexContent>
@@ -207,8 +184,6 @@ public class AttachmentRefType {
      *   &lt;/complexContent>
      * &lt;/complexType>
      * </pre>
-     * 
-     * 
      */
     @XmlAccessorType(XmlAccessType.FIELD)
     @XmlType(name = "")
@@ -219,11 +194,9 @@ public class AttachmentRefType {
 
         /**
          * Gets the value of the href property.
-         * 
-         * @return
-         *     possible object is
-         *     {@link String }
-         *     
+         *
+         * @return possible object is
+         * {@link String }
          */
         public String getHref() {
             return href;
@@ -231,11 +204,9 @@ public class AttachmentRefType {
 
         /**
          * Sets the value of the href property.
-         * 
-         * @param value
-         *     allowed object is
-         *     {@link String }
-         *     
+         *
+         * @param value allowed object is
+         *              {@link String }
          */
         public void setHref(String value) {
             this.href = value;

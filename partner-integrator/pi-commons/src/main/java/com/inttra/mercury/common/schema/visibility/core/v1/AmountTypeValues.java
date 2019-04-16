@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for AmountTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -26,7 +26,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "AmountTypeValues")
 @XmlEnum
@@ -35,14 +34,12 @@ public enum AmountTypeValues {
 
     /**
      * Combined Charges
-     * 
      */
     @XmlEnumValue("ShipmentDeclaredValue")
     SHIPMENT_DECLARED_VALUE("ShipmentDeclaredValue"),
 
     /**
      * Combined Charges
-     * 
      */
     @XmlEnumValue("TotalShipmentValue")
     TOTAL_SHIPMENT_VALUE("TotalShipmentValue");
@@ -52,17 +49,17 @@ public enum AmountTypeValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static AmountTypeValues fromValue(String v) {
-        for (AmountTypeValues c: AmountTypeValues.values()) {
+        for (AmountTypeValues c : AmountTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

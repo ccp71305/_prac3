@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for ManifestFilingStatusType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="ManifestFilingStatusType">
  *   &lt;complexContent>
@@ -32,14 +32,12 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "ManifestFilingStatusType", propOrder = {
-    "filer",
-    "filerID",
-    "filingCountry"
+        "filer",
+        "filerID",
+        "filingCountry"
 })
 public class ManifestFilingStatusType {
 
@@ -52,11 +50,9 @@ public class ManifestFilingStatusType {
 
     /**
      * Gets the value of the filer property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link ManifestFilerTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link ManifestFilerTypeValues }
      */
     public ManifestFilerTypeValues getFiler() {
         return filer;
@@ -64,11 +60,9 @@ public class ManifestFilingStatusType {
 
     /**
      * Sets the value of the filer property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link ManifestFilerTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link ManifestFilerTypeValues }
      */
     public void setFiler(ManifestFilerTypeValues value) {
         this.filer = value;
@@ -76,11 +70,9 @@ public class ManifestFilingStatusType {
 
     /**
      * Gets the value of the filerID property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getFilerID() {
         return filerID;
@@ -88,11 +80,9 @@ public class ManifestFilingStatusType {
 
     /**
      * Sets the value of the filerID property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setFilerID(String value) {
         this.filerID = value;
@@ -100,11 +90,9 @@ public class ManifestFilingStatusType {
 
     /**
      * Gets the value of the filingCountry property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link CountryType }
-     *     
+     *
+     * @return possible object is
+     * {@link CountryType }
      */
     public CountryType getFilingCountry() {
         return filingCountry;
@@ -112,11 +100,9 @@ public class ManifestFilingStatusType {
 
     /**
      * Sets the value of the filingCountry property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link CountryType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link CountryType }
      */
     public void setFilingCountry(CountryType value) {
         this.filingCountry = value;

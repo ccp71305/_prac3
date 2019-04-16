@@ -8,8 +8,6 @@
 
 package com.inttra.mercury.common.schema.shared.v4;
 
-import java.util.ArrayList;
-import java.util.List;
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlAttribute;
@@ -17,13 +15,15 @@ import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlSchemaType;
 import javax.xml.bind.annotation.XmlType;
 import javax.xml.bind.annotation.XmlValue;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
  * <p>Java class for LogQualifiedAttributeType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="LogQualifiedAttributeType">
  *   &lt;complexContent>
@@ -46,15 +46,13 @@ import javax.xml.bind.annotation.XmlValue;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "LogQualifiedAttributeType", propOrder = {
-    "type",
-    "value",
-    "qualifier",
-    "additionalParameters"
+        "type",
+        "value",
+        "qualifier",
+        "additionalParameters"
 })
 public class LogQualifiedAttributeType {
 
@@ -69,11 +67,9 @@ public class LogQualifiedAttributeType {
 
     /**
      * Gets the value of the type property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link LogAttributeTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link LogAttributeTypeValues }
      */
     public LogAttributeTypeValues getType() {
         return type;
@@ -81,11 +77,9 @@ public class LogQualifiedAttributeType {
 
     /**
      * Sets the value of the type property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link LogAttributeTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link LogAttributeTypeValues }
      */
     public void setType(LogAttributeTypeValues value) {
         this.type = value;
@@ -93,11 +87,9 @@ public class LogQualifiedAttributeType {
 
     /**
      * Gets the value of the value property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getValue() {
         return value;
@@ -105,11 +97,9 @@ public class LogQualifiedAttributeType {
 
     /**
      * Sets the value of the value property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setValue(String value) {
         this.value = value;
@@ -117,11 +107,9 @@ public class LogQualifiedAttributeType {
 
     /**
      * Gets the value of the qualifier property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link AttributeQualifierValues }
-     *     
+     *
+     * @return possible object is
+     * {@link AttributeQualifierValues }
      */
     public AttributeQualifierValues getQualifier() {
         return qualifier;
@@ -129,11 +117,9 @@ public class LogQualifiedAttributeType {
 
     /**
      * Sets the value of the qualifier property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link AttributeQualifierValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link AttributeQualifierValues }
      */
     public void setQualifier(AttributeQualifierValues value) {
         this.qualifier = value;
@@ -141,25 +127,23 @@ public class LogQualifiedAttributeType {
 
     /**
      * Gets the value of the additionalParameters property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the additionalParameters property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getAdditionalParameters().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link AdditionalParameters }
-     * 
-     * 
      */
     public List<AdditionalParameters> getAdditionalParameters() {
         if (additionalParameters == null) {
@@ -171,9 +155,9 @@ public class LogQualifiedAttributeType {
 
     /**
      * <p>Java class for anonymous complex type.
-     * 
+     * <p>
      * <p>The following schema fragment specifies the expected content contained within this class.
-     * 
+     * <p>
      * <pre>
      * &lt;complexType>
      *   &lt;simpleContent>
@@ -183,12 +167,10 @@ public class LogQualifiedAttributeType {
      *   &lt;/simpleContent>
      * &lt;/complexType>
      * </pre>
-     * 
-     * 
      */
     @XmlAccessorType(XmlAccessType.FIELD)
     @XmlType(name = "", propOrder = {
-        "value"
+            "value"
     })
     public static class AdditionalParameters {
 
@@ -200,11 +182,9 @@ public class LogQualifiedAttributeType {
 
         /**
          * Gets the value of the value property.
-         * 
-         * @return
-         *     possible object is
-         *     {@link String }
-         *     
+         *
+         * @return possible object is
+         * {@link String }
          */
         public String getValue() {
             return value;
@@ -212,11 +192,9 @@ public class LogQualifiedAttributeType {
 
         /**
          * Sets the value of the value property.
-         * 
-         * @param value
-         *     allowed object is
-         *     {@link String }
-         *     
+         *
+         * @param value allowed object is
+         *              {@link String }
          */
         public void setValue(String value) {
             this.value = value;
@@ -224,11 +202,9 @@ public class LogQualifiedAttributeType {
 
         /**
          * Gets the value of the type property.
-         * 
-         * @return
-         *     possible object is
-         *     {@link String }
-         *     
+         *
+         * @return possible object is
+         * {@link String }
          */
         public String getType() {
             return type;
@@ -236,11 +212,9 @@ public class LogQualifiedAttributeType {
 
         /**
          * Sets the value of the type property.
-         * 
-         * @param value
-         *     allowed object is
-         *     {@link String }
-         *     
+         *
+         * @param value allowed object is
+         *              {@link String }
          */
         public void setType(String value) {
             this.type = value;

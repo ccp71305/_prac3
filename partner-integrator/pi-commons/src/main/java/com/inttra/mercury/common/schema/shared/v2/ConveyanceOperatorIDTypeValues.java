@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for ConveyanceOperatorIDTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -27,7 +27,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "ConveyanceOperatorIDTypeValues")
 @XmlEnum
@@ -45,17 +44,17 @@ public enum ConveyanceOperatorIDTypeValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static ConveyanceOperatorIDTypeValues fromValue(String v) {
-        for (ConveyanceOperatorIDTypeValues c: ConveyanceOperatorIDTypeValues.values()) {
+        for (ConveyanceOperatorIDTypeValues c : ConveyanceOperatorIDTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

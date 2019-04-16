@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for LocationIdentifierTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -32,7 +32,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "LocationIdentifierTypeValues")
 @XmlEnum
@@ -40,55 +39,47 @@ public enum LocationIdentifierTypeValues {
 
 
     /**
-     *  5 Character UN Location Code (ISO 3661).
-     * 
+     * 5 Character UN Location Code (ISO 3661).
      */
     UNLOC("UNLOC"),
 
     /**
      * IATA Location Code.
-     * 
      */
     @XmlEnumValue("IATACode")
     IATA_CODE("IATACode"),
 
     /**
      * US Schedule D Code.
-     * 
      */
     @XmlEnumValue("SchedD")
     SCHED_D("SchedD"),
 
     /**
      * US Schedule K Code.
-     * 
      */
     @XmlEnumValue("SchedK")
     SCHED_K("SchedK"),
 
     /**
      * Standard Point Location Code.
-     * 
      */
     SPLC("SPLC"),
 
     /**
      * Unregulated Location Identifier.
-     * 
      */
     @XmlEnumValue("NotCoded")
     NOT_CODED("NotCoded"),
 
     /**
      * Location Alias registered by Partner with INTTRA.
-     * 
      */
     @XmlEnumValue("PartnerAlias")
     PARTNER_ALIAS("PartnerAlias"),
 
     /**
      * Unique Location Identifier assigned by INTTRA
-     * 
      */
     @XmlEnumValue("INTTRAGeoID")
     INTTRA_GEO_ID("INTTRAGeoID");
@@ -98,17 +89,17 @@ public enum LocationIdentifierTypeValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static LocationIdentifierTypeValues fromValue(String v) {
-        for (LocationIdentifierTypeValues c: LocationIdentifierTypeValues.values()) {
+        for (LocationIdentifierTypeValues c : LocationIdentifierTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

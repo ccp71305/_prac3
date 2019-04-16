@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for ExportPIBCTransactionType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="ExportPIBCTransactionType">
  *   &lt;complexContent>
@@ -33,15 +33,13 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "ExportPIBCTransactionType", propOrder = {
-    "coreTransactionType",
-    "contentSchemaVersion",
-    "partiesWithAccess",
-    "content"
+        "coreTransactionType",
+        "contentSchemaVersion",
+        "partiesWithAccess",
+        "content"
 })
 public class ExportPIBCTransactionType {
 
@@ -56,11 +54,9 @@ public class ExportPIBCTransactionType {
 
     /**
      * Gets the value of the coreTransactionType property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PITransactionTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link PITransactionTypeValues }
      */
     public PITransactionTypeValues getCoreTransactionType() {
         return coreTransactionType;
@@ -68,11 +64,9 @@ public class ExportPIBCTransactionType {
 
     /**
      * Sets the value of the coreTransactionType property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PITransactionTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PITransactionTypeValues }
      */
     public void setCoreTransactionType(PITransactionTypeValues value) {
         this.coreTransactionType = value;
@@ -80,11 +74,9 @@ public class ExportPIBCTransactionType {
 
     /**
      * Gets the value of the contentSchemaVersion property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getContentSchemaVersion() {
         return contentSchemaVersion;
@@ -92,11 +84,9 @@ public class ExportPIBCTransactionType {
 
     /**
      * Sets the value of the contentSchemaVersion property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setContentSchemaVersion(String value) {
         this.contentSchemaVersion = value;
@@ -104,11 +94,9 @@ public class ExportPIBCTransactionType {
 
     /**
      * Gets the value of the partiesWithAccess property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIPartiesWithAccessType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIPartiesWithAccessType }
      */
     public PIPartiesWithAccessType getPartiesWithAccess() {
         return partiesWithAccess;
@@ -116,11 +104,9 @@ public class ExportPIBCTransactionType {
 
     /**
      * Sets the value of the partiesWithAccess property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIPartiesWithAccessType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIPartiesWithAccessType }
      */
     public void setPartiesWithAccess(PIPartiesWithAccessType value) {
         this.partiesWithAccess = value;
@@ -128,11 +114,9 @@ public class ExportPIBCTransactionType {
 
     /**
      * Gets the value of the content property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIBCContentType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIBCContentType }
      */
     public PIBCContentType getContent() {
         return content;
@@ -140,11 +124,9 @@ public class ExportPIBCTransactionType {
 
     /**
      * Sets the value of the content property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIBCContentType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIBCContentType }
      */
     public void setContent(PIBCContentType value) {
         this.content = value;

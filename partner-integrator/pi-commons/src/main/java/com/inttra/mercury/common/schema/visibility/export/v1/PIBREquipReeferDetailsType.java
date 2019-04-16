@@ -8,21 +8,22 @@
 
 package com.inttra.mercury.common.schema.visibility.export.v1;
 
-import java.util.ArrayList;
-import java.util.List;
+import com.inttra.mercury.common.schema.visibility.core.v1.IndicatorTypeValues;
+import com.inttra.mercury.common.schema.visibility.core.v1.VentSettingValues;
+
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
-import com.inttra.mercury.common.schema.visibility.core.v1.IndicatorTypeValues;
-import com.inttra.mercury.common.schema.visibility.core.v1.VentSettingValues;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
  * <p>Java class for PIBREquipReeferDetailsType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PIBREquipReeferDetailsType">
  *   &lt;complexContent>
@@ -49,27 +50,25 @@ import com.inttra.mercury.common.schema.visibility.core.v1.VentSettingValues;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PIBREquipReeferDetailsType", propOrder = {
-    "inactiveReeferIndicator",
-    "temperature",
-    "ventSetting",
-    "airFlow",
-    "humidificationRequested",
-    "percentHumidity",
-    "gensetRequested",
-    "controlledAtmosphereRequested",
-    "controlledAtmosphereSettings",
-    "superFreezerRequested",
-    "intransitColdSterilizationRequested",
-    "usdProbesCount",
-    "reeferProbesCount",
-    "temperatureVariance",
-    "temperatureControlInstructions",
-    "reeferParties"
+        "inactiveReeferIndicator",
+        "temperature",
+        "ventSetting",
+        "airFlow",
+        "humidificationRequested",
+        "percentHumidity",
+        "gensetRequested",
+        "controlledAtmosphereRequested",
+        "controlledAtmosphereSettings",
+        "superFreezerRequested",
+        "intransitColdSterilizationRequested",
+        "usdProbesCount",
+        "reeferProbesCount",
+        "temperatureVariance",
+        "temperatureControlInstructions",
+        "reeferParties"
 })
 public class PIBREquipReeferDetailsType {
 
@@ -108,11 +107,9 @@ public class PIBREquipReeferDetailsType {
 
     /**
      * Gets the value of the inactiveReeferIndicator property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link IndicatorTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link IndicatorTypeValues }
      */
     public IndicatorTypeValues getInactiveReeferIndicator() {
         return inactiveReeferIndicator;
@@ -120,11 +117,9 @@ public class PIBREquipReeferDetailsType {
 
     /**
      * Sets the value of the inactiveReeferIndicator property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link IndicatorTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link IndicatorTypeValues }
      */
     public void setInactiveReeferIndicator(IndicatorTypeValues value) {
         this.inactiveReeferIndicator = value;
@@ -132,11 +127,9 @@ public class PIBREquipReeferDetailsType {
 
     /**
      * Gets the value of the temperature property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PITemperatureType }
-     *     
+     *
+     * @return possible object is
+     * {@link PITemperatureType }
      */
     public PITemperatureType getTemperature() {
         return temperature;
@@ -144,11 +137,9 @@ public class PIBREquipReeferDetailsType {
 
     /**
      * Sets the value of the temperature property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PITemperatureType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PITemperatureType }
      */
     public void setTemperature(PITemperatureType value) {
         this.temperature = value;
@@ -156,11 +147,9 @@ public class PIBREquipReeferDetailsType {
 
     /**
      * Gets the value of the ventSetting property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link VentSettingValues }
-     *     
+     *
+     * @return possible object is
+     * {@link VentSettingValues }
      */
     public VentSettingValues getVentSetting() {
         return ventSetting;
@@ -168,11 +157,9 @@ public class PIBREquipReeferDetailsType {
 
     /**
      * Sets the value of the ventSetting property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link VentSettingValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link VentSettingValues }
      */
     public void setVentSetting(VentSettingValues value) {
         this.ventSetting = value;
@@ -180,11 +167,9 @@ public class PIBREquipReeferDetailsType {
 
     /**
      * Gets the value of the airFlow property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIAirFlowType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIAirFlowType }
      */
     public PIAirFlowType getAirFlow() {
         return airFlow;
@@ -192,11 +177,9 @@ public class PIBREquipReeferDetailsType {
 
     /**
      * Sets the value of the airFlow property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIAirFlowType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIAirFlowType }
      */
     public void setAirFlow(PIAirFlowType value) {
         this.airFlow = value;
@@ -204,11 +187,9 @@ public class PIBREquipReeferDetailsType {
 
     /**
      * Gets the value of the humidificationRequested property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link IndicatorTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link IndicatorTypeValues }
      */
     public IndicatorTypeValues getHumidificationRequested() {
         return humidificationRequested;
@@ -216,11 +197,9 @@ public class PIBREquipReeferDetailsType {
 
     /**
      * Sets the value of the humidificationRequested property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link IndicatorTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link IndicatorTypeValues }
      */
     public void setHumidificationRequested(IndicatorTypeValues value) {
         this.humidificationRequested = value;
@@ -228,11 +207,9 @@ public class PIBREquipReeferDetailsType {
 
     /**
      * Gets the value of the percentHumidity property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIHumidityType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIHumidityType }
      */
     public PIHumidityType getPercentHumidity() {
         return percentHumidity;
@@ -240,11 +217,9 @@ public class PIBREquipReeferDetailsType {
 
     /**
      * Sets the value of the percentHumidity property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIHumidityType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIHumidityType }
      */
     public void setPercentHumidity(PIHumidityType value) {
         this.percentHumidity = value;
@@ -252,11 +227,9 @@ public class PIBREquipReeferDetailsType {
 
     /**
      * Gets the value of the gensetRequested property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link IndicatorTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link IndicatorTypeValues }
      */
     public IndicatorTypeValues getGensetRequested() {
         return gensetRequested;
@@ -264,11 +237,9 @@ public class PIBREquipReeferDetailsType {
 
     /**
      * Sets the value of the gensetRequested property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link IndicatorTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link IndicatorTypeValues }
      */
     public void setGensetRequested(IndicatorTypeValues value) {
         this.gensetRequested = value;
@@ -276,11 +247,9 @@ public class PIBREquipReeferDetailsType {
 
     /**
      * Gets the value of the controlledAtmosphereRequested property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link IndicatorTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link IndicatorTypeValues }
      */
     public IndicatorTypeValues getControlledAtmosphereRequested() {
         return controlledAtmosphereRequested;
@@ -288,11 +257,9 @@ public class PIBREquipReeferDetailsType {
 
     /**
      * Sets the value of the controlledAtmosphereRequested property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link IndicatorTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link IndicatorTypeValues }
      */
     public void setControlledAtmosphereRequested(IndicatorTypeValues value) {
         this.controlledAtmosphereRequested = value;
@@ -300,25 +267,23 @@ public class PIBREquipReeferDetailsType {
 
     /**
      * Gets the value of the controlledAtmosphereSettings property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the controlledAtmosphereSettings property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getControlledAtmosphereSettings().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link PIBKControlledAtmosphereType }
-     * 
-     * 
      */
     public List<PIBKControlledAtmosphereType> getControlledAtmosphereSettings() {
         if (controlledAtmosphereSettings == null) {
@@ -329,11 +294,9 @@ public class PIBREquipReeferDetailsType {
 
     /**
      * Gets the value of the superFreezerRequested property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link IndicatorTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link IndicatorTypeValues }
      */
     public IndicatorTypeValues getSuperFreezerRequested() {
         return superFreezerRequested;
@@ -341,11 +304,9 @@ public class PIBREquipReeferDetailsType {
 
     /**
      * Sets the value of the superFreezerRequested property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link IndicatorTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link IndicatorTypeValues }
      */
     public void setSuperFreezerRequested(IndicatorTypeValues value) {
         this.superFreezerRequested = value;
@@ -353,11 +314,9 @@ public class PIBREquipReeferDetailsType {
 
     /**
      * Gets the value of the intransitColdSterilizationRequested property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link IndicatorTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link IndicatorTypeValues }
      */
     public IndicatorTypeValues getIntransitColdSterilizationRequested() {
         return intransitColdSterilizationRequested;
@@ -365,11 +324,9 @@ public class PIBREquipReeferDetailsType {
 
     /**
      * Sets the value of the intransitColdSterilizationRequested property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link IndicatorTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link IndicatorTypeValues }
      */
     public void setIntransitColdSterilizationRequested(IndicatorTypeValues value) {
         this.intransitColdSterilizationRequested = value;
@@ -377,11 +334,9 @@ public class PIBREquipReeferDetailsType {
 
     /**
      * Gets the value of the usdProbesCount property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getUSDProbesCount() {
         return usdProbesCount;
@@ -389,11 +344,9 @@ public class PIBREquipReeferDetailsType {
 
     /**
      * Sets the value of the usdProbesCount property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setUSDProbesCount(String value) {
         this.usdProbesCount = value;
@@ -401,11 +354,9 @@ public class PIBREquipReeferDetailsType {
 
     /**
      * Gets the value of the reeferProbesCount property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getReeferProbesCount() {
         return reeferProbesCount;
@@ -413,11 +364,9 @@ public class PIBREquipReeferDetailsType {
 
     /**
      * Sets the value of the reeferProbesCount property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setReeferProbesCount(String value) {
         this.reeferProbesCount = value;
@@ -425,11 +374,9 @@ public class PIBREquipReeferDetailsType {
 
     /**
      * Gets the value of the temperatureVariance property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getTemperatureVariance() {
         return temperatureVariance;
@@ -437,11 +384,9 @@ public class PIBREquipReeferDetailsType {
 
     /**
      * Sets the value of the temperatureVariance property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setTemperatureVariance(String value) {
         this.temperatureVariance = value;
@@ -449,11 +394,9 @@ public class PIBREquipReeferDetailsType {
 
     /**
      * Gets the value of the temperatureControlInstructions property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getTemperatureControlInstructions() {
         return temperatureControlInstructions;
@@ -461,11 +404,9 @@ public class PIBREquipReeferDetailsType {
 
     /**
      * Sets the value of the temperatureControlInstructions property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setTemperatureControlInstructions(String value) {
         this.temperatureControlInstructions = value;
@@ -473,11 +414,9 @@ public class PIBREquipReeferDetailsType {
 
     /**
      * Gets the value of the reeferParties property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIBRReeferPartiesType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIBRReeferPartiesType }
      */
     public PIBRReeferPartiesType getReeferParties() {
         return reeferParties;
@@ -485,11 +424,9 @@ public class PIBREquipReeferDetailsType {
 
     /**
      * Sets the value of the reeferParties property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIBRReeferPartiesType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIBRReeferPartiesType }
      */
     public void setReeferParties(PIBRReeferPartiesType value) {
         this.reeferParties = value;

@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for OutOfGaugeDetailsType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="OutOfGaugeDetailsType">
  *   &lt;complexContent>
@@ -32,14 +32,12 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "OutOfGaugeDetailsType", propOrder = {
-    "length",
-    "width",
-    "height"
+        "length",
+        "width",
+        "height"
 })
 public class OutOfGaugeDetailsType {
 
@@ -52,11 +50,9 @@ public class OutOfGaugeDetailsType {
 
     /**
      * Gets the value of the length property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link MeasurementType }
-     *     
+     *
+     * @return possible object is
+     * {@link MeasurementType }
      */
     public MeasurementType getLength() {
         return length;
@@ -64,11 +60,9 @@ public class OutOfGaugeDetailsType {
 
     /**
      * Sets the value of the length property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link MeasurementType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link MeasurementType }
      */
     public void setLength(MeasurementType value) {
         this.length = value;
@@ -76,11 +70,9 @@ public class OutOfGaugeDetailsType {
 
     /**
      * Gets the value of the width property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link MeasurementType }
-     *     
+     *
+     * @return possible object is
+     * {@link MeasurementType }
      */
     public MeasurementType getWidth() {
         return width;
@@ -88,11 +80,9 @@ public class OutOfGaugeDetailsType {
 
     /**
      * Sets the value of the width property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link MeasurementType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link MeasurementType }
      */
     public void setWidth(MeasurementType value) {
         this.width = value;
@@ -100,11 +90,9 @@ public class OutOfGaugeDetailsType {
 
     /**
      * Gets the value of the height property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link MeasurementType }
-     *     
+     *
+     * @return possible object is
+     * {@link MeasurementType }
      */
     public MeasurementType getHeight() {
         return height;
@@ -112,11 +100,9 @@ public class OutOfGaugeDetailsType {
 
     /**
      * Sets the value of the height property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link MeasurementType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link MeasurementType }
      */
     public void setHeight(MeasurementType value) {
         this.height = value;

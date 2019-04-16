@@ -8,15 +8,16 @@
 
 package com.inttra.mercury.common.schema.visibility.export.v1;
 
+import com.inttra.mercury.common.schema.visibility.core.v1.CoreTransactionTypeValues;
+
 import javax.xml.bind.annotation.XmlEnum;
 import javax.xml.bind.annotation.XmlEnumValue;
 import javax.xml.bind.annotation.XmlType;
-import com.inttra.mercury.common.schema.visibility.core.v1.CoreTransactionTypeValues;
 
 
 /**
  * <p>Java class for PITransactionTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -28,7 +29,6 @@ import com.inttra.mercury.common.schema.visibility.core.v1.CoreTransactionTypeVa
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "PITransactionTypeValues")
 @XmlEnum(CoreTransactionTypeValues.class)
@@ -46,17 +46,17 @@ public enum PITransactionTypeValues {
         value = v;
     }
 
-    public CoreTransactionTypeValues value() {
-        return value;
-    }
-
     public static PITransactionTypeValues fromValue(CoreTransactionTypeValues v) {
-        for (PITransactionTypeValues c: PITransactionTypeValues.values()) {
+        for (PITransactionTypeValues c : PITransactionTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v.toString());
+    }
+
+    public CoreTransactionTypeValues value() {
+        return value;
     }
 
 }

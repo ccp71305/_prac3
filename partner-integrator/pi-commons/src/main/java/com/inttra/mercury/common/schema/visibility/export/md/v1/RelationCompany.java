@@ -8,18 +8,18 @@
 
 package com.inttra.mercury.common.schema.visibility.export.md.v1;
 
-import java.math.BigInteger;
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
+import java.math.BigInteger;
 
 
 /**
  * <p>Java class for RelationCompany complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="RelationCompany">
  *   &lt;complexContent>
@@ -55,14 +55,12 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "RelationCompany", propOrder = {
-    "relSNO",
-    "relCompanyID",
-    "relation"
+        "relSNO",
+        "relCompanyID",
+        "relation"
 })
 public class RelationCompany {
 
@@ -75,11 +73,9 @@ public class RelationCompany {
 
     /**
      * Gets the value of the relSNO property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link BigInteger }
-     *     
+     *
+     * @return possible object is
+     * {@link BigInteger }
      */
     public BigInteger getRelSNO() {
         return relSNO;
@@ -87,11 +83,9 @@ public class RelationCompany {
 
     /**
      * Sets the value of the relSNO property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link BigInteger }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link BigInteger }
      */
     public void setRelSNO(BigInteger value) {
         this.relSNO = value;
@@ -99,11 +93,9 @@ public class RelationCompany {
 
     /**
      * Gets the value of the relCompanyID property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getRelCompanyID() {
         return relCompanyID;
@@ -111,11 +103,9 @@ public class RelationCompany {
 
     /**
      * Sets the value of the relCompanyID property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setRelCompanyID(String value) {
         this.relCompanyID = value;
@@ -123,11 +113,9 @@ public class RelationCompany {
 
     /**
      * Gets the value of the relation property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getRelation() {
         return relation;
@@ -135,11 +123,9 @@ public class RelationCompany {
 
     /**
      * Sets the value of the relation property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setRelation(String value) {
         this.relation = value;

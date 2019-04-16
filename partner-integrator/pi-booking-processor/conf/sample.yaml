@@ -40,3 +40,14 @@ mqPickupConfig:
   queueName: APPWAY.BRIDGE.PKP
   backoutQueue: APPWAY.BRIDGE.PKP.ERR
   backoutThreshold: 3
+
+database:
+  driverClass: oracle.jdbc.driver.OracleDriver
+  user: ikvf
+  password: ikvf
+  url: jdbc:oracle:thin:@10.1.37.22:1521/qa.nj.inttra.com
+  initialSize: 5
+  minSize: 5
+  maxSize: 35
+  logValidationErrors: true
+  validationQuery: select 1 from dual

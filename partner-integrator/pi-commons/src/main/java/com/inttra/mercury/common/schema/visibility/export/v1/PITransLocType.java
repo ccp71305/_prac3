@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for PITransLocType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PITransLocType">
  *   &lt;complexContent>
@@ -31,13 +31,11 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PITransLocType", propOrder = {
-    "carriage",
-    "locations"
+        "carriage",
+        "locations"
 })
 public class PITransLocType {
 
@@ -48,11 +46,9 @@ public class PITransLocType {
 
     /**
      * Gets the value of the carriage property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link TransLocCarriageType }
-     *     
+     *
+     * @return possible object is
+     * {@link TransLocCarriageType }
      */
     public TransLocCarriageType getCarriage() {
         return carriage;
@@ -60,11 +56,9 @@ public class PITransLocType {
 
     /**
      * Sets the value of the carriage property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link TransLocCarriageType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link TransLocCarriageType }
      */
     public void setCarriage(TransLocCarriageType value) {
         this.carriage = value;
@@ -72,11 +66,9 @@ public class PITransLocType {
 
     /**
      * Gets the value of the locations property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PITransLocLocationsType }
-     *     
+     *
+     * @return possible object is
+     * {@link PITransLocLocationsType }
      */
     public PITransLocLocationsType getLocations() {
         return locations;
@@ -84,11 +76,9 @@ public class PITransLocType {
 
     /**
      * Sets the value of the locations property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PITransLocLocationsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PITransLocLocationsType }
      */
     public void setLocations(PITransLocLocationsType value) {
         this.locations = value;

@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for TransactionEventTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -89,7 +89,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "TransactionEventTypeValues")
 @XmlEnum
@@ -98,491 +97,424 @@ public enum TransactionEventTypeValues {
 
     /**
      * Event Type ID 1, Process ID 0
-     * 
      */
     @XmlEnumValue("MessageMonitor_FileFound")
     MESSAGE_MONITOR_FILE_FOUND("MessageMonitor_FileFound"),
 
     /**
      * Event Type ID 2, Process ID 0
-     * 
      */
     @XmlEnumValue("MessageMonitor_MoveFileTempDirectory")
     MESSAGE_MONITOR_MOVE_FILE_TEMP_DIRECTORY("MessageMonitor_MoveFileTempDirectory"),
 
     /**
      * Event Type ID 3, Process ID 0
-     * 
      */
     @XmlEnumValue("MessageMonitor_Archiving")
     MESSAGE_MONITOR_ARCHIVING("MessageMonitor_Archiving"),
 
     /**
      * Event Type ID 4, Process ID 0
-     * 
      */
     @XmlEnumValue("MessageMonitor_LongTermArchiving")
     MESSAGE_MONITOR_LONG_TERM_ARCHIVING("MessageMonitor_LongTermArchiving"),
 
     /**
      * Event Type ID 5, Process ID 0
-     * 
      */
     @XmlEnumValue("MessageMonitor_MoveFileErrorDirectory")
     MESSAGE_MONITOR_MOVE_FILE_ERROR_DIRECTORY("MessageMonitor_MoveFileErrorDirectory"),
 
     /**
      * Event Type ID 6, Process ID 0
-     * 
      */
     @XmlEnumValue("MessageMonitor_SubmitFileToQueue")
     MESSAGE_MONITOR_SUBMIT_FILE_TO_QUEUE("MessageMonitor_SubmitFileToQueue"),
 
     /**
      * Event Type ID 20, Process ID 2
-     * 
      */
     @XmlEnumValue("IBMessageProc_Transformation")
     IB_MESSAGE_PROC_TRANSFORMATION("IBMessageProc_Transformation"),
 
     /**
      * Event Type ID 21, Process ID 2
-     * 
      */
     @XmlEnumValue("IBMessageProc_FASubmission")
     IB_MESSAGE_PROC_FA_SUBMISSION("IBMessageProc_FASubmission"),
 
     /**
      * Event Type ID 22, Process ID 2
-     * 
      */
     @XmlEnumValue("IBMessageProc_TransactionSubmission")
     IB_MESSAGE_PROC_TRANSACTION_SUBMISSION("IBMessageProc_TransactionSubmission"),
 
     /**
      * Event Type ID 23, Process ID 2
-     * 
      */
     @XmlEnumValue("IBMessageProc_DIFFPerformed")
     IB_MESSAGE_PROC_DIFF_PERFORMED("IBMessageProc_DIFFPerformed"),
 
     /**
      * Event Type ID 24, Process ID 2
-     * 
      */
     @XmlEnumValue("IBMessageProc_InboundEventRaised")
     IB_MESSAGE_PROC_INBOUND_EVENT_RAISED("IBMessageProc_InboundEventRaised"),
 
     /**
      * Event Type ID 30, Process ID 3
-     * 
      */
     @XmlEnumValue("OBMessageProc_ObtainingTransactionalData")
     OB_MESSAGE_PROC_OBTAINING_TRANSACTIONAL_DATA("OBMessageProc_ObtainingTransactionalData"),
 
     /**
      * Event Type ID 31, Process ID 3
-     * 
      */
     @XmlEnumValue("OBMessageProc_Transformation")
     OB_MESSAGE_PROC_TRANSFORMATION("OBMessageProc_Transformation"),
 
     /**
      * Event Type ID 32, Process ID 3
-     * 
      */
     @XmlEnumValue("OBMessageProc_Archiving")
     OB_MESSAGE_PROC_ARCHIVING("OBMessageProc_Archiving"),
 
     /**
      * Event Type ID 40, Process ID 4
-     * 
      */
     @XmlEnumValue("MessageSplitter_BatchSplitting")
     MESSAGE_SPLITTER_BATCH_SPLITTING("MessageSplitter_BatchSplitting"),
 
     /**
      * Event Type ID 41, Process ID 4
-     * 
      */
     @XmlEnumValue("MessageSplitter_MessageIdentification")
     MESSAGE_SPLITTER_MESSAGE_IDENTIFICATION("MessageSplitter_MessageIdentification"),
 
     /**
      * Event Type ID 42, Process ID 4
-     * 
      */
     @XmlEnumValue("MessageSplitter_MessageArchiving")
     MESSAGE_SPLITTER_MESSAGE_ARCHIVING("MessageSplitter_MessageArchiving"),
 
     /**
      * Event Type ID 43, Process ID 4
-     * 
      */
     @XmlEnumValue("MessageSplitter_MessageStandAloneRouting")
     MESSAGE_SPLITTER_MESSAGE_STAND_ALONE_ROUTING("MessageSplitter_MessageStandAloneRouting"),
 
     /**
      * Event Type ID 45, Process ID 4
-     * 
      */
     @XmlEnumValue("MessageSplitter_MessageRedirectedToRouter")
     MESSAGE_SPLITTER_MESSAGE_REDIRECTED_TO_ROUTER("MessageSplitter_MessageRedirectedToRouter"),
 
     /**
      * Event Type ID 51, Process ID 5
-     * 
      */
     @XmlEnumValue("MessageDistributor_Archiving")
     MESSAGE_DISTRIBUTOR_ARCHIVING("MessageDistributor_Archiving"),
 
     /**
      * Event Type ID 52, Process ID 5
-     * 
      */
     @XmlEnumValue("MessageDistributor_WritingMessageToOutboundDirectory")
     MESSAGE_DISTRIBUTOR_WRITING_MESSAGE_TO_OUTBOUND_DIRECTORY("MessageDistributor_WritingMessageToOutboundDirectory"),
 
     /**
      * Event Type ID 60, Process ID 6
-     * 
      */
     @XmlEnumValue("EventProcessor_OutboundNotificationsTriggered")
     EVENT_PROCESSOR_OUTBOUND_NOTIFICATIONS_TRIGGERED("EventProcessor_OutboundNotificationsTriggered"),
 
     /**
      * Event Type ID 61, Process ID 6
-     * 
      */
     @XmlEnumValue("EventProcessor_SubscriptionIdentification")
     EVENT_PROCESSOR_SUBSCRIPTION_IDENTIFICATION("EventProcessor_SubscriptionIdentification"),
 
     /**
      * Event Type ID 62, Process ID 6
-     * 
      */
     @XmlEnumValue("EventProcessor_SubscriptionSubmissionToQueue")
     EVENT_PROCESSOR_SUBSCRIPTION_SUBMISSION_TO_QUEUE("EventProcessor_SubscriptionSubmissionToQueue"),
 
     /**
      * Event Type ID 70, Process ID 7
-     * 
      */
     @XmlEnumValue("Router_NotificationRaised")
     ROUTER_NOTIFICATION_RAISED("Router_NotificationRaised"),
 
     /**
      * Event Type ID 80, Process ID 8
-     * 
      */
     @XmlEnumValue("EmailDistributor_SendingEmail")
     EMAIL_DISTRIBUTOR_SENDING_EMAIL("EmailDistributor_SendingEmail"),
 
     /**
      * Event Type ID 90, Process ID 9
-     * 
      */
     @XmlEnumValue("MessageAdapter_Received")
     MESSAGE_ADAPTER_RECEIVED("MessageAdapter_Received"),
 
     /**
      * Event Type ID 91, Process ID 9
-     * 
      */
     @XmlEnumValue("MessageAdapter_Archiving")
     MESSAGE_ADAPTER_ARCHIVING("MessageAdapter_Archiving"),
 
     /**
      * Event Type ID 92, Process ID 9
-     * 
      */
     @XmlEnumValue("MessageAdapter_Queuing")
     MESSAGE_ADAPTER_QUEUING("MessageAdapter_Queuing"),
 
     /**
      * Event Type ID 93, Process ID 9
-     * 
      */
     @XmlEnumValue("MessageAdapter_Response")
     MESSAGE_ADAPTER_RESPONSE("MessageAdapter_Response"),
 
     /**
      * Event Type ID 100, Process ID 10
-     * 
      */
     @XmlEnumValue("ManualReprocess_ManualReprocessing")
     MANUAL_REPROCESS_MANUAL_REPROCESSING("ManualReprocess_ManualReprocessing"),
 
     /**
      * Event Type ID 101, Process ID 10
-     * 
      */
     @XmlEnumValue("ManualReprocess_ManualRegeneration")
     MANUAL_REPROCESS_MANUAL_REGENERATION("ManualReprocess_ManualRegeneration"),
 
     /**
      * Event Type ID 102, Process ID 10
-     * 
      */
     @XmlEnumValue("ManualReprocess_ManualRelease")
     MANUAL_REPROCESS_MANUAL_RELEASE("ManualReprocess_ManualRelease"),
 
     /**
      * Event Type ID 103, Process ID 10
-     * 
      */
     @XmlEnumValue("ManualReprocess_ManualReleaseFailed")
     MANUAL_REPROCESS_MANUAL_RELEASE_FAILED("ManualReprocess_ManualReleaseFailed"),
 
     /**
      * Event Type ID 110, Process ID 11
-     * 
      */
     @XmlEnumValue("Presto_Processing")
     PRESTO_PROCESSING("Presto_Processing"),
 
     /**
      * Event Type ID 111, Process ID 11
-     * 
      */
     @XmlEnumValue("Presto_WSRequest")
     PRESTO_WS_REQUEST("Presto_WSRequest"),
 
     /**
      * Event Type ID 112, Process ID 11
-     * 
      */
     @XmlEnumValue("Presto_WSResponse")
     PRESTO_WS_RESPONSE("Presto_WSResponse"),
 
     /**
      * Event Type ID 113, Process ID 12
-     * 
      */
     @XmlEnumValue("ACT_TransactionSubmitted")
     ACT_TRANSACTION_SUBMITTED("ACT_TransactionSubmitted"),
 
     /**
      * Event Type ID 114, Process ID 12
-     * 
      */
     @XmlEnumValue("ACT_DiffPerformed")
     ACT_DIFF_PERFORMED("ACT_DiffPerformed"),
 
     /**
      * Event Type ID 115, Process ID 12
-     * 
      */
     @XmlEnumValue("ACT_InboundEventRaised")
     ACT_INBOUND_EVENT_RAISED("ACT_InboundEventRaised"),
 
     /**
      * Event Type ID 116, Process ID 13
-     * 
      */
     @XmlEnumValue("WS_WebservicePreProcess")
     WS_WEBSERVICE_PRE_PROCESS("WS_WebservicePreProcess"),
 
     /**
      * Event Type ID 117, Process ID 13
-     * 
      */
     @XmlEnumValue("WS_WebservicePostProcess")
     WS_WEBSERVICE_POST_PROCESS("WS_WebservicePostProcess"),
 
     /**
      * Event Type ID 118, Process ID 14
-     * 
      */
     @XmlEnumValue("ComplianceProcessing_InternalRequest")
     COMPLIANCE_PROCESSING_INTERNAL_REQUEST("ComplianceProcessing_InternalRequest"),
 
     /**
      * Event Type ID 119, Process ID 14
-     * 
      */
     @XmlEnumValue("ComplianceProcessing_InternalResponse")
     COMPLIANCE_PROCESSING_INTERNAL_RESPONSE("ComplianceProcessing_InternalResponse"),
 
     /**
      * Event Type ID 120, Process ID 14
-     * 
      */
     @XmlEnumValue("ComplianceProcessing_RequestTransformation")
     COMPLIANCE_PROCESSING_REQUEST_TRANSFORMATION("ComplianceProcessing_RequestTransformation"),
 
     /**
      * Event Type ID 121, Process ID 14
-     * 
      */
     @XmlEnumValue("ComplianceProcessing_ExternalServiceCall")
     COMPLIANCE_PROCESSING_EXTERNAL_SERVICE_CALL("ComplianceProcessing_ExternalServiceCall"),
 
     /**
      * Event Type ID 122, Process ID 14
-     * 
      */
     @XmlEnumValue("ComplianceProcessing_ResponseTransformation")
     COMPLIANCE_PROCESSING_RESPONSE_TRANSFORMATION("ComplianceProcessing_ResponseTransformation"),
 
     /**
      * Event Type ID 130, Process ID 15
-     * 
      */
     @XmlEnumValue("TransformationWS_InternalRequest")
     TRANSFORMATION_WS_INTERNAL_REQUEST("TransformationWS_InternalRequest"),
 
     /**
      * Event Type ID 131, Process ID 15
-     * 
      */
     @XmlEnumValue("TransformationWS_Processing")
     TRANSFORMATION_WS_PROCESSING("TransformationWS_Processing"),
 
     /**
      * Event Type ID 132, Process ID 15
-     * 
      */
     @XmlEnumValue("TransformationWS_InternalResponse")
     TRANSFORMATION_WS_INTERNAL_RESPONSE("TransformationWS_InternalResponse"),
 
     /**
      * Event Type ID 140, Process ID 16
-     * 
      */
     @XmlEnumValue("GISTranslation")
     GIS_TRANSLATION("GISTranslation"),
 
     /**
-     * Event Type ID 141, Process ID nnn 
-     * 
+     * Event Type ID 141, Process ID nnn
      */
     @XmlEnumValue("GISInbound_GISTranslation")
     GIS_INBOUND_GIS_TRANSLATION("GISInbound_GISTranslation"),
 
     /**
-     * Event Type ID 142, Process ID nnn 
-     * 
+     * Event Type ID 142, Process ID nnn
      */
     @XmlEnumValue("GISOutbound_GISTranslation")
     GIS_OUTBOUND_GIS_TRANSLATION("GISOutbound_GISTranslation"),
 
     /**
      * Event Type ID 143, Process ID 2
-     * 
      */
     @XmlEnumValue("Performing_Diff")
     PERFORMING_DIFF("Performing_Diff"),
 
     /**
      * Event Type ID 144, Process ID 17
-     * 
      */
     @XmlEnumValue("BusinessRules_InternalRequest")
     BUSINESS_RULES_INTERNAL_REQUEST("BusinessRules_InternalRequest"),
 
     /**
      * Event Type ID 145, Process ID 17
-     * 
      */
     @XmlEnumValue("BusinessRules_Processing")
     BUSINESS_RULES_PROCESSING("BusinessRules_Processing"),
 
     /**
      * Event Type ID 146, Process ID 17
-     * 
      */
     @XmlEnumValue("BusinessRules_InternalResponse")
     BUSINESS_RULES_INTERNAL_RESPONSE("BusinessRules_InternalResponse"),
 
     /**
      * Event Type ID 147, Process ID 18
-     * 
      */
     @XmlEnumValue("AutomatchProcessor_PreProcessing")
     AUTOMATCH_PROCESSOR_PRE_PROCESSING("AutomatchProcessor_PreProcessing"),
 
     /**
      * Event Type ID 148, Process ID 18
-     * 
      */
     @XmlEnumValue("AutomatchProcessor_PostProcessing")
     AUTOMATCH_PROCESSOR_POST_PROCESSING("AutomatchProcessor_PostProcessing"),
 
     /**
      * Event Type ID 170, Process Type ID 22
-     * 
      */
     @XmlEnumValue("RequestReceived")
     REQUEST_RECEIVED("RequestReceived"),
 
     /**
      * Event Type ID 171, Process Type ID 22
-     * 
      */
     @XmlEnumValue("RequestTransformation")
     REQUEST_TRANSFORMATION("RequestTransformation"),
 
     /**
      * Event Type ID 172, Process Type ID 22
-     * 
      */
     @XmlEnumValue("ServiceInvocation")
     SERVICE_INVOCATION("ServiceInvocation"),
 
     /**
      * Event Type ID 173, Process Type ID 22
-     * 
      */
     @XmlEnumValue("ResponseTransformation")
     RESPONSE_TRANSFORMATION("ResponseTransformation"),
 
     /**
      * Event Type ID 174, Process Type ID 22
-     * 
      */
     @XmlEnumValue("ResponseSent")
     RESPONSE_SENT("ResponseSent"),
-    
+
     /**
      * Event Type ID 179, Process Type ID 24
-     * 
      */
     @XmlEnumValue("DMZSecurityPolicyValidation")
-    DMZSecurityPolicyValidation("DMZSecurityPolicyValidation"), 
-    
+    DMZSecurityPolicyValidation("DMZSecurityPolicyValidation"),
+
     /**
      * Event Type ID 180, Process Type ID 24
-     * 
      */
     @XmlEnumValue("InternalSecurityPolicyValidation")
     IntSecurityPolicyValidation("InternalSecurityPolicyValidation"),
-    
+
     /**
      * Event Type ID 188, Process Type ID 13
-     * 
      */
     @XmlEnumValue("ValidateRegistrationLoginNameforUniqueness")
     ValidateRegistrationLoginNameforUniqueness("ValidateRegistrationLoginNameforUniqueness");
-    
-    
+
+
     private final String value;
 
     TransactionEventTypeValues(String v) {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static TransactionEventTypeValues fromValue(String v) {
-        for (TransactionEventTypeValues c: TransactionEventTypeValues.values()) {
+        for (TransactionEventTypeValues c : TransactionEventTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

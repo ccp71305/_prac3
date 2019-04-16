@@ -8,19 +8,19 @@
 
 package com.inttra.mercury.common.schema.visibility.export.v1;
 
-import java.util.ArrayList;
-import java.util.List;
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
  * <p>Java class for PISETransLocLocationType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PISETransLocLocationType">
  *   &lt;complexContent>
@@ -44,14 +44,12 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PISETransLocLocationType", propOrder = {
-    "locationType",
-    "location",
-    "locationDates"
+        "locationType",
+        "location",
+        "locationDates"
 })
 public class PISETransLocLocationType {
 
@@ -64,11 +62,9 @@ public class PISETransLocLocationType {
 
     /**
      * Gets the value of the locationType property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link SETransLocLocationTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link SETransLocLocationTypeValues }
      */
     public SETransLocLocationTypeValues getLocationType() {
         return locationType;
@@ -76,11 +72,9 @@ public class PISETransLocLocationType {
 
     /**
      * Sets the value of the locationType property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link SETransLocLocationTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link SETransLocLocationTypeValues }
      */
     public void setLocationType(SETransLocLocationTypeValues value) {
         this.locationType = value;
@@ -88,11 +82,9 @@ public class PISETransLocLocationType {
 
     /**
      * Gets the value of the location property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIShortLocationType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIShortLocationType }
      */
     public PIShortLocationType getLocation() {
         return location;
@@ -100,11 +92,9 @@ public class PISETransLocLocationType {
 
     /**
      * Sets the value of the location property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIShortLocationType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIShortLocationType }
      */
     public void setLocation(PIShortLocationType value) {
         this.location = value;
@@ -112,11 +102,9 @@ public class PISETransLocLocationType {
 
     /**
      * Gets the value of the locationDates property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link LocationDates }
-     *     
+     *
+     * @return possible object is
+     * {@link LocationDates }
      */
     public LocationDates getLocationDates() {
         return locationDates;
@@ -124,11 +112,9 @@ public class PISETransLocLocationType {
 
     /**
      * Sets the value of the locationDates property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link LocationDates }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link LocationDates }
      */
     public void setLocationDates(LocationDates value) {
         this.locationDates = value;
@@ -137,9 +123,9 @@ public class PISETransLocLocationType {
 
     /**
      * <p>Java class for anonymous complex type.
-     * 
+     * <p>
      * <p>The following schema fragment specifies the expected content contained within this class.
-     * 
+     * <p>
      * <pre>
      * &lt;complexType>
      *   &lt;complexContent>
@@ -151,12 +137,10 @@ public class PISETransLocLocationType {
      *   &lt;/complexContent>
      * &lt;/complexType>
      * </pre>
-     * 
-     * 
      */
     @XmlAccessorType(XmlAccessType.FIELD)
     @XmlType(name = "", propOrder = {
-        "date"
+            "date"
     })
     public static class LocationDates {
 
@@ -165,25 +149,23 @@ public class PISETransLocLocationType {
 
         /**
          * Gets the value of the date property.
-         * 
+         * <p>
          * <p>
          * This accessor method returns a reference to the live list,
          * not a snapshot. Therefore any modification you make to the
          * returned list will be present inside the JAXB object.
          * This is why there is not a <CODE>set</CODE> method for the date property.
-         * 
+         * <p>
          * <p>
          * For example, to add a new item, do as follows:
          * <pre>
          *    getDate().add(newItem);
          * </pre>
-         * 
-         * 
+         * <p>
+         * <p>
          * <p>
          * Objects of the following type(s) are allowed in the list
          * {@link SETransLocDateDetailsType }
-         * 
-         * 
          */
         public List<SETransLocDateDetailsType> getDate() {
             if (date == null) {

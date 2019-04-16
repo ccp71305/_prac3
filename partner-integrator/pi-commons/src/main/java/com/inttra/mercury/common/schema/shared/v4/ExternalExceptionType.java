@@ -8,8 +8,6 @@
 
 package com.inttra.mercury.common.schema.shared.v4;
 
-import java.util.ArrayList;
-import java.util.List;
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
@@ -17,17 +15,18 @@ import javax.xml.bind.annotation.XmlSchemaType;
 import javax.xml.bind.annotation.XmlType;
 import javax.xml.bind.annotation.adapters.CollapsedStringAdapter;
 import javax.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
- * 
- * 			Structure for Exception Details. 
- * 			
- * 
+ * Structure for Exception Details.
+ * <p>
+ * <p>
  * <p>Java class for ExternalExceptionType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="ExternalExceptionType">
  *   &lt;complexContent>
@@ -52,16 +51,14 @@ import javax.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "ExternalExceptionType", propOrder = {
-    "code",
-    "description",
-    "severity",
-    "detail",
-    "messageToken"
+        "code",
+        "description",
+        "severity",
+        "detail",
+        "messageToken"
 })
 public class ExternalExceptionType {
 
@@ -81,11 +78,9 @@ public class ExternalExceptionType {
 
     /**
      * Gets the value of the code property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getCode() {
         return code;
@@ -93,11 +88,9 @@ public class ExternalExceptionType {
 
     /**
      * Sets the value of the code property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setCode(String value) {
         this.code = value;
@@ -105,11 +98,9 @@ public class ExternalExceptionType {
 
     /**
      * Gets the value of the description property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getDescription() {
         return description;
@@ -117,11 +108,9 @@ public class ExternalExceptionType {
 
     /**
      * Sets the value of the description property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setDescription(String value) {
         this.description = value;
@@ -129,11 +118,9 @@ public class ExternalExceptionType {
 
     /**
      * Gets the value of the severity property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getSeverity() {
         return severity;
@@ -141,11 +128,9 @@ public class ExternalExceptionType {
 
     /**
      * Sets the value of the severity property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setSeverity(String value) {
         this.severity = value;
@@ -153,11 +138,9 @@ public class ExternalExceptionType {
 
     /**
      * Gets the value of the detail property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link TextType }
-     *     
+     *
+     * @return possible object is
+     * {@link TextType }
      */
     public TextType getDetail() {
         return detail;
@@ -165,11 +148,9 @@ public class ExternalExceptionType {
 
     /**
      * Sets the value of the detail property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link TextType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link TextType }
      */
     public void setDetail(TextType value) {
         this.detail = value;
@@ -177,25 +158,23 @@ public class ExternalExceptionType {
 
     /**
      * Gets the value of the messageToken property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the messageToken property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getMessageToken().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link MessageTokenType }
-     * 
-     * 
      */
     public List<MessageTokenType> getMessageToken() {
         if (messageToken == null) {

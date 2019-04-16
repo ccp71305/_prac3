@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for ArchiveTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -31,7 +31,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "ArchiveTypeValues")
 @XmlEnum
@@ -40,49 +39,42 @@ public enum ArchiveTypeValues {
 
     /**
      * Archive Type ID 1
-     * 
      */
     @XmlEnumValue("OriginalXlog")
     ORIGINAL_XLOG("OriginalXlog"),
 
     /**
      * Archive Type ID 2
-     * 
      */
     @XmlEnumValue("ModifiedXlog")
     MODIFIED_XLOG("ModifiedXlog"),
 
     /**
      * Archive Type ID 3
-     * 
      */
     @XmlEnumValue("ProcessingXlogEvent")
     PROCESSING_XLOG_EVENT("ProcessingXlogEvent"),
 
     /**
      * Archive Type ID 4
-     * 
      */
     @XmlEnumValue("ActorAttachment")
     ACTOR_ATTACHMENT("ActorAttachment"),
 
     /**
      * Archive Type ID 5
-     * 
      */
     @XmlEnumValue("TPAttachment")
     TP_ATTACHMENT("TPAttachment"),
 
     /**
      * Archive Type ID 6
-     * 
      */
     @XmlEnumValue("BillingDataFeed")
     BILLING_DATA_FEED("BillingDataFeed"),
 
     /**
      * Archive Type ID 7
-     * 
      */
     @XmlEnumValue("ServicePayload")
     SERVICE_PAYLOAD("ServicePayload");
@@ -92,17 +84,17 @@ public enum ArchiveTypeValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static ArchiveTypeValues fromValue(String v) {
-        for (ArchiveTypeValues c: ArchiveTypeValues.values()) {
+        for (ArchiveTypeValues c : ArchiveTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

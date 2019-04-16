@@ -16,7 +16,7 @@ public abstract class AbstractMQListener implements Listener {
         this.configuration = configuration;
     }
 
-    public void shutdown(){
+    public void shutdown() {
     }
 
     public void startup() {

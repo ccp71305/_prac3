@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for FilingProgramValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -29,7 +29,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "FilingProgramValues")
 @XmlEnum
@@ -47,17 +46,17 @@ public enum FilingProgramValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static FilingProgramValues fromValue(String v) {
-        for (FilingProgramValues c: FilingProgramValues.values()) {
+        for (FilingProgramValues c : FilingProgramValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

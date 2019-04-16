@@ -7,143 +7,152 @@ import java.math.BigDecimal;
  */
 public class CILogPayload {
 
-	/** The i log archive id. */
-	private BigDecimal iLogPayloadId;
+    /**
+     * The i log archive id.
+     */
+    private BigDecimal iLogPayloadId;
 
-	/** The content. */
-	private String content;
+    /**
+     * The content.
+     */
+    private String content;
 
-	/** The size. */
-	private int size;
+    /**
+     * The size.
+     */
+    private int size;
 
-	/** The file name. */
-	private String fileName;
+    /**
+     * The file name.
+     */
+    private String fileName;
 
-	/** The encoding. */
-	private NEncoding encoding = NEncoding.ISO_8859_1;
-	
-	/** The algorithm for data storage. */
-	private NKeyAlgorithm algorithm = NKeyAlgorithm.MD5;
+    /**
+     * The encoding.
+     */
+    private NEncoding encoding = NEncoding.ISO_8859_1;
 
-	/** The compression type. */
-	private NCompressionType compressionType=NCompressionType.None;
+    /**
+     * The algorithm for data storage.
+     */
+    private NKeyAlgorithm algorithm = NKeyAlgorithm.MD5;
 
-	/**
-	 * Gets the i log archive id.
-	 * 
-	 * @return the iLogArchiveId
-	 */
-	public BigDecimal getLogPayloadId() {
-		return iLogPayloadId;
-	}
+    /**
+     * The compression type.
+     */
+    private NCompressionType compressionType = NCompressionType.None;
 
-	/**
-	 * Sets the i log archive id.
-	 * 
-	 * @param iLogArchiveId
-	 *            the iLogArchiveId to set
-	 */
-	public void setLogPayloadId(BigDecimal iLogArchiveId) {
-		this.iLogPayloadId = iLogArchiveId;
-	}
+    /**
+     * Gets the i log archive id.
+     *
+     * @return the iLogArchiveId
+     */
+    public BigDecimal getLogPayloadId() {
+        return iLogPayloadId;
+    }
 
-	/**
-	 * Gets the content.
-	 * 
-	 * @return the content
-	 */
-	public String getContent() {
-		return content;
-	}
+    /**
+     * Sets the i log archive id.
+     *
+     * @param iLogArchiveId the iLogArchiveId to set
+     */
+    public void setLogPayloadId(BigDecimal iLogArchiveId) {
+        this.iLogPayloadId = iLogArchiveId;
+    }
 
-	/**
-	 * Sets the content.
-	 * 
-	 * @param content
-	 *            the content to set
-	 */
-	public void setContent(String content) {
-		this.content = content;
-		if(this.content  != null){
-				this.size=this.content.length();
-		}
-	}
+    /**
+     * Gets the content.
+     *
+     * @return the content
+     */
+    public String getContent() {
+        return content;
+    }
 
-	/**
-	 * Gets the size.
-	 * 
-	 * @return the size
-	 */
-	public int getSize() {
-		return size;
-	}
+    /**
+     * Sets the content.
+     *
+     * @param content the content to set
+     */
+    public void setContent(String content) {
+        this.content = content;
+        if (this.content != null) {
+            this.size = this.content.length();
+        }
+    }
 
-	/**
-	 * Sets the size.
-	 * 
-	 * @param size
-	 *            the size to set
-	 */
-	public void setSize(int size) {
-		this.size = size;
-	}
+    /**
+     * Gets the size.
+     *
+     * @return the size
+     */
+    public int getSize() {
+        return size;
+    }
 
-	/**
-	 * @return the fileName
-	 */
-	public String getFileName() {
-		return fileName;
-	}
+    /**
+     * Sets the size.
+     *
+     * @param size the size to set
+     */
+    public void setSize(int size) {
+        this.size = size;
+    }
 
-	/**
-	 * @param fileName
-	 *            the fileName to set
-	 */
-	public void setFileName(String fileName) {
-		this.fileName = fileName;
-	}
+    /**
+     * @return the fileName
+     */
+    public String getFileName() {
+        return fileName;
+    }
 
-	/**
-	 * @return the enCoding
-	 */
-	public NEncoding getEncoding() {
-		return encoding;
-	}
+    /**
+     * @param fileName the fileName to set
+     */
+    public void setFileName(String fileName) {
+        this.fileName = fileName;
+    }
 
-	/**
-	 * @param enCoding
-	 *            the enCoding to set
-	 */
-	public void setEncoding(NEncoding enCoding) {
-		this.encoding = enCoding;
-	}
+    /**
+     * @return the enCoding
+     */
+    public NEncoding getEncoding() {
+        return encoding;
+    }
 
-	/**
-	 * @return the algorithm
-	 */
-	public NKeyAlgorithm getAlgorithm() {
-		return algorithm;
-	}
+    /**
+     * @param enCoding the enCoding to set
+     */
+    public void setEncoding(NEncoding enCoding) {
+        this.encoding = enCoding;
+    }
 
-	/**
-	 * @param algorithm the algorithm to set
-	 */
-	public void setAlgorithm(NKeyAlgorithm algorithm) {
-		this.algorithm = algorithm;
-	}
+    /**
+     * @return the algorithm
+     */
+    public NKeyAlgorithm getAlgorithm() {
+        return algorithm;
+    }
 
-	/**
-	 * @return the compressionType
-	 */
-	public NCompressionType getCompressionType() {
-		return compressionType;
-	}
+    /**
+     * @param algorithm the algorithm to set
+     */
+    public void setAlgorithm(NKeyAlgorithm algorithm) {
+        this.algorithm = algorithm;
+    }
 
-	/**
-	 * @param compressionType the compressionType to set
-	 */
-	public void setCompressionType(NCompressionType compressionType) {
-		this.compressionType = compressionType;
-	}
+    /**
+     * @return the compressionType
+     */
+    public NCompressionType getCompressionType() {
+        return compressionType;
+    }
+
+    /**
+     * @param compressionType the compressionType to set
+     */
+    public void setCompressionType(NCompressionType compressionType) {
+        this.compressionType = compressionType;
+    }
 
 }

@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for CoordinatesType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="CoordinatesType">
  *   &lt;complexContent>
@@ -31,13 +31,11 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "CoordinatesType", propOrder = {
-    "lattitude",
-    "longitude"
+        "lattitude",
+        "longitude"
 })
 public class CoordinatesType {
 
@@ -48,11 +46,9 @@ public class CoordinatesType {
 
     /**
      * Gets the value of the lattitude property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link CoordinateType }
-     *     
+     *
+     * @return possible object is
+     * {@link CoordinateType }
      */
     public CoordinateType getLattitude() {
         return lattitude;
@@ -60,11 +56,9 @@ public class CoordinatesType {
 
     /**
      * Sets the value of the lattitude property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link CoordinateType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link CoordinateType }
      */
     public void setLattitude(CoordinateType value) {
         this.lattitude = value;
@@ -72,11 +66,9 @@ public class CoordinatesType {
 
     /**
      * Gets the value of the longitude property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link CoordinateType }
-     *     
+     *
+     * @return possible object is
+     * {@link CoordinateType }
      */
     public CoordinateType getLongitude() {
         return longitude;
@@ -84,11 +76,9 @@ public class CoordinatesType {
 
     /**
      * Sets the value of the longitude property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link CoordinateType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link CoordinateType }
      */
     public void setLongitude(CoordinateType value) {
         this.longitude = value;

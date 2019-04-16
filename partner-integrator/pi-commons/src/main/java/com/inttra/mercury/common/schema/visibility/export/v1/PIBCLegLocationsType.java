@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for PIBCLegLocationsType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PIBCLegLocationsType">
  *   &lt;complexContent>
@@ -31,13 +31,11 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PIBCLegLocationsType", propOrder = {
-    "startLocation",
-    "endLocation"
+        "startLocation",
+        "endLocation"
 })
 public class PIBCLegLocationsType {
 
@@ -48,11 +46,9 @@ public class PIBCLegLocationsType {
 
     /**
      * Gets the value of the startLocation property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIBCLocationDetailsType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIBCLocationDetailsType }
      */
     public PIBCLocationDetailsType getStartLocation() {
         return startLocation;
@@ -60,11 +56,9 @@ public class PIBCLegLocationsType {
 
     /**
      * Sets the value of the startLocation property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIBCLocationDetailsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIBCLocationDetailsType }
      */
     public void setStartLocation(PIBCLocationDetailsType value) {
         this.startLocation = value;
@@ -72,11 +66,9 @@ public class PIBCLegLocationsType {
 
     /**
      * Gets the value of the endLocation property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIBCLocationDetailsType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIBCLocationDetailsType }
      */
     public PIBCLocationDetailsType getEndLocation() {
         return endLocation;
@@ -84,11 +76,9 @@ public class PIBCLegLocationsType {
 
     /**
      * Sets the value of the endLocation property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIBCLocationDetailsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIBCLocationDetailsType }
      */
     public void setEndLocation(PIBCLocationDetailsType value) {
         this.endLocation = value;

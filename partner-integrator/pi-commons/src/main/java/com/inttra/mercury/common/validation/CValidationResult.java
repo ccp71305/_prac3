@@ -14,7 +14,7 @@ import com.inttra.mercury.common.xlog.CXLogCode;
 import com.inttra.mercury.common.validation.NXLogSeverity;
 */
 public class CValidationResult {
-	/* JPV
+    /* JPV
   protected boolean success=true;
   protected List<CValidationMessage> messages=new ArrayList<CValidationMessage>();
   protected NXLogSeverity highest=null;

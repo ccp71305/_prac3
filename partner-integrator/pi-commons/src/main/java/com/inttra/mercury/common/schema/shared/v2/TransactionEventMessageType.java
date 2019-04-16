@@ -8,23 +8,23 @@
 
 package com.inttra.mercury.common.schema.shared.v2;
 
-import java.util.ArrayList;
-import java.util.List;
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlAttribute;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
 import javax.xml.bind.annotation.XmlValue;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
  * Details for Event Message (Detail) Creation
- * 
+ * <p>
  * <p>Java class for TransactionEventMessageType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="TransactionEventMessageType">
  *   &lt;complexContent>
@@ -52,13 +52,11 @@ import javax.xml.bind.annotation.XmlValue;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "TransactionEventMessageType", propOrder = {
-    "messageCode",
-    "messageTokens"
+        "messageCode",
+        "messageTokens"
 })
 public class TransactionEventMessageType {
 
@@ -69,11 +67,9 @@ public class TransactionEventMessageType {
 
     /**
      * Gets the value of the messageCode property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link MessageCode }
-     *     
+     *
+     * @return possible object is
+     * {@link MessageCode }
      */
     public MessageCode getMessageCode() {
         return messageCode;
@@ -81,11 +77,9 @@ public class TransactionEventMessageType {
 
     /**
      * Sets the value of the messageCode property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link MessageCode }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link MessageCode }
      */
     public void setMessageCode(MessageCode value) {
         this.messageCode = value;
@@ -93,25 +87,23 @@ public class TransactionEventMessageType {
 
     /**
      * Gets the value of the messageTokens property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the messageTokens property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getMessageTokens().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link MessageTokenType }
-     * 
-     * 
      */
     public List<MessageTokenType> getMessageTokens() {
         if (messageTokens == null) {
@@ -123,9 +115,9 @@ public class TransactionEventMessageType {
 
     /**
      * <p>Java class for anonymous complex type.
-     * 
+     * <p>
      * <p>The following schema fragment specifies the expected content contained within this class.
-     * 
+     * <p>
      * <pre>
      * &lt;complexType>
      *   &lt;simpleContent>
@@ -142,12 +134,10 @@ public class TransactionEventMessageType {
      *   &lt;/simpleContent>
      * &lt;/complexType>
      * </pre>
-     * 
-     * 
      */
     @XmlAccessorType(XmlAccessType.FIELD)
     @XmlType(name = "", propOrder = {
-        "value"
+            "value"
     })
     public static class MessageCode {
 
@@ -158,11 +148,9 @@ public class TransactionEventMessageType {
 
         /**
          * Gets the value of the value property.
-         * 
-         * @return
-         *     possible object is
-         *     {@link String }
-         *     
+         *
+         * @return possible object is
+         * {@link String }
          */
         public String getValue() {
             return value;
@@ -170,11 +158,9 @@ public class TransactionEventMessageType {
 
         /**
          * Sets the value of the value property.
-         * 
-         * @param value
-         *     allowed object is
-         *     {@link String }
-         *     
+         *
+         * @param value allowed object is
+         *              {@link String }
          */
         public void setValue(String value) {
             this.value = value;
@@ -182,11 +168,9 @@ public class TransactionEventMessageType {
 
         /**
          * Gets the value of the type property.
-         * 
-         * @return
-         *     possible object is
-         *     {@link String }
-         *     
+         *
+         * @return possible object is
+         * {@link String }
          */
         public String getType() {
             return type;
@@ -194,11 +178,9 @@ public class TransactionEventMessageType {
 
         /**
          * Sets the value of the type property.
-         * 
-         * @param value
-         *     allowed object is
-         *     {@link String }
-         *     
+         *
+         * @param value allowed object is
+         *              {@link String }
          */
         public void setType(String value) {
             this.type = value;

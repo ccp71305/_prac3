@@ -8,26 +8,27 @@
 
 package com.inttra.mercury.common.schema.visibility.export.v1;
 
-import java.math.BigInteger;
-import java.util.ArrayList;
-import java.util.List;
+import com.inttra.mercury.common.schema.visibility.core.v1.AggregationStateValues;
+import com.inttra.mercury.common.schema.visibility.core.v1.IndicatorTypeValues;
+import com.inttra.mercury.common.schema.visibility.core.v1.MarinePollutantStatusValues;
+import com.inttra.mercury.common.schema.visibility.core.v1.PackingGroupCodeTypeValues;
+
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
 import javax.xml.bind.annotation.adapters.CollapsedStringAdapter;
 import javax.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
-import com.inttra.mercury.common.schema.visibility.core.v1.AggregationStateValues;
-import com.inttra.mercury.common.schema.visibility.core.v1.IndicatorTypeValues;
-import com.inttra.mercury.common.schema.visibility.core.v1.MarinePollutantStatusValues;
-import com.inttra.mercury.common.schema.visibility.core.v1.PackingGroupCodeTypeValues;
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
  * <p>Java class for PIBRHazardousGoodsType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PIBRHazardousGoodsType">
  *   &lt;complexContent>
@@ -64,37 +65,35 @@ import com.inttra.mercury.common.schema.visibility.core.v1.PackingGroupCodeTypeV
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PIBRHazardousGoodsType", propOrder = {
-    "imoClassCode",
-    "imdgPageNumber",
-    "imdgVersionNumber",
-    "packingGroupCode",
-    "undgNumber",
-    "properShippingName",
-    "flashpointTemperature",
-    "emsNumber",
-    "tremCardNumber",
-    "transportInLimitedQuantitiesIndicator",
-    "marinePollutantStatus",
-    "aggregationState",
-    "inhalantHazardIndicator",
-    "emptyUncleanReceptacleIndicator",
-    "technicalName",
-    "placardInformation",
-    "hazardousGoodsComments",
-    "radioactiveGoodsInformation",
-    "ibcPackageCode",
-    "regulatoryInformation",
-    "netNetWeight",
-    "netVolume",
-    "radioactivityMeasure",
-    "acidConcentration",
-    "splitHazardousGoodsDetails",
-    "hazardousGoodsContacts"
+        "imoClassCode",
+        "imdgPageNumber",
+        "imdgVersionNumber",
+        "packingGroupCode",
+        "undgNumber",
+        "properShippingName",
+        "flashpointTemperature",
+        "emsNumber",
+        "tremCardNumber",
+        "transportInLimitedQuantitiesIndicator",
+        "marinePollutantStatus",
+        "aggregationState",
+        "inhalantHazardIndicator",
+        "emptyUncleanReceptacleIndicator",
+        "technicalName",
+        "placardInformation",
+        "hazardousGoodsComments",
+        "radioactiveGoodsInformation",
+        "ibcPackageCode",
+        "regulatoryInformation",
+        "netNetWeight",
+        "netVolume",
+        "radioactivityMeasure",
+        "acidConcentration",
+        "splitHazardousGoodsDetails",
+        "hazardousGoodsContacts"
 })
 public class PIBRHazardousGoodsType {
 
@@ -154,25 +153,23 @@ public class PIBRHazardousGoodsType {
 
     /**
      * Gets the value of the imoClassCode property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the imoClassCode property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getIMOClassCode().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link String }
-     * 
-     * 
      */
     public List<String> getIMOClassCode() {
         if (imoClassCode == null) {
@@ -183,11 +180,9 @@ public class PIBRHazardousGoodsType {
 
     /**
      * Gets the value of the imdgPageNumber property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getIMDGPageNumber() {
         return imdgPageNumber;
@@ -195,11 +190,9 @@ public class PIBRHazardousGoodsType {
 
     /**
      * Sets the value of the imdgPageNumber property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setIMDGPageNumber(String value) {
         this.imdgPageNumber = value;
@@ -207,11 +200,9 @@ public class PIBRHazardousGoodsType {
 
     /**
      * Gets the value of the imdgVersionNumber property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getIMDGVersionNumber() {
         return imdgVersionNumber;
@@ -219,11 +210,9 @@ public class PIBRHazardousGoodsType {
 
     /**
      * Sets the value of the imdgVersionNumber property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setIMDGVersionNumber(String value) {
         this.imdgVersionNumber = value;
@@ -231,11 +220,9 @@ public class PIBRHazardousGoodsType {
 
     /**
      * Gets the value of the packingGroupCode property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PackingGroupCodeTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link PackingGroupCodeTypeValues }
      */
     public PackingGroupCodeTypeValues getPackingGroupCode() {
         return packingGroupCode;
@@ -243,11 +230,9 @@ public class PIBRHazardousGoodsType {
 
     /**
      * Sets the value of the packingGroupCode property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PackingGroupCodeTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PackingGroupCodeTypeValues }
      */
     public void setPackingGroupCode(PackingGroupCodeTypeValues value) {
         this.packingGroupCode = value;
@@ -255,11 +240,9 @@ public class PIBRHazardousGoodsType {
 
     /**
      * Gets the value of the undgNumber property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link BigInteger }
-     *     
+     *
+     * @return possible object is
+     * {@link BigInteger }
      */
     public BigInteger getUNDGNumber() {
         return undgNumber;
@@ -267,11 +250,9 @@ public class PIBRHazardousGoodsType {
 
     /**
      * Sets the value of the undgNumber property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link BigInteger }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link BigInteger }
      */
     public void setUNDGNumber(BigInteger value) {
         this.undgNumber = value;
@@ -279,11 +260,9 @@ public class PIBRHazardousGoodsType {
 
     /**
      * Gets the value of the properShippingName property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getProperShippingName() {
         return properShippingName;
@@ -291,11 +270,9 @@ public class PIBRHazardousGoodsType {
 
     /**
      * Sets the value of the properShippingName property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setProperShippingName(String value) {
         this.properShippingName = value;
@@ -303,11 +280,9 @@ public class PIBRHazardousGoodsType {
 
     /**
      * Gets the value of the flashpointTemperature property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PITemperatureType }
-     *     
+     *
+     * @return possible object is
+     * {@link PITemperatureType }
      */
     public PITemperatureType getFlashpointTemperature() {
         return flashpointTemperature;
@@ -315,11 +290,9 @@ public class PIBRHazardousGoodsType {
 
     /**
      * Sets the value of the flashpointTemperature property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PITemperatureType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PITemperatureType }
      */
     public void setFlashpointTemperature(PITemperatureType value) {
         this.flashpointTemperature = value;
@@ -327,11 +300,9 @@ public class PIBRHazardousGoodsType {
 
     /**
      * Gets the value of the emsNumber property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getEMSNumber() {
         return emsNumber;
@@ -339,11 +310,9 @@ public class PIBRHazardousGoodsType {
 
     /**
      * Sets the value of the emsNumber property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setEMSNumber(String value) {
         this.emsNumber = value;
@@ -351,11 +320,9 @@ public class PIBRHazardousGoodsType {
 
     /**
      * Gets the value of the tremCardNumber property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getTremCardNumber() {
         return tremCardNumber;
@@ -363,11 +330,9 @@ public class PIBRHazardousGoodsType {
 
     /**
      * Sets the value of the tremCardNumber property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setTremCardNumber(String value) {
         this.tremCardNumber = value;
@@ -375,11 +340,9 @@ public class PIBRHazardousGoodsType {
 
     /**
      * Gets the value of the transportInLimitedQuantitiesIndicator property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link IndicatorTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link IndicatorTypeValues }
      */
     public IndicatorTypeValues getTransportInLimitedQuantitiesIndicator() {
         return transportInLimitedQuantitiesIndicator;
@@ -387,11 +350,9 @@ public class PIBRHazardousGoodsType {
 
     /**
      * Sets the value of the transportInLimitedQuantitiesIndicator property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link IndicatorTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link IndicatorTypeValues }
      */
     public void setTransportInLimitedQuantitiesIndicator(IndicatorTypeValues value) {
         this.transportInLimitedQuantitiesIndicator = value;
@@ -399,11 +360,9 @@ public class PIBRHazardousGoodsType {
 
     /**
      * Gets the value of the marinePollutantStatus property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link MarinePollutantStatusValues }
-     *     
+     *
+     * @return possible object is
+     * {@link MarinePollutantStatusValues }
      */
     public MarinePollutantStatusValues getMarinePollutantStatus() {
         return marinePollutantStatus;
@@ -411,11 +370,9 @@ public class PIBRHazardousGoodsType {
 
     /**
      * Sets the value of the marinePollutantStatus property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link MarinePollutantStatusValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link MarinePollutantStatusValues }
      */
     public void setMarinePollutantStatus(MarinePollutantStatusValues value) {
         this.marinePollutantStatus = value;
@@ -423,11 +380,9 @@ public class PIBRHazardousGoodsType {
 
     /**
      * Gets the value of the aggregationState property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link AggregationStateValues }
-     *     
+     *
+     * @return possible object is
+     * {@link AggregationStateValues }
      */
     public AggregationStateValues getAggregationState() {
         return aggregationState;
@@ -435,11 +390,9 @@ public class PIBRHazardousGoodsType {
 
     /**
      * Sets the value of the aggregationState property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link AggregationStateValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link AggregationStateValues }
      */
     public void setAggregationState(AggregationStateValues value) {
         this.aggregationState = value;
@@ -447,11 +400,9 @@ public class PIBRHazardousGoodsType {
 
     /**
      * Gets the value of the inhalantHazardIndicator property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link IndicatorTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link IndicatorTypeValues }
      */
     public IndicatorTypeValues getInhalantHazardIndicator() {
         return inhalantHazardIndicator;
@@ -459,11 +410,9 @@ public class PIBRHazardousGoodsType {
 
     /**
      * Sets the value of the inhalantHazardIndicator property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link IndicatorTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link IndicatorTypeValues }
      */
     public void setInhalantHazardIndicator(IndicatorTypeValues value) {
         this.inhalantHazardIndicator = value;
@@ -471,11 +420,9 @@ public class PIBRHazardousGoodsType {
 
     /**
      * Gets the value of the emptyUncleanReceptacleIndicator property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link IndicatorTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link IndicatorTypeValues }
      */
     public IndicatorTypeValues getEmptyUncleanReceptacleIndicator() {
         return emptyUncleanReceptacleIndicator;
@@ -483,11 +430,9 @@ public class PIBRHazardousGoodsType {
 
     /**
      * Sets the value of the emptyUncleanReceptacleIndicator property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link IndicatorTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link IndicatorTypeValues }
      */
     public void setEmptyUncleanReceptacleIndicator(IndicatorTypeValues value) {
         this.emptyUncleanReceptacleIndicator = value;
@@ -495,11 +440,9 @@ public class PIBRHazardousGoodsType {
 
     /**
      * Gets the value of the technicalName property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getTechnicalName() {
         return technicalName;
@@ -507,11 +450,9 @@ public class PIBRHazardousGoodsType {
 
     /**
      * Sets the value of the technicalName property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setTechnicalName(String value) {
         this.technicalName = value;
@@ -519,11 +460,9 @@ public class PIBRHazardousGoodsType {
 
     /**
      * Gets the value of the placardInformation property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getPlacardInformation() {
         return placardInformation;
@@ -531,11 +470,9 @@ public class PIBRHazardousGoodsType {
 
     /**
      * Sets the value of the placardInformation property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setPlacardInformation(String value) {
         this.placardInformation = value;
@@ -543,11 +480,9 @@ public class PIBRHazardousGoodsType {
 
     /**
      * Gets the value of the hazardousGoodsComments property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getHazardousGoodsComments() {
         return hazardousGoodsComments;
@@ -555,11 +490,9 @@ public class PIBRHazardousGoodsType {
 
     /**
      * Sets the value of the hazardousGoodsComments property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setHazardousGoodsComments(String value) {
         this.hazardousGoodsComments = value;
@@ -567,11 +500,9 @@ public class PIBRHazardousGoodsType {
 
     /**
      * Gets the value of the radioactiveGoodsInformation property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getRadioactiveGoodsInformation() {
         return radioactiveGoodsInformation;
@@ -579,11 +510,9 @@ public class PIBRHazardousGoodsType {
 
     /**
      * Sets the value of the radioactiveGoodsInformation property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setRadioactiveGoodsInformation(String value) {
         this.radioactiveGoodsInformation = value;
@@ -591,11 +520,9 @@ public class PIBRHazardousGoodsType {
 
     /**
      * Gets the value of the ibcPackageCode property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getIBCPackageCode() {
         return ibcPackageCode;
@@ -603,11 +530,9 @@ public class PIBRHazardousGoodsType {
 
     /**
      * Sets the value of the ibcPackageCode property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setIBCPackageCode(String value) {
         this.ibcPackageCode = value;
@@ -615,11 +540,9 @@ public class PIBRHazardousGoodsType {
 
     /**
      * Gets the value of the regulatoryInformation property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getRegulatoryInformation() {
         return regulatoryInformation;
@@ -627,11 +550,9 @@ public class PIBRHazardousGoodsType {
 
     /**
      * Sets the value of the regulatoryInformation property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setRegulatoryInformation(String value) {
         this.regulatoryInformation = value;
@@ -639,11 +560,9 @@ public class PIBRHazardousGoodsType {
 
     /**
      * Gets the value of the netNetWeight property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIWeightType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIWeightType }
      */
     public PIWeightType getNetNetWeight() {
         return netNetWeight;
@@ -651,11 +570,9 @@ public class PIBRHazardousGoodsType {
 
     /**
      * Sets the value of the netNetWeight property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIWeightType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIWeightType }
      */
     public void setNetNetWeight(PIWeightType value) {
         this.netNetWeight = value;
@@ -663,11 +580,9 @@ public class PIBRHazardousGoodsType {
 
     /**
      * Gets the value of the netVolume property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIVolumeType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIVolumeType }
      */
     public PIVolumeType getNetVolume() {
         return netVolume;
@@ -675,11 +590,9 @@ public class PIBRHazardousGoodsType {
 
     /**
      * Sets the value of the netVolume property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIVolumeType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIVolumeType }
      */
     public void setNetVolume(PIVolumeType value) {
         this.netVolume = value;
@@ -687,11 +600,9 @@ public class PIBRHazardousGoodsType {
 
     /**
      * Gets the value of the radioactivityMeasure property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIRadioactivityType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIRadioactivityType }
      */
     public PIRadioactivityType getRadioactivityMeasure() {
         return radioactivityMeasure;
@@ -699,11 +610,9 @@ public class PIBRHazardousGoodsType {
 
     /**
      * Sets the value of the radioactivityMeasure property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIRadioactivityType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIRadioactivityType }
      */
     public void setRadioactivityMeasure(PIRadioactivityType value) {
         this.radioactivityMeasure = value;
@@ -711,11 +620,9 @@ public class PIBRHazardousGoodsType {
 
     /**
      * Gets the value of the acidConcentration property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIAcidConcentrationType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIAcidConcentrationType }
      */
     public PIAcidConcentrationType getAcidConcentration() {
         return acidConcentration;
@@ -723,11 +630,9 @@ public class PIBRHazardousGoodsType {
 
     /**
      * Sets the value of the acidConcentration property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIAcidConcentrationType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIAcidConcentrationType }
      */
     public void setAcidConcentration(PIAcidConcentrationType value) {
         this.acidConcentration = value;
@@ -735,25 +640,23 @@ public class PIBRHazardousGoodsType {
 
     /**
      * Gets the value of the splitHazardousGoodsDetails property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the splitHazardousGoodsDetails property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getSplitHazardousGoodsDetails().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link PIBRSplitHazardousGoodsType }
-     * 
-     * 
      */
     public List<PIBRSplitHazardousGoodsType> getSplitHazardousGoodsDetails() {
         if (splitHazardousGoodsDetails == null) {
@@ -764,11 +667,9 @@ public class PIBRHazardousGoodsType {
 
     /**
      * Gets the value of the hazardousGoodsContacts property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIBKHazardousGoodsContactsType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIBKHazardousGoodsContactsType }
      */
     public PIBKHazardousGoodsContactsType getHazardousGoodsContacts() {
         return hazardousGoodsContacts;
@@ -776,11 +677,9 @@ public class PIBRHazardousGoodsType {
 
     /**
      * Sets the value of the hazardousGoodsContacts property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIBKHazardousGoodsContactsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIBKHazardousGoodsContactsType }
      */
     public void setHazardousGoodsContacts(PIBKHazardousGoodsContactsType value) {
         this.hazardousGoodsContacts = value;

@@ -12,18 +12,17 @@ import javax.xml.bind.annotation.XmlRegistry;
 
 
 /**
- * This object contains factory methods for each 
- * Java content interface and Java element interface 
+ * This object contains factory methods for each
+ * Java content interface and Java element interface
  * generated in the com.inttra.mercury.common.schema.bkws.validate.v1 package.
- * <p>An ObjectFactory allows you to programatically 
- * construct new instances of the Java representation 
- * for XML content. The Java representation of XML 
- * content can consist of schema derived interfaces 
- * and classes representing the binding of schema 
- * type definitions, element declarations and model 
- * groups.  Factory methods for each of these are 
+ * <p>An ObjectFactory allows you to programatically
+ * construct new instances of the Java representation
+ * for XML content. The Java representation of XML
+ * content can consist of schema derived interfaces
+ * and classes representing the binding of schema
+ * type definitions, element declarations and model
+ * groups.  Factory methods for each of these are
  * provided in this class.
- * 
  */
 @XmlRegistry
 public class ObjectFactory {
@@ -31,14 +30,12 @@ public class ObjectFactory {
 
     /**
      * Create a new ObjectFactory that can be used to create new instances of schema derived classes for package: com.inttra.mercury.common.schema.bkws.validate.v1
-     * 
      */
     public ObjectFactory() {
     }
 
     /**
      * Create an instance of {@link ValidateAdditionalSyncResponse }
-     * 
      */
     public ValidateAdditionalSyncResponse createValidateAdditionalSyncResponse() {
         return new ValidateAdditionalSyncResponse();
@@ -46,7 +43,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link ValidateAdditionalSyncTransactionType }
-     * 
      */
     public ValidateAdditionalSyncTransactionType createValidateAdditionalSyncTransactionType() {
         return new ValidateAdditionalSyncTransactionType();
@@ -54,7 +50,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link ValidateAdditionalSyncResponseTransactionType }
-     * 
      */
     public ValidateAdditionalSyncResponseTransactionType createValidateAdditionalSyncResponseTransactionType() {
         return new ValidateAdditionalSyncResponseTransactionType();
@@ -62,7 +57,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link DetailsType }
-     * 
      */
     public DetailsType createDetailsType() {
         return new DetailsType();
@@ -70,7 +64,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link ValidateAdditionalSyncContentType }
-     * 
      */
     public ValidateAdditionalSyncContentType createValidateAdditionalSyncContentType() {
         return new ValidateAdditionalSyncContentType();
@@ -78,7 +71,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link ValidateAdditionalAsync }
-     * 
      */
     public ValidateAdditionalAsync createValidateAdditionalAsync() {
         return new ValidateAdditionalAsync();
@@ -86,7 +78,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link CargoNatureType }
-     * 
      */
     public CargoNatureType createCargoNatureType() {
         return new CargoNatureType();
@@ -94,7 +85,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link DatesType }
-     * 
      */
     public DatesType createDatesType() {
         return new DatesType();
@@ -102,7 +92,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link ValidateAdditionalSyncResponseContentType }
-     * 
      */
     public ValidateAdditionalSyncResponseContentType createValidateAdditionalSyncResponseContentType() {
         return new ValidateAdditionalSyncResponseContentType();
@@ -110,7 +99,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link ValidateAdditionalSyncIPayloadBodyType }
-     * 
      */
     public ValidateAdditionalSyncIPayloadBodyType createValidateAdditionalSyncIPayloadBodyType() {
         return new ValidateAdditionalSyncIPayloadBodyType();
@@ -118,7 +106,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link ValidateAdditionalSyncResponseIPayloadBodyType }
-     * 
      */
     public ValidateAdditionalSyncResponseIPayloadBodyType createValidateAdditionalSyncResponseIPayloadBodyType() {
         return new ValidateAdditionalSyncResponseIPayloadBodyType();
@@ -126,7 +113,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link ValidateAdditionalSyncResponseIPayloadBodyType.Transactions }
-     * 
      */
     public ValidateAdditionalSyncResponseIPayloadBodyType.Transactions createValidateAdditionalSyncResponseIPayloadBodyTypeTransactions() {
         return new ValidateAdditionalSyncResponseIPayloadBodyType.Transactions();
@@ -134,7 +120,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link ResponsePropertiesType }
-     * 
      */
     public ResponsePropertiesType createResponsePropertiesType() {
         return new ResponsePropertiesType();
@@ -142,7 +127,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PropertiesType }
-     * 
      */
     public PropertiesType createPropertiesType() {
         return new PropertiesType();
@@ -150,7 +134,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link ValidateAdditionalSyncIPayloadBodyType.Transactions }
-     * 
      */
     public ValidateAdditionalSyncIPayloadBodyType.Transactions createValidateAdditionalSyncIPayloadBodyTypeTransactions() {
         return new ValidateAdditionalSyncIPayloadBodyType.Transactions();
@@ -158,7 +141,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link ValidateAdditionalSync }
-     * 
      */
     public ValidateAdditionalSync createValidateAdditionalSync() {
         return new ValidateAdditionalSync();
@@ -166,7 +148,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link BookingPendingDetailsType }
-     * 
      */
     public BookingPendingDetailsType createBookingPendingDetailsType() {
         return new BookingPendingDetailsType();
@@ -174,7 +155,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link BookingSplitDetailsType }
-     * 
      */
     public BookingSplitDetailsType createBookingSplitDetailsType() {
         return new BookingSplitDetailsType();

@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for PIBRInnerInnerPackageType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PIBRInnerInnerPackageType">
  *   &lt;complexContent>
@@ -30,12 +30,10 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PIBRInnerInnerPackageType", propOrder = {
-    "packageDetails"
+        "packageDetails"
 })
 public class PIBRInnerInnerPackageType {
 
@@ -44,11 +42,9 @@ public class PIBRInnerInnerPackageType {
 
     /**
      * Gets the value of the packageDetails property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIBRPackageDetailsType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIBRPackageDetailsType }
      */
     public PIBRPackageDetailsType getPackageDetails() {
         return packageDetails;
@@ -56,11 +52,9 @@ public class PIBRInnerInnerPackageType {
 
     /**
      * Sets the value of the packageDetails property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIBRPackageDetailsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIBRPackageDetailsType }
      */
     public void setPackageDetails(PIBRPackageDetailsType value) {
         this.packageDetails = value;

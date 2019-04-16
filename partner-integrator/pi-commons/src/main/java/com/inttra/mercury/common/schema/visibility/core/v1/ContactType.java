@@ -8,20 +8,20 @@
 
 package com.inttra.mercury.common.schema.visibility.core.v1;
 
-import java.util.ArrayList;
-import java.util.List;
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlAttribute;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
  * <p>Java class for ContactType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="ContactType">
  *   &lt;complexContent>
@@ -35,13 +35,11 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "ContactType", propOrder = {
-    "name",
-    "communicationDetails"
+        "name",
+        "communicationDetails"
 })
 public class ContactType {
 
@@ -54,25 +52,23 @@ public class ContactType {
 
     /**
      * Gets the value of the name property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the name property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getName().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link String }
-     * 
-     * 
      */
     public List<String> getName() {
         if (name == null) {
@@ -83,11 +79,9 @@ public class ContactType {
 
     /**
      * Gets the value of the communicationDetails property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link CommunicationDetailsType }
-     *     
+     *
+     * @return possible object is
+     * {@link CommunicationDetailsType }
      */
     public CommunicationDetailsType getCommunicationDetails() {
         return communicationDetails;
@@ -95,11 +89,9 @@ public class ContactType {
 
     /**
      * Sets the value of the communicationDetails property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link CommunicationDetailsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link CommunicationDetailsType }
      */
     public void setCommunicationDetails(CommunicationDetailsType value) {
         this.communicationDetails = value;
@@ -107,11 +99,9 @@ public class ContactType {
 
     /**
      * Gets the value of the type property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link ContactTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link ContactTypeValues }
      */
     public ContactTypeValues getType() {
         return type;
@@ -119,11 +109,9 @@ public class ContactType {
 
     /**
      * Sets the value of the type property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link ContactTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link ContactTypeValues }
      */
     public void setType(ContactTypeValues value) {
         this.type = value;

@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for PIBRContentType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PIBRContentType">
  *   &lt;complexContent>
@@ -31,13 +31,11 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PIBRContentType", propOrder = {
-    "properties",
-    "details"
+        "properties",
+        "details"
 })
 public class PIBRContentType {
 
@@ -48,11 +46,9 @@ public class PIBRContentType {
 
     /**
      * Gets the value of the properties property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIBRPropertiesType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIBRPropertiesType }
      */
     public PIBRPropertiesType getProperties() {
         return properties;
@@ -60,11 +56,9 @@ public class PIBRContentType {
 
     /**
      * Sets the value of the properties property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIBRPropertiesType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIBRPropertiesType }
      */
     public void setProperties(PIBRPropertiesType value) {
         this.properties = value;
@@ -72,11 +66,9 @@ public class PIBRContentType {
 
     /**
      * Gets the value of the details property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIBRDetailsType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIBRDetailsType }
      */
     public PIBRDetailsType getDetails() {
         return details;
@@ -84,11 +76,9 @@ public class PIBRContentType {
 
     /**
      * Sets the value of the details property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIBRDetailsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIBRDetailsType }
      */
     public void setDetails(PIBRDetailsType value) {
         this.details = value;

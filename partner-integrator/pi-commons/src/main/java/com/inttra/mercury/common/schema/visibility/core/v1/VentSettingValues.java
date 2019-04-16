@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for VentSettingValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -26,7 +26,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "VentSettingValues")
 @XmlEnum
@@ -35,14 +34,12 @@ public enum VentSettingValues {
 
     /**
      * Vent(s) Should be Open
-     * 
      */
     @XmlEnumValue("Open")
     OPEN("Open"),
 
     /**
      * Vent(s) Should be Closed
-     * 
      */
     @XmlEnumValue("Closed")
     CLOSED("Closed");
@@ -52,17 +49,17 @@ public enum VentSettingValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static VentSettingValues fromValue(String v) {
-        for (VentSettingValues c: VentSettingValues.values()) {
+        for (VentSettingValues c : VentSettingValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

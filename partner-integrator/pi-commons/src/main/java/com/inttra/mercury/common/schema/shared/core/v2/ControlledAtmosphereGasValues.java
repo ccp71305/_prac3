@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for ControlledAtmosphereGasValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -27,7 +27,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "ControlledAtmosphereGasValues", namespace = "http://xml.inttra.com/shared/core/services/02")
 @XmlEnum
@@ -36,21 +35,18 @@ public enum ControlledAtmosphereGasValues {
 
     /**
      * XX
-     * 
      */
     @XmlEnumValue("Nitrogen")
     NITROGEN("Nitrogen"),
 
     /**
      * XX
-     * 
      */
     @XmlEnumValue("Oxygen")
     OXYGEN("Oxygen"),
 
     /**
      * XX
-     * 
      */
     @XmlEnumValue("CarbonDioxide")
     CARBON_DIOXIDE("CarbonDioxide");
@@ -60,17 +56,17 @@ public enum ControlledAtmosphereGasValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static ControlledAtmosphereGasValues fromValue(String v) {
-        for (ControlledAtmosphereGasValues c: ControlledAtmosphereGasValues.values()) {
+        for (ControlledAtmosphereGasValues c : ControlledAtmosphereGasValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

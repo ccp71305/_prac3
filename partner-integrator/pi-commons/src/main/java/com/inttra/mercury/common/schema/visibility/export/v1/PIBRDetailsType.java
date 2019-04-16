@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for PIBRDetailsType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PIBRDetailsType">
  *   &lt;complexContent>
@@ -34,16 +34,14 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PIBRDetailsType", propOrder = {
-    "references",
-    "parties",
-    "transport",
-    "cargo",
-    "equipments"
+        "references",
+        "parties",
+        "transport",
+        "cargo",
+        "equipments"
 })
 public class PIBRDetailsType {
 
@@ -60,11 +58,9 @@ public class PIBRDetailsType {
 
     /**
      * Gets the value of the references property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIBRHdrReferencesType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIBRHdrReferencesType }
      */
     public PIBRHdrReferencesType getReferences() {
         return references;
@@ -72,11 +68,9 @@ public class PIBRDetailsType {
 
     /**
      * Sets the value of the references property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIBRHdrReferencesType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIBRHdrReferencesType }
      */
     public void setReferences(PIBRHdrReferencesType value) {
         this.references = value;
@@ -84,11 +78,9 @@ public class PIBRDetailsType {
 
     /**
      * Gets the value of the parties property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIBRHdrPartiesType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIBRHdrPartiesType }
      */
     public PIBRHdrPartiesType getParties() {
         return parties;
@@ -96,11 +88,9 @@ public class PIBRDetailsType {
 
     /**
      * Sets the value of the parties property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIBRHdrPartiesType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIBRHdrPartiesType }
      */
     public void setParties(PIBRHdrPartiesType value) {
         this.parties = value;
@@ -108,11 +98,9 @@ public class PIBRDetailsType {
 
     /**
      * Gets the value of the transport property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIBRTransportType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIBRTransportType }
      */
     public PIBRTransportType getTransport() {
         return transport;
@@ -120,11 +108,9 @@ public class PIBRDetailsType {
 
     /**
      * Sets the value of the transport property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIBRTransportType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIBRTransportType }
      */
     public void setTransport(PIBRTransportType value) {
         this.transport = value;
@@ -132,11 +118,9 @@ public class PIBRDetailsType {
 
     /**
      * Gets the value of the cargo property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIBRCargoType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIBRCargoType }
      */
     public PIBRCargoType getCargo() {
         return cargo;
@@ -144,11 +128,9 @@ public class PIBRDetailsType {
 
     /**
      * Sets the value of the cargo property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIBRCargoType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIBRCargoType }
      */
     public void setCargo(PIBRCargoType value) {
         this.cargo = value;
@@ -156,11 +138,9 @@ public class PIBRDetailsType {
 
     /**
      * Gets the value of the equipments property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIBREquipmentsType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIBREquipmentsType }
      */
     public PIBREquipmentsType getEquipments() {
         return equipments;
@@ -168,11 +148,9 @@ public class PIBRDetailsType {
 
     /**
      * Sets the value of the equipments property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIBREquipmentsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIBREquipmentsType }
      */
     public void setEquipments(PIBREquipmentsType value) {
         this.equipments = value;

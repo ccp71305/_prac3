@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for InnerInnerPackageType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="InnerInnerPackageType">
  *   &lt;complexContent>
@@ -30,12 +30,10 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "InnerInnerPackageType", propOrder = {
-    "packageDetails"
+        "packageDetails"
 })
 public class InnerInnerPackageType {
 
@@ -44,11 +42,9 @@ public class InnerInnerPackageType {
 
     /**
      * Gets the value of the packageDetails property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PackageDetailsType }
-     *     
+     *
+     * @return possible object is
+     * {@link PackageDetailsType }
      */
     public PackageDetailsType getPackageDetails() {
         return packageDetails;
@@ -56,11 +52,9 @@ public class InnerInnerPackageType {
 
     /**
      * Sets the value of the packageDetails property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PackageDetailsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PackageDetailsType }
      */
     public void setPackageDetails(PackageDetailsType value) {
         this.packageDetails = value;

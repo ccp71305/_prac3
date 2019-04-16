@@ -8,15 +8,16 @@
 
 package com.inttra.mercury.common.schema.visibility.export.v1;
 
+import com.inttra.mercury.common.schema.visibility.core.v1.CoreTransactionStateValues;
+
 import javax.xml.bind.annotation.XmlEnum;
 import javax.xml.bind.annotation.XmlEnumValue;
 import javax.xml.bind.annotation.XmlType;
-import com.inttra.mercury.common.schema.visibility.core.v1.CoreTransactionStateValues;
 
 
 /**
  * <p>Java class for PITransactionStateValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -34,7 +35,6 @@ import com.inttra.mercury.common.schema.visibility.core.v1.CoreTransactionStateV
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "PITransactionStateValues")
 @XmlEnum(CoreTransactionStateValues.class)
@@ -43,63 +43,54 @@ public enum PITransactionStateValues {
 
     /**
      * First Version of a Shipment Instruction or Status Event
-     * 
      */
     @XmlEnumValue("SIOriginal")
     SI_ORIGINAL(CoreTransactionStateValues.SI_ORIGINAL),
 
     /**
      * Version replacing a prior version of a Shipment Instruction or Status Event
-     * 
      */
     @XmlEnumValue("SIReplace")
     SI_REPLACE(CoreTransactionStateValues.SI_REPLACE),
 
     /**
      * Customer's Original Request for a Booking
-     * 
      */
     @XmlEnumValue("BookingRequest")
     BOOKING_REQUEST(CoreTransactionStateValues.BOOKING_REQUEST),
 
     /**
      * Carrier has Replaced Booking with Splits
-     * 
      */
     @XmlEnumValue("BookingReplace")
     BOOKING_REPLACE(CoreTransactionStateValues.BOOKING_REPLACE),
 
     /**
      * Carrier's Confirmation is Pending for a Booking Requested or Amended by a Customer
-     * 
      */
     @XmlEnumValue("BookingPending")
     BOOKING_PENDING(CoreTransactionStateValues.BOOKING_PENDING),
 
     /**
      * Carrier's Confirmation of a Booking Requested or Amended by a Customer
-     * 
      */
     @XmlEnumValue("BookingConfirmation")
     BOOKING_CONFIRMATION(CoreTransactionStateValues.BOOKING_CONFIRMATION),
 
     /**
      * Customer's Amended version of a Booking
-     * 
      */
     @XmlEnumValue("BookingAmendment")
     BOOKING_AMENDMENT(CoreTransactionStateValues.BOOKING_AMENDMENT),
 
     /**
      * Customer's Cancellation of a Booking
-     * 
      */
     @XmlEnumValue("BookingCancellation")
     BOOKING_CANCELLATION(CoreTransactionStateValues.BOOKING_CANCELLATION),
 
     /**
      * Carrier's Termination of a Booking
-     * 
      */
     @XmlEnumValue("BookingDeclination")
     BOOKING_DECLINATION(CoreTransactionStateValues.BOOKING_DECLINATION);
@@ -109,17 +100,17 @@ public enum PITransactionStateValues {
         value = v;
     }
 
-    public CoreTransactionStateValues value() {
-        return value;
-    }
-
     public static PITransactionStateValues fromValue(CoreTransactionStateValues v) {
-        for (PITransactionStateValues c: PITransactionStateValues.values()) {
+        for (PITransactionStateValues c : PITransactionStateValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v.toString());
+    }
+
+    public CoreTransactionStateValues value() {
+        return value;
     }
 
 }

@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for PISETransactionPropertiesType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PISETransactionPropertiesType">
  *   &lt;complexContent>
@@ -32,14 +32,12 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PISETransactionPropertiesType", propOrder = {
-    "matchedCoreTransactions",
-    "partiesWithAccess",
-    "transport"
+        "matchedCoreTransactions",
+        "partiesWithAccess",
+        "transport"
 })
 public class PISETransactionPropertiesType {
 
@@ -52,11 +50,9 @@ public class PISETransactionPropertiesType {
 
     /**
      * Gets the value of the matchedCoreTransactions property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIMatchedCoreTransactionsType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIMatchedCoreTransactionsType }
      */
     public PIMatchedCoreTransactionsType getMatchedCoreTransactions() {
         return matchedCoreTransactions;
@@ -64,11 +60,9 @@ public class PISETransactionPropertiesType {
 
     /**
      * Sets the value of the matchedCoreTransactions property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIMatchedCoreTransactionsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIMatchedCoreTransactionsType }
      */
     public void setMatchedCoreTransactions(PIMatchedCoreTransactionsType value) {
         this.matchedCoreTransactions = value;
@@ -76,11 +70,9 @@ public class PISETransactionPropertiesType {
 
     /**
      * Gets the value of the partiesWithAccess property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIPartiesWithAccessType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIPartiesWithAccessType }
      */
     public PIPartiesWithAccessType getPartiesWithAccess() {
         return partiesWithAccess;
@@ -88,11 +80,9 @@ public class PISETransactionPropertiesType {
 
     /**
      * Sets the value of the partiesWithAccess property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIPartiesWithAccessType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIPartiesWithAccessType }
      */
     public void setPartiesWithAccess(PIPartiesWithAccessType value) {
         this.partiesWithAccess = value;
@@ -100,11 +90,9 @@ public class PISETransactionPropertiesType {
 
     /**
      * Gets the value of the transport property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PISETransLocType }
-     *     
+     *
+     * @return possible object is
+     * {@link PISETransLocType }
      */
     public PISETransLocType getTransport() {
         return transport;
@@ -112,11 +100,9 @@ public class PISETransactionPropertiesType {
 
     /**
      * Sets the value of the transport property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PISETransLocType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PISETransLocType }
      */
     public void setTransport(PISETransLocType value) {
         this.transport = value;

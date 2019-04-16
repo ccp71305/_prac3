@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for StowageValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -26,7 +26,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "StowageValues", namespace = "http://xml.inttra.com/shared/core/services/02")
 @XmlEnum
@@ -35,14 +34,12 @@ public enum StowageValues {
 
     /**
      * Container Should be Stowed Above Deck
-     * 
      */
     @XmlEnumValue("AboveDeck")
     ABOVE_DECK("AboveDeck"),
 
     /**
      * Container Should be Stowed Below Deck
-     * 
      */
     @XmlEnumValue("BelowDeck")
     BELOW_DECK("BelowDeck");
@@ -52,17 +49,17 @@ public enum StowageValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static StowageValues fromValue(String v) {
-        for (StowageValues c: StowageValues.values()) {
+        for (StowageValues c : StowageValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

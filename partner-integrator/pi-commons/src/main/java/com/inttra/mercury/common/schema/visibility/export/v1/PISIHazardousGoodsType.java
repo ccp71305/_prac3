@@ -8,23 +8,24 @@
 
 package com.inttra.mercury.common.schema.visibility.export.v1;
 
-import java.math.BigInteger;
-import java.util.ArrayList;
-import java.util.List;
+import com.inttra.mercury.common.schema.visibility.core.v1.PackingGroupCodeTypeValues;
+
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
 import javax.xml.bind.annotation.adapters.CollapsedStringAdapter;
 import javax.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
-import com.inttra.mercury.common.schema.visibility.core.v1.PackingGroupCodeTypeValues;
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
  * <p>Java class for PISIHazardousGoodsType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PISIHazardousGoodsType">
  *   &lt;complexContent>
@@ -45,21 +46,19 @@ import com.inttra.mercury.common.schema.visibility.core.v1.PackingGroupCodeTypeV
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PISIHazardousGoodsType", propOrder = {
-    "imoClassCode",
-    "imdgPageNumber",
-    "packingGroupCode",
-    "undgNumber",
-    "properShippingName",
-    "flashpointTemperature",
-    "emsNumber",
-    "placardInformation",
-    "hazardousGoodsComments",
-    "contacts"
+        "imoClassCode",
+        "imdgPageNumber",
+        "packingGroupCode",
+        "undgNumber",
+        "properShippingName",
+        "flashpointTemperature",
+        "emsNumber",
+        "placardInformation",
+        "hazardousGoodsComments",
+        "contacts"
 })
 public class PISIHazardousGoodsType {
 
@@ -87,11 +86,9 @@ public class PISIHazardousGoodsType {
 
     /**
      * Gets the value of the imoClassCode property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getIMOClassCode() {
         return imoClassCode;
@@ -99,11 +96,9 @@ public class PISIHazardousGoodsType {
 
     /**
      * Sets the value of the imoClassCode property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setIMOClassCode(String value) {
         this.imoClassCode = value;
@@ -111,11 +106,9 @@ public class PISIHazardousGoodsType {
 
     /**
      * Gets the value of the imdgPageNumber property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getIMDGPageNumber() {
         return imdgPageNumber;
@@ -123,11 +116,9 @@ public class PISIHazardousGoodsType {
 
     /**
      * Sets the value of the imdgPageNumber property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setIMDGPageNumber(String value) {
         this.imdgPageNumber = value;
@@ -135,11 +126,9 @@ public class PISIHazardousGoodsType {
 
     /**
      * Gets the value of the packingGroupCode property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PackingGroupCodeTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link PackingGroupCodeTypeValues }
      */
     public PackingGroupCodeTypeValues getPackingGroupCode() {
         return packingGroupCode;
@@ -147,11 +136,9 @@ public class PISIHazardousGoodsType {
 
     /**
      * Sets the value of the packingGroupCode property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PackingGroupCodeTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PackingGroupCodeTypeValues }
      */
     public void setPackingGroupCode(PackingGroupCodeTypeValues value) {
         this.packingGroupCode = value;
@@ -159,11 +146,9 @@ public class PISIHazardousGoodsType {
 
     /**
      * Gets the value of the undgNumber property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link BigInteger }
-     *     
+     *
+     * @return possible object is
+     * {@link BigInteger }
      */
     public BigInteger getUNDGNumber() {
         return undgNumber;
@@ -171,11 +156,9 @@ public class PISIHazardousGoodsType {
 
     /**
      * Sets the value of the undgNumber property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link BigInteger }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link BigInteger }
      */
     public void setUNDGNumber(BigInteger value) {
         this.undgNumber = value;
@@ -183,11 +166,9 @@ public class PISIHazardousGoodsType {
 
     /**
      * Gets the value of the properShippingName property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getProperShippingName() {
         return properShippingName;
@@ -195,11 +176,9 @@ public class PISIHazardousGoodsType {
 
     /**
      * Sets the value of the properShippingName property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setProperShippingName(String value) {
         this.properShippingName = value;
@@ -207,11 +186,9 @@ public class PISIHazardousGoodsType {
 
     /**
      * Gets the value of the flashpointTemperature property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PITemperatureType }
-     *     
+     *
+     * @return possible object is
+     * {@link PITemperatureType }
      */
     public PITemperatureType getFlashpointTemperature() {
         return flashpointTemperature;
@@ -219,11 +196,9 @@ public class PISIHazardousGoodsType {
 
     /**
      * Sets the value of the flashpointTemperature property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PITemperatureType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PITemperatureType }
      */
     public void setFlashpointTemperature(PITemperatureType value) {
         this.flashpointTemperature = value;
@@ -231,11 +206,9 @@ public class PISIHazardousGoodsType {
 
     /**
      * Gets the value of the emsNumber property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getEMSNumber() {
         return emsNumber;
@@ -243,11 +216,9 @@ public class PISIHazardousGoodsType {
 
     /**
      * Sets the value of the emsNumber property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setEMSNumber(String value) {
         this.emsNumber = value;
@@ -255,25 +226,23 @@ public class PISIHazardousGoodsType {
 
     /**
      * Gets the value of the placardInformation property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the placardInformation property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getPlacardInformation().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link String }
-     * 
-     * 
      */
     public List<String> getPlacardInformation() {
         if (placardInformation == null) {
@@ -284,25 +253,23 @@ public class PISIHazardousGoodsType {
 
     /**
      * Gets the value of the hazardousGoodsComments property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the hazardousGoodsComments property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getHazardousGoodsComments().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link String }
-     * 
-     * 
      */
     public List<String> getHazardousGoodsComments() {
         if (hazardousGoodsComments == null) {
@@ -313,11 +280,9 @@ public class PISIHazardousGoodsType {
 
     /**
      * Gets the value of the contacts property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIHazardousGoodsContactsType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIHazardousGoodsContactsType }
      */
     public PIHazardousGoodsContactsType getContacts() {
         return contacts;
@@ -325,11 +290,9 @@ public class PISIHazardousGoodsType {
 
     /**
      * Sets the value of the contacts property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIHazardousGoodsContactsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIHazardousGoodsContactsType }
      */
     public void setContacts(PIHazardousGoodsContactsType value) {
         this.contacts = value;

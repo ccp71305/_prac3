@@ -20,9 +20,9 @@ import javax.xml.datatype.XMLGregorianCalendar;
 
 /**
  * <p>Java class for DateTimeCodeType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="DateTimeCodeType">
  *   &lt;simpleContent>
@@ -39,16 +39,14 @@ import javax.xml.datatype.XMLGregorianCalendar;
  *   &lt;/simpleContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "DateTimeCodeType", propOrder = {
-    "value"
+        "value"
 })
 @XmlSeeAlso({
-    EqPartyDateTimeCodeType.class,
-    ReferenceInformationDateType.class
+        EqPartyDateTimeCodeType.class,
+        ReferenceInformationDateType.class
 })
 public class DateTimeCodeType {
 
@@ -60,11 +58,9 @@ public class DateTimeCodeType {
 
     /**
      * Gets the value of the value property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link XMLGregorianCalendar }
-     *     
+     *
+     * @return possible object is
+     * {@link XMLGregorianCalendar }
      */
     public XMLGregorianCalendar getValue() {
         return value;
@@ -72,11 +68,9 @@ public class DateTimeCodeType {
 
     /**
      * Sets the value of the value property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link XMLGregorianCalendar }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link XMLGregorianCalendar }
      */
     public void setValue(XMLGregorianCalendar value) {
         this.value = value;
@@ -84,11 +78,9 @@ public class DateTimeCodeType {
 
     /**
      * Gets the value of the type property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getType() {
         return type;
@@ -96,11 +88,9 @@ public class DateTimeCodeType {
 
     /**
      * Sets the value of the type property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setType(String value) {
         this.type = value;

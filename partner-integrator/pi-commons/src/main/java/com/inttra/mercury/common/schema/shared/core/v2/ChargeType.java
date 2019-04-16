@@ -8,19 +8,19 @@
 
 package com.inttra.mercury.common.schema.shared.core.v2;
 
-import java.util.ArrayList;
-import java.util.List;
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
  * <p>Java class for ChargeType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="ChargeType">
  *   &lt;complexContent>
@@ -37,17 +37,15 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "ChargeType", propOrder = {
-    "chargeType",
-    "freightTerm",
-    "location",
-    "chargePayer",
-    "references",
-    "amounts"
+        "chargeType",
+        "freightTerm",
+        "location",
+        "chargePayer",
+        "references",
+        "amounts"
 })
 public class ChargeType {
 
@@ -66,11 +64,9 @@ public class ChargeType {
 
     /**
      * Gets the value of the chargeType property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getChargeType() {
         return chargeType;
@@ -78,11 +74,9 @@ public class ChargeType {
 
     /**
      * Sets the value of the chargeType property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setChargeType(String value) {
         this.chargeType = value;
@@ -90,11 +84,9 @@ public class ChargeType {
 
     /**
      * Gets the value of the freightTerm property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getFreightTerm() {
         return freightTerm;
@@ -102,11 +94,9 @@ public class ChargeType {
 
     /**
      * Sets the value of the freightTerm property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setFreightTerm(String value) {
         this.freightTerm = value;
@@ -114,25 +104,23 @@ public class ChargeType {
 
     /**
      * Gets the value of the location property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the location property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getLocation().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link LocationType }
-     * 
-     * 
      */
     public List<LocationType> getLocation() {
         if (location == null) {
@@ -143,25 +131,23 @@ public class ChargeType {
 
     /**
      * Gets the value of the chargePayer property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the chargePayer property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getChargePayer().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link PartyType }
-     * 
-     * 
      */
     public List<PartyType> getChargePayer() {
         if (chargePayer == null) {
@@ -172,11 +158,9 @@ public class ChargeType {
 
     /**
      * Gets the value of the references property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link ReferencesType }
-     *     
+     *
+     * @return possible object is
+     * {@link ReferencesType }
      */
     public ReferencesType getReferences() {
         return references;
@@ -184,11 +168,9 @@ public class ChargeType {
 
     /**
      * Sets the value of the references property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link ReferencesType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link ReferencesType }
      */
     public void setReferences(ReferencesType value) {
         this.references = value;
@@ -196,11 +178,9 @@ public class ChargeType {
 
     /**
      * Gets the value of the amounts property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link AmountsType }
-     *     
+     *
+     * @return possible object is
+     * {@link AmountsType }
      */
     public AmountsType getAmounts() {
         return amounts;
@@ -208,11 +188,9 @@ public class ChargeType {
 
     /**
      * Sets the value of the amounts property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link AmountsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link AmountsType }
      */
     public void setAmounts(AmountsType value) {
         this.amounts = value;

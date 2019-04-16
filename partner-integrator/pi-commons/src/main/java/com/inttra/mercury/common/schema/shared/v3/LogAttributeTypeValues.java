@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for LogAttributeTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -102,7 +102,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "LogAttributeTypeValues")
 @XmlEnum
@@ -111,545 +110,467 @@ public enum LogAttributeTypeValues {
 
     /**
      * Xlog Attr ID 1
-     * 
      */
     @XmlEnumValue("Directory")
     DIRECTORY("Directory"),
 
     /**
      * Xlog Attr ID 2
-     * 
      */
     @XmlEnumValue("FileName")
     FILE_NAME("FileName"),
 
     /**
      * Xlog Attr ID 3
-     * 
      */
     @XmlEnumValue("INTTRAReferenceNumber")
     INTTRA_REFERENCE_NUMBER("INTTRAReferenceNumber"),
 
     /**
      * Xlog Attr ID 4
-     * 
      */
     @XmlEnumValue("CarrierBookingNumber")
     CARRIER_BOOKING_NUMBER("CarrierBookingNumber"),
 
     /**
      * Xlog Attr ID 5
-     * 
      */
     @XmlEnumValue("GroupControlNumber")
     GROUP_CONTROL_NUMBER("GroupControlNumber"),
 
     /**
      * Xlog Attr ID 6
-     * 
      */
     @XmlEnumValue("InterchangeControlNumber")
     INTERCHANGE_CONTROL_NUMBER("InterchangeControlNumber"),
 
     /**
      * Xlog Attr ID 7
-     * 
      */
     @XmlEnumValue("DocumentControlNumber")
     DOCUMENT_CONTROL_NUMBER("DocumentControlNumber"),
 
     /**
      * Xlog Attr ID 8
-     * 
      */
     @XmlEnumValue("CustomerReference")
     CUSTOMER_REFERENCE("CustomerReference"),
 
     /**
      * Xlog Attr ID 9
-     * 
      */
     @XmlEnumValue("EDIAssembledDate")
     EDI_ASSEMBLED_DATE("EDIAssembledDate"),
 
     /**
      * Xlog Attr ID 10
-     * 
      */
     @XmlEnumValue("BillOfLading")
     BILL_OF_LADING("BillOfLading"),
 
     /**
      * Xlog Attr ID 11
-     * 
      */
     @XmlEnumValue("ShippersReferenceNumber")
     SHIPPERS_REFERENCE_NUMBER("ShippersReferenceNumber"),
 
     /**
      * Xlog Attr ID 12
-     * 
      */
     @XmlEnumValue("FreightForwardersReferenceNumber")
     FREIGHT_FORWARDERS_REFERENCE_NUMBER("FreightForwardersReferenceNumber"),
 
     /**
      * Xlog Attr ID 13
-     * 
      */
     @XmlEnumValue("MessageContactName")
     MESSAGE_CONTACT_NAME("MessageContactName"),
 
     /**
      * Xlog Attr ID 14
-     * 
      */
     @XmlEnumValue("MessageContactPhoneNumber")
     MESSAGE_CONTACT_PHONE_NUMBER("MessageContactPhoneNumber"),
 
     /**
      * Xlog Attr ID 15
-     * 
      */
     @XmlEnumValue("MessageContactEmailAddress")
     MESSAGE_CONTACT_EMAIL_ADDRESS("MessageContactEmailAddress"),
 
     /**
      * Xlog Attr ID 16
-     * 
      */
     @XmlEnumValue("MessageContactFaxNumber")
     MESSAGE_CONTACT_FAX_NUMBER("MessageContactFaxNumber"),
 
     /**
      * Xlog Attr ID 17
-     * 
      */
     @XmlEnumValue("StatusID")
     STATUS_ID("StatusID"),
 
     /**
      * Xlog Attr ID 18
-     * 
      */
     @XmlEnumValue("INTTRASINumber")
     INTTRASI_NUMBER("INTTRASINumber"),
 
     /**
      * Xlog Attr ID 19
-     * 
      */
     @XmlEnumValue("OriginalServiceId")
     ORIGINAL_SERVICE_ID("OriginalServiceId"),
 
     /**
      * Xlog Attr ID 20
-     * 
      */
     @XmlEnumValue("OriginalFormatId")
     ORIGINAL_FORMAT_ID("OriginalFormatId"),
 
     /**
      * Xlog Attr ID 21
-     * 
      */
     @XmlEnumValue("OriginalChannelId")
     ORIGINAL_CHANNEL_ID("OriginalChannelId"),
 
     /**
      * Xlog Attr ID 22
-     * 
      */
     @XmlEnumValue("LanguagePreference")
     LANGUAGE_PREFERENCE("LanguagePreference"),
 
     /**
      * Xlog Attr ID 23
-     * 
      */
     @XmlEnumValue("JEDIXLogId")
     JEDIX_LOG_ID("JEDIXLogId"),
 
     /**
      * Xlog Attr ID 24
-     * 
      */
     @XmlEnumValue("DesktopXMLFileName")
     DESKTOP_XML_FILE_NAME("DesktopXMLFileName"),
 
     /**
      * Xlog Attr ID 25
-     * 
      */
     @XmlEnumValue("PortofLoad")
     PORTOF_LOAD("PortofLoad"),
 
     /**
      * Xlog Attr ID 26
-     * 
      */
     @XmlEnumValue("InvoiceReferenceNumber")
     INVOICE_REFERENCE_NUMBER("InvoiceReferenceNumber"),
 
     /**
      * Xlog Attr ID 27
-     * 
      */
     @XmlEnumValue("MessageType")
     MESSAGE_TYPE("MessageType"),
 
     /**
      * Xlog Attr ID 28
-     * 
      */
     @XmlEnumValue("MessageSubType")
     MESSAGE_SUB_TYPE("MessageSubType"),
 
     /**
      * Xlog Attr ID 29
-     * 
      */
     @XmlEnumValue("CreationDate")
     CREATION_DATE("CreationDate"),
 
     /**
      * Xlog Attr ID 30
-     * 
      */
     @XmlEnumValue("LinkedInvoiceNumber")
     LINKED_INVOICE_NUMBER("LinkedInvoiceNumber"),
 
     /**
      * Xlog Attr ID 31
-     * 
      */
     @XmlEnumValue("PayerAlias")
     PAYER_ALIAS("PayerAlias"),
 
     /**
      * Xlog Attr ID 32
-     * 
      */
     @XmlEnumValue("PayerORGID")
     PAYER_ORGID("PayerORGID"),
 
     /**
      * Xlog Attr ID 33
-     * 
      */
     @XmlEnumValue("BillerORGID")
     BILLER_ORGID("BillerORGID"),
 
     /**
      * Xlog Attr ID 34
-     * 
      */
     @XmlEnumValue("BillerID")
     BILLER_ID("BillerID"),
 
     /**
      * Xlog Attr ID 35
-     * 
      */
     @XmlEnumValue("BillerCompanyName")
     BILLER_COMPANY_NAME("BillerCompanyName"),
 
     /**
      * Xlog Attr ID 36
-     * 
      */
     @XmlEnumValue("AcknowledgedInterchangeControlNumber")
     ACKNOWLEDGED_INTERCHANGE_CONTROL_NUMBER("AcknowledgedInterchangeControlNumber"),
 
     /**
      * Xlog Attr ID 37
-     * 
      */
     @XmlEnumValue("AcknowledgedMessageControlNumber")
     ACKNOWLEDGED_MESSAGE_CONTROL_NUMBER("AcknowledgedMessageControlNumber"),
 
     /**
      * Xlog Attr ID 38
-     * 
      */
     @XmlEnumValue("AcknowledgementMessageIdentifier")
     ACKNOWLEDGEMENT_MESSAGE_IDENTIFIER("AcknowledgementMessageIdentifier"),
 
     /**
      * Xlog Attr ID 39
-     * 
      */
     @XmlEnumValue("AcknowledgementResponseDateTimeStamp")
     ACKNOWLEDGEMENT_RESPONSE_DATE_TIME_STAMP("AcknowledgementResponseDateTimeStamp"),
 
     /**
      * Xlog Attr ID 40
-     * 
      */
     @XmlEnumValue("OFACCompliance")
     OFAC_COMPLIANCE("OFACCompliance"),
 
     /**
      * Xlog Attr ID 41
-     * 
      */
     @XmlEnumValue("RadioSilenceType")
     RADIO_SILENCE_TYPE("RadioSilenceType"),
 
     /**
      * Xlog Attr ID 42
-     * 
      */
     @XmlEnumValue("RadioSilenceLastAccessed")
     RADIO_SILENCE_LAST_ACCESSED("RadioSilenceLastAccessed"),
 
     /**
      * Xlog Attr ID 43
-     * 
      */
     UUID("UUID"),
 
     /**
      * Xlog Attr ID 44
-     * 
      */
     @XmlEnumValue("DocumentStatus")
     DOCUMENT_STATUS("DocumentStatus"),
 
     /**
      * Xlog Attr ID 45
-     * 
      */
     @XmlEnumValue("GISMailBagID")
     GIS_MAIL_BAG_ID("GISMailBagID"),
 
     /**
      * Xlog Attr ID 46
-     * 
      */
     @XmlEnumValue("NTR-Type")
     NTR_TYPE("NTR-Type"),
 
     /**
      * Xlog Attr ID 47
-     * 
      */
     @XmlEnumValue("GISProgramID")
     GIS_PROGRAM_ID("GISProgramID"),
 
     /**
      * Xlog Attr ID 48
-     * 
      */
     @XmlEnumValue("GISInboundTranslationEventID")
     GIS_INBOUND_TRANSLATION_EVENT_ID("GISInboundTranslationEventID"),
 
     /**
      * Xlog Attr ID 49
-     * 
      */
     @XmlEnumValue("OMPTranslationEventID")
     OMP_TRANSLATION_EVENT_ID("OMPTranslationEventID"),
 
     /**
      * Xlog Attr ID 50
-     * 
      */
     @XmlEnumValue("EIPPTransactionType")
     EIPP_TRANSACTION_TYPE("EIPPTransactionType"),
 
     /**
      * Xlog Attr ID 51
-     * 
      */
     @XmlEnumValue("eInvoiceReferenceNumber")
     E_INVOICE_REFERENCE_NUMBER("eInvoiceReferenceNumber"),
 
     /**
      * Xlog Attr ID 52
-     * 
      */
     @XmlEnumValue("PushNotificationEmail")
     PUSH_NOTIFICATION_EMAIL("PushNotificationEmail"),
 
     /**
      * Xlog Attr ID 53
-     * 
      */
     @XmlEnumValue("DisputeStatus")
     DISPUTE_STATUS("DisputeStatus"),
 
     /**
      * Xlog Attr ID 54
-     * 
      */
     @XmlEnumValue("CarrierReferenceNumber")
     CARRIER_REFERENCE_NUMBER("CarrierReferenceNumber"),
 
     /**
      * Xlog Attr ID 56
-     * 
      */
     @XmlEnumValue("GISInboundChannel")
     GIS_INBOUND_CHANNEL("GISInboundChannel"),
 
     /**
      * Xlog Attr ID 57
-     * 
      */
     @XmlEnumValue("IMPChannel")
     IMP_CHANNEL("IMPChannel"),
 
     /**
      * Xlog Attr ID 58
-     * 
      */
     @XmlEnumValue("GISOutboundChannel")
     GIS_OUTBOUND_CHANNEL("GISOutboundChannel"),
 
     /**
      * Xlog Attr ID 59
-     * 
      */
     @XmlEnumValue("GISInboundiPayloadEventId")
     GIS_INBOUNDI_PAYLOAD_EVENT_ID("GISInboundiPayloadEventId"),
 
     /**
      * Xlog Attr ID 60
-     * 
      */
     @XmlEnumValue("GISOutboundiPayloadEventId")
     GIS_OUTBOUNDI_PAYLOAD_EVENT_ID("GISOutboundiPayloadEventId"),
 
     /**
      * Xlog Attr ID 61
-     * 
      */
     @XmlEnumValue("SubscriptionEmail")
     SUBSCRIPTION_EMAIL("SubscriptionEmail"),
 
     /**
      * Xlog Attr ID 72
-     * 
      */
     @XmlEnumValue("Carriers")
     CARRIERS("Carriers"),
 
     /**
      * Xlog Attr ID 80
-     * 
      */
     @XmlEnumValue("AperakType")
     APERAK_TYPE("AperakType"),
 
     /**
      * Xlog Attr ID 81
-     * 
      */
     @XmlEnumValue("InvoicePDFOption")
     INVOICE_PDF_OPTION("InvoicePDFOption"),
 
     /**
      * Xlog Attr ID 82
-     * 
      */
     @XmlEnumValue("RequestedOrigin")
     REQUESTED_ORIGIN("RequestedOrigin"),
 
     /**
      * Xlog Attr ID 83
-     * 
      */
     @XmlEnumValue("RequestedDestination")
     REQUESTED_DESTINATION("RequestedDestination"),
 
     /**
      * Xlog Attr ID 84
-     * 
      */
     @XmlEnumValue("SurroundingPortsIndicator")
     SURROUNDING_PORTS_INDICATOR("SurroundingPortsIndicator"),
 
     /**
      * Xlog Attr ID 90
-     * 
      */
     @XmlEnumValue("RequestorCompany")
     REQUESTOR_COMPANY("RequestorCompany"),
 
     /**
      * Xlog Attr ID 91
-     * 
      */
     @XmlEnumValue("RequestorUser")
     REQUESTOR_USER("RequestorUser"),
 
     /**
      * Xlog Attr ID 92
-     * 
      */
     @XmlEnumValue("RequestedDateType")
     REQUESTED_DATE_TYPE("RequestedDateType"),
 
     /**
      * Xlog Attr ID 93
-     * 
      */
     @XmlEnumValue("RequestedDateFrom")
     REQUESTED_DATE_FROM("RequestedDateFrom"),
 
     /**
      * Xlog Attr ID 94
-     * 
      */
     @XmlEnumValue("RequestedDateTo")
     REQUESTED_DATE_TO("RequestedDateTo"),
 
     /**
      * Xlog Attr ID 95
-     * 
      */
     @XmlEnumValue("WebServiceOperationName")
     WEB_SERVICE_OPERATION_NAME("WebServiceOperationName"),
 
     /**
      * Xlog Attr ID 96
-     * 
      */
     @XmlEnumValue("CountOfSchedules")
     COUNT_OF_SCHEDULES("CountOfSchedules"),
 
     /**
      * Xlog Attr ID 85
-     * 
      */
     @XmlEnumValue("Format")
     FORMAT("Format"),
 
     /**
      * Xlog Attr ID 86
-     * 
      */
     @XmlEnumValue("FormatVersion")
     FORMAT_VERSION("FormatVersion"),
 
     /**
      * Xlog Attr ID 87
-     * 
      */
     @XmlEnumValue("Channel")
     CHANNEL("Channel"),
 
     /**
      * Xlog Attr ID 88
-     * 
      */
     @XmlEnumValue("ChannelVersion")
     CHANNEL_VERSION("ChannelVersion"),
 
     /**
      * Xlog Attr ID 89
-     * 
      */
     @XmlEnumValue("Interface")
     INTERFACE("Interface");
@@ -659,17 +580,17 @@ public enum LogAttributeTypeValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static LogAttributeTypeValues fromValue(String v) {
-        for (LogAttributeTypeValues c: LogAttributeTypeValues.values()) {
+        for (LogAttributeTypeValues c : LogAttributeTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for SITypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -27,7 +27,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "SITypeValues", namespace = "http://xml.inttra.com/shared/core/services/02")
 @XmlEnum
@@ -36,21 +35,18 @@ public enum SITypeValues {
 
     /**
      * Straight BL Shipment
-     * 
      */
     @XmlEnumValue("DirectShipment")
     DIRECT_SHIPMENT("DirectShipment"),
 
     /**
      * Single House BL Shipment
-     * 
      */
     @XmlEnumValue("HouseBill")
     HOUSE_BILL("HouseBill"),
 
     /**
      * Multiple House Bill Shipment
-     * 
      */
     @XmlEnumValue("ConsolidatedShipment")
     CONSOLIDATED_SHIPMENT("ConsolidatedShipment");
@@ -60,17 +56,17 @@ public enum SITypeValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static SITypeValues fromValue(String v) {
-        for (SITypeValues c: SITypeValues.values()) {
+        for (SITypeValues c : SITypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

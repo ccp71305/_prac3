@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for EventAttributeTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -36,7 +36,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "EventAttributeTypeValues")
 @XmlEnum
@@ -45,82 +44,70 @@ public enum EventAttributeTypeValues {
 
     /**
      * Xlog Event Attr Type ID 0
-     * 
      */
     @XmlEnumValue("DestinationFilePath")
     DESTINATION_FILE_PATH("DestinationFilePath"),
 
     /**
      * Xlog Event Attr Type ID 3
-     * 
      */
     @XmlEnumValue("SourceQueueName")
     SOURCE_QUEUE_NAME("SourceQueueName"),
 
     /**
      * Xlog Event Attr Type ID 4
-     * 
      */
     @XmlEnumValue("TableName")
     TABLE_NAME("TableName"),
 
     /**
      * Xlog Event Attr Type ID 5
-     * 
      */
     @XmlEnumValue("LftranParamters")
     LFTRAN_PARAMTERS("LftranParamters"),
 
     /**
      * Xlog Event Attr Type ID 6
-     * 
      */
     @XmlEnumValue("DestinationQueueName")
     DESTINATION_QUEUE_NAME("DestinationQueueName"),
 
     /**
      * Xlog Event Attr Type ID 9
-     * 
      */
     @XmlEnumValue("EmailFromAddress")
     EMAIL_FROM_ADDRESS("EmailFromAddress"),
 
     /**
      * Xlog Event Attr Type ID 10
-     * 
      */
     @XmlEnumValue("EmailSubjectLine")
     EMAIL_SUBJECT_LINE("EmailSubjectLine"),
 
     /**
      * Xlog Event Attr Type ID 11
-     * 
      */
     @XmlEnumValue("Mime-ID")
     MIME_ID("Mime-ID"),
 
     /**
      * Xlog Event Attr Type ID 12
-     * 
      */
     @XmlEnumValue("UserName")
     USER_NAME("UserName"),
 
     /**
      * Xlog Event Attr Type ID 26
-     * 
      */
     @XmlEnumValue("WebServiceOperationName")
     WEB_SERVICE_OPERATION_NAME("WebServiceOperationName"),
 
     /**
      * Xlog Event Attr Type ID 27
-     * 
      */
     URL("URL"),
     /**
      * Xlog Event Attr Type ID 28
-     * 
      */
     @XmlEnumValue("ResponseStatus")
     RESPONSE_STATUS("ResponseStatus");
@@ -130,17 +117,17 @@ public enum EventAttributeTypeValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static EventAttributeTypeValues fromValue(String v) {
-        for (EventAttributeTypeValues c: EventAttributeTypeValues.values()) {
+        for (EventAttributeTypeValues c : EventAttributeTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

@@ -8,19 +8,19 @@
 
 package com.inttra.mercury.common.schema.visibility.export.v1;
 
-import java.util.ArrayList;
-import java.util.List;
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
  * <p>Java class for PISIGoodsPartyType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PISIGoodsPartyType">
  *   &lt;complexContent>
@@ -35,15 +35,13 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PISIGoodsPartyType", propOrder = {
-    "role",
-    "partyIdentifier",
-    "partyName",
-    "address"
+        "role",
+        "partyIdentifier",
+        "partyName",
+        "address"
 })
 public class PISIGoodsPartyType {
 
@@ -58,11 +56,9 @@ public class PISIGoodsPartyType {
 
     /**
      * Gets the value of the role property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PISIGoodsPartyTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link PISIGoodsPartyTypeValues }
      */
     public PISIGoodsPartyTypeValues getRole() {
         return role;
@@ -70,11 +66,9 @@ public class PISIGoodsPartyType {
 
     /**
      * Sets the value of the role property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PISIGoodsPartyTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PISIGoodsPartyTypeValues }
      */
     public void setRole(PISIGoodsPartyTypeValues value) {
         this.role = value;
@@ -82,11 +76,9 @@ public class PISIGoodsPartyType {
 
     /**
      * Gets the value of the partyIdentifier property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIPartyIdentifierType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIPartyIdentifierType }
      */
     public PIPartyIdentifierType getPartyIdentifier() {
         return partyIdentifier;
@@ -94,11 +86,9 @@ public class PISIGoodsPartyType {
 
     /**
      * Sets the value of the partyIdentifier property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIPartyIdentifierType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIPartyIdentifierType }
      */
     public void setPartyIdentifier(PIPartyIdentifierType value) {
         this.partyIdentifier = value;
@@ -106,25 +96,23 @@ public class PISIGoodsPartyType {
 
     /**
      * Gets the value of the partyName property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the partyName property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getPartyName().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link String }
-     * 
-     * 
      */
     public List<String> getPartyName() {
         if (partyName == null) {
@@ -135,11 +123,9 @@ public class PISIGoodsPartyType {
 
     /**
      * Gets the value of the address property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PISIUnstructuredAddressType }
-     *     
+     *
+     * @return possible object is
+     * {@link PISIUnstructuredAddressType }
      */
     public PISIUnstructuredAddressType getAddress() {
         return address;
@@ -147,11 +133,9 @@ public class PISIGoodsPartyType {
 
     /**
      * Sets the value of the address property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PISIUnstructuredAddressType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PISIUnstructuredAddressType }
      */
     public void setAddress(PISIUnstructuredAddressType value) {
         this.address = value;

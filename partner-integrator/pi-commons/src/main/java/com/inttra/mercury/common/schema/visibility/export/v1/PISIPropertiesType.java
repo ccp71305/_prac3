@@ -8,21 +8,22 @@
 
 package com.inttra.mercury.common.schema.visibility.export.v1;
 
-import java.util.ArrayList;
-import java.util.List;
+import com.inttra.mercury.common.schema.visibility.core.v1.MoveTypeValues;
+import com.inttra.mercury.common.schema.visibility.core.v1.SITypeValues;
+
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
-import com.inttra.mercury.common.schema.visibility.core.v1.MoveTypeValues;
-import com.inttra.mercury.common.schema.visibility.core.v1.SITypeValues;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
  * <p>Java class for PISIPropertiesType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PISIPropertiesType">
  *   &lt;complexContent>
@@ -85,26 +86,24 @@ import com.inttra.mercury.common.schema.visibility.core.v1.SITypeValues;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PISIPropertiesType", propOrder = {
-    "siType",
-    "siTransactionIdentifiers",
-    "siTransactionSequence",
-    "siTransactionState",
-    "siDocumentVersion",
-    "siTransactionDate",
-    "comments",
-    "controlTotals",
-    "moveType",
-    "serviceType",
-    "locations",
-    "charges",
-    "amounts",
-    "complianceDetails",
-    "blClauses"
+        "siType",
+        "siTransactionIdentifiers",
+        "siTransactionSequence",
+        "siTransactionState",
+        "siDocumentVersion",
+        "siTransactionDate",
+        "comments",
+        "controlTotals",
+        "moveType",
+        "serviceType",
+        "locations",
+        "charges",
+        "amounts",
+        "complianceDetails",
+        "blClauses"
 })
 public class PISIPropertiesType {
 
@@ -141,11 +140,9 @@ public class PISIPropertiesType {
 
     /**
      * Gets the value of the siType property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link SITypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link SITypeValues }
      */
     public SITypeValues getSIType() {
         return siType;
@@ -153,11 +150,9 @@ public class PISIPropertiesType {
 
     /**
      * Sets the value of the siType property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link SITypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link SITypeValues }
      */
     public void setSIType(SITypeValues value) {
         this.siType = value;
@@ -165,25 +160,23 @@ public class PISIPropertiesType {
 
     /**
      * Gets the value of the siTransactionIdentifiers property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the siTransactionIdentifiers property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getSITransactionIdentifiers().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link PITransactionIdentifiersType }
-     * 
-     * 
      */
     public List<PITransactionIdentifiersType> getSITransactionIdentifiers() {
         if (siTransactionIdentifiers == null) {
@@ -194,7 +187,6 @@ public class PISIPropertiesType {
 
     /**
      * Gets the value of the siTransactionSequence property.
-     * 
      */
     public int getSITransactionSequence() {
         return siTransactionSequence;
@@ -202,7 +194,6 @@ public class PISIPropertiesType {
 
     /**
      * Sets the value of the siTransactionSequence property.
-     * 
      */
     public void setSITransactionSequence(int value) {
         this.siTransactionSequence = value;
@@ -210,11 +201,9 @@ public class PISIPropertiesType {
 
     /**
      * Gets the value of the siTransactionState property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PISIMessageStateTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link PISIMessageStateTypeValues }
      */
     public PISIMessageStateTypeValues getSITransactionState() {
         return siTransactionState;
@@ -222,11 +211,9 @@ public class PISIPropertiesType {
 
     /**
      * Sets the value of the siTransactionState property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PISIMessageStateTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PISIMessageStateTypeValues }
      */
     public void setSITransactionState(PISIMessageStateTypeValues value) {
         this.siTransactionState = value;
@@ -234,11 +221,9 @@ public class PISIPropertiesType {
 
     /**
      * Gets the value of the siDocumentVersion property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getSIDocumentVersion() {
         return siDocumentVersion;
@@ -246,11 +231,9 @@ public class PISIPropertiesType {
 
     /**
      * Sets the value of the siDocumentVersion property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setSIDocumentVersion(String value) {
         this.siDocumentVersion = value;
@@ -258,25 +241,23 @@ public class PISIPropertiesType {
 
     /**
      * Gets the value of the siTransactionDate property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the siTransactionDate property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getSITransactionDate().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link PIHdrDateDetailsType }
-     * 
-     * 
      */
     public List<PIHdrDateDetailsType> getSITransactionDate() {
         if (siTransactionDate == null) {
@@ -287,11 +268,9 @@ public class PISIPropertiesType {
 
     /**
      * Gets the value of the comments property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link Comments }
-     *     
+     *
+     * @return possible object is
+     * {@link Comments }
      */
     public Comments getComments() {
         return comments;
@@ -299,11 +278,9 @@ public class PISIPropertiesType {
 
     /**
      * Sets the value of the comments property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link Comments }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link Comments }
      */
     public void setComments(Comments value) {
         this.comments = value;
@@ -311,11 +288,9 @@ public class PISIPropertiesType {
 
     /**
      * Gets the value of the controlTotals property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIControlTotalsType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIControlTotalsType }
      */
     public PIControlTotalsType getControlTotals() {
         return controlTotals;
@@ -323,11 +298,9 @@ public class PISIPropertiesType {
 
     /**
      * Sets the value of the controlTotals property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIControlTotalsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIControlTotalsType }
      */
     public void setControlTotals(PIControlTotalsType value) {
         this.controlTotals = value;
@@ -335,11 +308,9 @@ public class PISIPropertiesType {
 
     /**
      * Gets the value of the moveType property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link MoveTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link MoveTypeValues }
      */
     public MoveTypeValues getMoveType() {
         return moveType;
@@ -347,11 +318,9 @@ public class PISIPropertiesType {
 
     /**
      * Sets the value of the moveType property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link MoveTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link MoveTypeValues }
      */
     public void setMoveType(MoveTypeValues value) {
         this.moveType = value;
@@ -359,11 +328,9 @@ public class PISIPropertiesType {
 
     /**
      * Gets the value of the serviceType property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PISIServiceTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link PISIServiceTypeValues }
      */
     public PISIServiceTypeValues getServiceType() {
         return serviceType;
@@ -371,11 +338,9 @@ public class PISIPropertiesType {
 
     /**
      * Sets the value of the serviceType property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PISIServiceTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PISIServiceTypeValues }
      */
     public void setServiceType(PISIServiceTypeValues value) {
         this.serviceType = value;
@@ -383,11 +348,9 @@ public class PISIPropertiesType {
 
     /**
      * Gets the value of the locations property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PISIHdrLocationsType }
-     *     
+     *
+     * @return possible object is
+     * {@link PISIHdrLocationsType }
      */
     public PISIHdrLocationsType getLocations() {
         return locations;
@@ -395,11 +358,9 @@ public class PISIPropertiesType {
 
     /**
      * Sets the value of the locations property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PISIHdrLocationsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PISIHdrLocationsType }
      */
     public void setLocations(PISIHdrLocationsType value) {
         this.locations = value;
@@ -407,11 +368,9 @@ public class PISIPropertiesType {
 
     /**
      * Gets the value of the charges property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link Charges }
-     *     
+     *
+     * @return possible object is
+     * {@link Charges }
      */
     public Charges getCharges() {
         return charges;
@@ -419,11 +378,9 @@ public class PISIPropertiesType {
 
     /**
      * Sets the value of the charges property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link Charges }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link Charges }
      */
     public void setCharges(Charges value) {
         this.charges = value;
@@ -431,11 +388,9 @@ public class PISIPropertiesType {
 
     /**
      * Gets the value of the amounts property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIAmountsType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIAmountsType }
      */
     public PIAmountsType getAmounts() {
         return amounts;
@@ -443,11 +398,9 @@ public class PISIPropertiesType {
 
     /**
      * Sets the value of the amounts property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIAmountsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIAmountsType }
      */
     public void setAmounts(PIAmountsType value) {
         this.amounts = value;
@@ -455,11 +408,9 @@ public class PISIPropertiesType {
 
     /**
      * Gets the value of the complianceDetails property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIComplianceDetailsType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIComplianceDetailsType }
      */
     public PIComplianceDetailsType getComplianceDetails() {
         return complianceDetails;
@@ -467,11 +418,9 @@ public class PISIPropertiesType {
 
     /**
      * Sets the value of the complianceDetails property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIComplianceDetailsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIComplianceDetailsType }
      */
     public void setComplianceDetails(PIComplianceDetailsType value) {
         this.complianceDetails = value;
@@ -479,11 +428,9 @@ public class PISIPropertiesType {
 
     /**
      * Gets the value of the blClauses property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link BLClauses }
-     *     
+     *
+     * @return possible object is
+     * {@link BLClauses }
      */
     public BLClauses getBLClauses() {
         return blClauses;
@@ -491,11 +438,9 @@ public class PISIPropertiesType {
 
     /**
      * Sets the value of the blClauses property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link BLClauses }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link BLClauses }
      */
     public void setBLClauses(BLClauses value) {
         this.blClauses = value;
@@ -504,9 +449,9 @@ public class PISIPropertiesType {
 
     /**
      * <p>Java class for anonymous complex type.
-     * 
+     * <p>
      * <p>The following schema fragment specifies the expected content contained within this class.
-     * 
+     * <p>
      * <pre>
      * &lt;complexType>
      *   &lt;complexContent>
@@ -518,12 +463,10 @@ public class PISIPropertiesType {
      *   &lt;/complexContent>
      * &lt;/complexType>
      * </pre>
-     * 
-     * 
      */
     @XmlAccessorType(XmlAccessType.FIELD)
     @XmlType(name = "", propOrder = {
-        "clause"
+            "clause"
     })
     public static class BLClauses {
 
@@ -532,25 +475,23 @@ public class PISIPropertiesType {
 
         /**
          * Gets the value of the clause property.
-         * 
+         * <p>
          * <p>
          * This accessor method returns a reference to the live list,
          * not a snapshot. Therefore any modification you make to the
          * returned list will be present inside the JAXB object.
          * This is why there is not a <CODE>set</CODE> method for the clause property.
-         * 
+         * <p>
          * <p>
          * For example, to add a new item, do as follows:
          * <pre>
          *    getClause().add(newItem);
          * </pre>
-         * 
-         * 
+         * <p>
+         * <p>
          * <p>
          * Objects of the following type(s) are allowed in the list
          * {@link PISIBLClauseType }
-         * 
-         * 
          */
         public List<PISIBLClauseType> getClause() {
             if (clause == null) {
@@ -564,9 +505,9 @@ public class PISIPropertiesType {
 
     /**
      * <p>Java class for anonymous complex type.
-     * 
+     * <p>
      * <p>The following schema fragment specifies the expected content contained within this class.
-     * 
+     * <p>
      * <pre>
      * &lt;complexType>
      *   &lt;complexContent>
@@ -578,12 +519,10 @@ public class PISIPropertiesType {
      *   &lt;/complexContent>
      * &lt;/complexType>
      * </pre>
-     * 
-     * 
      */
     @XmlAccessorType(XmlAccessType.FIELD)
     @XmlType(name = "", propOrder = {
-        "charge"
+            "charge"
     })
     public static class Charges {
 
@@ -592,25 +531,23 @@ public class PISIPropertiesType {
 
         /**
          * Gets the value of the charge property.
-         * 
+         * <p>
          * <p>
          * This accessor method returns a reference to the live list,
          * not a snapshot. Therefore any modification you make to the
          * returned list will be present inside the JAXB object.
          * This is why there is not a <CODE>set</CODE> method for the charge property.
-         * 
+         * <p>
          * <p>
          * For example, to add a new item, do as follows:
          * <pre>
          *    getCharge().add(newItem);
          * </pre>
-         * 
-         * 
+         * <p>
+         * <p>
          * <p>
          * Objects of the following type(s) are allowed in the list
          * {@link PISIChargeType }
-         * 
-         * 
          */
         public List<PISIChargeType> getCharge() {
             if (charge == null) {
@@ -624,9 +561,9 @@ public class PISIPropertiesType {
 
     /**
      * <p>Java class for anonymous complex type.
-     * 
+     * <p>
      * <p>The following schema fragment specifies the expected content contained within this class.
-     * 
+     * <p>
      * <pre>
      * &lt;complexType>
      *   &lt;complexContent>
@@ -638,12 +575,10 @@ public class PISIPropertiesType {
      *   &lt;/complexContent>
      * &lt;/complexType>
      * </pre>
-     * 
-     * 
      */
     @XmlAccessorType(XmlAccessType.FIELD)
     @XmlType(name = "", propOrder = {
-        "comment"
+            "comment"
     })
     public static class Comments {
 
@@ -652,25 +587,23 @@ public class PISIPropertiesType {
 
         /**
          * Gets the value of the comment property.
-         * 
+         * <p>
          * <p>
          * This accessor method returns a reference to the live list,
          * not a snapshot. Therefore any modification you make to the
          * returned list will be present inside the JAXB object.
          * This is why there is not a <CODE>set</CODE> method for the comment property.
-         * 
+         * <p>
          * <p>
          * For example, to add a new item, do as follows:
          * <pre>
          *    getComment().add(newItem);
          * </pre>
-         * 
-         * 
+         * <p>
+         * <p>
          * <p>
          * Objects of the following type(s) are allowed in the list
          * {@link PISIHdrCommentType }
-         * 
-         * 
          */
         public List<PISIHdrCommentType> getComment() {
             if (comment == null) {

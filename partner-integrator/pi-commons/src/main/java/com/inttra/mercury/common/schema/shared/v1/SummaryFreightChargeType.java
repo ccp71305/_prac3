@@ -8,22 +8,21 @@
 
 package com.inttra.mercury.common.schema.shared.v1;
 
-import java.math.BigDecimal;
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
+import java.math.BigDecimal;
 
 
 /**
- * 
- * 			Structure for Summary Freight Charge Information.
- * 			
- * 
+ * Structure for Summary Freight Charge Information.
+ * <p>
+ * <p>
  * <p>Java class for SummaryFreightChargeType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="SummaryFreightChargeType">
  *   &lt;complexContent>
@@ -41,18 +40,16 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "SummaryFreightChargeType", propOrder = {
-    "type",
-    "context",
-    "description",
-    "paymentType",
-    "invoiceNumber",
-    "amount",
-    "currency"
+        "type",
+        "context",
+        "description",
+        "paymentType",
+        "invoiceNumber",
+        "amount",
+        "currency"
 })
 public class SummaryFreightChargeType {
 
@@ -73,11 +70,9 @@ public class SummaryFreightChargeType {
 
     /**
      * Gets the value of the type property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link FreightChargeTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link FreightChargeTypeValues }
      */
     public FreightChargeTypeValues getType() {
         return type;
@@ -85,11 +80,9 @@ public class SummaryFreightChargeType {
 
     /**
      * Sets the value of the type property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link FreightChargeTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link FreightChargeTypeValues }
      */
     public void setType(FreightChargeTypeValues value) {
         this.type = value;
@@ -97,11 +90,9 @@ public class SummaryFreightChargeType {
 
     /**
      * Gets the value of the context property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link ContextType }
-     *     
+     *
+     * @return possible object is
+     * {@link ContextType }
      */
     public ContextType getContext() {
         return context;
@@ -109,11 +100,9 @@ public class SummaryFreightChargeType {
 
     /**
      * Sets the value of the context property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link ContextType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link ContextType }
      */
     public void setContext(ContextType value) {
         this.context = value;
@@ -121,11 +110,9 @@ public class SummaryFreightChargeType {
 
     /**
      * Gets the value of the description property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getDescription() {
         return description;
@@ -133,11 +120,9 @@ public class SummaryFreightChargeType {
 
     /**
      * Sets the value of the description property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setDescription(String value) {
         this.description = value;
@@ -145,11 +130,9 @@ public class SummaryFreightChargeType {
 
     /**
      * Gets the value of the paymentType property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link ChargePaymentTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link ChargePaymentTypeValues }
      */
     public ChargePaymentTypeValues getPaymentType() {
         return paymentType;
@@ -157,11 +140,9 @@ public class SummaryFreightChargeType {
 
     /**
      * Sets the value of the paymentType property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link ChargePaymentTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link ChargePaymentTypeValues }
      */
     public void setPaymentType(ChargePaymentTypeValues value) {
         this.paymentType = value;
@@ -169,11 +150,9 @@ public class SummaryFreightChargeType {
 
     /**
      * Gets the value of the invoiceNumber property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getInvoiceNumber() {
         return invoiceNumber;
@@ -181,11 +160,9 @@ public class SummaryFreightChargeType {
 
     /**
      * Sets the value of the invoiceNumber property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setInvoiceNumber(String value) {
         this.invoiceNumber = value;
@@ -193,11 +170,9 @@ public class SummaryFreightChargeType {
 
     /**
      * Gets the value of the amount property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link BigDecimal }
-     *     
+     *
+     * @return possible object is
+     * {@link BigDecimal }
      */
     public BigDecimal getAmount() {
         return amount;
@@ -205,11 +180,9 @@ public class SummaryFreightChargeType {
 
     /**
      * Sets the value of the amount property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link BigDecimal }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link BigDecimal }
      */
     public void setAmount(BigDecimal value) {
         this.amount = value;
@@ -217,11 +190,9 @@ public class SummaryFreightChargeType {
 
     /**
      * Gets the value of the currency property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getCurrency() {
         return currency;
@@ -229,11 +200,9 @@ public class SummaryFreightChargeType {
 
     /**
      * Sets the value of the currency property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setCurrency(String value) {
         this.currency = value;

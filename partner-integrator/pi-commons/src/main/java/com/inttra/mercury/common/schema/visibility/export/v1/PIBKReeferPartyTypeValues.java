@@ -8,15 +8,16 @@
 
 package com.inttra.mercury.common.schema.visibility.export.v1;
 
+import com.inttra.mercury.common.schema.visibility.core.v1.PartyTypeValues;
+
 import javax.xml.bind.annotation.XmlEnum;
 import javax.xml.bind.annotation.XmlEnumValue;
 import javax.xml.bind.annotation.XmlType;
-import com.inttra.mercury.common.schema.visibility.core.v1.PartyTypeValues;
 
 
 /**
  * <p>Java class for PIBKReeferPartyTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -26,7 +27,6 @@ import com.inttra.mercury.common.schema.visibility.core.v1.PartyTypeValues;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "PIBKReeferPartyTypeValues")
 @XmlEnum(PartyTypeValues.class)
@@ -40,17 +40,17 @@ public enum PIBKReeferPartyTypeValues {
         value = v;
     }
 
-    public PartyTypeValues value() {
-        return value;
-    }
-
     public static PIBKReeferPartyTypeValues fromValue(PartyTypeValues v) {
-        for (PIBKReeferPartyTypeValues c: PIBKReeferPartyTypeValues.values()) {
+        for (PIBKReeferPartyTypeValues c : PIBKReeferPartyTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v.toString());
+    }
+
+    public PartyTypeValues value() {
+        return value;
     }
 
 }

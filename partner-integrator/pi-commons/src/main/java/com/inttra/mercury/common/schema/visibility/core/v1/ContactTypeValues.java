@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for ContactTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -31,7 +31,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "ContactTypeValues")
 @XmlEnum
@@ -40,49 +39,42 @@ public enum ContactTypeValues {
 
     /**
      * Contact.  Edifact IC
-     * 
      */
     @XmlEnumValue("InformationContact")
     INFORMATION_CONTACT("InformationContact"),
 
     /**
      * Contact.  Edifact HE
-     * 
      */
     @XmlEnumValue("HazardousMaterialsContact")
     HAZARDOUS_MATERIALS_CONTACT("HazardousMaterialsContact"),
 
     /**
      * Contact.  Edifact AO
-     * 
      */
     @XmlEnumValue("EquipmentContact")
     EQUIPMENT_CONTACT("EquipmentContact"),
 
     /**
      * Contact.  Edifact NT
-     * 
      */
     @XmlEnumValue("NotificationContact")
     NOTIFICATION_CONTACT("NotificationContact"),
 
     /**
      * Carrier Facing Contact.  Edifact WI
-     * 
      */
     @XmlEnumValue("AlternateContact")
     ALTERNATE_CONTACT("AlternateContact"),
 
     /**
      * Customer Facing Contact.  Edifact BN
-     * 
      */
     @XmlEnumValue("CertificationContact")
     CERTIFICATION_CONTACT("CertificationContact"),
 
     /**
      * Contact.  Edifact CW
-     * 
      */
     @XmlEnumValue("ConfirmedWithContact")
     CONFIRMED_WITH_CONTACT("ConfirmedWithContact");
@@ -92,17 +84,17 @@ public enum ContactTypeValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static ContactTypeValues fromValue(String v) {
-        for (ContactTypeValues c: ContactTypeValues.values()) {
+        for (ContactTypeValues c : ContactTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

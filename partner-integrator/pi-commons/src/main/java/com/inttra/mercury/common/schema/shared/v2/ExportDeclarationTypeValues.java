@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for ExportDeclarationTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -29,7 +29,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "ExportDeclarationTypeValues")
 @XmlEnum
@@ -38,31 +37,26 @@ public enum ExportDeclarationTypeValues {
 
     /**
      * Brazilian Standard Export Declaration.
-     * 
      */
     DE("DE"),
 
     /**
      * Brazilian Simplified Export Declaration.
-     * 
      */
     DSE("DSE"),
 
     /**
      * Brazilian PCI Export Declaration..
-     * 
      */
     PCI("PCI"),
 
     /**
      * US Shippers Export Declaration
-     * 
      */
     SED("SED"),
 
     /**
      * Canadian Export Declaration
-     * 
      */
     @XmlEnumValue("B13A")
     B_13_A("B13A");
@@ -72,17 +66,17 @@ public enum ExportDeclarationTypeValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static ExportDeclarationTypeValues fromValue(String v) {
-        for (ExportDeclarationTypeValues c: ExportDeclarationTypeValues.values()) {
+        for (ExportDeclarationTypeValues c : ExportDeclarationTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

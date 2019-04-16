@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for PISIRegulatoryIdentifiersType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PISIRegulatoryIdentifiersType">
  *   &lt;complexContent>
@@ -30,12 +30,10 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PISIRegulatoryIdentifiersType", propOrder = {
-    "regulatoryIdentifier"
+        "regulatoryIdentifier"
 })
 public class PISIRegulatoryIdentifiersType {
 
@@ -44,11 +42,9 @@ public class PISIRegulatoryIdentifiersType {
 
     /**
      * Gets the value of the regulatoryIdentifier property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PISIRegulatoryIdentifierType }
-     *     
+     *
+     * @return possible object is
+     * {@link PISIRegulatoryIdentifierType }
      */
     public PISIRegulatoryIdentifierType getRegulatoryIdentifier() {
         return regulatoryIdentifier;
@@ -56,11 +52,9 @@ public class PISIRegulatoryIdentifiersType {
 
     /**
      * Sets the value of the regulatoryIdentifier property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PISIRegulatoryIdentifierType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PISIRegulatoryIdentifierType }
      */
     public void setRegulatoryIdentifier(PISIRegulatoryIdentifierType value) {
         this.regulatoryIdentifier = value;

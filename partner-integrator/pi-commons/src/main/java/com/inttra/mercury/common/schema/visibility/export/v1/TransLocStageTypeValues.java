@@ -8,15 +8,16 @@
 
 package com.inttra.mercury.common.schema.visibility.export.v1;
 
+import com.inttra.mercury.common.schema.visibility.core.v1.TransportStageTypeValues;
+
 import javax.xml.bind.annotation.XmlEnum;
 import javax.xml.bind.annotation.XmlEnumValue;
 import javax.xml.bind.annotation.XmlType;
-import com.inttra.mercury.common.schema.visibility.core.v1.TransportStageTypeValues;
 
 
 /**
  * <p>Java class for TransLocStageTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -26,7 +27,6 @@ import com.inttra.mercury.common.schema.visibility.core.v1.TransportStageTypeVal
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "TransLocStageTypeValues")
 @XmlEnum(TransportStageTypeValues.class)
@@ -40,17 +40,17 @@ public enum TransLocStageTypeValues {
         value = v;
     }
 
-    public TransportStageTypeValues value() {
-        return value;
-    }
-
     public static TransLocStageTypeValues fromValue(TransportStageTypeValues v) {
-        for (TransLocStageTypeValues c: TransLocStageTypeValues.values()) {
+        for (TransLocStageTypeValues c : TransLocStageTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v.toString());
+    }
+
+    public TransportStageTypeValues value() {
+        return value;
     }
 
 }

@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for PIOutOfGaugeDetailsType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PIOutOfGaugeDetailsType">
  *   &lt;complexContent>
@@ -32,14 +32,12 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PIOutOfGaugeDetailsType", propOrder = {
-    "length",
-    "width",
-    "height"
+        "length",
+        "width",
+        "height"
 })
 public class PIOutOfGaugeDetailsType {
 
@@ -52,11 +50,9 @@ public class PIOutOfGaugeDetailsType {
 
     /**
      * Gets the value of the length property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIDimensionType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIDimensionType }
      */
     public PIDimensionType getLength() {
         return length;
@@ -64,11 +60,9 @@ public class PIOutOfGaugeDetailsType {
 
     /**
      * Sets the value of the length property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIDimensionType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIDimensionType }
      */
     public void setLength(PIDimensionType value) {
         this.length = value;
@@ -76,11 +70,9 @@ public class PIOutOfGaugeDetailsType {
 
     /**
      * Gets the value of the width property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIDimensionType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIDimensionType }
      */
     public PIDimensionType getWidth() {
         return width;
@@ -88,11 +80,9 @@ public class PIOutOfGaugeDetailsType {
 
     /**
      * Sets the value of the width property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIDimensionType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIDimensionType }
      */
     public void setWidth(PIDimensionType value) {
         this.width = value;
@@ -100,11 +90,9 @@ public class PIOutOfGaugeDetailsType {
 
     /**
      * Gets the value of the height property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIDimensionType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIDimensionType }
      */
     public PIDimensionType getHeight() {
         return height;
@@ -112,11 +100,9 @@ public class PIOutOfGaugeDetailsType {
 
     /**
      * Sets the value of the height property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIDimensionType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIDimensionType }
      */
     public void setHeight(PIDimensionType value) {
         this.height = value;

@@ -8,20 +8,21 @@
 
 package com.inttra.mercury.common.schema.visibility.export.v1;
 
-import java.util.ArrayList;
-import java.util.List;
+import com.inttra.mercury.common.schema.visibility.core.v1.EquipmentSupplierTypeValues;
+
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
-import com.inttra.mercury.common.schema.visibility.core.v1.EquipmentSupplierTypeValues;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
  * <p>Java class for PISIEquipmentType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PISIEquipmentType">
  *   &lt;complexContent>
@@ -83,22 +84,20 @@ import com.inttra.mercury.common.schema.visibility.core.v1.EquipmentSupplierType
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PISIEquipmentType", propOrder = {
-    "equipmentIdentifier",
-    "equipmentSizeType",
-    "equipmentSupplier",
-    "equipmentTareWeight",
-    "equipmentGrossWeight",
-    "equipmentGrossVolume",
-    "equipmentSeals",
-    "equipmentReferences",
-    "comments",
-    "equipmentLocations",
-    "reeferDetails"
+        "equipmentIdentifier",
+        "equipmentSizeType",
+        "equipmentSupplier",
+        "equipmentTareWeight",
+        "equipmentGrossWeight",
+        "equipmentGrossVolume",
+        "equipmentSeals",
+        "equipmentReferences",
+        "comments",
+        "equipmentLocations",
+        "reeferDetails"
 })
 public class PISIEquipmentType {
 
@@ -127,11 +126,9 @@ public class PISIEquipmentType {
 
     /**
      * Gets the value of the equipmentIdentifier property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getEquipmentIdentifier() {
         return equipmentIdentifier;
@@ -139,11 +136,9 @@ public class PISIEquipmentType {
 
     /**
      * Sets the value of the equipmentIdentifier property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setEquipmentIdentifier(String value) {
         this.equipmentIdentifier = value;
@@ -151,11 +146,9 @@ public class PISIEquipmentType {
 
     /**
      * Gets the value of the equipmentSizeType property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIEquipmentTypeType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIEquipmentTypeType }
      */
     public PIEquipmentTypeType getEquipmentSizeType() {
         return equipmentSizeType;
@@ -163,11 +156,9 @@ public class PISIEquipmentType {
 
     /**
      * Sets the value of the equipmentSizeType property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIEquipmentTypeType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIEquipmentTypeType }
      */
     public void setEquipmentSizeType(PIEquipmentTypeType value) {
         this.equipmentSizeType = value;
@@ -175,11 +166,9 @@ public class PISIEquipmentType {
 
     /**
      * Gets the value of the equipmentSupplier property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link EquipmentSupplierTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link EquipmentSupplierTypeValues }
      */
     public EquipmentSupplierTypeValues getEquipmentSupplier() {
         return equipmentSupplier;
@@ -187,11 +176,9 @@ public class PISIEquipmentType {
 
     /**
      * Sets the value of the equipmentSupplier property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link EquipmentSupplierTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link EquipmentSupplierTypeValues }
      */
     public void setEquipmentSupplier(EquipmentSupplierTypeValues value) {
         this.equipmentSupplier = value;
@@ -199,11 +186,9 @@ public class PISIEquipmentType {
 
     /**
      * Gets the value of the equipmentTareWeight property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIWeightType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIWeightType }
      */
     public PIWeightType getEquipmentTareWeight() {
         return equipmentTareWeight;
@@ -211,11 +196,9 @@ public class PISIEquipmentType {
 
     /**
      * Sets the value of the equipmentTareWeight property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIWeightType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIWeightType }
      */
     public void setEquipmentTareWeight(PIWeightType value) {
         this.equipmentTareWeight = value;
@@ -223,11 +206,9 @@ public class PISIEquipmentType {
 
     /**
      * Gets the value of the equipmentGrossWeight property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIWeightType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIWeightType }
      */
     public PIWeightType getEquipmentGrossWeight() {
         return equipmentGrossWeight;
@@ -235,11 +216,9 @@ public class PISIEquipmentType {
 
     /**
      * Sets the value of the equipmentGrossWeight property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIWeightType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIWeightType }
      */
     public void setEquipmentGrossWeight(PIWeightType value) {
         this.equipmentGrossWeight = value;
@@ -247,11 +226,9 @@ public class PISIEquipmentType {
 
     /**
      * Gets the value of the equipmentGrossVolume property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIVolumeType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIVolumeType }
      */
     public PIVolumeType getEquipmentGrossVolume() {
         return equipmentGrossVolume;
@@ -259,11 +236,9 @@ public class PISIEquipmentType {
 
     /**
      * Sets the value of the equipmentGrossVolume property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIVolumeType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIVolumeType }
      */
     public void setEquipmentGrossVolume(PIVolumeType value) {
         this.equipmentGrossVolume = value;
@@ -271,11 +246,9 @@ public class PISIEquipmentType {
 
     /**
      * Gets the value of the equipmentSeals property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link EquipmentSeals }
-     *     
+     *
+     * @return possible object is
+     * {@link EquipmentSeals }
      */
     public EquipmentSeals getEquipmentSeals() {
         return equipmentSeals;
@@ -283,11 +256,9 @@ public class PISIEquipmentType {
 
     /**
      * Sets the value of the equipmentSeals property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link EquipmentSeals }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link EquipmentSeals }
      */
     public void setEquipmentSeals(EquipmentSeals value) {
         this.equipmentSeals = value;
@@ -295,11 +266,9 @@ public class PISIEquipmentType {
 
     /**
      * Gets the value of the equipmentReferences property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link EquipmentReferences }
-     *     
+     *
+     * @return possible object is
+     * {@link EquipmentReferences }
      */
     public EquipmentReferences getEquipmentReferences() {
         return equipmentReferences;
@@ -307,11 +276,9 @@ public class PISIEquipmentType {
 
     /**
      * Sets the value of the equipmentReferences property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link EquipmentReferences }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link EquipmentReferences }
      */
     public void setEquipmentReferences(EquipmentReferences value) {
         this.equipmentReferences = value;
@@ -319,11 +286,9 @@ public class PISIEquipmentType {
 
     /**
      * Gets the value of the comments property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link Comments }
-     *     
+     *
+     * @return possible object is
+     * {@link Comments }
      */
     public Comments getComments() {
         return comments;
@@ -331,11 +296,9 @@ public class PISIEquipmentType {
 
     /**
      * Sets the value of the comments property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link Comments }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link Comments }
      */
     public void setComments(Comments value) {
         this.comments = value;
@@ -343,11 +306,9 @@ public class PISIEquipmentType {
 
     /**
      * Gets the value of the equipmentLocations property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link EquipmentLocations }
-     *     
+     *
+     * @return possible object is
+     * {@link EquipmentLocations }
      */
     public EquipmentLocations getEquipmentLocations() {
         return equipmentLocations;
@@ -355,11 +316,9 @@ public class PISIEquipmentType {
 
     /**
      * Sets the value of the equipmentLocations property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link EquipmentLocations }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link EquipmentLocations }
      */
     public void setEquipmentLocations(EquipmentLocations value) {
         this.equipmentLocations = value;
@@ -367,11 +326,9 @@ public class PISIEquipmentType {
 
     /**
      * Gets the value of the reeferDetails property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PISIReeferDetailsType }
-     *     
+     *
+     * @return possible object is
+     * {@link PISIReeferDetailsType }
      */
     public PISIReeferDetailsType getReeferDetails() {
         return reeferDetails;
@@ -379,11 +336,9 @@ public class PISIEquipmentType {
 
     /**
      * Sets the value of the reeferDetails property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PISIReeferDetailsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PISIReeferDetailsType }
      */
     public void setReeferDetails(PISIReeferDetailsType value) {
         this.reeferDetails = value;
@@ -392,9 +347,9 @@ public class PISIEquipmentType {
 
     /**
      * <p>Java class for anonymous complex type.
-     * 
+     * <p>
      * <p>The following schema fragment specifies the expected content contained within this class.
-     * 
+     * <p>
      * <pre>
      * &lt;complexType>
      *   &lt;complexContent>
@@ -406,12 +361,10 @@ public class PISIEquipmentType {
      *   &lt;/complexContent>
      * &lt;/complexType>
      * </pre>
-     * 
-     * 
      */
     @XmlAccessorType(XmlAccessType.FIELD)
     @XmlType(name = "", propOrder = {
-        "comment"
+            "comment"
     })
     public static class Comments {
 
@@ -420,25 +373,23 @@ public class PISIEquipmentType {
 
         /**
          * Gets the value of the comment property.
-         * 
+         * <p>
          * <p>
          * This accessor method returns a reference to the live list,
          * not a snapshot. Therefore any modification you make to the
          * returned list will be present inside the JAXB object.
          * This is why there is not a <CODE>set</CODE> method for the comment property.
-         * 
+         * <p>
          * <p>
          * For example, to add a new item, do as follows:
          * <pre>
          *    getComment().add(newItem);
          * </pre>
-         * 
-         * 
+         * <p>
+         * <p>
          * <p>
          * Objects of the following type(s) are allowed in the list
          * {@link PISIEquipmentCommentType }
-         * 
-         * 
          */
         public List<PISIEquipmentCommentType> getComment() {
             if (comment == null) {
@@ -452,9 +403,9 @@ public class PISIEquipmentType {
 
     /**
      * <p>Java class for anonymous complex type.
-     * 
+     * <p>
      * <p>The following schema fragment specifies the expected content contained within this class.
-     * 
+     * <p>
      * <pre>
      * &lt;complexType>
      *   &lt;complexContent>
@@ -466,12 +417,10 @@ public class PISIEquipmentType {
      *   &lt;/complexContent>
      * &lt;/complexType>
      * </pre>
-     * 
-     * 
      */
     @XmlAccessorType(XmlAccessType.FIELD)
     @XmlType(name = "", propOrder = {
-        "location"
+            "location"
     })
     public static class EquipmentLocations {
 
@@ -480,11 +429,9 @@ public class PISIEquipmentType {
 
         /**
          * Gets the value of the location property.
-         * 
-         * @return
-         *     possible object is
-         *     {@link PISIEquipmentLocationType }
-         *     
+         *
+         * @return possible object is
+         * {@link PISIEquipmentLocationType }
          */
         public PISIEquipmentLocationType getLocation() {
             return location;
@@ -492,11 +439,9 @@ public class PISIEquipmentType {
 
         /**
          * Sets the value of the location property.
-         * 
-         * @param value
-         *     allowed object is
-         *     {@link PISIEquipmentLocationType }
-         *     
+         *
+         * @param value allowed object is
+         *              {@link PISIEquipmentLocationType }
          */
         public void setLocation(PISIEquipmentLocationType value) {
             this.location = value;
@@ -507,9 +452,9 @@ public class PISIEquipmentType {
 
     /**
      * <p>Java class for anonymous complex type.
-     * 
+     * <p>
      * <p>The following schema fragment specifies the expected content contained within this class.
-     * 
+     * <p>
      * <pre>
      * &lt;complexType>
      *   &lt;complexContent>
@@ -521,12 +466,10 @@ public class PISIEquipmentType {
      *   &lt;/complexContent>
      * &lt;/complexType>
      * </pre>
-     * 
-     * 
      */
     @XmlAccessorType(XmlAccessType.FIELD)
     @XmlType(name = "", propOrder = {
-        "reference"
+            "reference"
     })
     public static class EquipmentReferences {
 
@@ -535,25 +478,23 @@ public class PISIEquipmentType {
 
         /**
          * Gets the value of the reference property.
-         * 
+         * <p>
          * <p>
          * This accessor method returns a reference to the live list,
          * not a snapshot. Therefore any modification you make to the
          * returned list will be present inside the JAXB object.
          * This is why there is not a <CODE>set</CODE> method for the reference property.
-         * 
+         * <p>
          * <p>
          * For example, to add a new item, do as follows:
          * <pre>
          *    getReference().add(newItem);
          * </pre>
-         * 
-         * 
+         * <p>
+         * <p>
          * <p>
          * Objects of the following type(s) are allowed in the list
          * {@link PISIEquipmentReferenceType }
-         * 
-         * 
          */
         public List<PISIEquipmentReferenceType> getReference() {
             if (reference == null) {
@@ -567,9 +508,9 @@ public class PISIEquipmentType {
 
     /**
      * <p>Java class for anonymous complex type.
-     * 
+     * <p>
      * <p>The following schema fragment specifies the expected content contained within this class.
-     * 
+     * <p>
      * <pre>
      * &lt;complexType>
      *   &lt;complexContent>
@@ -581,12 +522,10 @@ public class PISIEquipmentType {
      *   &lt;/complexContent>
      * &lt;/complexType>
      * </pre>
-     * 
-     * 
      */
     @XmlAccessorType(XmlAccessType.FIELD)
     @XmlType(name = "", propOrder = {
-        "equipmentSeal"
+            "equipmentSeal"
     })
     public static class EquipmentSeals {
 
@@ -595,25 +534,23 @@ public class PISIEquipmentType {
 
         /**
          * Gets the value of the equipmentSeal property.
-         * 
+         * <p>
          * <p>
          * This accessor method returns a reference to the live list,
          * not a snapshot. Therefore any modification you make to the
          * returned list will be present inside the JAXB object.
          * This is why there is not a <CODE>set</CODE> method for the equipmentSeal property.
-         * 
+         * <p>
          * <p>
          * For example, to add a new item, do as follows:
          * <pre>
          *    getEquipmentSeal().add(newItem);
          * </pre>
-         * 
-         * 
+         * <p>
+         * <p>
          * <p>
          * Objects of the following type(s) are allowed in the list
          * {@link PIEquipmentSealType }
-         * 
-         * 
          */
         public List<PIEquipmentSealType> getEquipmentSeal() {
             if (equipmentSeal == null) {

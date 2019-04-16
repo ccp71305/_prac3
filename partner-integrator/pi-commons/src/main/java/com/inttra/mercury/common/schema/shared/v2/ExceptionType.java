@@ -8,8 +8,6 @@
 
 package com.inttra.mercury.common.schema.shared.v2;
 
-import java.util.ArrayList;
-import java.util.List;
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
@@ -17,17 +15,18 @@ import javax.xml.bind.annotation.XmlSchemaType;
 import javax.xml.bind.annotation.XmlType;
 import javax.xml.bind.annotation.adapters.CollapsedStringAdapter;
 import javax.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
- * 
- * 			Structure for Exception Details. 
- * 			
- * 
+ * Structure for Exception Details.
+ * <p>
+ * <p>
  * <p>Java class for ExceptionType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="ExceptionType">
  *   &lt;complexContent>
@@ -53,17 +52,15 @@ import javax.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "ExceptionType", propOrder = {
-    "context",
-    "code",
-    "description",
-    "severity",
-    "detail",
-    "messageTokens"
+        "context",
+        "code",
+        "description",
+        "severity",
+        "detail",
+        "messageTokens"
 })
 public class ExceptionType {
 
@@ -85,11 +82,9 @@ public class ExceptionType {
 
     /**
      * Gets the value of the context property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link ContextType }
-     *     
+     *
+     * @return possible object is
+     * {@link ContextType }
      */
     public ContextType getContext() {
         return context;
@@ -97,11 +92,9 @@ public class ExceptionType {
 
     /**
      * Sets the value of the context property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link ContextType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link ContextType }
      */
     public void setContext(ContextType value) {
         this.context = value;
@@ -109,11 +102,9 @@ public class ExceptionType {
 
     /**
      * Gets the value of the code property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getCode() {
         return code;
@@ -121,11 +112,9 @@ public class ExceptionType {
 
     /**
      * Sets the value of the code property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setCode(String value) {
         this.code = value;
@@ -133,11 +122,9 @@ public class ExceptionType {
 
     /**
      * Gets the value of the description property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getDescription() {
         return description;
@@ -145,11 +132,9 @@ public class ExceptionType {
 
     /**
      * Sets the value of the description property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setDescription(String value) {
         this.description = value;
@@ -157,11 +142,9 @@ public class ExceptionType {
 
     /**
      * Gets the value of the severity property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getSeverity() {
         return severity;
@@ -169,11 +152,9 @@ public class ExceptionType {
 
     /**
      * Sets the value of the severity property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setSeverity(String value) {
         this.severity = value;
@@ -181,11 +162,9 @@ public class ExceptionType {
 
     /**
      * Gets the value of the detail property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link TextType }
-     *     
+     *
+     * @return possible object is
+     * {@link TextType }
      */
     public TextType getDetail() {
         return detail;
@@ -193,11 +172,9 @@ public class ExceptionType {
 
     /**
      * Sets the value of the detail property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link TextType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link TextType }
      */
     public void setDetail(TextType value) {
         this.detail = value;
@@ -205,25 +182,23 @@ public class ExceptionType {
 
     /**
      * Gets the value of the messageTokens property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the messageTokens property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getMessageTokens().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link MessageTokenType }
-     * 
-     * 
      */
     public List<MessageTokenType> getMessageTokens() {
         if (messageTokens == null) {

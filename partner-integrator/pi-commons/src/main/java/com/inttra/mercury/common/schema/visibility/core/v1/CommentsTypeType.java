@@ -17,9 +17,9 @@ import javax.xml.bind.annotation.XmlValue;
 
 /**
  * <p>Java class for CommentsTypeType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="CommentsTypeType">
  *   &lt;simpleContent>
@@ -29,12 +29,10 @@ import javax.xml.bind.annotation.XmlValue;
  *   &lt;/simpleContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "CommentsTypeType", propOrder = {
-    "value"
+        "value"
 })
 public class CommentsTypeType {
 
@@ -45,11 +43,9 @@ public class CommentsTypeType {
 
     /**
      * Gets the value of the value property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getValue() {
         return value;
@@ -57,11 +53,9 @@ public class CommentsTypeType {
 
     /**
      * Sets the value of the value property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setValue(String value) {
         this.value = value;
@@ -69,11 +63,9 @@ public class CommentsTypeType {
 
     /**
      * Gets the value of the type property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link CommentTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link CommentTypeValues }
      */
     public CommentTypeValues getType() {
         return type;
@@ -81,11 +73,9 @@ public class CommentsTypeType {
 
     /**
      * Sets the value of the type property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link CommentTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link CommentTypeValues }
      */
     public void setType(CommentTypeValues value) {
         this.type = value;

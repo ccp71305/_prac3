@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for EventCategoryValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -27,7 +27,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "EventCategoryValues")
 @XmlEnum
@@ -36,21 +35,18 @@ public enum EventCategoryValues {
 
     /**
      * Event pertains to Container Movement
-     * 
      */
     @XmlEnumValue("ContainerStatusEvent")
     CONTAINER_STATUS_EVENT("ContainerStatusEvent"),
 
     /**
      * Event pertains to activity in the Shipment / Transaction Life Cycle
-     * 
      */
     @XmlEnumValue("TransactionLifeCycleEvent")
     TRANSACTION_LIFE_CYCLE_EVENT("TransactionLifeCycleEvent"),
 
     /**
      * Event reflects an Alert
-     * 
      */
     @XmlEnumValue("Alert")
     ALERT("Alert");
@@ -60,17 +56,17 @@ public enum EventCategoryValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static EventCategoryValues fromValue(String v) {
-        for (EventCategoryValues c: EventCategoryValues.values()) {
+        for (EventCategoryValues c : EventCategoryValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

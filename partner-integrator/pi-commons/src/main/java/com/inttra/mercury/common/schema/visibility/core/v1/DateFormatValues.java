@@ -14,7 +14,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for DateFormatValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -26,7 +26,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "DateFormatValues")
 @XmlEnum
@@ -35,28 +34,25 @@ public enum DateFormatValues {
 
     /**
      * Date Time to Seconds
-     * 
      */
     CCYYMMDDHHMMSS,
 
     /**
      * Date Time to Minutes
-     * 
      */
     CCYYMMDDHHMM,
 
     /**
      * Date Only
-     * 
      */
     CCYYMMDD;
 
-    public String value() {
-        return name();
-    }
-
     public static DateFormatValues fromValue(String v) {
         return valueOf(v);
+    }
+
+    public String value() {
+        return name();
     }
 
 }

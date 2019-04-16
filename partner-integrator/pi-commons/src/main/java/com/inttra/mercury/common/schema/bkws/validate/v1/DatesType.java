@@ -8,20 +8,21 @@
 
 package com.inttra.mercury.common.schema.bkws.validate.v1;
 
-import java.util.ArrayList;
-import java.util.List;
+import com.inttra.mercury.common.schema.bkws.core.v1.DateType;
+
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
-import com.inttra.mercury.common.schema.bkws.core.v1.DateType;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
  * <p>Java class for DatesType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="DatesType">
  *   &lt;complexContent>
@@ -33,12 +34,10 @@ import com.inttra.mercury.common.schema.bkws.core.v1.DateType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "DatesType", propOrder = {
-    "date"
+        "date"
 })
 public class DatesType {
 
@@ -47,25 +46,23 @@ public class DatesType {
 
     /**
      * Gets the value of the date property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the date property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getDate().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link DateType }
-     * 
-     * 
      */
     public List<DateType> getDate() {
         if (date == null) {

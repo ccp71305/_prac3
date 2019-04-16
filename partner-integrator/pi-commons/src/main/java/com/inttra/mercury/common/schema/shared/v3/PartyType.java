@@ -8,23 +8,22 @@
 
 package com.inttra.mercury.common.schema.shared.v3;
 
-import java.util.ArrayList;
-import java.util.List;
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
- * 
- * 			Structure for Transaction Parties.
- * 			
- * 
+ * Structure for Transaction Parties.
+ * <p>
+ * <p>
  * <p>Java class for PartyType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PartyType">
  *   &lt;complexContent>
@@ -41,17 +40,15 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PartyType", propOrder = {
-    "context",
-    "role",
-    "name",
-    "identifier",
-    "address",
-    "contacts"
+        "context",
+        "role",
+        "name",
+        "identifier",
+        "address",
+        "contacts"
 })
 public class PartyType {
 
@@ -70,11 +67,9 @@ public class PartyType {
 
     /**
      * Gets the value of the context property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link ContextType }
-     *     
+     *
+     * @return possible object is
+     * {@link ContextType }
      */
     public ContextType getContext() {
         return context;
@@ -82,11 +77,9 @@ public class PartyType {
 
     /**
      * Sets the value of the context property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link ContextType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link ContextType }
      */
     public void setContext(ContextType value) {
         this.context = value;
@@ -94,11 +87,9 @@ public class PartyType {
 
     /**
      * Gets the value of the role property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PartyTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link PartyTypeValues }
      */
     public PartyTypeValues getRole() {
         return role;
@@ -106,11 +97,9 @@ public class PartyType {
 
     /**
      * Sets the value of the role property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PartyTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PartyTypeValues }
      */
     public void setRole(PartyTypeValues value) {
         this.role = value;
@@ -118,11 +107,9 @@ public class PartyType {
 
     /**
      * Gets the value of the name property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getName() {
         return name;
@@ -130,11 +117,9 @@ public class PartyType {
 
     /**
      * Sets the value of the name property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setName(String value) {
         this.name = value;
@@ -142,25 +127,23 @@ public class PartyType {
 
     /**
      * Gets the value of the identifier property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the identifier property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getIdentifier().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link PartyIdentifierType }
-     * 
-     * 
      */
     public List<PartyIdentifierType> getIdentifier() {
         if (identifier == null) {
@@ -171,11 +154,9 @@ public class PartyType {
 
     /**
      * Gets the value of the address property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link AddressType }
-     *     
+     *
+     * @return possible object is
+     * {@link AddressType }
      */
     public AddressType getAddress() {
         return address;
@@ -183,11 +164,9 @@ public class PartyType {
 
     /**
      * Sets the value of the address property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link AddressType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link AddressType }
      */
     public void setAddress(AddressType value) {
         this.address = value;
@@ -195,25 +174,23 @@ public class PartyType {
 
     /**
      * Gets the value of the contacts property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the contacts property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getContacts().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link ContactType }
-     * 
-     * 
      */
     public List<ContactType> getContacts() {
         if (contacts == null) {

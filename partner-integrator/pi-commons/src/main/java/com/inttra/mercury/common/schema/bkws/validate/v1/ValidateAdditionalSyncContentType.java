@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for ValidateAdditionalSyncContentType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="ValidateAdditionalSyncContentType">
  *   &lt;complexContent>
@@ -31,13 +31,11 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "ValidateAdditionalSyncContentType", propOrder = {
-    "properties",
-    "details"
+        "properties",
+        "details"
 })
 public class ValidateAdditionalSyncContentType {
 
@@ -48,11 +46,9 @@ public class ValidateAdditionalSyncContentType {
 
     /**
      * Gets the value of the properties property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PropertiesType }
-     *     
+     *
+     * @return possible object is
+     * {@link PropertiesType }
      */
     public PropertiesType getProperties() {
         return properties;
@@ -60,11 +56,9 @@ public class ValidateAdditionalSyncContentType {
 
     /**
      * Sets the value of the properties property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PropertiesType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PropertiesType }
      */
     public void setProperties(PropertiesType value) {
         this.properties = value;
@@ -72,11 +66,9 @@ public class ValidateAdditionalSyncContentType {
 
     /**
      * Gets the value of the details property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link DetailsType }
-     *     
+     *
+     * @return possible object is
+     * {@link DetailsType }
      */
     public DetailsType getDetails() {
         return details;
@@ -84,11 +76,9 @@ public class ValidateAdditionalSyncContentType {
 
     /**
      * Sets the value of the details property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link DetailsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link DetailsType }
      */
     public void setDetails(DetailsType value) {
         this.details = value;

@@ -8,19 +8,19 @@
 
 package com.inttra.mercury.common.schema.visibility.core.v1;
 
-import java.util.ArrayList;
-import java.util.List;
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
  * <p>Java class for PartyType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PartyType">
  *   &lt;complexContent>
@@ -37,17 +37,15 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PartyType", propOrder = {
-    "role",
-    "partyIdentifier",
-    "partyName",
-    "address",
-    "contacts",
-    "regulatoryIdentifiers"
+        "role",
+        "partyIdentifier",
+        "partyName",
+        "address",
+        "contacts",
+        "regulatoryIdentifiers"
 })
 public class PartyType {
 
@@ -66,11 +64,9 @@ public class PartyType {
 
     /**
      * Gets the value of the role property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PartyTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link PartyTypeValues }
      */
     public PartyTypeValues getRole() {
         return role;
@@ -78,11 +74,9 @@ public class PartyType {
 
     /**
      * Sets the value of the role property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PartyTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PartyTypeValues }
      */
     public void setRole(PartyTypeValues value) {
         this.role = value;
@@ -90,25 +84,23 @@ public class PartyType {
 
     /**
      * Gets the value of the partyIdentifier property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the partyIdentifier property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getPartyIdentifier().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link PartyIdentifierType }
-     * 
-     * 
      */
     public List<PartyIdentifierType> getPartyIdentifier() {
         if (partyIdentifier == null) {
@@ -119,25 +111,23 @@ public class PartyType {
 
     /**
      * Gets the value of the partyName property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the partyName property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getPartyName().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link String }
-     * 
-     * 
      */
     public List<String> getPartyName() {
         if (partyName == null) {
@@ -148,11 +138,9 @@ public class PartyType {
 
     /**
      * Gets the value of the address property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link AddressType }
-     *     
+     *
+     * @return possible object is
+     * {@link AddressType }
      */
     public AddressType getAddress() {
         return address;
@@ -160,11 +148,9 @@ public class PartyType {
 
     /**
      * Sets the value of the address property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link AddressType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link AddressType }
      */
     public void setAddress(AddressType value) {
         this.address = value;
@@ -172,11 +158,9 @@ public class PartyType {
 
     /**
      * Gets the value of the contacts property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link ContactsType }
-     *     
+     *
+     * @return possible object is
+     * {@link ContactsType }
      */
     public ContactsType getContacts() {
         return contacts;
@@ -184,11 +168,9 @@ public class PartyType {
 
     /**
      * Sets the value of the contacts property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link ContactsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link ContactsType }
      */
     public void setContacts(ContactsType value) {
         this.contacts = value;
@@ -196,11 +178,9 @@ public class PartyType {
 
     /**
      * Gets the value of the regulatoryIdentifiers property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link ReferencesType }
-     *     
+     *
+     * @return possible object is
+     * {@link ReferencesType }
      */
     public ReferencesType getRegulatoryIdentifiers() {
         return regulatoryIdentifiers;
@@ -208,11 +188,9 @@ public class PartyType {
 
     /**
      * Sets the value of the regulatoryIdentifiers property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link ReferencesType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link ReferencesType }
      */
     public void setRegulatoryIdentifiers(ReferencesType value) {
         this.regulatoryIdentifiers = value;

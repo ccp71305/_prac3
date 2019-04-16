@@ -8,19 +8,19 @@
 
 package com.inttra.mercury.common.schema.shared.v2;
 
-import java.util.ArrayList;
-import java.util.List;
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
  * <p>Java class for LoggedTransactionType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="LoggedTransactionType">
  *   &lt;complexContent>
@@ -35,15 +35,13 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "LoggedTransactionType", propOrder = {
-    "loggedTransactionIdentifiers",
-    "loggedTransactionPartners",
-    "loggedTransactionCharacteristics",
-    "loggedTransactionArchive"
+        "loggedTransactionIdentifiers",
+        "loggedTransactionPartners",
+        "loggedTransactionCharacteristics",
+        "loggedTransactionArchive"
 })
 public class LoggedTransactionType {
 
@@ -58,11 +56,9 @@ public class LoggedTransactionType {
 
     /**
      * Gets the value of the loggedTransactionIdentifiers property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link LoggedTransactionIdentifiersType }
-     *     
+     *
+     * @return possible object is
+     * {@link LoggedTransactionIdentifiersType }
      */
     public LoggedTransactionIdentifiersType getLoggedTransactionIdentifiers() {
         return loggedTransactionIdentifiers;
@@ -70,11 +66,9 @@ public class LoggedTransactionType {
 
     /**
      * Sets the value of the loggedTransactionIdentifiers property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link LoggedTransactionIdentifiersType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link LoggedTransactionIdentifiersType }
      */
     public void setLoggedTransactionIdentifiers(LoggedTransactionIdentifiersType value) {
         this.loggedTransactionIdentifiers = value;
@@ -82,25 +76,23 @@ public class LoggedTransactionType {
 
     /**
      * Gets the value of the loggedTransactionPartners property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the loggedTransactionPartners property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getLoggedTransactionPartners().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link LoggedTransactionPartnerType }
-     * 
-     * 
      */
     public List<LoggedTransactionPartnerType> getLoggedTransactionPartners() {
         if (loggedTransactionPartners == null) {
@@ -111,11 +103,9 @@ public class LoggedTransactionType {
 
     /**
      * Gets the value of the loggedTransactionCharacteristics property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link LoggedTransactionCharacteristicType }
-     *     
+     *
+     * @return possible object is
+     * {@link LoggedTransactionCharacteristicType }
      */
     public LoggedTransactionCharacteristicType getLoggedTransactionCharacteristics() {
         return loggedTransactionCharacteristics;
@@ -123,11 +113,9 @@ public class LoggedTransactionType {
 
     /**
      * Sets the value of the loggedTransactionCharacteristics property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link LoggedTransactionCharacteristicType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link LoggedTransactionCharacteristicType }
      */
     public void setLoggedTransactionCharacteristics(LoggedTransactionCharacteristicType value) {
         this.loggedTransactionCharacteristics = value;
@@ -135,11 +123,9 @@ public class LoggedTransactionType {
 
     /**
      * Gets the value of the loggedTransactionArchive property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link ArchiveType }
-     *     
+     *
+     * @return possible object is
+     * {@link ArchiveType }
      */
     public ArchiveType getLoggedTransactionArchive() {
         return loggedTransactionArchive;
@@ -147,11 +133,9 @@ public class LoggedTransactionType {
 
     /**
      * Sets the value of the loggedTransactionArchive property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link ArchiveType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link ArchiveType }
      */
     public void setLoggedTransactionArchive(ArchiveType value) {
         this.loggedTransactionArchive = value;

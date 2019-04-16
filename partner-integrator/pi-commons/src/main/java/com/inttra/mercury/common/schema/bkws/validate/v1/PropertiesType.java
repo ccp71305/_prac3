@@ -8,10 +8,6 @@
 
 package com.inttra.mercury.common.schema.bkws.validate.v1;
 
-import javax.xml.bind.annotation.XmlAccessType;
-import javax.xml.bind.annotation.XmlAccessorType;
-import javax.xml.bind.annotation.XmlElement;
-import javax.xml.bind.annotation.XmlType;
 import com.inttra.mercury.common.schema.bkws.core.v1.AmountsType;
 import com.inttra.mercury.common.schema.bkws.core.v1.BLDetailsType;
 import com.inttra.mercury.common.schema.bkws.core.v1.ChargesType;
@@ -22,12 +18,17 @@ import com.inttra.mercury.common.schema.bkws.core.v1.ControlTotalsType;
 import com.inttra.mercury.common.schema.bkws.core.v1.LocationsType;
 import com.inttra.mercury.common.schema.shared.v3.StringAttributeTypeType;
 
+import javax.xml.bind.annotation.XmlAccessType;
+import javax.xml.bind.annotation.XmlAccessorType;
+import javax.xml.bind.annotation.XmlElement;
+import javax.xml.bind.annotation.XmlType;
+
 
 /**
  * <p>Java class for PropertiesType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PropertiesType">
  *   &lt;complexContent>
@@ -57,30 +58,28 @@ import com.inttra.mercury.common.schema.shared.v3.StringAttributeTypeType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PropertiesType", propOrder = {
-    "messageIdentifier",
-    "messageState",
-    "responseType",
-    "documentVersion",
-    "messageContact",
-    "dates",
-    "moveType",
-    "serviceType",
-    "locations",
-    "charges",
-    "amounts",
-    "complianceDetails",
-    "blDetails",
-    "releaseNumberPerContainer",
-    "cargoNature",
-    "controlTotals",
-    "bookingSplitDetails",
-    "bookingPendingDetails",
-    "comments"
+        "messageIdentifier",
+        "messageState",
+        "responseType",
+        "documentVersion",
+        "messageContact",
+        "dates",
+        "moveType",
+        "serviceType",
+        "locations",
+        "charges",
+        "amounts",
+        "complianceDetails",
+        "blDetails",
+        "releaseNumberPerContainer",
+        "cargoNature",
+        "controlTotals",
+        "bookingSplitDetails",
+        "bookingPendingDetails",
+        "comments"
 })
 public class PropertiesType {
 
@@ -125,11 +124,9 @@ public class PropertiesType {
 
     /**
      * Gets the value of the messageIdentifier property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link StringAttributeTypeType }
-     *     
+     *
+     * @return possible object is
+     * {@link StringAttributeTypeType }
      */
     public StringAttributeTypeType getMessageIdentifier() {
         return messageIdentifier;
@@ -137,11 +134,9 @@ public class PropertiesType {
 
     /**
      * Sets the value of the messageIdentifier property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link StringAttributeTypeType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link StringAttributeTypeType }
      */
     public void setMessageIdentifier(StringAttributeTypeType value) {
         this.messageIdentifier = value;
@@ -149,11 +144,9 @@ public class PropertiesType {
 
     /**
      * Gets the value of the messageState property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getMessageState() {
         return messageState;
@@ -161,11 +154,9 @@ public class PropertiesType {
 
     /**
      * Sets the value of the messageState property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setMessageState(String value) {
         this.messageState = value;
@@ -173,11 +164,9 @@ public class PropertiesType {
 
     /**
      * Gets the value of the responseType property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getResponseType() {
         return responseType;
@@ -185,11 +174,9 @@ public class PropertiesType {
 
     /**
      * Sets the value of the responseType property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setResponseType(String value) {
         this.responseType = value;
@@ -197,11 +184,9 @@ public class PropertiesType {
 
     /**
      * Gets the value of the documentVersion property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getDocumentVersion() {
         return documentVersion;
@@ -209,11 +194,9 @@ public class PropertiesType {
 
     /**
      * Sets the value of the documentVersion property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setDocumentVersion(String value) {
         this.documentVersion = value;
@@ -221,11 +204,9 @@ public class PropertiesType {
 
     /**
      * Gets the value of the messageContact property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link ContactType }
-     *     
+     *
+     * @return possible object is
+     * {@link ContactType }
      */
     public ContactType getMessageContact() {
         return messageContact;
@@ -233,11 +214,9 @@ public class PropertiesType {
 
     /**
      * Sets the value of the messageContact property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link ContactType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link ContactType }
      */
     public void setMessageContact(ContactType value) {
         this.messageContact = value;
@@ -245,11 +224,9 @@ public class PropertiesType {
 
     /**
      * Gets the value of the dates property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link DatesType }
-     *     
+     *
+     * @return possible object is
+     * {@link DatesType }
      */
     public DatesType getDates() {
         return dates;
@@ -257,11 +234,9 @@ public class PropertiesType {
 
     /**
      * Sets the value of the dates property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link DatesType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link DatesType }
      */
     public void setDates(DatesType value) {
         this.dates = value;
@@ -269,11 +244,9 @@ public class PropertiesType {
 
     /**
      * Gets the value of the moveType property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getMoveType() {
         return moveType;
@@ -281,11 +254,9 @@ public class PropertiesType {
 
     /**
      * Sets the value of the moveType property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setMoveType(String value) {
         this.moveType = value;
@@ -293,11 +264,9 @@ public class PropertiesType {
 
     /**
      * Gets the value of the serviceType property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getServiceType() {
         return serviceType;
@@ -305,11 +274,9 @@ public class PropertiesType {
 
     /**
      * Sets the value of the serviceType property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setServiceType(String value) {
         this.serviceType = value;
@@ -317,11 +284,9 @@ public class PropertiesType {
 
     /**
      * Gets the value of the locations property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link LocationsType }
-     *     
+     *
+     * @return possible object is
+     * {@link LocationsType }
      */
     public LocationsType getLocations() {
         return locations;
@@ -329,11 +294,9 @@ public class PropertiesType {
 
     /**
      * Sets the value of the locations property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link LocationsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link LocationsType }
      */
     public void setLocations(LocationsType value) {
         this.locations = value;
@@ -341,11 +304,9 @@ public class PropertiesType {
 
     /**
      * Gets the value of the charges property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link ChargesType }
-     *     
+     *
+     * @return possible object is
+     * {@link ChargesType }
      */
     public ChargesType getCharges() {
         return charges;
@@ -353,11 +314,9 @@ public class PropertiesType {
 
     /**
      * Sets the value of the charges property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link ChargesType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link ChargesType }
      */
     public void setCharges(ChargesType value) {
         this.charges = value;
@@ -365,11 +324,9 @@ public class PropertiesType {
 
     /**
      * Gets the value of the amounts property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link AmountsType }
-     *     
+     *
+     * @return possible object is
+     * {@link AmountsType }
      */
     public AmountsType getAmounts() {
         return amounts;
@@ -377,11 +334,9 @@ public class PropertiesType {
 
     /**
      * Sets the value of the amounts property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link AmountsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link AmountsType }
      */
     public void setAmounts(AmountsType value) {
         this.amounts = value;
@@ -389,11 +344,9 @@ public class PropertiesType {
 
     /**
      * Gets the value of the complianceDetails property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link ComplianceDetailsType }
-     *     
+     *
+     * @return possible object is
+     * {@link ComplianceDetailsType }
      */
     public ComplianceDetailsType getComplianceDetails() {
         return complianceDetails;
@@ -401,11 +354,9 @@ public class PropertiesType {
 
     /**
      * Sets the value of the complianceDetails property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link ComplianceDetailsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link ComplianceDetailsType }
      */
     public void setComplianceDetails(ComplianceDetailsType value) {
         this.complianceDetails = value;
@@ -413,11 +364,9 @@ public class PropertiesType {
 
     /**
      * Gets the value of the blDetails property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link BLDetailsType }
-     *     
+     *
+     * @return possible object is
+     * {@link BLDetailsType }
      */
     public BLDetailsType getBLDetails() {
         return blDetails;
@@ -425,11 +374,9 @@ public class PropertiesType {
 
     /**
      * Sets the value of the blDetails property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link BLDetailsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link BLDetailsType }
      */
     public void setBLDetails(BLDetailsType value) {
         this.blDetails = value;
@@ -437,11 +384,9 @@ public class PropertiesType {
 
     /**
      * Gets the value of the releaseNumberPerContainer property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getReleaseNumberPerContainer() {
         return releaseNumberPerContainer;
@@ -449,11 +394,9 @@ public class PropertiesType {
 
     /**
      * Sets the value of the releaseNumberPerContainer property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setReleaseNumberPerContainer(String value) {
         this.releaseNumberPerContainer = value;
@@ -461,11 +404,9 @@ public class PropertiesType {
 
     /**
      * Gets the value of the cargoNature property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link CargoNatureType }
-     *     
+     *
+     * @return possible object is
+     * {@link CargoNatureType }
      */
     public CargoNatureType getCargoNature() {
         return cargoNature;
@@ -473,11 +414,9 @@ public class PropertiesType {
 
     /**
      * Sets the value of the cargoNature property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link CargoNatureType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link CargoNatureType }
      */
     public void setCargoNature(CargoNatureType value) {
         this.cargoNature = value;
@@ -485,11 +424,9 @@ public class PropertiesType {
 
     /**
      * Gets the value of the controlTotals property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link ControlTotalsType }
-     *     
+     *
+     * @return possible object is
+     * {@link ControlTotalsType }
      */
     public ControlTotalsType getControlTotals() {
         return controlTotals;
@@ -497,11 +434,9 @@ public class PropertiesType {
 
     /**
      * Sets the value of the controlTotals property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link ControlTotalsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link ControlTotalsType }
      */
     public void setControlTotals(ControlTotalsType value) {
         this.controlTotals = value;
@@ -509,11 +444,9 @@ public class PropertiesType {
 
     /**
      * Gets the value of the bookingSplitDetails property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link BookingSplitDetailsType }
-     *     
+     *
+     * @return possible object is
+     * {@link BookingSplitDetailsType }
      */
     public BookingSplitDetailsType getBookingSplitDetails() {
         return bookingSplitDetails;
@@ -521,11 +454,9 @@ public class PropertiesType {
 
     /**
      * Sets the value of the bookingSplitDetails property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link BookingSplitDetailsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link BookingSplitDetailsType }
      */
     public void setBookingSplitDetails(BookingSplitDetailsType value) {
         this.bookingSplitDetails = value;
@@ -533,11 +464,9 @@ public class PropertiesType {
 
     /**
      * Gets the value of the bookingPendingDetails property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link BookingPendingDetailsType }
-     *     
+     *
+     * @return possible object is
+     * {@link BookingPendingDetailsType }
      */
     public BookingPendingDetailsType getBookingPendingDetails() {
         return bookingPendingDetails;
@@ -545,11 +474,9 @@ public class PropertiesType {
 
     /**
      * Sets the value of the bookingPendingDetails property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link BookingPendingDetailsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link BookingPendingDetailsType }
      */
     public void setBookingPendingDetails(BookingPendingDetailsType value) {
         this.bookingPendingDetails = value;
@@ -557,11 +484,9 @@ public class PropertiesType {
 
     /**
      * Gets the value of the comments property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link CommentsType }
-     *     
+     *
+     * @return possible object is
+     * {@link CommentsType }
      */
     public CommentsType getComments() {
         return comments;
@@ -569,11 +494,9 @@ public class PropertiesType {
 
     /**
      * Sets the value of the comments property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link CommentsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link CommentsType }
      */
     public void setComments(CommentsType value) {
         this.comments = value;

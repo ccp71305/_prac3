@@ -8,15 +8,16 @@
 
 package com.inttra.mercury.common.schema.visibility.export.v1;
 
+import com.inttra.mercury.common.schema.visibility.core.v1.UOMTypeValues;
+
 import javax.xml.bind.annotation.XmlEnum;
 import javax.xml.bind.annotation.XmlEnumValue;
 import javax.xml.bind.annotation.XmlType;
-import com.inttra.mercury.common.schema.visibility.core.v1.UOMTypeValues;
 
 
 /**
  * <p>Java class for PIAcidConcentrationUOMTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -26,7 +27,6 @@ import com.inttra.mercury.common.schema.visibility.core.v1.UOMTypeValues;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "PIAcidConcentrationUOMTypeValues")
 @XmlEnum(UOMTypeValues.class)
@@ -40,17 +40,17 @@ public enum PIAcidConcentrationUOMTypeValues {
         value = v;
     }
 
-    public UOMTypeValues value() {
-        return value;
-    }
-
     public static PIAcidConcentrationUOMTypeValues fromValue(UOMTypeValues v) {
-        for (PIAcidConcentrationUOMTypeValues c: PIAcidConcentrationUOMTypeValues.values()) {
+        for (PIAcidConcentrationUOMTypeValues c : PIAcidConcentrationUOMTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v.toString());
+    }
+
+    public UOMTypeValues value() {
+        return value;
     }
 
 }

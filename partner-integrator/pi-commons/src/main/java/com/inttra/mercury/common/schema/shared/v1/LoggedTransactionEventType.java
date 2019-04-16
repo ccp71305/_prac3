@@ -8,23 +8,23 @@
 
 package com.inttra.mercury.common.schema.shared.v1;
 
-import java.util.ArrayList;
-import java.util.List;
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlSchemaType;
 import javax.xml.bind.annotation.XmlType;
 import javax.xml.datatype.XMLGregorianCalendar;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
  * Details for Log Event Creation
- * 
+ * <p>
  * <p>Java class for LoggedTransactionEventType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="LoggedTransactionEventType">
  *   &lt;complexContent>
@@ -42,18 +42,16 @@ import javax.xml.datatype.XMLGregorianCalendar;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "LoggedTransactionEventType", propOrder = {
-    "transactionEventType",
-    "transactionEventStatus",
-    "eventStartDateTime",
-    "eventEndDateTime",
-    "transactionEventMessages",
-    "transactionEventArchive",
-    "transactionEventAttributes"
+        "transactionEventType",
+        "transactionEventStatus",
+        "eventStartDateTime",
+        "eventEndDateTime",
+        "transactionEventMessages",
+        "transactionEventArchive",
+        "transactionEventAttributes"
 })
 public class LoggedTransactionEventType {
 
@@ -76,11 +74,9 @@ public class LoggedTransactionEventType {
 
     /**
      * Gets the value of the transactionEventType property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link TransactionEventTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link TransactionEventTypeValues }
      */
     public TransactionEventTypeValues getTransactionEventType() {
         return transactionEventType;
@@ -88,11 +84,9 @@ public class LoggedTransactionEventType {
 
     /**
      * Sets the value of the transactionEventType property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link TransactionEventTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link TransactionEventTypeValues }
      */
     public void setTransactionEventType(TransactionEventTypeValues value) {
         this.transactionEventType = value;
@@ -100,11 +94,9 @@ public class LoggedTransactionEventType {
 
     /**
      * Gets the value of the transactionEventStatus property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link TransactionEventStatusValues }
-     *     
+     *
+     * @return possible object is
+     * {@link TransactionEventStatusValues }
      */
     public TransactionEventStatusValues getTransactionEventStatus() {
         return transactionEventStatus;
@@ -112,11 +104,9 @@ public class LoggedTransactionEventType {
 
     /**
      * Sets the value of the transactionEventStatus property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link TransactionEventStatusValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link TransactionEventStatusValues }
      */
     public void setTransactionEventStatus(TransactionEventStatusValues value) {
         this.transactionEventStatus = value;
@@ -124,11 +114,9 @@ public class LoggedTransactionEventType {
 
     /**
      * Gets the value of the eventStartDateTime property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link XMLGregorianCalendar }
-     *     
+     *
+     * @return possible object is
+     * {@link XMLGregorianCalendar }
      */
     public XMLGregorianCalendar getEventStartDateTime() {
         return eventStartDateTime;
@@ -136,11 +124,9 @@ public class LoggedTransactionEventType {
 
     /**
      * Sets the value of the eventStartDateTime property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link XMLGregorianCalendar }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link XMLGregorianCalendar }
      */
     public void setEventStartDateTime(XMLGregorianCalendar value) {
         this.eventStartDateTime = value;
@@ -148,11 +134,9 @@ public class LoggedTransactionEventType {
 
     /**
      * Gets the value of the eventEndDateTime property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link XMLGregorianCalendar }
-     *     
+     *
+     * @return possible object is
+     * {@link XMLGregorianCalendar }
      */
     public XMLGregorianCalendar getEventEndDateTime() {
         return eventEndDateTime;
@@ -160,11 +144,9 @@ public class LoggedTransactionEventType {
 
     /**
      * Sets the value of the eventEndDateTime property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link XMLGregorianCalendar }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link XMLGregorianCalendar }
      */
     public void setEventEndDateTime(XMLGregorianCalendar value) {
         this.eventEndDateTime = value;
@@ -172,25 +154,23 @@ public class LoggedTransactionEventType {
 
     /**
      * Gets the value of the transactionEventMessages property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the transactionEventMessages property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getTransactionEventMessages().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link TransactionEventMessageType }
-     * 
-     * 
      */
     public List<TransactionEventMessageType> getTransactionEventMessages() {
         if (transactionEventMessages == null) {
@@ -201,25 +181,23 @@ public class LoggedTransactionEventType {
 
     /**
      * Gets the value of the transactionEventArchive property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the transactionEventArchive property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getTransactionEventArchive().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link EventArchiveType }
-     * 
-     * 
      */
     public List<EventArchiveType> getTransactionEventArchive() {
         if (transactionEventArchive == null) {
@@ -230,11 +208,9 @@ public class LoggedTransactionEventType {
 
     /**
      * Gets the value of the transactionEventAttributes property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link EventAttributesType }
-     *     
+     *
+     * @return possible object is
+     * {@link EventAttributesType }
      */
     public EventAttributesType getTransactionEventAttributes() {
         return transactionEventAttributes;
@@ -242,11 +218,9 @@ public class LoggedTransactionEventType {
 
     /**
      * Sets the value of the transactionEventAttributes property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link EventAttributesType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link EventAttributesType }
      */
     public void setTransactionEventAttributes(EventAttributesType value) {
         this.transactionEventAttributes = value;

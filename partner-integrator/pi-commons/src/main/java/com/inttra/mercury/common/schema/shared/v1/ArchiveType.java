@@ -8,21 +8,21 @@
 
 package com.inttra.mercury.common.schema.shared.v1;
 
-import java.math.BigInteger;
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlAttribute;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
+import java.math.BigInteger;
 
 
 /**
  * Details for Archive Creation
- * 
+ * <p>
  * <p>Java class for ArchiveType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="ArchiveType">
  *   &lt;complexContent>
@@ -47,17 +47,15 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "ArchiveType", propOrder = {
-    "soapAttachmentCID",
-    "size",
-    "fileName",
-    "path",
-    "archiveType",
-    "archiveContentType"
+        "soapAttachmentCID",
+        "size",
+        "fileName",
+        "path",
+        "archiveType",
+        "archiveContentType"
 })
 public class ArchiveType {
 
@@ -76,11 +74,9 @@ public class ArchiveType {
 
     /**
      * Gets the value of the soapAttachmentCID property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link SoapAttachmentCID }
-     *     
+     *
+     * @return possible object is
+     * {@link SoapAttachmentCID }
      */
     public SoapAttachmentCID getSoapAttachmentCID() {
         return soapAttachmentCID;
@@ -88,11 +84,9 @@ public class ArchiveType {
 
     /**
      * Sets the value of the soapAttachmentCID property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link SoapAttachmentCID }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link SoapAttachmentCID }
      */
     public void setSoapAttachmentCID(SoapAttachmentCID value) {
         this.soapAttachmentCID = value;
@@ -100,11 +94,9 @@ public class ArchiveType {
 
     /**
      * Gets the value of the size property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link BigInteger }
-     *     
+     *
+     * @return possible object is
+     * {@link BigInteger }
      */
     public BigInteger getSize() {
         return size;
@@ -112,11 +104,9 @@ public class ArchiveType {
 
     /**
      * Sets the value of the size property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link BigInteger }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link BigInteger }
      */
     public void setSize(BigInteger value) {
         this.size = value;
@@ -124,11 +114,9 @@ public class ArchiveType {
 
     /**
      * Gets the value of the fileName property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getFileName() {
         return fileName;
@@ -136,11 +124,9 @@ public class ArchiveType {
 
     /**
      * Sets the value of the fileName property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setFileName(String value) {
         this.fileName = value;
@@ -148,11 +134,9 @@ public class ArchiveType {
 
     /**
      * Gets the value of the path property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getPath() {
         return path;
@@ -160,11 +144,9 @@ public class ArchiveType {
 
     /**
      * Sets the value of the path property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setPath(String value) {
         this.path = value;
@@ -172,11 +154,9 @@ public class ArchiveType {
 
     /**
      * Gets the value of the archiveType property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link ArchiveTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link ArchiveTypeValues }
      */
     public ArchiveTypeValues getArchiveType() {
         return archiveType;
@@ -184,11 +164,9 @@ public class ArchiveType {
 
     /**
      * Sets the value of the archiveType property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link ArchiveTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link ArchiveTypeValues }
      */
     public void setArchiveType(ArchiveTypeValues value) {
         this.archiveType = value;
@@ -196,11 +174,9 @@ public class ArchiveType {
 
     /**
      * Gets the value of the archiveContentType property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link ArchiveContentTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link ArchiveContentTypeValues }
      */
     public ArchiveContentTypeValues getArchiveContentType() {
         return archiveContentType;
@@ -208,11 +184,9 @@ public class ArchiveType {
 
     /**
      * Sets the value of the archiveContentType property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link ArchiveContentTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link ArchiveContentTypeValues }
      */
     public void setArchiveContentType(ArchiveContentTypeValues value) {
         this.archiveContentType = value;
@@ -221,9 +195,9 @@ public class ArchiveType {
 
     /**
      * <p>Java class for anonymous complex type.
-     * 
+     * <p>
      * <p>The following schema fragment specifies the expected content contained within this class.
-     * 
+     * <p>
      * <pre>
      * &lt;complexType>
      *   &lt;complexContent>
@@ -233,8 +207,6 @@ public class ArchiveType {
      *   &lt;/complexContent>
      * &lt;/complexType>
      * </pre>
-     * 
-     * 
      */
     @XmlAccessorType(XmlAccessType.FIELD)
     @XmlType(name = "")
@@ -245,11 +217,9 @@ public class ArchiveType {
 
         /**
          * Gets the value of the href property.
-         * 
-         * @return
-         *     possible object is
-         *     {@link String }
-         *     
+         *
+         * @return possible object is
+         * {@link String }
          */
         public String getHref() {
             return href;
@@ -257,11 +227,9 @@ public class ArchiveType {
 
         /**
          * Sets the value of the href property.
-         * 
-         * @param value
-         *     allowed object is
-         *     {@link String }
-         *     
+         *
+         * @param value allowed object is
+         *              {@link String }
          */
         public void setHref(String value) {
             this.href = value;

@@ -8,15 +8,16 @@
 
 package com.inttra.mercury.common.schema.visibility.export.v1;
 
+import com.inttra.mercury.common.schema.visibility.core.v1.DateTypeValues;
+
 import javax.xml.bind.annotation.XmlEnum;
 import javax.xml.bind.annotation.XmlEnumValue;
 import javax.xml.bind.annotation.XmlType;
-import com.inttra.mercury.common.schema.visibility.core.v1.DateTypeValues;
 
 
 /**
  * <p>Java class for PISIHdrDateTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -27,7 +28,6 @@ import com.inttra.mercury.common.schema.visibility.core.v1.DateTypeValues;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "PISIHdrDateTypeValues")
 @XmlEnum(DateTypeValues.class)
@@ -43,17 +43,17 @@ public enum PISIHdrDateTypeValues {
         value = v;
     }
 
-    public DateTypeValues value() {
-        return value;
-    }
-
     public static PISIHdrDateTypeValues fromValue(DateTypeValues v) {
-        for (PISIHdrDateTypeValues c: PISIHdrDateTypeValues.values()) {
+        for (PISIHdrDateTypeValues c : PISIHdrDateTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v.toString());
+    }
+
+    public DateTypeValues value() {
+        return value;
     }
 
 }

@@ -3,81 +3,63 @@ package com.inttra.mercury.bkfeed.util;
 
 public enum NStatus {
 
-	Draft(7),
+    Draft(7),
 
-	Confirmed(3),
+    Confirmed(3),
 
-	Template(8),
-	
-	Replaced(9),
+    Template(8),
 
-	Amended(4),
+    Replaced(9),
 
-	Declined(6),
+    Amended(4),
 
-	Cancelled(5),
+    Declined(6),
 
-	Pending(2),
+    Cancelled(5),
 
-	Request(1);
+    Pending(2),
 
-	Integer fStatusId = null;
+    Request(1);
 
-	String fDescription = null;
+    Integer fStatusId = null;
 
-	// Constructors
-	// default constuctor
-	private NStatus(Integer key) {
-		fStatusId = key;
-	}
+    String fDescription = null;
 
-	private void setDescription(String str) {
+    // Constructors
+    // default constuctor
+    private NStatus(Integer key) {
+        fStatusId = key;
+    }
 
-		fDescription = str;
+    public static NStatus resolve(Integer code) {
+        if (code == null)
+            return null;
+        NStatus[] all = values();
+        for (NStatus each : all) {
+            if (each.getCode() == code)
+                return each;
+        }
+        throw new RuntimeException("NStatus : Invalid Code:" + code);
+    }
 
-	}
-
-	public String getDescription() {
-		return fDescription;
-	}
-
-	public int getCode() {
-		return fStatusId;
-	}
-
-	public String getName() {
-		return name();
-	}
-
-	public static NStatus resolve(Integer code) {
-		if (code == null)
-			return null;
-		NStatus[] all = values();
-		for (NStatus each : all) {
-			if (each.getCode() == code)
-				return each;
-		}
-		throw new RuntimeException("NStatus : Invalid Code:" + code);
-	}
-
-	public static NStatus resolve(String name)  {
-		if (name == null)
-			return null;
-		try {
-			NStatus f = valueOf(NStatus.class, name);
-			if (f == null)
-				throw new RuntimeException("Unable to resolve NStatus " + name);
-			return f;
-		} catch (IllegalArgumentException e) {
-			throw new RuntimeException("Unable to resolve NStatus " + name);
-		}
-	}
+    public static NStatus resolve(String name) {
+        if (name == null)
+            return null;
+        try {
+            NStatus f = valueOf(NStatus.class, name);
+            if (f == null)
+                throw new RuntimeException("Unable to resolve NStatus " + name);
+            return f;
+        } catch (IllegalArgumentException e) {
+            throw new RuntimeException("Unable to resolve NStatus " + name);
+        }
+    }
 
     public static NStatus resolveIgnoreCase(String name) {
         if (name == null) {
             return null;
         }
-        
+
         NStatus[] all = values();
         for (NStatus each : all) {
             if (each.getName().equalsIgnoreCase(name)) {
@@ -85,6 +67,24 @@ public enum NStatus {
             }
         }
         return null;
+    }
+
+    public String getDescription() {
+        return fDescription;
+    }
+
+    private void setDescription(String str) {
+
+        fDescription = str;
+
+    }
+
+    public int getCode() {
+        return fStatusId;
+    }
+
+    public String getName() {
+        return name();
     }
 
 }

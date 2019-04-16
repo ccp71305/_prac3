@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for PIBCHdrLocationType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PIBCHdrLocationType">
  *   &lt;complexContent>
@@ -32,14 +32,12 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PIBCHdrLocationType", propOrder = {
-    "locationType",
-    "location",
-    "locationDate"
+        "locationType",
+        "location",
+        "locationDate"
 })
 public class PIBCHdrLocationType {
 
@@ -52,11 +50,9 @@ public class PIBCHdrLocationType {
 
     /**
      * Gets the value of the locationType property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIBCHdrLocationTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link PIBCHdrLocationTypeValues }
      */
     public PIBCHdrLocationTypeValues getLocationType() {
         return locationType;
@@ -64,11 +60,9 @@ public class PIBCHdrLocationType {
 
     /**
      * Sets the value of the locationType property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIBCHdrLocationTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIBCHdrLocationTypeValues }
      */
     public void setLocationType(PIBCHdrLocationTypeValues value) {
         this.locationType = value;
@@ -76,11 +70,9 @@ public class PIBCHdrLocationType {
 
     /**
      * Gets the value of the location property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIBKLocationType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIBKLocationType }
      */
     public PIBKLocationType getLocation() {
         return location;
@@ -88,11 +80,9 @@ public class PIBCHdrLocationType {
 
     /**
      * Sets the value of the location property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIBKLocationType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIBKLocationType }
      */
     public void setLocation(PIBKLocationType value) {
         this.location = value;
@@ -100,11 +90,9 @@ public class PIBCHdrLocationType {
 
     /**
      * Gets the value of the locationDate property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIBCHdrLocDateDetailsType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIBCHdrLocDateDetailsType }
      */
     public PIBCHdrLocDateDetailsType getLocationDate() {
         return locationDate;
@@ -112,11 +100,9 @@ public class PIBCHdrLocationType {
 
     /**
      * Sets the value of the locationDate property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIBCHdrLocDateDetailsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIBCHdrLocDateDetailsType }
      */
     public void setLocationDate(PIBCHdrLocDateDetailsType value) {
         this.locationDate = value;

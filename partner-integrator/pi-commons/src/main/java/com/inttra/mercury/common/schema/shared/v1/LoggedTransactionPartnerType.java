@@ -18,9 +18,9 @@ import javax.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
 
 /**
  * <p>Java class for LoggedTransactionPartnerType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="LoggedTransactionPartnerType">
  *   &lt;complexContent>
@@ -44,17 +44,15 @@ import javax.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "LoggedTransactionPartnerType", propOrder = {
-    "isTransactionOwner",
-    "partnerType",
-    "partnerCompanyCode",
-    "partnerCompanyCodeQualifier",
-    "partnerName",
-    "partnerEmail"
+        "isTransactionOwner",
+        "partnerType",
+        "partnerCompanyCode",
+        "partnerCompanyCodeQualifier",
+        "partnerName",
+        "partnerEmail"
 })
 public class LoggedTransactionPartnerType {
 
@@ -74,7 +72,6 @@ public class LoggedTransactionPartnerType {
 
     /**
      * Gets the value of the isTransactionOwner property.
-     * 
      */
     public boolean isIsTransactionOwner() {
         return isTransactionOwner;
@@ -82,7 +79,6 @@ public class LoggedTransactionPartnerType {
 
     /**
      * Sets the value of the isTransactionOwner property.
-     * 
      */
     public void setIsTransactionOwner(boolean value) {
         this.isTransactionOwner = value;
@@ -90,11 +86,9 @@ public class LoggedTransactionPartnerType {
 
     /**
      * Gets the value of the partnerType property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link TransactionPartnerTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link TransactionPartnerTypeValues }
      */
     public TransactionPartnerTypeValues getPartnerType() {
         return partnerType;
@@ -102,11 +96,9 @@ public class LoggedTransactionPartnerType {
 
     /**
      * Sets the value of the partnerType property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link TransactionPartnerTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link TransactionPartnerTypeValues }
      */
     public void setPartnerType(TransactionPartnerTypeValues value) {
         this.partnerType = value;
@@ -114,11 +106,9 @@ public class LoggedTransactionPartnerType {
 
     /**
      * Gets the value of the partnerCompanyCode property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getPartnerCompanyCode() {
         return partnerCompanyCode;
@@ -126,11 +116,9 @@ public class LoggedTransactionPartnerType {
 
     /**
      * Sets the value of the partnerCompanyCode property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setPartnerCompanyCode(String value) {
         this.partnerCompanyCode = value;
@@ -138,11 +126,9 @@ public class LoggedTransactionPartnerType {
 
     /**
      * Gets the value of the partnerCompanyCodeQualifier property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getPartnerCompanyCodeQualifier() {
         return partnerCompanyCodeQualifier;
@@ -150,11 +136,9 @@ public class LoggedTransactionPartnerType {
 
     /**
      * Sets the value of the partnerCompanyCodeQualifier property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setPartnerCompanyCodeQualifier(String value) {
         this.partnerCompanyCodeQualifier = value;
@@ -162,11 +146,9 @@ public class LoggedTransactionPartnerType {
 
     /**
      * Gets the value of the partnerName property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getPartnerName() {
         return partnerName;
@@ -174,11 +156,9 @@ public class LoggedTransactionPartnerType {
 
     /**
      * Sets the value of the partnerName property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setPartnerName(String value) {
         this.partnerName = value;
@@ -186,11 +166,9 @@ public class LoggedTransactionPartnerType {
 
     /**
      * Gets the value of the partnerEmail property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getPartnerEmail() {
         return partnerEmail;
@@ -198,11 +176,9 @@ public class LoggedTransactionPartnerType {
 
     /**
      * Sets the value of the partnerEmail property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setPartnerEmail(String value) {
         this.partnerEmail = value;

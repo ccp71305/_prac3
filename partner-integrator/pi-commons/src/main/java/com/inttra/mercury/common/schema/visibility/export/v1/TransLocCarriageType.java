@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for TransLocCarriageType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="TransLocCarriageType">
  *   &lt;complexContent>
@@ -34,16 +34,14 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "TransLocCarriageType", propOrder = {
-    "transportStage",
-    "carrierSCAC",
-    "mode",
-    "vessel",
-    "conveyanceNumber"
+        "transportStage",
+        "carrierSCAC",
+        "mode",
+        "vessel",
+        "conveyanceNumber"
 })
 public class TransLocCarriageType {
 
@@ -60,11 +58,9 @@ public class TransLocCarriageType {
 
     /**
      * Gets the value of the transportStage property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link TransLocStageTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link TransLocStageTypeValues }
      */
     public TransLocStageTypeValues getTransportStage() {
         return transportStage;
@@ -72,11 +68,9 @@ public class TransLocCarriageType {
 
     /**
      * Sets the value of the transportStage property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link TransLocStageTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link TransLocStageTypeValues }
      */
     public void setTransportStage(TransLocStageTypeValues value) {
         this.transportStage = value;
@@ -84,11 +78,9 @@ public class TransLocCarriageType {
 
     /**
      * Gets the value of the carrierSCAC property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getCarrierSCAC() {
         return carrierSCAC;
@@ -96,11 +88,9 @@ public class TransLocCarriageType {
 
     /**
      * Sets the value of the carrierSCAC property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setCarrierSCAC(String value) {
         this.carrierSCAC = value;
@@ -108,11 +98,9 @@ public class TransLocCarriageType {
 
     /**
      * Gets the value of the mode property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link TransLocModeTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link TransLocModeTypeValues }
      */
     public TransLocModeTypeValues getMode() {
         return mode;
@@ -120,11 +108,9 @@ public class TransLocCarriageType {
 
     /**
      * Sets the value of the mode property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link TransLocModeTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link TransLocModeTypeValues }
      */
     public void setMode(TransLocModeTypeValues value) {
         this.mode = value;
@@ -132,11 +118,9 @@ public class TransLocCarriageType {
 
     /**
      * Gets the value of the vessel property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link TransLocVesselType }
-     *     
+     *
+     * @return possible object is
+     * {@link TransLocVesselType }
      */
     public TransLocVesselType getVessel() {
         return vessel;
@@ -144,11 +128,9 @@ public class TransLocCarriageType {
 
     /**
      * Sets the value of the vessel property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link TransLocVesselType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link TransLocVesselType }
      */
     public void setVessel(TransLocVesselType value) {
         this.vessel = value;
@@ -156,11 +138,9 @@ public class TransLocCarriageType {
 
     /**
      * Gets the value of the conveyanceNumber property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getConveyanceNumber() {
         return conveyanceNumber;
@@ -168,11 +148,9 @@ public class TransLocCarriageType {
 
     /**
      * Sets the value of the conveyanceNumber property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setConveyanceNumber(String value) {
         this.conveyanceNumber = value;

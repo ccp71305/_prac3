@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for SpecialServicesType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="SpecialServicesType">
  *   &lt;complexContent>
@@ -37,19 +37,17 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "SpecialServicesType", propOrder = {
-    "stowage",
-    "foodGradeEquipmentRequested",
-    "fumigationRequested",
-    "garmentOnHangersRequested",
-    "heavyWeightTestedRequested",
-    "sweptEquipmentRequested",
-    "cleanEquipmentRequested",
-    "equipmentSubstituted"
+        "stowage",
+        "foodGradeEquipmentRequested",
+        "fumigationRequested",
+        "garmentOnHangersRequested",
+        "heavyWeightTestedRequested",
+        "sweptEquipmentRequested",
+        "cleanEquipmentRequested",
+        "equipmentSubstituted"
 })
 public class SpecialServicesType {
 
@@ -72,11 +70,9 @@ public class SpecialServicesType {
 
     /**
      * Gets the value of the stowage property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link StowageValues }
-     *     
+     *
+     * @return possible object is
+     * {@link StowageValues }
      */
     public StowageValues getStowage() {
         return stowage;
@@ -84,11 +80,9 @@ public class SpecialServicesType {
 
     /**
      * Sets the value of the stowage property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link StowageValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link StowageValues }
      */
     public void setStowage(StowageValues value) {
         this.stowage = value;
@@ -96,11 +90,9 @@ public class SpecialServicesType {
 
     /**
      * Gets the value of the foodGradeEquipmentRequested property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link IndicatorTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link IndicatorTypeValues }
      */
     public IndicatorTypeValues getFoodGradeEquipmentRequested() {
         return foodGradeEquipmentRequested;
@@ -108,11 +100,9 @@ public class SpecialServicesType {
 
     /**
      * Sets the value of the foodGradeEquipmentRequested property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link IndicatorTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link IndicatorTypeValues }
      */
     public void setFoodGradeEquipmentRequested(IndicatorTypeValues value) {
         this.foodGradeEquipmentRequested = value;
@@ -120,11 +110,9 @@ public class SpecialServicesType {
 
     /**
      * Gets the value of the fumigationRequested property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link IndicatorTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link IndicatorTypeValues }
      */
     public IndicatorTypeValues getFumigationRequested() {
         return fumigationRequested;
@@ -132,11 +120,9 @@ public class SpecialServicesType {
 
     /**
      * Sets the value of the fumigationRequested property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link IndicatorTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link IndicatorTypeValues }
      */
     public void setFumigationRequested(IndicatorTypeValues value) {
         this.fumigationRequested = value;
@@ -144,11 +130,9 @@ public class SpecialServicesType {
 
     /**
      * Gets the value of the garmentOnHangersRequested property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link IndicatorTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link IndicatorTypeValues }
      */
     public IndicatorTypeValues getGarmentOnHangersRequested() {
         return garmentOnHangersRequested;
@@ -156,11 +140,9 @@ public class SpecialServicesType {
 
     /**
      * Sets the value of the garmentOnHangersRequested property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link IndicatorTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link IndicatorTypeValues }
      */
     public void setGarmentOnHangersRequested(IndicatorTypeValues value) {
         this.garmentOnHangersRequested = value;
@@ -168,11 +150,9 @@ public class SpecialServicesType {
 
     /**
      * Gets the value of the heavyWeightTestedRequested property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link IndicatorTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link IndicatorTypeValues }
      */
     public IndicatorTypeValues getHeavyWeightTestedRequested() {
         return heavyWeightTestedRequested;
@@ -180,11 +160,9 @@ public class SpecialServicesType {
 
     /**
      * Sets the value of the heavyWeightTestedRequested property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link IndicatorTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link IndicatorTypeValues }
      */
     public void setHeavyWeightTestedRequested(IndicatorTypeValues value) {
         this.heavyWeightTestedRequested = value;
@@ -192,11 +170,9 @@ public class SpecialServicesType {
 
     /**
      * Gets the value of the sweptEquipmentRequested property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link IndicatorTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link IndicatorTypeValues }
      */
     public IndicatorTypeValues getSweptEquipmentRequested() {
         return sweptEquipmentRequested;
@@ -204,11 +180,9 @@ public class SpecialServicesType {
 
     /**
      * Sets the value of the sweptEquipmentRequested property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link IndicatorTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link IndicatorTypeValues }
      */
     public void setSweptEquipmentRequested(IndicatorTypeValues value) {
         this.sweptEquipmentRequested = value;
@@ -216,11 +190,9 @@ public class SpecialServicesType {
 
     /**
      * Gets the value of the cleanEquipmentRequested property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link IndicatorTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link IndicatorTypeValues }
      */
     public IndicatorTypeValues getCleanEquipmentRequested() {
         return cleanEquipmentRequested;
@@ -228,11 +200,9 @@ public class SpecialServicesType {
 
     /**
      * Sets the value of the cleanEquipmentRequested property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link IndicatorTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link IndicatorTypeValues }
      */
     public void setCleanEquipmentRequested(IndicatorTypeValues value) {
         this.cleanEquipmentRequested = value;
@@ -240,11 +210,9 @@ public class SpecialServicesType {
 
     /**
      * Gets the value of the equipmentSubstituted property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link IndicatorTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link IndicatorTypeValues }
      */
     public IndicatorTypeValues getEquipmentSubstituted() {
         return equipmentSubstituted;
@@ -252,11 +220,9 @@ public class SpecialServicesType {
 
     /**
      * Sets the value of the equipmentSubstituted property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link IndicatorTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link IndicatorTypeValues }
      */
     public void setEquipmentSubstituted(IndicatorTypeValues value) {
         this.equipmentSubstituted = value;

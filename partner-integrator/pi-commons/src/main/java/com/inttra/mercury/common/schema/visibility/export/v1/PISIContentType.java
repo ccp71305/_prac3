@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for PISIContentType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PISIContentType">
  *   &lt;complexContent>
@@ -31,13 +31,11 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PISIContentType", propOrder = {
-    "properties",
-    "details"
+        "properties",
+        "details"
 })
 public class PISIContentType {
 
@@ -48,11 +46,9 @@ public class PISIContentType {
 
     /**
      * Gets the value of the properties property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PISIPropertiesType }
-     *     
+     *
+     * @return possible object is
+     * {@link PISIPropertiesType }
      */
     public PISIPropertiesType getProperties() {
         return properties;
@@ -60,11 +56,9 @@ public class PISIContentType {
 
     /**
      * Sets the value of the properties property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PISIPropertiesType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PISIPropertiesType }
      */
     public void setProperties(PISIPropertiesType value) {
         this.properties = value;
@@ -72,11 +66,9 @@ public class PISIContentType {
 
     /**
      * Gets the value of the details property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PISIDetailsType }
-     *     
+     *
+     * @return possible object is
+     * {@link PISIDetailsType }
      */
     public PISIDetailsType getDetails() {
         return details;
@@ -84,11 +76,9 @@ public class PISIContentType {
 
     /**
      * Sets the value of the details property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PISIDetailsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PISIDetailsType }
      */
     public void setDetails(PISIDetailsType value) {
         this.details = value;

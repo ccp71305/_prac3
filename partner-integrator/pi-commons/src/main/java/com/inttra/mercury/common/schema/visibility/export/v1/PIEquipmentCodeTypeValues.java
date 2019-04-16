@@ -14,7 +14,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for PIEquipmentCodeTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -24,7 +24,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "PIEquipmentCodeTypeValues")
 @XmlEnum
@@ -33,16 +32,15 @@ public enum PIEquipmentCodeTypeValues {
 
     /**
      * ISO Container Type Codes
-     * 
      */
     ISO;
 
-    public String value() {
-        return name();
-    }
-
     public static PIEquipmentCodeTypeValues fromValue(String v) {
         return valueOf(v);
+    }
+
+    public String value() {
+        return name();
     }
 
 }

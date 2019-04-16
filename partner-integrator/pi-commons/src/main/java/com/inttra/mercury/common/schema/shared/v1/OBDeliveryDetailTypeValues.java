@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for OBDeliveryDetailTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -27,7 +27,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "OBDeliveryDetailTypeValues")
 @XmlEnum
@@ -36,21 +35,18 @@ public enum OBDeliveryDetailTypeValues {
 
     /**
      * PickUp Directory for Outbound File from Xlog Attr Type Id = 1
-     * 
      */
     @XmlEnumValue("OutboundFilePickUpDirectory")
     OUTBOUND_FILE_PICK_UP_DIRECTORY("OutboundFilePickUpDirectory"),
 
     /**
      * Name to be assigned to the Outbound File from Xlog Attr Type Id = 2
-     * 
      */
     @XmlEnumValue("OutboundFileName")
     OUTBOUND_FILE_NAME("OutboundFileName"),
 
     /**
      * Unspecified Output Delivery Detail.
-     * 
      */
     @XmlEnumValue("Other")
     OTHER("Other");
@@ -60,17 +56,17 @@ public enum OBDeliveryDetailTypeValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static OBDeliveryDetailTypeValues fromValue(String v) {
-        for (OBDeliveryDetailTypeValues c: OBDeliveryDetailTypeValues.values()) {
+        for (OBDeliveryDetailTypeValues c : OBDeliveryDetailTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

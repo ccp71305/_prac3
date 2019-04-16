@@ -8,15 +8,16 @@
 
 package com.inttra.mercury.common.schema.visibility.export.v1;
 
+import com.inttra.mercury.common.schema.visibility.core.v1.DateTypeValues;
+
 import javax.xml.bind.annotation.XmlEnum;
 import javax.xml.bind.annotation.XmlEnumValue;
 import javax.xml.bind.annotation.XmlType;
-import com.inttra.mercury.common.schema.visibility.core.v1.DateTypeValues;
 
 
 /**
  * <p>Java class for PIBRHaulageDateTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -30,7 +31,6 @@ import com.inttra.mercury.common.schema.visibility.core.v1.DateTypeValues;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "PIBRHaulageDateTypeValues")
 @XmlEnum(DateTypeValues.class)
@@ -39,35 +39,30 @@ public enum PIBRHaulageDateTypeValues {
 
     /**
      * Requested Date of Delivery at Ship To Door. Edifact 2
-     * 
      */
     @XmlEnumValue("RequestedDoorDeliveryDate")
     REQUESTED_DOOR_DELIVERY_DATE(DateTypeValues.REQUESTED_DOOR_DELIVERY_DATE),
 
     /**
      * Date Empty will be Positioned at Ship From or Intermediate Export Stop Off. Edifact 181
-     * 
      */
     @XmlEnumValue("EmptyPositioningDate")
     EMPTY_POSITIONING_DATE(DateTypeValues.EMPTY_POSITIONING_DATE),
 
     /**
      * Date Carrier is Requested to Pick Up Loaded Container at Ship From or Intermediate Export Stop Off.  Edifact 200
-     * 
      */
     @XmlEnumValue("FullPickUpDateTime")
     FULL_PICK_UP_DATE_TIME(DateTypeValues.FULL_PICK_UP_DATE_TIME),
 
     /**
      * Date Carrier is requested to position container at Intermediate Export Stop Off location. Edifact 396
-     * 
      */
     @XmlEnumValue("RequestedPositionDateAtStopOff")
     REQUESTED_POSITION_DATE_AT_STOP_OFF(DateTypeValues.REQUESTED_POSITION_DATE_AT_STOP_OFF),
 
     /**
      * Requested Date to Pick Up Empty Container. Edifact 393
-     * 
      */
     @XmlEnumValue("RequestedEmptyPickUpDate")
     REQUESTED_EMPTY_PICK_UP_DATE(DateTypeValues.REQUESTED_EMPTY_PICK_UP_DATE);
@@ -77,17 +72,17 @@ public enum PIBRHaulageDateTypeValues {
         value = v;
     }
 
-    public DateTypeValues value() {
-        return value;
-    }
-
     public static PIBRHaulageDateTypeValues fromValue(DateTypeValues v) {
-        for (PIBRHaulageDateTypeValues c: PIBRHaulageDateTypeValues.values()) {
+        for (PIBRHaulageDateTypeValues c : PIBRHaulageDateTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v.toString());
+    }
+
+    public DateTypeValues value() {
+        return value;
     }
 
 }

@@ -8,23 +8,22 @@
 
 package com.inttra.mercury.common.schema.shared.v2;
 
-import java.util.ArrayList;
-import java.util.List;
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
- * 
- * 			Used to indicate a point at which jurisdiction is determened and to record the Regulatory Filing Status at that Point. 
- * 			
- * 
+ * Used to indicate a point at which jurisdiction is determened and to record the Regulatory Filing Status at that Point.
+ * <p>
+ * <p>
  * <p>Java class for JurisdictionPointType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="JurisdictionPointType">
  *   &lt;complexContent>
@@ -37,13 +36,11 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "JurisdictionPointType", propOrder = {
-    "location",
-    "filingStatus"
+        "location",
+        "filingStatus"
 })
 public class JurisdictionPointType {
 
@@ -54,11 +51,9 @@ public class JurisdictionPointType {
 
     /**
      * Gets the value of the location property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link LocationType }
-     *     
+     *
+     * @return possible object is
+     * {@link LocationType }
      */
     public LocationType getLocation() {
         return location;
@@ -66,11 +61,9 @@ public class JurisdictionPointType {
 
     /**
      * Sets the value of the location property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link LocationType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link LocationType }
      */
     public void setLocation(LocationType value) {
         this.location = value;
@@ -78,25 +71,23 @@ public class JurisdictionPointType {
 
     /**
      * Gets the value of the filingStatus property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the filingStatus property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getFilingStatus().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link FilingStatusType }
-     * 
-     * 
      */
     public List<FilingStatusType> getFilingStatus() {
         if (filingStatus == null) {

@@ -8,10 +8,6 @@
 
 package com.inttra.mercury.common.schema.bkws.validate.v1;
 
-import javax.xml.bind.annotation.XmlAccessType;
-import javax.xml.bind.annotation.XmlAccessorType;
-import javax.xml.bind.annotation.XmlElement;
-import javax.xml.bind.annotation.XmlType;
 import com.inttra.mercury.common.schema.bkws.core.v1.CargoType;
 import com.inttra.mercury.common.schema.bkws.core.v1.EquipmentsType;
 import com.inttra.mercury.common.schema.bkws.core.v1.EventDetailsType;
@@ -19,12 +15,17 @@ import com.inttra.mercury.common.schema.bkws.core.v1.PartiesType;
 import com.inttra.mercury.common.schema.bkws.core.v1.ReferencesType;
 import com.inttra.mercury.common.schema.bkws.core.v1.TransportType;
 
+import javax.xml.bind.annotation.XmlAccessType;
+import javax.xml.bind.annotation.XmlAccessorType;
+import javax.xml.bind.annotation.XmlElement;
+import javax.xml.bind.annotation.XmlType;
+
 
 /**
  * <p>Java class for DetailsType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="DetailsType">
  *   &lt;complexContent>
@@ -41,17 +42,15 @@ import com.inttra.mercury.common.schema.bkws.core.v1.TransportType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "DetailsType", propOrder = {
-    "references",
-    "parties",
-    "transport",
-    "cargo",
-    "equipments",
-    "eventDetails"
+        "references",
+        "parties",
+        "transport",
+        "cargo",
+        "equipments",
+        "eventDetails"
 })
 public class DetailsType {
 
@@ -70,11 +69,9 @@ public class DetailsType {
 
     /**
      * Gets the value of the references property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link ReferencesType }
-     *     
+     *
+     * @return possible object is
+     * {@link ReferencesType }
      */
     public ReferencesType getReferences() {
         return references;
@@ -82,11 +79,9 @@ public class DetailsType {
 
     /**
      * Sets the value of the references property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link ReferencesType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link ReferencesType }
      */
     public void setReferences(ReferencesType value) {
         this.references = value;
@@ -94,11 +89,9 @@ public class DetailsType {
 
     /**
      * Gets the value of the parties property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PartiesType }
-     *     
+     *
+     * @return possible object is
+     * {@link PartiesType }
      */
     public PartiesType getParties() {
         return parties;
@@ -106,11 +99,9 @@ public class DetailsType {
 
     /**
      * Sets the value of the parties property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PartiesType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PartiesType }
      */
     public void setParties(PartiesType value) {
         this.parties = value;
@@ -118,11 +109,9 @@ public class DetailsType {
 
     /**
      * Gets the value of the transport property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link TransportType }
-     *     
+     *
+     * @return possible object is
+     * {@link TransportType }
      */
     public TransportType getTransport() {
         return transport;
@@ -130,11 +119,9 @@ public class DetailsType {
 
     /**
      * Sets the value of the transport property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link TransportType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link TransportType }
      */
     public void setTransport(TransportType value) {
         this.transport = value;
@@ -142,11 +129,9 @@ public class DetailsType {
 
     /**
      * Gets the value of the cargo property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link CargoType }
-     *     
+     *
+     * @return possible object is
+     * {@link CargoType }
      */
     public CargoType getCargo() {
         return cargo;
@@ -154,11 +139,9 @@ public class DetailsType {
 
     /**
      * Sets the value of the cargo property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link CargoType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link CargoType }
      */
     public void setCargo(CargoType value) {
         this.cargo = value;
@@ -166,11 +149,9 @@ public class DetailsType {
 
     /**
      * Gets the value of the equipments property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link EquipmentsType }
-     *     
+     *
+     * @return possible object is
+     * {@link EquipmentsType }
      */
     public EquipmentsType getEquipments() {
         return equipments;
@@ -178,11 +159,9 @@ public class DetailsType {
 
     /**
      * Sets the value of the equipments property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link EquipmentsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link EquipmentsType }
      */
     public void setEquipments(EquipmentsType value) {
         this.equipments = value;
@@ -190,11 +169,9 @@ public class DetailsType {
 
     /**
      * Gets the value of the eventDetails property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link EventDetailsType }
-     *     
+     *
+     * @return possible object is
+     * {@link EventDetailsType }
      */
     public EventDetailsType getEventDetails() {
         return eventDetails;
@@ -202,11 +179,9 @@ public class DetailsType {
 
     /**
      * Sets the value of the eventDetails property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link EventDetailsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link EventDetailsType }
      */
     public void setEventDetails(EventDetailsType value) {
         this.eventDetails = value;

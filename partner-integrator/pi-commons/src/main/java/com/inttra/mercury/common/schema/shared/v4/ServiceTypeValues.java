@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for ServiceTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -41,7 +41,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "ServiceTypeValues")
 @XmlEnum
@@ -50,119 +49,102 @@ public enum ServiceTypeValues {
 
     /**
      * Service ID 1
-     * 
      */
     @XmlEnumValue("Booking")
     BOOKING("Booking"),
 
     /**
      * Service ID 2
-     * 
      */
     @XmlEnumValue("ShippingInstruction")
     SHIPPING_INSTRUCTION("ShippingInstruction"),
 
     /**
      * Service ID 3
-     * 
      */
     @XmlEnumValue("WebBL")
     WEB_BL("WebBL"),
 
     /**
      * Service ID 4
-     * 
      */
     @XmlEnumValue("Schedules")
     SCHEDULES("Schedules"),
 
     /**
      * Service ID 5
-     * 
      */
     @XmlEnumValue("BLLink")
     BL_LINK("BLLink"),
 
     /**
      * Service ID 6
-     * 
      */
     @XmlEnumValue("TrackandTrace")
     TRACKAND_TRACE("TrackandTrace"),
 
     /**
      * Service ID 7
-     * 
      */
     @XmlEnumValue("Operations")
     OPERATIONS("Operations"),
 
     /**
      * Service ID 12
-     * 
      */
     @XmlEnumValue("ShippingOrder")
     SHIPPING_ORDER("ShippingOrder"),
 
     /**
      * Service ID 20
-     * 
      */
     @XmlEnumValue("Booking2.0")
     BOOKING_2_0("Booking2.0"),
 
     /**
      * Service ID 21
-     * 
      */
     @XmlEnumValue("BillofLading1.0")
     BILLOF_LADING_1_0("BillofLading1.0"),
 
     /**
      * Service ID 22
-     * 
      */
     @XmlEnumValue("IdleContainerManagement")
     IDLE_CONTAINER_MANAGEMENT("IdleContainerManagement"),
 
     /**
      * Service ID 23
-     * 
      */
     @XmlEnumValue("Billing2.0")
     BILLING_2_0("Billing2.0"),
 
     /**
      * Service ID 24
-     * 
      */
     @XmlEnumValue("OceanSchedules3.0")
     OCEAN_SCHEDULES_3_0("OceanSchedules3.0"),
 
     /**
      * Service ID 25
-     * 
      */
     @XmlEnumValue("COPLoadUtility")
     COP_LOAD_UTILITY("COPLoadUtility"),
 
     /**
      * Service ID 26
-     * 
      */
     @XmlEnumValue("eInvoice")
     E_INVOICE("eInvoice"),
 
     /**
      * Service ID 100
-     * 
      */
     @XmlEnumValue("Gen2SystemError")
     GEN_2_SYSTEM_ERROR("Gen2SystemError"),
 
     /**
      * Service ID 30
-     * 
      */
     @XmlEnumValue("ShippingOrder2")
     SHIPPING_ORDER_2("ShippingOrder2");
@@ -172,17 +154,17 @@ public enum ServiceTypeValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static ServiceTypeValues fromValue(String v) {
-        for (ServiceTypeValues c: ServiceTypeValues.values()) {
+        for (ServiceTypeValues c : ServiceTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

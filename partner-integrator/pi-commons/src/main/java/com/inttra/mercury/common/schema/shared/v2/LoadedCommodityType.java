@@ -8,22 +8,21 @@
 
 package com.inttra.mercury.common.schema.shared.v2;
 
-import java.math.BigInteger;
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
+import java.math.BigInteger;
 
 
 /**
- * 
- * 			Structure to Associate Commodities and Containers.
- * 			
- * 
+ * Structure to Associate Commodities and Containers.
+ * <p>
+ * <p>
  * <p>Java class for LoadedCommodityType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="LoadedCommodityType">
  *   &lt;complexContent>
@@ -37,14 +36,12 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "LoadedCommodityType", propOrder = {
-    "commodityLineItemNumber",
-    "containerNumber",
-    "packageCount"
+        "commodityLineItemNumber",
+        "containerNumber",
+        "packageCount"
 })
 public class LoadedCommodityType {
 
@@ -57,11 +54,9 @@ public class LoadedCommodityType {
 
     /**
      * Gets the value of the commodityLineItemNumber property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getCommodityLineItemNumber() {
         return commodityLineItemNumber;
@@ -69,11 +64,9 @@ public class LoadedCommodityType {
 
     /**
      * Sets the value of the commodityLineItemNumber property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setCommodityLineItemNumber(String value) {
         this.commodityLineItemNumber = value;
@@ -81,11 +74,9 @@ public class LoadedCommodityType {
 
     /**
      * Gets the value of the containerNumber property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getContainerNumber() {
         return containerNumber;
@@ -93,11 +84,9 @@ public class LoadedCommodityType {
 
     /**
      * Sets the value of the containerNumber property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setContainerNumber(String value) {
         this.containerNumber = value;
@@ -105,11 +94,9 @@ public class LoadedCommodityType {
 
     /**
      * Gets the value of the packageCount property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link BigInteger }
-     *     
+     *
+     * @return possible object is
+     * {@link BigInteger }
      */
     public BigInteger getPackageCount() {
         return packageCount;
@@ -117,11 +104,9 @@ public class LoadedCommodityType {
 
     /**
      * Sets the value of the packageCount property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link BigInteger }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link BigInteger }
      */
     public void setPackageCount(BigInteger value) {
         this.packageCount = value;

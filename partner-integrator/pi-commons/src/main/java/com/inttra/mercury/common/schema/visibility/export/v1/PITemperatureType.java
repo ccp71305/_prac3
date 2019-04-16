@@ -8,20 +8,21 @@
 
 package com.inttra.mercury.common.schema.visibility.export.v1;
 
-import java.math.BigDecimal;
+import com.inttra.mercury.common.schema.visibility.core.v1.TemperatureUOMTypeValues;
+
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlAttribute;
 import javax.xml.bind.annotation.XmlType;
 import javax.xml.bind.annotation.XmlValue;
-import com.inttra.mercury.common.schema.visibility.core.v1.TemperatureUOMTypeValues;
+import java.math.BigDecimal;
 
 
 /**
  * <p>Java class for PITemperatureType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PITemperatureType">
  *   &lt;simpleContent>
@@ -31,12 +32,10 @@ import com.inttra.mercury.common.schema.visibility.core.v1.TemperatureUOMTypeVal
  *   &lt;/simpleContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PITemperatureType", propOrder = {
-    "value"
+        "value"
 })
 public class PITemperatureType {
 
@@ -47,11 +46,9 @@ public class PITemperatureType {
 
     /**
      * Gets the value of the value property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link BigDecimal }
-     *     
+     *
+     * @return possible object is
+     * {@link BigDecimal }
      */
     public BigDecimal getValue() {
         return value;
@@ -59,11 +56,9 @@ public class PITemperatureType {
 
     /**
      * Sets the value of the value property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link BigDecimal }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link BigDecimal }
      */
     public void setValue(BigDecimal value) {
         this.value = value;
@@ -71,11 +66,9 @@ public class PITemperatureType {
 
     /**
      * Gets the value of the uom property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link TemperatureUOMTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link TemperatureUOMTypeValues }
      */
     public TemperatureUOMTypeValues getUOM() {
         return uom;
@@ -83,11 +76,9 @@ public class PITemperatureType {
 
     /**
      * Sets the value of the uom property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link TemperatureUOMTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link TemperatureUOMTypeValues }
      */
     public void setUOM(TemperatureUOMTypeValues value) {
         this.uom = value;

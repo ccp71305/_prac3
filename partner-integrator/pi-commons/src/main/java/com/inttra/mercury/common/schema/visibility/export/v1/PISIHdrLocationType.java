@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for PISIHdrLocationType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PISIHdrLocationType">
  *   &lt;complexContent>
@@ -32,14 +32,12 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PISIHdrLocationType", propOrder = {
-    "locationType",
-    "location",
-    "locationDate"
+        "locationType",
+        "location",
+        "locationDate"
 })
 public class PISIHdrLocationType {
 
@@ -52,11 +50,9 @@ public class PISIHdrLocationType {
 
     /**
      * Gets the value of the locationType property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PISIHdrLocationTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link PISIHdrLocationTypeValues }
      */
     public PISIHdrLocationTypeValues getLocationType() {
         return locationType;
@@ -64,11 +60,9 @@ public class PISIHdrLocationType {
 
     /**
      * Sets the value of the locationType property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PISIHdrLocationTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PISIHdrLocationTypeValues }
      */
     public void setLocationType(PISIHdrLocationTypeValues value) {
         this.locationType = value;
@@ -76,11 +70,9 @@ public class PISIHdrLocationType {
 
     /**
      * Gets the value of the location property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIShortLocationType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIShortLocationType }
      */
     public PIShortLocationType getLocation() {
         return location;
@@ -88,11 +80,9 @@ public class PISIHdrLocationType {
 
     /**
      * Sets the value of the location property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIShortLocationType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIShortLocationType }
      */
     public void setLocation(PIShortLocationType value) {
         this.location = value;
@@ -100,11 +90,9 @@ public class PISIHdrLocationType {
 
     /**
      * Gets the value of the locationDate property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PISIHdrLocDateDetailsType }
-     *     
+     *
+     * @return possible object is
+     * {@link PISIHdrLocDateDetailsType }
      */
     public PISIHdrLocDateDetailsType getLocationDate() {
         return locationDate;
@@ -112,11 +100,9 @@ public class PISIHdrLocationType {
 
     /**
      * Sets the value of the locationDate property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PISIHdrLocDateDetailsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PISIHdrLocDateDetailsType }
      */
     public void setLocationDate(PISIHdrLocDateDetailsType value) {
         this.locationDate = value;

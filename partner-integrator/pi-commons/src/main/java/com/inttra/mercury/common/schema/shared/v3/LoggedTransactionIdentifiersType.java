@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for LoggedTransactionIdentifiersType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="LoggedTransactionIdentifiersType">
  *   &lt;complexContent>
@@ -31,13 +31,11 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "LoggedTransactionIdentifiersType", propOrder = {
-    "transactionIdentifier",
-    "transactionRevisionIdentifier"
+        "transactionIdentifier",
+        "transactionRevisionIdentifier"
 })
 public class LoggedTransactionIdentifiersType {
 
@@ -48,11 +46,9 @@ public class LoggedTransactionIdentifiersType {
 
     /**
      * Gets the value of the transactionIdentifier property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link TransactionIdentifierType }
-     *     
+     *
+     * @return possible object is
+     * {@link TransactionIdentifierType }
      */
     public TransactionIdentifierType getTransactionIdentifier() {
         return transactionIdentifier;
@@ -60,11 +56,9 @@ public class LoggedTransactionIdentifiersType {
 
     /**
      * Sets the value of the transactionIdentifier property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link TransactionIdentifierType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link TransactionIdentifierType }
      */
     public void setTransactionIdentifier(TransactionIdentifierType value) {
         this.transactionIdentifier = value;
@@ -72,11 +66,9 @@ public class LoggedTransactionIdentifiersType {
 
     /**
      * Gets the value of the transactionRevisionIdentifier property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link RevisionIdentifierType }
-     *     
+     *
+     * @return possible object is
+     * {@link RevisionIdentifierType }
      */
     public RevisionIdentifierType getTransactionRevisionIdentifier() {
         return transactionRevisionIdentifier;
@@ -84,11 +76,9 @@ public class LoggedTransactionIdentifiersType {
 
     /**
      * Sets the value of the transactionRevisionIdentifier property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link RevisionIdentifierType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link RevisionIdentifierType }
      */
     public void setTransactionRevisionIdentifier(RevisionIdentifierType value) {
         this.transactionRevisionIdentifier = value;

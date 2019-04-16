@@ -12,18 +12,17 @@ import javax.xml.bind.annotation.XmlRegistry;
 
 
 /**
- * This object contains factory methods for each 
- * Java content interface and Java element interface 
+ * This object contains factory methods for each
+ * Java content interface and Java element interface
  * generated in the com.inttra.mercury.common.schema.visibility.export.v1 package.
- * <p>An ObjectFactory allows you to programatically 
- * construct new instances of the Java representation 
- * for XML content. The Java representation of XML 
- * content can consist of schema derived interfaces 
- * and classes representing the binding of schema 
- * type definitions, element declarations and model 
- * groups.  Factory methods for each of these are 
+ * <p>An ObjectFactory allows you to programatically
+ * construct new instances of the Java representation
+ * for XML content. The Java representation of XML
+ * content can consist of schema derived interfaces
+ * and classes representing the binding of schema
+ * type definitions, element declarations and model
+ * groups.  Factory methods for each of these are
  * provided in this class.
- * 
  */
 @XmlRegistry
 public class ObjectFactory {
@@ -31,14 +30,12 @@ public class ObjectFactory {
 
     /**
      * Create a new ObjectFactory that can be used to create new instances of schema derived classes for package: com.inttra.mercury.common.schema.visibility.export.v1
-     * 
      */
     public ObjectFactory() {
     }
 
     /**
      * Create an instance of {@link PIBCOuterPackageType }
-     * 
      */
     public PIBCOuterPackageType createPIBCOuterPackageType() {
         return new PIBCOuterPackageType();
@@ -46,7 +43,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PICurrencyCodeType }
-     * 
      */
     public PICurrencyCodeType createPICurrencyCodeType() {
         return new PICurrencyCodeType();
@@ -54,7 +50,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBKManifestFilingStatusType }
-     * 
      */
     public PIBKManifestFilingStatusType createPIBKManifestFilingStatusType() {
         return new PIBKManifestFilingStatusType();
@@ -62,7 +57,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBRHdrReferencesType }
-     * 
      */
     public PIBRHdrReferencesType createPIBRHdrReferencesType() {
         return new PIBRHdrReferencesType();
@@ -70,7 +64,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBCEquipmentsType }
-     * 
      */
     public PIBCEquipmentsType createPIBCEquipmentsType() {
         return new PIBCEquipmentsType();
@@ -78,7 +71,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBRPackageDetailsType.GoodsClassification }
-     * 
      */
     public PIBRPackageDetailsType.GoodsClassification createPIBRPackageDetailsTypeGoodsClassification() {
         return new PIBRPackageDetailsType.GoodsClassification();
@@ -86,7 +78,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PISIEquipmentReferenceType }
-     * 
      */
     public PISIEquipmentReferenceType createPISIEquipmentReferenceType() {
         return new PISIEquipmentReferenceType();
@@ -94,7 +85,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PISIGoodsReferenceType }
-     * 
      */
     public PISIGoodsReferenceType createPISIGoodsReferenceType() {
         return new PISIGoodsReferenceType();
@@ -102,7 +92,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBRDetailsType }
-     * 
      */
     public PIBRDetailsType createPIBRDetailsType() {
         return new PIBRDetailsType();
@@ -110,7 +99,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link ExportPISETransactionType }
-     * 
      */
     public ExportPISETransactionType createExportPISETransactionType() {
         return new ExportPISETransactionType();
@@ -118,7 +106,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link ExportCoreHeaderType.TracingTokens }
-     * 
      */
     public ExportCoreHeaderType.TracingTokens createExportCoreHeaderTypeTracingTokens() {
         return new ExportCoreHeaderType.TracingTokens();
@@ -126,7 +113,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIAlertTransactionDetailsType }
-     * 
      */
     public PIAlertTransactionDetailsType createPIAlertTransactionDetailsType() {
         return new PIAlertTransactionDetailsType();
@@ -134,7 +120,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBCHazardousDetailsType }
-     * 
      */
     public PIBCHazardousDetailsType createPIBCHazardousDetailsType() {
         return new PIBCHazardousDetailsType();
@@ -142,7 +127,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBRHazardousDetailsType }
-     * 
      */
     public PIBRHazardousDetailsType createPIBRHazardousDetailsType() {
         return new PIBRHazardousDetailsType();
@@ -150,7 +134,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIContactType }
-     * 
      */
     public PIContactType createPIContactType() {
         return new PIContactType();
@@ -158,7 +141,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBRContentType }
-     * 
      */
     public PIBRContentType createPIBRContentType() {
         return new PIBRContentType();
@@ -166,7 +148,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PISIPropertiesType.BLClauses }
-     * 
      */
     public PISIPropertiesType.BLClauses createPISIPropertiesTypeBLClauses() {
         return new PISIPropertiesType.BLClauses();
@@ -174,7 +155,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link ExportSEPartInt.Transactions }
-     * 
      */
     public ExportSEPartInt.Transactions createExportSEPartIntTransactions() {
         return new ExportSEPartInt.Transactions();
@@ -182,7 +162,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIAddressType }
-     * 
      */
     public PIAddressType createPIAddressType() {
         return new PIAddressType();
@@ -190,7 +169,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PISIEquipmentType.Comments }
-     * 
      */
     public PISIEquipmentType.Comments createPISIEquipmentTypeComments() {
         return new PISIEquipmentType.Comments();
@@ -198,7 +176,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PISIEquipmentsType }
-     * 
      */
     public PISIEquipmentsType createPISIEquipmentsType() {
         return new PISIEquipmentsType();
@@ -206,7 +183,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PISIDetailsType }
-     * 
      */
     public PISIDetailsType createPISIDetailsType() {
         return new PISIDetailsType();
@@ -214,7 +190,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link ExportBRPartInt.Transactions }
-     * 
      */
     public ExportBRPartInt.Transactions createExportBRPartIntTransactions() {
         return new ExportBRPartInt.Transactions();
@@ -222,7 +197,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PISIUnstructuredAddressType }
-     * 
      */
     public PISIUnstructuredAddressType createPISIUnstructuredAddressType() {
         return new PISIUnstructuredAddressType();
@@ -230,7 +204,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PISIEquipmentType.EquipmentSeals }
-     * 
      */
     public PISIEquipmentType.EquipmentSeals createPISIEquipmentTypeEquipmentSeals() {
         return new PISIEquipmentType.EquipmentSeals();
@@ -238,7 +211,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIEventReferenceType }
-     * 
      */
     public PIEventReferenceType createPIEventReferenceType() {
         return new PIEventReferenceType();
@@ -246,7 +218,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBRHdrLocationType }
-     * 
      */
     public PIBRHdrLocationType createPIBRHdrLocationType() {
         return new PIBRHdrLocationType();
@@ -254,7 +225,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBRPropertiesType.Charges }
-     * 
      */
     public PIBRPropertiesType.Charges createPIBRPropertiesTypeCharges() {
         return new PIBRPropertiesType.Charges();
@@ -262,7 +232,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBRHdrLocationsType }
-     * 
      */
     public PIBRHdrLocationsType createPIBRHdrLocationsType() {
         return new PIBRHdrLocationsType();
@@ -270,7 +239,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIVolumeType }
-     * 
      */
     public PIVolumeType createPIVolumeType() {
         return new PIVolumeType();
@@ -278,7 +246,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIDocumentType }
-     * 
      */
     public PIDocumentType createPIDocumentType() {
         return new PIDocumentType();
@@ -286,7 +253,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBRHaulageDateType }
-     * 
      */
     public PIBRHaulageDateType createPIBRHaulageDateType() {
         return new PIBRHaulageDateType();
@@ -294,7 +260,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PISIPackageDetailsType.GoodsReferences }
-     * 
      */
     public PISIPackageDetailsType.GoodsReferences createPISIPackageDetailsTypeGoodsReferences() {
         return new PISIPackageDetailsType.GoodsReferences();
@@ -302,7 +267,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PISIGoodsPartiesType }
-     * 
      */
     public PISIGoodsPartiesType createPISIGoodsPartiesType() {
         return new PISIGoodsPartiesType();
@@ -310,7 +274,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link ExportBRPartInt }
-     * 
      */
     public ExportBRPartInt createExportBRPartInt() {
         return new ExportBRPartInt();
@@ -318,7 +281,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIEquipmentSealType }
-     * 
      */
     public PIEquipmentSealType createPIEquipmentSealType() {
         return new PIEquipmentSealType();
@@ -326,7 +288,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBKSpecialServicesType }
-     * 
      */
     public PIBKSpecialServicesType createPIBKSpecialServicesType() {
         return new PIBKSpecialServicesType();
@@ -334,7 +295,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PISIManifestFilingStatusType }
-     * 
      */
     public PISIManifestFilingStatusType createPISIManifestFilingStatusType() {
         return new PISIManifestFilingStatusType();
@@ -342,7 +302,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIEventCodeType }
-     * 
      */
     public PIEventCodeType createPIEventCodeType() {
         return new PIEventCodeType();
@@ -350,7 +309,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBRPackageDetailsType.SplitGoodsDetails }
-     * 
      */
     public PIBRPackageDetailsType.SplitGoodsDetails createPIBRPackageDetailsTypeSplitGoodsDetails() {
         return new PIBRPackageDetailsType.SplitGoodsDetails();
@@ -358,7 +316,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBCDetailsType }
-     * 
      */
     public PIBCDetailsType createPIBCDetailsType() {
         return new PIBCDetailsType();
@@ -366,7 +323,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PISETransactionDetailsType }
-     * 
      */
     public PISETransactionDetailsType createPISETransactionDetailsType() {
         return new PISETransactionDetailsType();
@@ -374,7 +330,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBRChargeType }
-     * 
      */
     public PIBRChargeType createPIBRChargeType() {
         return new PIBRChargeType();
@@ -382,7 +337,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBKControlledAtmosphereType }
-     * 
      */
     public PIBKControlledAtmosphereType createPIBKControlledAtmosphereType() {
         return new PIBKControlledAtmosphereType();
@@ -390,7 +344,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PISIGoodsPartyType }
-     * 
      */
     public PISIGoodsPartyType createPISIGoodsPartyType() {
         return new PISIGoodsPartyType();
@@ -398,7 +351,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIHazardousGoodsContactsType }
-     * 
      */
     public PIHazardousGoodsContactsType createPIHazardousGoodsContactsType() {
         return new PIHazardousGoodsContactsType();
@@ -406,7 +358,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBCHazardousGoodsType }
-     * 
      */
     public PIBCHazardousGoodsType createPIBCHazardousGoodsType() {
         return new PIBCHazardousGoodsType();
@@ -414,7 +365,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBRSplitHazardousGoodsType }
-     * 
      */
     public PIBRSplitHazardousGoodsType createPIBRSplitHazardousGoodsType() {
         return new PIBRSplitHazardousGoodsType();
@@ -422,7 +372,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIShortLocationType }
-     * 
      */
     public PIShortLocationType createPIShortLocationType() {
         return new PIShortLocationType();
@@ -430,7 +379,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PISICargoType }
-     * 
      */
     public PISICargoType createPISICargoType() {
         return new PISICargoType();
@@ -438,7 +386,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBREquipmentsType }
-     * 
      */
     public PIBREquipmentsType createPIBREquipmentsType() {
         return new PIBREquipmentsType();
@@ -446,7 +393,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIAmountsType }
-     * 
      */
     public PIAmountsType createPIAmountsType() {
         return new PIAmountsType();
@@ -454,7 +400,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PISETransactionPropertiesType }
-     * 
      */
     public PISETransactionPropertiesType createPISETransactionPropertiesType() {
         return new PISETransactionPropertiesType();
@@ -462,7 +407,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBCHdrLocDateDetailsType }
-     * 
      */
     public PIBCHdrLocDateDetailsType createPIBCHdrLocDateDetailsType() {
         return new PIBCHdrLocDateDetailsType();
@@ -470,7 +414,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBCPackageDetailsType.GoodsReferences }
-     * 
      */
     public PIBCPackageDetailsType.GoodsReferences createPIBCPackageDetailsTypeGoodsReferences() {
         return new PIBCPackageDetailsType.GoodsReferences();
@@ -478,7 +421,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBCHdrDateDetailsType }
-     * 
      */
     public PIBCHdrDateDetailsType createPIBCHdrDateDetailsType() {
         return new PIBCHdrDateDetailsType();
@@ -486,7 +428,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PISIReeferDetailsType }
-     * 
      */
     public PISIReeferDetailsType createPISIReeferDetailsType() {
         return new PISIReeferDetailsType();
@@ -494,7 +435,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIGoodsComplianceDetailsType }
-     * 
      */
     public PIGoodsComplianceDetailsType createPIGoodsComplianceDetailsType() {
         return new PIGoodsComplianceDetailsType();
@@ -502,7 +442,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIControlTotalsType }
-     * 
      */
     public PIControlTotalsType createPIControlTotalsType() {
         return new PIControlTotalsType();
@@ -510,7 +449,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIAirFlowType }
-     * 
      */
     public PIAirFlowType createPIAirFlowType() {
         return new PIAirFlowType();
@@ -518,7 +456,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link ExportSEPartInt }
-     * 
      */
     public ExportSEPartInt createExportSEPartInt() {
         return new ExportSEPartInt();
@@ -526,7 +463,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBCHaulageDateType }
-     * 
      */
     public PIBCHaulageDateType createPIBCHaulageDateType() {
         return new PIBCHaulageDateType();
@@ -534,7 +470,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIDateDetailsType }
-     * 
      */
     public PIDateDetailsType createPIDateDetailsType() {
         return new PIDateDetailsType();
@@ -542,7 +477,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIComplianceDetailsType }
-     * 
      */
     public PIComplianceDetailsType createPIComplianceDetailsType() {
         return new PIComplianceDetailsType();
@@ -550,7 +484,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBRPackageDetailsType }
-     * 
      */
     public PIBRPackageDetailsType createPIBRPackageDetailsType() {
         return new PIBRPackageDetailsType();
@@ -558,7 +491,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PISIHdrLocDateDetailsType }
-     * 
      */
     public PISIHdrLocDateDetailsType createPISIHdrLocDateDetailsType() {
         return new PISIHdrLocDateDetailsType();
@@ -566,7 +498,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBRCargoType }
-     * 
      */
     public PIBRCargoType createPIBRCargoType() {
         return new PIBRCargoType();
@@ -574,7 +505,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBCPendingDetailsType }
-     * 
      */
     public PIBCPendingDetailsType createPIBCPendingDetailsType() {
         return new PIBCPendingDetailsType();
@@ -582,7 +512,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBCCargoType.CargoLine }
-     * 
      */
     public PIBCCargoType.CargoLine createPIBCCargoTypeCargoLine() {
         return new PIBCCargoType.CargoLine();
@@ -590,7 +519,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIEventDetailsType }
-     * 
      */
     public PIEventDetailsType createPIEventDetailsType() {
         return new PIEventDetailsType();
@@ -598,7 +526,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBKGoodsReferenceType }
-     * 
      */
     public PIBKGoodsReferenceType createPIBKGoodsReferenceType() {
         return new PIBKGoodsReferenceType();
@@ -606,7 +533,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIMatchedCoreTransactionsType }
-     * 
      */
     public PIMatchedCoreTransactionsType createPIMatchedCoreTransactionsType() {
         return new PIMatchedCoreTransactionsType();
@@ -614,7 +540,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIShortLocationCCType }
-     * 
      */
     public PIShortLocationCCType createPIShortLocationCCType() {
         return new PIShortLocationCCType();
@@ -622,7 +547,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PISIContentType }
-     * 
      */
     public PISIContentType createPISIContentType() {
         return new PISIContentType();
@@ -630,7 +554,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBREquipReeferDetailsType }
-     * 
      */
     public PIBREquipReeferDetailsType createPIBREquipReeferDetailsType() {
         return new PIBREquipReeferDetailsType();
@@ -638,7 +561,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBCHdrPartyType }
-     * 
      */
     public PIBCHdrPartyType createPIBCHdrPartyType() {
         return new PIBCHdrPartyType();
@@ -646,7 +568,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PISIPackageDetailsType.GoodsClassification }
-     * 
      */
     public PISIPackageDetailsType.GoodsClassification createPISIPackageDetailsTypeGoodsClassification() {
         return new PISIPackageDetailsType.GoodsClassification();
@@ -654,7 +575,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIAmountType }
-     * 
      */
     public PIAmountType createPIAmountType() {
         return new PIAmountType();
@@ -662,7 +582,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PISIHdrLocationType }
-     * 
      */
     public PISIHdrLocationType createPISIHdrLocationType() {
         return new PISIHdrLocationType();
@@ -670,7 +589,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PISIChargeType }
-     * 
      */
     public PISIChargeType createPISIChargeType() {
         return new PISIChargeType();
@@ -678,7 +596,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PISIHdrCommentType }
-     * 
      */
     public PISIHdrCommentType createPISIHdrCommentType() {
         return new PISIHdrCommentType();
@@ -686,7 +603,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PISIOuterPackageType }
-     * 
      */
     public PISIOuterPackageType createPISIOuterPackageType() {
         return new PISIOuterPackageType();
@@ -694,7 +610,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PISIHdrPartyType }
-     * 
      */
     public PISIHdrPartyType createPISIHdrPartyType() {
         return new PISIHdrPartyType();
@@ -702,7 +617,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIAlertDateType }
-     * 
      */
     public PIAlertDateType createPIAlertDateType() {
         return new PIAlertDateType();
@@ -710,7 +624,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link ExportPIBCTransactionType }
-     * 
      */
     public ExportPIBCTransactionType createExportPIBCTransactionType() {
         return new ExportPIBCTransactionType();
@@ -718,7 +631,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIRadioactivityType }
-     * 
      */
     public PIRadioactivityType createPIRadioactivityType() {
         return new PIRadioactivityType();
@@ -726,7 +638,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIEventLocationIdentifierType }
-     * 
      */
     public PIEventLocationIdentifierType createPIEventLocationIdentifierType() {
         return new PIEventLocationIdentifierType();
@@ -734,7 +645,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PISIPropertiesType }
-     * 
      */
     public PISIPropertiesType createPISIPropertiesType() {
         return new PISIPropertiesType();
@@ -742,7 +652,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBCHaulagePartyType }
-     * 
      */
     public PIBCHaulagePartyType createPIBCHaulagePartyType() {
         return new PIBCHaulagePartyType();
@@ -750,7 +659,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIEquipmentTypeType }
-     * 
      */
     public PIEquipmentTypeType createPIEquipmentTypeType() {
         return new PIEquipmentTypeType();
@@ -758,7 +666,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBRLegDateType }
-     * 
      */
     public PIBRLegDateType createPIBRLegDateType() {
         return new PIBRLegDateType();
@@ -766,7 +673,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBCHdrCommentType }
-     * 
      */
     public PIBCHdrCommentType createPIBCHdrCommentType() {
         return new PIBCHdrCommentType();
@@ -774,7 +680,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PISIInnerPackageType }
-     * 
      */
     public PISIInnerPackageType createPISIInnerPackageType() {
         return new PISIInnerPackageType();
@@ -782,7 +687,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PISIHazardousGoodsType }
-     * 
      */
     public PISIHazardousGoodsType createPISIHazardousGoodsType() {
         return new PISIHazardousGoodsType();
@@ -790,7 +694,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIAlertTransactionPropertiesType }
-     * 
      */
     public PIAlertTransactionPropertiesType createPIAlertTransactionPropertiesType() {
         return new PIAlertTransactionPropertiesType();
@@ -798,7 +701,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBRHdrReferenceType }
-     * 
      */
     public PIBRHdrReferenceType createPIBRHdrReferenceType() {
         return new PIBRHdrReferenceType();
@@ -806,7 +708,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PISETransactionContentType }
-     * 
      */
     public PISETransactionContentType createPISETransactionContentType() {
         return new PISETransactionContentType();
@@ -814,7 +715,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PISIHazardousDetailsType }
-     * 
      */
     public PISIHazardousDetailsType createPISIHazardousDetailsType() {
         return new PISIHazardousDetailsType();
@@ -822,7 +722,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIPackageTypeType }
-     * 
      */
     public PIPackageTypeType createPIPackageTypeType() {
         return new PIPackageTypeType();
@@ -830,7 +729,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link ExportAlertPartInt }
-     * 
      */
     public ExportAlertPartInt createExportAlertPartInt() {
         return new ExportAlertPartInt();
@@ -838,7 +736,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PISIEquipmentType.EquipmentReferences }
-     * 
      */
     public PISIEquipmentType.EquipmentReferences createPISIEquipmentTypeEquipmentReferences() {
         return new PISIEquipmentType.EquipmentReferences();
@@ -846,7 +743,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBCReeferPartyType }
-     * 
      */
     public PIBCReeferPartyType createPIBCReeferPartyType() {
         return new PIBCReeferPartyType();
@@ -854,7 +750,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PISIRegulatoryIdentifiersType }
-     * 
      */
     public PISIRegulatoryIdentifiersType createPISIRegulatoryIdentifiersType() {
         return new PISIRegulatoryIdentifiersType();
@@ -862,7 +757,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIEventLocationType }
-     * 
      */
     public PIEventLocationType createPIEventLocationType() {
         return new PIEventLocationType();
@@ -870,7 +764,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link TransLocVesselType }
-     * 
      */
     public TransLocVesselType createTransLocVesselType() {
         return new TransLocVesselType();
@@ -878,7 +771,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link TransLocCarriageType }
-     * 
      */
     public TransLocCarriageType createTransLocCarriageType() {
         return new TransLocCarriageType();
@@ -886,7 +778,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link ExportSIPartInt.Transactions }
-     * 
      */
     public ExportSIPartInt.Transactions createExportSIPartIntTransactions() {
         return new ExportSIPartInt.Transactions();
@@ -894,7 +785,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBKGoodsReeferDetailsType }
-     * 
      */
     public PIBKGoodsReeferDetailsType createPIBKGoodsReeferDetailsType() {
         return new PIBKGoodsReeferDetailsType();
@@ -902,7 +792,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIEventDetailsType.EventReferences }
-     * 
      */
     public PIEventDetailsType.EventReferences createPIEventDetailsTypeEventReferences() {
         return new PIEventDetailsType.EventReferences();
@@ -910,7 +799,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBRPropertiesType.Comments }
-     * 
      */
     public PIBRPropertiesType.Comments createPIBRPropertiesTypeComments() {
         return new PIBRPropertiesType.Comments();
@@ -918,7 +806,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIMatchedTransactionIdentifiersType }
-     * 
      */
     public PIMatchedTransactionIdentifiersType createPIMatchedTransactionIdentifiersType() {
         return new PIMatchedTransactionIdentifiersType();
@@ -926,7 +813,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBRReeferPartiesType }
-     * 
      */
     public PIBRReeferPartiesType createPIBRReeferPartiesType() {
         return new PIBRReeferPartiesType();
@@ -934,7 +820,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIHumidityType }
-     * 
      */
     public PIHumidityType createPIHumidityType() {
         return new PIHumidityType();
@@ -942,7 +827,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBCLegDateType }
-     * 
      */
     public PIBCLegDateType createPIBCLegDateType() {
         return new PIBCLegDateType();
@@ -950,7 +834,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PISETransLocLocationType.LocationDates }
-     * 
      */
     public PISETransLocLocationType.LocationDates createPISETransLocLocationTypeLocationDates() {
         return new PISETransLocLocationType.LocationDates();
@@ -958,7 +841,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBREquipmentType.EquipmentReferences }
-     * 
      */
     public PIBREquipmentType.EquipmentReferences createPIBREquipmentTypeEquipmentReferences() {
         return new PIBREquipmentType.EquipmentReferences();
@@ -966,7 +848,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIAcidConcentrationType }
-     * 
      */
     public PIAcidConcentrationType createPIAcidConcentrationType() {
         return new PIAcidConcentrationType();
@@ -974,7 +855,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBCSplitDetailsType }
-     * 
      */
     public PIBCSplitDetailsType createPIBCSplitDetailsType() {
         return new PIBCSplitDetailsType();
@@ -982,7 +862,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PISIHdrPartiesType }
-     * 
      */
     public PISIHdrPartiesType createPISIHdrPartiesType() {
         return new PISIHdrPartiesType();
@@ -990,7 +869,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PISIStructuredAddressType }
-     * 
      */
     public PISIStructuredAddressType createPISIStructuredAddressType() {
         return new PISIStructuredAddressType();
@@ -998,7 +876,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PISIPackageDetailsType.SplitGoodsDetails }
-     * 
      */
     public PISIPackageDetailsType.SplitGoodsDetails createPISIPackageDetailsTypeSplitGoodsDetails() {
         return new PISIPackageDetailsType.SplitGoodsDetails();
@@ -1006,7 +883,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIPartiesWithAccessType }
-     * 
      */
     public PIPartiesWithAccessType createPIPartiesWithAccessType() {
         return new PIPartiesWithAccessType();
@@ -1014,7 +890,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBCTransportType }
-     * 
      */
     public PIBCTransportType createPIBCTransportType() {
         return new PIBCTransportType();
@@ -1022,7 +897,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIEquipmentContactType }
-     * 
      */
     public PIEquipmentContactType createPIEquipmentContactType() {
         return new PIEquipmentContactType();
@@ -1030,7 +904,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBRHdrPartyType }
-     * 
      */
     public PIBRHdrPartyType createPIBRHdrPartyType() {
         return new PIBRHdrPartyType();
@@ -1038,7 +911,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBRPackageDetailsType.GoodsReferences }
-     * 
      */
     public PIBRPackageDetailsType.GoodsReferences createPIBRPackageDetailsTypeGoodsReferences() {
         return new PIBRPackageDetailsType.GoodsReferences();
@@ -1046,7 +918,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBRHaulagePointType }
-     * 
      */
     public PIBRHaulagePointType createPIBRHaulagePointType() {
         return new PIBRHaulagePointType();
@@ -1054,7 +925,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBRHdrCommentType }
-     * 
      */
     public PIBRHdrCommentType createPIBRHdrCommentType() {
         return new PIBRHdrCommentType();
@@ -1062,7 +932,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBCPropertiesType }
-     * 
      */
     public PIBCPropertiesType createPIBCPropertiesType() {
         return new PIBCPropertiesType();
@@ -1070,7 +939,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBKLocationType }
-     * 
      */
     public PIBKLocationType createPIBKLocationType() {
         return new PIBKLocationType();
@@ -1078,7 +946,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBRSplitHazardousGoodsDetailsType }
-     * 
      */
     public PIBRSplitHazardousGoodsDetailsType createPIBRSplitHazardousGoodsDetailsType() {
         return new PIBRSplitHazardousGoodsDetailsType();
@@ -1086,7 +953,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBCEquipReeferDetailsType }
-     * 
      */
     public PIBCEquipReeferDetailsType createPIBCEquipReeferDetailsType() {
         return new PIBCEquipReeferDetailsType();
@@ -1094,7 +960,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIOutOfGaugeDetailsType }
-     * 
      */
     public PIOutOfGaugeDetailsType createPIOutOfGaugeDetailsType() {
         return new PIOutOfGaugeDetailsType();
@@ -1102,7 +967,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PISIPropertiesType.Comments }
-     * 
      */
     public PISIPropertiesType.Comments createPISIPropertiesTypeComments() {
         return new PISIPropertiesType.Comments();
@@ -1110,7 +974,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PICountryType }
-     * 
      */
     public PICountryType createPICountryType() {
         return new PICountryType();
@@ -1118,7 +981,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBRCarriageType }
-     * 
      */
     public PIBRCarriageType createPIBRCarriageType() {
         return new PIBRCarriageType();
@@ -1126,7 +988,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBRChargesType }
-     * 
      */
     public PIBRChargesType createPIBRChargesType() {
         return new PIBRChargesType();
@@ -1134,7 +995,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBCCarriageType }
-     * 
      */
     public PIBCCarriageType createPIBCCarriageType() {
         return new PIBCCarriageType();
@@ -1142,7 +1002,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PISplitGoodsType }
-     * 
      */
     public PISplitGoodsType createPISplitGoodsType() {
         return new PISplitGoodsType();
@@ -1150,7 +1009,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link ExportPIAlertTransactionType }
-     * 
      */
     public ExportPIAlertTransactionType createExportPIAlertTransactionType() {
         return new ExportPIAlertTransactionType();
@@ -1158,7 +1016,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIDimensionType }
-     * 
      */
     public PIDimensionType createPIDimensionType() {
         return new PIDimensionType();
@@ -1166,7 +1023,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIHdrDateDetailsType }
-     * 
      */
     public PIHdrDateDetailsType createPIHdrDateDetailsType() {
         return new PIHdrDateDetailsType();
@@ -1174,7 +1030,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PISIEquipmentCommentType }
-     * 
      */
     public PISIEquipmentCommentType createPISIEquipmentCommentType() {
         return new PISIEquipmentCommentType();
@@ -1182,7 +1037,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PITransactionIdentifiersType }
-     * 
      */
     public PITransactionIdentifiersType createPITransactionIdentifiersType() {
         return new PITransactionIdentifiersType();
@@ -1190,7 +1044,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBCPropertiesType.AcknowledgedCharges }
-     * 
      */
     public PIBCPropertiesType.AcknowledgedCharges createPIBCPropertiesTypeAcknowledgedCharges() {
         return new PIBCPropertiesType.AcknowledgedCharges();
@@ -1198,7 +1051,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBRPropertiesType }
-     * 
      */
     public PIBRPropertiesType createPIBRPropertiesType() {
         return new PIBRPropertiesType();
@@ -1206,7 +1058,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PITemperatureType }
-     * 
      */
     public PITemperatureType createPITemperatureType() {
         return new PITemperatureType();
@@ -1214,7 +1065,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBCHdrPartiesType }
-     * 
      */
     public PIBCHdrPartiesType createPIBCHdrPartiesType() {
         return new PIBCHdrPartiesType();
@@ -1222,7 +1072,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBKEquipmentCommentType }
-     * 
      */
     public PIBKEquipmentCommentType createPIBKEquipmentCommentType() {
         return new PIBKEquipmentCommentType();
@@ -1230,7 +1079,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBKComplianceDetailsType }
-     * 
      */
     public PIBKComplianceDetailsType createPIBKComplianceDetailsType() {
         return new PIBKComplianceDetailsType();
@@ -1238,7 +1086,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBRHaulagePartyType }
-     * 
      */
     public PIBRHaulagePartyType createPIBRHaulagePartyType() {
         return new PIBRHaulagePartyType();
@@ -1246,7 +1093,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBCHdrLocationType }
-     * 
      */
     public PIBCHdrLocationType createPIBCHdrLocationType() {
         return new PIBCHdrLocationType();
@@ -1254,7 +1100,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PISETransLocLocationType }
-     * 
      */
     public PISETransLocLocationType createPISETransLocLocationType() {
         return new PISETransLocLocationType();
@@ -1262,7 +1107,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIRequestedDocumentsType }
-     * 
      */
     public PIRequestedDocumentsType createPIRequestedDocumentsType() {
         return new PIRequestedDocumentsType();
@@ -1270,7 +1114,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIPartyIdentifierType }
-     * 
      */
     public PIPartyIdentifierType createPIPartyIdentifierType() {
         return new PIPartyIdentifierType();
@@ -1278,7 +1121,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIDateType }
-     * 
      */
     public PIDateType createPIDateType() {
         return new PIDateType();
@@ -1286,7 +1128,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBRChargePartyType }
-     * 
      */
     public PIBRChargePartyType createPIBRChargePartyType() {
         return new PIBRChargePartyType();
@@ -1294,7 +1135,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PISETransLocLocationsType }
-     * 
      */
     public PISETransLocLocationsType createPISETransLocLocationsType() {
         return new PISETransLocLocationsType();
@@ -1302,7 +1142,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIMatchedCoreTransactionType }
-     * 
      */
     public PIMatchedCoreTransactionType createPIMatchedCoreTransactionType() {
         return new PIMatchedCoreTransactionType();
@@ -1310,7 +1149,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PITransLocType }
-     * 
      */
     public PITransLocType createPITransLocType() {
         return new PITransLocType();
@@ -1318,7 +1156,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBCEquipmentType.EquipmentReferences }
-     * 
      */
     public PIBCEquipmentType.EquipmentReferences createPIBCEquipmentTypeEquipmentReferences() {
         return new PIBCEquipmentType.EquipmentReferences();
@@ -1326,7 +1163,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBCHdrReferenceType }
-     * 
      */
     public PIBCHdrReferenceType createPIBCHdrReferenceType() {
         return new PIBCHdrReferenceType();
@@ -1334,7 +1170,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PISETransLocType }
-     * 
      */
     public PISETransLocType createPISETransLocType() {
         return new PISETransLocType();
@@ -1342,7 +1177,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PISIBLClauseType }
-     * 
      */
     public PISIBLClauseType createPISIBLClauseType() {
         return new PISIBLClauseType();
@@ -1350,7 +1184,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PISIPackageDetailsType }
-     * 
      */
     public PISIPackageDetailsType createPISIPackageDetailsType() {
         return new PISIPackageDetailsType();
@@ -1358,7 +1191,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBRLegLocationsType }
-     * 
      */
     public PIBRLegLocationsType createPIBRLegLocationsType() {
         return new PIBRLegLocationsType();
@@ -1366,7 +1198,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBRInnerInnerPackageType }
-     * 
      */
     public PIBRInnerInnerPackageType createPIBRInnerInnerPackageType() {
         return new PIBRInnerInnerPackageType();
@@ -1374,7 +1205,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBRHdrPartiesType }
-     * 
      */
     public PIBRHdrPartiesType createPIBRHdrPartiesType() {
         return new PIBRHdrPartiesType();
@@ -1382,7 +1212,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link ExportPIBRTransactionType }
-     * 
      */
     public ExportPIBRTransactionType createExportPIBRTransactionType() {
         return new ExportPIBRTransactionType();
@@ -1390,7 +1219,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link ExportBCPartInt.Transactions }
-     * 
      */
     public ExportBCPartInt.Transactions createExportBCPartIntTransactions() {
         return new ExportBCPartInt.Transactions();
@@ -1398,7 +1226,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link ExportPISITransactionType }
-     * 
      */
     public ExportPISITransactionType createExportPISITransactionType() {
         return new ExportPISITransactionType();
@@ -1406,7 +1233,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PISIInnerInnerPackageType }
-     * 
      */
     public PISIInnerInnerPackageType createPISIInnerInnerPackageType() {
         return new PISIInnerInnerPackageType();
@@ -1414,7 +1240,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link ExportCoreHeaderType }
-     * 
      */
     public ExportCoreHeaderType createExportCoreHeaderType() {
         return new ExportCoreHeaderType();
@@ -1422,7 +1247,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBRTransportType }
-     * 
      */
     public PIBRTransportType createPIBRTransportType() {
         return new PIBRTransportType();
@@ -1430,7 +1254,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PISICargoType.CargoLine }
-     * 
      */
     public PISICargoType.CargoLine createPISICargoTypeCargoLine() {
         return new PISICargoType.CargoLine();
@@ -1438,7 +1261,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBRChargeLocationType }
-     * 
      */
     public PIBRChargeLocationType createPIBRChargeLocationType() {
         return new PIBRChargeLocationType();
@@ -1446,7 +1268,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBCChargeType }
-     * 
      */
     public PIBCChargeType createPIBCChargeType() {
         return new PIBCChargeType();
@@ -1454,7 +1275,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PICommunicationDetailsType }
-     * 
      */
     public PICommunicationDetailsType createPICommunicationDetailsType() {
         return new PICommunicationDetailsType();
@@ -1462,7 +1282,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIPackageMarksType }
-     * 
      */
     public PIPackageMarksType createPIPackageMarksType() {
         return new PIPackageMarksType();
@@ -1470,7 +1289,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBCHdrReferencesType }
-     * 
      */
     public PIBCHdrReferencesType createPIBCHdrReferencesType() {
         return new PIBCHdrReferencesType();
@@ -1478,7 +1296,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBCPropertiesType.Comments }
-     * 
      */
     public PIBCPropertiesType.Comments createPIBCPropertiesTypeComments() {
         return new PIBCPropertiesType.Comments();
@@ -1486,7 +1303,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link ExportBCPartInt }
-     * 
      */
     public ExportBCPartInt createExportBCPartInt() {
         return new ExportBCPartInt();
@@ -1494,7 +1310,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBRHazardousGoodsType }
-     * 
      */
     public PIBRHazardousGoodsType createPIBRHazardousGoodsType() {
         return new PIBRHazardousGoodsType();
@@ -1502,7 +1317,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBCEquipReferenceType }
-     * 
      */
     public PIBCEquipReferenceType createPIBCEquipReferenceType() {
         return new PIBCEquipReferenceType();
@@ -1510,7 +1324,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PISIClassificationType }
-     * 
      */
     public PISIClassificationType createPISIClassificationType() {
         return new PISIClassificationType();
@@ -1518,7 +1331,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBKCargoNatureType }
-     * 
      */
     public PIBKCargoNatureType createPIBKCargoNatureType() {
         return new PIBKCargoNatureType();
@@ -1526,7 +1338,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBROuterPackageType }
-     * 
      */
     public PIBROuterPackageType createPIBROuterPackageType() {
         return new PIBROuterPackageType();
@@ -1534,7 +1345,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PITransLocLocationType }
-     * 
      */
     public PITransLocLocationType createPITransLocLocationType() {
         return new PITransLocLocationType();
@@ -1542,7 +1352,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBRCargoType.CargoLine }
-     * 
      */
     public PIBRCargoType.CargoLine createPIBRCargoTypeCargoLine() {
         return new PIBRCargoType.CargoLine();
@@ -1550,7 +1359,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBRInnerPackageType }
-     * 
      */
     public PIBRInnerPackageType createPIBRInnerPackageType() {
         return new PIBRInnerPackageType();
@@ -1558,7 +1366,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBCInnerPackageType }
-     * 
      */
     public PIBCInnerPackageType createPIBCInnerPackageType() {
         return new PIBCInnerPackageType();
@@ -1566,7 +1373,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PISIGoodsHouseBillDetailsType }
-     * 
      */
     public PISIGoodsHouseBillDetailsType createPISIGoodsHouseBillDetailsType() {
         return new PISIGoodsHouseBillDetailsType();
@@ -1574,7 +1380,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBRLocationDetailsType }
-     * 
      */
     public PIBRLocationDetailsType createPIBRLocationDetailsType() {
         return new PIBRLocationDetailsType();
@@ -1582,7 +1387,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBCReeferPartiesType }
-     * 
      */
     public PIBCReeferPartiesType createPIBCReeferPartiesType() {
         return new PIBCReeferPartiesType();
@@ -1590,7 +1394,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PISIRegulatoryIdentifierType }
-     * 
      */
     public PISIRegulatoryIdentifierType createPISIRegulatoryIdentifierType() {
         return new PISIRegulatoryIdentifierType();
@@ -1598,7 +1401,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBRReeferPartyType }
-     * 
      */
     public PIBRReeferPartyType createPIBRReeferPartyType() {
         return new PIBRReeferPartyType();
@@ -1606,7 +1408,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBCCargoType }
-     * 
      */
     public PIBCCargoType createPIBCCargoType() {
         return new PIBCCargoType();
@@ -1614,7 +1415,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIAlertMatchedCoreTransactionType }
-     * 
      */
     public PIAlertMatchedCoreTransactionType createPIAlertMatchedCoreTransactionType() {
         return new PIAlertMatchedCoreTransactionType();
@@ -1622,7 +1422,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBCLegLocationsType }
-     * 
      */
     public PIBCLegLocationsType createPIBCLegLocationsType() {
         return new PIBCLegLocationsType();
@@ -1630,7 +1429,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBCEquipHaulageType }
-     * 
      */
     public PIBCEquipHaulageType createPIBCEquipHaulageType() {
         return new PIBCEquipHaulageType();
@@ -1638,7 +1436,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIEventDateType }
-     * 
      */
     public PIEventDateType createPIEventDateType() {
         return new PIEventDateType();
@@ -1646,7 +1443,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PISIPropertiesType.Charges }
-     * 
      */
     public PISIPropertiesType.Charges createPISIPropertiesTypeCharges() {
         return new PISIPropertiesType.Charges();
@@ -1654,7 +1450,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBREquipReferenceType }
-     * 
      */
     public PIBREquipReferenceType createPIBREquipReferenceType() {
         return new PIBREquipReferenceType();
@@ -1662,7 +1457,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIAlertDetailType }
-     * 
      */
     public PIAlertDetailType createPIAlertDetailType() {
         return new PIAlertDetailType();
@@ -1670,7 +1464,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link SETransLocDateDetailsType }
-     * 
      */
     public SETransLocDateDetailsType createSETransLocDateDetailsType() {
         return new SETransLocDateDetailsType();
@@ -1678,7 +1471,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIContactsType }
-     * 
      */
     public PIContactsType createPIContactsType() {
         return new PIContactsType();
@@ -1686,7 +1478,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PISIHdrReferenceType }
-     * 
      */
     public PISIHdrReferenceType createPISIHdrReferenceType() {
         return new PISIHdrReferenceType();
@@ -1694,7 +1485,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBCEquipmentType }
-     * 
      */
     public PIBCEquipmentType createPIBCEquipmentType() {
         return new PIBCEquipmentType();
@@ -1702,7 +1492,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PISIEquipmentType }
-     * 
      */
     public PISIEquipmentType createPISIEquipmentType() {
         return new PISIEquipmentType();
@@ -1710,7 +1499,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBCHaulagePointType }
-     * 
      */
     public PIBCHaulagePointType createPIBCHaulagePointType() {
         return new PIBCHaulagePointType();
@@ -1718,7 +1506,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBCPackageDetailsType }
-     * 
      */
     public PIBCPackageDetailsType createPIBCPackageDetailsType() {
         return new PIBCPackageDetailsType();
@@ -1726,7 +1513,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PISIHdrLocationsType }
-     * 
      */
     public PISIHdrLocationsType createPISIHdrLocationsType() {
         return new PISIHdrLocationsType();
@@ -1734,7 +1520,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIEquipmentContactsType }
-     * 
      */
     public PIEquipmentContactsType createPIEquipmentContactsType() {
         return new PIEquipmentContactsType();
@@ -1742,7 +1527,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PILocationIdentifierType }
-     * 
      */
     public PILocationIdentifierType createPILocationIdentifierType() {
         return new PILocationIdentifierType();
@@ -1750,7 +1534,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIEquipmentCodeType }
-     * 
      */
     public PIEquipmentCodeType createPIEquipmentCodeType() {
         return new PIEquipmentCodeType();
@@ -1758,7 +1541,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBRHdrLocDateDetailsType }
-     * 
      */
     public PIBRHdrLocDateDetailsType createPIBRHdrLocDateDetailsType() {
         return new PIBRHdrLocDateDetailsType();
@@ -1766,7 +1548,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIWeightType }
-     * 
      */
     public PIWeightType createPIWeightType() {
         return new PIWeightType();
@@ -1774,7 +1555,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIEventType }
-     * 
      */
     public PIEventType createPIEventType() {
         return new PIEventType();
@@ -1782,7 +1562,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PISIEquipmentLocationType }
-     * 
      */
     public PISIEquipmentLocationType createPISIEquipmentLocationType() {
         return new PISIEquipmentLocationType();
@@ -1790,7 +1569,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBCInnerInnerPackageType }
-     * 
      */
     public PIBCInnerInnerPackageType createPIBCInnerInnerPackageType() {
         return new PIBCInnerInnerPackageType();
@@ -1798,7 +1576,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBCPackageDetailsType.GoodsClassification }
-     * 
      */
     public PIBCPackageDetailsType.GoodsClassification createPIBCPackageDetailsTypeGoodsClassification() {
         return new PIBCPackageDetailsType.GoodsClassification();
@@ -1806,7 +1583,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIHazardousGoodsContactType }
-     * 
      */
     public PIHazardousGoodsContactType createPIHazardousGoodsContactType() {
         return new PIHazardousGoodsContactType();
@@ -1814,7 +1590,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PICountryCodeType }
-     * 
      */
     public PICountryCodeType createPICountryCodeType() {
         return new PICountryCodeType();
@@ -1822,7 +1597,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link ExportSIPartInt }
-     * 
      */
     public ExportSIPartInt createExportSIPartInt() {
         return new ExportSIPartInt();
@@ -1830,7 +1604,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBCHdrLocationsType }
-     * 
      */
     public PIBCHdrLocationsType createPIBCHdrLocationsType() {
         return new PIBCHdrLocationsType();
@@ -1838,7 +1611,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBREquipmentType }
-     * 
      */
     public PIBREquipmentType createPIBREquipmentType() {
         return new PIBREquipmentType();
@@ -1846,7 +1618,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PISIEquipmentType.EquipmentLocations }
-     * 
      */
     public PISIEquipmentType.EquipmentLocations createPISIEquipmentTypeEquipmentLocations() {
         return new PISIEquipmentType.EquipmentLocations();
@@ -1854,7 +1625,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PISIAmountType }
-     * 
      */
     public PISIAmountType createPISIAmountType() {
         return new PISIAmountType();
@@ -1862,7 +1632,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link ExportAlertPartInt.Transactions }
-     * 
      */
     public ExportAlertPartInt.Transactions createExportAlertPartIntTransactions() {
         return new ExportAlertPartInt.Transactions();
@@ -1870,7 +1639,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PISIHdrReferencesType }
-     * 
      */
     public PISIHdrReferencesType createPISIHdrReferencesType() {
         return new PISIHdrReferencesType();
@@ -1878,7 +1646,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBCContentType }
-     * 
      */
     public PIBCContentType createPIBCContentType() {
         return new PIBCContentType();
@@ -1886,7 +1653,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBKHazardousGoodsContactsType }
-     * 
      */
     public PIBKHazardousGoodsContactsType createPIBKHazardousGoodsContactsType() {
         return new PIBKHazardousGoodsContactsType();
@@ -1894,7 +1660,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBKClassificationType }
-     * 
      */
     public PIBKClassificationType createPIBKClassificationType() {
         return new PIBKClassificationType();
@@ -1902,7 +1667,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBREquipHaulageType }
-     * 
      */
     public PIBREquipHaulageType createPIBREquipHaulageType() {
         return new PIBREquipHaulageType();
@@ -1910,7 +1674,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PITransLocLocationsType }
-     * 
      */
     public PITransLocLocationsType createPITransLocLocationsType() {
         return new PITransLocLocationsType();
@@ -1918,7 +1681,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIAlertTransactionContentType }
-     * 
      */
     public PIAlertTransactionContentType createPIAlertTransactionContentType() {
         return new PIAlertTransactionContentType();
@@ -1926,7 +1688,6 @@ public class ObjectFactory {
 
     /**
      * Create an instance of {@link PIBCLocationDetailsType }
-     * 
      */
     public PIBCLocationDetailsType createPIBCLocationDetailsType() {
         return new PIBCLocationDetailsType();

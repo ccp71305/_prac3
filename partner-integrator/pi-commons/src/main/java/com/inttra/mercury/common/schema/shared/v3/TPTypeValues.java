@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for TPTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -27,7 +27,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "TPTypeValues")
 @XmlEnum
@@ -36,21 +35,18 @@ public enum TPTypeValues {
 
     /**
      * TP Format Attr Def ID = 1
-     * 
      */
     @XmlEnumValue("TPCode")
     TP_CODE("TPCode"),
 
     /**
      * TP Format Attr Def ID = 12
-     * 
      */
     @XmlEnumValue("EDI-ID")
     EDI_ID("EDI-ID"),
 
     /**
      * TP Format Attr Def ID = 41
-     * 
      */
     @XmlEnumValue("WebServiceID")
     WEB_SERVICE_ID("WebServiceID");
@@ -60,17 +56,17 @@ public enum TPTypeValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static TPTypeValues fromValue(String v) {
-        for (TPTypeValues c: TPTypeValues.values()) {
+        for (TPTypeValues c : TPTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

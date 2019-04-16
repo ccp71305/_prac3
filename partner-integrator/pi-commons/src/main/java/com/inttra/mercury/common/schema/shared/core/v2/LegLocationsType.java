@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for LegLocationsType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="LegLocationsType">
  *   &lt;complexContent>
@@ -32,14 +32,12 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "LegLocationsType", propOrder = {
-    "startLocation",
-    "endLocation",
-    "additionalLocations"
+        "startLocation",
+        "endLocation",
+        "additionalLocations"
 })
 public class LegLocationsType {
 
@@ -52,11 +50,9 @@ public class LegLocationsType {
 
     /**
      * Gets the value of the startLocation property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link LocationDetailsType }
-     *     
+     *
+     * @return possible object is
+     * {@link LocationDetailsType }
      */
     public LocationDetailsType getStartLocation() {
         return startLocation;
@@ -64,11 +60,9 @@ public class LegLocationsType {
 
     /**
      * Sets the value of the startLocation property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link LocationDetailsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link LocationDetailsType }
      */
     public void setStartLocation(LocationDetailsType value) {
         this.startLocation = value;
@@ -76,11 +70,9 @@ public class LegLocationsType {
 
     /**
      * Gets the value of the endLocation property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link LocationDetailsType }
-     *     
+     *
+     * @return possible object is
+     * {@link LocationDetailsType }
      */
     public LocationDetailsType getEndLocation() {
         return endLocation;
@@ -88,11 +80,9 @@ public class LegLocationsType {
 
     /**
      * Sets the value of the endLocation property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link LocationDetailsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link LocationDetailsType }
      */
     public void setEndLocation(LocationDetailsType value) {
         this.endLocation = value;
@@ -100,11 +90,9 @@ public class LegLocationsType {
 
     /**
      * Gets the value of the additionalLocations property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link LocationsType }
-     *     
+     *
+     * @return possible object is
+     * {@link LocationsType }
      */
     public LocationsType getAdditionalLocations() {
         return additionalLocations;
@@ -112,11 +100,9 @@ public class LegLocationsType {
 
     /**
      * Sets the value of the additionalLocations property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link LocationsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link LocationsType }
      */
     public void setAdditionalLocations(LocationsType value) {
         this.additionalLocations = value;

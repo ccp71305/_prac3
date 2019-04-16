@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for LocationIdentifierTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -26,7 +26,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "LocationIdentifierTypeValues", namespace = "http://xml.inttra.com/shared/core/services/02")
 @XmlEnum
@@ -34,14 +33,12 @@ public enum LocationIdentifierTypeValues {
 
 
     /**
-     *  5 Character UN Location Code (ISO 3661).
-     * 
+     * 5 Character UN Location Code (ISO 3661).
      */
     UNLOC("UNLOC"),
 
     /**
      * Location Alias registered by Partner with INTTRA.
-     * 
      */
     @XmlEnumValue("PartnerAlias")
     PARTNER_ALIAS("PartnerAlias");
@@ -51,17 +48,17 @@ public enum LocationIdentifierTypeValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static LocationIdentifierTypeValues fromValue(String v) {
-        for (LocationIdentifierTypeValues c: LocationIdentifierTypeValues.values()) {
+        for (LocationIdentifierTypeValues c : LocationIdentifierTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

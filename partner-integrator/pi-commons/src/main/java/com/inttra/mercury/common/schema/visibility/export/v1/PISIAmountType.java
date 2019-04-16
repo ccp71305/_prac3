@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for PISIAmountType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PISIAmountType">
  *   &lt;complexContent>
@@ -28,25 +28,20 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PISIAmountType")
 public class PISIAmountType
-    extends PIAmountType
-{
+        extends PIAmountType {
 
     @XmlAttribute(name = "Type", required = true)
     protected PISIAmountTypeValues type;
 
     /**
      * Gets the value of the type property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PISIAmountTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link PISIAmountTypeValues }
      */
     public PISIAmountTypeValues getType() {
         return type;
@@ -54,11 +49,9 @@ public class PISIAmountType
 
     /**
      * Sets the value of the type property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PISIAmountTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PISIAmountTypeValues }
      */
     public void setType(PISIAmountTypeValues value) {
         this.type = value;

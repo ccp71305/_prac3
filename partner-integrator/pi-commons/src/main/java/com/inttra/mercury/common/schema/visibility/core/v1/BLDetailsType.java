@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for BLDetailsType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="BLDetailsType">
  *   &lt;complexContent>
@@ -32,14 +32,12 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "BLDetailsType", propOrder = {
-    "blClauses",
-    "houseBillPerCargoLine",
-    "requestedDocuments"
+        "blClauses",
+        "houseBillPerCargoLine",
+        "requestedDocuments"
 })
 public class BLDetailsType {
 
@@ -52,11 +50,9 @@ public class BLDetailsType {
 
     /**
      * Gets the value of the blClauses property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link BLClausesType }
-     *     
+     *
+     * @return possible object is
+     * {@link BLClausesType }
      */
     public BLClausesType getBLClauses() {
         return blClauses;
@@ -64,11 +60,9 @@ public class BLDetailsType {
 
     /**
      * Sets the value of the blClauses property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link BLClausesType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link BLClausesType }
      */
     public void setBLClauses(BLClausesType value) {
         this.blClauses = value;
@@ -76,11 +70,9 @@ public class BLDetailsType {
 
     /**
      * Gets the value of the houseBillPerCargoLine property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getHouseBillPerCargoLine() {
         return houseBillPerCargoLine;
@@ -88,11 +80,9 @@ public class BLDetailsType {
 
     /**
      * Sets the value of the houseBillPerCargoLine property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setHouseBillPerCargoLine(String value) {
         this.houseBillPerCargoLine = value;
@@ -100,11 +90,9 @@ public class BLDetailsType {
 
     /**
      * Gets the value of the requestedDocuments property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link RequestedDocumentsType }
-     *     
+     *
+     * @return possible object is
+     * {@link RequestedDocumentsType }
      */
     public RequestedDocumentsType getRequestedDocuments() {
         return requestedDocuments;
@@ -112,11 +100,9 @@ public class BLDetailsType {
 
     /**
      * Sets the value of the requestedDocuments property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link RequestedDocumentsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link RequestedDocumentsType }
      */
     public void setRequestedDocuments(RequestedDocumentsType value) {
         this.requestedDocuments = value;

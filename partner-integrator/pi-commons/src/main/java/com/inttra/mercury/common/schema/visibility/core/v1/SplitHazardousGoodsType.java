@@ -8,19 +8,19 @@
 
 package com.inttra.mercury.common.schema.visibility.core.v1;
 
-import java.util.ArrayList;
-import java.util.List;
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
  * <p>Java class for SplitHazardousGoodsType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="SplitHazardousGoodsType">
  *   &lt;complexContent>
@@ -35,15 +35,13 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "SplitHazardousGoodsType", propOrder = {
-    "equipmentIdentifier",
-    "packageCount",
-    "netNetWeight",
-    "netVolume"
+        "equipmentIdentifier",
+        "packageCount",
+        "netNetWeight",
+        "netVolume"
 })
 public class SplitHazardousGoodsType {
 
@@ -58,11 +56,9 @@ public class SplitHazardousGoodsType {
 
     /**
      * Gets the value of the equipmentIdentifier property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getEquipmentIdentifier() {
         return equipmentIdentifier;
@@ -70,11 +66,9 @@ public class SplitHazardousGoodsType {
 
     /**
      * Sets the value of the equipmentIdentifier property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setEquipmentIdentifier(String value) {
         this.equipmentIdentifier = value;
@@ -82,11 +76,9 @@ public class SplitHazardousGoodsType {
 
     /**
      * Gets the value of the packageCount property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getPackageCount() {
         return packageCount;
@@ -94,11 +86,9 @@ public class SplitHazardousGoodsType {
 
     /**
      * Sets the value of the packageCount property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setPackageCount(String value) {
         this.packageCount = value;
@@ -106,25 +96,23 @@ public class SplitHazardousGoodsType {
 
     /**
      * Gets the value of the netNetWeight property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the netNetWeight property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getNetNetWeight().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link MeasurementType }
-     * 
-     * 
      */
     public List<MeasurementType> getNetNetWeight() {
         if (netNetWeight == null) {
@@ -135,25 +123,23 @@ public class SplitHazardousGoodsType {
 
     /**
      * Gets the value of the netVolume property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the netVolume property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getNetVolume().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link MeasurementType }
-     * 
-     * 
      */
     public List<MeasurementType> getNetVolume() {
         if (netVolume == null) {

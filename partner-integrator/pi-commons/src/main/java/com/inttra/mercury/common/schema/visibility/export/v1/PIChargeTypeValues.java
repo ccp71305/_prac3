@@ -8,15 +8,16 @@
 
 package com.inttra.mercury.common.schema.visibility.export.v1;
 
+import com.inttra.mercury.common.schema.visibility.core.v1.ChargeTypeValues;
+
 import javax.xml.bind.annotation.XmlEnum;
 import javax.xml.bind.annotation.XmlEnumValue;
 import javax.xml.bind.annotation.XmlType;
-import com.inttra.mercury.common.schema.visibility.core.v1.ChargeTypeValues;
 
 
 /**
  * <p>Java class for PIChargeTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -32,7 +33,6 @@ import com.inttra.mercury.common.schema.visibility.core.v1.ChargeTypeValues;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "PIChargeTypeValues")
 @XmlEnum(ChargeTypeValues.class)
@@ -58,17 +58,17 @@ public enum PIChargeTypeValues {
         value = v;
     }
 
-    public ChargeTypeValues value() {
-        return value;
-    }
-
     public static PIChargeTypeValues fromValue(ChargeTypeValues v) {
-        for (PIChargeTypeValues c: PIChargeTypeValues.values()) {
+        for (PIChargeTypeValues c : PIChargeTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v.toString());
+    }
+
+    public ChargeTypeValues value() {
+        return value;
     }
 
 }

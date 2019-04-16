@@ -8,19 +8,20 @@
 
 package com.inttra.mercury.common.schema.bkws.validate.v1;
 
+import com.inttra.mercury.common.schema.bkws.core.v1.PartiesType;
+import com.inttra.mercury.common.schema.shared.v3.StringAttributeTypeType;
+
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
-import com.inttra.mercury.common.schema.bkws.core.v1.PartiesType;
-import com.inttra.mercury.common.schema.shared.v3.StringAttributeTypeType;
 
 
 /**
  * <p>Java class for ResponsePropertiesType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="ResponsePropertiesType">
  *   &lt;complexContent>
@@ -34,14 +35,12 @@ import com.inttra.mercury.common.schema.shared.v3.StringAttributeTypeType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "ResponsePropertiesType", propOrder = {
-    "messageIdentifier",
-    "messageState",
-    "parties"
+        "messageIdentifier",
+        "messageState",
+        "parties"
 })
 public class ResponsePropertiesType {
 
@@ -54,11 +53,9 @@ public class ResponsePropertiesType {
 
     /**
      * Gets the value of the messageIdentifier property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link StringAttributeTypeType }
-     *     
+     *
+     * @return possible object is
+     * {@link StringAttributeTypeType }
      */
     public StringAttributeTypeType getMessageIdentifier() {
         return messageIdentifier;
@@ -66,11 +63,9 @@ public class ResponsePropertiesType {
 
     /**
      * Sets the value of the messageIdentifier property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link StringAttributeTypeType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link StringAttributeTypeType }
      */
     public void setMessageIdentifier(StringAttributeTypeType value) {
         this.messageIdentifier = value;
@@ -78,11 +73,9 @@ public class ResponsePropertiesType {
 
     /**
      * Gets the value of the messageState property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getMessageState() {
         return messageState;
@@ -90,11 +83,9 @@ public class ResponsePropertiesType {
 
     /**
      * Sets the value of the messageState property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setMessageState(String value) {
         this.messageState = value;
@@ -102,11 +93,9 @@ public class ResponsePropertiesType {
 
     /**
      * Gets the value of the parties property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PartiesType }
-     *     
+     *
+     * @return possible object is
+     * {@link PartiesType }
      */
     public PartiesType getParties() {
         return parties;
@@ -114,11 +103,9 @@ public class ResponsePropertiesType {
 
     /**
      * Sets the value of the parties property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PartiesType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PartiesType }
      */
     public void setParties(PartiesType value) {
         this.parties = value;

@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for AddressType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="AddressType">
  *   &lt;complexContent>
@@ -31,13 +31,11 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "AddressType", propOrder = {
-    "unstructuredAddress",
-    "structuredAddress"
+        "unstructuredAddress",
+        "structuredAddress"
 })
 public class AddressType {
 
@@ -48,11 +46,9 @@ public class AddressType {
 
     /**
      * Gets the value of the unstructuredAddress property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link UnstructuredAddressType }
-     *     
+     *
+     * @return possible object is
+     * {@link UnstructuredAddressType }
      */
     public UnstructuredAddressType getUnstructuredAddress() {
         return unstructuredAddress;
@@ -60,11 +56,9 @@ public class AddressType {
 
     /**
      * Sets the value of the unstructuredAddress property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link UnstructuredAddressType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link UnstructuredAddressType }
      */
     public void setUnstructuredAddress(UnstructuredAddressType value) {
         this.unstructuredAddress = value;
@@ -72,11 +66,9 @@ public class AddressType {
 
     /**
      * Gets the value of the structuredAddress property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link StructuredAddressType }
-     *     
+     *
+     * @return possible object is
+     * {@link StructuredAddressType }
      */
     public StructuredAddressType getStructuredAddress() {
         return structuredAddress;
@@ -84,11 +76,9 @@ public class AddressType {
 
     /**
      * Sets the value of the structuredAddress property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link StructuredAddressType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link StructuredAddressType }
      */
     public void setStructuredAddress(StructuredAddressType value) {
         this.structuredAddress = value;

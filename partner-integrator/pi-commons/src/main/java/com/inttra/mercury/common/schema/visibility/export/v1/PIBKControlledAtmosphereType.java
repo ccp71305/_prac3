@@ -8,20 +8,21 @@
 
 package com.inttra.mercury.common.schema.visibility.export.v1;
 
-import java.math.BigDecimal;
+import com.inttra.mercury.common.schema.visibility.core.v1.ControlledAtmosphereGasValues;
+
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlAttribute;
 import javax.xml.bind.annotation.XmlType;
 import javax.xml.bind.annotation.XmlValue;
-import com.inttra.mercury.common.schema.visibility.core.v1.ControlledAtmosphereGasValues;
+import java.math.BigDecimal;
 
 
 /**
  * <p>Java class for PIBKControlledAtmosphereType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PIBKControlledAtmosphereType">
  *   &lt;simpleContent>
@@ -32,12 +33,10 @@ import com.inttra.mercury.common.schema.visibility.core.v1.ControlledAtmosphereG
  *   &lt;/simpleContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PIBKControlledAtmosphereType", propOrder = {
-    "value"
+        "value"
 })
 public class PIBKControlledAtmosphereType {
 
@@ -50,11 +49,9 @@ public class PIBKControlledAtmosphereType {
 
     /**
      * Gets the value of the value property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link BigDecimal }
-     *     
+     *
+     * @return possible object is
+     * {@link BigDecimal }
      */
     public BigDecimal getValue() {
         return value;
@@ -62,11 +59,9 @@ public class PIBKControlledAtmosphereType {
 
     /**
      * Sets the value of the value property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link BigDecimal }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link BigDecimal }
      */
     public void setValue(BigDecimal value) {
         this.value = value;
@@ -74,11 +69,9 @@ public class PIBKControlledAtmosphereType {
 
     /**
      * Gets the value of the uom property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIControlledAtmosUOMTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link PIControlledAtmosUOMTypeValues }
      */
     public PIControlledAtmosUOMTypeValues getUOM() {
         return uom;
@@ -86,11 +79,9 @@ public class PIBKControlledAtmosphereType {
 
     /**
      * Sets the value of the uom property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIControlledAtmosUOMTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIControlledAtmosUOMTypeValues }
      */
     public void setUOM(PIControlledAtmosUOMTypeValues value) {
         this.uom = value;
@@ -98,11 +89,9 @@ public class PIBKControlledAtmosphereType {
 
     /**
      * Gets the value of the gas property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link ControlledAtmosphereGasValues }
-     *     
+     *
+     * @return possible object is
+     * {@link ControlledAtmosphereGasValues }
      */
     public ControlledAtmosphereGasValues getGas() {
         return gas;
@@ -110,11 +99,9 @@ public class PIBKControlledAtmosphereType {
 
     /**
      * Sets the value of the gas property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link ControlledAtmosphereGasValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link ControlledAtmosphereGasValues }
      */
     public void setGas(ControlledAtmosphereGasValues value) {
         this.gas = value;

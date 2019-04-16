@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for CoreTransactionTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -28,7 +28,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "CoreTransactionTypeValues", namespace = "http://xml.inttra.com/shared/core/services/02")
 @XmlEnum
@@ -37,28 +36,24 @@ public enum CoreTransactionTypeValues {
 
     /**
      * Booking Transaction
-     * 
      */
     @XmlEnumValue("Booking")
     BOOKING("Booking"),
 
     /**
      * Shipping Order (North China Booking) Transaction
-     * 
      */
     @XmlEnumValue("ShippingOrder")
     SHIPPING_ORDER("ShippingOrder"),
 
     /**
      * Shipping Instruction Transaction
-     * 
      */
     @XmlEnumValue("ShippingInstruction")
     SHIPPING_INSTRUCTION("ShippingInstruction"),
 
     /**
      * Bill Of Lading Transaction
-     * 
      */
     @XmlEnumValue("BillOfLading")
     BILL_OF_LADING("BillOfLading");
@@ -68,17 +63,17 @@ public enum CoreTransactionTypeValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static CoreTransactionTypeValues fromValue(String v) {
-        for (CoreTransactionTypeValues c: CoreTransactionTypeValues.values()) {
+        for (CoreTransactionTypeValues c : CoreTransactionTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

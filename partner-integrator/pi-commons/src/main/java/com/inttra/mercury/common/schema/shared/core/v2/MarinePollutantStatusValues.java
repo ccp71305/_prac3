@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for MarinePollutantStatusValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -27,7 +27,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "MarinePollutantStatusValues", namespace = "http://xml.inttra.com/shared/core/services/02")
 @XmlEnum
@@ -45,17 +44,17 @@ public enum MarinePollutantStatusValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static MarinePollutantStatusValues fromValue(String v) {
-        for (MarinePollutantStatusValues c: MarinePollutantStatusValues.values()) {
+        for (MarinePollutantStatusValues c : MarinePollutantStatusValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

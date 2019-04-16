@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for PIBCChargeType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PIBCChargeType">
  *   &lt;complexContent>
@@ -38,13 +38,11 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PIBCChargeType", propOrder = {
-    "chargeType",
-    "chargeNote"
+        "chargeType",
+        "chargeNote"
 })
 public class PIBCChargeType {
 
@@ -55,11 +53,9 @@ public class PIBCChargeType {
 
     /**
      * Gets the value of the chargeType property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIChargeTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link PIChargeTypeValues }
      */
     public PIChargeTypeValues getChargeType() {
         return chargeType;
@@ -67,11 +63,9 @@ public class PIBCChargeType {
 
     /**
      * Sets the value of the chargeType property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIChargeTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIChargeTypeValues }
      */
     public void setChargeType(PIChargeTypeValues value) {
         this.chargeType = value;
@@ -79,11 +73,9 @@ public class PIBCChargeType {
 
     /**
      * Gets the value of the chargeNote property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getChargeNote() {
         return chargeNote;
@@ -91,11 +83,9 @@ public class PIBCChargeType {
 
     /**
      * Sets the value of the chargeNote property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setChargeNote(String value) {
         this.chargeNote = value;

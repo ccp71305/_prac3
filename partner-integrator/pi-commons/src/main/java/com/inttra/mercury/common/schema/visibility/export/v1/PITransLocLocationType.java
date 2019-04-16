@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for PITransLocLocationType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PITransLocLocationType">
  *   &lt;complexContent>
@@ -31,13 +31,11 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PITransLocLocationType", propOrder = {
-    "locationType",
-    "location"
+        "locationType",
+        "location"
 })
 public class PITransLocLocationType {
 
@@ -48,11 +46,9 @@ public class PITransLocLocationType {
 
     /**
      * Gets the value of the locationType property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link SITransLocLocationTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link SITransLocLocationTypeValues }
      */
     public SITransLocLocationTypeValues getLocationType() {
         return locationType;
@@ -60,11 +56,9 @@ public class PITransLocLocationType {
 
     /**
      * Sets the value of the locationType property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link SITransLocLocationTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link SITransLocLocationTypeValues }
      */
     public void setLocationType(SITransLocLocationTypeValues value) {
         this.locationType = value;
@@ -72,11 +66,9 @@ public class PITransLocLocationType {
 
     /**
      * Gets the value of the location property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIShortLocationType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIShortLocationType }
      */
     public PIShortLocationType getLocation() {
         return location;
@@ -84,11 +76,9 @@ public class PITransLocLocationType {
 
     /**
      * Sets the value of the location property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIShortLocationType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIShortLocationType }
      */
     public void setLocation(PIShortLocationType value) {
         this.location = value;

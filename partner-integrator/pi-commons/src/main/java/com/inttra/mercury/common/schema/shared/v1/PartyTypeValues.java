@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for PartyTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -56,7 +56,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "PartyTypeValues")
 @XmlEnum
@@ -77,7 +76,6 @@ public enum PartyTypeValues {
 
     /**
      * Also Ultimate Shipper
-     * 
      */
     @XmlEnumValue("Exporter")
     EXPORTER("Exporter"),
@@ -110,84 +108,72 @@ public enum PartyTypeValues {
 
     /**
      * Party Initiating Shipping Instruction
-     * 
      */
     @XmlEnumValue("Requestor")
     REQUESTOR("Requestor"),
 
     /**
      * Consignor
-     * 
      */
     @XmlEnumValue("Shipper")
     SHIPPER("Shipper"),
 
     /**
      * Equivalent to Goods Owner
-     * 
      */
     @XmlEnumValue("UltimateConsignee")
     ULTIMATE_CONSIGNEE("UltimateConsignee"),
 
     /**
-     *  10+2 Requirement.
-     * 
+     * 10+2 Requirement.
      */
     @XmlEnumValue("Buyer")
     BUYER("Buyer"),
 
     /**
-     *  10+2 Requirement.
-     * 
+     * 10+2 Requirement.
      */
     @XmlEnumValue("Seller")
     SELLER("Seller"),
 
     /**
-     *  10+2 Requirement.
-     * 
+     * 10+2 Requirement.
      */
     @XmlEnumValue("Supplier")
     SUPPLIER("Supplier"),
 
     /**
      * Equipment Level Operational Entity
-     * 
      */
     @XmlEnumValue("EmptyPickUp")
     EMPTY_PICK_UP("EmptyPickUp"),
 
     /**
      * Equipment Level Operational Entity
-     * 
      */
     @XmlEnumValue("FullDropOFF")
     FULL_DROP_OFF("FullDropOFF"),
 
     /**
      * Equipment Level Operational Entity
-     * 
      */
     @XmlEnumValue("IntermediateStopOff")
     INTERMEDIATE_STOP_OFF("IntermediateStopOff"),
 
     /**
      * Equipment Level Operational Entity
-     * 
      */
     @XmlEnumValue("ShipFromDoor")
     SHIP_FROM_DOOR("ShipFromDoor"),
 
     /**
      * Equipment Level Operational Entity
-     * 
      */
     @XmlEnumValue("ShipToDoor")
     SHIP_TO_DOOR("ShipToDoor"),
 
     /**
      * Equipment Level Reefer Subcontractor
-     * 
      */
     @XmlEnumValue("Subcontractor")
     SUBCONTRACTOR("Subcontractor");
@@ -197,17 +183,17 @@ public enum PartyTypeValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static PartyTypeValues fromValue(String v) {
-        for (PartyTypeValues c: PartyTypeValues.values()) {
+        for (PartyTypeValues c : PartyTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

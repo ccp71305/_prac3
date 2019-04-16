@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for MoveTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -28,7 +28,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "MoveTypeValues", namespace = "http://xml.inttra.com/shared/core/services/02")
 @XmlEnum
@@ -37,28 +36,24 @@ public enum MoveTypeValues {
 
     /**
      * Origin Door to Destination Door
-     * 
      */
     @XmlEnumValue("DoorToDoor")
     DOOR_TO_DOOR("DoorToDoor"),
 
     /**
      * Origin Door to Destination Port
-     * 
      */
     @XmlEnumValue("DoorToPort")
     DOOR_TO_PORT("DoorToPort"),
 
     /**
      * Origin Port to Destination Port
-     * 
      */
     @XmlEnumValue("PortToPort")
     PORT_TO_PORT("PortToPort"),
 
     /**
      * Origin Port to Destination Door
-     * 
      */
     @XmlEnumValue("PortToDoor")
     PORT_TO_DOOR("PortToDoor");
@@ -68,17 +63,17 @@ public enum MoveTypeValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static MoveTypeValues fromValue(String v) {
-        for (MoveTypeValues c: MoveTypeValues.values()) {
+        for (MoveTypeValues c : MoveTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

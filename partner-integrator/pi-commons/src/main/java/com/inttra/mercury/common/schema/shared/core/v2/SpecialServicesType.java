@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for SpecialServicesType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="SpecialServicesType">
  *   &lt;complexContent>
@@ -37,19 +37,17 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "SpecialServicesType", propOrder = {
-    "stowage",
-    "foodGradeEquipmentRequested",
-    "fumigationRequested",
-    "garmentOnHangersRequested",
-    "heavyWeightTestedRequested",
-    "sweptEquipmentRequested",
-    "cleanEquipmentRequested",
-    "equipmentSubstituted"
+        "stowage",
+        "foodGradeEquipmentRequested",
+        "fumigationRequested",
+        "garmentOnHangersRequested",
+        "heavyWeightTestedRequested",
+        "sweptEquipmentRequested",
+        "cleanEquipmentRequested",
+        "equipmentSubstituted"
 })
 public class SpecialServicesType {
 
@@ -72,11 +70,9 @@ public class SpecialServicesType {
 
     /**
      * Gets the value of the stowage property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getStowage() {
         return stowage;
@@ -84,11 +80,9 @@ public class SpecialServicesType {
 
     /**
      * Sets the value of the stowage property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setStowage(String value) {
         this.stowage = value;
@@ -96,11 +90,9 @@ public class SpecialServicesType {
 
     /**
      * Gets the value of the foodGradeEquipmentRequested property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getFoodGradeEquipmentRequested() {
         return foodGradeEquipmentRequested;
@@ -108,11 +100,9 @@ public class SpecialServicesType {
 
     /**
      * Sets the value of the foodGradeEquipmentRequested property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setFoodGradeEquipmentRequested(String value) {
         this.foodGradeEquipmentRequested = value;
@@ -120,11 +110,9 @@ public class SpecialServicesType {
 
     /**
      * Gets the value of the fumigationRequested property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getFumigationRequested() {
         return fumigationRequested;
@@ -132,11 +120,9 @@ public class SpecialServicesType {
 
     /**
      * Sets the value of the fumigationRequested property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setFumigationRequested(String value) {
         this.fumigationRequested = value;
@@ -144,11 +130,9 @@ public class SpecialServicesType {
 
     /**
      * Gets the value of the garmentOnHangersRequested property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getGarmentOnHangersRequested() {
         return garmentOnHangersRequested;
@@ -156,11 +140,9 @@ public class SpecialServicesType {
 
     /**
      * Sets the value of the garmentOnHangersRequested property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setGarmentOnHangersRequested(String value) {
         this.garmentOnHangersRequested = value;
@@ -168,11 +150,9 @@ public class SpecialServicesType {
 
     /**
      * Gets the value of the heavyWeightTestedRequested property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getHeavyWeightTestedRequested() {
         return heavyWeightTestedRequested;
@@ -180,11 +160,9 @@ public class SpecialServicesType {
 
     /**
      * Sets the value of the heavyWeightTestedRequested property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setHeavyWeightTestedRequested(String value) {
         this.heavyWeightTestedRequested = value;
@@ -192,11 +170,9 @@ public class SpecialServicesType {
 
     /**
      * Gets the value of the sweptEquipmentRequested property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getSweptEquipmentRequested() {
         return sweptEquipmentRequested;
@@ -204,11 +180,9 @@ public class SpecialServicesType {
 
     /**
      * Sets the value of the sweptEquipmentRequested property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setSweptEquipmentRequested(String value) {
         this.sweptEquipmentRequested = value;
@@ -216,11 +190,9 @@ public class SpecialServicesType {
 
     /**
      * Gets the value of the cleanEquipmentRequested property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getCleanEquipmentRequested() {
         return cleanEquipmentRequested;
@@ -228,11 +200,9 @@ public class SpecialServicesType {
 
     /**
      * Sets the value of the cleanEquipmentRequested property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setCleanEquipmentRequested(String value) {
         this.cleanEquipmentRequested = value;
@@ -240,11 +210,9 @@ public class SpecialServicesType {
 
     /**
      * Gets the value of the equipmentSubstituted property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getEquipmentSubstituted() {
         return equipmentSubstituted;
@@ -252,11 +220,9 @@ public class SpecialServicesType {
 
     /**
      * Sets the value of the equipmentSubstituted property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setEquipmentSubstituted(String value) {
         this.equipmentSubstituted = value;

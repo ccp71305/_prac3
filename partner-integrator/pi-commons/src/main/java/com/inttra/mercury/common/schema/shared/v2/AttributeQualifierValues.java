@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for AttributeQualifierValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -27,7 +27,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "AttributeQualifierValues")
 @XmlEnum
@@ -36,21 +35,18 @@ public enum AttributeQualifierValues {
 
     /**
      * INTTRA ES_COMPANY ID
-     * 
      */
     @XmlEnumValue("INTTRACompanyID")
     INTTRA_COMPANY_ID("INTTRACompanyID"),
 
     /**
      * Company Alias owned by Transaction Owner
-     * 
      */
     @XmlEnumValue("CompanyAlias")
     COMPANY_ALIAS("CompanyAlias"),
 
     /**
      * Another form of Qualifier.  May be resolved in Attribute Params
-     * 
      */
     @XmlEnumValue("Other")
     OTHER("Other");
@@ -60,17 +56,17 @@ public enum AttributeQualifierValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static AttributeQualifierValues fromValue(String v) {
-        for (AttributeQualifierValues c: AttributeQualifierValues.values()) {
+        for (AttributeQualifierValues c : AttributeQualifierValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

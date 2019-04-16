@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for ExportPIAlertTransactionType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="ExportPIAlertTransactionType">
  *   &lt;complexContent>
@@ -31,13 +31,11 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "ExportPIAlertTransactionType", propOrder = {
-    "contentSchemaVersion",
-    "content"
+        "contentSchemaVersion",
+        "content"
 })
 public class ExportPIAlertTransactionType {
 
@@ -48,11 +46,9 @@ public class ExportPIAlertTransactionType {
 
     /**
      * Gets the value of the contentSchemaVersion property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getContentSchemaVersion() {
         return contentSchemaVersion;
@@ -60,11 +56,9 @@ public class ExportPIAlertTransactionType {
 
     /**
      * Sets the value of the contentSchemaVersion property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setContentSchemaVersion(String value) {
         this.contentSchemaVersion = value;
@@ -72,11 +66,9 @@ public class ExportPIAlertTransactionType {
 
     /**
      * Gets the value of the content property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIAlertTransactionContentType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIAlertTransactionContentType }
      */
     public PIAlertTransactionContentType getContent() {
         return content;
@@ -84,11 +76,9 @@ public class ExportPIAlertTransactionType {
 
     /**
      * Sets the value of the content property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIAlertTransactionContentType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIAlertTransactionContentType }
      */
     public void setContent(PIAlertTransactionContentType value) {
         this.content = value;

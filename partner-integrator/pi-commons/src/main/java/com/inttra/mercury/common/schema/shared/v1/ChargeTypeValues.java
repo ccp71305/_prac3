@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for ChargeTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -35,7 +35,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "ChargeTypeValues")
 @XmlEnum
@@ -69,17 +68,17 @@ public enum ChargeTypeValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static ChargeTypeValues fromValue(String v) {
-        for (ChargeTypeValues c: ChargeTypeValues.values()) {
+        for (ChargeTypeValues c : ChargeTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

@@ -8,9 +8,6 @@
 
 package com.inttra.mercury.common.schema.shared.v2;
 
-import java.math.BigInteger;
-import java.util.ArrayList;
-import java.util.List;
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
@@ -19,17 +16,19 @@ import javax.xml.bind.annotation.XmlType;
 import javax.xml.bind.annotation.adapters.CollapsedStringAdapter;
 import javax.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
 import javax.xml.datatype.XMLGregorianCalendar;
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
- * 
- * 			INTTRA Internal Web Service Standard Request Header. 
- * 			
- * 
+ * INTTRA Internal Web Service Standard Request Header.
+ * <p>
+ * <p>
  * <p>Java class for RequestHeaderType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="RequestHeaderType">
  *   &lt;complexContent>
@@ -108,28 +107,26 @@ import javax.xml.datatype.XMLGregorianCalendar;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "RequestHeaderType", propOrder = {
-    "senderId",
-    "receiverId",
-    "requestId",
-    "requestDateTimeStamp",
-    "requestType",
-    "requestTarget",
-    "requestXlogID",
-    "requestMessageVersion",
-    "requestActionIndicator",
-    "transactionType",
-    "transactionChannel",
-    "transactionVersion",
-    "transactionIdentifiers",
-    "transactionActionIndicator",
-    "submitterID",
-    "submitterPassword",
-    "tracingTokens"
+        "senderId",
+        "receiverId",
+        "requestId",
+        "requestDateTimeStamp",
+        "requestType",
+        "requestTarget",
+        "requestXlogID",
+        "requestMessageVersion",
+        "requestActionIndicator",
+        "transactionType",
+        "transactionChannel",
+        "transactionVersion",
+        "transactionIdentifiers",
+        "transactionActionIndicator",
+        "submitterID",
+        "submitterPassword",
+        "tracingTokens"
 })
 public class RequestHeaderType {
 
@@ -179,11 +176,9 @@ public class RequestHeaderType {
 
     /**
      * Gets the value of the senderId property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getSenderId() {
         return senderId;
@@ -191,11 +186,9 @@ public class RequestHeaderType {
 
     /**
      * Sets the value of the senderId property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setSenderId(String value) {
         this.senderId = value;
@@ -203,11 +196,9 @@ public class RequestHeaderType {
 
     /**
      * Gets the value of the receiverId property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getReceiverId() {
         return receiverId;
@@ -215,11 +206,9 @@ public class RequestHeaderType {
 
     /**
      * Sets the value of the receiverId property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setReceiverId(String value) {
         this.receiverId = value;
@@ -227,11 +216,9 @@ public class RequestHeaderType {
 
     /**
      * Gets the value of the requestId property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getRequestId() {
         return requestId;
@@ -239,11 +226,9 @@ public class RequestHeaderType {
 
     /**
      * Sets the value of the requestId property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setRequestId(String value) {
         this.requestId = value;
@@ -251,11 +236,9 @@ public class RequestHeaderType {
 
     /**
      * Gets the value of the requestDateTimeStamp property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link XMLGregorianCalendar }
-     *     
+     *
+     * @return possible object is
+     * {@link XMLGregorianCalendar }
      */
     public XMLGregorianCalendar getRequestDateTimeStamp() {
         return requestDateTimeStamp;
@@ -263,11 +246,9 @@ public class RequestHeaderType {
 
     /**
      * Sets the value of the requestDateTimeStamp property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link XMLGregorianCalendar }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link XMLGregorianCalendar }
      */
     public void setRequestDateTimeStamp(XMLGregorianCalendar value) {
         this.requestDateTimeStamp = value;
@@ -275,11 +256,9 @@ public class RequestHeaderType {
 
     /**
      * Gets the value of the requestType property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link RequestTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link RequestTypeValues }
      */
     public RequestTypeValues getRequestType() {
         return requestType;
@@ -287,11 +266,9 @@ public class RequestHeaderType {
 
     /**
      * Sets the value of the requestType property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link RequestTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link RequestTypeValues }
      */
     public void setRequestType(RequestTypeValues value) {
         this.requestType = value;
@@ -299,11 +276,9 @@ public class RequestHeaderType {
 
     /**
      * Gets the value of the requestTarget property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getRequestTarget() {
         return requestTarget;
@@ -311,11 +286,9 @@ public class RequestHeaderType {
 
     /**
      * Sets the value of the requestTarget property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setRequestTarget(String value) {
         this.requestTarget = value;
@@ -323,11 +296,9 @@ public class RequestHeaderType {
 
     /**
      * Gets the value of the requestXlogID property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link BigInteger }
-     *     
+     *
+     * @return possible object is
+     * {@link BigInteger }
      */
     public BigInteger getRequestXlogID() {
         return requestXlogID;
@@ -335,11 +306,9 @@ public class RequestHeaderType {
 
     /**
      * Sets the value of the requestXlogID property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link BigInteger }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link BigInteger }
      */
     public void setRequestXlogID(BigInteger value) {
         this.requestXlogID = value;
@@ -347,11 +316,9 @@ public class RequestHeaderType {
 
     /**
      * Gets the value of the requestMessageVersion property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getRequestMessageVersion() {
         return requestMessageVersion;
@@ -359,11 +326,9 @@ public class RequestHeaderType {
 
     /**
      * Sets the value of the requestMessageVersion property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setRequestMessageVersion(String value) {
         this.requestMessageVersion = value;
@@ -371,11 +336,9 @@ public class RequestHeaderType {
 
     /**
      * Gets the value of the requestActionIndicator property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getRequestActionIndicator() {
         return requestActionIndicator;
@@ -383,11 +346,9 @@ public class RequestHeaderType {
 
     /**
      * Sets the value of the requestActionIndicator property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setRequestActionIndicator(String value) {
         this.requestActionIndicator = value;
@@ -395,11 +356,9 @@ public class RequestHeaderType {
 
     /**
      * Gets the value of the transactionType property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link TransactionTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link TransactionTypeValues }
      */
     public TransactionTypeValues getTransactionType() {
         return transactionType;
@@ -407,11 +366,9 @@ public class RequestHeaderType {
 
     /**
      * Sets the value of the transactionType property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link TransactionTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link TransactionTypeValues }
      */
     public void setTransactionType(TransactionTypeValues value) {
         this.transactionType = value;
@@ -419,11 +376,9 @@ public class RequestHeaderType {
 
     /**
      * Gets the value of the transactionChannel property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getTransactionChannel() {
         return transactionChannel;
@@ -431,11 +386,9 @@ public class RequestHeaderType {
 
     /**
      * Sets the value of the transactionChannel property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setTransactionChannel(String value) {
         this.transactionChannel = value;
@@ -443,11 +396,9 @@ public class RequestHeaderType {
 
     /**
      * Gets the value of the transactionVersion property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getTransactionVersion() {
         return transactionVersion;
@@ -455,11 +406,9 @@ public class RequestHeaderType {
 
     /**
      * Sets the value of the transactionVersion property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setTransactionVersion(String value) {
         this.transactionVersion = value;
@@ -467,11 +416,9 @@ public class RequestHeaderType {
 
     /**
      * Gets the value of the transactionIdentifiers property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link TransactionIdentifiers }
-     *     
+     *
+     * @return possible object is
+     * {@link TransactionIdentifiers }
      */
     public TransactionIdentifiers getTransactionIdentifiers() {
         return transactionIdentifiers;
@@ -479,11 +426,9 @@ public class RequestHeaderType {
 
     /**
      * Sets the value of the transactionIdentifiers property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link TransactionIdentifiers }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link TransactionIdentifiers }
      */
     public void setTransactionIdentifiers(TransactionIdentifiers value) {
         this.transactionIdentifiers = value;
@@ -491,11 +436,9 @@ public class RequestHeaderType {
 
     /**
      * Gets the value of the transactionActionIndicator property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getTransactionActionIndicator() {
         return transactionActionIndicator;
@@ -503,11 +446,9 @@ public class RequestHeaderType {
 
     /**
      * Sets the value of the transactionActionIndicator property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setTransactionActionIndicator(String value) {
         this.transactionActionIndicator = value;
@@ -515,11 +456,9 @@ public class RequestHeaderType {
 
     /**
      * Gets the value of the submitterID property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getSubmitterID() {
         return submitterID;
@@ -527,11 +466,9 @@ public class RequestHeaderType {
 
     /**
      * Sets the value of the submitterID property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setSubmitterID(String value) {
         this.submitterID = value;
@@ -539,11 +476,9 @@ public class RequestHeaderType {
 
     /**
      * Gets the value of the submitterPassword property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getSubmitterPassword() {
         return submitterPassword;
@@ -551,11 +486,9 @@ public class RequestHeaderType {
 
     /**
      * Sets the value of the submitterPassword property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setSubmitterPassword(String value) {
         this.submitterPassword = value;
@@ -563,11 +496,9 @@ public class RequestHeaderType {
 
     /**
      * Gets the value of the tracingTokens property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link TracingTokens }
-     *     
+     *
+     * @return possible object is
+     * {@link TracingTokens }
      */
     public TracingTokens getTracingTokens() {
         return tracingTokens;
@@ -575,11 +506,9 @@ public class RequestHeaderType {
 
     /**
      * Sets the value of the tracingTokens property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link TracingTokens }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link TracingTokens }
      */
     public void setTracingTokens(TracingTokens value) {
         this.tracingTokens = value;
@@ -588,9 +517,9 @@ public class RequestHeaderType {
 
     /**
      * <p>Java class for anonymous complex type.
-     * 
+     * <p>
      * <p>The following schema fragment specifies the expected content contained within this class.
-     * 
+     * <p>
      * <pre>
      * &lt;complexType>
      *   &lt;complexContent>
@@ -602,12 +531,10 @@ public class RequestHeaderType {
      *   &lt;/complexContent>
      * &lt;/complexType>
      * </pre>
-     * 
-     * 
      */
     @XmlAccessorType(XmlAccessType.FIELD)
     @XmlType(name = "", propOrder = {
-        "tracingToken"
+            "tracingToken"
     })
     public static class TracingTokens {
 
@@ -616,25 +543,23 @@ public class RequestHeaderType {
 
         /**
          * Gets the value of the tracingToken property.
-         * 
+         * <p>
          * <p>
          * This accessor method returns a reference to the live list,
          * not a snapshot. Therefore any modification you make to the
          * returned list will be present inside the JAXB object.
          * This is why there is not a <CODE>set</CODE> method for the tracingToken property.
-         * 
+         * <p>
          * <p>
          * For example, to add a new item, do as follows:
          * <pre>
          *    getTracingToken().add(newItem);
          * </pre>
-         * 
-         * 
+         * <p>
+         * <p>
          * <p>
          * Objects of the following type(s) are allowed in the list
          * {@link LabelValueType }
-         * 
-         * 
          */
         public List<LabelValueType> getTracingToken() {
             if (tracingToken == null) {
@@ -648,9 +573,9 @@ public class RequestHeaderType {
 
     /**
      * <p>Java class for anonymous complex type.
-     * 
+     * <p>
      * <p>The following schema fragment specifies the expected content contained within this class.
-     * 
+     * <p>
      * <pre>
      * &lt;complexType>
      *   &lt;complexContent>
@@ -662,12 +587,10 @@ public class RequestHeaderType {
      *   &lt;/complexContent>
      * &lt;/complexType>
      * </pre>
-     * 
-     * 
      */
     @XmlAccessorType(XmlAccessType.FIELD)
     @XmlType(name = "", propOrder = {
-        "transactionIdentifier"
+            "transactionIdentifier"
     })
     public static class TransactionIdentifiers {
 
@@ -676,25 +599,23 @@ public class RequestHeaderType {
 
         /**
          * Gets the value of the transactionIdentifier property.
-         * 
+         * <p>
          * <p>
          * This accessor method returns a reference to the live list,
          * not a snapshot. Therefore any modification you make to the
          * returned list will be present inside the JAXB object.
          * This is why there is not a <CODE>set</CODE> method for the transactionIdentifier property.
-         * 
+         * <p>
          * <p>
          * For example, to add a new item, do as follows:
          * <pre>
          *    getTransactionIdentifier().add(newItem);
          * </pre>
-         * 
-         * 
+         * <p>
+         * <p>
          * <p>
          * Objects of the following type(s) are allowed in the list
          * {@link TransactionIdentifierType }
-         * 
-         * 
          */
         public List<TransactionIdentifierType> getTransactionIdentifier() {
             if (transactionIdentifier == null) {

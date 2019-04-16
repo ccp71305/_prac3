@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for PIEquipmentContactsType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PIEquipmentContactsType">
  *   &lt;complexContent>
@@ -30,12 +30,10 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PIEquipmentContactsType", propOrder = {
-    "contact"
+        "contact"
 })
 public class PIEquipmentContactsType {
 
@@ -44,11 +42,9 @@ public class PIEquipmentContactsType {
 
     /**
      * Gets the value of the contact property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIEquipmentContactType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIEquipmentContactType }
      */
     public PIEquipmentContactType getContact() {
         return contact;
@@ -56,11 +52,9 @@ public class PIEquipmentContactsType {
 
     /**
      * Sets the value of the contact property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIEquipmentContactType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIEquipmentContactType }
      */
     public void setContact(PIEquipmentContactType value) {
         this.contact = value;

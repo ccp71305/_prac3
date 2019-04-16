@@ -8,19 +8,19 @@
 
 package com.inttra.mercury.common.schema.shared.v1;
 
-import java.math.BigDecimal;
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlAttribute;
 import javax.xml.bind.annotation.XmlType;
 import javax.xml.bind.annotation.XmlValue;
+import java.math.BigDecimal;
 
 
 /**
  * <p>Java class for TemperatureType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="TemperatureType">
  *   &lt;simpleContent>
@@ -30,12 +30,10 @@ import javax.xml.bind.annotation.XmlValue;
  *   &lt;/simpleContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "TemperatureType", propOrder = {
-    "value"
+        "value"
 })
 public class TemperatureType {
 
@@ -46,11 +44,9 @@ public class TemperatureType {
 
     /**
      * Gets the value of the value property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link BigDecimal }
-     *     
+     *
+     * @return possible object is
+     * {@link BigDecimal }
      */
     public BigDecimal getValue() {
         return value;
@@ -58,11 +54,9 @@ public class TemperatureType {
 
     /**
      * Sets the value of the value property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link BigDecimal }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link BigDecimal }
      */
     public void setValue(BigDecimal value) {
         this.value = value;
@@ -70,11 +64,9 @@ public class TemperatureType {
 
     /**
      * Gets the value of the uom property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link TemperatureUOMValues }
-     *     
+     *
+     * @return possible object is
+     * {@link TemperatureUOMValues }
      */
     public TemperatureUOMValues getUOM() {
         return uom;
@@ -82,11 +74,9 @@ public class TemperatureType {
 
     /**
      * Sets the value of the uom property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link TemperatureUOMValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link TemperatureUOMValues }
      */
     public void setUOM(TemperatureUOMValues value) {
         this.uom = value;

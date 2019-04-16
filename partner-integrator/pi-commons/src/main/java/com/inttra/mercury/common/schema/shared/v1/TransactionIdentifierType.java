@@ -16,14 +16,13 @@ import javax.xml.bind.annotation.XmlValue;
 
 
 /**
- * 
- * 			Business Identifiers for Transactions
- * 			
- * 
+ * Business Identifiers for Transactions
+ * <p>
+ * <p>
  * <p>Java class for TransactionIdentifierType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="TransactionIdentifierType">
  *   &lt;simpleContent>
@@ -33,12 +32,10 @@ import javax.xml.bind.annotation.XmlValue;
  *   &lt;/simpleContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "TransactionIdentifierType", propOrder = {
-    "value"
+        "value"
 })
 public class TransactionIdentifierType {
 
@@ -49,11 +46,9 @@ public class TransactionIdentifierType {
 
     /**
      * Gets the value of the value property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getValue() {
         return value;
@@ -61,11 +56,9 @@ public class TransactionIdentifierType {
 
     /**
      * Sets the value of the value property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setValue(String value) {
         this.value = value;
@@ -73,11 +66,9 @@ public class TransactionIdentifierType {
 
     /**
      * Gets the value of the type property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link TransactionIdentifierTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link TransactionIdentifierTypeValues }
      */
     public TransactionIdentifierTypeValues getType() {
         return type;
@@ -85,11 +76,9 @@ public class TransactionIdentifierType {
 
     /**
      * Sets the value of the type property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link TransactionIdentifierTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link TransactionIdentifierTypeValues }
      */
     public void setType(TransactionIdentifierTypeValues value) {
         this.type = value;

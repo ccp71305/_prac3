@@ -17,9 +17,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for anonymous complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType>
  *   &lt;complexContent>
@@ -42,13 +42,11 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "", propOrder = {
-    "header",
-    "transactions"
+        "header",
+        "transactions"
 })
 @XmlRootElement(name = "ExportSIPartInt")
 public class ExportSIPartInt {
@@ -60,11 +58,9 @@ public class ExportSIPartInt {
 
     /**
      * Gets the value of the header property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link ExportCoreHeaderType }
-     *     
+     *
+     * @return possible object is
+     * {@link ExportCoreHeaderType }
      */
     public ExportCoreHeaderType getHeader() {
         return header;
@@ -72,11 +68,9 @@ public class ExportSIPartInt {
 
     /**
      * Sets the value of the header property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link ExportCoreHeaderType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link ExportCoreHeaderType }
      */
     public void setHeader(ExportCoreHeaderType value) {
         this.header = value;
@@ -84,11 +78,9 @@ public class ExportSIPartInt {
 
     /**
      * Gets the value of the transactions property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link Transactions }
-     *     
+     *
+     * @return possible object is
+     * {@link Transactions }
      */
     public Transactions getTransactions() {
         return transactions;
@@ -96,11 +88,9 @@ public class ExportSIPartInt {
 
     /**
      * Sets the value of the transactions property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link Transactions }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link Transactions }
      */
     public void setTransactions(Transactions value) {
         this.transactions = value;
@@ -109,9 +99,9 @@ public class ExportSIPartInt {
 
     /**
      * <p>Java class for anonymous complex type.
-     * 
+     * <p>
      * <p>The following schema fragment specifies the expected content contained within this class.
-     * 
+     * <p>
      * <pre>
      * &lt;complexType>
      *   &lt;complexContent>
@@ -123,12 +113,10 @@ public class ExportSIPartInt {
      *   &lt;/complexContent>
      * &lt;/complexType>
      * </pre>
-     * 
-     * 
      */
     @XmlAccessorType(XmlAccessType.FIELD)
     @XmlType(name = "", propOrder = {
-        "transaction"
+            "transaction"
     })
     public static class Transactions {
 
@@ -137,11 +125,9 @@ public class ExportSIPartInt {
 
         /**
          * Gets the value of the transaction property.
-         * 
-         * @return
-         *     possible object is
-         *     {@link ExportPISITransactionType }
-         *     
+         *
+         * @return possible object is
+         * {@link ExportPISITransactionType }
          */
         public ExportPISITransactionType getTransaction() {
             return transaction;
@@ -149,11 +135,9 @@ public class ExportSIPartInt {
 
         /**
          * Sets the value of the transaction property.
-         * 
-         * @param value
-         *     allowed object is
-         *     {@link ExportPISITransactionType }
-         *     
+         *
+         * @param value allowed object is
+         *              {@link ExportPISITransactionType }
          */
         public void setTransaction(ExportPISITransactionType value) {
             this.transaction = value;

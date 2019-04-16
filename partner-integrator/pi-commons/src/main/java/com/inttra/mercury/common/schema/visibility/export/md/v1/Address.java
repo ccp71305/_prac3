@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for Address complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="Address">
  *   &lt;complexContent>
@@ -95,20 +95,18 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "Address", propOrder = {
-    "addr1",
-    "addr2",
-    "addr3",
-    "addrCityCode",
-    "addrCtryCode",
-    "postalCode",
-    "stateProv",
-    "addrCtryName",
-    "addrCityName"
+        "addr1",
+        "addr2",
+        "addr3",
+        "addrCityCode",
+        "addrCtryCode",
+        "postalCode",
+        "stateProv",
+        "addrCtryName",
+        "addrCityName"
 })
 public class Address {
 
@@ -133,11 +131,9 @@ public class Address {
 
     /**
      * Gets the value of the addr1 property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getAddr1() {
         return addr1;
@@ -145,11 +141,9 @@ public class Address {
 
     /**
      * Sets the value of the addr1 property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setAddr1(String value) {
         this.addr1 = value;
@@ -157,11 +151,9 @@ public class Address {
 
     /**
      * Gets the value of the addr2 property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getAddr2() {
         return addr2;
@@ -169,11 +161,9 @@ public class Address {
 
     /**
      * Sets the value of the addr2 property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setAddr2(String value) {
         this.addr2 = value;
@@ -181,11 +171,9 @@ public class Address {
 
     /**
      * Gets the value of the addr3 property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getAddr3() {
         return addr3;
@@ -193,11 +181,9 @@ public class Address {
 
     /**
      * Sets the value of the addr3 property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setAddr3(String value) {
         this.addr3 = value;
@@ -205,11 +191,9 @@ public class Address {
 
     /**
      * Gets the value of the addrCityCode property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getAddrCityCode() {
         return addrCityCode;
@@ -217,11 +201,9 @@ public class Address {
 
     /**
      * Sets the value of the addrCityCode property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setAddrCityCode(String value) {
         this.addrCityCode = value;
@@ -229,11 +211,9 @@ public class Address {
 
     /**
      * Gets the value of the addrCtryCode property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getAddrCtryCode() {
         return addrCtryCode;
@@ -241,11 +221,9 @@ public class Address {
 
     /**
      * Sets the value of the addrCtryCode property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setAddrCtryCode(String value) {
         this.addrCtryCode = value;
@@ -253,11 +231,9 @@ public class Address {
 
     /**
      * Gets the value of the postalCode property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getPostalCode() {
         return postalCode;
@@ -265,11 +241,9 @@ public class Address {
 
     /**
      * Sets the value of the postalCode property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setPostalCode(String value) {
         this.postalCode = value;
@@ -277,11 +251,9 @@ public class Address {
 
     /**
      * Gets the value of the stateProv property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getStateProv() {
         return stateProv;
@@ -289,11 +261,9 @@ public class Address {
 
     /**
      * Sets the value of the stateProv property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setStateProv(String value) {
         this.stateProv = value;
@@ -301,11 +271,9 @@ public class Address {
 
     /**
      * Gets the value of the addrCtryName property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getAddrCtryName() {
         return addrCtryName;
@@ -313,11 +281,9 @@ public class Address {
 
     /**
      * Sets the value of the addrCtryName property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setAddrCtryName(String value) {
         this.addrCtryName = value;
@@ -325,11 +291,9 @@ public class Address {
 
     /**
      * Gets the value of the addrCityName property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getAddrCityName() {
         return addrCityName;
@@ -337,11 +301,9 @@ public class Address {
 
     /**
      * Sets the value of the addrCityName property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setAddrCityName(String value) {
         this.addrCityName = value;

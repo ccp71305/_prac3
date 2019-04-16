@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for PIAlertMatchedCoreTransactionType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PIAlertMatchedCoreTransactionType">
  *   &lt;complexContent>
@@ -30,12 +30,10 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PIAlertMatchedCoreTransactionType", propOrder = {
-    "transaction"
+        "transaction"
 })
 public class PIAlertMatchedCoreTransactionType {
 
@@ -44,11 +42,9 @@ public class PIAlertMatchedCoreTransactionType {
 
     /**
      * Gets the value of the transaction property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIMatchedCoreTransactionType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIMatchedCoreTransactionType }
      */
     public PIMatchedCoreTransactionType getTransaction() {
         return transaction;
@@ -56,11 +52,9 @@ public class PIAlertMatchedCoreTransactionType {
 
     /**
      * Sets the value of the transaction property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIMatchedCoreTransactionType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIMatchedCoreTransactionType }
      */
     public void setTransaction(PIMatchedCoreTransactionType value) {
         this.transaction = value;

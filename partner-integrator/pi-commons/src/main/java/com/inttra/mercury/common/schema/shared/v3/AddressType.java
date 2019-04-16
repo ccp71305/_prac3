@@ -15,14 +15,13 @@ import javax.xml.bind.annotation.XmlType;
 
 
 /**
- * 
- * 			Address Structure for INTTRA Parties.
- * 			
- * 
+ * Address Structure for INTTRA Parties.
+ * <p>
+ * <p>
  * <p>Java class for AddressType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="AddressType">
  *   &lt;complexContent>
@@ -39,17 +38,15 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "AddressType", propOrder = {
-    "streetAddress",
-    "cityName",
-    "subdivision",
-    "postalCode",
-    "countryCode",
-    "countryName"
+        "streetAddress",
+        "cityName",
+        "subdivision",
+        "postalCode",
+        "countryCode",
+        "countryName"
 })
 public class AddressType {
 
@@ -68,11 +65,9 @@ public class AddressType {
 
     /**
      * Gets the value of the streetAddress property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getStreetAddress() {
         return streetAddress;
@@ -80,11 +75,9 @@ public class AddressType {
 
     /**
      * Sets the value of the streetAddress property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setStreetAddress(String value) {
         this.streetAddress = value;
@@ -92,11 +85,9 @@ public class AddressType {
 
     /**
      * Gets the value of the cityName property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getCityName() {
         return cityName;
@@ -104,11 +95,9 @@ public class AddressType {
 
     /**
      * Sets the value of the cityName property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setCityName(String value) {
         this.cityName = value;
@@ -116,11 +105,9 @@ public class AddressType {
 
     /**
      * Gets the value of the subdivision property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getSubdivision() {
         return subdivision;
@@ -128,11 +115,9 @@ public class AddressType {
 
     /**
      * Sets the value of the subdivision property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setSubdivision(String value) {
         this.subdivision = value;
@@ -140,11 +125,9 @@ public class AddressType {
 
     /**
      * Gets the value of the postalCode property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getPostalCode() {
         return postalCode;
@@ -152,11 +135,9 @@ public class AddressType {
 
     /**
      * Sets the value of the postalCode property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setPostalCode(String value) {
         this.postalCode = value;
@@ -164,11 +145,9 @@ public class AddressType {
 
     /**
      * Gets the value of the countryCode property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getCountryCode() {
         return countryCode;
@@ -176,11 +155,9 @@ public class AddressType {
 
     /**
      * Sets the value of the countryCode property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setCountryCode(String value) {
         this.countryCode = value;
@@ -188,11 +165,9 @@ public class AddressType {
 
     /**
      * Gets the value of the countryName property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getCountryName() {
         return countryName;
@@ -200,11 +175,9 @@ public class AddressType {
 
     /**
      * Sets the value of the countryName property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setCountryName(String value) {
         this.countryName = value;

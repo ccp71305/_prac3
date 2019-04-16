@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for EventAttributeTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -44,7 +44,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "EventAttributeTypeValues")
 @XmlEnum
@@ -53,140 +52,120 @@ public enum EventAttributeTypeValues {
 
     /**
      * Xlog Event Attr Type ID 0
-     * 
      */
     @XmlEnumValue("DestinationFilePath")
     DESTINATION_FILE_PATH("DestinationFilePath"),
 
     /**
      * Xlog Event Attr Type ID 3
-     * 
      */
     @XmlEnumValue("SourceQueueName")
     SOURCE_QUEUE_NAME("SourceQueueName"),
 
     /**
      * Xlog Event Attr Type ID 4
-     * 
      */
     @XmlEnumValue("TableName")
     TABLE_NAME("TableName"),
 
     /**
      * Xlog Event Attr Type ID 5
-     * 
      */
     @XmlEnumValue("LftranParamters")
     LFTRAN_PARAMTERS("LftranParamters"),
 
     /**
      * Xlog Event Attr Type ID 6
-     * 
      */
     @XmlEnumValue("DestinationQueueName")
     DESTINATION_QUEUE_NAME("DestinationQueueName"),
 
     /**
      * Xlog Event Attr Type ID 9
-     * 
      */
     @XmlEnumValue("EmailFromAddress")
     EMAIL_FROM_ADDRESS("EmailFromAddress"),
 
     /**
      * Xlog Event Attr Type ID 10
-     * 
      */
     @XmlEnumValue("EmailSubjectLine")
     EMAIL_SUBJECT_LINE("EmailSubjectLine"),
 
     /**
      * Xlog Event Attr Type ID 11
-     * 
      */
     @XmlEnumValue("Mime-ID")
     MIME_ID("Mime-ID"),
 
     /**
      * Xlog Event Attr Type ID 12
-     * 
      */
     @XmlEnumValue("UserName")
     USER_NAME("UserName"),
 
     /**
      * Xlog Event Attr Type ID 13
-     * 
      */
     @XmlEnumValue("EDIAssembleData")
     EDI_ASSEMBLE_DATA("EDIAssembleData"),
 
     /**
      * Xlog Event Attr Type ID 14
-     * 
      */
     @XmlEnumValue("BLNumber")
     BL_NUMBER("BLNumber"),
 
     /**
      * Xlog Event Attr Type ID 15
-     * 
      */
     @XmlEnumValue("ShippersReferenceNumber")
     SHIPPERS_REFERENCE_NUMBER("ShippersReferenceNumber"),
 
     /**
      * Xlog Event Attr Type ID 16
-     * 
      */
     @XmlEnumValue("FreightForwarderReferenceNumber")
     FREIGHT_FORWARDER_REFERENCE_NUMBER("FreightForwarderReferenceNumber"),
 
     /**
      * Xlog Attr ID 17
-     * 
      */
     @XmlEnumValue("MessageContactName")
     MESSAGE_CONTACT_NAME("MessageContactName"),
 
     /**
      * Xlog Attr ID 18
-     * 
      */
     @XmlEnumValue("MessageContactPhoneNumber")
     MESSAGE_CONTACT_PHONE_NUMBER("MessageContactPhoneNumber"),
 
     /**
      * Xlog Attr ID 19
-     * 
      */
     @XmlEnumValue("MessageContactEmailAddress")
     MESSAGE_CONTACT_EMAIL_ADDRESS("MessageContactEmailAddress"),
 
     /**
      * Xlog Attr ID 20
-     * 
      */
     @XmlEnumValue("MessageContactFaxNumber")
     MESSAGE_CONTACT_FAX_NUMBER("MessageContactFaxNumber"),
 
     /**
      * Xlog Attr ID 21
-     * 
      */
     @XmlEnumValue("StatusID")
     STATUS_ID("StatusID"),
 
     /**
      * Xlog Attr ID 22
-     * 
      */
     @XmlEnumValue("EventType")
     EVENT_TYPE("EventType"),
 
     /**
      * Xlog Event Attr Type ID 23
-     * 
      */
     @XmlEnumValue("FuncAckFile")
     FUNC_ACK_FILE("FuncAckFile");
@@ -196,17 +175,17 @@ public enum EventAttributeTypeValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static EventAttributeTypeValues fromValue(String v) {
-        for (EventAttributeTypeValues c: EventAttributeTypeValues.values()) {
+        for (EventAttributeTypeValues c : EventAttributeTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

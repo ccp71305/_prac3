@@ -8,18 +8,18 @@
 
 package com.inttra.mercury.common.schema.visibility.export.md.v1;
 
-import java.math.BigInteger;
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
+import java.math.BigInteger;
 
 
 /**
  * <p>Java class for UserInformation complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="UserInformation">
  *   &lt;complexContent>
@@ -110,20 +110,18 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "UserInformation", propOrder = {
-    "userID",
-    "fullname",
-    "companyID",
-    "status",
-    "inttraUserID",
-    "inttraFullname",
-    "officeTel",
-    "email",
-    "languageID"
+        "userID",
+        "fullname",
+        "companyID",
+        "status",
+        "inttraUserID",
+        "inttraFullname",
+        "officeTel",
+        "email",
+        "languageID"
 })
 public class UserInformation {
 
@@ -148,11 +146,9 @@ public class UserInformation {
 
     /**
      * Gets the value of the userID property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getUserID() {
         return userID;
@@ -160,11 +156,9 @@ public class UserInformation {
 
     /**
      * Sets the value of the userID property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setUserID(String value) {
         this.userID = value;
@@ -172,11 +166,9 @@ public class UserInformation {
 
     /**
      * Gets the value of the fullname property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getFullname() {
         return fullname;
@@ -184,11 +176,9 @@ public class UserInformation {
 
     /**
      * Sets the value of the fullname property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setFullname(String value) {
         this.fullname = value;
@@ -196,11 +186,9 @@ public class UserInformation {
 
     /**
      * Gets the value of the companyID property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getCompanyID() {
         return companyID;
@@ -208,11 +196,9 @@ public class UserInformation {
 
     /**
      * Sets the value of the companyID property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setCompanyID(String value) {
         this.companyID = value;
@@ -220,11 +206,9 @@ public class UserInformation {
 
     /**
      * Gets the value of the status property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getStatus() {
         return status;
@@ -232,11 +216,9 @@ public class UserInformation {
 
     /**
      * Sets the value of the status property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setStatus(String value) {
         this.status = value;
@@ -244,11 +226,9 @@ public class UserInformation {
 
     /**
      * Gets the value of the inttraUserID property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link BigInteger }
-     *     
+     *
+     * @return possible object is
+     * {@link BigInteger }
      */
     public BigInteger getInttraUserID() {
         return inttraUserID;
@@ -256,11 +236,9 @@ public class UserInformation {
 
     /**
      * Sets the value of the inttraUserID property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link BigInteger }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link BigInteger }
      */
     public void setInttraUserID(BigInteger value) {
         this.inttraUserID = value;
@@ -268,11 +246,9 @@ public class UserInformation {
 
     /**
      * Gets the value of the inttraFullname property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getInttraFullname() {
         return inttraFullname;
@@ -280,11 +256,9 @@ public class UserInformation {
 
     /**
      * Sets the value of the inttraFullname property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setInttraFullname(String value) {
         this.inttraFullname = value;
@@ -292,11 +266,9 @@ public class UserInformation {
 
     /**
      * Gets the value of the officeTel property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getOfficeTel() {
         return officeTel;
@@ -304,11 +276,9 @@ public class UserInformation {
 
     /**
      * Sets the value of the officeTel property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setOfficeTel(String value) {
         this.officeTel = value;
@@ -316,11 +286,9 @@ public class UserInformation {
 
     /**
      * Gets the value of the email property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getEmail() {
         return email;
@@ -328,11 +296,9 @@ public class UserInformation {
 
     /**
      * Sets the value of the email property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setEmail(String value) {
         this.email = value;
@@ -340,11 +306,9 @@ public class UserInformation {
 
     /**
      * Gets the value of the languageID property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getLanguageID() {
         return languageID;
@@ -352,11 +316,9 @@ public class UserInformation {
 
     /**
      * Sets the value of the languageID property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setLanguageID(String value) {
         this.languageID = value;

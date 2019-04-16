@@ -8,20 +8,21 @@
 
 package com.inttra.mercury.common.schema.visibility.export.v1;
 
-import java.util.ArrayList;
-import java.util.List;
+import com.inttra.mercury.common.schema.visibility.core.v1.IndicatorTypeValues;
+
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
-import com.inttra.mercury.common.schema.visibility.core.v1.IndicatorTypeValues;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
  * <p>Java class for PIBCSplitDetailsType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PIBCSplitDetailsType">
  *   &lt;complexContent>
@@ -37,16 +38,14 @@ import com.inttra.mercury.common.schema.visibility.core.v1.IndicatorTypeValues;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PIBCSplitDetailsType", propOrder = {
-    "splitIndicator",
-    "splitReason",
-    "splitSpecifics",
-    "splitDescription",
-    "parentInttraReference"
+        "splitIndicator",
+        "splitReason",
+        "splitSpecifics",
+        "splitDescription",
+        "parentInttraReference"
 })
 public class PIBCSplitDetailsType {
 
@@ -63,11 +62,9 @@ public class PIBCSplitDetailsType {
 
     /**
      * Gets the value of the splitIndicator property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link IndicatorTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link IndicatorTypeValues }
      */
     public IndicatorTypeValues getSplitIndicator() {
         return splitIndicator;
@@ -75,11 +72,9 @@ public class PIBCSplitDetailsType {
 
     /**
      * Sets the value of the splitIndicator property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link IndicatorTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link IndicatorTypeValues }
      */
     public void setSplitIndicator(IndicatorTypeValues value) {
         this.splitIndicator = value;
@@ -87,25 +82,23 @@ public class PIBCSplitDetailsType {
 
     /**
      * Gets the value of the splitReason property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the splitReason property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getSplitReason().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link PIBCSplitReasonTypeValues }
-     * 
-     * 
      */
     public List<PIBCSplitReasonTypeValues> getSplitReason() {
         if (splitReason == null) {
@@ -116,11 +109,9 @@ public class PIBCSplitDetailsType {
 
     /**
      * Gets the value of the splitSpecifics property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getSplitSpecifics() {
         return splitSpecifics;
@@ -128,11 +119,9 @@ public class PIBCSplitDetailsType {
 
     /**
      * Sets the value of the splitSpecifics property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setSplitSpecifics(String value) {
         this.splitSpecifics = value;
@@ -140,11 +129,9 @@ public class PIBCSplitDetailsType {
 
     /**
      * Gets the value of the splitDescription property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getSplitDescription() {
         return splitDescription;
@@ -152,11 +139,9 @@ public class PIBCSplitDetailsType {
 
     /**
      * Sets the value of the splitDescription property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setSplitDescription(String value) {
         this.splitDescription = value;
@@ -164,11 +149,9 @@ public class PIBCSplitDetailsType {
 
     /**
      * Gets the value of the parentInttraReference property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getParentInttraReference() {
         return parentInttraReference;
@@ -176,11 +159,9 @@ public class PIBCSplitDetailsType {
 
     /**
      * Sets the value of the parentInttraReference property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setParentInttraReference(String value) {
         this.parentInttraReference = value;

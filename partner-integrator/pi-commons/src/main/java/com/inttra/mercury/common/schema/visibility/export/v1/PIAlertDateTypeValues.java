@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for PIAlertDateTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -26,7 +26,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "PIAlertDateTypeValues")
 @XmlEnum
@@ -42,17 +41,17 @@ public enum PIAlertDateTypeValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static PIAlertDateTypeValues fromValue(String v) {
-        for (PIAlertDateTypeValues c: PIAlertDateTypeValues.values()) {
+        for (PIAlertDateTypeValues c : PIAlertDateTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

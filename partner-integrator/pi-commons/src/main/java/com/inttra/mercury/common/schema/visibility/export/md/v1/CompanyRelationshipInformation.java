@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for CompanyRelationshipInformation complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="CompanyRelationshipInformation">
  *   &lt;complexContent>
@@ -39,13 +39,11 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "CompanyRelationshipInformation", propOrder = {
-    "companyID",
-    "relationCompanies"
+        "companyID",
+        "relationCompanies"
 })
 public class CompanyRelationshipInformation {
 
@@ -56,11 +54,9 @@ public class CompanyRelationshipInformation {
 
     /**
      * Gets the value of the companyID property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getCompanyID() {
         return companyID;
@@ -68,11 +64,9 @@ public class CompanyRelationshipInformation {
 
     /**
      * Sets the value of the companyID property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setCompanyID(String value) {
         this.companyID = value;
@@ -80,11 +74,9 @@ public class CompanyRelationshipInformation {
 
     /**
      * Gets the value of the relationCompanies property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link RelationCompanies }
-     *     
+     *
+     * @return possible object is
+     * {@link RelationCompanies }
      */
     public RelationCompanies getRelationCompanies() {
         return relationCompanies;
@@ -92,11 +84,9 @@ public class CompanyRelationshipInformation {
 
     /**
      * Sets the value of the relationCompanies property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link RelationCompanies }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link RelationCompanies }
      */
     public void setRelationCompanies(RelationCompanies value) {
         this.relationCompanies = value;

@@ -17,9 +17,9 @@ import javax.xml.bind.annotation.XmlValue;
 
 /**
  * <p>Java class for DateDetailsType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="DateDetailsType">
  *   &lt;simpleContent>
@@ -30,12 +30,10 @@ import javax.xml.bind.annotation.XmlValue;
  *   &lt;/simpleContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "DateDetailsType", propOrder = {
-    "value"
+        "value"
 })
 public class DateDetailsType {
 
@@ -48,11 +46,9 @@ public class DateDetailsType {
 
     /**
      * Gets the value of the value property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getValue() {
         return value;
@@ -60,11 +56,9 @@ public class DateDetailsType {
 
     /**
      * Sets the value of the value property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setValue(String value) {
         this.value = value;
@@ -72,11 +66,9 @@ public class DateDetailsType {
 
     /**
      * Gets the value of the type property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link DateTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link DateTypeValues }
      */
     public DateTypeValues getType() {
         return type;
@@ -84,11 +76,9 @@ public class DateDetailsType {
 
     /**
      * Sets the value of the type property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link DateTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link DateTypeValues }
      */
     public void setType(DateTypeValues value) {
         this.type = value;
@@ -96,11 +86,9 @@ public class DateDetailsType {
 
     /**
      * Gets the value of the format property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link DateFormatValues }
-     *     
+     *
+     * @return possible object is
+     * {@link DateFormatValues }
      */
     public DateFormatValues getFormat() {
         return format;
@@ -108,11 +96,9 @@ public class DateDetailsType {
 
     /**
      * Sets the value of the format property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link DateFormatValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link DateFormatValues }
      */
     public void setFormat(DateFormatValues value) {
         this.format = value;

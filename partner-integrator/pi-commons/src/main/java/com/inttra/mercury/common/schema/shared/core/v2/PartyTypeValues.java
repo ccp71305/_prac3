@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for PartyTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -50,7 +50,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "PartyTypeValues", namespace = "http://xml.inttra.com/shared/core/services/02")
 @XmlEnum
@@ -59,182 +58,156 @@ public enum PartyTypeValues {
 
     /**
      * Edifact PJ
-     * 
      */
     @XmlEnumValue("WebBLRecipient")
     WEB_BL_RECIPIENT("WebBLRecipient"),
 
     /**
      * Edifact ZZZ
-     * 
      */
     @XmlEnumValue("Booker")
     BOOKER("Booker"),
 
     /**
      * Edifact BO
-     * 
      */
     @XmlEnumValue("BookingOffice")
     BOOKING_OFFICE("BookingOffice"),
 
     /**
      * Edifact CA
-     * 
      */
     @XmlEnumValue("Carrier")
     CARRIER("Carrier"),
 
     /**
      * Edifact CN
-     * 
      */
     @XmlEnumValue("Consignee")
     CONSIGNEE("Consignee"),
 
     /**
      * Edifact FC
-     * 
      */
     @XmlEnumValue("ContractParty")
     CONTRACT_PARTY("ContractParty"),
 
     /**
      * Also Ultimate Shipper, Edifact EX
-     * 
      */
     @XmlEnumValue("Exporter")
     EXPORTER("Exporter"),
 
     /**
      * Edifact FW
-     * 
      */
     @XmlEnumValue("Forwarder")
     FORWARDER("Forwarder"),
 
     /**
      * Edifact FP
-     * 
      */
     @XmlEnumValue("FreightPayer")
     FREIGHT_PAYER("FreightPayer"),
 
     /**
      * Edifact NI
-     * 
      */
     @XmlEnumValue("MainNotifyParty")
     MAIN_NOTIFY_PARTY("MainNotifyParty"),
 
     /**
      * Edifact N1
-     * 
      */
     @XmlEnumValue("FirstAdditionalNotifyParty")
     FIRST_ADDITIONAL_NOTIFY_PARTY("FirstAdditionalNotifyParty"),
 
     /**
      * Edifact N2
-     * 
      */
     @XmlEnumValue("SecondAdditionalNotifyParty")
     SECOND_ADDITIONAL_NOTIFY_PARTY("SecondAdditionalNotifyParty"),
 
     /**
      * Edifact MR
-     * 
      */
     @XmlEnumValue("MessageRecipient")
     MESSAGE_RECIPIENT("MessageRecipient"),
 
     /**
      * Edifact HI
-     * 
      */
     @XmlEnumValue("Requestor")
     REQUESTOR("Requestor"),
 
     /**
      * Consignor.  Edifact CZ
-     * 
      */
     @XmlEnumValue("Shipper")
     SHIPPER("Shipper"),
 
     /**
      * Equivalent to Goods Owner and Buyer, 10 + 2.  Edifact UC and GO.
-     * 
      */
     @XmlEnumValue("UltimateConsignee")
     ULTIMATE_CONSIGNEE("UltimateConsignee"),
 
     /**
-     *  10+2 Requirement. Edifact SU
-     * 
+     * 10+2 Requirement. Edifact SU
      */
     @XmlEnumValue("Supplier")
     SUPPLIER("Supplier"),
 
     /**
      * Edifact CK.
-     * 
      */
     @XmlEnumValue("EmptyPickUp")
     EMPTY_PICK_UP("EmptyPickUp"),
 
     /**
      * Edifact TR
-     * 
      */
     @XmlEnumValue("FullDropOFF")
     FULL_DROP_OFF("FullDropOFF"),
 
     /**
      * Edifact CL
-     * 
      */
     @XmlEnumValue("IntermediateStopOff")
     INTERMEDIATE_STOP_OFF("IntermediateStopOff"),
 
     /**
      * Edifact SF
-     * 
      */
     @XmlEnumValue("ShipFromDoor")
     SHIP_FROM_DOOR("ShipFromDoor"),
 
     /**
      * Edifact ST
-     * 
      */
     @XmlEnumValue("ShipToDoor")
     SHIP_TO_DOOR("ShipToDoor"),
 
     /**
      * Equipment Level Reefer Subcontractor. Edifact EV
-     * 
      */
     @XmlEnumValue("ReeferSubcontractor")
     REEFER_SUBCONTRACTOR("ReeferSubcontractor"),
 
     /**
      * Edifact CS
-     * 
      */
     @XmlEnumValue("Consolidator")
     CONSOLIDATOR("Consolidator"),
 
     /**
      * Edifact IM.
-     * 
      */
     @XmlEnumValue("Importer")
     IMPORTER("Importer"),
 
     /**
      * Edifact OS
-     * 
      */
     @XmlEnumValue("OriginalShipper")
     ORIGINAL_SHIPPER("OriginalShipper");
@@ -244,17 +217,17 @@ public enum PartyTypeValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static PartyTypeValues fromValue(String v) {
-        for (PartyTypeValues c: PartyTypeValues.values()) {
+        for (PartyTypeValues c : PartyTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

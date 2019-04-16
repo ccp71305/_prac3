@@ -8,19 +8,20 @@
 
 package com.inttra.mercury.common.schema.visibility.export.v1;
 
+import com.inttra.mercury.common.schema.visibility.core.v1.SealingPartyTypeValues;
+
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlAttribute;
 import javax.xml.bind.annotation.XmlType;
 import javax.xml.bind.annotation.XmlValue;
-import com.inttra.mercury.common.schema.visibility.core.v1.SealingPartyTypeValues;
 
 
 /**
  * <p>Java class for PIEquipmentSealType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PIEquipmentSealType">
  *   &lt;simpleContent>
@@ -30,12 +31,10 @@ import com.inttra.mercury.common.schema.visibility.core.v1.SealingPartyTypeValue
  *   &lt;/simpleContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PIEquipmentSealType", propOrder = {
-    "value"
+        "value"
 })
 public class PIEquipmentSealType {
 
@@ -46,11 +45,9 @@ public class PIEquipmentSealType {
 
     /**
      * Gets the value of the value property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getValue() {
         return value;
@@ -58,11 +55,9 @@ public class PIEquipmentSealType {
 
     /**
      * Sets the value of the value property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setValue(String value) {
         this.value = value;
@@ -70,11 +65,9 @@ public class PIEquipmentSealType {
 
     /**
      * Gets the value of the sealingParty property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link SealingPartyTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link SealingPartyTypeValues }
      */
     public SealingPartyTypeValues getSealingParty() {
         return sealingParty;
@@ -82,11 +75,9 @@ public class PIEquipmentSealType {
 
     /**
      * Sets the value of the sealingParty property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link SealingPartyTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link SealingPartyTypeValues }
      */
     public void setSealingParty(SealingPartyTypeValues value) {
         this.sealingParty = value;

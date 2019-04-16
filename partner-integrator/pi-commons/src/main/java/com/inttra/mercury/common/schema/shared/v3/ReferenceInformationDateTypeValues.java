@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for ReferenceInformationDateTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -26,7 +26,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "ReferenceInformationDateTypeValues")
 @XmlEnum
@@ -42,17 +41,17 @@ public enum ReferenceInformationDateTypeValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static ReferenceInformationDateTypeValues fromValue(String v) {
-        for (ReferenceInformationDateTypeValues c: ReferenceInformationDateTypeValues.values()) {
+        for (ReferenceInformationDateTypeValues c : ReferenceInformationDateTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

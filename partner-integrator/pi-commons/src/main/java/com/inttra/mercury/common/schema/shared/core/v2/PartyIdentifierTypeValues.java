@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for PartyIdentifierTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -28,7 +28,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "PartyIdentifierTypeValues", namespace = "http://xml.inttra.com/shared/core/services/02")
 @XmlEnum
@@ -37,28 +36,24 @@ public enum PartyIdentifierTypeValues {
 
     /**
      * Unique Company Identifier assigned by INTTRA.
-     * 
      */
     @XmlEnumValue("INTTRACompanyID")
     INTTRA_COMPANY_ID("INTTRACompanyID"),
 
     /**
      * DUNS Number.
-     * 
      */
     @XmlEnumValue("DUNSNumber")
     DUNS_NUMBER("DUNSNumber"),
 
     /**
      * Code Identified as 'Pass Through' by Transaction Submitter.
-     * 
      */
     @XmlEnumValue("PassThroughCode")
     PASS_THROUGH_CODE("PassThroughCode"),
 
     /**
      * Identifier Alias registered by Partner with INTTRA
-     * 
      */
     @XmlEnumValue("PartnerAlias")
     PARTNER_ALIAS("PartnerAlias");
@@ -68,17 +63,17 @@ public enum PartyIdentifierTypeValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static PartyIdentifierTypeValues fromValue(String v) {
-        for (PartyIdentifierTypeValues c: PartyIdentifierTypeValues.values()) {
+        for (PartyIdentifierTypeValues c : PartyIdentifierTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

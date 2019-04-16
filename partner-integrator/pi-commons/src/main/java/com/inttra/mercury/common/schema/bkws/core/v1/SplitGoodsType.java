@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for SplitGoodsType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="SplitGoodsType">
  *   &lt;complexContent>
@@ -33,15 +33,13 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "SplitGoodsType", propOrder = {
-    "equipmentIdentifier",
-    "packageCount",
-    "grossWeight",
-    "grossVolume"
+        "equipmentIdentifier",
+        "packageCount",
+        "grossWeight",
+        "grossVolume"
 })
 public class SplitGoodsType {
 
@@ -56,11 +54,9 @@ public class SplitGoodsType {
 
     /**
      * Gets the value of the equipmentIdentifier property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getEquipmentIdentifier() {
         return equipmentIdentifier;
@@ -68,11 +64,9 @@ public class SplitGoodsType {
 
     /**
      * Sets the value of the equipmentIdentifier property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setEquipmentIdentifier(String value) {
         this.equipmentIdentifier = value;
@@ -80,11 +74,9 @@ public class SplitGoodsType {
 
     /**
      * Gets the value of the packageCount property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getPackageCount() {
         return packageCount;
@@ -92,11 +84,9 @@ public class SplitGoodsType {
 
     /**
      * Sets the value of the packageCount property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setPackageCount(String value) {
         this.packageCount = value;
@@ -104,11 +94,9 @@ public class SplitGoodsType {
 
     /**
      * Gets the value of the grossWeight property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link MeasurementType }
-     *     
+     *
+     * @return possible object is
+     * {@link MeasurementType }
      */
     public MeasurementType getGrossWeight() {
         return grossWeight;
@@ -116,11 +104,9 @@ public class SplitGoodsType {
 
     /**
      * Sets the value of the grossWeight property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link MeasurementType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link MeasurementType }
      */
     public void setGrossWeight(MeasurementType value) {
         this.grossWeight = value;
@@ -128,11 +114,9 @@ public class SplitGoodsType {
 
     /**
      * Gets the value of the grossVolume property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link MeasurementType }
-     *     
+     *
+     * @return possible object is
+     * {@link MeasurementType }
      */
     public MeasurementType getGrossVolume() {
         return grossVolume;
@@ -140,11 +124,9 @@ public class SplitGoodsType {
 
     /**
      * Sets the value of the grossVolume property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link MeasurementType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link MeasurementType }
      */
     public void setGrossVolume(MeasurementType value) {
         this.grossVolume = value;

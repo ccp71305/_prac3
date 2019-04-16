@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for PIPartyIdentifierTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -25,7 +25,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "PIPartyIdentifierTypeValues")
 @XmlEnum
@@ -34,7 +33,6 @@ public enum PIPartyIdentifierTypeValues {
 
     /**
      * Unique Company Identifier assigned by INTTRA.
-     * 
      */
     @XmlEnumValue("INTTRACompanyID")
     INTTRA_COMPANY_ID("INTTRACompanyID");
@@ -44,17 +42,17 @@ public enum PIPartyIdentifierTypeValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static PIPartyIdentifierTypeValues fromValue(String v) {
-        for (PIPartyIdentifierTypeValues c: PIPartyIdentifierTypeValues.values()) {
+        for (PIPartyIdentifierTypeValues c : PIPartyIdentifierTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

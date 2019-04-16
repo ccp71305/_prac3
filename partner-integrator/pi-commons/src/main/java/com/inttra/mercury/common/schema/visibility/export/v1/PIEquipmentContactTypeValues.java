@@ -8,15 +8,16 @@
 
 package com.inttra.mercury.common.schema.visibility.export.v1;
 
+import com.inttra.mercury.common.schema.visibility.core.v1.ContactTypeValues;
+
 import javax.xml.bind.annotation.XmlEnum;
 import javax.xml.bind.annotation.XmlEnumValue;
 import javax.xml.bind.annotation.XmlType;
-import com.inttra.mercury.common.schema.visibility.core.v1.ContactTypeValues;
 
 
 /**
  * <p>Java class for PIEquipmentContactTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -26,7 +27,6 @@ import com.inttra.mercury.common.schema.visibility.core.v1.ContactTypeValues;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "PIEquipmentContactTypeValues")
 @XmlEnum(ContactTypeValues.class)
@@ -40,17 +40,17 @@ public enum PIEquipmentContactTypeValues {
         value = v;
     }
 
-    public ContactTypeValues value() {
-        return value;
-    }
-
     public static PIEquipmentContactTypeValues fromValue(ContactTypeValues v) {
-        for (PIEquipmentContactTypeValues c: PIEquipmentContactTypeValues.values()) {
+        for (PIEquipmentContactTypeValues c : PIEquipmentContactTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v.toString());
+    }
+
+    public ContactTypeValues value() {
+        return value;
     }
 
 }

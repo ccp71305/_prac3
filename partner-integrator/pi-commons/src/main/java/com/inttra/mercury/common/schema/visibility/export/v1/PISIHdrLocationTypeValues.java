@@ -8,15 +8,16 @@
 
 package com.inttra.mercury.common.schema.visibility.export.v1;
 
+import com.inttra.mercury.common.schema.visibility.core.v1.LocationTypeValues;
+
 import javax.xml.bind.annotation.XmlEnum;
 import javax.xml.bind.annotation.XmlEnumValue;
 import javax.xml.bind.annotation.XmlType;
-import com.inttra.mercury.common.schema.visibility.core.v1.LocationTypeValues;
 
 
 /**
  * <p>Java class for PISIHdrLocationTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -27,7 +28,6 @@ import com.inttra.mercury.common.schema.visibility.core.v1.LocationTypeValues;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "PISIHdrLocationTypeValues")
 @XmlEnum(LocationTypeValues.class)
@@ -43,17 +43,17 @@ public enum PISIHdrLocationTypeValues {
         value = v;
     }
 
-    public LocationTypeValues value() {
-        return value;
-    }
-
     public static PISIHdrLocationTypeValues fromValue(LocationTypeValues v) {
-        for (PISIHdrLocationTypeValues c: PISIHdrLocationTypeValues.values()) {
+        for (PISIHdrLocationTypeValues c : PISIHdrLocationTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v.toString());
+    }
+
+    public LocationTypeValues value() {
+        return value;
     }
 
 }

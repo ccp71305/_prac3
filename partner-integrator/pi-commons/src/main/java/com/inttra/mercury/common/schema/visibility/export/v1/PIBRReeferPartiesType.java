@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for PIBRReeferPartiesType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PIBRReeferPartiesType">
  *   &lt;complexContent>
@@ -30,12 +30,10 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PIBRReeferPartiesType", propOrder = {
-    "party"
+        "party"
 })
 public class PIBRReeferPartiesType {
 
@@ -44,11 +42,9 @@ public class PIBRReeferPartiesType {
 
     /**
      * Gets the value of the party property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIBRReeferPartyType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIBRReeferPartyType }
      */
     public PIBRReeferPartyType getParty() {
         return party;
@@ -56,11 +52,9 @@ public class PIBRReeferPartiesType {
 
     /**
      * Sets the value of the party property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIBRReeferPartyType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIBRReeferPartyType }
      */
     public void setParty(PIBRReeferPartyType value) {
         this.party = value;

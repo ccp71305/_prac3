@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for TransactionIdentifierTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -35,7 +35,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "TransactionIdentifierTypeValues")
 @XmlEnum
@@ -44,75 +43,64 @@ public enum TransactionIdentifierTypeValues {
 
     /**
      * Xlog Attr ID 3
-     * 
      */
     @XmlEnumValue("INTTRAReference")
     INTTRA_REFERENCE("INTTRAReference"),
 
     /**
      * Xlog Attr ID 4
-     * 
      */
     @XmlEnumValue("CarrierBookingNumber")
     CARRIER_BOOKING_NUMBER("CarrierBookingNumber"),
 
     /**
      * Xlog Attr ID 10
-     * 
      */
     @XmlEnumValue("BillOfLadingNumber")
     BILL_OF_LADING_NUMBER("BillOfLadingNumber"),
 
     /**
      * Xlog Attr ID 18
-     * 
      */
     INTTRASID("INTTRASID"),
 
     /**
      * Xlog Attr ID 23
-     * 
      */
     @XmlEnumValue("JediXlogId")
     JEDI_XLOG_ID("JediXlogId"),
 
     /**
      * Xlog Attr ID 26
-     * 
      */
     @XmlEnumValue("EIPPInvoiceNumber")
     EIPP_INVOICE_NUMBER("EIPPInvoiceNumber"),
 
     /**
      * Batch Identifier Assigned by GIS
-     * 
      */
     @XmlEnumValue("GISMlogMbid")
     GIS_MLOG_MBID("GISMlogMbid"),
 
     /**
      * Ocean Schedules Request Unique Identifier
-     * 
      */
     RUID("RUID"),
 
     /**
      * Xlog Attr ID 8
-     * 
      */
     @XmlEnumValue("CustomerReference")
     CUSTOMER_REFERENCE("CustomerReference"),
 
     /**
      * Carrier Reference
-     * 
      */
     @XmlEnumValue("CarrierReference")
     CARRIER_REFERENCE("CarrierReference"),
 
     /**
      * Carrier Reference
-     * 
      */
     XLOGID("XLOGID");
     private final String value;
@@ -121,17 +109,17 @@ public enum TransactionIdentifierTypeValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static TransactionIdentifierTypeValues fromValue(String v) {
-        for (TransactionIdentifierTypeValues c: TransactionIdentifierTypeValues.values()) {
+        for (TransactionIdentifierTypeValues c : TransactionIdentifierTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

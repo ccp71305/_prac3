@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for ChargeTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -35,7 +35,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "ChargeTypeValues", namespace = "http://xml.inttra.com/shared/core/services/02")
 @XmlEnum
@@ -43,78 +42,67 @@ public enum ChargeTypeValues {
 
 
     /**
-     *  Charges for Terminal Handling at Origin.  Edifact 10
-     * 
+     * Charges for Terminal Handling at Origin.  Edifact 10
      */
     @XmlEnumValue("OriginTerminalHandling")
     ORIGIN_TERMINAL_HANDLING("OriginTerminalHandling"),
 
     /**
      * Charges for Terminal Handling at Destination.  Edifact 7
-     * 
      */
     @XmlEnumValue("DestinationTerminalHandling")
     DESTINATION_TERMINAL_HANDLING("DestinationTerminalHandling"),
 
     /**
      * Bunker Adjustment Charge
-     * 
      */
     @XmlEnumValue("BunkerAdjustment")
     BUNKER_ADJUSTMENT("BunkerAdjustment"),
 
     /**
      * Ocean Freight Charge. Edifact 4
-     * 
      */
     @XmlEnumValue("OceanFreight")
     OCEAN_FREIGHT("OceanFreight"),
 
     /**
      * Charge for Exchange Rate Adjustment
-     * 
      */
     @XmlEnumValue("ExchangeRateAdjustment")
     EXCHANGE_RATE_ADJUSTMENT("ExchangeRateAdjustment"),
 
     /**
      * Charge for Export Filing
-     * 
      */
     @XmlEnumValue("ExportFiling")
     EXPORT_FILING("ExportFiling"),
 
     /**
      * Documentation Charge
-     * 
      */
     @XmlEnumValue("Documentation")
     DOCUMENTATION("Documentation"),
 
     /**
      * Additional Charge.   Edifact 2
-     * 
      */
     @XmlEnumValue("Additional")
     ADDITIONAL("Additional"),
 
     /**
      * Charge for Haulage at Destination. Edifact 5
-     * 
      */
     @XmlEnumValue("DestinationHaulage")
     DESTINATION_HAULAGE("DestinationHaulage"),
 
     /**
      * Charge for Haulage at Origin. Edifact 11
-     * 
      */
     @XmlEnumValue("OriginHaulage")
     ORIGIN_HAULAGE("OriginHaulage"),
 
     /**
      * Combined Charges.  Edifact 1
-     * 
      */
     @XmlEnumValue("AllCharges")
     ALL_CHARGES("AllCharges");
@@ -124,17 +112,17 @@ public enum ChargeTypeValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static ChargeTypeValues fromValue(String v) {
-        for (ChargeTypeValues c: ChargeTypeValues.values()) {
+        for (ChargeTypeValues c : ChargeTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

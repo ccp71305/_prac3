@@ -8,19 +8,20 @@
 
 package com.inttra.mercury.common.schema.visibility.export.v1;
 
+import com.inttra.mercury.common.schema.visibility.core.v1.CurrencyCodeTypeValues;
+
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlAttribute;
 import javax.xml.bind.annotation.XmlType;
 import javax.xml.bind.annotation.XmlValue;
-import com.inttra.mercury.common.schema.visibility.core.v1.CurrencyCodeTypeValues;
 
 
 /**
  * <p>Java class for PICurrencyCodeType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PICurrencyCodeType">
  *   &lt;simpleContent>
@@ -30,12 +31,10 @@ import com.inttra.mercury.common.schema.visibility.core.v1.CurrencyCodeTypeValue
  *   &lt;/simpleContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PICurrencyCodeType", propOrder = {
-    "value"
+        "value"
 })
 public class PICurrencyCodeType {
 
@@ -46,11 +45,9 @@ public class PICurrencyCodeType {
 
     /**
      * Gets the value of the value property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getValue() {
         return value;
@@ -58,11 +55,9 @@ public class PICurrencyCodeType {
 
     /**
      * Sets the value of the value property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setValue(String value) {
         this.value = value;
@@ -70,11 +65,9 @@ public class PICurrencyCodeType {
 
     /**
      * Gets the value of the type property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link CurrencyCodeTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link CurrencyCodeTypeValues }
      */
     public CurrencyCodeTypeValues getType() {
         return type;
@@ -82,11 +75,9 @@ public class PICurrencyCodeType {
 
     /**
      * Sets the value of the type property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link CurrencyCodeTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link CurrencyCodeTypeValues }
      */
     public void setType(CurrencyCodeTypeValues value) {
         this.type = value;

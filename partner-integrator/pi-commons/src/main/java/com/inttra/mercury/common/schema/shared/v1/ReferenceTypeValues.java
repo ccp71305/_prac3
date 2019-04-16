@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for ReferenceTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -41,7 +41,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "ReferenceTypeValues")
 @XmlEnum
@@ -87,17 +86,17 @@ public enum ReferenceTypeValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static ReferenceTypeValues fromValue(String v) {
-        for (ReferenceTypeValues c: ReferenceTypeValues.values()) {
+        for (ReferenceTypeValues c : ReferenceTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

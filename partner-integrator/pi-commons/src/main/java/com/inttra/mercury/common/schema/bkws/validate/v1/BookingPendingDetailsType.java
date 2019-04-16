@@ -8,20 +8,21 @@
 
 package com.inttra.mercury.common.schema.bkws.validate.v1;
 
-import java.util.ArrayList;
-import java.util.List;
+import com.inttra.mercury.common.schema.shared.v3.StringAttributeCodeType;
+
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
-import com.inttra.mercury.common.schema.shared.v3.StringAttributeCodeType;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
  * <p>Java class for BookingPendingDetailsType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="BookingPendingDetailsType">
  *   &lt;complexContent>
@@ -34,13 +35,11 @@ import com.inttra.mercury.common.schema.shared.v3.StringAttributeCodeType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "BookingPendingDetailsType", propOrder = {
-    "pendingReason",
-    "pendingDescription"
+        "pendingReason",
+        "pendingDescription"
 })
 public class BookingPendingDetailsType {
 
@@ -51,25 +50,23 @@ public class BookingPendingDetailsType {
 
     /**
      * Gets the value of the pendingReason property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the pendingReason property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getPendingReason().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link StringAttributeCodeType }
-     * 
-     * 
      */
     public List<StringAttributeCodeType> getPendingReason() {
         if (pendingReason == null) {
@@ -80,25 +77,23 @@ public class BookingPendingDetailsType {
 
     /**
      * Gets the value of the pendingDescription property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the pendingDescription property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getPendingDescription().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link String }
-     * 
-     * 
      */
     public List<String> getPendingDescription() {
         if (pendingDescription == null) {

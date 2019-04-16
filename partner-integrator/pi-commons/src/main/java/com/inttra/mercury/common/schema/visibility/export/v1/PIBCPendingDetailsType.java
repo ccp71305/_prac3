@@ -8,19 +8,19 @@
 
 package com.inttra.mercury.common.schema.visibility.export.v1;
 
-import java.util.ArrayList;
-import java.util.List;
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
  * <p>Java class for PIBCPendingDetailsType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PIBCPendingDetailsType">
  *   &lt;complexContent>
@@ -33,13 +33,11 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PIBCPendingDetailsType", propOrder = {
-    "pendingReason",
-    "pendingDescription"
+        "pendingReason",
+        "pendingDescription"
 })
 public class PIBCPendingDetailsType {
 
@@ -50,25 +48,23 @@ public class PIBCPendingDetailsType {
 
     /**
      * Gets the value of the pendingReason property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the pendingReason property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getPendingReason().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link PIBCPendingReasonTypeValues }
-     * 
-     * 
      */
     public List<PIBCPendingReasonTypeValues> getPendingReason() {
         if (pendingReason == null) {
@@ -79,11 +75,9 @@ public class PIBCPendingDetailsType {
 
     /**
      * Gets the value of the pendingDescription property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getPendingDescription() {
         return pendingDescription;
@@ -91,11 +85,9 @@ public class PIBCPendingDetailsType {
 
     /**
      * Sets the value of the pendingDescription property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setPendingDescription(String value) {
         this.pendingDescription = value;

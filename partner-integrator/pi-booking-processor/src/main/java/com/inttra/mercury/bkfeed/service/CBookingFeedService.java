@@ -5,13 +5,14 @@ import com.inttra.mercury.bkfeed.dao.CBookingFeedDao;
 import com.inttra.mercury.bkfeed.vo.CBookingVO;
 
 public class CBookingFeedService {
+    CBookingFeedDao bookingFeedDao;
 
-	public static CBookingFeedService getInstance(){
-		return new CBookingFeedService();
-	}
+    public CBookingFeedService(CBookingFeedDao bookingFeedDao) {
+        this.bookingFeedDao = bookingFeedDao;
+    }
 
-	public CBookingVO getBookingDetailsForPartnerPayLoad(CBookingVO bookingVO){
-		CBookingFeedDao.getInstance().getBookingDetailsForPartnerPayLoad(bookingVO);
-		return bookingVO;
-	}
+    public CBookingVO getBookingDetailsForPartnerPayLoad(CBookingVO bookingVO) {
+        bookingFeedDao.getBookingDetailsForPartnerPayLoad(bookingVO);
+        return bookingVO;
+    }
 }

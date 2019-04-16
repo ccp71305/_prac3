@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for InterfaceTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -30,7 +30,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "InterfaceTypeValues")
 @XmlEnum
@@ -39,40 +38,34 @@ public enum InterfaceTypeValues {
 
     /**
      * Interface ID 1
-     * 
      */
     UI("UI"),
 
     /**
      * Interface ID 2
-     * 
      */
     EDI("EDI"),
 
     /**
      * Interface ID 3
-     * 
      */
     @XmlEnumValue("Email")
     EMAIL("Email"),
 
     /**
      * Interface ID 4
-     * 
      */
     @XmlEnumValue("WebService-Dtop")
     WEB_SERVICE_DTOP("WebService-Dtop"),
 
     /**
      * Interface ID 10
-     * 
      */
     @XmlEnumValue("FTP-sFTP-AS1-AS2-AS3")
     FTP_S_FTP_AS_1_AS_2_AS_3("FTP-sFTP-AS1-AS2-AS3"),
 
     /**
      * Interface ID 12
-     * 
      */
     @XmlEnumValue("WebService")
     WEB_SERVICE("WebService");
@@ -82,17 +75,17 @@ public enum InterfaceTypeValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static InterfaceTypeValues fromValue(String v) {
-        for (InterfaceTypeValues c: InterfaceTypeValues.values()) {
+        for (InterfaceTypeValues c : InterfaceTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

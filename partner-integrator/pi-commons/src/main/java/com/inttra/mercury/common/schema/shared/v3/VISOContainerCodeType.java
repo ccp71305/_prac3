@@ -15,14 +15,13 @@ import javax.xml.bind.annotation.XmlType;
 
 
 /**
- * 
- * 			Element for ISO 6346 4 Character Container Size/Type Codes.
- * 			
- * 
+ * Element for ISO 6346 4 Character Container Size/Type Codes.
+ * <p>
+ * <p>
  * <p>Java class for V_ISOContainerCodeType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="V_ISOContainerCodeType">
  *   &lt;complexContent>
@@ -41,13 +40,11 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "V_ISOContainerCodeType", propOrder = {
-    "containerSizeTypeCode",
-    "validationBase"
+        "containerSizeTypeCode",
+        "validationBase"
 })
 public class VISOContainerCodeType {
 
@@ -58,11 +55,9 @@ public class VISOContainerCodeType {
 
     /**
      * Gets the value of the containerSizeTypeCode property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getContainerSizeTypeCode() {
         return containerSizeTypeCode;
@@ -70,11 +65,9 @@ public class VISOContainerCodeType {
 
     /**
      * Sets the value of the containerSizeTypeCode property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setContainerSizeTypeCode(String value) {
         this.containerSizeTypeCode = value;
@@ -82,11 +75,9 @@ public class VISOContainerCodeType {
 
     /**
      * Gets the value of the validationBase property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getValidationBase() {
         return validationBase;
@@ -94,11 +85,9 @@ public class VISOContainerCodeType {
 
     /**
      * Sets the value of the validationBase property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setValidationBase(String value) {
         this.validationBase = value;

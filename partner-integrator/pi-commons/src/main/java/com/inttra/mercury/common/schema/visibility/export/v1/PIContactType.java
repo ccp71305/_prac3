@@ -17,9 +17,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for PIContactType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PIContactType">
  *   &lt;complexContent>
@@ -33,13 +33,11 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PIContactType", propOrder = {
-    "name",
-    "communicationDetails"
+        "name",
+        "communicationDetails"
 })
 public class PIContactType {
 
@@ -52,11 +50,9 @@ public class PIContactType {
 
     /**
      * Gets the value of the name property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getName() {
         return name;
@@ -64,11 +60,9 @@ public class PIContactType {
 
     /**
      * Sets the value of the name property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setName(String value) {
         this.name = value;
@@ -76,11 +70,9 @@ public class PIContactType {
 
     /**
      * Gets the value of the communicationDetails property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PICommunicationDetailsType }
-     *     
+     *
+     * @return possible object is
+     * {@link PICommunicationDetailsType }
      */
     public PICommunicationDetailsType getCommunicationDetails() {
         return communicationDetails;
@@ -88,11 +80,9 @@ public class PIContactType {
 
     /**
      * Sets the value of the communicationDetails property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PICommunicationDetailsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PICommunicationDetailsType }
      */
     public void setCommunicationDetails(PICommunicationDetailsType value) {
         this.communicationDetails = value;
@@ -100,11 +90,9 @@ public class PIContactType {
 
     /**
      * Gets the value of the type property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIContactTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link PIContactTypeValues }
      */
     public PIContactTypeValues getType() {
         return type;
@@ -112,11 +100,9 @@ public class PIContactType {
 
     /**
      * Sets the value of the type property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIContactTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIContactTypeValues }
      */
     public void setType(PIContactTypeValues value) {
         this.type = value;

@@ -8,18 +8,19 @@
 
 package com.inttra.mercury.common.schema.visibility.export.v1;
 
+import com.inttra.mercury.common.schema.visibility.core.v1.IndicatorTypeValues;
+
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
-import com.inttra.mercury.common.schema.visibility.core.v1.IndicatorTypeValues;
 
 
 /**
  * <p>Java class for PIBKCargoNatureType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PIBKCargoNatureType">
  *   &lt;complexContent>
@@ -34,15 +35,13 @@ import com.inttra.mercury.common.schema.visibility.core.v1.IndicatorTypeValues;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PIBKCargoNatureType", propOrder = {
-    "hazardousIndicator",
-    "controlledEnvironmentIndicator",
-    "environmentalPollutantIndicator",
-    "outofGaugeIndicator"
+        "hazardousIndicator",
+        "controlledEnvironmentIndicator",
+        "environmentalPollutantIndicator",
+        "outofGaugeIndicator"
 })
 public class PIBKCargoNatureType {
 
@@ -57,11 +56,9 @@ public class PIBKCargoNatureType {
 
     /**
      * Gets the value of the hazardousIndicator property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link IndicatorTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link IndicatorTypeValues }
      */
     public IndicatorTypeValues getHazardousIndicator() {
         return hazardousIndicator;
@@ -69,11 +66,9 @@ public class PIBKCargoNatureType {
 
     /**
      * Sets the value of the hazardousIndicator property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link IndicatorTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link IndicatorTypeValues }
      */
     public void setHazardousIndicator(IndicatorTypeValues value) {
         this.hazardousIndicator = value;
@@ -81,11 +76,9 @@ public class PIBKCargoNatureType {
 
     /**
      * Gets the value of the controlledEnvironmentIndicator property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link IndicatorTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link IndicatorTypeValues }
      */
     public IndicatorTypeValues getControlledEnvironmentIndicator() {
         return controlledEnvironmentIndicator;
@@ -93,11 +86,9 @@ public class PIBKCargoNatureType {
 
     /**
      * Sets the value of the controlledEnvironmentIndicator property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link IndicatorTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link IndicatorTypeValues }
      */
     public void setControlledEnvironmentIndicator(IndicatorTypeValues value) {
         this.controlledEnvironmentIndicator = value;
@@ -105,11 +96,9 @@ public class PIBKCargoNatureType {
 
     /**
      * Gets the value of the environmentalPollutantIndicator property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link IndicatorTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link IndicatorTypeValues }
      */
     public IndicatorTypeValues getEnvironmentalPollutantIndicator() {
         return environmentalPollutantIndicator;
@@ -117,11 +106,9 @@ public class PIBKCargoNatureType {
 
     /**
      * Sets the value of the environmentalPollutantIndicator property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link IndicatorTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link IndicatorTypeValues }
      */
     public void setEnvironmentalPollutantIndicator(IndicatorTypeValues value) {
         this.environmentalPollutantIndicator = value;
@@ -129,11 +116,9 @@ public class PIBKCargoNatureType {
 
     /**
      * Gets the value of the outofGaugeIndicator property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link IndicatorTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link IndicatorTypeValues }
      */
     public IndicatorTypeValues getOutofGaugeIndicator() {
         return outofGaugeIndicator;
@@ -141,11 +126,9 @@ public class PIBKCargoNatureType {
 
     /**
      * Sets the value of the outofGaugeIndicator property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link IndicatorTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link IndicatorTypeValues }
      */
     public void setOutofGaugeIndicator(IndicatorTypeValues value) {
         this.outofGaugeIndicator = value;

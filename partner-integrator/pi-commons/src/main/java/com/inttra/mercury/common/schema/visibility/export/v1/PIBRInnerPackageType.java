@@ -8,19 +8,19 @@
 
 package com.inttra.mercury.common.schema.visibility.export.v1;
 
-import java.util.ArrayList;
-import java.util.List;
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
  * <p>Java class for PIBRInnerPackageType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PIBRInnerPackageType">
  *   &lt;complexContent>
@@ -33,13 +33,11 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PIBRInnerPackageType", propOrder = {
-    "packageDetails",
-    "innerInnerPackage"
+        "packageDetails",
+        "innerInnerPackage"
 })
 public class PIBRInnerPackageType {
 
@@ -50,11 +48,9 @@ public class PIBRInnerPackageType {
 
     /**
      * Gets the value of the packageDetails property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIBRPackageDetailsType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIBRPackageDetailsType }
      */
     public PIBRPackageDetailsType getPackageDetails() {
         return packageDetails;
@@ -62,11 +58,9 @@ public class PIBRInnerPackageType {
 
     /**
      * Sets the value of the packageDetails property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIBRPackageDetailsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIBRPackageDetailsType }
      */
     public void setPackageDetails(PIBRPackageDetailsType value) {
         this.packageDetails = value;
@@ -74,25 +68,23 @@ public class PIBRInnerPackageType {
 
     /**
      * Gets the value of the innerInnerPackage property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the innerInnerPackage property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getInnerInnerPackage().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link PIBRInnerInnerPackageType }
-     * 
-     * 
      */
     public List<PIBRInnerInnerPackageType> getInnerInnerPackage() {
         if (innerInnerPackage == null) {

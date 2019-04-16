@@ -8,8 +8,8 @@
 
 package com.inttra.mercury.common.schema.shared.v3;
 
-import java.util.ArrayList;
-import java.util.List;
+import org.w3c.dom.Element;
+
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlAnyElement;
@@ -17,18 +17,18 @@ import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
 import javax.xml.bind.annotation.adapters.CollapsedStringAdapter;
 import javax.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
-import org.w3c.dom.Element;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
- * 
- * 			Payload Processing Exceptions Type for INTTRA Standard iPayload Structure.  
- * 			
- * 
+ * Payload Processing Exceptions Type for INTTRA Standard iPayload Structure.
+ * <p>
+ * <p>
  * <p>Java class for iPayloadProcessingExceptionType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="iPayloadProcessingExceptionType">
  *   &lt;complexContent>
@@ -59,12 +59,10 @@ import org.w3c.dom.Element;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "iPayloadProcessingExceptionType", propOrder = {
-    "processingExceptions"
+        "processingExceptions"
 })
 public class IPayloadProcessingExceptionType {
 
@@ -73,11 +71,9 @@ public class IPayloadProcessingExceptionType {
 
     /**
      * Gets the value of the processingExceptions property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link ProcessingExceptions }
-     *     
+     *
+     * @return possible object is
+     * {@link ProcessingExceptions }
      */
     public ProcessingExceptions getProcessingExceptions() {
         return processingExceptions;
@@ -85,11 +81,9 @@ public class IPayloadProcessingExceptionType {
 
     /**
      * Sets the value of the processingExceptions property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link ProcessingExceptions }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link ProcessingExceptions }
      */
     public void setProcessingExceptions(ProcessingExceptions value) {
         this.processingExceptions = value;
@@ -98,9 +92,9 @@ public class IPayloadProcessingExceptionType {
 
     /**
      * <p>Java class for anonymous complex type.
-     * 
+     * <p>
      * <p>The following schema fragment specifies the expected content contained within this class.
-     * 
+     * <p>
      * <pre>
      * &lt;complexType>
      *   &lt;complexContent>
@@ -121,14 +115,12 @@ public class IPayloadProcessingExceptionType {
      *   &lt;/complexContent>
      * &lt;/complexType>
      * </pre>
-     * 
-     * 
      */
     @XmlAccessorType(XmlAccessType.FIELD)
     @XmlType(name = "", propOrder = {
-        "responsibleParty",
-        "exception",
-        "any"
+            "responsibleParty",
+            "exception",
+            "any"
     })
     public static class ProcessingExceptions {
 
@@ -142,11 +134,9 @@ public class IPayloadProcessingExceptionType {
 
         /**
          * Gets the value of the responsibleParty property.
-         * 
-         * @return
-         *     possible object is
-         *     {@link String }
-         *     
+         *
+         * @return possible object is
+         * {@link String }
          */
         public String getResponsibleParty() {
             return responsibleParty;
@@ -154,11 +144,9 @@ public class IPayloadProcessingExceptionType {
 
         /**
          * Sets the value of the responsibleParty property.
-         * 
-         * @param value
-         *     allowed object is
-         *     {@link String }
-         *     
+         *
+         * @param value allowed object is
+         *              {@link String }
          */
         public void setResponsibleParty(String value) {
             this.responsibleParty = value;
@@ -166,25 +154,23 @@ public class IPayloadProcessingExceptionType {
 
         /**
          * Gets the value of the exception property.
-         * 
+         * <p>
          * <p>
          * This accessor method returns a reference to the live list,
          * not a snapshot. Therefore any modification you make to the
          * returned list will be present inside the JAXB object.
          * This is why there is not a <CODE>set</CODE> method for the exception property.
-         * 
+         * <p>
          * <p>
          * For example, to add a new item, do as follows:
          * <pre>
          *    getException().add(newItem);
          * </pre>
-         * 
-         * 
+         * <p>
+         * <p>
          * <p>
          * Objects of the following type(s) are allowed in the list
          * {@link ExceptionType }
-         * 
-         * 
          */
         public List<ExceptionType> getException() {
             if (exception == null) {
@@ -195,26 +181,24 @@ public class IPayloadProcessingExceptionType {
 
         /**
          * Gets the value of the any property.
-         * 
+         * <p>
          * <p>
          * This accessor method returns a reference to the live list,
          * not a snapshot. Therefore any modification you make to the
          * returned list will be present inside the JAXB object.
          * This is why there is not a <CODE>set</CODE> method for the any property.
-         * 
+         * <p>
          * <p>
          * For example, to add a new item, do as follows:
          * <pre>
          *    getAny().add(newItem);
          * </pre>
-         * 
-         * 
+         * <p>
+         * <p>
          * <p>
          * Objects of the following type(s) are allowed in the list
          * {@link Object }
          * {@link Element }
-         * 
-         * 
          */
         public List<Object> getAny() {
             if (any == null) {

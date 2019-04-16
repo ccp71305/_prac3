@@ -17,11 +17,11 @@ import javax.xml.bind.annotation.XmlValue;
 
 /**
  * Structure for Returning Error Message Tokens
- * 
+ * <p>
  * <p>Java class for MessageTokenType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="MessageTokenType">
  *   &lt;simpleContent>
@@ -31,12 +31,10 @@ import javax.xml.bind.annotation.XmlValue;
  *   &lt;/simpleContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "MessageTokenType", propOrder = {
-    "value"
+        "value"
 })
 public class MessageTokenType {
 
@@ -47,11 +45,9 @@ public class MessageTokenType {
 
     /**
      * Gets the value of the value property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getValue() {
         return value;
@@ -59,11 +55,9 @@ public class MessageTokenType {
 
     /**
      * Sets the value of the value property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setValue(String value) {
         this.value = value;
@@ -71,11 +65,9 @@ public class MessageTokenType {
 
     /**
      * Gets the value of the param property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getParam() {
         return param;
@@ -83,11 +75,9 @@ public class MessageTokenType {
 
     /**
      * Sets the value of the param property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setParam(String value) {
         this.param = value;

@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for TransportMeansTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -35,7 +35,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "TransportMeansTypeValues")
 @XmlEnum
@@ -44,77 +43,66 @@ public enum TransportMeansTypeValues {
 
     /**
      * XXX
-     * 
      */
     @XmlEnumValue("ContainerShip")
     CONTAINER_SHIP("ContainerShip"),
 
     /**
      * XXX
-     * 
      */
     @XmlEnumValue("BulkCarrier")
     BULK_CARRIER("BulkCarrier"),
 
     /**
      * XXX
-     * 
      */
     @XmlEnumValue("OceanVessel")
     OCEAN_VESSEL("OceanVessel"),
 
     /**
      * XXX
-     * 
      */
     @XmlEnumValue("FeederVessel")
     FEEDER_VESSEL("FeederVessel"),
 
     /**
      * XXX
-     * 
      */
     @XmlEnumValue("Ship")
     SHIP("Ship"),
 
     /**
      * XXX
-     * 
      */
     @XmlEnumValue("Rail")
     RAIL("Rail"),
 
     /**
      * XXX
-     * 
      */
     @XmlEnumValue("Road")
     ROAD("Road"),
 
     /**
      * XXX
-     * 
      */
     @XmlEnumValue("RailOrRoad")
     RAIL_OR_ROAD("RailOrRoad"),
 
     /**
      * XXX
-     * 
      */
     @XmlEnumValue("Barge")
     BARGE("Barge"),
 
     /**
      * XXX
-     * 
      */
     @XmlEnumValue("Other")
     OTHER("Other"),
 
     /**
      * XXX
-     * 
      */
     @XmlEnumValue("NotSpecified")
     NOT_SPECIFIED("NotSpecified");
@@ -124,17 +112,17 @@ public enum TransportMeansTypeValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static TransportMeansTypeValues fromValue(String v) {
-        for (TransportMeansTypeValues c: TransportMeansTypeValues.values()) {
+        for (TransportMeansTypeValues c : TransportMeansTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

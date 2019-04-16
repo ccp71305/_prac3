@@ -8,18 +8,19 @@
 
 package com.inttra.mercury.common.schema.visibility.export.v1;
 
+import com.inttra.mercury.common.schema.visibility.core.v1.PaymentTermValues;
+
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
-import com.inttra.mercury.common.schema.visibility.core.v1.PaymentTermValues;
 
 
 /**
  * <p>Java class for PISIChargeType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PISIChargeType">
  *   &lt;complexContent>
@@ -32,13 +33,11 @@ import com.inttra.mercury.common.schema.visibility.core.v1.PaymentTermValues;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PISIChargeType", propOrder = {
-    "chargeType",
-    "paymentTerm"
+        "chargeType",
+        "paymentTerm"
 })
 public class PISIChargeType {
 
@@ -49,11 +48,9 @@ public class PISIChargeType {
 
     /**
      * Gets the value of the chargeType property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIChargeTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link PIChargeTypeValues }
      */
     public PIChargeTypeValues getChargeType() {
         return chargeType;
@@ -61,11 +58,9 @@ public class PISIChargeType {
 
     /**
      * Sets the value of the chargeType property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIChargeTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIChargeTypeValues }
      */
     public void setChargeType(PIChargeTypeValues value) {
         this.chargeType = value;
@@ -73,11 +68,9 @@ public class PISIChargeType {
 
     /**
      * Gets the value of the paymentTerm property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PaymentTermValues }
-     *     
+     *
+     * @return possible object is
+     * {@link PaymentTermValues }
      */
     public PaymentTermValues getPaymentTerm() {
         return paymentTerm;
@@ -85,11 +78,9 @@ public class PISIChargeType {
 
     /**
      * Sets the value of the paymentTerm property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PaymentTermValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PaymentTermValues }
      */
     public void setPaymentTerm(PaymentTermValues value) {
         this.paymentTerm = value;

@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for ActorTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -29,7 +29,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "ActorTypeValues")
 @XmlEnum
@@ -38,34 +37,29 @@ public enum ActorTypeValues {
 
     /**
      * Actor Type ID 1
-     * 
      */
     @XmlEnumValue("FTP-sFTP-AS1-AS2-AS3")
     FTP_S_FTP_AS_1_AS_2_AS_3("FTP-sFTP-AS1-AS2-AS3"),
 
     /**
      * Actor Type ID 2
-     * 
      */
     @XmlEnumValue("Email")
     EMAIL("Email"),
 
     /**
      * Actor Type ID 3
-     * 
      */
     UI("UI"),
 
     /**
      * Actor Type ID 4
-     * 
      */
     @XmlEnumValue("SchedulesWebService")
     SCHEDULES_WEB_SERVICE("SchedulesWebService"),
 
     /**
      * Actor Type ID 5
-     * 
      */
     @XmlEnumValue("Desktop")
     DESKTOP("Desktop");
@@ -75,17 +69,17 @@ public enum ActorTypeValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static ActorTypeValues fromValue(String v) {
-        for (ActorTypeValues c: ActorTypeValues.values()) {
+        for (ActorTypeValues c : ActorTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

@@ -16,11 +16,11 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * Details for Event Archive Creation
- * 
+ * <p>
  * <p>Java class for EventArchiveType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="EventArchiveType">
  *   &lt;complexContent>
@@ -33,13 +33,11 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "EventArchiveType", propOrder = {
-    "eventArchiveType",
-    "archiveDetails"
+        "eventArchiveType",
+        "archiveDetails"
 })
 public class EventArchiveType {
 
@@ -50,11 +48,9 @@ public class EventArchiveType {
 
     /**
      * Gets the value of the eventArchiveType property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link EventArchiveTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link EventArchiveTypeValues }
      */
     public EventArchiveTypeValues getEventArchiveType() {
         return eventArchiveType;
@@ -62,11 +58,9 @@ public class EventArchiveType {
 
     /**
      * Sets the value of the eventArchiveType property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link EventArchiveTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link EventArchiveTypeValues }
      */
     public void setEventArchiveType(EventArchiveTypeValues value) {
         this.eventArchiveType = value;
@@ -74,11 +68,9 @@ public class EventArchiveType {
 
     /**
      * Gets the value of the archiveDetails property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link ArchiveType }
-     *     
+     *
+     * @return possible object is
+     * {@link ArchiveType }
      */
     public ArchiveType getArchiveDetails() {
         return archiveDetails;
@@ -86,11 +78,9 @@ public class EventArchiveType {
 
     /**
      * Sets the value of the archiveDetails property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link ArchiveType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link ArchiveType }
      */
     public void setArchiveDetails(ArchiveType value) {
         this.archiveDetails = value;

@@ -8,19 +8,19 @@
 
 package com.inttra.mercury.common.schema.shared.v4;
 
-import java.util.ArrayList;
-import java.util.List;
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
  * <p>Java class for EventAttributesType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="EventAttributesType">
  *   &lt;complexContent>
@@ -53,13 +53,11 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "EventAttributesType", propOrder = {
-    "attributeAdditions",
-    "attributeUpdates"
+        "attributeAdditions",
+        "attributeUpdates"
 })
 public class EventAttributesType {
 
@@ -70,11 +68,9 @@ public class EventAttributesType {
 
     /**
      * Gets the value of the attributeAdditions property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link AttributeAdditions }
-     *     
+     *
+     * @return possible object is
+     * {@link AttributeAdditions }
      */
     public AttributeAdditions getAttributeAdditions() {
         return attributeAdditions;
@@ -82,11 +78,9 @@ public class EventAttributesType {
 
     /**
      * Sets the value of the attributeAdditions property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link AttributeAdditions }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link AttributeAdditions }
      */
     public void setAttributeAdditions(AttributeAdditions value) {
         this.attributeAdditions = value;
@@ -94,11 +88,9 @@ public class EventAttributesType {
 
     /**
      * Gets the value of the attributeUpdates property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link AttributeUpdates }
-     *     
+     *
+     * @return possible object is
+     * {@link AttributeUpdates }
      */
     public AttributeUpdates getAttributeUpdates() {
         return attributeUpdates;
@@ -106,11 +98,9 @@ public class EventAttributesType {
 
     /**
      * Sets the value of the attributeUpdates property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link AttributeUpdates }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link AttributeUpdates }
      */
     public void setAttributeUpdates(AttributeUpdates value) {
         this.attributeUpdates = value;
@@ -119,9 +109,9 @@ public class EventAttributesType {
 
     /**
      * <p>Java class for anonymous complex type.
-     * 
+     * <p>
      * <p>The following schema fragment specifies the expected content contained within this class.
-     * 
+     * <p>
      * <pre>
      * &lt;complexType>
      *   &lt;complexContent>
@@ -133,12 +123,10 @@ public class EventAttributesType {
      *   &lt;/complexContent>
      * &lt;/complexType>
      * </pre>
-     * 
-     * 
      */
     @XmlAccessorType(XmlAccessType.FIELD)
     @XmlType(name = "", propOrder = {
-        "eventAttribute"
+            "eventAttribute"
     })
     public static class AttributeAdditions {
 
@@ -147,25 +135,23 @@ public class EventAttributesType {
 
         /**
          * Gets the value of the eventAttribute property.
-         * 
+         * <p>
          * <p>
          * This accessor method returns a reference to the live list,
          * not a snapshot. Therefore any modification you make to the
          * returned list will be present inside the JAXB object.
          * This is why there is not a <CODE>set</CODE> method for the eventAttribute property.
-         * 
+         * <p>
          * <p>
          * For example, to add a new item, do as follows:
          * <pre>
          *    getEventAttribute().add(newItem);
          * </pre>
-         * 
-         * 
+         * <p>
+         * <p>
          * <p>
          * Objects of the following type(s) are allowed in the list
          * {@link QualifiedEventAttributeType }
-         * 
-         * 
          */
         public List<QualifiedEventAttributeType> getEventAttribute() {
             if (eventAttribute == null) {
@@ -179,9 +165,9 @@ public class EventAttributesType {
 
     /**
      * <p>Java class for anonymous complex type.
-     * 
+     * <p>
      * <p>The following schema fragment specifies the expected content contained within this class.
-     * 
+     * <p>
      * <pre>
      * &lt;complexType>
      *   &lt;complexContent>
@@ -193,12 +179,10 @@ public class EventAttributesType {
      *   &lt;/complexContent>
      * &lt;/complexType>
      * </pre>
-     * 
-     * 
      */
     @XmlAccessorType(XmlAccessType.FIELD)
     @XmlType(name = "", propOrder = {
-        "eventAttribute"
+            "eventAttribute"
     })
     public static class AttributeUpdates {
 
@@ -207,25 +191,23 @@ public class EventAttributesType {
 
         /**
          * Gets the value of the eventAttribute property.
-         * 
+         * <p>
          * <p>
          * This accessor method returns a reference to the live list,
          * not a snapshot. Therefore any modification you make to the
          * returned list will be present inside the JAXB object.
          * This is why there is not a <CODE>set</CODE> method for the eventAttribute property.
-         * 
+         * <p>
          * <p>
          * For example, to add a new item, do as follows:
          * <pre>
          *    getEventAttribute().add(newItem);
          * </pre>
-         * 
-         * 
+         * <p>
+         * <p>
          * <p>
          * Objects of the following type(s) are allowed in the list
          * {@link QualifiedEventAttributeType }
-         * 
-         * 
          */
         public List<QualifiedEventAttributeType> getEventAttribute() {
             if (eventAttribute == null) {

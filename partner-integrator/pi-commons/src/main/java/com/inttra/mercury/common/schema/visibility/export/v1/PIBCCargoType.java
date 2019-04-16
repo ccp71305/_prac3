@@ -8,20 +8,20 @@
 
 package com.inttra.mercury.common.schema.visibility.export.v1;
 
-import java.util.ArrayList;
-import java.util.List;
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlAttribute;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
  * <p>Java class for PIBCCargoType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PIBCCargoType">
  *   &lt;complexContent>
@@ -44,12 +44,10 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PIBCCargoType", propOrder = {
-    "cargoLine"
+        "cargoLine"
 })
 public class PIBCCargoType {
 
@@ -58,25 +56,23 @@ public class PIBCCargoType {
 
     /**
      * Gets the value of the cargoLine property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the cargoLine property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getCargoLine().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link CargoLine }
-     * 
-     * 
      */
     public List<CargoLine> getCargoLine() {
         if (cargoLine == null) {
@@ -88,9 +84,9 @@ public class PIBCCargoType {
 
     /**
      * <p>Java class for anonymous complex type.
-     * 
+     * <p>
      * <p>The following schema fragment specifies the expected content contained within this class.
-     * 
+     * <p>
      * <pre>
      * &lt;complexType>
      *   &lt;complexContent>
@@ -103,12 +99,10 @@ public class PIBCCargoType {
      *   &lt;/complexContent>
      * &lt;/complexType>
      * </pre>
-     * 
-     * 
      */
     @XmlAccessorType(XmlAccessType.FIELD)
     @XmlType(name = "", propOrder = {
-        "outerPackage"
+            "outerPackage"
     })
     public static class CargoLine {
 
@@ -119,11 +113,9 @@ public class PIBCCargoType {
 
         /**
          * Gets the value of the outerPackage property.
-         * 
-         * @return
-         *     possible object is
-         *     {@link PIBCOuterPackageType }
-         *     
+         *
+         * @return possible object is
+         * {@link PIBCOuterPackageType }
          */
         public PIBCOuterPackageType getOuterPackage() {
             return outerPackage;
@@ -131,11 +123,9 @@ public class PIBCCargoType {
 
         /**
          * Sets the value of the outerPackage property.
-         * 
-         * @param value
-         *     allowed object is
-         *     {@link PIBCOuterPackageType }
-         *     
+         *
+         * @param value allowed object is
+         *              {@link PIBCOuterPackageType }
          */
         public void setOuterPackage(PIBCOuterPackageType value) {
             this.outerPackage = value;
@@ -143,7 +133,6 @@ public class PIBCCargoType {
 
         /**
          * Gets the value of the lineNumber property.
-         * 
          */
         public int getLineNumber() {
             return lineNumber;
@@ -151,7 +140,6 @@ public class PIBCCargoType {
 
         /**
          * Sets the value of the lineNumber property.
-         * 
          */
         public void setLineNumber(int value) {
             this.lineNumber = value;

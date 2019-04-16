@@ -8,22 +8,21 @@
 
 package com.inttra.mercury.common.schema.shared.v2;
 
-import java.math.BigDecimal;
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
+import java.math.BigDecimal;
 
 
 /**
- * 
- * 			Used to map an element to its position in a transaction.  
- * 			
- * 
+ * Used to map an element to its position in a transaction.
+ * <p>
+ * <p>
  * <p>Java class for ContextType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="ContextType">
  *   &lt;complexContent>
@@ -40,15 +39,13 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "ContextType", propOrder = {
-    "xrefID",
-    "transactionType",
-    "identifier",
-    "context"
+        "xrefID",
+        "transactionType",
+        "identifier",
+        "context"
 })
 public class ContextType {
 
@@ -63,11 +60,9 @@ public class ContextType {
 
     /**
      * Gets the value of the xrefID property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link BigDecimal }
-     *     
+     *
+     * @return possible object is
+     * {@link BigDecimal }
      */
     public BigDecimal getXrefID() {
         return xrefID;
@@ -75,11 +70,9 @@ public class ContextType {
 
     /**
      * Sets the value of the xrefID property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link BigDecimal }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link BigDecimal }
      */
     public void setXrefID(BigDecimal value) {
         this.xrefID = value;
@@ -87,11 +80,9 @@ public class ContextType {
 
     /**
      * Gets the value of the transactionType property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link TransactionTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link TransactionTypeValues }
      */
     public TransactionTypeValues getTransactionType() {
         return transactionType;
@@ -99,11 +90,9 @@ public class ContextType {
 
     /**
      * Sets the value of the transactionType property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link TransactionTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link TransactionTypeValues }
      */
     public void setTransactionType(TransactionTypeValues value) {
         this.transactionType = value;
@@ -111,11 +100,9 @@ public class ContextType {
 
     /**
      * Gets the value of the identifier property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link TransactionIdentifierType }
-     *     
+     *
+     * @return possible object is
+     * {@link TransactionIdentifierType }
      */
     public TransactionIdentifierType getIdentifier() {
         return identifier;
@@ -123,11 +110,9 @@ public class ContextType {
 
     /**
      * Sets the value of the identifier property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link TransactionIdentifierType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link TransactionIdentifierType }
      */
     public void setIdentifier(TransactionIdentifierType value) {
         this.identifier = value;
@@ -135,11 +120,9 @@ public class ContextType {
 
     /**
      * Gets the value of the context property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link ContextTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link ContextTypeValues }
      */
     public ContextTypeValues getContext() {
         return context;
@@ -147,11 +130,9 @@ public class ContextType {
 
     /**
      * Sets the value of the context property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link ContextTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link ContextTypeValues }
      */
     public void setContext(ContextTypeValues value) {
         this.context = value;

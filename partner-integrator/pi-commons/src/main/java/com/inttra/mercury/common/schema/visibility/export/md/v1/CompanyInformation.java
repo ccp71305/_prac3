@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for CompanyInformation complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="CompanyInformation">
  *   &lt;complexContent>
@@ -105,21 +105,19 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "CompanyInformation", propOrder = {
-    "companyID",
-    "fullName",
-    "localName",
-    "country",
-    "countryName",
-    "parentCompanyID",
-    "role",
-    "status",
-    "globalID",
-    "addressList"
+        "companyID",
+        "fullName",
+        "localName",
+        "country",
+        "countryName",
+        "parentCompanyID",
+        "role",
+        "status",
+        "globalID",
+        "addressList"
 })
 public class CompanyInformation {
 
@@ -146,11 +144,9 @@ public class CompanyInformation {
 
     /**
      * Gets the value of the companyID property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getCompanyID() {
         return companyID;
@@ -158,11 +154,9 @@ public class CompanyInformation {
 
     /**
      * Sets the value of the companyID property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setCompanyID(String value) {
         this.companyID = value;
@@ -170,11 +164,9 @@ public class CompanyInformation {
 
     /**
      * Gets the value of the fullName property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getFullName() {
         return fullName;
@@ -182,11 +174,9 @@ public class CompanyInformation {
 
     /**
      * Sets the value of the fullName property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setFullName(String value) {
         this.fullName = value;
@@ -194,11 +184,9 @@ public class CompanyInformation {
 
     /**
      * Gets the value of the localName property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getLocalName() {
         return localName;
@@ -206,11 +194,9 @@ public class CompanyInformation {
 
     /**
      * Sets the value of the localName property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setLocalName(String value) {
         this.localName = value;
@@ -218,11 +204,9 @@ public class CompanyInformation {
 
     /**
      * Gets the value of the country property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getCountry() {
         return country;
@@ -230,11 +214,9 @@ public class CompanyInformation {
 
     /**
      * Sets the value of the country property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setCountry(String value) {
         this.country = value;
@@ -242,11 +224,9 @@ public class CompanyInformation {
 
     /**
      * Gets the value of the countryName property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getCountryName() {
         return countryName;
@@ -254,11 +234,9 @@ public class CompanyInformation {
 
     /**
      * Sets the value of the countryName property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setCountryName(String value) {
         this.countryName = value;
@@ -266,11 +244,9 @@ public class CompanyInformation {
 
     /**
      * Gets the value of the parentCompanyID property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getParentCompanyID() {
         return parentCompanyID;
@@ -278,11 +254,9 @@ public class CompanyInformation {
 
     /**
      * Sets the value of the parentCompanyID property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setParentCompanyID(String value) {
         this.parentCompanyID = value;
@@ -290,11 +264,9 @@ public class CompanyInformation {
 
     /**
      * Gets the value of the role property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getRole() {
         return role;
@@ -302,11 +274,9 @@ public class CompanyInformation {
 
     /**
      * Sets the value of the role property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setRole(String value) {
         this.role = value;
@@ -314,11 +284,9 @@ public class CompanyInformation {
 
     /**
      * Gets the value of the status property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getStatus() {
         return status;
@@ -326,11 +294,9 @@ public class CompanyInformation {
 
     /**
      * Sets the value of the status property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setStatus(String value) {
         this.status = value;
@@ -338,11 +304,9 @@ public class CompanyInformation {
 
     /**
      * Gets the value of the globalID property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getGlobalID() {
         return globalID;
@@ -350,11 +314,9 @@ public class CompanyInformation {
 
     /**
      * Sets the value of the globalID property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setGlobalID(String value) {
         this.globalID = value;
@@ -362,11 +324,9 @@ public class CompanyInformation {
 
     /**
      * Gets the value of the addressList property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link Address }
-     *     
+     *
+     * @return possible object is
+     * {@link Address }
      */
     public Address getAddressList() {
         return addressList;
@@ -374,11 +334,9 @@ public class CompanyInformation {
 
     /**
      * Sets the value of the addressList property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link Address }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link Address }
      */
     public void setAddressList(Address value) {
         this.addressList = value;

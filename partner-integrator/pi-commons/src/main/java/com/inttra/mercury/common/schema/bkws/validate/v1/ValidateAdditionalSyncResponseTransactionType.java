@@ -8,18 +8,19 @@
 
 package com.inttra.mercury.common.schema.bkws.validate.v1;
 
+import com.inttra.mercury.common.schema.shared.v3.TransactionType;
+
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
-import com.inttra.mercury.common.schema.shared.v3.TransactionType;
 
 
 /**
  * <p>Java class for ValidateAdditionalSyncResponseTransactionType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="ValidateAdditionalSyncResponseTransactionType">
  *   &lt;complexContent>
@@ -31,27 +32,22 @@ import com.inttra.mercury.common.schema.shared.v3.TransactionType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "ValidateAdditionalSyncResponseTransactionType", propOrder = {
-    "content"
+        "content"
 })
 public class ValidateAdditionalSyncResponseTransactionType
-    extends TransactionType
-{
+        extends TransactionType {
 
     @XmlElement(name = "Content", required = true)
     protected ValidateAdditionalSyncResponseContentType content;
 
     /**
      * Gets the value of the content property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link ValidateAdditionalSyncResponseContentType }
-     *     
+     *
+     * @return possible object is
+     * {@link ValidateAdditionalSyncResponseContentType }
      */
     public ValidateAdditionalSyncResponseContentType getContent() {
         return content;
@@ -59,11 +55,9 @@ public class ValidateAdditionalSyncResponseTransactionType
 
     /**
      * Sets the value of the content property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link ValidateAdditionalSyncResponseContentType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link ValidateAdditionalSyncResponseContentType }
      */
     public void setContent(ValidateAdditionalSyncResponseContentType value) {
         this.content = value;

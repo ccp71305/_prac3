@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for PIControlTotalsType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PIControlTotalsType">
  *   &lt;complexContent>
@@ -33,15 +33,13 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PIControlTotalsType", propOrder = {
-    "totalEquipmentCount",
-    "totalPackageCount",
-    "totalGrossWeight",
-    "totalGrossVolume"
+        "totalEquipmentCount",
+        "totalPackageCount",
+        "totalGrossWeight",
+        "totalGrossVolume"
 })
 public class PIControlTotalsType {
 
@@ -56,11 +54,9 @@ public class PIControlTotalsType {
 
     /**
      * Gets the value of the totalEquipmentCount property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link Long }
-     *     
+     *
+     * @return possible object is
+     * {@link Long }
      */
     public Long getTotalEquipmentCount() {
         return totalEquipmentCount;
@@ -68,11 +64,9 @@ public class PIControlTotalsType {
 
     /**
      * Sets the value of the totalEquipmentCount property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link Long }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link Long }
      */
     public void setTotalEquipmentCount(Long value) {
         this.totalEquipmentCount = value;
@@ -80,11 +74,9 @@ public class PIControlTotalsType {
 
     /**
      * Gets the value of the totalPackageCount property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link Long }
-     *     
+     *
+     * @return possible object is
+     * {@link Long }
      */
     public Long getTotalPackageCount() {
         return totalPackageCount;
@@ -92,11 +84,9 @@ public class PIControlTotalsType {
 
     /**
      * Sets the value of the totalPackageCount property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link Long }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link Long }
      */
     public void setTotalPackageCount(Long value) {
         this.totalPackageCount = value;
@@ -104,11 +94,9 @@ public class PIControlTotalsType {
 
     /**
      * Gets the value of the totalGrossWeight property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIWeightType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIWeightType }
      */
     public PIWeightType getTotalGrossWeight() {
         return totalGrossWeight;
@@ -116,11 +104,9 @@ public class PIControlTotalsType {
 
     /**
      * Sets the value of the totalGrossWeight property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIWeightType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIWeightType }
      */
     public void setTotalGrossWeight(PIWeightType value) {
         this.totalGrossWeight = value;
@@ -128,11 +114,9 @@ public class PIControlTotalsType {
 
     /**
      * Gets the value of the totalGrossVolume property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIVolumeType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIVolumeType }
      */
     public PIVolumeType getTotalGrossVolume() {
         return totalGrossVolume;
@@ -140,11 +124,9 @@ public class PIControlTotalsType {
 
     /**
      * Sets the value of the totalGrossVolume property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIVolumeType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIVolumeType }
      */
     public void setTotalGrossVolume(PIVolumeType value) {
         this.totalGrossVolume = value;

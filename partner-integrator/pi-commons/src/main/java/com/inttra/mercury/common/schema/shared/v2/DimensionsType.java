@@ -8,19 +8,19 @@
 
 package com.inttra.mercury.common.schema.shared.v2;
 
-import java.math.BigDecimal;
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlAttribute;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
+import java.math.BigDecimal;
 
 
 /**
  * <p>Java class for DimensionsType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="DimensionsType">
  *   &lt;complexContent>
@@ -35,14 +35,12 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "DimensionsType", propOrder = {
-    "length",
-    "width",
-    "height"
+        "length",
+        "width",
+        "height"
 })
 public class DimensionsType {
 
@@ -57,11 +55,9 @@ public class DimensionsType {
 
     /**
      * Gets the value of the length property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link BigDecimal }
-     *     
+     *
+     * @return possible object is
+     * {@link BigDecimal }
      */
     public BigDecimal getLength() {
         return length;
@@ -69,11 +65,9 @@ public class DimensionsType {
 
     /**
      * Sets the value of the length property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link BigDecimal }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link BigDecimal }
      */
     public void setLength(BigDecimal value) {
         this.length = value;
@@ -81,11 +75,9 @@ public class DimensionsType {
 
     /**
      * Gets the value of the width property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link BigDecimal }
-     *     
+     *
+     * @return possible object is
+     * {@link BigDecimal }
      */
     public BigDecimal getWidth() {
         return width;
@@ -93,11 +85,9 @@ public class DimensionsType {
 
     /**
      * Sets the value of the width property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link BigDecimal }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link BigDecimal }
      */
     public void setWidth(BigDecimal value) {
         this.width = value;
@@ -105,11 +95,9 @@ public class DimensionsType {
 
     /**
      * Gets the value of the height property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link BigDecimal }
-     *     
+     *
+     * @return possible object is
+     * {@link BigDecimal }
      */
     public BigDecimal getHeight() {
         return height;
@@ -117,11 +105,9 @@ public class DimensionsType {
 
     /**
      * Sets the value of the height property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link BigDecimal }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link BigDecimal }
      */
     public void setHeight(BigDecimal value) {
         this.height = value;
@@ -129,11 +115,9 @@ public class DimensionsType {
 
     /**
      * Gets the value of the uom property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link DimensionUOMValues }
-     *     
+     *
+     * @return possible object is
+     * {@link DimensionUOMValues }
      */
     public DimensionUOMValues getUOM() {
         return uom;
@@ -141,11 +125,9 @@ public class DimensionsType {
 
     /**
      * Sets the value of the uom property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link DimensionUOMValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link DimensionUOMValues }
      */
     public void setUOM(DimensionUOMValues value) {
         this.uom = value;

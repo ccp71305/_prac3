@@ -17,9 +17,9 @@ import javax.xml.bind.annotation.XmlValue;
 
 /**
  * <p>Java class for EquipmentIdentifierType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="EquipmentIdentifierType">
  *   &lt;simpleContent>
@@ -36,12 +36,10 @@ import javax.xml.bind.annotation.XmlValue;
  *   &lt;/simpleContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "EquipmentIdentifierType", propOrder = {
-    "value"
+        "value"
 })
 public class EquipmentIdentifierType {
 
@@ -52,11 +50,9 @@ public class EquipmentIdentifierType {
 
     /**
      * Gets the value of the value property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getValue() {
         return value;
@@ -64,11 +60,9 @@ public class EquipmentIdentifierType {
 
     /**
      * Sets the value of the value property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setValue(String value) {
         this.value = value;
@@ -76,11 +70,9 @@ public class EquipmentIdentifierType {
 
     /**
      * Gets the value of the equipmentIdentifierType property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getEquipmentIdentifierType() {
         return equipmentIdentifierType;
@@ -88,11 +80,9 @@ public class EquipmentIdentifierType {
 
     /**
      * Sets the value of the equipmentIdentifierType property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setEquipmentIdentifierType(String value) {
         this.equipmentIdentifierType = value;

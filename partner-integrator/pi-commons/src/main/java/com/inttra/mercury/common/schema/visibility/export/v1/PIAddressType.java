@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for PIAddressType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PIAddressType">
  *   &lt;complexContent>
@@ -31,13 +31,11 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PIAddressType", propOrder = {
-    "unstructuredAddress",
-    "structuredAddress"
+        "unstructuredAddress",
+        "structuredAddress"
 })
 public class PIAddressType {
 
@@ -48,11 +46,9 @@ public class PIAddressType {
 
     /**
      * Gets the value of the unstructuredAddress property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PISIUnstructuredAddressType }
-     *     
+     *
+     * @return possible object is
+     * {@link PISIUnstructuredAddressType }
      */
     public PISIUnstructuredAddressType getUnstructuredAddress() {
         return unstructuredAddress;
@@ -60,11 +56,9 @@ public class PIAddressType {
 
     /**
      * Sets the value of the unstructuredAddress property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PISIUnstructuredAddressType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PISIUnstructuredAddressType }
      */
     public void setUnstructuredAddress(PISIUnstructuredAddressType value) {
         this.unstructuredAddress = value;
@@ -72,11 +66,9 @@ public class PIAddressType {
 
     /**
      * Gets the value of the structuredAddress property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PISIStructuredAddressType }
-     *     
+     *
+     * @return possible object is
+     * {@link PISIStructuredAddressType }
      */
     public PISIStructuredAddressType getStructuredAddress() {
         return structuredAddress;
@@ -84,11 +76,9 @@ public class PIAddressType {
 
     /**
      * Sets the value of the structuredAddress property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PISIStructuredAddressType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PISIStructuredAddressType }
      */
     public void setStructuredAddress(PISIStructuredAddressType value) {
         this.structuredAddress = value;

@@ -16,14 +16,13 @@ import javax.xml.bind.annotation.XmlValue;
 
 
 /**
- * 
- * 			Hazardous Cargo Identification.
- * 			
- * 
+ * Hazardous Cargo Identification.
+ * <p>
+ * <p>
  * <p>Java class for HazardousCargoIDType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="HazardousCargoIDType">
  *   &lt;simpleContent>
@@ -33,12 +32,10 @@ import javax.xml.bind.annotation.XmlValue;
  *   &lt;/simpleContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "HazardousCargoIDType", propOrder = {
-    "value"
+        "value"
 })
 public class HazardousCargoIDType {
 
@@ -49,11 +46,9 @@ public class HazardousCargoIDType {
 
     /**
      * Gets the value of the value property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getValue() {
         return value;
@@ -61,11 +56,9 @@ public class HazardousCargoIDType {
 
     /**
      * Sets the value of the value property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setValue(String value) {
         this.value = value;
@@ -73,11 +66,9 @@ public class HazardousCargoIDType {
 
     /**
      * Gets the value of the type property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link HazardousCargoIDTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link HazardousCargoIDTypeValues }
      */
     public HazardousCargoIDTypeValues getType() {
         return type;
@@ -85,11 +76,9 @@ public class HazardousCargoIDType {
 
     /**
      * Sets the value of the type property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link HazardousCargoIDTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link HazardousCargoIDTypeValues }
      */
     public void setType(HazardousCargoIDTypeValues value) {
         this.type = value;

@@ -8,19 +8,19 @@
 
 package com.inttra.mercury.common.schema.visibility.core.v1;
 
-import java.util.ArrayList;
-import java.util.List;
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
  * <p>Java class for ReeferDetailsType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="ReeferDetailsType">
  *   &lt;complexContent>
@@ -48,28 +48,26 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "ReeferDetailsType", propOrder = {
-    "inactiveReeferIndicator",
-    "temperature",
-    "ventSetting",
-    "airFlow",
-    "humidificationRequested",
-    "percentHumidity",
-    "gensetRequested",
-    "controlledAtmosphereRequested",
-    "controlledAtmosphereSettings",
-    "superFreezerRequested",
-    "intransitColdSterilizationRequested",
-    "usdProbesCount",
-    "reeferProbesCount",
-    "temperatureVariance",
-    "temperatureControlInstructions",
-    "comments",
-    "reeferParties"
+        "inactiveReeferIndicator",
+        "temperature",
+        "ventSetting",
+        "airFlow",
+        "humidificationRequested",
+        "percentHumidity",
+        "gensetRequested",
+        "controlledAtmosphereRequested",
+        "controlledAtmosphereSettings",
+        "superFreezerRequested",
+        "intransitColdSterilizationRequested",
+        "usdProbesCount",
+        "reeferProbesCount",
+        "temperatureVariance",
+        "temperatureControlInstructions",
+        "comments",
+        "reeferParties"
 })
 public class ReeferDetailsType {
 
@@ -110,11 +108,9 @@ public class ReeferDetailsType {
 
     /**
      * Gets the value of the inactiveReeferIndicator property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link IndicatorTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link IndicatorTypeValues }
      */
     public IndicatorTypeValues getInactiveReeferIndicator() {
         return inactiveReeferIndicator;
@@ -122,11 +118,9 @@ public class ReeferDetailsType {
 
     /**
      * Sets the value of the inactiveReeferIndicator property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link IndicatorTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link IndicatorTypeValues }
      */
     public void setInactiveReeferIndicator(IndicatorTypeValues value) {
         this.inactiveReeferIndicator = value;
@@ -134,11 +128,9 @@ public class ReeferDetailsType {
 
     /**
      * Gets the value of the temperature property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link MeasurementType }
-     *     
+     *
+     * @return possible object is
+     * {@link MeasurementType }
      */
     public MeasurementType getTemperature() {
         return temperature;
@@ -146,11 +138,9 @@ public class ReeferDetailsType {
 
     /**
      * Sets the value of the temperature property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link MeasurementType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link MeasurementType }
      */
     public void setTemperature(MeasurementType value) {
         this.temperature = value;
@@ -158,11 +148,9 @@ public class ReeferDetailsType {
 
     /**
      * Gets the value of the ventSetting property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link VentSettingValues }
-     *     
+     *
+     * @return possible object is
+     * {@link VentSettingValues }
      */
     public VentSettingValues getVentSetting() {
         return ventSetting;
@@ -170,11 +158,9 @@ public class ReeferDetailsType {
 
     /**
      * Sets the value of the ventSetting property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link VentSettingValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link VentSettingValues }
      */
     public void setVentSetting(VentSettingValues value) {
         this.ventSetting = value;
@@ -182,11 +168,9 @@ public class ReeferDetailsType {
 
     /**
      * Gets the value of the airFlow property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link MeasurementType }
-     *     
+     *
+     * @return possible object is
+     * {@link MeasurementType }
      */
     public MeasurementType getAirFlow() {
         return airFlow;
@@ -194,11 +178,9 @@ public class ReeferDetailsType {
 
     /**
      * Sets the value of the airFlow property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link MeasurementType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link MeasurementType }
      */
     public void setAirFlow(MeasurementType value) {
         this.airFlow = value;
@@ -206,11 +188,9 @@ public class ReeferDetailsType {
 
     /**
      * Gets the value of the humidificationRequested property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link IndicatorTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link IndicatorTypeValues }
      */
     public IndicatorTypeValues getHumidificationRequested() {
         return humidificationRequested;
@@ -218,11 +198,9 @@ public class ReeferDetailsType {
 
     /**
      * Sets the value of the humidificationRequested property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link IndicatorTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link IndicatorTypeValues }
      */
     public void setHumidificationRequested(IndicatorTypeValues value) {
         this.humidificationRequested = value;
@@ -230,11 +208,9 @@ public class ReeferDetailsType {
 
     /**
      * Gets the value of the percentHumidity property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link MeasurementType }
-     *     
+     *
+     * @return possible object is
+     * {@link MeasurementType }
      */
     public MeasurementType getPercentHumidity() {
         return percentHumidity;
@@ -242,11 +218,9 @@ public class ReeferDetailsType {
 
     /**
      * Sets the value of the percentHumidity property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link MeasurementType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link MeasurementType }
      */
     public void setPercentHumidity(MeasurementType value) {
         this.percentHumidity = value;
@@ -254,11 +228,9 @@ public class ReeferDetailsType {
 
     /**
      * Gets the value of the gensetRequested property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link IndicatorTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link IndicatorTypeValues }
      */
     public IndicatorTypeValues getGensetRequested() {
         return gensetRequested;
@@ -266,11 +238,9 @@ public class ReeferDetailsType {
 
     /**
      * Sets the value of the gensetRequested property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link IndicatorTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link IndicatorTypeValues }
      */
     public void setGensetRequested(IndicatorTypeValues value) {
         this.gensetRequested = value;
@@ -278,11 +248,9 @@ public class ReeferDetailsType {
 
     /**
      * Gets the value of the controlledAtmosphereRequested property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link IndicatorTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link IndicatorTypeValues }
      */
     public IndicatorTypeValues getControlledAtmosphereRequested() {
         return controlledAtmosphereRequested;
@@ -290,11 +258,9 @@ public class ReeferDetailsType {
 
     /**
      * Sets the value of the controlledAtmosphereRequested property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link IndicatorTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link IndicatorTypeValues }
      */
     public void setControlledAtmosphereRequested(IndicatorTypeValues value) {
         this.controlledAtmosphereRequested = value;
@@ -302,25 +268,23 @@ public class ReeferDetailsType {
 
     /**
      * Gets the value of the controlledAtmosphereSettings property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the controlledAtmosphereSettings property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getControlledAtmosphereSettings().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link ControlledAtmosphereSettingsType }
-     * 
-     * 
      */
     public List<ControlledAtmosphereSettingsType> getControlledAtmosphereSettings() {
         if (controlledAtmosphereSettings == null) {
@@ -331,11 +295,9 @@ public class ReeferDetailsType {
 
     /**
      * Gets the value of the superFreezerRequested property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link IndicatorTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link IndicatorTypeValues }
      */
     public IndicatorTypeValues getSuperFreezerRequested() {
         return superFreezerRequested;
@@ -343,11 +305,9 @@ public class ReeferDetailsType {
 
     /**
      * Sets the value of the superFreezerRequested property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link IndicatorTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link IndicatorTypeValues }
      */
     public void setSuperFreezerRequested(IndicatorTypeValues value) {
         this.superFreezerRequested = value;
@@ -355,11 +315,9 @@ public class ReeferDetailsType {
 
     /**
      * Gets the value of the intransitColdSterilizationRequested property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link IndicatorTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link IndicatorTypeValues }
      */
     public IndicatorTypeValues getIntransitColdSterilizationRequested() {
         return intransitColdSterilizationRequested;
@@ -367,11 +325,9 @@ public class ReeferDetailsType {
 
     /**
      * Sets the value of the intransitColdSterilizationRequested property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link IndicatorTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link IndicatorTypeValues }
      */
     public void setIntransitColdSterilizationRequested(IndicatorTypeValues value) {
         this.intransitColdSterilizationRequested = value;
@@ -379,11 +335,9 @@ public class ReeferDetailsType {
 
     /**
      * Gets the value of the usdProbesCount property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getUSDProbesCount() {
         return usdProbesCount;
@@ -391,11 +345,9 @@ public class ReeferDetailsType {
 
     /**
      * Sets the value of the usdProbesCount property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setUSDProbesCount(String value) {
         this.usdProbesCount = value;
@@ -403,11 +355,9 @@ public class ReeferDetailsType {
 
     /**
      * Gets the value of the reeferProbesCount property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getReeferProbesCount() {
         return reeferProbesCount;
@@ -415,11 +365,9 @@ public class ReeferDetailsType {
 
     /**
      * Sets the value of the reeferProbesCount property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setReeferProbesCount(String value) {
         this.reeferProbesCount = value;
@@ -427,11 +375,9 @@ public class ReeferDetailsType {
 
     /**
      * Gets the value of the temperatureVariance property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getTemperatureVariance() {
         return temperatureVariance;
@@ -439,11 +385,9 @@ public class ReeferDetailsType {
 
     /**
      * Sets the value of the temperatureVariance property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setTemperatureVariance(String value) {
         this.temperatureVariance = value;
@@ -451,25 +395,23 @@ public class ReeferDetailsType {
 
     /**
      * Gets the value of the temperatureControlInstructions property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the temperatureControlInstructions property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getTemperatureControlInstructions().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link String }
-     * 
-     * 
      */
     public List<String> getTemperatureControlInstructions() {
         if (temperatureControlInstructions == null) {
@@ -480,11 +422,9 @@ public class ReeferDetailsType {
 
     /**
      * Gets the value of the comments property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link CommentsType }
-     *     
+     *
+     * @return possible object is
+     * {@link CommentsType }
      */
     public CommentsType getComments() {
         return comments;
@@ -492,11 +432,9 @@ public class ReeferDetailsType {
 
     /**
      * Sets the value of the comments property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link CommentsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link CommentsType }
      */
     public void setComments(CommentsType value) {
         this.comments = value;
@@ -504,11 +442,9 @@ public class ReeferDetailsType {
 
     /**
      * Gets the value of the reeferParties property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PartiesType }
-     *     
+     *
+     * @return possible object is
+     * {@link PartiesType }
      */
     public PartiesType getReeferParties() {
         return reeferParties;
@@ -516,11 +452,9 @@ public class ReeferDetailsType {
 
     /**
      * Sets the value of the reeferParties property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PartiesType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PartiesType }
      */
     public void setReeferParties(PartiesType value) {
         this.reeferParties = value;

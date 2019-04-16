@@ -8,18 +8,19 @@
 
 package com.inttra.mercury.common.schema.visibility.export.v1;
 
+import com.inttra.mercury.common.schema.visibility.core.v1.IndicatorTypeValues;
+
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
-import com.inttra.mercury.common.schema.visibility.core.v1.IndicatorTypeValues;
 
 
 /**
  * <p>Java class for PISETransactionDetailsType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PISETransactionDetailsType">
  *   &lt;complexContent>
@@ -34,15 +35,13 @@ import com.inttra.mercury.common.schema.visibility.core.v1.IndicatorTypeValues;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PISETransactionDetailsType", propOrder = {
-    "eventDetails",
-    "equipmentIdentifier",
-    "equipmentSizeType",
-    "fullIndicator"
+        "eventDetails",
+        "equipmentIdentifier",
+        "equipmentSizeType",
+        "fullIndicator"
 })
 public class PISETransactionDetailsType {
 
@@ -57,11 +56,9 @@ public class PISETransactionDetailsType {
 
     /**
      * Gets the value of the eventDetails property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIEventDetailsType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIEventDetailsType }
      */
     public PIEventDetailsType getEventDetails() {
         return eventDetails;
@@ -69,11 +66,9 @@ public class PISETransactionDetailsType {
 
     /**
      * Sets the value of the eventDetails property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIEventDetailsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIEventDetailsType }
      */
     public void setEventDetails(PIEventDetailsType value) {
         this.eventDetails = value;
@@ -81,11 +76,9 @@ public class PISETransactionDetailsType {
 
     /**
      * Gets the value of the equipmentIdentifier property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getEquipmentIdentifier() {
         return equipmentIdentifier;
@@ -93,11 +86,9 @@ public class PISETransactionDetailsType {
 
     /**
      * Sets the value of the equipmentIdentifier property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setEquipmentIdentifier(String value) {
         this.equipmentIdentifier = value;
@@ -105,11 +96,9 @@ public class PISETransactionDetailsType {
 
     /**
      * Gets the value of the equipmentSizeType property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link PIEquipmentTypeType }
-     *     
+     *
+     * @return possible object is
+     * {@link PIEquipmentTypeType }
      */
     public PIEquipmentTypeType getEquipmentSizeType() {
         return equipmentSizeType;
@@ -117,11 +106,9 @@ public class PISETransactionDetailsType {
 
     /**
      * Sets the value of the equipmentSizeType property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link PIEquipmentTypeType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link PIEquipmentTypeType }
      */
     public void setEquipmentSizeType(PIEquipmentTypeType value) {
         this.equipmentSizeType = value;
@@ -129,11 +116,9 @@ public class PISETransactionDetailsType {
 
     /**
      * Gets the value of the fullIndicator property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link IndicatorTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link IndicatorTypeValues }
      */
     public IndicatorTypeValues getFullIndicator() {
         return fullIndicator;
@@ -141,11 +126,9 @@ public class PISETransactionDetailsType {
 
     /**
      * Sets the value of the fullIndicator property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link IndicatorTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link IndicatorTypeValues }
      */
     public void setFullIndicator(IndicatorTypeValues value) {
         this.fullIndicator = value;

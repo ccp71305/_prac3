@@ -8,19 +8,19 @@
 
 package com.inttra.mercury.common.schema.bkws.core.v1;
 
-import java.util.ArrayList;
-import java.util.List;
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
  * <p>Java class for HazardousGoodsType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="HazardousGoodsType">
  *   &lt;complexContent>
@@ -58,38 +58,36 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "HazardousGoodsType", propOrder = {
-    "imoClassCode",
-    "imdgPageNumber",
-    "imdgVersionNumber",
-    "packingGroupCode",
-    "undgNumber",
-    "properShippingName",
-    "flashpointTemperature",
-    "emsNumber",
-    "tremCardNumber",
-    "transportInLimitedQuantitiesIndicator",
-    "marinePollutantStatus",
-    "aggregationState",
-    "inhalantHazardIndicator",
-    "emptyUncleanReceptacleIndicator",
-    "technicalName",
-    "placardInformation",
-    "hazardousGoodsComments",
-    "radioactiveGoodsInformation",
-    "ibcPackageCode",
-    "regulatoryInformation",
-    "netNetWeight",
-    "netVolume",
-    "radioactivityMeasure",
-    "acidConcentration",
-    "splitHazardousGoodsDetails",
-    "contacts",
-    "comments"
+        "imoClassCode",
+        "imdgPageNumber",
+        "imdgVersionNumber",
+        "packingGroupCode",
+        "undgNumber",
+        "properShippingName",
+        "flashpointTemperature",
+        "emsNumber",
+        "tremCardNumber",
+        "transportInLimitedQuantitiesIndicator",
+        "marinePollutantStatus",
+        "aggregationState",
+        "inhalantHazardIndicator",
+        "emptyUncleanReceptacleIndicator",
+        "technicalName",
+        "placardInformation",
+        "hazardousGoodsComments",
+        "radioactiveGoodsInformation",
+        "ibcPackageCode",
+        "regulatoryInformation",
+        "netNetWeight",
+        "netVolume",
+        "radioactivityMeasure",
+        "acidConcentration",
+        "splitHazardousGoodsDetails",
+        "contacts",
+        "comments"
 })
 public class HazardousGoodsType {
 
@@ -150,25 +148,23 @@ public class HazardousGoodsType {
 
     /**
      * Gets the value of the imoClassCode property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the imoClassCode property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getIMOClassCode().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link String }
-     * 
-     * 
      */
     public List<String> getIMOClassCode() {
         if (imoClassCode == null) {
@@ -179,11 +175,9 @@ public class HazardousGoodsType {
 
     /**
      * Gets the value of the imdgPageNumber property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getIMDGPageNumber() {
         return imdgPageNumber;
@@ -191,11 +185,9 @@ public class HazardousGoodsType {
 
     /**
      * Sets the value of the imdgPageNumber property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setIMDGPageNumber(String value) {
         this.imdgPageNumber = value;
@@ -203,11 +195,9 @@ public class HazardousGoodsType {
 
     /**
      * Gets the value of the imdgVersionNumber property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getIMDGVersionNumber() {
         return imdgVersionNumber;
@@ -215,11 +205,9 @@ public class HazardousGoodsType {
 
     /**
      * Sets the value of the imdgVersionNumber property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setIMDGVersionNumber(String value) {
         this.imdgVersionNumber = value;
@@ -227,11 +215,9 @@ public class HazardousGoodsType {
 
     /**
      * Gets the value of the packingGroupCode property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getPackingGroupCode() {
         return packingGroupCode;
@@ -239,11 +225,9 @@ public class HazardousGoodsType {
 
     /**
      * Sets the value of the packingGroupCode property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setPackingGroupCode(String value) {
         this.packingGroupCode = value;
@@ -251,11 +235,9 @@ public class HazardousGoodsType {
 
     /**
      * Gets the value of the undgNumber property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getUNDGNumber() {
         return undgNumber;
@@ -263,11 +245,9 @@ public class HazardousGoodsType {
 
     /**
      * Sets the value of the undgNumber property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setUNDGNumber(String value) {
         this.undgNumber = value;
@@ -275,25 +255,23 @@ public class HazardousGoodsType {
 
     /**
      * Gets the value of the properShippingName property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the properShippingName property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getProperShippingName().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link String }
-     * 
-     * 
      */
     public List<String> getProperShippingName() {
         if (properShippingName == null) {
@@ -304,11 +282,9 @@ public class HazardousGoodsType {
 
     /**
      * Gets the value of the flashpointTemperature property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link MeasurementType }
-     *     
+     *
+     * @return possible object is
+     * {@link MeasurementType }
      */
     public MeasurementType getFlashpointTemperature() {
         return flashpointTemperature;
@@ -316,11 +292,9 @@ public class HazardousGoodsType {
 
     /**
      * Sets the value of the flashpointTemperature property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link MeasurementType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link MeasurementType }
      */
     public void setFlashpointTemperature(MeasurementType value) {
         this.flashpointTemperature = value;
@@ -328,11 +302,9 @@ public class HazardousGoodsType {
 
     /**
      * Gets the value of the emsNumber property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getEMSNumber() {
         return emsNumber;
@@ -340,11 +312,9 @@ public class HazardousGoodsType {
 
     /**
      * Sets the value of the emsNumber property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setEMSNumber(String value) {
         this.emsNumber = value;
@@ -352,11 +322,9 @@ public class HazardousGoodsType {
 
     /**
      * Gets the value of the tremCardNumber property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getTremCardNumber() {
         return tremCardNumber;
@@ -364,11 +332,9 @@ public class HazardousGoodsType {
 
     /**
      * Sets the value of the tremCardNumber property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setTremCardNumber(String value) {
         this.tremCardNumber = value;
@@ -376,11 +342,9 @@ public class HazardousGoodsType {
 
     /**
      * Gets the value of the transportInLimitedQuantitiesIndicator property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getTransportInLimitedQuantitiesIndicator() {
         return transportInLimitedQuantitiesIndicator;
@@ -388,11 +352,9 @@ public class HazardousGoodsType {
 
     /**
      * Sets the value of the transportInLimitedQuantitiesIndicator property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setTransportInLimitedQuantitiesIndicator(String value) {
         this.transportInLimitedQuantitiesIndicator = value;
@@ -400,11 +362,9 @@ public class HazardousGoodsType {
 
     /**
      * Gets the value of the marinePollutantStatus property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getMarinePollutantStatus() {
         return marinePollutantStatus;
@@ -412,11 +372,9 @@ public class HazardousGoodsType {
 
     /**
      * Sets the value of the marinePollutantStatus property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setMarinePollutantStatus(String value) {
         this.marinePollutantStatus = value;
@@ -424,11 +382,9 @@ public class HazardousGoodsType {
 
     /**
      * Gets the value of the aggregationState property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getAggregationState() {
         return aggregationState;
@@ -436,11 +392,9 @@ public class HazardousGoodsType {
 
     /**
      * Sets the value of the aggregationState property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setAggregationState(String value) {
         this.aggregationState = value;
@@ -448,11 +402,9 @@ public class HazardousGoodsType {
 
     /**
      * Gets the value of the inhalantHazardIndicator property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getInhalantHazardIndicator() {
         return inhalantHazardIndicator;
@@ -460,11 +412,9 @@ public class HazardousGoodsType {
 
     /**
      * Sets the value of the inhalantHazardIndicator property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setInhalantHazardIndicator(String value) {
         this.inhalantHazardIndicator = value;
@@ -472,11 +422,9 @@ public class HazardousGoodsType {
 
     /**
      * Gets the value of the emptyUncleanReceptacleIndicator property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getEmptyUncleanReceptacleIndicator() {
         return emptyUncleanReceptacleIndicator;
@@ -484,11 +432,9 @@ public class HazardousGoodsType {
 
     /**
      * Sets the value of the emptyUncleanReceptacleIndicator property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setEmptyUncleanReceptacleIndicator(String value) {
         this.emptyUncleanReceptacleIndicator = value;
@@ -496,25 +442,23 @@ public class HazardousGoodsType {
 
     /**
      * Gets the value of the technicalName property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the technicalName property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getTechnicalName().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link String }
-     * 
-     * 
      */
     public List<String> getTechnicalName() {
         if (technicalName == null) {
@@ -525,25 +469,23 @@ public class HazardousGoodsType {
 
     /**
      * Gets the value of the placardInformation property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the placardInformation property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getPlacardInformation().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link String }
-     * 
-     * 
      */
     public List<String> getPlacardInformation() {
         if (placardInformation == null) {
@@ -554,25 +496,23 @@ public class HazardousGoodsType {
 
     /**
      * Gets the value of the hazardousGoodsComments property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the hazardousGoodsComments property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getHazardousGoodsComments().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link String }
-     * 
-     * 
      */
     public List<String> getHazardousGoodsComments() {
         if (hazardousGoodsComments == null) {
@@ -583,25 +523,23 @@ public class HazardousGoodsType {
 
     /**
      * Gets the value of the radioactiveGoodsInformation property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the radioactiveGoodsInformation property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getRadioactiveGoodsInformation().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link String }
-     * 
-     * 
      */
     public List<String> getRadioactiveGoodsInformation() {
         if (radioactiveGoodsInformation == null) {
@@ -612,11 +550,9 @@ public class HazardousGoodsType {
 
     /**
      * Gets the value of the ibcPackageCode property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getIBCPackageCode() {
         return ibcPackageCode;
@@ -624,11 +560,9 @@ public class HazardousGoodsType {
 
     /**
      * Sets the value of the ibcPackageCode property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setIBCPackageCode(String value) {
         this.ibcPackageCode = value;
@@ -636,25 +570,23 @@ public class HazardousGoodsType {
 
     /**
      * Gets the value of the regulatoryInformation property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the regulatoryInformation property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getRegulatoryInformation().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link String }
-     * 
-     * 
      */
     public List<String> getRegulatoryInformation() {
         if (regulatoryInformation == null) {
@@ -665,11 +597,9 @@ public class HazardousGoodsType {
 
     /**
      * Gets the value of the netNetWeight property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link MeasurementType }
-     *     
+     *
+     * @return possible object is
+     * {@link MeasurementType }
      */
     public MeasurementType getNetNetWeight() {
         return netNetWeight;
@@ -677,11 +607,9 @@ public class HazardousGoodsType {
 
     /**
      * Sets the value of the netNetWeight property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link MeasurementType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link MeasurementType }
      */
     public void setNetNetWeight(MeasurementType value) {
         this.netNetWeight = value;
@@ -689,11 +617,9 @@ public class HazardousGoodsType {
 
     /**
      * Gets the value of the netVolume property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link MeasurementType }
-     *     
+     *
+     * @return possible object is
+     * {@link MeasurementType }
      */
     public MeasurementType getNetVolume() {
         return netVolume;
@@ -701,11 +627,9 @@ public class HazardousGoodsType {
 
     /**
      * Sets the value of the netVolume property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link MeasurementType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link MeasurementType }
      */
     public void setNetVolume(MeasurementType value) {
         this.netVolume = value;
@@ -713,11 +637,9 @@ public class HazardousGoodsType {
 
     /**
      * Gets the value of the radioactivityMeasure property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link MeasurementType }
-     *     
+     *
+     * @return possible object is
+     * {@link MeasurementType }
      */
     public MeasurementType getRadioactivityMeasure() {
         return radioactivityMeasure;
@@ -725,11 +647,9 @@ public class HazardousGoodsType {
 
     /**
      * Sets the value of the radioactivityMeasure property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link MeasurementType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link MeasurementType }
      */
     public void setRadioactivityMeasure(MeasurementType value) {
         this.radioactivityMeasure = value;
@@ -737,11 +657,9 @@ public class HazardousGoodsType {
 
     /**
      * Gets the value of the acidConcentration property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link MeasurementType }
-     *     
+     *
+     * @return possible object is
+     * {@link MeasurementType }
      */
     public MeasurementType getAcidConcentration() {
         return acidConcentration;
@@ -749,11 +667,9 @@ public class HazardousGoodsType {
 
     /**
      * Sets the value of the acidConcentration property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link MeasurementType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link MeasurementType }
      */
     public void setAcidConcentration(MeasurementType value) {
         this.acidConcentration = value;
@@ -761,11 +677,9 @@ public class HazardousGoodsType {
 
     /**
      * Gets the value of the splitHazardousGoodsDetails property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link SplitHazardousGoodsDetailsType }
-     *     
+     *
+     * @return possible object is
+     * {@link SplitHazardousGoodsDetailsType }
      */
     public SplitHazardousGoodsDetailsType getSplitHazardousGoodsDetails() {
         return splitHazardousGoodsDetails;
@@ -773,11 +687,9 @@ public class HazardousGoodsType {
 
     /**
      * Sets the value of the splitHazardousGoodsDetails property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link SplitHazardousGoodsDetailsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link SplitHazardousGoodsDetailsType }
      */
     public void setSplitHazardousGoodsDetails(SplitHazardousGoodsDetailsType value) {
         this.splitHazardousGoodsDetails = value;
@@ -785,11 +697,9 @@ public class HazardousGoodsType {
 
     /**
      * Gets the value of the contacts property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link ContactsType }
-     *     
+     *
+     * @return possible object is
+     * {@link ContactsType }
      */
     public ContactsType getContacts() {
         return contacts;
@@ -797,11 +707,9 @@ public class HazardousGoodsType {
 
     /**
      * Sets the value of the contacts property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link ContactsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link ContactsType }
      */
     public void setContacts(ContactsType value) {
         this.contacts = value;
@@ -809,11 +717,9 @@ public class HazardousGoodsType {
 
     /**
      * Gets the value of the comments property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link CommentsType }
-     *     
+     *
+     * @return possible object is
+     * {@link CommentsType }
      */
     public CommentsType getComments() {
         return comments;
@@ -821,11 +727,9 @@ public class HazardousGoodsType {
 
     /**
      * Sets the value of the comments property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link CommentsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link CommentsType }
      */
     public void setComments(CommentsType value) {
         this.comments = value;

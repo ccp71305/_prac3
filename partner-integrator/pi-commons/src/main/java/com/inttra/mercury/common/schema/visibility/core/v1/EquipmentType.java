@@ -8,19 +8,19 @@
 
 package com.inttra.mercury.common.schema.visibility.core.v1;
 
-import java.util.ArrayList;
-import java.util.List;
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
  * <p>Java class for EquipmentType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="EquipmentType">
  *   &lt;complexContent>
@@ -51,31 +51,29 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "EquipmentType", propOrder = {
-    "equipmentCount",
-    "equipmentIdentifier",
-    "equipmentSizeType",
-    "equipmentSupplier",
-    "serviceType",
-    "fullIndicator",
-    "equipmentTareWeight",
-    "equipmentGrossWeight",
-    "equipmentNetWeight",
-    "equipmentGrossVolume",
-    "equipmentNetVolume",
-    "equipmentSeal",
-    "equipmentReferences",
-    "comments",
-    "equipmentLocations",
-    "reeferDetails",
-    "specialServices",
-    "equipmentOutOfGaugeDetails",
-    "equipmentHaulage",
-    "equipmentHazardousDetails"
+        "equipmentCount",
+        "equipmentIdentifier",
+        "equipmentSizeType",
+        "equipmentSupplier",
+        "serviceType",
+        "fullIndicator",
+        "equipmentTareWeight",
+        "equipmentGrossWeight",
+        "equipmentNetWeight",
+        "equipmentGrossVolume",
+        "equipmentNetVolume",
+        "equipmentSeal",
+        "equipmentReferences",
+        "comments",
+        "equipmentLocations",
+        "reeferDetails",
+        "specialServices",
+        "equipmentOutOfGaugeDetails",
+        "equipmentHaulage",
+        "equipmentHazardousDetails"
 })
 public class EquipmentType {
 
@@ -122,11 +120,9 @@ public class EquipmentType {
 
     /**
      * Gets the value of the equipmentCount property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getEquipmentCount() {
         return equipmentCount;
@@ -134,11 +130,9 @@ public class EquipmentType {
 
     /**
      * Sets the value of the equipmentCount property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setEquipmentCount(String value) {
         this.equipmentCount = value;
@@ -146,25 +140,23 @@ public class EquipmentType {
 
     /**
      * Gets the value of the equipmentIdentifier property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the equipmentIdentifier property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getEquipmentIdentifier().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link EquipmentIdentifierType }
-     * 
-     * 
      */
     public List<EquipmentIdentifierType> getEquipmentIdentifier() {
         if (equipmentIdentifier == null) {
@@ -175,11 +167,9 @@ public class EquipmentType {
 
     /**
      * Gets the value of the equipmentSizeType property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link EquipmentSizeTypeType }
-     *     
+     *
+     * @return possible object is
+     * {@link EquipmentSizeTypeType }
      */
     public EquipmentSizeTypeType getEquipmentSizeType() {
         return equipmentSizeType;
@@ -187,11 +177,9 @@ public class EquipmentType {
 
     /**
      * Sets the value of the equipmentSizeType property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link EquipmentSizeTypeType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link EquipmentSizeTypeType }
      */
     public void setEquipmentSizeType(EquipmentSizeTypeType value) {
         this.equipmentSizeType = value;
@@ -199,11 +187,9 @@ public class EquipmentType {
 
     /**
      * Gets the value of the equipmentSupplier property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link EquipmentSupplierTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link EquipmentSupplierTypeValues }
      */
     public EquipmentSupplierTypeValues getEquipmentSupplier() {
         return equipmentSupplier;
@@ -211,11 +197,9 @@ public class EquipmentType {
 
     /**
      * Sets the value of the equipmentSupplier property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link EquipmentSupplierTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link EquipmentSupplierTypeValues }
      */
     public void setEquipmentSupplier(EquipmentSupplierTypeValues value) {
         this.equipmentSupplier = value;
@@ -223,11 +207,9 @@ public class EquipmentType {
 
     /**
      * Gets the value of the serviceType property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link ServiceTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link ServiceTypeValues }
      */
     public ServiceTypeValues getServiceType() {
         return serviceType;
@@ -235,11 +217,9 @@ public class EquipmentType {
 
     /**
      * Sets the value of the serviceType property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link ServiceTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link ServiceTypeValues }
      */
     public void setServiceType(ServiceTypeValues value) {
         this.serviceType = value;
@@ -247,11 +227,9 @@ public class EquipmentType {
 
     /**
      * Gets the value of the fullIndicator property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link IndicatorTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link IndicatorTypeValues }
      */
     public IndicatorTypeValues getFullIndicator() {
         return fullIndicator;
@@ -259,11 +237,9 @@ public class EquipmentType {
 
     /**
      * Sets the value of the fullIndicator property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link IndicatorTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link IndicatorTypeValues }
      */
     public void setFullIndicator(IndicatorTypeValues value) {
         this.fullIndicator = value;
@@ -271,11 +247,9 @@ public class EquipmentType {
 
     /**
      * Gets the value of the equipmentTareWeight property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link MeasurementType }
-     *     
+     *
+     * @return possible object is
+     * {@link MeasurementType }
      */
     public MeasurementType getEquipmentTareWeight() {
         return equipmentTareWeight;
@@ -283,11 +257,9 @@ public class EquipmentType {
 
     /**
      * Sets the value of the equipmentTareWeight property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link MeasurementType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link MeasurementType }
      */
     public void setEquipmentTareWeight(MeasurementType value) {
         this.equipmentTareWeight = value;
@@ -295,11 +267,9 @@ public class EquipmentType {
 
     /**
      * Gets the value of the equipmentGrossWeight property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link MeasurementType }
-     *     
+     *
+     * @return possible object is
+     * {@link MeasurementType }
      */
     public MeasurementType getEquipmentGrossWeight() {
         return equipmentGrossWeight;
@@ -307,11 +277,9 @@ public class EquipmentType {
 
     /**
      * Sets the value of the equipmentGrossWeight property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link MeasurementType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link MeasurementType }
      */
     public void setEquipmentGrossWeight(MeasurementType value) {
         this.equipmentGrossWeight = value;
@@ -319,11 +287,9 @@ public class EquipmentType {
 
     /**
      * Gets the value of the equipmentNetWeight property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link MeasurementType }
-     *     
+     *
+     * @return possible object is
+     * {@link MeasurementType }
      */
     public MeasurementType getEquipmentNetWeight() {
         return equipmentNetWeight;
@@ -331,11 +297,9 @@ public class EquipmentType {
 
     /**
      * Sets the value of the equipmentNetWeight property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link MeasurementType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link MeasurementType }
      */
     public void setEquipmentNetWeight(MeasurementType value) {
         this.equipmentNetWeight = value;
@@ -343,11 +307,9 @@ public class EquipmentType {
 
     /**
      * Gets the value of the equipmentGrossVolume property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link MeasurementType }
-     *     
+     *
+     * @return possible object is
+     * {@link MeasurementType }
      */
     public MeasurementType getEquipmentGrossVolume() {
         return equipmentGrossVolume;
@@ -355,11 +317,9 @@ public class EquipmentType {
 
     /**
      * Sets the value of the equipmentGrossVolume property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link MeasurementType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link MeasurementType }
      */
     public void setEquipmentGrossVolume(MeasurementType value) {
         this.equipmentGrossVolume = value;
@@ -367,11 +327,9 @@ public class EquipmentType {
 
     /**
      * Gets the value of the equipmentNetVolume property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link MeasurementType }
-     *     
+     *
+     * @return possible object is
+     * {@link MeasurementType }
      */
     public MeasurementType getEquipmentNetVolume() {
         return equipmentNetVolume;
@@ -379,11 +337,9 @@ public class EquipmentType {
 
     /**
      * Sets the value of the equipmentNetVolume property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link MeasurementType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link MeasurementType }
      */
     public void setEquipmentNetVolume(MeasurementType value) {
         this.equipmentNetVolume = value;
@@ -391,25 +347,23 @@ public class EquipmentType {
 
     /**
      * Gets the value of the equipmentSeal property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the equipmentSeal property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getEquipmentSeal().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link EquipmentSealType }
-     * 
-     * 
      */
     public List<EquipmentSealType> getEquipmentSeal() {
         if (equipmentSeal == null) {
@@ -420,11 +374,9 @@ public class EquipmentType {
 
     /**
      * Gets the value of the equipmentReferences property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link ReferencesType }
-     *     
+     *
+     * @return possible object is
+     * {@link ReferencesType }
      */
     public ReferencesType getEquipmentReferences() {
         return equipmentReferences;
@@ -432,11 +384,9 @@ public class EquipmentType {
 
     /**
      * Sets the value of the equipmentReferences property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link ReferencesType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link ReferencesType }
      */
     public void setEquipmentReferences(ReferencesType value) {
         this.equipmentReferences = value;
@@ -444,11 +394,9 @@ public class EquipmentType {
 
     /**
      * Gets the value of the comments property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link CommentsType }
-     *     
+     *
+     * @return possible object is
+     * {@link CommentsType }
      */
     public CommentsType getComments() {
         return comments;
@@ -456,11 +404,9 @@ public class EquipmentType {
 
     /**
      * Sets the value of the comments property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link CommentsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link CommentsType }
      */
     public void setComments(CommentsType value) {
         this.comments = value;
@@ -468,11 +414,9 @@ public class EquipmentType {
 
     /**
      * Gets the value of the equipmentLocations property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link LocationsType }
-     *     
+     *
+     * @return possible object is
+     * {@link LocationsType }
      */
     public LocationsType getEquipmentLocations() {
         return equipmentLocations;
@@ -480,11 +424,9 @@ public class EquipmentType {
 
     /**
      * Sets the value of the equipmentLocations property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link LocationsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link LocationsType }
      */
     public void setEquipmentLocations(LocationsType value) {
         this.equipmentLocations = value;
@@ -492,11 +434,9 @@ public class EquipmentType {
 
     /**
      * Gets the value of the reeferDetails property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link ReeferDetailsType }
-     *     
+     *
+     * @return possible object is
+     * {@link ReeferDetailsType }
      */
     public ReeferDetailsType getReeferDetails() {
         return reeferDetails;
@@ -504,11 +444,9 @@ public class EquipmentType {
 
     /**
      * Sets the value of the reeferDetails property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link ReeferDetailsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link ReeferDetailsType }
      */
     public void setReeferDetails(ReeferDetailsType value) {
         this.reeferDetails = value;
@@ -516,11 +454,9 @@ public class EquipmentType {
 
     /**
      * Gets the value of the specialServices property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link SpecialServicesType }
-     *     
+     *
+     * @return possible object is
+     * {@link SpecialServicesType }
      */
     public SpecialServicesType getSpecialServices() {
         return specialServices;
@@ -528,11 +464,9 @@ public class EquipmentType {
 
     /**
      * Sets the value of the specialServices property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link SpecialServicesType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link SpecialServicesType }
      */
     public void setSpecialServices(SpecialServicesType value) {
         this.specialServices = value;
@@ -540,11 +474,9 @@ public class EquipmentType {
 
     /**
      * Gets the value of the equipmentOutOfGaugeDetails property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link OutOfGaugeDetailsType }
-     *     
+     *
+     * @return possible object is
+     * {@link OutOfGaugeDetailsType }
      */
     public OutOfGaugeDetailsType getEquipmentOutOfGaugeDetails() {
         return equipmentOutOfGaugeDetails;
@@ -552,11 +484,9 @@ public class EquipmentType {
 
     /**
      * Sets the value of the equipmentOutOfGaugeDetails property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link OutOfGaugeDetailsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link OutOfGaugeDetailsType }
      */
     public void setEquipmentOutOfGaugeDetails(OutOfGaugeDetailsType value) {
         this.equipmentOutOfGaugeDetails = value;
@@ -564,11 +494,9 @@ public class EquipmentType {
 
     /**
      * Gets the value of the equipmentHaulage property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link EquipmentHaulageType }
-     *     
+     *
+     * @return possible object is
+     * {@link EquipmentHaulageType }
      */
     public EquipmentHaulageType getEquipmentHaulage() {
         return equipmentHaulage;
@@ -576,11 +504,9 @@ public class EquipmentType {
 
     /**
      * Sets the value of the equipmentHaulage property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link EquipmentHaulageType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link EquipmentHaulageType }
      */
     public void setEquipmentHaulage(EquipmentHaulageType value) {
         this.equipmentHaulage = value;
@@ -588,11 +514,9 @@ public class EquipmentType {
 
     /**
      * Gets the value of the equipmentHazardousDetails property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link HazardousDetailsType }
-     *     
+     *
+     * @return possible object is
+     * {@link HazardousDetailsType }
      */
     public HazardousDetailsType getEquipmentHazardousDetails() {
         return equipmentHazardousDetails;
@@ -600,11 +524,9 @@ public class EquipmentType {
 
     /**
      * Sets the value of the equipmentHazardousDetails property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link HazardousDetailsType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link HazardousDetailsType }
      */
     public void setEquipmentHazardousDetails(HazardousDetailsType value) {
         this.equipmentHazardousDetails = value;

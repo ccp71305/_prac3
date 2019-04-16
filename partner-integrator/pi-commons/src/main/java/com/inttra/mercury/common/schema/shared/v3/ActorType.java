@@ -16,9 +16,9 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for ActorType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="ActorType">
  *   &lt;complexContent>
@@ -32,14 +32,12 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "ActorType", propOrder = {
-    "id",
-    "type",
-    "_interface"
+        "id",
+        "type",
+        "_interface"
 })
 public class ActorType {
 
@@ -52,11 +50,9 @@ public class ActorType {
 
     /**
      * Gets the value of the id property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link ActorIDType }
-     *     
+     *
+     * @return possible object is
+     * {@link ActorIDType }
      */
     public ActorIDType getID() {
         return id;
@@ -64,11 +60,9 @@ public class ActorType {
 
     /**
      * Sets the value of the id property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link ActorIDType }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link ActorIDType }
      */
     public void setID(ActorIDType value) {
         this.id = value;
@@ -76,11 +70,9 @@ public class ActorType {
 
     /**
      * Gets the value of the type property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link ActorTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link ActorTypeValues }
      */
     public ActorTypeValues getType() {
         return type;
@@ -88,11 +80,9 @@ public class ActorType {
 
     /**
      * Sets the value of the type property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link ActorTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link ActorTypeValues }
      */
     public void setType(ActorTypeValues value) {
         this.type = value;
@@ -100,11 +90,9 @@ public class ActorType {
 
     /**
      * Gets the value of the interface property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link InterfaceTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link InterfaceTypeValues }
      */
     public InterfaceTypeValues getInterface() {
         return _interface;
@@ -112,11 +100,9 @@ public class ActorType {
 
     /**
      * Sets the value of the interface property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link InterfaceTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link InterfaceTypeValues }
      */
     public void setInterface(InterfaceTypeValues value) {
         this._interface = value;

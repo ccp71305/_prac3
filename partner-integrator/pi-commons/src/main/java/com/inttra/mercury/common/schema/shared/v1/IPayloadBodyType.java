@@ -8,24 +8,23 @@
 
 package com.inttra.mercury.common.schema.shared.v1;
 
-import java.util.ArrayList;
-import java.util.List;
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
- * 
- * 			Body Type for INTTRA Standard iPayload Structure.  Must be recreated in Operation Schemas to accommodate extensions of TransactionType
- * 			to support inclusion of Operation-specific transactional content. 
- * 			
- * 
+ * Body Type for INTTRA Standard iPayload Structure.  Must be recreated in Operation Schemas to accommodate extensions of TransactionType
+ * to support inclusion of Operation-specific transactional content.
+ * <p>
+ * <p>
  * <p>Java class for iPayloadBodyType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="iPayloadBodyType">
  *   &lt;complexContent>
@@ -47,12 +46,10 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "iPayloadBodyType", propOrder = {
-    "transactions"
+        "transactions"
 })
 public class IPayloadBodyType {
 
@@ -61,11 +58,9 @@ public class IPayloadBodyType {
 
     /**
      * Gets the value of the transactions property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link Transactions }
-     *     
+     *
+     * @return possible object is
+     * {@link Transactions }
      */
     public Transactions getTransactions() {
         return transactions;
@@ -73,11 +68,9 @@ public class IPayloadBodyType {
 
     /**
      * Sets the value of the transactions property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link Transactions }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link Transactions }
      */
     public void setTransactions(Transactions value) {
         this.transactions = value;
@@ -86,9 +79,9 @@ public class IPayloadBodyType {
 
     /**
      * <p>Java class for anonymous complex type.
-     * 
+     * <p>
      * <p>The following schema fragment specifies the expected content contained within this class.
-     * 
+     * <p>
      * <pre>
      * &lt;complexType>
      *   &lt;complexContent>
@@ -100,12 +93,10 @@ public class IPayloadBodyType {
      *   &lt;/complexContent>
      * &lt;/complexType>
      * </pre>
-     * 
-     * 
      */
     @XmlAccessorType(XmlAccessType.FIELD)
     @XmlType(name = "", propOrder = {
-        "transaction"
+            "transaction"
     })
     public static class Transactions {
 
@@ -114,25 +105,23 @@ public class IPayloadBodyType {
 
         /**
          * Gets the value of the transaction property.
-         * 
+         * <p>
          * <p>
          * This accessor method returns a reference to the live list,
          * not a snapshot. Therefore any modification you make to the
          * returned list will be present inside the JAXB object.
          * This is why there is not a <CODE>set</CODE> method for the transaction property.
-         * 
+         * <p>
          * <p>
          * For example, to add a new item, do as follows:
          * <pre>
          *    getTransaction().add(newItem);
          * </pre>
-         * 
-         * 
+         * <p>
+         * <p>
          * <p>
          * Objects of the following type(s) are allowed in the list
          * {@link TransactionType }
-         * 
-         * 
          */
         public List<TransactionType> getTransaction() {
             if (transaction == null) {

@@ -8,20 +8,21 @@
 
 package com.inttra.mercury.common.schema.visibility.export.v1;
 
-import java.util.ArrayList;
-import java.util.List;
+import com.inttra.mercury.common.schema.visibility.core.v1.HaulageTypeValues;
+
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlType;
-import com.inttra.mercury.common.schema.visibility.core.v1.HaulageTypeValues;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
  * <p>Java class for PIBCEquipHaulageType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PIBCEquipHaulageType">
  *   &lt;complexContent>
@@ -34,13 +35,11 @@ import com.inttra.mercury.common.schema.visibility.core.v1.HaulageTypeValues;
  *   &lt;/complexContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PIBCEquipHaulageType", propOrder = {
-    "haulageArrangement",
-    "haulagePoint"
+        "haulageArrangement",
+        "haulagePoint"
 })
 public class PIBCEquipHaulageType {
 
@@ -51,11 +50,9 @@ public class PIBCEquipHaulageType {
 
     /**
      * Gets the value of the haulageArrangement property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link HaulageTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link HaulageTypeValues }
      */
     public HaulageTypeValues getHaulageArrangement() {
         return haulageArrangement;
@@ -63,11 +60,9 @@ public class PIBCEquipHaulageType {
 
     /**
      * Sets the value of the haulageArrangement property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link HaulageTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link HaulageTypeValues }
      */
     public void setHaulageArrangement(HaulageTypeValues value) {
         this.haulageArrangement = value;
@@ -75,25 +70,23 @@ public class PIBCEquipHaulageType {
 
     /**
      * Gets the value of the haulagePoint property.
-     * 
+     * <p>
      * <p>
      * This accessor method returns a reference to the live list,
      * not a snapshot. Therefore any modification you make to the
      * returned list will be present inside the JAXB object.
      * This is why there is not a <CODE>set</CODE> method for the haulagePoint property.
-     * 
+     * <p>
      * <p>
      * For example, to add a new item, do as follows:
      * <pre>
      *    getHaulagePoint().add(newItem);
      * </pre>
-     * 
-     * 
+     * <p>
+     * <p>
      * <p>
      * Objects of the following type(s) are allowed in the list
      * {@link PIBCHaulagePointType }
-     * 
-     * 
      */
     public List<PIBCHaulagePointType> getHaulagePoint() {
         if (haulagePoint == null) {

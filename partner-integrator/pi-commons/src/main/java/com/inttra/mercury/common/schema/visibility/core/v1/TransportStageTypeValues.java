@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlType;
 
 /**
  * <p>Java class for TransportStageTypeValues.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
  * <p>
  * <pre>
@@ -27,7 +27,6 @@ import javax.xml.bind.annotation.XmlType;
  *   &lt;/restriction>
  * &lt;/simpleType>
  * </pre>
- * 
  */
 @XmlType(name = "TransportStageTypeValues")
 @XmlEnum
@@ -36,21 +35,18 @@ public enum TransportStageTypeValues {
 
     /**
      * Pre Carriage
-     * 
      */
     @XmlEnumValue("PreCarriage")
     PRE_CARRIAGE("PreCarriage"),
 
     /**
      * Main Carriage
-     * 
      */
     @XmlEnumValue("MainCarriage")
     MAIN_CARRIAGE("MainCarriage"),
 
     /**
      * On Carriage
-     * 
      */
     @XmlEnumValue("OnCarriage")
     ON_CARRIAGE("OnCarriage");
@@ -60,17 +56,17 @@ public enum TransportStageTypeValues {
         value = v;
     }
 
-    public String value() {
-        return value;
-    }
-
     public static TransportStageTypeValues fromValue(String v) {
-        for (TransportStageTypeValues c: TransportStageTypeValues.values()) {
+        for (TransportStageTypeValues c : TransportStageTypeValues.values()) {
             if (c.value.equals(v)) {
                 return c;
             }
         }
         throw new IllegalArgumentException(v);
+    }
+
+    public String value() {
+        return value;
     }
 
 }

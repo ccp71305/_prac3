@@ -17,9 +17,9 @@ import javax.xml.bind.annotation.XmlValue;
 
 /**
  * <p>Java class for PrepaidCollectorType complex type.
- * 
+ * <p>
  * <p>The following schema fragment specifies the expected content contained within this class.
- * 
+ * <p>
  * <pre>
  * &lt;complexType name="PrepaidCollectorType">
  *   &lt;simpleContent>
@@ -29,12 +29,10 @@ import javax.xml.bind.annotation.XmlValue;
  *   &lt;/simpleContent>
  * &lt;/complexType>
  * </pre>
- * 
- * 
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PrepaidCollectorType", propOrder = {
-    "value"
+        "value"
 })
 public class PrepaidCollectorType {
 
@@ -45,11 +43,9 @@ public class PrepaidCollectorType {
 
     /**
      * Gets the value of the value property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
+     *
+     * @return possible object is
+     * {@link String }
      */
     public String getValue() {
         return value;
@@ -57,11 +53,9 @@ public class PrepaidCollectorType {
 
     /**
      * Sets the value of the value property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link String }
      */
     public void setValue(String value) {
         this.value = value;
@@ -69,11 +63,9 @@ public class PrepaidCollectorType {
 
     /**
      * Gets the value of the prepaidorCollectIndicator property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link ChargePaymentTypeValues }
-     *     
+     *
+     * @return possible object is
+     * {@link ChargePaymentTypeValues }
      */
     public ChargePaymentTypeValues getPrepaidorCollectIndicator() {
         return prepaidorCollectIndicator;
@@ -81,11 +73,9 @@ public class PrepaidCollectorType {
 
     /**
      * Sets the value of the prepaidorCollectIndicator property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link ChargePaymentTypeValues }
-     *     
+     *
+     * @param value allowed object is
+     *              {@link ChargePaymentTypeValues }
      */
     public void setPrepaidorCollectIndicator(ChargePaymentTypeValues value) {
         this.prepaidorCollectIndicator = value;
