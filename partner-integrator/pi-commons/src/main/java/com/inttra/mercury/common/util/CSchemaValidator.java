@@ -17,8 +17,6 @@ import javax.xml.validation.SchemaFactory;
 import javax.xml.validation.Validator;
 import java.io.File;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.io.Reader;
 import java.io.StringReader;
 import java.io.StringWriter;
@@ -80,7 +78,7 @@ public class CSchemaValidator {
 
     public static void validateXmlDOM(String schemaLocation, Node xmlNode) throws SAXException, IOException {
         /*Schema schema = getSchema(schemaLocation);
-		Validator validator = schema.newValidator();
+        Validator validator = schema.newValidator();
 		validator.validate(new DOMSource(xmlNode));*/
 		
 		/*

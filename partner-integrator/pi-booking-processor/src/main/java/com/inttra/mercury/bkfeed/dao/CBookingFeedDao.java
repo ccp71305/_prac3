@@ -37,10 +37,6 @@ public class CBookingFeedDao {
      */
     public CBookingVO getBookingDetailsForPartnerPayLoad(CBookingVO bookingVO) {
 
-		/*
-        REMOVE THIS CODE - JPV
-		 */
-
         Handle handle = jdbi.open();
         Connection conn = handle.getConnection();
 
@@ -177,7 +173,7 @@ public class CBookingFeedDao {
         HashMap<NLocationType, String> headerLocationLiteralMap = new HashMap<NLocationType, String>();
         HashMap<NChargeType, String> chargeLocationLiteralMap = new HashMap<NChargeType, String>();
         HashMap<Integer, CTransportLocationVO> transportLocationMap = new HashMap<Integer, CTransportLocationVO>();
-		/* Loop through each result set row and obtain the table and location identifier.
+        /* Loop through each result set row and obtain the table and location identifier.
 		 * Then put the location literals object to corresponding map object using
 		 * location identifier as the key.
 		 * For BK_TRANSPORT locations, stage sequence number is the map key

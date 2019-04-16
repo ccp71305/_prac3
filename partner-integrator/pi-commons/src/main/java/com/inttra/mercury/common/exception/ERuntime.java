@@ -8,8 +8,9 @@ package com.inttra.mercury.common.exception;
 public class ERuntime extends RuntimeException {
     /**
      * Display specified error message
-     * @since 1.0
+     *
      * @param s - message to display
+     * @since 1.0
      */
     public ERuntime(String s) {
         super(s);
@@ -17,6 +18,7 @@ public class ERuntime extends RuntimeException {
 
     /**
      * Constructor
+     *
      * @param s Error message
      * @param t Throwable cause
      */
@@ -26,7 +28,6 @@ public class ERuntime extends RuntimeException {
 
     /**
      * @author sja002
-     *
      */
     public static class EInvalidMessageException extends EException {
         private static final long serialVersionUID = -5911794121260090671L;

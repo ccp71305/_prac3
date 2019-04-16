@@ -44,7 +44,7 @@ public class CBookingFeedHandler extends CFeedHandler {
         final String PACKAGE_NAME = "com.inttra.mercury.common.schema.bkws.validate.v1";
         try {
             /* Retrieve data feed sub type, version_id
-			 * from Integrator message context and validate
+             * from Integrator message context and validate
 			 */
             NDataFeedSubType datSubType = messageContext.getDataFeedSubType();
             BigDecimal version_id = messageContext.getTransactionId();
@@ -103,11 +103,11 @@ public class CBookingFeedHandler extends CFeedHandler {
 			*/
 
             IFeedProcessor feedProcessor;
-            if("BOOKING_CUSTOMER".equals(datSubType.toString())){
+            if ("BOOKING_CUSTOMER".equals(datSubType.toString())) {
                 feedProcessor = new CBookingCustomerProcessor();
-            } else if("BOOKING_CARRIER".equals(datSubType.toString())){
+            } else if ("BOOKING_CARRIER".equals(datSubType.toString())) {
                 feedProcessor = new CBookingCarrierProcessor();
-            } else if("SO_CUSTOMER".equals(datSubType.toString())){
+            } else if ("SO_CUSTOMER".equals(datSubType.toString())) {
                 feedProcessor = new CSOCustomerProcessor();
             } else {
                 throw new RuntimeException("Error ");

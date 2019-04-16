@@ -7,6 +7,7 @@ package com.inttra.mercury.common.exception;
 
 /**
  * Generic exception object
+ *
  * @author Vitali Klinchik
  * @version 1.0
  * @see ENotFound
@@ -21,6 +22,7 @@ public class EException extends Exception {
 
     /**
      * Display default error message
+     *
      * @since 1.0
      */
     public EException() {
@@ -29,8 +31,9 @@ public class EException extends Exception {
 
     /**
      * Display specified error message
-     * @since 1.0
+     *
      * @param s - message to display
+     * @since 1.0
      */
     public EException(String s) {
         super(s);
@@ -38,6 +41,7 @@ public class EException extends Exception {
 
     /**
      * Constructor
+     *
      * @param s Error message
      * @param t Throwable cause
      */

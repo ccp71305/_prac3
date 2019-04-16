@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<project xmlns="http://maven.apache.org/POM/4.0.0"
-         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xmlns="http://maven.apache.org/POM/4.0.0"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
@@ -28,7 +28,9 @@
                 <executions>
                     <execution>
                         <id>jms.jar.deploy</id>
-                        <goals><goal>deploy-file</goal></goals>
+                        <goals>
+                            <goal>deploy-file</goal>
+                        </goals>
                         <phase>compile</phase>
                         <configuration>
                             <file>jms.jar</file>
@@ -42,7 +44,9 @@
                     </execution>
                     <execution>
                         <id>jta.jar.deploy</id>
-                        <goals><goal>deploy-file</goal></goals>
+                        <goals>
+                            <goal>deploy-file</goal>
+                        </goals>
                         <phase>compile</phase>
                         <configuration>
                             <file>jta.jar</file>
@@ -56,7 +60,9 @@
                     </execution>
                     <execution>
                         <id>connector.jar.deploy</id>
-                        <goals><goal>deploy-file</goal></goals>
+                        <goals>
+                            <goal>deploy-file</goal>
+                        </goals>
                         <phase>compile</phase>
                         <configuration>
                             <file>connector.jar</file>
@@ -70,7 +76,9 @@
                     </execution>
                     <execution>
                         <id>dhbcore.jar.deploy</id>
-                        <goals><goal>deploy-file</goal></goals>
+                        <goals>
+                            <goal>deploy-file</goal>
+                        </goals>
                         <phase>compile</phase>
                         <configuration>
                             <file>dhbcore.jar</file>
@@ -84,7 +92,9 @@
                     </execution>
                     <execution>
                         <id>nojndi.jar.deploy</id>
-                        <goals><goal>deploy-file</goal></goals>
+                        <goals>
+                            <goal>deploy-file</goal>
+                        </goals>
                         <phase>compile</phase>
                         <configuration>
                             <file>com.ibm.mq.jms.Nojndi.jar</file>
@@ -98,7 +108,9 @@
                     </execution>
                     <execution>
                         <id>mqjms.jar.deploy</id>
-                        <goals><goal>deploy-file</goal></goals>
+                        <goals>
+                            <goal>deploy-file</goal>
+                        </goals>
                         <phase>compile</phase>
                         <configuration>
                             <file>com.ibm.mqjms.jar</file>
@@ -112,7 +124,9 @@
                     </execution>
                     <execution>
                         <id>commonsservices.jar.deploy</id>
-                        <goals><goal>deploy-file</goal></goals>
+                        <goals>
+                            <goal>deploy-file</goal>
+                        </goals>
                         <phase>compile</phase>
                         <configuration>
                             <file>com.ibm.mq.commonservices.jar</file>
@@ -126,7 +140,9 @@
                     </execution>
                     <execution>
                         <id>headers.jar.deploy</id>
-                        <goals><goal>deploy-file</goal></goals>
+                        <goals>
+                            <goal>deploy-file</goal>
+                        </goals>
                         <phase>compile</phase>
                         <configuration>
                             <file>com.ibm.mq.headers.jar</file>
@@ -140,7 +156,9 @@
                     </execution>
                     <execution>
                         <id>mq.jar.deploy</id>
-                        <goals><goal>deploy-file</goal></goals>
+                        <goals>
+                            <goal>deploy-file</goal>
+                        </goals>
                         <phase>compile</phase>
                         <configuration>
                             <file>com.ibm.mq.jar</file>
@@ -154,7 +172,9 @@
                     </execution>
                     <execution>
                         <id>jmqi.jar.deploy</id>
-                        <goals><goal>deploy-file</goal></goals>
+                        <goals>
+                            <goal>deploy-file</goal>
+                        </goals>
                         <phase>compile</phase>
                         <configuration>
                             <file>com.ibm.mq.jmqi.jar</file>
@@ -168,7 +188,9 @@
                     </execution>
                     <execution>
                         <id>oracle.jar.deploy</id>
-                        <goals><goal>deploy-file</goal></goals>
+                        <goals>
+                            <goal>deploy-file</goal>
+                        </goals>
                         <phase>compile</phase>
                         <configuration>
                             <file>ojdbc14.jar</file>

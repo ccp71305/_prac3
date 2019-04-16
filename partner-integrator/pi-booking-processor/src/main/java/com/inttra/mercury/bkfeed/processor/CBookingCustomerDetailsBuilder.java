@@ -149,7 +149,7 @@ public class CBookingCustomerDetailsBuilder extends CBKCustomerDetailsBuilder {
                         piBRHdrReferenceType
                                 .setType(PIBRHdrReferenceTypeValues.FREIGHT_TARIFF_NUMBER);
                         /*
-						 * Inttra refernce is always populated from DB } else if
+                         * Inttra refernce is always populated from DB } else if
 						 * (bkHarmReferenceType .equals(IBookingFeedConstants.
 						 * EXPORT_BR_BK_HARM_REFERENCES_INTTRA_REFERENCE_NUMBER
 						 * )) { piBRHdrReferenceType

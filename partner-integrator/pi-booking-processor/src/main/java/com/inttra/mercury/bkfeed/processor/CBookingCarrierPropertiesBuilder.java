@@ -60,6 +60,7 @@ import com.inttra.mercury.common.schema.visibility.export.v1.PITransactionIdenti
 import com.inttra.mercury.common.schema.visibility.export.v1.PITransactionIdentifiersType;
 import lombok.extern.slf4j.Slf4j;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -280,7 +281,7 @@ public class CBookingCarrierPropertiesBuilder {
                 }
             }
         }
-		
+
 		/*
 		 * Populate creation date and Message date with values from
 		 * db
@@ -289,14 +290,16 @@ public class CBookingCarrierPropertiesBuilder {
             PIBCHdrDateDetailsType piBCHdrDateDetailsType = new PIBCHdrDateDetailsType();
             piBCHdrDateDetailsType.setType(PIBCHdrDateTypeValues.CREATION_DATE);
             piBCHdrDateDetailsType.setFormat(PIDateFormatValues.CCYYMMDDHHMMSS);
-            //piBCHdrDateDetailsType.setValue(bookingVO.getCreationDate().format(CBKFeedUtil.FORMAT_CCYYMMDDHHMMSS)); JPV
+            //piBCHdrDateDetailsType.setValue(bookingVO.getCreationDate().format(CBKFeedUtil.FORMAT_CCYYMMDDHHMMSS));
+            piBCHdrDateDetailsType.setValue((new SimpleDateFormat(CBKFeedUtil.FORMAT_CCYYMMDDHHMMSS)).format(bookingVO.getCreationDate()));
             piBCPropertiesType.getBCTransactionDate().add(piBCHdrDateDetailsType);
         }
         if (bookingVO.getMessageDate() != null) {
             PIBCHdrDateDetailsType piBCHdrDateDetailsType = new PIBCHdrDateDetailsType();
             piBCHdrDateDetailsType.setType(PIBCHdrDateTypeValues.MESSAGE_DATE);
             piBCHdrDateDetailsType.setFormat(PIDateFormatValues.CCYYMMDDHHMMSS);
-            //piBCHdrDateDetailsType.setValue(bookingVO.getMessageDate().format(CBKFeedUtil.FORMAT_CCYYMMDDHHMMSS)); JPV
+            //piBCHdrDateDetailsType.setValue(bookingVO.getMessageDate().format(CBKFeedUtil.FORMAT_CCYYMMDDHHMMSS));
+            piBCHdrDateDetailsType.setValue((new SimpleDateFormat(CBKFeedUtil.FORMAT_CCYYMMDDHHMMSS)).format(bookingVO.getMessageDate()));
             piBCPropertiesType.getBCTransactionDate().add(piBCHdrDateDetailsType);
         }
         log

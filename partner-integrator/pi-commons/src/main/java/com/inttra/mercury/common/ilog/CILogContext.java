@@ -110,7 +110,7 @@ public class CILogContext {
     private void initializeContext(BigDecimal iLogId, boolean createID) {
         log.debug("[Method Entry][initializeContext]");
         // Initializing services
-		/*
+        /*
 		iLogService = CILogService.getInstance();
 		if (iLogId == null && createID) {
 			iLogId = iLogService.getILogID();

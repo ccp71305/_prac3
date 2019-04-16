@@ -163,7 +163,7 @@ public abstract class CBKCustomerCargoBuilder {
                     populateCargoOuterPackageDetailsType(keBROuterPackageType,
                             bkHarmOuterPackageType.getPackageDetails());
                 }
-				/* Populate inner package details */
+                /* Populate inner package details */
                 if (null != bkHarmOuterPackageType.getInnerPackage()
                         && !bkHarmOuterPackageType.getInnerPackage().isEmpty()) {
                     List<InnerPackageType> bkHarmInnerPackageTypeList = bkHarmOuterPackageType

@@ -172,7 +172,7 @@ public class CBookingCarrierDetailsBuilder {
                     keBCHdrReferenceType
                             .setType(PIBCHdrReferenceTypeValues.FREIGHT_TARIFF_NUMBER);
                 /* Inttra refernce is always populated from DB
-				} else if (IBookingFeedConstants.EXPORT_BC_BK_HARM_REFERENCES_INTTRA_REFERENCE_NUMBER
+                } else if (IBookingFeedConstants.EXPORT_BC_BK_HARM_REFERENCES_INTTRA_REFERENCE_NUMBER
 						.equals(bkHarmReference.getType())) {
 					keBCHdrReferenceType
 							.setType(PIBCHdrReferenceTypeValues.INTTRA_REFERENCE_NUMBER);*/

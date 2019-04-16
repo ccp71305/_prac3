@@ -315,7 +315,7 @@ public class CSOCustomerPropertiesBuilder extends CBKCustomerPropertiesBuilder {
                 piCommunicationDetailsType.getEmail().addAll(
                         bookingVO.getTransactionContact().getEmail());
             }
-			/* Populate Phone */
+            /* Populate Phone */
             if (null != bookingVO.getTransactionContact().getPhone()
                     && !bookingVO.getTransactionContact().getPhone().isEmpty()) {
                 piCommunicationDetailsType = getObject(

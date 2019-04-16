@@ -1,9 +1,9 @@
 package com.inttra.mercury.common.util;
 
+import com.inttra.mercury.common.exception.ENotFound;
+
 import java.util.Date;
 import java.util.GregorianCalendar;
-
-//import com.inttra.mercury.common.ENotFound;
 
 public final class CTimeZone extends Object implements java.io.Serializable {
     // Set of constants which will be used
@@ -101,21 +101,17 @@ public final class CTimeZone extends Object implements java.io.Serializable {
      * @return new created time zone
      * @author Taras Klinchik
      */
-    public static CTimeZone getInstance(int p_nTimeZoneId) //throws ENotFound
-    {
-        /*
+    public static CTimeZone getInstance(int p_nTimeZoneId) throws ENotFound {
         CTimeZone tz = null;
 
-        switch ( p_nTimeZoneId ) {
-        case TIMEZONE_GMT:ENotFound
-            tz = new CTimeZone(0);
-            break;
-        default:
-            throw new ENotFound("No time zone found in constants for time zone id " + p_nTimeZoneId);
+        switch (p_nTimeZoneId) {
+            case TIMEZONE_GMT:
+                tz = new CTimeZone(0);
+                break;
+            default:
+                throw new ENotFound("No time zone found in constants for time zone id " + p_nTimeZoneId);
         }
         return tz;
-        */
-        return null; //JPV
     }
 
     public static void main(String[] astr) {

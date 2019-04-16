@@ -48,7 +48,7 @@ public abstract class CPartnerIntegratorListener {
         CMessageContext messageContext = null;
         try {
             /*
-			 * 1LOG context initialization
+             * 1LOG context initialization
 			 */
             icx = CILogContext.getInstance();
 			/*
@@ -165,7 +165,7 @@ public abstract class CPartnerIntegratorListener {
         partnerMsg = messageContext.getPartnerPayload();
         // Validating the schema if suppress schema validation is false
         if (messageContext.isValidateSchema()) {
-            	//validateSchema(partnerMsg, icx);
+            //validateSchema(partnerMsg, icx);
         } else {
             log.warn("Schema Validation is Suppressed");
         }

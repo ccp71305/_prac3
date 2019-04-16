@@ -186,7 +186,7 @@ public class CBookingCarrierEquipmentBuilder {
                 log.error("Exception in populateEquipmentCount :" + CIntegratorUtil.getStackTrace(e));
             }
             /*keBCEquipmentType.setEquipmentCount(new Integer(bkHarmEquipmentType
-					.getEquipmentCount()));*/
+                    .getEquipmentCount()));*/
         }
         log
                 .debug("[Method Entry][CBookingCarrierEquipmentBuilder:populateEquipmentCount]");

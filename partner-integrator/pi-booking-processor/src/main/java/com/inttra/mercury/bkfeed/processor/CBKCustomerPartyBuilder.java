@@ -234,7 +234,7 @@ public abstract class CBKCustomerPartyBuilder {
                     }
                 }
             }
-			/* Populate Phone */
+            /* Populate Phone */
             if (null != bkHarmContactType.getCommunicationDetails().getPhone()
                     && !bkHarmContactType.getCommunicationDetails().getPhone()
                     .isEmpty()) {

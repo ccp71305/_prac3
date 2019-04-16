@@ -35,7 +35,7 @@ public class EPersistence extends ETransaction implements Serializable {
     public EPersistence(String s, int code) {
         super(s);
         /*
-		if (CPersistenceManager.getInstance().isOracleRACError(code))
+        if (CPersistenceManager.getInstance().isOracleRACError(code))
 			throw new EOracleRAC(s);
 		if (code == 1013)
 			throw new ERuntimePersistence(s);

@@ -36,6 +36,7 @@ import com.inttra.mercury.common.schema.visibility.export.v1.PITransactionIdenti
 import com.inttra.mercury.common.schema.visibility.export.v1.PITransactionIdentifiersType;
 import lombok.extern.slf4j.Slf4j;
 
+import java.text.SimpleDateFormat;
 import java.util.List;
 
 /**
@@ -106,7 +107,7 @@ public abstract class CBKCustomerPropertiesBuilder {
         log
                 .debug("[Method Entry][CBKCustomerPropertiesBuilder:populateTransactionIdentifier]");
         /*
-		 * Populate transaction identifiers with values from DB - current
+         * Populate transaction identifiers with values from DB - current
 		 * version identifier
 		 */
 
@@ -252,7 +253,8 @@ public abstract class CBKCustomerPropertiesBuilder {
             PIHdrDateDetailsType keHdrCreationDate = new PIHdrDateDetailsType();
             keHdrCreationDate.setFormat(PIDateFormatValues.CCYYMMDDHHMMSS);
             keHdrCreationDate.setType(PISIHdrDateTypeValues.CREATION_DATE);
-            //keHdrCreationDate.setValue(bookingVO.getCreationDate().format(CBKFeedUtil.FORMAT_CCYYMMDDHHMMSS)); //JPV
+            //keHdrCreationDate.setValue(bookingVO.getCreationDate().format(CBKFeedUtil.FORMAT_CCYYMMDDHHMMSS));
+            keHdrCreationDate.setValue((new SimpleDateFormat(CBKFeedUtil.FORMAT_CCYYMMDDHHMMSS)).format(bookingVO.getCreationDate()));
             keBRPropertiesType.getBRTransactionDate().add(keHdrCreationDate);
         }
 		
@@ -263,7 +265,8 @@ public abstract class CBKCustomerPropertiesBuilder {
             PIHdrDateDetailsType keHdrMessageDate = new PIHdrDateDetailsType();
             keHdrMessageDate.setFormat(PIDateFormatValues.CCYYMMDDHHMMSS);
             keHdrMessageDate.setType(PISIHdrDateTypeValues.MESSAGE_DATE);
-            //keHdrMessageDate.setValue(bookingVO.getMessageDate().format(CBKFeedUtil.FORMAT_CCYYMMDDHHMMSS)); //JPV
+            //keHdrMessageDate.setValue(bookingVO.getMessageDate().format(CBKFeedUtil.FORMAT_CCYYMMDDHHMMSS));
+            keHdrMessageDate.setValue((new SimpleDateFormat(CBKFeedUtil.FORMAT_CCYYMMDDHHMMSS)).format(bookingVO.getMessageDate()));
             keBRPropertiesType.getBRTransactionDate().add(keHdrMessageDate);
         }
         log

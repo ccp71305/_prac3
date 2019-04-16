@@ -362,7 +362,7 @@ public class CBookingCustomerCargoBuilder extends CBKCustomerCargoBuilder {
             piBRHazardousGoodsType.setRadioactiveGoodsInformation(CBKFeedUtil
                     .concatWithSpace(bkHarmRadioactiveGoodsInformationList));
             /*
-			 * for (String radioactiveGoodsInformation :
+             * for (String radioactiveGoodsInformation :
 			 * bkHarmRadioactiveGoodsInformationList) {
 			 * piBRHazardousGoodsType.setRadioactiveGoodsInformation
 			 * (radioactiveGoodsInformation); }

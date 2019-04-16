@@ -57,7 +57,7 @@ public final class CStringBuffer implements java.io.Serializable, IBuffer {
      *               argument is less than <code>0</code>.
      */
     /* TK: It is dangerous to have this constructor since there's another one with int parameter only
-	public CStringBuffer(double expandFactor) {
+    public CStringBuffer(double expandFactor) {
 		this(16);
 		setExpandFactor(expandFactor);		
 	}*/

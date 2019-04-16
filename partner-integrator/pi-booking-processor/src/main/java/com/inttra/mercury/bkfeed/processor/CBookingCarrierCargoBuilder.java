@@ -131,7 +131,7 @@ public class CBookingCarrierCargoBuilder {
                     PIBCCargoType.CargoLine keBCCargoTypeCargoLine = new PIBCCargoType.CargoLine();
                     keBCCargoTypeCargoLine.setLineNumber(Integer.parseInt(bkHarmCargoLine.getLineNumber()));
                     /*keBCCargoTypeCargoLine.setLineNumber(new Integer(
-							bkHarmCargoLine.getLineNumber()));*/
+                            bkHarmCargoLine.getLineNumber()));*/
                     populateOuterPackage(keBCCargoTypeCargoLine, bkHarmCargoLine,
                             bookingVO);
                     //QC 20196 Check if outerpackage exists
