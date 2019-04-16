@@ -81,6 +81,8 @@ public class SubscriptionIPFResource {
                     .mftId(ip.getMFTId())
                     .formatDescription(formatList.stream().filter(f -> f.getId() == ipf.getFormatId())
                             .map(Format::getDescription).findFirst().orElse(""))
+                    .formatCode(formatList.stream().filter(f -> f.getId() == ipf.getFormatId())
+                            .map(Format::getFormat).findFirst().orElse(""))
                     .active(ipf.getActive())
                     .isParent(networkParticipant.getGlobalParentId() != null && networkParticipant.getGlobalParentId() == ip.getNetworkParticipantId())
                     .createdBy(ipf.getCreatedBy())
