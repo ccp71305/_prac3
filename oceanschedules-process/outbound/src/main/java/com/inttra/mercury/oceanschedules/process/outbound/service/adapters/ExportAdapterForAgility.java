@@ -30,7 +30,6 @@ import java.io.Serializable;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.Iterator;
-import java.util.Objects;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
@@ -127,9 +126,13 @@ public class ExportAdapterForAgility extends ExportAdapter implements Serializab
     }
 
     private String escapeEDICharacters(String input) {
-        return Objects.toString(input,"").replaceAll("'", "\\?'")
-                .replaceAll("\\+", "\\?\\+")
-                .replaceAll(":", "\\?:");
+        if (input == null ) {
+            return "";
+        } else {
+            return input.replaceAll("'", "\\?'")
+                    .replaceAll("\\+", "\\?\\+")
+                    .replaceAll(":", "\\?:");
+        }
     }
 
     private void startMessage(BufferedWriter bw, String now, int unhCount, AtomicInteger segmentCount) throws IOException {
