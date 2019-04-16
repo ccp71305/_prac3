@@ -19,6 +19,7 @@ public class SubscriptionIPF {
     private String ediId;
     private String mftId;
     private int formatId;
+    private String formatCode;
     private String formatDescription;
     private boolean active;
     private String createdBy;

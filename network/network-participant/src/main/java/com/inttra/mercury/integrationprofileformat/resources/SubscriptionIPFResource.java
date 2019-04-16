@@ -23,6 +23,7 @@ import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.MediaType;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Singleton
@@ -79,8 +80,10 @@ public class SubscriptionIPFResource {
                     .formatId(ipf.getFormatId())
                     .ediId(ip.getEDIId())
                     .mftId(ip.getMFTId())
-                    .formatDescription(formatList.stream().filter(f -> f.getId() == ipf.getFormatId())
+                    .formatDescription(formatList.stream().filter(f -> f.getId() == ipf.getFormatId()).filter(Objects::nonNull)
                             .map(Format::getDescription).findFirst().orElse(""))
+                    .formatCode(formatList.stream().filter(f -> f.getId() == ipf.getFormatId()).filter(Objects::nonNull)
+                            .map(Format::getFormat).findFirst().orElse(""))
                     .active(ipf.getActive())
                     .isParent(networkParticipant.getGlobalParentId() != null && networkParticipant.getGlobalParentId() == ip.getNetworkParticipantId())
                     .createdBy(ipf.getCreatedBy())
