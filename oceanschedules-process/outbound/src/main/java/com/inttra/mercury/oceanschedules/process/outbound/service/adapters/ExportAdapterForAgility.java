@@ -123,9 +123,13 @@ public class ExportAdapterForAgility extends ExportAdapter implements Serializab
     }
 
     private String escapeEDICharacters(String input) {
-        return input.replaceAll("'", "\\?'")
-                .replaceAll("\\+", "\\?\\+")
-                .replaceAll(":", "\\?:");
+        if (input == null ) {
+            return "";
+        } else {
+            return input.replaceAll("'", "\\?'")
+                    .replaceAll("\\+", "\\?\\+")
+                    .replaceAll(":", "\\?:");
+        }
     }
 
     private void startMessage(BufferedWriter bw, String now, int unhCount, AtomicInteger segmentCount) throws IOException {
