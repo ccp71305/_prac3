@@ -1,11 +1,15 @@
 package com.inttra.mercury.oceanschedules.process.outbound.service.adapters;
+
 import com.amazonaws.services.s3.model.ObjectMetadata;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Strings;
 import com.google.common.collect.Lists;
+import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.format.FormatServiceImpl;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.format.model.Format;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.integrationprofile.IntegrationProfile;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.integrationprofile.IntegrationProfileAttribute;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.integrationprofile.IntegrationProfileServiceImpl;
@@ -62,7 +66,6 @@ public abstract class ExportAdapter implements Serializable {
     protected final SQSClient sqsClient;
     protected final EdifactControlNumGenerator edifactControlNumGenerator;
     private final TokenResolver tokenResolver;
-
 
     public ExportAdapter(IntegrationProfileServiceImpl integrationProfileServiceImpl,
                          IntegrationProfileFormatServiceImpl integrationProfileFormatServiceImpl,
@@ -208,6 +211,16 @@ public abstract class ExportAdapter implements Serializable {
         return path;
     }
 
+    @Inject
+    private FormatServiceImpl formatService;
+    private String getFormatName(Integer formatId) {
+        Format format = formatService.findFormat(String.valueOf(formatId)).orElseGet(null);
+        if (format == null) {
+            throw new NullPointerException(String.format("Could not find format if %s", formatId));
+        }
+        return format.getFormat();
+    }
+
     /**
      * A pattern may contain one or more tokens in it.
      * Each if statement will check for a known token
@@ -233,7 +246,7 @@ public abstract class ExportAdapter implements Serializable {
             pattern = tokenResolver.resolveDateToken(pattern, now);
         }
         if (tokenResolver.hasFormatToken(pattern)) {
-            String format = String.valueOf(integrationProfileFormat.getFormatId());
+            String format = getFormatName(integrationProfileFormat.getFormatId());
             pattern = tokenResolver.resolveFormatToken(pattern, format);
         }
         if (tokenResolver.hasMftIdToken(pattern)) {
