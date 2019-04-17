@@ -172,7 +172,7 @@ public final class CStringBuffer implements java.io.Serializable, IBuffer {
 
         startSearchForFirstChar:
         while (true) {
-			/* Look for first character. */
+            /* Look for first character. */
             while (i <= max && source[i] != first) {
                 i++;
             }

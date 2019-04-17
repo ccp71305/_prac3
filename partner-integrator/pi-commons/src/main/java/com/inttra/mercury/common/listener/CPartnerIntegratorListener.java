@@ -51,7 +51,7 @@ public abstract class CPartnerIntegratorListener {
              * 1LOG context initialization
 			 */
             icx = CILogContext.getInstance();
-			/*
+            /*
 			 * 1. Message received(EXTRACT_READ) event is logged after message
 			 * wrapper parsing/creating message context
 			 */

@@ -105,7 +105,7 @@ public class CBKCustomerHelper {
                     }
                 }
             }
-			/* Populate Fax */
+            /* Populate Fax */
             if (null != bkHarmContactType.getCommunicationDetails().getFax()
                     && !bkHarmContactType.getCommunicationDetails().getFax()
                     .isEmpty()) {

@@ -162,7 +162,7 @@ public class CBookingCarrierCargoBuilder {
         if (null != bkHarmCargoLine.getOuterPackage()) {
             if (null != bkHarmCargoLine.getOuterPackage().getPackageDetails()) {
                 PIBCOuterPackageType keBCOuterPackageType = new PIBCOuterPackageType();
-				/* Populate package details */
+                /* Populate package details */
                 OuterPackageType bkHarmOuterPackageType = bkHarmCargoLine
                         .getOuterPackage();
 

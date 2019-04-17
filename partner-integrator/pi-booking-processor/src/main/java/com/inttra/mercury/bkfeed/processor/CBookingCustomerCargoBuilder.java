@@ -589,7 +589,7 @@ public class CBookingCustomerCargoBuilder extends CBKCustomerCargoBuilder {
                     .getTechnicalName();
             piBRHazardousGoodsType.setTechnicalName(CBKFeedUtil
                     .concatWithSpace(bkHarmTechnicalNameList));
-			/*
+            /*
 			 * for (String technicalName : bkHarmTechnicalNameList) {
 			 * piBRHazardousGoodsType.setTechnicalName(technicalName); }
 			 */

@@ -111,7 +111,7 @@ public class CILogContext {
         log.debug("[Method Entry][initializeContext]");
         // Initializing services
         /*
-		iLogService = CILogService.getInstance();
+        iLogService = CILogService.getInstance();
 		if (iLogId == null && createID) {
 			iLogId = iLogService.getILogID();
 			iLog = new CILog(iLogId);

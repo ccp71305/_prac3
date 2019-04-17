@@ -43,7 +43,6 @@ public class CBookingFeedDao {
         if (bookingVO == null || bookingVO.getVersionId() == null)
             throw new RuntimeException("Version Id is not set for the Object");
         BigDecimal version_id = bookingVO.getVersionId();
-        //ICallable call = getCallable("get_bk_data_feed_details");
         ResultSet rs = null;
         try {
             CallableStatement call = conn.prepareCall("{call PKG_GET_BOOKING_DETAILS.prc_getbookingdatafeed_details(:VERSION_ID,:OUT_BK_DETAILS, " +
@@ -174,7 +173,7 @@ public class CBookingFeedDao {
         HashMap<NChargeType, String> chargeLocationLiteralMap = new HashMap<NChargeType, String>();
         HashMap<Integer, CTransportLocationVO> transportLocationMap = new HashMap<Integer, CTransportLocationVO>();
         /* Loop through each result set row and obtain the table and location identifier.
-		 * Then put the location literals object to corresponding map object using
+         * Then put the location literals object to corresponding map object using
 		 * location identifier as the key.
 		 * For BK_TRANSPORT locations, stage sequence number is the map key
 		 * For BK_LOCATION, location type is the map key

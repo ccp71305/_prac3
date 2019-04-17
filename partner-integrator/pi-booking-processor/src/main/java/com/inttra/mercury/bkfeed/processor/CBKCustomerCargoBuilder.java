@@ -176,7 +176,7 @@ public abstract class CBKCustomerCargoBuilder {
                                 kebrInnerPackageType);
                     }
                 }
-				/* Populate ReeferDetails */
+                /* Populate ReeferDetails */
 
                 if (null != bookingVO
                         && null != bookingVO.getReeferDetailsMap()) {

@@ -283,7 +283,7 @@ public class CBookingCarrierPropertiesBuilder {
         }
 
 		/*
-		 * Populate creation date and Message date with values from
+         * Populate creation date and Message date with values from
 		 * db
 		 */
         if (bookingVO.getCreationDate() != null) {

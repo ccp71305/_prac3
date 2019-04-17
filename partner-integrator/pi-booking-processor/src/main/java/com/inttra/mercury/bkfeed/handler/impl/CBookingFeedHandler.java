@@ -58,7 +58,7 @@ public class CBookingFeedHandler extends CFeedHandler {
             ValidateAdditionalSync validateAdditionalSync = null;
 
 			/* If the booking status is Request, register the booking
-			 * for alerts
+             * for alerts
 			 */
             try {
                 String bookingStatus = messageContext.getProperty(BOOKING_STATUS);
@@ -94,31 +94,30 @@ public class CBookingFeedHandler extends CFeedHandler {
             // Retrieve Booking details from DB
             bookingFeedService.getBookingDetailsForPartnerPayLoad(processorVO);
 
-			/* invoke the process() method of the Processor class to create the partner object
-			 */
-			/* JPV
+			/*
 			CProcessorFactory processorFactory = CProcessorFactory.getInstance();
 			IFeedProcessor feedProcessor = processorFactory.getProcessor(datSubType.toString());
 			feedProcessor.process(processorVO);
 			*/
 
-            IFeedProcessor feedProcessor;
+            IFeedProcessor feedProcessor=null;
             if ("BOOKING_CUSTOMER".equals(datSubType.toString())) {
                 feedProcessor = new CBookingCustomerProcessor();
             } else if ("BOOKING_CARRIER".equals(datSubType.toString())) {
                 feedProcessor = new CBookingCarrierProcessor();
             } else if ("SO_CUSTOMER".equals(datSubType.toString())) {
-                feedProcessor = new CSOCustomerProcessor();
+                log.info("SO_CUSTOMER message will be ignored");
             } else {
-                throw new RuntimeException("Error ");
+                log.info("Unknown message will be ignored");
             }
 
-            feedProcessor.process(processorVO);
-
-			/* Marshal the object to Partner XML and set in message context
-			 */
-            String partnerPayload = marshalAnnotatedObject(processorVO.getPartnerObj());
-            messageContext.setPartnerPayload(partnerPayload);
+            if(feedProcessor != null){
+                feedProcessor.process(processorVO);
+			    /* Marshal the object to Partner XML and set in message context
+			    */
+                String partnerPayload = marshalAnnotatedObject(processorVO.getPartnerObj());
+                messageContext.setPartnerPayload(partnerPayload);
+            }
 
             log.debug(" feedProcessor completed :");
 

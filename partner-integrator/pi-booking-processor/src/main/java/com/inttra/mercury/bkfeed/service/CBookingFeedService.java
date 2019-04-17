@@ -5,7 +5,7 @@ import com.inttra.mercury.bkfeed.dao.CBookingFeedDao;
 import com.inttra.mercury.bkfeed.vo.CBookingVO;
 
 public class CBookingFeedService {
-    CBookingFeedDao bookingFeedDao;
+    private final CBookingFeedDao bookingFeedDao;
 
     public CBookingFeedService(CBookingFeedDao bookingFeedDao) {
         this.bookingFeedDao = bookingFeedDao;

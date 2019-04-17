@@ -247,7 +247,7 @@ public abstract class CBKCustomerPartyBuilder {
                     }
                 }
             }
-			/* Populate Fax */
+            /* Populate Fax */
             if (null != bkHarmContactType.getCommunicationDetails().getFax()
                     && !bkHarmContactType.getCommunicationDetails().getFax()
                     .isEmpty()) {

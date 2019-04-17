@@ -122,7 +122,7 @@ public abstract class CBKCustomerPropertiesBuilder {
         }
 
 		/*
-		 * Populate transaction identifiers with values from DB - inttra
+         * Populate transaction identifiers with values from DB - inttra
 		 * reference
 		 */
 

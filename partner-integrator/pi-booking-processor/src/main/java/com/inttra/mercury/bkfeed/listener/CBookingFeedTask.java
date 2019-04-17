@@ -19,7 +19,7 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class CBookingFeedTask extends CPartnerIntegratorListener {
 
-    CBookingFeedHandler bookingFeedHandler;
+    private CBookingFeedHandler bookingFeedHandler;
 
     public CBookingFeedTask(CBookingFeedHandler bookingFeedHandler) {
         this.bookingFeedHandler = bookingFeedHandler;
@@ -36,10 +36,6 @@ public class CBookingFeedTask extends CPartnerIntegratorListener {
     protected CMessageContext process(CMessageContext msgcontext, CILogContext icx) throws EException {
 
         log.debug("[Method Entry][process]");
-
-        String dataFeedType;
-
-        dataFeedType = msgcontext.getDataFeedType().toString();
 
         IFeedHandler handler = bookingFeedHandler;
         handler.process(msgcontext, icx);

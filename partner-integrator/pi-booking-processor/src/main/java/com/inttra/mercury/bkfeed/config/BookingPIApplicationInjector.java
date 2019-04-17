@@ -37,8 +37,7 @@ public class BookingPIApplicationInjector extends AbstractModule {
         bookingPIApplicationConfig.getMqPickupConfig().setUserId(System.getenv("MQ_USER_ID"));
         bookingPIApplicationConfig.getMqPickupConfig().setPassword(System.getenv("MQ_PASSWORD"));
         final DBIFactory factory = new DBIFactory();
-        DBI jdbi = null;
-        jdbi = factory.build(environment, bookingPIApplicationConfig.getDataSourceFactory(), "oracle");
+        DBI jdbi = factory.build(environment, bookingPIApplicationConfig.getDataSourceFactory(), "oracle");
         return new MQListener(
                 bookingPIApplicationConfig,
                 new MQService(bookingPIApplicationConfig.getMqPickupConfig()),

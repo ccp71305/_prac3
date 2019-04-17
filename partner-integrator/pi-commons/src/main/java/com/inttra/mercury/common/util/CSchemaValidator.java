@@ -80,7 +80,7 @@ public class CSchemaValidator {
         /*Schema schema = getSchema(schemaLocation);
         Validator validator = schema.newValidator();
 		validator.validate(new DOMSource(xmlNode));*/
-		
+
 		/*
 		 * JBoss SOAP Implementation of Node is not compliance with JDK1.6 Node
 		 * some of method is not supported.
