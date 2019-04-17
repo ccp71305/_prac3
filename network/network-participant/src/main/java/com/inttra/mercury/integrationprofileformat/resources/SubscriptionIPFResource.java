@@ -2,6 +2,7 @@ package com.inttra.mercury.integrationprofileformat.resources;
 
 
 import com.codahale.metrics.annotation.Timed;
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.integrationprofile.model.IntegrationProfile;
@@ -20,8 +21,11 @@ import javax.ws.rs.GET;
 import javax.ws.rs.Path;
 import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
+import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.MediaType;
+import javax.ws.rs.core.Response;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -53,7 +57,19 @@ public class SubscriptionIPFResource {
      */
     @GET
     @Timed
-    public List<SubscriptionIPF> getIntegrationProfileFormatsForInttraCompanyId(@QueryParam("inttraCompanyId") int inttraCompanyId) {
+    public List<SubscriptionIPF> getIntegrationProfileFormatsForInttraCompanyId(@QueryParam("inttraCompanyId") int inttraCompanyId, @QueryParam("contextCodes") String contextCodes) {
+        List<String> contextCodeList = new ArrayList<>();
+        if(!Strings.isNullOrEmpty(contextCodes)) {
+            contextCodeList.addAll(Arrays.asList(contextCodes.split(",")));
+        }
+
+        // toLower
+        List<String> contextCodeListToLower = contextCodeList.stream().map(str -> str.toLowerCase()).collect(Collectors.toList());
+
+        if(contextCodeList.size() < 1) {
+            throw new WebApplicationException("Invalid or No contextcode.", Response.Status.BAD_REQUEST);
+        }
+
         NetworkParticipant networkParticipant = networkParticipantService.findNetworkParticipant(inttraCompanyId).orElse(null);
         List<IntegrationProfile> integrationProfileList = new ArrayList<>();
 
@@ -67,13 +83,17 @@ public class SubscriptionIPFResource {
         }
 
         List<SubscriptionIPF> subscriptionIPFList = new ArrayList<>();
-        List<Format> formatList = formatDao.getFormat();
+        List<Format> formatList = formatDao.getFormat().stream().filter(fmt -> contextCodeListToLower.contains(fmt.getContextCode().toLowerCase())).collect(Collectors.toList());
+
+        List<Integer> formatIdList = formatList.stream().map(Format::getId).collect(Collectors.toList());
+
         for (IntegrationProfile ip : integrationProfileList) {
 
             List<IntegrationProfileFormat> ipfList = integrationProfileFormatDao.getIntegrationProfileFormat(IntegrationProfileFormat.builder()
                     .integrationProfileId(ip.getIntegrationProfileId()).build());
 
-            subscriptionIPFList.addAll(ipfList.stream().map(ipf -> SubscriptionIPF.builder()
+            subscriptionIPFList.addAll(ipfList.stream().filter(ipf -> formatIdList.contains(ipf.getFormatId())).filter(Objects::nonNull)
+                    .map(ipf -> SubscriptionIPF.builder()
                     .networkParticipantId(ip.getNetworkParticipantId())
                     .integrationProfileFormatId(ipf.getIntegrationProfileFormatId())
                     .integrationProfileId(ip.getIntegrationProfileId())
