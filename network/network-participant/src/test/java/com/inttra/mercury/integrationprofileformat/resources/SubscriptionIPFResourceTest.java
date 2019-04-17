@@ -39,12 +39,13 @@ public class SubscriptionIPFResourceTest {
         int inttraCompanyId = 666666;
         int networkParticipantId = 123;
         int formatId = 2;
+        String contextCodes = "requestBooking,confirmBooking";
         List<IntegrationProfileAttribute> integrationProfileAttributeList = new ArrayList();
         integrationProfileAttributeList.add(IntegrationProfileAttribute.builder().code("ediId").value("CU2000").build());
         integrationProfileAttributeList.add(IntegrationProfileAttribute.builder().code("mftId").value("CU2000").build());
         IntegrationProfile integrationProfileExpected = IntegrationProfile.builder().networkParticipantId(networkParticipantId)
                 .integrationProfileId(111).integrationProfileAttributes(integrationProfileAttributeList).build();
-        Format format = Format.builder().id(formatId).format("IFTMBC").description("IFTMBC_D99B_IN").build();
+        Format format = Format.builder().id(formatId).format("IFTMBC").contextCode("requestBooking").description("IFTMBC_D99B_IN").build();
 
         IntegrationProfileFormatAttribute integrationProfileFormatAttribute = IntegrationProfileFormatAttribute.builder()
                 .code("FTP_ID").value("TestInsert").createdDateUtc(new Date()).createdBy("100").lastModifiedByDateUtc(new Date()).lastModifiedBy("100").build();
@@ -63,7 +64,7 @@ public class SubscriptionIPFResourceTest {
 
         subscriptionIPFResource = new SubscriptionIPFResource(networkParticipantService, integrationProfileDao, formatDao, integrationProfileFormatDao);
 
-        List<SubscriptionIPF> subscriptionIPFList = subscriptionIPFResource.getIntegrationProfileFormatsForInttraCompanyId(inttraCompanyId);
+        List<SubscriptionIPF> subscriptionIPFList = subscriptionIPFResource.getIntegrationProfileFormatsForInttraCompanyId(inttraCompanyId, contextCodes);
         Assert.assertNotNull(subscriptionIPFList);
         assertEquals(1, subscriptionIPFList.size());
         assertEquals("CU2000", subscriptionIPFList.get(0).getEdiId());
