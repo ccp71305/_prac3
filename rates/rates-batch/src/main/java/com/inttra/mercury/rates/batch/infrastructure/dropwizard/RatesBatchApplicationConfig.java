@@ -13,15 +13,19 @@ import com.inttra.mercury.rates.batch.infrastructure.appianway.RatesAppianWayCon
 import com.inttra.mercury.rates.batch.infrastructure.filestorage.RatesFileStorageConfig;
 import com.inttra.mercury.rates.commons.application.aliasing.config.CompanyNameToIdConfig;
 import com.inttra.mercury.rates.commons.infrastructure.dropwizard.PodConfiguration;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
 
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 
 @Data
 @Builder
+@AllArgsConstructor
+@NoArgsConstructor
 @EqualsAndHashCode(callSuper = false)
 public class RatesBatchApplicationConfig extends ApplicationConfiguration implements CachingConfigsProvider {
     @Valid

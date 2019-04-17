@@ -7,8 +7,10 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalAddon;
 import com.inttra.mercury.rates.commons.domain.model.CanonicalRate;
 import com.inttra.mercury.rates.commons.infrastructure.RateOwnerContext;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
@@ -29,6 +31,8 @@ public interface QueueCommand {
 
     @Data
     @Builder
+    @AllArgsConstructor
+    @NoArgsConstructor
     class CanonicalRateSaveCommand implements QueueCommand {
         private RateOwnerContext context;
         private String byFilename;
@@ -44,6 +48,8 @@ public interface QueueCommand {
 
     @Data
     @Builder
+    @AllArgsConstructor
+    @NoArgsConstructor
     class CanonicalAddonSaveCommand implements QueueCommand {
         private String byFilename;
         private CanonicalAddon canonicalAddon;
