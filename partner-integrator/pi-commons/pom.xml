@@ -154,7 +154,7 @@
 
     </dependencies>
     <build>
-        <finalName>rates-commons-${project.version}</finalName>
+        <finalName>pi-commons-${project.version}</finalName>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
