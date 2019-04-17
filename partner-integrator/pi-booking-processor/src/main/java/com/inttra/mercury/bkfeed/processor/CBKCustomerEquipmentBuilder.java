@@ -1,0 +1,540 @@
+package com.inttra.mercury.bkfeed.processor;
+
+import com.inttra.mercury.bkfeed.util.CBKFeedUtil;
+import com.inttra.mercury.common.schema.bkws.core.v1.CommentsType;
+import com.inttra.mercury.common.schema.bkws.core.v1.EquipmentType;
+import com.inttra.mercury.common.schema.bkws.core.v1.HaulagePointType;
+import com.inttra.mercury.common.schema.bkws.core.v1.MeasurementType;
+import com.inttra.mercury.common.schema.bkws.core.v1.PartyType;
+import com.inttra.mercury.common.schema.bkws.core.v1.ReeferDetailsType;
+import com.inttra.mercury.common.schema.shared.v3.StringAttributeTypeType;
+import com.inttra.mercury.common.schema.visibility.core.v1.AirFlowUOMTypeValues;
+import com.inttra.mercury.common.schema.visibility.core.v1.EquipmentSupplierTypeValues;
+import com.inttra.mercury.common.schema.visibility.core.v1.IndicatorTypeValues;
+import com.inttra.mercury.common.schema.visibility.core.v1.TemperatureUOMTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIAirFlowType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBKEquipCommentTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBKEquipmentCommentType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBKServiceTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBREquipReeferDetailsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBREquipmentType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBREquipmentsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRReeferPartiesType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRReeferPartyType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIEquipmentCodeType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIEquipmentCodeTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIEquipmentTypeType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PITemperatureType;
+import com.inttra.mercury.common.util.CIntegratorUtil;
+import com.inttra.mercury.common.util.CUtil;
+import lombok.extern.slf4j.Slf4j;
+
+import java.math.BigDecimal;
+import java.util.List;
+
+/**
+ * Class to populate equipment details common to Booking and SO requests
+ *
+ * @author srh002
+ * @version last updated : Jul 7, 2013
+ * @since Jul 7,2013
+ */
+@Slf4j
+public abstract class CBKCustomerEquipmentBuilder {
+
+
+    protected final int MAX_LENGTH = 1024;
+
+    protected abstract PIBREquipmentsType getEquipment(
+            List<EquipmentType> bkHarmEquipmentTypeList);
+
+
+    /**
+     * Function to populate Equipment
+     *
+     * @param keBREquipmentsType
+     * @param bkHarmEquipmentTypeList
+     */
+
+    /**
+     * Function to populate Equipment Count
+     *
+     * @param keBREquipmentType
+     * @param bkHarmEquipmentType
+     */
+    protected void populateEquipmentCount(PIBREquipmentType keBREquipmentType,
+                                          EquipmentType bkHarmEquipmentType) {
+
+        log.debug("[Method Entry][CBKCustomerEquipmentBuilder:populateEquipmentCount]");
+        if (!CBKFeedUtil.isEmpty(bkHarmEquipmentType.getEquipmentCount())) {
+            try {
+                keBREquipmentType.setEquipmentCount(Integer
+                        .parseInt(bkHarmEquipmentType.getEquipmentCount()));
+            } catch (NumberFormatException e) {
+                log.error("Exception in populateEquipmentCount()"
+                        + e.getMessage());
+            }
+        }
+        log.debug("[Method Entry][CBKCustomerEquipmentBuilder:populateEquipmentCount]");
+    }
+
+    /**
+     * Function to populate EquipmentIdentifier
+     *
+     * @param keBREquipmentType
+     * @param bkHarmEquipmentType
+     */
+    protected void populateEquipmentIdentifier(
+            PIBREquipmentType keBREquipmentType,
+            EquipmentType bkHarmEquipmentType) {
+
+        log.debug("[Method Entry][CBKCustomerEquipmentBuilder:populateEquipmentIdentifier]");
+        com.inttra.mercury.common.schema.bkws.core.v1.EquipmentIdentifierType bkHarmEquipmentIdentifier = bkHarmEquipmentType
+                .getEquipmentIdentifier();
+        if (null != bkHarmEquipmentIdentifier) {
+            if (!CBKFeedUtil.isEmpty(bkHarmEquipmentIdentifier.getActual())
+                    && !CBKFeedUtil.isEmpty(bkHarmEquipmentIdentifier
+                    .getValue())) {
+                com.inttra.mercury.common.schema.visibility.core.v1.EquipmentIdentifierType equipmentIdentifierType = new com.inttra.mercury.common.schema.visibility.core.v1.EquipmentIdentifierType();
+                if (IBookingFeedConstants.EXPORT_BR__BK_HARM_TRUE
+                        .equals(bkHarmEquipmentIdentifier.getActual())) {
+                    equipmentIdentifierType.setActual(IndicatorTypeValues.TRUE);
+                } else {
+                    equipmentIdentifierType
+                            .setActual(IndicatorTypeValues.FALSE);
+                }
+                if (null != equipmentIdentifierType.getActual()) {
+                    equipmentIdentifierType.setValue(bkHarmEquipmentIdentifier
+                            .getValue());
+                    keBREquipmentType
+                            .setEquipmentIdentifier(equipmentIdentifierType);
+                }
+            }
+        }
+        log.debug("[Method Exit][CBKCustomerEquipmentBuilder:populateEquipmentIdentifier]");
+
+    }
+
+    /**
+     * Function to populate EquipmentSizeType
+     *
+     * @param keBREquipmentType
+     * @param bkHarmEquipmentType
+     */
+    protected void populateEquipmentSizeType(
+            PIBREquipmentType keBREquipmentType,
+            EquipmentType bkHarmEquipmentType) {
+
+        log.debug("[Method Entry][CBKCustomerEquipmentBuilder:populateEquipmentSizeType]");
+        if (null != bkHarmEquipmentType.getEquipmentSizeType()) {
+            List<StringAttributeTypeType> bkHarmEquipmentSizeTypeCodeList = bkHarmEquipmentType
+                    .getEquipmentSizeType().getCode();
+            if (null != bkHarmEquipmentSizeTypeCodeList
+                    && bkHarmEquipmentSizeTypeCodeList.size() > 0
+                    && !CBKFeedUtil.isEmpty(bkHarmEquipmentType
+                    .getEquipmentSizeType().getDescription())) {
+                PIEquipmentTypeType keEquipmentTypeType = new PIEquipmentTypeType();
+                for (StringAttributeTypeType bkHarmEquipmentSizeTypeCode : bkHarmEquipmentSizeTypeCodeList) {
+                    if (!CBKFeedUtil.isEmpty(bkHarmEquipmentSizeTypeCode
+                            .getType())
+                            && null != bkHarmEquipmentSizeTypeCode.getValue()) {
+                        PIEquipmentCodeType keEquipmentCodeType = new PIEquipmentCodeType();
+                        keEquipmentCodeType
+                                .setValue(bkHarmEquipmentSizeTypeCode
+                                        .getValue());
+                        if (IBookingFeedConstants.EXPORT_BR_BK_HARM_EQUIPMENT_CODE_ISO
+                                .equals(bkHarmEquipmentSizeTypeCode.getType())) {
+                            keEquipmentCodeType
+                                    .setType(PIEquipmentCodeTypeValues.ISO);
+                        }
+                        keEquipmentTypeType.setCode(keEquipmentCodeType);
+                        keEquipmentTypeType.setDescription(bkHarmEquipmentType
+                                .getEquipmentSizeType().getDescription());
+                    }
+                }
+
+                keBREquipmentType.setEquipmentSizeType(keEquipmentTypeType);
+            }
+        }
+
+        log.debug("[Method Exit][CBKCustomerEquipmentBuilder:populateEquipmentSizeType]");
+    }
+
+    /**
+     * Function to populate EquipmentSupplier
+     *
+     * @param keBREquipmentType
+     * @param bkHarmEquipmentType
+     */
+    protected void populateEquipmentSupplier(
+            PIBREquipmentType keBREquipmentType,
+            EquipmentType bkHarmEquipmentType) {
+
+        log.debug("[Method Entry][CBKCustomerEquipmentBuilder:populateEquipmentSupplier]");
+        String bkHarmEquipmentSupplier = bkHarmEquipmentType
+                .getEquipmentSupplier();
+        if (!CBKFeedUtil.isEmpty(bkHarmEquipmentSupplier)) {
+            if (IBookingFeedConstants.EXPORT_BR_BK_HARM_SHIPPER_SUPPLIED
+                    .equals(bkHarmEquipmentSupplier)) {
+                keBREquipmentType
+                        .setEquipmentSupplier(EquipmentSupplierTypeValues.SHIPPER_SUPPLIED);
+            } else if (IBookingFeedConstants.EXPORT_BR_BK_HARM_CARRIER_SUPPLIED
+                    .equals(bkHarmEquipmentSupplier)) {
+                keBREquipmentType
+                        .setEquipmentSupplier(EquipmentSupplierTypeValues.CARRIER_SUPPLIED);
+            }
+        }
+        log.debug("[Method Exit][CBKCustomerEquipmentBuilder:populateEquipmentSupplier]");
+    }
+
+    /**
+     * Function to populate ServiceType
+     *
+     * @param keBREquipmentType
+     * @param bkHarmEquipmentType
+     */
+
+    protected void populateServiceType(PIBREquipmentType keBREquipmentType,
+                                       EquipmentType bkHarmEquipmentType) {
+
+        log.debug("[Method Entry][CBKCustomerEquipmentBuilder:populateServiceType]");
+        String bkHarmServiceType = bkHarmEquipmentType.getServiceType();
+        if (!CBKFeedUtil.isEmpty(bkHarmServiceType)) {
+            if (IBookingFeedConstants.EXPORT_BR_BK_HARM_EQUIPMENT_SERVICE_TYPE_FCLFCL
+                    .equals(bkHarmServiceType)) {
+                keBREquipmentType.setServiceType(PIBKServiceTypeValues.FCLFCL);
+            } else if (IBookingFeedConstants.EXPORT_BR_BK_HARM_EQUIPMENT_SERVICE_TYPE_FCLLCL
+                    .equals(bkHarmServiceType)) {
+                keBREquipmentType.setServiceType(PIBKServiceTypeValues.FCLLCL);
+            }
+        }
+        log.debug("[Method Exit][CBKCustomerEquipmentBuilder:populateServiceType]");
+    }
+
+    /**
+     * Function to populate EquipmentComments
+     *
+     * @param keBREquipmentType
+     * @param bkHarmEquipmentType
+     */
+
+    protected void populateEquipmentComments(
+            PIBREquipmentType keBREquipmentType,
+            EquipmentType bkHarmEquipmentType) {
+
+        log.debug("[Method Entry][CBKCustomerEquipmentBuilder:populateEquipmentComments]");
+        CommentsType bkHarmCommentsType = bkHarmEquipmentType.getComments();
+        if (null != bkHarmCommentsType) {
+            if (null != bkHarmCommentsType.getComment()
+                    && bkHarmCommentsType.getComment().size() > 0) {
+                PIBKEquipmentCommentType keBKEquipmentCommentType = new PIBKEquipmentCommentType();
+                populateEquipmentComment(keBKEquipmentCommentType,
+                        bkHarmCommentsType.getComment());
+                keBREquipmentType.setComments(keBKEquipmentCommentType);
+            }
+        }
+        log.debug("[Method Exit][CBKCustomerEquipmentBuilder:populateEquipmentComments]");
+    }
+
+    /**
+     * Function to populate Equipment Comment
+     *
+     * @param keBKEquipmentCommentType
+     * @param bkHarmEquipmentCommentList
+     */
+    private void populateEquipmentComment(
+            PIBKEquipmentCommentType keBKEquipmentCommentType,
+            List<StringAttributeTypeType> bkHarmEquipmentCommentList) {
+
+        log.debug("[Method Entry][CBKCustomerEquipmentBuilder:populateEquipmentComment]");
+        StringBuilder equipmentComments = null;
+        final String DELIMITER = " ";
+        for (StringAttributeTypeType bkHarmEquipmentComment : bkHarmEquipmentCommentList) {
+            if (!CBKFeedUtil.isEmpty(bkHarmEquipmentComment.getValue())
+                    && !CBKFeedUtil.isEmpty(bkHarmEquipmentComment.getType())) {
+
+                if (IBookingFeedConstants.EXPORT_BR_BK_HARM_EQUIPMENT_COMMENTS
+                        .equals(bkHarmEquipmentComment.getType())) {
+                    if (null == equipmentComments) {
+                        equipmentComments = new StringBuilder();
+                    } else {
+                        equipmentComments.append(DELIMITER);
+                    }
+                    equipmentComments.append(bkHarmEquipmentComment.getValue());
+                }
+
+            }
+        }
+        if (null != equipmentComments) {
+            keBKEquipmentCommentType
+                    .setType(PIBKEquipCommentTypeValues.EQUIPMENT_COMMENTS);
+            String equipmentCommentsString = CBKFeedUtil.subString(
+                    equipmentComments.toString(), MAX_LENGTH);
+            keBKEquipmentCommentType.setValue(equipmentCommentsString);
+        }
+
+        log.debug("[Method Exit][CBKCustomerEquipmentBuilder:populateEquipmentComment]");
+    }
+
+    /**
+     * Function to populate ReeferDetails
+     *
+     * @param keBREquipmentType
+     * @param bkHarmEquipmentType
+     */
+
+    protected void populateReeferDetails(PIBREquipmentType keBREquipmentType,
+                                         EquipmentType bkHarmEquipmentType) {
+
+        log.debug("[Method Entry][CBKCustomerEquipmentBuilder:populateReeferDetails]");
+
+        if (null != bkHarmEquipmentType.getReeferDetails()) {
+            ReeferDetailsType bkHarmReeferDetails = bkHarmEquipmentType
+                    .getReeferDetails();
+            PIBREquipReeferDetailsType keBREquipReeferDetailsType = null;
+            PITemperatureType keTemperatureType = getTemperature(bkHarmReeferDetails);
+            if (null != keTemperatureType) {
+                keBREquipReeferDetailsType = getObject(
+                        PIBREquipReeferDetailsType.class,
+                        keBREquipReeferDetailsType);
+                keBREquipReeferDetailsType.setTemperature(keTemperatureType);
+            }
+            PIAirFlowType keAirFlowType = getAirFlow(bkHarmReeferDetails);
+            if (null != keAirFlowType) {
+                keBREquipReeferDetailsType = getObject(
+                        PIBREquipReeferDetailsType.class,
+                        keBREquipReeferDetailsType);
+                keBREquipReeferDetailsType.setAirFlow(keAirFlowType);
+            }
+            String temperatureControlInstructions = getTemperatureControlInstructions(bkHarmReeferDetails);
+            if (null != temperatureControlInstructions) {
+                keBREquipReeferDetailsType = getObject(
+                        PIBREquipReeferDetailsType.class,
+                        keBREquipReeferDetailsType);
+                keBREquipReeferDetailsType
+                        .setTemperatureControlInstructions(temperatureControlInstructions);
+            }
+            if (null != bkHarmEquipmentType.getEquipmentHaulage()) {
+                if (null != bkHarmEquipmentType.getEquipmentHaulage()
+                        .getHaulagePoint()
+                        && !bkHarmEquipmentType.getEquipmentHaulage()
+                        .getHaulagePoint().isEmpty()) {
+                    List<HaulagePointType> haulagePointTypeList = bkHarmEquipmentType.getEquipmentHaulage().getHaulagePoint();
+                    for (HaulagePointType haulagePointType : haulagePointTypeList) {
+                        if (null != haulagePointType.getHaulageAddress()) {
+                            PartyType haulageAddress = haulagePointType.getHaulageAddress();
+                            if (null != haulageAddress.getRole()) {
+                                if (IBookingFeedConstants.EXPORT_BR_BK_HARM_REEFER_SUBCONTRACTOR
+                                        .equals(haulageAddress.getRole())) {
+                                    PIBRReeferPartiesType keBRReeferPartiesType = getReeferParties(haulageAddress);
+                                    if (null != keBRReeferPartiesType) {
+                                        keBREquipReeferDetailsType = getObject(
+                                                PIBREquipReeferDetailsType.class,
+                                                keBREquipReeferDetailsType);
+                                        keBREquipReeferDetailsType
+                                                .setReeferParties(keBRReeferPartiesType);
+                                    }
+                                } else
+                                    continue; //Only SUBCONTRACTOR needs to be mapped for ReeferParty Role
+                            }
+
+                        }
+                    }
+                }
+            }
+            if (null != keBREquipReeferDetailsType) {
+                keBREquipmentType.setReeferDetails(keBREquipReeferDetailsType);
+            }
+        }
+        log.debug("[Method Exit][CBKCustomerEquipmentBuilder:populateReeferDetails]");
+
+    }
+
+    /**
+     * Function to get Temperature
+     *
+     * @param bkHarmReeferDetails
+     * @return
+     */
+
+    private PITemperatureType getTemperature(
+            ReeferDetailsType bkHarmReeferDetails) {
+
+        log.debug("[Method Entry][CBKCustomerEquipmentBuilder:getTemperature]");
+        PITemperatureType keTemperatureType = null;
+        if (null != bkHarmReeferDetails.getTemperature()) {
+            MeasurementType bkHarmTemperature = bkHarmReeferDetails
+                    .getTemperature();
+            if (!CBKFeedUtil.isEmpty(bkHarmTemperature.getUOM())
+                    && !CBKFeedUtil.isEmpty(bkHarmTemperature.getValue())) {
+                keTemperatureType = new PITemperatureType();
+                if (IBookingFeedConstants.EXPORT_BR_BK_HARM_TEMP_CEL
+                        .equals(bkHarmTemperature.getUOM())) {
+                    keTemperatureType.setUOM(TemperatureUOMTypeValues.CEL);
+                } else if (IBookingFeedConstants.EXPORT_BR_BK_HARM_TEMP_FAH
+                        .equals(bkHarmTemperature.getUOM())) {
+                    keTemperatureType.setUOM(TemperatureUOMTypeValues.FAH);
+                }
+                try {
+                    keTemperatureType.setValue(new BigDecimal(bkHarmTemperature
+                            .getValue()));
+                } catch (Exception ex) {
+                    log.error("Exception caught inside CBKCustomerEquipmentBuilder:getTemperature "
+                            + CIntegratorUtil.getStackTrace(ex));
+                }
+
+            }
+        }
+        log.debug("[Method Exit][CBKCustomerEquipmentBuilder:getTemperature]");
+        return keTemperatureType;
+    }
+
+    /**
+     * Function to get AirFlow
+     *
+     * @param bkHarmReeferDetails
+     * @return
+     */
+    private PIAirFlowType getAirFlow(ReeferDetailsType bkHarmReeferDetails) {
+
+        log.debug("[Method Entry][CBKCustomerEquipmentBuilder:getAirFlow]");
+        PIAirFlowType keAirFlowType = null;
+        if (null != bkHarmReeferDetails.getAirFlow()) {
+            MeasurementType bkHarmMeasurementType = bkHarmReeferDetails
+                    .getAirFlow();
+            keAirFlowType = new PIAirFlowType();
+            if (!CBKFeedUtil.isEmpty(bkHarmMeasurementType.getUOM())
+                    && !CBKFeedUtil.isEmpty(bkHarmMeasurementType.getValue())) {
+                if (IBookingFeedConstants.EXPORT_BR_BK_HARM_CFT
+                        .equals(bkHarmMeasurementType.getUOM())) {
+                    keAirFlowType.setUOM(AirFlowUOMTypeValues.CBF);
+                } else if (IBookingFeedConstants.EXPORT_BR_BK_HARM_CBM
+                        .equals(bkHarmMeasurementType.getUOM())) {
+                    keAirFlowType.setUOM(AirFlowUOMTypeValues.CBM);
+                }
+                try {
+                    keAirFlowType.setValue(new BigDecimal(bkHarmMeasurementType
+                            .getValue()));
+                } catch (Exception ex) {
+                    log.error("Exception caught inside CBKCustomerEquipmentBuilder:getAirFlow"
+                            + CUtil.getStackTrace(ex));
+                }
+            }
+
+        }
+        log.debug("[Method Exit][CBKCustomerEquipmentBuilder:getAirFlow]");
+        return keAirFlowType;
+    }
+
+    /**
+     * Function to get TemperatureControlInstructions
+     *
+     * @param bkHarmReeferDetails
+     * @return
+     */
+    private String getTemperatureControlInstructions(
+            ReeferDetailsType bkHarmReeferDetails) {
+
+        log.debug("[Method Entry][CBKCustomerEquipmentBuilder:getTemperatureControlInstructions]");
+        String temperatureControlInstructions = null;
+        if (null != bkHarmReeferDetails.getTemperatureControlInstructions()
+                && !bkHarmReeferDetails.getTemperatureControlInstructions()
+                .isEmpty()) {
+            List<String> bkHarmTemperatureControlInstructionsList = bkHarmReeferDetails
+                    .getTemperatureControlInstructions();
+            temperatureControlInstructions = CBKFeedUtil
+                    .concatWithSpace(bkHarmTemperatureControlInstructionsList);
+
+        }
+        log.debug("[Method Exit][CBKCustomerEquipmentBuilder:getTemperatureControlInstructions]");
+        return temperatureControlInstructions;
+    }
+
+    /**
+     * Function to get ReeferParties
+     *
+     * @param keBREquipReeferDetailsType
+     * @return
+     */
+    private PIBRReeferPartiesType getReeferParties(
+            PartyType haulageAddress) {
+
+        log.debug("[Method Entry][CBKCustomerEquipmentBuilder:getReeferParties]");
+        PIBRReeferPartiesType keBRReeferPartiesType = new PIBRReeferPartiesType();
+        populateReeferParty(keBRReeferPartiesType,
+                haulageAddress);
+
+        log.debug("[Method Exit][CBKCustomerEquipmentBuilder:getReeferParties]");
+        return keBRReeferPartiesType;
+    }
+
+    /**
+     * Function to populate ReeferParty
+     *
+     * @param keBRReeferPartiesType
+     * @param haulageAddress
+     */
+    protected void populateReeferParty(
+            PIBRReeferPartiesType keBRReeferPartiesType,
+            PartyType haulageAddress) {
+        log.debug("[Method Entry][CBKCustomerEquipmentBuilder:populateReeferParty]");
+
+        PIBRReeferPartyType keBRReeferPartyType = new PIBRReeferPartyType();
+        populateReeferPartyDUNSNumberAndPassThroughCode(
+                keBRReeferPartyType, haulageAddress);
+        keBRReeferPartiesType.setParty(keBRReeferPartyType);
+
+        log.debug("[Method Exit][CBKCustomerEquipmentBuilder:populateReeferParty]");
+
+    }
+
+    /**
+     * Function to populate ReeferParty DUNSNumber And PassThroughCode
+     *
+     * @param keBRReeferPartyType
+     * @param refeerParty
+     */
+    protected void populateReeferPartyDUNSNumberAndPassThroughCode(
+            PIBRReeferPartyType keBRReeferPartyType, PartyType haulageAddress) {
+
+        log.debug("[Method Entry][CBKCustomerEquipmentBuilder:populateReeferPartyDUNSNumberAndPassThroughCode(]");
+        if (null != haulageAddress.getPartyIdentifier()
+                && haulageAddress.getPartyIdentifier().size() > 0
+                && null != haulageAddress.getPartyIdentifier().get(0)
+                && null != haulageAddress.getPartyIdentifier().get(0).getValue()) {
+
+            if (IBookingFeedConstants.EXPORT_BR_BK_HARM_PARTY_IDENTFIER_DUNS_NUMBER
+                    .equals(haulageAddress.getPartyIdentifier().get(0).getType())) {
+                keBRReeferPartyType.setDUNSNumber(haulageAddress
+                        .getPartyIdentifier().get(0).getValue());
+            }
+            if (IBookingFeedConstants.EXPORT_BR_BK_HARM_PARTY_IDENTIFIER_PASS_THROUGH_CODE
+                    .equals(haulageAddress.getPartyIdentifier().get(0).getType())) {
+                keBRReeferPartyType.setPassThroughCode(haulageAddress
+                        .getPartyIdentifier().get(0).getValue());
+            }
+        }
+        log.debug("[Method Exit][CBKCustomerEquipmentBuilder:populateReeferPartyDUNSNumberAndPassThroughCode(]");
+    }
+
+    /**
+     * return instance of class passed
+     *
+     * @param <T>
+     * @param clazz
+     * @param obj
+     * @return
+     */
+    public <T> T getObject(Class<T> clazz, T obj) {
+
+        if (obj == null) {
+            try {
+                return clazz.newInstance();
+            } catch (Exception e) {
+                log.debug(e.getMessage());
+            }
+        }
+        return obj;
+    }
+
+}
