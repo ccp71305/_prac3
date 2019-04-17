@@ -93,7 +93,7 @@
                                         implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
                                 <transformer
                                         implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
-                                    <mainClass>com.inttra.mercury.rates.api.RatesApplication</mainClass>
+                                    <mainClass>com.inttra.mercury.bkfeed.BookingPIApplication</mainClass>
                                 </transformer>
                             </transformers>
                         </configuration>
@@ -180,38 +180,6 @@
                     <source>1.8</source>
                     <target>1.8</target>
                 </configuration>
-            </plugin>
-            <plugin>
-                <groupId>com.github.kongchen</groupId>
-                <artifactId>swagger-maven-plugin</artifactId>
-                <version>3.1.7</version>
-                <configuration>
-                    <apiSources>
-                        <apiSource>
-                            <springmvc>false</springmvc>
-                            <locations>
-                                <location>com.inttra.mercury.rates.api.resources</location>
-                            </locations>
-                            <basePath>/rates</basePath>
-                            <schemes>https</schemes>
-                            <info>
-                                <title>RATES API</title>
-                                <version>${build.number}</version>
-                            </info>
-                            <swaggerDirectory>${project.build.outputDirectory}/</swaggerDirectory>
-                            <swaggerFileName>rates-api-1.0</swaggerFileName>
-                            <swaggerApiReader>com.github.kongchen.swagger.docgen.reader.JaxrsReader</swaggerApiReader>
-                        </apiSource>
-                    </apiSources>
-                </configuration>
-                <executions>
-                    <execution>
-                        <phase>compile</phase>
-                        <goals>
-                            <goal>generate</goal>
-                        </goals>
-                    </execution>
-                </executions>
             </plugin>
         </plugins>
     </build>
