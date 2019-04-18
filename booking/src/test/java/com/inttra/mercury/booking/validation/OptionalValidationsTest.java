@@ -70,7 +70,7 @@ public class OptionalValidationsTest {
 
 			OptionalValidations optional = new OptionalValidations(referenceDataService, Clock.systemUTC());
 
-			List<ValidationError<BookingRequestContract>> errors = optional.contractOrTariffNumberRequired(new HashMap<>(), contract, context);
+			List<ValidationError<BookingRequestContract>> errors = optional.contractOrTariffNumberRequired(null, contract, context);
 
 			Assert.assertNotNull(errors);
 			Assert.assertEquals(errors.size(), 1);
@@ -95,7 +95,7 @@ public class OptionalValidationsTest {
 		
 		OptionalValidations optional = new OptionalValidations(referenceDataService, Clock.systemUTC());
 		
-		List<ValidationError<BookingRequestContract>> errors = optional.contractOrTariffNumberRequired(new HashMap<>(), contract, context);
+		List<ValidationError<BookingRequestContract>> errors = optional.contractOrTariffNumberRequired(null, contract, context);
 		
 		Assert.assertNotNull(errors);
 		Assert.assertEquals(errors.size(), 1);
@@ -123,7 +123,7 @@ public class OptionalValidationsTest {
 		
 		OptionalValidations optional = new OptionalValidations(referenceDataService, Clock.systemUTC());
 		
-		List<ValidationError<BookingRequestContract>> errors = optional.contractOrTariffNumberRequired(new HashMap<>(), contract, context);
+		List<ValidationError<BookingRequestContract>> errors = optional.contractOrTariffNumberRequired(null, contract, context);
 		
 		Assert.assertNotNull(errors);
 		Assert.assertEquals(errors.size(), 0);
@@ -255,7 +255,7 @@ public class OptionalValidationsTest {
 
 			OptionalValidations optional = new OptionalValidations(referenceDataService, Clock.systemUTC());
 
-			List<ValidationError<BookingRequestContract>> errors = optional.cargoWeightRequired(new HashMap<>(), contract, context);
+			List<ValidationError<BookingRequestContract>> errors = optional.cargoWeightRequired(null, contract, context);
 
 			Assert.assertNotNull(errors);
 			Assert.assertEquals(errors.size(), 1);
@@ -326,7 +326,7 @@ public class OptionalValidationsTest {
 
 			OptionalValidations optional = new OptionalValidations(referenceDataService, Clock.systemUTC());
 
-			List<ValidationError<BookingRequestContract>> errors = optional.hsCodeRequired(new HashMap<>(), contract, context);
+			List<ValidationError<BookingRequestContract>> errors = optional.hsCodeRequired(null, contract, context);
 
 			Assert.assertNotNull(errors);
 			Assert.assertEquals(errors.size(), 1);
@@ -366,7 +366,7 @@ public class OptionalValidationsTest {
 
 		OptionalValidations optional = new OptionalValidations(referenceDataService, Clock.systemUTC());
 
-		List<ValidationError<BookingRequestContract>> errors = optional.emptyPositioningDateRequiredWithShipFrom(new HashMap<>(), contract, context);
+		List<ValidationError<BookingRequestContract>> errors = optional.emptyPositioningDateRequiredWithShipFrom(null, contract, context);
 
 		Assert.assertNotNull(errors);
 		Assert.assertTrue(errors.isEmpty());
@@ -389,7 +389,7 @@ public class OptionalValidationsTest {
 
 		OptionalValidations optional = new OptionalValidations(referenceDataService, Clock.systemUTC());
 
-		List<ValidationError<BookingRequestContract>> errors = optional.fullPickUpDateTimeRequiredWithShipFrom(new HashMap<>(), contract, context);
+		List<ValidationError<BookingRequestContract>> errors = optional.fullPickUpDateTimeRequiredWithShipFrom(null, contract, context);
 
 		Assert.assertNotNull(errors);
 		Assert.assertTrue(errors.isEmpty());
@@ -414,7 +414,7 @@ public class OptionalValidationsTest {
 
 		OptionalValidations optional = new OptionalValidations(referenceDataService, Clock.systemUTC());
 
-		List<ValidationError<BookingRequestContract>> errors = optional.emptyPositioningDateRequiredWithShipFrom(new HashMap<>(), contract, context);
+		List<ValidationError<BookingRequestContract>> errors = optional.emptyPositioningDateRequiredWithShipFrom(null, contract, context);
 
 		Assert.assertNotNull(errors);
 		Assert.assertEquals(errors.size(), 2);
@@ -440,7 +440,7 @@ public class OptionalValidationsTest {
 
 		OptionalValidations optional = new OptionalValidations(referenceDataService, Clock.systemUTC());
 
-		List<ValidationError<BookingRequestContract>> errors = optional.fullPickUpDateTimeRequiredWithShipFrom(new HashMap<>(), contract, context);
+		List<ValidationError<BookingRequestContract>> errors = optional.fullPickUpDateTimeRequiredWithShipFrom(null, contract, context);
 
 		Assert.assertNotNull(errors);
 		Assert.assertEquals(errors.size(), 2);
@@ -461,7 +461,7 @@ public class OptionalValidationsTest {
 
 		OptionalValidations optional = new OptionalValidations(referenceDataService, Clock.systemUTC());
 
-		List<ValidationError<BookingRequestContract>> errors = optional.bookingOfficeRequired(new HashMap<>(), contract, context);
+		List<ValidationError<BookingRequestContract>> errors = optional.bookingOfficeRequired(null, contract, context);
 
 		Assert.assertNotNull(errors);
 		Assert.assertTrue(errors.isEmpty());
@@ -481,7 +481,7 @@ public class OptionalValidationsTest {
 
 		OptionalValidations optional = new OptionalValidations(referenceDataService, Clock.systemUTC());
 
-		List<ValidationError<BookingRequestContract>> errors = optional.bookingOfficeRequired(new HashMap<>(), contract, context);
+		List<ValidationError<BookingRequestContract>> errors = optional.bookingOfficeRequired(null, contract, context);
 
 		Assert.assertNotNull(errors);
 		Assert.assertEquals(errors.size(), 1);
@@ -526,7 +526,7 @@ public class OptionalValidationsTest {
 
 		OptionalValidations optional = new OptionalValidations(referenceDataService, Clock.systemUTC());
 
-		List<ValidationError<BookingRequestContract>> errors = optional.consistentTemperatureSettingsRequired(new HashMap<>(), contract, context);
+		List<ValidationError<BookingRequestContract>> errors = optional.consistentTemperatureSettingsRequired(null, contract, context);
 
 		Assert.assertNotNull(errors);
 		Assert.assertTrue(errors.isEmpty());
@@ -569,7 +569,7 @@ public class OptionalValidationsTest {
 
 		OptionalValidations optional = new OptionalValidations(referenceDataService, Clock.systemUTC());
 
-		List<ValidationError<BookingRequestContract>> errors = optional.consistentTemperatureSettingsRequired(new HashMap<>(), contract, context);
+		List<ValidationError<BookingRequestContract>> errors = optional.consistentTemperatureSettingsRequired(null, contract, context);
 
 		Assert.assertNotNull(errors);
 		Assert.assertEquals(errors.size(), 1);
@@ -608,7 +608,7 @@ public class OptionalValidationsTest {
 
 		OptionalValidations optional = new OptionalValidations(referenceDataService, Clock.systemUTC());
 
-		List<ValidationError<BookingRequestContract>> errors = optional.consistentTemperatureSettingsRequired(new HashMap<>(), contract, context);
+		List<ValidationError<BookingRequestContract>> errors = optional.consistentTemperatureSettingsRequired(null, contract, context);
 
 		Assert.assertNotNull(errors);
 		Assert.assertEquals(errors.size(), 1);
@@ -646,7 +646,7 @@ public class OptionalValidationsTest {
 
 		OptionalValidations optional = new OptionalValidations(referenceDataService, Clock.systemUTC());
 
-		List<ValidationError<BookingRequestContract>> errors = optional.consistentTemperatureSettingsRequired(new HashMap<>(), contract, context);
+		List<ValidationError<BookingRequestContract>> errors = optional.consistentTemperatureSettingsRequired(null, contract, context);
 
 		Assert.assertNotNull(errors);
 		Assert.assertEquals(errors.size(), 1);
@@ -677,7 +677,7 @@ public class OptionalValidationsTest {
 
 		OptionalValidations optional = new OptionalValidations(referenceDataService, Clock.systemUTC());
 
-		List<ValidationError<BookingRequestContract>> errors = optional.consistentTemperatureSettingsRequired(new HashMap<>(), contract, context);
+		List<ValidationError<BookingRequestContract>> errors = optional.consistentTemperatureSettingsRequired(null, contract, context);
 
 		Assert.assertNotNull(errors);
 		Assert.assertEquals(errors.size(), 0);
@@ -710,7 +710,7 @@ public class OptionalValidationsTest {
 
 		OptionalValidations optional = new OptionalValidations(referenceDataService, Clock.systemUTC());
 
-		List<ValidationError<BookingRequestContract>> errors = optional.consistentTemperatureSettingsRequired(new HashMap<>(), contract, context);
+		List<ValidationError<BookingRequestContract>> errors = optional.consistentTemperatureSettingsRequired(null, contract, context);
 
 		Assert.assertNotNull(errors);
 		Assert.assertEquals(errors.size(), 0);
@@ -746,7 +746,7 @@ public class OptionalValidationsTest {
 
 		OptionalValidations optional = new OptionalValidations(referenceDataService, Clock.systemUTC());
 
-		List<ValidationError<BookingRequestContract>> errors = optional.noDecimalsAllowedInTemperatureSettings(new HashMap<>(), contract, context);
+		List<ValidationError<BookingRequestContract>> errors = optional.noDecimalsAllowedInTemperatureSettings(null, contract, context);
 
 		Assert.assertNotNull(errors);
 		Assert.assertEquals(errors.size(), 1);
@@ -780,7 +780,7 @@ public class OptionalValidationsTest {
 
 		OptionalValidations optional = new OptionalValidations(Mockito.mock(ReferenceDataService.class), Clock.systemUTC());
 
-		List<ValidationError<BookingRequestContract>> errors = optional.noDecimalsAllowedInTemperatureSettings(new HashMap<>(), contract, context);
+		List<ValidationError<BookingRequestContract>> errors = optional.noDecimalsAllowedInTemperatureSettings(null, contract, context);
 
 		Assert.assertNotNull(errors);
 		Assert.assertEquals(errors.size(), 1);
@@ -836,7 +836,7 @@ public class OptionalValidationsTest {
 		
 		OptionalValidations optional = new OptionalValidations(Mockito.mock(ReferenceDataService.class), Clock.systemUTC());
 
-		List<ValidationError<BookingRequestContract>> errors = optional.emergencyDangerousGoodsContactRequired(new HashMap<>(), contract, context);
+		List<ValidationError<BookingRequestContract>> errors = optional.emergencyDangerousGoodsContactRequired(null, contract, context);
 
 		Assert.assertNotNull(errors);
 		Assert.assertEquals(errors.size(), 3);
@@ -891,7 +891,7 @@ public class OptionalValidationsTest {
 
 		OptionalValidations optional = new OptionalValidations(Mockito.mock(ReferenceDataService.class), Clock.systemUTC());
 		
-		List<ValidationError<BookingRequestContract>> errors = optional.basicFreightOriginAndDestinationChargesRequired(new HashMap<>(), reqGood, context);
+		List<ValidationError<BookingRequestContract>> errors = optional.basicFreightOriginAndDestinationChargesRequired(null, reqGood, context);
 		
 		Assert.assertNotNull(errors);
 		Assert.assertTrue(errors.isEmpty());
@@ -921,7 +921,7 @@ public class OptionalValidationsTest {
 
 		OptionalValidations optional = new OptionalValidations(Mockito.mock(ReferenceDataService.class), Clock.systemUTC());
 		
-		List<ValidationError<BookingRequestContract>> errors = optional.basicFreightOriginAndDestinationChargesRequired(new HashMap<>(), reqBad, context);
+		List<ValidationError<BookingRequestContract>> errors = optional.basicFreightOriginAndDestinationChargesRequired(null, reqBad, context);
 		
 		Assert.assertNotNull(errors);
 		Assert.assertEquals(errors.size(), 1);
@@ -940,7 +940,7 @@ public class OptionalValidationsTest {
 		
 		ValidationContext context = Mockito.mock(ValidationContext.class);
 
-		List<ValidationError<BookingRequestContract>> errors = optional.departureDatesMustBeInTheFuture(new HashMap<>(), request, context);
+		List<ValidationError<BookingRequestContract>> errors = optional.departureDatesMustBeInTheFuture(null, request, context);
 		
 		Assert.assertNotNull(errors);
 		Assert.assertTrue(errors.isEmpty());
@@ -989,7 +989,7 @@ public class OptionalValidationsTest {
 		
 		ValidationContext context = Mockito.mock(ValidationContext.class);
 
-		List<ValidationError<BookingRequestContract>> errors = optional.departureDatesMustBeInTheFuture(new HashMap<>(), request, context);
+		List<ValidationError<BookingRequestContract>> errors = optional.departureDatesMustBeInTheFuture(null, request, context);
 		
 		Assert.assertNotNull(errors);
 		Assert.assertTrue(errors.isEmpty());
@@ -1048,7 +1048,7 @@ public class OptionalValidationsTest {
 		Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
 		Mockito.when(context.getCarrier()).thenReturn(carrier);
 
-		List<ValidationError<BookingRequestContract>> errors = optional.departureDatesMustBeInTheFuture(new HashMap<>(), request, context);
+		List<ValidationError<BookingRequestContract>> errors = optional.departureDatesMustBeInTheFuture(null, request, context);
 		
 		Assert.assertNotNull(errors);
 		Assert.assertEquals(errors.size(), 2);
@@ -1106,7 +1106,7 @@ public class OptionalValidationsTest {
 		Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
 		Mockito.when(context.getCarrier()).thenReturn(carrier);
 
-		List<ValidationError<BookingRequestContract>> errors = optional.transportModeRequiredForPreOrOnCarriageLegs(request, context);
+		List<ValidationError<BookingRequestContract>> errors = optional.transportModeRequiredForPreOrOnCarriageLegs(null, request, context);
 		
 		Assert.assertNotNull(errors);
 		Assert.assertEquals(errors.size(), 2);

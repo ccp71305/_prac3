@@ -106,7 +106,7 @@ public class ConfigurationResource {
         @NotNull @Valid CreateCarrierRuleRequest req) {
 
         InttraPrincipal actor = (InttraPrincipal) secCtx.getUserPrincipal();
-        return configurationService.createCarrierRule(actor, carrierId, req.getRuleName(), req.getConditions());
+        return configurationService.createCarrierRule(actor, carrierId, req.getRuleName(), req.getConditions(), req.getParameters());
     }
 
 }

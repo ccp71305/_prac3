@@ -3,17 +3,19 @@ package com.inttra.mercury.booking.carrierrule.service;
 import com.google.common.base.Strings;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.carrierrule.model.CarrierRule;
+import com.inttra.mercury.booking.carrierrule.model.CarrierRuleParameters;
 import com.inttra.mercury.booking.carrierrule.persistence.CarrierRuleDao;
 import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.model.Channel;
-import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Condition;
+import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.validation.OptionalValidations;
 import com.inttra.mercury.booking.validation.ValidationRuleInfo;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
+
 import java.time.Clock;
 import java.time.OffsetDateTime;
 import java.util.Arrays;
@@ -23,7 +25,9 @@ import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
+
 import javax.inject.Inject;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -74,7 +78,7 @@ public class ConfigurationService {
         return a;
     }
 
-    public CarrierRule createCarrierRule(InttraPrincipal actor, String carrierId, String ruleName, List<Condition> conditions) {
+    public CarrierRule createCarrierRule(InttraPrincipal actor, String carrierId, String ruleName, List<Condition> conditions, CarrierRuleParameters params) {
 
         Optional<NetworkParticipant> carrier = networkParticipantService.getByInttraCompanyId(carrierId);
         if (!carrier.isPresent()) {
@@ -89,13 +93,13 @@ public class ConfigurationService {
             conditions.forEach(this::validateCondition);
         }
 
-        CarrierRule configured = new CarrierRule(carrierId, ruleName, conditions);
+        CarrierRule configured = new CarrierRule(carrierId, ruleName, conditions, params);
 
         List<CarrierRule> all = carrierRuleDao.findByCarrierId(carrierId);
 
         List<CarrierRule> dups = all
             .stream()
-            .filter(x -> eq(x::getRuleName, configured::getRuleName) && eq(x::getConditions, configured::getConditions))
+            .filter(x -> eq(x::getRuleName, configured::getRuleName) && eq(x::getConditions, configured::getConditions) && eq(x::getParameters, configured::getParameters))
             .collect(Collectors.toList());
 
         if (dups.size() != 0) {

@@ -1,3 +1,4 @@
+
 package com.inttra.mercury.booking.carrierrule.model;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
@@ -48,12 +49,13 @@ public class CarrierRule implements DynamoHashAndSortKey<String, String> {
 	private List<Condition> conditions = new ArrayList<Condition>();
 	
 	@DynamoDBAttribute
-	private Map<String, ?> params = new HashMap<>();
+	private CarrierRuleParameters parameters;
 
-	public CarrierRule(String carrierId, String ruleName, List<Condition> conditions) {
+	public CarrierRule(String carrierId, String ruleName, List<Condition> conditions, CarrierRuleParameters params) {
 		this.carrierId = carrierId;
 		this.ruleName = ruleName;
 		this.conditions = conditions;
+		this.parameters = params;
 	}
 
 	@Override
