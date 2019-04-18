@@ -25,6 +25,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PaymentTermType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportModeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
 import com.inttra.mercury.booking.service.BookingDisposition;
 import com.inttra.mercury.booking.service.BookingResult;
@@ -437,6 +438,19 @@ public class OptionalValidationsIntegrationTest extends AbstractIntegrationTest 
 		finally {
 			deleteRuleIfNecessary(rule);
 		}
+	}
+
+	@Test(groups = { "integration" })
+	public void testTransportModeRequiredForPreOrOnCarriageLegs() throws Exception {
+		testRequestValidAndInvalid("transportModeRequiredForPreOrOnCarriageLegs",
+				request -> {}, // request.json is already missing a mode on the pre-carriage leg
+				request -> {
+					for (Leg leg : request.getTransportLegs()) {
+						if (leg.getStage() == TransportStageType.PreCarriage) {
+							leg.setMode(TransportModeType.InlandWaterTransport);
+						}
+					}
+				});
 	}
 
 }

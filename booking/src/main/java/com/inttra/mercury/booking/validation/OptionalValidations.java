@@ -19,6 +19,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SplitGoodsDetails
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ChargeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
@@ -68,6 +69,10 @@ public class OptionalValidations {
 	static final String ERROR_233176 = "233176";
 	
 	static final String ERROR_233177 = "233177";
+
+	static final String ERROR_233178 = "233178";
+
+	static final String ERROR_233179 = "233179";
 
 	public static final String SMBN_RULENAME = "submitterBookingNumberAllowed";
 
@@ -410,6 +415,29 @@ public class OptionalValidations {
 								String invalidFieldName = locationDateType == LocationDateType.EstimatedDepartureDate ? "ETD" : "Earliest Departure Date";
 								errors.add(ValidationError.builder(messages, ERROR_233177).invalidFieldName(invalidFieldName).build());
 							}
+						}
+					}
+				}
+			}
+		}
+		return errors;
+	}
+	
+	@ValidationRuleInfo(ruleName = "transportModeRequiredForPreOrOnCarriageLegs")
+	public List<ValidationError<BookingRequestContract>> transportModeRequiredForPreOrCarriageLegs(Contract contract, ValidationContext context) {
+		List<ValidationError<BookingRequestContract>> errors = new ArrayList<ValidationError<BookingRequestContract>>();
+		if (contract instanceof BookingRequestContract) {
+			List<Leg> legs = ((BookingRequestContract) contract).getTransportLegs();
+			if (legs != null) {
+				for (Leg leg : legs) {
+					if (leg.getStage() == TransportStageType.PreCarriage) {
+						if (leg.getMode() == null) {
+							errors.add(ValidationError.builder(messages, ERROR_233178).transportsequenceNo(leg.getSequenceNumber()).build());
+						}
+					}
+					else if (leg.getStage() == TransportStageType.OnCarriage) {
+						if (leg.getMode() == null) {
+							errors.add(ValidationError.builder(messages, ERROR_233179).transportsequenceNo(leg.getSequenceNumber()).build());
 						}
 					}
 				}

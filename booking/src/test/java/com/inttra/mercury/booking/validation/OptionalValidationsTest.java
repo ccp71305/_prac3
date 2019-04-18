@@ -30,6 +30,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.GoodsClassificationTy
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportModeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
@@ -1059,6 +1060,63 @@ public class OptionalValidationsTest {
 		errors.get(1).calcMessage(request, context);
 		Assert.assertTrue(errors.get(1).getMessage().contains("MSC"));
 		Assert.assertTrue(errors.get(1).getMessage().contains("Earliest Departure Date"));
+
+	}
+	
+	
+	@Test
+	public void testTransportModeRequiredForPreOrOnCarriageLegs() {
+		
+		BookingRequestContract request = new BookingRequestContract();
+
+		TransactionParty carrier = TransactionParty.builder().partyRole(PartyRole.Carrier.toString()).partyName1("MSC").build();
+
+		OffsetDateTime now = OffsetDateTime.now();
+		
+		List<Leg> legs = CollectionSupport.list(
+				Leg.builder()
+				.stage(TransportStageType.PreCarriage)
+				.mode(TransportModeType.RailTransport)
+				.sequenceNumber("1")
+				.build(),
+				Leg.builder()
+				.stage(TransportStageType.PreCarriage)
+				.sequenceNumber("2")
+				.build(),
+				Leg.builder()
+				.stage(TransportStageType.OnCarriage)
+				.sequenceNumber("3")
+				.build(),
+				Leg.builder()
+				.stage(TransportStageType.OnCarriage)
+				.mode(TransportModeType.MaritimeTransport)
+				.sequenceNumber("4")
+				.build(),
+				Leg.builder()
+				.stage(TransportStageType.MainCarriage)
+				.sequenceNumber("5")
+				.build());
+				
+		request.setTransportLegs(legs);
+
+		OptionalValidations optional = new OptionalValidations(Mockito.mock(ReferenceDataService.class), Clock.systemUTC());
+		
+		ValidationContext context = Mockito.mock(ValidationContext.class);
+		Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
+		Mockito.when(context.getCarrier()).thenReturn(carrier);
+
+		List<ValidationError<BookingRequestContract>> errors = optional.transportModeRequiredForPreOrCarriageLegs(request, context);
+		
+		Assert.assertNotNull(errors);
+		Assert.assertEquals(errors.size(), 2);
+
+		errors.get(0).calcMessage(request, context);
+		Assert.assertEquals(errors.get(0).getCode(), OptionalValidations.ERROR_233178);
+		Assert.assertEquals(errors.get(0).getMessage(), "MSC requires you to provide Transport Mode for Pre Carriage leg 2.");
+		
+		errors.get(1).calcMessage(request, context);
+		Assert.assertEquals(errors.get(1).getCode(), OptionalValidations.ERROR_233179);
+		Assert.assertEquals(errors.get(1).getMessage(), "MSC requires you to provide Transport Mode for On Carriage leg 3.");
 
 	}
 	
