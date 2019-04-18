@@ -17,9 +17,23 @@
         <aws-sdk.version>1.11.325</aws-sdk.version>
         <h2.version>1.4.196</h2.version>
         <commons-io.version>2.6</commons-io.version>
+        <booking-model-s3-repo-url>s3://inttra-deployment/Booking/repo</booking-model-s3-repo-url>
     </properties>
 
+    <repositories>
+        <repository>
+            <id>booking-model-s3-release</id>
+            <name>booking-model-s3-release</name>
+            <url>s3://inttra-deployment/Booking/repo/release</url>
+        </repository>
+    </repositories>
+
     <dependencies>
+        <dependency>
+            <groupId>com.inttra.mercury</groupId>
+            <artifactId>booking</artifactId>
+            <version>1.0.M</version>
+        </dependency>
         <dependency>
             <groupId>com.inttra.mercury</groupId>
             <artifactId>pi-commons</artifactId>
