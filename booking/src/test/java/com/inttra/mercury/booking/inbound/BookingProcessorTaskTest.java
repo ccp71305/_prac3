@@ -629,11 +629,11 @@ public class BookingProcessorTaskTest {
         when(s3WorkspaceService.getContent(anyString(), anyString() , any())).thenReturn(Json.toJsonString(contract));
         when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
 
+        Mockito.doThrow(RuntimeException.class).when(eventLogger).logCloseRunEvent(any(), eq(metaData), anyBoolean(), any());
+        
         Consumer<Message> successCallback = mock(Consumer.class);
         Future<?> f = processor.process(Collections.singletonList(message), successCallback);
 
-        Mockito.doThrow(RuntimeException.class).when(eventLogger).logCloseRunEvent(any(), eq(metaData), anyBoolean(), any());
-        
         //Then
         try {
             f.get();
