@@ -436,6 +436,8 @@
                                 <include>com/inttra/mercury/booking/dynamodb/**/*.*</include>
                                 <include>com/inttra/mercury/booking/exceptions/**/*.*</include>
                                 <include>com/inttra/mercury/booking/util/**/*.*</include>
+                                <include>com/inttra/mercury/booking/outbound/model/**/*.*</include>
+                                <include>com/inttra/mercury/booking/networkservices/model/**/*.*</include>
                             </includes>
                         </configuration>
                     </execution>
