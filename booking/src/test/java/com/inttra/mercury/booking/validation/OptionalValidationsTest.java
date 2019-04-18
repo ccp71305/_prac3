@@ -1105,7 +1105,7 @@ public class OptionalValidationsTest {
 		Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
 		Mockito.when(context.getCarrier()).thenReturn(carrier);
 
-		List<ValidationError<BookingRequestContract>> errors = optional.transportModeRequiredForPreOrCarriageLegs(request, context);
+		List<ValidationError<BookingRequestContract>> errors = optional.transportModeRequiredForPreOrOnCarriageLegs(request, context);
 		
 		Assert.assertNotNull(errors);
 		Assert.assertEquals(errors.size(), 2);

@@ -424,7 +424,7 @@ public class OptionalValidations {
 	}
 	
 	@ValidationRuleInfo(ruleName = "transportModeRequiredForPreOrOnCarriageLegs")
-	public List<ValidationError<BookingRequestContract>> transportModeRequiredForPreOrCarriageLegs(Contract contract, ValidationContext context) {
+	public List<ValidationError<BookingRequestContract>> transportModeRequiredForPreOrOnCarriageLegs(Contract contract, ValidationContext context) {
 		List<ValidationError<BookingRequestContract>> errors = new ArrayList<ValidationError<BookingRequestContract>>();
 		if (contract instanceof BookingRequestContract) {
 			List<Leg> legs = ((BookingRequestContract) contract).getTransportLegs();
