@@ -379,13 +379,13 @@
     </dependency>
     </dependencies>
     <build>
-        <finalName>booking-${project.version}</finalName>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-shade-plugin</artifactId>
                 <version>2.3</version>
                 <configuration>
+                    <finalName>booking-${project.version}</finalName>
                     <createDependencyReducedPom>true</createDependencyReducedPom>
                     <filters>
                         <filter>
@@ -421,29 +421,6 @@
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-jar-plugin</artifactId>
-                <executions>
-                    <execution>
-                        <id>booking-model</id>
-                        <goals><goal>jar</goal></goals>
-                        <phase>package</phase>
-                        <configuration>
-                            <finalName>booking-model-${project.version}</finalName>
-                            <includes>
-                                <include>com/inttra/mercury/booking/model/**/*.*</include>
-                                <include>com/inttra/mercury/booking/inbound/**/*.*</include>
-                                <include>com/inttra/mercury/booking/dynamodb/**/*.*</include>
-                                <include>com/inttra/mercury/booking/exceptions/**/*.*</include>
-                                <include>com/inttra/mercury/booking/util/**/*.*</include>
-                                <include>com/inttra/mercury/booking/outbound/model/**/*.*</include>
-                                <include>com/inttra/mercury/booking/networkservices/model/**/*.*</include>
-                            </includes>
-                        </configuration>
-                    </execution>
-                </executions>
-            </plugin>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-deploy-plugin</artifactId>
                 <version>3.0.0-M1</version>
                 <executions>
@@ -452,7 +429,7 @@
                         <goals><goal>deploy-file</goal></goals>
                         <phase>package</phase>
                         <configuration>
-                            <file>${project.build.directory}/booking-model-${project.version}.jar</file>
+                            <file>${project.basedir}/target/booking-${project.version}.jar</file>
                             <repositoryId>booking-model-s3-release</repositoryId>
                             <url>${booking-model-s3-repo-url}/release</url>
                             <groupId>com.inttra.mercury</groupId>
@@ -501,12 +478,12 @@
                     <groups>integration</groups>
                     <includes>
                         <include>**/*Test.java</include>
-			<include>**/FlowTests.java</include>
+			            <include>**/FlowTests.java</include>
                     </includes>
-		    <excludes>
-			<!-- Instances will be found dynamically by FlowTests::factory -->
-			<exclude>**/FlowTest.java</exclude>
-		    </excludes>
+		            <excludes>
+			        <!-- Instances will be found dynamically by FlowTests::factory -->
+			            <exclude>**/FlowTest.java</exclude>
+		            </excludes>
                     <systemProperties>
                         <property>
                             <name>config</name>
