@@ -16,7 +16,11 @@ app_dir=booking
 rel_name=${app}-${RELEASE}
 profile_name=dw-1.3.9
 
-$M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn -DbookingConfig=conf/int/config.yaml package -P ${profile_name} -pl ${app_dir} --also-make -Dbuild.number=${rel_name}
+#maven booking-model package
+
+$M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn clean package -P ${profile_name},booking-model -pl ${app_dir} --also-make -Dbuild.number=${rel_name}
+
+$M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn -DbookingConfig=conf/int/config.yaml clean package -P ${profile_name} -pl ${app_dir} --also-make -Dbuild.number=${rel_name}
 
 # maven compile and package
 

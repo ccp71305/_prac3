@@ -378,6 +378,97 @@
         <version>5.1.3</version>
     </dependency>
     </dependencies>
+    <profiles>
+        <profile>
+            <id>booking-model</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-jar-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>booking-model</id>
+                                <goals><goal>jar</goal></goals>
+                                <phase>package</phase>
+                                <configuration>
+                                    <finalName>booking-model-${project.version}</finalName>
+                                    <includes>
+                                        <include>com/inttra/mercury/booking/model/**/*.*</include>
+                                        <include>com/inttra/mercury/booking/inbound/**/*.*</include>
+                                        <include>com/inttra/mercury/booking/dynamodb/**/*.*</include>
+                                        <include>com/inttra/mercury/booking/exceptions/**/*.*</include>
+                                        <include>com/inttra/mercury/booking/util/**/*.*</include>
+                                        <include>com/inttra/mercury/booking/outbound/model/**/*.*</include>
+                                        <include>com/inttra/mercury/booking/networkservices/model/**/*.*</include>
+                                    </includes>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-deploy-plugin</artifactId>
+                        <version>3.0.0-M1</version>
+                        <executions>
+                            <execution>
+                                <id>booking-model-deploy</id>
+                                <goals><goal>deploy-file</goal></goals>
+                                <phase>package</phase>
+                                <configuration>
+                                    <file>${project.basedir}/target/booking-model-${project.version}.jar</file>
+                                    <repositoryId>booking-model-s3-release</repositoryId>
+                                    <url>${booking-model-s3-repo-url}/release</url>
+                                    <groupId>com.inttra.mercury</groupId>
+                                    <artifactId>booking</artifactId>
+                                    <version>${project.version}.M</version>
+                                    <generatePom>true</generatePom>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-surefire-plugin</artifactId>
+                        <version>2.20</version>
+                        <configuration>
+                            <skipTests>true</skipTests>
+                        </configuration>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-failsafe-plugin</artifactId>
+                        <version>2.20</version>
+                        <configuration>
+                            <skipTests>true</skipTests>
+                        </configuration>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-compiler-plugin</artifactId>
+                        <configuration>
+                            <source>1.8</source>
+                            <target>1.8</target>
+                        </configuration>
+                    </plugin>
+                    <plugin>
+                        <artifactId>maven-clean-plugin</artifactId>
+                        <version>3.0.0</version>
+                        <configuration>
+                            <filesets>
+                                <fileset>
+                                    <directory>${basedir}</directory>
+                                    <includes>
+                                        <include>**/*~</include>
+                                    </includes>
+                                </fileset>
+                            </filesets>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
     <build>
         <plugins>
             <plugin>
@@ -415,27 +506,6 @@
                                     </mainClass>
                                 </transformer>
                             </transformers>
-                        </configuration>
-                    </execution>
-                </executions>
-            </plugin>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-deploy-plugin</artifactId>
-                <version>3.0.0-M1</version>
-                <executions>
-                    <execution>
-                        <id>booking-model-deploy</id>
-                        <goals><goal>deploy-file</goal></goals>
-                        <phase>package</phase>
-                        <configuration>
-                            <file>${project.basedir}/target/booking-${project.version}.jar</file>
-                            <repositoryId>booking-model-s3-release</repositoryId>
-                            <url>${booking-model-s3-repo-url}/release</url>
-                            <groupId>com.inttra.mercury</groupId>
-                            <artifactId>booking</artifactId>
-                            <version>${project.version}.M</version>
-                            <generatePom>false</generatePom>
                         </configuration>
                     </execution>
                 </executions>
