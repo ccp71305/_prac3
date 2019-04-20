@@ -1,6 +1,7 @@
 package com.inttra.mercury.bkfeed.transform;
 
 import com.inttra.mercury.bkfeed.vo.CBookingVO;
+import com.inttra.mercury.booking.model.BookingState;
 
 public class BookingTransformer {
 
@@ -16,17 +17,27 @@ public class BookingTransformer {
 
 
     private ContractTransformer getTransformer(CBookingVO bookingVO) throws Exception {
-        switch (bookingVO.getProceesorType()) {
-            case BOOKING_CUSTOMER:
-                return new CustomerContractTransformer(bookingVO.getPartnerObj());
+        BookingState bookingState = Utils.getBookingState(bookingVO);
+        switch (bookingState) {
+            case REQUEST:
+            case AMEND:
+                return new RequestAmendContractTransformer(bookingVO.getPartnerObj());
 
-            case BOOKING_CARRIER:
-                return new CarrierContractTransformer(bookingVO.getPartnerObj());
+            case CANCEL:
+                return new CancelContractTransformer(bookingVO.getPartnerObj());
+
+            case CONFIRM:
+            case PENDING:
+            case REPLACE:
+                return new ConfirmPendingContractTransformer(bookingVO.getPartnerObj());
+
+            case DECLINE:
+                return new DeclineContractTransformer(bookingVO.getPartnerObj());
 
                 default:
-                    throw new Exception("Invalid DataFeedType for Booking feed");
-
+                    throw new Exception("Invalid booking state");
         }
     }
+
 
 }
