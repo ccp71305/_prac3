@@ -86,6 +86,7 @@ public class Location {
     @ApiModelProperty(value = "Internal only.")
     private String locationResolvedAlias;
 
+    @JsonIgnore
     public boolean isResolvedCountry(Location location, ValidationContext context) {
         return ((Optional.of(location)
             .map(Location::getCountry)
@@ -103,6 +104,7 @@ public class Location {
                 .anyMatch(LocationAdditionalInfo::isResolvedCountry);
     }
 
+    @JsonIgnore
     public boolean isResolvedLocation(Location location, ValidationContext context) {
         Optional<LocationAdditionalInfo> locationAdditionalInfo = context.getTransactionLocationAddInfoList().stream()
             .filter(locaAddInfo -> locaAddInfo.getIdentifierValue() != null &&
