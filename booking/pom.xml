@@ -401,6 +401,7 @@
                                         <include>com/inttra/mercury/booking/util/**/*.*</include>
                                         <include>com/inttra/mercury/booking/outbound/model/**/*.*</include>
                                         <include>com/inttra/mercury/booking/networkservices/model/**/*.*</include>
+                                        <include>com/inttra/mercury/booking/validation/ValidationContext.*</include>
                                     </includes>
                                 </configuration>
                             </execution>
