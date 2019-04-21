@@ -8,7 +8,6 @@ import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.common.ilog.NDataFeedSubType;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportBRPartInt;
 import com.inttra.mercury.common.util.XmlSupport;
-import com.inttra.mercury.util.JsonSupport;
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -31,6 +30,5 @@ public class BookingTransformerTest {
         Assert.assertEquals(contract.getBookingStateValue(), BookingState.REQUEST);
 
         System.out.println(contract);
-        System.out.println(JsonSupport.toJson(contract));
     }
 }

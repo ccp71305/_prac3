@@ -4,21 +4,33 @@ import com.google.common.base.Strings;
 import com.inttra.mercury.bkfeed.vo.CBookingVO;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
+import com.inttra.mercury.booking.model.Common.Artifacts.Country;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
+import com.inttra.mercury.booking.model.Common.Artifacts.Volume;
+import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
 import com.inttra.mercury.booking.model.Common.Types.ContactType;
+import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
+import com.inttra.mercury.booking.model.Common.Types.VolumeType;
+import com.inttra.mercury.booking.model.Common.Types.WeightType;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportBCPartInt;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportBRPartInt;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBCContentType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBCPropertiesType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBKLocationType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRContentType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRPropertiesType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIContactType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIContactTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PICountryType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIHdrDateDetailsType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PISIHdrDateTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PITransactionIdentifierTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PITransactionIdentifiersType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIVolumeType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIWeightType;
 
 import java.util.List;
 import java.util.Objects;
@@ -160,4 +172,48 @@ public class Utils {
         return null;
     }
 
+    public static Location getPartialLocation(PIBKLocationType pibkLocation) {
+        if(pibkLocation != null && pibkLocation.getLocationIdentifier() != null) {
+            return Location.builder()
+                    .identifierValue(pibkLocation.getLocationIdentifier().getValue())
+                    .identifierType(LocationIdentifierType.valueOf(pibkLocation.getLocationIdentifier().getType().value()))
+                    .city(pibkLocation.getCity())
+                    .subdivision(pibkLocation.getSubDivision())
+                    .locationSystemLiteral(pibkLocation.getLocationSystemLiteral())
+                    .country(getCountry(pibkLocation.getCountry()))
+                    .build();
+        }
+        return null;
+    }
+
+    private static Country getCountry(PICountryType piCountry) {
+        if(piCountry != null) {
+            return Country.builder()
+                    .countryName(piCountry.getName())
+                    .countryCodeType(CountryCodeType.ISO)
+                    .countryCodeValue(piCountry.getCode() != null ? piCountry.getCode().getValue() : null)
+                    .build();
+        }
+        return null;
+    }
+
+    public static Volume getVolume(PIVolumeType piVolume) {
+        if(piVolume  != null) {
+            return Volume.builder()
+                    .volumeValue(piVolume.getValue().toPlainString())
+                    .volumeType(VolumeType.valueOf(piVolume.getUOM().value()))
+                    .build();
+        }
+        return null;
+    }
+
+    public static Weight getWeight(PIWeightType piWeight) {
+        if(piWeight != null) {
+            return Weight.builder()
+                    .weightValue(piWeight.getValue().toPlainString())
+                    .weightType(WeightType.valueOf(piWeight.getUOM().value()))
+                    .build();
+        }
+        return null;
+    }
 }

@@ -3,19 +3,32 @@ package com.inttra.mercury.bkfeed.transform;
 import com.google.common.base.Strings;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportBRPartInt;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportCoreHeaderType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRContentType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrCommentType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrCommentTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrLocDateDetailsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrLocDateTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrLocationType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrLocationTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrLocationsType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRMessageStateTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRPropertiesType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIContactType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIControlTotalsType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIHdrDateDetailsType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PISIHdrDateTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PITransactionIdentifiersType;
 
+import java.math.BigInteger;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -57,11 +70,18 @@ public class RequestAmendContractTransformer  implements  ContractTransformer{
                 // set Booking Dates
                 setBookingDates(properties.getBRTransactionDate());
 
+                //  setTotals
+                setTotals(properties.getControlTotals());
+
                 // set general comments
                 setGeneralComments(properties.getComments());
 
                 // set Transaction Contact
                 setTransactionContact(properties.getBRTransactionContact());
+
+                // set header locations
+                setHeaderLocations(properties.getLocations());
+
             }
 
         }
@@ -115,4 +135,87 @@ public class RequestAmendContractTransformer  implements  ContractTransformer{
     private void setTransactionContact(PIContactType contact) {
         bookingRequestContract.setTransactionContact(Utils.getTransactionContact(contact));
     }
+
+
+    private void setHeaderLocations(PIBRHdrLocationsType headerLocations) {
+        if(headerLocations != null && headerLocations.getLocationDetails() != null && !headerLocations.getLocationDetails().isEmpty()) {
+            List<Location> hLocationList =  headerLocations.getLocationDetails().stream().filter(Objects::nonNull)
+                    .map(piLocation -> getLocation(piLocation)).collect(Collectors.toList());
+            bookingRequestContract.setTransactionLocations(hLocationList);
+        }
+    }
+
+    private void setTotals(PIControlTotalsType piControlTotals) {
+        if(piControlTotals != null) {
+            bookingRequestContract.setTotalEquipmentCount(piControlTotals.getTotalEquipmentCount() != null  ? BigInteger.valueOf(piControlTotals.getTotalEquipmentCount()) : null);
+
+            bookingRequestContract.setTotalGrossVolume(Utils.getVolume(piControlTotals.getTotalGrossVolume()));
+
+            bookingRequestContract.setTotalGrossWeight(Utils.getWeight(piControlTotals.getTotalGrossWeight()));
+
+            bookingRequestContract.setTotalPackageCount(piControlTotals.getTotalPackageCount() != null  ?  BigInteger.valueOf(piControlTotals.getTotalPackageCount()) : null);
+        }
+    }
+
+
+
+
+    private Location getLocation(PIBRHdrLocationType piLocation) {
+        if(piLocation.getLocation() != null && piLocation.getLocation().getLocationIdentifier() != null) {
+            Location bkLocation = Utils.getPartialLocation(piLocation.getLocation());
+            bkLocation.setLocationType(getLocationType(piLocation.getLocationType()));
+            LocationDate locationDate = getLocationDate(piLocation.getLocationDate());
+            if(locationDate != null) {
+                bkLocation.setLocationDates(Collections.singletonList(locationDate));
+            }
+            return bkLocation;
+        }
+        return null;
+    }
+
+    private LocationDate getLocationDate(PIBRHdrLocDateDetailsType piLocationDate) {
+        if(piLocationDate != null && piLocationDate.getFormat() != null) {
+            return new LocationDate(getLocationDateType(piLocationDate.getType()), piLocationDate.getValue(), DateFormat.valueOf(piLocationDate.getFormat().value()));
+        }
+        return null;
+    }
+
+    private LocationDateType getLocationDateType(PIBRHdrLocDateTypeValues dateType) {
+        switch (dateType) {
+            case BL_RELEASE_DATE:
+                return LocationDateType.BLReleaseDate;
+            case LATEST_DELIVERY_DATE:
+                return LocationDateType.LatestDeliveryDate;
+            case EARLIEST_DEPARTURE_DATE:
+                return LocationDateType.EarliestDepartureDate;
+                default:
+                    return null;
+
+        }
+    }
+
+
+    private LocationType getLocationType(PIBRHdrLocationTypeValues headerLocationType) {
+        switch (headerLocationType) {
+            case BL_RELEASE_OFFICE:
+                return LocationType.BLReleaseOffice;
+            case PLACE_OF_PAYMENT:
+                return LocationType.PlaceOfPayment;
+            case GOODS_ORIGIN:
+                return LocationType.GoodsOrigin;
+            case BOOKING_OFFICE:
+                return LocationType.BookingOffice;
+            case PLACE_OF_DELIVERY:
+                return LocationType.PlaceOfDelivery;
+            case PLACE_OF_RECEIPT:
+                return LocationType.PlaceOfReceipt;
+            case PROHIBITED_TRANSSHIPMENT_LOCATION:
+                return LocationType.ProhibitedTransshipmentLocation;
+            case REQUESTED_TRANSSHIPMENT_LOCATION:
+                return LocationType.RequestedTransshipmentLocation;
+                default:
+                    return null;
+        }
+    }
+
 }
