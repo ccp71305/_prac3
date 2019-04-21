@@ -30,5 +30,6 @@ public class BookingTransformerTest {
         Assert.assertEquals(contract.getBookingStateValue(), BookingState.REQUEST);
 
         System.out.println(contract);
+
     }
 }

@@ -9,8 +9,10 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
+import com.inttra.mercury.common.schema.visibility.core.v1.MoveTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportBRPartInt;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportCoreHeaderType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBKCargoNatureType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRContentType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrCommentType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrCommentTypeValues;
@@ -25,6 +27,7 @@ import com.inttra.mercury.common.schema.visibility.export.v1.PIContactType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIControlTotalsType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIHdrDateDetailsType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PISIHdrDateTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PISOServiceTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PITransactionIdentifiersType;
 
 import java.math.BigInteger;
@@ -72,6 +75,15 @@ public class RequestAmendContractTransformer  implements  ContractTransformer{
 
                 //  setTotals
                 setTotals(properties.getControlTotals());
+
+                // set cargo indicators
+                setCargoTypeIndicators(properties.getNatureOfCargo());
+
+                // set ServiceType
+                setServiceType(properties.getServiceType());
+
+                // set MoveType
+                setMoveType(properties.getMoveType());
 
                 // set general comments
                 setGeneralComments(properties.getComments());
@@ -155,6 +167,27 @@ public class RequestAmendContractTransformer  implements  ContractTransformer{
 
             bookingRequestContract.setTotalPackageCount(piControlTotals.getTotalPackageCount() != null  ?  BigInteger.valueOf(piControlTotals.getTotalPackageCount()) : null);
         }
+    }
+
+    private void setCargoTypeIndicators(PIBKCargoNatureType cargoNaturTypeIndicators) {
+        if(cargoNaturTypeIndicators != null) {
+            bookingRequestContract.setCargoHazardousIndicator(Utils.getBooleanFromIndicatorValues(cargoNaturTypeIndicators.getHazardousIndicator()));
+
+            bookingRequestContract.setCargoControlledEnvironmentIndicator(Utils.getBooleanFromIndicatorValues(cargoNaturTypeIndicators.getControlledEnvironmentIndicator()));
+
+            bookingRequestContract.setCargoEnvironmentalPollutantIndicator(Utils.getBooleanFromIndicatorValues(cargoNaturTypeIndicators.getEnvironmentalPollutantIndicator()));
+
+            bookingRequestContract.setCargoOutofGaugeIndicator(Utils.getBooleanFromIndicatorValues(cargoNaturTypeIndicators.getOutofGaugeIndicator()));
+        }
+    }
+
+
+    private void setMoveType(MoveTypeValues moveType) {
+        bookingRequestContract.setMoveType(Utils.getMoveType(moveType));
+    }
+
+    private void setServiceType(PISOServiceTypeValues serviceType) {
+        bookingRequestContract.setServiceType(Utils.getServiceType(serviceType));
     }
 
 

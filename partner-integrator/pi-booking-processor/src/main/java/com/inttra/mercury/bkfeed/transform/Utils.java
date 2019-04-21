@@ -15,6 +15,10 @@ import com.inttra.mercury.booking.model.Common.Types.VolumeType;
 import com.inttra.mercury.booking.model.Common.Types.WeightType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.MoveType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.ServiceType;
+import com.inttra.mercury.common.schema.visibility.core.v1.IndicatorTypeValues;
+import com.inttra.mercury.common.schema.visibility.core.v1.MoveTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportBCPartInt;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportBRPartInt;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBCContentType;
@@ -27,6 +31,7 @@ import com.inttra.mercury.common.schema.visibility.export.v1.PIContactTypeValues
 import com.inttra.mercury.common.schema.visibility.export.v1.PICountryType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIHdrDateDetailsType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PISIHdrDateTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PISOServiceTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PITransactionIdentifierTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PITransactionIdentifiersType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIVolumeType;
@@ -213,6 +218,47 @@ public class Utils {
                     .weightValue(piWeight.getValue().toPlainString())
                     .weightType(WeightType.valueOf(piWeight.getUOM().value()))
                     .build();
+        }
+        return null;
+    }
+
+    public static Boolean getBooleanFromIndicatorValues(IndicatorTypeValues indicatorTypeValues) {
+        if(indicatorTypeValues != null) {
+            return Boolean.valueOf(indicatorTypeValues.toString().toLowerCase());
+        }
+        return null;
+    }
+
+    public static MoveType getMoveType(MoveTypeValues moveTypeValues) {
+        if(moveTypeValues != null) {
+            switch (moveTypeValues)  {
+                case DOOR_TO_DOOR:
+                    return MoveType.DoorToDoor;
+                case DOOR_TO_PORT:
+                    return MoveType.DoorToPort;
+                case PORT_TO_DOOR:
+                    return MoveType.PortToDoor;
+                case PORT_TO_PORT:
+                    return MoveType.PortToPort;
+                    default:
+                        return null;
+            }
+        }
+        return null;
+    }
+
+    public static ServiceType getServiceType(PISOServiceTypeValues serviceTypeValues) {
+        if(serviceTypeValues != null) {
+            switch (serviceTypeValues) {
+                case FCLFCL:
+                    return ServiceType.FCLFCL;
+
+                case LCLLCL:
+                    return ServiceType.FCLLCL;
+
+                    default:
+                        return null;
+            }
         }
         return null;
     }
