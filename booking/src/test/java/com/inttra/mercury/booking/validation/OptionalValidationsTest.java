@@ -468,6 +468,31 @@ public class OptionalValidationsTest {
 	}
 
 	@Test
+	public void testContractPartyRequiredValid() {
+
+		ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
+
+		BookingRequestContract contract = new BookingRequestContract();
+		contract.setBookingState(BookingState.REQUEST);
+		contract.setParties(CollectionSupport.list(TransactionParty.builder()
+				.partyRole(PartyRole.ContractParty.name())
+				.partyINTTRACompanyId("999999")
+				.build()));
+
+		ValidationContext context = Mockito.mock(ValidationContext.class);
+		Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
+
+		OptionalValidations optional = new OptionalValidations(referenceDataService, Clock.systemUTC());
+
+		List<ValidationError<BookingRequestContract>> errors = optional.contractPartyRequired(contract, context);
+
+		Assert.assertNotNull(errors);
+		Assert.assertTrue(errors.isEmpty());
+
+	}
+
+
+	@Test
 	public void testBookingOfficeRequiredInvalid() {
 		
 		ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
