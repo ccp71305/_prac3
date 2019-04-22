@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.validation;
 
 import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
@@ -20,6 +21,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.ChargeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
@@ -34,7 +36,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
@@ -73,6 +74,8 @@ public class OptionalValidations {
 	static final String ERROR_233178 = "233178";
 
 	static final String ERROR_233179 = "233179";
+
+	static final String ERROR_233180 = "233180";
 
 	public static final String SMBN_RULENAME = "submitterBookingNumberAllowed";
 
@@ -269,7 +272,22 @@ public class OptionalValidations {
 		return errors;
 	}
 
-	
+	@ValidationRuleInfo(ruleName = "contractPartyRequired")
+	public List<ValidationError<BookingRequestContract>> contractPartyRequired(Contract contract, ValidationContext context) {
+		List<ValidationError<BookingRequestContract>> errors = new ArrayList<ValidationError<BookingRequestContract>>();
+		if (contract instanceof BookingRequestContract) {
+			BookingRequestContract request = (BookingRequestContract) contract;
+			Optional<TransactionParty> contractParty = request.getTransactionParties()
+					.stream()
+					.filter(x -> x.getPartyRole().equals(PartyRole.ContractParty.name()))
+					.findFirst();
+			if (!contractParty.isPresent()) {
+				errors.add(ValidationError.builder(messages, ERROR_233180).build());
+			}
+		}
+		return errors;
+	}
+
 	private Set<String> calcReeferAndHybridContainerTypes() {
 		return referenceDataService.getContainersByTypeCategory(CollectionSupport.set(ContainerType.TYPE_CATEGORY_REEFER, ContainerType.TYPE_CATEGORY_HYBRID))
 				.stream()
