@@ -1,11 +1,16 @@
 package com.inttra.mercury.bkfeed.transform;
 
 import com.google.common.base.Strings;
+import com.inttra.mercury.bkfeed.transform.mapping.BillOfLadingStatusTypeMapper;
+import com.inttra.mercury.bkfeed.transform.mapping.BillOfLadingTypeMapper;
+import com.inttra.mercury.bkfeed.transform.mapping.EnumMapper;
 import com.inttra.mercury.bkfeed.vo.CBookingVO;
 import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.Common.Artifacts.Address;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Country;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.Volume;
 import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
 import com.inttra.mercury.booking.model.Common.Types.ContactType;
@@ -13,32 +18,56 @@ import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.Common.Types.VolumeType;
 import com.inttra.mercury.booking.model.Common.Types.WeightType;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Document;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.ManifestFiler;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.ChargeType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.ManifestFilerType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.MoveType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PaymentTermType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ServiceType;
+import com.inttra.mercury.common.schema.visibility.core.v1.DateTypeValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.IndicatorTypeValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.MoveTypeValues;
+import com.inttra.mercury.common.schema.visibility.core.v1.PartyTypeValues;
+import com.inttra.mercury.common.schema.visibility.core.v1.PaymentTermValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportBCPartInt;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportBRPartInt;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIAddressType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBCContentType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBCPropertiesType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIBKLocationType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBKComplianceDetailsType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRContentType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRPropertiesType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIChargeTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIContactType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIContactTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIContactsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PICountryCodeType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PICountryType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIDateFormatValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIDocumentType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIHdrDateDetailsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PILocationIdentifierType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIPartyIdentifierType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIPartyIdentifierTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIRequestedDocumentsType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PISIHdrDateTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PISIStructuredAddressType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PISIUnstructuredAddressType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PISOServiceTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PITransactionIdentifierTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PITransactionIdentifiersType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIVolumeType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIWeightType;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 public class Utils {
 
@@ -177,26 +206,36 @@ public class Utils {
         return null;
     }
 
-    public static Location getPartialLocation(PIBKLocationType pibkLocation) {
-        if(pibkLocation != null && pibkLocation.getLocationIdentifier() != null) {
-            return Location.builder()
-                    .identifierValue(pibkLocation.getLocationIdentifier().getValue())
-                    .identifierType(LocationIdentifierType.valueOf(pibkLocation.getLocationIdentifier().getType().value()))
-                    .city(pibkLocation.getCity())
-                    .subdivision(pibkLocation.getSubDivision())
-                    .locationSystemLiteral(pibkLocation.getLocationSystemLiteral())
-                    .country(getCountry(pibkLocation.getCountry()))
-                    .build();
-        }
-        return null;
+    public static Location getLocation(LocationType locationType, PILocationIdentifierType locationIdentifier, String city, String subDivision,
+                                       String systemLiteral, Country country, List<LocationDate> locationDates) {
+        return Location.builder()
+                .locationType(locationType)
+                .identifierValue(locationIdentifier != null ? locationIdentifier.getValue() : null)
+                .identifierType(locationIdentifier != null ? EnumMapper.getInstance().getLocationIdentifierType(locationIdentifier.getType()) : null)
+                .city(city)
+                .subdivision(subDivision)
+                .country(country)
+                .locationSystemLiteral(systemLiteral)
+                .locationDates(locationDates)
+                .build();
     }
 
-    private static Country getCountry(PICountryType piCountry) {
+    public static Country getCountry(PICountryType piCountry) {
         if(piCountry != null) {
             return Country.builder()
                     .countryName(piCountry.getName())
                     .countryCodeType(CountryCodeType.ISO)
                     .countryCodeValue(piCountry.getCode() != null ? piCountry.getCode().getValue() : null)
+                    .build();
+        }
+        return null;
+    }
+
+    public static Country getCountry(PICountryCodeType piCountryCode) {
+        if(piCountryCode != null) {
+            return Country.builder()
+                    .countryCodeType(CountryCodeType.ISO)
+                    .countryCodeValue(piCountryCode.getValue())
                     .build();
         }
         return null;
@@ -262,4 +301,232 @@ public class Utils {
         }
         return null;
     }
+
+    public static ManifestFiler getManifestFiler(PIBKComplianceDetailsType pibkComplianceDetails) {
+        if(pibkComplianceDetails != null && pibkComplianceDetails.getManifestFilingStatus() != null) {
+            ManifestFiler manifestFiler = new ManifestFiler();
+            manifestFiler.setFilerID(pibkComplianceDetails.getManifestFilingStatus().getFilerID());
+            switch (pibkComplianceDetails.getManifestFilingStatus().getFiler()) {
+                case CARRIER:
+                    manifestFiler.setFiler(ManifestFilerType.Carrier);
+                    break;
+                case NOT_CARRIER:
+                    manifestFiler.setFiler(ManifestFilerType.NotCarrier);
+                    break;
+                    default:
+                        break;
+            }
+
+            return manifestFiler;
+        }
+        return null;
+    }
+
+    public static ChargeType getChargeType(PIChargeTypeValues piChargeTypeValues) {
+        switch (piChargeTypeValues) {
+            case ADDITIONAL:
+                return ChargeType.Additional;
+            case ALL_CHARGES:
+                return ChargeType.AllCharges;
+            case DESTINATION_HAULAGE:
+                return ChargeType.DestinationHaulage;
+            case DESTINATION_TERMINAL_HANDLING:
+                return ChargeType.DestinationTerminalHandling;
+            case OCEAN_FREIGHT:
+                return ChargeType.OceanFreight;
+            case ORIGIN_HAULAGE:
+                return ChargeType.OriginHaulage;
+            case ORIGIN_TERMINAL_HANDLING:
+                return ChargeType.OriginTerminalHandling;
+                default:
+                    return null;
+        }
+    }
+
+    public static PaymentTermType getPaymentTermType(PaymentTermValues piPaymentTermValues)  {
+        switch (piPaymentTermValues) {
+            case COLLECT:
+                return PaymentTermType.Collect;
+            case PREPAID:
+                return PaymentTermType.Prepaid;
+            case PAYABLE_ELSEWHERE:
+                return PaymentTermType.PayableElsewhere;
+            case THIRD_PARTY_TO_PAY:
+                return PaymentTermType.ThirdPartyToPay;
+                default:
+                    return null;
+        }
+    }
+
+    public static PartyRole getPartyRole(PartyTypeValues partyRole) {
+        switch (partyRole) {
+            case SHIP_TO_DOOR:
+                return PartyRole.ShipTo;
+            case CARRIER:
+                return PartyRole.Carrier;
+            case CONSIGNEE:
+                return PartyRole.Consignee;
+            case CONTRACT_PARTY:
+                return PartyRole.ContractParty;
+            case FIRST_ADDITIONAL_NOTIFY_PARTY:
+                return PartyRole.FirstAdditionalNotifyParty;
+            case FORWARDER:
+                return PartyRole.Forwarder;
+            case FREIGHT_PAYER:
+                return PartyRole.FreightPayer;
+            case MAIN_NOTIFY_PARTY:
+                return PartyRole.MainNotifyParty;
+            case MESSAGE_RECIPIENT:
+                return PartyRole.MessageRecipient;
+            case SECOND_ADDITIONAL_NOTIFY_PARTY:
+                return PartyRole.SecondAdditionalNotifyParty;
+            case SHIP_FROM_DOOR:
+                return PartyRole.ShipFrom;
+            case SHIPPER:
+                return PartyRole.Shipper;
+            case ULTIMATE_CONSIGNEE:
+                return PartyRole.UltimateConsignee;
+            case BOOKER:
+                return PartyRole.Booker;
+            case EMPTY_PICK_UP:
+                return PartyRole.EmptyPickUp;
+            case EXPORTER:
+                return PartyRole.Exporter;
+            case INTERMEDIATE_STOP_OFF:
+                return PartyRole.IntermediateStopOff;
+            case REQUESTOR:
+                return PartyRole.Requestor;
+            case BOOKING_OFFICE:
+                return PartyRole.BookingOffice;
+            case CONSOLIDATOR:
+                return null; //ToDO: needs correction
+            case FULL_DROP_OFF:
+                return PartyRole.FullDropOFF;
+            case IMPORTER:
+                return null; //Todo: needs correction
+            case ORIGINAL_SHIPPER:
+                return null; // Todo: Needs correction
+            case REEFER_SUBCONTRACTOR:
+                return PartyRole.ReeferSubcontractor;
+            case SHIP_AGENT_PARTY:
+                return PartyRole.ShipAgentParty;
+            case SUPPLIER:
+                return null; // Todo: Needs correction
+            case WEB_BL_RECIPIENT:
+                return null; // Todo: Needs correction
+                default:
+                    return null;
+
+        }
+    }
+
+    public static String getInttraCompanyId(PIPartyIdentifierType partyIdentifier) {
+        if(partyIdentifier != null && PIPartyIdentifierTypeValues.INTTRA_COMPANY_ID.equals(partyIdentifier.getType())) {
+            return partyIdentifier.getValue();
+        }
+        return null;
+    }
+
+    private static Address getAddress(PISIUnstructuredAddressType unstructuredAddress) {
+        if(unstructuredAddress != null && unstructuredAddress.getAddressLine() != null) {
+            return Address.builder()
+                    .unstructuredAddress01(unstructuredAddress.getAddressLine().size() > 0 ? unstructuredAddress.getAddressLine().get(0) : null)
+                    .unstructuredAddress02(unstructuredAddress.getAddressLine().size() > 1 ? unstructuredAddress.getAddressLine().get(1) : null)
+                    .unstructuredAddress03(unstructuredAddress.getAddressLine().size() > 2 ? unstructuredAddress.getAddressLine().get(2) : null)
+                    .unstructuredAddress04(unstructuredAddress.getAddressLine().size() > 3 ? unstructuredAddress.getAddressLine().get(3) : null)
+                    .build();
+        }
+        return null;
+    }
+
+    private static Address getAddress(PISIStructuredAddressType piStructuredAddress) {
+        if(piStructuredAddress != null) {
+            return Address.builder()
+                    .street01(piStructuredAddress.getStreet() != null && piStructuredAddress.getStreet().size() > 0 ? piStructuredAddress.getStreet().get(0) : null)
+                    .street02(piStructuredAddress.getStreet() != null && piStructuredAddress.getStreet().size() > 1 ? piStructuredAddress.getStreet().get(1) : null)
+                    .city(piStructuredAddress.getCity())
+                    .postalCode(piStructuredAddress.getPostalCode())
+                    .state(piStructuredAddress.getState())
+                    .country(getCountry(piStructuredAddress.getCountry()))
+                    .build();
+        }
+        return null;
+    }
+
+    public static DateFormat getDateFormat(PIDateFormatValues piDateFormat) {
+        if(piDateFormat != null && Strings.isNullOrEmpty(piDateFormat.value())) {
+            return DateFormat.valueOf(piDateFormat.value());
+        }
+        return null;
+    }
+
+    public static Address getAddress(PIAddressType piAddress) {
+        if(piAddress != null) {
+            return piAddress.getStructuredAddress() != null ?
+                    getAddress(piAddress.getStructuredAddress()) : getAddress(piAddress.getUnstructuredAddress());
+        }
+        return null;
+    }
+
+    public static List<Contact> getContactList(PIContactsType piContacts) {
+        if(piContacts != null && piContacts.getContact() != null) {
+            return piContacts.getContact().stream().filter(Objects::nonNull).map(piContact -> getTransactionContact(piContact))
+                    .filter(Objects::nonNull).collect(Collectors.toList());
+        }
+        return null;
+    }
+
+    public static TransactionParty getTransactionParty(PartyTypeValues piPartyRole, PIPartyIdentifierType piPartyIdentifier, List<String> partyNames,
+                                                       String dunsNumber, String passThruCode, PIAddressType piAddress, PIContactsType piContacts,
+                                                       PIRequestedDocumentsType piRequestedDocument) {
+        PartyRole partyRole = getPartyRole(piPartyRole);
+        if(partyRole != null) {
+            String partyName1 = null;
+            String partyName2 = null;
+
+            if(partyNames != null) {
+                partyName1 = partyNames.size() > 0 ? partyNames.get(0) : null;
+                partyName2 = partyNames.size() > 1 ? partyNames.get(1) : null;
+            }
+
+            List<Document> documentList = new ArrayList<>();
+
+            if(piRequestedDocument != null && piRequestedDocument.getDocument() != null) {
+                documentList = piRequestedDocument.getDocument().stream().filter(Objects::nonNull)
+                        .map(piDoc -> getDocument(piDoc)).filter(Objects::nonNull).collect(Collectors.toList());
+            }
+
+            return TransactionParty.builder()
+                    .partyINTTRACompanyId(getInttraCompanyId(piPartyIdentifier))
+                    .partyRole(partyRole != null ? partyRole.toString() : null)
+                    .partyName1(partyName1)
+                    .partyName2(partyName2)
+                    .dunsNumber(dunsNumber)
+                    .passThroughCode(passThruCode)
+                    .address(Utils.getAddress(piAddress))
+                    .contacts(Utils.getContactList(piContacts))
+                    .requestedDocuments(documentList)
+                    .build();
+        }
+        return null;
+    }
+
+
+    private static Document getDocument(PIDocumentType piDocument) {
+        if(piDocument != null) {
+            Document doc = new Document();
+            doc.setBlStatusType(BillOfLadingStatusTypeMapper.getInstance().getMappingType(piDocument.getBLStatus()));
+            doc.setBlType(BillOfLadingTypeMapper.getInstance().getMappingType(piDocument.getBLType()));
+            doc.setHouseBillNumber(piDocument.getHouseBillNumber());
+            doc.setQuantity(piDocument.getQuantity());
+            return doc;
+        }
+        return null;
+    }
+
+    public static LocationDate getLocationDate(DateTypeValues dateTypeValue, String dateValue, PIDateFormatValues formatValues) {
+        return new LocationDate(EnumMapper.getInstance().getLocationDateType(dateTypeValue), dateValue, DateFormat.valueOf(formatValues.value()));
+    }
+
+
 }

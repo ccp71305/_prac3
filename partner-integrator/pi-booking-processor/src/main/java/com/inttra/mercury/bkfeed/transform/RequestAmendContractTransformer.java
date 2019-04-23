@@ -1,28 +1,45 @@
 package com.inttra.mercury.bkfeed.transform;
 
 import com.google.common.base.Strings;
+import com.inttra.mercury.bkfeed.transform.mapping.EnumMapper;
+import com.inttra.mercury.bkfeed.transform.mapping.LocationTypeMapper;
+import com.inttra.mercury.bkfeed.transform.mapping.ReferenceTypeMapper;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
-import com.inttra.mercury.booking.model.Common.Types.DateFormat;
+import com.inttra.mercury.booking.model.Common.Artifacts.Charge;
+import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.ReferenceType;
+import com.inttra.mercury.booking.model.request.artifacts.BRReference;
+import com.inttra.mercury.booking.model.request.types.BRReferenceType;
 import com.inttra.mercury.common.schema.visibility.core.v1.MoveTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportBRPartInt;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportCoreHeaderType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBKCargoNatureType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBKComplianceDetailsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBKLocationType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRCarriageType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRChargeLocationType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRChargePartyType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRChargeType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRContentType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRDetailsType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrCommentType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrCommentTypeValues;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrLocDateDetailsType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrLocDateTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrLocationType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrLocationTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrLocationsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrPartiesType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrPartyType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrReferencesType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRLocationDetailsType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRMessageStateTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRPropertiesType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRTransportType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIContactType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIControlTotalsType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIHdrDateDetailsType;
@@ -94,7 +111,27 @@ public class RequestAmendContractTransformer  implements  ContractTransformer{
                 // set header locations
                 setHeaderLocations(properties.getLocations());
 
+                // set complaince details
+                setComplainceDetails(properties.getComplianceDetails());
+
+                // set charge(party)
+                setCharges(properties.getCharges());
+
             }
+
+            if(content.getDetails() != null) {
+                PIBRDetailsType details = content.getDetails();
+
+                // set references
+                setReferences(details.getReferences());
+
+                // set header Party
+                setHeaderParties(details.getParties());
+
+                // set TransportLegs
+                setTransportLegs(details.getTransport());
+            }
+
 
         }
 
@@ -190,65 +227,183 @@ public class RequestAmendContractTransformer  implements  ContractTransformer{
         bookingRequestContract.setServiceType(Utils.getServiceType(serviceType));
     }
 
+    private void setComplainceDetails(PIBKComplianceDetailsType pibkComplianceDetails) {
+        bookingRequestContract.setComplianceDetails(Utils.getManifestFiler(pibkComplianceDetails));
+    }
+
+    private void setCharges(PIBRPropertiesType.Charges charges) {
+        if(charges != null && charges.getCharge() != null && !charges.getCharge().isEmpty()) {
+         charges.getCharge().stream().filter(Objects::nonNull).forEach(piCharge -> {
+             TransactionParty party = getChargeParty(piCharge.getChargeParty());
+             Charge ch = getCharge(piCharge);
+             if(ch != null) {
+                 party.setCharges(Collections.singletonList(ch));
+             }
+             bookingRequestContract.addTransactionParty(party);
+         });
+        }
+    }
+
+    private void setReferences(PIBRHdrReferencesType references) {
+        if(references != null && references.getReference() != null) {
+            references.getReference().stream().filter(Objects::nonNull).forEach(piReference -> {
+                if(piReference != null  && piReference.getType() != null) {
+                    ReferenceType referenceType = ReferenceTypeMapper.getInstance().getReferenceType(piReference.getType().value());
+                    if(referenceType != null) {
+                        BRReference reference = BRReference.builder()
+                                .referenceType(BRReferenceType.valueOf(referenceType.toString()))
+                                .referenceValue(piReference.getValue())
+                                .dateFormat(Utils.getDateFormat(piReference.getDateFormat()))
+                                .expiryDate(piReference.getExpiryDate())
+                                .issueDate(piReference.getIssueDate())
+                                .build();
+                        bookingRequestContract.addReference(reference);
+                    }
+                }
+            });
+        }
+    }
+
+    private void setHeaderParties(PIBRHdrPartiesType parties) {
+        if(parties != null && parties.getParty() != null) {
+            parties.getParty().forEach(hdrParty  -> {
+                if(hdrParty != null) {
+                    TransactionParty transactionParty = getHeaderParty(hdrParty);
+                    if(transactionParty != null) {
+                        bookingRequestContract.addTransactionParty(transactionParty);
+                    }
+                }
+            });
+        }
+    }
+
+    private void setTransportLegs(PIBRTransportType transport) {
+        if(transport != null && transport.getLeg() != null) {
+            transport.getLeg().forEach(carriageLeg -> {
+                if(carriageLeg != null) {
+                    bookingRequestContract.addTransportLeg(getTransportLeg(carriageLeg));
+                }
+            });
+        }
+    }
 
 
 
-    private Location getLocation(PIBRHdrLocationType piLocation) {
-        if(piLocation.getLocation() != null && piLocation.getLocation().getLocationIdentifier() != null) {
-            Location bkLocation = Utils.getPartialLocation(piLocation.getLocation());
-            bkLocation.setLocationType(getLocationType(piLocation.getLocationType()));
-            LocationDate locationDate = getLocationDate(piLocation.getLocationDate());
-            if(locationDate != null) {
-                bkLocation.setLocationDates(Collections.singletonList(locationDate));
+
+    private Leg getTransportLeg(PIBRCarriageType pibrCarriage) {
+        if(pibrCarriage != null) {
+            return Leg.builder()
+                    .stage(EnumMapper.getInstance().getTransportStageType(pibrCarriage.getTransportStage()))
+                    .mode(EnumMapper.getInstance().getTransportModeType(pibrCarriage.getMode()))
+                    .means(EnumMapper.getInstance().getTransportMeanType(pibrCarriage.getMeans()))
+                    .sequenceNumber(pibrCarriage.getSequenceNo())
+                    .conveyanceNumber(pibrCarriage.getConveyanceNumber())
+                    .vesselName(pibrCarriage.getVessel() != null ? pibrCarriage.getVessel().getVesselName(): null)
+                    .lloydsCode(pibrCarriage.getVessel() != null ? pibrCarriage.getVessel().getLloydsCode() : null)
+                    .vesselFlagCountry(pibrCarriage.getVessel() != null ? Utils.getCountry(pibrCarriage.getVessel().getVesselFlagCountryCode()) : null)
+                    .serviceName(pibrCarriage.getServiceName())
+                    .carrierScac(pibrCarriage.getCarrierSCAC())
+                    .startLocation(pibrCarriage.getLocations() != null ? getLocation(pibrCarriage.getLocations().getStartLocation(), LocationType.PlaceOfLoad) : null)
+                    .endLocation(pibrCarriage.getLocations() != null ? getLocation(pibrCarriage.getLocations().getEndLocation(), LocationType.PlaceOfDischarge) : null)
+                    .build();
+        }
+        return null;
+    }
+
+    private Location getLocation(PIBRLocationDetailsType piLocation, LocationType locationType) {
+        if(piLocation != null) {
+            LocationDate locationDate = null;
+
+            if(piLocation.getDates() != null && piLocation.getDates().getType() != null) {
+                locationDate = Utils.getLocationDate(piLocation.getDates().getType().value(),
+                        piLocation.getDates().getValue(), piLocation.getDates().getFormat());
             }
-            return bkLocation;
+
+            return Utils.getLocation(locationType, piLocation.getLocationIdentifier(), piLocation.getCity(), piLocation.getSubDivision(),
+                    piLocation.getLocationSystemLiteral(), Utils.getCountry(piLocation.getCountry()), Collections.singletonList(locationDate));
         }
         return null;
     }
 
-    private LocationDate getLocationDate(PIBRHdrLocDateDetailsType piLocationDate) {
-        if(piLocationDate != null && piLocationDate.getFormat() != null) {
-            return new LocationDate(getLocationDateType(piLocationDate.getType()), piLocationDate.getValue(), DateFormat.valueOf(piLocationDate.getFormat().value()));
+    private Location getLocation(PIBRHdrLocationType piHdrLocation) {
+        if(piHdrLocation.getLocation() != null) {
+            PIBKLocationType piLocation = piHdrLocation.getLocation();
+            LocationType locationType = LocationTypeMapper.getInstance().getLocationType(piHdrLocation.getLocationType().value());
+            LocationDate locationDate = null;
+
+            if(piHdrLocation.getLocationDate() != null && piHdrLocation.getLocationDate().getType() != null) {
+                locationDate = Utils.getLocationDate(piHdrLocation.getLocationDate().getType().value(),
+                        piHdrLocation.getLocationDate().getValue(), piHdrLocation.getLocationDate().getFormat());
+            }
+
+            return Utils.getLocation(locationType, piLocation.getLocationIdentifier(), piLocation.getCity(), piLocation.getSubDivision()
+                    , piLocation.getLocationSystemLiteral(), Utils.getCountry(piLocation.getCountry()), Collections.singletonList(locationDate));
         }
         return null;
     }
 
-    private LocationDateType getLocationDateType(PIBRHdrLocDateTypeValues dateType) {
-        switch (dateType) {
-            case BL_RELEASE_DATE:
-                return LocationDateType.BLReleaseDate;
-            case LATEST_DELIVERY_DATE:
-                return LocationDateType.LatestDeliveryDate;
-            case EARLIEST_DEPARTURE_DATE:
-                return LocationDateType.EarliestDepartureDate;
-                default:
-                    return null;
 
+
+
+
+    private TransactionParty getChargeParty(PIBRChargePartyType chargeParty) {
+        if(chargeParty != null && chargeParty.getRole() != null) {
+            return Utils.getTransactionParty(
+                    chargeParty.getRole().value()
+                    ,chargeParty.getPartyIdentifier()
+                    ,chargeParty.getPartyName()
+                    ,chargeParty.getDUNSNumber()
+                    ,chargeParty.getPassThroughCode()
+                    ,chargeParty.getAddress()
+                    ,chargeParty.getContacts()
+                    ,null);
         }
+
+        return null;
+    }
+
+    private TransactionParty getHeaderParty(PIBRHdrPartyType pibrHdrParty) {
+        if(pibrHdrParty != null && pibrHdrParty.getRole() != null) {
+            return Utils.getTransactionParty(
+                    pibrHdrParty.getRole().value()
+                    ,pibrHdrParty.getPartyIdentifier()
+                    ,pibrHdrParty.getPartyName()
+                    ,pibrHdrParty.getDUNSNumber()
+                    ,pibrHdrParty.getPassThroughCode()
+                    ,pibrHdrParty.getAddress()
+                    ,pibrHdrParty.getContacts()
+                    ,pibrHdrParty.getRequestedDocuments());
+        }
+
+        return null;
+    }
+
+    private Charge getCharge(PIBRChargeType piCharge) {
+        if(piCharge != null) {
+            return Charge.builder()
+                    .chargeType(Utils.getChargeType(piCharge.getChargeType()))
+                    .paymentTerm(Utils.getPaymentTermType(piCharge.getPaymentTerm()))
+                    .chargeLocation(getChargeLocation(piCharge.getChargeLocation()))
+                    .build();
+        }
+        return null;
+    }
+
+    private Location getChargeLocation(PIBRChargeLocationType pichargeLocation) {
+        if(pichargeLocation != null && pichargeLocation.getLocationIdentifier() != null) {
+            return Location.builder()
+                    .identifierType(LocationIdentifierType.valueOf(pichargeLocation.getLocationIdentifier().getType().value()))
+                    .identifierValue(pichargeLocation.getLocationIdentifier().getValue())
+                    .locationType(LocationTypeMapper.getInstance().getLocationType(pichargeLocation.getLocationType().value()))
+                    .city(pichargeLocation.getCity())
+                    .subdivision(pichargeLocation.getSubDivision())
+                    .country(Utils.getCountry(pichargeLocation.getCountry()))
+                    .locationSystemLiteral(pichargeLocation.getLocationSystemLiteral())
+                    .build();
+        }
+        return null;
     }
 
 
-    private LocationType getLocationType(PIBRHdrLocationTypeValues headerLocationType) {
-        switch (headerLocationType) {
-            case BL_RELEASE_OFFICE:
-                return LocationType.BLReleaseOffice;
-            case PLACE_OF_PAYMENT:
-                return LocationType.PlaceOfPayment;
-            case GOODS_ORIGIN:
-                return LocationType.GoodsOrigin;
-            case BOOKING_OFFICE:
-                return LocationType.BookingOffice;
-            case PLACE_OF_DELIVERY:
-                return LocationType.PlaceOfDelivery;
-            case PLACE_OF_RECEIPT:
-                return LocationType.PlaceOfReceipt;
-            case PROHIBITED_TRANSSHIPMENT_LOCATION:
-                return LocationType.ProhibitedTransshipmentLocation;
-            case REQUESTED_TRANSSHIPMENT_LOCATION:
-                return LocationType.RequestedTransshipmentLocation;
-                default:
-                    return null;
-        }
-    }
 
 }
