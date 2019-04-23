@@ -3,18 +3,18 @@ package com.inttra.mercury.booking.carrierrule.persistence;
 import com.inttra.mercury.booking.AbstractIntegrationTest;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.carrierrule.model.CarrierRule;
-import com.inttra.mercury.booking.carrierrule.persistence.CarrierRuleDao;
 import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.model.Condition;
 import com.inttra.mercury.booking.model.ConditionTarget;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
 import com.inttra.mercury.util.CollectionSupport;
-import org.testng.Assert;
-import org.testng.annotations.Test;
 
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
+
+import org.testng.Assert;
+import org.testng.annotations.Test;
 
 public class CarrierRuleDaoTest extends AbstractIntegrationTest {
 
@@ -28,7 +28,7 @@ public class CarrierRuleDaoTest extends AbstractIntegrationTest {
 		condition1.setTarget(ConditionTarget.BOOKER_COMPANY_ID);
 		condition1.setValues(CollectionSupport.set("202", "219", "230"));
 
-		CarrierRule rule = new CarrierRule(carrierId, "contractOrTariffNumberRequired", CollectionSupport.list(condition0, condition1));
+		CarrierRule rule = new CarrierRule(carrierId, "contractOrTariffNumberRequired", CollectionSupport.list(condition0, condition1), null);
 
 		OffsetDateTime now = OffsetDateTime.now();
 

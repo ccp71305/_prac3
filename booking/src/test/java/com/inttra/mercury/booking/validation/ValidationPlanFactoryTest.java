@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.validation;
 
 
+import com.inttra.mercury.booking.carrierrule.model.CarrierRuleParameters;
 import com.inttra.mercury.booking.carrierrule.persistence.CarrierRuleDao;
 import com.inttra.mercury.booking.inbound.confirmation.validation.CargoValidations;
 import com.inttra.mercury.booking.inbound.confirmation.validation.EquipmentValidations;
@@ -109,7 +110,7 @@ public class ValidationPlanFactoryTest {
     	
     	OptionalValidations optionalValidations = new OptionalValidations(referenceDataService, Clock.systemUTC()) {
     		@ValidationRuleInfo(ruleName = "testLookupValidationRule")
-			public List<ValidationError> testLookupValidationRule(Contract contract, ValidationContext context) {
+			public List<ValidationError> testLookupValidationRule(CarrierRuleParameters params, Contract contract, ValidationContext context) {
     			return CollectionSupport.list(ValidationError.builder(Mockito.mock(MessageSupport.class), "code").build());
     		}
     	};
@@ -198,12 +199,12 @@ public class ValidationPlanFactoryTest {
     	
     	Object target = new Object() {
     		@SuppressWarnings("unused")
-			public List<ValidationError> testLookupValidationRule(Contract contract, ValidationContext context) {
+			public List<ValidationError> testLookupValidationRule(CarrierRuleParameters params, Contract contract, ValidationContext context) {
     			return CollectionSupport.list(ValidationError.builder(Mockito.mock(MessageSupport.class), "code").build());
     		}
     	};
     	
-    	ValidationRule rule = ValidationPlanFactory.lookupValidationRule(target, "testLookupValidationRule");
+    	ValidationRule rule = ValidationPlanFactory.lookupValidationRule(target, "testLookupValidationRule", null);
     	
     	Assert.assertNotNull(rule);
     	
@@ -218,7 +219,7 @@ public class ValidationPlanFactoryTest {
 
     	Object target = new Object();
     	
-    	ValidationPlanFactory.lookupValidationRule(target, "testLookupValidationRule");
+    	ValidationPlanFactory.lookupValidationRule(target, "testLookupValidationRule", null);
     	
     }
     
@@ -232,7 +233,7 @@ public class ValidationPlanFactoryTest {
     		}
     	};
     	
-    	ValidationPlanFactory.lookupValidationRule(target, "testLookupValidationRule");
+    	ValidationPlanFactory.lookupValidationRule(target, "testLookupValidationRule", null);
     	
     }
     
@@ -241,12 +242,12 @@ public class ValidationPlanFactoryTest {
     	
     	Object target = new Object() {
     		@SuppressWarnings("unused")
-			private List<ValidationError> testLookupValidationRule(Contract contract, ValidationContext context) {
+			private List<ValidationError> testLookupValidationRule(CarrierRuleParameters params, Contract contract, ValidationContext context) {
     			return CollectionSupport.list(ValidationError.builder(Mockito.mock(MessageSupport.class), "code").build());
     		}
     	};
     	
-    	ValidationPlanFactory.lookupValidationRule(target, "testLookupValidationRule");
+    	ValidationPlanFactory.lookupValidationRule(target, "testLookupValidationRule", null);
     	
     }
 

@@ -53,7 +53,8 @@ public class ValidationServiceTest {
 		CarrierRule carrierRule = new CarrierRule(String.valueOf(carrierId), "cargoWeightRequired", 
 				CollectionSupport.list(
 						new Condition(ConditionTarget.BOOKER_COMPANY_ID, String.valueOf(bookerId)),
-						new Condition(ConditionTarget.CHANNEL, String.valueOf(Channel.WEB))));
+						new Condition(ConditionTarget.CHANNEL, String.valueOf(Channel.WEB))),
+				null);
 
 		InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
 		Mockito.when(actor.getCompanyId()).thenReturn(bookerId);

@@ -37,7 +37,7 @@ public class ConfigurationServiceTest {
         ConfigurationService configurationService = new ConfigurationService(networkParticipantService, geographyService, carrierRuleDao);
 		String ruleName = configurationService.getOptionalValidationRuleNames().stream().findFirst().orElse("");
 
-		CarrierRule configured = configurationService.createCarrierRule(actor, "888999", ruleName, Collections.emptyList());
+		CarrierRule configured = configurationService.createCarrierRule(actor, "888999", ruleName, Collections.emptyList(), null);
 
 		Assert.assertNotNull(configured);
 		Assert.assertEquals(configured.getCarrierId(), "888999");
@@ -63,7 +63,7 @@ public class ConfigurationServiceTest {
 
 		ConfigurationService configurationService = new ConfigurationService(networkParticipantService, geographyService, carrierRuleDao);
 
-		configurationService.createCarrierRule(actor, "888999", "Test", Collections.emptyList());
+		configurationService.createCarrierRule(actor, "888999", "Test", Collections.emptyList(), null);
 
 	}
 
@@ -85,7 +85,7 @@ public class ConfigurationServiceTest {
 
 		ConfigurationService configurationService = new ConfigurationService(networkParticipantService, geographyService, carrierRuleDao);
 
-		configurationService.createCarrierRule(actor, "888999", "Foo", Collections.emptyList());
+		configurationService.createCarrierRule(actor, "888999", "Foo", Collections.emptyList(), null);
 
 	}
 
@@ -132,10 +132,10 @@ public class ConfigurationServiceTest {
         CarrierRuleDao carrierRuleDao = Mockito.mock(CarrierRuleDao.class);
         ConfigurationService configurationService = new ConfigurationService(networkParticipantService, geographyService, carrierRuleDao);
         String ruleName = configurationService.getOptionalValidationRuleNames().stream().findFirst().orElse("");
-		Mockito.when(carrierRuleDao.findByCarrierId(Mockito.eq("888999"))).thenReturn(CollectionSupport.list(new CarrierRule("888999", ruleName, Collections.emptyList())));
+		Mockito.when(carrierRuleDao.findByCarrierId(Mockito.eq("888999"))).thenReturn(CollectionSupport.list(new CarrierRule("888999", ruleName, Collections.emptyList(), null)));
 
 		InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
-		configurationService.createCarrierRule(actor, "888999", ruleName, Collections.emptyList());
+		configurationService.createCarrierRule(actor, "888999", ruleName, Collections.emptyList(), null);
 
 	}
 

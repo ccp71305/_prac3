@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.validation;
 
 import com.inttra.mercury.booking.carrierrule.model.CarrierRule;
+import com.inttra.mercury.booking.carrierrule.model.CarrierRuleParameters;
 import com.inttra.mercury.booking.carrierrule.persistence.CarrierRuleDao;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.validation.CargoValidations;
@@ -15,21 +16,25 @@ import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.request.validation.LocationValidations;
+
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.stream.Collectors;
+
 import javax.inject.Inject;
 import javax.inject.Singleton;
+
+import lombok.AllArgsConstructor;
 import lombok.Builder;
+import lombok.Data;
 
 @Singleton
 @Builder
@@ -51,7 +56,7 @@ public class ValidationPlanFactory {
 
 	private CarrierRuleDao carrierRuleDao;
 
-	private static final ConcurrentMap<String, ValidationRule> optionalValidationRuleCache = new ConcurrentHashMap<String, ValidationRule>();
+	private static final ConcurrentMap<ValidationRuleCacheKey, ValidationRule> optionalValidationRuleCache = new ConcurrentHashMap<>();
 
 	private RequestLegValidations requestLegValidations;
 
@@ -169,7 +174,7 @@ public class ValidationPlanFactory {
             rules.add(carrierValidations::doesCarrierAllowSMBN);
             rules.addAll(calcCarrierRules(context)
 					.stream()
-					.map(x -> getOptionalValidationRule(x.getRuleName()))
+					.map(x -> getOptionalValidationRule(x.getRuleName(), x.getParameters()))
 					.collect(Collectors.toList()));
         } else if (bookingRequestContract.getBookingStateValue() == BookingState.AMEND) {
             rules.add(bookerValidations::carrierReferenceNumberMustMatch);
@@ -177,7 +182,7 @@ public class ValidationPlanFactory {
             rules.add(bookerValidations::rejectIfNonInttra);
             rules.addAll(calcCarrierRules(context)
 					.stream()
-					.map(x -> getOptionalValidationRule(x.getRuleName()))
+					.map(x -> getOptionalValidationRule(x.getRuleName(), x.getParameters()))
 					.collect(Collectors.toList()));
         }
 
@@ -273,10 +278,10 @@ public class ValidationPlanFactory {
 	/**
 	 * Get an optional validation rule, returning null if lookup fails.
 	 */
-	ValidationRule<BookingRequestContract> getOptionalValidationRule(String ruleName) {
-		return optionalValidationRuleCache.computeIfAbsent(ruleName, x -> {
+	ValidationRule<BookingRequestContract> getOptionalValidationRule(String ruleName, CarrierRuleParameters params) {
+		return optionalValidationRuleCache.computeIfAbsent(new ValidationRuleCacheKey(ruleName, params), x -> {
 			try {
-				return lookupValidationRule(optionalValidations, getOptionalValidationRuleMethodName(x));
+				return lookupValidationRule(optionalValidations, getOptionalValidationRuleMethodName(x.getRuleName()), params);
 			}
 			catch (Exception e) {
 				throw new RuntimeException(e);
@@ -288,19 +293,26 @@ public class ValidationPlanFactory {
 	 * Given an instance and method name, return a ValidationRule that invokes that method. The
 	 * specified method must conform to the ValidationRule functional interface.
 	 */
-	static final ValidationRule<BookingRequestContract> lookupValidationRule(Object target, String methodName) throws NoSuchMethodException, IllegalAccessException {
+	static final ValidationRule<BookingRequestContract> lookupValidationRule(Object target, String methodName, CarrierRuleParameters params) throws NoSuchMethodException, IllegalAccessException {
 		final Class<?> returnType = List.class;
-		final Class<?>[] paramTypes = new Class[] { Contract.class, ValidationContext.class };
+		final Class<?>[] paramTypes = new Class[] { CarrierRuleParameters.class, Contract.class, ValidationContext.class };
 		MethodHandles.Lookup lookup = MethodHandles.lookup().in(target.getClass());
 		MethodHandle mh = lookup.findVirtual(target.getClass(), methodName, MethodType.methodType(returnType, paramTypes));
 		return (c, ctx) -> { 
 			try { 
-				return (List<ValidationError>)mh.invoke(target, c, ctx);
+				return (List<ValidationError>)mh.invoke(target, params, c, ctx);
 			}
 			catch (Throwable t) { 
 				throw new RuntimeException(t); 
 			}
 		};
+	}
+	
+	@AllArgsConstructor
+	@Data
+	static final class ValidationRuleCacheKey {
+		private String ruleName;
+		private CarrierRuleParameters params;
 	}
 
 }

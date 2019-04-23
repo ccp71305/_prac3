@@ -84,7 +84,8 @@ public class OptionalValidationsIntegrationTest extends AbstractIntegrationTest 
 			rule = Optional.of(configService.createCarrierRule(admin, 
 					"888999", 
 					ruleName,
-					conditions));
+					conditions,
+					null));
 		}
 		
 		return rule.get();

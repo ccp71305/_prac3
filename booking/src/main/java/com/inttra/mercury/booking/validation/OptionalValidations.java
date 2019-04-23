@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.validation;
 
+import com.inttra.mercury.booking.carrierrule.model.CarrierRuleParameters;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
@@ -46,6 +47,17 @@ import javax.inject.Inject;
 
 import org.apache.commons.lang3.StringUtils;
 
+/**
+ * Various optional validations that may be configured on a per-carrier basis.
+ * An OV must have the following method signature:
+ * 
+ * @ValidationRuleInfo(ruleName = "myMethodName")
+ * public List<ValidationError<T>> myMethodName(CarrierRuleParams params, T contract, ValidationContext context);
+ * 
+ * The 'ruleName' property of the ValidationRuleInfo annotation determines how this
+ * rule is referenced via the ConfigurationService.
+ *
+ */
 @SuppressWarnings("unchecked")
 public class OptionalValidations {
 	
@@ -92,14 +104,14 @@ public class OptionalValidations {
 	}
 
     @ValidationRuleInfo(ruleName = SMBN_RULENAME)
-	public List<ValidationError<BookingRequestContract>> submitterBookingNumberAllowed(Contract contract, ValidationContext context) {
+	public List<ValidationError<BookingRequestContract>> submitterBookingNumberAllowed(CarrierRuleParameters params, Contract contract, ValidationContext context) {
         return Collections.emptyList();
         // No validation required here. its a booking specific carrier setting.
     }
 
 
 	@ValidationRuleInfo(ruleName = "contractOrTariffNumberRequired")
-	public List<ValidationError<BookingRequestContract>> contractOrTariffNumberRequired(Contract contract, ValidationContext context) {
+	public List<ValidationError<BookingRequestContract>> contractOrTariffNumberRequired(CarrierRuleParameters params, Contract contract, ValidationContext context) {
 
 		// XXX once activation is implemented, ensure this rule is only activated for 
 		// requests or amendments to avoid this test
@@ -125,7 +137,7 @@ public class OptionalValidations {
 	}
 	
 	@ValidationRuleInfo(ruleName = "cargoWeightRequired")
-	public List<ValidationError<BookingRequestContract>> cargoWeightRequired(Contract contract, ValidationContext context) {
+	public List<ValidationError<BookingRequestContract>> cargoWeightRequired(CarrierRuleParameters params, Contract contract, ValidationContext context) {
 
 		List<ValidationError<BookingRequestContract>> errors = new ArrayList<ValidationError<BookingRequestContract>>();
 
@@ -189,7 +201,7 @@ public class OptionalValidations {
 	}
 	
 	@ValidationRuleInfo(ruleName = "hsCodeRequired")
-	public List<ValidationError<BookingRequestContract>> hsCodeRequired(Contract contract, ValidationContext context) {
+	public List<ValidationError<BookingRequestContract>> hsCodeRequired(CarrierRuleParameters params, Contract contract, ValidationContext context) {
 		List<ValidationError<BookingRequestContract>> errors = new ArrayList<ValidationError<BookingRequestContract>>();
 
 		if (contract instanceof BookingRequestContract) {
@@ -217,7 +229,7 @@ public class OptionalValidations {
 	}
 
 	@ValidationRuleInfo(ruleName = "emptyPositioningDateRequiredWithShipFrom")
-	public List<ValidationError<BookingRequestContract>> emptyPositioningDateRequiredWithShipFrom(Contract contract, ValidationContext context) {
+	public List<ValidationError<BookingRequestContract>> emptyPositioningDateRequiredWithShipFrom(CarrierRuleParameters params, Contract contract, ValidationContext context) {
 		List<ValidationError<BookingRequestContract>> errors = new ArrayList<ValidationError<BookingRequestContract>>();
 		if (contract instanceof BookingRequestContract) {
 			BookingRequestContract request = (BookingRequestContract)contract;
@@ -227,7 +239,7 @@ public class OptionalValidations {
 	}
 	
 	@ValidationRuleInfo(ruleName = "fullPickUpDateTimeRequiredWithShipFrom")
-	public List<ValidationError<BookingRequestContract>> fullPickUpDateTimeRequiredWithShipFrom(Contract contract, ValidationContext context) {
+	public List<ValidationError<BookingRequestContract>> fullPickUpDateTimeRequiredWithShipFrom(CarrierRuleParameters params, Contract contract, ValidationContext context) {
 		List<ValidationError<BookingRequestContract>> errors = new ArrayList<ValidationError<BookingRequestContract>>();
 		if (contract instanceof BookingRequestContract) {
 			BookingRequestContract request = (BookingRequestContract)contract;
@@ -257,7 +269,7 @@ public class OptionalValidations {
 	}
 	
 	@ValidationRuleInfo(ruleName = "bookingOfficeRequired")
-	public List<ValidationError<BookingRequestContract>> bookingOfficeRequired(Contract contract, ValidationContext context) {
+	public List<ValidationError<BookingRequestContract>> bookingOfficeRequired(CarrierRuleParameters params, Contract contract, ValidationContext context) {
 		List<ValidationError<BookingRequestContract>> errors = new ArrayList<ValidationError<BookingRequestContract>>();
 		if (contract instanceof BookingRequestContract) {
 			BookingRequestContract request = (BookingRequestContract)contract;
@@ -296,7 +308,7 @@ public class OptionalValidations {
 	}
 	
 	@ValidationRuleInfo(ruleName = "consistentTemperatureSettingsRequired")
-	public List<ValidationError<BookingRequestContract>> consistentTemperatureSettingsRequired(Contract contract, ValidationContext context) {
+	public List<ValidationError<BookingRequestContract>> consistentTemperatureSettingsRequired(CarrierRuleParameters params, Contract contract, ValidationContext context) {
 		List<ValidationError<BookingRequestContract>> errors = new ArrayList<ValidationError<BookingRequestContract>>();
 		if (contract instanceof BookingRequestContract) {
 			Set<String> reeferAndHybridContainerTypes = calcReeferAndHybridContainerTypes();
@@ -317,7 +329,7 @@ public class OptionalValidations {
 	}
 	
 	@ValidationRuleInfo(ruleName = "noDecimalsAllowedInTemperatureSettings")
-	public List<ValidationError<BookingRequestContract>> noDecimalsAllowedInTemperatureSettings(Contract contract, ValidationContext context) {
+	public List<ValidationError<BookingRequestContract>> noDecimalsAllowedInTemperatureSettings(CarrierRuleParameters params, Contract contract, ValidationContext context) {
 		List<ValidationError<BookingRequestContract>> errors = new ArrayList<ValidationError<BookingRequestContract>>();
 		if (contract instanceof BookingRequestContract) {
 			Set<String> reeferAndHybridContainerTypes = calcReeferAndHybridContainerTypes();
@@ -346,7 +358,7 @@ public class OptionalValidations {
 	}
 	
 	@ValidationRuleInfo(ruleName = "emergencyDangerousGoodsContactRequired")
-	public List<ValidationError<BookingRequestContract>> emergencyDangerousGoodsContactRequired(Contract contract, ValidationContext context) {
+	public List<ValidationError<BookingRequestContract>> emergencyDangerousGoodsContactRequired(CarrierRuleParameters params, Contract contract, ValidationContext context) {
 		List<ValidationError<BookingRequestContract>> errors = new ArrayList<ValidationError<BookingRequestContract>>();
 		if (contract instanceof BookingRequestContract) {
 			BookingRequestContract request = (BookingRequestContract)contract;
@@ -374,7 +386,7 @@ public class OptionalValidations {
 	}
 	
 	@ValidationRuleInfo(ruleName = "basicFreightOriginAndDestinationChargesRequired")
-	public List<ValidationError<BookingRequestContract>> basicFreightOriginAndDestinationChargesRequired(Contract contract, ValidationContext context) {
+	public List<ValidationError<BookingRequestContract>> basicFreightOriginAndDestinationChargesRequired(CarrierRuleParameters params, Contract contract, ValidationContext context) {
 		List<ValidationError<BookingRequestContract>> errors = new ArrayList<ValidationError<BookingRequestContract>>();
 		if (contract instanceof BookingRequestContract) {
 			BookingRequestContract request = (BookingRequestContract)contract;
@@ -401,7 +413,7 @@ public class OptionalValidations {
 	}
 	
 	@ValidationRuleInfo(ruleName = "departureDatesMustBeInTheFuture")
-	public List<ValidationError<BookingRequestContract>> departureDatesMustBeInTheFuture(Contract contract, ValidationContext context) {
+	public List<ValidationError<BookingRequestContract>> departureDatesMustBeInTheFuture(CarrierRuleParameters params, Contract contract, ValidationContext context) {
 		List<ValidationError<BookingRequestContract>> errors = new ArrayList<ValidationError<BookingRequestContract>>();
 		OffsetDateTime now = OffsetDateTime.ofInstant(clock.instant(), ZoneOffset.UTC.normalized());
 		if (contract instanceof BookingRequestContract) {
@@ -442,7 +454,7 @@ public class OptionalValidations {
 	}
 	
 	@ValidationRuleInfo(ruleName = "transportModeRequiredForPreOrOnCarriageLegs")
-	public List<ValidationError<BookingRequestContract>> transportModeRequiredForPreOrOnCarriageLegs(Contract contract, ValidationContext context) {
+	public List<ValidationError<BookingRequestContract>> transportModeRequiredForPreOrOnCarriageLegs(CarrierRuleParameters params, Contract contract, ValidationContext context) {
 		List<ValidationError<BookingRequestContract>> errors = new ArrayList<ValidationError<BookingRequestContract>>();
 		if (contract instanceof BookingRequestContract) {
 			List<Leg> legs = ((BookingRequestContract) contract).getTransportLegs();
