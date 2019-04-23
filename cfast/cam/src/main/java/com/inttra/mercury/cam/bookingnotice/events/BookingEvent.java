@@ -19,8 +19,10 @@ import com.inttra.mercury.cam.core.model.YearAndWeek;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.core.tenant.TenantContextFactory;
 import com.inttra.mercury.cam.customer.model.CustomerUnit;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import javax.ws.rs.NotSupportedException;
 import java.time.LocalDateTime;
@@ -77,6 +79,8 @@ public interface BookingEvent extends TenantSpecific {
 
     @Data
     @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
     class AllocationMatched implements BookingEvent {
         private TenantContext tenantContext;
         private String parentBookingRequestId;
@@ -102,6 +106,8 @@ public interface BookingEvent extends TenantSpecific {
 
     @Data
     @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
     class AllocationMatchPredicateResolved implements BookingEvent {
         private TenantContext tenantContext;
         private String parentBookingRequestId;
@@ -118,6 +124,8 @@ public interface BookingEvent extends TenantSpecific {
 
     @Data
     @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
     class NoAllocationsMatched implements BookingEvent {
         private TenantContext tenantContext;
         private String parentBookingRequestId;
@@ -134,6 +142,8 @@ public interface BookingEvent extends TenantSpecific {
 
     @Data
     @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
     class NoSupplyMatched implements BookingEvent {
         private TenantContext tenantContext;
         private String parentBookingRequestId;
@@ -150,6 +160,8 @@ public interface BookingEvent extends TenantSpecific {
 
     @Data
     @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
     class AllocationMatchConfirmed implements BookingEvent {
         private TenantContext tenantContext;
         private String parentBookingRequestId;
@@ -172,6 +184,8 @@ public interface BookingEvent extends TenantSpecific {
 
     @Data
     @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
     class AllocationMatchReleased implements BookingEvent {
         private TenantContext tenantContext;
         private String parentBookingRequestId;
@@ -193,6 +207,8 @@ public interface BookingEvent extends TenantSpecific {
 
     @Data
     @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
     class SupplyMatched implements BookingEvent {
         private TenantContext tenantContext;
         private String parentBookingRequestId;
@@ -212,6 +228,8 @@ public interface BookingEvent extends TenantSpecific {
 
     @Data
     @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
     class SupplyMatchConfirmed implements BookingEvent {
         private TenantContext tenantContext;
         private String parentBookingRequestId;
@@ -231,6 +249,8 @@ public interface BookingEvent extends TenantSpecific {
 
     @Data
     @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
     class SupplyMatchReleased implements BookingEvent {
         private TenantContext tenantContext;
         private String parentBookingRequestId;
@@ -248,6 +268,8 @@ public interface BookingEvent extends TenantSpecific {
 
     @Data
     @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
     class Terminated implements BookingEvent {
         private TenantContext tenantContext;
         private String parentBookingRequestId;
@@ -264,6 +286,8 @@ public interface BookingEvent extends TenantSpecific {
 
     @Data
     @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
     class InttraConfirmed implements BookingEvent {
         private TenantContext tenantContext;
         private String parentBookingRequestId;
@@ -282,6 +306,8 @@ public interface BookingEvent extends TenantSpecific {
 
     @Data
     @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
     class ExternallyConfirmed implements BookingEvent {
         private TenantContext tenantContext;
         private String parentBookingRequestId;
@@ -297,6 +323,8 @@ public interface BookingEvent extends TenantSpecific {
 
     @Data
     @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
     class AmendConfirmed implements BookingEvent {
         private TenantContext tenantContext;
         private String parentBookingRequestId;
@@ -316,6 +344,8 @@ public interface BookingEvent extends TenantSpecific {
 
     @Data
     @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
     class RequestAccepted implements BookingEvent {
         private TenantContext tenantContext;
         private String parentBookingRequestId;
@@ -345,6 +375,8 @@ public interface BookingEvent extends TenantSpecific {
 
     @Data
     @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
     class RequestRejected implements BookingEvent {
         private TenantContext tenantContext;
         private String parentBookingRequestId;
@@ -373,6 +405,8 @@ public interface BookingEvent extends TenantSpecific {
 
     @Data
     @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
     class AmendAccepted implements BookingEvent {
         private TenantContext tenantContext;
         private String sourceBookingNoticeId;
@@ -393,6 +427,8 @@ public interface BookingEvent extends TenantSpecific {
 
     @Data
     @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
     class AmendRejected implements BookingEvent {
         private TenantContext tenantContext;
         private String sourceBookingNoticeId;
@@ -414,6 +450,8 @@ public interface BookingEvent extends TenantSpecific {
 
     @Data
     @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
     class ConfirmAccepted implements BookingEvent {
         private TenantContext tenantContext;
         private String sourceBookingNoticeId;
@@ -434,6 +472,8 @@ public interface BookingEvent extends TenantSpecific {
 
     @Data
     @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
     class ConfirmRejected implements BookingEvent {
         private TenantContext tenantContext;
         private String sourceBookingNoticeId;
@@ -455,6 +495,8 @@ public interface BookingEvent extends TenantSpecific {
 
     @Data
     @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
     class CancelAccepted implements BookingEvent {
         private TenantContext tenantContext;
         private String sourceBookingNoticeId;
@@ -475,6 +517,8 @@ public interface BookingEvent extends TenantSpecific {
 
     @Data
     @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
     class CancelRejected implements BookingEvent {
         private TenantContext tenantContext;
         private String sourceBookingNoticeId;
@@ -496,6 +540,8 @@ public interface BookingEvent extends TenantSpecific {
 
     @Data
     @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
     class SupplyMatchPredicateResolved implements BookingEvent {
         private TenantContext tenantContext;
         private String parentBookingRequestId;
