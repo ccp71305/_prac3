@@ -37,7 +37,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
-import java.util.stream.Collector;
 import java.util.stream.Collectors;
 
 @Data
@@ -139,6 +138,8 @@ public class Booking {
 			}
 		}
 	}
+
+	public boolean isCoreBooking() {return CollectionSupport.firstOrNull(details, BookingDetail::isCoreBooking);}
 
 	public BookingState calcState() {
 		return CollectionSupport.lastOrNull(details, BookingDetail::getState);
