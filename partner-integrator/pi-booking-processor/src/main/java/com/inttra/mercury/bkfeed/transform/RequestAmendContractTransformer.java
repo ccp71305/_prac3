@@ -6,14 +6,22 @@ import com.inttra.mercury.bkfeed.transform.mapping.LocationTypeMapper;
 import com.inttra.mercury.bkfeed.transform.mapping.ReferenceTypeMapper;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.Common.Artifacts.AcidConcentration;
 import com.inttra.mercury.booking.model.Common.Artifacts.Charge;
+import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
+import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
 import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
+import com.inttra.mercury.booking.model.Common.Artifacts.RadioactivityMeasure;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.OutOfGaugeDetails;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SplitGoodsDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ReferenceType;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
@@ -21,14 +29,17 @@ import com.inttra.mercury.common.schema.visibility.core.v1.MoveTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportBRPartInt;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportCoreHeaderType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBKCargoNatureType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBKClassificationType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBKComplianceDetailsType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBKLocationType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRCargoType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRCarriageType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRChargeLocationType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRChargePartyType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRChargeType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRContentType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRDetailsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHazardousGoodsType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrCommentType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrCommentTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrLocationType;
@@ -36,8 +47,11 @@ import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrLocationsTyp
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrPartiesType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrPartyType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrReferencesType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRInnerInnerPackageType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRInnerPackageType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRLocationDetailsType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRMessageStateTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRPackageDetailsType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRPropertiesType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRTransportType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIContactType;
@@ -48,6 +62,7 @@ import com.inttra.mercury.common.schema.visibility.export.v1.PISOServiceTypeValu
 import com.inttra.mercury.common.schema.visibility.export.v1.PITransactionIdentifiersType;
 
 import java.math.BigInteger;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
@@ -130,6 +145,9 @@ public class RequestAmendContractTransformer  implements  ContractTransformer{
 
                 // set TransportLegs
                 setTransportLegs(details.getTransport());
+
+                // set PackageDetails
+                setPackageDetails(details.getCargo());
             }
 
 
@@ -287,8 +305,203 @@ public class RequestAmendContractTransformer  implements  ContractTransformer{
         }
     }
 
+    private void setPackageDetails(PIBRCargoType pibrCargoType) {
+        if(pibrCargoType != null && pibrCargoType.getCargoLine() != null) {
+            List<PackageDetails> packageDetails = new ArrayList<>();
+            pibrCargoType.getCargoLine().forEach(piCargo -> {
+                if(piCargo.getOuterPackage() != null && piCargo.getOuterPackage() != null) {
+
+                    PIBRPackageDetailsType outerPackage = piCargo.getOuterPackage().getPackageDetails();
+                    if(outerPackage != null) {
+                        packageDetails.add(getPackageDetails(outerPackage, PackageType.OUTER, piCargo.getLineNumber()));
+                    }
+
+                    List<PIBRInnerPackageType> innerPackages = piCargo.getOuterPackage().getInnerPackage();
+                    if(innerPackages != null) {
+                        innerPackages.forEach(innerPackage -> {
+                            if(innerPackage != null && innerPackage.getPackageDetails() != null) {
+                                packageDetails.add(getPackageDetails(innerPackage.getPackageDetails(), PackageType.INNER, piCargo.getLineNumber()));
+
+                                List<PIBRInnerInnerPackageType> innerInnerPackages = innerPackage.getInnerInnerPackage();
+                                if(innerInnerPackages != null) {
+                                    innerInnerPackages.forEach(innerinnerPackage -> {
+                                        if(innerinnerPackage != null && innerinnerPackage.getPackageDetails() != null) {
+                                            packageDetails.add(getPackageDetails(innerinnerPackage.getPackageDetails(), PackageType.INNERINNER, piCargo.getLineNumber()));
+                                        }
+                                    });
+                                }
+                            }
+                        });
+                    }
+                }
+            });
+
+            bookingRequestContract.setPackageDetails(packageDetails.stream().filter(Objects::nonNull).collect(Collectors.toList()));
+        }
+    }
 
 
+
+    private PackageDetails getPackageDetails(PIBRPackageDetailsType piPackageDetails, PackageType packageType, Integer lineNumber) {
+        if(piPackageDetails != null) {
+            PackageDetails pkgDetail = new PackageDetails();
+            pkgDetail.setPackageType(packageType);
+            pkgDetail.setLineNumber(lineNumber);
+            pkgDetail.setGoodsDescription(piPackageDetails.getGoodsDescription());
+
+            if(piPackageDetails.getGoodsClassification() != null && piPackageDetails.getGoodsClassification().getClassification() != null
+                && !piPackageDetails.getGoodsClassification().getClassification().isEmpty()) {
+                PIBKClassificationType pibkClassification = piPackageDetails.getGoodsClassification().getClassification().get(0);
+                pkgDetail.setGoodsClassificationType(EnumMapper.getInstance().getGoodsClassificationType(pibkClassification.getType()));
+                pkgDetail.setGoodsClassificationValue(pibkClassification.getValue());
+            }
+
+            pkgDetail.setGoodsGrossWeight(Utils.getWeight(piPackageDetails.getGoodsGrossWeight()));
+            pkgDetail.setGoodsGrossVolume(Utils.getVolume(piPackageDetails.getGoodsGrossVolume()));
+
+            if(piPackageDetails.getGoodsReferences() != null && piPackageDetails.getGoodsReferences().getReference() != null) {
+                piPackageDetails.getGoodsReferences().getReference().forEach(piGoodsReference -> {
+                    if(piGoodsReference != null) {
+                        pkgDetail.addGoodsReference(Utils.getGoodsReference(piGoodsReference));
+                    }
+                });
+            }
+
+            if(piPackageDetails.getOutOfGaugeDetails() != null) {
+                OutOfGaugeDetails outOfGaugeDetails = new OutOfGaugeDetails();
+                outOfGaugeDetails.setHeight(Utils.getDimension(piPackageDetails.getOutOfGaugeDetails().getHeight()));
+                outOfGaugeDetails.setLength(Utils.getDimension(piPackageDetails.getOutOfGaugeDetails().getLength()));
+                outOfGaugeDetails.setWidth(Utils.getDimension(piPackageDetails.getOutOfGaugeDetails().getWidth()));
+                pkgDetail.setOutOfGaugeDetails(outOfGaugeDetails);
+            }
+
+            if(piPackageDetails.getSplitGoodsDetails() != null && piPackageDetails.getSplitGoodsDetails().getSplitGoods() != null) {
+                piPackageDetails.getSplitGoodsDetails().getSplitGoods().forEach(piSplitGoods -> {
+                    if(piSplitGoods != null) {
+                        SplitGoodsDetails splitGoodsDetails = new SplitGoodsDetails();
+                        splitGoodsDetails.setEquipmentIdentifier(piSplitGoods.getEquipmentIdentifier());
+                        splitGoodsDetails.setPackageCount(piSplitGoods.getPackageCount());
+                        splitGoodsDetails.setGrossWeight(Utils.getWeight(piSplitGoods.getGrossWeight()));
+                        splitGoodsDetails.setGrossVolume(Utils.getVolume(piSplitGoods.getGrossVolume()));
+                        pkgDetail.addSplitGoodsDetail(splitGoodsDetails);
+                    }
+                });
+            }
+            pkgDetail.setMarks(piPackageDetails.getPackageMarks() != null ? piPackageDetails.getPackageMarks().getMarks() : null);
+
+            List<DangerousGoods> dangerousGoodsList = new ArrayList<>();
+            if(piPackageDetails.getHazardousDetails() != null) {
+                piPackageDetails.getHazardousDetails().forEach(piHazardDetails -> {
+                    if(piHazardDetails != null && piHazardDetails.getHazardousGoods() != null) {
+                        piHazardDetails.getHazardousGoods().forEach(piHazardGoods -> {
+                            if(piHazardGoods != null) {
+                                dangerousGoodsList.add(getDangerousGoods(piHazardGoods));
+                            }
+                        });
+                    }
+                });
+            }
+            pkgDetail.setDangerousGoods(dangerousGoodsList);
+            switch (packageType) {
+                case OUTER:
+                case SINGLELINE:
+                    pkgDetail.setCount(piPackageDetails.getPackageCount());
+                    pkgDetail.setTypeCode(piPackageDetails.getPackageType() != null ? piPackageDetails.getPackageType().getCode() : null);
+                    pkgDetail.setTypeValue(piPackageDetails.getPackageType() != null ? piPackageDetails.getPackageType().getValue() : null);
+                    break;
+
+                case INNER:
+                    pkgDetail.setInCount(piPackageDetails.getPackageCount());
+                    pkgDetail.setInTypeCode(piPackageDetails.getPackageType() != null ? piPackageDetails.getPackageType().getCode() : null);
+                    pkgDetail.setInTypeValue(piPackageDetails.getPackageType() != null ? piPackageDetails.getPackageType().getValue() : null);
+                    break;
+
+                case INNERINNER:
+                    pkgDetail.setInInCount(piPackageDetails.getPackageCount());
+                    pkgDetail.setInInTypeCode(piPackageDetails.getPackageType() != null ? piPackageDetails.getPackageType().getCode() : null);
+                    pkgDetail.setInInTypeValue(piPackageDetails.getPackageType() != null ? piPackageDetails.getPackageType().getValue() : null);
+                    break;
+
+                    default:
+                        break;
+            }
+
+            return pkgDetail;
+        }
+        return null;
+    }
+
+    private DangerousGoods getDangerousGoods(PIBRHazardousGoodsType piDangerousGoods) {
+        if(piDangerousGoods != null) {
+            DangerousGoods dangerousGoods = new DangerousGoods();
+            if(piDangerousGoods.getIMOClassCode() != null) {
+                dangerousGoods.setCode(piDangerousGoods.getIMOClassCode().size() > 0 ? piDangerousGoods.getIMOClassCode().get(0) : null);
+                dangerousGoods.setImoCode1(piDangerousGoods.getIMOClassCode().size() > 0 ? piDangerousGoods.getIMOClassCode().get(0) : null);
+                dangerousGoods.setImoCode2(piDangerousGoods.getIMOClassCode().size() > 1 ? piDangerousGoods.getIMOClassCode().get(1) : null);
+            }
+
+            dangerousGoods.setSubstanceNumber(piDangerousGoods.getIMDGPageNumber()); // Todo: Needs Validation
+            dangerousGoods.setVersionNumber(piDangerousGoods.getIMDGVersionNumber());
+            dangerousGoods.setUndgNumber(piDangerousGoods.getUNDGNumber() != null ? piDangerousGoods.getUNDGNumber().toString() : null);
+
+            if(piDangerousGoods.getFlashpointTemperature() != null) {
+                dangerousGoods.setShipmentFlashPointType(EnumMapper.getInstance().getTemperatureType(piDangerousGoods.getFlashpointTemperature().getUOM()));
+                dangerousGoods.setShipmentFlashpoint(piDangerousGoods.getFlashpointTemperature().getValue().toPlainString());
+            }
+
+            dangerousGoods.setPackageDangerType(EnumMapper.getInstance().getDangerType(piDangerousGoods.getPackingGroupCode()));
+            dangerousGoods.setEmsNumber(piDangerousGoods.getEMSNumber());
+            dangerousGoods.setTermCardNumber(piDangerousGoods.getTremCardNumber());
+            dangerousGoods.setAdditionalInformation(null); // Todo: Needs Correction
+            dangerousGoods.setRadioActiveAdditionalInformation(piDangerousGoods.getRadioactiveGoodsInformation());
+            dangerousGoods.setHazardInformation(piDangerousGoods.getHazardousGoodsComments()); // Todo: needs validation
+            dangerousGoods.setRegulatoryInformation(piDangerousGoods.getRegulatoryInformation());
+            dangerousGoods.setPackagingInformation(piDangerousGoods.getIBCPackageCode());
+            dangerousGoods.setEmptyUncleanedReceptacle(Utils.getBooleanFromIndicatorValues(piDangerousGoods.getEmptyUncleanReceptacleIndicator()));
+            dangerousGoods.setSubstanceType(EnumMapper.getInstance().getHazMatSubstanceType(piDangerousGoods.getAggregationState()));
+            dangerousGoods.setInhalantHazard(Utils.getBooleanFromIndicatorValues(piDangerousGoods.getInhalantHazardIndicator()));
+            dangerousGoods.setMarinePollutant(EnumMapper.getInstance().getMarinePollutantType(piDangerousGoods.getMarinePollutantStatus()));
+            dangerousGoods.setShippingName(piDangerousGoods.getProperShippingName()); // Todo: needs validation
+            dangerousGoods.setLimitedQuantities(Utils.getBooleanFromIndicatorValues(piDangerousGoods.getTransportInLimitedQuantitiesIndicator()));
+            dangerousGoods.setTechnicalName(piDangerousGoods.getTechnicalName());
+            dangerousGoods.setNetNetWeight(Utils.getWeight(piDangerousGoods.getNetNetWeight()));
+            dangerousGoods.setNetVolume(Utils.getVolume(piDangerousGoods.getNetVolume()));
+
+            if(piDangerousGoods.getHazardousGoodsContacts() != null && piDangerousGoods.getHazardousGoodsContacts().getContact() != null) {
+                dangerousGoods.setContacts(piDangerousGoods.getHazardousGoodsContacts().getContact().stream().filter(Objects::nonNull)
+                        .map(piContact -> Contact.builder().name(piContact.getName()).phones(Collections.singletonList(piContact.getPhone())).build())
+                        .filter(Objects::nonNull).collect(Collectors.toList()));
+            }
+
+            if(piDangerousGoods.getRadioactivityMeasure() != null) {
+                dangerousGoods.setRadioactivity(RadioactivityMeasure.builder()
+                        .value(piDangerousGoods.getRadioactivityMeasure().getValue().toPlainString())
+                        .type(EnumMapper.getInstance().getRadioActivityType(piDangerousGoods.getRadioactivityMeasure().getUOM()))
+                        .build());
+            }
+
+            if(piDangerousGoods.getAcidConcentration() != null) {
+                dangerousGoods.setAcidConcentration(AcidConcentration.builder()
+                        .value(piDangerousGoods.getAcidConcentration().getValue().toPlainString())
+                        .type(EnumMapper.getInstance().getAcidConcentrationType(piDangerousGoods.getAcidConcentration().getUOM()))
+                        .build());
+            }
+
+            if(piDangerousGoods.getSplitHazardousGoodsDetails() != null) {
+               List<SplitGoodsDetails> splitGoodsDetails = piDangerousGoods.getSplitHazardousGoodsDetails().stream().filter(Objects::nonNull)
+                        .map(splitGoods -> Utils.getSplitGoodDetails(splitGoods.getEquipmentIdentifier()
+                                ,splitGoods.getPackageCount()
+                                ,Utils.getWeight(splitGoods.getNetNetWeight())
+                                ,Utils.getVolume(splitGoods.getNetVolume())))
+                        .filter(Objects::nonNull).collect(Collectors.toList());
+               dangerousGoods.setSplitGoodsDetails(splitGoodsDetails);
+            }
+
+            return dangerousGoods;
+
+        }
+        return null;
+    }
 
     private Leg getTransportLeg(PIBRCarriageType pibrCarriage) {
         if(pibrCarriage != null) {

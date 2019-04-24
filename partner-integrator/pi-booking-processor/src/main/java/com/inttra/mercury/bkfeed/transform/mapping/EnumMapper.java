@@ -1,15 +1,33 @@
 package com.inttra.mercury.bkfeed.transform.mapping;
 
+import com.inttra.mercury.booking.model.Common.Types.DimensionType;
+import com.inttra.mercury.booking.model.Common.Types.RadioactivityType;
+import com.inttra.mercury.booking.model.Common.Types.TemperatureType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.AcidConcentrationType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.DangerType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.GoodsClassificationType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.GoodsReferenceType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.HazMatSubstanceType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.MarinePollutantType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportMeansType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportModeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
+import com.inttra.mercury.common.schema.visibility.core.v1.AggregationStateValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.DateTypeValues;
+import com.inttra.mercury.common.schema.visibility.core.v1.MarinePollutantStatusValues;
+import com.inttra.mercury.common.schema.visibility.core.v1.PackingGroupCodeTypeValues;
+import com.inttra.mercury.common.schema.visibility.core.v1.TemperatureUOMTypeValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.TransportMeansTypeValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.TransportModeTypeValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.TransportStageTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIAcidConcentrationUOMTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBKClassificationTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBKGoodsReferenceTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIDimensionUOMTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PILocationIdentifierTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIRadioactivityUOMTypeValues;
 
 import java.util.HashMap;
 
@@ -20,6 +38,15 @@ public class EnumMapper {
     private final String TRANSPORT_MEANS_TYPE = "TransportMeansType";
     private final String PI_LOCATION_IDENTIFIER_TYPE = "PILocationIdentifierType";
     private final String LOCATION_DATE_TYPE = "LocationDateType";
+    private final String PI_GOODS_CLASSIFICATION_TYPE = "PIGoodsClassificationType";
+    private final String GOODS_REFERENCE_TYPE = "GoodsReferenceType";
+    private final String DIMENSION_TYPE = "DimensionType";
+    private final String TEMPERATURE_TYPE = "TemperatureType";
+    private final String DANGER_TYPE = "DangerType";
+    private final String HAZMAT_SUBSTANCE_TYPE = "HazmatSubstanceType";
+    private final String MARINE_POLLUTANT_TYPE = "MarinePollutantType";
+    private final String RADIO_ACTIVITY_TYPE = "RadioActivityType";
+    private final String ACID_CONCENTRATION_TYPE = "AcidConcentrationType";
 
     private HashMap<String, HashMap<Enum<?>, Enum<?>>> enumHashMap;
 
@@ -55,6 +82,131 @@ public class EnumMapper {
 
         // Location DateType
         setLocationDateType();
+
+        // Goods ClassificationType
+        setGoodsClassificationType();
+
+        // goodsReference Type
+        setGoodsReferenceType();
+
+        // Dimension Type
+        setDimensionType();
+
+        setTempertureType();
+
+        setDangerType();
+
+        setHazmatSubstanceType();
+
+        setMarinePollutantType();
+
+        setRadioActivityType();
+
+        setAcidConcentrationType();
+
+    }
+
+    private void setAcidConcentrationType() {
+        HashMap<Enum<?>, Enum<?>> typeMap = new HashMap<>();
+        typeMap.put(PIAcidConcentrationUOMTypeValues.PERCANTAGE_OF_ACIDVS_WATER, AcidConcentrationType.PIW);
+        enumHashMap.put(ACID_CONCENTRATION_TYPE, typeMap);
+    }
+
+    public AcidConcentrationType getAcidConcentrationType(PIAcidConcentrationUOMTypeValues piAcidConcentrationType) {
+        return getObject(ACID_CONCENTRATION_TYPE, piAcidConcentrationType);
+    }
+
+    private void setRadioActivityType() {
+        HashMap<Enum<?>, Enum<?>> typeMap = new HashMap<>();
+        typeMap.put(PIRadioactivityUOMTypeValues.MEGA_BECQUERELS, RadioactivityType.MBQ);
+        enumHashMap.put(RADIO_ACTIVITY_TYPE, typeMap);
+    }
+
+    public RadioactivityType getRadioActivityType(PIRadioactivityUOMTypeValues piRadioactivityUOMType) {
+        return getObject(RADIO_ACTIVITY_TYPE, piRadioactivityUOMType);
+    }
+
+    private void setMarinePollutantType() {
+        HashMap<Enum<?>, Enum<?>> typeMap = new HashMap<>();
+        typeMap.put(MarinePollutantStatusValues.MARINE_POLLUTANT, MarinePollutantType.MarinePollutant);
+        typeMap.put(MarinePollutantStatusValues.NOT_MARINE_POLLUTANT, MarinePollutantType.NotMarinePollutant);
+        typeMap.put(MarinePollutantStatusValues.SEVERE_MARINE_POLLUTANT, MarinePollutantType.SevereMarinePollutant);
+        enumHashMap.put(MARINE_POLLUTANT_TYPE, typeMap);
+    }
+
+    public MarinePollutantType getMarinePollutantType(MarinePollutantStatusValues piMarinePollutantType) {
+        return getObject(MARINE_POLLUTANT_TYPE, piMarinePollutantType);
+    }
+
+    private void setHazmatSubstanceType() {
+        HashMap<Enum<?>, Enum<?>> typeMap = new HashMap<>();
+        typeMap.put(AggregationStateValues.SOLID, HazMatSubstanceType.Solid);
+        typeMap.put(AggregationStateValues.LIQUID, HazMatSubstanceType.Liquid);
+        typeMap.put(AggregationStateValues.GAS, HazMatSubstanceType.Gas);
+        enumHashMap.put(HAZMAT_SUBSTANCE_TYPE, typeMap);
+    }
+
+    public HazMatSubstanceType getHazMatSubstanceType(AggregationStateValues piAggreStateValue) {
+        return getObject(HAZMAT_SUBSTANCE_TYPE, piAggreStateValue);
+    }
+
+    private void setDangerType() {
+        HashMap<Enum<?>, Enum<?>> typeMap = new HashMap<>();
+        typeMap.put(PackingGroupCodeTypeValues.GREAT_DANGER, DangerType.GreatDanger);
+        typeMap.put(PackingGroupCodeTypeValues.MEDIUM_DANGER, DangerType.MediumDanger);
+        typeMap.put(PackingGroupCodeTypeValues.MINOR_DANGER, DangerType.MinorDanger);
+        enumHashMap.put(DANGER_TYPE, typeMap);
+    }
+
+    public DangerType getDangerType(PackingGroupCodeTypeValues piPackagingGroupCodeValue) {
+        return getObject(DANGER_TYPE, piPackagingGroupCodeValue);
+    }
+
+    private void setTempertureType() {
+        HashMap<Enum<?>, Enum<?>> typeMap = new HashMap<>();
+        typeMap.put(TemperatureUOMTypeValues.CEL, TemperatureType.CEL);
+        typeMap.put(TemperatureUOMTypeValues.CEL, TemperatureType.CEL);
+        enumHashMap.put(TEMPERATURE_TYPE, typeMap);
+    }
+
+    public TemperatureType getTemperatureType(TemperatureUOMTypeValues piTemperatureType) {
+        return getObject(TEMPERATURE_TYPE, piTemperatureType);
+    }
+
+    private void setDimensionType() {
+        HashMap<Enum<?>, Enum<?>> dimensionTypeMap = new HashMap<>();
+        dimensionTypeMap.put(PIDimensionUOMTypeValues.FEET, DimensionType.Feet);
+        dimensionTypeMap.put(PIDimensionUOMTypeValues.METER, DimensionType.Meter);
+
+        enumHashMap.put(DIMENSION_TYPE, dimensionTypeMap);
+    }
+
+    public DimensionType getDimensionType(PIDimensionUOMTypeValues piDimensionUOMType) {
+        return getObject(DIMENSION_TYPE, piDimensionUOMType);
+    }
+
+    private void setGoodsReferenceType() {
+        HashMap<Enum<?>, Enum<?>> goodsReferenceTypeMap = new HashMap<>();
+        goodsReferenceTypeMap.put(PIBKGoodsReferenceTypeValues.STOCK_KEEPING_UNIT, GoodsReferenceType.StockKeepingUnit);
+        goodsReferenceTypeMap.put(PIBKGoodsReferenceTypeValues.VEHICLE_IDENTIFICATION_NUMBER, GoodsReferenceType.VehicleIdentificationNumber);
+        goodsReferenceTypeMap.put(PIBKGoodsReferenceTypeValues.PURCHASE_ORDER_NUMBER, GoodsReferenceType.PurchaseOrderNumber);
+        goodsReferenceTypeMap.put(PIBKGoodsReferenceTypeValues.EXPORT_LICENSE_NUMBER, GoodsReferenceType.ExportLicenseNumber);
+        goodsReferenceTypeMap.put(PIBKGoodsReferenceTypeValues.CANADIAN_CARGO_CONTROL_NUMBER, GoodsReferenceType.CanadianCargoControlNumber);
+        goodsReferenceTypeMap.put(PIBKGoodsReferenceTypeValues.UNIQUE_CONSIGNMENT_NUMBER, GoodsReferenceType.UniqueConsignmentNumber);
+
+        enumHashMap.put(GOODS_REFERENCE_TYPE, goodsReferenceTypeMap);
+    }
+
+    public GoodsReferenceType getGoodsReferenceType(PIBKGoodsReferenceTypeValues piGoodsReferenceTypeValue) {
+        return getObject(GOODS_REFERENCE_TYPE, piGoodsReferenceTypeValue);
+    }
+
+    private void setGoodsClassificationType() {
+        HashMap<Enum<?>, Enum<?>> goodsClassificationTypeMap = new HashMap<>();
+        goodsClassificationTypeMap.put(PIBKClassificationTypeValues.WCO, GoodsClassificationType.WCO);
+        goodsClassificationTypeMap.put(PIBKClassificationTypeValues.SCHED_B, GoodsClassificationType.SchedB);
+
+        enumHashMap.put(PI_GOODS_CLASSIFICATION_TYPE, goodsClassificationTypeMap);
     }
 
     private void setLocationDateType() {
@@ -116,6 +268,10 @@ public class EnumMapper {
         locIdentifierTypeMap.put(PILocationIdentifierTypeValues.UNLOC, LocationIdentifierType.UNLOC);
 
         enumHashMap.put(PI_LOCATION_IDENTIFIER_TYPE, locIdentifierTypeMap);
+    }
+
+    public GoodsClassificationType getGoodsClassificationType(PIBKClassificationTypeValues pibkClassificationType) {
+        return getObject(PI_GOODS_CLASSIFICATION_TYPE, pibkClassificationType);
     }
 
     public TransportStageType getTransportStageType(TransportStageTypeValues transportStageTypeValue) {

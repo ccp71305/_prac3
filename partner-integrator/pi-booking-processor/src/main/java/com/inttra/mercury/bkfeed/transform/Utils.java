@@ -10,6 +10,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Address;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Country;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
+import com.inttra.mercury.booking.model.Common.Artifacts.Dimension;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.Volume;
 import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
@@ -19,9 +20,11 @@ import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.Common.Types.VolumeType;
 import com.inttra.mercury.booking.model.Common.Types.WeightType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Document;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.GoodsReference;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.ManifestFiler;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SplitGoodsDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ChargeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ManifestFilerType;
@@ -40,6 +43,7 @@ import com.inttra.mercury.common.schema.visibility.export.v1.PIAddressType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBCContentType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBCPropertiesType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBKComplianceDetailsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBKGoodsReferenceType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRContentType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRPropertiesType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIChargeTypeValues;
@@ -49,6 +53,7 @@ import com.inttra.mercury.common.schema.visibility.export.v1.PIContactsType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PICountryCodeType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PICountryType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIDateFormatValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIDimensionType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIDocumentType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIHdrDateDetailsType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PILocationIdentifierType;
@@ -528,5 +533,34 @@ public class Utils {
         return new LocationDate(EnumMapper.getInstance().getLocationDateType(dateTypeValue), dateValue, DateFormat.valueOf(formatValues.value()));
     }
 
+    public static Dimension getDimension(PIDimensionType piDimension) {
+        if(piDimension != null && piDimension.getUOM() != null && piDimension.getValue() != null) {
+            return new Dimension(EnumMapper.getInstance().getDimensionType(piDimension.getUOM()), Double.valueOf(piDimension.getValue().toPlainString()));
+        }
+        return null;
+    }
+
+    public static GoodsReference getGoodsReference(PIBKGoodsReferenceType pibkGoodsReference) {
+        if(pibkGoodsReference != null) {
+            GoodsReference goodsReference = new GoodsReference();
+            goodsReference.setType(EnumMapper.getInstance().getGoodsReferenceType(pibkGoodsReference.getType()));
+            goodsReference.setValue(pibkGoodsReference.getValue());
+            goodsReference.setDateFormat(Utils.getDateFormat(pibkGoodsReference.getDateFormat()));
+            goodsReference.setIssueDate(pibkGoodsReference.getIssueDate());
+            goodsReference.setExpiryDate(pibkGoodsReference.getExpiryDate());
+
+            return goodsReference;
+        }
+        return null;
+    }
+
+    public static SplitGoodsDetails getSplitGoodDetails(String equipmentIdentifier, Integer packageCount, Weight grossWeight, Volume grossVolume) {
+        SplitGoodsDetails splitGoodsDetails = new SplitGoodsDetails();
+        splitGoodsDetails.setEquipmentIdentifier(equipmentIdentifier);
+        splitGoodsDetails.setPackageCount(packageCount);
+        splitGoodsDetails.setGrossWeight(grossWeight);
+        splitGoodsDetails.setGrossVolume(grossVolume);
+        return splitGoodsDetails;
+    }
 
 }
