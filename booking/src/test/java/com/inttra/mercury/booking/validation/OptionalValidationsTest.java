@@ -1106,8 +1106,7 @@ public class OptionalValidationsTest {
 				.sequenceNumber("1")
 				.build(),
 				Leg.builder()
-				.stage(TransportStageType.PreCarriage)
-				.sequenceNumber("2")
+				.stage(TransportStageType.PreCarriage) // omit sequence number for this one
 				.build(),
 				Leg.builder()
 				.stage(TransportStageType.OnCarriage)
