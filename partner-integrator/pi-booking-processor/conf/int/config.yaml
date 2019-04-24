@@ -1,15 +1,3 @@
-server:
-  type: default
-  rootPath: /partner-integrator
-  applicationContextPath: /
-  adminContextPath: /admin
-  applicationConnectors:
-  - type: http
-    port: 8090
-  adminConnectors:
-  - type: http
-    port: 8091
-  detailedJsonProcessingExceptionMapper: true
 logging:
   level: INFO
   loggers:
@@ -19,31 +7,28 @@ logging:
       level: INFO
     org.coursera.metrics.datadog.transport:
       level: INFO
-jerseyClient:
-  minThreads: 32
-  maxThreads: 128
-  workQueueSize: 8
-  gzipEnabled: true
-  gzipEnabledForRequests: false
-  chunkedEncodingEnabled: false
-  retries: 2
-  timeout: 10s
+  appenders:
+    - type: console
+      logFormat: "%-5p [%date{ISO8601,GMT}] %-17([%thread]) %-40logger{40}:  %message%n%rEx{3}"
+
 securityResources:
   oauthTokenValidationUri: http://localhost:8095/network/auth/validate
   userInfoUri: http://localhost:8095/network/auth/validate-user
   userPrincipalUri: http://localhost:8095/network/auth/principal
+
 mqPickupConfig:
   hostName: 10.1.37.92
-  channel: JBOSS.CHL1
+  channel: JAVA_CHANNEL1
   port: 1424
   queueMgrName: QMGR1
-  queueName: BK.TXN.I.PKP
-  backoutQueue: BK.TXN.ERR.PKP
+  queueName: APPWAY.BRIDGE.PKP
+  backoutQueue: APPWAY.BRIDGE.PKP.ERR
   backoutThreshold: 3
+
 database:
   driverClass: oracle.jdbc.driver.OracleDriver
   user: ikvf
-  password: ikvf
+  password: ${awsps:/inttra/int/pi-booking-processor/ikvfdb/password}
   url: jdbc:oracle:thin:@10.1.37.90:1521/int.nj.inttra.com
   initialSize: 5
   minSize: 5

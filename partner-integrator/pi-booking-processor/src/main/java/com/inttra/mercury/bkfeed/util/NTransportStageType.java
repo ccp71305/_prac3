@@ -3,7 +3,7 @@ package com.inttra.mercury.bkfeed.util;
 import com.inttra.mercury.common.exception.EException;
 
 
-public enum NTransportStageType { //implements ITnxEnum {
+public enum NTransportStageType {
 
     MainCarriage(2),
 
@@ -19,17 +19,6 @@ public enum NTransportStageType { //implements ITnxEnum {
 
     String fXMLCode = null;
 
-    /* JPV
-    @AEnumTable(table = "BK_TRANSPORT_STAGE_TYPE", primaryKey = "TRANSPORT_STAGE_TYPE_ID", columns = {
-
-    @AEnumColumn(column = "EDIFACT_CODE", method = "setEdifactCode"),
-
-    @AEnumColumn(column = "DESCRIPTION", method = "setDescription"),
-
-    @AEnumColumn(column = "XML_CODE", method = "setXMLCode")
-
-    })
-    */
     // Constructors
     // default constuctor
     private NTransportStageType(Integer key) {
@@ -118,6 +107,4 @@ public enum NTransportStageType { //implements ITnxEnum {
     public void setXMLCode(String code) {
         fXMLCode = code;
     }
-
-
 }

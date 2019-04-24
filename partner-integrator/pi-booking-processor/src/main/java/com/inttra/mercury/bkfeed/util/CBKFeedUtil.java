@@ -21,8 +21,6 @@ import java.util.List;
  */
 public class CBKFeedUtil {
     public static final String FORMAT_CCYYMMDDHHMMSS = "yyyyMMddkkmmss";
-    public static final String FORMAT_CCYYMMDDHHMM = "yyyyMMddkkmm";
-    public static final String FORMAT_CCYYMMDD = "yyyyMMdd";
 
     public static final HashMap<LocationTypeValues, NLocationType> HEADER_LOCATION_TYPE_MAP = createHeaderLocationTypeMap();
 
@@ -30,9 +28,6 @@ public class CBKFeedUtil {
 
     /**
      * Function to check whether the given object is a string
-     *
-     * @param obj
-     * @return
      */
     public static boolean isEmpty(Object obj) {
         return CStringUtil.nullOrBlank(obj);
@@ -50,9 +45,6 @@ public class CBKFeedUtil {
     /**
      * Function to concatenate the elements of list
      * to a String separated by a space character.
-     *
-     * @param strs
-     * @return
      */
     public static String concatWithSpace(List<String> strs) {
         final String DELIMITER = " ";
@@ -86,7 +78,7 @@ public class CBKFeedUtil {
      * @return the hash map
      */
     private static HashMap<LocationTypeValues, NLocationType> createHeaderLocationTypeMap() {
-        HashMap<LocationTypeValues, NLocationType> map = new HashMap<LocationTypeValues, NLocationType>();
+        HashMap<LocationTypeValues, NLocationType> map = new HashMap<>();
         map.put(LocationTypeValues.BL_RELEASE_OFFICE, NLocationType.PlaceOfIssue);
         map.put(LocationTypeValues.PLACE_OF_PAYMENT, NLocationType.PaymentLocation);
         map.put(LocationTypeValues.GOODS_ORIGIN, NLocationType.OriginOfGoods);
@@ -103,7 +95,7 @@ public class CBKFeedUtil {
     }
 
     private static HashMap<ChargeTypeValues, NChargeType> createChargeTypeMap() {
-        HashMap<ChargeTypeValues, NChargeType> map = new HashMap<ChargeTypeValues, NChargeType>();
+        HashMap<ChargeTypeValues, NChargeType> map = new HashMap<>();
         map.put(ChargeTypeValues.ADDITIONAL, NChargeType.AdditionalCharges);
         map.put(ChargeTypeValues.OCEAN_FREIGHT, NChargeType.BasicFreight);
         map.put(ChargeTypeValues.DESTINATION_HAULAGE, NChargeType.DestinationHaulageCharges);

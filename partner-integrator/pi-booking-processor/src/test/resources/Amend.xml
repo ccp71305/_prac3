@@ -1,0 +1,316 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ns2:ValidateAdditionalSync xmlns:ns2="http://xml.inttra.com/booking/services/01">
+    <iPayloadHeader>
+        <SenderId>Internal</SenderId>
+        <ReceiverId>Internal</ReceiverId>
+        <Id>urn:uuid:75DF617C143C7450F21555338061306</Id>
+        <DateTimeStamp>2019-04-15T14:20:55.618Z</DateTimeStamp>
+        <Status>ProcessingCompleted</Status>
+        <PayloadVersion>1.0</PayloadVersion>
+    </iPayloadHeader>
+    <iPayloadBody>
+        <Transactions>
+            <Transaction>
+                <Message>
+                    <FormatCode>IFTMBF</FormatCode>
+                    <FormatVersion>2.0</FormatVersion>
+                    <Direction>InBound</Direction>
+                </Message>
+                <Xlog>
+                    <Version>2.0</Version>
+                    <ID>9000000000000000000228972665</ID>
+                </Xlog>
+                <Service>Booking2.0</Service>
+                <ServiceVersion>2.0</ServiceVersion>
+                <Channel>I-ACT</Channel>
+                <ChannelVersion>2.0</ChannelVersion>
+                <Interface>UI</Interface>
+                <ContentSchemaVersion>1.0</ContentSchemaVersion>
+                <Content>
+                    <Properties>
+                        <MessageIdentifier Type="CustomerReference">BK_CAR10</MessageIdentifier>
+                        <MessageState>Amend</MessageState>
+                        <DocumentVersion>EmptyContainerStatus_FALSE</DocumentVersion>
+                        <MessageContact Type="InformationContact">
+                            <Name>TestqaEDIF01 Shipper</Name>
+                            <CommunicationDetails>
+                                <Phone>54545656565333</Phone>
+                                <Fax>454537</Fax>
+                                <Email>qatest2@inttra.com</Email>
+                            </CommunicationDetails>
+                        </MessageContact>
+                        <Dates>
+                            <Date Format="CCYYMMDDHHMM" Type="MessageDate">201904151420</Date>
+                        </Dates>
+                        <MoveType>PortToPort</MoveType>
+                        <Locations>
+                            <LocationDetails>
+                                <Location Type="PlaceOfReceipt">
+                                    <LocationIdentifier Type="UNLOC">USEWR</LocationIdentifier>
+                                    <City>NEWARK</City>
+                                    <State>NEW JERSEY</State>
+                                    <Country>
+                                        <Code Type="ISO">US</Code>
+                                        <Name>UNITED STATES</Name>
+                                    </Country>
+                                </Location>
+                            </LocationDetails>
+                            <LocationDetails>
+                                <Location Type="PlaceOfDelivery">
+                                    <LocationIdentifier Type="UNLOC">NLRTM</LocationIdentifier>
+                                    <City>ROTTERDAM</City>
+                                    <Country>
+                                        <Code Type="ISO">NL</Code>
+                                        <Name>NETHERLANDS</Name>
+                                    </Country>
+                                </Location>
+                                <Date Format="CCYYMMDD" Type="EstimatedArrivalDate">20190125</Date>
+                            </LocationDetails>
+                        </Locations>
+                        <Charges>
+                            <Charge>
+                                <ChargeType>OceanFreight</ChargeType>
+                                <FreightTerm>PrePaid</FreightTerm>
+                                <Location Type="PlaceOfPayment">
+                                    <LocationIdentifier Type="UNLOC">USNYC</LocationIdentifier>
+                                    <City>New York, New York, United States (USNYC)</City>
+                                </Location>
+                                <ChargePayer>
+                                    <Role>Forwarder</Role>
+                                </ChargePayer>
+                            </Charge>
+                        </Charges>
+                        <ComplianceDetails>
+                            <ManifestFilingStatus>
+                                <Filer>Carrier</Filer>
+                            </ManifestFilingStatus>
+                        </ComplianceDetails>
+                        <ReleaseNumberPerContainer>False</ReleaseNumberPerContainer>
+                        <Comments>
+                            <Comment Type="CustomerComments">FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE
+                                FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 10 FREE FORM TEXT 1 FREE FORM TEXT 1FREE
+                                FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE
+                                FORM TEXT 1 FREE FORM TEXT 10 FREE FORM TEXT 1 FREE FORM TEXT 1FREE FORM TEXT 1 FREE
+                                FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE
+                                FORM TEXT 10 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE
+                                FORM TEXT 1 FREE FORM TEXT 1
+                            </Comment>
+                        </Comments>
+                    </Properties>
+                    <Details>
+                        <References>
+                            <Reference Type="BookingNumber">April11_str</Reference>
+                            <Reference Type="FreightTariffNumber">Tarrif NBR</Reference>
+                            <Reference Type="BillOfLadingNumber">april11</Reference>
+                            <Reference Type="FreightForwarderRefNumber">aarthi</Reference>
+                        </References>
+                        <Parties>
+                            <Party>
+                                <Role>Shipper</Role>
+                                <PartyIdentifier Type="INTTRACompanyID">802441</PartyIdentifier>
+                                <PartyName>TESTqaSHIPPER (EDIF)</PartyName>
+                                <Address/>
+                                <Contacts>
+                                    <Contact Type="InformationContact">
+                                        <Name>SHIPPER CONTACT</Name>
+                                        <CommunicationDetails>
+                                            <Phone>302 445 2239</Phone>
+                                        </CommunicationDetails>
+                                    </Contact>
+                                </Contacts>
+                            </Party>
+                            <Party>
+                                <Role>ContractParty</Role>
+                                <PartyIdentifier Type="INTTRACompanyID">802441</PartyIdentifier>
+                                <PartyName>TESTqaSHIPPER (EDIF)</PartyName>
+                                <Address/>
+                                <Contacts>
+                                    <Contact Type="InformationContact">
+                                        <Name>FORWARDER</Name>
+                                        <CommunicationDetails>
+                                            <Phone>302 445 2239</Phone>
+                                        </CommunicationDetails>
+                                    </Contact>
+                                </Contacts>
+                            </Party>
+                            <Party>
+                                <Role>Carrier</Role>
+                                <PartyIdentifier Type="INTTRACompanyID">802435</PartyIdentifier>
+                                <PartyName>TESTqaCARRIER EDIF</PartyName>
+                                <Address/>
+                            </Party>
+                            <Party>
+                                <Role>FirstAdditionalNotifyParty</Role>
+                                <PartyIdentifier Type="INTTRACompanyID">802441</PartyIdentifier>
+                                <PartyName>TESTqaSHIPPER (EDIF)</PartyName>
+                                <Address/>
+                                <Contacts>
+                                    <Contact Type="InformationContact">
+                                        <Name>NOTIFY PARTY1</Name>
+                                        <CommunicationDetails>
+                                            <Phone>302 445 2239</Phone>
+                                        </CommunicationDetails>
+                                    </Contact>
+                                </Contacts>
+                            </Party>
+                            <Party>
+                                <Role>Consignee</Role>
+                                <PartyIdentifier Type="INTTRACompanyID">802441</PartyIdentifier>
+                                <PartyName>TESTqaSHIPPER (EDIF)</PartyName>
+                                <Address/>
+                                <Contacts>
+                                    <Contact Type="InformationContact">
+                                        <Name>CONSIGNEY PARTY</Name>
+                                        <CommunicationDetails>
+                                            <Phone>302 445 2239</Phone>
+                                        </CommunicationDetails>
+                                    </Contact>
+                                </Contacts>
+                            </Party>
+                            <Party>
+                                <Role>MainNotifyParty</Role>
+                                <PartyIdentifier Type="INTTRACompanyID">802441</PartyIdentifier>
+                                <PartyName>TESTqaSHIPPER (EDIF)</PartyName>
+                                <Address/>
+                                <Contacts>
+                                    <Contact Type="InformationContact">
+                                        <Name>FORWARDER</Name>
+                                        <CommunicationDetails>
+                                            <Phone>302 445 2239</Phone>
+                                        </CommunicationDetails>
+                                    </Contact>
+                                </Contacts>
+                            </Party>
+                            <Party>
+                                <Role>Booker</Role>
+                                <PartyIdentifier Type="INTTRACompanyID">802441</PartyIdentifier>
+                                <PartyName>TESTqaSHIPPER (EDIF)</PartyName>
+                                <Address/>
+                            </Party>
+                            <Party>
+                                <Role>SecondAdditionalNotifyParty</Role>
+                                <PartyIdentifier Type="INTTRACompanyID">802441</PartyIdentifier>
+                                <PartyName>TESTqaSHIPPER (EDIF)</PartyName>
+                                <Address/>
+                                <Contacts>
+                                    <Contact Type="InformationContact">
+                                        <Name>NOTIFY PARTY2</Name>
+                                        <CommunicationDetails>
+                                            <Phone>302 445 2239</Phone>
+                                        </CommunicationDetails>
+                                    </Contact>
+                                </Contacts>
+                            </Party>
+                            <Party>
+                                <Role>Forwarder</Role>
+                                <PartyIdentifier Type="INTTRACompanyID">802442</PartyIdentifier>
+                                <PartyName>TESTqaFORWARDER EDIF -2</PartyName>
+                                <Address/>
+                                <Contacts>
+                                    <Contact Type="InformationContact">
+                                        <Name>SHIPPER CONTACT</Name>
+                                        <CommunicationDetails>
+                                            <Phone>302 445 2239</Phone>
+                                        </CommunicationDetails>
+                                    </Contact>
+                                </Contacts>
+                            </Party>
+                        </Parties>
+                        <Transport>
+                            <Carriage SequenceNo="1">
+                                <TransportStage>MainCarriage</TransportStage>
+                                <CarrierSCAC/>
+                                <Mode Code="MaritimeTransport"/>
+                                <Vessel>
+                                    <VesselName>VESSEL NAME VESSEL NAME VESSEL NAME</VesselName>
+                                </Vessel>
+                                <ConveyanceNumber>VOYAGE NUM VOYAGE</ConveyanceNumber>
+                                <Locations>
+                                    <StartLocation>
+                                        <Location>
+                                            <LocationIdentifier Type="UNLOC">SGSIN</LocationIdentifier>
+                                            <City>SINGAPORE</City>
+                                            <Country>
+                                                <Code Type="ISO">SG</Code>
+                                                <Name>SINGAPORE</Name>
+                                            </Country>
+                                        </Location>
+                                        <Date Format="CCYYMMDD" Type="EstimatedDepartureDate">20190410</Date>
+                                    </StartLocation>
+                                    <EndLocation>
+                                        <Location/>
+                                    </EndLocation>
+                                </Locations>
+                            </Carriage>
+                        </Transport>
+                        <Cargo>
+                            <CargoLine LineNumber="1">
+                                <OuterPackage>
+                                    <PackageDetails>
+                                        <PackageCount>50</PackageCount>
+                                        <PackageType Code="CT">Carton</PackageType>
+                                        <GoodsDescription>GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS
+                                            DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS
+                                            DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS
+                                            DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS
+                                            DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS
+                                            DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS
+                                            DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS
+                                            DESCRIPTION GOODS DE
+                                        </GoodsDescription>
+                                        <GoodsGrossWeight UOM="KGM">1234567.135</GoodsGrossWeight>
+                                        <SplitGoodsDetails/>
+                                        <HazardousDetails>
+                                            <HazardousGoods>
+                                                <IMOClassCode>3.2</IMOClassCode>
+                                                <IMOClassCode>1.2</IMOClassCode>
+                                                <IMOClassCode>4</IMOClassCode>
+                                                <IMDGPageNumber>23-2</IMDGPageNumber>
+                                                <IMDGVersionNumber>003</IMDGVersionNumber>
+                                                <PackingGroupCode>MediumDanger</PackingGroupCode>
+                                                <UNDGNumber>1993</UNDGNumber>
+                                                <ProperShippingName>PROPER SHIPPING NAME PROPER SHIPPING NAME PROPER
+                                                    SHIPPING NAME PROPER SHIPPING NAME PROPER
+                                                </ProperShippingName>
+                                                <FlashpointTemperature UOM="CEL">43.3</FlashpointTemperature>
+                                                <EMSNumber>EMSNBR</EMSNumber>
+                                                <TremCardNumber>345</TremCardNumber>
+                                                <NetNetWeight UOM="KGM">1234.135</NetNetWeight>
+                                                <SplitHazardousGoodsDetails/>
+                                                <Contacts>
+                                                    <Contact Type="HazardousMaterialsContact">
+                                                        <Name>EMERGENCY CONTACT EMERGENCY CONTACT</Name>
+                                                        <CommunicationDetails>
+                                                            <Phone>123 456 7890 123 456 7890 123 456 7890 123 456 7890
+                                                                123 456 7890 123 456 7890 12
+                                                            </Phone>
+                                                        </CommunicationDetails>
+                                                    </Contact>
+                                                </Contacts>
+                                            </HazardousGoods>
+                                        </HazardousDetails>
+                                    </PackageDetails>
+                                </OuterPackage>
+                            </CargoLine>
+                        </Cargo>
+                        <Equipments>
+                            <Equipment>
+                                <EquipmentCount>1</EquipmentCount>
+                                <EquipmentIdentifier Actual="True">CONT0000000000001</EquipmentIdentifier>
+                                <EquipmentSizeType>
+                                    <Code Type="ISO">22B1</Code>
+                                    <Description>20 Dry Bulk (22B1)</Description>
+                                </EquipmentSizeType>
+                                <ReeferDetails/>
+                                <SpecialServices/>
+                                <EquipmentHaulage>
+                                    <HaulageArrangement>MerchantMerchant</HaulageArrangement>
+                                </EquipmentHaulage>
+                            </Equipment>
+                        </Equipments>
+                    </Details>
+                </Content>
+            </Transaction>
+        </Transactions>
+    </iPayloadBody>
+</ns2:ValidateAdditionalSync>

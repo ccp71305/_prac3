@@ -27,12 +27,10 @@ public abstract class AbstractMQListener implements Listener {
                     long startTime = System.currentTimeMillis();
                     retrievedMessage = new MQMessage();
                     String content = mqService.getMessage(retrievedMessage);
-                    log.info("Received message -" + content);
-
+                    log.debug("Received message -" + content);
                     process(content);
-
                     mqService.commit();
-                    log.info("Processed message in " + (System.currentTimeMillis() - startTime) +
+                    log.debug("Processed message in " + (System.currentTimeMillis() - startTime) +
                             "ms - " + retrievedMessage.messageId);
                 } catch (MQException ex) {
                     handleMQExceptions(ex, configuration);

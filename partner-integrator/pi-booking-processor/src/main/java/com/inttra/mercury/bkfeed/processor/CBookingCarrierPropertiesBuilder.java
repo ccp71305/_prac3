@@ -809,7 +809,9 @@ public class CBookingCarrierPropertiesBuilder {
                 piBKLocationType = getObject(PIBKLocationType.class, piBKLocationType);
                 piBKLocationType.setCountry(piCountryType);
             }
-            if (!bookingVO.getHeaderLocationLiteralMap().isEmpty() && null != piBCHdrLocationType.getLocationType()) {
+            if (bookingVO.getHeaderLocationLiteralMap() != null
+                    && !bookingVO.getHeaderLocationLiteralMap().isEmpty()
+                    && null != piBCHdrLocationType.getLocationType()) {
                 NLocationType locType = CBKFeedUtil.HEADER_LOCATION_TYPE_MAP.get(piBCHdrLocationType.getLocationType().value());
                 if (!CBKFeedUtil.isEmpty(bookingVO.getHeaderLocationLiteralMap().get(locType))) {
                     piBKLocationType = getObject(PIBKLocationType.class, piBKLocationType);

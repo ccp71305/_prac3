@@ -219,7 +219,8 @@ public abstract class CBKCustomerPropertiesBuilder {
                 keBKLocationType = getObject(PIBKLocationType.class, keBKLocationType);
                 keBKLocationType.setCountry(keCountryType);
             }
-            if (!bookingVO.getHeaderLocationLiteralMap().isEmpty()
+            if (bookingVO.getHeaderLocationLiteralMap() != null &&
+                    !bookingVO.getHeaderLocationLiteralMap().isEmpty()
                     && null != keBRHdrLocationType.getLocationType()) {
                 NLocationType locType = CBKFeedUtil.HEADER_LOCATION_TYPE_MAP.get(keBRHdrLocationType.getLocationType().value());
                 if (!CBKFeedUtil.isEmpty(bookingVO.getHeaderLocationLiteralMap().get(locType))) {
@@ -247,7 +248,7 @@ public abstract class CBKCustomerPropertiesBuilder {
                 .debug("[Method Entry][CBKCustomerPropertiesBuilder:populateTransactionDate]");
 
 		/*
-		 * Populate creation date with values from db
+         * Populate creation date with values from db
 		 */
         if (bookingVO.getCreationDate() != null) {
             PIHdrDateDetailsType keHdrCreationDate = new PIHdrDateDetailsType();
@@ -257,9 +258,9 @@ public abstract class CBKCustomerPropertiesBuilder {
             keHdrCreationDate.setValue((new SimpleDateFormat(CBKFeedUtil.FORMAT_CCYYMMDDHHMMSS)).format(bookingVO.getCreationDate()));
             keBRPropertiesType.getBRTransactionDate().add(keHdrCreationDate);
         }
-		
+
 		/*
-		 * Populate message date with values from db
+         * Populate message date with values from db
 		 */
         if (bookingVO.getMessageDate() != null) {
             PIHdrDateDetailsType keHdrMessageDate = new PIHdrDateDetailsType();

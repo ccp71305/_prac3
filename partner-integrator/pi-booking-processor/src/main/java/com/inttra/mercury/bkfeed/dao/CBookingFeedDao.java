@@ -1,5 +1,6 @@
 package com.inttra.mercury.bkfeed.dao;
 
+import com.google.inject.Inject;
 import com.inttra.mercury.bkfeed.util.NChargeType;
 import com.inttra.mercury.bkfeed.util.NLocationType;
 import com.inttra.mercury.bkfeed.vo.CAtmosphereSettingsVO;
@@ -7,6 +8,7 @@ import com.inttra.mercury.bkfeed.vo.CBookingVO;
 import com.inttra.mercury.bkfeed.vo.CContactVO;
 import com.inttra.mercury.bkfeed.vo.CLineItemReeferVO;
 import com.inttra.mercury.bkfeed.vo.CTransportLocationVO;
+import lombok.extern.slf4j.Slf4j;
 import org.skife.jdbi.v2.DBI;
 import org.skife.jdbi.v2.Handle;
 
@@ -22,9 +24,11 @@ import java.util.List;
 /**
  * The Dao class for retrieving details from DB for booking feed.
  */
+@Slf4j
 public class CBookingFeedDao {
-    final DBI jdbi;
+    private final DBI jdbi;
 
+    @Inject
     public CBookingFeedDao(DBI jdbi) {
         this.jdbi = jdbi;
     }
@@ -54,8 +58,6 @@ public class CBookingFeedDao {
             call.registerOutParameter(5, oracle.jdbc.driver.OracleTypes.CURSOR);
             call.registerOutParameter(6, oracle.jdbc.driver.OracleTypes.CURSOR);
             call.execute();
-            //Retrieve BK_VERSION details
-            //rs = call.getResultSet("OUT_BK_DETAILS");
             rs = (ResultSet) call.getObject(2);
 
             if (rs != null) {
@@ -103,7 +105,7 @@ public class CBookingFeedDao {
             rs = (ResultSet) call.getObject(6);
             if (rs != null) {
                 try {
-                    List<Integer> list = new ArrayList<Integer>();
+                    List<Integer> list = new ArrayList<>();
                     while (rs.next()) {
                         list.add(rs.getInt("company_id"));
                     }
@@ -114,7 +116,8 @@ public class CBookingFeedDao {
             }
 
         } catch (Exception ex) {
-            ex.printStackTrace();
+            log.error("Error in DAO", ex);
+            throw new RuntimeException(ex);
         } finally {
             if (handle != null)
                 try {
@@ -135,9 +138,9 @@ public class CBookingFeedDao {
      */
     private CContactVO getContactDetails(ResultSet rs) throws Exception {
         CContactVO contact = new CContactVO();
-        List<String> phone = new ArrayList<String>();
-        List<String> email = new ArrayList<String>();
-        List<String> fax = new ArrayList<String>();
+        List<String> phone = new ArrayList<>();
+        List<String> email = new ArrayList<>();
+        List<String> fax = new ArrayList<>();
         while (rs.next()) {
             contact.setContactName(rs.getString("contact_name")); // contact name would be same in all row
             switch (rs.getInt("communication_type_id")) {
@@ -169,9 +172,9 @@ public class CBookingFeedDao {
      */
     private void setLocationLiterals(ResultSet rs, CBookingVO bookingVO) throws Exception {
 
-        HashMap<NLocationType, String> headerLocationLiteralMap = new HashMap<NLocationType, String>();
-        HashMap<NChargeType, String> chargeLocationLiteralMap = new HashMap<NChargeType, String>();
-        HashMap<Integer, CTransportLocationVO> transportLocationMap = new HashMap<Integer, CTransportLocationVO>();
+        HashMap<NLocationType, String> headerLocationLiteralMap = new HashMap<>();
+        HashMap<NChargeType, String> chargeLocationLiteralMap = new HashMap<>();
+        HashMap<Integer, CTransportLocationVO> transportLocationMap = new HashMap<>();
         /* Loop through each result set row and obtain the table and location identifier.
          * Then put the location literals object to corresponding map object using
 		 * location identifier as the key.
@@ -212,7 +215,7 @@ public class CBookingFeedDao {
      * @return the reefer details map
      */
     private HashMap<Integer, CLineItemReeferVO> getReeferDetailsMap(ResultSet rs) throws Exception {
-        HashMap<Integer, CLineItemReeferVO> reeferDetailsMap = new HashMap<Integer, CLineItemReeferVO>();
+        HashMap<Integer, CLineItemReeferVO> reeferDetailsMap = new HashMap<>();
         while (rs.next()) {
             CLineItemReeferVO reeferVO = new CLineItemReeferVO();
             Integer line_item_number = rs.getInt("line_item_number");
@@ -228,9 +231,9 @@ public class CBookingFeedDao {
             reeferVO.setGensetRequested(rs.getString("gensetrequested"));
             reeferVO.setControlledAtmosphereRequested(rs.getString("controlledatmosphererequested"));
 
-            List<CAtmosphereSettingsVO> atmosphereSettingsList = new ArrayList<CAtmosphereSettingsVO>();
-            CAtmosphereSettingsVO atmosphereSettingsVO = null;
-            String level = null;
+            List<CAtmosphereSettingsVO> atmosphereSettingsList = new ArrayList<>();
+            CAtmosphereSettingsVO atmosphereSettingsVO;
+            String level;
 
             level = rs.getString("oxygen_level");
             if (null != level) {

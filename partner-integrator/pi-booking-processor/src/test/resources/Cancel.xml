@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ns2:ValidateAdditionalSync xmlns:ns2="http://xml.inttra.com/booking/services/01">
+    <iPayloadHeader>
+        <SenderId>Internal</SenderId>
+        <ReceiverId>Internal</ReceiverId>
+        <Id>urn:uuid:75DF617C143C7450F21555491436922</Id>
+        <DateTimeStamp>2019-04-17T08:57:10.434Z</DateTimeStamp>
+        <Status>ProcessingCompleted</Status>
+        <PayloadVersion>1.0</PayloadVersion>
+    </iPayloadHeader>
+    <iPayloadBody>
+        <Transactions>
+            <Transaction>
+                <Message>
+                    <FormatCode>IFTMBF</FormatCode>
+                    <FormatVersion>2.0</FormatVersion>
+                    <Direction>InBound</Direction>
+                </Message>
+                <Xlog>
+                    <Version>2.0</Version>
+                    <ID>9000000000000000000228983381</ID>
+                </Xlog>
+                <Service>Booking2.0</Service>
+                <ServiceVersion>2.0</ServiceVersion>
+                <Channel>I-ACT</Channel>
+                <ChannelVersion>2.0</ChannelVersion>
+                <Interface>UI</Interface>
+                <ContentSchemaVersion>1.0</ContentSchemaVersion>
+                <Content>
+                    <Properties>
+                        <MessageState>Cancel</MessageState>
+                        <DocumentVersion>EmptyContainerStatus_FALSE</DocumentVersion>
+                        <MessageContact Type="InformationContact">
+                            <Name>Priya Dilip</Name>
+                            <CommunicationDetails>
+                                <Phone>123123</Phone>
+                                <Fax>43234234</Fax>
+                                <Email>a.s@inttra.com</Email>
+                            </CommunicationDetails>
+                        </MessageContact>
+                        <Dates>
+                            <Date Format="CCYYMMDDHHMM" Type="MessageDate">201904170857</Date>
+                        </Dates>
+                        <Locations/>
+                        <ReleaseNumberPerContainer>False</ReleaseNumberPerContainer>
+                        <Comments>
+                            <Comment Type="CustomerComments">Very very useless</Comment>
+                        </Comments>
+                    </Properties>
+                    <Details>
+                        <References>
+                            <Reference Type="BookingNumber">5345368</Reference>
+                        </References>
+                        <Parties>
+                            <Party>
+                                <Role>Shipper</Role>
+                                <PartyIdentifier Type="INTTRACompanyID">878776</PartyIdentifier>
+                                <Address/>
+                            </Party>
+                            <Party>
+                                <Role>Carrier</Role>
+                                <PartyIdentifier Type="INTTRACompanyID">878774</PartyIdentifier>
+                                <PartyName>CarrierTest44</PartyName>
+                                <Address/>
+                            </Party>
+                            <Party>
+                                <Role>Booker</Role>
+                                <PartyIdentifier Type="INTTRACompanyID">878776</PartyIdentifier>
+                                <PartyName>QAShipper</PartyName>
+                                <Address/>
+                            </Party>
+                        </Parties>
+                        <Transport/>
+                    </Details>
+                </Content>
+            </Transaction>
+        </Transactions>
+    </iPayloadBody>
+</ns2:ValidateAdditionalSync>

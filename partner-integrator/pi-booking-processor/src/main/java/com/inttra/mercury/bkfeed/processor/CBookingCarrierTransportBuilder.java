@@ -910,7 +910,8 @@ public class CBookingCarrierTransportBuilder {
 
         log
                 .debug("[Method Entry][CBookingCarrierProcessor:populateStartLocationLocationSystemLiteral]");
-        if (!bookingVO.getTransportLocationMap().isEmpty()
+        if (bookingVO.getTransportLocationMap() != null
+                && !bookingVO.getTransportLocationMap().isEmpty()
                 && !CBKFeedUtil.isEmpty(piBCCarriageType.getSequenceNo())) {
             Integer seqNumber = Integer.parseInt(piBCCarriageType.getSequenceNo());
             //Integer seqNumber = new Integer(piBCCarriageType.getSequenceNo());
