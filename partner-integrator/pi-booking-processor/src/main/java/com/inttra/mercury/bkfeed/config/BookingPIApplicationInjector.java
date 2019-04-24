@@ -29,15 +29,6 @@ public class BookingPIApplicationInjector extends AbstractModule {
     @Provides
     @Singleton
     public MQListener bridgeListener(CBookingFeedTask bookingFeedTask, BookingPIApplicationConfig bc) throws Exception {
-        String password;
-        if (bc.isUsePassThrough()) {
-            password = bc.getMqPickupConfig().getPassword();
-        } else {
-            ParameterStoreLookup parameterStoreLookup = new ParameterStoreLookup();
-            password = parameterStoreLookup.lookup(bc.getMqPickupConfig().getPassword());
-        }
-        bookingPIApplicationConfig.getMqPickupConfig().setUserId(bc.getMqPickupConfig().getUserId());
-        bookingPIApplicationConfig.getMqPickupConfig().setPassword(password);
         return new MQListener(
                 bookingPIApplicationConfig,
                 new MQService(bookingPIApplicationConfig.getMqPickupConfig()), bookingFeedTask);

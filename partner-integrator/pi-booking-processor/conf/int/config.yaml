@@ -28,12 +28,10 @@ mqPickupConfig:
 database:
   driverClass: oracle.jdbc.driver.OracleDriver
   user: ikvf
-  password: ${awsps:/inttra/int/pi-booking-processor/ikvfdb1/password}
+  password: ${awsps:/inttra/int/pi-booking-processor/ikvfdb/password}
   url: jdbc:oracle:thin:@10.1.37.90:1521/int.nj.inttra.com
   initialSize: 5
   minSize: 5
   maxSize: 35
   logValidationErrors: true
   validationQuery: select 1 from dual
-
-usePassThrough: no
