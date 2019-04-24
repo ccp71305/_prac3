@@ -3,18 +3,20 @@ package com.inttra.mercury.cam.excel;
 import com.inttra.atlantida.helper.ErrorString;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.List;
 
 @Data
+@NoArgsConstructor
 @AllArgsConstructor
 public class ProcessedRecord<T> {
 
-    private final Integer rowIndex;
+    private Integer rowIndex;
 
-    private final T bean;
+    private T bean;
 
-    private final List<ErrorString> errors;
+    private List<ErrorString> errors;
 
     public boolean isValid() {
         return errors.isEmpty();

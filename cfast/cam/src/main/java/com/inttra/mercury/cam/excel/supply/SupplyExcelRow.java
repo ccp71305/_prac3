@@ -1,12 +1,16 @@
 package com.inttra.mercury.cam.excel.supply;
 
 import com.inttra.mercury.cam.core.model.RateType;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
 import java.util.List;
 
 @Data
+@AllArgsConstructor
+@NoArgsConstructor
 public class SupplyExcelRow {
     static class Column {
         final static int CARRIER_SCAC = 0;
@@ -27,6 +31,7 @@ public class SupplyExcelRow {
     private List<RateTypeWeekQty> weeklyQuantities;
 
     @Data
+    @NoArgsConstructor
     static class RateTypeWeekQty {
         private RateType rateType;
         private Integer yearAndWeek;

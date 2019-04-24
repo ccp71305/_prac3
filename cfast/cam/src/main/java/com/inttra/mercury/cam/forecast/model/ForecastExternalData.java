@@ -4,30 +4,34 @@ import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.core.model.ContainerType;
 import com.inttra.mercury.cam.core.model.Geography;
 import com.inttra.mercury.cam.customer.model.Customer;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.Map;
 
 
 @Data
 @Builder
+@AllArgsConstructor
+@NoArgsConstructor
 public class ForecastExternalData {
 
-    private final int globalParticipantId;
+    private int globalParticipantId;
 
-    private final Customer customer;
+    private Customer customer;
     
-    private final Geography portOfLoad;
+    private Geography portOfLoad;
 
-    private final Geography portOfDischarge;
+    private Geography portOfDischarge;
 
-    private final Map<String, Contract> contracts;
+    private Map<String, Contract> contracts;
 
     /**
      * Tells whether specified carriers (key) have partnership (value) with the customer
      */
-    private final Map<Integer, Boolean> carriersValidity;
+    private Map<Integer, Boolean> carriersValidity;
 
-    private final ContainerType containerType;
+    private ContainerType containerType;
 }

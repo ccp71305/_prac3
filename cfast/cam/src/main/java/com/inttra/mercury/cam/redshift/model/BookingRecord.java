@@ -1,11 +1,15 @@
 package com.inttra.mercury.cam.redshift.model;
 
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
 @Data
+@NoArgsConstructor
+@AllArgsConstructor
 public class BookingRecord {
 
     private Long bookingId;

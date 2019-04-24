@@ -2,10 +2,12 @@ package com.inttra.mercury.cam.core.model;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Data
 @AllArgsConstructor
+@NoArgsConstructor
 public class Bucket {
-    private final String key;
-    private final Long count;
+    private String key;
+    private Long count;
 }

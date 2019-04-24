@@ -9,7 +9,9 @@ import com.inttra.mercury.cam.bookingnotice.model.RichContainer;
 import com.inttra.mercury.cam.core.model.ContainerType;
 import com.inttra.mercury.cam.core.service.external.CachingContainerTypeService;
 import com.inttra.mercury.cam.supply.model.Supply;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 
@@ -123,14 +125,16 @@ public class AllocationEquipmentMatcher {
 
         return containerTypeOptional
                 .map(containerType -> new ExtendedAllocation(richAllocation.getAllocation(),
-                        richAllocation.getSupply(), containerType));
+                        richAllocation.getSupply(), containerType, false));
     }
 
     @Data
+    @AllArgsConstructor
+    @NoArgsConstructor
     private final class ExtendedAllocation {
-        private final Allocation allocation;
-        private final Supply supply;
-        private final ContainerType containerType;
+        private Allocation allocation;
+        private Supply supply;
+        private ContainerType containerType;
         private boolean isMatched;
     }
 }

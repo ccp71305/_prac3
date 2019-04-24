@@ -7,6 +7,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.ToString;
 
 import java.util.function.Predicate;
@@ -21,12 +22,13 @@ import java.util.function.Predicate;
 @Builder
 @EqualsAndHashCode
 @ToString
+@NoArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class TenantContext implements Predicate<TenantSpecific> {
-    private final int globalParticipantId;
-    private final Integer networkParticipantId;
-    private final Integer companyId;
+    private int globalParticipantId;
+    private Integer networkParticipantId;
+    private Integer companyId;
 
     //User specific
     private Integer userId;

@@ -1,8 +1,12 @@
 package com.inttra.mercury.cam.excel.customer;
 
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Data
+@AllArgsConstructor
+@NoArgsConstructor
 public class CustomerExcelRow {
     static class Column {
         final static int COMPANY_NAME = 0;

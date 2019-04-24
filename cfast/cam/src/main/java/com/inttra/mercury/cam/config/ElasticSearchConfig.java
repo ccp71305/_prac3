@@ -1,10 +1,14 @@
 package com.inttra.mercury.cam.config;
 
 import com.inttra.mercury.config.ElasticSearchServiceConfig;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 import org.hibernate.validator.constraints.NotEmpty;
 
 @Data
+@AllArgsConstructor
+@NoArgsConstructor
 public class ElasticSearchConfig implements ElasticSearchServiceConfig {
     @NotEmpty
     private String endpointUrl;

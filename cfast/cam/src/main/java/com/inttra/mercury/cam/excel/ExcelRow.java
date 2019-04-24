@@ -1,6 +1,8 @@
 package com.inttra.mercury.cam.excel;
 
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -8,9 +10,11 @@ import java.util.List;
 import static org.apache.commons.lang3.StringUtils.isNotBlank;
 
 @Data
+@AllArgsConstructor
+@NoArgsConstructor
 public class ExcelRow {
-    private final int rowIndex;
-    private final List<Cell> cells;
+    private int rowIndex;
+    private List<Cell> cells;
 
     public boolean isEmpty() {
         return cells == null || cells.isEmpty() ||
