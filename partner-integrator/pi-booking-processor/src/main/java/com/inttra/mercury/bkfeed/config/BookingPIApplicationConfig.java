@@ -24,6 +24,10 @@ public class BookingPIApplicationConfig extends ApplicationConfiguration {
     @JsonProperty
     private DataSourceFactory database = new DataSourceFactory();
 
+    @JsonProperty
+    @NotNull
+    private boolean usePassThrough;
+
     @JsonProperty("database")
     public DataSourceFactory getDataSourceFactory() {
         return database;

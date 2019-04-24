@@ -372,7 +372,8 @@ public class CBookingCustomerPropertiesBuilder extends
                                 .setLocationType(PIBRChargeLocationTypeValues.PLACE_OF_PAYMENT);
                     }
 
-                    if (!bookingVO.getChargeLocationLiteralMap().isEmpty()) {
+                    if (bookingVO.getChargeLocationLiteralMap() != null
+                            && !bookingVO.getChargeLocationLiteralMap().isEmpty()) {
                         NChargeType chargeType = CBKFeedUtil.CHARGE_TYPE_MAP
                                 .get(pibrChargeType.getChargeType().value());
                         if (null != bookingVO.getChargeLocationLiteralMap()

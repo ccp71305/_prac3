@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ns2:ValidateAdditionalSync xmlns:ns2="http://xml.inttra.com/booking/services/01">
+    <iPayloadHeader>
+        <SenderId>Internal</SenderId>
+        <ReceiverId>Internal</ReceiverId>
+        <Id>urn:uuid:8727D912B2DABC291E1555320113598</Id>
+        <DateTimeStamp>2019-04-15T09:21:52.975Z</DateTimeStamp>
+        <Status>ProcessingCompleted</Status>
+        <PayloadVersion>1.0</PayloadVersion>
+    </iPayloadHeader>
+    <iPayloadBody>
+        <Transactions>
+            <Transaction>
+                <Message>
+                    <FormatCode>IFTMBC</FormatCode>
+                    <FormatVersion>2.0</FormatVersion>
+                    <Direction>InBound</Direction>
+                </Message>
+                <Xlog>
+                    <Version>2.0</Version>
+                    <ID>9000000000000000000228964040</ID>
+                    <ParentID>9000000000000000000228964039</ParentID>
+                    <OverallID>9000000000000000000228964039</OverallID>
+                </Xlog>
+                <Service>Booking2.0</Service>
+                <ServiceVersion>2.0</ServiceVersion>
+                <Channel>I-LINK</Channel>
+                <ChannelVersion>2.0</ChannelVersion>
+                <Interface>FTP-sFTP-AS1-AS2-AS3</Interface>
+                <ContentSchemaVersion>1.0</ContentSchemaVersion>
+                <Content>
+                    <Properties>
+                        <MessageIdentifier Type="CurrentVersionIdentifier">160621</MessageIdentifier>
+                        <MessageState>BookingDeclination</MessageState>
+                        <MessageContact Type="InformationContact">
+                            <Name>HvdSluis</Name>
+                            <CommunicationDetails>
+                                <Phone>+4752700140</Phone>
+                                <Fax>+4752700149</Fax>
+                                <Email>test@test.com</Email>
+                            </CommunicationDetails>
+                        </MessageContact>
+                        <Dates>
+                            <Date Format="CCYYMMDD" Type="MessageDate">20190429</Date>
+                        </Dates>
+                        <Locations/>
+                        <Charges/>
+                        <ReleaseNumberPerContainer>False</ReleaseNumberPerContainer>
+                        <Comments>
+                            <Comment Type="GeneralComments">BK declined</Comment>
+                        </Comments>
+                    </Properties>
+                    <Details>
+                        <References>
+                            <Reference Type="BookingNumber">01CI0478_BN08</Reference>
+                        </References>
+                        <Parties>
+                            <Party>
+                                <Role>Carrier</Role>
+                                <PartyIdentifier Type="INTTRACompanyID">877530</PartyIdentifier>
+                                <PartyName>NORTH SEA CONTAINER LINE AS</PartyName>
+                                <Address/>
+                            </Party>
+                            <Party>
+                                <Role>Booker</Role>
+                                <PartyIdentifier Type="INTTRACompanyID">877505</PartyIdentifier>
+                                <PartyName>KUEHNE + NAGEL NV</PartyName>
+                                <Address>
+                                    <UnstructuredAddress>
+                                        <AddressLine>LLOYDSTRAAT 35</AddressLine>
+                                        <AddressLine>NL-3024 EA ROTTERDAM</AddressLine>
+                                        <AddressLine>THE NETHERLANDS</AddressLine>
+                                    </UnstructuredAddress>
+                                </Address>
+                            </Party>
+                        </Parties>
+                        <Transport/>
+                    </Details>
+                </Content>
+            </Transaction>
+        </Transactions>
+    </iPayloadBody>
+</ns2:ValidateAdditionalSync>

@@ -5,7 +5,6 @@ package com.inttra.mercury.common.handler;
 
 import com.inttra.mercury.common.exception.EException;
 import com.inttra.mercury.common.exception.ERuntime;
-import com.inttra.mercury.common.ilog.CILogContext;
 import com.inttra.mercury.common.schema.shared.v4.LabelValueType;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportCoreHeaderType;
 import com.inttra.mercury.common.util.CJAXBContextFactory;
@@ -37,28 +36,23 @@ public abstract class CFeedHandler implements IFeedHandler {
      * Process message.
      *
      * @param messageContext the message context
-     * @param logContext     the log context
      * @throws EException the e exception
      */
-    public abstract void processMessage(CMessageContext messageContext, CILogContext logContext) throws EException;
+    public abstract void processMessage(CMessageContext messageContext) throws EException;
 
     /**
      * Process message.
      *
      * @param messageContext the message context
-     * @param logContext     the log context
      * @return the c message context
      * @throws EException the e exception
      */
 
-    public CMessageContext process(CMessageContext messageContext, CILogContext logContext) throws EException {
+    public CMessageContext process(CMessageContext messageContext) throws EException {
         // TODO: Exception handling and logging
         log.debug("[Method Entry][process]");
-
-        processMessage(messageContext, logContext);
-
+        processMessage(messageContext);
         log.debug("[Method Exit][process]");
-
         return messageContext;
     }
 
@@ -162,12 +156,10 @@ public abstract class CFeedHandler implements IFeedHandler {
      * Generate Header for Payload.
      *
      * @param messageContext the message context
-     * @param logContext     the log context
      * @return ExportCoreHeaderType
      */
-    public ExportCoreHeaderType getHeader(CMessageContext messageContext, CILogContext logContext) {
+    public ExportCoreHeaderType getHeader(CMessageContext messageContext) {
         ExportCoreHeaderType header = new ExportCoreHeaderType();
-
         //header.setExportXlogId(logContext.getLog().getILogId().toString()); JPV
         String guId = generateGUID();
         //logContext.getLog().setGuid(guId);

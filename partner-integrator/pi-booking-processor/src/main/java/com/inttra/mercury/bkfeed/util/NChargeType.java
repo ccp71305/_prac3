@@ -1,14 +1,8 @@
 package com.inttra.mercury.bkfeed.util;
 
-
-//import com.inttra.mercury.common.exception.ERuntime;
-//import com.inttra.common.annotations.AEnumColumn;
-//import com.inttra.common.annotations.AEnumTable;
-//import com.inttra.mercury.shared.data.tnx.ITnxEnum;
-
 import com.inttra.mercury.common.exception.EException;
 
-public enum NChargeType { //JPV implements ITnxEnum {
+public enum NChargeType {
 
     BasicFreight(2),
 
@@ -32,18 +26,6 @@ public enum NChargeType { //JPV implements ITnxEnum {
 
     String fXMLCode = null;
 
-    /* JPV
-    @AEnumTable(table = "BK_CHARGE_TYPE", primaryKey = "CHARGE_TYPE_ID", columns = {
-
-    @AEnumColumn(column = "EDIFACT_CODE", method = "setEdifactCode"),
-
-    @AEnumColumn(column = "DESCRIPTION", method = "setDescription"),
-
-    @AEnumColumn(column = "XML_CODE", method = "setXMLCode")
-
-    }
-
-    ) */
     // Constructors
     // default constuctor
     private NChargeType(Integer key) {

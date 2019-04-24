@@ -604,7 +604,8 @@ public class CBKCustomerTransportBuilder {
         log
                 .debug("[Method Entry][CBKCustomerTransportBuilder:populateLocationLocationSystemLiteral]");
         try {
-            if (!bookingVO.getTransportLocationMap().isEmpty()
+            if (bookingVO.getTransportLocationMap() != null
+                    && !bookingVO.getTransportLocationMap().isEmpty()
                     && !CBKFeedUtil.isEmpty(keBRCarriageType.getSequenceNo())) {
                 Integer seqNumber = Integer.parseInt(
                         keBRCarriageType.getSequenceNo());

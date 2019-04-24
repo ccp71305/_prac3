@@ -1,0 +1,336 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ns2:ValidateAdditionalSync xmlns:ns2="http://xml.inttra.com/booking/services/01">
+    <iPayloadHeader>
+        <SenderId>Internal</SenderId>
+        <ReceiverId>Internal</ReceiverId>
+        <Id>urn:uuid:B4CE272AE19132548C1555385542855</Id>
+        <DateTimeStamp>2019-04-16T03:32:22.855Z</DateTimeStamp>
+        <Status>ProcessingCompleted</Status>
+        <PayloadVersion>1.0</PayloadVersion>
+    </iPayloadHeader>
+    <iPayloadBody>
+        <Transactions>
+            <Transaction>
+                <Message>
+                    <FormatCode>IFTMBC</FormatCode>
+                    <FormatVersion>2.0</FormatVersion>
+                    <Direction>InBound</Direction>
+                </Message>
+                <Xlog>
+                    <Version>2.0</Version>
+                    <ID>9000000000000000000228973030</ID>
+                    <ParentID>9000000000000000000228973029</ParentID>
+                    <OverallID>9000000000000000000228973029</OverallID>
+                </Xlog>
+                <Service>Booking2.0</Service>
+                <ServiceVersion>2.0</ServiceVersion>
+                <Channel>I-LINK</Channel>
+                <ChannelVersion>2.0</ChannelVersion>
+                <Interface>FTP-sFTP-AS1-AS2-AS3</Interface>
+                <ContentSchemaVersion>1.0</ContentSchemaVersion>
+                <Content>
+                    <Properties>
+                        <MessageIdentifier Type="CurrentVersionIdentifier">160632</MessageIdentifier>
+                        <MessageState>BookingConfirmation</MessageState>
+                        <ResponseType>Accepted</ResponseType>
+                        <MessageContact Type="InformationContact">
+                            <Name>CHARLES BROn Strerss</Name>
+                            <CommunicationDetails>
+                                <Phone>123 456 7890 123 456 7890690 123 456 7890 123 456 7890 123 456 7890 123 456 7890
+                                    123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123
+                                    456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456
+                                    7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890
+                                    123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123
+                                    456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 12345
+                                </Phone>
+                            </CommunicationDetails>
+                        </MessageContact>
+                        <Dates>
+                            <Date Format="CCYYMMDDHHMM" Type="SIDueDate">201904281212</Date>
+                        </Dates>
+                        <MoveType>PortToPort</MoveType>
+                        <Locations>
+                            <LocationDetails>
+                                <Location Type="FirstForeignPortOfAcceptance">
+                                    <LocationIdentifier Type="UNLOC">USEWR</LocationIdentifier>
+                                    <City>ELIZABETH ELIZABETH ELIZABETH ELIZABETH ELIZABETH ELIZABETH ELIZABETH
+                                        ELIZABETH ELIZABETH ELIZABETH ELIZABETH ELIZABETH ELIZABETH ELIZABETH ELIZABETH
+                                        ELIZABETH ELIZABETH ELIZABETH ELIZABETH ELIZABETH ELIZABETH ELIZABETH ELIZABETH
+                                        ELIZABETH ELIZABETH EL
+                                    </City>
+                                </Location>
+                            </LocationDetails>
+                        </Locations>
+                        <Charges/>
+                        <ReleaseNumberPerContainer>False</ReleaseNumberPerContainer>
+                        <CargoNature>
+                            <HazardousIndicator>True</HazardousIndicator>
+                        </CargoNature>
+                        <Comments>
+                            <Comment Type="GeneralComments">FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FOORM TEXT 1 FREE
+                                FORM TEXT 1 FREE FORM TEXT 10 FREE FORM TEXT 1 FREE FORM TEXT 1FREE FORM TEXT 1 FREE
+                                FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE
+                                FORM TEXT 10 FREE FORM TEXT 1 FREE FORM TEXT 1FREE FORM TEXT 1 FREE FORM TEXT 1 FREE
+                                FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 10 FREE
+                                FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE
+                                FORM TEXT 1
+                            </Comment>
+                            <Comment Type="GeneralComments">FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM
+                                TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 10 FREE FORM TEXT 1 FREE FORM TEXT 1FREE FORM
+                                TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM
+                                TEXT 1 FREE FORM TEXT 10 FREE FORM TEXT 1 FREE FORM TEXT 1FREE FORM TEXT 1 FREE FORM
+                                TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM
+                                TEXT 10 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM
+                                TEXT 1 FREE FORM TEXT 1
+                            </Comment>
+                            <Comment Type="GeneralComments">FREE FORM TEXT 1 FREE FORM TEXEE FORM TEXT 1 FREE FORM TEXT
+                                1 FREE FORM TEXT 1 FREE FORM TEXT 10 FREE FORM TEXT 1 FREE FORM TEXT 1FREE FORM TEXT 1
+                                FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1
+                                FREE FORM TEXT 10 FREE FORM TEXT 1 FREE FORM TEXT 1FREE FORM TEXT 1 FREE FORM TEXT 1
+                                FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 10
+                                FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1
+                                FREE FORM TEXT 1
+                            </Comment>
+                            <Comment Type="GeneralComments">FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM
+                                TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 10 FREE FORM TEXT 1 FREE FORM TEXT 1FREE FORM
+                                TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM
+                                TEXT 1 FREE FORM TEXT 10 FREE FORM TEXT 1 FREE FORM TEXT 1FREE FORM TEXT 1 FREE FORM
+                                TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM
+                                TEXT 10 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM
+                                TEXT 1 FREE FORM TEXT 1
+                            </Comment>
+                        </Comments>
+                    </Properties>
+                    <Details>
+                        <References>
+                            <Reference Type="BookingNumber">BCTESTCUTOFF</Reference>
+                            <Reference Type="BillOfLadingNumber">BCTESTCUTOFF</Reference>
+                            <Reference Type="FreightTariffNumber">2332323</Reference>
+                            <Reference Type="PurchaseOrderNumber">66767676</Reference>
+                            <Reference IssueDate="20180103" Type="ExportLicenseNumber">3434343</Reference>
+                        </References>
+                        <Parties>
+                            <Party>
+                                <Role>Carrier</Role>
+                                <PartyIdentifier Type="INTTRACompanyID">802435</PartyIdentifier>
+                                <PartyName>CARRIER CARRIER CARRIER CARRIER CAR</PartyName>
+                                <Address>
+                                    <UnstructuredAddress>
+                                        <AddressLine>address 1 addres 1 address1addres 1</AddressLine>
+                                        <AddressLine>address 2 addres 2 address2addres 2</AddressLine>
+                                        <AddressLine>address 3 addres 3 address3addres 3</AddressLine>
+                                        <AddressLine>address 4 addres 4 address4addres 4</AddressLine>
+                                        <AddressLine>street 1 street 1 street 1 street 1</AddressLine>
+                                        <AddressLine>street 2 street 2 street 2 street 2</AddressLine>
+                                    </UnstructuredAddress>
+                                    <StructuredAddress>
+                                        <PostalCode>POSTAL CODE 12345</PostalCode>
+                                        <Country>
+                                            <Code Type="ISO">US</Code>
+                                        </Country>
+                                    </StructuredAddress>
+                                </Address>
+                                <Contacts>
+                                    <Contact Type="InformationContact">
+                                        <Name>JOHN WILLIAMS JOHN WILLIAMS JOHN WI</Name>
+                                        <CommunicationDetails>
+                                            <Phone>123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123
+                                                456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456
+                                                7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890
+                                                123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456
+                                                7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890
+                                                123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456
+                                                7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890 123 456 7890
+                                                123 456 7890 12345
+                                            </Phone>
+                                        </CommunicationDetails>
+                                    </Contact>
+                                </Contacts>
+                            </Party>
+                            <Party>
+                                <Role>Forwarder</Role>
+                                <PartyIdentifier Type="INTTRACompanyID">879289</PartyIdentifier>
+                                <Address/>
+                            </Party>
+                            <Party>
+                                <Role>Booker</Role>
+                                <PartyIdentifier Type="INTTRACompanyID">802441</PartyIdentifier>
+                                <Address/>
+                                <Contacts>
+                                    <Contact Type="InformationContact">
+                                        <Name>BOOKING PARTY CONTACT</Name>
+                                        <CommunicationDetails>
+                                            <Phone>302 445 2239</Phone>
+                                        </CommunicationDetails>
+                                    </Contact>
+                                </Contacts>
+                            </Party>
+                            <Party>
+                                <Role>Consignee</Role>
+                                <PartyIdentifier Type="INTTRACompanyID">802441</PartyIdentifier>
+                                <Address/>
+                                <Contacts>
+                                    <Contact Type="InformationContact">
+                                        <Name>CONSIGNEY PARTY</Name>
+                                        <CommunicationDetails>
+                                            <Phone>302 445 2239</Phone>
+                                        </CommunicationDetails>
+                                    </Contact>
+                                </Contacts>
+                            </Party>
+                            <Party>
+                                <Role>Shipper</Role>
+                                <PartyIdentifier Type="INTTRACompanyID">802441</PartyIdentifier>
+                                <Address/>
+                                <Contacts>
+                                    <Contact Type="InformationContact">
+                                        <Name>SHIPPER CONTACT</Name>
+                                        <CommunicationDetails>
+                                            <Phone>302 445 2239</Phone>
+                                        </CommunicationDetails>
+                                    </Contact>
+                                </Contacts>
+                            </Party>
+                        </Parties>
+                        <Transport>
+                            <Carriage SequenceNo="1">
+                                <TransportStage>MainCarriage</TransportStage>
+                                <CarrierSCAC>SCAC</CarrierSCAC>
+                                <Mode Code="MaritimeTransport"/>
+                                <Means Code="OceanVessel">OCEAN VESSEL OCEA</Means>
+                                <Vessel>
+                                    <VesselName>VESSEL E VESSEL NAME VESSEL NAME</VesselName>
+                                    <LloydsCode>LLOYDS CD</LloydsCode>
+                                    <Country>
+                                        <Code Type="ISO">DE</Code>
+                                    </Country>
+                                </Vessel>
+                                <ConveyanceNumber>VOYAGE NUM VOYAGE</ConveyanceNumber>
+                                <Locations>
+                                    <StartLocation>
+                                        <Location>
+                                            <LocationIdentifier Type="UNLOC">USNYC</LocationIdentifier>
+                                            <City>New York City 1</City>
+                                            <Country>
+                                                <Code Type="ISO">US</Code>
+                                                <Name/>
+                                            </Country>
+                                        </Location>
+                                        <Date Format="CCYYMMDD" Type="EstimatedDepartureDate">20190303</Date>
+                                        <Date Format="CCYYMMDD" Type="ClosingDate">20190309</Date>
+                                    </StartLocation>
+                                </Locations>
+                            </Carriage>
+                        </Transport>
+                        <Cargo>
+                            <CargoLine LineNumber="1">
+                                <OuterPackage>
+                                    <PackageDetails>
+                                        <PackageCount>50</PackageCount>
+                                        <PackageType Code="CT">Carton</PackageType>
+                                        <GoodsDescription>GOODS DESCRIPTION</GoodsDescription>
+                                        <GoodsGrossWeight UOM="KGM">1234567.135</GoodsGrossWeight>
+                                        <GoodsReferences>
+                                            <Reference Type="StockKeepingUnit">Stock keeping unit number</Reference>
+                                        </GoodsReferences>
+                                        <OutOfGaugeDetails>
+                                            <Length UOM="Meter">123456.764</Length>
+                                            <Width UOM="Meter">123456.192</Width>
+                                            <Height UOM="Meter">123456.096</Height>
+                                        </OutOfGaugeDetails>
+                                        <SplitGoodsDetails/>
+                                        <HazardousDetails>
+                                            <HazardousGoods>
+                                                <IMOClassCode>3.2</IMOClassCode>
+                                                <IMOClassCode>1.2</IMOClassCode>
+                                                <IMOClassCode>4</IMOClassCode>
+                                                <IMDGPageNumber>23-2</IMDGPageNumber>
+                                                <IMDGVersionNumber>003</IMDGVersionNumber>
+                                                <PackingGroupCode>MediumDanger</PackingGroupCode>
+                                                <UNDGNumber>1993</UNDGNumber>
+                                                <ProperShippingName>PROPER SHIPPING NAME PROPER SHIPPING NAME PROPER
+                                                    SHIPPING NAME PROPER SHIPPING NAME PROPER SHIPPING NAME PROPER
+                                                </ProperShippingName>
+                                                <FlashpointTemperature UOM="CEL">43.3</FlashpointTemperature>
+                                                <EMSNumber>EMSNBR</EMSNumber>
+                                                <TremCardNumber>345</TremCardNumber>
+                                                <NetNetWeight UOM="KGM">1234.135</NetNetWeight>
+                                                <SplitHazardousGoodsDetails/>
+                                                <Contacts>
+                                                    <Contact Type="HazardousMaterialsContact">
+                                                        <Name>EMERGENCY CONTACT EMERGENCY CONTACT</Name>
+                                                        <CommunicationDetails>
+                                                            <Phone>123 456 7890 123</Phone>
+                                                        </CommunicationDetails>
+                                                    </Contact>
+                                                    <Contact Type="HazardousMaterialsContact">
+                                                        <Name>EMERGENCY CONTACT EMERGENCY CONTACT</Name>
+                                                        <CommunicationDetails>
+                                                            <Phone>123 456 7890 123 456 7890 123 456 7890 123 4</Phone>
+                                                        </CommunicationDetails>
+                                                    </Contact>
+                                                    <Contact Type="HazardousMaterialsContact">
+                                                        <Name>EMERGENCY CONTACT EMERGENCY CONTACT</Name>
+                                                        <CommunicationDetails>
+                                                            <Phone>123 456 7890 123 456 7890 123 456 7890 123 456 7890
+                                                            </Phone>
+                                                        </CommunicationDetails>
+                                                    </Contact>
+                                                </Contacts>
+                                            </HazardousGoods>
+                                        </HazardousDetails>
+                                    </PackageDetails>
+                                </OuterPackage>
+                            </CargoLine>
+                        </Cargo>
+                        <Equipments>
+                            <Equipment>
+                                <EquipmentCount>1</EquipmentCount>
+                                <EquipmentIdentifier Actual="True">CONT0000000000001</EquipmentIdentifier>
+                                <EquipmentSizeType>
+                                    <Code Type="ISO">22B1</Code>
+                                    <Description>Container Description Container Des</Description>
+                                </EquipmentSizeType>
+                                <EquipmentSupplier>CarrierSupplied</EquipmentSupplier>
+                                <ServiceType>FCL/LCL</ServiceType>
+                                <FullIndicator>True</FullIndicator>
+                                <EquipmentReferences>
+                                    <Reference Type="ContainerReleaseNumber">KINGFISHER1</Reference>
+                                </EquipmentReferences>
+                                <ReeferDetails/>
+                                <SpecialServices/>
+                                <EquipmentHaulage>
+                                    <HaulageArrangement>CarrierCarrier</HaulageArrangement>
+                                    <HaulagePoint>
+                                        <HaulageAddress>
+                                            <Role>ShipFromDoor</Role>
+                                            <PartyIdentifier Type="DUNSNumber">DUNS</PartyIdentifier>
+                                            <PartyName>SHIP FROM NAME SHIP FROM NAME SHIPN</PartyName>
+                                            <Address>
+                                                <UnstructuredAddress>
+                                                    <AddressLine>name and address line 2 nameaddress</AddressLine>
+                                                    <AddressLine>name and address line 3 nameaddress</AddressLine>
+                                                    <AddressLine>name and address line 4 nameaddress</AddressLine>
+                                                    <AddressLine>name and address line 5 nameaddress</AddressLine>
+                                                    <AddressLine>street 1 street 1 street 1 street 1</AddressLine>
+                                                    <AddressLine>street 2 street 2 street 2 street 2</AddressLine>
+                                                </UnstructuredAddress>
+                                                <StructuredAddress>
+                                                    <PostalCode>postal code 17</PostalCode>
+                                                    <Country>
+                                                        <Code Type="ISO">US</Code>
+                                                    </Country>
+                                                </StructuredAddress>
+                                            </Address>
+                                        </HaulageAddress>
+                                        <Date Format="CCYYMMDDHHMM" Type="FullPickUpDateTime">201903151330</Date>
+                                    </HaulagePoint>
+                                </EquipmentHaulage>
+                            </Equipment>
+                        </Equipments>
+                    </Details>
+                </Content>
+            </Transaction>
+        </Transactions>
+    </iPayloadBody>
+</ns2:ValidateAdditionalSync>

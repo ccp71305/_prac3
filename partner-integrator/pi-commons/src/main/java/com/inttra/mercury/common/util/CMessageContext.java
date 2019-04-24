@@ -99,6 +99,9 @@ public class CMessageContext {
      */
     private String _partnerPayload = null;
 
+
+    private Object _partnerObject = null;
+
     /**
      * The _xml doc.
      */
@@ -123,7 +126,7 @@ public class CMessageContext {
     /**
      * Instantiates a new c message context.
      */
-    private CMessageContext() {
+    public CMessageContext() {
 
     }
 
@@ -413,4 +416,11 @@ public class CMessageContext {
         this.validateSchemaForFTPRouter = validateSchemaForFTPRouter;
     }
 
+    public Object getPartnerObject() {
+        return _partnerObject;
+    }
+
+    public void setPartnerObject(Object _partnerObject) {
+        this._partnerObject = _partnerObject;
+    }
 }

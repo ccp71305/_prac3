@@ -3,7 +3,7 @@ package com.inttra.mercury.bkfeed.util;
 import com.inttra.mercury.common.exception.EException;
 
 
-public enum NLocationType { //implements ITnxEnum { JPV
+public enum NLocationType {
 
     AmsFirstUsPortVisitedAms(8),
 
@@ -43,16 +43,6 @@ public enum NLocationType { //implements ITnxEnum { JPV
 
     String fXMLCode = null;
 
-    /* JPV
-    @AEnumTable(table = "BK_LOCATION_TYPE", primaryKey = "LOCATION_TYPE_ID", columns = {
-
-    @AEnumColumn(column = "EDIFACT_CODE", method = "setEdifactCode"),
-
-    @AEnumColumn(column = "DESCRIPTION", method = "setDescription"),
-
-    @AEnumColumn(column = "XML_CODE", method = "setXMLCode")
-
-    }) */
     // Constructors
     // default constuctor
     private NLocationType(Integer key) {

@@ -1,0 +1,241 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ns2:ValidateAdditionalSync xmlns:ns2="http://xml.inttra.com/booking/services/01">
+    <iPayloadHeader>
+        <SenderId>Internal</SenderId>
+        <ReceiverId>Internal</ReceiverId>
+        <Id>urn:uuid:8727D912B2DABC291E1555532732155</Id>
+        <DateTimeStamp>2019-04-17T20:25:31.398Z</DateTimeStamp>
+        <Status>ProcessingCompleted</Status>
+        <PayloadVersion>1.0</PayloadVersion>
+    </iPayloadHeader>
+    <iPayloadBody>
+        <Transactions>
+            <Transaction>
+                <Message>
+                    <FormatCode>IFTMBF</FormatCode>
+                    <FormatVersion>2.0</FormatVersion>
+                    <Direction>InBound</Direction>
+                </Message>
+                <Xlog>
+                    <Version>2.0</Version>
+                    <ID>9000000000000000000228983881</ID>
+                    <ParentID>9000000000000000000228983880</ParentID>
+                    <OverallID>9000000000000000000228983880</OverallID>
+                </Xlog>
+                <Service>Booking2.0</Service>
+                <ServiceVersion>2.0</ServiceVersion>
+                <Channel>I-LINK</Channel>
+                <ChannelVersion>2.0</ChannelVersion>
+                <Interface>FTP-sFTP-AS1-AS2-AS3</Interface>
+                <ContentSchemaVersion>1.0</ContentSchemaVersion>
+                <Content>
+                    <Properties>
+                        <MessageIdentifier Type="CustomerReference">SBABKJAN01JV</MessageIdentifier>
+                        <MessageState>Request</MessageState>
+                        <MessageContact Type="InformationContact">
+                            <Name>BOOKING CONTACT 1 35characters long</Name>
+                            <CommunicationDetails>
+                                <Phone>123 456 7890 123</Phone>
+                            </CommunicationDetails>
+                        </MessageContact>
+                        <Dates>
+                            <Date Format="CCYYMMDDHHMM" Type="MessageDate">201901011040</Date>
+                        </Dates>
+                        <MoveType>DoorToDoor</MoveType>
+                        <Locations>
+                            <LocationDetails>
+                                <Location Type="PlaceOfDelivery">
+                                    <LocationIdentifier Type="UNLOC">NLRTM</LocationIdentifier>
+                                    <City>ROTTERDAM ROTTERDAM ROTTERDAM ROTTERDAM ROTTERDAM ROTTERDAM ROTTERDAM
+                                        ROTTERDAM ROTTERDAM ROTTERDAM ROTTERDAM ROTTERDAM ROTTERDAM ROTTERDAM ROTTERDAM
+                                        ROTTERDAM ROTTERDAM ROTTERDAM ROTTERDAM ROTTERDAM ROTTERDAM ROTTERDAM ROTTERDAM
+                                        ROTTERDAM ROTTERDAM RO
+                                    </City>
+                                </Location>
+                                <Date Format="CCYYMMDD" Type="EstimatedArrivalDate">20190101</Date>
+                            </LocationDetails>
+                            <LocationDetails>
+                                <Location Type="PlaceOfReceipt">
+                                    <LocationIdentifier Type="UNLOC">USEWR</LocationIdentifier>
+                                    <City>NEWARK1</City>
+                                </Location>
+                            </LocationDetails>
+                        </Locations>
+                        <Charges>
+                            <Charge>
+                                <ChargeType>OceanFreight</ChargeType>
+                                <FreightTerm>PrePaid</FreightTerm>
+                                <Location Type="PlaceOfPayment">
+                                    <LocationIdentifier Type="UNLOC">USNYC</LocationIdentifier>
+                                    <City>New York City 1 this city can be 256 characters long New York City 1 t</City>
+                                    <State>New York City Province 1 70 Characters long 70 char</State>
+                                    <Country>
+                                        <Code Type="ISO">US</Code>
+                                    </Country>
+                                </Location>
+                                <ChargePayer>
+                                    <Role>SecondAdditionalNotifyParty</Role>
+                                </ChargePayer>
+                            </Charge>
+                        </Charges>
+                        <ReleaseNumberPerContainer>False</ReleaseNumberPerContainer>
+                        <Comments>
+                            <Comment Type="CustomerComments">FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE
+                                FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 10 FREE FORM TEXT 1 FREE FORM TEXT 1FREE
+                                FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE
+                                FORM TEXT 1 FREE FORM TEXT 10 FREE FORM TEXT 1 FREE FORM TEXT 1FREE FORM TEXT 1 FREE
+                                FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE
+                                FORM TEXT 10 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE FORM TEXT 1 FREE
+                                FORM TEXT 1 FREE FORM TEXT 1
+                            </Comment>
+                        </Comments>
+                    </Properties>
+                    <Details>
+                        <References>
+                            <Reference IssueDate="20190101" Type="ExportLicenseNumber">Export License number1 35char
+                                long
+                            </Reference>
+                        </References>
+                        <Parties>
+                            <Party>
+                                <Role>SecondAdditionalNotifyParty</Role>
+                                <PartyIdentifier Type="INTTRACompanyID">879289</PartyIdentifier>
+                                <Address/>
+                                <Contacts>
+                                    <Contact Type="InformationContact">
+                                        <Name>SHIPPER CONTACT</Name>
+                                        <CommunicationDetails>
+                                            <Phone>302 445 2239</Phone>
+                                        </CommunicationDetails>
+                                    </Contact>
+                                </Contacts>
+                            </Party>
+                            <Party>
+                                <Role>Shipper</Role>
+                                <PartyIdentifier Type="INTTRACompanyID">802441</PartyIdentifier>
+                                <Address/>
+                                <Contacts>
+                                    <Contact Type="InformationContact">
+                                        <Name>SHIPPER CONTACT</Name>
+                                        <CommunicationDetails>
+                                            <Phone>302 445 2239</Phone>
+                                        </CommunicationDetails>
+                                    </Contact>
+                                </Contacts>
+                            </Party>
+                            <Party>
+                                <Role>Carrier</Role>
+                                <PartyIdentifier Type="INTTRACompanyID">802435</PartyIdentifier>
+                                <PartyName>TESTqaCARRIER EDIF</PartyName>
+                                <Address/>
+                                <Contacts>
+                                    <Contact Type="InformationContact">
+                                        <Name>PARTY CONTACT NAME 1 35 characters</Name>
+                                        <CommunicationDetails>
+                                            <Phone>123 456 7855</Phone>
+                                        </CommunicationDetails>
+                                    </Contact>
+                                </Contacts>
+                            </Party>
+                            <Party>
+                                <Role>Booker</Role>
+                                <PartyIdentifier Type="INTTRACompanyID">802441</PartyIdentifier>
+                                <Address/>
+                                <Contacts>
+                                    <Contact Type="InformationContact">
+                                        <Name>BOOKING PARTY CONTACT</Name>
+                                        <CommunicationDetails>
+                                            <Phone>302 445 2239</Phone>
+                                        </CommunicationDetails>
+                                    </Contact>
+                                </Contacts>
+                            </Party>
+                        </Parties>
+                        <Transport>
+                            <Carriage SequenceNo="1">
+                                <TransportStage>MainCarriage</TransportStage>
+                                <CarrierSCAC>CA20</CarrierSCAC>
+                                <Mode Code="MaritimeTransport"/>
+                                <Means Code="OceanVessel">1105OceanVessel 1</Means>
+                                <Vessel>
+                                    <VesselName>REQUEST6</VesselName>
+                                    <LloydsCode>LLOYDScd1</LloydsCode>
+                                    <Country>
+                                        <Code Type="ISO">US</Code>
+                                    </Country>
+                                </Vessel>
+                                <ConveyanceNumber>090611_voyage 1</ConveyanceNumber>
+                                <Locations>
+                                    <StartLocation>
+                                        <Location>
+                                            <LocationIdentifier Type="UNLOC">USNYC</LocationIdentifier>
+                                            <City>NEW YORK CITY 35 characters name 1 NEW YORK CITY 35 characters name 1
+                                                NEW YORK CITY 35 characters name 1 NEW YORK CITY 35 characters name 1
+                                                NEW YORK CITY 35 characters name 1 NEW YORK CITY 35 characters name 1
+                                                NEW YORK CITY 35 characters name 1 NEWY
+                                            </City>
+                                        </Location>
+                                        <Date Format="CCYYMMDDHHMM" Type="EstimatedDepartureDate">201901011040</Date>
+                                    </StartLocation>
+                                    <EndLocation>
+                                        <Location>
+                                            <LocationIdentifier Type="UNLOC">HKHKG</LocationIdentifier>
+                                            <City>NEW YORK CITY 35 characters name 1 NEW YORK CITY 35 characters name 1
+                                                NEW YORK CITY 35 characters name 1 NEW YORK CITY 35 characters name 1
+                                                NEW YORK CITY 35 characters name 1 NEW YORK CITY 35 characters name 1
+                                                NEW YORK CITY 35 characters name 1 NEWY
+                                            </City>
+                                        </Location>
+                                    </EndLocation>
+                                </Locations>
+                            </Carriage>
+                        </Transport>
+                        <Cargo>
+                            <CargoLine LineNumber="1">
+                                <OuterPackage>
+                                    <PackageDetails>
+                                        <PackageCount>50</PackageCount>
+                                        <PackageType Code="CT">Carton</PackageType>
+                                        <GoodsDescription>GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS
+                                            DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS
+                                            DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS
+                                            DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS
+                                            DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS
+                                            DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS
+                                            DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS DESCRIPTION GOODS
+                                            DESCRIPTION GOODS DE
+                                        </GoodsDescription>
+                                        <GoodsGrossWeight UOM="KGM">1234567.135</GoodsGrossWeight>
+                                        <GoodsReferences>
+                                            <Reference Type="StockKeepingUnit">Stock keeping unit number</Reference>
+                                        </GoodsReferences>
+                                        <SplitGoodsDetails/>
+                                    </PackageDetails>
+                                </OuterPackage>
+                            </CargoLine>
+                        </Cargo>
+                        <Equipments>
+                            <Equipment>
+                                <EquipmentCount>1</EquipmentCount>
+                                <EquipmentIdentifier Actual="True">CONT0000001</EquipmentIdentifier>
+                                <EquipmentSizeType>
+                                    <Code Type="ISO">22T2</Code>
+                                    <Description>Container Description 1 35character</Description>
+                                </EquipmentSizeType>
+                                <EquipmentSupplier>CarrierSupplied</EquipmentSupplier>
+                                <ServiceType>FCL/FCL</ServiceType>
+                                <FullIndicator>True</FullIndicator>
+                                <EquipmentNetWeight UOM="KGM">9080.089</EquipmentNetWeight>
+                                <ReeferDetails/>
+                                <SpecialServices/>
+                                <EquipmentHaulage>
+                                    <HaulageArrangement>MerchantMerchant</HaulageArrangement>
+                                </EquipmentHaulage>
+                            </Equipment>
+                        </Equipments>
+                    </Details>
+                </Content>
+            </Transaction>
+        </Transactions>
+    </iPayloadBody>
+</ns2:ValidateAdditionalSync>
