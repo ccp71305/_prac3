@@ -7,13 +7,9 @@ import com.amazonaws.services.s3.AmazonS3;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.dynamodb.Audit;
-import com.inttra.mercury.booking.inbound.MigrationLogic;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
-import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
-import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.util.JsonSupport;
 import org.mockito.Mockito;
@@ -21,9 +17,7 @@ import org.testng.Assert;
 import org.testng.annotations.Test;
 
 import java.time.OffsetDateTime;
-import java.util.ArrayList;
 import java.util.Collections;
-import java.util.List;
 
 import static org.mockito.Mockito.when;
 
@@ -151,7 +145,7 @@ public class S3ArchiveHandlerTest {
 		
 		handler.writeToS3(bookingDetail);
 		
-		Mockito.verify(s3).putObject(Mockito.eq("S3ArchiveHandlerTest"), Mockito.anyString(), Mockito.eq("{\"audit\":{\"createdDateUtc\":\"2018-09-24T11:53:00.000+0000\"},\"nonInttraBooking\":false,\"splitCopy\":false}"));
+		Mockito.verify(s3).putObject(Mockito.eq("S3ArchiveHandlerTest"), Mockito.anyString(), Mockito.eq("{\"audit\":{\"createdDateUtc\":\"2018-09-24T11:53:00.000+0000\"},\"nonInttraBooking\":false,\"coreBooking\":false,\"splitCopy\":false}"));
 		
 		Mockito.verifyNoMoreInteractions(bookingDetailDao, s3);
 

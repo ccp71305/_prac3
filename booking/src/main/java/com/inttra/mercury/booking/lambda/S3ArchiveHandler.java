@@ -14,8 +14,10 @@ import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
-import static com.inttra.mercury.booking.lambda.HandlerSupport.*;
-import static com.inttra.mercury.util.JsonSupport.toS3Json;
+import lombok.Getter;
+import org.apache.commons.lang.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.time.OffsetDateTime;
 import java.time.temporal.ChronoField;
@@ -24,11 +26,16 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import org.apache.commons.lang.StringUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
-import lombok.Getter;
+import static com.inttra.mercury.booking.lambda.HandlerSupport.configureLogging;
+import static com.inttra.mercury.booking.lambda.HandlerSupport.extractDynamoDbEvent;
+import static com.inttra.mercury.booking.lambda.HandlerSupport.extractSns;
+import static com.inttra.mercury.booking.lambda.HandlerSupport.getTNTApi;
+import static com.inttra.mercury.booking.lambda.HandlerSupport.getTntEnabled;
+import static com.inttra.mercury.booking.lambda.HandlerSupport.getTokenEnv;
+import static com.inttra.mercury.booking.lambda.HandlerSupport.getenv;
+import static com.inttra.mercury.booking.lambda.HandlerSupport.newBookingDetailDao;
+import static com.inttra.mercury.booking.lambda.HandlerSupport.newObjectMapper;
+import static com.inttra.mercury.util.JsonSupport.toS3Json;
 
 public class S3ArchiveHandler {
 
@@ -92,7 +99,7 @@ public class S3ArchiveHandler {
 				String sequenceNumber = keys.get("sequenceNumber").getS();
 				Booking booking = getBooking(bookingId);
 				BookingDetail bookingDetail = booking.getDetails().stream().filter(x -> x.getSequenceNumber().equals(sequenceNumber)).findFirst().orElse(null);
-				if (bookingDetail != null) {
+				if (bookingDetail != null && !bookingDetail.isCoreBooking()) {
 					Long versionId = calcUniqueVersionId(booking, sequenceNumber);
 					logger.debug(String.format("versionId for this record is %d", versionId));
 					bookingDetail.setUniqueVersionId(versionId);

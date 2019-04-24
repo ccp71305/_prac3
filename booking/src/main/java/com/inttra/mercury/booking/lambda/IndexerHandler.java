@@ -15,12 +15,11 @@ import com.inttra.mercury.booking.elasticsearch.Indexer;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.module.JestModule;
+import io.searchbox.client.JestClient;
 
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
-
-import io.searchbox.client.JestClient;
 
 public class IndexerHandler {
 
@@ -73,24 +72,31 @@ public class IndexerHandler {
 			for (DynamodbStreamRecord dynamoDbRecord : dynamoDbEvent.getRecords()) {
 				Map<String, AttributeValue> keys = dynamoDbRecord.getDynamodb().getKeys();
 				String bookingId = keys.get("bookingId").getS();
+
+				Retry<String, Booking> bookingRetry = new Retry<String, Booking>(maxRetries, this::getBooking);
+				Booking booking = bookingRetry.apply(bookingId);
+
+				// Do not Index if booking source is core.
+				if(booking.isCoreBooking()){
+					return true;
+				}
+
 				switch (OperationType.fromValue(dynamoDbRecord.getEventName())) {
 				case INSERT:
 				case MODIFY:
-					new Retry<String, IndexedBooking>(maxRetries, new Function<String, IndexedBooking>() {
-						public IndexedBooking apply(String bookingId) {
-							Booking booking = getBooking(bookingId);
+					new Retry<Booking, IndexedBooking>(maxRetries, new Function<Booking, IndexedBooking>() {
+						public IndexedBooking apply(Booking booking) {
 							return indexer.index(booking);
 						}
-					}).apply(bookingId);
+					}).apply(booking);
 					break;
 				case REMOVE:
 					new Retry<String, Boolean>(maxRetries, new Function<String, Boolean>() {
-						public Boolean apply(String bookingId) {
-							Booking booking = getBooking(bookingId);
-							indexer.delete(booking.getInttraReferenceNumber());
+						public Boolean apply(String inttraReferenceNumber) {
+							indexer.delete(inttraReferenceNumber);
 							return true;
 						}
-					}).apply(bookingId);
+					}).apply(booking.getInttraReferenceNumber());
 					break;
 				}
 			}
