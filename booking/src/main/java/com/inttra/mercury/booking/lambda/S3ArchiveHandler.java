@@ -99,13 +99,7 @@ public class S3ArchiveHandler {
 				String sequenceNumber = keys.get("sequenceNumber").getS();
 				Booking booking = getBooking(bookingId);
 				BookingDetail bookingDetail = booking.getDetails().stream().filter(x -> x.getSequenceNumber().equals(sequenceNumber)).findFirst().orElse(null);
-				if (bookingDetail != null) {
-
-					// do not archive if source is Core
-					if(bookingDetail.isCoreBooking()) {
-						return true;
-					}
-
+				if (bookingDetail != null && !bookingDetail.isCoreBooking()) {
 					Long versionId = calcUniqueVersionId(booking, sequenceNumber);
 					logger.debug(String.format("versionId for this record is %d", versionId));
 					bookingDetail.setUniqueVersionId(versionId);
