@@ -13,6 +13,7 @@ import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 public class ExternalConfirmAmendBookingProcessingRule extends AbstractBookingProcessingRule {
@@ -31,6 +32,8 @@ public class ExternalConfirmAmendBookingProcessingRule extends AbstractBookingPr
 
     @Override
     public Optional<BookingEvent> applyToRequest(TenantContext tenantContext, BookingNotice request, List<BookingNotice> bookingNotices) {
+        BookingNoticeView requestView = viewRecovery.recover(request, BookingNoticeView::new);
+
         Optional<BookingNotice> bookingNoticeConfirmOpt = bookingNotices.stream()
                 .filter(BookingState::isExternalSource)
                 .filter(BookingState::isConfirm)
@@ -49,6 +52,12 @@ public class ExternalConfirmAmendBookingProcessingRule extends AbstractBookingPr
 
             if (amend.isPresent()) {
                 BookingNotice bookingNoticeAmend = amend.get();
+
+                // do not create AmendConfirmed if the amend was applied before.
+                if (Objects.equals(bookingNoticeAmend.getUniqueId(), requestView.getLatestConfirmedAmendId())) {
+                    return Optional.empty();
+                }
+
                 List<Integer> teuQuantities = containerCalculator.getTeuQuantities(bookingNoticeAmend.getContainers());
                 int totalTeu = containerCalculator.getTotalTeuQuantity(bookingNoticeAmend.getContainers());
                 BookingEvent.AmendConfirmed event = BookingEvent.AmendConfirmed.builder()

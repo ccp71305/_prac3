@@ -7,10 +7,9 @@ import bb.functions.ContractFunctions
 import bb.functions.CustomerFunctions
 import bb.functions.ForecastFunctions
 import bb.functions.SupplyFunctions
-import bb.functions.fromJson
-import bb.functions.shouldBe
-import bb.functions.toJson
-import com.inttra.mercury.cam.allocation.model.AllocationDetails
+import com.inttra.atlantida.utils.fromJson
+import com.inttra.atlantida.utils.shouldBe
+import com.inttra.atlantida.utils.toJsonIgnoring
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice
 import com.inttra.mercury.cam.contract.model.Contract
 import com.inttra.mercury.cam.customer.model.Customer
@@ -55,14 +54,19 @@ class SaveAmendBookingBBTest {
         assertThat(amendResponse.errors).isNullOrEmpty()
 
         val findByTrackingId = BookingNoticeFunctions.findByTrackingId(requestsResponse.trackingId)
-        findByTrackingId.toJson() shouldBe """
+        findByTrackingId.toJsonIgnoring(
+                "confirmBookingNoticeId",
+                "parentBookingRequestId",
+                "sourceBookingNoticeId",
+                "uniqueMatchId",
+                "trackingId") shouldBe """
             [{
-                "uniqueId": "4",
+                "uniqueId": "7",
                 "globalParticipantId": 119,
                 "bookerParticipantId": 119,
                 "state": "Request",
                 "source": "External",
-                "trackingId": "2",
+                "trackingId": "<IGNORED>",
                 "createdDateTimeUTC": "2018-03-29T02:00:00",
                 "carrier": {
                     "scac": "COSU"
@@ -117,8 +121,8 @@ class SaveAmendBookingBBTest {
                         "surName": "test",
                         "shipper": false
                     },
-                    "parentBookingRequestId": "4",
-                    "sourceBookingNoticeId": "4",
+                    "parentBookingRequestId": "<IGNORED>",
+                    "sourceBookingNoticeId": "<IGNORED>",
                     "carrierId": 171,
                     "carrierName": "COSCO",
                     "portOfLoad": {
@@ -153,6 +157,20 @@ class SaveAmendBookingBBTest {
                         "effectiveFrom": "2018-03-10",
                         "effectiveUntil": "2019-03-20"
                     },
+                    "containerTeus": [
+                        5,
+                        4
+                    ],
+                    "containers": [
+                        {
+                            "containerISOCode": "22G0",
+                            "count": 5
+                        },
+                        {
+                            "containerISOCode": "22G0",
+                            "count": 4
+                        }
+                    ],
                     "created": "2018-04-09T10:15:30.000"
                 },
                 {
@@ -167,8 +185,8 @@ class SaveAmendBookingBBTest {
                         "surName": "test",
                         "shipper": false
                     },
-                    "parentBookingRequestId": "4",
-                    "sourceBookingNoticeId": "4",
+                    "parentBookingRequestId": "<IGNORED>",
+                    "sourceBookingNoticeId": "<IGNORED>",
                     "allocationSearchCriteria": {
                         "carrierParticipantId": 171,
                         "contractNumber": "CONTRACT100",
@@ -199,9 +217,9 @@ class SaveAmendBookingBBTest {
                         "surName": "test",
                         "shipper": false
                     },
-                    "parentBookingRequestId": "4",
-                    "sourceBookingNoticeId": "4",
-                    "uniqueMatchId": "7",
+                    "parentBookingRequestId": "<IGNORED>",
+                    "sourceBookingNoticeId": "<IGNORED>",
+                    "uniqueMatchId": "<IGNORED>",
                     "allocationId": "${allocation2?.allocationId}",
                     "supplyId": "${supplies[1].uniqueId}",
                     "forecastId": "${forecast.uniqueId}",
@@ -235,9 +253,9 @@ class SaveAmendBookingBBTest {
                         "surName": "test",
                         "shipper": false
                     },
-                    "parentBookingRequestId": "4",
-                    "sourceBookingNoticeId": "4",
-                    "uniqueMatchId": "8",
+                    "parentBookingRequestId": "<IGNORED>",
+                    "sourceBookingNoticeId": "<IGNORED>",
+                    "uniqueMatchId": "<IGNORED>",
                     "allocationId": "${allocation1?.allocationId}",
                     "supplyId": "${supplies[0].uniqueId}",
                     "forecastId": "${forecast.uniqueId}",
@@ -271,9 +289,9 @@ class SaveAmendBookingBBTest {
                         "surName": "test",
                         "shipper": false
                     },
-                    "parentBookingRequestId": "4",
-                    "sourceBookingNoticeId": "12",
-                    "confirmBookingNoticeId": "13",
+                    "parentBookingRequestId": "<IGNORED>",
+                    "sourceBookingNoticeId": "<IGNORED>",
+                    "confirmBookingNoticeId": "<IGNORED>",
                     "bookedTeuQuantity": 7,
                     "containerTeus": [7],
                     "containers": [{
@@ -294,9 +312,9 @@ class SaveAmendBookingBBTest {
                         "surName": "test",
                         "shipper": false
                     },
-                    "parentBookingRequestId": "4",
-                    "sourceBookingNoticeId": "12",
-                    "uniqueMatchId": "7",
+                    "parentBookingRequestId": "<IGNORED>",
+                    "sourceBookingNoticeId": "<IGNORED>",
+                    "uniqueMatchId": "<IGNORED>",
                     "allocationId": "${allocation2?.allocationId}",
                     "supplyId": "${supplies[1].uniqueId}",
                     "forecastId": "${forecast.uniqueId}",
@@ -317,24 +335,26 @@ class SaveAmendBookingBBTest {
                         "surName": "test",
                         "shipper": false
                     },
-                    "parentBookingRequestId": "4",
-                    "sourceBookingNoticeId": "12",
-                    "uniqueMatchId": "8",
+                    "parentBookingRequestId": "<IGNORED>",
+                    "sourceBookingNoticeId": "<IGNORED>",
+                    "uniqueMatchId": "<IGNORED>",
                     "allocationId": "${allocation1?.allocationId}",
                     "supplyId": "${supplies[0].uniqueId}",
                     "forecastId": "${forecast.uniqueId}",
                     "contractId": "119|CONTRACT100|17600|17975",
                     "freightForwarderReference": "FFREF2",
                     "created": "2018-04-09T10:15:30.000"
-                }]
+                }],
+                "exception": false,
+                "dismissed": false
             },
             {
-                "uniqueId": "3",
+                "uniqueId": "6",
                 "globalParticipantId": 119,
                 "bookerParticipantId": 119,
                 "state": "Request",
                 "source": "External",
-                "trackingId": "2",
+                "trackingId": "<IGNORED>",
                 "createdDateTimeUTC": "2018-03-29T02:00:00",
                 "carrier": {
                     "scac": "COSU"
@@ -389,8 +409,8 @@ class SaveAmendBookingBBTest {
                         "surName": "test",
                         "shipper": false
                     },
-                    "parentBookingRequestId": "3",
-                    "sourceBookingNoticeId": "3",
+                    "parentBookingRequestId": "<IGNORED>",
+                    "sourceBookingNoticeId": "<IGNORED>",
                     "carrierId": 171,
                     "carrierName": "COSCO",
                     "portOfLoad": {
@@ -425,6 +445,20 @@ class SaveAmendBookingBBTest {
                         "effectiveFrom": "2018-03-10",
                         "effectiveUntil": "2019-03-20"
                     },
+                    "containerTeus": [
+                        5,
+                        4
+                    ],
+                    "containers": [
+                        {
+                            "containerISOCode": "22G0",
+                            "count": 5
+                        },
+                        {
+                            "containerISOCode": "22G0",
+                            "count": 4
+                        }
+                    ],
                     "created": "2018-04-09T10:15:30.000"
                 },
                 {
@@ -439,8 +473,8 @@ class SaveAmendBookingBBTest {
                         "surName": "test",
                         "shipper": false
                     },
-                    "parentBookingRequestId": "3",
-                    "sourceBookingNoticeId": "3",
+                    "parentBookingRequestId": "<IGNORED>",
+                    "sourceBookingNoticeId": "<IGNORED>",
                     "allocationSearchCriteria": {
                         "carrierParticipantId": 171,
                         "contractNumber": "CONTRACT100",
@@ -471,9 +505,9 @@ class SaveAmendBookingBBTest {
                         "surName": "test",
                         "shipper": false
                     },
-                    "parentBookingRequestId": "3",
-                    "sourceBookingNoticeId": "3",
-                    "uniqueMatchId": "5",
+                    "parentBookingRequestId": "<IGNORED>",
+                    "sourceBookingNoticeId": "<IGNORED>",
+                    "uniqueMatchId": "<IGNORED>",
                     "allocationId": "${allocation2?.allocationId}",
                     "supplyId": "${supplies[1].uniqueId}",
                     "forecastId": "${forecast.uniqueId}",
@@ -507,9 +541,9 @@ class SaveAmendBookingBBTest {
                         "surName": "test",
                         "shipper": false
                     },
-                    "parentBookingRequestId": "3",
-                    "sourceBookingNoticeId": "3",
-                    "uniqueMatchId": "6",
+                    "parentBookingRequestId": "<IGNORED>",
+                    "sourceBookingNoticeId": "<IGNORED>",
+                    "uniqueMatchId": "<IGNORED>",
                     "allocationId": "${allocation1?.allocationId}",
                     "supplyId": "${supplies[0].uniqueId}",
                     "forecastId": "${forecast.uniqueId}",
@@ -543,9 +577,9 @@ class SaveAmendBookingBBTest {
                         "surName": "test",
                         "shipper": false
                     },
-                    "parentBookingRequestId": "3",
-                    "sourceBookingNoticeId": "10",
-                    "confirmBookingNoticeId": "11",
+                     "parentBookingRequestId": "<IGNORED>",
+                    "sourceBookingNoticeId": "<IGNORED>",
+                    "confirmBookingNoticeId": "<IGNORED>",
                     "bookedTeuQuantity": 7,
                     "containerTeus": [7],
                     "containers": [{
@@ -566,9 +600,9 @@ class SaveAmendBookingBBTest {
                         "surName": "test",
                         "shipper": false
                     },
-                    "parentBookingRequestId": "3",
-                    "sourceBookingNoticeId": "10",
-                    "uniqueMatchId": "5",
+                    "parentBookingRequestId": "<IGNORED>",
+                    "sourceBookingNoticeId": "<IGNORED>",
+                    "uniqueMatchId": "<IGNORED>",
                     "allocationId": "${allocation2?.allocationId}",
                     "supplyId": "${supplies[1].uniqueId}",
                     "forecastId": "${forecast.uniqueId}",
@@ -589,26 +623,28 @@ class SaveAmendBookingBBTest {
                         "surName": "test",
                         "shipper": false
                     },
-                    "parentBookingRequestId": "3",
-                    "sourceBookingNoticeId": "10",
-                    "uniqueMatchId": "6",
+                    "parentBookingRequestId": "<IGNORED>",
+                    "sourceBookingNoticeId": "<IGNORED>",
+                    "uniqueMatchId": "<IGNORED>",
                     "allocationId": "${allocation1?.allocationId}",
                     "supplyId": "${supplies[0].uniqueId}",
                     "forecastId": "${forecast.uniqueId}",
                     "contractId": "119|CONTRACT100|17600|17975",
                     "freightForwarderReference": "FFREF1",
                     "created": "2018-04-09T10:15:30.000"
-                }]
+                }],
+                "exception": false,
+                "dismissed": false
             }]
-            """;
+            """
 
 
         //then
         val allocations = AllocationFunctions.findByWeekRange(201819, 201819)
-        allocations.sortBy({ it.allocationId })
-        allocations.toJson() shouldBe """
+        allocations.sortBy { it.allocationId }
+        allocations.toJsonIgnoring() shouldBe """
         [ {
-              "allocationId" : "0",
+              "allocationId" : "3",
               "supplyId" : "${supplies[0].uniqueId}",
               "forecastId" : "${forecast.uniqueId}",
               "yearAndWeek" : 201819,
@@ -652,7 +688,7 @@ class SaveAmendBookingBBTest {
                 "lastModifiedDateUtc" : "2018-04-09T10:15:30"
               }
             }, {
-              "allocationId" : "1",
+              "allocationId" : "4",
               "supplyId" : "${supplies[1].uniqueId}",
               "forecastId" : "${forecast.uniqueId}",
               "yearAndWeek" : 201819,

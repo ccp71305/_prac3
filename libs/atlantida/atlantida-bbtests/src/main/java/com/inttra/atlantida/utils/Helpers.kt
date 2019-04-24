@@ -18,6 +18,11 @@ fun Any.toJsonIgnoring(vararg ignore: String): JsonNode {
 }
 
 private fun JsonNode.search(names: Array<String>, action: MutableMap.MutableEntry<String, JsonNode>.() -> Unit) {
+    if (this.isContainerNode) {
+        for (child in this) {
+            child.search(names, action)
+        }
+    }
     this.fields().forEach { field ->
         if (field.value.isContainerNode) {
             for (child in field.value) {

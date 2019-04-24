@@ -14,6 +14,7 @@ public class BookingNoticeView implements BookingEventHandler {
     private boolean terminated;
     private List<BookingEvent.AllocationMatched> allocationMatches = new ArrayList<>();
     private List<BookingEvent.SupplyMatched> supplyMatches = new ArrayList<>();
+    private String latestConfirmedAmendId;
 
     @Override
     public void onTerminated(BookingEvent.Terminated terminated) {
@@ -67,5 +68,10 @@ public class BookingNoticeView implements BookingEventHandler {
     @Override
     public void onExternallyConfirmed(BookingEvent.ExternallyConfirmed confirmed) {
         this.externallyConfirmed = true;
+    }
+
+    @Override
+    public void onAmendConfirmed(BookingEvent.AmendConfirmed amendConfirmed) {
+        latestConfirmedAmendId = amendConfirmed.getSourceBookingNoticeId();
     }
 }

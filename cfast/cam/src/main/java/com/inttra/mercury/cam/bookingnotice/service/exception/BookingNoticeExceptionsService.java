@@ -32,10 +32,13 @@ public class BookingNoticeExceptionsService {
             Optional<Integer> pageSize, Optional<String> pageCursor) {
         PaginatedResult<List<BookingNotice>> paginatedResult = bookingNoticeService
                 .findExceptionsByYearAndWeek(tenantContext, from, to, pageSize, pageCursor);
+
         return PaginatedResult.<List<BookingNoticeExceptionEntry>>builder()
                 .cursorNextPage(paginatedResult.getCursorNextPage())
                 .hasNextPage(paginatedResult.isHasNextPage())
-                .result(paginatedResult.getResult().stream().map(bookingNoticeExceptionEntryMapper::map).collect(toList()))
+                .result(paginatedResult.getResult().stream()
+                        .map(bookingNoticeExceptionEntryMapper::map)
+                        .collect(toList()))
                 .build();
     }
 
