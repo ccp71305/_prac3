@@ -1,7 +1,16 @@
 package bb.tests.bookingnotice
 
 import bb.BlackBoxRule
-import bb.functions.*
+import bb.functions.AllocationFunctions
+import bb.functions.BookingNoticeFunctions
+import bb.functions.ContractFunctions
+import bb.functions.CustomerFunctions
+import bb.functions.ForecastFunctions
+import bb.functions.SupplyFunctions
+import bb.functions.fromJson
+import bb.functions.toJson
+import com.inttra.atlantida.utils.shouldBe
+import com.inttra.atlantida.utils.toJsonIgnoring
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice
 import com.inttra.mercury.cam.contract.model.Contract
 import com.inttra.mercury.cam.customer.model.Customer
@@ -177,15 +186,19 @@ class SaveBookingSetOfContainersOnSameAllocationBBTest {
         assertThat(response.errors).isNullOrEmpty()
 
         val actualBookingNotices = BookingNoticeFunctions.findByTrackingId(response.trackingId)
-        actualBookingNotices.toJson() shouldBe """
+        actualBookingNotices.toJsonIgnoring(
+                "parentBookingRequestId",
+                "sourceBookingNoticeId",
+                "uniqueMatchId",
+                "trackingId") shouldBe """
             [
               {
-                "uniqueId": "2",
+                "uniqueId": "4",
                 "globalParticipantId": 119,
                 "bookerParticipantId": 119,
                 "state": "Request",
                 "source": "External",
-                "trackingId": "1",
+                "trackingId": "<IGNORED>",
                 "createdDateTimeUTC": "2018-03-29T02:00:00",
                 "carrier": {
                   "scac": "COSU"
@@ -247,8 +260,8 @@ class SaveBookingSetOfContainersOnSameAllocationBBTest {
                       "surName": "test",
                       "shipper": false
                     },
-                    "parentBookingRequestId": "2",
-                    "sourceBookingNoticeId": "2",
+                    "parentBookingRequestId": "<IGNORED>",
+                    "sourceBookingNoticeId": "<IGNORED>",
                     "carrierId": 171,
                     "carrierName": "COSCO",
                     "portOfLoad": {
@@ -283,6 +296,17 @@ class SaveBookingSetOfContainersOnSameAllocationBBTest {
                         "effectiveFrom": "2018-03-10",
                         "effectiveUntil": "2019-03-20"
                     },
+                    "containerTeus": [5, 6],
+                    "containers":[
+                        {
+                            "containerISOCode": "22G0",
+                            "count" :5
+                        },
+                        {
+                            "containerISOCode": "42G0",
+                            "count" :3
+                        }
+                    ],
                     "created": "2018-04-09T10:15:30.000"
                   },
                   {
@@ -297,8 +321,8 @@ class SaveBookingSetOfContainersOnSameAllocationBBTest {
                       "surName": "test",
                       "shipper": false
                     },
-                    "parentBookingRequestId": "2",
-                    "sourceBookingNoticeId": "2",
+                    "parentBookingRequestId": "<IGNORED>",
+                    "sourceBookingNoticeId": "<IGNORED>",
                     "allocationSearchCriteria": {
                       "carrierParticipantId": 171,
                       "contractNumber": "CONTRACT100",
@@ -333,9 +357,9 @@ class SaveBookingSetOfContainersOnSameAllocationBBTest {
                       "surName": "test",
                       "shipper": false
                     },
-                    "parentBookingRequestId": "2",
-                    "sourceBookingNoticeId": "2",
-                    "uniqueMatchId": "4",
+                    "parentBookingRequestId": "<IGNORED>",
+                    "sourceBookingNoticeId": "<IGNORED>",
+                    "uniqueMatchId": "<IGNORED>",
                     "allocationId": "${savedAllocation?.allocationId}",
                     "supplyId": "${savedSupplies.first().uniqueId}",
                     "forecastId": "${savedForecasts.first().uniqueId}",
@@ -369,9 +393,9 @@ class SaveBookingSetOfContainersOnSameAllocationBBTest {
                       "surName": "test",
                       "shipper": false
                     },
-                    "parentBookingRequestId": "2",
-                    "sourceBookingNoticeId": "2",
-                    "uniqueMatchId": "5",
+                    "parentBookingRequestId": "<IGNORED>",
+                    "sourceBookingNoticeId": "<IGNORED>",
+                    "uniqueMatchId": "<IGNORED>",
                     "allocationId": "${savedAllocation?.allocationId}",
                     "supplyId": "${savedSupplies.first().uniqueId}",
                     "forecastId": "${savedForecasts.first().uniqueId}",
@@ -405,8 +429,8 @@ class SaveBookingSetOfContainersOnSameAllocationBBTest {
                       "surName": "test",
                       "shipper": false
                     },
-                    "parentBookingRequestId": "2",
-                    "sourceBookingNoticeId": "3",
+                    "parentBookingRequestId": "<IGNORED>",
+                    "sourceBookingNoticeId": "<IGNORED>",
                     "created": "2018-04-09T10:15:30.000"
                   },
                   {
@@ -421,9 +445,9 @@ class SaveBookingSetOfContainersOnSameAllocationBBTest {
                       "surName": "test",
                       "shipper": false
                     },
-                    "parentBookingRequestId": "2",
-                    "sourceBookingNoticeId": "3",
-                    "uniqueMatchId": "4",
+                    "parentBookingRequestId": "<IGNORED>",
+                    "sourceBookingNoticeId": "<IGNORED>",
+                    "uniqueMatchId": "<IGNORED>",
                     "allocationId": "${savedAllocation?.allocationId}",
                     "supplyId": "${savedSupplies.first().uniqueId}",
                     "forecastId": "${savedForecasts.first().uniqueId}",
@@ -444,9 +468,9 @@ class SaveBookingSetOfContainersOnSameAllocationBBTest {
                       "surName": "test",
                       "shipper": false
                     },
-                    "parentBookingRequestId": "2",
-                    "sourceBookingNoticeId": "3",
-                    "uniqueMatchId": "5",
+                    "parentBookingRequestId": "<IGNORED>",
+                    "sourceBookingNoticeId": "<IGNORED>",
+                    "uniqueMatchId": "<IGNORED>",
                     "allocationId": "${savedAllocation?.allocationId}",
                     "supplyId": "${savedSupplies.first().uniqueId}",
                     "forecastId": "${savedForecasts.first().uniqueId}",
@@ -455,15 +479,17 @@ class SaveBookingSetOfContainersOnSameAllocationBBTest {
                     "bookedTeuQuantity": 6,
                     "created": "2018-04-09T10:15:30.000"
                   }
-                ]
+                ],
+                "dismissed": false,
+                "exception": false
               },
               {
-                "uniqueId": "3",
+                "uniqueId": "5",
                 "globalParticipantId": 119,
                 "bookerParticipantId": 119,
                 "state": "Confirm",
                 "source": "External",
-                "trackingId": "1",
+                "trackingId": "<IGNORED>",
                 "createdDateTimeUTC": "2018-04-18T03:00:00",
                 "references": [
                   {
@@ -492,10 +518,12 @@ class SaveBookingSetOfContainersOnSameAllocationBBTest {
                       "surName": "test",
                       "shipper": false
                     },
-                    "sourceBookingNoticeId": "3",
+                    "sourceBookingNoticeId": "<IGNORED>",
                     "created": "2018-04-09T10:15:30.000"
                   }
-                ]
+                ],
+                "dismissed": false,
+                "exception": true
               }
             ]
             """
@@ -557,7 +585,7 @@ class SaveBookingSetOfContainersOnSameAllocationBBTest {
             contract.contractNumber == "CONTRACT100"
         }.first()
 
-        contract.toJson() shouldBe """
+        contract.toJsonIgnoring("bookingRequestId", "matchId") shouldBe """
             {
               "uniqueId": "119|CONTRACT100|17600|17975",
               "globalParticipantId": 119,
@@ -582,15 +610,15 @@ class SaveBookingSetOfContainersOnSameAllocationBBTest {
               ],
               "bookings": [
                 {
-                  "matchId": "4",
-                  "bookingRequestId": "2",
+                  "matchId": "<IGNORED>",
+                  "bookingRequestId": "<IGNORED>",
                   "allocationId": "${savedAllocation?.allocationId}",
                   "bookedTeu": 5,
                   "ffreferenceNumber": "FFREF1"
                 },
                 {
-                  "matchId": "5",
-                  "bookingRequestId": "2",
+                  "matchId": "<IGNORED>",
+                  "bookingRequestId": "<IGNORED>",
                   "allocationId": "${savedAllocation?.allocationId}",
                   "bookedTeu": 6,
                   "ffreferenceNumber": "FFREF1"

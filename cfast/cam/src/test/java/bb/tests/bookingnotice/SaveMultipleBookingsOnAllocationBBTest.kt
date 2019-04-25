@@ -2,6 +2,8 @@ package bb.tests.bookingnotice
 
 import bb.BlackBoxRule
 import bb.functions.*
+import com.inttra.atlantida.utils.shouldBe
+import com.inttra.atlantida.utils.toJsonIgnoring
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice
 import com.inttra.mercury.cam.contract.model.Contract
 import com.inttra.mercury.cam.customer.model.Customer
@@ -118,7 +120,7 @@ class SaveMultipleBookingsOnAllocationBBTest {
         [
             {
                 "state": "Request",
-                "createdDateTimeUTC": "2018-03-29T02:00:00.000",
+                "createdDateTimeUTC": "2018-03-29T02:00:01.000",
                 "carrier": {
                     "scac": "COSU"
                 },
@@ -157,7 +159,7 @@ class SaveMultipleBookingsOnAllocationBBTest {
             },
             {
                 "state": "Request",
-                "createdDateTimeUTC": "2018-03-29T02:00:00.000",
+                "createdDateTimeUTC": "2018-03-29T02:00:02.000",
                 "carrier": {
                     "scac": "COSU"
                 },
@@ -222,16 +224,19 @@ class SaveMultipleBookingsOnAllocationBBTest {
         assertThat(response.errors).isNullOrEmpty()
 
         val actualBookingNotices = BookingNoticeFunctions.findByTrackingId(response.trackingId)
-        actualBookingNotices.toJson() shouldBe """
+        actualBookingNotices.toJsonIgnoring("parentBookingRequestId",
+                "sourceBookingNoticeId",
+                "trackingId",
+                "uniqueMatchId") shouldBe """
             [
               {
-                "uniqueId": "2",
+                "uniqueId": "4",
                 "globalParticipantId": 119,
                 "bookerParticipantId": 119,
                 "state": "Request",
                 "source": "External",
-                "trackingId": "1",
-                "createdDateTimeUTC": "2018-03-29T02:00:00",
+                "trackingId": "<IGNORED>",
+                "createdDateTimeUTC": "2018-03-29T02:00:01",
                 "carrier": {
                   "scac": "COSU"
                 },
@@ -288,8 +293,8 @@ class SaveMultipleBookingsOnAllocationBBTest {
                       "surName": "test",
                       "shipper": false
                     },
-                    "parentBookingRequestId": "2",
-                    "sourceBookingNoticeId": "2",
+                    "parentBookingRequestId": "<IGNORED>",
+                    "sourceBookingNoticeId": "<IGNORED>",
                     "carrierId": 171,
                     "carrierName": "COSCO",
                     "portOfLoad": {
@@ -324,6 +329,13 @@ class SaveMultipleBookingsOnAllocationBBTest {
                         "effectiveFrom": "2018-03-10",
                         "effectiveUntil": "2019-03-20"
                     },
+                    "containerTeus": [ 5 ],
+                    "containers": [
+                        {
+                            "containerISOCode": "22G0",
+                            "count": 5
+                        }
+                    ],
                     "created": "2018-04-09T10:15:30.000"
                   },
                   {
@@ -338,8 +350,8 @@ class SaveMultipleBookingsOnAllocationBBTest {
                       "surName": "test",
                       "shipper": false
                     },
-                    "parentBookingRequestId": "2",
-                    "sourceBookingNoticeId": "2",
+                    "parentBookingRequestId": "<IGNORED>",
+                    "sourceBookingNoticeId": "<IGNORED>",
                     "allocationSearchCriteria": {
                       "carrierParticipantId": 171,
                       "contractNumber": "CONTRACT100",
@@ -374,9 +386,9 @@ class SaveMultipleBookingsOnAllocationBBTest {
                       "surName": "test",
                       "shipper": false
                     },
-                    "parentBookingRequestId": "2",
-                    "sourceBookingNoticeId": "2",
-                    "uniqueMatchId": "6",
+                    "parentBookingRequestId": "<IGNORED>",
+                    "sourceBookingNoticeId": "<IGNORED>",
+                    "uniqueMatchId": "<IGNORED>",
                     "allocationId": "${savedAllocation?.allocationId}",
                     "supplyId": "${savedSupplies.first().uniqueId}",
                     "forecastId": "${savedForecasts.first().uniqueId}",
@@ -410,8 +422,8 @@ class SaveMultipleBookingsOnAllocationBBTest {
                       "surName": "test",
                       "shipper": false
                     },
-                    "parentBookingRequestId": "2",
-                    "sourceBookingNoticeId": "4",
+                    "parentBookingRequestId": "<IGNORED>",
+                    "sourceBookingNoticeId": "<IGNORED>",
                     "created": "2018-04-09T10:15:30.000"
                   },
                   {
@@ -426,9 +438,9 @@ class SaveMultipleBookingsOnAllocationBBTest {
                       "surName": "test",
                       "shipper": false
                     },
-                    "parentBookingRequestId": "2",
-                    "sourceBookingNoticeId": "4",
-                    "uniqueMatchId": "6",
+                    "parentBookingRequestId": "<IGNORED>",
+                    "sourceBookingNoticeId": "<IGNORED>",
+                    "uniqueMatchId": "<IGNORED>",
                     "allocationId": "${savedAllocation?.allocationId}",
                     "supplyId": "${savedSupplies.first().uniqueId}",
                     "forecastId": "${savedForecasts.first().uniqueId}",
@@ -437,16 +449,18 @@ class SaveMultipleBookingsOnAllocationBBTest {
                     "bookedTeuQuantity": 5,
                     "created": "2018-04-09T10:15:30.000"
                   }
-                ]
+                ],
+                "exception": false,
+                "dismissed": false
               },
               {
-                "uniqueId": "3",
+                "uniqueId": "5",
                 "globalParticipantId": 119,
                 "bookerParticipantId": 119,
                 "state": "Request",
                 "source": "External",
-                "trackingId": "1",
-                "createdDateTimeUTC": "2018-03-29T02:00:00",
+                "trackingId": "<IGNORED>",
+                "createdDateTimeUTC": "2018-03-29T02:00:02",
                 "carrier": {
                   "scac": "COSU"
                 },
@@ -503,8 +517,8 @@ class SaveMultipleBookingsOnAllocationBBTest {
                       "surName": "test",
                       "shipper": false
                     },
-                    "parentBookingRequestId": "3",
-                    "sourceBookingNoticeId": "3",
+                    "parentBookingRequestId": "<IGNORED>",
+                    "sourceBookingNoticeId": "<IGNORED>",
                     "carrierId": 171,
                     "carrierName": "COSCO",
                     "portOfLoad": {
@@ -539,6 +553,13 @@ class SaveMultipleBookingsOnAllocationBBTest {
                         "effectiveFrom": "2018-03-10",
                         "effectiveUntil": "2019-03-20"
                     },
+                    "containerTeus": [ 16 ],
+                    "containers": [
+                        {
+                            "containerISOCode":"42G0",
+                            "count":8
+                        }
+                    ],
                     "created": "2018-04-09T10:15:30.000"
                   },
                   {
@@ -553,8 +574,8 @@ class SaveMultipleBookingsOnAllocationBBTest {
                       "surName": "test",
                       "shipper": false
                     },
-                    "parentBookingRequestId": "3",
-                    "sourceBookingNoticeId": "3",
+                    "parentBookingRequestId": "<IGNORED>",
+                    "sourceBookingNoticeId": "<IGNORED>",
                     "allocationSearchCriteria": {
                       "carrierParticipantId": 171,
                       "contractNumber": "CONTRACT100",
@@ -589,9 +610,9 @@ class SaveMultipleBookingsOnAllocationBBTest {
                       "surName": "test",
                       "shipper": false
                     },
-                    "parentBookingRequestId": "3",
-                    "sourceBookingNoticeId": "3",
-                    "uniqueMatchId": "7",
+                    "parentBookingRequestId": "<IGNORED>",
+                    "sourceBookingNoticeId": "<IGNORED>",
+                    "uniqueMatchId": "<IGNORED>",
                     "allocationId": "${savedAllocation?.allocationId}",
                     "supplyId": "${savedSupplies.first().uniqueId}",
                     "forecastId": "${savedForecasts.first().uniqueId}",
@@ -625,8 +646,8 @@ class SaveMultipleBookingsOnAllocationBBTest {
                       "surName": "test",
                       "shipper": false
                     },
-                    "parentBookingRequestId": "3",
-                    "sourceBookingNoticeId": "5",
+                    "parentBookingRequestId": "<IGNORED>",
+                    "sourceBookingNoticeId": "<IGNORED>",
                     "created": "2018-04-09T10:15:30.000"
                   },
                   {
@@ -641,9 +662,9 @@ class SaveMultipleBookingsOnAllocationBBTest {
                       "surName": "test",
                       "shipper": false
                     },
-                    "parentBookingRequestId": "3",
-                    "sourceBookingNoticeId": "5",
-                    "uniqueMatchId": "7",
+                    "parentBookingRequestId": "<IGNORED>",
+                    "sourceBookingNoticeId": "<IGNORED>",
+                    "uniqueMatchId": "<IGNORED>",
                     "allocationId": "${savedAllocation?.allocationId}",
                     "supplyId": "${savedSupplies.first().uniqueId}",
                     "forecastId": "${savedForecasts.first().uniqueId}",
@@ -652,15 +673,17 @@ class SaveMultipleBookingsOnAllocationBBTest {
                     "bookedTeuQuantity": 16,
                     "created": "2018-04-09T10:15:30.000"
                   }
-                ]
+                ],
+                "exception": false,
+                "dismissed": false
               },
               {
-                "uniqueId": "5",
+                "uniqueId": "7",
                 "globalParticipantId": 119,
                 "bookerParticipantId": 119,
                 "state": "Confirm",
                 "source": "External",
-                "trackingId": "1",
+                "trackingId": "<IGNORED>",
                 "createdDateTimeUTC": "2018-04-18T03:00:00",
                 "references": [
                   {
@@ -689,18 +712,20 @@ class SaveMultipleBookingsOnAllocationBBTest {
                       "surName": "test",
                       "shipper": false
                     },
-                    "sourceBookingNoticeId": "5",
+                    "sourceBookingNoticeId": "<IGNORED>",
                     "created": "2018-04-09T10:15:30.000"
                   }
-                ]
+                ],
+                "exception": true,
+                "dismissed": false
               },
               {
-                "uniqueId": "4",
+                "uniqueId": "6",
                 "globalParticipantId": 119,
                 "bookerParticipantId": 119,
                 "state": "Confirm",
                 "source": "External",
-                "trackingId": "1",
+                "trackingId": "<IGNORED>",
                 "createdDateTimeUTC": "2018-04-18T03:00:00",
                 "references": [
                   {
@@ -729,10 +754,12 @@ class SaveMultipleBookingsOnAllocationBBTest {
                       "surName": "test",
                       "shipper": false
                     },
-                    "sourceBookingNoticeId": "4",
+                    "sourceBookingNoticeId": "<IGNORED>",
                     "created": "2018-04-09T10:15:30.000"
                   }
-                ]
+                ],
+                "exception": true,
+                "dismissed": false
               }
             ]
             """
@@ -795,7 +822,7 @@ class SaveMultipleBookingsOnAllocationBBTest {
             contract.contractNumber == "CONTRACT100"
         }.first()
 
-        contract.toJson() shouldBe """
+        contract.toJsonIgnoring("bookingRequestId", "matchId") shouldBe """
             {
               "uniqueId": "119|CONTRACT100|17600|17975",
               "globalParticipantId": 119,
@@ -820,15 +847,15 @@ class SaveMultipleBookingsOnAllocationBBTest {
               ],
               "bookings": [
                 {
-                  "matchId": "6",
-                  "bookingRequestId": "2",
+                  "matchId": "<IGNORED>",
+                  "bookingRequestId": "<IGNORED>",
                   "allocationId": "${savedAllocation?.allocationId}",
                   "bookedTeu": 5,
                   "ffreferenceNumber": "FFREF1"
                 },
                 {
-                  "matchId": "7",
-                  "bookingRequestId": "3",
+                  "matchId": "<IGNORED>",
+                  "bookingRequestId": "<IGNORED>",
                   "allocationId": "${savedAllocation?.allocationId}",
                   "bookedTeu": 16,
                   "ffreferenceNumber": "FFREF2"

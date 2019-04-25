@@ -1,7 +1,13 @@
 package bb.tests.bookingnotice
 
 import bb.BlackBoxRule
-import bb.functions.*
+import bb.functions.BookingNoticeFunctions
+import bb.functions.ContractFunctions
+import bb.functions.CustomerFunctions
+import bb.functions.SupplyFunctions
+import bb.functions.fromJson
+import com.inttra.atlantida.utils.shouldBe
+import com.inttra.atlantida.utils.toJsonIgnoring
 import com.inttra.mercury.cam.bookingnotice.model.BookingNotice
 import com.inttra.mercury.cam.contract.model.Contract
 import com.inttra.mercury.cam.customer.model.Customer
@@ -38,14 +44,16 @@ class SaveMultipleBookingsOnSupplyBBTest {
         assertThat(response.errors).isNullOrEmpty()
 
         val bookingNotices = BookingNoticeFunctions.findByTrackingId(response.trackingId)
-        bookingNotices.toJson() shouldBe """
+        bookingNotices.toJsonIgnoring("parentBookingRequestId",
+                "sourceBookingNoticeId",
+                "trackingId") shouldBe """
         [ {
-          "uniqueId" : "1",
+          "uniqueId" : "2",
           "globalParticipantId" : 119,
           "bookerParticipantId" : 119,
           "state" : "Request",
           "source" : "External",
-          "trackingId" : "0",
+          "trackingId" : "<IGNORED>",
           "createdDateTimeUTC" : "2018-03-29T02:00:00",
           "carrier" : {
             "scac" : "COSU"
@@ -95,8 +103,8 @@ class SaveMultipleBookingsOnSupplyBBTest {
               "surName" : "test",
               "shipper" : false
             },
-            "parentBookingRequestId" : "1",
-            "sourceBookingNoticeId" : "1",
+            "parentBookingRequestId" : "<IGNORED>",
+            "sourceBookingNoticeId" : "<IGNORED>",
             "carrierId" : 171,
             "carrierName" : "COSCO",
             "portOfLoad" : {
@@ -131,6 +139,13 @@ class SaveMultipleBookingsOnSupplyBBTest {
                 "effectiveFrom": "2018-03-10",
                 "effectiveUntil": "2019-03-20"
             },
+            "containerTeus": [ 5 ],
+            "containers": [
+                {
+                    "containerISOCode": "22G0",
+                    "count": 5
+                }
+            ],
             "created" : "2018-04-09T10:15:30.000"
           }, {
             "@type" : "AllocationMatchPredicateResolved",
@@ -144,8 +159,8 @@ class SaveMultipleBookingsOnSupplyBBTest {
               "surName" : "test",
               "shipper" : false
             },
-            "parentBookingRequestId" : "1",
-            "sourceBookingNoticeId" : "1",
+            "parentBookingRequestId" : "<IGNORED>",
+            "sourceBookingNoticeId" : "<IGNORED>",
             "allocationSearchCriteria" : {
               "carrierParticipantId" : 171,
               "contractNumber" : "CONTRACT100",
@@ -171,8 +186,8 @@ class SaveMultipleBookingsOnSupplyBBTest {
               "surName" : "test",
               "shipper" : false
             },
-            "parentBookingRequestId" : "1",
-            "sourceBookingNoticeId" : "1",
+            "parentBookingRequestId" : "<IGNORED>",
+            "sourceBookingNoticeId" : "<IGNORED>",
             "reason" : "No matches to predicate",
             "created" : "2018-04-09T10:15:30.000"
           }, {
@@ -187,8 +202,8 @@ class SaveMultipleBookingsOnSupplyBBTest {
               "surName" : "test",
               "shipper" : false
             },
-            "parentBookingRequestId" : "1",
-            "sourceBookingNoticeId" : "1",
+            "parentBookingRequestId" : "<IGNORED>",
+            "sourceBookingNoticeId" : "<IGNORED>",
             "supplyMatchPredicate" : {
               "carrierParticipantId" : 171,
               "portOfLoadId" : 222102,
@@ -266,8 +281,8 @@ class SaveMultipleBookingsOnSupplyBBTest {
               "surName" : "test",
               "shipper" : false
             },
-            "parentBookingRequestId" : "1",
-            "sourceBookingNoticeId" : "1",
+            "parentBookingRequestId" : "<IGNORED>",
+            "sourceBookingNoticeId" : "<IGNORED>",
             "supplyId" : "${supplyToSave.uniqueId}",
             "contractId" : "119|CONTRACT100|17600|17975",
             "freightForwarderReference" : "FFREF1",
@@ -285,8 +300,8 @@ class SaveMultipleBookingsOnSupplyBBTest {
               "surName" : "test",
               "shipper" : false
             },
-            "parentBookingRequestId" : "1",
-            "sourceBookingNoticeId" : "3",
+            "parentBookingRequestId" : "<IGNORED>",
+            "sourceBookingNoticeId" : "<IGNORED>",
             "created" : "2018-04-09T10:15:30.000"
           }, {
             "@type" : "SupplyMatchConfirmed",
@@ -300,21 +315,23 @@ class SaveMultipleBookingsOnSupplyBBTest {
               "surName" : "test",
               "shipper" : false
             },
-            "parentBookingRequestId" : "1",
-            "sourceBookingNoticeId" : "3",
+            "parentBookingRequestId" : "<IGNORED>",
+            "sourceBookingNoticeId" : "<IGNORED>",
             "supplyId" : "${supplyToSave.uniqueId}",
             "contractId" : "119|CONTRACT100|17600|17975",
             "freightForwarderReference" : "FFREF1",
             "bookedTeuQuantity" : 5,
             "created" : "2018-04-09T10:15:30.000"
-          } ]
+          } ],
+          "dismissed":false,
+          "exception":true
         }, {
-          "uniqueId" : "2",
+          "uniqueId" : "3",
           "globalParticipantId" : 119,
           "bookerParticipantId" : 119,
           "state" : "Request",
           "source" : "External",
-          "trackingId" : "0",
+          "trackingId" : "<IGNORED>",
           "createdDateTimeUTC" : "2018-03-29T02:00:00",
           "carrier" : {
             "scac" : "COSU"
@@ -364,8 +381,8 @@ class SaveMultipleBookingsOnSupplyBBTest {
               "surName" : "test",
               "shipper" : false
             },
-            "parentBookingRequestId" : "2",
-            "sourceBookingNoticeId" : "2",
+            "parentBookingRequestId" : "<IGNORED>",
+            "sourceBookingNoticeId" : "<IGNORED>",
             "carrierId" : 171,
             "carrierName" : "COSCO",
             "portOfLoad" : {
@@ -400,6 +417,13 @@ class SaveMultipleBookingsOnSupplyBBTest {
                 "effectiveFrom": "2018-03-10",
                 "effectiveUntil": "2019-03-20"
             },
+            "containerTeus": [ 16 ],
+            "containers":[
+                {
+                    "containerISOCode": "42G0",
+                    "count": 8
+                }
+            ],
             "created" : "2018-04-09T10:15:30.000"
           }, {
             "@type" : "AllocationMatchPredicateResolved",
@@ -413,8 +437,8 @@ class SaveMultipleBookingsOnSupplyBBTest {
               "surName" : "test",
               "shipper" : false
             },
-            "parentBookingRequestId" : "2",
-            "sourceBookingNoticeId" : "2",
+            "parentBookingRequestId" : "<IGNORED>",
+            "sourceBookingNoticeId" : "<IGNORED>",
             "allocationSearchCriteria" : {
               "carrierParticipantId" : 171,
               "contractNumber" : "CONTRACT100",
@@ -440,8 +464,8 @@ class SaveMultipleBookingsOnSupplyBBTest {
               "surName" : "test",
               "shipper" : false
             },
-            "parentBookingRequestId" : "2",
-            "sourceBookingNoticeId" : "2",
+            "parentBookingRequestId" : "<IGNORED>",
+            "sourceBookingNoticeId" : "<IGNORED>",
             "reason" : "No matches to predicate",
             "created" : "2018-04-09T10:15:30.000"
           }, {
@@ -456,8 +480,8 @@ class SaveMultipleBookingsOnSupplyBBTest {
               "surName" : "test",
               "shipper" : false
             },
-            "parentBookingRequestId" : "2",
-            "sourceBookingNoticeId" : "2",
+            "parentBookingRequestId" : "<IGNORED>",
+            "sourceBookingNoticeId" : "<IGNORED>",
             "supplyMatchPredicate" : {
               "carrierParticipantId" : 171,
               "portOfLoadId" : 222102,
@@ -535,8 +559,8 @@ class SaveMultipleBookingsOnSupplyBBTest {
               "surName" : "test",
               "shipper" : false
             },
-            "parentBookingRequestId" : "2",
-            "sourceBookingNoticeId" : "2",
+            "parentBookingRequestId" : "<IGNORED>",
+            "sourceBookingNoticeId" : "<IGNORED>",
             "supplyId" : "${supplyToSave.uniqueId}",
             "contractId" : "119|CONTRACT100|17600|17975",
             "freightForwarderReference" : "FFREF2",
@@ -554,8 +578,8 @@ class SaveMultipleBookingsOnSupplyBBTest {
               "surName" : "test",
               "shipper" : false
             },
-            "parentBookingRequestId" : "2",
-            "sourceBookingNoticeId" : "4",
+            "parentBookingRequestId" : "<IGNORED>",
+            "sourceBookingNoticeId" : "<IGNORED>",
             "created" : "2018-04-09T10:15:30.000"
           }, {
             "@type" : "SupplyMatchConfirmed",
@@ -569,21 +593,23 @@ class SaveMultipleBookingsOnSupplyBBTest {
               "surName" : "test",
               "shipper" : false
             },
-            "parentBookingRequestId" : "2",
-            "sourceBookingNoticeId" : "4",
+            "parentBookingRequestId" : "<IGNORED>",
+            "sourceBookingNoticeId" : "<IGNORED>",
             "supplyId" : "${supplyToSave.uniqueId}",
             "contractId" : "119|CONTRACT100|17600|17975",
             "freightForwarderReference" : "FFREF2",
             "bookedTeuQuantity" : 16,
             "created" : "2018-04-09T10:15:30.000"
-          } ]
+          } ],
+          "dismissed":false,
+          "exception":true
         }, {
-          "uniqueId" : "4",
+          "uniqueId" : "5",
           "globalParticipantId" : 119,
           "bookerParticipantId" : 119,
           "state" : "Confirm",
           "source" : "External",
-          "trackingId" : "0",
+          "trackingId" : "<IGNORED>",
           "createdDateTimeUTC" : "2018-04-18T03:00:00",
           "references" : [ {
             "type" : "FFReferenceNumber",
@@ -609,16 +635,18 @@ class SaveMultipleBookingsOnSupplyBBTest {
               "surName" : "test",
               "shipper" : false
             },
-            "sourceBookingNoticeId" : "4",
+            "sourceBookingNoticeId" : "<IGNORED>",
             "created" : "2018-04-09T10:15:30.000"
-          } ]
+          } ],
+          "dismissed":false,
+          "exception":true
         }, {
-          "uniqueId" : "3",
+          "uniqueId" : "4",
           "globalParticipantId" : 119,
           "bookerParticipantId" : 119,
           "state" : "Confirm",
           "source" : "External",
-          "trackingId" : "0",
+          "trackingId" : "<IGNORED>",
           "createdDateTimeUTC" : "2018-04-18T03:00:00",
           "references" : [ {
             "type" : "FFReferenceNumber",
@@ -644,14 +672,16 @@ class SaveMultipleBookingsOnSupplyBBTest {
               "surName" : "test",
               "shipper" : false
             },
-            "sourceBookingNoticeId" : "3",
+            "sourceBookingNoticeId" : "<IGNORED>",
             "created" : "2018-04-09T10:15:30.000"
-          } ]
+          } ],
+          "dismissed":false,
+          "exception":true
         } ]
         """
 
         val contracts = ContractFunctions.findAll()
-        contracts.toJson() shouldBe """
+        contracts.toJsonIgnoring("bookingRequestId") shouldBe """
         [ {
           "uniqueId" : "119|CONTRACT100|17600|17975",
           "globalParticipantId" : 119,
@@ -673,12 +703,12 @@ class SaveMultipleBookingsOnSupplyBBTest {
             "accounts" : [ ]
           } ],
           "supplyBookings" : [ {
-            "bookingRequestId" : "1",
+            "bookingRequestId" : "<IGNORED>",
             "supplyId" : "${supplyToSave.uniqueId}",
             "bookedTeu" : 5,
             "ffreferenceNumber" : "FFREF1"
           }, {
-            "bookingRequestId" : "2",
+            "bookingRequestId" : "<IGNORED>",
             "supplyId" : "${supplyToSave.uniqueId}",
             "bookedTeu" : 16,
             "ffreferenceNumber" : "FFREF2"
@@ -690,7 +720,7 @@ class SaveMultipleBookingsOnSupplyBBTest {
         """
 
         val supplies = SupplyFunctions.findByWeekRange(supplyToSave.yearAndWeek, supplyToSave.yearAndWeek)
-        supplies.toJson() shouldBe """
+        supplies.toJsonIgnoring("bookingRequestId") shouldBe """
             [ {
               "uniqueId" : "${supplyToSave.uniqueId}",
               "globalParticipantId" : 119,
@@ -725,12 +755,12 @@ class SaveMultipleBookingsOnSupplyBBTest {
               },
               "version" : 5,
               "bookings" : [ {
-                "bookingRequestId" : "1",
+                "bookingRequestId" : "<IGNORED>",
                 "supplyId" : "${supplyToSave.uniqueId}",
                 "bookedTeu" : 5,
                 "ffreferenceNumber" : "FFREF1"
               }, {
-                "bookingRequestId" : "2",
+                "bookingRequestId" : "<IGNORED>",
                 "supplyId" : "${supplyToSave.uniqueId}",
                 "bookedTeu" : 16,
                 "ffreferenceNumber" : "FFREF2"
@@ -741,7 +771,7 @@ class SaveMultipleBookingsOnSupplyBBTest {
         """
     }
 
-    private fun createBookingNotices() : Array<BookingNotice> {
+    private fun createBookingNotices(): Array<BookingNotice> {
         return """
         [
             {
@@ -846,7 +876,7 @@ class SaveMultipleBookingsOnSupplyBBTest {
         """.fromJson(Array<BookingNotice>::class.java)
     }
 
-    private fun createContract() : Contract {
+    private fun createContract(): Contract {
         return """
         {
             "carrierParticipantId": 171,
@@ -865,7 +895,7 @@ class SaveMultipleBookingsOnSupplyBBTest {
         """.fromJson(Contract::class.java)
     }
 
-    private fun createSupply(contract: Contract) : MultiSupply {
+    private fun createSupply(contract: Contract): MultiSupply {
         return """
         {
             "details": {
@@ -888,7 +918,7 @@ class SaveMultipleBookingsOnSupplyBBTest {
         """.fromJson(MultiSupply::class.java)
     }
 
-    private fun createCustomer() : Customer {
+    private fun createCustomer(): Customer {
         return """
         {
             "address": {
