@@ -35,3 +35,18 @@ database:
   maxSize: 35
   logValidationErrors: true
   validationQuery: select 1 from dual
+
+dynamoDbConfig:
+  # set these only when running the local Dynamo emulator
+  #regionEndpoint: http://localhost:8000
+  #signingRegion: us-west-2
+
+  # specify read/write capacity, will be applied to all
+  readCapacityUnits: 25
+  writeCapacityUnits: 25
+
+  # set this specify a prefix for DynamoDB tables, should be of the form: <acct>_<env>_booking
+  environment: inttra_int_booking
+
+  # set this to enable encryption at rest
+  sseEnabled: false

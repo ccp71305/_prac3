@@ -1,12 +1,15 @@
 package com.inttra.mercury.bkfeed.config;
 
+import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.google.inject.AbstractModule;
 import com.google.inject.Provides;
 import com.google.inject.Singleton;
 import com.inttra.mercury.bkfeed.listener.CBookingFeedTask;
 import com.inttra.mercury.bkfeed.listener.MQListener;
+import com.inttra.mercury.booking.dynamodb.DynamoSupport;
 import com.inttra.mercury.common.listener.MQService;
-import com.inttra.mercury.config.ParameterStoreLookup;
 import io.dropwizard.jdbi.DBIFactory;
 import io.dropwizard.setup.Environment;
 import org.skife.jdbi.v2.DBI;
@@ -44,5 +47,16 @@ public class BookingPIApplicationInjector extends AbstractModule {
         } catch (ClassNotFoundException e) {
             throw new RuntimeException(e);
         }
+
+
+        AmazonDynamoDB client = DynamoSupport.newClient(bookingPIApplicationConfig.getDynamoDbConfig());
+        bind(AmazonDynamoDB.class).toInstance(client);
+
+        DynamoDBMapperConfig dynamoDBMapperConfig = DynamoSupport.newDynamoDBMapperConfig(bookingPIApplicationConfig.getDynamoDbConfig());
+        bind(DynamoDBMapperConfig.class).toInstance(dynamoDBMapperConfig);
+
+        DynamoDBMapper mapper = DynamoSupport.newMapper(client, bookingPIApplicationConfig.getDynamoDbConfig(), dynamoDBMapperConfig);
+        bind(DynamoDBMapper.class).toInstance(mapper);
+
     }
 }
