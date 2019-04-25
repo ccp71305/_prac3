@@ -1,6 +1,6 @@
 package com.inttra.mercury.bkfeed.transform;
 
-import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportBRPartInt;
 
 public class CancelContractTransformer implements ContractTransformer {
@@ -16,7 +16,7 @@ public class CancelContractTransformer implements ContractTransformer {
         }
     }
     @Override
-    public Contract getBookingContract() {
+    public BookingDetail getBookingContract() {
         return null;
     }
 }

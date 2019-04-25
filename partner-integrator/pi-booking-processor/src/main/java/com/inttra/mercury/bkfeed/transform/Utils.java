@@ -5,25 +5,32 @@ import com.inttra.mercury.bkfeed.transform.mapping.BillOfLadingStatusTypeMapper;
 import com.inttra.mercury.bkfeed.transform.mapping.BillOfLadingTypeMapper;
 import com.inttra.mercury.bkfeed.transform.mapping.EnumMapper;
 import com.inttra.mercury.bkfeed.vo.CBookingVO;
+import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.Address;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Country;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Common.Artifacts.Dimension;
+import com.inttra.mercury.booking.model.Common.Artifacts.Temperature;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.Volume;
 import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
 import com.inttra.mercury.booking.model.Common.Types.ContactType;
 import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
+import com.inttra.mercury.booking.model.Common.Types.TemperatureType;
 import com.inttra.mercury.booking.model.Common.Types.VolumeType;
 import com.inttra.mercury.booking.model.Common.Types.WeightType;
+import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.ContractEnum;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Document;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.GoodsReference;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.ManifestFiler;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.OutOfGaugeDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SplitGoodsDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ChargeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
@@ -32,6 +39,8 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.MoveType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PaymentTermType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ServiceType;
+import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.common.schema.visibility.core.v1.DateTypeValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.IndicatorTypeValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.MoveTypeValues;
@@ -57,6 +66,7 @@ import com.inttra.mercury.common.schema.visibility.export.v1.PIDimensionType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIDocumentType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIHdrDateDetailsType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PILocationIdentifierType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIOutOfGaugeDetailsType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIPartyIdentifierType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIPartyIdentifierTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIRequestedDocumentsType;
@@ -64,14 +74,18 @@ import com.inttra.mercury.common.schema.visibility.export.v1.PISIHdrDateTypeValu
 import com.inttra.mercury.common.schema.visibility.export.v1.PISIStructuredAddressType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PISIUnstructuredAddressType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PISOServiceTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PITemperatureType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PITransactionIdentifierTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PITransactionIdentifiersType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIVolumeType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIWeightType;
 
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 public class Utils {
@@ -249,8 +263,8 @@ public class Utils {
     public static Volume getVolume(PIVolumeType piVolume) {
         if(piVolume  != null) {
             return Volume.builder()
-                    .volumeValue(piVolume.getValue().toPlainString())
-                    .volumeType(VolumeType.valueOf(piVolume.getUOM().value()))
+                    .volumeValue(piVolume.getValue() != null ? piVolume.getValue().toPlainString() : null)
+                    .volumeType(piVolume.getUOM() != null ? VolumeType.valueOf(piVolume.getUOM().value()) : null) // TODO: NEEDS CONVERTION
                     .build();
         }
         return null;
@@ -259,8 +273,18 @@ public class Utils {
     public static Weight getWeight(PIWeightType piWeight) {
         if(piWeight != null) {
             return Weight.builder()
-                    .weightValue(piWeight.getValue().toPlainString())
-                    .weightType(WeightType.valueOf(piWeight.getUOM().value()))
+                    .weightValue(piWeight.getValue() != null ? piWeight.getValue().toPlainString() : null)
+                    .weightType(piWeight.getUOM() != null ? WeightType.valueOf(piWeight.getUOM().value()) : null) // TODO: NEEDS CONVERTION
+                    .build();
+        }
+        return null;
+    }
+
+    public static Temperature getTemperature(PITemperatureType piTemperature) {
+        if(piTemperature != null) {
+            return Temperature.builder()
+                    .value(piTemperature.getValue() != null ? piTemperature.getValue().toPlainString() : null)
+                    .type(piTemperature.getUOM() != null ? TemperatureType.valueOf(piTemperature.getUOM().value()) : null) // TODO: NEEDS CONVERTION
                     .build();
         }
         return null;
@@ -561,6 +585,86 @@ public class Utils {
         splitGoodsDetails.setGrossWeight(grossWeight);
         splitGoodsDetails.setGrossVolume(grossVolume);
         return splitGoodsDetails;
+    }
+
+    public static OutOfGaugeDetails getOutOfGaugeDetails(PIOutOfGaugeDetailsType piOutOfGaugeDetails) {
+        if(piOutOfGaugeDetails != null) {
+            OutOfGaugeDetails outOfGaugeDetails = new OutOfGaugeDetails();
+            outOfGaugeDetails.setHeight(piOutOfGaugeDetails.getHeight() != null ? Utils.getDimension(piOutOfGaugeDetails.getHeight()) : null);
+            outOfGaugeDetails.setWidth(piOutOfGaugeDetails.getWidth() != null ? Utils.getDimension(piOutOfGaugeDetails.getWidth()) : null);
+            outOfGaugeDetails.setLength(piOutOfGaugeDetails.getLength() != null ? Utils.getDimension(piOutOfGaugeDetails.getLength()) : null);
+            return outOfGaugeDetails;
+        }
+        return null;
+    }
+
+    static final java.util.Date calcExpiresOn() {
+        OffsetDateTime expiresOn = OffsetDateTime.now().plusDays(400);
+        return java.util.Date.from(expiresOn.toInstant());
+    }
+
+    static final String getNewBookingId() {
+        return UUID.randomUUID().toString().replaceAll("\\-", "");
+    }
+
+    public static BookingDetail getBookingDetail(Contract messageContract) {
+
+        BookingDetail bookingDetail = new BookingDetail(getNewBookingId(), messageContract.getInttraReference(), messageContract, calcExpiresOn());
+        bookingDetail.setUniqueVersionId(null); // Todo: Needs Validation
+        bookingDetail.setSplitCopy(messageContract.isSplit());
+        bookingDetail.setAudit(null); // Todo: Needs Work
+        bookingDetail.setPayloadType(ContractEnum.valueOf(messageContract.getClass()));
+        bookingDetail.setBookerId(messageContract.getBookerId());
+        bookingDetail.setShipmentId(messageContract.getShipmentId());
+        bookingDetail.setCarrierId(messageContract.getCarrierId());
+        bookingDetail.setCarrierReferenceNumber(messageContract.getCarrierReferenceNumber());
+        bookingDetail.setState(messageContract.getBookingStateValue());
+        bookingDetail.setCarrierName(getPartyName(messageContract.getCarrier()));
+        bookingDetail.setBookerName(getPartyName(messageContract.getBooker()));
+        bookingDetail.setShipperId(messageContract.getShipperId());
+        bookingDetail.setShipperName(getPartyName(messageContract.getParty(PartyRole.Shipper)));
+        bookingDetail.setForwarderId(messageContract.getForwarderId());
+        bookingDetail.setForwarderName(getPartyName(messageContract.getParty(PartyRole.Forwarder)));
+
+        Party consignee = messageContract.getParty(PartyRole.Consignee);
+        bookingDetail.setConsigneeId(consignee != null ? consignee.getPartyId() : null);
+        bookingDetail.setConsigneeName(consignee != null ? consignee.getPartyName() : null);
+
+
+        Party contractParty = messageContract.getParty(PartyRole.ContractParty);
+        bookingDetail.setContractPartyId(contractParty != null ? contractParty.getPartyId() : null);
+        bookingDetail.setContractPartyName(contractParty != null ? contractParty.getPartyName() : null);
+
+        bookingDetail.setChannel(Channel.EDI); // Todo : Needs correction
+
+        bookingDetail.setOriginalInttraReferenceNumber(null); // Todo : Needs correction
+
+        bookingDetail.setEnrichedAttributes(getEnrichedAttributes(messageContract));
+
+        //bookingDetail.setNonInttraBooking(false); // Todo: needs correction
+
+        //bookingDetail.isCoreBooking(true); //Todo: needs review.
+
+        return bookingDetail;
+
+    }
+
+    private static String getPartyName(Party party) {
+        if(party != null) {
+            return party.getPartyName();
+        }
+        return null;
+    }
+
+    private static EnrichedAttributes getEnrichedAttributes(Contract messageContract) {
+        EnrichedAttributes enrichedAttributes = new EnrichedAttributes();
+        enrichedAttributes.setBookingWithMigratedParties(false); // Todo : Needs validation
+        enrichedAttributes.setTransactionPartyList(messageContract.getTransactionParties());
+        enrichedAttributes.setTransactionLocationInfoList(Collections.EMPTY_LIST); // Todo: Needs Update
+        enrichedAttributes.setContainerTypeList(Collections.EMPTY_LIST); //Todo: Needs Update;
+        enrichedAttributes.setPackageTypeList(Collections.EMPTY_LIST); // Todo: Needs Update.
+
+        return enrichedAttributes;
     }
 
 }

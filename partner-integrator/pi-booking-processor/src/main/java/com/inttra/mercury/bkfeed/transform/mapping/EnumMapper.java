@@ -1,23 +1,34 @@
 package com.inttra.mercury.bkfeed.transform.mapping;
 
 import com.inttra.mercury.booking.model.Common.Types.DimensionType;
+import com.inttra.mercury.booking.model.Common.Types.HaulageDateType;
 import com.inttra.mercury.booking.model.Common.Types.RadioactivityType;
 import com.inttra.mercury.booking.model.Common.Types.TemperatureType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.AcidConcentrationType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.AirFlowType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.AtmosphereSettingType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.DangerType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentReferenceType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.GasType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.GoodsClassificationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.GoodsReferenceType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.HaulageArrangementType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.HazMatSubstanceType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.MarinePollutantType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.StowageType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportMeansType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportModeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
 import com.inttra.mercury.common.schema.visibility.core.v1.AggregationStateValues;
+import com.inttra.mercury.common.schema.visibility.core.v1.AirFlowUOMTypeValues;
+import com.inttra.mercury.common.schema.visibility.core.v1.ControlledAtmosphereGasValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.DateTypeValues;
+import com.inttra.mercury.common.schema.visibility.core.v1.HaulageTypeValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.MarinePollutantStatusValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.PackingGroupCodeTypeValues;
+import com.inttra.mercury.common.schema.visibility.core.v1.StowageValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.TemperatureUOMTypeValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.TransportMeansTypeValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.TransportModeTypeValues;
@@ -25,6 +36,9 @@ import com.inttra.mercury.common.schema.visibility.core.v1.TransportStageTypeVal
 import com.inttra.mercury.common.schema.visibility.export.v1.PIAcidConcentrationUOMTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBKClassificationTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBKGoodsReferenceTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBREquipReferenceTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHaulageDateTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIControlledAtmosUOMTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIDimensionUOMTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PILocationIdentifierTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIRadioactivityUOMTypeValues;
@@ -47,6 +61,13 @@ public class EnumMapper {
     private final String MARINE_POLLUTANT_TYPE = "MarinePollutantType";
     private final String RADIO_ACTIVITY_TYPE = "RadioActivityType";
     private final String ACID_CONCENTRATION_TYPE = "AcidConcentrationType";
+    private final String AIRFLOW_TYPE = "AirFlowType";
+    private final String GAS_TYPE = "GasType";
+    private final String ATMOSPHERIC_SETTING_TYPE = "AtmosphericSettingType";
+    private final String EQUIPMENT_REFERENCE_TYPE = "EquipmentReferenceType";
+    private final String STOWAGE_TYPE = "StowageType";
+    private final String HAULAGE_ARRANGEMENT_TYPE = "HaulageArrangementType";
+    private final String HAULAGE_DATE_TYPE = "HaulageDateType";
 
     private HashMap<String, HashMap<Enum<?>, Enum<?>>> enumHashMap;
 
@@ -104,6 +125,105 @@ public class EnumMapper {
 
         setAcidConcentrationType();
 
+        setAirFlowType();
+
+        setGasType();
+
+        setAtmosphericSettingType();
+
+        setEquipmentReferenceType();
+
+        setStowageType();
+
+        setHaulageArrangementType();
+
+        setHaulageDateType();
+
+    }
+
+    private void setHaulageDateType() {
+        HashMap<Enum<?>, Enum<?>> typeMap = new HashMap<>();
+        typeMap.put(PIBRHaulageDateTypeValues.REQUESTED_DOOR_DELIVERY_DATE, HaulageDateType.RequestedDoorDeliveryDate);
+        typeMap.put(PIBRHaulageDateTypeValues.EMPTY_POSITIONING_DATE, HaulageDateType.EmptyPositioningDate);
+        typeMap.put(PIBRHaulageDateTypeValues.FULL_PICK_UP_DATE_TIME, HaulageDateType.FullPickUpDateTime);
+        typeMap.put(PIBRHaulageDateTypeValues.REQUESTED_POSITION_DATE_AT_STOP_OFF, HaulageDateType.RequestedPositionDateAtStopOff);
+        typeMap.put(PIBRHaulageDateTypeValues.REQUESTED_EMPTY_PICK_UP_DATE, HaulageDateType.RequestedEmptyPickUpDate);
+        enumHashMap.put(HAULAGE_DATE_TYPE, typeMap);
+    }
+
+    public HaulageDateType getHaulageDateType(PIBRHaulageDateTypeValues haulageDateType) {
+        return getObject(HAULAGE_DATE_TYPE, haulageDateType);
+    }
+
+    private void setHaulageArrangementType() {
+        HashMap<Enum<?>, Enum<?>> typeMap = new HashMap<>();
+        typeMap.put(HaulageTypeValues.CARRIER_CARRIER, HaulageArrangementType.CarrierCarrier);
+        typeMap.put(HaulageTypeValues.CARRIER_MERCHANT, HaulageArrangementType.CarrierMerchant);
+        typeMap.put(HaulageTypeValues.MERCHANT_CARRIER, HaulageArrangementType.MerchantCarrier);
+        typeMap.put(HaulageTypeValues.MERCHANT_MERCHANT, HaulageArrangementType.MerchantMerchant);
+        enumHashMap.put(HAULAGE_ARRANGEMENT_TYPE, typeMap);
+    }
+
+    public HaulageArrangementType getHaulageArrangementType(HaulageTypeValues haulageArrangement) {
+        return getObject(HAULAGE_ARRANGEMENT_TYPE, haulageArrangement);
+    }
+
+    private void setStowageType() {
+        HashMap<Enum<?>, Enum<?>> typeMap = new HashMap<>();
+        typeMap.put(StowageValues.ABOVE_DECK, StowageType.AboveDeck);
+        typeMap.put(StowageValues.BELOW_DECK, StowageType.BelowDeck);
+        enumHashMap.put(STOWAGE_TYPE, typeMap);
+    }
+
+    public StowageType getStowageType(StowageValues stowageValue) {
+        return getObject(STOWAGE_TYPE, stowageValue);
+    }
+
+    private void setEquipmentReferenceType() {
+        HashMap<Enum<?>, Enum<?>> typeMap = new HashMap<>();
+        typeMap.put(PIBREquipReferenceTypeValues.CANADIAN_CARGO_CONTROL_NUMBER, EquipmentReferenceType.CanadianCargoControlNumber);
+        typeMap.put(PIBREquipReferenceTypeValues.VEHICLE_IDENTIFICATION_NUMBER, EquipmentReferenceType.VehicleIdentificationNumber);
+        typeMap.put(PIBREquipReferenceTypeValues.PURCHASE_ORDER_NUMBER, EquipmentReferenceType.PurchaseOrderNumber);
+        typeMap.put(PIBREquipReferenceTypeValues.UNIQUE_CONSIGNMENT_NUMBER, EquipmentReferenceType.UniqueConsignmentNumber);
+        typeMap.put(PIBREquipReferenceTypeValues.CUSTOMER_LOAD_REFERENCE, EquipmentReferenceType.CustomerLoadReference);
+        enumHashMap.put(EQUIPMENT_REFERENCE_TYPE, typeMap);
+    }
+
+    public EquipmentReferenceType getEquipmentReferenceType(PIBREquipReferenceTypeValues piEquipmentReference) {
+        return getObject(EQUIPMENT_REFERENCE_TYPE, piEquipmentReference);
+    }
+
+    private void setAtmosphericSettingType() {
+        HashMap<Enum<?>, Enum<?>> typeMap = new HashMap<>();
+        typeMap.put(PIControlledAtmosUOMTypeValues.PERCENT, AtmosphereSettingType.Percent);
+        enumHashMap.put(ATMOSPHERIC_SETTING_TYPE, typeMap);
+    }
+
+    public AtmosphereSettingType getAtmosphericSettingType(PIControlledAtmosUOMTypeValues piAtmosphericType) {
+        return getObject(ATMOSPHERIC_SETTING_TYPE, piAtmosphericType);
+    }
+
+    private void setGasType() {
+        HashMap<Enum<?>, Enum<?>> typeMap = new HashMap<>();
+        typeMap.put(ControlledAtmosphereGasValues.CARBON_DIOXIDE, GasType.CARBON_DIOXIDE);
+        typeMap.put(ControlledAtmosphereGasValues.NITROGEN, GasType.NITROGEN);
+        typeMap.put(ControlledAtmosphereGasValues.OXYGEN, GasType.OXYGEN);
+        enumHashMap.put(GAS_TYPE, typeMap);
+    }
+
+    public GasType getGasType(ControlledAtmosphereGasValues piGasType) {
+        return getObject(GAS_TYPE, piGasType);
+    }
+
+    private void setAirFlowType() {
+        HashMap<Enum<?>, Enum<?>> typeMap = new HashMap<>();
+        typeMap.put(AirFlowUOMTypeValues.CBM, AirFlowType.CBM);
+        typeMap.put(AirFlowUOMTypeValues.CBF, AirFlowType.CFT);
+        enumHashMap.put(AIRFLOW_TYPE, typeMap);
+    }
+
+    public AirFlowType getAirFlowType(AirFlowUOMTypeValues piAirFlowType) {
+        return getObject(AIRFLOW_TYPE, piAirFlowType);
     }
 
     private void setAcidConcentrationType() {

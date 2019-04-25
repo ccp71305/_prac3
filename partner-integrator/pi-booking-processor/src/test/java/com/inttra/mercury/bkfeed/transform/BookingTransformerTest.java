@@ -3,6 +3,7 @@ package com.inttra.mercury.bkfeed.transform;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.bkfeed.TestSupport;
 import com.inttra.mercury.bkfeed.vo.CBookingVO;
+import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Contract;
@@ -32,14 +33,15 @@ public class BookingTransformerTest {
         ContractTransformer contractTransformer = bookingTransformer.getContractTransformer();
 
         Assert.assertNotNull(contractTransformer);
-        Contract contract =  contractTransformer.getBookingContract();
+        BookingDetail bookingDetail =  contractTransformer.getBookingContract();
+        Contract contract = bookingDetail.getPayload();
 
         Assert.assertNotNull(contract);
         Assert.assertEquals(contract.getClass(), BookingRequestContract.class);
         Assert.assertEquals(contract.getBookingStateValue(), BookingState.REQUEST);
 
-        System.out.println(contract);
-        System.out.println(objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(contract));
+        System.out.println(objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(bookingDetail));
+
 
     }
 }

@@ -4,34 +4,50 @@ import com.google.common.base.Strings;
 import com.inttra.mercury.bkfeed.transform.mapping.EnumMapper;
 import com.inttra.mercury.bkfeed.transform.mapping.LocationTypeMapper;
 import com.inttra.mercury.bkfeed.transform.mapping.ReferenceTypeMapper;
+import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.AcidConcentration;
+import com.inttra.mercury.booking.model.Common.Artifacts.AirFlow;
 import com.inttra.mercury.booking.model.Common.Artifacts.Charge;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
+import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
+import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
+import com.inttra.mercury.booking.model.Common.Artifacts.HaulageDate;
+import com.inttra.mercury.booking.model.Common.Artifacts.HaulagePoint;
 import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.Common.Artifacts.RadioactivityMeasure;
+import com.inttra.mercury.booking.model.Common.Artifacts.ReeferHandling;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
-import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.Common.Types.ContactType;
+import com.inttra.mercury.booking.model.Common.Types.HaulageDateType;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Atmosphere;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.EquipmentReference;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.EquipmentSizeCode;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.OutOfGaugeDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SpecialServices;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SplitGoodsDetails;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.HaulageArrangementType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ReferenceType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.StowageType;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
 import com.inttra.mercury.common.schema.visibility.core.v1.MoveTypeValues;
+import com.inttra.mercury.common.schema.visibility.core.v1.PartyTypeValues;
+import com.inttra.mercury.common.schema.visibility.core.v1.VentSettingValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportBRPartInt;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportCoreHeaderType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBKCargoNatureType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBKClassificationType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBKComplianceDetailsType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBKLocationType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBKSpecialServicesType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRCargoType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRCarriageType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRChargeLocationType;
@@ -39,6 +55,9 @@ import com.inttra.mercury.common.schema.visibility.export.v1.PIBRChargePartyType
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRChargeType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRContentType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRDetailsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBREquipReeferDetailsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBREquipmentType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBREquipmentsType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHazardousGoodsType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrCommentType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrCommentTypeValues;
@@ -56,10 +75,13 @@ import com.inttra.mercury.common.schema.visibility.export.v1.PIBRPropertiesType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRTransportType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIContactType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIControlTotalsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIEquipmentContactType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIEquipmentTypeType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIHdrDateDetailsType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PISIHdrDateTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PISOServiceTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PITransactionIdentifiersType;
+import org.apache.commons.lang3.StringUtils;
 
 import java.math.BigInteger;
 import java.util.ArrayList;
@@ -83,7 +105,7 @@ public class RequestAmendContractTransformer  implements  ContractTransformer{
     }
 
     @Override
-    public Contract getBookingContract() {
+    public BookingDetail getBookingContract() {
         bookingRequestContract = new BookingRequestContract();
 
         if(exportBRPartInt.getHeader() != null) {
@@ -148,13 +170,16 @@ public class RequestAmendContractTransformer  implements  ContractTransformer{
 
                 // set PackageDetails
                 setPackageDetails(details.getCargo());
+
+                // set Equipments
+                setEquipments(details.getEquipments());
             }
 
 
         }
 
 
-        return bookingRequestContract;
+        return Utils.getBookingDetail(bookingRequestContract);
     }
 
     private void setHeaderValues(ExportCoreHeaderType exportCoreHeaderType) {
@@ -340,6 +365,194 @@ public class RequestAmendContractTransformer  implements  ContractTransformer{
         }
     }
 
+    private void setEquipments(PIBREquipmentsType pibrEquipments) {
+        if(pibrEquipments != null && pibrEquipments.getEquipment() != null) {
+           bookingRequestContract.setEquipments(pibrEquipments.getEquipment().stream().filter(Objects::nonNull)
+                   .map(piEquipment -> getEquipment(piEquipment))
+                   .filter(Objects::nonNull)
+                   .collect(Collectors.toList()));
+        }
+    }
+
+
+    private Equipment getEquipment(PIBREquipmentType pibrEquipment) {
+        if(pibrEquipment != null) {
+            Equipment equipment = new Equipment();
+            equipment.setCount(pibrEquipment.getEquipmentCount());
+
+            if(pibrEquipment.getEquipmentIdentifier() != null) {
+                equipment.setIdentifierIsActual(Utils.getBooleanFromIndicatorValues(pibrEquipment.getEquipmentIdentifier().getActual()));
+                equipment.setIdentifierValue(pibrEquipment.getEquipmentIdentifier().getValue());
+            }
+
+            if(pibrEquipment.getEquipmentSizeType() != null) {
+                PIEquipmentTypeType equipmentTypeType = pibrEquipment.getEquipmentSizeType();
+
+                equipment.setEquipmentSizeCode(EquipmentSizeCode.builder()
+                        .sizeCodeDescription(equipmentTypeType.getDescription())
+                        .sizeCodeType(equipmentTypeType.getCode() != null && equipmentTypeType.getCode().getType() != null ? equipmentTypeType.getCode().getType().value() : null)
+                        .sizeCodeValue(equipmentTypeType.getCode() != null ? equipmentTypeType.getCode().getValue() : null)
+                        .build());
+            }
+
+            equipment.setSupplierType(pibrEquipment.getEquipmentSupplier() != null ? pibrEquipment.getEquipmentSupplier().value() : null);
+            equipment.setServiceType(pibrEquipment.getServiceType() != null ? pibrEquipment.getServiceType().value() : null);
+            equipment.setFullIndicator(Utils.getBooleanFromIndicatorValues(pibrEquipment.getFullIndicator()));
+            equipment.setNetWeight(Utils.getWeight(pibrEquipment.getEquipmentNetWeight()));
+            equipment.setNetVolume(Utils.getVolume(pibrEquipment.getEquipmentNetVolume()));
+
+            if(pibrEquipment.getReeferDetails() != null) {
+                PIBREquipReeferDetailsType piReeferDetails = pibrEquipment.getReeferDetails();
+                if(piReeferDetails.getAirFlow() != null) {
+                    AirFlow airFlow = new AirFlow();
+                    airFlow.setType(EnumMapper.getInstance().getAirFlowType(piReeferDetails.getAirFlow().getUOM()));
+                    airFlow.setValue(piReeferDetails.getAirFlow().getValue() != null ? piReeferDetails.getAirFlow().getValue().doubleValue() : null);
+                    equipment.setAirFlow(airFlow);
+                }
+
+                if(piReeferDetails.getControlledAtmosphereSettings() != null) {
+                    List<Atmosphere> atmosphereList = new ArrayList<>();
+                    piReeferDetails.getControlledAtmosphereSettings().forEach(piAtmosphere -> {
+                        Atmosphere atmosphere = new Atmosphere();
+                        atmosphere.setAtmosphereSettingType(EnumMapper.getInstance().getAtmosphericSettingType(piAtmosphere.getUOM()));
+                        atmosphere.setGasType(EnumMapper.getInstance().getGasType(piAtmosphere.getGas()));
+                        atmosphere.setSettingValue(piAtmosphere.getValue().toPlainString());
+                        atmosphereList.add(atmosphere);
+                    });
+                    equipment.setAtmosphere(atmosphereList);
+                }
+
+                equipment.setNonActiveReefer(Utils.getBooleanFromIndicatorValues(piReeferDetails.getInactiveReeferIndicator()));
+                equipment.setTemperature(Utils.getTemperature(piReeferDetails.getTemperature()));
+                equipment.setReeferHandling(getReeferHandling(piReeferDetails));
+            }
+
+            if(pibrEquipment.getEquipmentReferences() != null && pibrEquipment.getEquipmentReferences().getReference() != null) {
+                List<EquipmentReference> equipmentReferenceList = new ArrayList<>();
+                pibrEquipment.getEquipmentReferences().getReference().forEach(piEquipmentReference -> {
+                    EquipmentReference equipmentReference = new EquipmentReference();
+                    equipmentReference.setEquipmentReferenceValue(piEquipmentReference.getValue());
+                    equipmentReference.setEquipmentReferenceType(EnumMapper.getInstance().getEquipmentReferenceType(piEquipmentReference.getType()).name());
+                    equipmentReferenceList.add(equipmentReference);
+                });
+                equipment.setReferences(equipmentReferenceList);
+            }
+
+            equipment.setComments(pibrEquipment.getComments() != null ? Collections.singletonList(pibrEquipment.getComments().getValue()) : null);
+            equipment.setSpecialServices(getSpecialService(pibrEquipment.getSpecialServices()));
+            equipment.setEquipmentOutOfGaugeDetails(Utils.getOutOfGaugeDetails(pibrEquipment.getEquipmentOutOfGaugeDetails()));
+
+
+            if(pibrEquipment.getEquipmentHaulage() != null) {
+                EquipmentHaulage haulage = new EquipmentHaulage();
+                HaulageArrangementType haulageArrangementType = EnumMapper.getInstance().getHaulageArrangementType(pibrEquipment.getEquipmentHaulage().getHaulageArrangement());
+                haulage.setArrangement(haulageArrangementType != null ? haulageArrangementType.name() : null);
+
+                List<HaulagePoint> haulagePointList = new ArrayList<>();
+                if(pibrEquipment.getEquipmentHaulage().getHaulagePoint() != null) {
+                    pibrEquipment.getEquipmentHaulage().getHaulagePoint().forEach(piHaulagePoint -> {
+                        if(piHaulagePoint != null) {
+                            HaulagePoint haulagePoint = new HaulagePoint();
+                            if(piHaulagePoint.getHaulageAddress() != null) {
+
+                                PartyTypeValues partyRole = piHaulagePoint.getHaulageAddress().getRole() != null ? piHaulagePoint.getHaulageAddress().getRole().value() : null;
+                                TransactionParty haulageparty = Utils.getTransactionParty(partyRole
+                                        ,piHaulagePoint.getHaulageAddress().getPartyIdentifier()
+                                        ,piHaulagePoint.getHaulageAddress().getPartyName()
+                                        ,piHaulagePoint.getHaulageAddress().getDUNSNumber()
+                                        ,piHaulagePoint.getHaulageAddress().getPassThroughCode()
+                                        ,piHaulagePoint.getHaulageAddress().getAddress()
+                                        ,null
+                                        ,null);
+
+                                if(piHaulagePoint.getHaulageAddress().getContacts() != null && piHaulagePoint.getHaulageAddress().getContacts().getContact() != null) {
+                                    PIEquipmentContactType piContact = piHaulagePoint.getHaulageAddress().getContacts().getContact();
+                                    Contact contact = Contact.builder()
+                                            .name(piContact.getName())
+                                            .contactType(ContactType.EquipmentContact)
+                                            .phones(piContact.getCommunicationDetails() != null ? piContact.getCommunicationDetails().getPhone() : null)
+                                            .emails(piContact.getCommunicationDetails() != null ? piContact.getCommunicationDetails().getEmail() : null)
+                                            .faxes(piContact.getCommunicationDetails() != null ? piContact.getCommunicationDetails().getFax() : null)
+                                            .build();
+                                    haulageparty.setContacts(Collections.singletonList(contact));
+                                }
+                                haulagePoint.setHaulageParty(haulageparty);
+                            }
+
+                            if(piHaulagePoint.getDate() != null) {
+                                List<HaulageDate> haulageDateList = new ArrayList<>();
+                                piHaulagePoint.getDate().forEach(piHaulageDate -> {
+                                    if(piHaulageDate != null) {
+                                        HaulageDate haulageDate = new HaulageDate();
+                                        HaulageDateType hDateType = EnumMapper.getInstance().getHaulageDateType(piHaulageDate.getType());
+                                        haulageDate.setHaulageDateType(hDateType != null ? hDateType.name() : null);
+                                        haulageDate.setDateFormat(Utils.getDateFormat(piHaulageDate.getFormat()));
+                                        haulageDate.setDateValue(piHaulageDate.getValue());
+                                        haulageDateList.add(haulageDate);
+                                    }
+                                });
+                                haulagePoint.setDates(haulageDateList);
+                            }
+
+                            haulagePointList.add(haulagePoint);
+                        }
+                    });
+                }
+
+                haulage.setPoints(haulagePointList);
+                equipment.setHaulage(haulage);
+            }
+            return equipment;
+
+        }
+        return null;
+    }
+
+
+
+    private SpecialServices getSpecialService(PIBKSpecialServicesType pibkSpecialServices) {
+        if(pibkSpecialServices != null) {
+            SpecialServices splServices = new SpecialServices();
+            StowageType stowageType = EnumMapper.getInstance().getStowageType(pibkSpecialServices.getStowage());
+            splServices.setStowage(stowageType != null ? stowageType.name() : null);
+            splServices.setFoodGradeEquipmentRequested(Utils.getBooleanFromIndicatorValues(pibkSpecialServices.getFoodGradeEquipmentRequested()));
+            splServices.setFumigationRequested(Utils.getBooleanFromIndicatorValues(pibkSpecialServices.getFumigationRequested()));
+            splServices.setGarmentOnHangersRequested(Utils.getBooleanFromIndicatorValues(pibkSpecialServices.getGarmentOnHangersRequested()));
+            splServices.setHeavyWeightTestedRequested(Utils.getBooleanFromIndicatorValues(pibkSpecialServices.getHeavyWeightTestedRequested()));
+            splServices.setSweptEquipmentRequested(Utils.getBooleanFromIndicatorValues(pibkSpecialServices.getSweptEquipmentRequested()));
+            splServices.setCleanEquipmentRequested(Utils.getBooleanFromIndicatorValues(pibkSpecialServices.getCleanEquipmentRequested()));
+            splServices.setEquipmentSubstituted(Utils.getBooleanFromIndicatorValues(pibkSpecialServices.getEquipmentSubstituted()));
+            return splServices;
+        }
+        return null;
+    }
+
+
+
+    private ReeferHandling getReeferHandling(PIBREquipReeferDetailsType piReeferDetails) {
+
+        if(piReeferDetails != null) {
+            ReeferHandling reeferHandling = new ReeferHandling();
+            reeferHandling.setComments(null); // Todo: needs correction
+            reeferHandling.setEquipmentControlledAtmosphere(piReeferDetails.getControlledAtmosphereSettings() != null && !piReeferDetails.getControlledAtmosphereSettings().isEmpty());
+            reeferHandling.setSuperFreezerService(Utils.getBooleanFromIndicatorValues(piReeferDetails.getSuperFreezerRequested()));
+            reeferHandling.setGenSetRequired(Utils.getBooleanFromIndicatorValues(piReeferDetails.getGensetRequested()));
+            reeferHandling.setHumidity(Utils.getBooleanFromIndicatorValues(piReeferDetails.getHumidificationRequested()));
+            reeferHandling.setNumberOfUSDProbesForIctService(StringUtils.isNumeric(piReeferDetails.getUSDProbesCount()) ? Integer.parseInt(piReeferDetails.getUSDProbesCount()) : null);
+            reeferHandling.setInTransitColdSterilization(Utils.getBooleanFromIndicatorValues(piReeferDetails.getIntransitColdSterilizationRequested()));
+            reeferHandling.setNumberOfTemperatureProbesRequested(StringUtils.isNumeric(piReeferDetails.getReeferProbesCount())
+                    ? Integer.parseInt(piReeferDetails.getReeferProbesCount()) : null); // Todo: Needs validation
+            reeferHandling.setTemperatureVariance(piReeferDetails.getTemperatureVariance());
+
+            if(piReeferDetails.getVentSetting() != null) {
+                reeferHandling.setVentClosed(VentSettingValues.CLOSED.equals(piReeferDetails.getVentSetting()));
+                reeferHandling.setVentOpened(VentSettingValues.OPEN.equals(piReeferDetails.getVentSetting()));
+            }
+            return reeferHandling;
+        }
+        return null;
+    }
+
 
 
     private PackageDetails getPackageDetails(PIBRPackageDetailsType piPackageDetails, PackageType packageType, Integer lineNumber) {
@@ -367,13 +580,7 @@ public class RequestAmendContractTransformer  implements  ContractTransformer{
                 });
             }
 
-            if(piPackageDetails.getOutOfGaugeDetails() != null) {
-                OutOfGaugeDetails outOfGaugeDetails = new OutOfGaugeDetails();
-                outOfGaugeDetails.setHeight(Utils.getDimension(piPackageDetails.getOutOfGaugeDetails().getHeight()));
-                outOfGaugeDetails.setLength(Utils.getDimension(piPackageDetails.getOutOfGaugeDetails().getLength()));
-                outOfGaugeDetails.setWidth(Utils.getDimension(piPackageDetails.getOutOfGaugeDetails().getWidth()));
-                pkgDetail.setOutOfGaugeDetails(outOfGaugeDetails);
-            }
+            pkgDetail.setOutOfGaugeDetails(Utils.getOutOfGaugeDetails(piPackageDetails.getOutOfGaugeDetails()));
 
             if(piPackageDetails.getSplitGoodsDetails() != null && piPackageDetails.getSplitGoodsDetails().getSplitGoods() != null) {
                 piPackageDetails.getSplitGoodsDetails().getSplitGoods().forEach(piSplitGoods -> {
