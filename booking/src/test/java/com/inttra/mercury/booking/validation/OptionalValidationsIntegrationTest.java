@@ -4,6 +4,7 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.AbstractIntegrationTest;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.carrierrule.model.CarrierRule;
+import com.inttra.mercury.booking.carrierrule.model.CarrierRuleParameters;
 import com.inttra.mercury.booking.carrierrule.service.ConfigurationService;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;
@@ -65,10 +66,14 @@ public class OptionalValidationsIntegrationTest extends AbstractIntegrationTest 
 				.value("1845")
 				.build());
 		
-		return createRuleIfNecessary(ruleName, conditions);
+		return createRuleIfNecessary(ruleName, conditions, null);
 	}
-	
-	private CarrierRule createRuleIfNecessary(String ruleName, List<Condition> conditions) throws Exception {
+
+	private CarrierRule createRuleIfNecessary(String ruleName, CarrierRuleParameters params) throws Exception {
+		return createRuleIfNecessary(ruleName, null, params);
+	}
+
+	private CarrierRule createRuleIfNecessary(String ruleName, List<Condition> conditions, CarrierRuleParameters params) throws Exception {
 
 		User admin = TestSupport.genRandomUser(1000, "BOOKING_ADMIN");
 		
@@ -85,7 +90,7 @@ public class OptionalValidationsIntegrationTest extends AbstractIntegrationTest 
 					"888999", 
 					ruleName,
 					conditions,
-					null));
+					params));
 		}
 		
 		return rule.get();
@@ -348,15 +353,19 @@ public class OptionalValidationsIntegrationTest extends AbstractIntegrationTest 
 
 				});
 	}
-	
-	@SuppressWarnings("rawtypes")
+
 	private void testRequestValidAndInvalid(String ruleName, Consumer<BookingRequestContract> invalidFn, Consumer<BookingRequestContract> validFn) throws Exception {
+		testRequestValidAndInvalid(ruleName, invalidFn, validFn, null);
+	}
+
+	@SuppressWarnings("rawtypes")
+	private void testRequestValidAndInvalid(String ruleName, Consumer<BookingRequestContract> invalidFn, Consumer<BookingRequestContract> validFn, CarrierRuleParameters params) throws Exception {
 		
 		CarrierRule rule = null;
 		
 		try {
 			
-			rule = createRuleIfNecessary(ruleName);
+			rule = createRuleIfNecessary(ruleName, params);
 			
 			User booker = Mockito.mock(User.class);
 			Mockito.when(booker.getCompanyId()).thenReturn(999999);
@@ -409,7 +418,7 @@ public class OptionalValidationsIntegrationTest extends AbstractIntegrationTest 
 		CarrierRule rule = null;
 		try {
 
-			rule = createRuleIfNecessary("hsCodeRequired", Collections.emptyList());
+			rule = createRuleIfNecessary("hsCodeRequired", Collections.emptyList(), null);
 			
 			User booker = Mockito.mock(User.class);
 			Mockito.when(booker.getCompanyId()).thenReturn(999994);
@@ -452,6 +461,19 @@ public class OptionalValidationsIntegrationTest extends AbstractIntegrationTest 
 						}
 					}
 				});
+	}
+
+	@Test(groups = { "integration" })
+	public void testRequestWithSpecificChargesRequired() throws Exception {
+		testRequestValidAndInvalid("specificChargeTypesRequired",
+				request -> {}, // no changes required, request is missing charges
+				request -> {
+					Optional<TransactionParty> shipper = request.getSinglePartyOfType(PartyRole.Booker);
+					shipper.ifPresent(x -> x.getCharges().add(Charge.builder().paymentTerm(PaymentTermType.Collect).chargeType(ChargeType.OriginTerminalHandling).build()));
+					shipper.ifPresent(x -> x.getCharges().add(Charge.builder().paymentTerm(PaymentTermType.Collect).chargeType(ChargeType.DestinationTerminalHandling).build()));
+					shipper.ifPresent(x -> x.getCharges().add(Charge.builder().paymentTerm(PaymentTermType.Collect).chargeType(ChargeType.OceanFreight).build()));
+				},
+				CarrierRuleParameters.builder().chargeTypes(CollectionSupport.list(ChargeType.OceanFreight, ChargeType.OriginTerminalHandling, ChargeType.DestinationTerminalHandling)).build());
 	}
 
 }

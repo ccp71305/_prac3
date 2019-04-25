@@ -127,7 +127,7 @@ public class ValidationPlanFactoryTest {
     	Set<String> ruleNames = factory.getOptionalValidationRuleNames();
     	
     	Assert.assertNotNull(ruleNames);
-    	Assert.assertEquals(ruleNames.size(), 15);
+    	Assert.assertEquals(ruleNames.size(), 16);
     	Assert.assertTrue(ruleNames.contains("contractOrTariffNumberRequired"));
     	Assert.assertTrue(ruleNames.contains("testLookupValidationRule"));
     	Assert.assertTrue(ruleNames.contains("cargoWeightRequired"));
@@ -143,6 +143,7 @@ public class ValidationPlanFactoryTest {
         Assert.assertTrue(ruleNames.contains("departureDatesMustBeInTheFuture"));
         Assert.assertTrue(ruleNames.contains("transportModeRequiredForPreOrOnCarriageLegs"));
         Assert.assertTrue(ruleNames.contains("contractPartyRequired"));
+        Assert.assertTrue(ruleNames.contains("specificChargeTypesRequired"));
     }
     
     @Test
