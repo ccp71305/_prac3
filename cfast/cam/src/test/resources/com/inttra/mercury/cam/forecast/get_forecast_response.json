@@ -29,7 +29,8 @@
         "contractId" : "119|1CONTRACT112|17178|17543",
         "contractFrom" : "2017-01-12",
         "contractUntil" : "2018-01-12"
-      } ]
+      } ],
+      "sellingRate" : "N/A"
     },
     "version": 1
   }

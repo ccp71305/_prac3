@@ -30,7 +30,8 @@
       {
         "rateType": "FAK"
       }
-    ]
+    ],
+    "sellingRate" : "N/A"
   },
   "audit" : {
     "createdBy" : "test@inttra.com",

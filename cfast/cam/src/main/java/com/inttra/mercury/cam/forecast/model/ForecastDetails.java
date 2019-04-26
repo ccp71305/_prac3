@@ -13,10 +13,12 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.hibernate.validator.constraints.Length;
 import org.hibernate.validator.constraints.NotBlank;
 import org.hibernate.validator.constraints.NotEmpty;
 
 import javax.validation.Valid;
+import javax.validation.constraints.Max;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
 import java.util.List;
@@ -74,6 +76,25 @@ public class ForecastDetails {
     @NotEmpty
     @DynamoDBAttribute(attributeName = "allocationPreferences")
     private List<AllocationPreference> allocationPreferences;
+
+    /**
+     * Additional fields by JAS.
+     */
+    @Valid
+    private List<Carrier> carrierExclusion;
+    @Length(max = 10)
+    private String controlOffice;
+    @Length(max = 5)
+    private String requiredTransitTime;
+    @Length(max = 80)
+    private String requiredFreeTime;
+    @Length(max = 80)
+    private String requiredDropOff;
+    @Length(max = 150)
+    private String sellingRate;
+    @Length(max = 3)
+    private String customerPriority;
+
 
     @DynamoDBIgnore
     @JsonIgnore

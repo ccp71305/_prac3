@@ -98,7 +98,8 @@ class ForecastUpdateBBTest {
                         {
                             "rateType": "FAK"
                         }
-                    ]
+                    ],
+                    "sellingRate": "N/A"
                 },
                 "audit": {
                     "createdBy": "dev test",

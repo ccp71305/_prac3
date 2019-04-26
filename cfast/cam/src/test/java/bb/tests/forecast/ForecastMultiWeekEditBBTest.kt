@@ -95,7 +95,8 @@ class ForecastMultiWeekEditBBTest {
                 "containerTypeTeuSize": 1.0,
                 "allocationPreferences": [{
                     "rateType": "FAK"
-                }]
+                }],
+                "sellingRate": "N/A"
             },
             "audit": {
                 "createdBy": "dev test",
@@ -138,7 +139,8 @@ class ForecastMultiWeekEditBBTest {
                 "containerTypeTeuSize": 1.0,
                 "allocationPreferences": [{
                     "rateType": "FAK"
-                }]
+                }],
+                "sellingRate": "N/A"
             },
             "audit": {
                 "createdBy": "dev test",
@@ -181,7 +183,8 @@ class ForecastMultiWeekEditBBTest {
                 "containerTypeTeuSize": 1.0,
                 "allocationPreferences": [{
                     "rateType": "FAK"
-                }]
+                }],
+                "sellingRate": "N/A"
             },
             "audit": {
                 "createdBy": "dev test",
@@ -224,7 +227,8 @@ class ForecastMultiWeekEditBBTest {
                 "containerTypeTeuSize": 1.0,
                 "allocationPreferences": [{
                     "rateType": "FAK"
-                }]
+                }],
+                "sellingRate": "N/A"
             },
             "audit": {
                 "createdBy": "dev test",
@@ -267,7 +271,8 @@ class ForecastMultiWeekEditBBTest {
                 "containerTypeTeuSize": 1.0,
                 "allocationPreferences": [{
                     "rateType": "FAK"
-                }]
+                }],
+                "sellingRate": "N/A"
             },
             "audit": {
                 "createdBy": "dev test",

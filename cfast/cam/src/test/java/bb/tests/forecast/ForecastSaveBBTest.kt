@@ -14,6 +14,7 @@ import com.inttra.mercury.cam.core.model.RateType
 import com.inttra.mercury.cam.core.model.Seaport
 import com.inttra.mercury.cam.customer.model.Customer
 import com.inttra.mercury.cam.forecast.model.AllocationPreference
+import com.inttra.mercury.cam.forecast.model.Carrier
 import com.inttra.mercury.cam.forecast.model.ForecastDetails
 import com.inttra.mercury.cam.forecast.model.MultiForecast
 import com.inttra.mercury.cam.forecast.model.WeeklyQuantity
@@ -49,6 +50,17 @@ class ForecastSaveBBTest {
                 .allocationPreferences(listOf(AllocationPreference.builder()
                         .rateType(RateType.FAK)
                         .build()))
+                .carrierExclusion(listOf(
+                        Carrier.builder()
+                                .carrierParticipantId(120)
+                                .build()
+                ))
+                .controlOffice("Office")
+                .requiredTransitTime("18-25")
+                .requiredFreeTime("7 days DMR + 7 days DET")
+                .requiredDropOff("Drop off")
+                .sellingRate("34 USD")
+                .customerPriority("LOW")
                 .build()
         val multiForecast = MultiForecast.builder()
                 .details(details)
@@ -97,7 +109,18 @@ class ForecastSaveBBTest {
                             "containerTypeTeuSize": 1.0,
                             "allocationPreferences": [{
                                 "rateType": "FAK"
-                            }]
+                            }],
+                            "carrierExclusion": [
+                                {
+                                "carrierParticipantId": 120
+                                }
+                            ],
+                            "controlOffice": "Office",
+                            "requiredTransitTime": "18-25",
+                            "requiredFreeTime": "7 days DMR + 7 days DET",
+                            "requiredDropOff": "Drop off",
+                            "sellingRate": "34 USD",
+                            "customerPriority": "LOW"
                         },
                         "audit": {
                             "createdBy": "dev test",
@@ -236,7 +259,8 @@ class ForecastSaveBBTest {
                                 {
                                     "rateType": "FAK"
                                 }
-                            ]
+                            ],
+                            "sellingRate": "N/A"
                         },
                         "audit": {
                             "createdBy": "dev test",
