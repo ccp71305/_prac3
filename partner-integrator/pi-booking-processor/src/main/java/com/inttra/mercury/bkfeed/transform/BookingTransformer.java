@@ -1,17 +1,17 @@
 package com.inttra.mercury.bkfeed.transform;
 
+import com.google.inject.Inject;
 import com.inttra.mercury.bkfeed.vo.CBookingVO;
 import com.inttra.mercury.booking.model.BookingState;
 
 public class BookingTransformer {
 
-    private CBookingVO bookingVO;
+    @Inject
+    public BookingTransformer() {
 
-    public BookingTransformer(CBookingVO bookingVO) {
-        this.bookingVO = bookingVO;
     }
 
-    public ContractTransformer getContractTransformer() throws Exception {
+    public ContractTransformer getContractTransformer(CBookingVO bookingVO) throws Exception {
         return getTransformer(bookingVO);
     }
 

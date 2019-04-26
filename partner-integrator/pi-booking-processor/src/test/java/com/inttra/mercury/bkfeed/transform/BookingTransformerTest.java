@@ -29,18 +29,18 @@ public class BookingTransformerTest {
         ExportBRPartInt exportBRPartInt = XmlSupport.getAsObject(TestSupport.getResourceAsString("booking_request_partner_message.xml"), ExportBRPartInt.class);
         CBookingVO bookingVO = new CBookingVO(NDataFeedSubType.BOOKING_CUSTOMER);
         bookingVO.setPartnerObj(exportBRPartInt);
-        BookingTransformer bookingTransformer = new BookingTransformer(bookingVO);
-        ContractTransformer contractTransformer = bookingTransformer.getContractTransformer();
+        BookingTransformer bookingTransformer = new BookingTransformer();
+        ContractTransformer contractTransformer = bookingTransformer.getContractTransformer(bookingVO);
 
         Assert.assertNotNull(contractTransformer);
-        BookingDetail bookingDetail =  contractTransformer.getBookingContract();
+        BookingDetail bookingDetail =  contractTransformer.getBookingMessage();
         Contract contract = bookingDetail.getPayload();
 
         Assert.assertNotNull(contract);
         Assert.assertEquals(contract.getClass(), BookingRequestContract.class);
         Assert.assertEquals(contract.getBookingStateValue(), BookingState.REQUEST);
 
-        System.out.println(objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(bookingDetail));
+        //System.out.println(objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(bookingDetail));
 
 
     }

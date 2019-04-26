@@ -1,5 +1,7 @@
 package com.inttra.mercury.bkfeed.transform.mapping;
 
+import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.Common.Types.ContactType;
 import com.inttra.mercury.booking.model.Common.Types.DimensionType;
 import com.inttra.mercury.booking.model.Common.Types.HaulageDateType;
 import com.inttra.mercury.booking.model.Common.Types.RadioactivityType;
@@ -16,7 +18,10 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.HaulageArrangementTyp
 import com.inttra.mercury.booking.model.INTTRACommon.Types.HazMatSubstanceType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.ManifestFilerType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.MarinePollutantType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.MoveType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.ServiceType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.StowageType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportMeansType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportModeType;
@@ -26,7 +31,9 @@ import com.inttra.mercury.common.schema.visibility.core.v1.AirFlowUOMTypeValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.ControlledAtmosphereGasValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.DateTypeValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.HaulageTypeValues;
+import com.inttra.mercury.common.schema.visibility.core.v1.ManifestFilerTypeValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.MarinePollutantStatusValues;
+import com.inttra.mercury.common.schema.visibility.core.v1.MoveTypeValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.PackingGroupCodeTypeValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.StowageValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.TemperatureUOMTypeValues;
@@ -34,14 +41,18 @@ import com.inttra.mercury.common.schema.visibility.core.v1.TransportMeansTypeVal
 import com.inttra.mercury.common.schema.visibility.core.v1.TransportModeTypeValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.TransportStageTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIAcidConcentrationUOMTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCMessageStateTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBKClassificationTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBKGoodsReferenceTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBREquipReferenceTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHaulageDateTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRMessageStateTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIContactTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIControlledAtmosUOMTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIDimensionUOMTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PILocationIdentifierTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIRadioactivityUOMTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PISOServiceTypeValues;
 
 import java.util.HashMap;
 
@@ -71,6 +82,8 @@ public class EnumMapper {
 
     private HashMap<String, HashMap<Enum<?>, Enum<?>>> enumHashMap;
 
+    private HashMap<Enum<?>, Enum<?>> enumHashMap1;
+
     private static EnumMapper instance;
 
     private EnumMapper() {
@@ -87,6 +100,10 @@ public class EnumMapper {
     private void loadEnumMap() {
         if(enumHashMap == null) {
             enumHashMap = new HashMap<>();
+        }
+
+        if(enumHashMap1 == null) {
+            enumHashMap1 = new HashMap<>();
         }
 
         // TransportStageType
@@ -138,6 +155,45 @@ public class EnumMapper {
         setHaulageArrangementType();
 
         setHaulageDateType();
+
+
+        setValues();
+
+    }
+
+    private void setValues() {
+
+        // BookingState Values
+        enumHashMap1.put(PIBRMessageStateTypeValues.BOOKING_REQUEST, BookingState.REQUEST);
+        enumHashMap1.put(PIBRMessageStateTypeValues.BOOKING_AMENDMENT, BookingState.AMEND);
+        enumHashMap1.put(PIBRMessageStateTypeValues.BOOKING_CANCELLATION, BookingState.CANCEL);
+
+
+        enumHashMap1.put(PIBCMessageStateTypeValues.BOOKING_PENDING, BookingState.PENDING);
+        enumHashMap1.put(PIBCMessageStateTypeValues.BOOKING_CONFIRMATION, BookingState. CONFIRM);
+        enumHashMap1.put(PIBCMessageStateTypeValues.BOOKING_DECLINATION, BookingState.DECLINE);
+        enumHashMap1.put(PIBCMessageStateTypeValues.BOOKING_REPLACE, BookingState.REPLACE);
+
+        // ContactType
+        enumHashMap1.put(PIContactTypeValues.INFORMATION_CONTACT, ContactType.InformationContact);
+        enumHashMap1.put(PIContactTypeValues.ALTERNATE_CONTACT, ContactType.AlternateContact);
+        enumHashMap1.put(PIContactTypeValues.NOTIFICATION_CONTACT, ContactType.NotificationContact);
+
+        // MOveType
+        enumHashMap1.put(MoveTypeValues.DOOR_TO_DOOR, MoveType.DoorToDoor);
+        enumHashMap1.put(MoveTypeValues.DOOR_TO_PORT, MoveType.DoorToPort);
+        enumHashMap1.put(MoveTypeValues.PORT_TO_DOOR, MoveType.PortToDoor);
+        enumHashMap1.put(MoveTypeValues.PORT_TO_PORT, MoveType.PortToPort);
+
+        //ServiceType
+        enumHashMap1.put(PISOServiceTypeValues.FCLFCL, ServiceType.FCLFCL);
+        enumHashMap1.put(PISOServiceTypeValues.LCLLCL, ServiceType.FCLLCL);
+
+        // ManifesterType
+        enumHashMap1.put(ManifestFilerTypeValues.CARRIER, ManifestFilerType.Carrier);
+        enumHashMap1.put(ManifestFilerTypeValues.NOT_CARRIER, ManifestFilerType.NotCarrier);
+
+
 
     }
 
@@ -420,5 +476,9 @@ public class EnumMapper {
             return (T) childEnumMap.getOrDefault(key, null);
         }
         return null;
+    }
+
+    public  <T> T getEnumObject(Enum<?> key) {
+        return (T) enumHashMap1.getOrDefault(key, null);
     }
 }

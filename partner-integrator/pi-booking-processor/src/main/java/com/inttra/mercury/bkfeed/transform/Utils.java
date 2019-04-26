@@ -17,7 +17,6 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Temperature;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.Volume;
 import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
-import com.inttra.mercury.booking.model.Common.Types.ContactType;
 import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.Common.Types.TemperatureType;
@@ -34,16 +33,12 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.OutOfGaugeDetails
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SplitGoodsDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ChargeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.ManifestFilerType;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.MoveType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PaymentTermType;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.ServiceType;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.common.schema.visibility.core.v1.DateTypeValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.IndicatorTypeValues;
-import com.inttra.mercury.common.schema.visibility.core.v1.MoveTypeValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.PartyTypeValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.PaymentTermValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportBCPartInt;
@@ -57,7 +52,6 @@ import com.inttra.mercury.common.schema.visibility.export.v1.PIBRContentType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRPropertiesType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIChargeTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIContactType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIContactTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIContactsType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PICountryCodeType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PICountryType;
@@ -73,7 +67,6 @@ import com.inttra.mercury.common.schema.visibility.export.v1.PIRequestedDocument
 import com.inttra.mercury.common.schema.visibility.export.v1.PISIHdrDateTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PISIStructuredAddressType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PISIUnstructuredAddressType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PISOServiceTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PITemperatureType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PITransactionIdentifierTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PITransactionIdentifiersType;
@@ -97,21 +90,8 @@ public class Utils {
             PIBRContentType content = exportBRPartInt.getTransactions().getTransaction().getContent();
             if (content.getProperties() != null) {
                 PIBRPropertiesType properties = content.getProperties();
-                switch (properties.getBRTransactionState()) {
-                    case BOOKING_REQUEST:
-                        return BookingState.REQUEST;
-
-                    case BOOKING_AMENDMENT:
-                        return BookingState.AMEND;
-
-                    case BOOKING_CANCELLATION:
-                        return BookingState.CANCEL;
-
-                        default:
-                            return null;
-                }
+                return EnumMapper.getInstance().getEnumObject(properties.getBRTransactionState());
             }
-
         }
 
         return null;
@@ -123,22 +103,7 @@ public class Utils {
             PIBCContentType content = exportBCPartInt.getTransactions().getTransaction().getContent();
             if (content.getProperties() != null) {
                 PIBCPropertiesType properties = content.getProperties();
-                switch (properties.getBCTransactionState()) {
-                    case BOOKING_CONFIRMATION:
-                        return BookingState.CONFIRM;
-
-                    case BOOKING_PENDING:
-                        return BookingState.PENDING;
-
-                    case BOOKING_DECLINATION:
-                        return BookingState.DECLINE;
-
-                    case BOOKING_REPLACE:
-                        return BookingState.REPLACE;
-
-                    default:
-                        return null;
-                }
+                return EnumMapper.getInstance().getEnumObject(properties.getBCTransactionState());
             }
 
         }
@@ -194,7 +159,7 @@ public class Utils {
         if(piContact != null) {
             return Contact.builder()
                     .name(Strings.nullToEmpty(piContact.getName()))
-                    .contactType(getContactType(piContact.getType()))
+                    .contactType(EnumMapper.getInstance().getEnumObject(piContact.getType()))
                     .phones(piContact.getCommunicationDetails() != null ? piContact.getCommunicationDetails().getPhone() : null)
                     .emails(piContact.getCommunicationDetails() != null ? piContact.getCommunicationDetails().getEmail() : null)
                     .faxes(piContact.getCommunicationDetails() != null ? piContact.getCommunicationDetails().getFax() : null)
@@ -203,26 +168,6 @@ public class Utils {
 
         return null;
 
-    }
-
-    private static ContactType getContactType(PIContactTypeValues contactTypeValue) {
-        if(contactTypeValue != null) {
-            switch (contactTypeValue) {
-                case INFORMATION_CONTACT:
-                    return ContactType.InformationContact;
-
-                case ALTERNATE_CONTACT:
-                    return ContactType.AlternateContact;
-
-                case NOTIFICATION_CONTACT:
-                    return ContactType.NotificationContact;
-
-                    default:
-                        return null;
-            }
-        }
-
-        return null;
     }
 
     public static Location getLocation(LocationType locationType, PILocationIdentifierType locationIdentifier, String city, String subDivision,
@@ -297,55 +242,11 @@ public class Utils {
         return null;
     }
 
-    public static MoveType getMoveType(MoveTypeValues moveTypeValues) {
-        if(moveTypeValues != null) {
-            switch (moveTypeValues)  {
-                case DOOR_TO_DOOR:
-                    return MoveType.DoorToDoor;
-                case DOOR_TO_PORT:
-                    return MoveType.DoorToPort;
-                case PORT_TO_DOOR:
-                    return MoveType.PortToDoor;
-                case PORT_TO_PORT:
-                    return MoveType.PortToPort;
-                    default:
-                        return null;
-            }
-        }
-        return null;
-    }
-
-    public static ServiceType getServiceType(PISOServiceTypeValues serviceTypeValues) {
-        if(serviceTypeValues != null) {
-            switch (serviceTypeValues) {
-                case FCLFCL:
-                    return ServiceType.FCLFCL;
-
-                case LCLLCL:
-                    return ServiceType.FCLLCL;
-
-                    default:
-                        return null;
-            }
-        }
-        return null;
-    }
-
     public static ManifestFiler getManifestFiler(PIBKComplianceDetailsType pibkComplianceDetails) {
         if(pibkComplianceDetails != null && pibkComplianceDetails.getManifestFilingStatus() != null) {
             ManifestFiler manifestFiler = new ManifestFiler();
             manifestFiler.setFilerID(pibkComplianceDetails.getManifestFilingStatus().getFilerID());
-            switch (pibkComplianceDetails.getManifestFilingStatus().getFiler()) {
-                case CARRIER:
-                    manifestFiler.setFiler(ManifestFilerType.Carrier);
-                    break;
-                case NOT_CARRIER:
-                    manifestFiler.setFiler(ManifestFilerType.NotCarrier);
-                    break;
-                    default:
-                        break;
-            }
-
+            manifestFiler.setFiler(EnumMapper.getInstance().getEnumObject(pibkComplianceDetails.getManifestFilingStatus().getFiler()));
             return manifestFiler;
         }
         return null;

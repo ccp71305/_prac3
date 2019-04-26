@@ -3,9 +3,12 @@ package com.inttra.mercury.bkfeed.handler.impl;
 import com.google.inject.Inject;
 import com.inttra.mercury.bkfeed.processor.CBookingCarrierProcessor;
 import com.inttra.mercury.bkfeed.processor.CBookingCustomerProcessor;
+import com.inttra.mercury.bkfeed.service.BookingPersistanceService;
 import com.inttra.mercury.bkfeed.service.CBookingFeedService;
+import com.inttra.mercury.bkfeed.transform.BookingTransformer;
 import com.inttra.mercury.bkfeed.util.CBKFeedUtil;
 import com.inttra.mercury.bkfeed.vo.CBookingVO;
+import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.common.exception.EDataSupplementationException;
 import com.inttra.mercury.common.exception.EException;
 import com.inttra.mercury.common.exception.ERuntime;
@@ -25,10 +28,14 @@ import java.math.BigDecimal;
 public class CBookingFeedHandler extends CFeedHandler {
 
     private CBookingFeedService bookingFeedService;
+    private BookingPersistanceService bookingPersistanceService;
+    private BookingTransformer bookingTransformer;
 
     @Inject
-    public CBookingFeedHandler(CBookingFeedService bookingFeedService) {
+    public CBookingFeedHandler(CBookingFeedService bookingFeedService, BookingPersistanceService bookingPersistanceService, BookingTransformer bookingTransformer) {
         this.bookingFeedService = bookingFeedService;
+        this.bookingPersistanceService = bookingPersistanceService;
+        this.bookingTransformer = bookingTransformer;
     }
 
     /**
@@ -92,6 +99,11 @@ public class CBookingFeedHandler extends CFeedHandler {
                 feedProcessor.process(processorVO);
 			    /* Marshal the object to Partner XML and set in message context
 			    */
+
+			    // Transform To Booking Detail
+                BookingDetail bookingDetail = bookingTransformer.getContractTransformer(processorVO).getBookingMessage();
+                bookingPersistanceService.save(bookingDetail);
+
                 String partnerPayload = marshalAnnotatedObject(processorVO.getPartnerObj());
                 messageContext.setPartnerPayload(partnerPayload);
 

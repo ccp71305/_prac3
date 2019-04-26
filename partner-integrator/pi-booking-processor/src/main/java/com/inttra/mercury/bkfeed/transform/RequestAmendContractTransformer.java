@@ -105,7 +105,7 @@ public class RequestAmendContractTransformer  implements  ContractTransformer{
     }
 
     @Override
-    public BookingDetail getBookingContract() {
+    public BookingDetail getBookingMessage() {
         bookingRequestContract = new BookingRequestContract();
 
         if(exportBRPartInt.getHeader() != null) {
@@ -263,11 +263,11 @@ public class RequestAmendContractTransformer  implements  ContractTransformer{
 
 
     private void setMoveType(MoveTypeValues moveType) {
-        bookingRequestContract.setMoveType(Utils.getMoveType(moveType));
+        bookingRequestContract.setMoveType(EnumMapper.getInstance().getEnumObject(moveType));
     }
 
     private void setServiceType(PISOServiceTypeValues serviceType) {
-        bookingRequestContract.setServiceType(Utils.getServiceType(serviceType));
+        bookingRequestContract.setServiceType(EnumMapper.getInstance().getEnumObject(serviceType));
     }
 
     private void setComplainceDetails(PIBKComplianceDetailsType pibkComplianceDetails) {

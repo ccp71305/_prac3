@@ -16,7 +16,7 @@ public class CancelContractTransformer implements ContractTransformer {
         }
     }
     @Override
-    public BookingDetail getBookingContract() {
+    public BookingDetail getBookingMessage() {
         return null;
     }
 }

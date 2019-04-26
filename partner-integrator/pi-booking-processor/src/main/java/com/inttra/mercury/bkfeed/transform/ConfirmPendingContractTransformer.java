@@ -17,7 +17,7 @@ public class ConfirmPendingContractTransformer implements ContractTransformer {
     }
 
     @Override
-    public BookingDetail getBookingContract() {
+    public BookingDetail getBookingMessage() {
         return null;
     }
 }
