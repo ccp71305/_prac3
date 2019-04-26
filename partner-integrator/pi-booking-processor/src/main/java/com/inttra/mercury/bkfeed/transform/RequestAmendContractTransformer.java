@@ -64,7 +64,7 @@ import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrCommentTypeV
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrLocationType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrLocationsType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrPartiesType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrPartyType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrReferenceTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrReferencesType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRInnerInnerPackageType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRInnerPackageType;
@@ -162,6 +162,9 @@ public class RequestAmendContractTransformer  implements  ContractTransformer{
                 // set references
                 setReferences(details.getReferences());
 
+                // setShipmentId
+                setShipmentId(details.getReferences());
+
                 // set header Party
                 setHeaderParties(details.getParties());
 
@@ -180,6 +183,10 @@ public class RequestAmendContractTransformer  implements  ContractTransformer{
 
 
         return Utils.getBookingDetail(bookingRequestContract);
+    }
+
+    private void setShipmentId(PIBRHdrReferencesType references) {
+        bookingRequestContract.setShipmentId(ExportBRHelper.getNamedReferenceValue(references, PIBRHdrReferenceTypeValues.SHIPMENT_ID));
     }
 
     private void setHeaderValues(ExportCoreHeaderType exportCoreHeaderType) {
@@ -308,16 +315,9 @@ public class RequestAmendContractTransformer  implements  ContractTransformer{
     }
 
     private void setHeaderParties(PIBRHdrPartiesType parties) {
-        if(parties != null && parties.getParty() != null) {
-            parties.getParty().forEach(hdrParty  -> {
-                if(hdrParty != null) {
-                    TransactionParty transactionParty = getHeaderParty(hdrParty);
-                    if(transactionParty != null) {
-                        bookingRequestContract.addTransactionParty(transactionParty);
-                    }
-                }
-            });
-        }
+        ExportBRHelper.getHeaderParties(parties).forEach(hdrPaty -> {
+            bookingRequestContract.addTransactionParty(hdrPaty);
+        });
     }
 
     private void setTransportLegs(PIBRTransportType transport) {
@@ -777,22 +777,6 @@ public class RequestAmendContractTransformer  implements  ContractTransformer{
                     ,chargeParty.getAddress()
                     ,chargeParty.getContacts()
                     ,null);
-        }
-
-        return null;
-    }
-
-    private TransactionParty getHeaderParty(PIBRHdrPartyType pibrHdrParty) {
-        if(pibrHdrParty != null && pibrHdrParty.getRole() != null) {
-            return Utils.getTransactionParty(
-                    pibrHdrParty.getRole().value()
-                    ,pibrHdrParty.getPartyIdentifier()
-                    ,pibrHdrParty.getPartyName()
-                    ,pibrHdrParty.getDUNSNumber()
-                    ,pibrHdrParty.getPassThroughCode()
-                    ,pibrHdrParty.getAddress()
-                    ,pibrHdrParty.getContacts()
-                    ,pibrHdrParty.getRequestedDocuments());
         }
 
         return null;
