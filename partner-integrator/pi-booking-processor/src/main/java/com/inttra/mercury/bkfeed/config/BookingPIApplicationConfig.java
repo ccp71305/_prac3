@@ -3,6 +3,7 @@ package com.inttra.mercury.bkfeed.config;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.inttra.mercury.common.listener.MQConfig;
 import com.inttra.mercury.config.ApplicationConfiguration;
+import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
 import io.dropwizard.db.DataSourceFactory;
 import lombok.Builder;
 import lombok.Data;
@@ -23,6 +24,10 @@ public class BookingPIApplicationConfig extends ApplicationConfiguration {
     @NotNull
     @JsonProperty
     private DataSourceFactory database = new DataSourceFactory();
+
+    @Valid
+    @NotNull
+    private DynamoDbConfig dynamoDbConfig;
 
     @JsonProperty
     @NotNull

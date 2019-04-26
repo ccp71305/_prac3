@@ -39,7 +39,7 @@
                             <groupId>com.ibm</groupId>
                             <artifactId>jms</artifactId>
                             <version>${ibm.mq.version}</version>
-                            <generatePom>false</generatePom>
+                            <generatePom>true</generatePom>
                         </configuration>
                     </execution>
                     <execution>
@@ -55,7 +55,7 @@
                             <groupId>com.ibm</groupId>
                             <artifactId>jta</artifactId>
                             <version>${ibm.mq.version}</version>
-                            <generatePom>false</generatePom>
+                            <generatePom>true</generatePom>
                         </configuration>
                     </execution>
                     <execution>
@@ -71,7 +71,7 @@
                             <groupId>com.ibm</groupId>
                             <artifactId>connector</artifactId>
                             <version>${ibm.mq.version}</version>
-                            <generatePom>false</generatePom>
+                            <generatePom>true</generatePom>
                         </configuration>
                     </execution>
                     <execution>
@@ -87,7 +87,7 @@
                             <groupId>com.ibm</groupId>
                             <artifactId>dhbcore</artifactId>
                             <version>${ibm.mq.version}</version>
-                            <generatePom>false</generatePom>
+                            <generatePom>true</generatePom>
                         </configuration>
                     </execution>
                     <execution>
@@ -103,7 +103,7 @@
                             <groupId>com.ibm</groupId>
                             <artifactId>nojndi</artifactId>
                             <version>${ibm.mq.version}</version>
-                            <generatePom>false</generatePom>
+                            <generatePom>true</generatePom>
                         </configuration>
                     </execution>
                     <execution>
@@ -119,7 +119,7 @@
                             <groupId>com.ibm</groupId>
                             <artifactId>mqjms</artifactId>
                             <version>${ibm.mq.version}</version>
-                            <generatePom>false</generatePom>
+                            <generatePom>true</generatePom>
                         </configuration>
                     </execution>
                     <execution>
@@ -135,7 +135,7 @@
                             <groupId>com.ibm</groupId>
                             <artifactId>commonsservices</artifactId>
                             <version>${ibm.mq.version}</version>
-                            <generatePom>false</generatePom>
+                            <generatePom>true</generatePom>
                         </configuration>
                     </execution>
                     <execution>
@@ -151,7 +151,7 @@
                             <groupId>com.ibm</groupId>
                             <artifactId>headers</artifactId>
                             <version>${ibm.mq.version}</version>
-                            <generatePom>false</generatePom>
+                            <generatePom>true</generatePom>
                         </configuration>
                     </execution>
                     <execution>
@@ -167,7 +167,7 @@
                             <groupId>com.ibm</groupId>
                             <artifactId>mq</artifactId>
                             <version>${ibm.mq.version}</version>
-                            <generatePom>false</generatePom>
+                            <generatePom>true</generatePom>
                         </configuration>
                     </execution>
                     <execution>
@@ -183,7 +183,7 @@
                             <groupId>com.ibm</groupId>
                             <artifactId>jmqi</artifactId>
                             <version>${ibm.mq.version}</version>
-                            <generatePom>false</generatePom>
+                            <generatePom>true</generatePom>
                         </configuration>
                     </execution>
                     <execution>
@@ -199,7 +199,7 @@
                             <groupId>com.oracle</groupId>
                             <artifactId>oracle14</artifactId>
                             <version>${oracle.ojdbc14.version}</version>
-                            <generatePom>false</generatePom>
+                            <generatePom>true</generatePom>
                         </configuration>
                     </execution>
                 </executions>
