@@ -137,6 +137,9 @@ public class ValidationError<T> implements CodedException {
 	
 	@JsonIgnore
 	private int equipmentLineNumber;
+	
+	@JsonIgnore
+	private String requiredValues;
 
 	@JsonIgnore
 	@Getter
@@ -332,7 +335,9 @@ public class ValidationError<T> implements CodedException {
 								 "equipmentLineNumber",
 								 equipmentLineNumber,
 						         "expectedValues",
-                                 calcExpectedValues()),
+                                 calcExpectedValues(),
+                                 "requiredValues",
+                                 requiredValues),
 						context.getLocale());
 	}
 
@@ -395,7 +400,9 @@ public class ValidationError<T> implements CodedException {
 				"invalidFieldName",
 				invalidFieldName,
 				"invalidFieldValue",
-				invalidFieldValue));
+				invalidFieldValue,
+				"requiredValues",
+				requiredValues));
     }
 
     public void setMessage(String message){

@@ -7,10 +7,16 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.ChargeType;
 
 import java.util.List;
 
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Data
 @DynamoDBDocument
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
 public class CarrierRuleParameters {
 
 	@DynamoDBTypeConverted(converter = ListOfChargeTypeConverter.class)

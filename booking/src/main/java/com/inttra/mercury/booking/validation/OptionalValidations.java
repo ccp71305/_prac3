@@ -2,7 +2,6 @@ package com.inttra.mercury.booking.validation;
 
 import com.inttra.mercury.booking.carrierrule.model.CarrierRuleParameters;
 import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
@@ -11,6 +10,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
 import com.inttra.mercury.booking.model.Common.Artifacts.HaulagePoint;
 import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.Common.Artifacts.Temperature;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
 import com.inttra.mercury.booking.model.Common.Types.ContactType;
 import com.inttra.mercury.booking.model.Common.Types.HaulageDateType;
@@ -21,8 +21,8 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SplitGoodsDetails
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ChargeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
@@ -39,6 +39,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -88,6 +89,8 @@ public class OptionalValidations {
 	static final String ERROR_233179 = "233179";
 
 	static final String ERROR_233180 = "233180";
+
+	static final String ERROR_233181 = "233181";
 
 	public static final String SMBN_RULENAME = "submitterBookingNumberAllowed";
 
@@ -475,4 +478,26 @@ public class OptionalValidations {
 		}
 		return errors;
 	}
+	
+	@ValidationRuleInfo(ruleName = "specificChargeTypesRequired")
+	public List<ValidationError<BookingRequestContract>> specificChargeTypesRequired(CarrierRuleParameters params, Contract contract, ValidationContext context) {
+		List<ValidationError<BookingRequestContract>> errors = new ArrayList<ValidationError<BookingRequestContract>>();
+		if (contract instanceof BookingRequestContract && params != null) {
+			BookingRequestContract request = (BookingRequestContract)contract;
+			Set<ChargeType> requiredChargeTypes = params.getChargeTypes() != null ? new TreeSet<>(params.getChargeTypes()) : Collections.emptySet();
+			Set<ChargeType> presentChargeTypes = request.getAllCharges()
+					.stream()
+					.map(x -> x.getChargeType())
+					.collect(Collectors.toSet());
+			if (!presentChargeTypes.containsAll(requiredChargeTypes)) {
+				errors.add(ValidationError.builder(messages, ERROR_233181)
+						.requiredValues(requiredChargeTypes.stream()
+								.map(x -> x.getDescription())
+								.collect(Collectors.joining(", ")))
+						.build());
+			}
+		}
+		return errors;
+	}
+
 }
