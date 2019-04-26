@@ -2,13 +2,10 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
-    <parent>
-        <artifactId>mercury-services</artifactId>
-        <groupId>com.inttra.mercury</groupId>
-        <version>1.0</version>
-    </parent>
     <modelVersion>4.0.0</modelVersion>
+    <groupId>com.inttra.mercury</groupId>
     <artifactId>booking</artifactId>
+    <version>1.0</version>
     <packaging>jar</packaging>
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -32,7 +29,15 @@
         <swagger.version>1.5.15</swagger.version>
         <swagger.compile.version>3.1.7</swagger.compile.version>
 	<surefire.excluded.groups>integration,canary</surefire.excluded.groups>
+        <booking-model-s3-repo-url>s3://inttra-deployment/Booking/repo</booking-model-s3-repo-url>
     </properties>
+    <distributionManagement>
+        <repository>
+            <id>booking-model-s3-release</id>
+            <name>booking-model-s3-release</name>
+            <url>${booking-model-s3-repo-url}/release</url>
+        </repository>
+    </distributionManagement>
     <dependencies>
         <dependency>
             <groupId>com.inttra.mercury</groupId>
@@ -373,14 +378,107 @@
         <version>5.1.3</version>
     </dependency>
     </dependencies>
+    <profiles>
+        <profile>
+            <id>booking-model</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-jar-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>booking-model</id>
+                                <goals><goal>jar</goal></goals>
+                                <phase>package</phase>
+                                <configuration>
+                                    <finalName>booking-model-${project.version}</finalName>
+                                    <includes>
+                                        <include>com/inttra/mercury/booking/model/**/*.*</include>
+                                        <include>com/inttra/mercury/booking/inbound/**/*.*</include>
+                                        <include>com/inttra/mercury/booking/dynamodb/**/*.*</include>
+                                        <include>com/inttra/mercury/booking/exceptions/**/*.*</include>
+                                        <include>com/inttra/mercury/booking/util/**/*.*</include>
+                                        <include>com/inttra/mercury/booking/outbound/model/**/*.*</include>
+                                        <include>com/inttra/mercury/booking/validation/ValidationContext.*</include>
+                                        <include>com/inttra/mercury/booking/networkservices/geography/model/**/*.*</include>
+                                        <include>com/inttra/mercury/booking/networkservices/referencedata/model/**/*.*</include>
+                                    </includes>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-deploy-plugin</artifactId>
+                        <version>3.0.0-M1</version>
+                        <executions>
+                            <execution>
+                                <id>booking-model-deploy</id>
+                                <goals><goal>deploy-file</goal></goals>
+                                <phase>package</phase>
+                                <configuration>
+                                    <file>${project.basedir}/target/booking-model-${project.version}.jar</file>
+                                    <repositoryId>booking-model-s3-release</repositoryId>
+                                    <url>${booking-model-s3-repo-url}/release</url>
+                                    <groupId>com.inttra.mercury</groupId>
+                                    <artifactId>booking</artifactId>
+                                    <version>${project.version}.M</version>
+                                    <generatePom>true</generatePom>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-surefire-plugin</artifactId>
+                        <version>2.20</version>
+                        <configuration>
+                            <skipTests>true</skipTests>
+                        </configuration>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-failsafe-plugin</artifactId>
+                        <version>2.20</version>
+                        <configuration>
+                            <skipTests>true</skipTests>
+                        </configuration>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-compiler-plugin</artifactId>
+                        <configuration>
+                            <source>1.8</source>
+                            <target>1.8</target>
+                        </configuration>
+                    </plugin>
+                    <plugin>
+                        <artifactId>maven-clean-plugin</artifactId>
+                        <version>3.0.0</version>
+                        <configuration>
+                            <filesets>
+                                <fileset>
+                                    <directory>${basedir}</directory>
+                                    <includes>
+                                        <include>**/*~</include>
+                                    </includes>
+                                </fileset>
+                            </filesets>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
     <build>
-        <finalName>booking-${project.version}</finalName>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-shade-plugin</artifactId>
                 <version>2.3</version>
                 <configuration>
+                    <finalName>booking-${project.version}</finalName>
                     <createDependencyReducedPom>true</createDependencyReducedPom>
                     <filters>
                         <filter>
@@ -395,6 +493,7 @@
                 </configuration>
                 <executions>
                     <execution>
+                        <id>shade-main</id>
                         <phase>package</phase>
                         <goals>
                             <goal>shade</goal>
@@ -451,12 +550,12 @@
                     <groups>integration</groups>
                     <includes>
                         <include>**/*Test.java</include>
-			<include>**/FlowTests.java</include>
+			            <include>**/FlowTests.java</include>
                     </includes>
-		    <excludes>
-			<!-- Instances will be found dynamically by FlowTests::factory -->
-			<exclude>**/FlowTest.java</exclude>
-		    </excludes>
+		            <excludes>
+			        <!-- Instances will be found dynamically by FlowTests::factory -->
+			            <exclude>**/FlowTest.java</exclude>
+		            </excludes>
                     <systemProperties>
                         <property>
                             <name>config</name>
@@ -606,6 +705,11 @@
                 <groupId>com.github.platform-team</groupId>
                 <artifactId>aws-maven</artifactId>
                 <version>6.0.0</version>
+            </extension>
+            <extension>
+                <groupId>com.github.seahen</groupId>
+                <artifactId>maven-s3-wagon</artifactId>
+                <version>1.3.0</version>
             </extension>
         </extensions>
     </build>
