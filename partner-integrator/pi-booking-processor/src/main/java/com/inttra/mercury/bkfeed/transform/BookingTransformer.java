@@ -28,11 +28,11 @@ public class BookingTransformer {
 
             case CONFIRM:
             case PENDING:
-            case REPLACE:
                 return new ConfirmPendingContractTransformer(bookingVO);
 
             case DECLINE:
-                return new DeclineContractTransformer(bookingVO);
+            case REPLACE:
+                return new DeclineReplaceContractTransformer(bookingVO);
 
                 default:
                     throw new Exception("Invalid booking state");

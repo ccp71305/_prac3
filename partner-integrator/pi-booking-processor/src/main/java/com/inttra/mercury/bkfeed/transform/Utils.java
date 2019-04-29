@@ -30,11 +30,13 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.ManifestFiler;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.OutOfGaugeDetails;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SpecialServices;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SplitGoodsDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ChargeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PaymentTermType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.StowageType;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.common.schema.bkws.validate.v1.ValidateAdditionalSync;
@@ -50,6 +52,7 @@ import com.inttra.mercury.common.schema.visibility.export.v1.PIBCContentType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBCPropertiesType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBKComplianceDetailsType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBKGoodsReferenceType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBKSpecialServicesType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRContentType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRPropertiesType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIChargeTypeValues;
@@ -587,6 +590,23 @@ public class Utils {
             if(transaction != null) {
                 return EnumMapper.getInstance().getEnumObject(transaction.getChannel());
             }
+        }
+        return null;
+    }
+
+    public static SpecialServices getSpecialService(PIBKSpecialServicesType pibkSpecialServices) {
+        if(pibkSpecialServices != null) {
+            SpecialServices splServices = new SpecialServices();
+            StowageType stowageType = EnumMapper.getInstance().getStowageType(pibkSpecialServices.getStowage());
+            splServices.setStowage(stowageType != null ? stowageType.name() : null);
+            splServices.setFoodGradeEquipmentRequested(Utils.getBooleanFromIndicatorValues(pibkSpecialServices.getFoodGradeEquipmentRequested()));
+            splServices.setFumigationRequested(Utils.getBooleanFromIndicatorValues(pibkSpecialServices.getFumigationRequested()));
+            splServices.setGarmentOnHangersRequested(Utils.getBooleanFromIndicatorValues(pibkSpecialServices.getGarmentOnHangersRequested()));
+            splServices.setHeavyWeightTestedRequested(Utils.getBooleanFromIndicatorValues(pibkSpecialServices.getHeavyWeightTestedRequested()));
+            splServices.setSweptEquipmentRequested(Utils.getBooleanFromIndicatorValues(pibkSpecialServices.getSweptEquipmentRequested()));
+            splServices.setCleanEquipmentRequested(Utils.getBooleanFromIndicatorValues(pibkSpecialServices.getCleanEquipmentRequested()));
+            splServices.setEquipmentSubstituted(Utils.getBooleanFromIndicatorValues(pibkSpecialServices.getEquipmentSubstituted()));
+            return splServices;
         }
         return null;
     }
