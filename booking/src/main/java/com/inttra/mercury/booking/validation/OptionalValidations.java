@@ -93,6 +93,8 @@ public class OptionalValidations {
 	static final String ERROR_233181 = "233181";
 
 	public static final String SMBN_RULENAME = "submitterBookingNumberAllowed";
+	
+	public static final String SPECIFIC_CHARGES_REQUIRED_RULE_NAME = "specificChargeTypesRequired";
 
 	static final MessageSupport messages = new MessageSupport("OptionalValidations");
 	
@@ -479,7 +481,7 @@ public class OptionalValidations {
 		return errors;
 	}
 	
-	@ValidationRuleInfo(ruleName = "specificChargeTypesRequired")
+	@ValidationRuleInfo(ruleName = SPECIFIC_CHARGES_REQUIRED_RULE_NAME)
 	public List<ValidationError<BookingRequestContract>> specificChargeTypesRequired(CarrierRuleParameters params, Contract contract, ValidationContext context) {
 		List<ValidationError<BookingRequestContract>> errors = new ArrayList<ValidationError<BookingRequestContract>>();
 		if (contract instanceof BookingRequestContract && params != null) {
