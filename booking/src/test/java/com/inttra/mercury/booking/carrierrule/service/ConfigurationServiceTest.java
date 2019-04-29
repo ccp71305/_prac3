@@ -9,6 +9,7 @@ import com.inttra.mercury.booking.model.Condition;
 import com.inttra.mercury.booking.model.ConditionTarget;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
+import com.inttra.mercury.booking.validation.OptionalValidations;
 import com.inttra.mercury.booking.validation.ValidationPlanFactory;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
@@ -35,7 +36,7 @@ public class ConfigurationServiceTest {
 		CarrierRuleDao carrierRuleDao = Mockito.mock(CarrierRuleDao.class);
 		InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
         ConfigurationService configurationService = new ConfigurationService(networkParticipantService, geographyService, carrierRuleDao);
-		String ruleName = configurationService.getOptionalValidationRuleNames().stream().findFirst().orElse("");
+        String ruleName = OptionalValidations.SMBN_RULENAME; // pick a rule
 
 		CarrierRule configured = configurationService.createCarrierRule(actor, "888999", ruleName, Collections.emptyList(), null);
 
@@ -131,7 +132,7 @@ public class ConfigurationServiceTest {
 		GeographyService geographyService = Mockito.mock(GeographyService.class);
         CarrierRuleDao carrierRuleDao = Mockito.mock(CarrierRuleDao.class);
         ConfigurationService configurationService = new ConfigurationService(networkParticipantService, geographyService, carrierRuleDao);
-        String ruleName = configurationService.getOptionalValidationRuleNames().stream().findFirst().orElse("");
+        String ruleName = OptionalValidations.SMBN_RULENAME; // pick a rule
 		Mockito.when(carrierRuleDao.findByCarrierId(Mockito.eq("888999"))).thenReturn(CollectionSupport.list(new CarrierRule("888999", ruleName, Collections.emptyList(), null)));
 
 		InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
