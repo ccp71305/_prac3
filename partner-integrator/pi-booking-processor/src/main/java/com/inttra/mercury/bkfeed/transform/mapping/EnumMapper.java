@@ -9,6 +9,8 @@ import com.inttra.mercury.booking.model.Common.Types.TemperatureType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.AcidConcentrationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.AirFlowType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.AtmosphereSettingType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingResponseType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.ChargeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.DangerType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentReferenceType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.GasType;
@@ -42,11 +44,13 @@ import com.inttra.mercury.common.schema.visibility.core.v1.TransportModeTypeValu
 import com.inttra.mercury.common.schema.visibility.core.v1.TransportStageTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIAcidConcentrationUOMTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBCMessageStateTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCResponseTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBKClassificationTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBKGoodsReferenceTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBREquipReferenceTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHaulageDateTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRMessageStateTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIChargeTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIContactTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIControlledAtmosUOMTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIDimensionUOMTypeValues;
@@ -192,6 +196,22 @@ public class EnumMapper {
         // ManifesterType
         enumHashMap1.put(ManifestFilerTypeValues.CARRIER, ManifestFilerType.Carrier);
         enumHashMap1.put(ManifestFilerTypeValues.NOT_CARRIER, ManifestFilerType.NotCarrier);
+
+        // ResponseType
+        enumHashMap1.put(PIBCResponseTypeValues.ACCEPTED, BookingResponseType.Accepted);
+        enumHashMap1.put(PIBCResponseTypeValues.CONDITIONALLY_ACCEPTED, BookingResponseType.ConditionallyAccepted);
+
+        // BCChargeType
+        enumHashMap1.put(PIChargeTypeValues.ADDITIONAL, ChargeType.Additional);
+        enumHashMap1.put(PIChargeTypeValues.OCEAN_FREIGHT, ChargeType.OceanFreight);
+        enumHashMap1.put(PIChargeTypeValues.DESTINATION_HAULAGE, ChargeType.DestinationHaulage);
+        enumHashMap1.put(PIChargeTypeValues.DESTINATION_TERMINAL_HANDLING, ChargeType.DestinationTerminalHandling);
+        enumHashMap1.put(PIChargeTypeValues.ORIGIN_TERMINAL_HANDLING, ChargeType.OriginTerminalHandling);
+        enumHashMap1.put(PIChargeTypeValues.ORIGIN_HAULAGE, ChargeType.OriginHaulage);
+        enumHashMap1.put(PIChargeTypeValues.ALL_CHARGES, ChargeType.AllCharges);
+
+
+
 
 
 
