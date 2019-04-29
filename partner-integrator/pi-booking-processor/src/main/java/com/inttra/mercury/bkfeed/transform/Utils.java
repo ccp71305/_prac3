@@ -560,7 +560,14 @@ public class Utils {
     private static EnrichedAttributes getEnrichedAttributes(Contract messageContract) {
         EnrichedAttributes enrichedAttributes = new EnrichedAttributes();
         enrichedAttributes.setBookingWithMigratedParties(false); // Todo : Needs validation
-        enrichedAttributes.setTransactionPartyList(messageContract.getTransactionParties());
+        enrichedAttributes.setTransactionPartyList(messageContract.getTransactionParties().stream().map(tparty ->
+                TransactionParty.builder()
+                        .partyINTTRACompanyId(tparty.getPartyINTTRACompanyId())
+                        .partyName1(tparty.getPartyName1())
+                        .partyName2(tparty.getPartyName2())
+                        .address(tparty.getAddress())
+                        .partyScac(tparty.getPartyScac())
+                        .build()).collect(Collectors.toList()));
         enrichedAttributes.setTransactionLocationInfoList(Collections.EMPTY_LIST); // Todo: Needs Update
         enrichedAttributes.setContainerTypeList(Collections.EMPTY_LIST); //Todo: Needs Update;
         enrichedAttributes.setPackageTypeList(Collections.EMPTY_LIST); // Todo: Needs Update.

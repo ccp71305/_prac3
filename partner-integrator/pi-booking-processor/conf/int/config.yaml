@@ -1,3 +1,15 @@
+server:
+  type: default
+  rootPath: /bookingfeeds
+  applicationContextPath: /
+  adminContextPath: /admin
+  applicationConnectors:
+    - type: http
+      port: 8080
+  adminConnectors:
+    - type: http
+      port: 8081
+
 logging:
   level: INFO
   loggers:
@@ -15,6 +27,16 @@ securityResources:
   oauthTokenValidationUri: http://localhost:8095/network/auth/validate
   userInfoUri: http://localhost:8095/network/auth/validate-user
   userPrincipalUri: http://localhost:8095/network/auth/principal
+
+jerseyClient:
+  minThreads: 32
+  maxThreads: 128
+  workQueueSize: 8
+  gzipEnabled: true
+  gzipEnabledForRequests: false
+  chunkedEncodingEnabled: false
+  retries: 2
+  timeout: 2s
 
 mqPickupConfig:
   hostName: 10.1.37.92
