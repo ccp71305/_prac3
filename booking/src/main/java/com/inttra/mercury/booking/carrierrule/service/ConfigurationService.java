@@ -133,6 +133,14 @@ public class ConfigurationService {
                     f = x -> geographyService.getGeographyById(Integer.parseInt(x))
                         .orElseThrow(() -> new IllegalArgumentException(String.format("No such location %s", x)));
                     break;
+                case PLACE_OF_DELIVERY_COUNTRY_ID:
+                    f = x -> geographyService.getCountryById(Integer.parseInt(x))
+                        .orElseThrow(() -> new IllegalArgumentException(String.format("No such country %s", x)));
+                    break;
+                case PLACE_OF_DELIVERY_LOCATION_ID:
+                    f = x -> geographyService.getGeographyById(Integer.parseInt(x))
+                        .orElseThrow(() -> new IllegalArgumentException(String.format("No such location %s", x)));
+                    break;
                 case CHANNEL:
                     f = x -> Optional.ofNullable(Channel.valueOf(x))
                         .orElseThrow(() -> new IllegalArgumentException(String.format("No such channel %s", x)));
