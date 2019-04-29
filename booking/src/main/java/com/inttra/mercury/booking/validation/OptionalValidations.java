@@ -462,17 +462,22 @@ public class OptionalValidations {
 		if (contract instanceof BookingRequestContract) {
 			List<Leg> legs = ((BookingRequestContract) contract).getTransportLegs();
 			if (legs != null) {
+				int count = 1;
 				for (Leg leg : legs) {
+					// use the supplied sequence number if present (EDI), 
+					// otherwise manage a count 
+					String seqNo = leg.getSequenceNumber() != null ? leg.getSequenceNumber() : String.valueOf(count);
 					if (leg.getStage() == TransportStageType.PreCarriage) {
 						if (leg.getMode() == null) {
-							errors.add(ValidationError.builder(messages, ERROR_233178).transportsequenceNo(leg.getSequenceNumber()).build());
+							errors.add(ValidationError.builder(messages, ERROR_233178).transportsequenceNo(seqNo).build());
 						}
 					}
 					else if (leg.getStage() == TransportStageType.OnCarriage) {
 						if (leg.getMode() == null) {
-							errors.add(ValidationError.builder(messages, ERROR_233179).transportsequenceNo(leg.getSequenceNumber()).build());
+							errors.add(ValidationError.builder(messages, ERROR_233179).transportsequenceNo(seqNo).build());
 						}
 					}
+					count++;
 				}
 			}
 		}
