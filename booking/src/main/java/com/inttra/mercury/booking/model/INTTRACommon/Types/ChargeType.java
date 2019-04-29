@@ -1,5 +1,10 @@
 package com.inttra.mercury.booking.model.INTTRACommon.Types;
 
+import java.util.Arrays;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.stream.Collectors;
+
 import lombok.Getter;
 
 public enum ChargeType {
@@ -7,8 +12,8 @@ public enum ChargeType {
     OceanFreight("Basic Freight"),
     DestinationHaulage("Destination Haulage Charges"),
     DestinationTerminalHandling("Destination Port Charges"),
-    OriginTerminalHandling("Origin Port Charges"),
     OriginHaulage("Origin Haulage Charges"),
+    OriginTerminalHandling("Origin Port Charges"),
     AllCharges("All Charges");
 
     @Getter
@@ -17,4 +22,12 @@ public enum ChargeType {
     ChargeType(String description) {
         this.description = description;
     }
+    
+    public static final Set<ChargeType> ALL;
+    static {
+    	ALL = Arrays.stream(values())
+    			.filter(x -> x != AllCharges)
+    			.collect(Collectors.toCollection(TreeSet::new));
+    }
+    
 }
