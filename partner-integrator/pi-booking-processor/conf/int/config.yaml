@@ -1,6 +1,6 @@
 server:
   type: default
-  rootPath: /bookingfeeds
+  rootPath: /booking #this is temp untill entitlement is added
   applicationContextPath: /
   adminContextPath: /admin
   applicationConnectors:
@@ -24,9 +24,9 @@ logging:
       logFormat: "%-5p [%date{ISO8601,GMT}] %-17([%thread]) %-40logger{40}:  %message%n%rEx{3}"
 
 securityResources:
-  oauthTokenValidationUri: http://localhost:8095/network/auth/validate
-  userInfoUri: http://localhost:8095/network/auth/validate-user
-  userPrincipalUri: http://localhost:8095/network/auth/principal
+  oauthTokenValidationUri: https://api-alpha.inttra.com/auth/validate
+  userInfoUri: https://api-alpha.inttra.com/auth/validate-user
+  userPrincipalUri: https://api-alpha.inttra.com/auth/principal
 
 jerseyClient:
   minThreads: 32

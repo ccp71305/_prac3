@@ -44,12 +44,4 @@ public class BookingFeedResource {
             return Response.status(Response.Status.BAD_REQUEST).entity(ex).build();
         }
     }
-
-    @Timed
-    @POST
-    @Path("/Test")
-    @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
-    public String processTest(@Context SecurityContext sc, String nameStr) {
-        return sc.getUserPrincipal().toString();
-    }
 }

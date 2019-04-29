@@ -36,6 +36,11 @@
         </dependency>
         <dependency>
             <groupId>com.inttra.mercury</groupId>
+            <artifactId>commons</artifactId>
+            <version>1.0</version>
+        </dependency>
+        <dependency>
+            <groupId>com.inttra.mercury</groupId>
             <artifactId>pi-commons</artifactId>
             <version>1.0</version>
             <scope>compile</scope>

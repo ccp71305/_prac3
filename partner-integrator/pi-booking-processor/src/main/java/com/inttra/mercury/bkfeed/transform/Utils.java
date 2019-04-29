@@ -542,9 +542,9 @@ public class Utils {
 
         bookingDetail.setEnrichedAttributes(getEnrichedAttributes(messageContract));
 
-        //bookingDetail.setNonInttraBooking(false); // Todo: needs correction
+        bookingDetail.setNonInttraBooking(false); // Todo: needs correction
 
-        //bookingDetail.isCoreBooking(true); //Todo: needs review.
+        bookingDetail.setCoreBooking(true);
 
         return bookingDetail;
 
@@ -560,8 +560,10 @@ public class Utils {
     private static EnrichedAttributes getEnrichedAttributes(Contract messageContract) {
         EnrichedAttributes enrichedAttributes = new EnrichedAttributes();
         enrichedAttributes.setBookingWithMigratedParties(false); // Todo : Needs validation
-        enrichedAttributes.setTransactionPartyList(messageContract.getTransactionParties().stream().map(tparty ->
-                TransactionParty.builder()
+        enrichedAttributes.setTransactionPartyList(messageContract.getTransactionParties().stream()
+                .filter(tParty -> !Strings.isNullOrEmpty(tParty.getPartyINTTRACompanyId()))
+                .map(tparty -> TransactionParty.builder()
+                        .partyRole(tparty.getPartyRole())
                         .partyINTTRACompanyId(tparty.getPartyINTTRACompanyId())
                         .partyName1(tparty.getPartyName1())
                         .partyName2(tparty.getPartyName2())
