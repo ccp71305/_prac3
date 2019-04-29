@@ -4,6 +4,7 @@ import com.google.inject.Injector;
 import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.bkfeed.config.BookingPIApplicationConfig;
 import com.inttra.mercury.bkfeed.config.BookingPIApplicationInjector;
+import com.inttra.mercury.bkfeed.resources.BookingFeedResource;
 import com.inttra.mercury.common.listener.Listener;
 import com.inttra.mercury.common.listener.ListenerManager;
 import io.dropwizard.setup.Environment;
@@ -19,6 +20,7 @@ public class BookingPIApplication {
                 .configurationClass(BookingPIApplicationConfig.class)
                 .moduleGenerator(BookingPIApplicationInjector::generator)
                 .postSetupHook(BookingPIApplication::startListener)
+                .resource(BookingFeedResource.class)
                 .build();
     }
 

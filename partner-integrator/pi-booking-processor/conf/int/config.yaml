@@ -1,3 +1,15 @@
+server:
+  type: default
+  rootPath: /booking #this is temp untill entitlement is added
+  applicationContextPath: /
+  adminContextPath: /admin
+  applicationConnectors:
+    - type: http
+      port: 8080
+  adminConnectors:
+    - type: http
+      port: 8081
+
 logging:
   level: INFO
   loggers:
@@ -12,9 +24,19 @@ logging:
       logFormat: "%-5p [%date{ISO8601,GMT}] %-17([%thread]) %-40logger{40}:  %message%n%rEx{3}"
 
 securityResources:
-  oauthTokenValidationUri: http://localhost:8095/network/auth/validate
-  userInfoUri: http://localhost:8095/network/auth/validate-user
-  userPrincipalUri: http://localhost:8095/network/auth/principal
+  oauthTokenValidationUri: https://api-alpha.inttra.com/auth/validate
+  userInfoUri: https://api-alpha.inttra.com/auth/validate-user
+  userPrincipalUri: https://api-alpha.inttra.com/auth/principal
+
+jerseyClient:
+  minThreads: 32
+  maxThreads: 128
+  workQueueSize: 8
+  gzipEnabled: true
+  gzipEnabledForRequests: false
+  chunkedEncodingEnabled: false
+  retries: 2
+  timeout: 2s
 
 mqPickupConfig:
   hostName: 10.1.37.92
