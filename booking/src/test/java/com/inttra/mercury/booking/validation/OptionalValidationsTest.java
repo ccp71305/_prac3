@@ -1213,5 +1213,114 @@ public class OptionalValidationsTest {
 		Assert.assertEquals(errors.size(), 0);
 		
 	}
+	
+	@Test
+	public void testSpecificChargeTypesRequiredHandleAllChargesTypeSomeMissing() throws Exception {
+		
+		BookingRequestContract request = new BookingRequestContract();
+
+		TransactionParty carrier = TransactionParty.builder().partyRole(PartyRole.Carrier.toString()).partyName1("MSC").build();
+
+		TransactionParty booker = TransactionParty.builder().partyRole(PartyRole.Booker.toString()).partyName1("Beluga").build();
+		booker.setCharges(CollectionSupport.list(
+				Charge.builder().chargeType(ChargeType.OceanFreight).build(),
+				Charge.builder().chargeType(ChargeType.OriginTerminalHandling).build(),
+				Charge.builder().chargeType(ChargeType.DestinationTerminalHandling).build()
+				));
+		
+		request.addTransactionParty(carrier);
+		request.addTransactionParty(booker);
+		
+		OptionalValidations optional = new OptionalValidations(Mockito.mock(ReferenceDataService.class), Clock.systemUTC());
+		
+		ValidationContext context = Mockito.mock(ValidationContext.class);
+		Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
+		Mockito.when(context.getCarrier()).thenReturn(carrier);
+		Mockito.when(context.getBooker()).thenReturn(booker);
+
+		CarrierRuleParameters params = new CarrierRuleParameters();
+		params.setChargeTypes(CollectionSupport.list(ChargeType.AllCharges));
+		
+		List<ValidationError<BookingRequestContract>> errors = optional.specificChargeTypesRequired(params, request, context);
+		
+		Assert.assertNotNull(errors);
+		Assert.assertEquals(errors.size(), 1);
+		
+		errors.get(0).calcMessage(request, context);
+		Assert.assertEquals(errors.get(0).getCode(), OptionalValidations.ERROR_233181);
+		Assert.assertEquals(errors.get(0).getMessage(), "MSC requires you to provide Additional Charges, Basic Freight, Destination Haulage Charges, Destination Port Charges, Origin Haulage Charges, Origin Port Charges.");
+		
+	}
+
+	@Test
+	public void testSpecificChargeTypesRequiredHandleAllChargesTypeAllPresent() throws Exception {
+		
+		BookingRequestContract request = new BookingRequestContract();
+
+		TransactionParty carrier = TransactionParty.builder().partyRole(PartyRole.Carrier.toString()).partyName1("MSC").build();
+
+		TransactionParty booker = TransactionParty.builder().partyRole(PartyRole.Booker.toString()).partyName1("Beluga").build();
+		booker.setCharges(CollectionSupport.list(
+				Charge.builder().chargeType(ChargeType.OceanFreight).build(),
+				Charge.builder().chargeType(ChargeType.OriginTerminalHandling).build(),
+				Charge.builder().chargeType(ChargeType.DestinationTerminalHandling).build(),
+				Charge.builder().chargeType(ChargeType.OriginHaulage).build(),
+				Charge.builder().chargeType(ChargeType.DestinationHaulage).build(),
+				Charge.builder().chargeType(ChargeType.Additional).build()
+				));
+		
+		request.addTransactionParty(carrier);
+		request.addTransactionParty(booker);
+		
+		OptionalValidations optional = new OptionalValidations(Mockito.mock(ReferenceDataService.class), Clock.systemUTC());
+		
+		ValidationContext context = Mockito.mock(ValidationContext.class);
+		Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
+		Mockito.when(context.getCarrier()).thenReturn(carrier);
+		Mockito.when(context.getBooker()).thenReturn(booker);
+
+		CarrierRuleParameters params = new CarrierRuleParameters();
+		params.setChargeTypes(CollectionSupport.list(ChargeType.AllCharges));
+		
+		List<ValidationError<BookingRequestContract>> errors = optional.specificChargeTypesRequired(params, request, context);
+		
+		Assert.assertNotNull(errors);
+		Assert.assertEquals(errors.size(), 0);
+		
+	}
+
+	@Test
+	public void testSpecificChargeTypesRequiredButNoneConfigured() throws Exception {
+		
+		BookingRequestContract request = new BookingRequestContract();
+
+		TransactionParty carrier = TransactionParty.builder().partyRole(PartyRole.Carrier.toString()).partyName1("MSC").build();
+
+		TransactionParty booker = TransactionParty.builder().partyRole(PartyRole.Booker.toString()).partyName1("Beluga").build();
+		booker.setCharges(CollectionSupport.list(
+				Charge.builder().chargeType(ChargeType.OceanFreight).build(),
+				Charge.builder().chargeType(ChargeType.OriginTerminalHandling).build(),
+				Charge.builder().chargeType(ChargeType.Additional).build()
+				));
+		
+		request.addTransactionParty(carrier);
+		request.addTransactionParty(booker);
+		
+		OptionalValidations optional = new OptionalValidations(Mockito.mock(ReferenceDataService.class), Clock.systemUTC());
+		
+		ValidationContext context = Mockito.mock(ValidationContext.class);
+		Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
+		Mockito.when(context.getCarrier()).thenReturn(carrier);
+		Mockito.when(context.getBooker()).thenReturn(booker);
+
+		CarrierRuleParameters params = new CarrierRuleParameters();
+		params.setChargeTypes(Collections.emptyList());
+		
+		List<ValidationError<BookingRequestContract>> errors = optional.specificChargeTypesRequired(params, request, context);
+		
+		Assert.assertNotNull(errors);
+		Assert.assertEquals(errors.size(), 0);
+		
+	}
 
 }

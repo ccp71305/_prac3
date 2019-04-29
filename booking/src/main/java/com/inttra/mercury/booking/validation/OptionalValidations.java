@@ -485,11 +485,14 @@ public class OptionalValidations {
 		if (contract instanceof BookingRequestContract && params != null) {
 			BookingRequestContract request = (BookingRequestContract)contract;
 			Set<ChargeType> requiredChargeTypes = params.getChargeTypes() != null ? new TreeSet<>(params.getChargeTypes()) : Collections.emptySet();
+			if (requiredChargeTypes.contains(ChargeType.AllCharges)) {
+				requiredChargeTypes = ChargeType.ALL;
+			}
 			Set<ChargeType> presentChargeTypes = request.getAllCharges()
 					.stream()
 					.map(x -> x.getChargeType())
 					.collect(Collectors.toSet());
-			if (!presentChargeTypes.containsAll(requiredChargeTypes)) {
+			if (!requiredChargeTypes.isEmpty() && !presentChargeTypes.containsAll(requiredChargeTypes)) {
 				errors.add(ValidationError.builder(messages, ERROR_233181)
 						.requiredValues(requiredChargeTypes.stream()
 								.map(x -> x.getDescription())
