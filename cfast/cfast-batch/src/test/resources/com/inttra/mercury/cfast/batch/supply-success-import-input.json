@@ -16,6 +16,7 @@
           null,
           null,
           null,
+          null,
           {
             "t": "s",
             "v": "WK 48, 2017",
@@ -454,6 +455,13 @@
             "r": "<t>Comments</t>",
             "h": "Comments",
             "w": "Comments"
+          },
+          {
+            "t": "s",
+            "v": "Trade Lane",
+            "r": "<t>Trade Lane</t>",
+            "h": "Trade Lane",
+            "w": "Trade Lane"
           },
           {
             "t": "s",
@@ -1220,6 +1228,13 @@
           },
           {
             "t": "s",
+            "v": "Intra-Asia",
+            "r": "<t>Intra-Asia</t>",
+            "h": "Intra-Asia",
+            "w": "Intra-Asia"
+          },
+          {
+            "t": "s",
             "v": "AAX ANL",
             "r": "<t>AAX ANL</t>",
             "h": "AAX ANL",
@@ -1456,6 +1471,7 @@
           null,
           null,
           null,
+          null,
           null
         ],
         [
@@ -1477,6 +1493,13 @@
             "r": "<t>Maersk supply</t>",
             "h": "Maersk supply",
             "w": "Maersk supply"
+          },
+          {
+            "t": "s",
+            "v": "North America - South America",
+            "r": "<t>North America - South America</t>",
+            "h": "North America - South America",
+            "w": "North America - South America"
           },
           {
             "t": "s",

@@ -19,6 +19,7 @@ import java.util.OptionalInt;
 import static com.inttra.atlantida.helper.ErrorString.wrap;
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.INTERNAL_ERROR;
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.INVALID_CARRIER_SERVICE;
+import static com.inttra.mercury.cam.core.validation.ErrorMessages.INVALID_EMPTY_TRADELANE;
 import static com.inttra.mercury.cam.excel.ExcelDataParseUtil.parseYearAndWeek;
 import static org.apache.commons.lang3.StringUtils.isBlank;
 import static org.apache.commons.lang3.StringUtils.isNotBlank;
@@ -37,6 +38,7 @@ public class SupplyRecordParser {
         String contractNumberAndDates = valueRow.getColumnValue(SupplyExcelRow.Column.CONTRACT_ID);
         setContract(row, contractNumberAndDates, errors);
 
+        setTradeLane(valueRow, row, errors);
         setCarrierService(valueRow, row, errors);
         row.setComments(trimToNull(valueRow.getColumnValue(SupplyExcelRow.Column.COMMENTS)));
         row.setPortOfLoadCode(trimToNull(valueRow.getColumnValue(SupplyExcelRow.Column.PORT_OF_LOAD_UNLOC)));
@@ -59,6 +61,15 @@ public class SupplyRecordParser {
             errors.add(wrap(INVALID_CARRIER_SERVICE, row.getCarrierScac()));
         } else {
             row.setCarrierServiceName(carrierService);
+        }
+    }
+
+    private void setTradeLane(ExcelRow valueRow, SupplyExcelRow row, List<ErrorString> errors) {
+        String tradeLane = trim(valueRow.getColumnValue(SupplyExcelRow.Column.TRADELANE));
+        if (isBlank(tradeLane)) {
+            errors.add(wrap(INVALID_EMPTY_TRADELANE, row.getTradeLane()));
+        } else {
+            row.setTradeLane(tradeLane);
         }
     }
 

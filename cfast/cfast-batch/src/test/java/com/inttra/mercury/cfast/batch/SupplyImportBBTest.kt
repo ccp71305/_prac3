@@ -24,7 +24,7 @@ class SupplyImportBBTest {
     val GLOBAL_PARTICIPANT_ID = 119
 
     @Test
-    fun `receive message from appian way`() {
+    fun `should import from template successfully`() {
         val fileName = "mram5167/supply.json"
         val fileNameBase64 = String(Base64.getEncoder().encode(fileName.toByteArray()))
         rule.embeddedS3Rule.s3Client.putObject("workspace-bucket", "/Cfast_Supply/20180914/customers/mram5167/file.json",

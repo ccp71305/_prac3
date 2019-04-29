@@ -39,6 +39,7 @@ public interface ErrorMessages {
     String CONTRACT_WITHOUT_CARRIER = "A contract can only be specified if a carrier is specified.";
     String SERVICE_WITHOUT_CARRIER = "A service can only be specified if a carrier is specified.";
     String INVALID_CARRIER_SERVICE = "Invalid service for carrier '%s'.";
+    String INVALID_EMPTY_TRADELANE = "Invalid blank trade lane.";
     String PORT_NOT_IN_SERVICE = "Port '%s' is not in service '%s'.";
     String INVALID_PORT = "Invalid port.";
 }

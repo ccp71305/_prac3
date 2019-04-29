@@ -102,6 +102,10 @@ public class CarrierServiceServiceClient {
         });
     }
 
+    /**
+     * Does not work properly according to the business needs
+     */
+    @Deprecated
     public Optional<TradeLane> getTradeLane(final Integer serviceId, Integer portLocationId) {
         final Token token = authClient.getToken();
         final Invocation.Builder request = jerseyClient.target(serviceUrl + GET_TRADE_LANE)

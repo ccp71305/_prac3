@@ -7,13 +7,13 @@ import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.core.model.CarrierService;
 import com.inttra.mercury.cam.core.model.Geography;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
-import com.inttra.mercury.cam.core.model.TradeLane;
 import com.inttra.mercury.cam.core.service.external.CarrierServiceServiceClient;
 import com.inttra.mercury.cam.core.service.external.GeographyClient;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.excel.ExcelErrorMessages;
 import com.inttra.mercury.cam.excel.ProcessedRecord;
+import com.inttra.mercury.cam.excel.TradeLaneExtractor;
 import com.inttra.mercury.cam.supply.model.MultiSupply;
 import com.inttra.mercury.cam.supply.model.RatedWeeklyQuantity;
 import com.inttra.mercury.cam.supply.model.SupplyBy;
@@ -28,7 +28,6 @@ import java.util.Optional;
 import java.util.Set;
 
 import static com.inttra.atlantida.helper.ErrorString.wrap;
-import static com.inttra.mercury.cam.core.validation.ErrorMessages.PORT_NOT_IN_SERVICE;
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.INVALID_CARRIER_SERVICE;
 import static java.util.stream.Collectors.toList;
 
@@ -36,16 +35,18 @@ import static java.util.stream.Collectors.toList;
 public class ExcelRowToSupplyMapper {
     private final Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
 
-    public static final String INVALID_PORT_OF_LOAD = "Invalid port of load.";
+    private static final String INVALID_PORT_OF_LOAD = "Invalid port of load.";
     private final NetworkParticipantServiceClient networkParticipantClient;
     private final CarrierServiceServiceClient carrierServiceServiceClient;
     private final GeographyClient geographyClient;
+    private final TradeLaneExtractor tradeLaneExtractor;
 
     @Inject
-    public ExcelRowToSupplyMapper(NetworkParticipantServiceClient networkParticipantClient, CarrierServiceServiceClient carrierServiceServiceClient, GeographyClient geographyClient) {
+    public ExcelRowToSupplyMapper(NetworkParticipantServiceClient networkParticipantClient, CarrierServiceServiceClient carrierServiceServiceClient, GeographyClient geographyClient, TradeLaneExtractor tradeLaneExtractor) {
         this.networkParticipantClient = networkParticipantClient;
         this.carrierServiceServiceClient = carrierServiceServiceClient;
         this.geographyClient = geographyClient;
+        this.tradeLaneExtractor = tradeLaneExtractor;
     }
 
     public ProcessedRecord<MultiSupply> convert(TenantContext context, ProcessedRecord<SupplyExcelRow> supplyRow) {
@@ -63,7 +64,8 @@ public class ExcelRowToSupplyMapper {
             details.setSupplyBy(portOfLoadCode == null ? SupplyBy.SERVICE : SupplyBy.PORT);
             Optional<Integer> portLocationId = getPortOfLoadId(portOfLoadCode, errors);
 
-            setCarrierService(details, portLocationId.orElse(null), supplyExcelRow, errors);
+            setCarrierService(details, supplyExcelRow, errors);
+            setTradeLane(details, supplyExcelRow, errors);
 
             List<RatedWeeklyQuantity> ratedWeeklyQuantities = getWeeklyQuantities(supplyExcelRow, portLocationId.orElse(null));
 
@@ -78,6 +80,11 @@ public class ExcelRowToSupplyMapper {
         }
 
         return new ProcessedRecord<>(supplyRow.getRowIndex(), multiSupply, errors);
+    }
+
+    private void setTradeLane(SupplyDetails details, SupplyExcelRow supplyExcelRow, List<ErrorString> errors) {
+        tradeLaneExtractor.extract(supplyExcelRow.getTradeLane(), errors)
+                .ifPresent(details::setTradeLane);
     }
 
     private Optional<Integer> getPortOfLoadId(String portOfLoadCode, List<ErrorString> errors) {
@@ -114,7 +121,7 @@ public class ExcelRowToSupplyMapper {
         details.setContractId(contractId);
     }
 
-    private void setCarrierService(SupplyDetails details, Integer portLocationId, SupplyExcelRow supplyExcelRow, List<ErrorString> errors) {
+    private void setCarrierService(SupplyDetails details, SupplyExcelRow supplyExcelRow, List<ErrorString> errors) {
         String carrierServiceName = supplyExcelRow.getCarrierServiceName();
         if (StringUtils.isBlank(carrierServiceName)) {
             errors.add(wrap(INVALID_CARRIER_SERVICE, supplyExcelRow.getCarrierScac()));
@@ -124,13 +131,6 @@ public class ExcelRowToSupplyMapper {
             CarrierService service = carrierServices.get(0);
             details.setServiceId(service.getId());
             details.setServiceName(service.getName());
-
-            Optional<TradeLane> tradeLaneOptional = carrierServiceServiceClient.getTradeLane(service.getId(), portLocationId);
-            if (tradeLaneOptional.isPresent()) {
-                details.setTradeLane(tradeLaneOptional.get().getKey());
-            } else {
-                errors.add(wrap(PORT_NOT_IN_SERVICE, supplyExcelRow.getPortOfLoadCode(), supplyExcelRow.getCarrierServiceName()));
-            }
         } else {
             errors.add(wrap(INVALID_CARRIER_SERVICE, supplyExcelRow.getCarrierScac()));
         }
