@@ -21,18 +21,18 @@ public class BookingTransformer {
         switch (bookingState) {
             case REQUEST:
             case AMEND:
-                return new RequestAmendContractTransformer(bookingVO.getPartnerObj());
+                return new RequestAmendContractTransformer(bookingVO);
 
             case CANCEL:
-                return new CancelContractTransformer(bookingVO.getPartnerObj());
+                return new CancelContractTransformer(bookingVO);
 
             case CONFIRM:
             case PENDING:
             case REPLACE:
-                return new ConfirmPendingContractTransformer(bookingVO.getPartnerObj());
+                return new ConfirmPendingContractTransformer(bookingVO);
 
             case DECLINE:
-                return new DeclineContractTransformer(bookingVO.getPartnerObj());
+                return new DeclineContractTransformer(bookingVO);
 
                 default:
                     throw new Exception("Invalid booking state");

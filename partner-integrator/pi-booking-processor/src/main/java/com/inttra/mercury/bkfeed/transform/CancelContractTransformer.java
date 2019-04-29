@@ -1,6 +1,7 @@
 package com.inttra.mercury.bkfeed.transform;
 
 import com.google.common.base.Strings;
+import com.inttra.mercury.bkfeed.vo.CBookingVO;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportBRPartInt;
@@ -27,9 +28,9 @@ public class CancelContractTransformer implements ContractTransformer {
     private CancelMessage cancelMessage;
     private ExportBRPartInt exportBRPartInt;
 
-    public CancelContractTransformer(Object exportBRPartInt) throws Exception {
-        if(exportBRPartInt instanceof ExportBRPartInt) {
-            this.exportBRPartInt = (ExportBRPartInt)exportBRPartInt;
+    public CancelContractTransformer(CBookingVO bookingVO) throws Exception {
+        if(bookingVO != null && bookingVO.getPartnerObj() != null && bookingVO.getPartnerObj() instanceof ExportBRPartInt) {
+            this.exportBRPartInt = (ExportBRPartInt) bookingVO.getPartnerObj();
         }
         else {
             throw new Exception("Invalid ExportBRPartInt message");

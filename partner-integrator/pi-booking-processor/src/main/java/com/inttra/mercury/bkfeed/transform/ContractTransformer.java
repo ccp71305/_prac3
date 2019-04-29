@@ -4,5 +4,5 @@ import com.inttra.mercury.booking.model.BookingDetail;
 
 public interface ContractTransformer {
 
-    public BookingDetail getBookingMessage();
+    BookingDetail getBookingMessage() throws Exception;
 }

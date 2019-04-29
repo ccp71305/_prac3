@@ -4,6 +4,7 @@ import com.google.common.base.Strings;
 import com.inttra.mercury.bkfeed.transform.mapping.EnumMapper;
 import com.inttra.mercury.bkfeed.transform.mapping.LocationTypeMapper;
 import com.inttra.mercury.bkfeed.transform.mapping.ReferenceTypeMapper;
+import com.inttra.mercury.bkfeed.vo.CBookingVO;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
@@ -38,6 +39,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.ReferenceType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.StowageType;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
+import com.inttra.mercury.common.schema.bkws.validate.v1.ValidateAdditionalSync;
 import com.inttra.mercury.common.schema.visibility.core.v1.MoveTypeValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.PartyTypeValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.VentSettingValues;
@@ -90,18 +92,21 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
-public class RequestAmendContractTransformer  implements  ContractTransformer{
+public class RequestAmendContractTransformer implements ContractTransformer{
 
     private BookingRequestContract bookingRequestContract;
+    private ValidateAdditionalSync harmObj;
     private ExportBRPartInt exportBRPartInt;
 
-    public RequestAmendContractTransformer(Object exportBRPartInt) throws Exception {
-        if(exportBRPartInt instanceof ExportBRPartInt) {
-            this.exportBRPartInt = (ExportBRPartInt)exportBRPartInt;
+    public RequestAmendContractTransformer(CBookingVO bookingVO) throws Exception {
+        if(bookingVO != null && bookingVO.getPartnerObj() != null && bookingVO.getPartnerObj() instanceof ExportBRPartInt) {
+            this.exportBRPartInt = (ExportBRPartInt) bookingVO.getPartnerObj();
+            this.harmObj = bookingVO.getHarmObj();
         }
         else {
             throw new Exception("Invalid ExportBRPartInt message");
         }
+
     }
 
     @Override
@@ -111,6 +116,8 @@ public class RequestAmendContractTransformer  implements  ContractTransformer{
         if(exportBRPartInt.getHeader() != null) {
             setHeaderValues(exportBRPartInt.getHeader());
         }
+
+        setChannel(harmObj);
 
         if(exportBRPartInt.getTransactions() != null && exportBRPartInt.getTransactions().getTransaction() != null
                 && exportBRPartInt.getTransactions().getTransaction().getContent() != null) {
@@ -187,6 +194,10 @@ public class RequestAmendContractTransformer  implements  ContractTransformer{
 
     private void setShipmentId(PIBRHdrReferencesType references) {
         bookingRequestContract.setShipmentId(ExportBRHelper.getNamedReferenceValue(references, PIBRHdrReferenceTypeValues.SHIPMENT_ID));
+    }
+
+    private void setChannel(ValidateAdditionalSync harmObj) {
+        bookingRequestContract.setChannel(Utils.getMessageChannel(harmObj));
     }
 
     private void setHeaderValues(ExportCoreHeaderType exportCoreHeaderType) {
@@ -432,7 +443,7 @@ public class RequestAmendContractTransformer  implements  ContractTransformer{
                 pibrEquipment.getEquipmentReferences().getReference().forEach(piEquipmentReference -> {
                     EquipmentReference equipmentReference = new EquipmentReference();
                     equipmentReference.setEquipmentReferenceValue(piEquipmentReference.getValue());
-                    equipmentReference.setEquipmentReferenceType(EnumMapper.getInstance().getEquipmentReferenceType(piEquipmentReference.getType()).name());
+                    equipmentReference.setEquipmentReferenceType(EnumMapper.getInstance().getEnumObject(piEquipmentReference.getType()));
                     equipmentReferenceList.add(equipmentReference);
                 });
                 equipment.setReferences(equipmentReferenceList);
@@ -484,7 +495,7 @@ public class RequestAmendContractTransformer  implements  ContractTransformer{
                                 piHaulagePoint.getDate().forEach(piHaulageDate -> {
                                     if(piHaulageDate != null) {
                                         HaulageDate haulageDate = new HaulageDate();
-                                        HaulageDateType hDateType = EnumMapper.getInstance().getHaulageDateType(piHaulageDate.getType());
+                                        HaulageDateType hDateType = EnumMapper.getInstance().getEnumObject(piHaulageDate.getType());
                                         haulageDate.setHaulageDateType(hDateType != null ? hDateType.name() : null);
                                         haulageDate.setDateFormat(Utils.getDateFormat(piHaulageDate.getFormat()));
                                         haulageDate.setDateValue(piHaulageDate.getValue());

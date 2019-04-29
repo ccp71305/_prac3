@@ -37,6 +37,8 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PaymentTermType;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
+import com.inttra.mercury.common.schema.bkws.validate.v1.ValidateAdditionalSync;
+import com.inttra.mercury.common.schema.bkws.validate.v1.ValidateAdditionalSyncTransactionType;
 import com.inttra.mercury.common.schema.visibility.core.v1.DateTypeValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.IndicatorTypeValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.PartyTypeValues;
@@ -575,6 +577,18 @@ public class Utils {
         enrichedAttributes.setPackageTypeList(Collections.EMPTY_LIST); // Todo: Needs Update.
 
         return enrichedAttributes;
+    }
+
+    public static Channel getMessageChannel(ValidateAdditionalSync harmObj) {
+        if(harmObj != null && harmObj.getIPayloadBody() != null && harmObj.getIPayloadBody().getTransactions() != null
+        && harmObj.getIPayloadBody().getTransactions().getTransaction() != null) {
+            ValidateAdditionalSyncTransactionType transaction = harmObj.getIPayloadBody().getTransactions().getTransaction().stream()
+                    .filter(Objects::nonNull).findFirst().orElse(null);
+            if(transaction != null) {
+                return EnumMapper.getInstance().getEnumObject(transaction.getChannel());
+            }
+        }
+        return null;
     }
 
 }
