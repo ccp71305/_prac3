@@ -93,9 +93,7 @@ public class ConfigurationService {
             conditions.forEach(this::validateCondition);
         }
         
-        if (params != null) {
-        	validateParams(ruleName, params);
-        }
+        validateParams(ruleName, params);
 
         CarrierRule configured = new CarrierRule(carrierId, ruleName, conditions, params);
 
@@ -152,7 +150,7 @@ public class ConfigurationService {
 
     private void validateParams(String ruleName, CarrierRuleParameters params) {
     	if (OptionalValidations.SPECIFIC_CHARGES_REQUIRED_RULE_NAME.equals(ruleName)) {
-    		if (params.getChargeTypes() == null || params.getChargeTypes().isEmpty()) {
+    		if (params == null || params.getChargeTypes() == null || params.getChargeTypes().isEmpty()) {
     			throw new IllegalArgumentException(String.format("Must supply one or more charge types for rule %s", ruleName));
     		}
     	}
