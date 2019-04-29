@@ -494,7 +494,7 @@ public class OptionalValidations {
 					.stream()
 					.map(x -> x.getChargeType())
 					.collect(Collectors.toSet());
-			if (!requiredChargeTypes.isEmpty() && !presentChargeTypes.containsAll(requiredChargeTypes)) {
+			if (!presentChargeTypes.containsAll(requiredChargeTypes)) {
 				errors.add(ValidationError.builder(messages, ERROR_233181)
 						.requiredValues(requiredChargeTypes.stream()
 								.map(x -> x.getDescription())
