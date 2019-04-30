@@ -49,7 +49,7 @@ public class CBookingFeedDao {
         BigDecimal version_id = bookingVO.getVersionId();
         ResultSet rs = null;
         try {
-            CallableStatement call = conn.prepareCall("{call PKG_GET_BOOKING_DETAILS.prc_getbookingdatafeed_details(:VERSION_ID,:OUT_BK_DETAILS, " +
+            CallableStatement call = conn.prepareCall("{call  IKVF.PKG_GET_BOOKING_DETAILS.prc_getbookingdatafeed_details(:VERSION_ID,:OUT_BK_DETAILS, " +
                     ":OUT_BK_CONTACT, :OUT_BK_LOCATION, :OUT_BK_LINE_ITEM, :OUT_BK_ACCESS_PARTIES)}");
             call.setBigDecimal(1, version_id);
             call.registerOutParameter(2, oracle.jdbc.driver.OracleTypes.CURSOR);
