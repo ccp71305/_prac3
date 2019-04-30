@@ -17,5 +17,6 @@
     <modules>
         <module>pi-commons</module>
         <module>pi-booking-processor</module>
+        <module>pi-statusevents-in-processor</module>
     </modules>
 </project>
