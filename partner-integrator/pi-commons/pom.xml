@@ -151,7 +151,17 @@
             <artifactId>oracle14</artifactId>
             <version>${oracle.ojdbc14.version}</version>
         </dependency>
-
+        <dependency>
+            <groupId>com.inttra.mercury</groupId>
+            <artifactId>dynamo-client</artifactId>
+            <version>1.0</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>com.amazonaws</groupId>
+                    <artifactId>aws-java-sdk-dynamodb</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
     </dependencies>
     <build>
         <finalName>pi-commons-${project.version}</finalName>
@@ -201,5 +211,4 @@
             <url>s3://inttra-deployment/remote-repo/oracle-repo/</url>
         </repository>
     </repositories>
-
 </project>
