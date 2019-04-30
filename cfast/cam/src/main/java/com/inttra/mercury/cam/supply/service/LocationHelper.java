@@ -39,7 +39,7 @@ public class LocationHelper {
             portsOfLoad = singleton(supply.getPort().getLocationId());
         } else {
             portsOfLoad = cachingCarrierServicePortsService
-                    .getPorts(details.getServiceId(), details.getTradeLane())
+                    .getPorts(details.getServiceId())
                     .stream()
                     .map(CarrierServicePort::getLocationId)
                     .collect(Collectors.toSet());

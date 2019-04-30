@@ -15,6 +15,7 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 
@@ -160,10 +161,11 @@ public class SupplyManualSearchServiceTest {
     @Test
     public void shouldSearchSupplyByServicePortInclusion() {
         //given
-        given(cachingCarrierServicePortsService.getPorts(100, "AS-AF"))
+        given(cachingCarrierServicePortsService.getPorts(100))
                 .willReturn(ImmutableList.of(
                         new CarrierServicePort(100, 10),
-                        new CarrierServicePort(100, 20)
+                        new CarrierServicePort(100, 20),
+                        new CarrierServicePort(100, 30)
                 ));
         Supply supply = Supply.builder()
                 .details(SupplyDetails.builder()
@@ -177,10 +179,12 @@ public class SupplyManualSearchServiceTest {
         List<Supply> result = manualSearchService.search(ImmutableList.of(supply, supply1, supply2),
                 ManualSearchCriteria.builder()
                         .portOfLoadLocationId(20)
+                        .portOfDischargeLocationId(30)
+                        .tradeLane("AS-AF")
                         .build());
 
         //then
         assertThat(result).containsOnly(supply);
-        verify(cachingCarrierServicePortsService).getPorts(100, "AS-AF");
+        verify(cachingCarrierServicePortsService, times(2)).getPorts(100);
     }
 }

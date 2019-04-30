@@ -35,10 +35,11 @@ public class SupplyPortOfLoadEnricher implements Enricher<Supply> {
     }
 
     private List<Integer> getPortsOfLoad(SupplyDetails details) {
-        List<CarrierServicePort> ports = servicePortsService.getPorts(details.getServiceId(), details.getTradeLane());
+        List<CarrierServicePort> ports = servicePortsService.getPorts(details.getServiceId());
         if (ports != null && !ports.isEmpty()) {
             return ports.stream()
                     .map(CarrierServicePort::getLocationId)
+                    .distinct()
                     .collect(toList());
         } else {
             return Collections.emptyList();

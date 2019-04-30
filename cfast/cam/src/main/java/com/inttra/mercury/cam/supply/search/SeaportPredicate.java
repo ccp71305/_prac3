@@ -30,7 +30,7 @@ public class SeaportPredicate implements Predicate<Supply> {
             return port.getLocationId() == portLocationId;
         } else {
             SupplyDetails details = supply.getDetails();
-            List<CarrierServicePort> carrierServicePorts = cachingServicePortsService.getPorts(details.getServiceId(), details.getTradeLane());
+            List<CarrierServicePort> carrierServicePorts = cachingServicePortsService.getPorts(details.getServiceId());
             return carrierServicePorts.stream()
                     .anyMatch(p -> portLocationId.equals(p.getLocationId()));
         }

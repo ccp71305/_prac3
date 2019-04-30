@@ -6,7 +6,6 @@ import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.cam.core.model.CarrierService;
 import com.inttra.mercury.cam.core.model.CarrierServicePort;
 import com.inttra.mercury.cam.core.model.CountryToContinent;
-import com.inttra.mercury.cam.core.model.TradeLane;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.rest.ServiceLocator;
 import lombok.extern.slf4j.Slf4j;
@@ -18,7 +17,6 @@ import javax.ws.rs.core.HttpHeaders;
 import javax.ws.rs.core.MediaType;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 
 @Slf4j
 @Singleton
@@ -80,11 +78,10 @@ public class CarrierServiceServiceClient {
         });
     }
 
-    public List<CarrierServicePort> getPorts(final Integer serviceId, String tradeLane) {
+    public List<CarrierServicePort> getPorts(Integer serviceId) {
         final Token token = authClient.getToken();
         final Invocation.Builder request = jerseyClient.target(serviceUrl + GET_PORTS_BY_SERVICE_ID)
                 .resolveTemplate("serviceId", serviceId)
-                .queryParam("polByTradeLane", tradeLane)
                 .request(MediaType.APPLICATION_JSON_TYPE)
                 .header(HttpHeaders.AUTHORIZATION, token.getTokenType() + " " + token.getAccessToken());
 
@@ -100,24 +97,5 @@ public class CarrierServiceServiceClient {
 
         return request.get(new GenericType<List<CountryToContinent>>() {
         });
-    }
-
-    /**
-     * Does not work properly according to the business needs
-     */
-    @Deprecated
-    public Optional<TradeLane> getTradeLane(final Integer serviceId, Integer portLocationId) {
-        final Token token = authClient.getToken();
-        final Invocation.Builder request = jerseyClient.target(serviceUrl + GET_TRADE_LANE)
-                .resolveTemplate("serviceId", serviceId)
-                .queryParam("pol", portLocationId)
-                .request(MediaType.APPLICATION_JSON_TYPE)
-                .header(HttpHeaders.AUTHORIZATION, token.getTokenType() + " " + token.getAccessToken());
-        try {
-            return Optional.of(request.get(TradeLane.class));
-        } catch (Exception e) {
-            log.error(String.format("Cannot get tradelane by service=%s with port=%s", serviceId, portLocationId), e);
-            return Optional.empty();
-        }
     }
 }

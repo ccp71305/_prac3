@@ -12,10 +12,12 @@ import java.util.function.Predicate;
 @Value
 public class ManualSearchCriteria {
     private Integer portOfLoadLocationId;
+    private Integer portOfDischargeLocationId;
     private RateType rateType;
     private Integer carrierId;
     private String contractId;
     private Integer carrierServiceId;
+    private String tradeLane;
 
     Predicate<Supply> getRateTypePredicate() {
         return (supply) -> rateType == null || supply.getRateType() == rateType;
@@ -27,6 +29,10 @@ public class ManualSearchCriteria {
 
     Predicate<Supply> getContractIdPredicate() {
         return (supply) -> StringUtils.isBlank(contractId) || contractId.equals(supply.getDetails().getContractId());
+    }
+
+    Predicate<Supply> getTradeLanePredicate() {
+        return (supply) -> StringUtils.isBlank(tradeLane) || tradeLane.equals(supply.getDetails().getTradeLane());
     }
 
     Predicate<Supply> getCarrierServiceIdPredicate() {

@@ -1,7 +1,7 @@
 {
   "request": {
     "method": "GET",
-    "url": "/network/carrier/service/1827/ports?polByTradeLane=AS-NA",
+    "url": "/network/carrier/service/1827/ports",
     "headers": {
       "Accept": {
         "equalTo": "application/json"
@@ -51,6 +51,78 @@
         "direction": "E",
         "portOrder": 4,
         "transitTime": 7,
+        "continent": "AS"
+      },
+      {
+        "serviceId": 1827,
+        "countryId": 2015,
+        "locationId": 281326,
+        "direction": "W",
+        "portOrder": 5,
+        "transitTime": 25,
+        "continent": "NA"
+      },
+      {
+        "serviceId": 1827,
+        "countryId": 2015,
+        "locationId": 281269,
+        "direction": "W",
+        "portOrder": 6,
+        "transitTime": 26,
+        "continent": "NA"
+      },
+      {
+        "serviceId": 1827,
+        "countryId": 2075,
+        "locationId": 307477,
+        "direction": "W",
+        "portOrder": 7,
+        "transitTime": 31,
+        "continent": "NA"
+      },
+      {
+        "serviceId": 1827,
+        "countryId": 2075,
+        "locationId": 294560,
+        "direction": "W",
+        "portOrder": 8,
+        "transitTime": 33,
+        "continent": "NA"
+      },
+      {
+        "serviceId": 1827,
+        "countryId": 2075,
+        "locationId": 304030,
+        "direction": "W",
+        "portOrder": 9,
+        "transitTime": 36,
+        "continent": "NA"
+      },
+      {
+        "serviceId": 1827,
+        "countryId": 2015,
+        "locationId": 281269,
+        "direction": "W",
+        "portOrder": 10,
+        "transitTime": 43,
+        "continent": "NA"
+      },
+      {
+        "serviceId": 1827,
+        "countryId": 2015,
+        "locationId": 281326,
+        "direction": "W",
+        "portOrder": 11,
+        "transitTime": 44,
+        "continent": "NA"
+      },
+      {
+        "serviceId": 1827,
+        "countryId": 1890,
+        "locationId": 221998,
+        "direction": "W",
+        "portOrder": 12,
+        "transitTime": 70,
         "continent": "AS"
       }
     ]

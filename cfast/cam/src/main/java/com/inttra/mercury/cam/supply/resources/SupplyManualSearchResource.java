@@ -17,6 +17,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import javax.annotation.security.RolesAllowed;
 import javax.inject.Inject;
+import javax.validation.constraints.Pattern;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
 import javax.ws.rs.Path;
@@ -31,6 +32,9 @@ import javax.ws.rs.core.SecurityContext;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+
+import static com.inttra.mercury.cam.supply.model.SupplyDetails.TRADE_LANE_INVALID_MSG;
+import static com.inttra.mercury.cam.supply.model.SupplyDetails.TRADE_LANE_PATTERN;
 
 @Path("/supplies")
 @Slf4j
@@ -61,9 +65,12 @@ public class SupplyManualSearchResource {
     public List<Supply> search(@Context SecurityContext securityContext,
                                @PathParam("forecastId") String forecastId,
                                @QueryParam("pol") Integer portOfLoadLocationId,
+                               @QueryParam("pod") Integer portOfDischargeLocationId,
                                @QueryParam("rateType") RateType rateType,
                                @QueryParam("carrierId") Integer carrierId,
                                @QueryParam("contractId") String contractId,
+                               @Pattern(regexp = TRADE_LANE_PATTERN, message = TRADE_LANE_INVALID_MSG)
+                               @QueryParam("tradeLane") String tradeLane,
                                @QueryParam("carrierServiceId") Integer carrierServiceId) {
         TenantContext tenantContext = tenantContextFactory.from(securityContext.getUserPrincipal());
         try {
@@ -76,9 +83,11 @@ public class SupplyManualSearchResource {
 
                 ManualSearchCriteria searchCriteria = ManualSearchCriteria.builder()
                         .portOfLoadLocationId(portOfLoadLocationId)
+                        .portOfDischargeLocationId(portOfDischargeLocationId)
                         .rateType(rateType)
                         .carrierId(carrierId)
                         .contractId(contractId)
+                        .tradeLane(tradeLane)
                         .carrierServiceId(carrierServiceId)
                         .build();
                 return manualSearchService.search(sameWeekSupplies, searchCriteria);

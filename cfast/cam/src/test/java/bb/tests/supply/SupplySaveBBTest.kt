@@ -130,82 +130,98 @@ class SupplySaveBBTest {
         //then
         result.toJson() shouldBe """
             {
-                "hasGlobalErrors": false,
-                "results": [{
-                    "yearAndWeek": 201901,
-                    "rateType": "FAK",
-                    "supply": {
+                  "hasGlobalErrors": false,
+                  "results": [
+                    {
+                      "yearAndWeek": 201901,
+                      "rateType": "FAK",
+                      "supply": {
                         "uniqueId": "0",
                         "globalParticipantId": 119,
                         "yearAndWeek": 201901,
                         "details": {
-                            "carrierParticipantId": 171,
-                            "carrierName": "COSCO",
-                            "contractId": "119|CONTRACT100|17600|18341",
-                            "contractNumber": "CONTRACT100",
-                            "contractFrom": "2018-03-10",
-                            "contractUntil": "2020-03-20",
-                            "tradeLane": "AS-NA",
-                            "serviceId": 1827,
-                            "serviceName": "AWE1",
-                            "supplyBy": "SERVICE"
+                          "carrierParticipantId": 171,
+                          "carrierName": "COSCO",
+                          "contractId": "119|CONTRACT100|17600|18341",
+                          "contractNumber": "CONTRACT100",
+                          "contractFrom": "2018-03-10",
+                          "contractUntil": "2020-03-20",
+                          "tradeLane": "AS-NA",
+                          "serviceId": 1827,
+                          "serviceName": "AWE1",
+                          "supplyBy": "SERVICE"
                         },
                         "rateType": "FAK",
                         "teuQuantity": 10,
                         "audit": {
-                            "createdBy": "dev test",
-                            "createdDateUtc": "2018-04-09T10:15:30",
-                            "lastModifiedBy": "dev test",
-                            "lastModifiedDateUtc": "2018-04-09T10:15:30"
+                          "createdBy": "dev test",
+                          "createdDateUtc": "2018-04-09T10:15:30",
+                          "lastModifiedBy": "dev test",
+                          "lastModifiedDateUtc": "2018-04-09T10:15:30"
                         },
                         "version": 1,
-                        "portsOfLoad": [221998,
-                        221929,
-                        222100,
-                        274446],
+                        "portsOfLoad": [
+                          221998,
+                          221929,
+                          222100,
+                          274446,
+                          281326,
+                          281269,
+                          307477,
+                          294560,
+                          304030
+                        ],
                         "teuAllocated": 0,
                         "teuBooked": 0
+                      },
+                      "success": true
                     },
-                    "success": true
-                },
-                {
-                    "yearAndWeek": 201901,
-                    "rateType": "NAC",
-                    "supply": {
+                    {
+                      "yearAndWeek": 201901,
+                      "rateType": "NAC",
+                      "supply": {
                         "uniqueId": "1",
                         "globalParticipantId": 119,
                         "yearAndWeek": 201901,
                         "details": {
-                            "carrierParticipantId": 171,
-                            "carrierName": "COSCO",
-                            "contractId": "119|CONTRACT100|17600|18341",
-                            "contractNumber": "CONTRACT100",
-                            "contractFrom": "2018-03-10",
-                            "contractUntil": "2020-03-20",
-                            "tradeLane": "AS-NA",
-                            "serviceId": 1827,
-                            "serviceName": "AWE1",
-                            "supplyBy": "SERVICE"
+                          "carrierParticipantId": 171,
+                          "carrierName": "COSCO",
+                          "contractId": "119|CONTRACT100|17600|18341",
+                          "contractNumber": "CONTRACT100",
+                          "contractFrom": "2018-03-10",
+                          "contractUntil": "2020-03-20",
+                          "tradeLane": "AS-NA",
+                          "serviceId": 1827,
+                          "serviceName": "AWE1",
+                          "supplyBy": "SERVICE"
                         },
                         "rateType": "NAC",
                         "teuQuantity": 5,
                         "audit": {
-                            "createdBy": "dev test",
-                            "createdDateUtc": "2018-04-09T10:15:30",
-                            "lastModifiedBy": "dev test",
-                            "lastModifiedDateUtc": "2018-04-09T10:15:30"
+                          "createdBy": "dev test",
+                          "createdDateUtc": "2018-04-09T10:15:30",
+                          "lastModifiedBy": "dev test",
+                          "lastModifiedDateUtc": "2018-04-09T10:15:30"
                         },
                         "version": 1,
-                        "portsOfLoad": [221998,
-                        221929,
-                        222100,
-                        274446],
+                        "portsOfLoad": [
+                          221998,
+                          221929,
+                          222100,
+                          274446,
+                          281326,
+                          281269,
+                          307477,
+                          294560,
+                          304030
+                        ],
                         "teuAllocated": 0,
                         "teuBooked": 0
-                    },
-                    "success": true
-                }]
-            }
+                      },
+                      "success": true
+                    }
+                  ]
+                }
         """.trimIndent()
     }
 

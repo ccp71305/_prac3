@@ -50,7 +50,6 @@ public class CarrierServiceResourceStubs {
                                 .withHeader("Content-Type", MediaType.APPLICATION_JSON)).build(),
 
                 get(urlPathEqualTo("/network/carrier/service/" + MAERSK_SERVICE_ID + "/ports"))
-                        .withQueryParam("polByTradeLane", equalTo(MAERSK_TRADE_LANE))
                         .willReturn(aResponse()
                                 .withBody(toJson(asList(
                                         new CarrierServicePort(MAERSK_SERVICE_ID, 1),

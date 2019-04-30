@@ -1,7 +1,7 @@
 {
   "request": {
     "method": "GET",
-    "url": "/network/carrier/service/4/ports?polByTradeLane=AS-AS",
+    "url": "/network/carrier/service/4/ports",
     "headers": {
       "Accept": {
         "equalTo": "application/json"

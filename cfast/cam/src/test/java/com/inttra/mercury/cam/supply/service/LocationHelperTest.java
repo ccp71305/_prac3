@@ -85,7 +85,7 @@ public class LocationHelperTest {
                 new CarrierServicePort(serviceId, 1),
                 new CarrierServicePort(serviceId, 2));
 
-        given(cachingCarrierServicePortsServiceMock.getPorts(serviceId, tradeLane)).willReturn(ports);
+        given(cachingCarrierServicePortsServiceMock.getPorts(serviceId)).willReturn(ports);
 
         //when
         Set<Integer> portOfLoadLocations = testInstance.getPortOfLoadLocations(supply);

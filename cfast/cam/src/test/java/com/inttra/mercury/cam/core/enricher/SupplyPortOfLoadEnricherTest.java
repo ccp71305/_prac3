@@ -29,8 +29,9 @@ public class SupplyPortOfLoadEnricherTest {
     @Test
     public void shouldEnrichSupplyWithPorts() {
         //given
-        given(servicePortsService.getPorts(100, "AS-AF"))
+        given(servicePortsService.getPorts(100))
                 .willReturn(ImmutableList.of(
+                        new CarrierServicePort(100, 1),
                         new CarrierServicePort(100, 1),
                         new CarrierServicePort(100, 2),
                         new CarrierServicePort(100, 3)));
@@ -47,7 +48,7 @@ public class SupplyPortOfLoadEnricherTest {
 
         //then
         assertThat(supply.getPortsOfLoad()).contains(1, 2, 3);
-        verify(servicePortsService).getPorts(100, "AS-AF");
+        verify(servicePortsService).getPorts(100);
     }
 
     @Test
