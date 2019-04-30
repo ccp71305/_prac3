@@ -1,6 +1,8 @@
 package com.inttra.mercury.bkfeed.transform;
 
 import com.google.common.base.Strings;
+import com.google.inject.Inject;
+import com.inttra.mercury.booking.model.Common.Artifacts.Charge;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
@@ -26,6 +28,7 @@ public class EnrichmentService {
     private GeographyService geographyService;
     private ReferenceDataService referenceDataService;
 
+    @Inject
     public EnrichmentService(GeographyService geographyService, ReferenceDataService referenceDataService) {
         this.geographyService = geographyService;
         this.referenceDataService = referenceDataService;
@@ -44,7 +47,7 @@ public class EnrichmentService {
                         .address(tparty.getAddress())
                         .partyScac(tparty.getPartyScac())
                         .build()).collect(Collectors.toList()));
-        enrichedAttributes.setTransactionLocationInfoList(getEnrichedLocationsForContract(messageContract);
+        enrichedAttributes.setTransactionLocationInfoList(getEnrichedLocationsForContract(messageContract));
         enrichedAttributes.setContainerTypeList(Collections.EMPTY_LIST); //Todo: Needs Update;
         enrichedAttributes.setPackageTypeList(Collections.EMPTY_LIST); // Todo: Needs Update.
 
@@ -54,9 +57,23 @@ public class EnrichmentService {
     private List<LocationAdditionalInfo> getEnrichedLocationsForContract(Contract messageContract) {
         List<LocationAdditionalInfo> locationAdditionalInfos = new ArrayList<>();
 
+        // enrich header locations.
         locationAdditionalInfos.addAll(messageContract.getTransactionLocations().stream()
                 .filter(Objects::nonNull).map(this::getEnrichedLocation)
                 .filter(Objects::nonNull).collect(Collectors.toList()));
+
+        // enrich leg locations.
+        locationAdditionalInfos.addAll(messageContract.calcTrasnportLegs().stream().filter(Objects::nonNull).map(tLeg -> getEnrichedLocation(tLeg.getStartLocation()))
+                .filter(Objects::nonNull).collect(Collectors.toList()));
+        locationAdditionalInfos.addAll(messageContract.calcTrasnportLegs().stream().filter(Objects::nonNull).map(tLeg -> getEnrichedLocation(tLeg.getEndLocation()))
+                .filter(Objects::nonNull).collect(Collectors.toList()));
+
+
+        // enrich chargelocations
+        locationAdditionalInfos.addAll(messageContract.getTransactionParties().stream().filter(Objects::nonNull).map(TransactionParty::getCharges).filter(Objects::nonNull)
+                .flatMap(List::stream).map(Charge::getChargeLocation).filter(Objects::nonNull).map(this::getEnrichedLocation)
+                .filter(Objects::nonNull).collect(Collectors.toList()));
+
 
         return locationAdditionalInfos;
 
