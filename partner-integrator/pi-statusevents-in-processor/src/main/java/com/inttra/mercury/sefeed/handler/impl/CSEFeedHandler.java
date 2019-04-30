@@ -66,7 +66,7 @@ public class CSEFeedHandler extends CFeedHandler {
             se.setEquipmentIdentifier(equipIdentifier);
 
             se.setMessage(payload);
-            se.setSeId("111");
+            se.setId("111");
 
             service.save(se);
 
