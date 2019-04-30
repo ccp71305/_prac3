@@ -102,7 +102,8 @@ public class CBookingFeedHandler extends CFeedHandler {
 
 			    // Transform To Booking Detail
                 BookingDetail bookingDetail = bookingTransformer.getContractTransformer(processorVO).getBookingMessage();
-                bookingPersistanceService.save(bookingDetail);
+                System.out.println(bookingDetail);
+                //bookingPersistanceService.save(bookingDetail);
                 log.info("BookingDetail : bookingId : " + bookingDetail.getBookingId() );
 
                 String partnerPayload = marshalAnnotatedObject(processorVO.getPartnerObj());

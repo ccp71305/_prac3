@@ -10,6 +10,7 @@ import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ReferenceType;
+import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.common.schema.bkws.validate.v1.ValidateAdditionalSync;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportBCPartInt;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportCoreHeaderType;
@@ -35,11 +36,13 @@ public class DeclineReplaceContractTransformer implements ContractTransformer {
     private ExportBCPartInt exportBCPartInt;
     private ValidateAdditionalSync harmObj;
     private DeclineReplaceMessage declineReplaceMessage;
+    private EnrichmentService enrichmentService;
 
-    public DeclineReplaceContractTransformer(CBookingVO bookingVO) throws Exception {
+    public DeclineReplaceContractTransformer(CBookingVO bookingVO, EnrichmentService enrichmentService) throws Exception {
         if(bookingVO != null && bookingVO.getPartnerObj() != null && bookingVO.getPartnerObj() instanceof ExportBCPartInt) {
             this.exportBCPartInt = (ExportBCPartInt) bookingVO.getPartnerObj();
             this.harmObj = bookingVO.getHarmObj();
+            this.enrichmentService = enrichmentService;
         }
         else {
             throw new Exception("Invalid ExportBCPartInt message");
@@ -92,7 +95,8 @@ public class DeclineReplaceContractTransformer implements ContractTransformer {
             }
         }
 
-        return Utils.getBookingDetail(declineReplaceMessage);
+        EnrichedAttributes enrichedAttributes = enrichmentService.getEnrichedAttributes(declineReplaceMessage);
+        return Utils.getBookingDetail(declineReplaceMessage, enrichedAttributes);
     }
 
     private void setShipmentId(PIBCHdrReferencesType references) {

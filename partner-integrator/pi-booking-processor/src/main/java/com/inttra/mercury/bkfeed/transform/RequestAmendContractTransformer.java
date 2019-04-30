@@ -15,6 +15,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ReferenceType;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
+import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.common.schema.bkws.validate.v1.ValidateAdditionalSync;
 import com.inttra.mercury.common.schema.visibility.core.v1.MoveTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportBRPartInt;
@@ -56,11 +57,13 @@ public class RequestAmendContractTransformer implements ContractTransformer{
     private BookingRequestContract bookingRequestContract;
     private ValidateAdditionalSync harmObj;
     private ExportBRPartInt exportBRPartInt;
+    private EnrichmentService enrichmentService;
 
-    public RequestAmendContractTransformer(CBookingVO bookingVO) throws Exception {
+    public RequestAmendContractTransformer(CBookingVO bookingVO, EnrichmentService enrichmentService) throws Exception {
         if(bookingVO != null && bookingVO.getPartnerObj() != null && bookingVO.getPartnerObj() instanceof ExportBRPartInt) {
             this.exportBRPartInt = (ExportBRPartInt) bookingVO.getPartnerObj();
             this.harmObj = bookingVO.getHarmObj();
+            this.enrichmentService = enrichmentService;
         }
         else {
             throw new Exception("Invalid ExportBRPartInt message");
@@ -147,8 +150,8 @@ public class RequestAmendContractTransformer implements ContractTransformer{
 
         }
 
-
-        return Utils.getBookingDetail(bookingRequestContract);
+        EnrichedAttributes enrichedAttributes = enrichmentService.getEnrichedAttributes(bookingRequestContract);
+        return Utils.getBookingDetail(bookingRequestContract, enrichedAttributes);
     }
 
     private void setShipmentId(PIBRHdrReferencesType references) {

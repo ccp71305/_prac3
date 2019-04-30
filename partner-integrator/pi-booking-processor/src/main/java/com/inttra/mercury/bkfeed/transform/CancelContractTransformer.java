@@ -4,6 +4,7 @@ import com.google.common.base.Strings;
 import com.inttra.mercury.bkfeed.vo.CBookingVO;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.CancelMessage;
+import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportBRPartInt;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportCoreHeaderType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRContentType;
@@ -27,10 +28,12 @@ public class CancelContractTransformer implements ContractTransformer {
 
     private CancelMessage cancelMessage;
     private ExportBRPartInt exportBRPartInt;
+    private EnrichmentService enrichmentService;
 
-    public CancelContractTransformer(CBookingVO bookingVO) throws Exception {
+    public CancelContractTransformer(CBookingVO bookingVO, EnrichmentService enrichmentService) throws Exception {
         if(bookingVO != null && bookingVO.getPartnerObj() != null && bookingVO.getPartnerObj() instanceof ExportBRPartInt) {
             this.exportBRPartInt = (ExportBRPartInt) bookingVO.getPartnerObj();
+            this.enrichmentService = enrichmentService;
         }
         else {
             throw new Exception("Invalid ExportBRPartInt message");
@@ -79,7 +82,9 @@ public class CancelContractTransformer implements ContractTransformer {
 
             }
         }
-        return Utils.getBookingDetail(cancelMessage);
+
+        EnrichedAttributes enrichedAttributes = enrichmentService.getEnrichedAttributes(cancelMessage);
+        return Utils.getBookingDetail(cancelMessage, enrichedAttributes);
     }
 
     private void setShipmentId(PIBRHdrReferencesType references) {

@@ -14,6 +14,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ReferenceType;
+import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.common.schema.bkws.validate.v1.ValidateAdditionalSync;
 import com.inttra.mercury.common.schema.visibility.core.v1.MoveTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportBCPartInt;
@@ -51,11 +52,13 @@ public class ConfirmPendingContractTransformer implements ContractTransformer {
     private ConfirmPendingMessage confirmPendingMessage;
     private ValidateAdditionalSync harmObj;
     private ExportBCPartInt exportBCPartInt;
+    private EnrichmentService enrichmentService;
 
-    public ConfirmPendingContractTransformer(CBookingVO bookingVO) throws Exception {
+    public ConfirmPendingContractTransformer(CBookingVO bookingVO, EnrichmentService enrichmentService) throws Exception {
         if(bookingVO != null && bookingVO.getPartnerObj() != null && bookingVO.getPartnerObj() instanceof ExportBCPartInt) {
             this.exportBCPartInt = (ExportBCPartInt) bookingVO.getPartnerObj();
             this.harmObj = bookingVO.getHarmObj();
+            this.enrichmentService = enrichmentService;
         }
         else {
             throw new Exception("Invalid ExportBCPartInt message");
@@ -134,7 +137,8 @@ public class ConfirmPendingContractTransformer implements ContractTransformer {
             }
         }
 
-        return Utils.getBookingDetail(confirmPendingMessage);
+        EnrichedAttributes enrichedAttributes = enrichmentService.getEnrichedAttributes(confirmPendingMessage);
+        return Utils.getBookingDetail(confirmPendingMessage, enrichedAttributes);
     }
 
     private void setChannel(ValidateAdditionalSync harmObj) {

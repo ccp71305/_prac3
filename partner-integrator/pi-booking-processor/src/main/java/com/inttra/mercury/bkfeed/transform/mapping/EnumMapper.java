@@ -516,7 +516,7 @@ public class EnumMapper {
     }
 
     public  <T> T getEnumObject(Enum<?> key) {
-        if(!enumClassList.contains(key.getClass())) {
+        if(key != null && !enumClassList.contains(key.getClass())) {
             throw new RuntimeException("EnumMapping missing for the class : " + key.getClass().getName());
         }
         return (T) enumHashMap1.getOrDefault(key, null);

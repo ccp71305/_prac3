@@ -3,24 +3,29 @@ package com.inttra.mercury.bkfeed.transform;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.booking.model.Common.Artifacts.Charge;
+import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentSizeCodeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.networkservices.geography.model.Country;
+import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifierType;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
+import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
+import com.inttra.mercury.booking.networkservices.referencedata.model.PackageType;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.common.networkservices.geography.GeographyService;
-import com.inttra.mercury.common.networkservices.geography.model.CountryIdentifierType;
 import com.inttra.mercury.common.networkservices.referencedata.ReferenceDataService;
+import com.inttra.mercury.common.networkservices.referencedata.model.PackageTypeCodeType;
 import com.inttra.mercury.util.JsonSupport;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 public class EnrichmentService {
@@ -48,8 +53,8 @@ public class EnrichmentService {
                         .partyScac(tparty.getPartyScac())
                         .build()).collect(Collectors.toList()));
         enrichedAttributes.setTransactionLocationInfoList(getEnrichedLocationsForContract(messageContract));
-        enrichedAttributes.setContainerTypeList(Collections.EMPTY_LIST); //Todo: Needs Update;
-        enrichedAttributes.setPackageTypeList(Collections.EMPTY_LIST); // Todo: Needs Update.
+        enrichedAttributes.setContainerTypeList(collectContainerTypes(messageContract)); //Todo: Needs Update;
+        enrichedAttributes.setPackageTypeList(collectPackageTypes(messageContract)); // Todo: Needs Update.
 
         return enrichedAttributes;
     }
@@ -109,10 +114,31 @@ public class EnrichmentService {
 
     private String getCountryCodeFromCountry(Country country) {
             if(country != null && country.getIdentifiers() != null) {
-                return country.getIdentifiers().stream().filter(x -> CountryIdentifierType.ISOAlpha2.equals(x.getType()))
-                        .map(identifier -> identifier.getValue()).findFirst().orElse("");
+                String countryCode =  country.getIdentifiers().stream().filter(x -> CountryIdentifierType.ISOAlpha2.equals(x.getType()))
+                        .map(x -> x.getValue()).findFirst().orElse("");
+                return countryCode;
             }
         return null;
+    }
+
+    private List<PackageType> collectPackageTypes(Contract contract) {
+        return contract.calcPackageDetails().stream().filter(Objects::nonNull)
+                .map(pkgDetail -> referenceDataService.getPackageType(PackageTypeCodeType.valueOf(pkgDetail.getPackageType().name()), pkgDetail.getTypeValue()))
+                .filter(Optional::isPresent)
+                .map(pkgDetOp -> getFromBookingClass(pkgDetOp.get(), PackageType.class))
+                .distinct()
+                .collect(Collectors.toList());
+    }
+
+    private List<ContainerType> collectContainerTypes(Contract contract) {
+        return contract.calcEquipment().stream().filter(Objects::nonNull)
+                .map(Equipment::getEquipmentSizeCode).filter(Objects::nonNull)
+                .filter(equipmentSizeCode -> EquipmentSizeCodeType.ISO.equals(equipmentSizeCode.getSizeCodeType()))
+                .map(equipmentSizeCode -> referenceDataService.getContainerGroupType(equipmentSizeCode.getSizeCodeValue()))
+                .filter(containerType -> containerType.isPresent())
+                .map(containerType -> getFromBookingClass(containerType.get(), ContainerType.class))
+                .distinct()
+                .collect(Collectors.toList());
     }
 
     private <T> T getFromBookingClass(Object objectVal, Class<T> convertToClass) {

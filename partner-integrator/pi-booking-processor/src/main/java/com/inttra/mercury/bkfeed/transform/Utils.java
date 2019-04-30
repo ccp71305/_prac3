@@ -80,7 +80,6 @@ import com.inttra.mercury.common.schema.visibility.export.v1.PIWeightType;
 
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -513,7 +512,7 @@ public class Utils {
         return UUID.randomUUID().toString().replaceAll("\\-", "");
     }
 
-    public static BookingDetail getBookingDetail(Contract messageContract) {
+    public static BookingDetail getBookingDetail(Contract messageContract, EnrichedAttributes enrichedAttributes) {
 
         BookingDetail bookingDetail = new BookingDetail(getNewBookingId(), messageContract.getInttraReference(), messageContract, calcExpiresOn());
         bookingDetail.setUniqueVersionId(null); // Todo: Needs Validation
@@ -545,7 +544,7 @@ public class Utils {
 
         bookingDetail.setOriginalInttraReferenceNumber(null); // Todo : Needs correction
 
-        bookingDetail.setEnrichedAttributes(getEnrichedAttributes(messageContract));
+        bookingDetail.setEnrichedAttributes(enrichedAttributes);
 
         bookingDetail.setNonInttraBooking(false); // Todo: needs correction
 
@@ -560,26 +559,6 @@ public class Utils {
             return party.getPartyName();
         }
         return null;
-    }
-
-    private static EnrichedAttributes getEnrichedAttributes(Contract messageContract) {
-        EnrichedAttributes enrichedAttributes = new EnrichedAttributes();
-        enrichedAttributes.setBookingWithMigratedParties(false); // Todo : Needs validation
-        enrichedAttributes.setTransactionPartyList(messageContract.getTransactionParties().stream()
-                .filter(tParty -> !Strings.isNullOrEmpty(tParty.getPartyINTTRACompanyId()))
-                .map(tparty -> TransactionParty.builder()
-                        .partyRole(tparty.getPartyRole())
-                        .partyINTTRACompanyId(tparty.getPartyINTTRACompanyId())
-                        .partyName1(tparty.getPartyName1())
-                        .partyName2(tparty.getPartyName2())
-                        .address(tparty.getAddress())
-                        .partyScac(tparty.getPartyScac())
-                        .build()).collect(Collectors.toList()));
-        enrichedAttributes.setTransactionLocationInfoList(Collections.EMPTY_LIST); // Todo: Needs Update
-        enrichedAttributes.setContainerTypeList(Collections.EMPTY_LIST); //Todo: Needs Update;
-        enrichedAttributes.setPackageTypeList(Collections.EMPTY_LIST); // Todo: Needs Update.
-
-        return enrichedAttributes;
     }
 
     public static Channel getMessageChannel(ValidateAdditionalSync harmObj) {

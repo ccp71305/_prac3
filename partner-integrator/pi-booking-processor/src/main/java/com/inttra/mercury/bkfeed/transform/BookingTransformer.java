@@ -6,9 +6,10 @@ import com.inttra.mercury.booking.model.BookingState;
 
 public class BookingTransformer {
 
+    private EnrichmentService enrichmentService;
     @Inject
-    public BookingTransformer() {
-
+    public BookingTransformer(EnrichmentService enrichmentService) {
+        this.enrichmentService = enrichmentService;
     }
 
     public ContractTransformer getContractTransformer(CBookingVO bookingVO) throws Exception {
@@ -21,18 +22,18 @@ public class BookingTransformer {
         switch (bookingState) {
             case REQUEST:
             case AMEND:
-                return new RequestAmendContractTransformer(bookingVO);
+                return new RequestAmendContractTransformer(bookingVO, enrichmentService);
 
             case CANCEL:
-                return new CancelContractTransformer(bookingVO);
+                return new CancelContractTransformer(bookingVO, enrichmentService);
 
             case CONFIRM:
             case PENDING:
-                return new ConfirmPendingContractTransformer(bookingVO);
+                return new ConfirmPendingContractTransformer(bookingVO, enrichmentService);
 
             case DECLINE:
             case REPLACE:
-                return new DeclineReplaceContractTransformer(bookingVO);
+                return new DeclineReplaceContractTransformer(bookingVO, enrichmentService);
 
                 default:
                     throw new Exception("Invalid booking state");
