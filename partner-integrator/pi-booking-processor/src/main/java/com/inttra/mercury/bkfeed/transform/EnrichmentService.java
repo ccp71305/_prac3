@@ -1,0 +1,105 @@
+package com.inttra.mercury.bkfeed.transform;
+
+import com.google.common.base.Strings;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
+import com.inttra.mercury.booking.networkservices.geography.model.Country;
+import com.inttra.mercury.booking.networkservices.geography.model.Geography;
+import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
+import com.inttra.mercury.common.networkservices.geography.GeographyService;
+import com.inttra.mercury.common.networkservices.geography.model.CountryIdentifierType;
+import com.inttra.mercury.common.networkservices.referencedata.ReferenceDataService;
+import com.inttra.mercury.util.JsonSupport;
+import org.apache.commons.lang3.StringUtils;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
+
+public class EnrichmentService {
+
+    private GeographyService geographyService;
+    private ReferenceDataService referenceDataService;
+
+    public EnrichmentService(GeographyService geographyService, ReferenceDataService referenceDataService) {
+        this.geographyService = geographyService;
+        this.referenceDataService = referenceDataService;
+    }
+
+    public EnrichedAttributes getEnrichedAttributes(Contract messageContract) {
+        EnrichedAttributes enrichedAttributes = new EnrichedAttributes();
+        enrichedAttributes.setBookingWithMigratedParties(false); // Todo : Needs validation
+        enrichedAttributes.setTransactionPartyList(messageContract.getTransactionParties().stream()
+                .filter(tParty -> !Strings.isNullOrEmpty(tParty.getPartyINTTRACompanyId()))
+                .map(tparty -> TransactionParty.builder()
+                        .partyRole(tparty.getPartyRole())
+                        .partyINTTRACompanyId(tparty.getPartyINTTRACompanyId())
+                        .partyName1(tparty.getPartyName1())
+                        .partyName2(tparty.getPartyName2())
+                        .address(tparty.getAddress())
+                        .partyScac(tparty.getPartyScac())
+                        .build()).collect(Collectors.toList()));
+        enrichedAttributes.setTransactionLocationInfoList(getEnrichedLocationsForContract(messageContract);
+        enrichedAttributes.setContainerTypeList(Collections.EMPTY_LIST); //Todo: Needs Update;
+        enrichedAttributes.setPackageTypeList(Collections.EMPTY_LIST); // Todo: Needs Update.
+
+        return enrichedAttributes;
+    }
+
+    private List<LocationAdditionalInfo> getEnrichedLocationsForContract(Contract messageContract) {
+        List<LocationAdditionalInfo> locationAdditionalInfos = new ArrayList<>();
+
+        locationAdditionalInfos.addAll(messageContract.getTransactionLocations().stream()
+                .filter(Objects::nonNull).map(this::getEnrichedLocation)
+                .filter(Objects::nonNull).collect(Collectors.toList()));
+
+        return locationAdditionalInfos;
+
+    }
+
+
+    private LocationAdditionalInfo getEnrichedLocation(Location location) {
+        Geography geography = null;
+        Country country = null;
+        String countryCode = null;
+        geography = getGeography(location);
+        if(geography != null) {
+            country = getCountry(geography.getCountryId());
+            countryCode = getCountryCodeFromCountry(country);
+            geography.setCountryCode(countryCode);
+        }
+        return new LocationAdditionalInfo(location.getLocationType(), geography, country, location.getIdentifierValue(), countryCode, location.getIdentifierType());
+    }
+
+    private Geography getGeography(Location location) {
+        com.inttra.mercury.common.networkservices.geography.model.Geography geography = null;
+        if (location.getIdentifierType() != null && !StringUtils.isEmpty(location.getIdentifierValue())
+                && location.getIdentifierType().equals(LocationIdentifierType.UNLOC)) {
+            geography = geographyService.getByLocationCode(location.getIdentifierValue()).orElse(null);
+        }
+        return getFromBookingClass(geography, Geography.class);
+    }
+
+    private Country getCountry(int countryId) {
+        com.inttra.mercury.common.networkservices.geography.model.Country country = geographyService.getCountryById(countryId).orElse(null);
+        return getFromBookingClass(country, Country.class);
+    }
+
+    private String getCountryCodeFromCountry(Country country) {
+            if(country != null && country.getIdentifiers() != null) {
+                return country.getIdentifiers().stream().filter(x -> CountryIdentifierType.ISOAlpha2.equals(x.getType()))
+                        .map(identifier -> identifier.getValue()).findFirst().orElse("");
+            }
+        return null;
+    }
+
+    private <T> T getFromBookingClass(Object objectVal, Class<T> convertToClass) {
+        String strValue = JsonSupport.toJson(objectVal);
+        return (T) JsonSupport.fromJson(strValue, convertToClass);
+    }
+}

@@ -6,10 +6,16 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.google.inject.AbstractModule;
 import com.google.inject.Provides;
 import com.google.inject.Singleton;
+import com.google.inject.name.Names;
 import com.inttra.mercury.bkfeed.listener.CBookingFeedTask;
 import com.inttra.mercury.bkfeed.listener.MQListener;
 import com.inttra.mercury.booking.dynamodb.DynamoSupport;
 import com.inttra.mercury.common.listener.MQService;
+import com.inttra.mercury.common.networkservices.geography.GeographyService;
+import com.inttra.mercury.common.networkservices.geography.GeographyServiceCacheImpl;
+import com.inttra.mercury.common.networkservices.referencedata.ReferenceDataService;
+import com.inttra.mercury.common.networkservices.referencedata.ReferenceDataServiceCacheImpl;
+import com.inttra.mercury.config.ServiceDefinition;
 import io.dropwizard.jdbi.DBIFactory;
 import io.dropwizard.setup.Environment;
 import org.skife.jdbi.v2.DBI;
@@ -58,5 +64,14 @@ public class BookingPIApplicationInjector extends AbstractModule {
         DynamoDBMapper mapper = DynamoSupport.newMapper(client, bookingPIApplicationConfig.getDynamoDbConfig(), dynamoDBMapperConfig);
         bind(DynamoDBMapper.class).toInstance(mapper);
 
+        if (bookingPIApplicationConfig.getServiceDefinitions() != null) {
+            bookingPIApplicationConfig.getServiceDefinitions()
+                    .forEach(sd -> bind(ServiceDefinition.class)
+                            .annotatedWith(Names.named(sd.getName()))
+                            .toInstance(sd));
+        }
+
+        bind(GeographyService.class).to(GeographyServiceCacheImpl.class);
+        bind(ReferenceDataService.class).to(ReferenceDataServiceCacheImpl.class);
     }
 }

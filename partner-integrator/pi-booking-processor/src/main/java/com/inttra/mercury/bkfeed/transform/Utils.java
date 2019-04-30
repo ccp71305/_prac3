@@ -541,7 +541,7 @@ public class Utils {
         bookingDetail.setContractPartyId(contractParty != null ? contractParty.getPartyId() : null);
         bookingDetail.setContractPartyName(contractParty != null ? contractParty.getPartyName() : null);
 
-        bookingDetail.setChannel(messageContract.getChannel()); // Todo : Needs correction
+        bookingDetail.setChannel(messageContract.getChannel());
 
         bookingDetail.setOriginalInttraReferenceNumber(null); // Todo : Needs correction
 
