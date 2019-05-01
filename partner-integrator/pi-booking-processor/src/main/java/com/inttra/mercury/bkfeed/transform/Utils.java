@@ -30,13 +30,17 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.ManifestFiler;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.OutOfGaugeDetails;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SpecialServices;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SplitGoodsDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ChargeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PaymentTermType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.StowageType;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
+import com.inttra.mercury.common.schema.bkws.validate.v1.ValidateAdditionalSync;
+import com.inttra.mercury.common.schema.bkws.validate.v1.ValidateAdditionalSyncTransactionType;
 import com.inttra.mercury.common.schema.visibility.core.v1.DateTypeValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.IndicatorTypeValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.PartyTypeValues;
@@ -48,6 +52,7 @@ import com.inttra.mercury.common.schema.visibility.export.v1.PIBCContentType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBCPropertiesType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBKComplianceDetailsType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBKGoodsReferenceType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBKSpecialServicesType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRContentType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRPropertiesType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIChargeTypeValues;
@@ -75,7 +80,6 @@ import com.inttra.mercury.common.schema.visibility.export.v1.PIWeightType;
 
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -508,7 +512,7 @@ public class Utils {
         return UUID.randomUUID().toString().replaceAll("\\-", "");
     }
 
-    public static BookingDetail getBookingDetail(Contract messageContract) {
+    public static BookingDetail getBookingDetail(Contract messageContract, EnrichedAttributes enrichedAttributes, boolean isNonInttraBooking) {
 
         BookingDetail bookingDetail = new BookingDetail(getNewBookingId(), messageContract.getInttraReference(), messageContract, calcExpiresOn());
         bookingDetail.setUniqueVersionId(null); // Todo: Needs Validation
@@ -536,13 +540,13 @@ public class Utils {
         bookingDetail.setContractPartyId(contractParty != null ? contractParty.getPartyId() : null);
         bookingDetail.setContractPartyName(contractParty != null ? contractParty.getPartyName() : null);
 
-        bookingDetail.setChannel(Channel.EDI); // Todo : Needs correction
+        bookingDetail.setChannel(messageContract.getChannel());
 
         bookingDetail.setOriginalInttraReferenceNumber(null); // Todo : Needs correction
 
-        bookingDetail.setEnrichedAttributes(getEnrichedAttributes(messageContract));
+        bookingDetail.setEnrichedAttributes(enrichedAttributes);
 
-        bookingDetail.setNonInttraBooking(false); // Todo: needs correction
+        bookingDetail.setNonInttraBooking(isNonInttraBooking);
 
         bookingDetail.setCoreBooking(true);
 
@@ -557,24 +561,40 @@ public class Utils {
         return null;
     }
 
-    private static EnrichedAttributes getEnrichedAttributes(Contract messageContract) {
-        EnrichedAttributes enrichedAttributes = new EnrichedAttributes();
-        enrichedAttributes.setBookingWithMigratedParties(false); // Todo : Needs validation
-        enrichedAttributes.setTransactionPartyList(messageContract.getTransactionParties().stream()
-                .filter(tParty -> !Strings.isNullOrEmpty(tParty.getPartyINTTRACompanyId()))
-                .map(tparty -> TransactionParty.builder()
-                        .partyRole(tparty.getPartyRole())
-                        .partyINTTRACompanyId(tparty.getPartyINTTRACompanyId())
-                        .partyName1(tparty.getPartyName1())
-                        .partyName2(tparty.getPartyName2())
-                        .address(tparty.getAddress())
-                        .partyScac(tparty.getPartyScac())
-                        .build()).collect(Collectors.toList()));
-        enrichedAttributes.setTransactionLocationInfoList(Collections.EMPTY_LIST); // Todo: Needs Update
-        enrichedAttributes.setContainerTypeList(Collections.EMPTY_LIST); //Todo: Needs Update;
-        enrichedAttributes.setPackageTypeList(Collections.EMPTY_LIST); // Todo: Needs Update.
+    public static Channel getMessageChannel(ValidateAdditionalSync harmObj) {
+        if(harmObj != null && harmObj.getIPayloadBody() != null && harmObj.getIPayloadBody().getTransactions() != null
+        && harmObj.getIPayloadBody().getTransactions().getTransaction() != null) {
+            ValidateAdditionalSyncTransactionType transaction = harmObj.getIPayloadBody().getTransactions().getTransaction().stream()
+                    .filter(Objects::nonNull).findFirst().orElse(null);
+            if(transaction != null) {
+                return EnumMapper.getInstance().getEnumObject(transaction.getChannel());
+            }
+        }
+        return null;
+    }
 
-        return enrichedAttributes;
+    public static SpecialServices getSpecialService(PIBKSpecialServicesType pibkSpecialServices) {
+        if(pibkSpecialServices != null) {
+            SpecialServices splServices = new SpecialServices();
+            StowageType stowageType = EnumMapper.getInstance().getStowageType(pibkSpecialServices.getStowage());
+            splServices.setStowage(stowageType != null ? stowageType.name() : null);
+            splServices.setFoodGradeEquipmentRequested(Utils.getBooleanFromIndicatorValues(pibkSpecialServices.getFoodGradeEquipmentRequested()));
+            splServices.setFumigationRequested(Utils.getBooleanFromIndicatorValues(pibkSpecialServices.getFumigationRequested()));
+            splServices.setGarmentOnHangersRequested(Utils.getBooleanFromIndicatorValues(pibkSpecialServices.getGarmentOnHangersRequested()));
+            splServices.setHeavyWeightTestedRequested(Utils.getBooleanFromIndicatorValues(pibkSpecialServices.getHeavyWeightTestedRequested()));
+            splServices.setSweptEquipmentRequested(Utils.getBooleanFromIndicatorValues(pibkSpecialServices.getSweptEquipmentRequested()));
+            splServices.setCleanEquipmentRequested(Utils.getBooleanFromIndicatorValues(pibkSpecialServices.getCleanEquipmentRequested()));
+            splServices.setEquipmentSubstituted(Utils.getBooleanFromIndicatorValues(pibkSpecialServices.getEquipmentSubstituted()));
+            return splServices;
+        }
+        return null;
+    }
+
+    public static boolean isNonInttraBooking(List<BookingDetail> previousBookingDetailList) {
+        if(previousBookingDetailList != null) {
+            return !previousBookingDetailList.stream().filter(Objects::nonNull).anyMatch(contract -> BookingState.REQUEST.equals(contract.getState()));
+        }
+        return true;
     }
 
 }

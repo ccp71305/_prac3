@@ -9,6 +9,9 @@ import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Slf4j
 public class BookingDao extends DynamoDBCrudRepository<BookingDetail, DynamoHashAndSortKey<String, String>> {
@@ -22,5 +25,21 @@ public class BookingDao extends DynamoDBCrudRepository<BookingDetail, DynamoHash
                         .domainType(BookingDetail.class)
                         .build()
         );
+    }
+
+    public List<BookingDetail> findByInttraReferenceNumber(String inttraReferenceNumber) {
+        List<BookingDetail> details = query(BookingDetail.INTTRA_REFERENCE_NUMBER_INDEX, inttraReferenceNumber,
+                null, "inttraReferenceNumber = :hashKeyValue");
+        return findByBookingIds(details.stream().map(BookingDetail::getBookingId).collect(Collectors.toSet()));
+    }
+
+    public List<BookingDetail> findByBookingIds(Set<String> bookingIds) {
+        return bookingIds.stream()
+                .flatMap(bookingId -> findByBookingId(bookingId).stream())
+                .collect(Collectors.toList());
+    }
+
+    public List<BookingDetail> findByBookingId(String bookingId) {
+        return query(bookingId, "bookingId = :hashKeyValue");
     }
 }

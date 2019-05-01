@@ -1,0 +1,178 @@
+package com.inttra.mercury.bkfeed.transform;
+
+import com.google.common.base.Strings;
+import com.inttra.mercury.bkfeed.dao.BookingDao;
+import com.inttra.mercury.bkfeed.transform.mapping.EnumMapper;
+import com.inttra.mercury.bkfeed.transform.mapping.ReferenceTypeMapper;
+import com.inttra.mercury.bkfeed.vo.CBookingVO;
+import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
+import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
+import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
+import com.inttra.mercury.booking.model.BookingDetail;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.ReferenceType;
+import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
+import com.inttra.mercury.common.schema.bkws.validate.v1.ValidateAdditionalSync;
+import com.inttra.mercury.common.schema.visibility.export.v1.ExportBCPartInt;
+import com.inttra.mercury.common.schema.visibility.export.v1.ExportCoreHeaderType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCContentType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCDetailsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHdrCommentType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHdrCommentTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHdrDateDetailsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHdrDateTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHdrPartiesType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHdrReferencesType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCMessageStateTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCPropertiesType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIContactType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PITransactionIdentifiersType;
+
+import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
+
+public class DeclineReplaceContractTransformer implements ContractTransformer {
+
+    private BookingDao bookingDao;
+    private EnrichmentService enrichmentService;
+
+    public DeclineReplaceContractTransformer(EnrichmentService enrichmentService, BookingDao bookingDao) throws Exception {
+        this.bookingDao = bookingDao;
+        this.enrichmentService = enrichmentService;
+    }
+
+    @Override
+    public BookingDetail getBookingMessage(CBookingVO bookingVO) throws Exception {
+        if(bookingVO == null || bookingVO.getPartnerObj() == null || !(bookingVO.getPartnerObj() instanceof ExportBCPartInt)) {
+            throw new Exception("Invalid ExportBCPartInt message");
+        }
+        else {
+
+        }
+        DeclineReplaceMessage declineReplaceMessage = new DeclineReplaceMessage();
+        ValidateAdditionalSync harmObj = bookingVO.getHarmObj();
+        ExportBCPartInt exportBCPartInt = (ExportBCPartInt) bookingVO.getPartnerObj();
+
+        if(exportBCPartInt.getHeader() != null) {
+            setHeaderValues(declineReplaceMessage, exportBCPartInt.getHeader());
+        }
+
+        setChannel(declineReplaceMessage, harmObj);
+
+        if(exportBCPartInt.getTransactions() != null && exportBCPartInt.getTransactions().getTransaction() != null
+                && exportBCPartInt.getTransactions().getTransaction().getContent() != null) {
+            PIBCContentType content = exportBCPartInt.getTransactions().getTransaction().getContent();
+            if (content.getProperties() != null) {
+                PIBCPropertiesType properties = content.getProperties();
+
+                // set booking state
+                setBookingState(declineReplaceMessage, properties.getBCTransactionState());
+
+                // set Booking Identifiers (Contract Verion & InttraReferenceNumber)
+                setBookingIdentifiers(declineReplaceMessage, properties.getBCTransactionIdentifiers());
+
+                // set Booking Dates
+                setBookingDates(declineReplaceMessage, properties.getBCTransactionDate());
+
+                // set general comments
+                setGeneralComments(declineReplaceMessage, properties.getComments());
+
+                // set Transaction Contact
+                setTransactionContact(declineReplaceMessage, properties.getBCTransactionContact());
+            }
+
+            if(content.getDetails() != null) {
+                PIBCDetailsType details = content.getDetails();
+
+                // set references
+                setReferences(declineReplaceMessage, details.getReferences());
+
+                // setShipmentId
+                setShipmentId(declineReplaceMessage, details.getReferences());
+
+                // set header Party
+                setHeaderParties(declineReplaceMessage, details.getParties());
+            }
+        }
+
+        List<BookingDetail> previousBookingDetailList = bookingDao.findByInttraReferenceNumber(declineReplaceMessage.getInttraReference());
+        EnrichedAttributes enrichedAttributes = enrichmentService.getEnrichedAttributes(declineReplaceMessage);
+        return Utils.getBookingDetail(declineReplaceMessage, enrichedAttributes, Utils.isNonInttraBooking(previousBookingDetailList));
+    }
+
+    private void setShipmentId(DeclineReplaceMessage declineReplaceMessage, PIBCHdrReferencesType references) {
+       // No reference for SHIPMENT_ID in BCHDRReferenceType
+    }
+
+    private void setChannel(DeclineReplaceMessage declineReplaceMessage, ValidateAdditionalSync harmObj) {
+        declineReplaceMessage.setChannel(Utils.getMessageChannel(harmObj));
+    }
+
+    private void setHeaderValues(DeclineReplaceMessage declineReplaceMessage, ExportCoreHeaderType exportCoreHeaderType) {
+        declineReplaceMessage.setSenderID(Strings.nullToEmpty(exportCoreHeaderType.getSenderId()));
+        declineReplaceMessage.setPayloadID(Strings.nullToEmpty(exportCoreHeaderType.getPayloadId()));
+    }
+
+    private void setBookingState(DeclineReplaceMessage declineReplaceMessage, PIBCMessageStateTypeValues stateTypeValues) {
+        declineReplaceMessage.setBookingState(EnumMapper.getInstance().getEnumObject(stateTypeValues));
+    }
+
+    private void setBookingIdentifiers(DeclineReplaceMessage declineReplaceMessage, List<PITransactionIdentifiersType> transactionIdentifiers) {
+        declineReplaceMessage.setInttraReference(Strings.nullToEmpty(Utils.getInttraReferenceNumber(transactionIdentifiers)));
+    }
+
+
+    private void setBookingDates(DeclineReplaceMessage declineReplaceMessage, List<PIBCHdrDateDetailsType> transactionDateList) {
+        declineReplaceMessage.setCreationDate(ExportBCHelper.getBookingDate(transactionDateList, PIBCHdrDateTypeValues.CREATION_DATE));
+        declineReplaceMessage.setMessageDate(ExportBCHelper.getBookingDate(transactionDateList, PIBCHdrDateTypeValues.MESSAGE_DATE));
+    }
+
+    private void setGeneralComments(DeclineReplaceMessage declineReplaceMessage, PIBCPropertiesType.Comments comments) {
+        if(comments != null && comments.getComment() != null && !comments.getComment().isEmpty()) {
+            List<String> commentList = comments.getComment().stream().filter(cmt -> PIBCHdrCommentTypeValues.GENERAL_COMMENTS.equals(cmt.getType()))
+                    .filter(Objects::nonNull).map(PIBCHdrCommentType::getValue).collect(Collectors.toList());
+            declineReplaceMessage.setGeneralComments(commentList);
+        }
+
+    }
+
+    private void setTransactionContact(DeclineReplaceMessage declineReplaceMessage, PIContactType contact) {
+        declineReplaceMessage.setTransactionContact(Utils.getTransactionContact(contact));
+    }
+
+    private void setReferences(DeclineReplaceMessage declineReplaceMessage, PIBCHdrReferencesType references) {
+        if(references != null && references.getReference() != null) {
+            references.getReference().stream().filter(Objects::nonNull).forEach(piReference -> {
+                if(piReference != null  && piReference.getType() != null) {
+                    ReferenceType referenceType = ReferenceTypeMapper.getInstance().getReferenceType(piReference.getType().value());
+                    if(referenceType != null) {
+                        BCReference reference = BCReference.builder()
+                                .referenceType(BCReferenceType.valueOf(referenceType.toString()))
+                                .referenceValue(piReference.getValue())
+                                .dateFormat(Utils.getDateFormat(piReference.getDateFormat()))
+                                .expiryDate(piReference.getExpiryDate())
+                                .issueDate(piReference.getIssueDate())
+                                .build();
+                        declineReplaceMessage.addReference(reference);
+                    }
+                }
+            });
+        }
+    }
+
+    private void setHeaderParties(DeclineReplaceMessage declineReplaceMessage, PIBCHdrPartiesType parties) {
+        if(parties != null && parties.getParty() != null) {
+            parties.getParty().forEach(hdrParty  -> {
+                if(hdrParty != null) {
+                    TransactionParty transactionParty = ExportBCHelper.getHeaderParty(hdrParty);
+                    if(transactionParty != null) {
+                        declineReplaceMessage.addTransactionParty(transactionParty);
+                    }
+                }
+            });
+        }
+    }
+
+
+}

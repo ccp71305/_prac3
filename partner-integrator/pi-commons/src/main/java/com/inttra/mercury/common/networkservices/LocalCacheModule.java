@@ -1,0 +1,182 @@
+package com.inttra.mercury.common.networkservices;
+
+import com.google.common.cache.CacheBuilder;
+import com.google.common.cache.CacheLoader;
+import com.google.inject.AbstractModule;
+import com.google.inject.Provides;
+import com.google.inject.Singleton;
+import com.inttra.mercury.common.networkservices.geography.CountryCacheKey;
+import com.inttra.mercury.common.networkservices.geography.GeographyCacheKey;
+import com.inttra.mercury.common.networkservices.geography.GeographyServiceImpl;
+import com.inttra.mercury.common.networkservices.geography.model.Country;
+import com.inttra.mercury.common.networkservices.geography.model.Geography;
+import com.inttra.mercury.common.networkservices.geography.model.LocationIdentifierType;
+import com.inttra.mercury.common.networkservices.referencedata.ContainerTypeCategoryCacheKey;
+import com.inttra.mercury.common.networkservices.referencedata.PackageTypeCacheKey;
+import com.inttra.mercury.common.networkservices.referencedata.ReferenceDataServiceImpl;
+import com.inttra.mercury.common.networkservices.referencedata.model.ContainerType;
+import com.inttra.mercury.common.networkservices.referencedata.model.PackageType;
+import io.dropwizard.setup.Environment;
+import lombok.extern.slf4j.Slf4j;
+
+import javax.inject.Named;
+import java.util.List;
+import java.util.Optional;
+import java.util.concurrent.TimeUnit;
+
+@Slf4j
+public class LocalCacheModule extends AbstractModule {
+
+    public static final String COUNTRY_CACHE = "COUNTRY_CACHE";
+    public static final String GEOGRAPHY_CACHE = "GEOGRAPHY_CACHE";
+    public static final String PARTICIPANT_CACHE = "PARTICIPANT_CACHE";
+    public static final String CONTAINER_TYPE_CACHE = "CONTAINER_TYPE_CACHE";
+    public static final String CONTAINER_TYPE_BY_CATEGORY_CACHE = "CONTAINER_TYPE_BY_CATEGORY_CACHE";
+    public static final String PACKAGE_TYPE_CACHE = "PACKAGE_TYPE_CACHE";
+    public static final String ALIAS_CACHE = "ALIAS_CACHE";
+    private final int EXPIRE_DURATION = 5;
+
+    private Environment environment;
+
+     public LocalCacheModule(Environment environment) {
+        this.environment = environment;
+    }
+
+    @Provides
+    @Named(GEOGRAPHY_CACHE)
+    @Singleton
+    public ServiceCache<GeographyCacheKey, Geography> provideGeographyCache(GeographyServiceImpl geographyService) {
+        CacheLoader<GeographyCacheKey, Optional<Geography>> geographyCacheLoader = new CacheLoader<GeographyCacheKey, Optional<Geography>>() {
+            @Override
+            public Optional<Geography> load(final GeographyCacheKey key) throws Exception {
+                log.info("Loading {} with key {}", GEOGRAPHY_CACHE, key);
+                if (LocationIdentifierType.UNLOC == key.getIdentifierType()) {
+                    return geographyService.getByLocationCode(key.getIdentifierValue());
+                } else {
+                    return geographyService.getGeographyById(key.getGeographyId());
+                }
+            }
+        };
+
+        ServiceCache<GeographyCacheKey, Geography> cache = new ServiceCache<>(
+            CacheBuilder.newBuilder()
+                .expireAfterWrite(EXPIRE_DURATION, TimeUnit.MINUTES)
+                .recordStats()
+                .build(geographyCacheLoader),
+            GEOGRAPHY_CACHE
+        );
+
+        environment.metrics().registerAll(GuavaCacheMetrics.metricsFor(cache));
+
+        return cache;
+    }
+
+    @Provides
+    @Named(COUNTRY_CACHE)
+    @Singleton
+    public ServiceCache<CountryCacheKey, Country> provideCountryCache(GeographyServiceImpl geographyService) {
+        CacheLoader<CountryCacheKey, Optional<Country>> countryCacheLoader = new CacheLoader<CountryCacheKey, Optional<Country>>() {
+            @Override
+            public Optional<Country> load(final CountryCacheKey key) throws Exception {
+                // By Code or By Id
+                log.info("Loading {} with key {}", COUNTRY_CACHE, key);
+                if (key.getCountryCodeType() != null) {
+                    return geographyService.getCountryByISOCode(key.getCountryCodeValue());
+                } else {
+                    return geographyService.getCountryById(key.getCountryId());
+                }
+            }
+        };
+
+        ServiceCache<CountryCacheKey, Country> cache = new ServiceCache<>(
+            CacheBuilder.newBuilder()
+                .expireAfterWrite(EXPIRE_DURATION, TimeUnit.MINUTES)
+                .recordStats()
+                .build(countryCacheLoader),
+            COUNTRY_CACHE
+        );
+
+        environment.metrics().registerAll(GuavaCacheMetrics.metricsFor(cache));
+
+        return cache;
+    }
+
+    @Provides
+    @Named(PACKAGE_TYPE_CACHE)
+    @Singleton
+    public ServiceCache<PackageTypeCacheKey, PackageType> providePackageTypeCache(ReferenceDataServiceImpl referenceDataService) {
+        CacheLoader<PackageTypeCacheKey, Optional<PackageType>> cacheLoader = new CacheLoader<PackageTypeCacheKey, Optional<PackageType>>() {
+            @Override
+            public Optional<PackageType> load(final PackageTypeCacheKey key) throws Exception {
+                log.info("Loading {} with key {}", PACKAGE_TYPE_CACHE, key);
+                return referenceDataService.getPackageType(key.getPackageTypeCodeType(), key.getPackageTypeCodeValue());
+            }
+        };
+
+        ServiceCache<PackageTypeCacheKey, PackageType> cache = new ServiceCache<>(
+            CacheBuilder.newBuilder()
+                .expireAfterWrite(EXPIRE_DURATION, TimeUnit.MINUTES)
+                .recordStats()
+                .build(cacheLoader),
+            PACKAGE_TYPE_CACHE);
+
+        environment.metrics().registerAll(GuavaCacheMetrics.metricsFor(cache));
+
+        return cache;
+    }
+
+    @Provides
+    @Named(CONTAINER_TYPE_CACHE)
+    @Singleton
+    public ServiceCache<String, ContainerType> provideContainerTypeCache(ReferenceDataServiceImpl referenceDataService) {
+        CacheLoader<String, Optional<ContainerType>> cacheLoader = new CacheLoader<String, Optional<ContainerType>>() {
+            @Override
+            public Optional<ContainerType> load(final String key) throws Exception {
+                log.info("Loading {} with key {}", CONTAINER_TYPE_CACHE, key);
+                return referenceDataService.getContainerGroupType(key);
+            }
+        };
+
+        ServiceCache<String, ContainerType> cache = new ServiceCache<>(
+            CacheBuilder.newBuilder()
+                .expireAfterWrite(EXPIRE_DURATION, TimeUnit.MINUTES)
+                .recordStats()
+                .build(cacheLoader),
+            CONTAINER_TYPE_CACHE);
+
+        environment.metrics().registerAll(GuavaCacheMetrics.metricsFor(cache));
+
+        return cache;
+    }
+
+    @Provides
+    @Named(CONTAINER_TYPE_BY_CATEGORY_CACHE)
+    @Singleton
+    public ServiceCache<ContainerTypeCategoryCacheKey, List<ContainerType>> provideContainerTypeByCategoryCache(ReferenceDataServiceImpl referenceDataService) {
+        CacheLoader<ContainerTypeCategoryCacheKey, Optional<List<ContainerType>>> cacheLoader = new CacheLoader<ContainerTypeCategoryCacheKey, Optional<List<ContainerType>>>() {
+            @Override
+            public Optional<List<ContainerType>> load(final ContainerTypeCategoryCacheKey key) throws Exception {
+                log.info("Loading {} with key {}", CONTAINER_TYPE_BY_CATEGORY_CACHE, key);
+                List<ContainerType> value = referenceDataService.getContainersByTypeCategory(key.getTypeCategories());
+                return value == null || value.isEmpty() ? Optional.empty() : Optional.of(value);
+            }
+        };
+
+        ServiceCache<ContainerTypeCategoryCacheKey, List<ContainerType>> cache = new ServiceCache<>(
+            CacheBuilder.newBuilder()
+                .expireAfterWrite(EXPIRE_DURATION, TimeUnit.MINUTES)
+                .recordStats()
+                .build(cacheLoader),
+            CONTAINER_TYPE_BY_CATEGORY_CACHE);
+
+        environment.metrics().registerAll(GuavaCacheMetrics.metricsFor(cache));
+
+        return cache;
+    }
+
+    @Override
+    protected void configure() {
+
+    }
+
+}

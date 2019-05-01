@@ -1,0 +1,185 @@
+package com.inttra.mercury.bkfeed.transform;
+
+import com.google.common.base.Strings;
+import com.google.inject.Inject;
+import com.inttra.mercury.booking.model.Common.Artifacts.Charge;
+import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentSizeCodeType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
+import com.inttra.mercury.booking.networkservices.geography.model.Country;
+import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifierType;
+import com.inttra.mercury.booking.networkservices.geography.model.Geography;
+import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
+import com.inttra.mercury.booking.networkservices.referencedata.model.PackageType;
+import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
+import com.inttra.mercury.common.networkservices.geography.GeographyService;
+import com.inttra.mercury.common.networkservices.referencedata.ReferenceDataService;
+import com.inttra.mercury.common.networkservices.referencedata.model.PackageTypeCodeType;
+import com.inttra.mercury.util.JsonSupport;
+import org.apache.commons.lang3.StringUtils;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+public class EnrichmentService {
+
+    private GeographyService geographyService;
+    private ReferenceDataService referenceDataService;
+
+    @Inject
+    public EnrichmentService(GeographyService geographyService, ReferenceDataService referenceDataService) {
+        this.geographyService = geographyService;
+        this.referenceDataService = referenceDataService;
+    }
+
+    public EnrichedAttributes getEnrichedAttributes(Contract messageContract) {
+        EnrichedAttributes enrichedAttributes = new EnrichedAttributes();
+        enrichedAttributes.setBookingWithMigratedParties(false); // Todo : Needs validation
+        enrichedAttributes.setTransactionPartyList(messageContract.getTransactionParties().stream()
+                .filter(tParty -> !Strings.isNullOrEmpty(tParty.getPartyINTTRACompanyId()))
+                .map(tparty -> TransactionParty.builder()
+                        .partyRole(tparty.getPartyRole())
+                        .partyINTTRACompanyId(tparty.getPartyINTTRACompanyId())
+                        .partyName1(tparty.getPartyName1())
+                        .partyName2(tparty.getPartyName2())
+                        .address(tparty.getAddress())
+                        .partyScac(tparty.getPartyScac())
+                        .build()).collect(Collectors.toList()));
+        enrichedAttributes.setTransactionLocationInfoList(getEnrichedLocationsForContract(messageContract));
+        enrichedAttributes.setContainerTypeList(collectContainerTypes(messageContract)); //Todo: Needs Update;
+        enrichedAttributes.setPackageTypeList(collectPackageTypes(messageContract)); // Todo: Needs Update.
+
+        return enrichedAttributes;
+    }
+
+    private List<LocationAdditionalInfo> getEnrichedLocationsForContract(Contract messageContract) {
+        List<LocationAdditionalInfo> locationAdditionalInfos = new ArrayList<>();
+
+        // enrich header locations.
+        locationAdditionalInfos.addAll(messageContract.getTransactionLocations().stream()
+                .filter(Objects::nonNull).map(this::getEnrichedLocation)
+                .filter(Objects::nonNull).collect(Collectors.toList()));
+
+        // enrich leg locations.
+        locationAdditionalInfos.addAll(messageContract.calcTrasnportLegs().stream().filter(Objects::nonNull).map(tLeg -> getEnrichedLocation(tLeg.getStartLocation()))
+                .filter(Objects::nonNull).collect(Collectors.toList()));
+        locationAdditionalInfos.addAll(messageContract.calcTrasnportLegs().stream().filter(Objects::nonNull).map(tLeg -> getEnrichedLocation(tLeg.getEndLocation()))
+                .filter(Objects::nonNull).collect(Collectors.toList()));
+
+
+        // enrich chargelocations
+        locationAdditionalInfos.addAll(messageContract.getTransactionParties().stream().filter(Objects::nonNull).map(TransactionParty::getCharges).filter(Objects::nonNull)
+                .flatMap(List::stream).map(Charge::getChargeLocation).filter(Objects::nonNull).map(this::getEnrichedLocation)
+                .filter(Objects::nonNull).collect(Collectors.toList()));
+
+
+        return locationAdditionalInfos;
+
+    }
+
+
+    private LocationAdditionalInfo getEnrichedLocation(Location location) {
+        Geography geography = null;
+        Country country = null;
+        String countryCode = null;
+        geography = getGeography(location);
+        if(geography != null) {
+            country = getCountry(geography.getCountryId());
+            countryCode = getCountryCodeFromCountry(country);
+            geography.setCountryCode(countryCode);
+        }
+        return new LocationAdditionalInfo(location.getLocationType(), geography, country, location.getIdentifierValue(), countryCode, location.getIdentifierType());
+    }
+
+    private Geography getGeography(Location location) {
+        com.inttra.mercury.common.networkservices.geography.model.Geography geography = null;
+        if (location.getIdentifierType() != null && !StringUtils.isEmpty(location.getIdentifierValue())
+                && location.getIdentifierType().equals(LocationIdentifierType.UNLOC)) {
+            geography = geographyService.getByLocationCode(location.getIdentifierValue()).orElse(null);
+        }
+        return getFromBookingClass(geography, Geography.class);
+    }
+
+    private Country getCountry(int countryId) {
+        com.inttra.mercury.common.networkservices.geography.model.Country country = geographyService.getCountryById(countryId).orElse(null);
+        return getFromBookingClass(country, Country.class);
+    }
+
+    private String getCountryCodeFromCountry(Country country) {
+            if(country != null && country.getIdentifiers() != null) {
+                String countryCode =  country.getIdentifiers().stream().filter(x -> CountryIdentifierType.ISOAlpha2.equals(x.getType()))
+                        .map(x -> x.getValue()).findFirst().orElse("");
+                return countryCode;
+            }
+        return null;
+    }
+
+    private List<PackageType> collectPackageTypes(Contract contract) {
+
+       List<String> packageValueTypeValueList = new ArrayList<>();
+
+        contract.calcPackageDetails().stream().filter(Objects::nonNull).forEach(pkg -> {
+            if(pkg.getPackageType() != null) {
+                switch (pkg.getPackageType()) {
+                    case OUTER:
+                    case SINGLELINE:
+                        packageValueTypeValueList.add(pkg.getTypeCode());
+                        break;
+
+                    case INNER:
+                        packageValueTypeValueList.add(pkg.getInTypeCode());
+                        break;
+
+                    case INNERINNER:
+                        packageValueTypeValueList.add(pkg.getInInTypeCode());
+                        break;
+
+                        default:
+                            break;
+                }
+            }
+        });
+
+        return packageValueTypeValueList.stream()
+                .filter(entry -> !Strings.isNullOrEmpty(entry))
+                .map(entry -> getPackageType(entry))
+                .filter(Objects::nonNull)
+                .distinct()
+                .collect(Collectors.toList());
+    }
+
+    private PackageType getPackageType(String packageTypeCodeValue) {
+        for (PackageTypeCodeType packageTypeCodeTypeValue: Arrays.asList(PackageTypeCodeType.EDI, PackageTypeCodeType.X12, PackageTypeCodeType.Xml)) {
+            Optional<com.inttra.mercury.common.networkservices.referencedata.model.PackageType> packageType =
+                    referenceDataService.getPackageType(packageTypeCodeTypeValue, packageTypeCodeValue);
+            if(packageType.isPresent()) {
+                return  getFromBookingClass(packageType.get(), PackageType.class);
+            }
+        }
+        return null;
+    }
+
+    private List<ContainerType> collectContainerTypes(Contract contract) {
+        return contract.calcEquipment().stream().filter(Objects::nonNull)
+                .map(Equipment::getEquipmentSizeCode).filter(Objects::nonNull)
+                .filter(equipmentSizeCode -> EquipmentSizeCodeType.ISO.equals(equipmentSizeCode.getSizeCodeType()))
+                .map(equipmentSizeCode -> referenceDataService.getContainerGroupType(equipmentSizeCode.getSizeCodeValue()))
+                .filter(containerType -> containerType.isPresent())
+                .map(containerType -> getFromBookingClass(containerType.get(), ContainerType.class))
+                .distinct()
+                .collect(Collectors.toList());
+    }
+
+    private <T> T getFromBookingClass(Object objectVal, Class<T> convertToClass) {
+        String strValue = JsonSupport.toJson(objectVal);
+        return (T) JsonSupport.fromJson(strValue, convertToClass);
+    }
+}

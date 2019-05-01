@@ -1,6 +1,7 @@
 package com.inttra.mercury.bkfeed.transform.mapping;
 
 import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Types.ContactType;
 import com.inttra.mercury.booking.model.Common.Types.DimensionType;
 import com.inttra.mercury.booking.model.Common.Types.HaulageDateType;
@@ -9,6 +10,8 @@ import com.inttra.mercury.booking.model.Common.Types.TemperatureType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.AcidConcentrationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.AirFlowType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.AtmosphereSettingType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingResponseType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.ChargeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.DangerType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentReferenceType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.GasType;
@@ -26,6 +29,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.StowageType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportMeansType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportModeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
+import com.inttra.mercury.common.schema.shared.v3.ChannelTypeValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.AggregationStateValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.AirFlowUOMTypeValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.ControlledAtmosphereGasValues;
@@ -41,12 +45,16 @@ import com.inttra.mercury.common.schema.visibility.core.v1.TransportMeansTypeVal
 import com.inttra.mercury.common.schema.visibility.core.v1.TransportModeTypeValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.TransportStageTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIAcidConcentrationUOMTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCEquipReferenceTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHaulageDateTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBCMessageStateTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCResponseTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBKClassificationTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBKGoodsReferenceTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBREquipReferenceTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHaulageDateTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRMessageStateTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIChargeTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIContactTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIControlledAtmosUOMTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIDimensionUOMTypeValues;
@@ -54,7 +62,10 @@ import com.inttra.mercury.common.schema.visibility.export.v1.PILocationIdentifie
 import com.inttra.mercury.common.schema.visibility.export.v1.PIRadioactivityUOMTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PISOServiceTypeValues;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
+import java.util.stream.Collectors;
 
 public class EnumMapper {
 
@@ -78,13 +89,14 @@ public class EnumMapper {
     private final String EQUIPMENT_REFERENCE_TYPE = "EquipmentReferenceType";
     private final String STOWAGE_TYPE = "StowageType";
     private final String HAULAGE_ARRANGEMENT_TYPE = "HaulageArrangementType";
-    private final String HAULAGE_DATE_TYPE = "HaulageDateType";
 
     private HashMap<String, HashMap<Enum<?>, Enum<?>>> enumHashMap;
 
     private HashMap<Enum<?>, Enum<?>> enumHashMap1;
 
     private static EnumMapper instance;
+
+    private List<Class<?>> enumClassList;
 
     private EnumMapper() {
         loadEnumMap();
@@ -104,6 +116,10 @@ public class EnumMapper {
 
         if(enumHashMap1 == null) {
             enumHashMap1 = new HashMap<>();
+        }
+
+        if(enumClassList == null) {
+            enumClassList = new ArrayList<>();
         }
 
         // TransportStageType
@@ -148,16 +164,13 @@ public class EnumMapper {
 
         setAtmosphericSettingType();
 
-        setEquipmentReferenceType();
-
         setStowageType();
 
         setHaulageArrangementType();
 
-        setHaulageDateType();
-
-
         setValues();
+
+        enumClassList = enumHashMap1.keySet().stream().map(Enum::getClass).collect(Collectors.toList());
 
     }
 
@@ -193,23 +206,60 @@ public class EnumMapper {
         enumHashMap1.put(ManifestFilerTypeValues.CARRIER, ManifestFilerType.Carrier);
         enumHashMap1.put(ManifestFilerTypeValues.NOT_CARRIER, ManifestFilerType.NotCarrier);
 
+        // ResponseType
+        enumHashMap1.put(PIBCResponseTypeValues.ACCEPTED, BookingResponseType.Accepted);
+        enumHashMap1.put(PIBCResponseTypeValues.CONDITIONALLY_ACCEPTED, BookingResponseType.ConditionallyAccepted);
+
+        // BCChargeType
+        enumHashMap1.put(PIChargeTypeValues.ADDITIONAL, ChargeType.Additional);
+        enumHashMap1.put(PIChargeTypeValues.OCEAN_FREIGHT, ChargeType.OceanFreight);
+        enumHashMap1.put(PIChargeTypeValues.DESTINATION_HAULAGE, ChargeType.DestinationHaulage);
+        enumHashMap1.put(PIChargeTypeValues.DESTINATION_TERMINAL_HANDLING, ChargeType.DestinationTerminalHandling);
+        enumHashMap1.put(PIChargeTypeValues.ORIGIN_TERMINAL_HANDLING, ChargeType.OriginTerminalHandling);
+        enumHashMap1.put(PIChargeTypeValues.ORIGIN_HAULAGE, ChargeType.OriginHaulage);
+        enumHashMap1.put(PIChargeTypeValues.ALL_CHARGES, ChargeType.AllCharges);
 
 
+        // BRHaulageDateType
+        enumHashMap1.put(PIBRHaulageDateTypeValues.REQUESTED_DOOR_DELIVERY_DATE, HaulageDateType.RequestedDoorDeliveryDate);
+        enumHashMap1.put(PIBRHaulageDateTypeValues.EMPTY_POSITIONING_DATE, HaulageDateType.EmptyPositioningDate);
+        enumHashMap1.put(PIBRHaulageDateTypeValues.FULL_PICK_UP_DATE_TIME, HaulageDateType.FullPickUpDateTime);
+        enumHashMap1.put(PIBRHaulageDateTypeValues.REQUESTED_POSITION_DATE_AT_STOP_OFF, HaulageDateType.RequestedPositionDateAtStopOff);
+        enumHashMap1.put(PIBRHaulageDateTypeValues.REQUESTED_EMPTY_PICK_UP_DATE, HaulageDateType.RequestedEmptyPickUpDate);
+
+
+        enumHashMap1.put(PIBCHaulageDateTypeValues.EMPTY_POSITIONING_DATE, HaulageDateType.EmptyPositioningDate);
+        enumHashMap1.put(PIBCHaulageDateTypeValues.ESTIMATED_DOOR_DELIVERY_DATE, HaulageDateType.EstimatedDoorDeliveryDate);
+        enumHashMap1.put(PIBCHaulageDateTypeValues.FULL_PICK_UP_DATE_TIME, HaulageDateType.FullPickUpDateTime);
+        enumHashMap1.put(PIBCHaulageDateTypeValues.EARLIEST_DROP_OFF_DATE, HaulageDateType.EarliestDropOffDate);
+        enumHashMap1.put(PIBCHaulageDateTypeValues.CLOSING_DATE, HaulageDateType.ClosingDate);
+        enumHashMap1.put(PIBCHaulageDateTypeValues.EMPTY_PICKUP_DATE, HaulageDateType.EmptyPickupDate);
+        enumHashMap1.put(PIBCHaulageDateTypeValues.STOP_OFF_POSITIONING_DATE, HaulageDateType.StopOffPositioningDate);
+
+        //EquipmentRefernces
+
+        enumHashMap1.put(PIBREquipReferenceTypeValues.CANADIAN_CARGO_CONTROL_NUMBER, EquipmentReferenceType.CanadianCargoControlNumber);
+        enumHashMap1.put(PIBREquipReferenceTypeValues.VEHICLE_IDENTIFICATION_NUMBER, EquipmentReferenceType.VehicleIdentificationNumber);
+        enumHashMap1.put(PIBREquipReferenceTypeValues.PURCHASE_ORDER_NUMBER, EquipmentReferenceType.PurchaseOrderNumber);
+        enumHashMap1.put(PIBREquipReferenceTypeValues.UNIQUE_CONSIGNMENT_NUMBER, EquipmentReferenceType.UniqueConsignmentNumber);
+        enumHashMap1.put(PIBREquipReferenceTypeValues.CUSTOMER_LOAD_REFERENCE, EquipmentReferenceType.CustomerLoadReference);
+
+
+        enumHashMap1.put(PIBCEquipReferenceTypeValues.VEHICLE_IDENTIFICATION_NUMBER, EquipmentReferenceType.VehicleIdentificationNumber);
+        enumHashMap1.put(PIBCEquipReferenceTypeValues.PURCHASE_ORDER_NUMBER, EquipmentReferenceType.PurchaseOrderNumber);
+        enumHashMap1.put(PIBCEquipReferenceTypeValues.UNIQUE_CONSIGNMENT_NUMBER, EquipmentReferenceType.UniqueConsignmentNumber);
+        enumHashMap1.put(PIBCEquipReferenceTypeValues.CANADIAN_CARGO_CONTROL_NUMBER, EquipmentReferenceType.CanadianCargoControlNumber);
+        enumHashMap1.put(PIBCEquipReferenceTypeValues.CUSTOMER_LOAD_REFERENCE, EquipmentReferenceType.CustomerLoadReference);
+        enumHashMap1.put(PIBCEquipReferenceTypeValues.CONTAINER_RELEASE_NUMBER, EquipmentReferenceType.ContainerReleaseNumber);
+
+
+        // ChannelType
+        enumHashMap1.put(ChannelTypeValues.I_ACT, Channel.WEB);
+        enumHashMap1.put(ChannelTypeValues.I_LINK, Channel.EDI);
+        enumHashMap1.put(ChannelTypeValues.I_DESKTOP, Channel.DESKTOP);
+        enumHashMap1.put(ChannelTypeValues.I_WEBSERVICE, Channel.API);
     }
 
-    private void setHaulageDateType() {
-        HashMap<Enum<?>, Enum<?>> typeMap = new HashMap<>();
-        typeMap.put(PIBRHaulageDateTypeValues.REQUESTED_DOOR_DELIVERY_DATE, HaulageDateType.RequestedDoorDeliveryDate);
-        typeMap.put(PIBRHaulageDateTypeValues.EMPTY_POSITIONING_DATE, HaulageDateType.EmptyPositioningDate);
-        typeMap.put(PIBRHaulageDateTypeValues.FULL_PICK_UP_DATE_TIME, HaulageDateType.FullPickUpDateTime);
-        typeMap.put(PIBRHaulageDateTypeValues.REQUESTED_POSITION_DATE_AT_STOP_OFF, HaulageDateType.RequestedPositionDateAtStopOff);
-        typeMap.put(PIBRHaulageDateTypeValues.REQUESTED_EMPTY_PICK_UP_DATE, HaulageDateType.RequestedEmptyPickUpDate);
-        enumHashMap.put(HAULAGE_DATE_TYPE, typeMap);
-    }
-
-    public HaulageDateType getHaulageDateType(PIBRHaulageDateTypeValues haulageDateType) {
-        return getObject(HAULAGE_DATE_TYPE, haulageDateType);
-    }
 
     private void setHaulageArrangementType() {
         HashMap<Enum<?>, Enum<?>> typeMap = new HashMap<>();
@@ -235,19 +285,6 @@ public class EnumMapper {
         return getObject(STOWAGE_TYPE, stowageValue);
     }
 
-    private void setEquipmentReferenceType() {
-        HashMap<Enum<?>, Enum<?>> typeMap = new HashMap<>();
-        typeMap.put(PIBREquipReferenceTypeValues.CANADIAN_CARGO_CONTROL_NUMBER, EquipmentReferenceType.CanadianCargoControlNumber);
-        typeMap.put(PIBREquipReferenceTypeValues.VEHICLE_IDENTIFICATION_NUMBER, EquipmentReferenceType.VehicleIdentificationNumber);
-        typeMap.put(PIBREquipReferenceTypeValues.PURCHASE_ORDER_NUMBER, EquipmentReferenceType.PurchaseOrderNumber);
-        typeMap.put(PIBREquipReferenceTypeValues.UNIQUE_CONSIGNMENT_NUMBER, EquipmentReferenceType.UniqueConsignmentNumber);
-        typeMap.put(PIBREquipReferenceTypeValues.CUSTOMER_LOAD_REFERENCE, EquipmentReferenceType.CustomerLoadReference);
-        enumHashMap.put(EQUIPMENT_REFERENCE_TYPE, typeMap);
-    }
-
-    public EquipmentReferenceType getEquipmentReferenceType(PIBREquipReferenceTypeValues piEquipmentReference) {
-        return getObject(EQUIPMENT_REFERENCE_TYPE, piEquipmentReference);
-    }
 
     private void setAtmosphericSettingType() {
         HashMap<Enum<?>, Enum<?>> typeMap = new HashMap<>();
@@ -479,6 +516,9 @@ public class EnumMapper {
     }
 
     public  <T> T getEnumObject(Enum<?> key) {
+        if(key != null && !enumClassList.contains(key.getClass())) {
+            throw new RuntimeException("EnumMapping missing for the class : " + key.getClass().getName());
+        }
         return (T) enumHashMap1.getOrDefault(key, null);
     }
 }

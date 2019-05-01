@@ -14,13 +14,17 @@ import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 
+import static org.mockito.Mockito.mock;
+
 public class BookingTransformerTest {
 
     public static ObjectMapper objectMapper;
+    private EnrichmentService enrichmentService;
 
     @Before
     public void setUp() {
         objectMapper = new ObjectMapper();
+        enrichmentService = mock(EnrichmentService.class);
     }
 
     @Test
@@ -29,7 +33,7 @@ public class BookingTransformerTest {
         ExportBRPartInt exportBRPartInt = XmlSupport.getAsObject(TestSupport.getResourceAsString("booking_request_partner_message.xml"), ExportBRPartInt.class);
         CBookingVO bookingVO = new CBookingVO(NDataFeedSubType.BOOKING_CUSTOMER);
         bookingVO.setPartnerObj(exportBRPartInt);
-        BookingTransformer bookingTransformer = new BookingTransformer();
+        BookingTransformer bookingTransformer = new BookingTransformer(enrichmentService);
         ContractTransformer contractTransformer = bookingTransformer.getContractTransformer(bookingVO);
 
         Assert.assertNotNull(contractTransformer);

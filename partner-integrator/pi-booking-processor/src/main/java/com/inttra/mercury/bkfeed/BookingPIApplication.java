@@ -7,6 +7,7 @@ import com.inttra.mercury.bkfeed.config.BookingPIApplicationInjector;
 import com.inttra.mercury.bkfeed.resources.BookingFeedResource;
 import com.inttra.mercury.common.listener.Listener;
 import com.inttra.mercury.common.listener.ListenerManager;
+import com.inttra.mercury.common.networkservices.LocalCacheModule;
 import io.dropwizard.setup.Environment;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,6 +19,7 @@ public class BookingPIApplication {
     public static InttraServer<BookingPIApplicationConfig> newServer() {
         return InttraServer.<BookingPIApplicationConfig>builder()
                 .configurationClass(BookingPIApplicationConfig.class)
+                .moduleGenerator((c, e) -> new LocalCacheModule(e))
                 .moduleGenerator(BookingPIApplicationInjector::generator)
                 .postSetupHook(BookingPIApplication::startListener)
                 .resource(BookingFeedResource.class)
