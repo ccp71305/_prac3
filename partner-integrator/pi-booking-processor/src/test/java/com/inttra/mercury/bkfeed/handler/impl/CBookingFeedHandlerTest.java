@@ -1,11 +1,8 @@
 package com.inttra.mercury.bkfeed.handler.impl;
 
 import com.inttra.mercury.bkfeed.dao.CBookingFeedDao;
-import com.inttra.mercury.bkfeed.service.BookingPersistanceService;
+import com.inttra.mercury.bkfeed.service.BookingService;
 import com.inttra.mercury.bkfeed.service.CBookingFeedService;
-import com.inttra.mercury.bkfeed.transform.BookingTransformer;
-import com.inttra.mercury.bkfeed.transform.ContractTransformer;
-import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.common.ilog.NDataFeedSubType;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportBCPartInt;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportBRPartInt;
@@ -15,7 +12,6 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.Mock;
-import org.mockito.Mockito;
 
 import java.math.BigDecimal;
 import java.net.URI;
@@ -23,7 +19,6 @@ import java.nio.file.Paths;
 import java.util.stream.Collectors;
 
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 @RunWith(org.mockito.junit.MockitoJUnitRunner.class)
 public class CBookingFeedHandlerTest {
@@ -32,20 +27,11 @@ public class CBookingFeedHandlerTest {
     private CBookingFeedDao dao;
 
     @Mock
-    private BookingPersistanceService persistanceService;
-
-    @Mock
-    private BookingTransformer bookingTransformer;
+    private BookingService bookingService;
 
     @Before
     public void setUp() throws Exception {
-        persistanceService = mock(BookingPersistanceService.class);
-        bookingTransformer = mock(BookingTransformer.class);
-        ContractTransformer contractTransformer = mock(ContractTransformer.class);
-
-        when(bookingTransformer.getContractTransformer(Mockito.any())).thenReturn(contractTransformer);
-        when(contractTransformer.getBookingMessage()).thenReturn(new BookingDetail());
-
+        bookingService = mock(BookingService.class);
     }
 
     @Test
@@ -54,7 +40,7 @@ public class CBookingFeedHandlerTest {
         messageContext.setPayload(getFileContents("Request.xml"));
         messageContext.setTransactionId(new BigDecimal("1"));
         messageContext.setDataFeedSubType(NDataFeedSubType.resolve("BOOKING_CUSTOMER"));
-        (new CBookingFeedHandler(new CBookingFeedService(dao), persistanceService, bookingTransformer)).processMessage(messageContext);
+        (new CBookingFeedHandler(new CBookingFeedService(dao), bookingService)).processMessage(messageContext);
         ExportBRPartInt exportBRPartInt = (ExportBRPartInt) messageContext.getPartnerObject();
         Assertions.assertThat(exportBRPartInt
                 .getTransactions()
@@ -90,7 +76,7 @@ public class CBookingFeedHandlerTest {
         messageContext.setPayload(getFileContents("Amend.xml"));
         messageContext.setTransactionId(new BigDecimal("1"));
         messageContext.setDataFeedSubType(NDataFeedSubType.resolve("BOOKING_CUSTOMER"));
-        (new CBookingFeedHandler(new CBookingFeedService(dao), persistanceService, bookingTransformer)).processMessage(messageContext);
+        (new CBookingFeedHandler(new CBookingFeedService(dao), bookingService)).processMessage(messageContext);
         ExportBRPartInt exportBRPartInt = (ExportBRPartInt) messageContext.getPartnerObject();
         Assertions.assertThat(exportBRPartInt
                 .getTransactions()
@@ -120,7 +106,7 @@ public class CBookingFeedHandlerTest {
         messageContext.setPayload(getFileContents("Cancel.xml"));
         messageContext.setTransactionId(new BigDecimal("1"));
         messageContext.setDataFeedSubType(NDataFeedSubType.resolve("BOOKING_CUSTOMER"));
-        (new CBookingFeedHandler(new CBookingFeedService(dao), persistanceService, bookingTransformer)).processMessage(messageContext);
+        (new CBookingFeedHandler(new CBookingFeedService(dao), bookingService)).processMessage(messageContext);
         ExportBRPartInt exportBRPartInt = (ExportBRPartInt) messageContext.getPartnerObject();
         Assertions.assertThat(exportBRPartInt
                 .getTransactions()
@@ -145,7 +131,7 @@ public class CBookingFeedHandlerTest {
         messageContext.setPayload(getFileContents("Confirm.xml"));
         messageContext.setTransactionId(new BigDecimal("1"));
         messageContext.setDataFeedSubType(NDataFeedSubType.resolve("BOOKING_CARRIER"));
-        (new CBookingFeedHandler(new CBookingFeedService(dao), persistanceService, bookingTransformer)).processMessage(messageContext);
+        (new CBookingFeedHandler(new CBookingFeedService(dao), bookingService)).processMessage(messageContext);
         ExportBCPartInt exportBCPartInt = (ExportBCPartInt) messageContext.getPartnerObject();
 
         Assertions.assertThat(exportBCPartInt
@@ -180,7 +166,7 @@ public class CBookingFeedHandlerTest {
         messageContext.setPayload(getFileContents("Decline.xml"));
         messageContext.setTransactionId(new BigDecimal("1"));
         messageContext.setDataFeedSubType(NDataFeedSubType.resolve("BOOKING_CARRIER"));
-        (new CBookingFeedHandler(new CBookingFeedService(dao), persistanceService, bookingTransformer)).processMessage(messageContext);
+        (new CBookingFeedHandler(new CBookingFeedService(dao), bookingService)).processMessage(messageContext);
         ExportBCPartInt exportBCPartInt = (ExportBCPartInt) messageContext.getPartnerObject();
 
         Assertions.assertThat(exportBCPartInt
