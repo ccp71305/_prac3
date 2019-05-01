@@ -23,6 +23,7 @@ import com.inttra.mercury.util.JsonSupport;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -122,12 +123,48 @@ public class EnrichmentService {
     }
 
     private List<PackageType> collectPackageTypes(Contract contract) {
-        return contract.calcPackageDetails().stream().filter(Objects::nonNull)
-                .map(pkgDetail -> referenceDataService.getPackageType(PackageTypeCodeType.valueOf(pkgDetail.getPackageType().name()), pkgDetail.getTypeValue()))
-                .filter(Optional::isPresent)
-                .map(pkgDetOp -> getFromBookingClass(pkgDetOp.get(), PackageType.class))
+
+       List<String> packageValueTypeValueList = new ArrayList<>();
+
+        contract.calcPackageDetails().stream().filter(Objects::nonNull).forEach(pkg -> {
+            if(pkg.getPackageType() != null) {
+                switch (pkg.getPackageType()) {
+                    case OUTER:
+                    case SINGLELINE:
+                        packageValueTypeValueList.add(pkg.getTypeCode());
+                        break;
+
+                    case INNER:
+                        packageValueTypeValueList.add(pkg.getInTypeCode());
+                        break;
+
+                    case INNERINNER:
+                        packageValueTypeValueList.add(pkg.getInInTypeCode());
+                        break;
+
+                        default:
+                            break;
+                }
+            }
+        });
+
+        return packageValueTypeValueList.stream()
+                .filter(entry -> !Strings.isNullOrEmpty(entry))
+                .map(entry -> getPackageType(entry))
+                .filter(Objects::nonNull)
                 .distinct()
                 .collect(Collectors.toList());
+    }
+
+    private PackageType getPackageType(String packageTypeCodeValue) {
+        for (PackageTypeCodeType packageTypeCodeTypeValue: Arrays.asList(PackageTypeCodeType.EDI, PackageTypeCodeType.X12, PackageTypeCodeType.Xml)) {
+            Optional<com.inttra.mercury.common.networkservices.referencedata.model.PackageType> packageType =
+                    referenceDataService.getPackageType(packageTypeCodeTypeValue, packageTypeCodeValue);
+            if(packageType.isPresent()) {
+                return  getFromBookingClass(packageType.get(), PackageType.class);
+            }
+        }
+        return null;
     }
 
     private List<ContainerType> collectContainerTypes(Contract contract) {

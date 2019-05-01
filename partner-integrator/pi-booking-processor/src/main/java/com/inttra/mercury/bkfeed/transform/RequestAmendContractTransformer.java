@@ -1,6 +1,8 @@
 package com.inttra.mercury.bkfeed.transform;
 
 import com.google.common.base.Strings;
+import com.google.inject.Inject;
+import com.inttra.mercury.bkfeed.dao.BookingDao;
 import com.inttra.mercury.bkfeed.transform.mapping.EnumMapper;
 import com.inttra.mercury.bkfeed.transform.mapping.ReferenceTypeMapper;
 import com.inttra.mercury.bkfeed.vo.CBookingVO;
@@ -15,7 +17,6 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ReferenceType;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
-import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.common.schema.bkws.validate.v1.ValidateAdditionalSync;
 import com.inttra.mercury.common.schema.visibility.core.v1.MoveTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportBRPartInt;
@@ -54,32 +55,31 @@ import java.util.stream.Collectors;
 
 public class RequestAmendContractTransformer implements ContractTransformer{
 
-    private BookingRequestContract bookingRequestContract;
-    private ValidateAdditionalSync harmObj;
-    private ExportBRPartInt exportBRPartInt;
     private EnrichmentService enrichmentService;
+    private BookingDao bookingDao;
 
-    public RequestAmendContractTransformer(CBookingVO bookingVO, EnrichmentService enrichmentService) throws Exception {
-        if(bookingVO != null && bookingVO.getPartnerObj() != null && bookingVO.getPartnerObj() instanceof ExportBRPartInt) {
-            this.exportBRPartInt = (ExportBRPartInt) bookingVO.getPartnerObj();
-            this.harmObj = bookingVO.getHarmObj();
-            this.enrichmentService = enrichmentService;
-        }
-        else {
-            throw new Exception("Invalid ExportBRPartInt message");
-        }
+    @Inject
+    public RequestAmendContractTransformer(EnrichmentService enrichmentService, BookingDao bookingDao) throws Exception {
+        this.enrichmentService = enrichmentService;
+        this.bookingDao = bookingDao;
 
     }
 
     @Override
-    public BookingDetail getBookingMessage() {
-        bookingRequestContract = new BookingRequestContract();
-
-        if(exportBRPartInt.getHeader() != null) {
-            setHeaderValues(exportBRPartInt.getHeader());
+    public BookingDetail getBookingMessage(CBookingVO bookingVO) throws Exception{
+        if(bookingVO == null || bookingVO.getPartnerObj() == null || !(bookingVO.getPartnerObj() instanceof ExportBRPartInt)) {
+            throw new Exception("Invalid ExportBRPartInt message");
         }
 
-        setChannel(harmObj);
+        BookingRequestContract bookingRequestContract = new BookingRequestContract();
+        ValidateAdditionalSync harmObj = bookingVO.getHarmObj();
+        ExportBRPartInt exportBRPartInt = (ExportBRPartInt) bookingVO.getPartnerObj();
+
+        if(exportBRPartInt.getHeader() != null) {
+            setHeaderValues(bookingRequestContract, exportBRPartInt.getHeader());
+        }
+
+        setChannel(bookingRequestContract, harmObj);
 
         if(exportBRPartInt.getTransactions() != null && exportBRPartInt.getTransactions().getTransaction() != null
                 && exportBRPartInt.getTransactions().getTransaction().getContent() != null) {
@@ -88,40 +88,40 @@ public class RequestAmendContractTransformer implements ContractTransformer{
                 PIBRPropertiesType properties = content.getProperties();
 
                 // set booking state
-                setBookingState(properties.getBRTransactionState());
+                setBookingState(bookingRequestContract, properties.getBRTransactionState());
 
                 // set Booking Identifiers (Contract Verion & InttraReferenceNumber)
-                setBookingIdentifiers(properties.getBRTransactionIdentifiers());
+                setBookingIdentifiers(bookingRequestContract, properties.getBRTransactionIdentifiers());
 
                 // set Booking Dates
-                setBookingDates(properties.getBRTransactionDate());
+                setBookingDates(bookingRequestContract, properties.getBRTransactionDate());
 
                 //  setTotals
-                setTotals(properties.getControlTotals());
+                setTotals(bookingRequestContract, properties.getControlTotals());
 
                 // set cargo indicators
-                setCargoTypeIndicators(properties.getNatureOfCargo());
+                setCargoTypeIndicators(bookingRequestContract, properties.getNatureOfCargo());
 
                 // set ServiceType
-                setServiceType(properties.getServiceType());
+                setServiceType(bookingRequestContract, properties.getServiceType());
 
                 // set MoveType
-                setMoveType(properties.getMoveType());
+                setMoveType(bookingRequestContract, properties.getMoveType());
 
                 // set general comments
-                setGeneralComments(properties.getComments());
+                setGeneralComments(bookingRequestContract, properties.getComments());
 
                 // set Transaction Contact
-                setTransactionContact(properties.getBRTransactionContact());
+                setTransactionContact(bookingRequestContract, properties.getBRTransactionContact());
 
                 // set header locations
-                setHeaderLocations(properties.getLocations());
+                setHeaderLocations(bookingRequestContract, properties.getLocations());
 
                 // set complaince details
-                setComplainceDetails(properties.getComplianceDetails());
+                setComplainceDetails(bookingRequestContract, properties.getComplianceDetails());
 
                 // set charge(party)
-                setCharges(properties.getCharges());
+                setCharges(bookingRequestContract, properties.getCharges());
 
             }
 
@@ -129,45 +129,44 @@ public class RequestAmendContractTransformer implements ContractTransformer{
                 PIBRDetailsType details = content.getDetails();
 
                 // set references
-                setReferences(details.getReferences());
+                setReferences(bookingRequestContract, details.getReferences());
 
                 // setShipmentId
-                setShipmentId(details.getReferences());
+                setShipmentId(bookingRequestContract, details.getReferences());
 
                 // set header Party
-                setHeaderParties(details.getParties());
+                setHeaderParties(bookingRequestContract, details.getParties());
 
                 // set TransportLegs
-                setTransportLegs(details.getTransport());
+                setTransportLegs(bookingRequestContract, details.getTransport());
 
                 // set PackageDetails
-                setPackageDetails(details.getCargo());
+                setPackageDetails(bookingRequestContract, details.getCargo());
 
                 // set Equipments
-                setEquipments(details.getEquipments());
+                setEquipments(bookingRequestContract, details.getEquipments());
             }
 
 
         }
 
-        EnrichedAttributes enrichedAttributes = enrichmentService.getEnrichedAttributes(bookingRequestContract);
-        return Utils.getBookingDetail(bookingRequestContract, enrichedAttributes);
+        return Utils.getBookingDetail(bookingRequestContract, enrichmentService.getEnrichedAttributes(bookingRequestContract), false);
     }
 
-    private void setShipmentId(PIBRHdrReferencesType references) {
+    private void setShipmentId(BookingRequestContract bookingRequestContract, PIBRHdrReferencesType references) {
         bookingRequestContract.setShipmentId(ExportBRHelper.getNamedReferenceValue(references, PIBRHdrReferenceTypeValues.SHIPMENT_ID));
     }
 
-    private void setChannel(ValidateAdditionalSync harmObj) {
+    private void setChannel(BookingRequestContract bookingRequestContract, ValidateAdditionalSync harmObj) {
         bookingRequestContract.setChannel(Utils.getMessageChannel(harmObj));
     }
 
-    private void setHeaderValues(ExportCoreHeaderType exportCoreHeaderType) {
+    private void setHeaderValues(BookingRequestContract bookingRequestContract, ExportCoreHeaderType exportCoreHeaderType) {
         bookingRequestContract.setSenderID(Strings.nullToEmpty(exportCoreHeaderType.getSenderId()));
         bookingRequestContract.setPayloadID(Strings.nullToEmpty(exportCoreHeaderType.getPayloadId()));
     }
 
-    private void setBookingState(PIBRMessageStateTypeValues stateTypeValues) {
+    private void setBookingState(BookingRequestContract bookingRequestContract, PIBRMessageStateTypeValues stateTypeValues) {
         if(stateTypeValues != null) {
             switch (stateTypeValues) {
                 case BOOKING_REQUEST:
@@ -184,18 +183,18 @@ public class RequestAmendContractTransformer implements ContractTransformer{
         }
     }
 
-    private void setBookingIdentifiers(List<PITransactionIdentifiersType> transactionIdentifiers) {
+    private void setBookingIdentifiers(BookingRequestContract bookingRequestContract, List<PITransactionIdentifiersType> transactionIdentifiers) {
         bookingRequestContract.setInttraReference(Strings.nullToEmpty(Utils.getInttraReferenceNumber(transactionIdentifiers)));
         bookingRequestContract.setContractVersion(Strings.nullToEmpty(Utils.getCurrentVersionIdentifier(transactionIdentifiers)));
     }
 
 
-    private void setBookingDates(List<PIHdrDateDetailsType> transactionDateList) {
+    private void setBookingDates(BookingRequestContract bookingRequestContract, List<PIHdrDateDetailsType> transactionDateList) {
         bookingRequestContract.setCreationDate(Utils.getBookingDate(transactionDateList, PISIHdrDateTypeValues.CREATION_DATE));
         bookingRequestContract.setMessageDate(Utils.getBookingDate(transactionDateList, PISIHdrDateTypeValues.MESSAGE_DATE));
     }
 
-    private void setGeneralComments(PIBRPropertiesType.Comments comments) {
+    private void setGeneralComments(BookingRequestContract bookingRequestContract, PIBRPropertiesType.Comments comments) {
         if(comments != null && comments.getComment() != null && !comments.getComment().isEmpty()) {
             List<String> commentList = comments.getComment().stream().filter(cmt -> PIBRHdrCommentTypeValues.GENERAL_COMMENTS.equals(cmt.getType()))
                                        .filter(Objects::nonNull).map(PIBRHdrCommentType::getValue).collect(Collectors.toList());
@@ -204,12 +203,12 @@ public class RequestAmendContractTransformer implements ContractTransformer{
 
     }
 
-    private void setTransactionContact(PIContactType contact) {
+    private void setTransactionContact(BookingRequestContract bookingRequestContract, PIContactType contact) {
         bookingRequestContract.setTransactionContact(Utils.getTransactionContact(contact));
     }
 
 
-    private void setHeaderLocations(PIBRHdrLocationsType headerLocations) {
+    private void setHeaderLocations(BookingRequestContract bookingRequestContract, PIBRHdrLocationsType headerLocations) {
         if(headerLocations != null && headerLocations.getLocationDetails() != null && !headerLocations.getLocationDetails().isEmpty()) {
             List<Location> hLocationList =  headerLocations.getLocationDetails().stream().filter(Objects::nonNull)
                     .map(piLocation -> ExportBRHelper.getLocation(piLocation)).collect(Collectors.toList());
@@ -217,7 +216,7 @@ public class RequestAmendContractTransformer implements ContractTransformer{
         }
     }
 
-    private void setTotals(PIControlTotalsType piControlTotals) {
+    private void setTotals(BookingRequestContract bookingRequestContract, PIControlTotalsType piControlTotals) {
         if(piControlTotals != null) {
             bookingRequestContract.setTotalEquipmentCount(piControlTotals.getTotalEquipmentCount() != null  ? BigInteger.valueOf(piControlTotals.getTotalEquipmentCount()) : null);
 
@@ -229,7 +228,7 @@ public class RequestAmendContractTransformer implements ContractTransformer{
         }
     }
 
-    private void setCargoTypeIndicators(PIBKCargoNatureType cargoNaturTypeIndicators) {
+    private void setCargoTypeIndicators(BookingRequestContract bookingRequestContract, PIBKCargoNatureType cargoNaturTypeIndicators) {
         if(cargoNaturTypeIndicators != null) {
             bookingRequestContract.setCargoHazardousIndicator(Utils.getBooleanFromIndicatorValues(cargoNaturTypeIndicators.getHazardousIndicator()));
 
@@ -242,19 +241,19 @@ public class RequestAmendContractTransformer implements ContractTransformer{
     }
 
 
-    private void setMoveType(MoveTypeValues moveType) {
+    private void setMoveType(BookingRequestContract bookingRequestContract, MoveTypeValues moveType) {
         bookingRequestContract.setMoveType(EnumMapper.getInstance().getEnumObject(moveType));
     }
 
-    private void setServiceType(PISOServiceTypeValues serviceType) {
+    private void setServiceType(BookingRequestContract bookingRequestContract, PISOServiceTypeValues serviceType) {
         bookingRequestContract.setServiceType(EnumMapper.getInstance().getEnumObject(serviceType));
     }
 
-    private void setComplainceDetails(PIBKComplianceDetailsType pibkComplianceDetails) {
+    private void setComplainceDetails(BookingRequestContract bookingRequestContract, PIBKComplianceDetailsType pibkComplianceDetails) {
         bookingRequestContract.setComplianceDetails(Utils.getManifestFiler(pibkComplianceDetails));
     }
 
-    private void setCharges(PIBRPropertiesType.Charges charges) {
+    private void setCharges(BookingRequestContract bookingRequestContract, PIBRPropertiesType.Charges charges) {
         if(charges != null && charges.getCharge() != null && !charges.getCharge().isEmpty()) {
          charges.getCharge().stream().filter(Objects::nonNull).forEach(piCharge -> {
              TransactionParty party = ExportBRHelper.getChargeParty(piCharge.getChargeParty());
@@ -267,7 +266,7 @@ public class RequestAmendContractTransformer implements ContractTransformer{
         }
     }
 
-    private void setReferences(PIBRHdrReferencesType references) {
+    private void setReferences(BookingRequestContract bookingRequestContract, PIBRHdrReferencesType references) {
         if(references != null && references.getReference() != null) {
             references.getReference().stream().filter(Objects::nonNull).forEach(piReference -> {
                 if(piReference != null  && piReference.getType() != null) {
@@ -287,13 +286,13 @@ public class RequestAmendContractTransformer implements ContractTransformer{
         }
     }
 
-    private void setHeaderParties(PIBRHdrPartiesType parties) {
+    private void setHeaderParties(BookingRequestContract bookingRequestContract, PIBRHdrPartiesType parties) {
         ExportBRHelper.getHeaderParties(parties).forEach(hdrPaty -> {
             bookingRequestContract.addTransactionParty(hdrPaty);
         });
     }
 
-    private void setTransportLegs(PIBRTransportType transport) {
+    private void setTransportLegs(BookingRequestContract bookingRequestContract, PIBRTransportType transport) {
         if(transport != null && transport.getLeg() != null) {
             transport.getLeg().forEach(carriageLeg -> {
                 if(carriageLeg != null) {
@@ -303,7 +302,7 @@ public class RequestAmendContractTransformer implements ContractTransformer{
         }
     }
 
-    private void setPackageDetails(PIBRCargoType pibrCargoType) {
+    private void setPackageDetails(BookingRequestContract bookingRequestContract, PIBRCargoType pibrCargoType) {
         if(pibrCargoType != null && pibrCargoType.getCargoLine() != null) {
             List<PackageDetails> packageDetails = new ArrayList<>();
             pibrCargoType.getCargoLine().forEach(piCargo -> {
@@ -340,7 +339,7 @@ public class RequestAmendContractTransformer implements ContractTransformer{
         }
     }
 
-    private void setEquipments(PIBREquipmentsType pibrEquipments) {
+    private void setEquipments(BookingRequestContract bookingRequestContract, PIBREquipmentsType pibrEquipments) {
         if(pibrEquipments != null && pibrEquipments.getEquipment() != null) {
            bookingRequestContract.setEquipments(pibrEquipments.getEquipment().stream().filter(Objects::nonNull)
                    .map(piEquipment -> ExportBRHelper.getEquipment(piEquipment))

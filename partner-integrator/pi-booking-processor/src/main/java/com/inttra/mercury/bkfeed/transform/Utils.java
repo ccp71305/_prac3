@@ -512,7 +512,7 @@ public class Utils {
         return UUID.randomUUID().toString().replaceAll("\\-", "");
     }
 
-    public static BookingDetail getBookingDetail(Contract messageContract, EnrichedAttributes enrichedAttributes) {
+    public static BookingDetail getBookingDetail(Contract messageContract, EnrichedAttributes enrichedAttributes, boolean isNonInttraBooking) {
 
         BookingDetail bookingDetail = new BookingDetail(getNewBookingId(), messageContract.getInttraReference(), messageContract, calcExpiresOn());
         bookingDetail.setUniqueVersionId(null); // Todo: Needs Validation
@@ -546,7 +546,7 @@ public class Utils {
 
         bookingDetail.setEnrichedAttributes(enrichedAttributes);
 
-        bookingDetail.setNonInttraBooking(false); // Todo: needs correction
+        bookingDetail.setNonInttraBooking(isNonInttraBooking);
 
         bookingDetail.setCoreBooking(true);
 
@@ -588,6 +588,13 @@ public class Utils {
             return splServices;
         }
         return null;
+    }
+
+    public static boolean isNonInttraBooking(List<BookingDetail> previousBookingDetailList) {
+        if(previousBookingDetailList != null) {
+            return !previousBookingDetailList.stream().filter(Objects::nonNull).anyMatch(contract -> BookingState.REQUEST.equals(contract.getState()));
+        }
+        return true;
     }
 
 }

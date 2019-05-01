@@ -1,10 +1,12 @@
 package com.inttra.mercury.bkfeed.transform;
 
 import com.google.common.base.Strings;
+import com.google.inject.Inject;
+import com.inttra.mercury.bkfeed.dao.BookingDao;
 import com.inttra.mercury.bkfeed.vo.CBookingVO;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.CancelMessage;
-import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
+import com.inttra.mercury.common.schema.bkws.validate.v1.ValidateAdditionalSync;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportBRPartInt;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportCoreHeaderType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRContentType;
@@ -26,27 +28,31 @@ import java.util.stream.Collectors;
 
 public class CancelContractTransformer implements ContractTransformer {
 
-    private CancelMessage cancelMessage;
-    private ExportBRPartInt exportBRPartInt;
+    private BookingDao bookingDao;
     private EnrichmentService enrichmentService;
 
-    public CancelContractTransformer(CBookingVO bookingVO, EnrichmentService enrichmentService) throws Exception {
-        if(bookingVO != null && bookingVO.getPartnerObj() != null && bookingVO.getPartnerObj() instanceof ExportBRPartInt) {
-            this.exportBRPartInt = (ExportBRPartInt) bookingVO.getPartnerObj();
-            this.enrichmentService = enrichmentService;
-        }
-        else {
+    @Inject
+    public CancelContractTransformer(EnrichmentService enrichmentService, BookingDao bookingDao) throws Exception {
+        this.enrichmentService = enrichmentService;
+        this.bookingDao = bookingDao;
+
+    }
+
+    @Override
+    public BookingDetail getBookingMessage(CBookingVO bookingVO) throws Exception {
+
+        if(bookingVO == null || bookingVO.getPartnerObj() == null && !(bookingVO.getPartnerObj() instanceof ExportBRPartInt)) {
             throw new Exception("Invalid ExportBRPartInt message");
         }
-    }
-    @Override
-    public BookingDetail getBookingMessage() {
-        cancelMessage = new CancelMessage();
+        CancelMessage cancelMessage = new CancelMessage();
+        ExportBRPartInt exportBRPartInt = (ExportBRPartInt) bookingVO.getPartnerObj();
+        ValidateAdditionalSync harmObj = bookingVO.getHarmObj();
 
         if(exportBRPartInt.getHeader() != null) {
-            setHeaderValues(exportBRPartInt.getHeader());
+            setHeaderValues(cancelMessage, exportBRPartInt.getHeader());
         }
 
+        setChannel(cancelMessage, harmObj);
         setBookingState();
 
         if(exportBRPartInt.getTransactions() != null && exportBRPartInt.getTransactions().getTransaction() != null
@@ -57,16 +63,16 @@ public class CancelContractTransformer implements ContractTransformer {
 
 
                 // set Booking Identifiers (Contract Verion & InttraReferenceNumber)
-                setBookingIdentifiers(properties.getBRTransactionIdentifiers());
+                setBookingIdentifiers(cancelMessage, properties.getBRTransactionIdentifiers());
 
                 // set Booking Dates
-                setBookingDates(properties.getBRTransactionDate());
+                setBookingDates(cancelMessage, properties.getBRTransactionDate());
 
                 // set general comments
-                setGeneralComments(properties.getComments());
+                setGeneralComments(cancelMessage, properties.getComments());
 
                 // set Transaction Contact
-                setTransactionContact(properties.getBRTransactionContact());
+                setTransactionContact(cancelMessage, properties.getBRTransactionContact());
 
             }
 
@@ -74,44 +80,47 @@ public class CancelContractTransformer implements ContractTransformer {
                 PIBRDetailsType details = content.getDetails();
 
                 // setShipmentId
-                setShipmentId(details.getReferences());
+                setShipmentId(cancelMessage, details.getReferences());
 
                 // set header Party
-                setHeaderParties(details.getParties());
+                setHeaderParties(cancelMessage, details.getParties());
 
 
             }
         }
 
-        EnrichedAttributes enrichedAttributes = enrichmentService.getEnrichedAttributes(cancelMessage);
-        return Utils.getBookingDetail(cancelMessage, enrichedAttributes);
+        return Utils.getBookingDetail(cancelMessage, enrichmentService.getEnrichedAttributes(cancelMessage), false);
     }
 
-    private void setShipmentId(PIBRHdrReferencesType references) {
+    private void setChannel(CancelMessage cancelMessage, ValidateAdditionalSync harmObj) {
+        cancelMessage.setChannel(Utils.getMessageChannel(harmObj));
+    }
+
+    private void setShipmentId(CancelMessage cancelMessage, PIBRHdrReferencesType references) {
         cancelMessage.setShipmentId(ExportBRHelper.getNamedReferenceValue(references, PIBRHdrReferenceTypeValues.SHIPMENT_ID));
     }
 
-    private void setHeaderValues(ExportCoreHeaderType exportCoreHeaderType) {
+    private void setHeaderValues(CancelMessage cancelMessage, ExportCoreHeaderType exportCoreHeaderType) {
         cancelMessage.setSenderID(Strings.nullToEmpty(exportCoreHeaderType.getSenderId()));
         cancelMessage.setPayloadID(Strings.nullToEmpty(exportCoreHeaderType.getPayloadId()));
     }
 
     private void setBookingState() {
-        // Todo: Set state
+        // Bookingstate is set by default for cancel message
     }
 
-    private void setBookingIdentifiers(List<PITransactionIdentifiersType> transactionIdentifiers) {
+    private void setBookingIdentifiers(CancelMessage cancelMessage, List<PITransactionIdentifiersType> transactionIdentifiers) {
         cancelMessage.setInttraReference(Strings.nullToEmpty(Utils.getInttraReferenceNumber(transactionIdentifiers)));
         cancelMessage.setContractVersion(Strings.nullToEmpty(Utils.getCurrentVersionIdentifier(transactionIdentifiers)));
     }
 
 
-    private void setBookingDates(List<PIHdrDateDetailsType> transactionDateList) {
+    private void setBookingDates(CancelMessage cancelMessage, List<PIHdrDateDetailsType> transactionDateList) {
         cancelMessage.setCreationDate(Utils.getBookingDate(transactionDateList, PISIHdrDateTypeValues.CREATION_DATE));
         cancelMessage.setMessageDate(Utils.getBookingDate(transactionDateList, PISIHdrDateTypeValues.MESSAGE_DATE));
     }
 
-    private void setGeneralComments(PIBRPropertiesType.Comments comments) {
+    private void setGeneralComments(CancelMessage cancelMessage, PIBRPropertiesType.Comments comments) {
         if(comments != null && comments.getComment() != null && !comments.getComment().isEmpty()) {
             List<String> commentList = comments.getComment().stream().filter(cmt -> PIBRHdrCommentTypeValues.GENERAL_COMMENTS.equals(cmt.getType()))
                     .filter(Objects::nonNull).map(PIBRHdrCommentType::getValue).collect(Collectors.toList());
@@ -120,11 +129,11 @@ public class CancelContractTransformer implements ContractTransformer {
 
     }
 
-    private void setTransactionContact(PIContactType contact) {
+    private void setTransactionContact(CancelMessage cancelMessage, PIContactType contact) {
         cancelMessage.setTransactionContact(Utils.getTransactionContact(contact));
     }
 
-    private void setHeaderParties(PIBRHdrPartiesType parties) {
+    private void setHeaderParties(CancelMessage cancelMessage, PIBRHdrPartiesType parties) {
         ExportBRHelper.getHeaderParties(parties).forEach(hdrPaty -> {
             cancelMessage.addTransactionParty(hdrPaty);
         });
