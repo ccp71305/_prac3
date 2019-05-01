@@ -103,7 +103,7 @@ public class CBookingFeedHandler extends CFeedHandler {
                 String partnerPayload = marshalAnnotatedObject(processorVO.getPartnerObj());
                 messageContext.setPartnerPayload(partnerPayload);
 
-                log.info("partnerPayload :" + partnerPayload);
+                //log.info("partnerPayload :" + partnerPayload);
                 messageContext.setPartnerObject(processorVO.getPartnerObj());
             }
 

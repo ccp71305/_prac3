@@ -1,6 +1,7 @@
 package com.inttra.mercury.bkfeed.transform;
 
 import com.google.common.base.Strings;
+import com.google.inject.Inject;
 import com.inttra.mercury.bkfeed.dao.BookingDao;
 import com.inttra.mercury.bkfeed.transform.mapping.EnumMapper;
 import com.inttra.mercury.bkfeed.transform.mapping.ReferenceTypeMapper;
@@ -37,6 +38,7 @@ public class DeclineReplaceContractTransformer implements ContractTransformer {
     private BookingDao bookingDao;
     private EnrichmentService enrichmentService;
 
+    @Inject
     public DeclineReplaceContractTransformer(EnrichmentService enrichmentService, BookingDao bookingDao) throws Exception {
         this.bookingDao = bookingDao;
         this.enrichmentService = enrichmentService;
