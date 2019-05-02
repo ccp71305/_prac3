@@ -42,16 +42,8 @@ serviceDefinitions:
   - name: auth
     uri: https://api-alpha.inttra.com/auth
     # Use ${awsps:/some/key} for lookup `/some/key` value in Parameter Store
-    clientId: booking_app
-    clientSecret: ${awsps:/inttra/int/booking/mercuryservices/authclientsecret}
-  - name: network-participant
-    uri: https://api-alpha.inttra.com
-  - name: network-participants
-    uri: https://api-alpha.inttra.com/network/reference/participants
-  - name: participants-alias
-    uri: https://api-alpha.inttra.com/network/participants/aliases
-  - name: connections
-    uri: https://api-alpha.inttra.com/network/connections
+    clientId: 1000-85165
+    clientSecret: ${awsps:/inttra/int/mercuryservices/partner-integration/authclientsecret}
   - name: geography
     uri: https://api-alpha.inttra.com/network/reference/geography
   - name: geography-alias
@@ -60,20 +52,10 @@ serviceDefinitions:
     uri: https://api-alpha.inttra.com
   - name: country
     uri: https://api-alpha.inttra.com/network/reference/country
-  - name: subscription
-    uri: https://api-alpha.inttra.com/network/subscription
   - name: reference-data-packagetype
     uri: https://api-alpha.inttra.com/network/packagetype
   - name: reference-data-containertype
     uri: https://api-alpha.inttra.com/network/containertype
-  - name: format-service
-    uri: https://api-alpha.inttra.com/network/message/format
-  - name: integration-profile
-    uri: https://api-alpha.inttra.com/network/participant/integrationProfile
-  - name: blacklist-email
-    uri: https://api-alpha.inttra.com/network/blacklist-email
-  - name: integration-profile-format
-    uri: https://api-alpha.inttra.com/network/participant/integrationProfile/format
 
 mqPickupConfig:
   hostName: 10.1.37.92
