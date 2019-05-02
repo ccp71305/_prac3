@@ -45,6 +45,7 @@ import com.inttra.mercury.common.schema.visibility.export.v1.PIHdrDateDetailsTyp
 import com.inttra.mercury.common.schema.visibility.export.v1.PISIHdrDateTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PISOServiceTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PITransactionIdentifiersType;
+import lombok.extern.slf4j.Slf4j;
 
 import java.math.BigInteger;
 import java.util.ArrayList;
@@ -53,6 +54,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
+@Slf4j
 public class RequestAmendContractTransformer implements ContractTransformer{
 
     private EnrichmentService enrichmentService;
@@ -67,90 +69,97 @@ public class RequestAmendContractTransformer implements ContractTransformer{
 
     @Override
     public BookingDetail getBookingMessage(CBookingVO bookingVO) throws Exception{
-        if(bookingVO == null || bookingVO.getPartnerObj() == null || !(bookingVO.getPartnerObj() instanceof ExportBRPartInt)) {
-            throw new Exception("Invalid ExportBRPartInt message");
-        }
+        try {
+            if(bookingVO == null || bookingVO.getPartnerObj() == null || !(bookingVO.getPartnerObj() instanceof ExportBRPartInt)) {
+                throw new Exception("Invalid ExportBRPartInt message");
+            }
 
-        BookingRequestContract bookingRequestContract = new BookingRequestContract();
-        ValidateAdditionalSync harmObj = bookingVO.getHarmObj();
-        ExportBRPartInt exportBRPartInt = (ExportBRPartInt) bookingVO.getPartnerObj();
+            log.info("Transformation started : BookingRequest");
+            BookingRequestContract bookingRequestContract = new BookingRequestContract();
+            ValidateAdditionalSync harmObj = bookingVO.getHarmObj();
+            ExportBRPartInt exportBRPartInt = (ExportBRPartInt) bookingVO.getPartnerObj();
 
-        if(exportBRPartInt.getHeader() != null) {
-            setHeaderValues(bookingRequestContract, exportBRPartInt.getHeader());
-        }
+            if(exportBRPartInt.getHeader() != null) {
+                setHeaderValues(bookingRequestContract, exportBRPartInt.getHeader());
+            }
 
-        setChannel(bookingRequestContract, harmObj);
+            setChannel(bookingRequestContract, harmObj);
 
-        if(exportBRPartInt.getTransactions() != null && exportBRPartInt.getTransactions().getTransaction() != null
-                && exportBRPartInt.getTransactions().getTransaction().getContent() != null) {
-            PIBRContentType content = exportBRPartInt.getTransactions().getTransaction().getContent();
-            if (content.getProperties() != null) {
-                PIBRPropertiesType properties = content.getProperties();
+            if(exportBRPartInt.getTransactions() != null && exportBRPartInt.getTransactions().getTransaction() != null
+                    && exportBRPartInt.getTransactions().getTransaction().getContent() != null) {
+                PIBRContentType content = exportBRPartInt.getTransactions().getTransaction().getContent();
+                if (content.getProperties() != null) {
+                    PIBRPropertiesType properties = content.getProperties();
 
-                // set booking state
-                setBookingState(bookingRequestContract, properties.getBRTransactionState());
+                    // set booking state
+                    setBookingState(bookingRequestContract, properties.getBRTransactionState());
 
-                // set Booking Identifiers (Contract Verion & InttraReferenceNumber)
-                setBookingIdentifiers(bookingRequestContract, properties.getBRTransactionIdentifiers());
+                    // set Booking Identifiers (Contract Verion & InttraReferenceNumber)
+                    setBookingIdentifiers(bookingRequestContract, properties.getBRTransactionIdentifiers());
 
-                // set Booking Dates
-                setBookingDates(bookingRequestContract, properties.getBRTransactionDate());
+                    // set Booking Dates
+                    setBookingDates(bookingRequestContract, properties.getBRTransactionDate());
 
-                //  setTotals
-                setTotals(bookingRequestContract, properties.getControlTotals());
+                    //  setTotals
+                    setTotals(bookingRequestContract, properties.getControlTotals());
 
-                // set cargo indicators
-                setCargoTypeIndicators(bookingRequestContract, properties.getNatureOfCargo());
+                    // set cargo indicators
+                    setCargoTypeIndicators(bookingRequestContract, properties.getNatureOfCargo());
 
-                // set ServiceType
-                setServiceType(bookingRequestContract, properties.getServiceType());
+                    // set ServiceType
+                    setServiceType(bookingRequestContract, properties.getServiceType());
 
-                // set MoveType
-                setMoveType(bookingRequestContract, properties.getMoveType());
+                    // set MoveType
+                    setMoveType(bookingRequestContract, properties.getMoveType());
 
-                // set general comments
-                setGeneralComments(bookingRequestContract, properties.getComments());
+                    // set general comments
+                    setGeneralComments(bookingRequestContract, properties.getComments());
 
-                // set Transaction Contact
-                setTransactionContact(bookingRequestContract, properties.getBRTransactionContact());
+                    // set Transaction Contact
+                    setTransactionContact(bookingRequestContract, properties.getBRTransactionContact());
 
-                // set header locations
-                setHeaderLocations(bookingRequestContract, properties.getLocations());
+                    // set header locations
+                    setHeaderLocations(bookingRequestContract, properties.getLocations());
 
-                // set complaince details
-                setComplainceDetails(bookingRequestContract, properties.getComplianceDetails());
+                    // set complaince details
+                    setComplainceDetails(bookingRequestContract, properties.getComplianceDetails());
 
-                // set charge(party)
-                setCharges(bookingRequestContract, properties.getCharges());
+                    // set charge(party)
+                    setCharges(bookingRequestContract, properties.getCharges());
+
+                }
+
+                if(content.getDetails() != null) {
+                    PIBRDetailsType details = content.getDetails();
+
+                    // set references
+                    setReferences(bookingRequestContract, details.getReferences());
+
+                    // setShipmentId
+                    setShipmentId(bookingRequestContract, details.getReferences());
+
+                    // set header Party
+                    setHeaderParties(bookingRequestContract, details.getParties());
+
+                    // set TransportLegs
+                    setTransportLegs(bookingRequestContract, details.getTransport());
+
+                    // set PackageDetails
+                    setPackageDetails(bookingRequestContract, details.getCargo());
+
+                    // set Equipments
+                    setEquipments(bookingRequestContract, details.getEquipments());
+                }
+
 
             }
 
-            if(content.getDetails() != null) {
-                PIBRDetailsType details = content.getDetails();
-
-                // set references
-                setReferences(bookingRequestContract, details.getReferences());
-
-                // setShipmentId
-                setShipmentId(bookingRequestContract, details.getReferences());
-
-                // set header Party
-                setHeaderParties(bookingRequestContract, details.getParties());
-
-                // set TransportLegs
-                setTransportLegs(bookingRequestContract, details.getTransport());
-
-                // set PackageDetails
-                setPackageDetails(bookingRequestContract, details.getCargo());
-
-                // set Equipments
-                setEquipments(bookingRequestContract, details.getEquipments());
-            }
-
-
+            return Utils.getBookingDetail(bookingRequestContract, enrichmentService.getEnrichedAttributes(bookingRequestContract), false);
         }
-
-        return Utils.getBookingDetail(bookingRequestContract, enrichmentService.getEnrichedAttributes(bookingRequestContract), false);
+        catch (Exception ex) {
+            log.error("Error during transformation: ", ex);
+            throw ex;
+        }
     }
 
     private void setShipmentId(BookingRequestContract bookingRequestContract, PIBRHdrReferencesType references) {
