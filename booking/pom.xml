@@ -403,6 +403,7 @@
                                         <include>com/inttra/mercury/booking/validation/ValidationContext.*</include>
                                         <include>com/inttra/mercury/booking/networkservices/geography/model/**/*.*</include>
                                         <include>com/inttra/mercury/booking/networkservices/referencedata/model/**/*.*</include>
+                                        <include>com/inttra/mercury/booking/networkservices/Status.*</include>
                                     </includes>
                                 </configuration>
                             </execution>
