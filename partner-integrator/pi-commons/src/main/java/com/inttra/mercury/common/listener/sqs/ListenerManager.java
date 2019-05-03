@@ -1,6 +1,7 @@
-package com.inttra.mercury.common.listener;
+package com.inttra.mercury.common.listener.sqs;
 
 import com.google.inject.Inject;
+import com.inttra.mercury.common.listener.mq.Listener;
 import io.dropwizard.lifecycle.Managed;
 
 import java.util.concurrent.ExecutorService;

@@ -1,0 +1,55 @@
+package com.inttra.mercury.sefeed.outprocessor.dao;
+
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBHashKey;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
+import com.amazonaws.services.dynamodbv2.model.StreamViewType;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.inttra.mercury.dynamo.annotation.DynamoDBStream;
+import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@DynamoDBTable(tableName = "container_events")
+@Data
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
+@DynamoDBStream(StreamViewType.KEYS_ONLY)
+@JsonIgnoreProperties(ignoreUnknown = true)
+public class CContainerEvent implements DynamoHashKey<String> {
+
+    @DynamoDBIgnore
+    @ApiModelProperty
+    private String id;
+
+    @DynamoDBAttribute
+    private String bkInttraReferenceNumber;
+
+    @DynamoDBAttribute
+    private String siInttraReferenceNumber;
+
+    @DynamoDBAttribute
+    private String equipmentIdentifier;
+
+    @DynamoDBAttribute
+    private String message;
+
+    @Override
+    @JsonIgnore
+    @DynamoDBHashKey
+    @DynamoDBAttribute(attributeName = "id")
+    public String getHashKey() {
+        return id;
+    }
+
+    @Override
+    public void setHashKey(String hashKey) {
+        this.id = hashKey;
+    }
+}

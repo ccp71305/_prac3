@@ -298,7 +298,7 @@ public class CSEFeedHelper {
                 carriage.setCarrierSCAC(carrierId);
                 // CarrierSCAC Maximum length check
                 /*
-				 * if (carrierId.length() == 4) {
+                 * if (carrierId.length() == 4) {
 				 * carriage.setCarrierSCAC(carrierId); } else { throw new
 				 * EDataSupplementationException
 				 * (CVisibilityExceptionConstants.SCAC_ERROR +
@@ -809,9 +809,8 @@ public class CSEFeedHelper {
      * @return the event dates
      */
     private List<PIEventDateType> getEventDates(final CEventDetailsVO eventDetails) throws EDataSupplementationException {
-        List<PIEventDateType> eventDates = null;
+        List<PIEventDateType> eventDates = new ArrayList<PIEventDateType>();
         if (null != eventDetails && eventDetails.getEventDates() != null && !eventDetails.getEventDates().isEmpty()) {
-            eventDates = new ArrayList<PIEventDateType>();
 
             for (CEventDateVO date : eventDetails.getEventDates()) {
                 PIEventDateType eventDateType = new PIEventDateType();

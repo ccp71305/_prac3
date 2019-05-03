@@ -10,7 +10,7 @@ import com.google.inject.name.Names;
 import com.inttra.mercury.bkfeed.listener.CBookingFeedTask;
 import com.inttra.mercury.bkfeed.listener.MQListener;
 import com.inttra.mercury.booking.dynamodb.DynamoSupport;
-import com.inttra.mercury.common.listener.MQService;
+import com.inttra.mercury.common.listener.mq.MQService;
 import com.inttra.mercury.common.networkservices.geography.GeographyService;
 import com.inttra.mercury.common.networkservices.geography.GeographyServiceCacheImpl;
 import com.inttra.mercury.common.networkservices.referencedata.ReferenceDataService;
@@ -45,7 +45,7 @@ public class BookingPIApplicationInjector extends AbstractModule {
 
     @Override
     public void configure() {
-        bind(com.inttra.mercury.common.listener.Listener.class).to(MQListener.class);
+        bind(com.inttra.mercury.common.listener.mq.Listener.class).to(MQListener.class);
         final DBIFactory factory = new DBIFactory();
         try {
             DBI jdbi = factory.build(environment, bookingPIApplicationConfig.getDataSourceFactory(), "oracle");

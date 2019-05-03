@@ -1,4 +1,4 @@
-package com.inttra.mercury.common.listener;
+package com.inttra.mercury.common.listener.mq;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Getter;

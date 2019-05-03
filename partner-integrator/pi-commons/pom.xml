@@ -20,6 +20,7 @@
         <kotlin.version>1.2.71</kotlin.version>
         <ibm.mq.version>8.0.0.4</ibm.mq.version>
         <oracle.ojdbc14.version>10.2.0.5</oracle.ojdbc14.version>
+        <aws-java-sdk.version>1.11.139</aws-java-sdk.version>
     </properties>
 
     <dependencies>
@@ -49,6 +50,16 @@
                     <artifactId>javax.inject</artifactId>
                 </exclusion>
             </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>com.amazonaws</groupId>
+            <artifactId>aws-java-sdk-sqs</artifactId>
+            <version>${aws-java-sdk.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.amazonaws</groupId>
+            <artifactId>aws-java-sdk-s3</artifactId>
+            <version>${aws-java-sdk.version}</version>
         </dependency>
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>

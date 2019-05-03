@@ -15,7 +15,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-@DynamoDBTable(tableName = "ContainerEvent")
+@DynamoDBTable(tableName = "container_events")
 @Data
 @Builder
 @AllArgsConstructor

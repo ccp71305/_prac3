@@ -7,7 +7,7 @@ import com.google.inject.AbstractModule;
 import com.google.inject.Provides;
 import com.google.inject.Singleton;
 import com.inttra.mercury.common.dynamodb.DynamoSupport;
-import com.inttra.mercury.common.listener.MQService;
+import com.inttra.mercury.common.listener.mq.MQService;
 import com.inttra.mercury.sefeed.listener.CStatusEventFeedTask;
 import com.inttra.mercury.sefeed.listener.MQListener;
 import io.dropwizard.jdbi.DBIFactory;
@@ -44,7 +44,7 @@ public class StatusEventPIApplicationInjector extends AbstractModule {
 
     @Override
     public void configure() {
-        bind(com.inttra.mercury.common.listener.Listener.class).to(MQListener.class);
+        bind(com.inttra.mercury.common.listener.mq.Listener.class).to(MQListener.class);
         final DBIFactory factory = new DBIFactory();
         try {
             DBI jdbi = factory.build(environment, sePIApplicationConfig.getDataSourceFactory(), "oracle");
