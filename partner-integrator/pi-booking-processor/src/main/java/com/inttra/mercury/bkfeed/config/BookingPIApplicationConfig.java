@@ -1,7 +1,7 @@
 package com.inttra.mercury.bkfeed.config;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.inttra.mercury.common.listener.MQConfig;
+import com.inttra.mercury.common.listener.mq.MQConfig;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
 import io.dropwizard.db.DataSourceFactory;

@@ -1,4 +1,4 @@
-package com.inttra.mercury.common.listener;
+package com.inttra.mercury.common.listener.sqs;
 
 /**
  * The listener interface for receiving Queue messages.

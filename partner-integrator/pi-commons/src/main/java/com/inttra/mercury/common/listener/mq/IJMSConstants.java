@@ -1,4 +1,4 @@
-package com.inttra.mercury.common.listener;
+package com.inttra.mercury.common.listener.mq;
 
 public interface IJMSConstants {
 

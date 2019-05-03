@@ -2,8 +2,8 @@ package com.inttra.mercury.sefeed;
 
 import com.google.inject.Injector;
 import com.inttra.mercury.InttraServer;
-import com.inttra.mercury.common.listener.Listener;
-import com.inttra.mercury.common.listener.ListenerManager;
+import com.inttra.mercury.common.listener.mq.Listener;
+import com.inttra.mercury.common.listener.sqs.ListenerManager;
 import com.inttra.mercury.sefeed.config.StatusEventPIApplicationConfig;
 import com.inttra.mercury.sefeed.config.StatusEventPIApplicationInjector;
 import io.dropwizard.setup.Environment;

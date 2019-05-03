@@ -1,0 +1,105 @@
+package com.inttra.mercury.sefeed.outprocessor.config;
+
+import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
+import com.amazonaws.services.s3.AmazonS3;
+import com.amazonaws.services.s3.AmazonS3ClientBuilder;
+import com.amazonaws.services.sqs.AmazonSQS;
+import com.amazonaws.services.sqs.AmazonSQSClientBuilder;
+import com.google.inject.AbstractModule;
+import com.google.inject.Provider;
+import com.google.inject.Provides;
+import com.google.inject.Singleton;
+import com.google.inject.name.Names;
+import com.inttra.mercury.common.config.SQSConfig;
+import com.inttra.mercury.common.dynamodb.DynamoSupport;
+import com.inttra.mercury.common.listener.sqs.ListenerManager;
+import com.inttra.mercury.common.listener.sqs.SQSListener;
+import com.inttra.mercury.common.messaging.SQSListenerClient;
+import com.inttra.mercury.common.task.TaskFactory;
+import com.inttra.mercury.common.threaddispatcher.AsyncDispatcher;
+import com.inttra.mercury.common.threaddispatcher.Dispatcher;
+import com.inttra.mercury.common.workspace.S3WorkspaceService;
+import com.inttra.mercury.common.workspace.WorkspaceService;
+import com.inttra.mercury.sefeed.outprocessor.task.Task;
+import io.dropwizard.jdbi.DBIFactory;
+import io.dropwizard.setup.Environment;
+import lombok.extern.slf4j.Slf4j;
+import org.skife.jdbi.v2.DBI;
+
+import java.time.Clock;
+
+import static com.inttra.mercury.common.dynamodb.DynamoSupport.newDynamoDBMapperConfig;
+import static com.inttra.mercury.common.dynamodb.DynamoSupport.newMapper;
+
+@Slf4j
+public class StatusEventPIApplicationInjector extends AbstractModule {
+
+    private com.inttra.mercury.sefeed.config.StatusEventPIApplicationConfig sePIApplicationConfig;
+
+    private Environment environment;
+
+    StatusEventPIApplicationInjector(com.inttra.mercury.sefeed.config.StatusEventPIApplicationConfig sePIApplicationConfig, Environment environment) {
+        this.sePIApplicationConfig = sePIApplicationConfig;
+        this.environment = environment;
+    }
+
+    public static StatusEventPIApplicationInjector generator(com.inttra.mercury.sefeed.config.StatusEventPIApplicationConfig bc, Environment environment) {
+        return new StatusEventPIApplicationInjector(bc, environment);
+    }
+
+    @Provides
+    @Singleton
+    public ListenerManager listenerManager(final SQSListener sqsListener) {
+        return new ListenerManager(sqsListener);
+    }
+
+    @Provides
+    @Singleton
+    public SQSListener getSQSListener(final Dispatcher dispatcher, final SQSListenerClient sqsClient) {
+        final SQSConfig pickupSqsConfig = sePIApplicationConfig.getSqsPickupConfig();
+        return new SQSListener(
+                sqsClient,
+                pickupSqsConfig.getWaitTimeSeconds(),
+                pickupSqsConfig.getMaxNumberOfMessages(),
+                pickupSqsConfig.getQueueUrl(),
+                dispatcher
+        );
+    }
+
+
+    @Override
+    public void configure() {
+        bind(Clock.class).toInstance(Clock.systemUTC());
+        bind(AmazonSQS.class).annotatedWith(Names.named("amazonSQSForListener"))
+                .toInstance(AmazonSQSClientBuilder.standard().build());
+        bind(AmazonSQS.class).annotatedWith(Names.named("amazonSQSForSender"))
+                .toInstance(AmazonSQSClientBuilder.standard().build());
+        bind(AmazonS3.class)
+                .toInstance(AmazonS3ClientBuilder.standard().build());
+
+        final Provider<Task> taskProvider = getProvider(Task.class);
+        final SQSConfig pickupSqsConfig = sePIApplicationConfig.getSqsPickupConfig();
+        final TaskFactory taskFactory = message -> taskProvider.get();
+        bind(Dispatcher.class).toInstance(new AsyncDispatcher(taskFactory, pickupSqsConfig.getMaxNumberOfMessages()));
+        bind(WorkspaceService.class).to(S3WorkspaceService.class);
+
+        final DBIFactory factory = new DBIFactory();
+        try {
+            DBI jdbi = factory.build(environment, sePIApplicationConfig.getDataSourceFactory(), "oracle");
+            bind(DBI.class).toInstance(jdbi);
+        } catch (ClassNotFoundException e) {
+            throw new RuntimeException(e);
+        }
+
+        AmazonDynamoDB client = DynamoSupport.newClient(sePIApplicationConfig.getDynamoDbConfig());
+        bind(AmazonDynamoDB.class).toInstance(client);
+
+        DynamoDBMapperConfig dynamoDBMapperConfig = newDynamoDBMapperConfig(sePIApplicationConfig.getDynamoDbConfig());
+        bind(DynamoDBMapperConfig.class).toInstance(dynamoDBMapperConfig);
+
+        DynamoDBMapper mapper = newMapper(client, sePIApplicationConfig.getDynamoDbConfig(), dynamoDBMapperConfig);
+        bind(DynamoDBMapper.class).toInstance(mapper);
+    }
+}

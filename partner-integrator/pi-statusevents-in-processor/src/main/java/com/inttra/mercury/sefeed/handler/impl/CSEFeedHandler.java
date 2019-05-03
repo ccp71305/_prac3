@@ -12,6 +12,7 @@ import com.inttra.mercury.common.handler.CFeedHandler;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportCoreHeaderType;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportSEPartInt;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIMatchedCoreTransactionType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIMatchedCoreTransactionsType;
 import com.inttra.mercury.common.util.CMessageContext;
 import com.inttra.mercury.sefeed.service.CContainerEvent;
 import com.inttra.mercury.sefeed.service.CSEFeedService;
@@ -22,6 +23,7 @@ import lombok.extern.slf4j.Slf4j;
 import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
+import java.util.UUID;
 
 @Slf4j
 public class CSEFeedHandler extends CFeedHandler {
@@ -36,46 +38,16 @@ public class CSEFeedHandler extends CFeedHandler {
     public void processMessage(final CMessageContext messageContext) throws EException {
         log.debug("[Method Entry][process]");
         try {
-            final BigDecimal headerId = messageContext.getTransactionId();
             final Long startTime = new Date().getTime();
+            final BigDecimal headerId = messageContext.getTransactionId();
             log.debug("Message processing started for transaction Id:" + headerId);
-            final CSEFeedHelper helper = CSEFeedHelper.getInstance();
 
             final CContentVO contentVO = service.getSEDetails(headerId.toString());
-
-            final ExportSEPartInt.Transactions transactions = helper.getKewillTransactions(contentVO);
-            final ExportCoreHeaderType header = getHeader(messageContext);
-            final ExportSEPartInt exportData = helper.getExportSEPayload(header, transactions);
-
-            final String payload = marshalAnnotatedObject(exportData);
-
-            CContainerEvent se = new CContainerEvent();
-            List<PIMatchedCoreTransactionType> lst = exportData.getTransactions().getTransaction().getContent().getProperties().getMatchedCoreTransactions().getTransaction();
-
-            String bkInttraref = getRef(lst, "Booking", "INTTRAReference");
-            if (bkInttraref != null) {
-                se.setBkInttraReferenceNumber(bkInttraref);
-            }
-
-            String siInttraref = getRef(lst, "ShippingInstruction", "INTTRAReference");
-            if (siInttraref != null) {
-                se.setSiInttraReferenceNumber(siInttraref);
-            }
-
-            String equipIdentifier = exportData.getTransactions().getTransaction().getContent().getDetails().getEquipmentIdentifier();
-            se.setEquipmentIdentifier(equipIdentifier);
-
-            se.setMessage(payload);
-            se.setId("111");
-
+            final ExportSEPartInt exportData = buildCannonical(contentVO, messageContext);
+            CContainerEvent se = buildPersistObject(exportData);
             service.save(se);
 
-
-            log.info("Payload ->" + payload);
-
-
-            messageContext.setPartnerPayload(payload);
-
+            messageContext.setPartnerObject(exportData);
             final Long endTime = new Date().getTime();
             log.debug("Message processing finished for transaction Id:" + headerId + " took" + (endTime - startTime) + " milli seconds");
         } catch (EDataSupplementationException e) {
@@ -85,6 +57,7 @@ public class CSEFeedHandler extends CFeedHandler {
             log.error("Error in DB connection from Status Event MDB ", e);
             throw e;
         } catch (Exception e) {
+            e.printStackTrace();
             log.error("Unexcepted Exception in Status Event MDB", e);
             final ETransformPayloadException exception = new ETransformPayloadException();
             exception.setStackTrace(exception.getStackTrace());
@@ -93,10 +66,42 @@ public class CSEFeedHandler extends CFeedHandler {
         log.debug("[Method Exit][process]");
     }
 
-    private String getRef(List<PIMatchedCoreTransactionType> transactionType, String prod, String ref) {
+    private ExportSEPartInt buildCannonical(CContentVO contentVO, CMessageContext messageContext) throws EDataSupplementationException {
+        final CSEFeedHelper helper = CSEFeedHelper.getInstance();
+        final ExportSEPartInt.Transactions transactions = helper.getKewillTransactions(contentVO);
+        final ExportCoreHeaderType header = getHeader(messageContext);
+        return helper.getExportSEPayload(header, transactions);
+    }
+
+    private CContainerEvent buildPersistObject(ExportSEPartInt exportData) throws EException {
+        CContainerEvent containerEvent = new CContainerEvent();
+        final String payload = marshalAnnotatedObject(exportData);
+        log.debug("Payload ->" + payload);
+        PIMatchedCoreTransactionsType coreTransactionsType =
+                exportData.getTransactions().getTransaction().getContent().getProperties().getMatchedCoreTransactions();
+        if (coreTransactionsType != null) {
+            List<PIMatchedCoreTransactionType> lst = coreTransactionsType.getTransaction();
+            String bkInttraref = getMainReferenceValue(lst, "Booking");
+            if (bkInttraref != null) {
+                containerEvent.setBkInttraReferenceNumber(bkInttraref);
+            }
+            String siInttraref = getMainReferenceValue(lst, "ShippingInstruction");
+            if (siInttraref != null) {
+                containerEvent.setSiInttraReferenceNumber(siInttraref);
+            }
+        }
+        String equipIdentifier = exportData.getTransactions().getTransaction().getContent().getDetails().getEquipmentIdentifier();
+        containerEvent.setEquipmentIdentifier(equipIdentifier);
+        containerEvent.setMessage(payload);
+        containerEvent.setId(UUID.randomUUID().toString());
+        return containerEvent;
+    }
+
+
+    private String getMainReferenceValue(List<PIMatchedCoreTransactionType> transactionType, String prod) {
         for (PIMatchedCoreTransactionType transType : transactionType) {
             if (transType.getType().value().value().equals(prod)) {
-                if (transType.getIdentifiers().getType().value().value().equals(ref)) {
+                if (transType.getIdentifiers().getType().value().value().equals("INTTRAReference")) {
                     return transType.getIdentifiers().getValue();
                 }
             }

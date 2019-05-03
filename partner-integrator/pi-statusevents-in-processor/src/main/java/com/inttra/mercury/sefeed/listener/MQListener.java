@@ -1,8 +1,8 @@
 package com.inttra.mercury.sefeed.listener;
 
 import com.google.inject.Inject;
-import com.inttra.mercury.common.listener.AbstractMQListener;
-import com.inttra.mercury.common.listener.MQService;
+import com.inttra.mercury.common.listener.mq.AbstractMQListener;
+import com.inttra.mercury.common.listener.mq.MQService;
 import com.inttra.mercury.sefeed.config.StatusEventPIApplicationConfig;
 import lombok.extern.slf4j.Slf4j;
 

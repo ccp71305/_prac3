@@ -1,4 +1,4 @@
-package com.inttra.mercury.common.listener;
+package com.inttra.mercury.common.listener.mq;
 
 import com.ibm.mq.MQException;
 import com.ibm.mq.MQMessage;
