@@ -1110,7 +1110,6 @@ public class OptionalValidationsTest {
 				.build(),
 				Leg.builder()
 				.stage(TransportStageType.OnCarriage)
-				.sequenceNumber("3")
 				.build(),
 				Leg.builder()
 				.stage(TransportStageType.OnCarriage)
@@ -1141,7 +1140,7 @@ public class OptionalValidationsTest {
 		
 		errors.get(1).calcMessage(request, context);
 		Assert.assertEquals(errors.get(1).getCode(), OptionalValidations.ERROR_233179);
-		Assert.assertEquals(errors.get(1).getMessage(), "MSC requires you to provide Transport Mode for On Carriage leg 3.");
+		Assert.assertEquals(errors.get(1).getMessage(), "MSC requires you to provide Transport Mode for On Carriage leg 1.");
 
 	}
 	
