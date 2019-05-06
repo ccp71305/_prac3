@@ -290,7 +290,7 @@ public class OptionalValidations {
 	}
 
 	@ValidationRuleInfo(ruleName = "contractPartyRequired")
-	public List<ValidationError<BookingRequestContract>> contractPartyRequired(Contract contract, ValidationContext context) {
+	public List<ValidationError<BookingRequestContract>> contractPartyRequired(CarrierRuleParameters params, Contract contract, ValidationContext context) {
 		List<ValidationError<BookingRequestContract>> errors = new ArrayList<ValidationError<BookingRequestContract>>();
 		if (contract instanceof BookingRequestContract) {
 			BookingRequestContract request = (BookingRequestContract) contract;
