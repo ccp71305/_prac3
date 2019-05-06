@@ -485,7 +485,7 @@ public class OptionalValidationsTest {
 
 		OptionalValidations optional = new OptionalValidations(referenceDataService, Clock.systemUTC());
 
-		List<ValidationError<BookingRequestContract>> errors = optional.contractPartyRequired(contract, context);
+		List<ValidationError<BookingRequestContract>> errors = optional.contractPartyRequired(null, contract, context);
 
 		Assert.assertNotNull(errors);
 		Assert.assertTrue(errors.isEmpty());
