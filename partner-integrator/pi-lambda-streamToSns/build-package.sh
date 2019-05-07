@@ -12,8 +12,8 @@ if [[ -z $app ]]; then
   echo "Please define \$app"
   exit 1;
 fi
-if [[ -z $app_dir || -z $app_jar ]]; then
-  echo "Please define \$app_dir and \$app_jar"
+if [[ -z $app_dir ]]; then
+  echo "Please define \$app_dir"
   exit 1;
 fi
 
