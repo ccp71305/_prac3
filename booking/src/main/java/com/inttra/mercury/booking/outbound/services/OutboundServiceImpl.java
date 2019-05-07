@@ -28,6 +28,7 @@ import com.inttra.mercury.booking.networkservices.integrationprofile.Integration
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.networkservices.subscription.SubscriptionServiceImpl;
 
+import com.inttra.mercury.booking.networkservices.webhook.WebHookService;
 import com.inttra.mercury.booking.outbound.custom.CustomizationHandler;
 import com.inttra.mercury.booking.outbound.diffGenerator.DiffGenerator;
 import com.inttra.mercury.booking.outbound.diffGenerator.model.TranslatedDiff;
@@ -85,6 +86,7 @@ public class OutboundServiceImpl implements OutboundService {
     private final ExecutorService executorService;
     private MigrationLogic migrationLogic;
     private DiffGenerator diffGenerator;
+    private WebHookService webHookService;
 
     private static final MessageSupport messages = new MessageSupport("BookingLocator");
     static final String CODE_999999 = "999999";
@@ -107,7 +109,8 @@ public class OutboundServiceImpl implements OutboundService {
             BookingDetailDao bookingDetailDao,
             @Named("outbound") ExecutorService executor,
             MigrationLogic migrationLogic,
-            DiffGenerator diffGenerator) {
+            DiffGenerator diffGenerator,
+            WebHookService webHookService) {
 
         this.enrichmentService = enrichmentService;
         this.subscriptionService = subscriptionService;
@@ -124,6 +127,7 @@ public class OutboundServiceImpl implements OutboundService {
         this.executorService = executor;
         this.migrationLogic = migrationLogic;
         this.diffGenerator = diffGenerator;
+        this.webHookService = webHookService;
     }
 
     @Override
@@ -453,12 +457,18 @@ public class OutboundServiceImpl implements OutboundService {
 
                 List<Action> ediActions = subscription.getEDIActions();
                 List<Action> emailActions = subscription.getEmailActions();
+                List<Action> webHookActions = subscription.getWebHookActions();
 
                 // send to transformer if EDI Actions Exists
                 if(ediActions.size() > 0) {
                     subscriptionTokens = transformerService.sendToTransformer(copyOfContract, ediActions,
                             metaData, subscriptionEvent, subscriptionTokens, copyOfContract.getBookingStateValue());
                     actionsPerformed.addAll(ediActions);
+                }
+
+                if(webHookActions.size() > 0) {
+                    processWebHooks(inputContract, webHookActions);
+                    actionsPerformed.addAll(webHookActions);
                 }
 
                 //Send INTTRA Accepted APERAK if subscription exists
@@ -840,6 +850,12 @@ public class OutboundServiceImpl implements OutboundService {
             }
         }
         return diff;
+    }
+
+    private void processWebHooks(Contract inputContract, List<Action> webHookActions) {
+        for(Action action: webHookActions) {
+            webHookService.postToWebHookUrl(action.getRefId(), inputContract);
+        }
     }
     
 }
