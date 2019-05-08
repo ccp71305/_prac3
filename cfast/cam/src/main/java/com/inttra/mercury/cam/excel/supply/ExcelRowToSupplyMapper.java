@@ -20,13 +20,9 @@ import com.inttra.mercury.cam.supply.model.SupplyBy;
 import com.inttra.mercury.cam.supply.model.SupplyDetails;
 import org.apache.commons.lang3.StringUtils;
 
-import javax.validation.ConstraintViolation;
-import javax.validation.Validation;
-import javax.validation.Validator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.Set;
 
 import static com.inttra.atlantida.helper.ErrorString.wrap;
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.INVALID_CARRIER_SERVICE;
@@ -35,8 +31,6 @@ import static java.util.stream.Collectors.toList;
 
 @Singleton
 public class ExcelRowToSupplyMapper {
-    private final Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
-
     private static final String INVALID_PORT_OF_LOAD = "Invalid port of load.";
     private final NetworkParticipantServiceClient networkParticipantClient;
     private final CarrierServiceServiceClient carrierServiceServiceClient;
@@ -82,10 +76,6 @@ public class ExcelRowToSupplyMapper {
             details.setComments(supplyExcelRow.getComments());
             multiSupply.setDetails(details);
             multiSupply.setSupplies(ratedWeeklyQuantities);
-
-            Set<ConstraintViolation<MultiSupply>> constraintViolations = validator.validate(multiSupply);
-            constraintViolations.forEach(constraintViolation ->
-                    errors.add(wrap(constraintViolation.getMessage())));
         }
 
         return new ProcessedRecord<>(supplyRow.getRowIndex(), multiSupply, errors);

@@ -89,7 +89,16 @@ public class SupplyMappingProcessor {
                     .build();
         }
 
-        List<ProcessedRecord<Supply>> convertedMultiSupplies = toSupplies(tenantContext, parsedRecordsList);
+        List<ProcessedRecord<MultiSupply>> multiSupplies = getMultiSupplies(tenantContext, parsedRecordsList);
+        rowErrors = collectRowErrors(tenantContext, multiSupplies);
+        if (!rowErrors.isEmpty()) {
+            rowErrors.forEach(error -> processFailure(metaData, error));
+            return BatchWorkResult.builder()
+                    .batchSize(rowErrors.size())
+                    .isSuccessful(false)
+                    .build();
+        }
+        List<ProcessedRecord<Supply>> convertedMultiSupplies = toSupplies(tenantContext, multiSupplies);
         rowErrors = collectRowErrors(tenantContext, convertedMultiSupplies);
         if (rowErrors.isEmpty()) {
             List<Supply> supplyList = convertedMultiSupplies.stream()
@@ -181,9 +190,8 @@ public class SupplyMappingProcessor {
 
 
     private List<ProcessedRecord<Supply>> toSupplies(TenantContext tenantContext,
-                                                     List<ProcessedRecord<SupplyExcelRow>> parsedRecordsList) {
-        return parsedRecordsList.stream()
-                .map(record -> rowToSupplyMapper.convert(tenantContext, record))
+                                                     List<ProcessedRecord<MultiSupply>> multiSupplies) {
+        return multiSupplies.stream()
                 .flatMap(multiRecord -> {
                     MultiSupply bean = multiRecord.getBean();
                     try {
@@ -198,6 +206,12 @@ public class SupplyMappingProcessor {
                         return Stream.of(new ProcessedRecord<Supply>(multiRecord.getRowIndex(), null, errorStrings));
                     }
                 })
+                .collect(toList());
+    }
+
+    private List<ProcessedRecord<MultiSupply>> getMultiSupplies(TenantContext tenantContext, List<ProcessedRecord<SupplyExcelRow>> parsedRecordsList) {
+        return parsedRecordsList.stream()
+                .map(record -> rowToSupplyMapper.convert(tenantContext, record))
                 .collect(toList());
     }
 
