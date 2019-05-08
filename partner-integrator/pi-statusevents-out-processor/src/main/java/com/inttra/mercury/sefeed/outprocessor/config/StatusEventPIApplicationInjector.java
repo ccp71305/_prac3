@@ -17,11 +17,15 @@ import com.inttra.mercury.common.dynamodb.DynamoSupport;
 import com.inttra.mercury.common.listener.sqs.ListenerManager;
 import com.inttra.mercury.common.listener.sqs.SQSListener;
 import com.inttra.mercury.common.messaging.SQSListenerClient;
+import com.inttra.mercury.common.networkservices.auth.AuthClient;
+import com.inttra.mercury.common.networkservices.integrationprofileformat.IntegrationProfileFormatService;
+import com.inttra.mercury.common.networkservices.integrationprofileformat.IntegrationProfileFormatServiceImpl;
 import com.inttra.mercury.common.task.TaskFactory;
 import com.inttra.mercury.common.threaddispatcher.AsyncDispatcher;
 import com.inttra.mercury.common.threaddispatcher.Dispatcher;
 import com.inttra.mercury.common.workspace.S3WorkspaceService;
 import com.inttra.mercury.common.workspace.WorkspaceService;
+import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.sefeed.outprocessor.task.Task;
 import io.dropwizard.jdbi.DBIFactory;
 import io.dropwizard.setup.Environment;
@@ -36,16 +40,16 @@ import static com.inttra.mercury.common.dynamodb.DynamoSupport.newMapper;
 @Slf4j
 public class StatusEventPIApplicationInjector extends AbstractModule {
 
-    private com.inttra.mercury.sefeed.config.StatusEventPIApplicationConfig sePIApplicationConfig;
+    private StatusEventPIApplicationConfig sePIApplicationConfig;
 
     private Environment environment;
 
-    StatusEventPIApplicationInjector(com.inttra.mercury.sefeed.config.StatusEventPIApplicationConfig sePIApplicationConfig, Environment environment) {
+    StatusEventPIApplicationInjector(StatusEventPIApplicationConfig sePIApplicationConfig, Environment environment) {
         this.sePIApplicationConfig = sePIApplicationConfig;
         this.environment = environment;
     }
 
-    public static StatusEventPIApplicationInjector generator(com.inttra.mercury.sefeed.config.StatusEventPIApplicationConfig bc, Environment environment) {
+    public static StatusEventPIApplicationInjector generator(StatusEventPIApplicationConfig bc, Environment environment) {
         return new StatusEventPIApplicationInjector(bc, environment);
     }
 
@@ -78,6 +82,16 @@ public class StatusEventPIApplicationInjector extends AbstractModule {
                 .toInstance(AmazonSQSClientBuilder.standard().build());
         bind(AmazonS3.class)
                 .toInstance(AmazonS3ClientBuilder.standard().build());
+        //bind(SubscriptionService.class).to()
+        bind(AuthClient.class).asEagerSingleton();
+        bind(IntegrationProfileFormatService.class).to(IntegrationProfileFormatServiceImpl.class);
+
+        if (sePIApplicationConfig.getServiceDefinitions() != null) {
+            sePIApplicationConfig.getServiceDefinitions()
+                    .forEach(sd -> bind(ServiceDefinition.class)
+                            .annotatedWith(Names.named(sd.getName()))
+                            .toInstance(sd));
+        }
 
         final Provider<Task> taskProvider = getProvider(Task.class);
         final SQSConfig pickupSqsConfig = sePIApplicationConfig.getSqsPickupConfig();
