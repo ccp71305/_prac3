@@ -8,6 +8,7 @@ import com.inttra.mercury.booking.common.event.Event;
 import com.inttra.mercury.booking.common.event.EventGenerator;
 import com.inttra.mercury.booking.common.event.EventLogger;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
+import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.exceptions.BookingNotFoundException;
 import com.inttra.mercury.booking.exceptions.InternalException;
 import com.inttra.mercury.booking.inbound.MigrationLogic;
@@ -50,17 +51,7 @@ import javax.inject.Named;
 import javax.inject.Singleton;
 import javax.ws.rs.core.MultivaluedHashMap;
 import java.time.OffsetDateTime;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.PriorityQueue;
-import java.util.Set;
+import java.util.*;
 import java.util.concurrent.ExecutorService;
 import java.util.function.BiFunction;
 import java.util.stream.Collectors;
@@ -189,6 +180,23 @@ public class OutboundServiceImpl implements OutboundService {
             .filter(party -> StringUtils.isNumeric(party.getPartyId()))
             .map(party -> Integer.valueOf(party.getPartyId()))
             .collect(Collectors.toSet());
+
+        //static list of user ids using cloud logistics
+        Set<String> staticUserIdList = new HashSet<>();
+
+        // get userid from latestcustomer version and compare with static list of users in cloud logistics
+        BookingDetail latestCustomerDetail = booking.getLatestCustomerBookingDetail();
+        if(latestCustomerDetail != null) {
+            Audit audit = latestCustomerDetail.getAudit();
+            if(audit != null) {
+                String userId = audit.getCreatedById();
+                if(!Strings.isNullOrEmpty(userId) && StringUtils.isNumeric(userId)) {
+                    if(staticUserIdList.contains(userId)) {
+                        inttraCompanyIdList.add(Integer.valueOf(userId));
+                    }
+                }
+            }
+        }
 
         eventLogger.logCloseRunEvent(event, metaData,true, tokenAccumalator);
 
@@ -466,8 +474,9 @@ public class OutboundServiceImpl implements OutboundService {
                     actionsPerformed.addAll(ediActions);
                 }
 
+                // send to web hook if web hook action exists
                 if(webHookActions.size() > 0) {
-                    processWebHooks(inputContract, webHookActions);
+                    processWebHooks(copyOfContract, webHookActions);
                     actionsPerformed.addAll(webHookActions);
                 }
 
