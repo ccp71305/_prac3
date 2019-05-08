@@ -120,6 +120,55 @@
           },
           {
             "t": "s",
+            "v": "Control Office",
+            "r": "<t>Control Office</t>",
+            "h": "Control Office",
+            "w": "Control Office"
+          },
+          {
+            "t": "s",
+            "v": "Customer Priority",
+            "r": "<t>Customer Priority</t>",
+            "h": "Customer Priority",
+            "w": "Customer Priority"
+          },
+          {
+            "t": "s",
+            "v": "Carrier Exclusion",
+            "r": "<t>Carrier Exclusion</t>",
+            "h": "Carrier Exclusion",
+            "w": "Carrier Exclusion"
+          },
+          {
+            "t": "s",
+            "v": "Required T/T",
+            "r": "<t>Required T/T</t>",
+            "h": "Required T/T",
+            "w": "Required T/T"
+          },
+          {
+            "t": "s",
+            "v": "Required Free Time at Origin/Destination",
+            "r": "<t>Required Free Time at Origin/Destination</t>",
+            "h": "Required Free Time at Origin/Destination",
+            "w": "Required Free Time at Origin/Destination"
+          },
+          {
+            "t": "s",
+            "v": "Required Empty Drop-off",
+            "r": "<t>Required Empty Drop-off</t>",
+            "h": "Required Empty Drop-off",
+            "w": "Required Empty Drop-off"
+          },
+          {
+            "t": "s",
+            "v": "Selling Rate",
+            "r": "<t>Selling Rate</t>",
+            "h": "Selling Rate",
+            "w": "Selling Rate"
+          },
+          {
+            "t": "s",
             "v": "Comments",
             "r": "<t>Comments</t>",
             "h": "Comments",
@@ -1356,6 +1405,55 @@
           null,
           {
             "t": "s",
+            "v": "JASDEFRA",
+            "r": "<t>JASDEFRA</t>",
+            "h": "JASDEFRA",
+            "w": "JASDEFRA"
+          },
+          {
+            "t": "s",
+            "v": "low",
+            "r": "<t>low</t>",
+            "h": "low",
+            "w": "low"
+          },
+          {
+            "t": "s",
+            "v": "COSU - COSCO",
+            "r": "<t>COSU - COSCO</t>",
+            "h": "COSU - COSCO",
+            "w": "COSU - COSCO"
+          },
+          {
+            "t": "s",
+            "v": "18-20",
+            "r": "<t>18-20</t>",
+            "h": "18-20",
+            "w": "18-20"
+          },
+          {
+            "t": "s",
+            "v": "7 days DMR + 7 days DET",
+            "r": "<t>7 days DMR + 7 days DET</t>",
+            "h": "7 days DMR + 7 days DET",
+            "w": "7 days DMR + 7 days DET"
+          },
+          {
+            "t": "s",
+            "v": "Athus",
+            "r": "<t>Athus</t>",
+            "h": "Athus",
+            "w": "Athus"
+          },
+          {
+            "t": "s",
+            "v": "USD 800 / 1400 / 1500",
+            "r": "<t>USD 800 / 1400 / 1500</t>",
+            "h": "USD 800 / 1400 / 1500",
+            "w": "USD 800 / 1400 / 1500"
+          },
+          {
+            "t": "s",
             "v": "some comments…",
             "r": "<t>some comments…</t>",
             "h": "some comments…",
@@ -1641,6 +1739,13 @@
             "h": "FAK",
             "w": "FAK"
           },
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
           null,
           null,
           null,
@@ -2029,6 +2134,13 @@
           null,
           null,
           null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
           null
         ],
         [
@@ -2215,6 +2327,12 @@
           null,
           null,
           null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
           null
         ],
         [
@@ -2401,9 +2519,22 @@
           null,
           null,
           null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
           null
         ],
         [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
           null,
           null,
           null,

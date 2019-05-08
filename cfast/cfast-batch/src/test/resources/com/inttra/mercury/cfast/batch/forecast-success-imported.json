@@ -152,7 +152,18 @@
           "serviceId": 242,
           "serviceName": "Amazonia Caribbean Express - Southbound"
         }
-      ]
+      ],
+      "controlOffice": "JASDEFRA",
+      "customerPriority": "low",
+      "carrierExclusion": [
+        {
+          "carrierParticipantId": 171
+        }
+      ],
+      "requiredTransitTime": "18-20",
+      "requiredFreeTime": "7 days DMR + 7 days DET",
+      "requiredDropOff": "Athus",
+      "sellingRate": "USD 800 / 1400 / 1500"
     },
     "audit": {
       "createdBy": "dev test",
@@ -199,7 +210,18 @@
           "serviceId": 242,
           "serviceName": "Amazonia Caribbean Express - Southbound"
         }
-      ]
+      ],
+      "controlOffice": "JASDEFRA",
+      "customerPriority": "low",
+      "carrierExclusion": [
+        {
+          "carrierParticipantId": 171
+        }
+      ],
+      "requiredTransitTime": "18-20",
+      "requiredFreeTime": "7 days DMR + 7 days DET",
+      "requiredDropOff": "Athus",
+      "sellingRate": "USD 800 / 1400 / 1500"
     },
     "audit": {
       "createdBy": "dev test",
@@ -246,7 +268,18 @@
           "serviceId": 242,
           "serviceName": "Amazonia Caribbean Express - Southbound"
         }
-      ]
+      ],
+      "controlOffice": "JASDEFRA",
+      "customerPriority": "low",
+      "carrierExclusion": [
+        {
+          "carrierParticipantId": 171
+        }
+      ],
+      "requiredTransitTime": "18-20",
+      "requiredFreeTime": "7 days DMR + 7 days DET",
+      "requiredDropOff": "Athus",
+      "sellingRate": "USD 800 / 1400 / 1500"
     },
     "audit": {
       "createdBy": "dev test",
@@ -293,7 +326,18 @@
           "serviceId": 242,
           "serviceName": "Amazonia Caribbean Express - Southbound"
         }
-      ]
+      ],
+      "controlOffice": "JASDEFRA",
+      "customerPriority": "low",
+      "carrierExclusion": [
+        {
+          "carrierParticipantId": 171
+        }
+      ],
+      "requiredTransitTime": "18-20",
+      "requiredFreeTime": "7 days DMR + 7 days DET",
+      "requiredDropOff": "Athus",
+      "sellingRate": "USD 800 / 1400 / 1500"
     },
     "audit": {
       "createdBy": "dev test",
@@ -340,7 +384,18 @@
           "serviceId": 242,
           "serviceName": "Amazonia Caribbean Express - Southbound"
         }
-      ]
+      ],
+      "controlOffice": "JASDEFRA",
+      "customerPriority": "low",
+      "carrierExclusion": [
+        {
+          "carrierParticipantId": 171
+        }
+      ],
+      "requiredTransitTime": "18-20",
+      "requiredFreeTime": "7 days DMR + 7 days DET",
+      "requiredDropOff": "Athus",
+      "sellingRate": "USD 800 / 1400 / 1500"
     },
     "audit": {
       "createdBy": "dev test",

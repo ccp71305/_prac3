@@ -1,8 +1,10 @@
 package com.inttra.mercury.cam.excel.forecast.mapper;
 
+import com.google.common.collect.Lists;
 import com.google.inject.Inject;
 import com.inttra.atlantida.helper.Result;
 import com.inttra.mercury.cam.core.model.Geography;
+import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.model.Seaport;
 import com.inttra.mercury.cam.core.service.external.GeographyClient;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
@@ -13,14 +15,17 @@ import com.inttra.mercury.cam.excel.ExcelDataParseUtil;
 import com.inttra.mercury.cam.excel.ExcelRow;
 import com.inttra.mercury.cam.excel.forecast.ExcelColumn;
 import com.inttra.mercury.cam.forecast.model.AllocationPreference;
+import com.inttra.mercury.cam.forecast.model.Carrier;
 import com.inttra.mercury.cam.forecast.model.ForecastDetails;
 import com.inttra.mercury.cam.forecast.validator.PortValidator;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 import static com.inttra.atlantida.helper.ErrorString.wrap;
+import static com.inttra.atlantida.helper.Predicates.isNotBlank;
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.CANT_FIND_POD_BY_UNLOCODE;
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.CANT_FIND_POL_BY_UNLOCODE;
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.CUSTOMER_ALIAS_IS_INVALID;
@@ -39,15 +44,17 @@ public class ForecastDetailsMapper implements ExcelRowMapper<ForecastDetails> {
     private final GeographyClient geographyClient;
     private final CustomerByAliasLoader customerByAliasLoader;
     private final PortValidator portValidator;
+    private final CarrierMapper carrierMapper;
 
     @Inject
     public ForecastDetailsMapper(AllocationPreferenceListMapper allocationPreferenceListMapper,
                                  GeographyClient geographyClient,
-                                 CustomerByAliasLoader customerByAliasLoader, PortValidator portValidator) {
+                                 CustomerByAliasLoader customerByAliasLoader, PortValidator portValidator, CarrierMapper carrierMapper) {
         this.allocationPreferenceListMapper = allocationPreferenceListMapper;
         this.geographyClient = geographyClient;
         this.customerByAliasLoader = customerByAliasLoader;
         this.portValidator = portValidator;
+        this.carrierMapper = carrierMapper;
     }
 
     @Override
@@ -57,8 +64,10 @@ public class ForecastDetailsMapper implements ExcelRowMapper<ForecastDetails> {
         Result<Seaport> portOfDischargeResult = getPoD(row);
         Result<List<AllocationPreference>> allocationPreferencesResult = allocationPreferenceListMapper.map(row, headers, tenantContext);
         Result<String> containerType = getContainerType(row);
+        Result<List<Carrier>> excludedCarriers = getExcludedCarriers(row, tenantContext);
 
-        List<Result<?>> mappingResults = asList(customerResult, portOfLoadResult, portOfDischargeResult, allocationPreferencesResult, containerType);
+        List<Result<?>> mappingResults = asList(customerResult, portOfLoadResult, portOfDischargeResult,
+                allocationPreferencesResult, containerType, excludedCarriers);
 
         boolean failuresPresent = mappingResults.stream().anyMatch(Result::isFailure);
 
@@ -78,6 +87,15 @@ public class ForecastDetailsMapper implements ExcelRowMapper<ForecastDetails> {
         details.setContainerType(containerType.get());
         details.setCustomerName(row.getColumnValue(ExcelColumn.CUSTOMER_NAME));
         details.setComments(row.getColumnValue(ExcelColumn.COMMENTS));
+
+        details.setControlOffice(row.getColumnValue(ExcelColumn.CONTROL_OFFICE));
+        details.setCustomerPriority(row.getColumnValue(ExcelColumn.CUSTOMER_PRIORITY));
+
+        excludedCarriers.ifSuccess(details::setCarrierExclusion);
+        details.setRequiredTransitTime(row.getColumnValue(ExcelColumn.REQUIRED_TRANSIT));
+        details.setRequiredFreeTime(row.getColumnValue(ExcelColumn.REQUIRED_FREE_TIME));
+        details.setRequiredDropOff(row.getColumnValue(ExcelColumn.REQUIRED_EMPTY_DROP_OFF));
+        details.setSellingRate(row.getColumnValue(ExcelColumn.SELLING_RATE));
 
         if (portOfDischargeResult.get().getLocationId() == portOfLoadResult.get().getLocationId()) {
             return Result.failure(wrap(SAME_POL_AND_POD));
@@ -163,5 +181,18 @@ public class ForecastDetailsMapper implements ExcelRowMapper<ForecastDetails> {
         } catch (RuntimeException e) {
             return Result.failure(wrap(INVALID_CONTAINER_TYPE, containerTypeRawStr == null ? "" : containerTypeRawStr));
         }
+    }
+
+    private Result<List<Carrier>> getExcludedCarriers(ExcelRow row, TenantContext tenantContext) {
+        String excludedCarrier = row.getColumnValue(ExcelColumn.CARRIER_EXCLUSION);
+        Result<NetworkParticipant> carrierParticipant = carrierMapper.map(excludedCarrier, tenantContext);
+        if (carrierParticipant.isFailure()) {
+            return Result.failure(carrierParticipant.getErrors());
+        } else if (carrierParticipant.isPresent()) {
+            Carrier carrier = new Carrier(carrierParticipant.get().getId());
+            ArrayList<Carrier> carriers = Lists.newArrayList(carrier);
+            return Result.success(carriers);
+        }
+        return Result.success();
     }
 }

@@ -120,6 +120,55 @@
           },
           {
             "t": "s",
+            "v": "Control Office",
+            "r": "<t>Control Office</t>",
+            "h": "Control Office",
+            "w": "Control Office"
+          },
+          {
+            "t": "s",
+            "v": "Customer Priority",
+            "r": "<t>Customer Priority</t>",
+            "h": "Customer Priority",
+            "w": "Customer Priority"
+          },
+          {
+            "t": "s",
+            "v": "Carrier Exclusion",
+            "r": "<t>Carrier Exclusion</t>",
+            "h": "Carrier Exclusion",
+            "w": "Carrier Exclusion"
+          },
+          {
+            "t": "s",
+            "v": "Required T/T",
+            "r": "<t>Required T/T</t>",
+            "h": "Required T/T",
+            "w": "Required T/T"
+          },
+          {
+            "t": "s",
+            "v": "Required Free Time at Origin/Destination",
+            "r": "<t>Required Free Time at Origin/Destination</t>",
+            "h": "Required Free Time at Origin/Destination",
+            "w": "Required Free Time at Origin/Destination"
+          },
+          {
+            "t": "s",
+            "v": "Required Empty Drop-off",
+            "r": "<t>Required Empty Drop-off</t>",
+            "h": "Required Empty Drop-off",
+            "w": "Required Empty Drop-off"
+          },
+          {
+            "t": "s",
+            "v": "Selling Rate",
+            "r": "<t>Selling Rate</t>",
+            "h": "Selling Rate",
+            "w": "Selling Rate"
+          },
+          {
+            "t": "s",
             "v": "Comments",
             "r": "<t>Comments</t>",
             "h": "Comments",
@@ -1354,6 +1403,13 @@
           null,
           null,
           null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
           {
             "t": "s",
             "v": "some comments…",
@@ -1641,6 +1697,13 @@
             "h": "FAK",
             "w": "FAK"
           },
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
           null,
           null,
           null,
@@ -2029,6 +2092,13 @@
           null,
           null,
           null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
           null
         ],
         [
@@ -2215,6 +2285,13 @@
           null,
           null,
           null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
           null
         ],
         [
@@ -2401,9 +2478,23 @@
           null,
           null,
           null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
           null
         ],
         [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
           null,
           null,
           null,
