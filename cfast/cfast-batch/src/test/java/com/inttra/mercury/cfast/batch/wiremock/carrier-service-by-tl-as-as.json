@@ -1,0 +1,42 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/network/carrier/service/?participantid=124&tradelane=AS-AS",
+    "headers": {
+      "Accept": {
+        "equalTo": "application/json"
+      },
+      "Authorization": {
+        "equalTo": "Bearer {{app_access_token}}"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": [
+      {
+        "id": 1,
+        "name": "A3C ANL",
+        "carrierParticipantId": 124
+      },
+      {
+        "id": 2,
+        "name": "A3N ANL",
+        "carrierParticipantId": 124
+      },
+      {
+        "id": 3,
+        "name": "A3S ANL",
+        "carrierParticipantId": 124
+      },
+      {
+        "id": 4,
+        "name": "AAX ANL",
+        "carrierParticipantId": 124
+      }
+    ]
+  }
+}

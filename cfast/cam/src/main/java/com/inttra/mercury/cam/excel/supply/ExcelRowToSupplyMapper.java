@@ -24,11 +24,13 @@ import javax.validation.ConstraintViolation;
 import javax.validation.Validation;
 import javax.validation.Validator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 
 import static com.inttra.atlantida.helper.ErrorString.wrap;
 import static com.inttra.mercury.cam.core.validation.ErrorMessages.INVALID_CARRIER_SERVICE;
+import static com.inttra.mercury.cam.core.validation.ErrorMessages.INVALID_CARRIER_SERVICE_FOR_TRADELANE;
 import static java.util.stream.Collectors.toList;
 
 @Singleton
@@ -59,13 +61,20 @@ public class ExcelRowToSupplyMapper {
         SupplyExcelRow supplyExcelRow = supplyRow.getBean();
         setCarrier(supplyExcelRow, details, errors);
 
-        if (details.getCarrierParticipantId() != null) {
+        Integer carrierParticipantId = details.getCarrierParticipantId();
+        if (carrierParticipantId != null) {
             String portOfLoadCode = supplyExcelRow.getPortOfLoadCode();
             details.setSupplyBy(portOfLoadCode == null ? SupplyBy.SERVICE : SupplyBy.PORT);
             Optional<Integer> portLocationId = getPortOfLoadId(portOfLoadCode, errors);
 
-            setCarrierService(details, supplyExcelRow, errors);
-            setTradeLane(details, supplyExcelRow, errors);
+            Optional<String> tradeLaneOptional = setTradeLane(details, supplyExcelRow, errors);
+            Optional<CarrierService> carrierServiceOptional = setCarrierService(details, supplyExcelRow, errors);
+            if (tradeLaneOptional.isPresent() && carrierServiceOptional.isPresent()) {
+                String tradeLane = tradeLaneOptional.get();
+                CarrierService carrierService = carrierServiceOptional.get();
+                String tradeLaneTextual = supplyExcelRow.getTradeLane();
+                checkServiceBelongsToTradeLane(carrierParticipantId, tradeLane, carrierService, tradeLaneTextual, errors);
+            }
 
             List<RatedWeeklyQuantity> ratedWeeklyQuantities = getWeeklyQuantities(supplyExcelRow, portLocationId.orElse(null));
 
@@ -82,9 +91,22 @@ public class ExcelRowToSupplyMapper {
         return new ProcessedRecord<>(supplyRow.getRowIndex(), multiSupply, errors);
     }
 
-    private void setTradeLane(SupplyDetails details, SupplyExcelRow supplyExcelRow, List<ErrorString> errors) {
-        tradeLaneExtractor.extract(supplyExcelRow.getTradeLane(), errors)
-                .ifPresent(details::setTradeLane);
+    private void checkServiceBelongsToTradeLane(Integer carrierParticipantId, String tradeLane, CarrierService carrierService, String tradeLaneTextual, List<ErrorString> errors) {
+        List<CarrierService> servicesByTradeLane = carrierServiceServiceClient.findServicesBy(carrierParticipantId, null, null, tradeLane, null);
+        if (servicesByTradeLane != null) {
+            boolean serviceBelongsToTradeLane = servicesByTradeLane.stream()
+                    .map(CarrierService::getId)
+                    .anyMatch(carrierServiceId -> Objects.equals(carrierServiceId, carrierService.getId()));
+            if (!serviceBelongsToTradeLane) {
+                errors.add(wrap(INVALID_CARRIER_SERVICE_FOR_TRADELANE, tradeLaneTextual));
+            }
+        }
+    }
+
+    private Optional<String> setTradeLane(SupplyDetails details, SupplyExcelRow supplyExcelRow, List<ErrorString> errors) {
+        Optional<String> tradeLane = tradeLaneExtractor.extract(supplyExcelRow.getTradeLane(), errors);
+        tradeLane.ifPresent(details::setTradeLane);
+        return tradeLane;
     }
 
     private Optional<Integer> getPortOfLoadId(String portOfLoadCode, List<ErrorString> errors) {
@@ -121,19 +143,22 @@ public class ExcelRowToSupplyMapper {
         details.setContractId(contractId);
     }
 
-    private void setCarrierService(SupplyDetails details, SupplyExcelRow supplyExcelRow, List<ErrorString> errors) {
+    private Optional<CarrierService> setCarrierService(SupplyDetails details, SupplyExcelRow supplyExcelRow, List<ErrorString> errors) {
         String carrierServiceName = supplyExcelRow.getCarrierServiceName();
         if (StringUtils.isBlank(carrierServiceName)) {
             errors.add(wrap(INVALID_CARRIER_SERVICE, supplyExcelRow.getCarrierScac()));
+            return Optional.empty();
         }
         List<CarrierService> carrierServices = carrierServiceServiceClient.findServicesBy(details.getCarrierParticipantId(), null, null, null, carrierServiceName);
-        if (!carrierServices.isEmpty()) {
+        if (carrierServices != null && !carrierServices.isEmpty()) {
             CarrierService service = carrierServices.get(0);
             details.setServiceId(service.getId());
             details.setServiceName(service.getName());
+            return Optional.of(service);
         } else {
             errors.add(wrap(INVALID_CARRIER_SERVICE, supplyExcelRow.getCarrierScac()));
         }
+        return Optional.empty();
     }
 
     private void setCarrier(SupplyExcelRow supplyExcelRow, SupplyDetails details, List<ErrorString> errors) {
