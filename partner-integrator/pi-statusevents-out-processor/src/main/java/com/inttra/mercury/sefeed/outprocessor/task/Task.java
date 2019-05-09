@@ -1,6 +1,10 @@
 package com.inttra.mercury.sefeed.outprocessor.task;
 
+import com.amazonaws.services.dynamodbv2.model.AttributeValue;
+import com.amazonaws.services.lambda.runtime.events.DynamodbEvent;
+import com.amazonaws.services.lambda.runtime.events.SNSEvent;
 import com.amazonaws.services.sqs.model.Message;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Inject;
 import com.inttra.mercury.common.messaging.RecoverableException;
 import com.inttra.mercury.common.messaging.SQSClient;
@@ -17,8 +21,10 @@ import com.inttra.mercury.sefeed.outprocessor.subscription.SubscriptionService;
 import lombok.extern.slf4j.Slf4j;
 
 import java.time.Clock;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @Slf4j
@@ -52,7 +58,19 @@ public class Task extends AbstractTask {
     @Override
     public void process(final Message message,
                         final String pickupQueueUrl) throws RecoverableException {
-        CContainerEvent containerEvent = dao.load("24f397c5-60d3-4819-a1b0-0cc8ca700fb2");
+        ObjectMapper objectMapper = Utils.newObjectMapper();
+        SNSEvent.SNS snsMessage = Utils.fromJson(objectMapper, message.getBody(), SNSEvent.SNS.class);
+        DynamodbEvent.DynamodbStreamRecord dynamodbStreamRecord  = Utils.fromJson(objectMapper, snsMessage.getMessage(), DynamodbEvent.DynamodbStreamRecord.class);
+        Map<String, AttributeValue> keys = dynamodbStreamRecord.getDynamodb().getKeys();
+        if (!keys.keySet().containsAll(Arrays.asList("id"))) {
+            throw new RuntimeException("id key not found.");
+        }
+        String id = keys.get("id").getS();
+        processMessage(id);
+    }
+
+    private void processMessage(String keyId){
+        CContainerEvent containerEvent = dao.load(keyId);
         ExportSEPartInt se = null;
         try {
             se = Utils.unmarshalPayloadToObject(
