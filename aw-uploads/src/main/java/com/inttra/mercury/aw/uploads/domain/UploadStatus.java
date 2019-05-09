@@ -100,7 +100,12 @@ public final class UploadStatus implements TenantSpecific {
     }
 
     public void fillInErrors(TxErrorCollector txErrorCollector) {
-        this.errors = txErrorCollector.collectErrorsFor(this);
+        List<String> errors = txErrorCollector.collectErrorsFor(this);
+        if (this.errors != null) {
+            this.errors.addAll(errors);
+        } else {
+            this.errors = errors;
+        }
     }
 
     public void markAsFailed(List<String> errors) {
