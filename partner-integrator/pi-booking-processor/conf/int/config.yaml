@@ -66,6 +66,9 @@ mqPickupConfig:
   backoutQueue: BK.TXN.ERR.PKP
   backoutThreshold: 3
 
+mqSOConfig:
+  queueName: SO.TXN.I.PKP
+
 database:
   driverClass: oracle.jdbc.driver.OracleDriver
   user: ${awsps:/inttra/int/mercuryservices/partner-integration/pibk/oracleDB/user}
