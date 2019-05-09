@@ -22,11 +22,6 @@ public class StatusEventPIApplicationConfig extends ApplicationConfiguration {
     @NotNull
     private MQConfig mqPickupConfig;
 
-    @Valid
-    @NotNull
-    @JsonProperty
-    private DataSourceFactory database = new DataSourceFactory();
-
     @JsonProperty
     @NotNull
     @Valid
@@ -49,13 +44,4 @@ public class StatusEventPIApplicationConfig extends ApplicationConfiguration {
     @NotNull
     private DynamoDbConfig dynamoDbConfig;
 
-    @JsonProperty("database")
-    public DataSourceFactory getDataSourceFactory() {
-        return database;
-    }
-
-    @JsonProperty("database")
-    public void setDataSourceFactory(DataSourceFactory factory) {
-        this.database = factory;
-    }
 }

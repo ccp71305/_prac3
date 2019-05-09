@@ -1,5 +1,6 @@
 package com.inttra.mercury.common.listener.mq;
 
+import com.google.inject.Inject;
 import com.ibm.mq.MQException;
 import com.ibm.mq.MQGetMessageOptions;
 import com.ibm.mq.MQMessage;
@@ -19,6 +20,7 @@ public class MQService {
     private MQQueue queue = null;
     private MQQueueManager mqMgr = null;
 
+    @Inject
     public MQService(MQConfig configuration) throws Exception {
         mqMgr = getMQManager(
                 configuration.getHostName(),
@@ -48,8 +50,8 @@ public class MQService {
         MQQueue myPutQueue = mqMgr.accessQueue(queueName, OPEN_OPTIONS_FOR_PUT,
                 null, null, null);
         MQPutMessageOptions pmo = new MQPutMessageOptions();
-        pmo.options = pmo.options | PUT_OPTIONS;
-        pmo.contextReference = queue;
+        //pmo.options = pmo.options | PUT_OPTIONS;
+        //pmo.contextReference = queue;
         myPutQueue.put(retrievedMessage, pmo);
     }
 

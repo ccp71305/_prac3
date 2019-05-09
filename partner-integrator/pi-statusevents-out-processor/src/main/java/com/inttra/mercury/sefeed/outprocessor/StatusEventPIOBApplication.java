@@ -5,6 +5,8 @@ import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.common.listener.sqs.ListenerManager;
 import com.inttra.mercury.sefeed.outprocessor.config.StatusEventPIApplicationConfig;
 import com.inttra.mercury.sefeed.outprocessor.config.StatusEventPIApplicationInjector;
+import com.inttra.mercury.sefeed.outprocessor.dynamodb.CreateTables;
+import com.inttra.mercury.sefeed.outprocessor.dynamodb.DeleteTables;
 import io.dropwizard.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
@@ -18,6 +20,8 @@ public class StatusEventPIOBApplication {
     public static InttraServer<StatusEventPIApplicationConfig> newServer() {
         return InttraServer.<StatusEventPIApplicationConfig>builder()
                 .configurationClass(StatusEventPIApplicationConfig.class)
+                .command(new CreateTables())
+                .command(new DeleteTables())
                 .moduleGenerator(StatusEventPIApplicationInjector::generator)
                 .postSetupHook(StatusEventPIOBApplication::startListener)
                 .build();

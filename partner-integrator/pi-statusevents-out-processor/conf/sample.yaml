@@ -16,6 +16,43 @@ securityResources:
   userInfoUri: http://localhost:8095/network/auth/validate-user
   userPrincipalUri: http://localhost:8095/network/auth/principal
 
+serviceDefinitions:
+  - name: auth
+    uri: https://api-alpha.inttra.com/auth
+    # Use ${awsps:/some/key} for lookup `/some/key` value in Parameter Store
+    clientId: booking_app
+    clientSecret: ${awsps:/inttra/int/booking/mercuryservices/authclientsecret}
+  - name: network-participant
+    uri: https://api-alpha.inttra.com
+  - name: network-participants
+    uri: https://api-alpha.inttra.com/network/reference/participants
+  - name: participants-alias
+    uri: https://api-alpha.inttra.com/network/participants/aliases
+  - name: connections
+    uri: https://api-alpha.inttra.com/network/connections
+  - name: geography
+    uri: https://api-alpha.inttra.com/network/reference/geography
+  - name: geography-alias
+    uri: https://api-alpha.inttra.com/network/geography/aliases
+  - name: alias
+    uri: https://api-alpha.inttra.com
+  - name: country
+    uri: https://api-alpha.inttra.com/network/reference/country
+  - name: subscription
+    uri: https://api-alpha.inttra.com/network/subscription
+  - name: reference-data-packagetype
+    uri: https://api-alpha.inttra.com/network/packagetype
+  - name: reference-data-containertype
+    uri: https://api-alpha.inttra.com/network/containertype
+  - name: format-service
+    uri: https://api-alpha.inttra.com/network/message/format
+  - name: integration-profile
+    uri: https://api-alpha.inttra.com/network/participant/integrationProfile
+  - name: blacklist-email
+    uri: https://api-alpha.inttra.com/network/blacklist-email
+  - name: integration-profile-format
+    uri: https://api-alpha.inttra.com/network/participant/integrationProfile/format
+
 mqPickupConfig:
   hostName: 10.1.37.92
   channel: JAVA_CHANNEL1
@@ -24,17 +61,6 @@ mqPickupConfig:
   queueName: APPWAY.BRIDGE.PKP
   backoutQueue: APPWAY.BRIDGE.PKP.ERR
   backoutThreshold: 3
-
-database:
-  driverClass: oracle.jdbc.driver.OracleDriver
-  user: ikvf
-  password: ikvf
-  url: jdbc:oracle:thin:@10.1.37.22:1521/qa.nj.inttra.com
-  initialSize: 5
-  minSize: 5
-  maxSize: 35
-  logValidationErrors: true
-  validationQuery: select 1 from dual
 
 dynamoDbConfig:
   # set these only when running the local Dynamo emulator
@@ -51,7 +77,13 @@ dynamoDbConfig:
   # set this to enable encryption at rest
   sseEnabled: false
 
+s3WorkspaceConfig:
+  bucket: inttra-int-workspace
+
 sqsPickupConfig:
   queueUrl: https://sqs.us-east-1.amazonaws.com/081020446316/jva001_dev_sqs_bk_inbound_pu
   waitTimeSeconds: 20
   maxNumberOfMessages: 10
+
+sqsDestinationConfig:
+  queueUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_file_delivery
