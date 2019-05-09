@@ -118,12 +118,24 @@ public class ExportBRHelper {
             dangerousGoods.setHazardInformation(piDangerousGoods.getHazardousGoodsComments()); // Todo: needs validation
             dangerousGoods.setRegulatoryInformation(piDangerousGoods.getRegulatoryInformation());
             dangerousGoods.setPackagingInformation(piDangerousGoods.getIBCPackageCode());
-            dangerousGoods.setEmptyUncleanedReceptacle(Utils.getBooleanFromIndicatorValues(piDangerousGoods.getEmptyUncleanReceptacleIndicator()));
+
+            if(Utils.getBooleanFromIndicatorValues(piDangerousGoods.getEmptyUncleanReceptacleIndicator()) != null) {
+                dangerousGoods.setEmptyUncleanedReceptacle(Utils.getBooleanFromIndicatorValues(piDangerousGoods.getEmptyUncleanReceptacleIndicator()));
+            }
+
             dangerousGoods.setSubstanceType(EnumMapper.getInstance().getHazMatSubstanceType(piDangerousGoods.getAggregationState()));
-            dangerousGoods.setInhalantHazard(Utils.getBooleanFromIndicatorValues(piDangerousGoods.getInhalantHazardIndicator()));
+
+            if(Utils.getBooleanFromIndicatorValues(piDangerousGoods.getInhalantHazardIndicator()) != null) {
+                dangerousGoods.setInhalantHazard(Utils.getBooleanFromIndicatorValues(piDangerousGoods.getInhalantHazardIndicator()));
+            }
+
             dangerousGoods.setMarinePollutant(EnumMapper.getInstance().getMarinePollutantType(piDangerousGoods.getMarinePollutantStatus()));
             dangerousGoods.setShippingName(piDangerousGoods.getProperShippingName()); // Todo: needs validation
-            dangerousGoods.setLimitedQuantities(Utils.getBooleanFromIndicatorValues(piDangerousGoods.getTransportInLimitedQuantitiesIndicator()));
+
+            if(Utils.getBooleanFromIndicatorValues(piDangerousGoods.getTransportInLimitedQuantitiesIndicator()) != null) {
+                dangerousGoods.setLimitedQuantities(Utils.getBooleanFromIndicatorValues(piDangerousGoods.getTransportInLimitedQuantitiesIndicator()));
+            }
+
             dangerousGoods.setTechnicalName(piDangerousGoods.getTechnicalName());
             dangerousGoods.setNetNetWeight(Utils.getWeight(piDangerousGoods.getNetNetWeight()));
             dangerousGoods.setNetVolume(Utils.getVolume(piDangerousGoods.getNetVolume()));
@@ -268,7 +280,11 @@ public class ExportBRHelper {
             equipment.setCount(pibrEquipment.getEquipmentCount());
 
             if(pibrEquipment.getEquipmentIdentifier() != null) {
-                equipment.setIdentifierIsActual(Utils.getBooleanFromIndicatorValues(pibrEquipment.getEquipmentIdentifier().getActual()));
+
+                if(Utils.getBooleanFromIndicatorValues(pibrEquipment.getEquipmentIdentifier().getActual()) != null) {
+                    equipment.setIdentifierIsActual(Utils.getBooleanFromIndicatorValues(pibrEquipment.getEquipmentIdentifier().getActual()));
+                }
+
                 equipment.setIdentifierValue(pibrEquipment.getEquipmentIdentifier().getValue());
             }
 
@@ -284,7 +300,11 @@ public class ExportBRHelper {
 
             equipment.setSupplierType(pibrEquipment.getEquipmentSupplier() != null ? pibrEquipment.getEquipmentSupplier().value() : null);
             equipment.setServiceType(pibrEquipment.getServiceType() != null ? pibrEquipment.getServiceType().value() : null);
-            equipment.setFullIndicator(Utils.getBooleanFromIndicatorValues(pibrEquipment.getFullIndicator()));
+
+            if(Utils.getBooleanFromIndicatorValues(pibrEquipment.getFullIndicator()) != null) {
+                equipment.setFullIndicator(Utils.getBooleanFromIndicatorValues(pibrEquipment.getFullIndicator()));
+            }
+
             equipment.setNetWeight(Utils.getWeight(pibrEquipment.getEquipmentNetWeight()));
             equipment.setNetVolume(Utils.getVolume(pibrEquipment.getEquipmentNetVolume()));
 
@@ -309,7 +329,10 @@ public class ExportBRHelper {
                     equipment.setAtmosphere(atmosphereList);
                 }
 
-                equipment.setNonActiveReefer(Utils.getBooleanFromIndicatorValues(piReeferDetails.getInactiveReeferIndicator()));
+                if(Utils.getBooleanFromIndicatorValues(piReeferDetails.getInactiveReeferIndicator()) != null) {
+                    equipment.setNonActiveReefer(Utils.getBooleanFromIndicatorValues(piReeferDetails.getInactiveReeferIndicator()));
+                }
+
                 equipment.setTemperature(Utils.getTemperature(piReeferDetails.getTemperature()));
                 equipment.setReeferHandling(getReeferHandling(piReeferDetails));
             }
@@ -401,11 +424,24 @@ public class ExportBRHelper {
             ReeferHandling reeferHandling = new ReeferHandling();
             reeferHandling.setComments(null); // Todo: needs correction
             reeferHandling.setEquipmentControlledAtmosphere(piReeferDetails.getControlledAtmosphereSettings() != null && !piReeferDetails.getControlledAtmosphereSettings().isEmpty());
-            reeferHandling.setSuperFreezerService(Utils.getBooleanFromIndicatorValues(piReeferDetails.getSuperFreezerRequested()));
-            reeferHandling.setGenSetRequired(Utils.getBooleanFromIndicatorValues(piReeferDetails.getGensetRequested()));
-            reeferHandling.setHumidity(Utils.getBooleanFromIndicatorValues(piReeferDetails.getHumidificationRequested()));
+
+            if(Utils.getBooleanFromIndicatorValues(piReeferDetails.getSuperFreezerRequested()) != null) {
+                reeferHandling.setSuperFreezerService(Utils.getBooleanFromIndicatorValues(piReeferDetails.getSuperFreezerRequested()));
+            }
+
+            if(Utils.getBooleanFromIndicatorValues(piReeferDetails.getGensetRequested()) != null) {
+                reeferHandling.setGenSetRequired(Utils.getBooleanFromIndicatorValues(piReeferDetails.getGensetRequested()));
+            }
+
+            if(Utils.getBooleanFromIndicatorValues(piReeferDetails.getHumidificationRequested()) != null) {
+                reeferHandling.setHumidity(Utils.getBooleanFromIndicatorValues(piReeferDetails.getHumidificationRequested()));
+            }
+
             reeferHandling.setNumberOfUSDProbesForIctService(StringUtils.isNumeric(piReeferDetails.getUSDProbesCount()) ? Integer.parseInt(piReeferDetails.getUSDProbesCount()) : null);
-            reeferHandling.setInTransitColdSterilization(Utils.getBooleanFromIndicatorValues(piReeferDetails.getIntransitColdSterilizationRequested()));
+            if(Utils.getBooleanFromIndicatorValues(piReeferDetails.getIntransitColdSterilizationRequested()) != null) {
+                reeferHandling.setInTransitColdSterilization(Utils.getBooleanFromIndicatorValues(piReeferDetails.getIntransitColdSterilizationRequested()));
+            }
+
             reeferHandling.setNumberOfTemperatureProbesRequested(StringUtils.isNumeric(piReeferDetails.getReeferProbesCount())
                     ? Integer.parseInt(piReeferDetails.getReeferProbesCount()) : null); // Todo: Needs validation
             reeferHandling.setTemperatureVariance(piReeferDetails.getTemperatureVariance());
