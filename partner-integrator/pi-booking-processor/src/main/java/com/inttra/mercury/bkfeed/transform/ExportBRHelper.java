@@ -24,6 +24,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SplitGoodsDetails;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentReferenceType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.HaulageArrangementType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
@@ -342,7 +343,8 @@ public class ExportBRHelper {
                 pibrEquipment.getEquipmentReferences().getReference().forEach(piEquipmentReference -> {
                     EquipmentReference equipmentReference = new EquipmentReference();
                     equipmentReference.setEquipmentReferenceValue(piEquipmentReference.getValue());
-                    equipmentReference.setEquipmentReferenceType(EnumMapper.getInstance().getEnumObject(piEquipmentReference.getType()));
+                    EquipmentReferenceType referenceType = EnumMapper.getInstance().getEnumObject(piEquipmentReference.getType());
+                    equipmentReference.setEquipmentReferenceType(referenceType != null ? referenceType.name() : null);
                     equipmentReferenceList.add(equipmentReference);
                 });
                 equipment.setReferences(equipmentReferenceList);
