@@ -64,21 +64,7 @@
       "DynamoTableArn": {
         "Description": "Latest stream ARN of the DynamoDB table to stream",
         "Type": "String"
-      },
-        "SecurityGroupId": {
-          "Description": "VPC Security Group Id",
-          "Type": "String"
-        },
-        "SubnetId1": {
-          "Description": "VPC SubnetId 1",
-          "Type": "String"
-        },
-        "SubnetId2": {
-          "Description": "VPC SubnetId 2",
-          "Type": "String"
-        }
-
-
+      }
     },
     "Resources": {
         "ErrorQueue": {
@@ -198,10 +184,6 @@
                       "Ref": "TableStreamSNSTopic"
                     }
                   }
-                },
-                "VpcConfig": {
-                  "SecurityGroupIds" : [ {"Ref":  "SecurityGroupId" } ],
-                  "SubnetIds" : [ {"Ref": "SubnetId1" },{"Ref": "SubnetId2" } ]
                 },
                 "Code": {
                     "S3Bucket": "inttra-deployment",
