@@ -7,9 +7,7 @@ import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.networkservices.NetworkServiceClient;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.ws.rs.core.GenericType;
-import java.util.List;
-import java.util.Map;
+import javax.ws.rs.core.Response;
 
 @Slf4j
 @Singleton
@@ -23,7 +21,7 @@ public class WebHookService {
     }
 
     @ExternalCall
-    public List<Map> postToWebHookUrl(String path, Contract inputContract) {
-        return client.post(path, inputContract, new GenericType<List<Map>>() {});
+    public Response postToWebHookUrl(String path, Contract inputContract) {
+        return client.post(path, inputContract, Response.class);
     }
 }
