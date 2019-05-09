@@ -3,7 +3,7 @@ package com.inttra.mercury.sefeed.outprocessor;
 import com.google.inject.Injector;
 import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.common.listener.sqs.ListenerManager;
-import com.inttra.mercury.sefeed.config.StatusEventPIApplicationConfig;
+import com.inttra.mercury.sefeed.outprocessor.config.StatusEventPIApplicationConfig;
 import com.inttra.mercury.sefeed.outprocessor.config.StatusEventPIApplicationInjector;
 import io.dropwizard.setup.Environment;
 import lombok.extern.slf4j.Slf4j;

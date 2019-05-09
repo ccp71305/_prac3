@@ -1,6 +1,7 @@
-package com.inttra.mercury.sefeed.config;
+package com.inttra.mercury.sefeed.outprocessor.config;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.inttra.mercury.common.config.S3Config;
 import com.inttra.mercury.common.config.SQSConfig;
 import com.inttra.mercury.common.listener.mq.MQConfig;
 import com.inttra.mercury.config.ApplicationConfiguration;
@@ -33,6 +34,16 @@ public class StatusEventPIApplicationConfig extends ApplicationConfiguration {
 
     @JsonProperty
     @NotNull
+    @Valid
+    private S3Config s3WorkspaceConfig;
+
+    @JsonProperty
+    @NotNull
+    @Valid
+    private SQSConfig sqsDestinationConfig;
+
+    @JsonProperty
+    @NotNull
     private boolean usePassThrough;
     @Valid
     @NotNull
@@ -48,4 +59,3 @@ public class StatusEventPIApplicationConfig extends ApplicationConfiguration {
         this.database = factory;
     }
 }
-
