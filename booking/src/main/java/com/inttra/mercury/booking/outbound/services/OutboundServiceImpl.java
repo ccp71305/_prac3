@@ -200,10 +200,10 @@ public class OutboundServiceImpl implements OutboundService {
         if(latestCustomerDetail != null) {
             Audit audit = latestCustomerDetail.getAudit();
             if(audit != null) {
-                String userId = audit.getCreatedById();
-                if(!Strings.isNullOrEmpty(userId) && StringUtils.isNumeric(userId)) {
-                    if(staticUserIdList.contains(userId)) {
-                        inttraCompanyIdList.add(Integer.valueOf(userId));
+                String clientId = audit.getCreatedById();
+                if(!Strings.isNullOrEmpty(clientId) && StringUtils.isNumeric(clientId)) {
+                    if(staticUserIdList.contains(clientId)) {
+                        inttraCompanyIdList.add(Integer.valueOf(clientId));
                     }
                 }
             }
@@ -873,8 +873,12 @@ public class OutboundServiceImpl implements OutboundService {
     }
 
     private void processWebHooks(Contract inputContract, List<Action> webHookActions) {
-        for(Action action: webHookActions) {
-            webHookService.postToWebHookUrl(action.getRefId(), inputContract);
+        try {
+            for (Action action : webHookActions) {
+                webHookService.postToWebHookUrl(action.getRefId(), inputContract);
+            }
+        } catch(Exception ex) {
+            log.info("Error in WebHook :" + ex.getMessage());
         }
     }
     
