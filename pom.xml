@@ -4,10 +4,95 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+    
     <groupId>com.inttra.mercury</groupId>
     <artifactId>mercury-services</artifactId>
     <version>1.0</version>
     <packaging>pom</packaging>
+
+    <profiles>
+        <profile>
+            <id>current</id>
+            <activation>
+                <activeByDefault>true</activeByDefault>
+                <property>
+                    <name>dep</name>
+                    <value>1.1.0</value>
+                </property>
+            </activation>
+            <properties>
+                <java.version>1.8</java.version>
+                <dropwizard.version>1.1.0</dropwizard.version>
+                <guice.version>4.1.0</guice.version>
+                <lombok.version>1.16.18</lombok.version>
+                <mockito.version>2.8.9</mockito.version>
+                <maven.compiler.source>1.8</maven.compiler.source>
+                <maven.compiler.target>1.8</maven.compiler.target>
+                <aws.java.sdk.version>1.11.325</aws.java.sdk.version>
+            </properties>
+        </profile>
+        <profile>
+            <id>dw-1.3.9</id>
+            <activation>
+                <property>
+                    <name>dep</name>
+                    <value>1.3.9</value>
+                </property>
+            </activation>
+            <properties>
+                <java.version>1.8</java.version>
+                <dropwizard.version>1.3.9</dropwizard.version>
+                <guice.version>4.1.0</guice.version>
+                <lombok.version>1.16.18</lombok.version>
+                <mockito.version>2.8.9</mockito.version>
+                <maven.compiler.source>1.8</maven.compiler.source>
+                <maven.compiler.target>1.8</maven.compiler.target>
+                <aws.java.sdk.version>1.11.325</aws.java.sdk.version>
+            </properties>
+        </profile>
+        <profile>
+            <id>dw-1.3.9-jdk11</id>
+            <activation>
+                <jdk>11</jdk>
+            </activation>
+            <properties>
+                <java.version>11</java.version>
+                <dropwizard.version>1.3.9</dropwizard.version>
+                <guice.version>4.1.0</guice.version>
+                <lombok.version>1.18.6</lombok.version>
+                <mockito.version>2.27.0</mockito.version>
+                <maven.compiler.source>11</maven.compiler.source>
+                <maven.compiler.target>11</maven.compiler.target>
+                <aws.java.sdk.version>1.11.325</aws.java.sdk.version>
+            </properties>
+            <dependencies>
+                <!-- Removed from java11 but required by jersey -->
+                <dependency>
+                    <groupId>javax.xml.bind</groupId>
+                    <artifactId>jaxb-api</artifactId>
+                    <version>2.2.11</version>
+                </dependency>
+                <dependency>
+                    <groupId>com.sun.xml.bind</groupId>
+                    <artifactId>jaxb-core</artifactId>
+                    <version>2.2.11</version>
+                </dependency>
+                <dependency>
+                    <groupId>com.sun.xml.bind</groupId>
+                    <artifactId>jaxb-impl</artifactId>
+                    <version>2.2.11</version>
+                </dependency>
+                <dependency>
+                    <groupId>javax.activation</groupId>
+                    <artifactId>activation</artifactId>
+                    <version>1.1.1</version>
+                </dependency>
+            </dependencies>
+        </profile>
+    </profiles>
 
     <modules>
         <module>commons</module>

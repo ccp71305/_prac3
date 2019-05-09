@@ -13,12 +13,9 @@
     <artifactId>db-migration</artifactId>
 
     <properties>
-        <maven.compiler.source>1.8</maven.compiler.source>
-        <maven.compiler.target>1.8</maven.compiler.target>
         <app.main.class>com.inttra.mercury.db.migration.DbMigration</app.main.class>
 
         <flyway.version>4.2.0</flyway.version>
-        <lombok.version>1.16.18</lombok.version>
         <mysql.version>5.1.43</mysql.version>
         <aws-java-sdk.version>1.11.139</aws-java-sdk.version>
 
