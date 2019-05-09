@@ -21,7 +21,7 @@ public class CStatusEventFeedTask extends CPartnerIntegratorListener {
         this.seFeedHandler = seFeedHandler;
     }
 
-    protected CMessageContext process(CMessageContext msgcontext) throws EException {
+    protected CMessageContext process(String message, CMessageContext msgcontext) throws EException {
         log.debug("[Method Entry][process]");
         IFeedHandler handler = seFeedHandler;
         handler.process(msgcontext);

@@ -99,14 +99,6 @@ public class StatusEventPIApplicationInjector extends AbstractModule {
         bind(Dispatcher.class).toInstance(new AsyncDispatcher(taskFactory, pickupSqsConfig.getMaxNumberOfMessages()));
         bind(WorkspaceService.class).to(S3WorkspaceService.class);
 
-        final DBIFactory factory = new DBIFactory();
-        try {
-            DBI jdbi = factory.build(environment, sePIApplicationConfig.getDataSourceFactory(), "oracle");
-            bind(DBI.class).toInstance(jdbi);
-        } catch (ClassNotFoundException e) {
-            throw new RuntimeException(e);
-        }
-
         AmazonDynamoDB client = DynamoSupport.newClient(sePIApplicationConfig.getDynamoDbConfig());
         bind(AmazonDynamoDB.class).toInstance(client);
 

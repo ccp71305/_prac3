@@ -59,12 +59,15 @@ serviceDefinitions:
 
 mqPickupConfig:
   hostName: 10.1.37.92
-  channel: JAVA_CHANNEL1
+  channel: JBOSS.CHL1
   port: 1424
   queueMgrName: QMGR1
-  queueName: APPWAY.BRIDGE.PKP
-  backoutQueue: APPWAY.BRIDGE.PKP.ERR
+  queueName: BK.TXN.I.PKP
+  backoutQueue: BK.TXN.ERR.PKP
   backoutThreshold: 3
+
+mqSOConfig:
+  queueName: APPWAY.BRIDGE.PKP
 
 database:
   driverClass: oracle.jdbc.driver.OracleDriver
