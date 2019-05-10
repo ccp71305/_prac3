@@ -42,7 +42,7 @@ serviceDefinitions:
   - name: auth
     uri: https://api-beta.inttra.com/auth
     # Use ${awsps:/some/key} for lookup `/some/key` value in Parameter Store
-    clientId: 11000-3392
+    clientId: 1000-3392
     clientSecret: ${awsps:/inttra2/qa/mercuryservices/partner-integration/authclientsecret}
   - name: geography
     uri: https://api-beta.inttra.com/network/reference/geography
@@ -58,12 +58,12 @@ serviceDefinitions:
     uri: https://api-beta.inttra.com/network/containertype
 
 mqPickupConfig:
-  hostName: 10.1.37.58
-  channel: JBOSS.CHL1
+  hostName: 10.1.37.92
+  channel: JAVA_CHANNEL1
   port: 1424
   queueMgrName: QMGR1
-  queueName: BK.TXN.I.PKP
-  backoutQueue: BK.TXN.ERR.PKP
+  queueName: APPWAY.BRIDGE.PKP
+  backoutQueue: APPWAY.BRIDGE.PKP.ERR
   backoutThreshold: 3
 
 mqSOConfig:
