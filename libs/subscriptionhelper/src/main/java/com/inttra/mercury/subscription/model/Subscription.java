@@ -76,4 +76,10 @@ public class Subscription {
     public Boolean getActiveFlag() {
         return activeFlag == null ? true : activeFlag;
     }
+
+    public List<Action> getWebHookActions() {
+        return actions.stream()
+                .filter(action -> action.getActionType().equals(ActionType.WEBHOOK))
+                .collect(Collectors.toList());
+    }
 }
