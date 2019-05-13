@@ -121,7 +121,7 @@ public class BookingProcessorTask {
     boolean shouldProcess(ConfirmPendingMessage carrierRequest) {
 
     	if (carrierRequest.getInttraReference() == null) {
-            return isNonInttraProcessingEnabled();
+            return isNonInttraProcessingEnabled() ? migrationLogic.cpdHasMigratedParties(carrierRequest) : false;
         }
 
 		long inttraRefAsNumber;
@@ -135,6 +135,7 @@ public class BookingProcessorTask {
         	log.info(String.format("Ignoring legacy booking with INTTRA reference %s", carrierRequest.getInttraReference()));
         	return false;
         }
+
         return true;
     }
 

@@ -3,21 +3,24 @@ package com.inttra.mercury.booking.inbound;
 import com.amazonaws.util.CollectionUtils;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
+import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.ParticipantModule;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.service.BookingLocator;
 import com.inttra.mercury.booking.service.PartyLocator;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
-
-import org.apache.commons.lang3.StringUtils;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 @Slf4j
 @NoArgsConstructor
@@ -59,6 +62,22 @@ public class MigrationLogic {
             log.info("Dropping non-migrated booker {}", request.getBookerId());
             return false;
         }
+    }
+
+    public boolean cpdHasMigratedParties(ConfirmPendingMessage carrierRequest) {
+        TransactionParty resolvedCarrier = partyLocator.resolveParty(carrierRequest.getCarrier(), INTTRA_ID);
+        if(resolvedCarrier != null) {
+            List<TransactionParty> headerPartyList = carrierRequest.getParties().stream().filter(Objects::nonNull)
+                    .filter(x -> !PartyRole.Carrier.equals(x.calcPartyRole())).collect(Collectors.toList());
+
+            for (TransactionParty unresolvedParty : headerPartyList) {
+                TransactionParty resolvedParty = partyLocator.resolveParty(unresolvedParty, resolvedCarrier.getPartyINTTRACompanyId());
+                if(isParticipantMigrated(resolvedParty)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     private boolean isBookerShipperExistsForAmendCancel(BookingRequestContract request) {
