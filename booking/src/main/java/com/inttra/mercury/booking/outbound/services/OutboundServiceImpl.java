@@ -469,6 +469,13 @@ public class OutboundServiceImpl implements OutboundService {
                     copyOfContract = enrichmentService.enrich(inputContract, enrichedAttributes, ownerNetworkParticipantId, subscription.isConvertContainerCodes());
                 }
 
+                if(subscription.concatenateHeaderPartyNames()) {
+                    copyOfContract.getTransactionParties().stream().filter(Objects::nonNull).forEach(hdrParty -> {
+                        List<String> nameList = Arrays.asList(Strings.nullToEmpty(hdrParty.getPartyName1()), Strings.nullToEmpty(hdrParty.getPartyName2()));
+                        hdrParty.setPartyName(String.join(" ", nameList.stream().filter(x -> !Strings.isNullOrEmpty(x)).collect(Collectors.toList())));
+                    });
+                }
+
                 SupplementationUtil.supplementOutboundContract(copyOfContract, booking);
                 customizationHandler.customize(subscription.getInttraCompanyId(), copyOfContract, booking, metaData);
 

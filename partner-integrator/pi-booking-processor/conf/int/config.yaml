@@ -66,10 +66,13 @@ mqPickupConfig:
   backoutQueue: BK.TXN.ERR.PKP
   backoutThreshold: 3
 
+mqSOConfig:
+  queueName: SO.TXN.I.PKP
+
 database:
   driverClass: oracle.jdbc.driver.OracleDriver
-  user: AWS-PI
-  password: ${awsps:/inttra/int/pi-booking-processor/AWS-PI/password}
+  user: ${awsps:/inttra/int/mercuryservices/partner-integration/pibk/oracleDB/user}
+  password: ${awsps:/inttra/int/mercuryservices/partner-integration/pibk/oracleDB/password}
   url: jdbc:oracle:thin:@10.1.37.90:1521/int.nj.inttra.com
   initialSize: 5
   minSize: 5

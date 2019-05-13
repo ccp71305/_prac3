@@ -404,6 +404,8 @@
                                         <include>com/inttra/mercury/booking/networkservices/geography/model/**/*.*</include>
                                         <include>com/inttra/mercury/booking/networkservices/referencedata/model/**/*.*</include>
                                         <include>com/inttra/mercury/booking/networkservices/Status.*</include>
+                                        <include>com/inttra/mercury/booking/validation/ValidationHelper.*</include>
+                                        <include>com/inttra/mercury/booking/validation/MessageGenerator.*</include>
                                     </includes>
                                 </configuration>
                             </execution>

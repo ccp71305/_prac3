@@ -50,6 +50,8 @@ public class ForecastDetailsMapperTest {
     private TenantContext userMock;
     @Mock
     private PortValidator portValidatorMock;
+    @Mock
+    private CarrierMapper carrierMapper;
 
     private ForecastDetailsMapper forecastDetailsMapper;
 
@@ -60,10 +62,11 @@ public class ForecastDetailsMapperTest {
                 .build()));
         given(allocationPreferenceListMapperMock.map(any(), any(), eq(userMock))).willReturn(Result.success(emptyList()));
         given(portValidatorMock.isSeaPort(any())).willReturn(true);
+        given(carrierMapper.map(any(), any())).willReturn(Result.success());
 
         initPortMocks();
 
-        forecastDetailsMapper = new ForecastDetailsMapper(allocationPreferenceListMapperMock, geographyClientMock, customerByAliasLoader, portValidatorMock);
+        forecastDetailsMapper = new ForecastDetailsMapper(allocationPreferenceListMapperMock, geographyClientMock, customerByAliasLoader, portValidatorMock, carrierMapper);
     }
 
     private void initPortMocks() {
@@ -238,6 +241,8 @@ public class ForecastDetailsMapperTest {
                 new Cell(), new Cell(), new Cell(), new Cell(),
                 new Cell(), new Cell(), new Cell(), new Cell(),
                 new Cell(), new Cell(), new Cell(), new Cell(),
+                new Cell(), new Cell(), new Cell(), new Cell(),
+                new Cell(), new Cell(), new Cell(),
                 new Cell(comments), new Cell(containerType));
 
         return ExcelRow.fromCells(-1, row);

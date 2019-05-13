@@ -30,4 +30,5 @@ public interface ExcelErrorMessages {
     String PARENT_CUSTOMER_ALIAS_TOO_LONG = "cfast.error.customer.import.parent.alias.sizemax";
     String INVALID_CHILD_HEADQUARTER = "Global Parent Alias field must be empty when Headquarters value is Y";
     String INVALID_TRADELANE = "Invalid trade lane '%s'.";
+    String UNABLE_TO_PROCESS = "Unable to process import (%s).";
 }

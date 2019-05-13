@@ -1,6 +1,7 @@
-package com.inttra.mercury.sefeed.config;
+package com.inttra.mercury.sefeed.outprocessor.config;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.inttra.mercury.common.config.S3Config;
 import com.inttra.mercury.common.config.SQSConfig;
 import com.inttra.mercury.common.listener.mq.MQConfig;
 import com.inttra.mercury.config.ApplicationConfiguration;
@@ -21,15 +22,20 @@ public class StatusEventPIApplicationConfig extends ApplicationConfiguration {
     @NotNull
     private MQConfig mqPickupConfig;
 
-    @Valid
-    @NotNull
-    @JsonProperty
-    private DataSourceFactory database = new DataSourceFactory();
-
     @JsonProperty
     @NotNull
     @Valid
     private SQSConfig sqsPickupConfig;
+
+    @JsonProperty
+    @NotNull
+    @Valid
+    private S3Config s3WorkspaceConfig;
+
+    @JsonProperty
+    @NotNull
+    @Valid
+    private SQSConfig sqsDestinationConfig;
 
     @JsonProperty
     @NotNull
@@ -38,14 +44,4 @@ public class StatusEventPIApplicationConfig extends ApplicationConfiguration {
     @NotNull
     private DynamoDbConfig dynamoDbConfig;
 
-    @JsonProperty("database")
-    public DataSourceFactory getDataSourceFactory() {
-        return database;
-    }
-
-    @JsonProperty("database")
-    public void setDataSourceFactory(DataSourceFactory factory) {
-        this.database = factory;
-    }
 }
-

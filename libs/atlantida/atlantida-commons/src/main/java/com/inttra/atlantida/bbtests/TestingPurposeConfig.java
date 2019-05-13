@@ -1,9 +1,13 @@
 package com.inttra.atlantida.bbtests;
 
 import com.inttra.atlantida.SimpleAWSEndpointConfig;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Data
+@NoArgsConstructor
+@AllArgsConstructor
 public class TestingPurposeConfig {
     private String clockTime;
     private String clockFilePath;

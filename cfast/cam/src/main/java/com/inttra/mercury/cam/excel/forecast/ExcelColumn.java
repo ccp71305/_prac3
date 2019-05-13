@@ -14,7 +14,14 @@ public class ExcelColumn {
     public final static int AP_CONTRACT = 2;
     public final static int AP_PREFERRED_SERVICE = 3;
 
-    public final static int COMMENTS = 16;
-    public final static int CONTAINER_TYPE = 17;
-    public final static int WEEK_YEAR_QUANTITY = 18; //till Integer.MAX
+    public final static int CONTROL_OFFICE = 16;
+    public final static int CUSTOMER_PRIORITY = 17;
+    public final static int CARRIER_EXCLUSION = 18;
+    public final static int REQUIRED_TRANSIT = 19;
+    public final static int REQUIRED_FREE_TIME = 20;
+    public final static int REQUIRED_EMPTY_DROP_OFF = 21;
+    public final static int SELLING_RATE = 22;
+    public final static int COMMENTS = 23;
+    public final static int CONTAINER_TYPE = 24;
+    public final static int WEEK_YEAR_QUANTITY = 25; //till Integer.MAX
 }

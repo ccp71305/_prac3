@@ -26,6 +26,7 @@ import java.util.List;
 
 import static com.inttra.atlantida.appianway.AppianWayConstants.Projection.BASE64_PICKUP_FILENAME;
 import static com.inttra.atlantida.helper.Predicates.isBlank;
+import static com.inttra.mercury.cam.excel.ExcelErrorMessages.UNABLE_TO_PROCESS;
 
 @Slf4j
 @Singleton
@@ -119,7 +120,8 @@ public class CfastBatchFileDispatcher implements QueueMessagesHandler {
         } catch (Exception ex) {
             log.error("Error importing data", ex);
             txTracker.logSplitterFailCloseWorkflow(metaData);
-            txTracker.logFailureCloseEvent(metaData, startEvent, ex.getMessage(), batchWorkResult.getBatchSize());
+            String errorMessage = String.format(UNABLE_TO_PROCESS, ex.getMessage());
+            txTracker.logFailureCloseEvent(metaData, startEvent, errorMessage, batchWorkResult.getBatchSize());
         }
     }
 

@@ -26,6 +26,8 @@ database:
     verifyServerCertificate: false
     useSSL: true
     requireSSL: true
+    charSet: UTF-8
+    characterEncoding: UTF-8
   # Connection pool Settings
   initialSize: 5
   minSize: 5

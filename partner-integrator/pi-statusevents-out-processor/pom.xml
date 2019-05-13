@@ -48,6 +48,11 @@
             <version>3.8.0</version>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <groupId>com.inttra.mercury</groupId>
+            <artifactId>subscriptionhelper</artifactId>
+            <version>1.0</version>
+        </dependency>
         <!-- swagger gen dependencies start -->
         <dependency>
             <groupId>io.swagger</groupId>
@@ -68,6 +73,17 @@
             <groupId>com.amazonaws</groupId>
             <artifactId>aws-java-sdk-dynamodb</artifactId>
             <version>${aws-sdk.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.amazonaws</groupId>
+            <artifactId>aws-lambda-java-events</artifactId>
+            <version>2.0.1</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>joda-time</groupId>
+                    <artifactId>joda-time</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
         <dependency>
             <groupId>com.inttra.mercury</groupId>
@@ -113,7 +129,7 @@
                                         implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
                                 <transformer
                                         implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
-                                    <mainClass>com.inttra.mercury.sefeed.StatusEventPIOBApplication</mainClass>
+                                    <mainClass>com.inttra.mercury.sefeed.outprocessor.StatusEventPIOBApplication</mainClass>
                                 </transformer>
                             </transformers>
                         </configuration>

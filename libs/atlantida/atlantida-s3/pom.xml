@@ -13,13 +13,6 @@
 
     <name>atlantida-s3</name>
 
-    <properties>
-        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <maven.compiler.source>1.8</maven.compiler.source>
-        <maven.compiler.target>1.8</maven.compiler.target>
-        <aws.java.sdk.version>1.11.325</aws.java.sdk.version>
-    </properties>
-
     <dependencies>
         <dependency>
             <groupId>com.inttra.atlantida</groupId>
@@ -61,7 +54,7 @@
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
-            <version>1.16.18</version>
+            <version>${lombok.version}</version>
             <scope>provided</scope>
         </dependency>
     </dependencies>

@@ -80,10 +80,12 @@ public class ForecastDetails {
     /**
      * Additional fields by JAS.
      */
-    @Valid
-    private List<Carrier> carrierExclusion;
     @Length(max = 10)
     private String controlOffice;
+    @Length(max = 3)
+    private String customerPriority;
+    @Valid
+    private List<Carrier> carrierExclusion;
     @Length(max = 5)
     private String requiredTransitTime;
     @Length(max = 80)
@@ -92,8 +94,6 @@ public class ForecastDetails {
     private String requiredDropOff;
     @Length(max = 150)
     private String sellingRate;
-    @Length(max = 3)
-    private String customerPriority;
 
 
     @DynamoDBIgnore

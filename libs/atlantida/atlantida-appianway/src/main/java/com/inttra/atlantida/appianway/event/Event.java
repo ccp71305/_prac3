@@ -10,7 +10,9 @@ import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
 import com.inttra.atlantida.appianway.AppianWayConstants;
 import com.inttra.atlantida.appianway.WorkflowAware;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -20,27 +22,29 @@ import java.util.Objects;
 
 @Data
 @JsonDeserialize(builder = Event.Builder.class)
+@NoArgsConstructor
+@AllArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @JsonIgnoreProperties(ignoreUnknown = true)
 public final class Event implements WorkflowAware {
-    private final String eventId;
-    private final String runId;
-    private final String runTag;
-    private final String category;
-    private final String component;
+    private String eventId;
+    private String runId;
+    private String runTag;
+    private String category;
+    private String component;
     @JsonFormat(pattern = AppianWayConstants.DEFAULT_DATE_TIME_PATTERN)
-    private final LocalDateTime timestamp;
-    private final String workflowId;
-    private final String parentWorkflowId;
-    private final String rootWorkflowId;
+    private LocalDateTime timestamp;
+    private String workflowId;
+    private String parentWorkflowId;
+    private String rootWorkflowId;
     @JsonFormat(pattern = AppianWayConstants.DEFAULT_DATE_TIME_PATTERN)
-    private final LocalDateTime startTimestamp;
+    private LocalDateTime startTimestamp;
     @JsonFormat(pattern = AppianWayConstants.DEFAULT_DATE_TIME_PATTERN)
-    private final LocalDateTime endTimestamp;
-    private final String type;
-    private final String status;
-    private final Map<String, Object> eventContent;
-    private final Map<String, String> tokens;
+    private LocalDateTime endTimestamp;
+    private String type;
+    private String status;
+    private Map<String, Object> eventContent;
+    private Map<String, String> tokens;
 
     private Event(Builder builder) {
         this.eventId = builder.eventId;

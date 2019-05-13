@@ -32,10 +32,10 @@ public abstract class CPartnerIntegratorListener {
             /*
              * Transforming the message to partner payload
 			 */
-            messageContext = transformMessage(messageContext);
+            messageContext = transformMessage(message, messageContext);
 
             //insert to Dynamo DB
-            stageMessage(messageContext);
+            //stageMessage(messageContext);
             log.info("Processed message with LogId : {} in {}ms", messageContext.getLogId(), (System.currentTimeMillis() - startTime));
         } catch (Throwable e) {
             handleException(messageContext, e);
@@ -44,11 +44,11 @@ public abstract class CPartnerIntegratorListener {
         log.debug("[Method Exit][processMessage]");
     }
 
-    private void handleException(CMessageContext messageContext, Throwable e) {
+    private void handleException(CMessageContext messageContext, Throwable e) throws EException {
         String[] errorKeyValuePair = new String[]{"feedType", messageContext.getDataFeedType().toString(), "stackTrace",
                 e.getMessage() + CIntegratorUtil.getStackTrace(e)};
         //sendToErrorQueue();
-        //TODO:JPV
+        throw new EException(e);
     }
 
     private CMessageContext readMessage(String message) throws EException {
@@ -70,9 +70,9 @@ public abstract class CPartnerIntegratorListener {
         log.info("Message with LogId : {} : Staged", messageContext.getLogId());
     }
 
-    private CMessageContext transformMessage(CMessageContext messageContext) throws EException {
+    private CMessageContext transformMessage(String message, CMessageContext messageContext) throws EException {
         log.debug("[Method Entry][transformMessage]");
-        messageContext = process(messageContext);
+        messageContext = process(message, messageContext);
         log.info("Message with LogId : {} : Transformed", messageContext.getLogId());
         log.debug("[Method Exit][transformMessage]");
         return messageContext;
@@ -92,5 +92,5 @@ public abstract class CPartnerIntegratorListener {
      * @return the c message context
      * @throws EException the e exception
      */
-    protected abstract CMessageContext process(CMessageContext messageContext) throws EException;
+    protected abstract CMessageContext process(String message, CMessageContext messageContext) throws EException;
 }

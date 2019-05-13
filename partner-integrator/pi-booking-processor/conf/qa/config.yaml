@@ -42,7 +42,7 @@ serviceDefinitions:
   - name: auth
     uri: https://api-beta.inttra.com/auth
     # Use ${awsps:/some/key} for lookup `/some/key` value in Parameter Store
-    clientId: 11000-3392
+    clientId: 1000-3392
     clientSecret: ${awsps:/inttra2/qa/mercuryservices/partner-integration/authclientsecret}
   - name: geography
     uri: https://api-beta.inttra.com/network/reference/geography
@@ -58,7 +58,7 @@ serviceDefinitions:
     uri: https://api-beta.inttra.com/network/containertype
 
 mqPickupConfig:
-  hostName: 10.1.37.92
+  hostName: 10.1.37.58
   channel: JBOSS.CHL1
   port: 1424
   queueMgrName: QMGR1
@@ -66,11 +66,14 @@ mqPickupConfig:
   backoutQueue: BK.TXN.ERR.PKP
   backoutThreshold: 3
 
+mqSOConfig:
+  queueName: SO.TXN.I.PKP
+
 database:
   driverClass: oracle.jdbc.driver.OracleDriver
-  user: AWS-PI
-  password: ${awsps:/inttra2/{env}/mercuryservices/partner-integration/oracleDBPWD}
-  url: jdbc:oracle:thin:@10.1.37.90:1521/int.nj.inttra.com
+  user: ${awsps:/inttra2/qa/mercuryservices/partner-integration/pibk/oracleDB/user}
+  password: ${awsps:/inttra2/qa/mercuryservices/partner-integration/pibk/oracleDB/password}
+  url: jdbc:oracle:thin:@10.1.37.22:1521/qa.nj.inttra.com
   initialSize: 5
   minSize: 5
   maxSize: 35
@@ -83,7 +86,7 @@ dynamoDbConfig:
   writeCapacityUnits: 25
 
   # set this specify a prefix for DynamoDB tables, should be of the form: <acct>_<env>_booking
-  environment: inttra_int_booking
+  environment: inttra2_qa_booking
 
   # set this to enable encryption at rest
   sseEnabled: false

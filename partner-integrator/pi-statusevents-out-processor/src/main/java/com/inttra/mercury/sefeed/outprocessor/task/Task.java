@@ -1,20 +1,30 @@
 package com.inttra.mercury.sefeed.outprocessor.task;
 
+import com.amazonaws.services.dynamodbv2.model.AttributeValue;
+import com.amazonaws.services.lambda.runtime.events.DynamodbEvent;
+import com.amazonaws.services.lambda.runtime.events.SNSEvent;
 import com.amazonaws.services.sqs.model.Message;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Inject;
 import com.inttra.mercury.common.messaging.RecoverableException;
 import com.inttra.mercury.common.messaging.SQSClient;
+import com.inttra.mercury.common.networkservices.integrationprofileformat.IntegrationProfileFormat;
+import com.inttra.mercury.common.networkservices.integrationprofileformat.IntegrationProfileFormatService;
+import com.inttra.mercury.common.schema.visibility.export.v1.ExportSEPartInt;
+import com.inttra.mercury.common.support.Json;
 import com.inttra.mercury.common.task.AbstractTask;
-import com.inttra.mercury.common.task.MetaData;
 import com.inttra.mercury.common.workspace.S3WorkspaceService;
-import com.inttra.mercury.sefeed.config.StatusEventPIApplicationConfig;
+import com.inttra.mercury.sefeed.outprocessor.config.StatusEventPIApplicationConfig;
 import com.inttra.mercury.sefeed.outprocessor.dao.CContainerEvent;
 import com.inttra.mercury.sefeed.outprocessor.dao.CSEDao;
+import com.inttra.mercury.sefeed.outprocessor.subscription.SubscriptionService;
 import lombok.extern.slf4j.Slf4j;
 
 import java.time.Clock;
-import java.time.LocalDateTime;
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @Slf4j
@@ -23,58 +33,105 @@ public class Task extends AbstractTask {
     private final S3WorkspaceService workspaceService;
     private final SQSClient sqsClient;
     private final Clock clock;
+    private final StatusEventPIApplicationConfig configuration;
+    private final SubscriptionService subscriptionService;
+    private final IntegrationProfileFormatService integrationProfileFormatService;
 
     @Inject
     public Task(final StatusEventPIApplicationConfig configuration,
                 final SQSClient sqsClient,
                 final CSEDao dao,
                 final S3WorkspaceService workspaceService,
-                final Clock clock) {
+                final Clock clock,
+                final SubscriptionService subscriptionService,
+                final IntegrationProfileFormatService integrationProfileFormatService) {
         super(sqsClient);
         this.dao = dao;
         this.workspaceService = workspaceService;
         this.sqsClient = sqsClient;
         this.clock = clock;
+        this.configuration = configuration;
+        this.subscriptionService = subscriptionService;
+        this.integrationProfileFormatService = integrationProfileFormatService;
     }
 
     @Override
     public void process(final Message message,
                         final String pickupQueueUrl) throws RecoverableException {
-        CContainerEvent containerEvent = dao.load("24f397c5-60d3-4819-a1b0-0cc8ca700fb2");
+        ObjectMapper objectMapper = Utils.newObjectMapper();
+        SNSEvent.SNS snsMessage = Utils.fromJson(objectMapper, message.getBody(), SNSEvent.SNS.class);
+        DynamodbEvent.DynamodbStreamRecord dynamodbStreamRecord  = Utils.fromJson(objectMapper, snsMessage.getMessage(), DynamodbEvent.DynamodbStreamRecord.class);
+        Map<String, AttributeValue> keys = dynamodbStreamRecord.getDynamodb().getKeys();
+        if (!keys.keySet().containsAll(Arrays.asList("id"))) {
+            throw new RuntimeException("id key not found.");
+        }
+        String id = keys.get("id").getS();
+        processMessage(id);
+    }
 
+    private void processMessage(String keyId){
+        CContainerEvent containerEvent = dao.load(keyId);
+        ExportSEPartInt se = null;
+        try {
+            se = Utils.unmarshalPayloadToObject(
+                    containerEvent.getMessage(), ExportSEPartInt.class,
+                    "com.inttra.mercury.common.schema.visibility.export.v1");
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
 
-        String rootWorkflow = UUID.randomUUID().toString();
-        String fileName = UUID.randomUUID().toString();
-        workspaceService.putObject("inttra-int-workspace", rootWorkflow + "/"
-                + fileName, containerEvent.getMessage());
-        MetaData metaData = buildMetaData(rootWorkflow, "inttra-int-workspace", fileName,
-                "se-outbound", "contextCode",
-                "targetId", "formatId", "ipId"
+        List<String> ipfIds = subscriptionService.getSubscriptionList(se);
+        if (ipfIds != null && !ipfIds.isEmpty()) {
+            //transform()
+            String rootWorkflow = UUID.randomUUID().toString();
+            String fileName = rootWorkflow + "/" + UUID.randomUUID().toString();
+            workspaceService.putObject(configuration.getS3WorkspaceConfig().getBucket(),
+                    fileName,
+                    containerEvent.getMessage());
+            for (String ipfId : ipfIds) {
+                sendSubscription(rootWorkflow, fileName, ipfId);
+            }
+            log.info("rootWorkflow-------->" + rootWorkflow);
+        }
+    }
+
+    private void sendSubscription(String rootWorkflow, String fileName, String ipfId) {
+        IntegrationProfileFormat integrationProfileFormat = integrationProfileFormatService.getIntegrationProfileFormat(ipfId);
+        MetaData metaData = buildMetaData(rootWorkflow, configuration.getS3WorkspaceConfig().getBucket(),
+                fileName,
+                "pi-statusevents-out-processor",
+                "publishContainerEvent",
+                ipfId,
+                integrationProfileFormat.getFormatId(),
+                integrationProfileFormat.getIntegrationProfileId()
         );
-        sqsClient.sendMessage("https://sqs.us-east-1.amazonaws.com/081020446316/jva001_dev_sqs_ce_enrich_pu",
-                metaData.toJsonString());
+        System.out.println(Json.toJsonString(metaData));
+        sqsClient.sendMessage(configuration.getSqsDestinationConfig().getQueueUrl(),
+                Json.toJsonString(metaData));
     }
 
     public MetaData buildMetaData(String rootWorkflowId, String bucket, String fileName,
                                   String componentName,
                                   String contextCode,
                                   String targetId,
-                                  String formatId,
-                                  String ipId) {
+                                  Integer formatId,
+                                  Integer ipId) {
         HashMap<String, String> map = new HashMap<>();
         map.put("targetId", targetId);
         map.put("contextCode", contextCode);
         map.put("targetType", "IntegrationProfileFormat");
         map.put("outboundIntegrationProfileFormatId", targetId);
-        map.put("outboundFormatId", formatId);
-        map.put("outboundIntegrationProfileId", ipId);
+        map.put("outboundFormatId", String.valueOf(formatId));
+        map.put("outboundIntegrationProfileId", String.valueOf(ipId));
 
-        MetaData metaData = new MetaData.Builder(
-                rootWorkflowId, rootWorkflowId, rootWorkflowId, bucket, fileName, componentName, LocalDateTime.now(clock))
-                .setExitStatus(MetaData.EXIT_STATUS_SUCCESS)
-                .setProjections(map)
-                .build();
+        MetaData metaData = new MetaData();
+        metaData.setRootWorkflowId(rootWorkflowId);
+        metaData.setWorkflowId(rootWorkflowId);
+        metaData.setBucket(bucket);
+        metaData.setFileName(fileName);
+        metaData.setComponent(componentName);
+        metaData.setExitStatus(MetaData.EXIT_STATUS_SUCCESS);
+        metaData.setProjections(map);
         return metaData;
     }
 }
-

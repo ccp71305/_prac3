@@ -1,15 +1,18 @@
 package com.inttra.mercury.subscription.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+import static com.inttra.mercury.subscription.SubscriptionPreferences.CONCATENATE_HDR_PARTYNAMES;
 import static com.inttra.mercury.subscription.SubscriptionPreferences.CONVERTCONTAINERCODES;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -90,5 +93,18 @@ public class Subscription {
             return actionParameter;
         }
         return null;
+    }
+
+    public boolean concatenateHeaderPartyNames() {
+        boolean result = false;
+        try {
+            String concatenateHdrPartyName = preferences.get(CONCATENATE_HDR_PARTYNAMES.getCode());
+            if (concatenateHdrPartyName != null) {
+                result = Boolean.valueOf(concatenateHdrPartyName);
+            }
+        } catch (Exception ex){
+            result = false;
+        }
+        return result;
     }
 }
