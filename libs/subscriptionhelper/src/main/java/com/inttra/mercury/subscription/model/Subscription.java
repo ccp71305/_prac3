@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import static com.inttra.mercury.subscription.SubscriptionPreferences.CONCATENATE_HDR_PARTYNAME;
+import static com.inttra.mercury.subscription.SubscriptionPreferences.CONCATENATE_HDR_PARTYNAMES;
 import static com.inttra.mercury.subscription.SubscriptionPreferences.CONVERTCONTAINERCODES;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -86,10 +86,10 @@ public class Subscription {
                 .collect(Collectors.toList());
     }
 
-    public boolean concatenateHeaderPartyName() {
+    public boolean concatenateHeaderPartyNames() {
         boolean result = false;
         try {
-            String concatenateHdrPartyName = preferences.get(CONCATENATE_HDR_PARTYNAME.getCode());
+            String concatenateHdrPartyName = preferences.get(CONCATENATE_HDR_PARTYNAMES.getCode());
             if (concatenateHdrPartyName != null) {
                 result = Boolean.valueOf(concatenateHdrPartyName);
             }
