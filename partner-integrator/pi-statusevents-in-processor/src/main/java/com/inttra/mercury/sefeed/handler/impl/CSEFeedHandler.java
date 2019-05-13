@@ -11,6 +11,7 @@ import com.inttra.mercury.common.exception.ETransformPayloadException;
 import com.inttra.mercury.common.handler.CFeedHandler;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportCoreHeaderType;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportSEPartInt;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIEventReferenceType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIMatchedCoreTransactionType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIMatchedCoreTransactionsType;
 import com.inttra.mercury.common.util.CMessageContext;
@@ -88,6 +89,16 @@ public class CSEFeedHandler extends CFeedHandler {
             String siInttraref = getMainReferenceValue(lst, "ShippingInstruction");
             if (siInttraref != null) {
                 containerEvent.setSiInttraReferenceNumber(siInttraref);
+            }
+        }
+
+        List<PIEventReferenceType> eventRefs = exportData.getTransactions().getTransaction().getContent().getDetails().getEventDetails().getEventReferences().getReference();
+        for(PIEventReferenceType refType : eventRefs){
+            if (refType.getType().value().value().equals("BookingNumber")) {
+                containerEvent.setBookingNumber(refType.getValue());
+            }
+            if (refType.getType().value().value().equals("BillOfLadingNumber")) {
+                containerEvent.setBookingNumber(refType.getValue());
             }
         }
         String equipIdentifier = exportData.getTransactions().getTransaction().getContent().getDetails().getEquipmentIdentifier();

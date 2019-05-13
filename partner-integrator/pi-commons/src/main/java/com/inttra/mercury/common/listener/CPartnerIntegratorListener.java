@@ -44,11 +44,11 @@ public abstract class CPartnerIntegratorListener {
         log.debug("[Method Exit][processMessage]");
     }
 
-    private void handleException(CMessageContext messageContext, Throwable e) {
+    private void handleException(CMessageContext messageContext, Throwable e) throws EException {
         String[] errorKeyValuePair = new String[]{"feedType", messageContext.getDataFeedType().toString(), "stackTrace",
                 e.getMessage() + CIntegratorUtil.getStackTrace(e)};
         //sendToErrorQueue();
-        //TODO:JPV
+        throw new EException(e);
     }
 
     private CMessageContext readMessage(String message) throws EException {
