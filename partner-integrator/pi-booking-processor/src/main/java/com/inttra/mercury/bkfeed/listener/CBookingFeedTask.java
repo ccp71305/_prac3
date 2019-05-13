@@ -40,12 +40,14 @@ public class CBookingFeedTask extends CPartnerIntegratorListener {
                 mqMessage.writeString(message);
                 mqService.sendToQueue(config.getMqSOConfig().getQueueName(),
                         mqMessage);
+                log.info("The message is placed in queue :" + config.getMqSOConfig().getQueueName());
             } catch (Exception e) {
                 e.printStackTrace();
             }
+        } else {
+            IFeedHandler handler = bookingFeedHandler;
+            handler.process(msgcontext);
         }
-        IFeedHandler handler = bookingFeedHandler;
-        handler.process(msgcontext);
         log.debug("[Method Exit][process]");
         return msgcontext;
     }

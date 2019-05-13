@@ -38,6 +38,12 @@ public class CContainerEvent implements DynamoHashKey<String> {
     private String equipmentIdentifier;
 
     @DynamoDBAttribute
+    private String bookingNumber;
+
+    @DynamoDBAttribute
+    private String blNumber;
+
+    @DynamoDBAttribute
     private String message;
 
     @Override
