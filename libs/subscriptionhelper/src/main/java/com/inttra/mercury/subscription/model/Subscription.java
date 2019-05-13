@@ -86,7 +86,7 @@ public class Subscription {
                 .collect(Collectors.toList());
     }
 
-    public boolean concatenateHeaderPartyName() {
+    public boolean concatenateHeaderPartyNames() {
         boolean result = false;
         try {
             String concatenateHdrPartyName = preferences.get(CONCATENATE_HDR_PARTYNAMES.getCode());
