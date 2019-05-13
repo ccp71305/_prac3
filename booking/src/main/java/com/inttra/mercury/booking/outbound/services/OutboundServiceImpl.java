@@ -40,6 +40,7 @@ import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.subscription.model.Action;
+import com.inttra.mercury.subscription.model.ActionParameter;
 import com.inttra.mercury.subscription.model.ActionType;
 import com.inttra.mercury.subscription.model.Subscription;
 import com.inttra.mercury.util.CollectionSupport;
@@ -50,6 +51,7 @@ import javax.inject.Inject;
 import javax.inject.Named;
 import javax.inject.Singleton;
 import javax.ws.rs.core.MultivaluedHashMap;
+import javax.ws.rs.core.Response;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -483,7 +485,7 @@ public class OutboundServiceImpl implements OutboundService {
 
                 // send to web hook if web hook action exists
                 if (webHookActions.size() > 0) {
-                    processWebHooks(copyOfContract, webHookActions);
+                    processWebHooks(copyOfContract, webHookActions, subscription);
                     actionsPerformed.addAll(webHookActions);
                 }
 
@@ -868,10 +870,16 @@ public class OutboundServiceImpl implements OutboundService {
         return diff;
     }
 
-    private void processWebHooks(Contract inputContract, List<Action> webHookActions) {
+    private void processWebHooks(Contract inputContract, List<Action> webHookActions, Subscription subscription) {
         for (Action action : webHookActions) {
             try {
-                webHookService.postToWebHookUrl(action.getRefId(), inputContract);
+                String id = action.getRefId();
+                ActionParameter actionParameter = subscription.getActionParameter(id);
+                if (actionParameter != null) {
+                    webHookService.postToWebHookUrl(actionParameter, inputContract);
+                } else {
+                    log.error("Action Parameter does not exist for id: ", id);
+                }
             } catch (Exception ex) {
                 log.info("Error in WebHook :" + ex.getMessage());
             }

@@ -74,6 +74,9 @@ public class Subscription implements DynamoHashKey<String> {
     @NotEmpty
     @DynamoDBAttribute(attributeName = "actions")
     private List<Action> actions;
+
+    @DynamoDBAttribute
+    private Map<String, ActionParameter> actionParametersMap;
     
     @Valid
     @DynamoDBAttribute

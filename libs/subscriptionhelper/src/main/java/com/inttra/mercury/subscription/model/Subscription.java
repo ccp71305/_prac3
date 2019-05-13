@@ -29,6 +29,7 @@ public class Subscription {
     private List<Condition> conditions;
     private ConditionOperator conditionOperator;
     private List<Action> actions;
+    private Map<String, ActionParameter> actionParametersMap;
     private Map<String, String> preferences;
     private Boolean activeFlag;
 
@@ -81,5 +82,13 @@ public class Subscription {
         return actions.stream()
                 .filter(action -> action.getActionType().equals(ActionType.WEBHOOK))
                 .collect(Collectors.toList());
+    }
+
+    public ActionParameter getActionParameter(String id) {
+        ActionParameter actionParameter = actionParametersMap.get(id);
+        if(actionParameter != null) {
+            return actionParameter;
+        }
+        return null;
     }
 }
