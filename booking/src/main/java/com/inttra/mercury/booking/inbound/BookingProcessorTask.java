@@ -135,6 +135,7 @@ public class BookingProcessorTask {
         	log.info(String.format("Ignoring legacy booking with INTTRA reference %s", carrierRequest.getInttraReference()));
         	return false;
         }
+
         return true;
     }
 

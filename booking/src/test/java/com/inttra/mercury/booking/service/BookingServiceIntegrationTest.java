@@ -13,7 +13,6 @@ import com.inttra.mercury.booking.elasticsearch.IndexedLocation;
 import com.inttra.mercury.booking.elasticsearch.Searcher;
 import com.inttra.mercury.booking.exceptions.AuthorizationException;
 import com.inttra.mercury.booking.exceptions.StateTransitionException;
-import com.inttra.mercury.booking.inbound.MigrationLogic;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
@@ -34,8 +33,8 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingResponseType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifierType;
-import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.booking.util.IdGenerator;
+import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.containertracking.model.Container;
 import com.inttra.mercury.containertracking.model.ContainerTrackingEventMessage;
 import com.inttra.mercury.containertracking.service.ContainerTrackingService;
@@ -1295,7 +1294,7 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         String carrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_");
 
         TransactionParty carrier = SimpleParty.builder().partyRole(PartyRole.Carrier).partyScac("0BEL").partyName1(TestSupport.genRandomString("CARRIER_")).partyINTTRACompanyId("888999").build();
-        TransactionParty booker = SimpleParty.builder().partyRole(PartyRole.Booker).partyName1(TestSupport.genRandomString("BOOKER_")).partyINTTRACompanyId("999999").build();
+        TransactionParty booker = SimpleParty.builder().partyRole(PartyRole.Booker).partyName1(TestSupport.genRandomString("BOOKER_")).partyINTTRACompanyId("666666").build();
 
         DeclineReplaceMessage decline = new DeclineReplaceMessage();
         decline.setBookingState(BookingState.DECLINE);
@@ -1393,7 +1392,9 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
         confirm.setChannel(Channel.EDI);
 
         BookingResult result = bookingService.confirm(actor, confirm, new MetaData());
-        Assert.assertFalse(result.getBooking().getLatestCarrierBookingDetail().getEnrichedAttributes().isBookingWithMigratedParties());
+        //Assert.assertFalse(result.getBooking().getLatestCarrierBookingDetail().getEnrichedAttributes().isBookingWithMigratedParties());
+        Assert.assertNotNull(result);
+        Assert.assertEquals(result.getDisposition(), BookingDisposition.IGNORED);
 
         confirm.setParties(Arrays.asList(TransactionParty.builder().partyINTTRACompanyId("666666").partyRole(PartyRole.Booker.name()).build(),
                 TransactionParty.builder().partyINTTRACompanyId("888999").partyRole(PartyRole.Carrier.name()).build()));

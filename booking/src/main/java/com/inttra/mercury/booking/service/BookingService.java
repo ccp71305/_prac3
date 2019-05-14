@@ -26,7 +26,6 @@ import com.inttra.mercury.booking.outbound.services.OutboundServiceImpl;
 import com.inttra.mercury.booking.rapidreservation.service.RapidReservationService;
 import com.inttra.mercury.booking.util.IdGenerator;
 import com.inttra.mercury.booking.util.MetaData;
-import com.inttra.mercury.booking.util.SequenceIdProvider;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
@@ -377,9 +376,12 @@ public class BookingService {
         if (contract.isSplit()) {
         	return doSplit(actor, contract, metaData, context);
         }
+        else if(context.getBooking() != null || (context.getBooking() == null && hasMigratedParties(context))) {
+            return doConfirm(actor, contract, metaData, context);
+        }
         else {
-        	return doConfirm(actor, contract, metaData, context);
-        	
+            log.info("Ignoring action CONFIRM. This is a non-inttra transaction with all non-migrated parties");
+            return new BookingResult(); //ignore
         }
         
     }
@@ -421,8 +423,12 @@ public class BookingService {
         if (contract.isSplit()) {
         	return doSplit(actor, contract, metaData, context);
         }
-        else {
+        else if(context.getBooking() != null || (context.getBooking() == null && hasMigratedParties(context))) {
         	return doPending(actor, contract, metaData, context);
+        }
+        else {
+            log.info("Ignoring action PENDING. This is a non-inttra transaction with all non-migrated parties");
+            return new BookingResult(); //ignore
         }
         
     }
@@ -467,10 +473,13 @@ public class BookingService {
         if (declineReplaceMessage.isSplit()) {
         	return doSplit(actor, declineReplaceMessage, metaData, context);
         }
-        else {
+        else if(context.getBooking() != null || (context.getBooking() == null && hasMigratedParties(context))) {
         	return doDecline(actor, declineReplaceMessage, metaData, context);
         }
-        
+        else {
+            log.info("Ignoring action PENDING. This is a non-inttra transaction with all non-migrated parties");
+            return new BookingResult(); //ignore
+        }
     }
     
     BookingResult doDecline(InttraPrincipal actor, Contract contract, MetaData metaData, ValidationContext context) {

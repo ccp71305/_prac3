@@ -12,12 +12,11 @@ import com.inttra.mercury.booking.service.BookingLocator;
 import com.inttra.mercury.booking.service.PartyLocator;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
-
-import org.apache.commons.lang3.StringUtils;
 
 @Slf4j
 @NoArgsConstructor
