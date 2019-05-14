@@ -35,13 +35,13 @@ serviceDefinitions:
   - name: reference-data-containertype
     uri: https://api-beta.inttra.com/network/containertype
   - name: subscription
-    uri: https://api-alpha.inttra.com/network/subscription
+    uri: https://api-beta.inttra.com/network/subscription
   - name: format-service
-    uri: https://api-alpha.inttra.com/network/message/format
+    uri: https://api-beta.inttra.com/network/message/format
   - name: integration-profile
-    uri: https://api-alpha.inttra.com/network/participant/integrationProfile
+    uri: https://api-beta.inttra.com/network/participant/integrationProfile
   - name: integration-profile-format
-    uri: https://api-alpha.inttra.com/network/participant/integrationProfile/format
+    uri: https://api-beta.inttra.com/network/participant/integrationProfile/format
 
 mqPickupConfig:
   hostName: 10.1.37.92
