@@ -2,6 +2,7 @@ package com.inttra.mercury.bkfeed.transform;
 
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
+import com.inttra.mercury.bkfeed.service.PartyLocator;
 import com.inttra.mercury.booking.model.Common.Artifacts.Charge;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
@@ -33,31 +34,66 @@ public class EnrichmentService {
 
     private GeographyService geographyService;
     private ReferenceDataService referenceDataService;
+    private PartyLocator partyLocator;
+
+    private static final String INTTRA_ALIAS_OWNER = "1000";
 
     @Inject
-    public EnrichmentService(GeographyService geographyService, ReferenceDataService referenceDataService) {
+    public EnrichmentService(GeographyService geographyService, ReferenceDataService referenceDataService, PartyLocator partyLocator) {
         this.geographyService = geographyService;
         this.referenceDataService = referenceDataService;
+        this.partyLocator = partyLocator;
     }
 
     public EnrichedAttributes getEnrichedAttributes(Contract messageContract) {
         EnrichedAttributes enrichedAttributes = new EnrichedAttributes();
         enrichedAttributes.setBookingWithMigratedParties(false); // Todo : Needs validation
-        enrichedAttributes.setTransactionPartyList(messageContract.getTransactionParties().stream()
-                .filter(tParty -> !Strings.isNullOrEmpty(tParty.getPartyINTTRACompanyId()))
-                .map(tparty -> TransactionParty.builder()
-                        .partyRole(tparty.getPartyRole())
-                        .partyINTTRACompanyId(tparty.getPartyINTTRACompanyId())
-                        .partyName1(tparty.getPartyName1())
-                        .partyName2(tparty.getPartyName2())
-                        .address(tparty.getAddress())
-                        .partyScac(tparty.getPartyScac())
-                        .build()).collect(Collectors.toList()));
+        enrichedAttributes.setTransactionPartyList(getResolvedParties(messageContract));
         enrichedAttributes.setTransactionLocationInfoList(getEnrichedLocationsForContract(messageContract));
         enrichedAttributes.setContainerTypeList(collectContainerTypes(messageContract)); //Todo: Needs Update;
         enrichedAttributes.setPackageTypeList(collectPackageTypes(messageContract)); // Todo: Needs Update.
 
         return enrichedAttributes;
+    }
+
+    private List<TransactionParty> getResolvedParties(Contract messageContract) {
+        TransactionParty bookerParty;
+        TransactionParty carrierParty;
+        TransactionParty resolvedOwnerParty;
+
+        if (messageContract.getBookingStateValue().isCarrierStatus()) {
+            // Carrier Validation
+            carrierParty = partyLocator.resolveParty(messageContract.getCarrier(), INTTRA_ALIAS_OWNER);
+            resolvedOwnerParty = carrierParty;
+
+        } else {
+            // Booker & Carrier Validation with Booker as Owner
+            bookerParty = partyLocator.resolveParty(messageContract.getBooker(), INTTRA_ALIAS_OWNER);
+            carrierParty = partyLocator.resolveParty(messageContract.getCarrier(), bookerParty.getPartyId());
+            resolvedOwnerParty = bookerParty;
+        }
+
+        List<TransactionParty> resolvedParties = messageContract.getParties().stream()
+                .filter(p -> p != null && p.calcPartyRole() != null && p.calcPartyRole() != resolvedOwnerParty.calcPartyRole())
+                .map(p -> partyLocator.resolveParty(p, resolvedOwnerParty.getPartyId()))
+                .filter(p -> p != null && p.getPartyId() != null)
+                .collect(Collectors.toList());
+        resolvedParties.add(resolvedOwnerParty);
+
+        //Get HaulageParty
+        messageContract.calcEquipment().stream().filter(Objects::nonNull)
+                .forEach(equipment -> {
+                    if (equipment.getHaulage() != null && equipment.getHaulage().getPoints() != null) {
+                        equipment.getHaulage().getPoints().stream().filter(Objects::nonNull)
+                                .forEach(haulagePoint -> {
+                                    TransactionParty resolvedParty = partyLocator.resolveParty(haulagePoint.getHaulageParty(), resolvedOwnerParty.getPartyId());
+                                    if (resolvedParty != null && !Strings.isNullOrEmpty(resolvedParty.getPartyId())) {
+                                        resolvedParties.add(resolvedParty);
+                                    }
+                                });
+                    }
+                });
+        return resolvedParties;
     }
 
     private List<LocationAdditionalInfo> getEnrichedLocationsForContract(Contract messageContract) {
