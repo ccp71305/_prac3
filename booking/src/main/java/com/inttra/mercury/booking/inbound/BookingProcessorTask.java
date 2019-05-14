@@ -121,7 +121,7 @@ public class BookingProcessorTask {
     boolean shouldProcess(ConfirmPendingMessage carrierRequest) {
 
     	if (carrierRequest.getInttraReference() == null) {
-            return isNonInttraProcessingEnabled() ? migrationLogic.cpdHasMigratedParties(carrierRequest) : false;
+            return isNonInttraProcessingEnabled();
         }
 
 		long inttraRefAsNumber;
