@@ -26,19 +26,14 @@ public class IntegrationProfileFormat {
 
     private int formatId;
 
-    @JsonIgnore
     private String formatCode;
 
-    @JsonIgnore
     private String format;
 
-    @JsonIgnore
     private String archiveFormatType;
 
-    @JsonIgnore
     private String envelopeVersion;
 
-    @JsonIgnore
     private String directionCode;
 
     private String transformer;
