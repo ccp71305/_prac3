@@ -32,7 +32,7 @@ public class SubscriptionService {
     private final String NETWORK_SERVICE_KEY = "subscription";
 
     //private final String MODULE_TYPE = "pistatusevents";
-    private final String MODULE_TYPE = "booking";
+    private final String MODULE_TYPE = "container-event";
 
     @Inject
     public SubscriptionService(@Named(NETWORK_SERVICE_KEY) final ServiceDefinition serviceDefinition,
