@@ -473,10 +473,13 @@ public class BookingService {
         if (declineReplaceMessage.isSplit()) {
         	return doSplit(actor, declineReplaceMessage, metaData, context);
         }
-        else {
+        else if(context.getBooking() != null || (context.getBooking() == null && hasMigratedParties(context))) {
         	return doDecline(actor, declineReplaceMessage, metaData, context);
         }
-        
+        else {
+            log.info("Ignoring action PENDING. This is a non-inttra transaction with all non-migrated parties");
+            return new BookingResult(); //ignore
+        }
     }
     
     BookingResult doDecline(InttraPrincipal actor, Contract contract, MetaData metaData, ValidationContext context) {

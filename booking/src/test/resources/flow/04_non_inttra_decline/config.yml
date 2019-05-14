@@ -32,7 +32,7 @@ steps:
   - action: DECLINE
     channel: EDI
     resource: decline_in.txt
-    expectedDisposition: APPLIED
+    expectedDisposition: IGNORED
     expectedState: DECLINE
     metaData:
       workflowId: 96d57bdd-4abc-4716-ab51-98b7d121e726
