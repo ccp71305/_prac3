@@ -1,0 +1,113 @@
+package com.inttra.mercury.common.networkservices.participant;
+
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
+import com.google.inject.name.Named;
+import com.inttra.mercury.common.networkservices.NetworkServiceClient;
+import com.inttra.mercury.common.networkservices.participant.model.NetworkParticipant;
+import com.inttra.mercury.config.ServiceDefinition;
+import lombok.extern.slf4j.Slf4j;
+
+import javax.ws.rs.NotFoundException;
+import javax.ws.rs.core.GenericType;
+import javax.ws.rs.core.MultivaluedHashMap;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
+
+@Slf4j
+@Singleton
+public class NetworkParticipantServiceImpl implements NetworkParticipantService {
+
+    private static final String NETWORK_SERVICE_KEY = "network-participants";
+
+    private final NetworkServiceClient client;
+    private final ServiceDefinition serviceDefinition;
+
+    @Inject
+    public NetworkParticipantServiceImpl(@Named(NETWORK_SERVICE_KEY) final ServiceDefinition serviceDefinition,
+                                         final NetworkServiceClient client) {
+        this.client = client;
+        this.serviceDefinition = serviceDefinition;
+    }
+
+    @Override
+    public List<NetworkParticipant> getNetworkParticipants(NetworkParticipantQuery query) {
+        final MultivaluedHashMap<String, Object> params = new MultivaluedHashMap<>(query.toMap());
+
+        final Optional<List<NetworkParticipant>> participants = client.get(
+                serviceDefinition.getUri(),
+                params,
+                new GenericType<List<NetworkParticipant>>() {
+                });
+        return participants.orElse(Collections.emptyList());
+    }
+
+    @Override
+    public Optional<NetworkParticipant> getByNetworkParticipantId(int networkParticipantId) {
+        try {
+            final Optional<NetworkParticipant> networkParticipant = client.get(serviceDefinition.getUri()
+                    + "/" + networkParticipantId, null, NetworkParticipant.class);
+            return  networkParticipant;
+        } catch (NotFoundException e) {
+            log.warn(e.getMessage());
+            return Optional.empty();
+        }
+    }
+
+    @Override
+    public Optional<NetworkParticipant> getByScacCode(String scacCode) {
+        final NetworkParticipantQuery query = NetworkParticipantQuery.builder()
+                .scacCode(scacCode)
+                .build();
+        final List<NetworkParticipant> networkParticipants = this.getNetworkParticipants(query);
+
+        return getSingleResult(networkParticipants);
+    }
+
+    @Override
+    public Optional<NetworkParticipant> getByInttraCompanyId(String inttraCompanyId) {
+        NetworkParticipantQuery query = NetworkParticipantQuery.builder()
+                .inttraCompanyId(inttraCompanyId)
+                .build();
+        final List<NetworkParticipant> networkParticipants = getNetworkParticipants(query);
+        return getSingleResult(networkParticipants);
+    }
+
+    @Override
+    public List<NetworkParticipant> getParticipantsByParentId(Integer networkParticipantId) {
+        final NetworkParticipantQuery query = NetworkParticipantQuery.builder()
+            .globalParentId(String.valueOf(networkParticipantId))
+            .build();
+        return getNetworkParticipants(query);
+    }
+
+    /**
+     * Given an INTTRA ID, return the organization and all children, if any.
+     */
+    @Override
+    public List<NetworkParticipant> getOrganizations(String inttraId) {
+        return getByInttraCompanyId(inttraId)
+                .map(org -> {
+                    final List<NetworkParticipant> orgs = new ArrayList<NetworkParticipant>() {{
+                        add(org);
+                        addAll(getParticipantsByParentId(org.getId()));
+                    }};
+                    return orgs;
+                })
+                .orElse(Collections.emptyList());
+    }
+
+    private Optional<NetworkParticipant> getSingleResult(List<NetworkParticipant> networkParticipants) {
+        if (networkParticipants == null || networkParticipants.size() == 0) {
+            return Optional.empty();
+        } else if (networkParticipants.size() == 1) {
+            return Optional.ofNullable(networkParticipants.get(0));
+        } else {
+            throw new IllegalStateException("Found multiple NetworkParticipant objects");
+        }
+    }
+
+
+}
