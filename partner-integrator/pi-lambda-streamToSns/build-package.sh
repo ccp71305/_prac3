@@ -25,6 +25,9 @@ $M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn package -pl ${
 
 #copy cfscripts
 cp ${app_dir}/cfscripts/statusevents/deploy_int.sh /app/cfscripts/statusevents/deploy_int.sh
+cp ${app_dir}/cfscripts/statusevents/deploy_qa.sh /app/cfscripts/statusevents/deploy_qa.sh
+cp ${app_dir}/cfscripts/statusevents/deploy_cvt.sh /app/cfscripts/statusevents/deploy_cvt.sh
+cp ${app_dir}/cfscripts/statusevents/deploy_prod.sh /app/cfscripts/statusevents/deploy_prod.sh
 cp ${app_dir}/cfscripts/statusevents/PartnerIntegrationStack.json /app/cfscripts/statusevents/PartnerIntegrationStack.json
 
 # create release jar.gz
