@@ -20,6 +20,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -64,24 +65,14 @@ public class SubscriptionService {
     public List<String> getSubscriptionList(ExportSEPartInt se) {
         List<Subscription> listSubscriptions = getSubscriptions(-100);
         PIPartiesWithAccessType parties = se.getTransactions().getTransaction().getContent().getProperties().getPartiesWithAccess();
-        List<String> partyList = parties.getPartyIdentifier().stream().map(x -> x.getValue()).collect(Collectors.toList());
-        List<Action> actions = new ArrayList<>();
         List<String> ipfs = new ArrayList<>();
-
         HashMap map = new HashMap();
-        map.put(ConditionEvaluator.CONDITION_CONTEXT_CODE, "requestBooking");
         for (Subscription subscription : listSubscriptions) {
             if (ConditionEvaluator.evaluateConditions(subscription.getConditions(),
                     ConditionOperator.AND,
                     map
             )) {
-                actions.addAll(subscription.getActions());
-            }
-        }
-        for (Action action : actions) {
-            if (action.getActionType() == ActionType.EDI) {
-                String ipfId = action.getRefId();
-                ipfs.add(ipfId);
+                ipfs.addAll(subscription.getEDIActions().stream().filter(Objects::nonNull).map(Action::getRefId).collect(Collectors.toList()));
             }
         }
         return ipfs;
