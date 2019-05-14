@@ -5,12 +5,17 @@ import com.google.common.cache.CacheLoader;
 import com.google.inject.AbstractModule;
 import com.google.inject.Provides;
 import com.google.inject.Singleton;
+import com.inttra.mercury.common.networkservices.alias.ParticipantAliasCacheKey;
+import com.inttra.mercury.common.networkservices.alias.ParticipantsAliasServiceImp;
+import com.inttra.mercury.common.networkservices.alias.model.Alias;
 import com.inttra.mercury.common.networkservices.geography.CountryCacheKey;
 import com.inttra.mercury.common.networkservices.geography.GeographyCacheKey;
 import com.inttra.mercury.common.networkservices.geography.GeographyServiceImpl;
 import com.inttra.mercury.common.networkservices.geography.model.Country;
 import com.inttra.mercury.common.networkservices.geography.model.Geography;
 import com.inttra.mercury.common.networkservices.geography.model.LocationIdentifierType;
+import com.inttra.mercury.common.networkservices.participant.NetworkParticipantServiceImpl;
+import com.inttra.mercury.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.common.networkservices.referencedata.ContainerTypeCategoryCacheKey;
 import com.inttra.mercury.common.networkservices.referencedata.PackageTypeCacheKey;
 import com.inttra.mercury.common.networkservices.referencedata.ReferenceDataServiceImpl;
@@ -168,6 +173,59 @@ public class LocalCacheModule extends AbstractModule {
                 .recordStats()
                 .build(cacheLoader),
             CONTAINER_TYPE_BY_CATEGORY_CACHE);
+
+        environment.metrics().registerAll(GuavaCacheMetrics.metricsFor(cache));
+
+        return cache;
+    }
+
+    @Provides
+    @Named(PARTICIPANT_CACHE)
+    @Singleton
+    public ServiceCache<String, NetworkParticipant> provideCompanyIdToParticipantCache(NetworkParticipantServiceImpl networkParticipantService) {
+        CacheLoader<String, Optional<NetworkParticipant>> cacheLoader = new CacheLoader<String, Optional<NetworkParticipant>>() {
+            @Override
+            public Optional<NetworkParticipant> load(final String inttraCompanyId) throws Exception {
+                log.info("Loading {} with key {}", PARTICIPANT_CACHE, inttraCompanyId);
+                return networkParticipantService.getByInttraCompanyId(inttraCompanyId);
+            }
+        };
+
+        ServiceCache<String, NetworkParticipant> cache = new ServiceCache<>(
+                CacheBuilder.newBuilder()
+                        .expireAfterWrite(EXPIRE_DURATION, TimeUnit.MINUTES)
+                        .recordStats()
+                        .build(cacheLoader),
+                PARTICIPANT_CACHE);
+
+        environment.metrics().registerAll(GuavaCacheMetrics.metricsFor(cache));
+
+        return cache;
+    }
+
+    @Provides
+    @Named(ALIAS_CACHE)
+    @Singleton
+    public ServiceCache<ParticipantAliasCacheKey, Alias> provideParticipantAliasCache(ParticipantsAliasServiceImp participantsAliasService) {
+        CacheLoader<ParticipantAliasCacheKey, Optional<Alias>> cacheLoader = new CacheLoader<ParticipantAliasCacheKey, Optional<Alias>>() {
+            @Override
+            public Optional<Alias> load(final ParticipantAliasCacheKey key) throws Exception {
+                log.info("Loading {} with key {}", ALIAS_CACHE, key);
+                if (key.getParticipantId() != null && key.getOwnerId() != null) {
+                    return participantsAliasService.getByParticipantId(key.getParticipantId(), key.getOwnerId());
+                } else if (key.getAliasName() != null && key.getOwnerId() != null){
+                    return participantsAliasService.getByAliasName(key.getAliasName(), key.getOwnerId());
+                }
+                return Optional.empty();
+            }
+        };
+
+        ServiceCache<ParticipantAliasCacheKey, Alias> cache = new ServiceCache<>(
+                CacheBuilder.newBuilder()
+                        .expireAfterWrite(EXPIRE_DURATION, TimeUnit.MINUTES)
+                        .recordStats()
+                        .build(cacheLoader),
+                ALIAS_CACHE);
 
         environment.metrics().registerAll(GuavaCacheMetrics.metricsFor(cache));
 

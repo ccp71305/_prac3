@@ -35,7 +35,7 @@ public class SupplementationUtil {
             for (int i=0; i<parties.size(); i++) {
                 TransactionParty curr = parties.get(i);
                 if (curr.getPartyRole().equals(PartyRole.Carrier.name())
-                        && !curr.getPartyId().equals(carrier.getPartyId())) {
+                        && !carrier.getPartyId().equals(curr.getPartyId())) {
                     parties.set(i, carrier);
                     break;
                 }
