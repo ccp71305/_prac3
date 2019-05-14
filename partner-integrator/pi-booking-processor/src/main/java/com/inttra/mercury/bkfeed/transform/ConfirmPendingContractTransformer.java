@@ -152,22 +152,24 @@ public class ConfirmPendingContractTransformer implements ContractTransformer {
     }
 
     private void setForwarderReferenceNumberFromRequest(ConfirmPendingMessage confirmPendingMessage, List<BookingDetail> previousBookingDetailList) {
-        BookingRequestContract latestCustomerContract = new Booking(previousBookingDetailList).getLatestCustomerContract();
-        if(latestCustomerContract != null && latestCustomerContract.getReferences() != null) {
-            String forwarderReferenceNumber =  latestCustomerContract.getReferences().stream().filter(Objects::nonNull)
-                    .filter(ref -> BRReferenceType.FreightForwarderRefNumber.equals(ref.getReferenceType()))
-                    .filter(Objects::nonNull).map(BRReference::getReferenceValue).findFirst().orElse("");
+        if(previousBookingDetailList != null) {
+            BookingRequestContract latestCustomerContract = new Booking(previousBookingDetailList).getLatestCustomerContract();
+            if(latestCustomerContract != null && latestCustomerContract.getReferences() != null) {
+                String forwarderReferenceNumber =  latestCustomerContract.getReferences().stream().filter(Objects::nonNull)
+                        .filter(ref -> BRReferenceType.FreightForwarderRefNumber.equals(ref.getReferenceType()))
+                        .filter(Objects::nonNull).map(BRReference::getReferenceValue).findFirst().orElse("");
 
-            if(!Strings.isNullOrEmpty(forwarderReferenceNumber)) {
-                BCReference frieghtForwarderReference = confirmPendingMessage.getReferences().stream().filter(Objects::nonNull)
-                        .filter(ref -> BCReferenceType.FreightForwarderRefNumber.equals(ref.getReferenceType())).filter(Objects::nonNull)
-                        .findFirst().orElse(null);
-                if(frieghtForwarderReference == null) {
-                    confirmPendingMessage.addReference(BCReference.builder().referenceType(BCReferenceType.FreightForwarderRefNumber)
-                    .referenceValue(forwarderReferenceNumber).build());
-                }
-                else {
-                    frieghtForwarderReference.setReferenceValue(forwarderReferenceNumber);
+                if(!Strings.isNullOrEmpty(forwarderReferenceNumber)) {
+                    BCReference frieghtForwarderReference = confirmPendingMessage.getReferences().stream().filter(Objects::nonNull)
+                            .filter(ref -> BCReferenceType.FreightForwarderRefNumber.equals(ref.getReferenceType())).filter(Objects::nonNull)
+                            .findFirst().orElse(null);
+                    if(frieghtForwarderReference == null) {
+                        confirmPendingMessage.addReference(BCReference.builder().referenceType(BCReferenceType.FreightForwarderRefNumber)
+                                .referenceValue(forwarderReferenceNumber).build());
+                    }
+                    else {
+                        frieghtForwarderReference.setReferenceValue(forwarderReferenceNumber);
+                    }
                 }
             }
         }
