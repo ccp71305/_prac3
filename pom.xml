@@ -70,6 +70,7 @@
                 <maven.compiler.source>11</maven.compiler.source>
                 <maven.compiler.target>11</maven.compiler.target>
                 <aws.java.sdk.version>1.11.325</aws.java.sdk.version>
+                <jackson.version>2.9.8</jackson.version>
             </properties>
             <dependencies>
                 <!-- Removed from java11 but required by jersey -->
