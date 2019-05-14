@@ -10,12 +10,16 @@ import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCCharge;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
+import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
+import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ReferenceType;
+import com.inttra.mercury.booking.model.request.artifacts.BRReference;
+import com.inttra.mercury.booking.model.request.types.BRReferenceType;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.common.schema.bkws.validate.v1.ValidateAdditionalSync;
 import com.inttra.mercury.common.schema.visibility.core.v1.MoveTypeValues;
@@ -138,9 +142,35 @@ public class ConfirmPendingContractTransformer implements ContractTransformer {
                 setEquipments(confirmPendingMessage, details.getEquipments());
             }
         }
+
         List<BookingDetail> previousBookingDetailList = bookingDao.findByInttraReferenceNumber(confirmPendingMessage.getInttraReference());
+
+        setForwarderReferenceNumberFromRequest(confirmPendingMessage, previousBookingDetailList);
+
         EnrichedAttributes enrichedAttributes = enrichmentService.getEnrichedAttributes(confirmPendingMessage);
         return Utils.getBookingDetail(confirmPendingMessage, enrichedAttributes, Utils.isNonInttraBooking(previousBookingDetailList));
+    }
+
+    private void setForwarderReferenceNumberFromRequest(ConfirmPendingMessage confirmPendingMessage, List<BookingDetail> previousBookingDetailList) {
+        BookingRequestContract latestCustomerContract = new Booking(previousBookingDetailList).getLatestCustomerContract();
+        if(latestCustomerContract != null && latestCustomerContract.getReferences() != null) {
+            String forwarderReferenceNumber =  latestCustomerContract.getReferences().stream().filter(Objects::nonNull)
+                    .filter(ref -> BRReferenceType.FreightForwarderRefNumber.equals(ref.getReferenceType()))
+                    .filter(Objects::nonNull).map(BRReference::getReferenceValue).findFirst().orElse("");
+
+            if(!Strings.isNullOrEmpty(forwarderReferenceNumber)) {
+                BCReference frieghtForwarderReference = confirmPendingMessage.getReferences().stream().filter(Objects::nonNull)
+                        .filter(ref -> BCReferenceType.FreightForwarderRefNumber.equals(ref.getReferenceType())).filter(Objects::nonNull)
+                        .findFirst().orElse(null);
+                if(frieghtForwarderReference == null) {
+                    confirmPendingMessage.addReference(BCReference.builder().referenceType(BCReferenceType.FreightForwarderRefNumber)
+                    .referenceValue(forwarderReferenceNumber).build());
+                }
+                else {
+                    frieghtForwarderReference.setReferenceValue(forwarderReferenceNumber);
+                }
+            }
+        }
     }
 
     private void setChannel(ConfirmPendingMessage confirmPendingMessage, ValidateAdditionalSync harmObj) {
