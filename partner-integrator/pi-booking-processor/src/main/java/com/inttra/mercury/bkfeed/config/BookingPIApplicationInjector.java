@@ -12,8 +12,12 @@ import com.inttra.mercury.bkfeed.listener.MQListener;
 import com.inttra.mercury.booking.dynamodb.DynamoSupport;
 import com.inttra.mercury.common.listener.mq.MQConfig;
 import com.inttra.mercury.common.listener.mq.MQService;
+import com.inttra.mercury.common.networkservices.alias.ParticipantsAliasService;
+import com.inttra.mercury.common.networkservices.alias.ParticipantsAliasServiceCacheImpl;
 import com.inttra.mercury.common.networkservices.geography.GeographyService;
 import com.inttra.mercury.common.networkservices.geography.GeographyServiceCacheImpl;
+import com.inttra.mercury.common.networkservices.participant.NetworkParticipantService;
+import com.inttra.mercury.common.networkservices.participant.NetworkParticipantServiceCacheImpl;
 import com.inttra.mercury.common.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.common.networkservices.referencedata.ReferenceDataServiceCacheImpl;
 import com.inttra.mercury.config.ServiceDefinition;
@@ -75,5 +79,7 @@ public class BookingPIApplicationInjector extends AbstractModule {
 
         bind(GeographyService.class).to(GeographyServiceCacheImpl.class);
         bind(ReferenceDataService.class).to(ReferenceDataServiceCacheImpl.class);
+        bind(NetworkParticipantService.class).to(NetworkParticipantServiceCacheImpl.class);
+        bind(ParticipantsAliasService.class).to(ParticipantsAliasServiceCacheImpl.class);
     }
 }
