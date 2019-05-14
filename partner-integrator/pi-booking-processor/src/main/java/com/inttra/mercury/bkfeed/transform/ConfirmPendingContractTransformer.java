@@ -3,7 +3,6 @@ package com.inttra.mercury.bkfeed.transform;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.bkfeed.dao.BookingDao;
-import com.inttra.mercury.bkfeed.service.MigrationLogic;
 import com.inttra.mercury.bkfeed.transform.mapping.EnumMapper;
 import com.inttra.mercury.bkfeed.transform.mapping.ReferenceTypeMapper;
 import com.inttra.mercury.bkfeed.vo.CBookingVO;
@@ -54,13 +53,11 @@ public class ConfirmPendingContractTransformer implements ContractTransformer {
 
     private EnrichmentService enrichmentService;
     private BookingDao bookingDao;
-    private MigrationLogic migrationLogic;
 
     @Inject
-    public ConfirmPendingContractTransformer(EnrichmentService enrichmentService, BookingDao bookingDao, MigrationLogic migrationLogic) throws Exception {
+    public ConfirmPendingContractTransformer(EnrichmentService enrichmentService, BookingDao bookingDao) throws Exception {
         this.enrichmentService = enrichmentService;
         this.bookingDao = bookingDao;
-        this.migrationLogic = migrationLogic;
     }
 
     @Override
