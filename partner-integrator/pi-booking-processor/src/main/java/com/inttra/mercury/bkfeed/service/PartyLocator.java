@@ -100,6 +100,7 @@ public class PartyLocator {
 
     }
 
+    /*
     public NetworkParticipant resolvePartyAlias(String aliasOwnerInttraId, String aliasName) {
         final Optional<NetworkParticipant> networkParticipant = networkParticipantService
                 .getByInttraCompanyId(aliasOwnerInttraId);
@@ -110,6 +111,7 @@ public class PartyLocator {
                 .orElse(null))
                 .orElse(null);
     }
+    */
 
     private Address getFirstAddressFromNetwork(NetworkParticipant networkParticipant) {
         if(networkParticipant != null && networkParticipant.getAddress() != null) {
