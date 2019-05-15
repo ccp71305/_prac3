@@ -9,7 +9,7 @@
     <version>1.0</version>
     <properties>
         <remote-repo-url>s3://inttra-deployment/remote-repo</remote-repo-url>
-        <ibm.mq.version>8.0.0.4</ibm.mq.version>
+        <ibm.mq.version>7.0.1.9</ibm.mq.version>
         <oracle.ojdbc14.version>10.2.0.5</oracle.ojdbc14.version>
     </properties>
     <distributionManagement>
@@ -182,6 +182,22 @@
                             <url>${remote-repo-url}/ibm-mq-repo</url>
                             <groupId>com.ibm</groupId>
                             <artifactId>jmqi</artifactId>
+                            <version>${ibm.mq.version}</version>
+                            <generatePom>true</generatePom>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>pcf.jar.deploy</id>
+                        <goals>
+                            <goal>deploy-file</goal>
+                        </goals>
+                        <phase>compile</phase>
+                        <configuration>
+                            <file>com.ibm.mq.pcf.jar</file>
+                            <repositoryId>remote-repo</repositoryId>
+                            <url>${remote-repo-url}/ibm-mq-repo</url>
+                            <groupId>com.ibm</groupId>
+                            <artifactId>pcf</artifactId>
                             <version>${ibm.mq.version}</version>
                             <generatePom>true</generatePom>
                         </configuration>

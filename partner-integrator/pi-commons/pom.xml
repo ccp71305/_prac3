@@ -18,7 +18,7 @@
         <h2.version>1.4.196</h2.version>
         <jackson.version>2.8.8</jackson.version>
         <kotlin.version>1.2.71</kotlin.version>
-        <ibm.mq.version>8.0.0.4</ibm.mq.version>
+        <ibm.mq.version>7.0.1.9</ibm.mq.version>
         <oracle.ojdbc14.version>10.2.0.5</oracle.ojdbc14.version>
         <aws-java-sdk.version>1.11.139</aws-java-sdk.version>
     </properties>
@@ -155,6 +155,11 @@
         <dependency>
             <groupId>com.ibm</groupId>
             <artifactId>jmqi</artifactId>
+            <version>${ibm.mq.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.ibm</groupId>
+            <artifactId>pcf</artifactId>
             <version>${ibm.mq.version}</version>
         </dependency>
         <dependency>
