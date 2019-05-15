@@ -93,7 +93,7 @@ public class EnrichmentService {
                                 });
                     }
                 });
-        return resolvedParties;
+        return resolvedParties.stream().filter(Objects::nonNull).collect(Collectors.toList());
     }
 
     private List<LocationAdditionalInfo> getEnrichedLocationsForContract(Contract messageContract) {
