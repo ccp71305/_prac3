@@ -50,21 +50,6 @@ public class GeographyResource {
         this.geographySearchService = geographySearchService;
     }
 
-    /**
-     * Returns list of geography objects without location functions
-     */
-    @GET
-    @Timed
-    @Path("/all")
-    public List<Geography> getAll() {
-        try {
-            return persistenceLayer.getAll();
-        } catch (IOException e) {
-            e.printStackTrace();
-            throw new WebApplicationException(Response.Status.NOT_FOUND);
-        }
-    }
-
     @GET
     @Timed
     @Path("/{code}")
