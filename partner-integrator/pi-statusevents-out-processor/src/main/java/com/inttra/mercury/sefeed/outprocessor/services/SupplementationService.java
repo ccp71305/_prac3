@@ -2,31 +2,46 @@ package com.inttra.mercury.sefeed.outprocessor.services;
 
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
+import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
+import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ReferenceType;
+import com.inttra.mercury.booking.networkservices.geography.model.Geography;
+import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportPISETransactionType;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportSEPartInt;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIEventDetailsType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIEventReferenceType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIEventReferenceTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PILocationIdentifierType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIMatchedCoreTransactionType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIMatchedCoreTransactionsType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIMatchedTransactionIdentifierTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIMatchedTransactionIdentifiersType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIMatchedTransactionTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PISETransLocLocationType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PISETransLocLocationsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PISETransLocType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PISETransactionContentType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PISETransactionDetailsType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PISETransactionPropertiesType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIShortLocationType;
+import com.inttra.mercury.common.schema.visibility.export.v1.SETransLocLocationTypeValues;
 import com.inttra.mercury.sefeed.outprocessor.dao.BookingDao;
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
+@Slf4j
 public class SupplementationService {
 
     private BookingDao bookingDao;
@@ -37,50 +52,108 @@ public class SupplementationService {
     }
 
     public void SupplementStatusEventsExport(ExportSEPartInt exportSEPartInt) {
-        if(exportSEPartInt != null) {
+        try {
+            if(exportSEPartInt != null) {
 
-            PISETransactionContentType content = Optional.ofNullable(exportSEPartInt).map(ExportSEPartInt::getTransactions)
-                    .map(ExportSEPartInt.Transactions::getTransaction)
-                    .map(ExportPISETransactionType::getContent).orElse(null);
+                PISETransactionContentType content = Optional.ofNullable(exportSEPartInt).map(ExportSEPartInt::getTransactions)
+                        .map(ExportSEPartInt.Transactions::getTransaction)
+                        .map(ExportPISETransactionType::getContent).orElse(null);
 
-            if(content != null) {
-                List<PIMatchedCoreTransactionType> transactionTypeList = Optional.ofNullable(content).map(PISETransactionContentType::getProperties)
-                         .map(PISETransactionPropertiesType::getMatchedCoreTransactions)
-                        .map(PIMatchedCoreTransactionsType::getTransaction).orElse(Collections.emptyList());
+                if(content != null) {
+                    List<PIMatchedCoreTransactionType> transactionTypeList = Optional.ofNullable(content).map(PISETransactionContentType::getProperties)
+                            .map(PISETransactionPropertiesType::getMatchedCoreTransactions)
+                            .map(PIMatchedCoreTransactionsType::getTransaction).orElse(Collections.emptyList());
 
 
-                // get inttrareference number -- BOOKING
-                String bookingInttraReferenceNumber = getInttraReferenceNumber(transactionTypeList, PIMatchedTransactionTypeValues.BOOKING);
-                Booking booking = getBooking(bookingInttraReferenceNumber);
-                Contract latestCustomerContract = booking.getLatestCustomerContract();
-                if (latestCustomerContract != null) {
-                    String frieghtForwarderReferenceNumber = getReferenceValue(ReferenceType.FreightForwarderRefNumber, latestCustomerContract.calcTransactionReferences());
+                    // get inttrareference number -- BOOKING
+                    String bookingInttraReferenceNumber = getInttraReferenceNumber(transactionTypeList, PIMatchedTransactionTypeValues.BOOKING);
+                    Booking booking = getBooking(bookingInttraReferenceNumber);
 
-                    if(!Strings.isNullOrEmpty(frieghtForwarderReferenceNumber)) {
-                        List<PIEventReferenceType> referenceList =  Optional.ofNullable(content).map(PISETransactionContentType::getDetails)
-                                .map(PISETransactionDetailsType::getEventDetails).map(PIEventDetailsType::getEventReferences)
-                                .map(PIEventDetailsType.EventReferences::getReference).orElse(Collections.emptyList());
+                    // set frieghtForwarderReferenceNumber
+                    setFrieghtForwarderReferenceNumber(booking, content);
 
-                        if(referenceList != null) {
-                            PIEventReferenceType frieghtForwarderReference = referenceList.stream().filter(Objects::nonNull)
-                                    .filter(ref -> PIEventReferenceTypeValues.FREIGHT_FORWARDER_REF_NUMBER.equals(ref.getType()))
-                                    .findFirst().orElse(null);
 
-                            if(frieghtForwarderReference != null) {
-                                frieghtForwarderReference.setValue(frieghtForwarderReferenceNumber);
-                            }
-                            else {
-                                frieghtForwarderReference = new PIEventReferenceType();
-                                frieghtForwarderReference.setType(PIEventReferenceTypeValues.FREIGHT_FORWARDER_REF_NUMBER);
-                                frieghtForwarderReference.setValue(frieghtForwarderReferenceNumber);
-                                referenceList.add(frieghtForwarderReference);
-                            }
-                        }
-                    }
+                    // set final destination flag
+                    setFinalDestination(booking, content);
                 }
 
             }
+        }
+        catch (Exception ex) {
+            log.info("Exception occured during Supplementation: ", ex);
+            // do not break if supplementation fails.
+        }
+    }
 
+    private void setFinalDestination(Booking booking, PISETransactionContentType content) {
+        BookingDetail lastCatrierBookingDetail =  booking.getLatestCarrierBookingDetail();
+        ConfirmPendingMessage lastConfirmMessage = (ConfirmPendingMessage) lastCatrierBookingDetail.getPayload();
+        if(lastConfirmMessage != null && lastConfirmMessage.getBookingState() == BookingState.CONFIRM) {
+
+            List<PISETransLocLocationType> seLocationDetails = Optional.ofNullable(content).map(PISETransactionContentType::getProperties)
+                    .map(PISETransactionPropertiesType::getTransport).map(PISETransLocType::getLocations)
+                    .map(PISETransLocLocationsType::getLocationDetails).orElse(Collections.emptyList());
+
+            if(seLocationDetails != null) {
+                seLocationDetails.stream().filter(Objects::nonNull).filter(loc -> SETransLocLocationTypeValues.PORT_OF_DISCHARGE.equals(loc.getLocationType()))
+                        .filter(Objects::nonNull).forEach(seLoc -> {
+                            if(lastConfirmMessage.getTransportLegs() != null && !lastConfirmMessage.getTransportLegs().isEmpty()) {
+                                Leg lastLeg = lastConfirmMessage.getTransportLegs().get(lastConfirmMessage.getTransportLegs().size() - 1);
+                                if(lastLeg != null && lastLeg.getEndLocation() != null) {
+                                    String unlocSE = getUnloc(seLoc);
+                                    String unlocBK = getUnloc(lastLeg.getEndLocation(), lastCatrierBookingDetail.getEnrichedAttributes());
+                                    if(!Strings.isNullOrEmpty(unlocSE) && !Strings.isNullOrEmpty(unlocBK) && unlocBK.equalsIgnoreCase(unlocSE)) {
+                                        seLoc.setFinalDestination(true);
+                                    }
+                                }
+                            }
+                });
+            }
+        }
+    }
+
+    private String getUnloc(Location location, EnrichedAttributes enrichedAttributes) {
+        if(location != null && enrichedAttributes.getTransactionLocationInfoList() != null) {
+            return enrichedAttributes.getTransactionLocationInfoList().stream().filter(resolvedLoc ->
+                    resolvedLoc.getIdentifierValue().equalsIgnoreCase(location.getIdentifierValue()) && resolvedLoc.getLocationIdentifierType().equals(location.getIdentifierType()))
+                    .filter(Objects::nonNull).map(LocationAdditionalInfo::getGeography).filter(Objects::nonNull)
+                    .map(Geography::getUnLocode).findFirst().orElse(null);
+        }
+        return null;
+    }
+
+    private String getUnloc(PISETransLocLocationType seLocation) {
+       return Optional.ofNullable(seLocation).map(PISETransLocLocationType::getLocation)
+               .map(PIShortLocationType::getLocationIdentifier).map(PILocationIdentifierType::getValue)
+               .orElse(null);
+    }
+
+    private void setFrieghtForwarderReferenceNumber(Booking booking, PISETransactionContentType content) {
+        Contract latestCustomerContract = booking.getLatestCustomerContract();
+        if (latestCustomerContract != null) {
+            String frieghtForwarderReferenceNumber = getReferenceValue(ReferenceType.FreightForwarderRefNumber, latestCustomerContract.calcTransactionReferences());
+
+            if(!Strings.isNullOrEmpty(frieghtForwarderReferenceNumber)) {
+                List<PIEventReferenceType> referenceList =  Optional.ofNullable(content).map(PISETransactionContentType::getDetails)
+                        .map(PISETransactionDetailsType::getEventDetails).map(PIEventDetailsType::getEventReferences)
+                        .map(PIEventDetailsType.EventReferences::getReference).orElse(Collections.emptyList());
+
+                if(referenceList != null) {
+                    PIEventReferenceType frieghtForwarderReference = referenceList.stream().filter(Objects::nonNull)
+                            .filter(ref -> PIEventReferenceTypeValues.FREIGHT_FORWARDER_REF_NUMBER.equals(ref.getType()))
+                            .findFirst().orElse(null);
+
+                    if(frieghtForwarderReference != null) {
+                        frieghtForwarderReference.setValue(frieghtForwarderReferenceNumber);
+                    }
+                    else {
+                        frieghtForwarderReference = new PIEventReferenceType();
+                        frieghtForwarderReference.setType(PIEventReferenceTypeValues.FREIGHT_FORWARDER_REF_NUMBER);
+                        frieghtForwarderReference.setValue(frieghtForwarderReferenceNumber);
+                        referenceList.add(frieghtForwarderReference);
+                    }
+                }
+            }
         }
     }
 
