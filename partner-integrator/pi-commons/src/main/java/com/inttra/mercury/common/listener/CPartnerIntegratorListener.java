@@ -4,7 +4,6 @@
 package com.inttra.mercury.common.listener;
 
 import com.inttra.mercury.common.exception.EException;
-import com.inttra.mercury.common.util.CIntegratorUtil;
 import com.inttra.mercury.common.util.CMessageContext;
 import lombok.extern.slf4j.Slf4j;
 
@@ -22,29 +21,27 @@ public abstract class CPartnerIntegratorListener {
         try {
             long startTime = System.currentTimeMillis();
             messageContext = readMessage(message);
-            log.info("Processing message with LogId : {} -> DataFeedType : {}, DataFeedSubType : {} , TransactionId : {}",
-                    messageContext.getLogId(),
+            log.info("Processing {} message with TransactionId : {} , DataFeedSubType : {} , LogId : {}",
                     messageContext.getDataFeedType(),
+                    messageContext.getTransactionId(),
                     messageContext.getDataFeedSubType(),
-                    messageContext.getTransactionId());
+                    messageContext.getLogId());
 
             /*
              * Transforming the message to partner payload
 			 */
             messageContext = transformMessage(message, messageContext);
-
-            log.info("Processed message with LogId : {} in {}ms", messageContext.getLogId(), (System.currentTimeMillis() - startTime));
+            log.info("Processed {} message with TransactionId : {} in {}ms", messageContext.getDataFeedType(), messageContext.getTransactionId(), (System.currentTimeMillis() - startTime));
         } catch (Throwable e) {
             handleException(messageContext, e);
-            log.error("Exception occured in Partner integrator " + e.getMessage());
         }
         log.debug("[Method Exit][processMessage]");
     }
 
     private void handleException(CMessageContext messageContext, Throwable e) throws EException {
-        String[] errorKeyValuePair = new String[]{"feedType", messageContext.getDataFeedType().toString(), "stackTrace",
-                e.getMessage() + CIntegratorUtil.getStackTrace(e)};
-        //sendToErrorQueue();
+        String error = "Exception processing " + messageContext.getDataFeedType()
+                + " message with TransactionId : " + messageContext.getTransactionId() + " ";
+        log.error(error, e);
         throw new EException(e);
     }
 

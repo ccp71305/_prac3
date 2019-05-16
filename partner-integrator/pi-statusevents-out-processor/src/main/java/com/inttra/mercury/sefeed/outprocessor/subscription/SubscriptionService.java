@@ -9,7 +9,6 @@ import com.inttra.mercury.common.schema.visibility.export.v1.PIPartiesWithAccess
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.subscription.ConditionEvaluator;
 import com.inttra.mercury.subscription.model.Action;
-import com.inttra.mercury.subscription.model.ActionType;
 import com.inttra.mercury.subscription.model.ConditionOperator;
 import com.inttra.mercury.subscription.model.Subscription;
 import lombok.extern.slf4j.Slf4j;
@@ -32,7 +31,6 @@ public class SubscriptionService {
     private final ServiceDefinition serviceDefinition;
     private final String NETWORK_SERVICE_KEY = "subscription";
 
-    //private final String MODULE_TYPE = "pistatusevents";
     private final String MODULE_TYPE = "container-event";
 
     @Inject

@@ -22,7 +22,6 @@ import com.inttra.mercury.sefeed.util.CSEFeedHelper;
 import lombok.extern.slf4j.Slf4j;
 
 import java.math.BigDecimal;
-import java.util.Date;
 import java.util.List;
 import java.util.UUID;
 
@@ -39,18 +38,16 @@ public class CSEFeedHandler extends CFeedHandler {
     public void processMessage(final CMessageContext messageContext) throws EException {
         log.debug("[Method Entry][process]");
         try {
-            final Long startTime = new Date().getTime();
             final BigDecimal headerId = messageContext.getTransactionId();
-            log.debug("Message processing started for transaction Id:" + headerId);
+            log.info("Message processing started for transaction Id : " + headerId);
 
             final CContentVO contentVO = service.getSEDetails(headerId.toString());
             final ExportSEPartInt exportData = buildCannonical(contentVO, messageContext);
             CContainerEvent se = buildPersistObject(exportData);
             service.save(se);
+            log.info("Message saved to DB with Id : " + se.getId());
 
             messageContext.setPartnerObject(exportData);
-            final Long endTime = new Date().getTime();
-            log.debug("Message processing finished for transaction Id:" + headerId + " took" + (endTime - startTime) + " milli seconds");
         } catch (EDataSupplementationException e) {
             log.error("Data supplementation exception in Status Event MDB ", e);
             throw e;
@@ -59,7 +56,7 @@ public class CSEFeedHandler extends CFeedHandler {
             throw e;
         } catch (Exception e) {
             e.printStackTrace();
-            log.error("Unexcepted Exception in Status Event MDB", e);
+            log.error("Unexpected Exception in Status Event MDB", e);
             final ETransformPayloadException exception = new ETransformPayloadException();
             exception.setStackTrace(exception.getStackTrace());
             throw exception;
@@ -93,7 +90,7 @@ public class CSEFeedHandler extends CFeedHandler {
         }
 
         List<PIEventReferenceType> eventRefs = exportData.getTransactions().getTransaction().getContent().getDetails().getEventDetails().getEventReferences().getReference();
-        for(PIEventReferenceType refType : eventRefs){
+        for (PIEventReferenceType refType : eventRefs) {
             if (refType.getType().value().value().equals("BookingNumber")) {
                 containerEvent.setBookingNumber(refType.getValue());
             }
