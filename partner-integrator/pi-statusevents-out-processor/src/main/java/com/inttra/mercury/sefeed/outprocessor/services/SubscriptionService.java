@@ -1,4 +1,4 @@
-package com.inttra.mercury.sefeed.outprocessor.subscription;
+package com.inttra.mercury.sefeed.outprocessor.services;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
@@ -9,7 +9,6 @@ import com.inttra.mercury.common.schema.visibility.export.v1.PIPartiesWithAccess
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.subscription.ConditionEvaluator;
 import com.inttra.mercury.subscription.model.Action;
-import com.inttra.mercury.subscription.model.ActionType;
 import com.inttra.mercury.subscription.model.ConditionOperator;
 import com.inttra.mercury.subscription.model.Subscription;
 import lombok.extern.slf4j.Slf4j;
