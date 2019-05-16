@@ -42,7 +42,6 @@ import com.inttra.mercury.common.schema.visibility.export.v1.PIBCTransportType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBKCargoNatureType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBKComplianceDetailsType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIContactType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PITransactionIdentifiersType;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -87,9 +86,6 @@ public class ConfirmPendingContractTransformer implements ContractTransformer {
                 // set booking state
                 setBookingState(confirmPendingMessage, properties.getBCTransactionState());
 
-                // set Booking Identifiers (Contract Verion & InttraReferenceNumber)
-                setBookingIdentifiers(confirmPendingMessage, properties.getBCTransactionIdentifiers());
-
                 // set Booking Dates
                 setBookingDates(confirmPendingMessage, properties.getBCTransactionDate());
 
@@ -125,6 +121,9 @@ public class ConfirmPendingContractTransformer implements ContractTransformer {
                 // set references
                 setReferences(confirmPendingMessage, details.getReferences());
 
+                // set inttrareference number
+                setBookingIdentifiers(confirmPendingMessage, details.getReferences());
+
                 // set header Party
                 setHeaderParties(confirmPendingMessage, details.getParties());
 
@@ -145,6 +144,10 @@ public class ConfirmPendingContractTransformer implements ContractTransformer {
         return Utils.getBookingDetail(confirmPendingMessage, enrichedAttributes, Utils.isNonInttraBooking(previousBookingDetailList));
     }
 
+    private void setBookingIdentifiers(ConfirmPendingMessage confirmPendingMessage, PIBCHdrReferencesType references) {
+        confirmPendingMessage.setInttraReference(Strings.nullToEmpty(ExportBCHelper.getInttraReferenceNumber(references)));
+    }
+
     private void setChannel(ConfirmPendingMessage confirmPendingMessage, ValidateAdditionalSync harmObj) {
         confirmPendingMessage.setChannel(Utils.getMessageChannel(harmObj));
     }
@@ -161,11 +164,6 @@ public class ConfirmPendingContractTransformer implements ContractTransformer {
     private void setBookingState(ConfirmPendingMessage confirmPendingMessage, PIBCMessageStateTypeValues stateTypeValues) {
        confirmPendingMessage.setBookingState(EnumMapper.getInstance().getEnumObject(stateTypeValues));
     }
-
-    private void setBookingIdentifiers(ConfirmPendingMessage confirmPendingMessage, List<PITransactionIdentifiersType> transactionIdentifiers) {
-        confirmPendingMessage.setInttraReference(Strings.nullToEmpty(Utils.getInttraReferenceNumber(transactionIdentifiers)));
-    }
-
 
     private void setBookingDates(ConfirmPendingMessage confirmPendingMessage, List<PIBCHdrDateDetailsType> transactionDateList) {
         confirmPendingMessage.setCreationDate(ExportBCHelper.getBookingDate(transactionDateList, PIBCHdrDateTypeValues.CREATION_DATE));

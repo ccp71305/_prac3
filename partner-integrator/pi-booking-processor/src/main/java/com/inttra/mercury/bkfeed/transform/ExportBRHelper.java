@@ -541,4 +541,12 @@ public class ExportBRHelper {
         }
         return null;
     }
+
+    public static String getInttraReferenceNumber(PIBRHdrReferencesType references) {
+        if(references != null && references.getReference() != null) {
+            references.getReference().stream().filter(Objects::nonNull).filter(x -> PIBRHdrReferenceTypeValues.INTTRA_REFERENCE_NUMBER.equals(x.getType()))
+                    .map(PIBRHdrReferenceType::getValue).findFirst().orElse("");
+        }
+        return null;
+    }
 }
