@@ -94,7 +94,7 @@ public class RequestAmendContractTransformer implements ContractTransformer{
                     // set booking state
                     setBookingState(bookingRequestContract, properties.getBRTransactionState());
 
-                    // set Booking Identifiers (Contract Verion & InttraReferenceNumber)
+                    // set Booking Identifiers (Contract Verion )
                     setBookingIdentifiers(bookingRequestContract, properties.getBRTransactionIdentifiers());
 
                     // set Booking Dates
@@ -135,6 +135,9 @@ public class RequestAmendContractTransformer implements ContractTransformer{
                     // set references
                     setReferences(bookingRequestContract, details.getReferences());
 
+                    // set inttrareferencenumber
+                    setInttraReferenceNumber(bookingRequestContract, details.getReferences());
+
                     // setShipmentId
                     setShipmentId(bookingRequestContract, details.getReferences());
 
@@ -160,6 +163,10 @@ public class RequestAmendContractTransformer implements ContractTransformer{
             log.error("Error during transformation: ", ex);
             throw ex;
         }
+    }
+
+    private void setInttraReferenceNumber(BookingRequestContract bookingRequestContract,PIBRHdrReferencesType references) {
+        bookingRequestContract.setInttraReference(ExportBRHelper.getInttraReferenceNumber(references));
     }
 
     private void setShipmentId(BookingRequestContract bookingRequestContract, PIBRHdrReferencesType references) {
@@ -193,7 +200,6 @@ public class RequestAmendContractTransformer implements ContractTransformer{
     }
 
     private void setBookingIdentifiers(BookingRequestContract bookingRequestContract, List<PITransactionIdentifiersType> transactionIdentifiers) {
-        bookingRequestContract.setInttraReference(Strings.nullToEmpty(Utils.getInttraReferenceNumber(transactionIdentifiers)));
         bookingRequestContract.setContractVersion(Strings.nullToEmpty(Utils.getCurrentVersionIdentifier(transactionIdentifiers)));
     }
 

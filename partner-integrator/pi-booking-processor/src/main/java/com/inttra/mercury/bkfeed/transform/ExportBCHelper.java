@@ -464,4 +464,12 @@ public class ExportBCHelper {
         }
         return null;
     }
+
+    public static String getInttraReferenceNumber(PIBCHdrReferencesType references) {
+        if(references != null && references.getReference() != null) {
+            references.getReference().stream().filter(Objects::nonNull).filter(x -> PIBCHdrReferenceTypeValues.INTTRA_REFERENCE_NUMBER.equals(x.getType()))
+                    .map(PIBCHdrReferenceType::getValue).findFirst().orElse("");
+        }
+        return null;
+    }
 }
