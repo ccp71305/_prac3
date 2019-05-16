@@ -37,6 +37,10 @@ public class BookingPIApplicationConfig extends ApplicationConfiguration {
     @NotNull
     private boolean usePassThrough;
 
+    @JsonProperty
+    @NotNull
+    private int listenerThreads;
+
     @JsonProperty("database")
     public DataSourceFactory getDataSourceFactory() {
         return database;

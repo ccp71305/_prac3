@@ -25,6 +25,8 @@ mqPickupConfig:
   backoutQueue: APPWAY.BRIDGE.PKP.ERR
   backoutThreshold: 3
 
+listenerThreads: 3
+
 database:
   driverClass: oracle.jdbc.driver.OracleDriver
   user: ikvf

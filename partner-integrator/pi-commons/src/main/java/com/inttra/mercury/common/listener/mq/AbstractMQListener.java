@@ -57,17 +57,18 @@ public abstract class AbstractMQListener implements Listener {
                 log.warn("Exception while closing :" + e);
             }
         }
-        log.info("Bridge service is being shutdown...");
+        log.info("MQ Listener service is being shutdown...");
     }
 
     public void handleMQExceptions(MQException mqex, MQConfig configuration) throws Exception {
         if (mqex.reasonCode == MQException.MQRC_NO_MSG_AVAILABLE) {
             log.trace("no message found");
         } else if (mqex.reasonCode == MQException.MQRC_CONNECTION_BROKEN) {
-            log.info("MQRC_CONNECTION_BROKEN Exception; will create new connection");
+            log.error("MQRC_CONNECTION_BROKEN Exception; will create new connection");
             mqService = new MQService(configuration);
         } else {
-            throw mqex;
+            log.error("MQ Error; will create new connection", mqex);
+            mqService = new MQService(configuration);
         }
     }
 

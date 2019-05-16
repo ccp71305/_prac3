@@ -85,18 +85,16 @@ public class CBookingFeedHandler extends CFeedHandler {
                 feedProcessor = new CBookingCustomerProcessor();
             } else if ("BOOKING_CARRIER".equals(datSubType.toString())) {
                 feedProcessor = new CBookingCarrierProcessor();
-            } else if ("SO_CUSTOMER".equals(datSubType.toString())) {
-                log.info("SO_CUSTOMER message will be ignored");
             } else {
                 log.info("Unknown message will be ignored");
             }
 
             if (feedProcessor != null) {
                 feedProcessor.process(processorVO);
-			    /* Marshal the object to Partner XML and set in message context
+                /* Marshal the object to Partner XML and set in message context
 			    */
 
-			    // process booking to cloud
+                // process booking to cloud
                 bookingService.processBookingMessage(processorVO);
 
 

@@ -83,7 +83,7 @@ s3WorkspaceConfig:
 sqsPickupConfig:
   queueUrl: https://sqs.us-east-1.amazonaws.com/081020446316/jva001_dev_sqs_bk_inbound_pu
   waitTimeSeconds: 20
-  maxNumberOfMessages: 10
+  maxNumberOfMessages: 3
 
 sqsDestinationConfig:
   queueUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_file_delivery
