@@ -48,6 +48,7 @@ import java.util.List;
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "PISETransLocLocationType", propOrder = {
         "locationType",
+        "finalDestination",
         "location",
         "locationDates"
 })
