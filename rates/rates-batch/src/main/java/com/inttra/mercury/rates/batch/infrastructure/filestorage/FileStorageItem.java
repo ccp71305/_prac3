@@ -1,15 +1,19 @@
 package com.inttra.mercury.rates.batch.infrastructure.filestorage;
 
 import com.inttra.atlantida.appianway.MetaData;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
-import lombok.Value;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Builder
-@Value
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
 public class FileStorageItem {
-    private final String bucket;
-    private final String path;
-    private final String originalFileName;
+    private String bucket;
+    private String path;
+    private String originalFileName;
 
     public static FileStorageItem from(MetaData metaData) {
         return FileStorageItem.builder()

@@ -1,12 +1,16 @@
 package com.inttra.mercury.rates.batch.application.parsing.maersk;
 
+import lombok.AllArgsConstructor;
 import lombok.Builder;
-import lombok.Value;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
-@Value
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
 @Builder
 class CsvContainer {
-    private final String containerType;
-    private final String costAmount;
-    private final boolean isNonOperatingReefer;
+    private String containerType;
+    private String costAmount;
+    private boolean isNonOperatingReefer;
 }

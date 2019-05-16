@@ -1,18 +1,22 @@
 package com.inttra.mercury.rates.batch.application.parsing.maersk;
 
 import com.inttra.mercury.rates.commons.domain.validation.Result;
+import lombok.AllArgsConstructor;
+import lombok.Data;
 import lombok.EqualsAndHashCode;
-import lombok.Value;
+import lombok.NoArgsConstructor;
 
 import java.util.List;
 
-@Value
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
 @EqualsAndHashCode
 class CsvColumnWithIndex {
     public static final String NO_HEADER_CORRELATION_ERROR = "Header columns do not correlate with record";
 
-    private final CsvColumn csvColumn;
-    private final int columnIndex;
+    private CsvColumn csvColumn;
+    private int columnIndex;
 
     Result<Void> populateRecord(CsvRecord record, List<String> tokenizedRecord) {
         if (columnIndex >= tokenizedRecord.size()) {

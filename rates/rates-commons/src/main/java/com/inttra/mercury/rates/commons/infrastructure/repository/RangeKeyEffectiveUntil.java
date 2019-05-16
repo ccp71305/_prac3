@@ -1,13 +1,17 @@
 package com.inttra.mercury.rates.commons.infrastructure.repository;
 
-import lombok.Value;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 
-@Value
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
 class RangeKeyEffectiveUntil {
-    private final String rangeKey;
+    private String rangeKey;
 
     public RangeKeyEffectiveUntil(LocalDate effectiveFrom) {
         this.rangeKey = DateTimeFormatter.ISO_DATE.format(effectiveFrom == null ? LocalDate.MIN : effectiveFrom);
