@@ -56,6 +56,12 @@ serviceDefinitions:
     uri: https://api-alpha.inttra.com/network/packagetype
   - name: reference-data-containertype
     uri: https://api-alpha.inttra.com/network/containertype
+  - name: participants-alias
+    uri: https://api-alpha.inttra.com/network/participants/aliases
+  - name: network-participant
+    uri: https://api-alpha.inttra.com
+  - name: network-participants
+    uri: https://api-alpha.inttra.com/network/reference/participants
 
 mqPickupConfig:
   hostName: 10.1.37.92
@@ -65,6 +71,8 @@ mqPickupConfig:
   queueName: BK.TXN.I.PKP
   backoutQueue: BK.TXN.ERR.PKP
   backoutThreshold: 3
+
+listenerThreads: 3
 
 mqSOConfig:
   queueName: APPWAY.BRIDGE.PKP

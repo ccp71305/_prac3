@@ -5,11 +5,11 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.google.inject.AbstractModule;
 import com.google.inject.Provides;
-import com.google.inject.Singleton;
 import com.google.inject.name.Names;
 import com.inttra.mercury.bkfeed.listener.CBookingFeedTask;
 import com.inttra.mercury.bkfeed.listener.MQListener;
 import com.inttra.mercury.booking.dynamodb.DynamoSupport;
+import com.inttra.mercury.common.listener.mq.Listener;
 import com.inttra.mercury.common.listener.mq.MQConfig;
 import com.inttra.mercury.common.listener.mq.MQService;
 import com.inttra.mercury.common.networkservices.alias.ParticipantsAliasService;
@@ -24,6 +24,10 @@ import com.inttra.mercury.config.ServiceDefinition;
 import io.dropwizard.jdbi.DBIFactory;
 import io.dropwizard.setup.Environment;
 import org.skife.jdbi.v2.DBI;
+
+import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 public class BookingPIApplicationInjector extends AbstractModule {
 
@@ -41,11 +45,20 @@ public class BookingPIApplicationInjector extends AbstractModule {
     }
 
     @Provides
-    @Singleton
-    public MQListener bridgeListener(CBookingFeedTask bookingFeedTask, BookingPIApplicationConfig bc) throws Exception {
-        return new MQListener(
-                bookingPIApplicationConfig,
-                new MQService(bookingPIApplicationConfig.getMqPickupConfig()), bookingFeedTask);
+    public List<Listener> bridgeListener(CBookingFeedTask bookingFeedTask, BookingPIApplicationConfig bc) throws Exception {
+        return IntStream.rangeClosed(1, bc.getListenerThreads())
+                .boxed()
+                .map(value -> {
+                            try {
+                                return new MQListener(
+                                        bookingPIApplicationConfig,
+                                        new MQService(bookingPIApplicationConfig.getMqPickupConfig()), bookingFeedTask);
+                            } catch (Exception e) {
+                                throw new RuntimeException(e);
+                            }
+                        }
+                )
+                .collect(Collectors.toList());
     }
 
     @Override

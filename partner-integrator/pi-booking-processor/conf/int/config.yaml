@@ -72,6 +72,8 @@ mqPickupConfig:
   backoutQueue: BK.TXN.ERR.PKP
   backoutThreshold: 3
 
+listenerThreads: 3
+
 mqSOConfig:
   queueName: SO.TXN.I.PKP
 

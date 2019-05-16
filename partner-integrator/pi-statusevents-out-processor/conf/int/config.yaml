@@ -79,7 +79,7 @@ s3WorkspaceConfig:
 sqsPickupConfig:
   queueUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_pi_statusevents
   waitTimeSeconds: 20
-  maxNumberOfMessages: 10
+  maxNumberOfMessages: 3
 
 sqsDestinationConfig:
   queueUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_file_delivery

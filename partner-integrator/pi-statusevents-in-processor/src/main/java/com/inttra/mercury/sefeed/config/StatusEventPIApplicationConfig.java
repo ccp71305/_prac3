@@ -20,6 +20,10 @@ public class StatusEventPIApplicationConfig extends ApplicationConfiguration {
     @NotNull
     private MQConfig mqPickupConfig;
 
+    @JsonProperty
+    @NotNull
+    private int listenerThreads;
+
     @Valid
     @NotNull
     @JsonProperty

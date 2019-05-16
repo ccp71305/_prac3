@@ -60,7 +60,7 @@ public class Task extends AbstractTask {
                         final String pickupQueueUrl) throws RecoverableException {
         ObjectMapper objectMapper = Utils.newObjectMapper();
         SNSEvent.SNS snsMessage = Utils.fromJson(objectMapper, message.getBody(), SNSEvent.SNS.class);
-        DynamodbEvent.DynamodbStreamRecord dynamodbStreamRecord  = Utils.fromJson(objectMapper, snsMessage.getMessage(), DynamodbEvent.DynamodbStreamRecord.class);
+        DynamodbEvent.DynamodbStreamRecord dynamodbStreamRecord = Utils.fromJson(objectMapper, snsMessage.getMessage(), DynamodbEvent.DynamodbStreamRecord.class);
         Map<String, AttributeValue> keys = dynamodbStreamRecord.getDynamodb().getKeys();
         if (!keys.keySet().containsAll(Arrays.asList("id"))) {
             throw new RuntimeException("id key not found.");
@@ -69,7 +69,7 @@ public class Task extends AbstractTask {
         processMessage(id);
     }
 
-    private void processMessage(String keyId){
+    private void processMessage(String keyId) {
         CContainerEvent containerEvent = dao.load(keyId);
         ExportSEPartInt se = null;
         try {
@@ -77,7 +77,7 @@ public class Task extends AbstractTask {
                     containerEvent.getMessage(), ExportSEPartInt.class,
                     "com.inttra.mercury.common.schema.visibility.export.v1");
         } catch (Exception e) {
-            e.printStackTrace();
+            throw new RuntimeException("Error in unmarshalPayloadToObject", e);
         }
 
         List<String> ipfIds = subscriptionService.getSubscriptionList(se);
@@ -89,13 +89,13 @@ public class Task extends AbstractTask {
                     fileName,
                     containerEvent.getMessage());
             for (String ipfId : ipfIds) {
-                sendSubscription(rootWorkflow, fileName, ipfId);
+                sendSubscription(rootWorkflow, fileName, ipfId, keyId);
             }
             log.info("rootWorkflow-------->" + rootWorkflow);
         }
     }
 
-    private void sendSubscription(String rootWorkflow, String fileName, String ipfId) {
+    private void sendSubscription(String rootWorkflow, String fileName, String ipfId, String ceId) {
         IntegrationProfileFormat integrationProfileFormat = integrationProfileFormatService.getIntegrationProfileFormat(ipfId);
         MetaData metaData = buildMetaData(rootWorkflow, configuration.getS3WorkspaceConfig().getBucket(),
                 fileName,
@@ -103,9 +103,10 @@ public class Task extends AbstractTask {
                 "publishContainerEvent",
                 ipfId,
                 integrationProfileFormat.getFormatId(),
-                integrationProfileFormat.getIntegrationProfileId()
+                integrationProfileFormat.getIntegrationProfileId(),
+                ceId
         );
-        System.out.println(Json.toJsonString(metaData));
+        log.debug(Json.toJsonString(metaData));
         sqsClient.sendMessage(configuration.getSqsDestinationConfig().getQueueUrl(),
                 Json.toJsonString(metaData));
     }
@@ -115,7 +116,8 @@ public class Task extends AbstractTask {
                                   String contextCode,
                                   String targetId,
                                   Integer formatId,
-                                  Integer ipId) {
+                                  Integer ipId,
+                                  String ceId) {
         HashMap<String, String> map = new HashMap<>();
         map.put("targetId", targetId);
         map.put("contextCode", contextCode);
@@ -123,6 +125,7 @@ public class Task extends AbstractTask {
         map.put("outboundIntegrationProfileFormatId", targetId);
         map.put("outboundFormatId", String.valueOf(formatId));
         map.put("outboundIntegrationProfileId", String.valueOf(ipId));
+        map.put("ceId", ceId);
 
         MetaData metaData = new MetaData();
         metaData.setRootWorkflowId(rootWorkflowId);

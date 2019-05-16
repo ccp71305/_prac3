@@ -14,8 +14,6 @@ import com.inttra.mercury.common.listener.mq.MQService;
 import com.inttra.mercury.common.util.CMessageContext;
 import lombok.extern.slf4j.Slf4j;
 
-import java.io.IOException;
-
 @Slf4j
 public class CBookingFeedTask extends CPartnerIntegratorListener {
 
@@ -26,7 +24,7 @@ public class CBookingFeedTask extends CPartnerIntegratorListener {
     @Inject
     public CBookingFeedTask(CBookingFeedHandler bookingFeedHandler
             , MQService mqService
-            , BookingPIApplicationConfig config ) {
+            , BookingPIApplicationConfig config) {
         this.bookingFeedHandler = bookingFeedHandler;
         this.mqService = mqService;
         this.config = config;
@@ -40,7 +38,7 @@ public class CBookingFeedTask extends CPartnerIntegratorListener {
                 mqMessage.writeString(message);
                 mqService.sendToQueue(config.getMqSOConfig().getQueueName(),
                         mqMessage);
-                log.info("The message is placed in queue :" + config.getMqSOConfig().getQueueName());
+                log.info("SO_CUSTOMER message is placed in queue :" + config.getMqSOConfig().getQueueName());
             } catch (Exception e) {
                 e.printStackTrace();
             }
