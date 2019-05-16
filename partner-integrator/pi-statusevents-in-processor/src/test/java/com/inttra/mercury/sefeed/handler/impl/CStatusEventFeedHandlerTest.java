@@ -7,6 +7,7 @@ import com.inttra.mercury.sefeed.service.CSEFeedService;
 import com.inttra.mercury.sefeed.util.CContentVO;
 import com.inttra.mercury.sefeed.util.CDetailsVO;
 import com.inttra.mercury.sefeed.util.CEventDetailsVO;
+import com.inttra.mercury.sefeed.util.CEventReferenceVO;
 import com.inttra.mercury.sefeed.util.CPropertiesVO;
 import com.inttra.mercury.sefeed.util.CTransactionVO;
 import org.assertj.core.api.Assertions;
@@ -19,6 +20,7 @@ import org.mockito.Mock;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -41,6 +43,8 @@ public class CStatusEventFeedHandlerTest {
         eventDetails.setEventLocationIdentifierValue("USNYC");
         eventDetails.setEventLocationType("ContainerEventLocation");
         eventDetails.setReportingEntity("abc");
+
+        eventDetails.setEventReferences(Arrays.asList(new CEventReferenceVO()));
 
         CDetailsVO detailsVO = new CDetailsVO();
         contentVO.setDetails(detailsVO);
