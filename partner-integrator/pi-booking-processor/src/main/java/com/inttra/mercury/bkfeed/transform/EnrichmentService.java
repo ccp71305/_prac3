@@ -100,9 +100,12 @@ public class EnrichmentService {
         List<LocationAdditionalInfo> locationAdditionalInfos = new ArrayList<>();
 
         // enrich header locations.
-        locationAdditionalInfos.addAll(messageContract.getTransactionLocations().stream()
-                .filter(Objects::nonNull).map(this::getEnrichedLocation)
-                .filter(Objects::nonNull).collect(Collectors.toList()));
+        if(messageContract.getTransactionLocations() != null) {
+            locationAdditionalInfos.addAll(messageContract.getTransactionLocations().stream()
+                    .filter(Objects::nonNull).map(this::getEnrichedLocation)
+                    .filter(Objects::nonNull).collect(Collectors.toList()));
+        }
+
 
         // enrich leg locations.
         locationAdditionalInfos.addAll(messageContract.calcTrasnportLegs().stream().filter(Objects::nonNull).map(tLeg -> getEnrichedLocation(tLeg.getStartLocation()))
@@ -112,10 +115,11 @@ public class EnrichmentService {
 
 
         // enrich chargelocations
-        locationAdditionalInfos.addAll(messageContract.getTransactionParties().stream().filter(Objects::nonNull).map(TransactionParty::getCharges).filter(Objects::nonNull)
-                .flatMap(List::stream).map(Charge::getChargeLocation).filter(Objects::nonNull).map(this::getEnrichedLocation)
-                .filter(Objects::nonNull).collect(Collectors.toList()));
-
+        if(messageContract.getTransactionParties() != null) {
+            locationAdditionalInfos.addAll(messageContract.getTransactionParties().stream().filter(Objects::nonNull).map(TransactionParty::getCharges).filter(Objects::nonNull)
+                    .flatMap(List::stream).map(Charge::getChargeLocation).filter(Objects::nonNull).map(this::getEnrichedLocation)
+                    .filter(Objects::nonNull).collect(Collectors.toList()));
+        }
 
         return locationAdditionalInfos;
 
