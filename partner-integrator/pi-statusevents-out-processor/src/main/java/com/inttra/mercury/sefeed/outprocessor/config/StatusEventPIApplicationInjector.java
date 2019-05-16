@@ -29,7 +29,6 @@ import com.inttra.mercury.common.workspace.S3WorkspaceService;
 import com.inttra.mercury.common.workspace.WorkspaceService;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
-import com.inttra.mercury.sefeed.outprocessor.dao.BookingDaoDetail;
 import com.inttra.mercury.sefeed.outprocessor.task.Task;
 import io.dropwizard.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
@@ -103,10 +102,6 @@ public class StatusEventPIApplicationInjector extends AbstractModule {
 
         AmazonDynamoDB client = DynamoSupport.newClient(sePIApplicationConfig.getDynamoDbConfig());
         bind(AmazonDynamoDB.class).toInstance(client);
-
-        BookingDaoDetail bookingDaoDetail = new BookingDaoDetail();
-        bookingDaoDetail.setEnvironmentPrefix(sePIApplicationConfig.getDynamoDbConfig().getEnvironment());
-        bind(BookingDaoDetail.class).toInstance(bookingDaoDetail);
 
         DynamoDBMapperConfig dynamoDBMapperConfig = getNewDynamoDBMapperConfig(sePIApplicationConfig.getDynamoDbConfig());
         bind(DynamoDBMapperConfig.class).toInstance(dynamoDBMapperConfig);
