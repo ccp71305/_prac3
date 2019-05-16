@@ -491,7 +491,7 @@ public class OutboundServiceImpl implements OutboundService {
 
                 // send to web hook if web hook action exists
                 if (webHookActions.size() > 0) {
-                    processWebHooks(copyOfContract, webHookActions, subscription);
+                    processWebHooks(copyOfContract, webHookActions);
                     actionsPerformed.addAll(webHookActions);
                 }
 
@@ -876,15 +876,14 @@ public class OutboundServiceImpl implements OutboundService {
         return diff;
     }
 
-    private void processWebHooks(Contract inputContract, List<Action> webHookActions, Subscription subscription) {
+    private void processWebHooks(Contract inputContract, List<Action> webHookActions) {
         for (Action action : webHookActions) {
             try {
-                String id = action.getRefId();
-                ActionParameter actionParameter = subscription.getActionParameter(id);
+                ActionParameter actionParameter = action.getActionParameter();
                 if (actionParameter != null) {
                     webHookService.postToWebHookUrl(actionParameter, inputContract);
                 } else {
-                    log.error("Action Parameter does not exist for id: ", id);
+                    log.error("Action Parameter does not exist for Web Hook");
                 }
             } catch (Exception ex) {
                 log.info("Error in WebHook :" + ex.getMessage());

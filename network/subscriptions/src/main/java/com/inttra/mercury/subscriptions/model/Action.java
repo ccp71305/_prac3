@@ -30,4 +30,7 @@ public class Action {
     @DynamoDBAttribute
     private String refId;
 
+    @DynamoDBAttribute
+    private ActionParameter actionParameter;
+
 }

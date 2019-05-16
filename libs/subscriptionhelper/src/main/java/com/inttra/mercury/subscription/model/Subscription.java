@@ -32,20 +32,19 @@ public class Subscription {
     private List<Condition> conditions;
     private ConditionOperator conditionOperator;
     private List<Action> actions;
-    private Map<String, ActionParameter> actionParametersMap;
     private Map<String, String> preferences;
     private Boolean activeFlag;
 
     public List<Action> getEDIActions(){
         return actions.stream()
-            .filter(action -> action.getActionType().equals(ActionType.EDI))
-            .collect(Collectors.toList());
+                .filter(action -> action.getActionType().equals(ActionType.EDI))
+                .collect(Collectors.toList());
     }
 
     public List<Action> getEmailActions(){
         return  actions.stream()
-            .filter(action -> action.getActionType().equals(ActionType.EMAIL))
-            .collect(Collectors.toList());
+                .filter(action -> action.getActionType().equals(ActionType.EMAIL))
+                .collect(Collectors.toList());
     }
 
     public List<Action> getErrorEmailActions(){
@@ -53,7 +52,7 @@ public class Subscription {
                 .filter(action -> action.getActionType().equals(ActionType.ERROR_EMAIL))
                 .collect(Collectors.toList());
     }
-    
+
     public boolean isConvertContainerCodes() {
         boolean result = false;
         try {
@@ -85,14 +84,6 @@ public class Subscription {
         return actions.stream()
                 .filter(action -> action.getActionType().equals(ActionType.WEBHOOK))
                 .collect(Collectors.toList());
-    }
-
-    public ActionParameter getActionParameter(String id) {
-        ActionParameter actionParameter = actionParametersMap.get(id);
-        if(actionParameter != null) {
-            return actionParameter;
-        }
-        return null;
     }
 
     public boolean concatenateHeaderPartyNames() {

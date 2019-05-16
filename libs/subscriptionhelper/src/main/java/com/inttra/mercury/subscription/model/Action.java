@@ -12,4 +12,5 @@ import lombok.NoArgsConstructor;
 public class Action {
     private ActionType actionType;
     private String refId;
+    private ActionParameter actionParameter;
 }

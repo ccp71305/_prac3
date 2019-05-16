@@ -15,7 +15,6 @@ import java.util.List;
 @NoArgsConstructor
 @Builder
 public class ActionParameter {
-    private String id;
     private String url;
     private List<Header> headersList;
 }

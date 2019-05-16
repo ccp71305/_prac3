@@ -24,10 +24,6 @@ public class ActionParameter {
 
     @NotNull
     @DynamoDBAttribute
-    private String id;
-
-    @NotNull
-    @DynamoDBAttribute
     private String url;
 
     @DynamoDBAttribute
