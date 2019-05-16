@@ -3,6 +3,7 @@ package com.inttra.mercury.sefeed.outprocessor.config;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.amazonaws.services.sqs.AmazonSQS;
@@ -12,6 +13,7 @@ import com.google.inject.Provider;
 import com.google.inject.Provides;
 import com.google.inject.Singleton;
 import com.google.inject.name.Names;
+import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.common.config.SQSConfig;
 import com.inttra.mercury.common.dynamodb.DynamoSupport;
 import com.inttra.mercury.common.listener.sqs.ListenerManager;
@@ -26,15 +28,15 @@ import com.inttra.mercury.common.threaddispatcher.Dispatcher;
 import com.inttra.mercury.common.workspace.S3WorkspaceService;
 import com.inttra.mercury.common.workspace.WorkspaceService;
 import com.inttra.mercury.config.ServiceDefinition;
+import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
+import com.inttra.mercury.sefeed.outprocessor.dao.BookingDaoDetail;
 import com.inttra.mercury.sefeed.outprocessor.task.Task;
-import io.dropwizard.jdbi.DBIFactory;
 import io.dropwizard.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
-import org.skife.jdbi.v2.DBI;
 
 import java.time.Clock;
+import java.util.Optional;
 
-import static com.inttra.mercury.common.dynamodb.DynamoSupport.newDynamoDBMapperConfig;
 import static com.inttra.mercury.common.dynamodb.DynamoSupport.newMapper;
 
 @Slf4j
@@ -102,10 +104,33 @@ public class StatusEventPIApplicationInjector extends AbstractModule {
         AmazonDynamoDB client = DynamoSupport.newClient(sePIApplicationConfig.getDynamoDbConfig());
         bind(AmazonDynamoDB.class).toInstance(client);
 
-        DynamoDBMapperConfig dynamoDBMapperConfig = newDynamoDBMapperConfig(sePIApplicationConfig.getDynamoDbConfig());
+        BookingDaoDetail bookingDaoDetail = new BookingDaoDetail();
+        bookingDaoDetail.setEnvironmentPrefix(sePIApplicationConfig.getDynamoDbConfig().getEnvironment());
+        bind(BookingDaoDetail.class).toInstance(bookingDaoDetail);
+
+        DynamoDBMapperConfig dynamoDBMapperConfig = getNewDynamoDBMapperConfig(sePIApplicationConfig.getDynamoDbConfig());
         bind(DynamoDBMapperConfig.class).toInstance(dynamoDBMapperConfig);
 
         DynamoDBMapper mapper = newMapper(client, sePIApplicationConfig.getDynamoDbConfig(), dynamoDBMapperConfig);
         bind(DynamoDBMapper.class).toInstance(mapper);
+    }
+
+
+    public  DynamoDBMapperConfig getNewDynamoDBMapperConfig(DynamoDbConfig dynamoDbConfig) {
+        String prefix = (dynamoDbConfig.getEnvironment() != null)
+                ? dynamoDbConfig.getEnvironment() : "";
+        return DynamoDBMapperConfig.builder()
+                .withTableNameResolver((Class<?> arg0, DynamoDBMapperConfig arg1) -> {
+
+                    if(BookingDetail.class.equals(arg0)) {
+                        String prefixStr = prefix + "_booking";
+                        return String.format("%s_%s", prefixStr, Optional.ofNullable(arg0.getAnnotation(DynamoDBTable.class)).map(x -> x.tableName()).orElse(arg0.getSimpleName()));
+                    }
+                    else {
+                        return String.format("%s_%s", prefix, Optional.ofNullable(arg0.getAnnotation(DynamoDBTable.class)).map(x -> x.tableName()).orElse(arg0.getSimpleName()));
+                    }
+
+                })
+                .build();
     }
 }

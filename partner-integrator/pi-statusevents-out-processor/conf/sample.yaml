@@ -1,6 +1,6 @@
 server:
   type: default
-  rootPath: /statusevents
+  rootPath: /booking
   applicationContextPath: /
   adminContextPath: /admin
   applicationConnectors:
