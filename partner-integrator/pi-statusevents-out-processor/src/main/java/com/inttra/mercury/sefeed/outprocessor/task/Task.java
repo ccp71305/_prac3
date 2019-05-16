@@ -17,7 +17,7 @@ import com.inttra.mercury.common.workspace.S3WorkspaceService;
 import com.inttra.mercury.sefeed.outprocessor.config.StatusEventPIApplicationConfig;
 import com.inttra.mercury.sefeed.outprocessor.dao.CContainerEvent;
 import com.inttra.mercury.sefeed.outprocessor.dao.CSEDao;
-import com.inttra.mercury.sefeed.outprocessor.subscription.SubscriptionService;
+import com.inttra.mercury.sefeed.outprocessor.services.SubscriptionService;
 import lombok.extern.slf4j.Slf4j;
 
 import java.time.Clock;
@@ -69,7 +69,7 @@ public class Task extends AbstractTask {
         processMessage(id);
     }
 
-    private void processMessage(String keyId) {
+    public void processMessage(String keyId){
         CContainerEvent containerEvent = dao.load(keyId);
         ExportSEPartInt se = null;
         try {
