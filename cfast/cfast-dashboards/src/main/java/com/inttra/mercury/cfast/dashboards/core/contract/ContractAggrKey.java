@@ -1,11 +1,15 @@
 package com.inttra.mercury.cfast.dashboards.core.contract;
 
-import lombok.Value;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
-@Value
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
 public final class ContractAggrKey {
-    private final int globalParticipantId;
-    private final int carrierId;
-    private final String contractId;
-    private final String tradeLane;
+    private int globalParticipantId;
+    private int carrierId;
+    private String contractId;
+    private String tradeLane;
 }

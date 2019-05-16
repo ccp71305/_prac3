@@ -7,7 +7,7 @@ import com.inttra.mercury.cam.bookingnotice.model.BookingState;
 import com.inttra.mercury.cam.bookingnotice.model.Container;
 import com.inttra.mercury.cam.core.model.ContainerType;
 import com.inttra.mercury.cam.core.service.external.CachingContainerTypeService;
-import javafx.util.Pair;
+import org.apache.commons.lang3.tuple.ImmutablePair;
 
 import java.util.List;
 import java.util.function.Consumer;
@@ -89,7 +89,7 @@ final class BookingNoticeEventsExceptionView implements BookingEventHandler {
         if (containerTeus == null || containers == null) {
             return emptyList();
         }
-        return Streams.zip(containerTeus.stream(), containers.stream(), Pair::new)
+        return Streams.zip(containerTeus.stream(), containers.stream(), ImmutablePair::new)
                 .map(pair -> ContainerDto.builder()
                         .teuQuantity(pair.getKey())
                         .quantity(pair.getValue().getCount())

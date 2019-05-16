@@ -2,14 +2,18 @@ package com.inttra.mercury.cam.supply.search;
 
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.supply.model.Supply;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
-import lombok.Value;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.function.Predicate;
 
 @Builder
-@Value
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
 public class ManualSearchCriteria {
     private Integer portOfLoadLocationId;
     private Integer portOfDischargeLocationId;

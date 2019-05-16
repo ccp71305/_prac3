@@ -1,15 +1,19 @@
 package com.inttra.mercury.cam.bookingnotice.commands;
 
 import com.inttra.mercury.cam.core.tenant.TenantContext;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
-import lombok.Value;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 public interface BookingCommand {
     String getBookingNoticeId();
 
     TenantContext getTenantContext();
 
-    @Value
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
     @Builder
     class ReleaseAllMatches implements BookingCommand {
         private TenantContext tenantContext;
@@ -17,7 +21,9 @@ public interface BookingCommand {
         private String bookingTerminationId;
     }
 
-    @Value
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
     @Builder
     class ConfirmAllMatches implements BookingCommand {
         private TenantContext tenantContext;
@@ -26,7 +32,9 @@ public interface BookingCommand {
     }
 
 
-    @Value
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
     @Builder
     class ConfirmOneReleaseRestMatches implements BookingCommand {
         private TenantContext tenantContext;
@@ -36,28 +44,36 @@ public interface BookingCommand {
         private int bookedTeuQuantity;
     }
 
-    @Value
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
     @Builder
     class Validate implements BookingCommand {
         private TenantContext tenantContext;
         private String bookingNoticeId;
     }
 
-    @Value
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
     @Builder
     class MatchAllocations implements BookingCommand {
         private TenantContext tenantContext;
         private String bookingNoticeId;
     }
 
-    @Value
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
     @Builder
     class MatchSupply implements BookingCommand {
         private TenantContext tenantContext;
         private String bookingNoticeId;
     }
 
-    @Value
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
     @Builder
     class ProcessState implements BookingCommand {
         private TenantContext tenantContext;

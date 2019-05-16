@@ -9,6 +9,21 @@
     <version>1.0</version>
     <packaging>pom</packaging>
 
+    <parent>
+        <artifactId>mercury-services</artifactId>
+        <groupId>com.inttra.mercury</groupId>
+        <version>1.0</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <properties>
+        <sqlite4java.version>1.0.392</sqlite4java.version>
+        <jackson.version>2.9.8</jackson.version>
+        <kotlin.version>1.3.10</kotlin.version>
+        <jersey.version>2.25.1</jersey.version>
+        <commons-io.version>2.6</commons-io.version>
+    </properties>
+
     <modules>
         <module>cam</module>
         <module>cfast-dashboards</module>

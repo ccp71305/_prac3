@@ -6,21 +6,25 @@ import com.inttra.mercury.cfast.dashboards.carrier.predicate.details.SupplyAggre
 import com.inttra.mercury.cfast.dashboards.core.contract.ContractStatus;
 import com.inttra.mercury.cfast.dashboards.core.contract.LightContract;
 import com.inttra.mercury.cfast.dashboards.core.supply.SupplyAggregate;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
-import lombok.Value;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
 import java.util.function.Predicate;
 
-@Value
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
 @Builder
 public final class CarrierDetailsArguments {
-    private final int globalParticipantId;
-    private final int carrierId;
-    private final Integer serviceId;
-    private final LocalDate date;
-    private final ContractStatus contractStatus;
-    private final String tradeLane;
+    private int globalParticipantId;
+    private int carrierId;
+    private Integer serviceId;
+    private LocalDate date;
+    private ContractStatus contractStatus;
+    private String tradeLane;
 
     public Predicate<LightContract> getContractsPredicate() {
         return new ContractPredicate(globalParticipantId, carrierId, date, contractStatus);

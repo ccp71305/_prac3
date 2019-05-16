@@ -1,17 +1,21 @@
 package com.inttra.mercury.cfast.dashboards.core.supply;
 
 import com.inttra.mercury.cfast.dashboards.framework.HasKey;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
-import lombok.Value;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
-@Value
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
 @Builder
 public class SupplyAggregate implements HasKey<SupplyAggrKey> {
 
-    private final SupplyAggrKey key;
-    private final int totalQty;
-    private final int totalAllocated;
-    private final int totalBooked;
+    private SupplyAggrKey key;
+    private int totalQty;
+    private int totalAllocated;
+    private int totalBooked;
 
     @Override
     public SupplyAggrKey getKey() {

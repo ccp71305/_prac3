@@ -1,7 +1,9 @@
 package com.inttra.mercury.cam.core;
 
 import com.inttra.mercury.cam.core.validation.ValidYearAndWeek;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import javax.validation.ConstraintViolation;
 import javax.validation.Validation;
@@ -39,8 +41,10 @@ public abstract class ValidationTestBase<T> {
     }
 
     @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
     protected class ValidationError {
-        private final String propertyPath;
-        private final String message;
+        private String propertyPath;
+        private String message;
     }
 }

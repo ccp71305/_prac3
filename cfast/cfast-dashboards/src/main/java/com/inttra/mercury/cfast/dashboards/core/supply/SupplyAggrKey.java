@@ -1,16 +1,20 @@
 package com.inttra.mercury.cfast.dashboards.core.supply;
 
+import lombok.AllArgsConstructor;
 import lombok.Builder;
-import lombok.Value;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
-@Value
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
 @Builder
 public class SupplyAggrKey {
 
-    private final int globalParticipantId;
-    private final String contractId;
-    private final String tradeLane;
-    private final int carrierId;
-    private final int serviceId;
+    private int globalParticipantId;
+    private String contractId;
+    private String tradeLane;
+    private int carrierId;
+    private int serviceId;
 
 }

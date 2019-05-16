@@ -34,7 +34,8 @@ import com.inttra.mercury.cam.customer.model.Customer;
 import com.inttra.mercury.cam.customer.model.CustomerUnit;
 import com.inttra.mercury.cam.customer.service.CustomerService;
 import lombok.AllArgsConstructor;
-import lombok.Value;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 import org.apache.commons.lang.StringUtils;
 
 import java.time.Clock;
@@ -463,7 +464,8 @@ public class BookingNoticeValidator extends AbstractBookingCommandHandler<Bookin
         return Optional.empty();
     }
 
-    @Value
+    @Data
+    @NoArgsConstructor
     @AllArgsConstructor
     private class Customers {
         private Optional<Customer> consignee;

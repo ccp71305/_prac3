@@ -2,12 +2,16 @@ package com.inttra.mercury.cfast.dashboards.core.allocation;
 
 import com.inttra.mercury.cfast.dashboards.core.events.BaseStreamEvent;
 import com.inttra.mercury.cfast.dashboards.core.events.StreamEventType;
-import lombok.Value;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
-@Value
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
 public class AllocationUpdatedEvent implements BaseStreamEvent {
-    private final LightAllocation oldItem;
-    private final LightAllocation newItem;
+    private LightAllocation oldItem;
+    private LightAllocation newItem;
 
     @Override
     public StreamEventType getType() {

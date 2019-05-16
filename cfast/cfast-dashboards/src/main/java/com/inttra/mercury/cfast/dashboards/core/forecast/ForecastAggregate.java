@@ -1,17 +1,21 @@
 package com.inttra.mercury.cfast.dashboards.core.forecast;
 
 import com.inttra.mercury.cfast.dashboards.framework.HasKey;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
-import lombok.Value;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
-@Value
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
 @Builder
 public final class ForecastAggregate implements HasKey<ForecastAggregateKey> {
-    private final ForecastAggregateKey key;
+    private ForecastAggregateKey key;
 
-    private final double totalTeuForecasted;
-    private final int totalTeuFulfilled;
-    private final int totalTeuBooked;
+    private double totalTeuForecasted;
+    private int totalTeuFulfilled;
+    private int totalTeuBooked;
 
     @Override
     public ForecastAggregateKey getKey() {

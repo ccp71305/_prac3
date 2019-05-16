@@ -2,16 +2,18 @@ package com.inttra.mercury.cam.dashboards.supply;
 
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.supply.model.Supply;
-import lombok.Value;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.Objects;
 import java.util.function.Predicate;
 
-@Value
+@Data
+@NoArgsConstructor
 public class SupplyDashboardFilter implements Predicate<Supply> {
-    private final String tradeLane;
-    private final RateType rateType;
-    private final int serviceId;
+    private String tradeLane;
+    private RateType rateType;
+    private int serviceId;
 
     SupplyDashboardFilter(String tradeLane, RateType rateType, int serviceId) {
         this.tradeLane = tradeLane;

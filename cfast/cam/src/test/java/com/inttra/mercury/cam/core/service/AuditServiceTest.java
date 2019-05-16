@@ -5,7 +5,9 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.cam.core.InttraSecurityContext;
 import com.inttra.mercury.cam.core.model.Audit;
 import com.inttra.mercury.cam.core.model.Auditable;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -182,6 +184,8 @@ public class AuditServiceTest {
     }
 
     @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
     private static class TestObject implements Auditable {
         private Audit audit;
     }

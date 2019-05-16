@@ -2,11 +2,15 @@ package com.inttra.mercury.cfast.dashboards.core.forecast;
 
 import com.inttra.mercury.cfast.dashboards.core.events.BaseStreamEvent;
 import com.inttra.mercury.cfast.dashboards.core.events.StreamEventType;
-import lombok.Value;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
-@Value
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
 public class ForecastAddedEvent implements BaseStreamEvent {
-    private final LightForecast item;
+    private LightForecast item;
 
     @Override
     public StreamEventType getType() {
