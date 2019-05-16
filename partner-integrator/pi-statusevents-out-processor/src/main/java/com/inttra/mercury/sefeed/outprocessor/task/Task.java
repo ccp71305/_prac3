@@ -73,7 +73,7 @@ public class Task extends AbstractTask {
         processMessage(id);
     }
 
-    private void processMessage(String keyId) {
+    public void processMessage(String keyId) {
         log.info("Processing SE message with id :" + keyId);
         CContainerEvent containerEvent = dao.load(keyId);
         log.info("Message received from data store.");
