@@ -18,7 +18,6 @@
         <profile>
             <id>current</id>
             <activation>
-                <activeByDefault>true</activeByDefault>
                 <property>
                     <name>dep</name>
                     <value>1.1.0</value>
@@ -59,6 +58,7 @@
         <profile>
             <id>dw-1.3.9-jdk11</id>
             <activation>
+                <activeByDefault>true</activeByDefault>
                 <jdk>11</jdk>
             </activation>
             <properties>
