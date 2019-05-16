@@ -7,7 +7,7 @@
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
-    
+
     <groupId>com.inttra.mercury</groupId>
     <artifactId>mercury-services</artifactId>
     <version>1.0</version>

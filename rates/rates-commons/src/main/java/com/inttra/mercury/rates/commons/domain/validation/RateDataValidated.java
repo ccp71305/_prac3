@@ -4,18 +4,22 @@ import com.inttra.atlantida.network.containertype.ContainerType;
 import com.inttra.atlantida.network.geography.Geography;
 import com.inttra.atlantida.network.participant.NetworkParticipant;
 import com.inttra.mercury.rates.commons.domain.model.MoveType;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
-import lombok.Value;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
-@Value
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
 @Builder
 public class RateDataValidated {
-    private final NetworkParticipant rateOwner;
-    private final NetworkParticipant carrier;
-    private final Geography origin;
-    private final Geography destination;
-    private final Geography portOfLoad;
-    private final Geography portOfDischarge;
-    private final ContainerType containerType;
-    private final MoveType moveType;
+    private NetworkParticipant rateOwner;
+    private NetworkParticipant carrier;
+    private Geography origin;
+    private Geography destination;
+    private Geography portOfLoad;
+    private Geography portOfDischarge;
+    private ContainerType containerType;
+    private MoveType moveType;
 }

@@ -5,12 +5,14 @@ import com.inttra.mercury.cam.supply.model.Supply;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Builder
 @AllArgsConstructor
+@NoArgsConstructor
 @Data
 public class RichAllocation {
-    private final Allocation allocation;
-    private final Forecast forecast;
-    private final Supply supply;
+    private Allocation allocation;
+    private Forecast forecast;
+    private Supply supply;
 }

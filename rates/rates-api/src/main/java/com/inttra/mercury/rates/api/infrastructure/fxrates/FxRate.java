@@ -4,22 +4,26 @@ import com.fasterxml.jackson.annotation.JsonGetter;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.inttra.mercury.rates.commons.domain.model.Currency;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
-import lombok.Value;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
-@Value
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
 @Builder
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class FxRate {
     @JsonProperty("currencyCode")
-    private final Currency currency;
+    private Currency currency;
 
     @JsonGetter("currencyName")
     public String currencyName() {
         return currency.getDescription();
     }
 
-    private final double usdPerUnit;
+    private double usdPerUnit;
 
-    private final double unitsPerUsd;
+    private double unitsPerUsd;
 }

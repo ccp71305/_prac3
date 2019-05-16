@@ -1,10 +1,15 @@
 package com.inttra.mercury.rates.batch.application.parsing.maersk;
 
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 import lombok.Value;
 
 import java.util.List;
 
-@Value
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
 class CsvHeader {
-    private final List<CsvColumnWithIndex> columns;
+    private List<CsvColumnWithIndex> columns;
 }

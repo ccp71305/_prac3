@@ -1,11 +1,15 @@
 package com.inttra.mercury.rates.batch.application.parsing.maersk;
 
+import lombok.AllArgsConstructor;
 import lombok.Builder;
-import lombok.Value;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
-@Value
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
 @Builder
 public class CsvCost {
-    private final String amount;
-    private final String currency;
+    private String amount;
+    private String currency;
 }

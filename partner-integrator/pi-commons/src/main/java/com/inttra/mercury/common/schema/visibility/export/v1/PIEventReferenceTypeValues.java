@@ -36,7 +36,9 @@ public enum PIEventReferenceTypeValues {
     @XmlEnumValue("BookingNumber")
     BOOKING_NUMBER(ReferenceTypeValues.BOOKING_NUMBER),
     @XmlEnumValue("BillOfLadingNumber")
-    BILL_OF_LADING_NUMBER(ReferenceTypeValues.BILL_OF_LADING_NUMBER);
+    BILL_OF_LADING_NUMBER(ReferenceTypeValues.BILL_OF_LADING_NUMBER),
+    @XmlEnumValue("FreightForwarderRefNumber")
+    FREIGHT_FORWARDER_REF_NUMBER(ReferenceTypeValues.FREIGHT_FORWARDER_REF_NUMBER);
     private final ReferenceTypeValues value;
 
     PIEventReferenceTypeValues(ReferenceTypeValues v) {

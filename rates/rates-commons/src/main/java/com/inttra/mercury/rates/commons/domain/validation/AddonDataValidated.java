@@ -2,17 +2,21 @@ package com.inttra.mercury.rates.commons.domain.validation;
 
 import com.inttra.atlantida.network.containertype.ContainerType;
 import com.inttra.atlantida.network.geography.Geography;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
-import lombok.Value;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
 
-@Value
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
 @Builder
 public class AddonDataValidated {
-    private final Geography addonLocation;
-    private final Geography portLocation;
-    private final ContainerType containerType;
-    private final LocalDate effectiveFrom;
-    private final LocalDate effectiveUntil;
+    private Geography addonLocation;
+    private Geography portLocation;
+    private ContainerType containerType;
+    private LocalDate effectiveFrom;
+    private LocalDate effectiveUntil;
 }

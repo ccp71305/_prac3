@@ -1,16 +1,20 @@
 package com.inttra.mercury.cfast.dashboards.core.forecast;
 
 import com.inttra.mercury.cfast.dashboards.util.TradeLane;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
-import lombok.Value;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
-@Value
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
 @Builder
 public final class ForecastAggregateKey {
-    private final int globalParticipantId;
-    private final String customerId;
-    private final TradeLane tradeLane;
-    private final int portOfLoadId;
-    private final int portOfDischargeId;
-    private final int yearAndWeek;
+    private int globalParticipantId;
+    private String customerId;
+    private TradeLane tradeLane;
+    private int portOfLoadId;
+    private int portOfDischargeId;
+    private int yearAndWeek;
 }

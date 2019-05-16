@@ -1,4 +1,4 @@
-package com.inttra.mercury.sefeed.outprocessor.subscription;
+package com.inttra.mercury.sefeed.outprocessor.services;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;

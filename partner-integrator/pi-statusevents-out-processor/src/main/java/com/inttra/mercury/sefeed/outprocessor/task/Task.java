@@ -17,7 +17,8 @@ import com.inttra.mercury.common.workspace.S3WorkspaceService;
 import com.inttra.mercury.sefeed.outprocessor.config.StatusEventPIApplicationConfig;
 import com.inttra.mercury.sefeed.outprocessor.dao.CContainerEvent;
 import com.inttra.mercury.sefeed.outprocessor.dao.CSEDao;
-import com.inttra.mercury.sefeed.outprocessor.subscription.SubscriptionService;
+import com.inttra.mercury.sefeed.outprocessor.services.SubscriptionService;
+import com.inttra.mercury.sefeed.outprocessor.services.SupplementationService;
 import lombok.extern.slf4j.Slf4j;
 
 import java.time.Clock;
@@ -36,6 +37,7 @@ public class Task extends AbstractTask {
     private final StatusEventPIApplicationConfig configuration;
     private final SubscriptionService subscriptionService;
     private final IntegrationProfileFormatService integrationProfileFormatService;
+    private final SupplementationService supplementationService;
 
     @Inject
     public Task(final StatusEventPIApplicationConfig configuration,
@@ -44,7 +46,8 @@ public class Task extends AbstractTask {
                 final S3WorkspaceService workspaceService,
                 final Clock clock,
                 final SubscriptionService subscriptionService,
-                final IntegrationProfileFormatService integrationProfileFormatService) {
+                final IntegrationProfileFormatService integrationProfileFormatService,
+                final SupplementationService supplementationService) {
         super(sqsClient);
         this.dao = dao;
         this.workspaceService = workspaceService;
@@ -53,6 +56,7 @@ public class Task extends AbstractTask {
         this.configuration = configuration;
         this.subscriptionService = subscriptionService;
         this.integrationProfileFormatService = integrationProfileFormatService;
+        this.supplementationService = supplementationService;
     }
 
     @Override
@@ -72,12 +76,17 @@ public class Task extends AbstractTask {
     private void processMessage(String keyId) {
         log.info("Processing SE message with id :" + keyId);
         CContainerEvent containerEvent = dao.load(keyId);
+        log.info("Message received from data store.");
         ExportSEPartInt se = null;
         try {
             se = Utils.unmarshalPayloadToObject(
                     containerEvent.getMessage(), ExportSEPartInt.class,
                     "com.inttra.mercury.common.schema.visibility.export.v1");
+            log.info("Message unmarshelled to ExportSEPartInt.class");
+            supplementationService.SupplementStatusEventsExport(se);
+            log.info("Supplementation completed");
         } catch (Exception e) {
+            log.error("Error while processing status event for key :" + keyId , e);
             throw new RuntimeException("Error in unmarshalPayloadToObject", e);
         }
 

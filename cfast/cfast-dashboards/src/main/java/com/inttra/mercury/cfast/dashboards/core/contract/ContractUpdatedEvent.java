@@ -2,12 +2,16 @@ package com.inttra.mercury.cfast.dashboards.core.contract;
 
 import com.inttra.mercury.cfast.dashboards.core.events.BaseStreamEvent;
 import com.inttra.mercury.cfast.dashboards.core.events.StreamEventType;
-import lombok.Value;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
-@Value
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
 public class ContractUpdatedEvent implements BaseStreamEvent {
-    private final LightContract oldItem;
-    private final LightContract newItem;
+    private LightContract oldItem;
+    private LightContract newItem;
 
     @Override
     public StreamEventType getType() {

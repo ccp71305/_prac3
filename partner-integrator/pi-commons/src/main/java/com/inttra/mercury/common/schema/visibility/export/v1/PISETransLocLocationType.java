@@ -55,6 +55,8 @@ public class PISETransLocLocationType {
 
     @XmlElement(name = "LocationType", required = true)
     protected SETransLocLocationTypeValues locationType;
+    @XmlElement(name = "FinalDestination", defaultValue = "false")
+    protected Boolean finalDestination;
     @XmlElement(name = "Location", required = true)
     protected PIShortLocationType location;
     @XmlElement(name = "LocationDates")
@@ -78,6 +80,26 @@ public class PISETransLocLocationType {
      */
     public void setLocationType(SETransLocLocationTypeValues value) {
         this.locationType = value;
+    }
+
+    /**
+     * Gets the value of the finalDestination property.
+     *
+     * @return possible object is
+     * {@link Boolean }
+     */
+    public Boolean getFinalDestination() {
+        return finalDestination;
+    }
+
+    /**
+     * Sets the value of the finalDestination property.
+     *
+     * @param value allowed object is
+     *              {@link Boolean }
+     */
+    public void setFinalDestination(Boolean value) {
+        this.finalDestination = value;
     }
 
     /**

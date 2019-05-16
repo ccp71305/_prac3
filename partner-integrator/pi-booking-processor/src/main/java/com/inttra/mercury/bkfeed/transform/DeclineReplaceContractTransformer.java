@@ -27,7 +27,6 @@ import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHdrReferencesTy
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBCMessageStateTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBCPropertiesType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIContactType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PITransactionIdentifiersType;
 
 import java.util.List;
 import java.util.Objects;
@@ -71,9 +70,6 @@ public class DeclineReplaceContractTransformer implements ContractTransformer {
                 // set booking state
                 setBookingState(declineReplaceMessage, properties.getBCTransactionState());
 
-                // set Booking Identifiers (Contract Verion & InttraReferenceNumber)
-                setBookingIdentifiers(declineReplaceMessage, properties.getBCTransactionIdentifiers());
-
                 // set Booking Dates
                 setBookingDates(declineReplaceMessage, properties.getBCTransactionDate());
 
@@ -90,6 +86,9 @@ public class DeclineReplaceContractTransformer implements ContractTransformer {
                 // set references
                 setReferences(declineReplaceMessage, details.getReferences());
 
+                // set inttrareferencenumber
+                setBookingIdentifiers(declineReplaceMessage, details.getReferences());
+
                 // setShipmentId
                 setShipmentId(declineReplaceMessage, details.getReferences());
 
@@ -101,6 +100,10 @@ public class DeclineReplaceContractTransformer implements ContractTransformer {
         List<BookingDetail> previousBookingDetailList = bookingDao.findByInttraReferenceNumber(declineReplaceMessage.getInttraReference());
         EnrichedAttributes enrichedAttributes = enrichmentService.getEnrichedAttributes(declineReplaceMessage);
         return Utils.getBookingDetail(declineReplaceMessage, enrichedAttributes, Utils.isNonInttraBooking(previousBookingDetailList));
+    }
+
+    private void setBookingIdentifiers(DeclineReplaceMessage declineReplaceMessage, PIBCHdrReferencesType references) {
+        declineReplaceMessage.setInttraReference(Strings.nullToEmpty(ExportBCHelper.getInttraReferenceNumber(references)));
     }
 
     private void setShipmentId(DeclineReplaceMessage declineReplaceMessage, PIBCHdrReferencesType references) {
@@ -119,11 +122,6 @@ public class DeclineReplaceContractTransformer implements ContractTransformer {
     private void setBookingState(DeclineReplaceMessage declineReplaceMessage, PIBCMessageStateTypeValues stateTypeValues) {
         declineReplaceMessage.setBookingState(EnumMapper.getInstance().getEnumObject(stateTypeValues));
     }
-
-    private void setBookingIdentifiers(DeclineReplaceMessage declineReplaceMessage, List<PITransactionIdentifiersType> transactionIdentifiers) {
-        declineReplaceMessage.setInttraReference(Strings.nullToEmpty(Utils.getInttraReferenceNumber(transactionIdentifiers)));
-    }
-
 
     private void setBookingDates(DeclineReplaceMessage declineReplaceMessage, List<PIBCHdrDateDetailsType> transactionDateList) {
         declineReplaceMessage.setCreationDate(ExportBCHelper.getBookingDate(transactionDateList, PIBCHdrDateTypeValues.CREATION_DATE));

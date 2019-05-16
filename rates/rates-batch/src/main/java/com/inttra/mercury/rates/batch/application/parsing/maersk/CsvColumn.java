@@ -1,13 +1,17 @@
 package com.inttra.mercury.rates.batch.application.parsing.maersk;
 
+import lombok.AllArgsConstructor;
+import lombok.Data;
 import lombok.EqualsAndHashCode;
-import lombok.Value;
+import lombok.NoArgsConstructor;
 
 import java.util.function.BiConsumer;
 
-@Value
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
 @EqualsAndHashCode(exclude = "recordSetter")
 class CsvColumn {
-    private final String columnName;
-    private final BiConsumer<CsvRecord, String> recordSetter;
+    private String columnName;
+    private BiConsumer<CsvRecord, String> recordSetter;
 }

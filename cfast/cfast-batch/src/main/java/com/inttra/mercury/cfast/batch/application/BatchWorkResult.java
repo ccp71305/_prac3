@@ -1,11 +1,15 @@
 package com.inttra.mercury.cfast.batch.application;
 
+import lombok.AllArgsConstructor;
 import lombok.Builder;
-import lombok.Value;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
-@Value
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
 @Builder
 public class BatchWorkResult {
-    private final boolean isSuccessful;
-    private final int batchSize;
+    private boolean isSuccessful;
+    private int batchSize;
 }

@@ -3,19 +3,23 @@ package com.inttra.mercury.rates.api.infrastructure.fxrates;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.inttra.mercury.rates.commons.domain.model.Currency;
 import com.inttra.mercury.rates.commons.domain.model.Money;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
-import lombok.Value;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
-@Value
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
 @Builder
 public class FxRatesConfig {
-    private final List<FxRate> fxRates;
-    private final LocalDateTime timestamp;
-    private final Currency baseCurrency;
+    private List<FxRate> fxRates;
+    private LocalDateTime timestamp;
+    private Currency baseCurrency;
 
     public Optional<Double> getFxRate(Currency currency) {
         if (currency == null) {
