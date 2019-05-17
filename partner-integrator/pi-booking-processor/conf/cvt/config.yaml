@@ -43,7 +43,7 @@ serviceDefinitions:
     uri: https://api-test.inttra.com/auth
     # Use ${awsps:/some/key} for lookup `/some/key` value in Parameter Store
     clientId: 1000-44601
-    clientSecret: ${awsps:/inttra/cvt/mercuryservices/partner-integration/authclientsecret}
+    clientSecret: ${awsps:/inttra2/cvt/mercuryservices/partner-integration/authclientsecret}
   - name: geography
     uri: https://api-test.inttra.com/network/reference/geography
   - name: geography-alias
