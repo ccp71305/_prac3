@@ -31,7 +31,6 @@ public class SubscriptionService {
     private final ServiceDefinition serviceDefinition;
     private final String NETWORK_SERVICE_KEY = "subscription";
 
-    //private final String MODULE_TYPE = "pistatusevents";
     private final String MODULE_TYPE = "container-event";
 
     @Inject

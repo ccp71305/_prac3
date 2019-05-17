@@ -73,8 +73,8 @@ public class Task extends AbstractTask {
         processMessage(id);
     }
 
-    public void processMessage(String keyId){
-        log.info("Status event processing started for id: "+ keyId);
+    public void processMessage(String keyId) {
+        log.info("Processing SE message with id :" + keyId);
         CContainerEvent containerEvent = dao.load(keyId);
         log.info("Message received from data store.");
         ExportSEPartInt se = null;
@@ -99,9 +99,9 @@ public class Task extends AbstractTask {
                     fileName,
                     containerEvent.getMessage());
             for (String ipfId : ipfIds) {
+                log.info("Message with workflowId:{} sent to {}", rootWorkflow, ipfId);
                 sendSubscription(rootWorkflow, fileName, ipfId, keyId);
             }
-            log.info("rootWorkflow-------->" + rootWorkflow);
         }
     }
 
