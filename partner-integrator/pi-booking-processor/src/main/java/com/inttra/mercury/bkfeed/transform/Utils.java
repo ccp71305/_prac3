@@ -371,9 +371,10 @@ public class Utils {
         return null;
     }
 
-    private static Address getAddress(PISIStructuredAddressType piStructuredAddress) {
+    private static Address getAddress(PISIStructuredAddressType piStructuredAddress, PISIUnstructuredAddressType unstructuredAddress) {
+        Address address = null;
         if(piStructuredAddress != null) {
-            return Address.builder()
+            address =  Address.builder()
                     .street01(piStructuredAddress.getStreet() != null && piStructuredAddress.getStreet().size() > 0 ? piStructuredAddress.getStreet().get(0) : null)
                     .street02(piStructuredAddress.getStreet() != null && piStructuredAddress.getStreet().size() > 1 ? piStructuredAddress.getStreet().get(1) : null)
                     .city(piStructuredAddress.getCity())
@@ -382,8 +383,21 @@ public class Utils {
                     .country(getCountry(piStructuredAddress.getCountry()))
                     .build();
         }
-        return null;
+
+        if(unstructuredAddress != null && unstructuredAddress.getAddressLine() != null) {
+
+            if(address == null) {
+                address = Address.builder().build();
+            }
+            address.setUnstructuredAddress01(unstructuredAddress.getAddressLine().size() > 0 ? unstructuredAddress.getAddressLine().get(0) : null);
+            address.setUnstructuredAddress02(unstructuredAddress.getAddressLine().size() > 1 ? unstructuredAddress.getAddressLine().get(1) : null);
+            address.setUnstructuredAddress03(unstructuredAddress.getAddressLine().size() > 2 ? unstructuredAddress.getAddressLine().get(2) : null);
+            address.setUnstructuredAddress04(unstructuredAddress.getAddressLine().size() > 3 ? unstructuredAddress.getAddressLine().get(3) : null);
+        }
+
+        return address;
     }
+
 
     public static DateFormat getDateFormat(PIDateFormatValues piDateFormat) {
         if(piDateFormat != null && Strings.isNullOrEmpty(piDateFormat.value())) {
@@ -394,8 +408,7 @@ public class Utils {
 
     public static Address getAddress(PIAddressType piAddress) {
         if(piAddress != null) {
-            return piAddress.getStructuredAddress() != null ?
-                    getAddress(piAddress.getStructuredAddress()) : getAddress(piAddress.getUnstructuredAddress());
+            return getAddress(piAddress.getStructuredAddress(), piAddress.getUnstructuredAddress());
         }
         return null;
     }
