@@ -333,21 +333,21 @@ public class Utils {
             case BOOKING_OFFICE:
                 return PartyRole.BookingOffice;
             case CONSOLIDATOR:
-                return null; //ToDO: needs correction
+                return null; //ToDO: needs correction Not booking
             case FULL_DROP_OFF:
                 return PartyRole.FullDropOFF;
             case IMPORTER:
-                return null; //Todo: needs correction
+                return null; //Todo: needs correction  Not Booking
             case ORIGINAL_SHIPPER:
-                return null; // Todo: Needs correction
+                return null; // Todo: Needs correction Not booking
             case REEFER_SUBCONTRACTOR:
                 return PartyRole.ReeferSubcontractor;
             case SHIP_AGENT_PARTY:
                 return PartyRole.ShipAgentParty;
             case SUPPLIER:
-                return null; // Todo: Needs correction
+                return null; // Todo: Needs correction Not Booking
             case WEB_BL_RECIPIENT:
-                return null; // Todo: Needs correction
+                return null; // Todo: Needs correction  Not Booking
                 default:
                     return null;
 
@@ -542,7 +542,7 @@ public class Utils {
 
         bookingDetail.setChannel(messageContract.getChannel());
 
-        bookingDetail.setOriginalInttraReferenceNumber(null); // Todo : Needs correction
+        bookingDetail.setOriginalInttraReferenceNumber(null); // Todo : Needs correction Parent bokingid
 
         bookingDetail.setEnrichedAttributes(enrichedAttributes);
 

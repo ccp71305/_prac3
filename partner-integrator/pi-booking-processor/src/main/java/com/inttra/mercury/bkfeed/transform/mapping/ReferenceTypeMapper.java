@@ -51,16 +51,16 @@ public class ReferenceTypeMapper {
         refTypeMap.put(ReferenceTypeValues.SHIPMENT_ID, ReferenceType.ShipmentID);
 
         // Todo: Needs corrections
-        refTypeMap.put(ReferenceTypeValues.BROKER_REFERENCE_NUMBER, null);
-        refTypeMap.put(ReferenceTypeValues.CUSTOMS_RELEASE_CODE, null);
-        refTypeMap.put(ReferenceTypeValues.HOUSE_BILL_NUMBER, null);
-        refTypeMap.put(ReferenceTypeValues.LOGICAL_CONTAINER_NUMBER, null);
-        refTypeMap.put(ReferenceTypeValues.CUSTOMER_LOAD_REFERENCE, null);
-        refTypeMap.put(ReferenceTypeValues.CONSIGNEE_ORDER_NUMBER, null);
-        refTypeMap.put(ReferenceTypeValues.SAMSUNG_EXTENDED_INFORMATION, null);
-        refTypeMap.put(ReferenceTypeValues.EXPORT_REGISTRY_NUMBER, null);
-        refTypeMap.put(ReferenceTypeValues.LETTER_OF_CREDIT_NUMBER, null);
-        refTypeMap.put(ReferenceTypeValues.STOCK_KEEPING_UNIT, null);
+        refTypeMap.put(ReferenceTypeValues.BROKER_REFERENCE_NUMBER, null); // SO
+        refTypeMap.put(ReferenceTypeValues.CUSTOMS_RELEASE_CODE, null); // Not Booking
+        refTypeMap.put(ReferenceTypeValues.HOUSE_BILL_NUMBER, null); // can be ignored
+        refTypeMap.put(ReferenceTypeValues.LOGICAL_CONTAINER_NUMBER, null); // Equipement
+        refTypeMap.put(ReferenceTypeValues.CUSTOMER_LOAD_REFERENCE, null); // Equipement
+        refTypeMap.put(ReferenceTypeValues.CONSIGNEE_ORDER_NUMBER, null); // ?? Header
+        refTypeMap.put(ReferenceTypeValues.SAMSUNG_EXTENDED_INFORMATION, null); // Not a booking
+        refTypeMap.put(ReferenceTypeValues.EXPORT_REGISTRY_NUMBER, null); // Not booking
+        refTypeMap.put(ReferenceTypeValues.LETTER_OF_CREDIT_NUMBER, null); // Not supported
+        refTypeMap.put(ReferenceTypeValues.STOCK_KEEPING_UNIT, null);  // Done
 
         return refTypeMap;
     }

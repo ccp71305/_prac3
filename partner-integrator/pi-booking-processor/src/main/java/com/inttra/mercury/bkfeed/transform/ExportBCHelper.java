@@ -147,7 +147,7 @@ public class ExportBCHelper {
 
             if(pibcEquipment.getEquipmentHaulage() != null) {
                 EquipmentHaulage haulage = new EquipmentHaulage();
-                HaulageArrangementType haulageArrangementType = EnumMapper.getInstance().getHaulageArrangementType(pibcEquipment.getEquipmentHaulage().getHaulageArrangement());
+                HaulageArrangementType haulageArrangementType = EnumMapper.getInstance().getEnumObject(pibcEquipment.getEquipmentHaulage().getHaulageArrangement());
                 haulage.setArrangement(haulageArrangementType != null ? haulageArrangementType.name() : null);
 
                 List<HaulagePoint> haulagePointList = new ArrayList<>();
@@ -203,7 +203,7 @@ public class ExportBCHelper {
 
         if(piReeferDetails != null) {
             ReeferHandling reeferHandling = new ReeferHandling();
-            reeferHandling.setComments(null); // Todo: needs correction
+            reeferHandling.setComments(piReeferDetails.getTemperatureControlInstructions());
             reeferHandling.setEquipmentControlledAtmosphere(piReeferDetails.getControlledAtmosphereSettings() != null && !piReeferDetails.getControlledAtmosphereSettings().isEmpty());
             if(Utils.getBooleanFromIndicatorValues(piReeferDetails.getSuperFreezerRequested()) != null) {
                 reeferHandling.setSuperFreezerService(Utils.getBooleanFromIndicatorValues(piReeferDetails.getSuperFreezerRequested()));
@@ -223,7 +223,7 @@ public class ExportBCHelper {
             }
 
             reeferHandling.setNumberOfTemperatureProbesRequested(StringUtils.isNumeric(piReeferDetails.getReeferProbesCount())
-                    ? Integer.parseInt(piReeferDetails.getReeferProbesCount()) : null); // Todo: Needs validation
+                    ? Integer.parseInt(piReeferDetails.getReeferProbesCount()) : null);
             reeferHandling.setTemperatureVariance(piReeferDetails.getTemperatureVariance());
 
             if(piReeferDetails.getVentSetting() != null) {
@@ -313,7 +313,7 @@ public class ExportBCHelper {
                 dangerousGoods.setImoCode2(piDangerousGoods.getIMOClassCode().size() > 1 ? piDangerousGoods.getIMOClassCode().get(1) : null);
             }
 
-            dangerousGoods.setSubstanceNumber(piDangerousGoods.getIMDGPageNumber()); // Todo: Needs Validation
+            dangerousGoods.setSubstanceNumber(null); // Todo: No mapping found
             dangerousGoods.setVersionNumber(piDangerousGoods.getIMDGVersionNumber());
             dangerousGoods.setUndgNumber(piDangerousGoods.getUNDGNumber() != null ? piDangerousGoods.getUNDGNumber().toString() : null);
 
@@ -325,9 +325,9 @@ public class ExportBCHelper {
             dangerousGoods.setPackageDangerType(EnumMapper.getInstance().getDangerType(piDangerousGoods.getPackingGroupCode()));
             dangerousGoods.setEmsNumber(piDangerousGoods.getEMSNumber());
             dangerousGoods.setTermCardNumber(piDangerousGoods.getTremCardNumber());
-            dangerousGoods.setAdditionalInformation(null); // Todo: Needs Correction
+            dangerousGoods.setAdditionalInformation(null); // Todo: No mapping found
             dangerousGoods.setRadioActiveAdditionalInformation(piDangerousGoods.getRadioactiveGoodsInformation());
-            dangerousGoods.setHazardInformation(piDangerousGoods.getHazardousGoodsComments()); // Todo: needs validation
+            dangerousGoods.setHazardInformation(piDangerousGoods.getHazardousGoodsComments());
             dangerousGoods.setRegulatoryInformation(piDangerousGoods.getRegulatoryInformation());
             dangerousGoods.setPackagingInformation(piDangerousGoods.getIBCPackageCode());
 
@@ -342,7 +342,7 @@ public class ExportBCHelper {
             }
 
             dangerousGoods.setMarinePollutant(EnumMapper.getInstance().getMarinePollutantType(piDangerousGoods.getMarinePollutantStatus()));
-            dangerousGoods.setShippingName(piDangerousGoods.getProperShippingName()); // Todo: needs validation
+            dangerousGoods.setShippingName(piDangerousGoods.getProperShippingName());
 
             if(Utils.getBooleanFromIndicatorValues(piDangerousGoods.getTransportInLimitedQuantitiesIndicator()) != null) {
                 dangerousGoods.setLimitedQuantities(Utils.getBooleanFromIndicatorValues(piDangerousGoods.getTransportInLimitedQuantitiesIndicator()));

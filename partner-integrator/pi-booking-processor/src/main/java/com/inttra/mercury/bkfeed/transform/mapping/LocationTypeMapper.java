@@ -41,11 +41,11 @@ public class LocationTypeMapper {
         locTypeHasMap.put(LocationTypeValues.PORT_OF_LOAD, LocationType.PlaceOfLoad);
 
         // TODO: needs correction for the below LocationTypes.
-        locTypeHasMap.put(LocationTypeValues.CONTAINER_STUFFING_LOCATION, null);
-        locTypeHasMap.put(LocationTypeValues.TRANSSHIPMENT_LOCATION, null);
-        locTypeHasMap.put(LocationTypeValues.COLLECT_CHARGE_LOCATION, null);
-        locTypeHasMap.put(LocationTypeValues.CONTAINER_EVENT_LOCATION, null);
-        locTypeHasMap.put(LocationTypeValues.PREPAID_CHARGE_LOCATION, null);
+        locTypeHasMap.put(LocationTypeValues.CONTAINER_STUFFING_LOCATION, null); // Not booking
+        locTypeHasMap.put(LocationTypeValues.TRANSSHIPMENT_LOCATION, null); // Not booking
+        locTypeHasMap.put(LocationTypeValues.COLLECT_CHARGE_LOCATION, null); //Not booking
+        locTypeHasMap.put(LocationTypeValues.CONTAINER_EVENT_LOCATION, null); // Not booking
+        locTypeHasMap.put(LocationTypeValues.PREPAID_CHARGE_LOCATION, null); //Not booking
 
         return locTypeHasMap;
     }
