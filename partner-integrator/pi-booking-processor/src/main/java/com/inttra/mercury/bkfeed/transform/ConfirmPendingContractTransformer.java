@@ -4,7 +4,6 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.bkfeed.dao.BookingDao;
 import com.inttra.mercury.bkfeed.transform.mapping.EnumMapper;
-import com.inttra.mercury.bkfeed.transform.mapping.ReferenceTypeMapper;
 import com.inttra.mercury.bkfeed.vo.CBookingVO;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCCharge;
@@ -224,7 +223,7 @@ public class ConfirmPendingContractTransformer implements ContractTransformer {
         if(references != null && references.getReference() != null) {
             references.getReference().stream().filter(Objects::nonNull).forEach(piReference -> {
                 if(piReference != null  && piReference.getType() != null) {
-                    ReferenceType referenceType = ReferenceTypeMapper.getInstance().getReferenceType(piReference.getType().value());
+                    ReferenceType referenceType = EnumMapper.getInstance().getEnumObject(piReference.getType());
                     if(referenceType != null) {
                         BCReference reference = BCReference.builder()
                                 .referenceType(BCReferenceType.valueOf(referenceType.toString()))

@@ -1,8 +1,6 @@
 package com.inttra.mercury.bkfeed.transform;
 
 import com.google.common.base.Strings;
-import com.inttra.mercury.bkfeed.transform.mapping.BillOfLadingStatusTypeMapper;
-import com.inttra.mercury.bkfeed.transform.mapping.BillOfLadingTypeMapper;
 import com.inttra.mercury.bkfeed.transform.mapping.EnumMapper;
 import com.inttra.mercury.bkfeed.vo.CBookingVO;
 import com.inttra.mercury.booking.model.BookingDetail;
@@ -179,7 +177,7 @@ public class Utils {
         return Location.builder()
                 .locationType(locationType)
                 .identifierValue(locationIdentifier != null ? locationIdentifier.getValue() : null)
-                .identifierType(locationIdentifier != null ? EnumMapper.getInstance().getLocationIdentifierType(locationIdentifier.getType()) : null)
+                .identifierType(locationIdentifier != null ? EnumMapper.getInstance().getEnumObject(locationIdentifier.getType()) : null)
                 .city(city)
                 .subdivision(subDivision)
                 .country(country)
@@ -333,21 +331,21 @@ public class Utils {
             case BOOKING_OFFICE:
                 return PartyRole.BookingOffice;
             case CONSOLIDATOR:
-                return null; //ToDO: needs correction
+                return null; //ToDO: needs correction Not booking
             case FULL_DROP_OFF:
                 return PartyRole.FullDropOFF;
             case IMPORTER:
-                return null; //Todo: needs correction
+                return null; //Todo: needs correction  Not Booking
             case ORIGINAL_SHIPPER:
-                return null; // Todo: Needs correction
+                return null; // Todo: Needs correction Not booking
             case REEFER_SUBCONTRACTOR:
                 return PartyRole.ReeferSubcontractor;
             case SHIP_AGENT_PARTY:
                 return PartyRole.ShipAgentParty;
             case SUPPLIER:
-                return null; // Todo: Needs correction
+                return null; // Todo: Needs correction Not Booking
             case WEB_BL_RECIPIENT:
-                return null; // Todo: Needs correction
+                return null; // Todo: Needs correction  Not Booking
                 default:
                     return null;
 
@@ -449,8 +447,8 @@ public class Utils {
     private static Document getDocument(PIDocumentType piDocument) {
         if(piDocument != null) {
             Document doc = new Document();
-            doc.setBlStatusType(BillOfLadingStatusTypeMapper.getInstance().getMappingType(piDocument.getBLStatus()));
-            doc.setBlType(BillOfLadingTypeMapper.getInstance().getMappingType(piDocument.getBLType()));
+            doc.setBlStatusType(EnumMapper.getInstance().getEnumObject(piDocument.getBLStatus()));
+            doc.setBlType(EnumMapper.getInstance().getEnumObject(piDocument.getBLType()));
             doc.setHouseBillNumber(piDocument.getHouseBillNumber());
             doc.setQuantity(piDocument.getQuantity());
             return doc;
@@ -459,12 +457,12 @@ public class Utils {
     }
 
     public static LocationDate getLocationDate(DateTypeValues dateTypeValue, String dateValue, PIDateFormatValues formatValues) {
-        return new LocationDate(EnumMapper.getInstance().getLocationDateType(dateTypeValue), dateValue, DateFormat.valueOf(formatValues.value()));
+        return new LocationDate(EnumMapper.getInstance().getEnumObject(dateTypeValue), dateValue, DateFormat.valueOf(formatValues.value()));
     }
 
     public static Dimension getDimension(PIDimensionType piDimension) {
         if(piDimension != null && piDimension.getUOM() != null && piDimension.getValue() != null) {
-            return new Dimension(EnumMapper.getInstance().getDimensionType(piDimension.getUOM()), Double.valueOf(piDimension.getValue().toPlainString()));
+            return new Dimension(EnumMapper.getInstance().getEnumObject(piDimension.getUOM()), Double.valueOf(piDimension.getValue().toPlainString()));
         }
         return null;
     }
@@ -472,7 +470,7 @@ public class Utils {
     public static GoodsReference getGoodsReference(PIBKGoodsReferenceType pibkGoodsReference) {
         if(pibkGoodsReference != null) {
             GoodsReference goodsReference = new GoodsReference();
-            goodsReference.setType(EnumMapper.getInstance().getGoodsReferenceType(pibkGoodsReference.getType()));
+            goodsReference.setType(EnumMapper.getInstance().getEnumObject(pibkGoodsReference.getType()));
             goodsReference.setValue(pibkGoodsReference.getValue());
             goodsReference.setDateFormat(Utils.getDateFormat(pibkGoodsReference.getDateFormat()));
             goodsReference.setIssueDate(pibkGoodsReference.getIssueDate());
@@ -542,7 +540,7 @@ public class Utils {
 
         bookingDetail.setChannel(messageContract.getChannel());
 
-        bookingDetail.setOriginalInttraReferenceNumber(null); // Todo : Needs correction
+        bookingDetail.setOriginalInttraReferenceNumber(null); // Todo : Needs correction Parent bokingid
 
         bookingDetail.setEnrichedAttributes(enrichedAttributes);
 
@@ -576,7 +574,7 @@ public class Utils {
     public static SpecialServices getSpecialService(PIBKSpecialServicesType pibkSpecialServices) {
         if(pibkSpecialServices != null) {
             SpecialServices splServices = new SpecialServices();
-            StowageType stowageType = EnumMapper.getInstance().getStowageType(pibkSpecialServices.getStowage());
+            StowageType stowageType = EnumMapper.getInstance().getEnumObject(pibkSpecialServices.getStowage());
             splServices.setStowage(stowageType != null ? stowageType.name() : null);
             splServices.setFoodGradeEquipmentRequested(Utils.getBooleanFromIndicatorValues(pibkSpecialServices.getFoodGradeEquipmentRequested()));
             splServices.setFumigationRequested(Utils.getBooleanFromIndicatorValues(pibkSpecialServices.getFumigationRequested()));

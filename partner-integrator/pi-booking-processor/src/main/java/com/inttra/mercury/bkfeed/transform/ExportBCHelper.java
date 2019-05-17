@@ -1,7 +1,6 @@
 package com.inttra.mercury.bkfeed.transform;
 
 import com.inttra.mercury.bkfeed.transform.mapping.EnumMapper;
-import com.inttra.mercury.bkfeed.transform.mapping.LocationTypeMapper;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCCharge;
 import com.inttra.mercury.booking.model.Common.Artifacts.AcidConcentration;
 import com.inttra.mercury.booking.model.Common.Artifacts.AirFlow;
@@ -104,7 +103,7 @@ public class ExportBCHelper {
                 PIBCEquipReeferDetailsType piReeferDetails = pibcEquipment.getReeferDetails();
                 if(piReeferDetails.getAirFlow() != null) {
                     AirFlow airFlow = new AirFlow();
-                    airFlow.setType(EnumMapper.getInstance().getAirFlowType(piReeferDetails.getAirFlow().getUOM()));
+                    airFlow.setType(EnumMapper.getInstance().getEnumObject(piReeferDetails.getAirFlow().getUOM()));
                     airFlow.setValue(piReeferDetails.getAirFlow().getValue() != null ? piReeferDetails.getAirFlow().getValue().doubleValue() : null);
                     equipment.setAirFlow(airFlow);
                 }
@@ -113,8 +112,8 @@ public class ExportBCHelper {
                     List<Atmosphere> atmosphereList = new ArrayList<>();
                     piReeferDetails.getControlledAtmosphereSettings().forEach(piAtmosphere -> {
                         Atmosphere atmosphere = new Atmosphere();
-                        atmosphere.setAtmosphereSettingType(EnumMapper.getInstance().getAtmosphericSettingType(piAtmosphere.getUOM()));
-                        atmosphere.setGasType(EnumMapper.getInstance().getGasType(piAtmosphere.getGas()));
+                        atmosphere.setAtmosphereSettingType(EnumMapper.getInstance().getEnumObject(piAtmosphere.getUOM()));
+                        atmosphere.setGasType(EnumMapper.getInstance().getEnumObject(piAtmosphere.getGas()));
                         atmosphere.setSettingValue(piAtmosphere.getValue().toPlainString());
                         atmosphereList.add(atmosphere);
                     });
@@ -147,7 +146,7 @@ public class ExportBCHelper {
 
             if(pibcEquipment.getEquipmentHaulage() != null) {
                 EquipmentHaulage haulage = new EquipmentHaulage();
-                HaulageArrangementType haulageArrangementType = EnumMapper.getInstance().getHaulageArrangementType(pibcEquipment.getEquipmentHaulage().getHaulageArrangement());
+                HaulageArrangementType haulageArrangementType = EnumMapper.getInstance().getEnumObject(pibcEquipment.getEquipmentHaulage().getHaulageArrangement());
                 haulage.setArrangement(haulageArrangementType != null ? haulageArrangementType.name() : null);
 
                 List<HaulagePoint> haulagePointList = new ArrayList<>();
@@ -203,7 +202,7 @@ public class ExportBCHelper {
 
         if(piReeferDetails != null) {
             ReeferHandling reeferHandling = new ReeferHandling();
-            reeferHandling.setComments(null); // Todo: needs correction
+            reeferHandling.setComments(piReeferDetails.getTemperatureControlInstructions());
             reeferHandling.setEquipmentControlledAtmosphere(piReeferDetails.getControlledAtmosphereSettings() != null && !piReeferDetails.getControlledAtmosphereSettings().isEmpty());
             if(Utils.getBooleanFromIndicatorValues(piReeferDetails.getSuperFreezerRequested()) != null) {
                 reeferHandling.setSuperFreezerService(Utils.getBooleanFromIndicatorValues(piReeferDetails.getSuperFreezerRequested()));
@@ -223,7 +222,7 @@ public class ExportBCHelper {
             }
 
             reeferHandling.setNumberOfTemperatureProbesRequested(StringUtils.isNumeric(piReeferDetails.getReeferProbesCount())
-                    ? Integer.parseInt(piReeferDetails.getReeferProbesCount()) : null); // Todo: Needs validation
+                    ? Integer.parseInt(piReeferDetails.getReeferProbesCount()) : null);
             reeferHandling.setTemperatureVariance(piReeferDetails.getTemperatureVariance());
 
             if(piReeferDetails.getVentSetting() != null) {
@@ -245,7 +244,7 @@ public class ExportBCHelper {
             if(piPackageDetails.getGoodsClassification() != null && piPackageDetails.getGoodsClassification().getClassification() != null
                     && !piPackageDetails.getGoodsClassification().getClassification().isEmpty()) {
                 PIBKClassificationType pibkClassification = piPackageDetails.getGoodsClassification().getClassification().get(0);
-                pkgDetail.setGoodsClassificationType(EnumMapper.getInstance().getGoodsClassificationType(pibkClassification.getType()));
+                pkgDetail.setGoodsClassificationType(EnumMapper.getInstance().getEnumObject(pibkClassification.getType()));
                 pkgDetail.setGoodsClassificationValue(pibkClassification.getValue());
             }
 
@@ -313,21 +312,21 @@ public class ExportBCHelper {
                 dangerousGoods.setImoCode2(piDangerousGoods.getIMOClassCode().size() > 1 ? piDangerousGoods.getIMOClassCode().get(1) : null);
             }
 
-            dangerousGoods.setSubstanceNumber(piDangerousGoods.getIMDGPageNumber()); // Todo: Needs Validation
+            dangerousGoods.setSubstanceNumber(null); // Todo: No mapping found
             dangerousGoods.setVersionNumber(piDangerousGoods.getIMDGVersionNumber());
             dangerousGoods.setUndgNumber(piDangerousGoods.getUNDGNumber() != null ? piDangerousGoods.getUNDGNumber().toString() : null);
 
             if(piDangerousGoods.getFlashpointTemperature() != null) {
-                dangerousGoods.setShipmentFlashPointType(EnumMapper.getInstance().getTemperatureType(piDangerousGoods.getFlashpointTemperature().getUOM()));
+                dangerousGoods.setShipmentFlashPointType(EnumMapper.getInstance().getEnumObject(piDangerousGoods.getFlashpointTemperature().getUOM()));
                 dangerousGoods.setShipmentFlashpoint(piDangerousGoods.getFlashpointTemperature().getValue().toPlainString());
             }
 
-            dangerousGoods.setPackageDangerType(EnumMapper.getInstance().getDangerType(piDangerousGoods.getPackingGroupCode()));
+            dangerousGoods.setPackageDangerType(EnumMapper.getInstance().getEnumObject(piDangerousGoods.getPackingGroupCode()));
             dangerousGoods.setEmsNumber(piDangerousGoods.getEMSNumber());
             dangerousGoods.setTermCardNumber(piDangerousGoods.getTremCardNumber());
-            dangerousGoods.setAdditionalInformation(null); // Todo: Needs Correction
+            dangerousGoods.setAdditionalInformation(null); // Todo: No mapping found
             dangerousGoods.setRadioActiveAdditionalInformation(piDangerousGoods.getRadioactiveGoodsInformation());
-            dangerousGoods.setHazardInformation(piDangerousGoods.getHazardousGoodsComments()); // Todo: needs validation
+            dangerousGoods.setHazardInformation(piDangerousGoods.getHazardousGoodsComments());
             dangerousGoods.setRegulatoryInformation(piDangerousGoods.getRegulatoryInformation());
             dangerousGoods.setPackagingInformation(piDangerousGoods.getIBCPackageCode());
 
@@ -335,14 +334,14 @@ public class ExportBCHelper {
                 dangerousGoods.setEmptyUncleanedReceptacle(Utils.getBooleanFromIndicatorValues(piDangerousGoods.getEmptyUncleanReceptacleIndicator()));
             }
 
-            dangerousGoods.setSubstanceType(EnumMapper.getInstance().getHazMatSubstanceType(piDangerousGoods.getAggregationState()));
+            dangerousGoods.setSubstanceType(EnumMapper.getInstance().getEnumObject(piDangerousGoods.getAggregationState()));
 
             if(Utils.getBooleanFromIndicatorValues(piDangerousGoods.getInhalantHazardIndicator()) != null) {
                 dangerousGoods.setInhalantHazard(Utils.getBooleanFromIndicatorValues(piDangerousGoods.getInhalantHazardIndicator()));
             }
 
-            dangerousGoods.setMarinePollutant(EnumMapper.getInstance().getMarinePollutantType(piDangerousGoods.getMarinePollutantStatus()));
-            dangerousGoods.setShippingName(piDangerousGoods.getProperShippingName()); // Todo: needs validation
+            dangerousGoods.setMarinePollutant(EnumMapper.getInstance().getEnumObject(piDangerousGoods.getMarinePollutantStatus()));
+            dangerousGoods.setShippingName(piDangerousGoods.getProperShippingName());
 
             if(Utils.getBooleanFromIndicatorValues(piDangerousGoods.getTransportInLimitedQuantitiesIndicator()) != null) {
                 dangerousGoods.setLimitedQuantities(Utils.getBooleanFromIndicatorValues(piDangerousGoods.getTransportInLimitedQuantitiesIndicator()));
@@ -361,14 +360,14 @@ public class ExportBCHelper {
             if(piDangerousGoods.getRadioactivityMeasure() != null) {
                 dangerousGoods.setRadioactivity(RadioactivityMeasure.builder()
                         .value(piDangerousGoods.getRadioactivityMeasure().getValue().toPlainString())
-                        .type(EnumMapper.getInstance().getRadioActivityType(piDangerousGoods.getRadioactivityMeasure().getUOM()))
+                        .type(EnumMapper.getInstance().getEnumObject(piDangerousGoods.getRadioactivityMeasure().getUOM()))
                         .build());
             }
 
             if(piDangerousGoods.getAcidConcentration() != null) {
                 dangerousGoods.setAcidConcentration(AcidConcentration.builder()
                         .value(piDangerousGoods.getAcidConcentration().getValue().toPlainString())
-                        .type(EnumMapper.getInstance().getAcidConcentrationType(piDangerousGoods.getAcidConcentration().getUOM()))
+                        .type(EnumMapper.getInstance().getEnumObject(piDangerousGoods.getAcidConcentration().getUOM()))
                         .build());
             }
 
@@ -381,9 +380,9 @@ public class ExportBCHelper {
     public static Leg getTransportLeg(PIBCCarriageType pibcCarriage) {
         if(pibcCarriage != null) {
             return Leg.builder()
-                    .stage(EnumMapper.getInstance().getTransportStageType(pibcCarriage.getTransportStage()))
-                    .mode(EnumMapper.getInstance().getTransportModeType(pibcCarriage.getMode()))
-                    .means(EnumMapper.getInstance().getTransportMeanType(pibcCarriage.getMeans()))
+                    .stage(EnumMapper.getInstance().getEnumObject(pibcCarriage.getTransportStage()))
+                    .mode(EnumMapper.getInstance().getEnumObject(pibcCarriage.getMode()))
+                    .means(EnumMapper.getInstance().getEnumObject(pibcCarriage.getMeans()))
                     .sequenceNumber(pibcCarriage.getSequenceNo())
                     .conveyanceNumber(pibcCarriage.getConveyanceNumber())
                     .vesselName(pibcCarriage.getVessel() != null ? pibcCarriage.getVessel().getVesselName(): null)
@@ -442,7 +441,7 @@ public class ExportBCHelper {
     public static Location getLocation(PIBCHdrLocationType piHdrLocation) {
         if(piHdrLocation.getLocation() != null) {
             PIBKLocationType piLocation = piHdrLocation.getLocation();
-            LocationType locationType = LocationTypeMapper.getInstance().getLocationType(piHdrLocation.getLocationType().value());
+            LocationType locationType = EnumMapper.getInstance().getEnumObject(piHdrLocation.getLocationType());
             LocationDate locationDate = null;
 
             if(piHdrLocation.getLocationDate() != null && piHdrLocation.getLocationDate().getType() != null) {
