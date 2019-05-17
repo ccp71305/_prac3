@@ -37,14 +37,14 @@ public class Subscription {
 
     public List<Action> getEDIActions(){
         return actions.stream()
-            .filter(action -> action.getActionType().equals(ActionType.EDI))
-            .collect(Collectors.toList());
+                .filter(action -> action.getActionType().equals(ActionType.EDI))
+                .collect(Collectors.toList());
     }
 
     public List<Action> getEmailActions(){
         return  actions.stream()
-            .filter(action -> action.getActionType().equals(ActionType.EMAIL))
-            .collect(Collectors.toList());
+                .filter(action -> action.getActionType().equals(ActionType.EMAIL))
+                .collect(Collectors.toList());
     }
 
     public List<Action> getErrorEmailActions(){
@@ -52,7 +52,7 @@ public class Subscription {
                 .filter(action -> action.getActionType().equals(ActionType.ERROR_EMAIL))
                 .collect(Collectors.toList());
     }
-    
+
     public boolean isConvertContainerCodes() {
         boolean result = false;
         try {

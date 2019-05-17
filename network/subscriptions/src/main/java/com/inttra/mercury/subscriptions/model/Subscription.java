@@ -27,7 +27,7 @@ import org.hibernate.validator.constraints.NotEmpty;
 @JsonIgnoreProperties(ignoreUnknown = true)
 @DynamoDBTable(tableName = "subscriptions")
 public class Subscription implements DynamoHashKey<String> {
-    
+
     public static final String SUBSCRIPTION_COMPANY_ID_MODULE_INDEX = "company_id_module_index";
 
     @DynamoDBHashKey(attributeName = "hashKey")
@@ -74,7 +74,7 @@ public class Subscription implements DynamoHashKey<String> {
     @NotEmpty
     @DynamoDBAttribute(attributeName = "actions")
     private List<Action> actions;
-    
+
     @Valid
     @DynamoDBAttribute
     private Map<String, String> preferences;

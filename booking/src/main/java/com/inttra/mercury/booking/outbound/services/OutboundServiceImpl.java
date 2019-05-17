@@ -40,6 +40,7 @@ import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.subscription.model.Action;
+import com.inttra.mercury.subscription.model.ActionParameter;
 import com.inttra.mercury.subscription.model.ActionType;
 import com.inttra.mercury.subscription.model.Subscription;
 import com.inttra.mercury.util.CollectionSupport;
@@ -878,7 +879,12 @@ public class OutboundServiceImpl implements OutboundService {
     private void processWebHooks(Contract inputContract, List<Action> webHookActions) {
         for (Action action : webHookActions) {
             try {
-                webHookService.postToWebHookUrl(action.getRefId(), inputContract);
+                ActionParameter actionParameter = action.getActionParameter();
+                if (actionParameter != null) {
+                    webHookService.postToWebHookUrl(actionParameter, inputContract);
+                } else {
+                    log.error("Action Parameter does not exist for Web Hook");
+                }
             } catch (Exception ex) {
                 log.info("Error in WebHook :" + ex.getMessage());
             }
