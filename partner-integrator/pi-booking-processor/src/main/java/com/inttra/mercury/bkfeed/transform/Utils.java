@@ -1,8 +1,6 @@
 package com.inttra.mercury.bkfeed.transform;
 
 import com.google.common.base.Strings;
-import com.inttra.mercury.bkfeed.transform.mapping.BillOfLadingStatusTypeMapper;
-import com.inttra.mercury.bkfeed.transform.mapping.BillOfLadingTypeMapper;
 import com.inttra.mercury.bkfeed.transform.mapping.EnumMapper;
 import com.inttra.mercury.bkfeed.vo.CBookingVO;
 import com.inttra.mercury.booking.model.BookingDetail;
@@ -179,7 +177,7 @@ public class Utils {
         return Location.builder()
                 .locationType(locationType)
                 .identifierValue(locationIdentifier != null ? locationIdentifier.getValue() : null)
-                .identifierType(locationIdentifier != null ? EnumMapper.getInstance().getLocationIdentifierType(locationIdentifier.getType()) : null)
+                .identifierType(locationIdentifier != null ? EnumMapper.getInstance().getEnumObject(locationIdentifier.getType()) : null)
                 .city(city)
                 .subdivision(subDivision)
                 .country(country)
@@ -449,8 +447,8 @@ public class Utils {
     private static Document getDocument(PIDocumentType piDocument) {
         if(piDocument != null) {
             Document doc = new Document();
-            doc.setBlStatusType(BillOfLadingStatusTypeMapper.getInstance().getMappingType(piDocument.getBLStatus()));
-            doc.setBlType(BillOfLadingTypeMapper.getInstance().getMappingType(piDocument.getBLType()));
+            doc.setBlStatusType(EnumMapper.getInstance().getEnumObject(piDocument.getBLStatus()));
+            doc.setBlType(EnumMapper.getInstance().getEnumObject(piDocument.getBLType()));
             doc.setHouseBillNumber(piDocument.getHouseBillNumber());
             doc.setQuantity(piDocument.getQuantity());
             return doc;
@@ -459,12 +457,12 @@ public class Utils {
     }
 
     public static LocationDate getLocationDate(DateTypeValues dateTypeValue, String dateValue, PIDateFormatValues formatValues) {
-        return new LocationDate(EnumMapper.getInstance().getLocationDateType(dateTypeValue), dateValue, DateFormat.valueOf(formatValues.value()));
+        return new LocationDate(EnumMapper.getInstance().getEnumObject(dateTypeValue), dateValue, DateFormat.valueOf(formatValues.value()));
     }
 
     public static Dimension getDimension(PIDimensionType piDimension) {
         if(piDimension != null && piDimension.getUOM() != null && piDimension.getValue() != null) {
-            return new Dimension(EnumMapper.getInstance().getDimensionType(piDimension.getUOM()), Double.valueOf(piDimension.getValue().toPlainString()));
+            return new Dimension(EnumMapper.getInstance().getEnumObject(piDimension.getUOM()), Double.valueOf(piDimension.getValue().toPlainString()));
         }
         return null;
     }
@@ -472,7 +470,7 @@ public class Utils {
     public static GoodsReference getGoodsReference(PIBKGoodsReferenceType pibkGoodsReference) {
         if(pibkGoodsReference != null) {
             GoodsReference goodsReference = new GoodsReference();
-            goodsReference.setType(EnumMapper.getInstance().getGoodsReferenceType(pibkGoodsReference.getType()));
+            goodsReference.setType(EnumMapper.getInstance().getEnumObject(pibkGoodsReference.getType()));
             goodsReference.setValue(pibkGoodsReference.getValue());
             goodsReference.setDateFormat(Utils.getDateFormat(pibkGoodsReference.getDateFormat()));
             goodsReference.setIssueDate(pibkGoodsReference.getIssueDate());
@@ -576,7 +574,7 @@ public class Utils {
     public static SpecialServices getSpecialService(PIBKSpecialServicesType pibkSpecialServices) {
         if(pibkSpecialServices != null) {
             SpecialServices splServices = new SpecialServices();
-            StowageType stowageType = EnumMapper.getInstance().getStowageType(pibkSpecialServices.getStowage());
+            StowageType stowageType = EnumMapper.getInstance().getEnumObject(pibkSpecialServices.getStowage());
             splServices.setStowage(stowageType != null ? stowageType.name() : null);
             splServices.setFoodGradeEquipmentRequested(Utils.getBooleanFromIndicatorValues(pibkSpecialServices.getFoodGradeEquipmentRequested()));
             splServices.setFumigationRequested(Utils.getBooleanFromIndicatorValues(pibkSpecialServices.getFumigationRequested()));

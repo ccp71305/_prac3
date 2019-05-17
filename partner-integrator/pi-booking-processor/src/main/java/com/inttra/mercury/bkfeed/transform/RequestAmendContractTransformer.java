@@ -4,7 +4,6 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.bkfeed.dao.BookingDao;
 import com.inttra.mercury.bkfeed.transform.mapping.EnumMapper;
-import com.inttra.mercury.bkfeed.transform.mapping.ReferenceTypeMapper;
 import com.inttra.mercury.bkfeed.vo.CBookingVO;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
@@ -285,7 +284,7 @@ public class RequestAmendContractTransformer implements ContractTransformer{
         if(references != null && references.getReference() != null) {
             references.getReference().stream().filter(Objects::nonNull).forEach(piReference -> {
                 if(piReference != null  && piReference.getType() != null) {
-                    ReferenceType referenceType = ReferenceTypeMapper.getInstance().getReferenceType(piReference.getType().value());
+                    ReferenceType referenceType = EnumMapper.getInstance().getEnumObject(piReference.getType());
                     if(referenceType != null) {
                         BRReference reference = BRReference.builder()
                                 .referenceType(BRReferenceType.valueOf(referenceType.toString()))

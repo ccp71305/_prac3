@@ -10,6 +10,8 @@ import com.inttra.mercury.booking.model.Common.Types.TemperatureType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.AcidConcentrationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.AirFlowType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.AtmosphereSettingType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.BillOfLadingStatusType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.BillOfLadingType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingResponseType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ChargeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.DangerType;
@@ -21,9 +23,11 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.HaulageArrangementTyp
 import com.inttra.mercury.booking.model.INTTRACommon.Types.HazMatSubstanceType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ManifestFilerType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.MarinePollutantType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.MoveType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.ReferenceType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ServiceType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.StowageType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportMeansType;
@@ -32,13 +36,17 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
 import com.inttra.mercury.common.schema.shared.v3.ChannelTypeValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.AggregationStateValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.AirFlowUOMTypeValues;
+import com.inttra.mercury.common.schema.visibility.core.v1.BillOfLadingStatusTypeValues;
+import com.inttra.mercury.common.schema.visibility.core.v1.BillOfLadingTypeValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.ControlledAtmosphereGasValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.DateTypeValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.HaulageTypeValues;
+import com.inttra.mercury.common.schema.visibility.core.v1.LocationTypeValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.ManifestFilerTypeValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.MarinePollutantStatusValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.MoveTypeValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.PackingGroupCodeTypeValues;
+import com.inttra.mercury.common.schema.visibility.core.v1.ReferenceTypeValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.StowageValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.TemperatureUOMTypeValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.TransportMeansTypeValues;
@@ -47,12 +55,17 @@ import com.inttra.mercury.common.schema.visibility.core.v1.TransportStageTypeVal
 import com.inttra.mercury.common.schema.visibility.export.v1.PIAcidConcentrationUOMTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBCEquipReferenceTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHaulageDateTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHdrLocationTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHdrReferenceTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBCMessageStateTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBCResponseTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBKClassificationTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBKGoodsReferenceTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRChargeLocationTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBREquipReferenceTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHaulageDateTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrLocationTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrReferenceTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRMessageStateTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIChargeTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIContactTypeValues;
@@ -68,29 +81,6 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 public class EnumMapper {
-
-    private final String TRANSPORT_STAGE_TYPE = "TransportStageType";
-    private final String TRANSPORT_MODE_TYPE = "TransportModeType";
-    private final String TRANSPORT_MEANS_TYPE = "TransportMeansType";
-    private final String PI_LOCATION_IDENTIFIER_TYPE = "PILocationIdentifierType";
-    private final String LOCATION_DATE_TYPE = "LocationDateType";
-    private final String PI_GOODS_CLASSIFICATION_TYPE = "PIGoodsClassificationType";
-    private final String GOODS_REFERENCE_TYPE = "GoodsReferenceType";
-    private final String DIMENSION_TYPE = "DimensionType";
-    private final String TEMPERATURE_TYPE = "TemperatureType";
-    private final String DANGER_TYPE = "DangerType";
-    private final String HAZMAT_SUBSTANCE_TYPE = "HazmatSubstanceType";
-    private final String MARINE_POLLUTANT_TYPE = "MarinePollutantType";
-    private final String RADIO_ACTIVITY_TYPE = "RadioActivityType";
-    private final String ACID_CONCENTRATION_TYPE = "AcidConcentrationType";
-    private final String AIRFLOW_TYPE = "AirFlowType";
-    private final String GAS_TYPE = "GasType";
-    private final String ATMOSPHERIC_SETTING_TYPE = "AtmosphericSettingType";
-    private final String EQUIPMENT_REFERENCE_TYPE = "EquipmentReferenceType";
-    private final String STOWAGE_TYPE = "StowageType";
-    private final String HAULAGE_ARRANGEMENT_TYPE = "HaulageArrangementType";
-
-    private HashMap<String, HashMap<Enum<?>, Enum<?>>> enumHashMap;
 
     private HashMap<Enum<?>, Enum<?>> enumHashMap1;
 
@@ -110,10 +100,6 @@ public class EnumMapper {
     }
 
     private void loadEnumMap() {
-        if(enumHashMap == null) {
-            enumHashMap = new HashMap<>();
-        }
-
         if(enumHashMap1 == null) {
             enumHashMap1 = new HashMap<>();
         }
@@ -121,50 +107,6 @@ public class EnumMapper {
         if(enumClassList == null) {
             enumClassList = new ArrayList<>();
         }
-
-        // TransportStageType
-        setTransportStageTypeEnum();
-
-        // TransportModeType
-        setTransportModeTypeEnum();
-
-        // Transport Means
-        setTransportMeansType();
-
-        // LocationIdentifierType
-        setLocationIdentifierType();
-
-        // Location DateType
-        setLocationDateType();
-
-        // Goods ClassificationType
-        setGoodsClassificationType();
-
-        // goodsReference Type
-        setGoodsReferenceType();
-
-        // Dimension Type
-        setDimensionType();
-
-        setTempertureType();
-
-        setDangerType();
-
-        setHazmatSubstanceType();
-
-        setMarinePollutantType();
-
-        setRadioActivityType();
-
-        setAcidConcentrationType();
-
-        setAirFlowType();
-
-        setGasType();
-
-        setAtmosphericSettingType();
-
-        setStowageType();
 
         setValues();
 
@@ -336,54 +278,120 @@ public class EnumMapper {
         enumHashMap1.put(TransportMeansTypeValues.BARGE, TransportMeansType.Barge);
         enumHashMap1.put(TransportMeansTypeValues.OTHER, TransportMeansType.Other);
         enumHashMap1.put(TransportMeansTypeValues.NOT_SPECIFIED, TransportMeansType.NotSpecified);
-    }
+
+        enumHashMap1.put(PILocationIdentifierTypeValues.UNLOC, LocationIdentifierType.UNLOC);
+
+        enumHashMap1.put(BillOfLadingStatusTypeValues.FREIGHTED, BillOfLadingStatusType.Freighted);
+        enumHashMap1.put(BillOfLadingStatusTypeValues.NOT_FREIGHTED, BillOfLadingStatusType.NotFreighted);
+
+        enumHashMap1.put(BillOfLadingTypeValues.BILL_OF_LADING_COPY, BillOfLadingType.BillOfLadingCopy);
+        enumHashMap1.put(BillOfLadingTypeValues.BILL_OF_LADING_ORIGINAL, BillOfLadingType.BillOfLadingOriginal);
+        enumHashMap1.put(BillOfLadingTypeValues.SEA_WAY_BILL, BillOfLadingType.SeaWayBill);
+        enumHashMap1.put(BillOfLadingTypeValues.HOUSE_BILL, BillOfLadingType.HouseBill);
+
+        enumHashMap1.put(LocationTypeValues.BL_RELEASE_OFFICE, LocationType.BLReleaseOffice);
+        enumHashMap1.put(LocationTypeValues.PLACE_OF_PAYMENT, LocationType.PlaceOfPayment);
+        enumHashMap1.put(LocationTypeValues.GOODS_ORIGIN, LocationType.GoodsOrigin);
+        enumHashMap1.put(LocationTypeValues.BOOKING_OFFICE, LocationType.BookingOffice);
+        enumHashMap1.put(LocationTypeValues.PLACE_OF_DELIVERY, LocationType.PlaceOfDelivery);
+        enumHashMap1.put(LocationTypeValues.PLACE_OF_RECEIPT, LocationType.PlaceOfReceipt);
+        enumHashMap1.put(LocationTypeValues.PROHIBITED_TRANSSHIPMENT_LOCATION, LocationType.ProhibitedTransshipmentLocation);
+        enumHashMap1.put(LocationTypeValues.REQUESTED_TRANSSHIPMENT_LOCATION, LocationType.RequestedTransshipmentLocation);
+        enumHashMap1.put(LocationTypeValues.FINAL_PORT_FOR_AMS_DOCUMENTATION, LocationType.FinalPortForAMSDocumentation);
+        enumHashMap1.put(LocationTypeValues.FIRST_FOREIGN_PORT_OF_ACCEPTANCE, LocationType.FirstForeignPortOfAcceptance);
+        enumHashMap1.put(LocationTypeValues.FIRST_US_PORT, LocationType.FirstUSPort);
+        enumHashMap1.put(LocationTypeValues.LAST_NON_US_PORT, LocationType.LastNonUSPort);
+        enumHashMap1.put(LocationTypeValues.PORT_OF_DISCHARGE, LocationType.PlaceOfDischarge);
+        enumHashMap1.put(LocationTypeValues.PORT_OF_LOAD, LocationType.PlaceOfLoad);
 
 
-    private void setTransportMeansType() {
-        HashMap<Enum<?>, Enum<?>> transportMeansMap = new HashMap<>();
+        enumHashMap1.put(ReferenceTypeValues.FREIGHT_TARIFF_NUMBER, ReferenceType.FreightTariffNumber);
+        enumHashMap1.put(ReferenceTypeValues.CONTRACT_PARTY_REFERENCE_NUMBER, ReferenceType.ContractPartyReferenceNumber);
+        enumHashMap1.put(ReferenceTypeValues.OUTBOUND_BOOKING_AGENT_REF_NUMBER, ReferenceType.OutboundBookingAgentRefNumber);
+        enumHashMap1.put(ReferenceTypeValues.VEHICLE_IDENTIFICATION_NUMBER, ReferenceType.VehicleIdentificationNumber);
+        enumHashMap1.put(ReferenceTypeValues.CONSIGNEE_REFERENCE_NUMBER, ReferenceType.ConsigneeReferenceNumber);
+        enumHashMap1.put(ReferenceTypeValues.BILL_OF_LADING_NUMBER, ReferenceType.BillOfLadingNumber);
+        enumHashMap1.put(ReferenceTypeValues.BOOKING_NUMBER, ReferenceType.BookingNumber);
+        enumHashMap1.put(ReferenceTypeValues.CARRIER_SOURCE_BOOKING_NUMBER, ReferenceType.CarrierSourceBookingNumber);
+        enumHashMap1.put(ReferenceTypeValues.LOCAL_BOOKING_NUMBER, ReferenceType.LocalBookingNumber);
+        enumHashMap1.put(ReferenceTypeValues.CONTRACT_NUMBER, ReferenceType.ContractNumber);
+        enumHashMap1.put(ReferenceTypeValues.INVOICE_NUMBER, ReferenceType.InvoiceNumber);
+        enumHashMap1.put(ReferenceTypeValues.FREIGHT_FORWARDER_REF_NUMBER, ReferenceType.FreightForwarderRefNumber);
+        enumHashMap1.put(ReferenceTypeValues.CONTRACT_LINE_ITEM_NUMBER, ReferenceType.ContractLineItemNumber);
+        enumHashMap1.put(ReferenceTypeValues.PURCHASE_ORDER_NUMBER, ReferenceType.PurchaseOrderNumber);
+        enumHashMap1.put(ReferenceTypeValues.SHIPPER_REFERENCE_NUMBER, ReferenceType.ShipperReferenceNumber);
+        enumHashMap1.put(ReferenceTypeValues.INTTRA_REFERENCE_NUMBER, ReferenceType.INTTRAReferenceNumber);
+        enumHashMap1.put(ReferenceTypeValues.CANADIAN_CARGO_CONTROL_NUMBER, ReferenceType.CanadianCargoControlNumber);
+        enumHashMap1.put(ReferenceTypeValues.INTERNAL_TRANSACTION_NUMBER, ReferenceType.InternalTransactionNumber);
+        enumHashMap1.put(ReferenceTypeValues.GOVT_ASSIGNED_IDENTIFIER, ReferenceType.GovtAssignedIdentifier);
+        enumHashMap1.put(ReferenceTypeValues.EXPORT_LICENSE_NUMBER, ReferenceType.ExportLicenseNumber);
+        enumHashMap1.put(ReferenceTypeValues.EXPORTERS_REFERENCE_NUMBER, ReferenceType.ExportersReferenceNumber);
+        enumHashMap1.put(ReferenceTypeValues.UNIQUE_CONSIGNMENT_NUMBER, ReferenceType.UniqueConsignmentNumber);
+        enumHashMap1.put(ReferenceTypeValues.CONTAINER_RELEASE_NUMBER, ReferenceType.ContainerReleaseNumber);
+        enumHashMap1.put(ReferenceTypeValues.SHIPMENT_ID, ReferenceType.ShipmentID);
 
 
-        enumHashMap.put(TRANSPORT_MEANS_TYPE, transportMeansMap);
+        enumHashMap1.put(PIBCHdrLocationTypeValues.FINAL_PORT_FOR_AMS_DOCUMENTATION, LocationType.FinalPortForAMSDocumentation);
+        enumHashMap1.put(PIBCHdrLocationTypeValues.FIRST_FOREIGN_PORT_OF_ACCEPTANCE, LocationType.FirstForeignPortOfAcceptance);
+        enumHashMap1.put(PIBCHdrLocationTypeValues.FIRST_US_PORT, LocationType.FirstUSPort);
+        enumHashMap1.put(PIBCHdrLocationTypeValues.LAST_NON_US_PORT, LocationType.LastNonUSPort);
 
-    }
+        enumHashMap1.put(PIBRHdrLocationTypeValues.BL_RELEASE_OFFICE, LocationType.BLReleaseOffice);
+        enumHashMap1.put(PIBRHdrLocationTypeValues.PLACE_OF_PAYMENT, LocationType.PlaceOfPayment);
+        enumHashMap1.put(PIBRHdrLocationTypeValues.GOODS_ORIGIN, LocationType.GoodsOrigin);
+        enumHashMap1.put(PIBRHdrLocationTypeValues.PLACE_OF_RECEIPT, LocationType.PlaceOfReceipt);
+        enumHashMap1.put(PIBRHdrLocationTypeValues.PLACE_OF_DELIVERY, LocationType.PlaceOfDelivery);
+        enumHashMap1.put(PIBRHdrLocationTypeValues.PROHIBITED_TRANSSHIPMENT_LOCATION, LocationType.ProhibitedTransshipmentLocation);
+        enumHashMap1.put(PIBRHdrLocationTypeValues.REQUESTED_TRANSSHIPMENT_LOCATION, LocationType.RequestedTransshipmentLocation);
+        enumHashMap1.put(PIBRHdrLocationTypeValues.BOOKING_OFFICE, LocationType.BookingOffice);
 
-    private void setLocationIdentifierType() {
-        HashMap<Enum<?>, Enum<?>> locIdentifierTypeMap = new HashMap<>();
-        locIdentifierTypeMap.put(PILocationIdentifierTypeValues.UNLOC, LocationIdentifierType.UNLOC);
 
-        enumHashMap.put(PI_LOCATION_IDENTIFIER_TYPE, locIdentifierTypeMap);
-    }
+        enumHashMap1.put(PIBRChargeLocationTypeValues.PLACE_OF_PAYMENT, LocationType.PlaceOfPayment);
 
-    public GoodsClassificationType getGoodsClassificationType(PIBKClassificationTypeValues pibkClassificationType) {
-        return getObject(PI_GOODS_CLASSIFICATION_TYPE, pibkClassificationType);
-    }
+        enumHashMap1.put(PIBRHdrReferenceTypeValues.FREIGHT_TARIFF_NUMBER, ReferenceType.FreightTariffNumber);
+        enumHashMap1.put(PIBRHdrReferenceTypeValues.CONTRACT_PARTY_REFERENCE_NUMBER, ReferenceType.ContractPartyReferenceNumber);
+        enumHashMap1.put(PIBRHdrReferenceTypeValues.OUTBOUND_BOOKING_AGENT_REF_NUMBER, ReferenceType.OutboundBookingAgentRefNumber);
+        enumHashMap1.put(PIBRHdrReferenceTypeValues.VEHICLE_IDENTIFICATION_NUMBER, ReferenceType.VehicleIdentificationNumber);
+        enumHashMap1.put(PIBRHdrReferenceTypeValues.CONSIGNEE_REFERENCE_NUMBER, ReferenceType.ConsigneeReferenceNumber);
+        enumHashMap1.put(PIBRHdrReferenceTypeValues.BILL_OF_LADING_NUMBER, ReferenceType.BillOfLadingNumber);
+        enumHashMap1.put(PIBRHdrReferenceTypeValues.BOOKING_NUMBER, ReferenceType.BookingNumber);
+        enumHashMap1.put(PIBRHdrReferenceTypeValues.CONTRACT_NUMBER, ReferenceType.ContractNumber);
+        enumHashMap1.put(PIBRHdrReferenceTypeValues.EXPORT_LICENSE_NUMBER, ReferenceType.ExportLicenseNumber);
+        enumHashMap1.put(PIBRHdrReferenceTypeValues.FREIGHT_FORWARDER_REF_NUMBER, ReferenceType.FreightForwarderRefNumber);
+        enumHashMap1.put(PIBRHdrReferenceTypeValues.CONTRACT_LINE_ITEM_NUMBER, ReferenceType.ContractLineItemNumber);
+        enumHashMap1.put(PIBRHdrReferenceTypeValues.PURCHASE_ORDER_NUMBER, ReferenceType.PurchaseOrderNumber);
+        enumHashMap1.put(PIBRHdrReferenceTypeValues.SHIPPER_REFERENCE_NUMBER, ReferenceType.ShipperReferenceNumber);
+        enumHashMap1.put(PIBRHdrReferenceTypeValues.CANADIAN_CARGO_CONTROL_NUMBER, ReferenceType.CanadianCargoControlNumber);
+        enumHashMap1.put(PIBRHdrReferenceTypeValues.UNIQUE_CONSIGNMENT_NUMBER, ReferenceType.UniqueConsignmentNumber);
+        enumHashMap1.put(PIBRHdrReferenceTypeValues.CONSIGNEE_ORDER_NUMBER, ReferenceType.ConsigneeOrderNumber);
+        enumHashMap1.put(PIBRHdrReferenceTypeValues.EXPORTERS_REFERENCE_NUMBER, ReferenceType.ExportersReferenceNumber);
+        enumHashMap1.put(PIBRHdrReferenceTypeValues.GOVT_ASSIGNED_IDENTIFIER, ReferenceType.GovtAssignedIdentifier);
+        enumHashMap1.put(PIBRHdrReferenceTypeValues.INVOICE_NUMBER, ReferenceType.InvoiceNumber);
+        enumHashMap1.put(PIBRHdrReferenceTypeValues.INTERNAL_TRANSACTION_NUMBER, ReferenceType.InternalTransactionNumber);
+        enumHashMap1.put(PIBRHdrReferenceTypeValues.SHIPMENT_ID, ReferenceType.ShipmentID);
+        enumHashMap1.put(PIBRHdrReferenceTypeValues.INTTRA_REFERENCE_NUMBER, ReferenceType.INTTRAReferenceNumber);
 
-    public TransportStageType getTransportStageType(TransportStageTypeValues transportStageTypeValue) {
-        return getObject(TRANSPORT_STAGE_TYPE, transportStageTypeValue);
-    }
 
-    public TransportModeType getTransportModeType(TransportModeTypeValues transportModeTypeValues) {
-        return getObject(TRANSPORT_MODE_TYPE, transportModeTypeValues);
-    }
+        enumHashMap1.put(PIBCHdrReferenceTypeValues.FREIGHT_TARIFF_NUMBER, ReferenceType.FreightTariffNumber);
+        enumHashMap1.put(PIBCHdrReferenceTypeValues.CONTRACT_PARTY_REFERENCE_NUMBER, ReferenceType.ContractPartyReferenceNumber);
+        enumHashMap1.put(PIBCHdrReferenceTypeValues.OUTBOUND_BOOKING_AGENT_REF_NUMBER, ReferenceType.OutboundBookingAgentRefNumber);
+        enumHashMap1.put(PIBCHdrReferenceTypeValues.VEHICLE_IDENTIFICATION_NUMBER, ReferenceType.VehicleIdentificationNumber);
+        enumHashMap1.put(PIBCHdrReferenceTypeValues.CONSIGNEE_REFERENCE_NUMBER, ReferenceType.ConsigneeReferenceNumber);
+        enumHashMap1.put(PIBCHdrReferenceTypeValues.BILL_OF_LADING_NUMBER, ReferenceType.BillOfLadingNumber);
+        enumHashMap1.put(PIBCHdrReferenceTypeValues.BOOKING_NUMBER, ReferenceType.BookingNumber);
+        enumHashMap1.put(PIBCHdrReferenceTypeValues.CONTRACT_NUMBER, ReferenceType.ContractNumber);
+        enumHashMap1.put(PIBCHdrReferenceTypeValues.EXPORT_LICENSE_NUMBER, ReferenceType.ExportLicenseNumber);
+        enumHashMap1.put(PIBCHdrReferenceTypeValues.FREIGHT_FORWARDER_REF_NUMBER, ReferenceType.FreightForwarderRefNumber);
+        enumHashMap1.put(PIBCHdrReferenceTypeValues.CONTRACT_LINE_ITEM_NUMBER, ReferenceType.ContractLineItemNumber);
+        enumHashMap1.put(PIBCHdrReferenceTypeValues.PURCHASE_ORDER_NUMBER, ReferenceType.PurchaseOrderNumber);
+        enumHashMap1.put(PIBCHdrReferenceTypeValues.SHIPPER_REFERENCE_NUMBER, ReferenceType.ShipperReferenceNumber);
+        enumHashMap1.put(PIBCHdrReferenceTypeValues.CANADIAN_CARGO_CONTROL_NUMBER, ReferenceType.CanadianCargoControlNumber);
+        enumHashMap1.put(PIBCHdrReferenceTypeValues.UNIQUE_CONSIGNMENT_NUMBER, ReferenceType.UniqueConsignmentNumber);
+        enumHashMap1.put(PIBCHdrReferenceTypeValues.CARRIER_SOURCE_BOOKING_NUMBER, ReferenceType.CarrierSourceBookingNumber);
+        enumHashMap1.put(PIBCHdrReferenceTypeValues.LOCAL_BOOKING_NUMBER, ReferenceType.LocalBookingNumber);
+        enumHashMap1.put(PIBCHdrReferenceTypeValues.CONTAINER_RELEASE_NUMBER, ReferenceType.ContainerReleaseNumber);
+        enumHashMap1.put(PIBCHdrReferenceTypeValues.INTTRA_REFERENCE_NUMBER, ReferenceType.INTTRAReferenceNumber);
 
-    public TransportMeansType getTransportMeanType(TransportMeansTypeValues transportMeansType) {
-        return getObject(TRANSPORT_MEANS_TYPE, transportMeansType);
-    }
-
-    public LocationIdentifierType getLocationIdentifierType(PILocationIdentifierTypeValues valueType) {
-        return getObject(PI_LOCATION_IDENTIFIER_TYPE, valueType);
-    }
-
-    public LocationDateType getLocationDateType(DateTypeValues dateTypeValue) {
-        return getObject(LOCATION_DATE_TYPE, dateTypeValue);
-    }
-
-    private <T> T getObject(String rootKey, Enum<?> key) {
-        HashMap<Enum<?>, Enum<?>> childEnumMap = enumHashMap.getOrDefault(rootKey, null);
-        if(childEnumMap != null) {
-            return (T) childEnumMap.getOrDefault(key, null);
-        }
-        return null;
     }
 
     public  <T> T getEnumObject(Enum<?> key) {
