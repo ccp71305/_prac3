@@ -62,8 +62,8 @@ public class OptionalValidationsIntegrationTest extends AbstractIntegrationTest 
 				Condition.builder()
 				.target(ConditionTarget.PLACE_OF_RECEIPT_COUNTRY_ID)
 				.operator(ConditionOperator.IN)
-				.value("1844")
-				.value("1845")
+				.value("AD")
+				.value("AE")
 				.build());
 		
 		return createRuleIfNecessary(ruleName, conditions, null);

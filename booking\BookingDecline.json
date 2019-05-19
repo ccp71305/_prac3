@@ -1,0 +1,18 @@
+{
+  "bookingState" : null,
+  "senderID" : null,
+  "payloadID" : null,
+  "channel" : null,
+  "messageDate" : null,
+  "creationDate" : null,
+  "inttraReference" : null,
+  "parties" : [ ],
+  "carrierReferenceNumber" : null,
+  "transactionContact" : null,
+  "generalComments" : [ ],
+  "split" : false,
+  "splitDetails" : null,
+  "shipmentId" : null,
+  "globalId" : null,
+  "references" : [ ]
+}
