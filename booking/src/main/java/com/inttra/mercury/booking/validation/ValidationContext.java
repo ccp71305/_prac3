@@ -12,7 +12,6 @@ import com.inttra.mercury.booking.model.ConditionTarget;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageTypeCodeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
@@ -172,25 +171,25 @@ public class ValidationContext {
 			}
 		case PLACE_OF_RECEIPT_COUNTRY_ID:
 			if (addInfo != null) {
-				Set<String> countryIds =
+				Set<String> countryCodes =
 						addInfo
 						.stream()
 						.filter(x -> x.getCountry() != null && LocationType.PlaceOfReceipt == x.getLocationType())
-						.map(x -> String.valueOf(x.getCountry().getId()))
+						.map(x -> String.valueOf(x.getCountryISO2Code().orElseGet(null)))
 						.collect(Collectors.toSet());
-				return test(condition.getOperator(), countryIds, condition.getValues());
+				return test(condition.getOperator(), countryCodes, condition.getValues());
 			} else {
 				return false;
 			}
 		case PLACE_OF_RECEIPT_LOCATION_ID:
 			if (addInfo != null) {
-				Set<String> locationIds =
+				Set<String> locationCodes =
 						addInfo
 						.stream()
 						.filter(x -> x.getGeography() != null && LocationType.PlaceOfReceipt == x.getLocationType())
-						.map(x -> String.valueOf(x.getGeography().getLocationId()))
+						.map(x -> String.valueOf(x.getGeography().getUnLocode()))
 						.collect(Collectors.toSet());
-				return test(condition.getOperator(), locationIds, condition.getValues());
+				return test(condition.getOperator(), locationCodes, condition.getValues());
 			} else {
 				return false;
 			}
@@ -205,25 +204,25 @@ public class ValidationContext {
 			}
 		case PLACE_OF_DELIVERY_COUNTRY_ID:
 			if (addInfo != null) {
-				Set<String> countryIds =
+				Set<String> countryCodes =
 						addInfo
 						.stream()
 						.filter(x -> x.getCountry() != null && LocationType.PlaceOfDelivery == x.getLocationType())
-						.map(x -> String.valueOf(x.getCountry().getId()))
+						.map(x -> String.valueOf(x.getCountryISO2Code()))
 						.collect(Collectors.toSet());
-				return test(condition.getOperator(), countryIds, condition.getValues());
+				return test(condition.getOperator(), countryCodes, condition.getValues());
 			} else {
 				return false;
 			}
 		case PLACE_OF_DELIVERY_LOCATION_ID:
 			if (addInfo != null) {
-				Set<String> locationIds =
+				Set<String> locationCodes =
 						addInfo
 						.stream()
 						.filter(x -> x.getGeography() != null && LocationType.PlaceOfDelivery == x.getLocationType())
-						.map(x -> String.valueOf(x.getGeography().getLocationId()))
+						.map(x -> String.valueOf(x.getGeography().getUnLocode()))
 						.collect(Collectors.toSet());
-				return test(condition.getOperator(), locationIds, condition.getValues());
+				return test(condition.getOperator(), locationCodes, condition.getValues());
 			} else {
 				return false;
 			}
