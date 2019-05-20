@@ -472,6 +472,7 @@ public class OutboundServiceImpl implements OutboundService {
                     copyOfContract.getTransactionParties().stream().filter(Objects::nonNull).forEach(hdrParty -> {
                         List<String> nameList = Arrays.asList(Strings.nullToEmpty(hdrParty.getPartyName1()), Strings.nullToEmpty(hdrParty.getPartyName2()));
                         hdrParty.setPartyName1(String.join(" ", nameList.stream().filter(x -> !Strings.isNullOrEmpty(x)).collect(Collectors.toList())));
+                        hdrParty.setPartyName2(null);
                     });
                 }
 
