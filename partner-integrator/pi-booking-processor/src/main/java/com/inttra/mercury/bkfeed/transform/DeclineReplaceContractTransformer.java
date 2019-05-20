@@ -158,6 +158,8 @@ public class DeclineReplaceContractTransformer implements ContractTransformer {
                 }
             });
         }
+
+        declineReplaceMessage.setReferences(ExportBCHelper.getDistinctReferences(declineReplaceMessage.getReferences()));
     }
 
     private void setHeaderParties(DeclineReplaceMessage declineReplaceMessage, PIBCHdrPartiesType parties) {

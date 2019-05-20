@@ -1,7 +1,6 @@
 package com.inttra.mercury.bkfeed.transform;
 
 import com.inttra.mercury.bkfeed.transform.mapping.EnumMapper;
-import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
 import com.inttra.mercury.booking.model.Common.Artifacts.AcidConcentration;
 import com.inttra.mercury.booking.model.Common.Artifacts.AirFlow;
 import com.inttra.mercury.booking.model.Common.Artifacts.Charge;
@@ -30,6 +29,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType;
+import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.common.schema.visibility.core.v1.PartyTypeValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.VentSettingValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBKClassificationType;
@@ -551,9 +551,9 @@ public class ExportBRHelper {
         return null;
     }
 
-    public List<BCReference> getDistinctReferences(List<BCReference> bcReferenceList) {
-        if(bcReferenceList != null) {
-            return bcReferenceList.stream().collect(Collectors.toSet()).stream().collect(Collectors.toList());
+    public static List<BRReference> getDistinctReferences(List<BRReference> brReferenceList) {
+        if(brReferenceList != null) {
+            return brReferenceList.stream().collect(Collectors.toSet()).stream().collect(Collectors.toList());
         }
         return Collections.emptyList();
     }

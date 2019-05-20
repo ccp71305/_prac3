@@ -298,6 +298,8 @@ public class RequestAmendContractTransformer implements ContractTransformer{
                 }
             });
         }
+
+        bookingRequestContract.setReferences(ExportBRHelper.getDistinctReferences(bookingRequestContract.getReferences()));
     }
 
     private void setHeaderParties(BookingRequestContract bookingRequestContract, PIBRHdrPartiesType parties) {
