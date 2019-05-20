@@ -388,8 +388,8 @@ public class Utils {
 
 
     public static DateFormat getDateFormat(PIDateFormatValues piDateFormat) {
-        if(piDateFormat != null && Strings.isNullOrEmpty(piDateFormat.value())) {
-            return DateFormat.valueOf(piDateFormat.value());
+        if(piDateFormat != null && !Strings.isNullOrEmpty(piDateFormat.name())) {
+            return DateFormat.valueOf(piDateFormat.name());
         }
         return null;
     }

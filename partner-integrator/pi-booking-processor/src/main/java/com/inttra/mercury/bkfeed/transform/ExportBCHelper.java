@@ -26,6 +26,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.HaulageArrangementType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType;
+import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.common.schema.visibility.core.v1.EquipmentIdentifierType;
 import com.inttra.mercury.common.schema.visibility.core.v1.PartyTypeValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.VentSettingValues;
@@ -470,5 +471,12 @@ public class ExportBCHelper {
                     .map(PIBCHdrReferenceType::getValue).findFirst().orElse("");
         }
         return null;
+    }
+
+    public List<BRReference> getDistinctReferences(List<BRReference> brReferenceList) {
+        if(brReferenceList != null) {
+            return brReferenceList.stream().collect(Collectors.toSet()).stream().collect(Collectors.toList());
+        }
+        return Collections.emptyList();
     }
 }
