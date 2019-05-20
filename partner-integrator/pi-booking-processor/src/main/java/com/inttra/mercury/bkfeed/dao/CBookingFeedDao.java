@@ -67,8 +67,8 @@ public class CBookingFeedDao {
                         bookingVO.setInttraReference(rs.getString("INTTRA_REFERENCE"));
                         bookingVO.setParentBookingId(rs.getBigDecimal("parent_booking_id"));
                         bookingVO.setBookingId(rs.getBigDecimal("booking_id"));
-                        bookingVO.setCreationDate(rs.getDate("created_date"));
-                        bookingVO.setMessageDate(rs.getDate("version_date"));
+                        bookingVO.setCreationDate(rs.getTimestamp("created_date"));
+                        bookingVO.setMessageDate(rs.getTimestamp("version_date"));
                     }
                 } finally {
                     rs.close();
