@@ -25,6 +25,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SplitGoodsDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentReferenceType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.HaulageArrangementType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType;
@@ -201,8 +202,8 @@ public class ExportBRHelper {
             LocationDate locationDate = null;
 
             if(piLocation.getDates() != null && piLocation.getDates().getType() != null) {
-                locationDate = Utils.getLocationDate(piLocation.getDates().getType().value(),
-                        piLocation.getDates().getValue(), piLocation.getDates().getFormat());
+                LocationDateType locationDateType = EnumMapper.getInstance().getEnumObject(piLocation.getDates().getType());
+                locationDate = Utils.getLocationDate(locationDateType, piLocation.getDates().getValue(), piLocation.getDates().getFormat());
             }
 
             return Utils.getLocation(locationType, piLocation.getLocationIdentifier(), piLocation.getCity(), piLocation.getSubDivision(),
@@ -218,8 +219,8 @@ public class ExportBRHelper {
             LocationDate locationDate = null;
 
             if(piHdrLocation.getLocationDate() != null && piHdrLocation.getLocationDate().getType() != null) {
-                locationDate = Utils.getLocationDate(piHdrLocation.getLocationDate().getType().value(),
-                        piHdrLocation.getLocationDate().getValue(), piHdrLocation.getLocationDate().getFormat());
+                LocationDateType locationDateType = EnumMapper.getInstance().getEnumObject(piHdrLocation.getLocationDate().getType());
+                locationDate = Utils.getLocationDate(locationDateType, piHdrLocation.getLocationDate().getValue(), piHdrLocation.getLocationDate().getFormat());
             }
 
             return Utils.getLocation(locationType, piLocation.getLocationIdentifier(), piLocation.getCity(), piLocation.getSubDivision()

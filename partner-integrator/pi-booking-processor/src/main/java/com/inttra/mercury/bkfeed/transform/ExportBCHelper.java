@@ -428,7 +428,7 @@ public class ExportBCHelper {
 
             if(piLocation.getDates() != null)  {
                 locationDates.addAll(piLocation.getDates().stream().filter(Objects::nonNull).filter(lDate -> lDate.getType() != null)
-                        .map(lDate -> Utils.getLocationDate(lDate.getType().value(), lDate.getValue(), lDate.getFormat()))
+                        .map(lDate -> Utils.getLocationDate(EnumMapper.getInstance().getEnumObject(lDate.getType()), lDate.getValue(), lDate.getFormat()))
                         .filter(Objects::nonNull).collect(Collectors.toList()));
             }
 
@@ -445,7 +445,7 @@ public class ExportBCHelper {
             LocationDate locationDate = null;
 
             if(piHdrLocation.getLocationDate() != null && piHdrLocation.getLocationDate().getType() != null) {
-                locationDate = Utils.getLocationDate(piHdrLocation.getLocationDate().getType().value(),
+                locationDate = Utils.getLocationDate(EnumMapper.getInstance().getEnumObject(piHdrLocation.getLocationDate().getType()),
                         piHdrLocation.getLocationDate().getValue(), piHdrLocation.getLocationDate().getFormat());
             }
 

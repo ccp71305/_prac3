@@ -31,6 +31,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.OutOfGaugeDetails
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SpecialServices;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SplitGoodsDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ChargeType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PaymentTermType;
@@ -39,7 +40,6 @@ import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.common.schema.bkws.validate.v1.ValidateAdditionalSync;
 import com.inttra.mercury.common.schema.bkws.validate.v1.ValidateAdditionalSyncTransactionType;
-import com.inttra.mercury.common.schema.visibility.core.v1.DateTypeValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.IndicatorTypeValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.PartyTypeValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.PaymentTermValues;
@@ -359,21 +359,10 @@ public class Utils {
         return null;
     }
 
-    private static Address getAddress(PISIUnstructuredAddressType unstructuredAddress) {
-        if(unstructuredAddress != null && unstructuredAddress.getAddressLine() != null) {
-            return Address.builder()
-                    .unstructuredAddress01(unstructuredAddress.getAddressLine().size() > 0 ? unstructuredAddress.getAddressLine().get(0) : null)
-                    .unstructuredAddress02(unstructuredAddress.getAddressLine().size() > 1 ? unstructuredAddress.getAddressLine().get(1) : null)
-                    .unstructuredAddress03(unstructuredAddress.getAddressLine().size() > 2 ? unstructuredAddress.getAddressLine().get(2) : null)
-                    .unstructuredAddress04(unstructuredAddress.getAddressLine().size() > 3 ? unstructuredAddress.getAddressLine().get(3) : null)
-                    .build();
-        }
-        return null;
-    }
-
-    private static Address getAddress(PISIStructuredAddressType piStructuredAddress) {
+    private static Address getAddress(PISIStructuredAddressType piStructuredAddress, PISIUnstructuredAddressType unstructuredAddress) {
+        Address address = null;
         if(piStructuredAddress != null) {
-            return Address.builder()
+            address =  Address.builder()
                     .street01(piStructuredAddress.getStreet() != null && piStructuredAddress.getStreet().size() > 0 ? piStructuredAddress.getStreet().get(0) : null)
                     .street02(piStructuredAddress.getStreet() != null && piStructuredAddress.getStreet().size() > 1 ? piStructuredAddress.getStreet().get(1) : null)
                     .city(piStructuredAddress.getCity())
@@ -382,8 +371,21 @@ public class Utils {
                     .country(getCountry(piStructuredAddress.getCountry()))
                     .build();
         }
-        return null;
+
+        if(unstructuredAddress != null && unstructuredAddress.getAddressLine() != null) {
+
+            if(address == null) {
+                address = Address.builder().build();
+            }
+            address.setUnstructuredAddress01(unstructuredAddress.getAddressLine().size() > 0 ? unstructuredAddress.getAddressLine().get(0) : null);
+            address.setUnstructuredAddress02(unstructuredAddress.getAddressLine().size() > 1 ? unstructuredAddress.getAddressLine().get(1) : null);
+            address.setUnstructuredAddress03(unstructuredAddress.getAddressLine().size() > 2 ? unstructuredAddress.getAddressLine().get(2) : null);
+            address.setUnstructuredAddress04(unstructuredAddress.getAddressLine().size() > 3 ? unstructuredAddress.getAddressLine().get(3) : null);
+        }
+
+        return address;
     }
+
 
     public static DateFormat getDateFormat(PIDateFormatValues piDateFormat) {
         if(piDateFormat != null && Strings.isNullOrEmpty(piDateFormat.value())) {
@@ -394,8 +396,7 @@ public class Utils {
 
     public static Address getAddress(PIAddressType piAddress) {
         if(piAddress != null) {
-            return piAddress.getStructuredAddress() != null ?
-                    getAddress(piAddress.getStructuredAddress()) : getAddress(piAddress.getUnstructuredAddress());
+            return getAddress(piAddress.getStructuredAddress(), piAddress.getUnstructuredAddress());
         }
         return null;
     }
@@ -456,8 +457,8 @@ public class Utils {
         return null;
     }
 
-    public static LocationDate getLocationDate(DateTypeValues dateTypeValue, String dateValue, PIDateFormatValues formatValues) {
-        return new LocationDate(EnumMapper.getInstance().getEnumObject(dateTypeValue), dateValue, DateFormat.valueOf(formatValues.value()));
+    public static LocationDate getLocationDate(LocationDateType locationDateType, String dateValue, PIDateFormatValues formatValues) {
+        return new LocationDate(locationDateType, dateValue, DateFormat.valueOf(formatValues.value()));
     }
 
     public static Dimension getDimension(PIDimensionType piDimension) {
