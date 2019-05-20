@@ -237,6 +237,8 @@ public class ConfirmPendingContractTransformer implements ContractTransformer {
                 }
             });
         }
+
+        confirmPendingMessage.setReferences(ExportBCHelper.getDistinctReferences(confirmPendingMessage.getReferences()));
     }
 
     private void setHeaderParties(ConfirmPendingMessage confirmPendingMessage, PIBCHdrPartiesType parties) {

@@ -2,6 +2,7 @@ package com.inttra.mercury.bkfeed.transform;
 
 import com.inttra.mercury.bkfeed.transform.mapping.EnumMapper;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCCharge;
+import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
 import com.inttra.mercury.booking.model.Common.Artifacts.AcidConcentration;
 import com.inttra.mercury.booking.model.Common.Artifacts.AirFlow;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
@@ -470,5 +471,12 @@ public class ExportBCHelper {
                     .map(PIBCHdrReferenceType::getValue).findFirst().orElse("");
         }
         return null;
+    }
+
+    public static List<BCReference> getDistinctReferences(List<BCReference> bcReferenceList) {
+        if(bcReferenceList != null) {
+            return bcReferenceList.stream().collect(Collectors.toSet()).stream().collect(Collectors.toList());
+        }
+        return Collections.emptyList();
     }
 }
