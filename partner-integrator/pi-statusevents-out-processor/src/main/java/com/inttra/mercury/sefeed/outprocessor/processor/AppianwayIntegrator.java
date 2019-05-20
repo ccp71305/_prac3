@@ -1,0 +1,87 @@
+package com.inttra.mercury.sefeed.outprocessor.processor;
+
+import com.inttra.mercury.common.messaging.SQSClient;
+import com.inttra.mercury.common.networkservices.integrationprofileformat.IntegrationProfileFormat;
+import com.inttra.mercury.common.networkservices.integrationprofileformat.IntegrationProfileFormatService;
+import com.inttra.mercury.common.support.Json;
+import com.inttra.mercury.common.workspace.S3WorkspaceService;
+import com.inttra.mercury.sefeed.outprocessor.config.SEFeedApplicationConfig;
+import com.inttra.mercury.sefeed.outprocessor.support.MetaData;
+import lombok.extern.slf4j.Slf4j;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.UUID;
+
+@Slf4j
+public class AppianwayIntegrator {
+    private final static String COMPONENT_NAME = "pi-statusevents-out-processor";
+    private final static String CONTEXT_CODE = "publishContainerEvent";
+    private final S3WorkspaceService workspaceService;
+    private final SQSClient sqsClient;
+    private final SEFeedApplicationConfig configuration;
+    private final IntegrationProfileFormatService integrationProfileFormatService;
+
+    public AppianwayIntegrator(final SEFeedApplicationConfig configuration,
+                               final SQSClient sqsClient,
+                               final S3WorkspaceService workspaceService,
+                               final IntegrationProfileFormatService integrationProfileFormatService) {
+        this.workspaceService = workspaceService;
+        this.sqsClient = sqsClient;
+        this.configuration = configuration;
+        this.integrationProfileFormatService = integrationProfileFormatService;
+    }
+
+    public void outbound(String outContent, List<String> ipfIds, String keyId) {
+        String rootWorkflow = UUID.randomUUID().toString();
+        String fileName = rootWorkflow + "/" + UUID.randomUUID().toString();
+        workspaceService.putObject(configuration.getS3WorkspaceConfig().getBucket(),
+                fileName,
+                outContent);
+        ipfIds.forEach(ipfId -> sendSubscription(rootWorkflow, fileName, ipfId, keyId));
+    }
+
+    private void sendSubscription(String rootWorkflow, String fileName, String ipfId, String ceId) {
+        log.info("Message with workflowId:{} sent to {}", rootWorkflow, ipfId);
+        IntegrationProfileFormat integrationProfileFormat = integrationProfileFormatService.getIntegrationProfileFormat(ipfId);
+        MetaData metaData = buildMetaData(rootWorkflow, configuration.getS3WorkspaceConfig().getBucket(),
+                fileName,
+                COMPONENT_NAME,
+                CONTEXT_CODE,
+                ipfId,
+                integrationProfileFormat.getFormatId(),
+                integrationProfileFormat.getIntegrationProfileId(),
+                ceId
+        );
+        log.debug(Json.toJsonString(metaData));
+        sqsClient.sendMessage(configuration.getSqsDestinationConfig().getQueueUrl(),
+                Json.toJsonString(metaData));
+    }
+
+    private MetaData buildMetaData(String rootWorkflowId, String bucket, String fileName,
+                                   String componentName,
+                                   String contextCode,
+                                   String targetId,
+                                   Integer formatId,
+                                   Integer ipId,
+                                   String containerEventId) {
+        HashMap<String, String> map = new HashMap<>();
+        map.put(MetaData.Projection.TARGET_ID, targetId);
+        map.put(MetaData.Projection.CONTEXT_CODE, contextCode);
+        map.put(MetaData.Projection.TARGET_TYPE, "IntegrationProfileFormat");
+        map.put(MetaData.Projection.OUTBOUND_INTEGRATION_PROFILE_FORMAT_ID, targetId);
+        map.put(MetaData.Projection.OUTBOUND_FORMAT_ID, String.valueOf(formatId));
+        map.put(MetaData.Projection.OUTBOUND_INTEGRATION_PROFILE_ID, String.valueOf(ipId));
+        map.put(MetaData.Projection.CONTAINER_EVENT_ID, containerEventId);
+
+        MetaData metaData = new MetaData();
+        metaData.setRootWorkflowId(rootWorkflowId);
+        metaData.setWorkflowId(rootWorkflowId);
+        metaData.setBucket(bucket);
+        metaData.setFileName(fileName);
+        metaData.setComponent(componentName);
+        metaData.setExitStatus(MetaData.EXIT_STATUS_SUCCESS);
+        metaData.setProjections(map);
+        return metaData;
+    }
+}

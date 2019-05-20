@@ -10,12 +10,10 @@
     <version>1.0</version>
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <sqlite4java.version>1.0.392</sqlite4java.version>
         <dropwizard.version>1.1.0</dropwizard.version>
         <jersey.version>2.25.1</jersey.version>
         <build.number>1.0</build.number>
         <aws-sdk.version>1.11.325</aws-sdk.version>
-        <h2.version>1.4.196</h2.version>
         <commons-io.version>2.6</commons-io.version>
         <dynamodb-local.version>1.11.86</dynamodb-local.version>
         <booking-model-s3-repo-url>s3://inttra-deployment/Booking/repo</booking-model-s3-repo-url>
@@ -40,11 +38,6 @@
             <artifactId>pi-commons</artifactId>
             <version>1.0</version>
             <scope>compile</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.apache.commons</groupId>
-            <artifactId>commons-csv</artifactId>
-            <version>1.5</version>
         </dependency>
         <dependency>
             <groupId>commons-io</groupId>
@@ -170,7 +163,8 @@
                                         implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
                                 <transformer
                                         implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
-                                    <mainClass>com.inttra.mercury.sefeed.outprocessor.StatusEventPIOBApplication</mainClass>
+                                    <mainClass>com.inttra.mercury.sefeed.outprocessor.StatusEventPIOBApplication
+                                    </mainClass>
                                 </transformer>
                             </transformers>
                         </configuration>

@@ -1,4 +1,4 @@
-package com.inttra.mercury.sefeed.outprocessor.dynamodb;
+package com.inttra.mercury.sefeed.outprocessor.command;
 
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
@@ -11,15 +11,13 @@ import com.amazonaws.services.dynamodbv2.model.GlobalSecondaryIndexUpdate;
 import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughput;
 import com.amazonaws.services.dynamodbv2.model.SSESpecification;
 import com.amazonaws.services.dynamodbv2.model.StreamSpecification;
-import com.amazonaws.services.dynamodbv2.model.TimeToLiveSpecification;
 import com.amazonaws.services.dynamodbv2.model.UpdateTableRequest;
-import com.amazonaws.services.dynamodbv2.model.UpdateTimeToLiveRequest;
 import com.amazonaws.services.dynamodbv2.util.TableUtils;
 import com.inttra.mercury.common.dynamodb.DynamoSupport;
+import com.inttra.mercury.common.vo.ContainerEvent;
 import com.inttra.mercury.dynamo.annotation.DynamoDBStream;
 import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
-import com.inttra.mercury.sefeed.outprocessor.config.StatusEventPIApplicationConfig;
-import com.inttra.mercury.sefeed.outprocessor.dao.CContainerEvent;
+import com.inttra.mercury.sefeed.outprocessor.config.SEFeedApplicationConfig;
 import com.inttra.mercury.util.CollectionSupport;
 import io.dropwizard.cli.ConfiguredCommand;
 import io.dropwizard.setup.Bootstrap;
@@ -37,7 +35,7 @@ import java.util.stream.Collectors;
 import static com.amazonaws.services.dynamodbv2.util.TableUtils.waitUntilActive;
 
 
-public class CreateTables extends ConfiguredCommand<StatusEventPIApplicationConfig> {
+public class CreateTables extends ConfiguredCommand<SEFeedApplicationConfig> {
 
     private static final Logger logger = LoggerFactory.getLogger(CreateTables.class);
 
@@ -48,30 +46,30 @@ public class CreateTables extends ConfiguredCommand<StatusEventPIApplicationConf
     }
 
     @Override
-    protected void run(Bootstrap<StatusEventPIApplicationConfig> bootstrap, Namespace namespace,
-                       StatusEventPIApplicationConfig bookingConfig) throws Exception {
-    	
-    	DynamoDbConfig dynamoDbConfig = bookingConfig.getDynamoDbConfig();
+    protected void run(Bootstrap<SEFeedApplicationConfig> bootstrap, Namespace namespace,
+                       SEFeedApplicationConfig bookingConfig) throws Exception {
+
+        DynamoDbConfig dynamoDbConfig = bookingConfig.getDynamoDbConfig();
 
         AmazonDynamoDB client = DynamoSupport.newClient(dynamoDbConfig);
 
         DynamoDBMapper mapper = DynamoSupport.newMapper(client, dynamoDbConfig);
 
-        List<Class<?>> tables = CollectionSupport.list(CContainerEvent.class);
+        List<Class<?>> tables = CollectionSupport.list(ContainerEvent.class);
 
         for (Class<?> table : tables) {
 
             // Override default configs to lower limits for Unique Id table
             //if (table == UniqueId.class || table == SequenceId.class) {
-              //  dynamoDbConfig.setWriteCapacityUnits(lowerThroughPutCapacity);
-                //dynamoDbConfig.setReadCapacityUnits(lowerThroughPutCapacity);
+            //  dynamoDbConfig.setWriteCapacityUnits(lowerThroughPutCapacity);
+            //dynamoDbConfig.setReadCapacityUnits(lowerThroughPutCapacity);
             //}
 
-        	DynamoDBTableMapper<?, ?, ?> tableMapper = mapper.newTableMapper(table);
+            DynamoDBTableMapper<?, ?, ?> tableMapper = mapper.newTableMapper(table);
             if (createTableIfNotExists(client, mapper, table, dynamoDbConfig)) {
                 String tableName = tableMapper.describeTable().getTableName();
                 logger.info(String.format("Created %s", tableName));
-                waitUntilActive(client,tableName);
+                waitUntilActive(client, tableName);
                 /*
                 try {
                     if (Expires.class.isAssignableFrom(table)) {
@@ -95,79 +93,79 @@ public class CreateTables extends ConfiguredCommand<StatusEventPIApplicationConf
 
         logger.info("Created tables");
     }
-    
+
     private boolean createTableIfNotExists(AmazonDynamoDB client, DynamoDBMapper mapper, Class<?> clazz, DynamoDbConfig dynamoDbConfig) {
-    	
+
         ProvisionedThroughput provisionedThroughput = new ProvisionedThroughput(
-        		dynamoDbConfig.getReadCapacityUnits(),
+                dynamoDbConfig.getReadCapacityUnits(),
                 dynamoDbConfig.getWriteCapacityUnits());
-        
+
         CreateTableRequest createTableReq = mapper.generateCreateTableRequest(clazz)
-        		.withProvisionedThroughput(provisionedThroughput)
-        		.withSSESpecification(new SSESpecification().withEnabled(dynamoDbConfig.isSseEnabled()));
-        
+                .withProvisionedThroughput(provisionedThroughput)
+                .withSSESpecification(new SSESpecification().withEnabled(dynamoDbConfig.isSseEnabled()));
+
         if (clazz.isAnnotationPresent(DynamoDBStream.class)) {
-        	DynamoDBStream annotation = clazz.getAnnotation(DynamoDBStream.class);
-        	StreamSpecification streamSpec = new StreamSpecification()
-        			.withStreamEnabled(true)
-        			.withStreamViewType(annotation.value());
-        	createTableReq.setStreamSpecification(streamSpec);
+            DynamoDBStream annotation = clazz.getAnnotation(DynamoDBStream.class);
+            StreamSpecification streamSpec = new StreamSpecification()
+                    .withStreamEnabled(true)
+                    .withStreamViewType(annotation.value());
+            createTableReq.setStreamSpecification(streamSpec);
         }
-        
+
         if (createTableReq.getGlobalSecondaryIndexes() != null) {
-        	createTableReq.getGlobalSecondaryIndexes().forEach(x -> x.setProvisionedThroughput(provisionedThroughput));
+            createTableReq.getGlobalSecondaryIndexes().forEach(x -> x.setProvisionedThroughput(provisionedThroughput));
         }
-        
+
         return TableUtils.createTableIfNotExists(client, createTableReq) || createGlobalSecondaryIndexesIfNotExists(client, mapper, clazz, createTableReq);
 
     }
-    
+
     private boolean createGlobalSecondaryIndexesIfNotExists(AmazonDynamoDB client, DynamoDBMapper mapper, Class<?> clazz, CreateTableRequest createTableReq) {
 
-    	boolean didUpdate = false;
-    	
-    	String tableName = createTableReq.getTableName();
-    	
-    	DescribeTableResult result = client.describeTable(tableName);
-    	
-    	Set<String> existing = Optional.ofNullable(result.getTable().getGlobalSecondaryIndexes())
-    			.orElse(Collections.emptyList())
-    			.stream()
-    			.map(y -> y.getIndexName())
-    			.collect(Collectors.toSet());
-    	
-    	Map<String, GlobalSecondaryIndex> configured = Optional.ofNullable(createTableReq.getGlobalSecondaryIndexes())
-    			.orElse(Collections.emptyList())
-    			.stream()
-    			.collect(Collectors.toMap(x -> x.getIndexName(), y -> y));
-    	
-    	for (Map.Entry<String, GlobalSecondaryIndex> me : configured.entrySet()) {
-    		
-    		String indexName = me.getKey();
-    		GlobalSecondaryIndex gsi = me.getValue();
-    		
-    		if (!existing.contains(indexName)) {
-    			
-    			CreateGlobalSecondaryIndexAction create = new CreateGlobalSecondaryIndexAction()
-    					.withIndexName(indexName)
-    					.withKeySchema(gsi.getKeySchema())
-    					.withProjection(gsi.getProjection())
-    					.withProvisionedThroughput(gsi.getProvisionedThroughput());
-    			
-    			UpdateTableRequest updateTableRequest = new UpdateTableRequest()
-    					.withTableName(tableName)
-    					.withAttributeDefinitions(createTableReq.getAttributeDefinitions())
-    					.withGlobalSecondaryIndexUpdates(new GlobalSecondaryIndexUpdate().withCreate(create));
-    			
-    			client.updateTable(updateTableRequest);
-    			
-    			logger.info(String.format("Created global secondary index %s on table %s", me.getKey(), tableName));
-    			
-    			didUpdate = true;
-    		}
-    	}
-    	
-    	return didUpdate;
+        boolean didUpdate = false;
+
+        String tableName = createTableReq.getTableName();
+
+        DescribeTableResult result = client.describeTable(tableName);
+
+        Set<String> existing = Optional.ofNullable(result.getTable().getGlobalSecondaryIndexes())
+                .orElse(Collections.emptyList())
+                .stream()
+                .map(y -> y.getIndexName())
+                .collect(Collectors.toSet());
+
+        Map<String, GlobalSecondaryIndex> configured = Optional.ofNullable(createTableReq.getGlobalSecondaryIndexes())
+                .orElse(Collections.emptyList())
+                .stream()
+                .collect(Collectors.toMap(x -> x.getIndexName(), y -> y));
+
+        for (Map.Entry<String, GlobalSecondaryIndex> me : configured.entrySet()) {
+
+            String indexName = me.getKey();
+            GlobalSecondaryIndex gsi = me.getValue();
+
+            if (!existing.contains(indexName)) {
+
+                CreateGlobalSecondaryIndexAction create = new CreateGlobalSecondaryIndexAction()
+                        .withIndexName(indexName)
+                        .withKeySchema(gsi.getKeySchema())
+                        .withProjection(gsi.getProjection())
+                        .withProvisionedThroughput(gsi.getProvisionedThroughput());
+
+                UpdateTableRequest updateTableRequest = new UpdateTableRequest()
+                        .withTableName(tableName)
+                        .withAttributeDefinitions(createTableReq.getAttributeDefinitions())
+                        .withGlobalSecondaryIndexUpdates(new GlobalSecondaryIndexUpdate().withCreate(create));
+
+                client.updateTable(updateTableRequest);
+
+                logger.info(String.format("Created global secondary index %s on table %s", me.getKey(), tableName));
+
+                didUpdate = true;
+            }
+        }
+
+        return didUpdate;
     }
 
 }

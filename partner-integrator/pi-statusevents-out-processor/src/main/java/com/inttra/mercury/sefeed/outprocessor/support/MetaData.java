@@ -1,10 +1,9 @@
-package com.inttra.mercury.sefeed.outprocessor.task;
+package com.inttra.mercury.sefeed.outprocessor.support;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
-
 import com.inttra.mercury.common.support.Json;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -80,7 +79,7 @@ public class MetaData implements WorkflowAware {
         public static final String DISPATCHER_RECEIVED_TIME = "dispatcherStartRunTime";
         public static final String S3_EVENT_CREATED_TIME = "s3EventCreationTime";
         public static final String FILE_TOKEN_REGION = "fileNameToken.regionName";
+        public static final String CONTAINER_EVENT_ID = "CONTAINER_EVENT_ID";
     }
-
 }
 
