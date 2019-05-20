@@ -51,7 +51,7 @@ public class CBookingFeedDao {
         try {
             CallableStatement call = conn.prepareCall("{call  IKVF.PKG_GET_BOOKING_DETAILS.prc_getbookingdatafeed_details(:VERSION_ID,:OUT_BK_DETAILS, " +
                     ":OUT_BK_CONTACT, :OUT_BK_LOCATION, :OUT_BK_LINE_ITEM, :OUT_BK_ACCESS_PARTIES)}");
-            call.setBigDecimal(1, version_id);
+            call.setBigDecimal(1, new BigDecimal(195044));
             call.registerOutParameter(2, oracle.jdbc.driver.OracleTypes.CURSOR);
             call.registerOutParameter(3, oracle.jdbc.driver.OracleTypes.CURSOR);
             call.registerOutParameter(4, oracle.jdbc.driver.OracleTypes.CURSOR);
@@ -67,8 +67,8 @@ public class CBookingFeedDao {
                         bookingVO.setInttraReference(rs.getString("INTTRA_REFERENCE"));
                         bookingVO.setParentBookingId(rs.getBigDecimal("parent_booking_id"));
                         bookingVO.setBookingId(rs.getBigDecimal("booking_id"));
-                        bookingVO.setCreationDate(rs.getDate("created_date"));
-                        bookingVO.setMessageDate(rs.getDate("version_date"));
+                        bookingVO.setCreationDate(rs.getTimestamp("created_date"));
+                        bookingVO.setMessageDate(rs.getTimestamp("version_date"));
                     }
                 } finally {
                     rs.close();
