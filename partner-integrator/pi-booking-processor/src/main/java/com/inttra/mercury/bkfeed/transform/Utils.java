@@ -359,18 +359,6 @@ public class Utils {
         return null;
     }
 
-    private static Address getAddress(PISIUnstructuredAddressType unstructuredAddress) {
-        if(unstructuredAddress != null && unstructuredAddress.getAddressLine() != null) {
-            return Address.builder()
-                    .unstructuredAddress01(unstructuredAddress.getAddressLine().size() > 0 ? unstructuredAddress.getAddressLine().get(0) : null)
-                    .unstructuredAddress02(unstructuredAddress.getAddressLine().size() > 1 ? unstructuredAddress.getAddressLine().get(1) : null)
-                    .unstructuredAddress03(unstructuredAddress.getAddressLine().size() > 2 ? unstructuredAddress.getAddressLine().get(2) : null)
-                    .unstructuredAddress04(unstructuredAddress.getAddressLine().size() > 3 ? unstructuredAddress.getAddressLine().get(3) : null)
-                    .build();
-        }
-        return null;
-    }
-
     private static Address getAddress(PISIStructuredAddressType piStructuredAddress, PISIUnstructuredAddressType unstructuredAddress) {
         Address address = null;
         if(piStructuredAddress != null) {
