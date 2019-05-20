@@ -46,7 +46,7 @@ public final class SupplyUpdater {
         validateNewQuantity(supply, existingSupply);
         existingSupply.setTeuQuantity(supply.getTeuQuantity());
         if (supply.getDetails() != null) {
-            supply.getDetails().setComments(supply.getDetails().getComments());
+            existingSupply.getDetails().setComments(supply.getDetails().getComments());
         }
         existingSupply.setVersion(supply.getVersion());
         auditFactory.populate(tenantContext, existingSupply);
