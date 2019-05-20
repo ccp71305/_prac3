@@ -55,8 +55,10 @@ import com.inttra.mercury.common.schema.visibility.core.v1.TransportStageTypeVal
 import com.inttra.mercury.common.schema.visibility.export.v1.PIAcidConcentrationUOMTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBCEquipReferenceTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHaulageDateTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHdrLocDateTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHdrLocationTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHdrReferenceTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCLegDateTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBCMessageStateTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBCResponseTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBKClassificationTypeValues;
@@ -64,8 +66,10 @@ import com.inttra.mercury.common.schema.visibility.export.v1.PIBKGoodsReferenceT
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRChargeLocationTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBREquipReferenceTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHaulageDateTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrLocDateTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrLocationTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrReferenceTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRLegDateTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRMessageStateTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIChargeTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIContactTypeValues;
@@ -391,6 +395,23 @@ public class EnumMapper {
         enumHashMap1.put(PIBCHdrReferenceTypeValues.LOCAL_BOOKING_NUMBER, ReferenceType.LocalBookingNumber);
         enumHashMap1.put(PIBCHdrReferenceTypeValues.CONTAINER_RELEASE_NUMBER, ReferenceType.ContainerReleaseNumber);
         enumHashMap1.put(PIBCHdrReferenceTypeValues.INTTRA_REFERENCE_NUMBER, ReferenceType.INTTRAReferenceNumber);
+
+        enumHashMap1.put(PIBRLegDateTypeValues.ESTIMATED_ARRIVAL_DATE, LocationDateType.EstimatedArrivalDate);
+        enumHashMap1.put(PIBRLegDateTypeValues.ESTIMATED_DEPARTURE_DATE, LocationDateType.EstimatedDepartureDate);
+
+        enumHashMap1.put(PIBRHdrLocDateTypeValues.BL_RELEASE_DATE, LocationDateType.BLReleaseDate);
+        enumHashMap1.put(PIBRHdrLocDateTypeValues.EARLIEST_DEPARTURE_DATE, LocationDateType.EarliestDepartureDate);
+        enumHashMap1.put(PIBRHdrLocDateTypeValues.LATEST_DELIVERY_DATE, LocationDateType.LatestDeliveryDate);
+
+        enumHashMap1.put(PIBCLegDateTypeValues.ESTIMATED_ARRIVAL_DATE, LocationDateType.EstimatedArrivalDate);
+        enumHashMap1.put(PIBCLegDateTypeValues.ESTIMATED_DEPARTURE_DATE, LocationDateType.EstimatedDepartureDate);
+        enumHashMap1.put(PIBCLegDateTypeValues.CLOSING_DATE, LocationDateType.ClosingDate);
+
+        enumHashMap1.put(PIBCHdrLocDateTypeValues.AMS_FILING_DUE_DATE, LocationDateType.AMSFilingDueDate);
+        enumHashMap1.put(PIBCHdrLocDateTypeValues.ESTIMATED_ARRIVAL_DATE, LocationDateType.EstimatedArrivalDate);
+
+
+
 
     }
 

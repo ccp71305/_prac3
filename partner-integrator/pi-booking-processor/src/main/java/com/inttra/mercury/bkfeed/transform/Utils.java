@@ -31,6 +31,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.OutOfGaugeDetails
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SpecialServices;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SplitGoodsDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ChargeType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PaymentTermType;
@@ -39,7 +40,6 @@ import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.common.schema.bkws.validate.v1.ValidateAdditionalSync;
 import com.inttra.mercury.common.schema.bkws.validate.v1.ValidateAdditionalSyncTransactionType;
-import com.inttra.mercury.common.schema.visibility.core.v1.DateTypeValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.IndicatorTypeValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.PartyTypeValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.PaymentTermValues;
@@ -469,8 +469,8 @@ public class Utils {
         return null;
     }
 
-    public static LocationDate getLocationDate(DateTypeValues dateTypeValue, String dateValue, PIDateFormatValues formatValues) {
-        return new LocationDate(EnumMapper.getInstance().getEnumObject(dateTypeValue), dateValue, DateFormat.valueOf(formatValues.value()));
+    public static LocationDate getLocationDate(LocationDateType locationDateType, String dateValue, PIDateFormatValues formatValues) {
+        return new LocationDate(locationDateType, dateValue, DateFormat.valueOf(formatValues.value()));
     }
 
     public static Dimension getDimension(PIDimensionType piDimension) {
