@@ -77,7 +77,7 @@ public class LocationAdditionalInfo {
                     .map(CountryIdentifier::getValue)
                     .findFirst();
         } else {
-            return null;
+            return Optional.empty();
         }
     }
 

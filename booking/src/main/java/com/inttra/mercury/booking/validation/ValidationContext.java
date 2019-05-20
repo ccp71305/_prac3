@@ -208,7 +208,7 @@ public class ValidationContext {
 						addInfo
 						.stream()
 						.filter(x -> x.getCountry() != null && LocationType.PlaceOfDelivery == x.getLocationType())
-						.map(x -> String.valueOf(x.getCountryISO2Code()))
+						.map(x -> String.valueOf(x.getCountryISO2Code().orElseGet(null)))
 						.collect(Collectors.toSet());
 				return test(condition.getOperator(), countryCodes, condition.getValues());
 			} else {

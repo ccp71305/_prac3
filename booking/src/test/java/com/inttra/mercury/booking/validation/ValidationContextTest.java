@@ -17,6 +17,8 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.networkservices.geography.model.Country;
+import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifier;
+import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifierType;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.util.CollectionSupport;
 
@@ -177,7 +179,7 @@ public class ValidationContextTest {
 	@Test
 	public void testIsActivatedLocationIdIn() {
 		
-		Condition placeOfReceiptCondition = new Condition(ConditionTarget.PLACE_OF_RECEIPT_LOCATION_ID, ConditionOperator.IN, CollectionSupport.set("206153"));
+		Condition placeOfReceiptCondition = new Condition(ConditionTarget.PLACE_OF_RECEIPT_LOCATION_ID, ConditionOperator.IN, CollectionSupport.set("ADENC"));
 		
 		List<ValidationContext> contexts = genLocationCountryValidationContexts();
 		
@@ -208,7 +210,7 @@ public class ValidationContextTest {
 		// 223017/1892 -> 222222/1890 doesn't match
 		Assert.assertFalse(contexts.get(8).isActivated(placeOfReceiptCondition));
 		
-		Condition placeOfDeliveryCondition = new Condition(ConditionTarget.PLACE_OF_DELIVERY_LOCATION_ID, ConditionOperator.IN, CollectionSupport.set("294418"));
+		Condition placeOfDeliveryCondition = new Condition(ConditionTarget.PLACE_OF_DELIVERY_LOCATION_ID, ConditionOperator.IN, CollectionSupport.set("USVKJ"));
 
 		// 206153/1844 -> 294418/2075 matches 
 		Assert.assertTrue(contexts.get(0).isActivated(placeOfDeliveryCondition));
@@ -242,7 +244,7 @@ public class ValidationContextTest {
 	@Test
 	public void testIsActivatedLocationIdNotIn() {
 		
-		Condition placeOfReceiptCondition = new Condition(ConditionTarget.PLACE_OF_RECEIPT_LOCATION_ID, ConditionOperator.NOT_IN, CollectionSupport.set("206153"));
+		Condition placeOfReceiptCondition = new Condition(ConditionTarget.PLACE_OF_RECEIPT_LOCATION_ID, ConditionOperator.NOT_IN, CollectionSupport.set("ADENC"));
 
 		List<ValidationContext> contexts = genLocationCountryValidationContexts();
 
@@ -271,7 +273,7 @@ public class ValidationContextTest {
 		Assert.assertTrue(contexts.get(7).isActivated(placeOfReceiptCondition));
 
 		// delivery location NOT 294418/2075
-		Condition placeOfDeliveryCondition = new Condition(ConditionTarget.PLACE_OF_DELIVERY_LOCATION_ID, ConditionOperator.NOT_IN, CollectionSupport.set("294418"));
+		Condition placeOfDeliveryCondition = new Condition(ConditionTarget.PLACE_OF_DELIVERY_LOCATION_ID, ConditionOperator.NOT_IN, CollectionSupport.set("USVKJ"));
 
 		// 206153/1844 -> 294418/2075 doesn't match 
 		Assert.assertFalse(contexts.get(0).isActivated(placeOfDeliveryCondition));
@@ -312,14 +314,18 @@ public class ValidationContextTest {
 				CollectionSupport.set(
 						new LocationAdditionalInfo(
 								LocationType.PlaceOfReceipt, 
-								new Geography(206153, TestSupport.genRandomString("GEO_"), null, 1844, null, null, null),
-								new Country(1844, TestSupport.genRandomString("COUNTRY_"), null, null),
-								"206153",
+								new Geography(206153, TestSupport.genRandomString("GEO_"), null, 1844, null, "ADENC", "AD"),
+								new Country(1844, TestSupport.genRandomString("COUNTRY_"),
+										Collections.singletonList(CountryIdentifier.builder().type(CountryIdentifierType.ISOAlpha2).value("AD").build()),
+										null),
+								"ADENC",
 								TestSupport.genRandomString("COUNTRYIDENTIFIER_")),
 						new LocationAdditionalInfo(LocationType.PlaceOfDelivery, 
-								new Geography(294418, TestSupport.genRandomString("GEO_"), null, 2075, null, null, null),
-								new Country(2075, TestSupport.genRandomString("COUNTRY_"), null, null),
-								"294418",
+								new Geography(294418, TestSupport.genRandomString("GEO_"), null, 2075, null, "USVKJ", "US"),
+								new Country(2075, TestSupport.genRandomString("COUNTRY_"),
+										Collections.singletonList(CountryIdentifier.builder().type(CountryIdentifierType.ISOAlpha2).value("US").build()),
+										null),
+								"USVKJ",
 								TestSupport.genRandomString("COUNTRYIDENTIFIER_"))
 						)));
 		
@@ -329,9 +335,11 @@ public class ValidationContextTest {
 				CollectionSupport.set(
 						new LocationAdditionalInfo(
 								LocationType.PlaceOfReceipt, 
-								new Geography(206153, TestSupport.genRandomString("GEO_"), null, 1844, null, null,null),
-								new Country(1844, TestSupport.genRandomString("COUNTRY_"), null, null),
-								"206154",
+								new Geography(206153, TestSupport.genRandomString("GEO_"), null, 1844, null, "ADENC","AD"),
+								new Country(1844, TestSupport.genRandomString("COUNTRY_"),
+										Collections.singletonList(CountryIdentifier.builder().type(CountryIdentifierType.ISOAlpha2).value("AD").build()),
+										null),
+								"ADESC",
 								TestSupport.genRandomString("COUNTRYIDENTIFIER_"))
 						)));
 
@@ -340,9 +348,11 @@ public class ValidationContextTest {
 				Collections.emptySet(),
 				CollectionSupport.set(
 						new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
-								new Geography(223017, TestSupport.genRandomString("GEO_"), null, 1892, null, null, null),
-								new Country(1892, TestSupport.genRandomString("COUNTRY_"), null, null),
-								"223017",
+								new Geography(223017, TestSupport.genRandomString("GEO_"), null, 1892, null, "CRABG", "CR"),
+								new Country(1892, TestSupport.genRandomString("COUNTRY_"),
+										Collections.singletonList(CountryIdentifier.builder().type(CountryIdentifierType.ISOAlpha2).value("CR").build()),
+										null),
+								"CRABG",
 								TestSupport.genRandomString("COUNTRYIDENTIFIER_"))
 						)));
 		
@@ -355,14 +365,18 @@ public class ValidationContextTest {
 				CollectionSupport.set(
 						new LocationAdditionalInfo(
 								LocationType.PlaceOfDelivery, 
-								new Geography(206153, TestSupport.genRandomString("GEO_"), null, 1844, null, null, null),
-								new Country(1844, TestSupport.genRandomString("COUNTRY_"), null, null),
-								"206153",
+								new Geography(206153, TestSupport.genRandomString("GEO_"), null, 1844, null, "ADENC", "AD"),
+								new Country(1844, TestSupport.genRandomString("COUNTRY_"),
+										Collections.singletonList(CountryIdentifier.builder().type(CountryIdentifierType.ISOAlpha2).value("AD").build()),
+										null),
+								"ADENC",
 								TestSupport.genRandomString("COUNTRYIDENTIFIER_")),
 						new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
-								new Geography(294418, TestSupport.genRandomString("GEO_"), null, 2075, null, null, null),
-								new Country(2075, TestSupport.genRandomString("COUNTRY_"), null, null),
-								"294418",
+								new Geography(294418, TestSupport.genRandomString("GEO_"), null, 2075, null, "USVKJ", "US"),
+								new Country(2075, TestSupport.genRandomString("COUNTRY_"),
+										Collections.singletonList(CountryIdentifier.builder().type(CountryIdentifierType.ISOAlpha2).value("US").build()),
+										null),
+								"USVKJ",
 								TestSupport.genRandomString("COUNTRYIDENTIFIER_"))
 						)));
 
@@ -373,9 +387,11 @@ public class ValidationContextTest {
 				CollectionSupport.set(
 						new LocationAdditionalInfo(
 								LocationType.PlaceOfDelivery, 
-								new Geography(206153, TestSupport.genRandomString("GEO_"), null, 1844, null, null, null),
-								new Country(1844, TestSupport.genRandomString("COUNTRY_"), null, null),
-								"206153",
+								new Geography(206153, TestSupport.genRandomString("GEO_"), null, 1844, null, "ADENC", "AD"),
+								new Country(1844, TestSupport.genRandomString("COUNTRY_"),
+										Collections.singletonList(CountryIdentifier.builder().type(CountryIdentifierType.ISOAlpha2).value("AD").build()),
+										null),
+								"ADENC",
 								TestSupport.genRandomString("COUNTRYIDENTIFIER_"))
 						)));
 
@@ -384,9 +400,11 @@ public class ValidationContextTest {
 				Collections.emptySet(),
 				CollectionSupport.set(
 						new LocationAdditionalInfo(LocationType.PlaceOfDelivery, 
-								new Geography(294418, TestSupport.genRandomString("GEO_"), null, 2075, null, null, null),
-								new Country(2075, TestSupport.genRandomString("COUNTRY_"), null, null),
-								"294418",
+								new Geography(294418, TestSupport.genRandomString("GEO_"), null, 2075, null, "USVKJ", "US"),
+								new Country(2075, TestSupport.genRandomString("COUNTRY_"),
+										Collections.singletonList(CountryIdentifier.builder().type(CountryIdentifierType.ISOAlpha2).value("US").build()),
+										null),
+								"USVKJ",
 								TestSupport.genRandomString("COUNTRYIDENTIFIER_"))
 						)));
 
@@ -396,14 +414,18 @@ public class ValidationContextTest {
 				CollectionSupport.set(
 						new LocationAdditionalInfo(
 								LocationType.PlaceOfReceipt, 
-								new Geography(206155, TestSupport.genRandomString("GEO_"), null, 1844, null, null, null),
-								new Country(1844, TestSupport.genRandomString("COUNTRY_"), null, null),
-								"206155",
+								new Geography(206155, TestSupport.genRandomString("GEO_"), null, 1844, null, "ADEAC", "AD"),
+								new Country(1844, TestSupport.genRandomString("COUNTRY_"),
+										Collections.singletonList(CountryIdentifier.builder().type(CountryIdentifierType.ISOAlpha2).value("AD").build()),
+										null),
+								"ADEAC",
 								TestSupport.genRandomString("COUNTRYIDENTIFIER_")),
 						new LocationAdditionalInfo(LocationType.PlaceOfDelivery, 
-								new Geography(294418, TestSupport.genRandomString("GEO_"), null, 2075, null, null, null),
-								new Country(2075, TestSupport.genRandomString("COUNTRY_"), null, null),
-								"294418",
+								new Geography(294418, TestSupport.genRandomString("GEO_"), null, 2075, null, "USVKJ", "US"),
+								new Country(2075, TestSupport.genRandomString("COUNTRY_"),
+										Collections.singletonList(CountryIdentifier.builder().type(CountryIdentifierType.ISOAlpha2).value("US").build()),
+										null),
+								"USVKJ",
 								TestSupport.genRandomString("COUNTRYIDENTIFIER_"))
 						)));
 		
@@ -413,14 +435,18 @@ public class ValidationContextTest {
 				Collections.emptySet(),
 				CollectionSupport.set(
 						new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
-								new Geography(223017, TestSupport.genRandomString("GEO_"), null, 1892, null, null, null),
-								new Country(1892, TestSupport.genRandomString("COUNTRY_"), null, null),
-								"223017",
+								new Geography(223017, TestSupport.genRandomString("GEO_"), null, 1892, null, "CRABG", "CR"),
+								new Country(1892, TestSupport.genRandomString("COUNTRY_"),
+										Collections.singletonList(CountryIdentifier.builder().type(CountryIdentifierType.ISOAlpha2).value("CR").build()),
+										null),
+								"CRABG",
 								TestSupport.genRandomString("COUNTRYIDENTIFIER_")),
 						new LocationAdditionalInfo(LocationType.PlaceOfDelivery, 
-								new Geography(222222, TestSupport.genRandomString("GEO_"), null, 1890, null, null, null),
-								new Country(1890, TestSupport.genRandomString("COUNTRY_"), null, null),
-								"222222",
+								new Geography(222222, TestSupport.genRandomString("GEO_"), null, 1890, null, "CNSUQ", "CN"),
+								new Country(1890, TestSupport.genRandomString("COUNTRY_"),
+										Collections.singletonList(CountryIdentifier.builder().type(CountryIdentifierType.ISOAlpha2).value("CN").build()),
+										null),
+								"CNSUQ",
 								TestSupport.genRandomString("COUNTRYIDENTIFIER_"))
 						)));
 
@@ -430,7 +456,7 @@ public class ValidationContextTest {
 	@Test
 	public void testIsActivatedCountryIdIn() {
 
-		Condition placeOfReceiptCondition = new Condition(ConditionTarget.PLACE_OF_RECEIPT_COUNTRY_ID, ConditionOperator.IN, CollectionSupport.set("1844"));
+		Condition placeOfReceiptCondition = new Condition(ConditionTarget.PLACE_OF_RECEIPT_COUNTRY_ID, ConditionOperator.IN, CollectionSupport.set("AD"));
 		
 		List<ValidationContext> contexts = genLocationCountryValidationContexts();
 		
@@ -458,7 +484,7 @@ public class ValidationContextTest {
 		// 206155/1844 -> 294418/2075 matches 
 		Assert.assertTrue(contexts.get(7).isActivated(placeOfReceiptCondition));
 
-		Condition placeOfDeliveryCondition = new Condition(ConditionTarget.PLACE_OF_DELIVERY_COUNTRY_ID, ConditionOperator.IN, CollectionSupport.set("2075"));
+		Condition placeOfDeliveryCondition = new Condition(ConditionTarget.PLACE_OF_DELIVERY_COUNTRY_ID, ConditionOperator.IN, CollectionSupport.set("US"));
 
 		// 206153/1844 -> 294418/2075 matches 
 		Assert.assertTrue(contexts.get(0).isActivated(placeOfDeliveryCondition));
@@ -536,7 +562,7 @@ public class ValidationContextTest {
 	@Test
 	public void testIsActivatedCountryIdNotIn() {
 
-		Condition placeOfReceiptCondition = new Condition(ConditionTarget.PLACE_OF_RECEIPT_COUNTRY_ID, ConditionOperator.NOT_IN, CollectionSupport.set("1844"));
+		Condition placeOfReceiptCondition = new Condition(ConditionTarget.PLACE_OF_RECEIPT_COUNTRY_ID, ConditionOperator.NOT_IN, CollectionSupport.set("AD"));
 		
 		List<ValidationContext> contexts = genLocationCountryValidationContexts();
 		
@@ -567,7 +593,7 @@ public class ValidationContextTest {
 		// 223017/1892 -> 222222/1890 matches
 		Assert.assertTrue(contexts.get(8).isActivated(placeOfReceiptCondition));
 
-		Condition placeOfDeliveryCondition = new Condition(ConditionTarget.PLACE_OF_DELIVERY_COUNTRY_ID, ConditionOperator.NOT_IN, CollectionSupport.set("2075"));
+		Condition placeOfDeliveryCondition = new Condition(ConditionTarget.PLACE_OF_DELIVERY_COUNTRY_ID, ConditionOperator.NOT_IN, CollectionSupport.set("US"));
 
 		// 206153/1844 -> 294418/2075 doesn't match 
 		Assert.assertFalse(contexts.get(0).isActivated(placeOfDeliveryCondition));
@@ -603,7 +629,7 @@ public class ValidationContextTest {
 
 		List<Condition> conditions = CollectionSupport.list(
 				new Condition(ConditionTarget.BOOKER_COMPANY_ID, ConditionOperator.IN, CollectionSupport.set("999999")),
-				new Condition(ConditionTarget.PLACE_OF_RECEIPT_COUNTRY_ID, ConditionOperator.IN, CollectionSupport.set("2075")));
+				new Condition(ConditionTarget.PLACE_OF_RECEIPT_COUNTRY_ID, ConditionOperator.IN, CollectionSupport.set("US")));
 
 		ValidationContext context1 = newValidationContextWithMocks(
 				CollectionSupport.set(SimpleParty.builder()
@@ -612,9 +638,11 @@ public class ValidationContextTest {
 						.partyName1(TestSupport.genRandomString("BOOKER_"))
 						.build()),
 				CollectionSupport.set(new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
-						new Geography(304030, TestSupport.genRandomString("GEO_"), null, 2075, null, null, null),
-						new Country(2075, TestSupport.genRandomString("COUNTRY_"), null, null),
-						"304030",
+						new Geography(304030, TestSupport.genRandomString("GEO_"), null, 2075, null, "USNYC", "US"),
+						new Country(2075, TestSupport.genRandomString("COUNTRY_"),
+										Collections.singletonList(CountryIdentifier.builder().type(CountryIdentifierType.ISOAlpha2).value("US").build()),
+										null),
+						"USNYC",
 						TestSupport.genRandomString("COUNTRYIDENTIFIER_"))));
 		Assert.assertTrue(context1.isActivated(conditions));
 
@@ -625,9 +653,11 @@ public class ValidationContextTest {
 						.partyName1(TestSupport.genRandomString("BOOKER_"))
 						.build()),
 				CollectionSupport.set(new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
-						new Geography(222349, TestSupport.genRandomString("GEO_"), null, 1890, null, null, null),
-						new Country(1890, TestSupport.genRandomString("COUNTRY_"), null, null),
-						"222349",
+						new Geography(222349, TestSupport.genRandomString("GEO_"), null, 1890, null, "CNWLD", null),
+						new Country(1890, TestSupport.genRandomString("COUNTRY_"),
+										Collections.singletonList(CountryIdentifier.builder().type(CountryIdentifierType.ISOAlpha2).value("CN").build()),
+										null),
+						"CNWLD",
 						TestSupport.genRandomString("COUNTRYIDENTIFIER_"))));
 		Assert.assertFalse(context2.isActivated(conditions));
 
@@ -638,9 +668,11 @@ public class ValidationContextTest {
 						.partyName1(TestSupport.genRandomString("BOOKER_"))
 						.build()),
 				CollectionSupport.set(new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
-						new Geography(304030, TestSupport.genRandomString("GEO_"), null, 2075, null, null, null),
-						new Country(2075, TestSupport.genRandomString("COUNTRY_"), null, null),
-						"304030",
+						new Geography(304030, TestSupport.genRandomString("GEO_"), null, 2075, null, "USNYC", "US"),
+						new Country(2075, TestSupport.genRandomString("COUNTRY_"),
+										Collections.singletonList(CountryIdentifier.builder().type(CountryIdentifierType.ISOAlpha2).value("US").build()),
+										null),
+						"USNYC",
 						TestSupport.genRandomString("COUNTRYIDENTIFIER_"))));
 		Assert.assertFalse(context3.isActivated(conditions));
 
@@ -651,9 +683,11 @@ public class ValidationContextTest {
 						.partyName1(TestSupport.genRandomString("BOOKER_"))
 						.build()),
 				CollectionSupport.set(new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
-						new Geography(222349, TestSupport.genRandomString("GEO_"), null, 1890, null, null, null),
-						new Country(1890, TestSupport.genRandomString("COUNTRY_"), null, null),
-						"222349",
+						new Geography(222349, TestSupport.genRandomString("GEO_"), null, 1890, null, "CNWLD", "CN"),
+						new Country(1890, TestSupport.genRandomString("COUNTRY_"),
+										Collections.singletonList(CountryIdentifier.builder().type(CountryIdentifierType.ISOAlpha2).value("CN").build()),
+										null),
+						"CNWLD",
 						TestSupport.genRandomString("COUNTRYIDENTIFIER_"))));
 		Assert.assertFalse(context4.isActivated(conditions));
 
@@ -663,33 +697,39 @@ public class ValidationContextTest {
 	public void testIsActivatedCountryButNotLocation() {
 
 		List<Condition> conditions = CollectionSupport.list(
-				new Condition(ConditionTarget.PLACE_OF_RECEIPT_COUNTRY_ID, ConditionOperator.IN, CollectionSupport.set("1890")),
-				new Condition(ConditionTarget.PLACE_OF_RECEIPT_LOCATION_ID, ConditionOperator.NOT_IN, CollectionSupport.set("222349")));
+				new Condition(ConditionTarget.PLACE_OF_RECEIPT_COUNTRY_ID, ConditionOperator.IN, CollectionSupport.set("CN")),
+				new Condition(ConditionTarget.PLACE_OF_RECEIPT_LOCATION_ID, ConditionOperator.NOT_IN, CollectionSupport.set("CNWLD")));
 
 		ValidationContext context1 = newValidationContextWithMocks(
 				Collections.emptySet(),
 				CollectionSupport.set(new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
-						new Geography(222347, TestSupport.genRandomString("GEO_"), null, 1890, null, null, null),
-						new Country(1890, TestSupport.genRandomString("COUNTRY_"), null, null),
-						"222347",
+						new Geography(222347, TestSupport.genRandomString("GEO_"), null, 1890, null, "CNWUK", "CN"),
+						new Country(1890, TestSupport.genRandomString("COUNTRY_"),
+										Collections.singletonList(CountryIdentifier.builder().type(CountryIdentifierType.ISOAlpha2).value("CN").build()),
+										null),
+						"CNWUK",
 						TestSupport.genRandomString("COUNTRYIDENTIFIER_"))));
 		Assert.assertTrue(context1.isActivated(conditions));
 
 		ValidationContext context2 = newValidationContextWithMocks(
 				Collections.emptySet(),
 				CollectionSupport.set(new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
-						new Geography(222349, TestSupport.genRandomString("GEO_"), null, 1890, null, null, null),
-						new Country(1890, TestSupport.genRandomString("COUNTRY_"), null, null),
-						"222349",
+						new Geography(222349, TestSupport.genRandomString("GEO_"), null, 1890, null, "CNWLD", "CN"),
+						new Country(1890, TestSupport.genRandomString("COUNTRY_"),
+										Collections.singletonList(CountryIdentifier.builder().type(CountryIdentifierType.ISOAlpha2).value("CN").build()),
+										null),
+						"CNWLD",
 						TestSupport.genRandomString("COUNTRYIDENTIFIER_"))));
 		Assert.assertFalse(context2.isActivated(conditions));
 
 		ValidationContext context3 = newValidationContextWithMocks(
 				Collections.emptySet(),
 				CollectionSupport.set(new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
-						new Geography(304030, TestSupport.genRandomString("GEO_"), null, 2075, null, null, null),
-						new Country(2075, TestSupport.genRandomString("COUNTRY_"), null, null),
-						"304030",
+						new Geography(304030, TestSupport.genRandomString("GEO_"), null, 2075, null, "USNYC", "US"),
+						new Country(2075, TestSupport.genRandomString("COUNTRY_"),
+										Collections.singletonList(CountryIdentifier.builder().type(CountryIdentifierType.ISOAlpha2).value("US").build()),
+										null),
+						"USNYC",
 						TestSupport.genRandomString("COUNTRYIDENTIFIER_"))));
 		Assert.assertFalse(context3.isActivated(conditions));
 	}
@@ -783,9 +823,11 @@ public class ValidationContextTest {
 						.partyName1(TestSupport.genRandomString("BOOKER_"))
 						.build()),
 				CollectionSupport.set(new LocationAdditionalInfo(LocationType.PlaceOfReceipt, 
-						new Geography(222349, TestSupport.genRandomString("GEO_"), null, 1890, null, null, null),
-						new Country(1890, TestSupport.genRandomString("COUNTRY_"), null, null),
-						"222349",
+						new Geography(222349, TestSupport.genRandomString("GEO_"), null, 1890, null, "CNWLD", "CN"),
+						new Country(1890, TestSupport.genRandomString("COUNTRY_"),
+										Collections.singletonList(CountryIdentifier.builder().type(CountryIdentifierType.ISOAlpha2).value("CN").build()),
+										null),
+						"CNWLD",
 						TestSupport.genRandomString("COUNTRYIDENTIFIER_"))));
 
 		Assert.assertTrue(context.isActivated(conditions1));
