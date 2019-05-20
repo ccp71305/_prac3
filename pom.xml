@@ -6,7 +6,6 @@
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <jackson.version>2.9.8</jackson.version>
     </properties>
 
     <groupId>com.inttra.mercury</groupId>
