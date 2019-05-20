@@ -2,7 +2,7 @@ package com.inttra.mercury.sefeed.handler.impl;
 
 import com.inttra.mercury.common.ilog.NDataFeedType;
 import com.inttra.mercury.common.util.CMessageContext;
-import com.inttra.mercury.sefeed.service.CContainerEvent;
+import com.inttra.mercury.common.vo.ContainerEvent;
 import com.inttra.mercury.sefeed.service.CSEFeedService;
 import com.inttra.mercury.sefeed.util.CContentVO;
 import com.inttra.mercury.sefeed.util.CDetailsVO;
@@ -33,7 +33,7 @@ public class CStatusEventFeedHandlerTest {
     @Mock
     private CSEFeedService seFeedService;
     @Captor
-    private ArgumentCaptor<CContainerEvent> ceCaptor;
+    private ArgumentCaptor<ContainerEvent> ceCaptor;
 
     @Before
     public void setUp() throws Exception {
@@ -82,7 +82,7 @@ public class CStatusEventFeedHandlerTest {
 
         (new CSEFeedHandler(seFeedService)).processMessage(messageContext);
         verify(seFeedService).save(ceCaptor.capture());
-        final CContainerEvent containerEvent = ceCaptor.getValue();
+        final ContainerEvent containerEvent = ceCaptor.getValue();
         System.out.println(containerEvent);
         Assertions.assertThat(containerEvent.getBkInttraReferenceNumber()).isEqualTo("158170");
         Assertions.assertThat(containerEvent.getSiInttraReferenceNumber()).isEqualTo("118289");

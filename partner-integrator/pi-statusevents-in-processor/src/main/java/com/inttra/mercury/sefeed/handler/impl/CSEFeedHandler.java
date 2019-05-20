@@ -15,7 +15,7 @@ import com.inttra.mercury.common.schema.visibility.export.v1.PIEventReferenceTyp
 import com.inttra.mercury.common.schema.visibility.export.v1.PIMatchedCoreTransactionType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIMatchedCoreTransactionsType;
 import com.inttra.mercury.common.util.CMessageContext;
-import com.inttra.mercury.sefeed.service.CContainerEvent;
+import com.inttra.mercury.common.vo.ContainerEvent;
 import com.inttra.mercury.sefeed.service.CSEFeedService;
 import com.inttra.mercury.sefeed.util.CContentVO;
 import com.inttra.mercury.sefeed.util.CSEFeedHelper;
@@ -43,7 +43,7 @@ public class CSEFeedHandler extends CFeedHandler {
 
             final CContentVO contentVO = service.getSEDetails(headerId.toString());
             final ExportSEPartInt exportData = buildCannonical(contentVO, messageContext);
-            CContainerEvent se = buildPersistObject(exportData);
+            ContainerEvent se = buildPersistObject(exportData);
             service.save(se);
             log.info("Message saved to DB with Id : " + se.getId());
 
@@ -71,8 +71,8 @@ public class CSEFeedHandler extends CFeedHandler {
         return helper.getExportSEPayload(header, transactions);
     }
 
-    private CContainerEvent buildPersistObject(ExportSEPartInt exportData) throws EException {
-        CContainerEvent containerEvent = new CContainerEvent();
+    private ContainerEvent buildPersistObject(ExportSEPartInt exportData) throws EException {
+        ContainerEvent containerEvent = new ContainerEvent();
         final String payload = marshalAnnotatedObject(exportData);
         log.debug("Payload ->" + payload);
         PIMatchedCoreTransactionsType coreTransactionsType =

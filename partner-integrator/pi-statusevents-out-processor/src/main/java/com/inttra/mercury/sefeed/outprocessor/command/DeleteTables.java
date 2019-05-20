@@ -1,12 +1,12 @@
-package com.inttra.mercury.sefeed.outprocessor.dynamodb;
+package com.inttra.mercury.sefeed.outprocessor.command;
 
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTableMapper;
 import com.amazonaws.services.dynamodbv2.model.ResourceNotFoundException;
 import com.inttra.mercury.common.dynamodb.DynamoSupport;
-import com.inttra.mercury.sefeed.outprocessor.config.StatusEventPIApplicationConfig;
-import com.inttra.mercury.sefeed.outprocessor.dao.CContainerEvent;
+import com.inttra.mercury.common.vo.ContainerEvent;
+import com.inttra.mercury.sefeed.outprocessor.config.SEFeedApplicationConfig;
 import com.inttra.mercury.util.CollectionSupport;
 import io.dropwizard.cli.ConfiguredCommand;
 import io.dropwizard.setup.Bootstrap;
@@ -17,7 +17,7 @@ import org.slf4j.LoggerFactory;
 import java.util.List;
 
 
-public class DeleteTables extends ConfiguredCommand<StatusEventPIApplicationConfig> {
+public class DeleteTables extends ConfiguredCommand<SEFeedApplicationConfig> {
 
     private static final Logger logger = LoggerFactory.getLogger(DeleteTables.class);
 
@@ -26,14 +26,14 @@ public class DeleteTables extends ConfiguredCommand<StatusEventPIApplicationConf
     }
 
     @Override
-    protected void run(Bootstrap<StatusEventPIApplicationConfig> bootstrap, Namespace namespace,
-                       StatusEventPIApplicationConfig bookingConfig) throws Exception {
+    protected void run(Bootstrap<SEFeedApplicationConfig> bootstrap, Namespace namespace,
+                       SEFeedApplicationConfig bookingConfig) throws Exception {
 
         AmazonDynamoDB client = DynamoSupport.newClient(bookingConfig.getDynamoDbConfig());
 
         DynamoDBMapper mapper = DynamoSupport.newMapper(client, bookingConfig.getDynamoDbConfig());
 
-        List<Class<?>> tables = CollectionSupport.list(CContainerEvent.class);
+        List<Class<?>> tables = CollectionSupport.list(ContainerEvent.class);
 
         for (Class<?> table : tables) {
             DynamoDBTableMapper<?, ?, ?> tableMapper = mapper.newTableMapper(table);

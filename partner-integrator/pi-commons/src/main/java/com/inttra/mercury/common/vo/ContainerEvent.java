@@ -1,4 +1,4 @@
-package com.inttra.mercury.sefeed.outprocessor.dao;
+package com.inttra.mercury.common.vo;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBHashKey;
@@ -22,7 +22,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @DynamoDBStream(StreamViewType.KEYS_ONLY)
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class CContainerEvent implements DynamoHashKey<String> {
+public class ContainerEvent implements DynamoHashKey<String> {
 
     @DynamoDBIgnore
     @ApiModelProperty
@@ -36,6 +36,12 @@ public class CContainerEvent implements DynamoHashKey<String> {
 
     @DynamoDBAttribute
     private String equipmentIdentifier;
+
+    @DynamoDBAttribute
+    private String bookingNumber;
+
+    @DynamoDBAttribute
+    private String blNumber;
 
     @DynamoDBAttribute
     private String message;

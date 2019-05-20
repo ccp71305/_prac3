@@ -2,6 +2,7 @@ package com.inttra.mercury.sefeed.service;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.common.exception.EPersistence;
+import com.inttra.mercury.common.vo.ContainerEvent;
 import com.inttra.mercury.sefeed.dao.CSEDao;
 import com.inttra.mercury.sefeed.dao.CSEFeedDao;
 import com.inttra.mercury.sefeed.util.CContentVO;
@@ -19,7 +20,7 @@ public class CSEFeedService {
         this.seDao = seDao;
     }
 
-    public void save(CContainerEvent se) {
+    public void save(ContainerEvent se) {
         seDao.save(se);
     }
 

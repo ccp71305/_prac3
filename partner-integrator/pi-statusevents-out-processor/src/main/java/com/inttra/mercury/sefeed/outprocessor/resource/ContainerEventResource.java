@@ -1,8 +1,8 @@
-package com.inttra.mercury.sefeed.outprocessor.resources;
+package com.inttra.mercury.sefeed.outprocessor.resource;
 
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
-import com.inttra.mercury.sefeed.outprocessor.task.Task;
+import com.inttra.mercury.sefeed.outprocessor.processor.OutboundProcessor;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
@@ -20,25 +20,24 @@ import javax.ws.rs.core.SecurityContext;
 @Consumes(MediaType.TEXT_PLAIN)
 @Produces(MediaType.APPLICATION_JSON)
 @Api(value = "Status Event Feed")
-public class StatusEventResources {
+public class ContainerEventResource {
 
-    private Task statusEventTask;
+    private OutboundProcessor statusEventTask;
 
     @Inject
-    public StatusEventResources(Task statusEventTask) {
+    public ContainerEventResource(OutboundProcessor statusEventTask) {
         this.statusEventTask = statusEventTask;
     }
 
     @Timed
     @POST
     @Path("/processstatuseventfeed")
-    @ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
+    @ApiImplicitParams({@ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
     public Response processFeedMessage(@Context SecurityContext sc, String messageId) {
         try {
             statusEventTask.processMessage(messageId);
             return Response.ok().build();
-        }
-        catch (Exception ex) {
+        } catch (Exception ex) {
             return Response.status(Response.Status.BAD_REQUEST).entity(ex).build();
         }
     }

@@ -1,4 +1,4 @@
-package com.inttra.mercury.sefeed.outprocessor.services;
+package com.inttra.mercury.sefeed.outprocessor.service;
 
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
@@ -53,13 +53,13 @@ public class SupplementationService {
 
     public void SupplementStatusEventsExport(ExportSEPartInt exportSEPartInt) {
         try {
-            if(exportSEPartInt != null) {
+            if (exportSEPartInt != null) {
 
                 PISETransactionContentType content = Optional.ofNullable(exportSEPartInt).map(ExportSEPartInt::getTransactions)
                         .map(ExportSEPartInt.Transactions::getTransaction)
                         .map(ExportPISETransactionType::getContent).orElse(null);
 
-                if(content != null) {
+                if (content != null) {
                     List<PIMatchedCoreTransactionType> transactionTypeList = Optional.ofNullable(content).map(PISETransactionContentType::getProperties)
                             .map(PISETransactionPropertiesType::getMatchedCoreTransactions)
                             .map(PIMatchedCoreTransactionsType::getTransaction).orElse(Collections.emptyList());
@@ -78,42 +78,41 @@ public class SupplementationService {
                 }
 
             }
-        }
-        catch (Exception ex) {
+        } catch (Exception ex) {
             log.info("Exception occured during Supplementation: ", ex);
             // do not break if supplementation fails.
         }
     }
 
     private void setFinalDestination(Booking booking, PISETransactionContentType content) {
-        BookingDetail lastCatrierBookingDetail =  booking.getLatestCarrierBookingDetail();
+        BookingDetail lastCatrierBookingDetail = booking.getLatestCarrierBookingDetail();
         ConfirmPendingMessage lastConfirmMessage = (ConfirmPendingMessage) lastCatrierBookingDetail.getPayload();
-        if(lastConfirmMessage != null && lastConfirmMessage.getBookingState() == BookingState.CONFIRM) {
+        if (lastConfirmMessage != null && lastConfirmMessage.getBookingState() == BookingState.CONFIRM) {
 
             List<PISETransLocLocationType> seLocationDetails = Optional.ofNullable(content).map(PISETransactionContentType::getProperties)
                     .map(PISETransactionPropertiesType::getTransport).map(PISETransLocType::getLocations)
                     .map(PISETransLocLocationsType::getLocationDetails).orElse(Collections.emptyList());
 
-            if(seLocationDetails != null) {
+            if (seLocationDetails != null) {
                 seLocationDetails.stream().filter(Objects::nonNull).filter(loc -> SETransLocLocationTypeValues.PORT_OF_DISCHARGE.equals(loc.getLocationType()))
                         .filter(Objects::nonNull).forEach(seLoc -> {
-                            if(lastConfirmMessage.getTransportLegs() != null && !lastConfirmMessage.getTransportLegs().isEmpty()) {
-                                Leg lastLeg = lastConfirmMessage.getTransportLegs().get(lastConfirmMessage.getTransportLegs().size() - 1);
-                                if(lastLeg != null && lastLeg.getEndLocation() != null) {
-                                    String unlocSE = getUnloc(seLoc);
-                                    String unlocBK = getUnloc(lastLeg.getEndLocation(), lastCatrierBookingDetail.getEnrichedAttributes());
-                                    if(!Strings.isNullOrEmpty(unlocSE) && !Strings.isNullOrEmpty(unlocBK) && unlocBK.equalsIgnoreCase(unlocSE)) {
-                                        seLoc.setFinalDestination(true);
-                                    }
-                                }
+                    if (lastConfirmMessage.getTransportLegs() != null && !lastConfirmMessage.getTransportLegs().isEmpty()) {
+                        Leg lastLeg = lastConfirmMessage.getTransportLegs().get(lastConfirmMessage.getTransportLegs().size() - 1);
+                        if (lastLeg != null && lastLeg.getEndLocation() != null) {
+                            String unlocSE = getUnloc(seLoc);
+                            String unlocBK = getUnloc(lastLeg.getEndLocation(), lastCatrierBookingDetail.getEnrichedAttributes());
+                            if (!Strings.isNullOrEmpty(unlocSE) && !Strings.isNullOrEmpty(unlocBK) && unlocBK.equalsIgnoreCase(unlocSE)) {
+                                seLoc.setFinalDestination(true);
                             }
+                        }
+                    }
                 });
             }
         }
     }
 
     private String getUnloc(Location location, EnrichedAttributes enrichedAttributes) {
-        if(location != null && enrichedAttributes.getTransactionLocationInfoList() != null) {
+        if (location != null && enrichedAttributes.getTransactionLocationInfoList() != null) {
             return enrichedAttributes.getTransactionLocationInfoList().stream().filter(resolvedLoc ->
                     resolvedLoc.getIdentifierValue().equalsIgnoreCase(location.getIdentifierValue()) && resolvedLoc.getLocationIdentifierType().equals(location.getIdentifierType()))
                     .filter(Objects::nonNull).map(LocationAdditionalInfo::getGeography).filter(Objects::nonNull)
@@ -123,9 +122,9 @@ public class SupplementationService {
     }
 
     private String getUnloc(PISETransLocLocationType seLocation) {
-       return Optional.ofNullable(seLocation).map(PISETransLocLocationType::getLocation)
-               .map(PIShortLocationType::getLocationIdentifier).map(PILocationIdentifierType::getValue)
-               .orElse(null);
+        return Optional.ofNullable(seLocation).map(PISETransLocLocationType::getLocation)
+                .map(PIShortLocationType::getLocationIdentifier).map(PILocationIdentifierType::getValue)
+                .orElse(null);
     }
 
     private void setFrieghtForwarderReferenceNumber(Booking booking, PISETransactionContentType content) {
@@ -133,20 +132,19 @@ public class SupplementationService {
         if (latestCustomerContract != null) {
             String frieghtForwarderReferenceNumber = getReferenceValue(ReferenceType.FreightForwarderRefNumber, latestCustomerContract.calcTransactionReferences());
 
-            if(!Strings.isNullOrEmpty(frieghtForwarderReferenceNumber)) {
-                List<PIEventReferenceType> referenceList =  Optional.ofNullable(content).map(PISETransactionContentType::getDetails)
+            if (!Strings.isNullOrEmpty(frieghtForwarderReferenceNumber)) {
+                List<PIEventReferenceType> referenceList = Optional.ofNullable(content).map(PISETransactionContentType::getDetails)
                         .map(PISETransactionDetailsType::getEventDetails).map(PIEventDetailsType::getEventReferences)
                         .map(PIEventDetailsType.EventReferences::getReference).orElse(Collections.emptyList());
 
-                if(referenceList != null) {
+                if (referenceList != null) {
                     PIEventReferenceType frieghtForwarderReference = referenceList.stream().filter(Objects::nonNull)
                             .filter(ref -> PIEventReferenceTypeValues.FREIGHT_FORWARDER_REF_NUMBER.equals(ref.getType()))
                             .findFirst().orElse(null);
 
-                    if(frieghtForwarderReference != null) {
+                    if (frieghtForwarderReference != null) {
                         frieghtForwarderReference.setValue(frieghtForwarderReferenceNumber);
-                    }
-                    else {
+                    } else {
                         frieghtForwarderReference = new PIEventReferenceType();
                         frieghtForwarderReference.setType(PIEventReferenceTypeValues.FREIGHT_FORWARDER_REF_NUMBER);
                         frieghtForwarderReference.setValue(frieghtForwarderReferenceNumber);
@@ -159,7 +157,7 @@ public class SupplementationService {
 
 
     private String getInttraReferenceNumber(List<PIMatchedCoreTransactionType> transactionTypeList, PIMatchedTransactionTypeValues transactionType) {
-        if(transactionTypeList != null && !transactionTypeList.isEmpty()) {
+        if (transactionTypeList != null && !transactionTypeList.isEmpty()) {
             return transactionTypeList.stream().filter(Objects::nonNull).filter(txn -> transactionType.equals(txn.getType()))
                     .filter(Objects::nonNull).map(PIMatchedCoreTransactionType::getIdentifiers).filter(Objects::nonNull)
                     .filter(identfier -> PIMatchedTransactionIdentifierTypeValues.INTTRA_REFERENCE.equals(identfier.getType()))
@@ -169,17 +167,17 @@ public class SupplementationService {
     }
 
     private Booking getBooking(String inttraReferenceNumber) {
-        if(!Strings.isNullOrEmpty(inttraReferenceNumber)) {
-            List<BookingDetail> bookingDetailList =  bookingDao.findByInttraReferenceNumber(inttraReferenceNumber);
-            if(bookingDetailList != null && !bookingDetailList.isEmpty()) {
+        if (!Strings.isNullOrEmpty(inttraReferenceNumber)) {
+            List<BookingDetail> bookingDetailList = bookingDao.findByInttraReferenceNumber(inttraReferenceNumber);
+            if (bookingDetailList != null && !bookingDetailList.isEmpty()) {
                 return new Booking(bookingDetailList);
             }
         }
         return null;
     }
 
-    private String getReferenceValue(ReferenceType referenceType , List<TransactionReference> referenceList) {
-        if(referenceList != null && !referenceList.isEmpty() && referenceType != null) {
+    private String getReferenceValue(ReferenceType referenceType, List<TransactionReference> referenceList) {
+        if (referenceList != null && !referenceList.isEmpty() && referenceType != null) {
             return referenceList.stream().filter(Objects::nonNull).filter(ref -> ref.calcReferenceType().equals(referenceType.name()))
                     .map(TransactionReference::getReferenceValue).findFirst().orElse(null);
         }

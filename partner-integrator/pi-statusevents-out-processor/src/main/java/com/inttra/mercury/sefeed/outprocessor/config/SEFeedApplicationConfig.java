@@ -3,10 +3,8 @@ package com.inttra.mercury.sefeed.outprocessor.config;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.inttra.mercury.common.config.S3Config;
 import com.inttra.mercury.common.config.SQSConfig;
-import com.inttra.mercury.common.listener.mq.MQConfig;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
-import io.dropwizard.db.DataSourceFactory;
 import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -17,11 +15,7 @@ import javax.validation.constraints.NotNull;
 @Data
 @Builder
 @EqualsAndHashCode(callSuper = false)
-public class StatusEventPIApplicationConfig extends ApplicationConfiguration {
-    @JsonProperty
-    @NotNull
-    private MQConfig mqPickupConfig;
-
+public class SEFeedApplicationConfig extends ApplicationConfiguration {
     @JsonProperty
     @NotNull
     @Valid
@@ -40,6 +34,7 @@ public class StatusEventPIApplicationConfig extends ApplicationConfiguration {
     @JsonProperty
     @NotNull
     private boolean usePassThrough;
+
     @Valid
     @NotNull
     private DynamoDbConfig dynamoDbConfig;

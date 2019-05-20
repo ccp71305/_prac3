@@ -1,4 +1,4 @@
-package com.inttra.mercury.sefeed.outprocessor.task;
+package com.inttra.mercury.sefeed.outprocessor.support;
 
 import com.amazonaws.services.simplesystemsmanagement.AWSSimpleSystemsManagementClientBuilder;
 import com.amazonaws.services.simplesystemsmanagement.model.GetParametersRequest;
@@ -15,15 +15,18 @@ import com.fasterxml.jackson.databind.deser.std.StdDeserializer;
 import com.fasterxml.jackson.databind.module.SimpleModule;
 import com.fasterxml.jackson.datatype.joda.JodaModule;
 import com.google.common.base.Strings;
+import com.inttra.mercury.common.exception.EException;
 import com.inttra.mercury.common.exception.ERuntime;
 import com.inttra.mercury.common.util.CJAXBContextFactory;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.xml.bind.JAXBContext;
 import javax.xml.bind.JAXBException;
+import javax.xml.bind.Marshaller;
 import javax.xml.bind.Unmarshaller;
 import java.io.IOException;
 import java.io.StringReader;
+import java.io.StringWriter;
 import java.util.Date;
 
 @Slf4j
@@ -82,6 +85,57 @@ public class Utils {
         } catch (JsonProcessingException e) {
             throw new RuntimeException(e);
         }
+    }
+
+    /**
+     * Marshal annotated object.
+     *
+     * @param annotatedObject the annotated object
+     * @return the string
+     * @throws EException the e exception
+     */
+    public static String marshalAnnotatedObject(Object annotatedObject) throws EException {
+        log.debug("[Method Entry][marshalAnnotatedObject]");
+
+        Boolean formatOutput = true;
+        Boolean excludeXmlDeclaration = true;
+        long start = 0;
+        long end = 0;
+        StringWriter payloadWriter = new StringWriter();
+        String payload = null;
+        JAXBContext context;
+        Marshaller marshaller;
+
+        start = System.currentTimeMillis();
+        try {
+            context = CJAXBContextFactory.getPartnerIntJAXBContext();
+            end = System.currentTimeMillis();
+            log.debug("JAXBContext Marshaller takes " + (end - start) + " milliseconds ");
+
+            marshaller = context.createMarshaller();
+            if (Boolean.TRUE.equals(excludeXmlDeclaration)) {
+                marshaller.setProperty(Marshaller.JAXB_FRAGMENT, false);
+            }
+            if (Boolean.TRUE.equals(formatOutput)) {
+                marshaller.setProperty(Marshaller.JAXB_FORMATTED_OUTPUT, true);
+            }
+
+            //QC - Encoding declaration is specified explicitly
+            marshaller.setProperty(Marshaller.JAXB_ENCODING, "ISO-8859-1");
+
+            start = System.currentTimeMillis();
+            marshaller.marshal(annotatedObject, payloadWriter);
+            payload = payloadWriter.toString();
+            end = System.currentTimeMillis();
+        } catch (JAXBException e) {
+            log.error("XML Creation failed" + e.getMessage());
+        }
+
+        log.debug("Payload generated \n" + payload);
+        log.debug("generating partner payload takes " + (end - start) + " milliseconds ");
+        log.debug("[Method Entry][marshalAnnotatedObject]");
+
+        return payload;
     }
 
 

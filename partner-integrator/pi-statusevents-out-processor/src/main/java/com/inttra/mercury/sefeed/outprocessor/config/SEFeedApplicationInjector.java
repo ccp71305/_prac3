@@ -29,7 +29,7 @@ import com.inttra.mercury.common.workspace.S3WorkspaceService;
 import com.inttra.mercury.common.workspace.WorkspaceService;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
-import com.inttra.mercury.sefeed.outprocessor.task.Task;
+import com.inttra.mercury.sefeed.outprocessor.processor.OutboundProcessor;
 import io.dropwizard.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
 
@@ -39,19 +39,19 @@ import java.util.Optional;
 import static com.inttra.mercury.common.dynamodb.DynamoSupport.newMapper;
 
 @Slf4j
-public class StatusEventPIApplicationInjector extends AbstractModule {
+public class SEFeedApplicationInjector extends AbstractModule {
 
-    private StatusEventPIApplicationConfig sePIApplicationConfig;
+    private final SEFeedApplicationConfig sePIApplicationConfig;
 
-    private Environment environment;
+    private final Environment environment;
 
-    StatusEventPIApplicationInjector(StatusEventPIApplicationConfig sePIApplicationConfig, Environment environment) {
+    SEFeedApplicationInjector(SEFeedApplicationConfig sePIApplicationConfig, Environment environment) {
         this.sePIApplicationConfig = sePIApplicationConfig;
         this.environment = environment;
     }
 
-    public static StatusEventPIApplicationInjector generator(StatusEventPIApplicationConfig bc, Environment environment) {
-        return new StatusEventPIApplicationInjector(bc, environment);
+    public static SEFeedApplicationInjector generator(SEFeedApplicationConfig bc, Environment environment) {
+        return new SEFeedApplicationInjector(bc, environment);
     }
 
     @Provides
@@ -83,7 +83,6 @@ public class StatusEventPIApplicationInjector extends AbstractModule {
                 .toInstance(AmazonSQSClientBuilder.standard().build());
         bind(AmazonS3.class)
                 .toInstance(AmazonS3ClientBuilder.standard().build());
-        //bind(SubscriptionService.class).to()
         bind(AuthClient.class).asEagerSingleton();
         bind(IntegrationProfileFormatService.class).to(IntegrationProfileFormatServiceImpl.class);
 
@@ -94,7 +93,7 @@ public class StatusEventPIApplicationInjector extends AbstractModule {
                             .toInstance(sd));
         }
 
-        final Provider<Task> taskProvider = getProvider(Task.class);
+        final Provider<OutboundProcessor> taskProvider = getProvider(OutboundProcessor.class);
         final SQSConfig pickupSqsConfig = sePIApplicationConfig.getSqsPickupConfig();
         final TaskFactory taskFactory = message -> taskProvider.get();
         bind(Dispatcher.class).toInstance(new AsyncDispatcher(taskFactory, pickupSqsConfig.getMaxNumberOfMessages()));
@@ -111,17 +110,16 @@ public class StatusEventPIApplicationInjector extends AbstractModule {
     }
 
 
-    public  DynamoDBMapperConfig getNewDynamoDBMapperConfig(DynamoDbConfig dynamoDbConfig) {
+    public DynamoDBMapperConfig getNewDynamoDBMapperConfig(DynamoDbConfig dynamoDbConfig) {
         String prefix = (dynamoDbConfig.getEnvironment() != null)
                 ? dynamoDbConfig.getEnvironment() : "";
         return DynamoDBMapperConfig.builder()
                 .withTableNameResolver((Class<?> arg0, DynamoDBMapperConfig arg1) -> {
 
-                    if(BookingDetail.class.equals(arg0)) {
+                    if (BookingDetail.class.equals(arg0)) {
                         String prefixStr = prefix + "_booking";
                         return String.format("%s_%s", prefixStr, Optional.ofNullable(arg0.getAnnotation(DynamoDBTable.class)).map(x -> x.tableName()).orElse(arg0.getSimpleName()));
-                    }
-                    else {
+                    } else {
                         return String.format("%s_%s", prefix, Optional.ofNullable(arg0.getAnnotation(DynamoDBTable.class)).map(x -> x.tableName()).orElse(arg0.getSimpleName()));
                     }
 

@@ -1,4 +1,4 @@
-package com.inttra.mercury.sefeed.outprocessor.task;
+package com.inttra.mercury.sefeed.outprocessor.support;
 
 public interface WorkflowAware {
 
