@@ -22,12 +22,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The Class CSEFeedDao.
+ * The Class StatusEventFeedDao.
  *
  * @author sja002
  */
 @Slf4j
-public class CSEFeedDao {
+public class StatusEventFeedDao {
     final public static int STR_TX_ID = 1;
     final public static int STR_BK2_MATCH_DATA = 2;
     final public static int STR_SI_MATCH_DATA = 3;
@@ -44,7 +44,7 @@ public class CSEFeedDao {
     final DBI jdbi;
 
     @Inject
-    public CSEFeedDao(DBI jdbi) {
+    public StatusEventFeedDao(DBI jdbi) {
         this.jdbi = jdbi;
     }
 

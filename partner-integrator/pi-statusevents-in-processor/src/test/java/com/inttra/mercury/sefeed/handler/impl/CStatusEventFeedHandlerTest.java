@@ -3,7 +3,7 @@ package com.inttra.mercury.sefeed.handler.impl;
 import com.inttra.mercury.common.ilog.NDataFeedType;
 import com.inttra.mercury.common.util.CMessageContext;
 import com.inttra.mercury.common.vo.ContainerEvent;
-import com.inttra.mercury.sefeed.service.CSEFeedService;
+import com.inttra.mercury.sefeed.service.SEFeedService;
 import com.inttra.mercury.sefeed.util.CContentVO;
 import com.inttra.mercury.sefeed.util.CDetailsVO;
 import com.inttra.mercury.sefeed.util.CEventDetailsVO;
@@ -31,7 +31,7 @@ import static org.mockito.Mockito.when;
 public class CStatusEventFeedHandlerTest {
 
     @Mock
-    private CSEFeedService seFeedService;
+    private SEFeedService seFeedService;
     @Captor
     private ArgumentCaptor<ContainerEvent> ceCaptor;
 
@@ -80,7 +80,7 @@ public class CStatusEventFeedHandlerTest {
         messageContext.setTransactionId(new BigDecimal("2147483647"));
         messageContext.setDataFeedType(NDataFeedType.SE);
 
-        (new CSEFeedHandler(seFeedService)).processMessage(messageContext);
+        (new SEFeedHandler(seFeedService)).processMessage(messageContext);
         verify(seFeedService).save(ceCaptor.capture());
         final ContainerEvent containerEvent = ceCaptor.getValue();
         System.out.println(containerEvent);

@@ -1,4 +1,4 @@
-package com.inttra.mercury.sefeed.config;
+package com.inttra.mercury.bkfeed.config;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.inttra.mercury.common.listener.mq.MQConfig;
@@ -15,26 +15,31 @@ import javax.validation.constraints.NotNull;
 @Data
 @Builder
 @EqualsAndHashCode(callSuper = false)
-public class StatusEventPIApplicationConfig extends ApplicationConfiguration {
+public class BookingApplicationConfig extends ApplicationConfiguration {
     @JsonProperty
     @NotNull
     private MQConfig mqPickupConfig;
 
     @JsonProperty
     @NotNull
-    private int listenerThreads;
+    private MQConfig mqSOConfig;
 
     @Valid
     @NotNull
     @JsonProperty
     private DataSourceFactory database = new DataSourceFactory();
 
-    @JsonProperty
-    @NotNull
-    private boolean usePassThrough;
     @Valid
     @NotNull
     private DynamoDbConfig dynamoDbConfig;
+
+    @JsonProperty
+    @NotNull
+    private boolean usePassThrough;
+
+    @JsonProperty
+    @NotNull
+    private int listenerThreads;
 
     @JsonProperty("database")
     public DataSourceFactory getDataSourceFactory() {

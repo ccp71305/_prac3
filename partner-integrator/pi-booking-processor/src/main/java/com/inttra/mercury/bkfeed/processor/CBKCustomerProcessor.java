@@ -42,7 +42,7 @@ public abstract class CBKCustomerProcessor implements IFeedProcessor {
                                             DetailsType bkHarmDetailsType, CBookingVO bookingVO);
 
     /**
-     * Function is invoked from CBookingFeedHandler to process customer booking
+     * Function is invoked from BookingFeedHandler to process customer booking
      * feed.The Final ExportBRPartInt is populated and set to BookingVO.This
      * final payload is later marshalled into the Kewill payload for customer
      * feeds.

@@ -1,8 +1,8 @@
 package com.inttra.mercury.bkfeed.handler.impl;
 
-import com.inttra.mercury.bkfeed.dao.CBookingFeedDao;
+import com.inttra.mercury.bkfeed.dao.BookingFeedDao;
 import com.inttra.mercury.bkfeed.service.BookingService;
-import com.inttra.mercury.bkfeed.service.CBookingFeedService;
+import com.inttra.mercury.bkfeed.service.BookingFeedService;
 import com.inttra.mercury.common.ilog.NDataFeedSubType;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportBCPartInt;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportBRPartInt;
@@ -24,7 +24,7 @@ import static org.mockito.Mockito.mock;
 public class CBookingFeedHandlerTest {
     private CMessageContext messageContext;
     @Mock
-    private CBookingFeedDao dao;
+    private BookingFeedDao dao;
 
     @Mock
     private BookingService bookingService;
@@ -40,7 +40,7 @@ public class CBookingFeedHandlerTest {
         messageContext.setPayload(getFileContents("Request.xml"));
         messageContext.setTransactionId(new BigDecimal("1"));
         messageContext.setDataFeedSubType(NDataFeedSubType.resolve("BOOKING_CUSTOMER"));
-        (new CBookingFeedHandler(new CBookingFeedService(dao), bookingService)).processMessage(messageContext);
+        (new BookingFeedHandler(new BookingFeedService(dao), bookingService)).processMessage(messageContext);
         ExportBRPartInt exportBRPartInt = (ExportBRPartInt) messageContext.getPartnerObject();
         Assertions.assertThat(exportBRPartInt
                 .getTransactions()
@@ -76,7 +76,7 @@ public class CBookingFeedHandlerTest {
         messageContext.setPayload(getFileContents("Amend.xml"));
         messageContext.setTransactionId(new BigDecimal("1"));
         messageContext.setDataFeedSubType(NDataFeedSubType.resolve("BOOKING_CUSTOMER"));
-        (new CBookingFeedHandler(new CBookingFeedService(dao), bookingService)).processMessage(messageContext);
+        (new BookingFeedHandler(new BookingFeedService(dao), bookingService)).processMessage(messageContext);
         ExportBRPartInt exportBRPartInt = (ExportBRPartInt) messageContext.getPartnerObject();
         Assertions.assertThat(exportBRPartInt
                 .getTransactions()
@@ -106,7 +106,7 @@ public class CBookingFeedHandlerTest {
         messageContext.setPayload(getFileContents("Cancel.xml"));
         messageContext.setTransactionId(new BigDecimal("1"));
         messageContext.setDataFeedSubType(NDataFeedSubType.resolve("BOOKING_CUSTOMER"));
-        (new CBookingFeedHandler(new CBookingFeedService(dao), bookingService)).processMessage(messageContext);
+        (new BookingFeedHandler(new BookingFeedService(dao), bookingService)).processMessage(messageContext);
         ExportBRPartInt exportBRPartInt = (ExportBRPartInt) messageContext.getPartnerObject();
         Assertions.assertThat(exportBRPartInt
                 .getTransactions()
@@ -131,7 +131,7 @@ public class CBookingFeedHandlerTest {
         messageContext.setPayload(getFileContents("Confirm.xml"));
         messageContext.setTransactionId(new BigDecimal("1"));
         messageContext.setDataFeedSubType(NDataFeedSubType.resolve("BOOKING_CARRIER"));
-        (new CBookingFeedHandler(new CBookingFeedService(dao), bookingService)).processMessage(messageContext);
+        (new BookingFeedHandler(new BookingFeedService(dao), bookingService)).processMessage(messageContext);
         ExportBCPartInt exportBCPartInt = (ExportBCPartInt) messageContext.getPartnerObject();
 
         Assertions.assertThat(exportBCPartInt
@@ -166,7 +166,7 @@ public class CBookingFeedHandlerTest {
         messageContext.setPayload(getFileContents("Decline.xml"));
         messageContext.setTransactionId(new BigDecimal("1"));
         messageContext.setDataFeedSubType(NDataFeedSubType.resolve("BOOKING_CARRIER"));
-        (new CBookingFeedHandler(new CBookingFeedService(dao), bookingService)).processMessage(messageContext);
+        (new BookingFeedHandler(new BookingFeedService(dao), bookingService)).processMessage(messageContext);
         ExportBCPartInt exportBCPartInt = (ExportBCPartInt) messageContext.getPartnerObject();
 
         Assertions.assertThat(exportBCPartInt

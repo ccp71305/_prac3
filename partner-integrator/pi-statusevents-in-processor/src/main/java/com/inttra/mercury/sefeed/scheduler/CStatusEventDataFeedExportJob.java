@@ -2,8 +2,8 @@ package com.inttra.mercury.sefeed.scheduler;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.common.util.CMessageContext;
-import com.inttra.mercury.sefeed.handler.impl.CSEFeedHandler;
-import com.inttra.mercury.sefeed.service.CSEFeedService;
+import com.inttra.mercury.sefeed.handler.impl.SEFeedHandler;
+import com.inttra.mercury.sefeed.service.SEFeedService;
 import com.inttra.mercury.sefeed.util.CIntegratorUtil;
 import com.inttra.mercury.sefeed.util.NFeedStatusType;
 import lombok.extern.slf4j.Slf4j;
@@ -51,18 +51,18 @@ public class CStatusEventDataFeedExportJob {
      * The init invoked.
      */
     public static boolean initInvoked = false;
-    private final CSEFeedService seFeedService;
-    private final CSEFeedHandler seFeedHandler;
+    private final SEFeedService seFeedService;
+    private final SEFeedHandler seFeedHandler;
 
     @Inject
-    public CStatusEventDataFeedExportJob(CSEFeedService seFeedService, CSEFeedHandler seFeedHandler) {
+    public CStatusEventDataFeedExportJob(SEFeedService seFeedService, SEFeedHandler seFeedHandler) {
         this.seFeedService = seFeedService;
         this.seFeedHandler = seFeedHandler;
 
     }
 
     @Inject
-    public CStatusEventDataFeedExportJob(CSEFeedService seFeedService) {
+    public CStatusEventDataFeedExportJob(SEFeedService seFeedService) {
         this.seFeedService = seFeedService;
         this.seFeedHandler = null;
 
@@ -159,7 +159,7 @@ public class CStatusEventDataFeedExportJob {
      * @param failedFeeds the failed feeds
      * @param service     the service
      */
-    private void updateFeedStatus(final List<BigDecimal> sentFeeds, final List<BigDecimal> failedFeeds, final CSEFeedService service) {
+    private void updateFeedStatus(final List<BigDecimal> sentFeeds, final List<BigDecimal> failedFeeds, final SEFeedService service) {
         if (!sentFeeds.isEmpty()) {
             service.updateSEFeedStatus(sentFeeds, NFeedStatusType.COMPLETED.getStatusId());
         }

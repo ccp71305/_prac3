@@ -8,7 +8,7 @@ import com.google.inject.Provides;
 import com.inttra.mercury.common.dynamodb.DynamoSupport;
 import com.inttra.mercury.common.listener.mq.Listener;
 import com.inttra.mercury.common.listener.mq.MQService;
-import com.inttra.mercury.sefeed.listener.CStatusEventFeedTask;
+import com.inttra.mercury.sefeed.listener.StatusEventFeedTask;
 import com.inttra.mercury.sefeed.listener.MQListener;
 import io.dropwizard.jdbi.DBIFactory;
 import io.dropwizard.setup.Environment;
@@ -23,23 +23,23 @@ import static com.inttra.mercury.common.dynamodb.DynamoSupport.newDynamoDBMapper
 import static com.inttra.mercury.common.dynamodb.DynamoSupport.newMapper;
 
 @Slf4j
-public class StatusEventPIApplicationInjector extends AbstractModule {
+public class SEFeedApplicationInjector extends AbstractModule {
 
-    private StatusEventPIApplicationConfig sePIApplicationConfig;
+    private SEFeedApplicationConfig sePIApplicationConfig;
 
     private Environment environment;
 
-    StatusEventPIApplicationInjector(StatusEventPIApplicationConfig sePIApplicationConfig, Environment environment) {
+    SEFeedApplicationInjector(SEFeedApplicationConfig sePIApplicationConfig, Environment environment) {
         this.sePIApplicationConfig = sePIApplicationConfig;
         this.environment = environment;
     }
 
-    public static StatusEventPIApplicationInjector generator(StatusEventPIApplicationConfig bc, Environment environment) {
-        return new StatusEventPIApplicationInjector(bc, environment);
+    public static SEFeedApplicationInjector generator(SEFeedApplicationConfig bc, Environment environment) {
+        return new SEFeedApplicationInjector(bc, environment);
     }
 
     @Provides
-    public List<Listener> bridgeListener(CStatusEventFeedTask statusEventFeedTask, StatusEventPIApplicationConfig seApplicationConfig) throws Exception {
+    public List<Listener> bridgeListener(StatusEventFeedTask statusEventFeedTask, SEFeedApplicationConfig seApplicationConfig) throws Exception {
         return IntStream.rangeClosed(1, seApplicationConfig.getListenerThreads())
                 .boxed()
                 .map(value -> {

@@ -3,25 +3,28 @@ package com.inttra.mercury.sefeed.service;
 import com.google.inject.Inject;
 import com.inttra.mercury.common.exception.EPersistence;
 import com.inttra.mercury.common.vo.ContainerEvent;
-import com.inttra.mercury.sefeed.dao.CSEDao;
-import com.inttra.mercury.sefeed.dao.CSEFeedDao;
+import com.inttra.mercury.sefeed.dao.ContainerEventDao;
+import com.inttra.mercury.sefeed.dao.StatusEventFeedDao;
 import com.inttra.mercury.sefeed.util.CContentVO;
+import lombok.extern.slf4j.Slf4j;
 
 import java.math.BigDecimal;
 import java.util.List;
 
-public class CSEFeedService {
-    private CSEFeedDao seFeedDao;
-    private CSEDao seDao;
+@Slf4j
+public class SEFeedService {
+    private StatusEventFeedDao seFeedDao;
+    private ContainerEventDao seDao;
 
     @Inject
-    public CSEFeedService(CSEFeedDao seFeedDao, CSEDao seDao) {
+    public SEFeedService(StatusEventFeedDao seFeedDao, ContainerEventDao seDao) {
         this.seFeedDao = seFeedDao;
         this.seDao = seDao;
     }
 
-    public void save(ContainerEvent se) {
-        seDao.save(se);
+    public void save(ContainerEvent containerEvent) {
+        seDao.save(containerEvent);
+        log.info("Save ContainerEvent with Id :" +containerEvent.getId());
     }
 
     /**

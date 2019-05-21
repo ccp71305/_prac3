@@ -49,7 +49,7 @@ import com.inttra.mercury.common.schema.visibility.export.v1.TransLocCarriageTyp
 import com.inttra.mercury.common.schema.visibility.export.v1.TransLocModeTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.TransLocStageTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.TransLocVesselType;
-import com.inttra.mercury.sefeed.dao.CSEFeedDao;
+import com.inttra.mercury.sefeed.dao.StatusEventFeedDao;
 
 import java.math.BigDecimal;
 import java.sql.CallableStatement;
@@ -127,7 +127,7 @@ public class CSEFeedHelper {
      * @author sja002
      */
     private List<CPartiesWithAccessVO> getPartiesWithAccess(final CallableStatement stmt) throws Exception {
-        final ResultSet parties = (ResultSet) stmt.getObject(CSEFeedDao.STR_PARTY_MATCH_DATA);
+        final ResultSet parties = (ResultSet) stmt.getObject(StatusEventFeedDao.STR_PARTY_MATCH_DATA);
         List<CPartiesWithAccessVO> partiesWithAccess = null;
 
         if (null != parties) {
@@ -194,7 +194,7 @@ public class CSEFeedHelper {
      * @author sja002
      */
     private List<CTransactionVO> getSIMatchData(final CallableStatement stmt) throws Exception {
-        final ResultSet siMatch = (ResultSet) stmt.getObject(CSEFeedDao.STR_SI_MATCH_DATA);
+        final ResultSet siMatch = (ResultSet) stmt.getObject(StatusEventFeedDao.STR_SI_MATCH_DATA);
         final List<CTransactionVO> siMatchData = new ArrayList<CTransactionVO>();
         if (null != siMatch) {
             while (siMatch.next()) {
@@ -259,7 +259,7 @@ public class CSEFeedHelper {
      * @author sja002
      */
     private List<CTransactionVO> getBKMatchData(final CallableStatement stmt) throws Exception {
-        ResultSet bkMatch = (ResultSet) stmt.getObject(CSEFeedDao.STR_BK2_MATCH_DATA);
+        ResultSet bkMatch = (ResultSet) stmt.getObject(StatusEventFeedDao.STR_BK2_MATCH_DATA);
         List<CTransactionVO> bkMatchData = new ArrayList<CTransactionVO>();
         if (null != bkMatch) {
             while (bkMatch.next()) {
@@ -373,7 +373,7 @@ public class CSEFeedHelper {
      * @author sja002
      */
     private CCarriageVO getCarriage(final CallableStatement stmt) throws Exception {
-        ResultSet carriageData = (ResultSet) stmt.getObject(CSEFeedDao.STR_SE_CARRIAGE_DATA);
+        ResultSet carriageData = (ResultSet) stmt.getObject(StatusEventFeedDao.STR_SE_CARRIAGE_DATA);
         CCarriageVO carriage = null;
         if (null != carriageData && carriageData.next()) {
             carriage = new CCarriageVO();
@@ -402,7 +402,7 @@ public class CSEFeedHelper {
      */
     private List<CLocationDetailsVO> getLocations(final CallableStatement stmt) throws Exception {
         List<CLocationDetailsVO> locations = null;
-        ResultSet locationData = (ResultSet) stmt.getObject(CSEFeedDao.STR_SE_LOC);
+        ResultSet locationData = (ResultSet) stmt.getObject(StatusEventFeedDao.STR_SE_LOC);
 
         if (null != locationData) {
             locations = new ArrayList<CLocationDetailsVO>();
@@ -642,7 +642,7 @@ public class CSEFeedHelper {
      * @return the event reference details
      */
     private void getEventReferenceDetails(final CallableStatement stmt, final CEventDetailsVO eventDetails) throws Exception {
-        ResultSet eventRefData = (ResultSet) stmt.getObject(CSEFeedDao.STR_SE_EVENT_REFERENCES);
+        ResultSet eventRefData = (ResultSet) stmt.getObject(StatusEventFeedDao.STR_SE_EVENT_REFERENCES);
         if (null != eventRefData) {
             List<CEventReferenceVO> eventReferences = new ArrayList<CEventReferenceVO>();
             while (eventRefData.next()) {
@@ -666,7 +666,7 @@ public class CSEFeedHelper {
      * @return the event date details
      */
     private void getEventDateDetails(final CallableStatement stmt, final CEventDetailsVO eventDetails) throws Exception {
-        ResultSet eventDateData = (ResultSet) stmt.getObject(CSEFeedDao.STR_SE_EVENT_DATE);
+        ResultSet eventDateData = (ResultSet) stmt.getObject(StatusEventFeedDao.STR_SE_EVENT_DATE);
         List<CEventDateVO> eventDates = null;
         if (null != eventDateData) {
             eventDates = new ArrayList<CEventDateVO>();
@@ -692,7 +692,7 @@ public class CSEFeedHelper {
      * @return the event location details
      */
     private void getEventLocationDetails(final CallableStatement stmt, final CEventDetailsVO eventDetails) throws Exception {
-        ResultSet locationData = (ResultSet) stmt.getObject(CSEFeedDao.STR_SE_EVENT_LOCATION);
+        ResultSet locationData = (ResultSet) stmt.getObject(StatusEventFeedDao.STR_SE_EVENT_LOCATION);
         if (null != locationData && locationData.next()) {
             eventDetails.setEventLocationIdentifierType(CVisibilityConstants.UNLOC);
             eventDetails.setEventLocationIdentifierValue(locationData.getString(CVisibilityConstants.STR_LOCATION_IDENTIFIER));
@@ -712,7 +712,7 @@ public class CSEFeedHelper {
      * @return the event code details
      */
     private void getEventCodeDetails(final CallableStatement stmt, final CEventDetailsVO eventDetails) throws Exception {
-        ResultSet eventData = (ResultSet) stmt.getObject(CSEFeedDao.STR_SE_EVENT_TYPE);
+        ResultSet eventData = (ResultSet) stmt.getObject(StatusEventFeedDao.STR_SE_EVENT_TYPE);
 
         if (null != eventData && eventData.next()) {
             eventDetails.setEventCodeValue(eventData.getString(CVisibilityConstants.STR_SE_CODE_VALUE));
@@ -912,7 +912,7 @@ public class CSEFeedHelper {
     private CDetailsVO getEquipmentDetailsAndFullIndicator(final CallableStatement stmt) throws Exception {
         CDetailsVO equipmentSize = new CDetailsVO();
 
-        ResultSet equipSizeData = (ResultSet) stmt.getObject(CSEFeedDao.STR_SE_EQUIP_SIZE_TYPE);
+        ResultSet equipSizeData = (ResultSet) stmt.getObject(StatusEventFeedDao.STR_SE_EQUIP_SIZE_TYPE);
         if (null != equipSizeData && equipSizeData.next()) {
             equipmentSize.setEquipmentSizeCodeType(CVisibilityConstants.ISO);
             equipmentSize.setEquipmentSizeCodeValue(equipSizeData.getString(CVisibilityConstants.STR_EQUPMENT_CODE_VALUE));
@@ -987,7 +987,7 @@ public class CSEFeedHelper {
      */
     private String getReportingEntity(final CallableStatement stmt) throws Exception {
         String companyName = null;
-        ResultSet reportingData = (ResultSet) stmt.getObject(CSEFeedDao.STR_SE_REPORTING_ENTITY);
+        ResultSet reportingData = (ResultSet) stmt.getObject(StatusEventFeedDao.STR_SE_REPORTING_ENTITY);
         if (null != reportingData && reportingData.next()) {
             companyName = reportingData.getString(CVisibilityConstants.STR_COMPANY_NAME);
             reportingData.close();

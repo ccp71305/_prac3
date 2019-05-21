@@ -1,7 +1,7 @@
 package com.inttra.mercury.sefeed.scheduler;
 
 import com.google.inject.Inject;
-import com.inttra.mercury.sefeed.service.CSEFeedService;
+import com.inttra.mercury.sefeed.service.SEFeedService;
 
 /**
  * The Class CStatusEventDataFeedExportJob2.
@@ -15,7 +15,7 @@ public class CStatusEventDataFeedExportJob2 extends CStatusEventDataFeedExportJo
     private static final int JOB_ID = 2;
 
     @Inject
-    public CStatusEventDataFeedExportJob2(CSEFeedService seFeedService) {
+    public CStatusEventDataFeedExportJob2(SEFeedService seFeedService) {
         super(seFeedService);
     }
 

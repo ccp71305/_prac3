@@ -6,7 +6,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.google.inject.AbstractModule;
 import com.google.inject.Provides;
 import com.google.inject.name.Names;
-import com.inttra.mercury.bkfeed.listener.CBookingFeedTask;
+import com.inttra.mercury.bkfeed.listener.BookingFeedTask;
 import com.inttra.mercury.bkfeed.listener.MQListener;
 import com.inttra.mercury.booking.dynamodb.DynamoSupport;
 import com.inttra.mercury.common.listener.mq.Listener;
@@ -29,23 +29,23 @@ import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
-public class BookingPIApplicationInjector extends AbstractModule {
+public class BookingApplicationInjector extends AbstractModule {
 
-    private BookingPIApplicationConfig bookingPIApplicationConfig;
+    private BookingApplicationConfig bookingPIApplicationConfig;
 
     private Environment environment;
 
-    BookingPIApplicationInjector(BookingPIApplicationConfig bookingPIApplicationConfig, Environment environment) {
+    BookingApplicationInjector(BookingApplicationConfig bookingPIApplicationConfig, Environment environment) {
         this.bookingPIApplicationConfig = bookingPIApplicationConfig;
         this.environment = environment;
     }
 
-    public static BookingPIApplicationInjector generator(BookingPIApplicationConfig bc, Environment environment) {
-        return new BookingPIApplicationInjector(bc, environment);
+    public static BookingApplicationInjector generator(BookingApplicationConfig bc, Environment environment) {
+        return new BookingApplicationInjector(bc, environment);
     }
 
     @Provides
-    public List<Listener> bridgeListener(CBookingFeedTask bookingFeedTask, BookingPIApplicationConfig bc) throws Exception {
+    public List<Listener> bridgeListener(BookingFeedTask bookingFeedTask, BookingApplicationConfig bc) throws Exception {
         return IntStream.rangeClosed(1, bc.getListenerThreads())
                 .boxed()
                 .map(value -> {
