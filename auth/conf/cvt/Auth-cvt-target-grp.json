@@ -1,0 +1,7 @@
+[
+  {
+    "targetGroupArn": "arn:aws:elasticloadbalancing:us-east-1:642960533737:targetgroup/INTTRA2-TG-CV-AUTH/018e180874ba5508",
+    "containerName": "Auth-cvt-Container",
+    "containerPort": 8080
+  }
+]

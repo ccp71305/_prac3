@@ -1,0 +1,7 @@
+[
+  {
+    "targetGroupArn": "arn:aws:elasticloadbalancing:us-east-1:081020446316:targetgroup/INTTRA-TG-INT-AUTH/2cd8c4dc6b26a2f4",
+    "containerName": "Auth-dev-Container",
+    "containerPort": 8080
+  }
+]
