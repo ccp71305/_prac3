@@ -7,12 +7,15 @@ import lombok.EqualsAndHashCode;
 import java.time.LocalDate;
 import java.util.function.Predicate;
 
+/**
+ * Carrier Id in the predicate is never null (path param)
+ */
 @EqualsAndHashCode
 public class ContractPredicate implements Predicate<LightContract> {
     private final int globalParticipantId;
     private final int carrierId;
-    private final LocalDate date;
     private final ContractStatus contractStatus;
+    private final LocalDate date;
 
     public ContractPredicate(int globalParticipantId, int carrierId, LocalDate date, ContractStatus contractStatus) {
         this.globalParticipantId = globalParticipantId;
@@ -24,7 +27,23 @@ public class ContractPredicate implements Predicate<LightContract> {
     @Override
     public boolean test(LightContract lightContract) {
         return globalParticipantId == lightContract.getGlobalParticipantId()
-                && (contractStatus == ContractStatus.ACTIVE ? lightContract.isActive(date) : lightContract.isFuture(date))
+                && hasContractStatus(lightContract)
                 && lightContract.getCarrierParticipantId() == carrierId;
+    }
+
+    private boolean hasContractStatus(LightContract lightContract) {
+        if (contractStatus == null) {
+            return true;
+        }
+        switch (contractStatus) {
+            case ACTIVE:
+                return lightContract.isActive(date);
+            case EXPIRED:
+                return lightContract.isExpired(date);
+            case FUTURE:
+                return lightContract.isFuture(date);
+            default:
+                return false;
+        }
     }
 }

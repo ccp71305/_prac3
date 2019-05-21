@@ -8,12 +8,15 @@ import java.time.LocalDate;
 import java.util.Objects;
 import java.util.function.Predicate;
 
+/**
+ * Carrier Id in the predicate is nullable
+ */
 @EqualsAndHashCode
 public class ContractPredicate implements Predicate<LightContract> {
-    private final ContractStatus contractStatus;
-    private final LocalDate date;
     private final int getGlobalParticipantId;
     private final Integer carrierId;
+    private final ContractStatus contractStatus;
+    private final LocalDate date;
 
     public ContractPredicate(ContractStatus contractStatus, LocalDate date, int getGlobalParticipantId, Integer carrierId) {
         this.contractStatus = contractStatus;
@@ -24,10 +27,24 @@ public class ContractPredicate implements Predicate<LightContract> {
 
     @Override
     public boolean test(LightContract contract) {
-        final boolean hasValidDate = contractStatus == ContractStatus.ACTIVE ?
-                contract.isActive(date) : contract.isFuture(date);
         return getGlobalParticipantId == contract.getGlobalParticipantId()
-                && hasValidDate
+                && hasContractStatus(contract)
                 && (carrierId == null || Objects.equals(carrierId, contract.getCarrierParticipantId()));
+    }
+
+    private boolean hasContractStatus(LightContract lightContract) {
+        if (contractStatus == null) {
+            return true;
+        }
+        switch (contractStatus) {
+            case ACTIVE:
+                return lightContract.isActive(date);
+            case EXPIRED:
+                return lightContract.isExpired(date);
+            case FUTURE:
+                return lightContract.isFuture(date);
+            default:
+                return false;
+        }
     }
 }

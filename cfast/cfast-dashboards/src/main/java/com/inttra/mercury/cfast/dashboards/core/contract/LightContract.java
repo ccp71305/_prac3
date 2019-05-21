@@ -7,7 +7,6 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.Value;
 
 import java.time.LocalDate;
 
@@ -27,13 +26,18 @@ public class LightContract implements HasKey<String>, Versioned {
     private Integer version;
 
     @JsonIgnore
-    public boolean isActive(LocalDate date) {
-        return !(date.isBefore(effectiveFrom) || date.isAfter(effectiveUntil));
+    public boolean isFuture(LocalDate date) {
+        return date.isBefore(effectiveFrom);
     }
 
     @JsonIgnore
-    public boolean isFuture(LocalDate date) {
-        return date.isBefore(effectiveFrom);
+    public boolean isExpired(LocalDate date) {
+        return date.isAfter(effectiveUntil);
+    }
+
+    @JsonIgnore
+    public boolean isActive(LocalDate date) {
+        return !isFuture(date) && !isExpired(date);
     }
 
     @JsonIgnore
