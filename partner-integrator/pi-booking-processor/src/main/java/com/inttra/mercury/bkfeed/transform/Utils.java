@@ -85,6 +85,8 @@ import java.util.stream.Collectors;
 
 public class Utils {
 
+    public static final String PACKAGE_TYPE_EDI = "EDI";
+
     public static BookingState getBookingState(ExportBRPartInt exportBRPartInt) {
 
         if(exportBRPartInt.getTransactions() != null && exportBRPartInt.getTransactions().getTransaction() != null
