@@ -28,6 +28,7 @@ import java.util.stream.Collectors;
 
 import javax.inject.Inject;
 
+import org.apache.commons.lang.math.NumberUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -43,9 +44,9 @@ public class ConfigurationService {
 
     @Inject
     public ConfigurationService(
-        NetworkParticipantService networkParticipantService,
-        GeographyService geographyService,
-        CarrierRuleDao carrierRuleDao) {
+            NetworkParticipantService networkParticipantService,
+            GeographyService geographyService,
+            CarrierRuleDao carrierRuleDao) {
 
         this.networkParticipantService = networkParticipantService;
         this.geographyService = geographyService;
@@ -53,10 +54,10 @@ public class ConfigurationService {
     }
 
     public Set<String> getOptionalValidationRuleNames() {
-    return Arrays.stream(OptionalValidations.class.getMethods())
-        .flatMap(x -> Arrays.stream(x.getAnnotationsByType(ValidationRuleInfo.class)))
-        .map(x -> x.ruleName()).filter(val -> !Strings.isNullOrEmpty(val))
-        .collect(Collectors.toSet());
+        return Arrays.stream(OptionalValidations.class.getMethods())
+                .flatMap(x -> Arrays.stream(x.getAnnotationsByType(ValidationRuleInfo.class)))
+                .map(x -> x.ruleName()).filter(val -> !Strings.isNullOrEmpty(val))
+                .collect(Collectors.toSet());
     }
 
     public List<CarrierRule> getCarrierRules(String carrierId) {
@@ -65,7 +66,7 @@ public class ConfigurationService {
 
     public List<String> listCarrierRules(String carrierId) {
         return carrierRuleDao.findByCarrierId(carrierId).stream()
-            .map(CarrierRule::getRuleName).collect(Collectors.toList());
+                .map(CarrierRule::getRuleName).collect(Collectors.toList());
     }
 
     Audit newAudit(InttraPrincipal actor) {
@@ -92,7 +93,7 @@ public class ConfigurationService {
         if (conditions != null) {
             conditions.forEach(this::validateCondition);
         }
-        
+
         validateParams(ruleName, params);
 
         CarrierRule configured = new CarrierRule(carrierId, ruleName, conditions, params);
@@ -100,9 +101,9 @@ public class ConfigurationService {
         List<CarrierRule> all = carrierRuleDao.findByCarrierId(carrierId);
 
         List<CarrierRule> dups = all
-            .stream()
-            .filter(x -> eq(x::getRuleName, configured::getRuleName) && eq(x::getConditions, configured::getConditions) && eq(x::getParameters, configured::getParameters))
-            .collect(Collectors.toList());
+                .stream()
+                .filter(x -> eq(x::getRuleName, configured::getRuleName) && eq(x::getConditions, configured::getConditions) && eq(x::getParameters, configured::getParameters))
+                .collect(Collectors.toList());
 
         if (dups.size() != 0) {
             throw new IllegalArgumentException(String.format("Duplicate of rule %s for carrier %s", dups.get(0).getRuleId(), configured.getCarrierId()));
@@ -125,27 +126,23 @@ public class ConfigurationService {
             switch (ruleCondition.getTarget()) {
                 case BOOKER_COMPANY_ID:
                     f = x -> networkParticipantService.getByInttraCompanyId(x)
-                        .orElseThrow(() -> new IllegalArgumentException(String.format("No such booker %s", x)));
+                            .orElseThrow(() -> new IllegalArgumentException(String.format("No such booker %s", x)));
                     break;
                 case PLACE_OF_RECEIPT_COUNTRY_ID:
-                    f = x -> geographyService.getCountryById(Integer.parseInt(x))
-                        .orElseThrow(() -> new IllegalArgumentException(String.format("No such country %s", x)));
+                case PLACE_OF_DELIVERY_COUNTRY_ID:
+                    f = x -> (NumberUtils.isNumber(x) ? geographyService.getCountryById(Integer.parseInt(x))
+                            : geographyService.getCountryByISOCode(x))
+                            .orElseThrow(() -> new IllegalArgumentException(String.format("No such country %s", x)));
                     break;
                 case PLACE_OF_RECEIPT_LOCATION_ID:
-                    f = x -> geographyService.getGeographyById(Integer.parseInt(x))
-                        .orElseThrow(() -> new IllegalArgumentException(String.format("No such location %s", x)));
-                    break;
-                case PLACE_OF_DELIVERY_COUNTRY_ID:
-                    f = x -> geographyService.getCountryById(Integer.parseInt(x))
-                        .orElseThrow(() -> new IllegalArgumentException(String.format("No such country %s", x)));
-                    break;
                 case PLACE_OF_DELIVERY_LOCATION_ID:
-                    f = x -> geographyService.getGeographyById(Integer.parseInt(x))
-                        .orElseThrow(() -> new IllegalArgumentException(String.format("No such location %s", x)));
+                    f = x -> (NumberUtils.isNumber(x) ? geographyService.getGeographyById(Integer.parseInt(x))
+                            : geographyService.getByLocationCode(x))
+                            .orElseThrow(() -> new IllegalArgumentException(String.format("No such location %s", x)));
                     break;
                 case CHANNEL:
                     f = x -> Optional.ofNullable(Channel.valueOf(x))
-                        .orElseThrow(() -> new IllegalArgumentException(String.format("No such channel %s", x)));
+                            .orElseThrow(() -> new IllegalArgumentException(String.format("No such channel %s", x)));
                     break;
                 default:
                     throw new IllegalArgumentException(String.format("Unknown rule target %s", ruleCondition.getTarget()));
@@ -157,18 +154,18 @@ public class ConfigurationService {
     }
 
     private void validateParams(String ruleName, CarrierRuleParameters params) {
-    	if (OptionalValidations.SPECIFIC_CHARGES_REQUIRED_RULE_NAME.equals(ruleName)) {
-    		if (params == null || params.getChargeTypes() == null || params.getChargeTypes().isEmpty()) {
-    			throw new IllegalArgumentException(String.format("Must supply one or more charge types for rule %s", ruleName));
-    		}
-    	}
+        if (OptionalValidations.SPECIFIC_CHARGES_REQUIRED_RULE_NAME.equals(ruleName)) {
+            if (params == null || params.getChargeTypes() == null || params.getChargeTypes().isEmpty()) {
+                throw new IllegalArgumentException(String.format("Must supply one or more charge types for rule %s", ruleName));
+            }
+        }
     }
-    
+
     public void deleteCarrierRule(InttraPrincipal actor, String carrierId, String ruleId) throws DBRecordNotFoundException {
         DynamoHashAndSortKey<String, String> id = CarrierRule.builder()
-            .carrierId(carrierId)
-            .ruleId(ruleId)
-            .build();
+                .carrierId(carrierId)
+                .ruleId(ruleId)
+                .build();
         carrierRuleDao.deleteById(id);
         logger.info("Deleted carrier {} and rule Id {}", carrierId, ruleId);
     }
