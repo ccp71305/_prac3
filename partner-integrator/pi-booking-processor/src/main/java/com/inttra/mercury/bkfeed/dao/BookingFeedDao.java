@@ -25,11 +25,11 @@ import java.util.List;
  * The Dao class for retrieving details from DB for booking feed.
  */
 @Slf4j
-public class CBookingFeedDao {
+public class BookingFeedDao {
     private final DBI jdbi;
 
     @Inject
-    public CBookingFeedDao(DBI jdbi) {
+    public BookingFeedDao(DBI jdbi) {
         this.jdbi = jdbi;
     }
 

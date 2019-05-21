@@ -4,7 +4,7 @@ import com.google.inject.Inject;
 import com.inttra.mercury.bkfeed.processor.CBookingCarrierProcessor;
 import com.inttra.mercury.bkfeed.processor.CBookingCustomerProcessor;
 import com.inttra.mercury.bkfeed.service.BookingService;
-import com.inttra.mercury.bkfeed.service.CBookingFeedService;
+import com.inttra.mercury.bkfeed.service.BookingFeedService;
 import com.inttra.mercury.bkfeed.util.CBKFeedUtil;
 import com.inttra.mercury.bkfeed.vo.CBookingVO;
 import com.inttra.mercury.common.exception.EDataSupplementationException;
@@ -23,13 +23,13 @@ import java.math.BigDecimal;
  * Handler class for Booking service
  */
 @Slf4j
-public class CBookingFeedHandler extends CFeedHandler {
+public class BookingFeedHandler extends CFeedHandler {
 
-    private CBookingFeedService bookingFeedService;
+    private BookingFeedService bookingFeedService;
     private BookingService bookingService;
 
     @Inject
-    public CBookingFeedHandler(CBookingFeedService bookingFeedService, BookingService bookingService) {
+    public BookingFeedHandler(BookingFeedService bookingFeedService, BookingService bookingService) {
         this.bookingFeedService = bookingFeedService;
         this.bookingService = bookingService;
     }
@@ -39,7 +39,6 @@ public class CBookingFeedHandler extends CFeedHandler {
      */
     @Override
     public void processMessage(CMessageContext messageContext) throws EException {
-        log.debug("[Method Entry][process]");
         final String PACKAGE_NAME = "com.inttra.mercury.common.schema.bkws.validate.v1";
         try {
             /* Retrieve data feed sub type, version_id
@@ -91,36 +90,16 @@ public class CBookingFeedHandler extends CFeedHandler {
 
             if (feedProcessor != null) {
                 feedProcessor.process(processorVO);
-                /* Marshal the object to Partner XML and set in message context
-			    */
-
                 // process booking to cloud
                 bookingService.processBookingMessage(processorVO);
-
-
-                String partnerPayload = marshalAnnotatedObject(processorVO.getPartnerObj());
-                messageContext.setPartnerPayload(partnerPayload);
-
-                //log.info("partnerPayload :" + partnerPayload);
                 messageContext.setPartnerObject(processorVO.getPartnerObj());
             }
-
             log.debug(" feedProcessor completed :");
-
-        } catch (ERuntime.EInvalidMessageException e) {
-            log.error("Exception :" + e.getMessage());
-            throw e;
-        } catch (EDataSupplementationException e) {
-            log.error("Exception :" + e.getMessage());
-            throw e;
         } catch (Exception e) {
-            e.printStackTrace();
             log.error("Error occured while processing the message " + e.getMessage());
             EDataSupplementationException ex = new EDataSupplementationException(e.getMessage());
             ex.setStackTrace(e.getStackTrace());
             throw ex;
         }
-        log.debug("[Method Exit][process]");
     }
-
 }

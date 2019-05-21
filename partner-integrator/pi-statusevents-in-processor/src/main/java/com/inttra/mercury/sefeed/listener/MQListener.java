@@ -3,16 +3,16 @@ package com.inttra.mercury.sefeed.listener;
 import com.google.inject.Inject;
 import com.inttra.mercury.common.listener.mq.AbstractMQListener;
 import com.inttra.mercury.common.listener.mq.MQService;
-import com.inttra.mercury.sefeed.config.StatusEventPIApplicationConfig;
+import com.inttra.mercury.sefeed.config.SEFeedApplicationConfig;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class MQListener extends AbstractMQListener {
-    private CStatusEventFeedTask task;
+    private StatusEventFeedTask task;
 
     @Inject
-    public MQListener(StatusEventPIApplicationConfig configuration, MQService mqService,
-                      CStatusEventFeedTask task) {
+    public MQListener(SEFeedApplicationConfig configuration, MQService mqService,
+                      StatusEventFeedTask task) {
         super(configuration.getMqPickupConfig(), mqService);
         this.task = task;
     }

@@ -6,8 +6,6 @@ package com.inttra.mercury.sefeed.handler.impl;
 import com.google.inject.Inject;
 import com.inttra.mercury.common.exception.EDataSupplementationException;
 import com.inttra.mercury.common.exception.EException;
-import com.inttra.mercury.common.exception.EPersistence;
-import com.inttra.mercury.common.exception.ETransformPayloadException;
 import com.inttra.mercury.common.handler.CFeedHandler;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportCoreHeaderType;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportSEPartInt;
@@ -16,7 +14,7 @@ import com.inttra.mercury.common.schema.visibility.export.v1.PIMatchedCoreTransa
 import com.inttra.mercury.common.schema.visibility.export.v1.PIMatchedCoreTransactionsType;
 import com.inttra.mercury.common.util.CMessageContext;
 import com.inttra.mercury.common.vo.ContainerEvent;
-import com.inttra.mercury.sefeed.service.CSEFeedService;
+import com.inttra.mercury.sefeed.service.SEFeedService;
 import com.inttra.mercury.sefeed.util.CContentVO;
 import com.inttra.mercury.sefeed.util.CSEFeedHelper;
 import lombok.extern.slf4j.Slf4j;
@@ -26,42 +24,33 @@ import java.util.List;
 import java.util.UUID;
 
 @Slf4j
-public class CSEFeedHandler extends CFeedHandler {
+public class SEFeedHandler extends CFeedHandler {
 
-    private CSEFeedService service;
+    private SEFeedService service;
 
     @Inject
-    public CSEFeedHandler(CSEFeedService seFeedService) {
+    public SEFeedHandler(SEFeedService seFeedService) {
         this.service = seFeedService;
     }
 
     public void processMessage(final CMessageContext messageContext) throws EException {
-        log.debug("[Method Entry][process]");
         try {
             final BigDecimal headerId = messageContext.getTransactionId();
-            log.info("Message processing started for transaction Id : " + headerId);
-
-            final CContentVO contentVO = service.getSEDetails(headerId.toString());
-            final ExportSEPartInt exportData = buildCannonical(contentVO, messageContext);
-            ContainerEvent se = buildPersistObject(exportData);
+            log.info("Processing SE inbound message with transaction id : " + headerId);
+            ContainerEvent se = buildContainerEvent(headerId, messageContext);
             service.save(se);
-            log.info("Message saved to DB with Id : " + se.getId());
-
-            messageContext.setPartnerObject(exportData);
-        } catch (EDataSupplementationException e) {
-            log.error("Data supplementation exception in Status Event MDB ", e);
-            throw e;
-        } catch (EPersistence e) {
-            log.error("Error in DB connection from Status Event MDB ", e);
-            throw e;
+            log.info("Successfully Processed SE message with transaction id : " + headerId);
         } catch (Exception e) {
-            e.printStackTrace();
-            log.error("Unexpected Exception in Status Event MDB", e);
-            final ETransformPayloadException exception = new ETransformPayloadException();
-            exception.setStackTrace(exception.getStackTrace());
-            throw exception;
+            log.error("Error Processing SE message", e);
+            throw new EException(e);
         }
-        log.debug("[Method Exit][process]");
+    }
+
+    private ContainerEvent buildContainerEvent(BigDecimal headerId, CMessageContext messageContext) throws Exception {
+        final CContentVO contentVO = service.getSEDetails(headerId.toString());
+        final ExportSEPartInt exportData = buildCannonical(contentVO, messageContext);
+        messageContext.setPartnerObject(exportData);
+        return buildPersistObject(exportData);
     }
 
     private ExportSEPartInt buildCannonical(CContentVO contentVO, CMessageContext messageContext) throws EDataSupplementationException {

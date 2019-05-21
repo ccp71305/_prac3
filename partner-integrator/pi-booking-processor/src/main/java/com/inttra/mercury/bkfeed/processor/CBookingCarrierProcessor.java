@@ -41,7 +41,7 @@ public class CBookingCarrierProcessor implements IFeedProcessor {
     }
 
     /**
-     * Function is invopid from CBookingFeedHandler to process
+     * Function is invopid from BookingFeedHandler to process
      * carrier booking feed.The Final ExportBCPartInt is populated
      * and set to BookingVO.This final payload is later
      * marshalled into the Kewill payload for carrier feeds.

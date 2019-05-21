@@ -2,7 +2,7 @@ package com.inttra.mercury.bkfeed.resources;
 
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
-import com.inttra.mercury.bkfeed.handler.impl.CBookingFeedHandler;
+import com.inttra.mercury.bkfeed.handler.impl.BookingFeedHandler;
 import com.inttra.mercury.common.util.CMessageContext;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
@@ -23,10 +23,10 @@ import javax.ws.rs.core.SecurityContext;
 @Api(value = "Customer Booking API")
 public class BookingFeedResource {
 
-    private CBookingFeedHandler bookingFeedHandler;
+    private BookingFeedHandler bookingFeedHandler;
 
     @Inject
-    public BookingFeedResource(CBookingFeedHandler bookingFeedHandler){
+    public BookingFeedResource(BookingFeedHandler bookingFeedHandler){
         this.bookingFeedHandler = bookingFeedHandler;
     }
 

@@ -6,8 +6,8 @@ import com.google.inject.TypeLiteral;
 import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.common.listener.mq.Listener;
 import com.inttra.mercury.common.listener.mq.ListenerManager;
-import com.inttra.mercury.sefeed.config.StatusEventPIApplicationConfig;
-import com.inttra.mercury.sefeed.config.StatusEventPIApplicationInjector;
+import com.inttra.mercury.sefeed.config.SEFeedApplicationConfig;
+import com.inttra.mercury.sefeed.config.SEFeedApplicationInjector;
 import io.dropwizard.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
@@ -20,21 +20,21 @@ public class StatusEventPIApplication {
 
     private static final Logger logger = LoggerFactory.getLogger(StatusEventPIApplication.class);
 
-    public static InttraServer<StatusEventPIApplicationConfig> newServer() {
-        return InttraServer.<StatusEventPIApplicationConfig>builder()
-                .configurationClass(StatusEventPIApplicationConfig.class)
-                .moduleGenerator(StatusEventPIApplicationInjector::generator)
+    public static InttraServer<SEFeedApplicationConfig> newServer() {
+        return InttraServer.<SEFeedApplicationConfig>builder()
+                .configurationClass(SEFeedApplicationConfig.class)
+                .moduleGenerator(SEFeedApplicationInjector::generator)
                 .postSetupHook(StatusEventPIApplication::startListener)
                 .build();
     }
 
     public static void main(final String[] args) throws Exception {
         logger.info("Starting StatusEventPIApplication...");
-        InttraServer<StatusEventPIApplicationConfig> server = newServer();
+        InttraServer<SEFeedApplicationConfig> server = newServer();
         server.run(args);
     }
 
-    private static void startListener(StatusEventPIApplicationConfig config, Environment env, Injector injector)
+    private static void startListener(SEFeedApplicationConfig config, Environment env, Injector injector)
             throws Exception {
         List listeners = injector.getInstance(Key.get(new TypeLiteral<List<Listener>>() {
         }));

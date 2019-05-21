@@ -11,10 +11,9 @@ import lombok.extern.slf4j.Slf4j;
 import javax.inject.Inject;
 
 @Slf4j
-public class CSEDao extends DynamoDBCrudRepository<ContainerEvent, DynamoHashAndSortKey<String, String>> {
-
+public class ContainerEventDao extends DynamoDBCrudRepository<ContainerEvent, DynamoHashAndSortKey<String, String>> {
     @Inject
-    public CSEDao(DynamoDBMapper dynamoDBMapper, DynamoDBMapperConfig dynamoDBMapperConfig) {
+    public ContainerEventDao(DynamoDBMapper dynamoDBMapper, DynamoDBMapperConfig dynamoDBMapperConfig) {
         super(dynamoDBMapper,
                 dynamoDBMapperConfig,
                 DynamoRepositoryConfig

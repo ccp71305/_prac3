@@ -2,14 +2,14 @@ package com.inttra.mercury.bkfeed.service;
 
 
 import com.google.inject.Inject;
-import com.inttra.mercury.bkfeed.dao.CBookingFeedDao;
+import com.inttra.mercury.bkfeed.dao.BookingFeedDao;
 import com.inttra.mercury.bkfeed.vo.CBookingVO;
 
-public class CBookingFeedService {
-    private final CBookingFeedDao bookingFeedDao;
+public class BookingFeedService {
+    private final BookingFeedDao bookingFeedDao;
 
     @Inject
-    public CBookingFeedService(CBookingFeedDao bookingFeedDao) {
+    public BookingFeedService(BookingFeedDao bookingFeedDao) {
         this.bookingFeedDao = bookingFeedDao;
     }
 

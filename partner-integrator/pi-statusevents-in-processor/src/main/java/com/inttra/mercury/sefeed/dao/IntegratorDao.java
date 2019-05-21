@@ -22,14 +22,14 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 
 /**
- * The Class CIntegratorDao.
+ * The Class IntegratorDao.
  */
 @Slf4j
-public class CIntegratorDao {
+public class IntegratorDao {
 
     final DBI jdbi;
 
-    public CIntegratorDao(DBI jdbi) {
+    public IntegratorDao(DBI jdbi) {
         this.jdbi = jdbi;
     }
 
