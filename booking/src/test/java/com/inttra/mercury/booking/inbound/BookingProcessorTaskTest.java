@@ -9,7 +9,6 @@ import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.exceptions.BookingNotFoundException;
 import com.inttra.mercury.booking.exceptions.StateTransitionException;
-import com.inttra.mercury.booking.exceptions.StructuralValidationException;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
@@ -17,20 +16,12 @@ import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.outbound.services.OutboundService;
-import com.inttra.mercury.booking.service.BookingDisposition;
-import com.inttra.mercury.booking.service.BookingResult;
-import com.inttra.mercury.booking.service.BookingService;
-import com.inttra.mercury.booking.service.BookingValidationException;
-import com.inttra.mercury.booking.service.PartyLocator;
+import com.inttra.mercury.booking.service.*;
 import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.booking.validation.ValidationError;
-import com.inttra.mercury.util.CollectionSupport;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.function.Consumer;
-
 import com.inttra.mercury.config.ParameterStoreLookup;
+import com.inttra.mercury.util.CollectionSupport;
 import lombok.extern.slf4j.Slf4j;
 import org.mockito.Mockito;
 import org.testng.Assert;
@@ -40,15 +31,13 @@ import org.testng.annotations.Test;
 
 import javax.ws.rs.core.MultivaluedHashMap;
 import java.io.IOException;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
+import java.util.function.Consumer;
 
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.anyBoolean;
 import static org.mockito.Mockito.*;
 import static org.testng.Assert.fail;
 
@@ -329,7 +318,6 @@ public class BookingProcessorTaskTest {
         try {
             f.get();
             verify(outboundService).processInternalError(any(), any(), any(MetaData.class));
-            verify(eventLogger).logCloseRunEvent(any(), eq(metaData), eq(false), any());
             verify(successCallback).accept(eq(message));
         } catch (InterruptedException e) {
             e.printStackTrace();
