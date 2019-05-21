@@ -25,10 +25,11 @@ public interface ExcelErrorMessages {
     String ADDRESS_STATE_TOO_LONG = "State/Province/Municipality cannot exceed %d characters.";
     String ADDRESS_COUNTRY_BLANK = "Country cannot be blank.";
     String ADDRESS_COUNTRY_TOO_LONG = "Country cannot exceed %d characters.";
-    String ADDRESS_POSTAL_CODE_TOO_LONG ="Postal Code cannot exceed %d characters.";
+    String ADDRESS_POSTAL_CODE_TOO_LONG = "Postal Code cannot exceed %d characters.";
     String HEADQUARTERS_INVALID = "Headquarters value must be Y or N.";
     String PARENT_CUSTOMER_ALIAS_TOO_LONG = "cfast.error.customer.import.parent.alias.sizemax";
     String INVALID_CHILD_HEADQUARTER = "Global Parent Alias field must be empty when Headquarters value is Y";
     String INVALID_TRADELANE = "Invalid trade lane '%s'.";
     String UNABLE_TO_PROCESS = "Unable to process import (%s).";
+    String FIELD_LENGTH_EXCEEDED ="%s length exceeds %d characters.";
 }

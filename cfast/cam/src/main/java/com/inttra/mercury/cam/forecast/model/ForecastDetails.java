@@ -18,7 +18,6 @@ import org.hibernate.validator.constraints.NotBlank;
 import org.hibernate.validator.constraints.NotEmpty;
 
 import javax.validation.Valid;
-import javax.validation.constraints.Max;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
 import java.util.List;
@@ -30,8 +29,13 @@ import java.util.List;
 @DynamoDBDocument
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class ForecastDetails {
-
     final static AllocationPreferenceValidator VALIDATOR = new AllocationPreferenceValidator();
+    public static final int CONTROL_OFFICE_MAX = 10;
+    public static final int CUSTOMER_PRIORITY_MAX = 3;
+    public static final int REQUIRED_TRANSIT_MAX = 5;
+    public static final int REQUIRED_FREE_TIME_MAX = 80;
+    public static final int REQUIRED_DROP_OFF_MAX = 80;
+    public static final int SELLING_RATE_MAX = 150;
 
     @NotBlank
     private String customerKey;
@@ -80,19 +84,19 @@ public class ForecastDetails {
     /**
      * Additional fields by JAS.
      */
-    @Length(max = 10)
+    @Length(max = CONTROL_OFFICE_MAX)
     private String controlOffice;
-    @Length(max = 3)
+    @Length(max = CUSTOMER_PRIORITY_MAX)
     private String customerPriority;
     @Valid
     private List<Carrier> carrierExclusion;
-    @Length(max = 5)
+    @Length(max = REQUIRED_TRANSIT_MAX)
     private String requiredTransitTime;
-    @Length(max = 80)
+    @Length(max = REQUIRED_FREE_TIME_MAX)
     private String requiredFreeTime;
-    @Length(max = 80)
+    @Length(max = REQUIRED_DROP_OFF_MAX)
     private String requiredDropOff;
-    @Length(max = 150)
+    @Length(max = SELLING_RATE_MAX)
     private String sellingRate;
 
 
