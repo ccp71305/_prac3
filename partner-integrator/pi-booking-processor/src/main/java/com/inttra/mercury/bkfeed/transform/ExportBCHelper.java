@@ -325,7 +325,7 @@ public class ExportBCHelper {
                 dangerousGoods.setImoCode2(piDangerousGoods.getIMOClassCode().size() > 1 ? piDangerousGoods.getIMOClassCode().get(1) : null);
             }
 
-            dangerousGoods.setSubstanceNumber(null); // Todo: No mapping found
+            dangerousGoods.setSubstanceNumber(piDangerousGoods.getPlacardInformation());
             dangerousGoods.setVersionNumber(piDangerousGoods.getIMDGVersionNumber());
             dangerousGoods.setUndgNumber(piDangerousGoods.getUNDGNumber() != null ? piDangerousGoods.getUNDGNumber().toString() : null);
 
