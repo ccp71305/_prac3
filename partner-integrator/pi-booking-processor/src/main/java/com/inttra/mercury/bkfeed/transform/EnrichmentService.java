@@ -171,15 +171,15 @@ public class EnrichmentService {
                 switch (pkg.getPackageType()) {
                     case OUTER:
                     case SINGLELINE:
-                        packageValueTypeValueList.add(pkg.getTypeCode());
+                        packageValueTypeValueList.add(pkg.getTypeValue());
                         break;
 
                     case INNER:
-                        packageValueTypeValueList.add(pkg.getInTypeCode());
+                        packageValueTypeValueList.add(pkg.getInTypeValue());
                         break;
 
                     case INNERINNER:
-                        packageValueTypeValueList.add(pkg.getInInTypeCode());
+                        packageValueTypeValueList.add(pkg.getInInTypeValue());
                         break;
 
                         default:

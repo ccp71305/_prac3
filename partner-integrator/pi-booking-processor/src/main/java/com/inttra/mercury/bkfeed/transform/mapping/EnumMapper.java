@@ -27,6 +27,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ManifestFilerType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.MarinePollutantType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.MoveType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ReferenceType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ServiceType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.StowageType;
@@ -68,6 +69,7 @@ import com.inttra.mercury.common.schema.visibility.export.v1.PIBREquipReferenceT
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHaulageDateTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrLocDateTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrLocationTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrPartyTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrReferenceTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRLegDateTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRMessageStateTypeValues;
@@ -410,8 +412,24 @@ public class EnumMapper {
         enumHashMap1.put(PIBCHdrLocDateTypeValues.AMS_FILING_DUE_DATE, LocationDateType.AMSFilingDueDate);
         enumHashMap1.put(PIBCHdrLocDateTypeValues.ESTIMATED_ARRIVAL_DATE, LocationDateType.EstimatedArrivalDate);
 
-
-
+        // HeaderPartyType
+        enumHashMap1.put(PIBRHdrPartyTypeValues.CARRIER, PartyRole.Carrier);
+        enumHashMap1.put(PIBRHdrPartyTypeValues.CONSIGNEE, PartyRole.Consignee);
+        enumHashMap1.put(PIBRHdrPartyTypeValues.CONTRACT_PARTY, PartyRole.ContractParty);
+        enumHashMap1.put(PIBRHdrPartyTypeValues.FORWARDER, PartyRole.Forwarder);
+        enumHashMap1.put(PIBRHdrPartyTypeValues.FREIGHT_PAYER, PartyRole.FreightPayer);
+        enumHashMap1.put(PIBRHdrPartyTypeValues.BOOKER, PartyRole.Booker);
+        enumHashMap1.put(PIBRHdrPartyTypeValues.REQUESTOR, PartyRole.Requestor);
+        enumHashMap1.put(PIBRHdrPartyTypeValues.SHIPPER, PartyRole.Shipper);
+        enumHashMap1.put(PIBRHdrPartyTypeValues.MESSAGE_RECIPIENT, PartyRole.MessageRecipient);
+        enumHashMap1.put(PIBRHdrPartyTypeValues.MAIN_NOTIFY_PARTY, PartyRole.MainNotifyParty);
+        enumHashMap1.put(PIBRHdrPartyTypeValues.FIRST_ADDITIONAL_NOTIFY_PARTY, PartyRole.FirstAdditionalNotifyParty);
+        enumHashMap1.put(PIBRHdrPartyTypeValues.SECOND_ADDITIONAL_NOTIFY_PARTY, PartyRole.SecondAdditionalNotifyParty);
+        enumHashMap1.put(PIBRHdrPartyTypeValues.EXPORTER, PartyRole.Exporter);
+        enumHashMap1.put(PIBRHdrPartyTypeValues.ULTIMATE_CONSIGNEE, PartyRole.UltimateConsignee);
+        enumHashMap1.put(PIBRHdrPartyTypeValues.SHIP_FROM_DOOR, PartyRole.ShipFrom);
+        enumHashMap1.put(PIBRHdrPartyTypeValues.SHIP_TO_DOOR, PartyRole.ShipTo);
+        enumHashMap1.put(PIBRHdrPartyTypeValues.SHIP_AGENT_PARTY, PartyRole.ShipAgentParty);
 
     }
 

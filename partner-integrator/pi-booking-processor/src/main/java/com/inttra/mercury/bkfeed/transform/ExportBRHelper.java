@@ -36,7 +36,6 @@ import com.inttra.mercury.common.schema.visibility.export.v1.PIBKClassificationT
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBKLocationType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRCarriageType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRChargeLocationType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIBRChargePartyType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRChargeType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBREquipReeferDetailsType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBREquipmentType;
@@ -58,6 +57,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
+
+import static com.inttra.mercury.bkfeed.transform.Utils.PACKAGE_TYPE_EDI;
 
 public class ExportBRHelper {
 
@@ -103,7 +104,7 @@ public class ExportBRHelper {
                 dangerousGoods.setImoCode2(piDangerousGoods.getIMOClassCode().size() > 1 ? piDangerousGoods.getIMOClassCode().get(1) : null);
             }
 
-            dangerousGoods.setSubstanceNumber(null); // Todo: No mapping found
+            dangerousGoods.setSubstanceNumber(piDangerousGoods.getPlacardInformation());
             dangerousGoods.setVersionNumber(piDangerousGoods.getIMDGVersionNumber());
             dangerousGoods.setUndgNumber(piDangerousGoods.getUNDGNumber() != null ? piDangerousGoods.getUNDGNumber().toString() : null);
 
@@ -227,26 +228,6 @@ public class ExportBRHelper {
             return Utils.getLocation(locationType, piLocation.getLocationIdentifier(), piLocation.getCity(), piLocation.getSubDivision()
                     , piLocation.getLocationSystemLiteral(), Utils.getCountry(piLocation.getCountry()), Collections.singletonList(locationDate));
         }
-        return null;
-    }
-
-
-
-
-
-    public static TransactionParty getChargeParty(PIBRChargePartyType chargeParty) {
-        if(chargeParty != null && chargeParty.getRole() != null) {
-            return Utils.getTransactionParty(
-                    chargeParty.getRole().value()
-                    ,chargeParty.getPartyIdentifier()
-                    ,chargeParty.getPartyName()
-                    ,chargeParty.getDUNSNumber()
-                    ,chargeParty.getPassThroughCode()
-                    ,chargeParty.getAddress()
-                    ,chargeParty.getContacts()
-                    ,null);
-        }
-
         return null;
     }
 
@@ -518,20 +499,30 @@ public class ExportBRHelper {
                 case OUTER:
                 case SINGLELINE:
                     pkgDetail.setCount(piPackageDetails.getPackageCount());
-                    pkgDetail.setTypeCode(piPackageDetails.getPackageType() != null ? piPackageDetails.getPackageType().getCode() : null);
-                    pkgDetail.setTypeValue(piPackageDetails.getPackageType() != null ? piPackageDetails.getPackageType().getValue() : null);
+                    if(piPackageDetails.getPackageType() != null ) {
+                        pkgDetail.setTypeCode(PACKAGE_TYPE_EDI);
+                        pkgDetail.setTypeValue(piPackageDetails.getPackageType().getCode());
+                        pkgDetail.setTypeDescription(piPackageDetails.getPackageType().getValue());
+                    }
+
                     break;
 
                 case INNER:
                     pkgDetail.setInCount(piPackageDetails.getPackageCount());
-                    pkgDetail.setInTypeCode(piPackageDetails.getPackageType() != null ? piPackageDetails.getPackageType().getCode() : null);
-                    pkgDetail.setInTypeValue(piPackageDetails.getPackageType() != null ? piPackageDetails.getPackageType().getValue() : null);
+                    if(piPackageDetails.getPackageType() != null ) {
+                        pkgDetail.setInTypeCode(PACKAGE_TYPE_EDI);
+                        pkgDetail.setInTypeValue(piPackageDetails.getPackageType().getCode());
+                        pkgDetail.setInTypeDescription(piPackageDetails.getPackageType().getValue());
+                    }
                     break;
 
                 case INNERINNER:
                     pkgDetail.setInInCount(piPackageDetails.getPackageCount());
-                    pkgDetail.setInInTypeCode(piPackageDetails.getPackageType() != null ? piPackageDetails.getPackageType().getCode() : null);
-                    pkgDetail.setInInTypeValue(piPackageDetails.getPackageType() != null ? piPackageDetails.getPackageType().getValue() : null);
+                    if(piPackageDetails.getPackageType() != null ) {
+                        pkgDetail.setInInTypeCode(PACKAGE_TYPE_EDI);
+                        pkgDetail.setInInTypeValue(piPackageDetails.getPackageType().getCode());
+                        pkgDetail.setInInTypeDescription(piPackageDetails.getPackageType().getValue());
+                    }
                     break;
 
                 default:
