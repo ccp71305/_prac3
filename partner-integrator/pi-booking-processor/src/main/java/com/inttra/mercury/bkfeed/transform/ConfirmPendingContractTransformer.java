@@ -78,6 +78,29 @@ public class ConfirmPendingContractTransformer implements ContractTransformer {
         if(exportBCPartInt.getTransactions() != null && exportBCPartInt.getTransactions().getTransaction() != null
                 && exportBCPartInt.getTransactions().getTransaction().getContent() != null) {
             PIBCContentType content = exportBCPartInt.getTransactions().getTransaction().getContent();
+
+            if(content.getDetails() != null) {
+                PIBCDetailsType details = content.getDetails();
+
+                // set references
+                setReferences(confirmPendingMessage, details.getReferences());
+
+                // set inttrareference number
+                setBookingIdentifiers(confirmPendingMessage, details.getReferences());
+
+                // set header Party
+                setHeaderParties(confirmPendingMessage, details.getParties());
+
+                // set TransportLegs
+                setTransportLegs(confirmPendingMessage, details.getTransport());
+
+                // set PackageDetails
+                setPackageDetails(confirmPendingMessage, details.getCargo());
+
+                // set Equipments
+                setEquipments(confirmPendingMessage, details.getEquipments());
+            }
+
             if (content.getProperties() != null) {
 
                 PIBCPropertiesType properties = content.getProperties();
@@ -112,28 +135,6 @@ public class ConfirmPendingContractTransformer implements ContractTransformer {
                 // set charge(party)
                 setCharges(confirmPendingMessage, properties.getAcknowledgedCharges());
 
-            }
-
-            if(content.getDetails() != null) {
-                PIBCDetailsType details = content.getDetails();
-
-                // set references
-                setReferences(confirmPendingMessage, details.getReferences());
-
-                // set inttrareference number
-                setBookingIdentifiers(confirmPendingMessage, details.getReferences());
-
-                // set header Party
-                setHeaderParties(confirmPendingMessage, details.getParties());
-
-                // set TransportLegs
-                setTransportLegs(confirmPendingMessage, details.getTransport());
-
-                // set PackageDetails
-                setPackageDetails(confirmPendingMessage, details.getCargo());
-
-                // set Equipments
-                setEquipments(confirmPendingMessage, details.getEquipments());
             }
         }
 

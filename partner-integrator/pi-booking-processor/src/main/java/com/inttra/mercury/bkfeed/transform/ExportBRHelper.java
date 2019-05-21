@@ -36,7 +36,6 @@ import com.inttra.mercury.common.schema.visibility.export.v1.PIBKClassificationT
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBKLocationType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRCarriageType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRChargeLocationType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIBRChargePartyType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRChargeType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBREquipReeferDetailsType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBREquipmentType;
@@ -229,26 +228,6 @@ public class ExportBRHelper {
             return Utils.getLocation(locationType, piLocation.getLocationIdentifier(), piLocation.getCity(), piLocation.getSubDivision()
                     , piLocation.getLocationSystemLiteral(), Utils.getCountry(piLocation.getCountry()), Collections.singletonList(locationDate));
         }
-        return null;
-    }
-
-
-
-
-
-    public static TransactionParty getChargeParty(PIBRChargePartyType chargeParty) {
-        if(chargeParty != null && chargeParty.getRole() != null) {
-            return Utils.getTransactionParty(
-                    chargeParty.getRole().value()
-                    ,chargeParty.getPartyIdentifier()
-                    ,chargeParty.getPartyName()
-                    ,chargeParty.getDUNSNumber()
-                    ,chargeParty.getPassThroughCode()
-                    ,chargeParty.getAddress()
-                    ,chargeParty.getContacts()
-                    ,null);
-        }
-
         return null;
     }
 

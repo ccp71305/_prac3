@@ -13,6 +13,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ReferenceType;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
@@ -87,6 +88,32 @@ public class RequestAmendContractTransformer implements ContractTransformer{
             if(exportBRPartInt.getTransactions() != null && exportBRPartInt.getTransactions().getTransaction() != null
                     && exportBRPartInt.getTransactions().getTransaction().getContent() != null) {
                 PIBRContentType content = exportBRPartInt.getTransactions().getTransaction().getContent();
+
+                if(content.getDetails() != null) {
+                    PIBRDetailsType details = content.getDetails();
+
+                    // set references
+                    setReferences(bookingRequestContract, details.getReferences());
+
+                    // set inttrareferencenumber
+                    setInttraReferenceNumber(bookingRequestContract, details.getReferences());
+
+                    // setShipmentId
+                    setShipmentId(bookingRequestContract, details.getReferences());
+
+                    // set header Party
+                    setHeaderParties(bookingRequestContract, details.getParties());
+
+                    // set TransportLegs
+                    setTransportLegs(bookingRequestContract, details.getTransport());
+
+                    // set PackageDetails
+                    setPackageDetails(bookingRequestContract, details.getCargo());
+
+                    // set Equipments
+                    setEquipments(bookingRequestContract, details.getEquipments());
+                }
+
                 if (content.getProperties() != null) {
                     PIBRPropertiesType properties = content.getProperties();
 
@@ -126,31 +153,6 @@ public class RequestAmendContractTransformer implements ContractTransformer{
                     // set charge(party)
                     setCharges(bookingRequestContract, properties.getCharges());
 
-                }
-
-                if(content.getDetails() != null) {
-                    PIBRDetailsType details = content.getDetails();
-
-                    // set references
-                    setReferences(bookingRequestContract, details.getReferences());
-
-                    // set inttrareferencenumber
-                    setInttraReferenceNumber(bookingRequestContract, details.getReferences());
-
-                    // setShipmentId
-                    setShipmentId(bookingRequestContract, details.getReferences());
-
-                    // set header Party
-                    setHeaderParties(bookingRequestContract, details.getParties());
-
-                    // set TransportLegs
-                    setTransportLegs(bookingRequestContract, details.getTransport());
-
-                    // set PackageDetails
-                    setPackageDetails(bookingRequestContract, details.getCargo());
-
-                    // set Equipments
-                    setEquipments(bookingRequestContract, details.getEquipments());
                 }
 
 
@@ -270,12 +272,21 @@ public class RequestAmendContractTransformer implements ContractTransformer{
     private void setCharges(BookingRequestContract bookingRequestContract, PIBRPropertiesType.Charges charges) {
         if(charges != null && charges.getCharge() != null && !charges.getCharge().isEmpty()) {
          charges.getCharge().stream().filter(Objects::nonNull).forEach(piCharge -> {
-             TransactionParty party = ExportBRHelper.getChargeParty(piCharge.getChargeParty());
-             Charge ch = ExportBRHelper.getCharge(piCharge);
-             if(ch != null) {
-                 party.setCharges(Collections.singletonList(ch));
+             if(piCharge != null && piCharge.getChargeParty() != null && piCharge.getChargeParty().getRole() != null) {
+                 PartyRole bookingContractPartyRole = EnumMapper.getInstance().getEnumObject(piCharge.getChargeParty().getRole());
+                 if(bookingContractPartyRole != null) {
+                     // booking parties are already mapped and charge parties must be the subset of header parties
+                     TransactionParty party = bookingRequestContract.getParty(bookingContractPartyRole);
+                     Charge ch = ExportBRHelper.getCharge(piCharge);
+
+                     if(party != null && ch != null) {
+                         if(party.getCharges() != null) {
+                             party.setCharges(Collections.emptyList());
+                         }
+                         party.getCharges().add(ch);
+                     }
+                 }
              }
-             bookingRequestContract.addTransactionParty(party);
          });
         }
     }
