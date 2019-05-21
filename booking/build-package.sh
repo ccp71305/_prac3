@@ -14,7 +14,7 @@ app=Booking
 app_dir=booking
 
 rel_name=${app}-${RELEASE}
-profile_name=dw-1.3.9-jdk11
+profile_name=dw-1.3.9
 
 #maven booking-model package
 
