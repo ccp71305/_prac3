@@ -13,14 +13,37 @@
     <version>1.0</version>
     <packaging>jar</packaging>
 
+    <profiles>
+        <profile>
+            <id>os-api-current</id>
+            <activation>
+                <activeByDefault>true</activeByDefault>
+            </activation>
+            <properties>
+                <jvm.options></jvm.options>
+                <jmockit.version>1.31</jmockit.version>
+            </properties>
+        </profile>
+        <profile>
+            <id>os-api-jdk11</id>
+            <activation>
+                <jdk>11</jdk>
+            </activation>
+            <properties>
+                <jvm.options>-Djdk.attach.allowAttachSelf=true</jvm.options>
+                <jmockit.version>1.34</jmockit.version>
+            </properties>
+        </profile>
+    </profiles>
+
     <properties>
         <build.number>1.0</build.number>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <jacoco.instruction.percentage>0.42</jacoco.instruction.percentage>
         <jacoco.reportPaths>target/test-reports/jacoco.exec</jacoco.reportPaths>
         <swagger.maven.version>3.1.8</swagger.maven.version>
-        <jvm.options>-Djdk.attach.allowAttachSelf=true</jvm.options>
     </properties>
+
 
     <dependencies>
         <dependency>
@@ -71,12 +94,12 @@
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>
-            <version>2.9.8</version>
+            <version>${jackson.databind.version}</version>
         </dependency>
         <dependency>
             <groupId>io.searchbox</groupId>
             <artifactId>jest</artifactId>
-            <version>5.3.3</version>
+            <version>6.3.1</version>
         </dependency>
         <dependency>
             <groupId>com.google.code.gson</groupId>
@@ -91,7 +114,7 @@
         <dependency>
             <groupId>org.jmockit</groupId>
             <artifactId>jmockit</artifactId>
-            <version>1.34</version>
+            <version>${jmockit.version}</version>
             <scope>test</scope>
         </dependency>
         <dependency>
