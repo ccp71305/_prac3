@@ -99,25 +99,27 @@ public class S3ArchiveHandler {
 				String sequenceNumber = keys.get("sequenceNumber").getS();
 				Booking booking = getBooking(bookingId);
 				BookingDetail bookingDetail = booking.getDetails().stream().filter(x -> x.getSequenceNumber().equals(sequenceNumber)).findFirst().orElse(null);
-				if (bookingDetail != null && !bookingDetail.isCoreBooking()) {
-					Long versionId = calcUniqueVersionId(booking, sequenceNumber);
-					logger.debug(String.format("versionId for this record is %d", versionId));
-					bookingDetail.setUniqueVersionId(versionId);
-					// check split hierarchy
-					if (bookingDetail.getPayload().isSplit()) {
-						bookingDetail.setSplitCopy(calcSplitCopy(booking, sequenceNumber));
-					}
-					writeToS3(bookingDetail);
-					//ParameterStoreLookup parameterStoreLookup = new ParameterStoreLookup();
-					//if (Boolean.valueOf(parameterStoreLookup.lookup(tntEnabled))) {
-					if (Boolean.valueOf(tntEnabled)) {
-						if (!StringUtils.isBlank(tntAPI) && !StringUtils.isBlank(tokenEnv)) {
-							//writeToTrackAndTrace(bookingDetail, tntAPI, parameterStoreLookup.lookup(tokenEnv));
-							writeToTrackAndTrace(bookingDetail, tntAPI, tokenEnv);
-							logger.info(String.format("Sent booking version %d to track and trace", versionId));
-						} else {
-							logger.info(String.format("tntAPI: %s , tokenEnv: %s .", tntAPI, tokenEnv));
-							logger.error("Please configure environment variables for track and trace");
+				if (bookingDetail != null) {
+				    if (!bookingDetail.isCoreBooking()) {
+						Long versionId = calcUniqueVersionId(booking, sequenceNumber);
+						logger.debug(String.format("versionId for this record is %d", versionId));
+						bookingDetail.setUniqueVersionId(versionId);
+						// check split hierarchy
+						if (bookingDetail.getPayload().isSplit()) {
+							bookingDetail.setSplitCopy(calcSplitCopy(booking, sequenceNumber));
+						}
+						writeToS3(bookingDetail);
+						//ParameterStoreLookup parameterStoreLookup = new ParameterStoreLookup();
+						//if (Boolean.valueOf(parameterStoreLookup.lookup(tntEnabled))) {
+						if (Boolean.valueOf(tntEnabled)) {
+							if (!StringUtils.isBlank(tntAPI) && !StringUtils.isBlank(tokenEnv)) {
+								//writeToTrackAndTrace(bookingDetail, tntAPI, parameterStoreLookup.lookup(tokenEnv));
+								writeToTrackAndTrace(bookingDetail, tntAPI, tokenEnv);
+								logger.info(String.format("Sent booking version %d to track and trace", versionId));
+							} else {
+								logger.info(String.format("tntAPI: %s , tokenEnv: %s .", tntAPI, tokenEnv));
+								logger.error("Please configure environment variables for track and trace");
+							}
 						}
 					}
 				} else {
