@@ -49,6 +49,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.math.BigInteger;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
@@ -280,10 +281,11 @@ public class RequestAmendContractTransformer implements ContractTransformer{
                      Charge ch = ExportBRHelper.getCharge(piCharge);
 
                      if(party != null && ch != null) {
-                         if(party.getCharges() != null) {
-                             party.setCharges(Collections.emptyList());
+                         if(party.getCharges() == null) {
+                             party.setCharges(Arrays.asList(ch));
+                         }else {
+                             party.getCharges().add(ch);
                          }
-                         party.getCharges().add(ch);
                      }
                  }
              }
