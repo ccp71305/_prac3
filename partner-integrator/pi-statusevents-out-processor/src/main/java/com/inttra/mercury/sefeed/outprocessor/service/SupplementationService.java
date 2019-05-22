@@ -8,10 +8,12 @@ import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ReferenceType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportPISETransactionType;
@@ -37,9 +39,11 @@ import com.inttra.mercury.sefeed.outprocessor.dao.BookingDao;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Slf4j
 public class SupplementationService {
@@ -109,6 +113,34 @@ public class SupplementationService {
                 });
             }
         }
+    }
+
+    private Location getFinalLocationForPort(Booking booking) {
+        if(booking != null && booking.getDetails() != null) {
+           BookingDetail bkDetail = booking.getDetails().stream().filter(x -> BookingState.CONFIRM.equals(x.getState())).findFirst().orElse(null);
+           if(bkDetail != null && bkDetail.getPayload() != null && bkDetail.getPayload().calcTrasnportLegs() != null) {
+               List<TransportLeg> transportLegsSorted = bkDetail.getPayload().calcTrasnportLegs().stream().sorted(Comparator.comparing(TransportLeg::getSequenceNumber))
+                       .collect(Collectors.toList());
+               TransportLeg lastLeg = transportLegsSorted.get(transportLegsSorted.size() -1);
+               return lastLeg.getEndLocation();
+           }
+        }
+        return null;
+    }
+
+    private Location  getFinalLocationForDoor(Booking booking) {
+        if(booking != null && booking.getDetails() != null) {
+            BookingDetail bkDetail = booking.getDetails().stream().filter(x -> BookingState.CONFIRM.equals(x.getState())).findFirst().orElse(null);
+            if(bkDetail != null && bkDetail.getPayload() != null && bkDetail.getPayload().calcTrasnportLegs() != null) {
+                List<TransportLeg> transportLegsSorted = bkDetail.getPayload().calcTrasnportLegs().stream()
+                        .filter(leg -> TransportStageType.MainCarriage.equals(leg.getStage()))
+                        .sorted(Comparator.comparing(TransportLeg::getSequenceNumber))
+                        .collect(Collectors.toList());
+                TransportLeg lastLeg = transportLegsSorted.get(transportLegsSorted.size() -1);
+                return lastLeg.getEndLocation();
+            }
+        }
+        return null;
     }
 
     private String getUnloc(Location location, EnrichedAttributes enrichedAttributes) {
