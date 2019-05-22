@@ -50,6 +50,7 @@ import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrReferenceTyp
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrReferencesType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRLocationDetailsType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRPackageDetailsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRReeferPartyType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIEquipmentContactType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIEquipmentTypeType;
 import org.apache.commons.lang3.StringUtils;
@@ -412,6 +413,44 @@ public class ExportBRHelper {
 
                 haulage.setPoints(haulagePointList);
                 equipment.setHaulage(haulage);
+            }
+
+            if(pibrEquipment.getReeferDetails() != null && pibrEquipment.getReeferDetails().getReeferParties() != null &&
+            pibrEquipment.getReeferDetails().getReeferParties().getParty() != null) {
+                PIBRReeferPartyType reeferParty = pibrEquipment.getReeferDetails().getReeferParties().getParty();
+                TransactionParty reeferTransactionParty = Utils.getTransactionParty(reeferParty.getRole().value()
+                        , reeferParty.getPartyIdentifier()
+                        , reeferParty.getPartyName()
+                        , reeferParty.getDUNSNumber()
+                        , reeferParty.getPassThroughCode()
+                        , reeferParty.getAddress()
+                        , null
+                        , null);
+
+                if(reeferParty.getContacts() != null && reeferParty.getContacts().getContact() != null) {
+                    PIEquipmentContactType piContact = reeferParty.getContacts().getContact();
+                    Contact contact = Contact.builder()
+                            .name(piContact.getName())
+                            .contactType(ContactType.EquipmentContact)
+                            .phones(piContact.getCommunicationDetails() != null ? piContact.getCommunicationDetails().getPhone() : null)
+                            .emails(piContact.getCommunicationDetails() != null ? piContact.getCommunicationDetails().getEmail() : null)
+                            .faxes(piContact.getCommunicationDetails() != null ? piContact.getCommunicationDetails().getFax() : null)
+                            .build();
+                    reeferTransactionParty.setContacts(Collections.singletonList(contact));
+                }
+
+                if(equipment.getHaulage() == null) {
+                   equipment.setHaulage(new EquipmentHaulage());
+                }
+
+                if(equipment.getHaulage().getPoints() == null) {
+                    equipment.getHaulage().setPoints(new ArrayList<>());
+                }
+
+                HaulagePoint reeferPoint = new HaulagePoint();
+                reeferPoint.setHaulageParty(reeferTransactionParty);
+
+                equipment.getHaulage().getPoints().add(reeferPoint);
             }
             return equipment;
 
