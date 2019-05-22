@@ -1,19 +1,18 @@
 package com.inttra.mercury.geography.model;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.inttra.mercury.model.Aka;
-import com.inttra.mercury.model.Identifier;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import com.inttra.mercury.search.Searchable;
+import lombok.*;
 import org.hibernate.validator.constraints.NotBlank;
 import org.hibernate.validator.constraints.NotEmpty;
 
 import javax.validation.constraints.Size;
 import java.util.Date;
 import java.util.List;
+import java.util.regex.Pattern;
 
 /**
  * Represents Country Data
@@ -23,7 +22,15 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public class Country {
+public class Country implements Searchable {
+
+    @Getter(AccessLevel.NONE)
+    @Setter(AccessLevel.NONE)
+    private static final Pattern WHITE_SPACE_CHARS = Pattern.compile("\\s");
+
+    @Getter(AccessLevel.NONE)
+    @Setter(AccessLevel.NONE)
+    private static final Pattern BRACES_CHARS = Pattern.compile("[()]");
 
     /**
      * id - Unique Identifier of the Country
@@ -70,4 +77,24 @@ public class Country {
 
     private Long version;
 
+    @JsonIgnore
+    public String getSearchString() {
+        String result = "|" + this.standardName;
+        String resultString = result + "|" + WHITE_SPACE_CHARS.matcher(result).replaceAll("|");
+        resultString = BRACES_CHARS.matcher(resultString).replaceAll("");
+
+        if (this.aka != null && this.aka.size() > 0) {
+            StringBuilder akaString = new StringBuilder();
+            this.getAka().forEach(aka -> akaString.append("|" + aka.getValue()));
+            resultString = resultString + akaString.toString();
+        }
+
+        if (this.identifiers != null && this.identifiers.size() > 0) {
+            StringBuilder identifierString = new StringBuilder();
+            this.getIdentifiers().forEach(identifier -> identifierString.append("|" + identifier.getValue()));
+            resultString = resultString + identifierString.toString();
+        }
+
+        return resultString.toUpperCase();
+    }
 }

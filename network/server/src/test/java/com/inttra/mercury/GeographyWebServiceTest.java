@@ -8,6 +8,7 @@ import com.inttra.mercury.geography.persistence.SubdivisionDao;
 import com.inttra.mercury.geography.resources.CountryResource;
 import com.inttra.mercury.geography.resources.LocationResource;
 import com.inttra.mercury.geography.resources.SubdivisionResource;
+import com.inttra.mercury.geography.services.CountrySearchService;
 import com.inttra.mercury.model.Aka;
 import com.inttra.mercury.model.Identifier;
 import io.dropwizard.testing.junit.ResourceTestRule;
@@ -24,9 +25,10 @@ public class GeographyWebServiceTest {
     private static final CountryDao mockCountryDao = Mockito.mock(CountryDao.class);
     private static final LocationDao mockLocationDao = Mockito.mock(LocationDao.class);
     private static final SubdivisionDao mockSubdivisionDao = Mockito.mock(SubdivisionDao.class);
+    private static final CountrySearchService mockCountrySearchService = Mockito.mock(CountrySearchService.class);
     @ClassRule
     public static final ResourceTestRule resources = ResourceTestRule.builder()
-            .addResource(new CountryResource(mockCountryDao))
+            .addResource(new CountryResource(mockCountryDao, mockCountrySearchService))
             .addResource(new LocationResource(mockLocationDao))
             .addResource(new SubdivisionResource(mockSubdivisionDao))
             .build();
