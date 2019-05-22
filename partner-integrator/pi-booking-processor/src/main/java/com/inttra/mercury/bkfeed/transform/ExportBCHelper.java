@@ -47,6 +47,7 @@ import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHdrReferenceTyp
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHdrReferencesType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBCLocationDetailsType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBCPackageDetailsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCReeferPartyType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBKClassificationType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBKLocationType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIEquipmentTypeType;
@@ -212,6 +213,33 @@ public class ExportBCHelper {
                 haulage.setPoints(haulagePointList);
                 equipment.setHaulage(haulage);
             }
+
+            if(pibcEquipment.getReeferDetails() != null && pibcEquipment.getReeferDetails().getReeferParties() != null &&
+                    pibcEquipment.getReeferDetails().getReeferParties().getParty() != null) {
+                PIBCReeferPartyType reeferParty = pibcEquipment.getReeferDetails().getReeferParties().getParty();
+                TransactionParty reeferTransactionParty = Utils.getTransactionParty(reeferParty.getRole().value()
+                        , reeferParty.getPartyIdentifier()
+                        , reeferParty.getPartyName()
+                        , reeferParty.getDUNSNumber()
+                        , reeferParty.getPassThroughCode()
+                        , reeferParty.getAddress()
+                        , null
+                        , null);
+
+                if(equipment.getHaulage() == null) {
+                    equipment.setHaulage(new EquipmentHaulage());
+                }
+
+                if(equipment.getHaulage().getPoints() == null) {
+                    equipment.getHaulage().setPoints(new ArrayList<>());
+                }
+
+                HaulagePoint reeferPoint = new HaulagePoint();
+                reeferPoint.setHaulageParty(reeferTransactionParty);
+
+                equipment.getHaulage().getPoints().add(reeferPoint);
+            }
+
             return equipment;
 
         }
