@@ -1,5 +1,6 @@
 package com.inttra.mercury.sefeed.outprocessor.processor;
 
+import com.google.inject.Inject;
 import com.inttra.mercury.common.messaging.SQSClient;
 import com.inttra.mercury.common.networkservices.integrationprofileformat.IntegrationProfileFormat;
 import com.inttra.mercury.common.networkservices.integrationprofileformat.IntegrationProfileFormatService;
@@ -22,6 +23,7 @@ public class AppianwayIntegrator {
     private final SEFeedApplicationConfig configuration;
     private final IntegrationProfileFormatService integrationProfileFormatService;
 
+    @Inject
     public AppianwayIntegrator(final SEFeedApplicationConfig configuration,
                                final SQSClient sqsClient,
                                final S3WorkspaceService workspaceService,

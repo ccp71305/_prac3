@@ -17,7 +17,6 @@ import java.math.BigDecimal;
 import java.sql.CallableStatement;
 import java.sql.Connection;
 import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -41,7 +40,7 @@ public class StatusEventFeedDao {
     final public static int STR_SE_EVENT_TYPE = 11;
     final public static int STR_SE_REPORTING_ENTITY = 12;
 
-    final DBI jdbi;
+    final private DBI jdbi;
 
     @Inject
     public StatusEventFeedDao(DBI jdbi) {
@@ -60,13 +59,12 @@ public class StatusEventFeedDao {
      * @author sja002
      */
     public List<String> getStatusEventByBatchNumbers(final List<Integer> batchNumbers, final Integer fetchSize) throws EPersistence {
-        CallableStatement selectStmt = null;
+        CallableStatement selectStmt;
 
-        List<String> statusEvents = new ArrayList<String>();
+        List<String> statusEvents = new ArrayList<>();
         Handle handle = jdbi.open();
 
-        Connection conn = handle.getConnection();
-        try {
+        try (Connection conn = handle.getConnection()) {
             selectStmt = conn.prepareCall("{call IKVF.PKG_GET_SE_DETAILS.prc_get_se_feed_byBatch(?, ?, ?)}");
             selectStmt.setString(1, getIntegerListAsCommaSeparatedString(batchNumbers));
             selectStmt.setInt(2, fetchSize);
@@ -87,14 +85,6 @@ public class StatusEventFeedDao {
             EPersistence exception = new EPersistence();
             exception.setStackTrace(e.getStackTrace());
             throw exception;
-        } finally {
-            if (null != selectStmt) {
-                try {
-                    selectStmt.close();
-                } catch (SQLException e) {
-                    e.printStackTrace();
-                }
-            }
         }
     }
 
@@ -107,10 +97,9 @@ public class StatusEventFeedDao {
      * @author sja002
      */
     public void updateSEFeedStatus(final List<BigDecimal> seFeedIds, final int status) throws EPersistence {
-        OracleCallableStatement stmt = null;
+        OracleCallableStatement stmt;
         Handle handle = jdbi.open();
-        Connection conn = handle.getConnection();
-        try {
+        try (Connection conn = handle.getConnection()) {
             stmt = (OracleCallableStatement) conn.prepareCall("{call IKVF.PKG_GET_SE_DETAILS.prc_update_se_feed_byfeed_id (? , ?, ?)}");
             ArrayDescriptor arraydesc = ArrayDescriptor.createDescriptor(
                     "INTTRA.NUMBERARRAY",
@@ -131,14 +120,6 @@ public class StatusEventFeedDao {
             EPersistence exception = new EPersistence();
             exception.setStackTrace(e.getStackTrace());
             throw exception;
-        } finally {
-            if (null != stmt) {
-                try {
-                    stmt.close();
-                } catch (SQLException e) {
-                    e.printStackTrace();
-                }
-            }
         }
     }
 
@@ -149,11 +130,10 @@ public class StatusEventFeedDao {
      * @author sja002
      */
     public void resetSEFeedStatus() throws EPersistence {
-        CallableStatement stmt = null;
+        CallableStatement stmt;
         Handle handle = jdbi.open();
 
-        Connection conn = handle.getConnection();
-        try {
+        try (Connection conn = handle.getConnection()) {
             stmt = conn.prepareCall(CVisibilityConstants.CALL_RESET_SE_FEED_STATUS);
             stmt.execute();
         } catch (Exception e) {
@@ -161,14 +141,6 @@ public class StatusEventFeedDao {
             EPersistence exception = new EPersistence();
             exception.setStackTrace(e.getStackTrace());
             throw exception;
-        } finally {
-            if (null != stmt) {
-                try {
-                    stmt.close();
-                } catch (SQLException e) {
-                    e.printStackTrace();
-                }
-            }
         }
     }
 
@@ -181,13 +153,11 @@ public class StatusEventFeedDao {
      * @author sja002
      */
     public CContentVO getSEDetails(final String transactionId) throws EPersistence {
-        CallableStatement stmt = null;
-        CContentVO contentVO = null;
+        CallableStatement stmt;
+        CContentVO contentVO;
         Handle handle = jdbi.open();
 
-        Connection conn = handle.getConnection();
-
-        try {
+        try (Connection conn = handle.getConnection()) {
             stmt = conn.prepareCall("{call IKVF.PKG_GET_SE_DETAILS.PRC_GET_SE_DETAILS (?, ?, ?, " +
                     "?, ?, ?, " +
                     "?, ?, ?, " +
@@ -217,16 +187,7 @@ public class StatusEventFeedDao {
             EPersistence exception = new EPersistence();
             exception.setStackTrace(e.getStackTrace());
             throw exception;
-        } finally {
-            if (null != stmt) {
-                try {
-                    stmt.close();
-                } catch (SQLException e) {
-                    e.printStackTrace();
-                }
-            }
         }
-
         return contentVO;
     }
 
