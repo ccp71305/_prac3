@@ -24,6 +24,8 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.EquipmentSizeCode
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.AtmosphereSettingType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.GasType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.HaulageArrangementType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType;
@@ -51,6 +53,7 @@ import com.inttra.mercury.common.schema.visibility.export.v1.PIEquipmentTypeType
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
@@ -121,6 +124,20 @@ public class ExportBCHelper {
                         atmosphereList.add(atmosphere);
                     });
                     equipment.setAtmosphere(atmosphereList);
+                }
+
+                if(piReeferDetails.getPercentHumidity() != null && piReeferDetails.getPercentHumidity().getValue() != null) {
+                    Atmosphere percentageHumidityAtmosphere = new Atmosphere();
+                    percentageHumidityAtmosphere.setSettingValue(piReeferDetails.getPercentHumidity().getValue().toPlainString());
+                    percentageHumidityAtmosphere.setGasType(GasType.HUMIDITY);
+                    percentageHumidityAtmosphere.setAtmosphereSettingType(AtmosphereSettingType.PercentOfMoistureInAir);
+
+                    if(equipment.getAtmosphere() == null) {
+                        equipment.setAtmosphere(Arrays.asList(percentageHumidityAtmosphere));
+                    }
+                    else {
+                        equipment.getAtmosphere().add(percentageHumidityAtmosphere);
+                    }
                 }
 
                 if(Utils.getBooleanFromIndicatorValues(piReeferDetails.getInactiveReeferIndicator()) != null) {
@@ -325,7 +342,7 @@ public class ExportBCHelper {
                 dangerousGoods.setImoCode2(piDangerousGoods.getIMOClassCode().size() > 1 ? piDangerousGoods.getIMOClassCode().get(1) : null);
             }
 
-            dangerousGoods.setSubstanceNumber(piDangerousGoods.getPlacardInformation());
+            dangerousGoods.setSubstanceNumber(piDangerousGoods.getIMDGPageNumber());
             dangerousGoods.setVersionNumber(piDangerousGoods.getIMDGVersionNumber());
             dangerousGoods.setUndgNumber(piDangerousGoods.getUNDGNumber() != null ? piDangerousGoods.getUNDGNumber().toString() : null);
 
@@ -339,7 +356,7 @@ public class ExportBCHelper {
             dangerousGoods.setTermCardNumber(piDangerousGoods.getTremCardNumber());
             dangerousGoods.setAdditionalInformation(null); // Todo: No mapping found
             dangerousGoods.setRadioActiveAdditionalInformation(piDangerousGoods.getRadioactiveGoodsInformation());
-            dangerousGoods.setHazardInformation(piDangerousGoods.getHazardousGoodsComments());
+            dangerousGoods.setHazardInformation(piDangerousGoods.getPlacardInformation());
             dangerousGoods.setRegulatoryInformation(piDangerousGoods.getRegulatoryInformation());
             dangerousGoods.setPackagingInformation(piDangerousGoods.getIBCPackageCode());
 

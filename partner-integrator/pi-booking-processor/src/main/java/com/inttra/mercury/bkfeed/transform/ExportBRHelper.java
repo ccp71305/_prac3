@@ -104,7 +104,7 @@ public class ExportBRHelper {
                 dangerousGoods.setImoCode2(piDangerousGoods.getIMOClassCode().size() > 1 ? piDangerousGoods.getIMOClassCode().get(1) : null);
             }
 
-            dangerousGoods.setSubstanceNumber(piDangerousGoods.getPlacardInformation());
+            dangerousGoods.setSubstanceNumber(piDangerousGoods.getIMDGPageNumber());
             dangerousGoods.setVersionNumber(piDangerousGoods.getIMDGVersionNumber());
             dangerousGoods.setUndgNumber(piDangerousGoods.getUNDGNumber() != null ? piDangerousGoods.getUNDGNumber().toString() : null);
 
@@ -118,7 +118,7 @@ public class ExportBRHelper {
             dangerousGoods.setTermCardNumber(piDangerousGoods.getTremCardNumber());
             dangerousGoods.setAdditionalInformation(null); // Todo: No mapping found
             dangerousGoods.setRadioActiveAdditionalInformation(piDangerousGoods.getRadioactiveGoodsInformation());
-            dangerousGoods.setHazardInformation(piDangerousGoods.getHazardousGoodsComments());
+            dangerousGoods.setHazardInformation(piDangerousGoods.getPlacardInformation());
             dangerousGoods.setRegulatoryInformation(piDangerousGoods.getRegulatoryInformation());
             dangerousGoods.setPackagingInformation(piDangerousGoods.getIBCPackageCode());
 
