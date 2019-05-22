@@ -64,8 +64,8 @@ public class BookingNotice implements TenantSpecific, Versioned, Auditable {
     private List<Container> containers;
     private List<Reference> references;
 
-    private boolean isException = true;
-    private boolean isDismissed = false;
+    private boolean isException;
+    private boolean isDismissed;
 
     @DynamoDBVersionAttribute
     private Integer version;

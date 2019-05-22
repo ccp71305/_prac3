@@ -227,7 +227,8 @@ class SupplyBBTest {
                   "tradeLane" : "AS-AS",
                   "serviceId" : 1827,
                   "serviceName" : "AWE1",
-                  "supplyBy" : "PORT"
+                  "supplyBy" : "PORT",
+                  "comments":""
                 },
                 "rateType" : "FAK",
                 "teuQuantity" : $TEU_QUANTITY,

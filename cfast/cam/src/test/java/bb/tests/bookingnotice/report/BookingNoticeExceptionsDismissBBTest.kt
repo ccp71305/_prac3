@@ -13,6 +13,7 @@ import com.inttra.mercury.cam.customer.model.Customer
 import io.restassured.RestAssured
 import io.restassured.parsing.Parser
 import org.assertj.core.api.Assertions
+import org.assertj.core.api.Assertions.assertThat
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -84,6 +85,7 @@ class BookingNoticeExceptionsDismissBBTest {
 
         //when
         val exceptionsResponse1 = BookingNoticeFunctions.findExceptions("2015-01-01", "2020-01-01")
+        assertThat(exceptionsResponse1.result).isNotEmpty
         BookingNoticeFunctions.dismiss(exceptionsResponse1.result.first().uniqueId)
 
         //then

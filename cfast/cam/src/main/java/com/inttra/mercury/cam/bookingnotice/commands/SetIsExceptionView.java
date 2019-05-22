@@ -9,6 +9,7 @@ public class SetIsExceptionView implements BookingEventHandler {
 
     public SetIsExceptionView(BookingNotice bookingNotice) {
         this.bookingNotice = bookingNotice;
+        this.bookingNotice.setException(true);
     }
 
     @Override

@@ -106,8 +106,7 @@ class ForecastHeaderSearchBBTest {
                                "rateType": "FAK",
                                "carrierParticipantId": 171
                             }
-                         ],
-                         "sellingRate": "N/A"
+                         ]
                       },
                       "audit": {
                          "createdBy": "dev test",
