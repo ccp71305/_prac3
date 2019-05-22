@@ -27,7 +27,7 @@ import java.util.ArrayList;
 @Slf4j
 public class IntegratorDao {
 
-    final DBI jdbi;
+    private final DBI jdbi;
 
     public IntegratorDao(DBI jdbi) {
         this.jdbi = jdbi;
@@ -44,10 +44,8 @@ public class IntegratorDao {
         ArrayList<Integer> entityIdList = new ArrayList<Integer>();
         PreparedStatement stmt = null;
         Handle handle = jdbi.open();
-        Connection con = handle.getConnection();
 
-        try {
-            //stmt = getStatement("get_eventdetails_byType_byStatus");
+        try (Connection con = handle.getConnection()) {
             stmt = con.prepareStatement("SELECT ID FROM DATAFEED_EVENT WHERE STATUS = ? AND TYPE = ?");
 
             stmt.setString(1, status);
@@ -81,9 +79,8 @@ public class IntegratorDao {
     public void updateEntityStatusbyEntityIds(ArrayList<Integer> entityIdList, String status) throws Exception {
         PreparedStatement stmt = null;
         Handle handle = jdbi.open();
-        Connection con = handle.getConnection();
 
-        try {
+        try (Connection con = handle.getConnection()) {
             StringBuffer buffer = new StringBuffer();
             for (int i = 0, size = entityIdList.size(); i < size; i++) {
                 if (i > 0) {
@@ -119,8 +116,7 @@ public class IntegratorDao {
     public void getSIDetails(CSIBuilderVO csiBuilderVO) throws EDataSupplementationException {
         CallableStatement stmt = null;
         Handle handle = jdbi.open();
-        Connection conn = handle.getConnection();
-        try {
+        try (Connection conn = handle.getConnection()) {
             stmt = conn.prepareCall(CSIFeedConstants.CALL_GET_SI_DETAILS);
             setSIParameters(csiBuilderVO.getSid(), stmt);
             stmt.execute();
@@ -168,9 +164,8 @@ public class IntegratorDao {
 
         CallableStatement stmt = null;
         Handle handle = jdbi.open();
-        Connection conn = handle.getConnection();
         CSIPackageDescVO csiPackageDescVO = null;
-        try {
+        try (Connection conn = handle.getConnection()) {
             CallableStatement call = conn.prepareCall(
                     "{call IKVF.PKG_GET_SI_DETAILS.PRC_GET_SI_PKG_TYP_DETAILS (:p_si_id, :p_edi_ansi, :p_cur_si_pkg_typ_dtls) }");
 
@@ -182,44 +177,23 @@ public class IntegratorDao {
         } catch (Exception e) {
             log.debug(e.getMessage());
             throw new EDataSupplementationException("data fecthing failed for transaction Id: " + sid);
-        } finally {
-            if (null != stmt) {
-                try {
-                    stmt.close();
-                } catch (SQLException e) {
-                    e.printStackTrace();
-                }
-                stmt = null;
-            }
         }
         return csiPackageDescVO;
     }
 
     public void updateBPEventDetailsByEntityIds(ArrayList<BigDecimal> entityIdList, int eventStatusId)
             throws EPersistence {
-
         CallableStatement stmt = null;
         Handle handle = jdbi.open();
-        Connection conn = handle.getConnection();
-        try {
+        try (Connection conn = handle.getConnection()) {
             stmt = conn.prepareCall(CVisibilityConstants.CALL_UPDATE_FEED_DETAILS);
             setUpdateMDFParameters(entityIdList, eventStatusId, stmt);
             stmt.execute();
-
         } catch (EPersistence e) {
             log.info(e.getMessage());
             throw new EPersistence("Exception Occurres Data Feed ");
         } catch (Exception e) {
             log.info(e.getMessage());
-        } finally {
-            if (null != stmt) {
-                try {
-                    stmt.close();
-                } catch (SQLException e) {
-                    e.printStackTrace();
-                }
-                stmt = null;
-            }
         }
     }
 
@@ -227,9 +201,8 @@ public class IntegratorDao {
                                                                           int masterFeedSubTypeId, int batchSize) throws EPersistence {
         CallableStatement stmt = null;
         Handle handle = jdbi.open();
-        Connection conn = handle.getConnection();
         ArrayList<CCompRelationVO> bpEventList = new ArrayList<CCompRelationVO>();
-        try {
+        try (Connection conn = handle.getConnection()) {
             stmt = conn.prepareCall("{call IKVF.PKG_PARTNER_MASTER_DATA.prc_getmaster_datafeed_details(:p_feed_status_type_id, :p_data_feed_sub_type_id, :p_batch_size, :p_master_feed_cur)}");
             stmt.setInt(CVisibilityConstants.IN_FEED_STATUS_TYPE_ID, eventStatusId);
             stmt.setInt(CVisibilityConstants.IN_DATA_FEED_SUB_TYPE_ID, masterFeedSubTypeId);
@@ -258,15 +231,6 @@ public class IntegratorDao {
             throw new EPersistence("Exception Occurres Data Feed ");
         } catch (Exception e) {
             log.info(e.getMessage());
-        } finally {
-            if (null != stmt) {
-                try {
-                    stmt.close();
-                } catch (SQLException e) {
-                    e.printStackTrace();
-                }
-                stmt = null;
-            }
         }
         return bpEventList;
     }
@@ -285,10 +249,8 @@ public class IntegratorDao {
 
         CallableStatement stmt = null;
         Handle handle = jdbi.open();
-        Connection conn = handle.getConnection();
-
         ArrayList<CGeographyEventVO> geographyEventList = new ArrayList<CGeographyEventVO>();
-        try {
+        try (Connection conn = handle.getConnection()) {
             stmt = conn.prepareCall(CVisibilityConstants.CALL_GET_FEED_DETAILS);
             stmt.setInt(CVisibilityConstants.IN_FEED_STATUS_TYPE_ID, eventStatusId);
             stmt.setInt(CVisibilityConstants.IN_DATA_FEED_SUB_TYPE_ID, masterFeedSubTypeId);
@@ -317,15 +279,6 @@ public class IntegratorDao {
             EPersistence expnPersistence = new EPersistence();
             expnPersistence.setStackTrace(e.getStackTrace());
             throw expnPersistence;
-        } finally {
-            if (null != stmt) {
-                try {
-                    stmt.close();
-                } catch (SQLException e) {
-                    e.printStackTrace();
-                }
-                stmt = null;
-            }
         }
         return geographyEventList;
     }
@@ -342,8 +295,7 @@ public class IntegratorDao {
             throws EPersistence {
         CallableStatement stmt = null;
         Handle handle = jdbi.open();
-        Connection conn = handle.getConnection();
-        try {
+        try (Connection conn = handle.getConnection()) {
             stmt = conn.prepareCall(CVisibilityConstants.CALL_UPDATE_FEED_DETAILS);
             setUpdateMDFParameters(entityIdList, eventStatusId, stmt);
             stmt.execute();
@@ -353,15 +305,6 @@ public class IntegratorDao {
             EPersistence expnPersistence = new EPersistence();
             expnPersistence.setStackTrace(e.getStackTrace());
             throw expnPersistence;
-        } finally {
-            if (null != stmt) {
-                try {
-                    stmt.close();
-                } catch (SQLException e) {
-                    e.printStackTrace();
-                }
-                stmt = null;
-            }
         }
     }
 
@@ -375,8 +318,7 @@ public class IntegratorDao {
     private void setUpdateMDFParameters(ArrayList<BigDecimal> entityIdList, int eventStatusId, CallableStatement stmt) throws Exception {
 
         stmt.setObject(CVisibilityConstants.IN_MASTER_FEED_ID_LIST,
-                entityIdList.toArray());//jpv
+                entityIdList.toArray());
         stmt.setInt(CVisibilityConstants.IN_MASTER_FEED_STATUS_TYPE_ID, eventStatusId);
     }
-
 }
