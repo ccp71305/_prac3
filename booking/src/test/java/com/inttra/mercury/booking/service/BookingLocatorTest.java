@@ -388,6 +388,9 @@ public class BookingLocatorTest {
     	
         String bookingId1 = TestSupport.genRandomString("BOOKING_");
 
+        String inttraReference1= TestSupport.genRandomString("IR_");
+        String inttraReference2 = TestSupport.genRandomString("IR2_");
+
         InttraPrincipal user = mock(InttraPrincipal.class);
         Audit audit0 = new Audit(user);
         Audit audit1 = new Audit(user);
@@ -399,6 +402,7 @@ public class BookingLocatorTest {
         when(detail0.getState()).thenReturn(BookingState.REQUEST);
         when(detail0.getCarrierReferenceNumber()).thenReturn(carrierReferenceNumber);
         when(detail0.getAudit()).thenReturn(audit0);
+        when(detail0.getInttraReferenceNumber()).thenReturn(inttraReference1);
 
         BookingDetail detail1 = mock(BookingDetail.class);
         when(detail1.getBookingId()).thenReturn(bookingId1);
@@ -407,6 +411,7 @@ public class BookingLocatorTest {
         when(detail1.getState()).thenReturn(BookingState.REQUEST);
         when(detail1.getCarrierReferenceNumber()).thenReturn(carrierReferenceNumber);
         when(detail1.getAudit()).thenReturn(audit1);
+        when(detail1.getInttraReferenceNumber()).thenReturn(inttraReference2);
 
         BookingDetailDao bookingDetailDao = mock(BookingDetailDao.class);
         when(bookingDetailDao.findByCarrierIdAndCarrierReferenceNumber(eq(carrierId), eq(carrierReferenceNumber)))
