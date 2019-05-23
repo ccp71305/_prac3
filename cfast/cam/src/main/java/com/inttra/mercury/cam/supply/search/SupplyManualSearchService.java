@@ -22,7 +22,7 @@ public class SupplyManualSearchService {
     public List<Supply> search(List<Supply> supplies, ManualSearchCriteria criteria) {
         return supplies.stream()
                 .filter(new SeaportPredicate(cachingServicePortsService, criteria.getPortOfLoadLocationId(), true))
-                .filter(new SeaportPredicate(cachingServicePortsService, criteria.getPortOfDischargeLocationId(), true))
+                .filter(new SeaportPredicate(cachingServicePortsService, criteria.getPortOfDischargeLocationId(), false))
                 .filter(criteria.getRateTypePredicate())
                 .filter(criteria.getCarrierIdPredicate())
                 .filter(criteria.getContractIdPredicate())

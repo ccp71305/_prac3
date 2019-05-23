@@ -12,21 +12,21 @@ import java.util.function.Predicate;
 public class SeaportPredicate implements Predicate<Supply> {
     private final CachingCarrierServicePortsService cachingServicePortsService;
     private final Integer portLocationId;
-    private final boolean matchNoPort;
+    private final boolean matchPortOfSupplyByPort;
 
-    public SeaportPredicate(CachingCarrierServicePortsService cachingServicePortsService, Integer portLocationId, boolean matchNoPort) {
+    public SeaportPredicate(CachingCarrierServicePortsService cachingServicePortsService, Integer portLocationId, boolean matchPortOfSupplyByPort) {
         this.cachingServicePortsService = cachingServicePortsService;
         this.portLocationId = portLocationId;
-        this.matchNoPort = matchNoPort;
+        this.matchPortOfSupplyByPort = matchPortOfSupplyByPort;
     }
 
     @Override
     public boolean test(Supply supply) {
         if (portLocationId == null) {
-            return matchNoPort;
+            return true;
         }
         final Seaport port = supply.getPort();
-        if (port != null) {
+        if (port != null && matchPortOfSupplyByPort) {
             return port.getLocationId() == portLocationId;
         } else {
             SupplyDetails details = supply.getDetails();
