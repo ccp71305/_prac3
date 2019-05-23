@@ -153,17 +153,21 @@ public class PackageDetails {
     @JsonIgnore
     @DynamoDBIgnore
     public Map<String, List<GoodsReference>> getSplittedGoodsReference() {
-        return this.goodsReferences.stream()
-            .collect(Collectors.toMap(
-                r -> r.getType().name(), // key mapper
-                r -> new ArrayList<GoodsReference>() {{ // value mapper
-                    add(r);
-                }},
-                (r1, r2) -> {  // merge if key is same
-                    r1.addAll(r2);
-                    return r1;
-                })
-            );
+        if(this.goodsReferences != null) {
+            return this.goodsReferences.stream()
+                    .collect(Collectors.toMap(
+                            r -> r.getType().name(), // key mapper
+                            r -> new ArrayList<GoodsReference>() {{ // value mapper
+                                add(r);
+                            }},
+                            (r1, r2) -> {  // merge if key is same
+                                r1.addAll(r2);
+                                return r1;
+                            })
+                    );
+        } else{
+            return new HashMap<>();
+        }
     }
 
     public List<SplitGoodsDetails> calcSplitGoodsDetails(){

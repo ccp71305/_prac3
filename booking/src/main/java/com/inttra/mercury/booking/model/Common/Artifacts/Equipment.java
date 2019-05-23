@@ -18,10 +18,7 @@ import lombok.NoArgsConstructor;
 
 import javax.validation.Valid;
 import javax.validation.constraints.Size;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Data
@@ -109,16 +106,20 @@ public class Equipment {
     @JsonIgnore
     @DynamoDBIgnore
     public Map<String, List<EquipmentReference>> getSplittedEquipmentReference() {
-        return this.references.stream()
-            .collect(Collectors.toMap(
-                r -> r.getEquipmentReferenceType(), // key mapper
-                r -> new ArrayList<EquipmentReference>() {{ // value mapper
-                    add(r);
-                }},
-                (r1, r2) -> {  // merge if key is same
-                    r1.addAll(r2);
-                    return r1;
-                })
-            );
+        if(this.references != null) {
+            return this.references.stream()
+                    .collect(Collectors.toMap(
+                            r -> r.getEquipmentReferenceType(), // key mapper
+                            r -> new ArrayList<EquipmentReference>() {{ // value mapper
+                                add(r);
+                            }},
+                            (r1, r2) -> {  // merge if key is same
+                                r1.addAll(r2);
+                                return r1;
+                            })
+                    );
+        } else {
+            return  new HashMap<>();
+        }
     }
 }

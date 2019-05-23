@@ -17,23 +17,15 @@ import com.inttra.mercury.booking.FixedTimeUTCClockModule;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.common.event.EventLogger;
 import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
-import com.inttra.mercury.booking.config.AppianWayConfig;
-import com.inttra.mercury.booking.config.BookingApplicationInjector;
-import com.inttra.mercury.booking.config.BookingConfig;
-import com.inttra.mercury.booking.config.InboundServiceModule;
-import com.inttra.mercury.booking.config.LocalCacheModule;
+import com.inttra.mercury.booking.config.*;
 import com.inttra.mercury.booking.exceptions.CodedException;
 import com.inttra.mercury.booking.exceptions.StructuralValidationException;
 import com.inttra.mercury.booking.inbound.BookingProcessorTask;
-import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.networkservices.integrationprofileformat.IntegrationProfileFormat;
 import com.inttra.mercury.booking.networkservices.integrationprofileformat.IntegrationProfileFormatService;
-import com.inttra.mercury.subscription.model.Action;
-import com.inttra.mercury.subscription.model.ActionType;
 import com.inttra.mercury.booking.outbound.email.converter.VariablesConverterSupport;
 import com.inttra.mercury.booking.outbound.services.TransformerService;
 import com.inttra.mercury.booking.service.BookingDisposition;
@@ -47,37 +39,27 @@ import com.inttra.mercury.email.service.HandlebarsTemplateEmailSender;
 import com.inttra.mercury.module.ApplicationConfigurationInjector;
 import com.inttra.mercury.module.JerseyClientModule;
 import com.inttra.mercury.module.JestModule;
+import com.inttra.mercury.subscription.model.Action;
+import com.inttra.mercury.subscription.model.ActionType;
 import com.inttra.mercury.transformer.transformer.TransformationProcessor;
 import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.util.JsonSupport;
+import io.dropwizard.setup.Environment;
+import org.mockito.Mockito;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.testng.Assert;
 
+import javax.ws.rs.core.MultivaluedHashMap;
 import java.nio.charset.Charset;
 import java.time.Clock;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
-
-import javax.ws.rs.core.MultivaluedHashMap;
-
-import org.mockito.Mockito;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.testng.Assert;
-
-import io.dropwizard.setup.Environment;
 
 public abstract class FlowStep<E extends Contract> {
 
@@ -134,7 +116,7 @@ public abstract class FlowStep<E extends Contract> {
 				new ApplicationConfigurationInjector<BookingConfig>(bookingConfig, BookingConfig.class),
 				new LocalCacheModule(environment),
 				new BookingApplicationInjector(bookingConfig, environment));
-		logger.info(String.format("Configuring injector with modules: %s", modules));
+		logger.info(String.format("Configuring injector with mo dules: %s", modules));
 		injector = Guice.createInjector(modules);
 	}
 
@@ -251,6 +233,9 @@ public abstract class FlowStep<E extends Contract> {
 		metaData.setTimestamp(OffsetDateTime.now(injector.getInstance(Clock.class)).toLocalDateTime());
 		metaData.setBucket(test.getName());
 		metaData.setFileName(config.getResource());
+		if(metaData.getProjections() == null){
+			metaData.setProjections(new HashMap<>());
+		}
 		
 		loadMessage(config.getResource(), getMessageClass());
 		
