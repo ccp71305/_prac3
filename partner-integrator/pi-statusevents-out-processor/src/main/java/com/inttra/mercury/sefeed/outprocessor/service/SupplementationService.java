@@ -6,12 +6,14 @@ import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingState;
-import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.MoveType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ReferenceType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportPISETransactionType;
@@ -37,9 +39,11 @@ import com.inttra.mercury.sefeed.outprocessor.dao.BookingDao;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Slf4j
 public class SupplementationService {
@@ -85,34 +89,80 @@ public class SupplementationService {
     }
 
     private void setFinalDestination(Booking booking, PISETransactionContentType content) {
-        BookingDetail lastCatrierBookingDetail = booking.getLatestCarrierBookingDetail();
-        ConfirmPendingMessage lastConfirmMessage = (ConfirmPendingMessage) lastCatrierBookingDetail.getPayload();
-        if (lastConfirmMessage != null && lastConfirmMessage.getBookingState() == BookingState.CONFIRM) {
 
-            List<PISETransLocLocationType> seLocationDetails = Optional.ofNullable(content).map(PISETransactionContentType::getProperties)
-                    .map(PISETransactionPropertiesType::getTransport).map(PISETransLocType::getLocations)
-                    .map(PISETransLocLocationsType::getLocationDetails).orElse(Collections.emptyList());
+        List<PISETransLocLocationType> seLocationDetails = Optional.ofNullable(content).map(PISETransactionContentType::getProperties)
+                .map(PISETransactionPropertiesType::getTransport).map(PISETransLocType::getLocations)
+                .map(PISETransLocLocationsType::getLocationDetails).orElse(Collections.emptyList());
 
-            if (seLocationDetails != null) {
-                seLocationDetails.stream().filter(Objects::nonNull).filter(loc -> SETransLocLocationTypeValues.PORT_OF_DISCHARGE.equals(loc.getLocationType()))
-                        .filter(Objects::nonNull).forEach(seLoc -> {
-                    if (lastConfirmMessage.getTransportLegs() != null && !lastConfirmMessage.getTransportLegs().isEmpty()) {
-                        Leg lastLeg = lastConfirmMessage.getTransportLegs().get(lastConfirmMessage.getTransportLegs().size() - 1);
-                        if (lastLeg != null && lastLeg.getEndLocation() != null) {
-                            String unlocSE = getUnloc(seLoc);
-                            String unlocBK = getUnloc(lastLeg.getEndLocation(), lastCatrierBookingDetail.getEnrichedAttributes());
-                            if (!Strings.isNullOrEmpty(unlocSE) && !Strings.isNullOrEmpty(unlocBK) && unlocBK.equalsIgnoreCase(unlocSE)) {
-                                seLoc.setFinalDestination(true);
-                            }
-                        }
-                    }
-                });
-            }
+        String finalLocationUnlocFromBooking = getFinalLocationUnloc(booking);
+
+        if (seLocationDetails != null && !Strings.isNullOrEmpty(finalLocationUnlocFromBooking)) {
+            seLocationDetails.stream().filter(Objects::nonNull).filter(loc -> SETransLocLocationTypeValues.PORT_OF_DISCHARGE.equals(loc.getLocationType()))
+                    .filter(Objects::nonNull).forEach(seLoc -> {
+                String unlocSE = getUnloc(seLoc);
+                if (!Strings.isNullOrEmpty(unlocSE) && finalLocationUnlocFromBooking.equalsIgnoreCase(unlocSE)) {
+                    seLoc.setFinalDestination(true);
+                }
+            });
         }
     }
 
+    private String getFinalLocationUnloc(Booking booking) {
+        if(booking != null && booking.getDetails() != null) {
+            BookingDetail bkDetail = booking.getDetails().stream().filter(x -> BookingState.CONFIRM.equals(x.getState()))
+                    .filter(Objects::nonNull).findFirst().orElse(null);
+
+            if(bkDetail != null) {
+                ConfirmPendingMessage confirmPendingMessage = (ConfirmPendingMessage) bkDetail.getPayload();
+                EnrichedAttributes enrichedAttributes = bkDetail.getEnrichedAttributes();
+
+                Location finalLocation = null;
+
+                if(confirmPendingMessage != null) {
+                    if(MoveType.DoorToDoor.equals(confirmPendingMessage.getMoveType()) || MoveType.PortToDoor.equals(confirmPendingMessage.getMoveType())) {
+                        finalLocation = getFinalLocationForDoor(confirmPendingMessage);
+                    }
+                    else if(MoveType.DoorToPort.equals(confirmPendingMessage.getMoveType()) || MoveType.PortToPort.equals(confirmPendingMessage.getMoveType())) {
+                        finalLocation =  getFinalLocationForPort(confirmPendingMessage);
+                    }
+                }
+
+                return getUnloc(finalLocation, enrichedAttributes);
+            }
+        }
+        return  null;
+    }
+
+    /**
+     *  Final Location for Door-To-Port / Port-To-Port
+     */
+    private Location getFinalLocationForPort(ConfirmPendingMessage confirmPendingMessage) {
+        if(confirmPendingMessage != null) {
+            List<TransportLeg> transportLegsSorted = confirmPendingMessage.calcTrasnportLegs().stream().sorted(Comparator.comparing(TransportLeg::getSequenceNumber))
+                    .collect(Collectors.toList());
+            TransportLeg lastLeg = transportLegsSorted != null && !transportLegsSorted.isEmpty() ? transportLegsSorted.get(transportLegsSorted.size() - 1) : null;
+            return lastLeg != null ? lastLeg.getEndLocation() : null;
+        }
+        return null;
+    }
+
+    /**
+     *  Final Location for Door-To-Door / Port-To-Door
+     */
+    private Location  getFinalLocationForDoor(ConfirmPendingMessage confirmPendingMessage) {
+        if(confirmPendingMessage != null ) {
+            List<TransportLeg> transportLegsSorted = confirmPendingMessage.calcTrasnportLegs().stream()
+                    .filter(leg -> TransportStageType.MainCarriage.equals(leg.getStage()))
+                    .sorted(Comparator.comparing(TransportLeg::getSequenceNumber))
+                    .collect(Collectors.toList());
+            TransportLeg lastLeg = transportLegsSorted != null && !transportLegsSorted.isEmpty() ? transportLegsSorted.get(transportLegsSorted.size() - 1) : null;
+            return lastLeg != null ? lastLeg.getEndLocation() : null;
+        }
+        return null;
+    }
+
     private String getUnloc(Location location, EnrichedAttributes enrichedAttributes) {
-        if (location != null && enrichedAttributes.getTransactionLocationInfoList() != null) {
+        if (location != null && enrichedAttributes != null && enrichedAttributes.getTransactionLocationInfoList() != null) {
             return enrichedAttributes.getTransactionLocationInfoList().stream().filter(resolvedLoc ->
                     resolvedLoc.getIdentifierValue().equalsIgnoreCase(location.getIdentifierValue()) && resolvedLoc.getLocationIdentifierType().equals(location.getIdentifierType()))
                     .filter(Objects::nonNull).map(LocationAdditionalInfo::getGeography).filter(Objects::nonNull)
