@@ -84,6 +84,7 @@ public class GetWorkflowsResolver {
         List<SearchResult.Hit<TreeMap, Void>> hits = result.getHits(TreeMap.class);
         List<Map> workflowMap = hits.stream().map(hit -> hit.source).collect(Collectors.toList());
         workflowMap.forEach(x -> x.keySet().remove("es_metadata_id"));
-        return new GetWorkflowsResult(Optional.ofNullable(result.getTotal()).orElse(0), workflowMap);
+        
+        return new GetWorkflowsResult(Optional.ofNullable(result.getTotal()).orElse(0l), workflowMap);
     }
 }

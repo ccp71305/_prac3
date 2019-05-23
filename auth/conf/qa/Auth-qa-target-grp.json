@@ -1,0 +1,7 @@
+[
+  {
+    "targetGroupArn": "arn:aws:elasticloadbalancing:us-east-1:642960533737:targetgroup/INTTRA2-TG-QA-AUTH/03ccab16bbfe0b95",
+    "containerName": "Auth-qa-Container",
+    "containerPort": 8080
+  }
+]
