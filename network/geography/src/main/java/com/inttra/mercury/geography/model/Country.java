@@ -81,20 +81,20 @@ public class Country implements Searchable {
     public String getSearchString() {
         String result = "|" + this.standardName;
         String resultString = result + "|" + WHITE_SPACE_CHARS.matcher(result).replaceAll("|");
-        resultString = BRACES_CHARS.matcher(resultString).replaceAll("");
 
         if (this.aka != null && this.aka.size() > 0) {
             StringBuilder akaString = new StringBuilder();
             this.getAka().forEach(aka -> akaString.append("|" + aka.getValue()));
-            resultString = resultString + akaString.toString();
+            resultString = resultString + "|" + WHITE_SPACE_CHARS.matcher(akaString.toString()).replaceAll("|");
         }
 
         if (this.identifiers != null && this.identifiers.size() > 0) {
             StringBuilder identifierString = new StringBuilder();
             this.getIdentifiers().forEach(identifier -> identifierString.append("|" + identifier.getValue()));
-            resultString = resultString + identifierString.toString();
+            resultString = resultString + "|" + WHITE_SPACE_CHARS.matcher(identifierString.toString()).replaceAll("|");
         }
 
+        resultString = BRACES_CHARS.matcher(resultString).replaceAll("");
         return resultString.toUpperCase();
     }
 }
