@@ -1,22 +1,18 @@
 package com.inttra.mercury.geography.resources;
 
-import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.model.CountryIdentifierType;
 import com.inttra.mercury.geography.model.GeographyIdentifier;
 import com.inttra.mercury.geography.persistence.CountryDao;
-import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
+import com.inttra.mercury.geography.services.CountrySearchService;
 import com.inttra.mercury.model.Aka;
-import com.inttra.mercury.model.Identifier;
 import org.junit.BeforeClass;
-import org.junit.ClassRule;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
 
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 import static org.junit.Assert.assertEquals;
@@ -33,6 +29,7 @@ import static org.mockito.Mockito.when;
 public class CountryResourceTest {
 
     private static final CountryDao mockCountryDao = mock(CountryDao.class);
+    private static final CountrySearchService mockCountrySearchService = mock(CountrySearchService.class);
 
     private static CountryResource instance = null;
 
@@ -41,7 +38,7 @@ public class CountryResourceTest {
 
     @BeforeClass
     public static void before() throws IOException {
-        instance = new CountryResource(mockCountryDao);
+        instance = new CountryResource(mockCountryDao, mockCountrySearchService);
 
         GeographyIdentifier<CountryIdentifierType> countryIdentifierTypeIdentifier = new GeographyIdentifier<CountryIdentifierType>();
 //        countryIdentifierTypeIdentifier.setId(identifier_id);

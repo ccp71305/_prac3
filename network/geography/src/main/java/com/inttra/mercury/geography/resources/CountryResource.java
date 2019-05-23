@@ -8,12 +8,11 @@ import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.model.CountryIdentifierType;
 import com.inttra.mercury.geography.model.GeographyIdentifier;
 import com.inttra.mercury.geography.persistence.CountryDao;
+import com.inttra.mercury.geography.services.CountrySearchService;
 import com.inttra.mercury.model.Aka;
-import com.inttra.mercury.model.Identifier;
 import io.dropwizard.validation.Validated;
 
 import javax.annotation.security.RolesAllowed;
-import javax.validation.Valid;
 import javax.ws.rs.*;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
@@ -32,10 +31,12 @@ import java.util.List;
 public class CountryResource {
 
     private final CountryDao persistenceLayer;
+    private final CountrySearchService countrySearchService;
 
     @Inject
-    public CountryResource(CountryDao persistenceLayer) {
+    public CountryResource(CountryDao persistenceLayer, CountrySearchService countrySearchService) {
         this.persistenceLayer = persistenceLayer;
+        this.countrySearchService = countrySearchService;
     }
 
 
@@ -166,4 +167,14 @@ public class CountryResource {
               .status(status).identifiers(identifiers).aka(akas).build();
     }
 
+    @GET
+    @Timed
+    @Path("/search")
+    public List<Country> search(@QueryParam("input") String input) {
+        if (Strings.isNullOrEmpty(input)) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
+        return countrySearchService.search(input);
+    }
 }
