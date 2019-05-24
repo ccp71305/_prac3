@@ -4,6 +4,7 @@ import com.amazonaws.services.s3.model.S3ObjectSummary;
 import com.google.common.base.Strings;
 import com.google.common.collect.Lists;
 import com.google.inject.Inject;
+import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.alias.AliasServiceImpl;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.alias.model.Alias;
@@ -32,11 +33,12 @@ import org.apache.spark.sql.Encoders;
 import org.apache.spark.sql.Row;
 import org.apache.spark.sql.SparkSession;
 import org.apache.spark.sql.types.StructType;
-import org.hibernate.validator.internal.util.privilegedactions.LoadClass;
 import scala.Tuple2;
 
 import java.io.Serializable;
-import java.time.LocalTime;
+import java.time.Duration;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -111,6 +113,7 @@ public class ExportService implements Serializable {
     }
 
     public void exportCarrierScheduleData(String scac, Set<String> inttraCompanyIds, String outboundProcessingDate, String fullDateFolder, String deltaDateFolder, String rootWorkflowId) throws Exception {
+        informationLogger.addInfoLog(String.format("Customer exports started for scac %s", scac));
         Set<Subscription> subscriptions = findSubscriptions(inttraCompanyIds);
         Set<ScheduleExportSummary> exportSummaries = preferenceResolver.buildScheduleExportSummaries(scac, subscriptions, outboundProcessingDate, rootWorkflowId);
         loadOsData(exportSummaries, scac, fullDateFolder, deltaDateFolder, outboundProcessingDate);
@@ -199,20 +202,37 @@ public class ExportService implements Serializable {
         String s3Bucket = oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3Bucket();
         String processedFile =  oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3OutputPath() +
                 BACK_SLASH + outboundProcessingDate +
-                BACK_SLASH + inttraCompanyId + BACK_SLASH + scac + BACK_SLASH + COMPLETED_FILENAME;
+                BACK_SLASH + inttraCompanyId +
+                KEY_DELIMITER + scac +
+                KEY_DELIMITER + COMPLETED_FILENAME;
         if (COMPLETED_FILE_EXISTS.equalsIgnoreCase(action)) {
             List<S3ObjectSummary> s3Objects = s3WorkspaceService.getS3Objects(s3Bucket, processedFile);
             if (s3Objects == null || s3Objects.size() ==  0) {
                 return false;
             }
-            informationLogger.addInfoLog(String.format("%s - Already processed SCAC Code %s for this customer. Skipping", inttraCompanyId, scac));
+            informationLogger.addWarnLog(String.format("%s - Already processed SCAC Code %s for this customer. Skipping", inttraCompanyId, scac));
             return true;
         } else if (CREATE_COMPLETED_FILE.equalsIgnoreCase(action)) {
-            String content = "Completed processing at " + LocalTime.now();
+            String content = buildDurationMessage(scheduleExportSummary.getExportStartTime());
             informationLogger.addInfoLog(String.format("%s - %s", inttraCompanyId, content));
             s3WorkspaceService.putObject(s3Bucket, processedFile, content);
         }
         return true;
+    }
+
+    private String buildDurationMessage(ZonedDateTime startTime) {
+        ZonedDateTime completionTime = ZonedDateTime.now(ZoneId.of("UTC"));
+        long durationInSeconds = Duration.between(startTime, completionTime).getSeconds();
+        double duration;
+        String durationLabel;
+        if (durationInSeconds < 60 ) {
+            duration = durationInSeconds / 1.0;
+            durationLabel = "seconds";
+        } else {
+            duration = durationInSeconds / 60.0;
+            durationLabel = "minutes";
+        }
+        return String.format("Completed processing at %s, with a duration of %.2f %s", completionTime.format(ObjectMapperUtil.UTC_DATE_TIME_FORMATTER), duration, durationLabel);
     }
 
     private void groupAndSaveDataset(JavaRDD<DeltaPortPairSchedule> sparkPortPairScheduleJavaRDDFiltered, String inttraCompanyId, ScheduleExportSummary scheduleExportSummary, String outboundProcessingDate) {
@@ -221,7 +241,6 @@ public class ExportService implements Serializable {
         if (sparkPortPairScheduleJavaRDD.count() != 0) {
             ExportAdapter exportAdapter = exportAdapterFactory.getAdapter(scheduleExportSummary.getScheduleExportRequest().getCustomAdapter());
             exportAdapter.saveToS3(sparkPortPairScheduleJavaRDD, scheduleExportSummary, outboundProcessingDate);
-            informationLogger.addInfoLog(String.format("%s - Completed", inttraCompanyId));
         } else {
             informationLogger.addWarnLog(String.format("%s - No filtered port pairs to write", inttraCompanyId));
         }
