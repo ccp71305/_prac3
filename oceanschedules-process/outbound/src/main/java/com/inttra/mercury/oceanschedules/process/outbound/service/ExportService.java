@@ -203,7 +203,7 @@ public class ExportService implements Serializable {
         String processedFile =  oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3OutputPath() +
                 BACK_SLASH + outboundProcessingDate +
                 BACK_SLASH + scac +
-                KEY_DELIMITER + inttraCompanyId +
+                BACK_SLASH + inttraCompanyId +
                 KEY_DELIMITER + COMPLETED_FILENAME;
         if (COMPLETED_FILE_EXISTS.equalsIgnoreCase(action)) {
             List<S3ObjectSummary> s3Objects = s3WorkspaceService.getS3Objects(s3Bucket, processedFile);
