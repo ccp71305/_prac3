@@ -19,11 +19,14 @@ import com.inttra.mercury.oceanschedules.process.common.networkservices.integrat
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.outbound.config.OceanSchedulesOutboundProcessorConfiguration;
 import com.inttra.mercury.oceanschedules.process.outbound.model.DeltaPortPairSchedule;
+import com.inttra.mercury.oceanschedules.process.outbound.model.S3UploadObject;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
 import com.inttra.mercury.oceanschedules.process.outbound.service.EdifactControlNumGenerator;
 import org.apache.commons.lang3.RandomStringUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.spark.api.java.JavaRDD;
 
+import java.io.File;
 import java.io.Serializable;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
@@ -264,4 +267,56 @@ public abstract class ExportAdapter implements Serializable {
         return pattern;
     }
 
+    /**
+     * Upload all local files to s3 as a single transactions.
+     * Either all files will be uploaded or no files will be uploaded
+     * Any failure will need remove incomplete files
+     */
+    protected boolean uploadToS3(List<S3UploadObject> s3UploadObjects, String inttraCompanyId, String scac) {
+        int uploadCount = 0;
+
+        // Upload all files as a single "transaction"
+        for (S3UploadObject s3UploadObject : s3UploadObjects) {
+            try {
+                File sourceFile = new File(s3UploadObject.getLocalFile());
+                if (s3UploadObject.getMetadata() != null) {
+                    s3WorkspaceService.putObject(s3UploadObject.getDestinationBucket(),
+                            s3UploadObject.getDestinationKey(),
+                            sourceFile,
+                            s3UploadObject.getMetadata());
+                } else {
+                   s3WorkspaceService.putObject(s3UploadObject.getDestinationBucket(),
+                           s3UploadObject.getDestinationKey(),
+                           sourceFile);
+                }
+                uploadCount++;
+            } catch (Exception e) {
+                informationLogger.addErrorLog(String.format("%s-%s Error while uploading S3 File %s - %s", scac, inttraCompanyId, s3UploadObject.getLocalFile(), ExceptionUtils.getStackTrace(e)));
+                break;
+            }
+        }
+
+        // if actual uploaded file count does not match requested upload file count, then remove upload files
+        // otherwise remove local files
+        if (uploadCount != s3UploadObjects.size()) {
+            for (S3UploadObject s3UploadObject : s3UploadObjects) {
+                try {
+                    s3WorkspaceService.deleteObject(s3UploadObject.getDestinationBucket(), s3UploadObject.getDestinationKey());
+                } catch (Exception e) {
+                    informationLogger.addErrorLog(String.format("%s-%s Error while removing S3 File %s - %s", scac, inttraCompanyId, s3UploadObject.getLocalFile(), ExceptionUtils.getStackTrace(e)));
+                }
+            }
+            return false;
+        } else {
+            for (S3UploadObject s3UploadObject : s3UploadObjects) {
+                try {
+                    File sourceFile = new File(s3UploadObject.getLocalFile());
+                    sourceFile.delete();
+                } catch (Exception e) {
+                    informationLogger.addErrorLog(String.format("%s-%s Error while removing Local File %s - %s", scac, inttraCompanyId, s3UploadObject.getLocalFile(), ExceptionUtils.getStackTrace(e)));
+                }
+            }
+        }
+        return true;
+    }
 }
