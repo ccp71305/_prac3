@@ -5,8 +5,6 @@ import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDBClientBuilder;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
-import static com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig.TableNameOverride.withTableNamePrefix;
-
 import com.amazonaws.services.dynamodbv2.model.CreateTableRequest;
 import com.amazonaws.services.dynamodbv2.model.GlobalSecondaryIndex;
 import com.amazonaws.services.dynamodbv2.model.KeySchemaElement;
@@ -21,11 +19,14 @@ import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
 import com.inttra.mercury.dynamo.respository.module.DynamoDbGsiConfig;
 import io.dropwizard.Configuration;
 import io.dropwizard.cli.ConfiguredCommand;
-import java.util.ArrayList;
-import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig.TableNameOverride.withTableNamePrefix;
 
 @Slf4j
 public abstract class AbstractDynamoCommand<T extends Configuration> extends ConfiguredCommand<T> {
@@ -91,6 +92,30 @@ public abstract class AbstractDynamoCommand<T extends Configuration> extends Con
             createTableRequest.getGlobalSecondaryIndexes().forEach(gsi -> gsi.setProvisionedThroughput(throughput));
         }
             
+        final boolean created = TableUtils.createTableIfNotExists(client, createTableRequest);
+        if (created) {
+            TableUtils.waitUntilActive(client, createTableRequest.getTableName());
+        } else {
+            log.info("Table already exists for {} ", clazz.getName());
+        }
+        log.info("Processed resources: {}", createTableRequest);
+    }
+
+    protected void createTableAndWaitUntilActive(
+            AmazonDynamoDB client,
+            DynamoDBMapper dynamoDBMapper,
+            Class clazz,
+            Long readThroughput,
+            Long writeThroughput) throws InterruptedException {
+
+        final ProvisionedThroughput throughput = new ProvisionedThroughput(readThroughput, writeThroughput);
+        final CreateTableRequest createTableRequest = dynamoDBMapper.generateCreateTableRequest(clazz)
+                .withProvisionedThroughput(throughput);
+
+        if (createTableRequest.getGlobalSecondaryIndexes() != null) {
+            createTableRequest.getGlobalSecondaryIndexes().forEach(gsi -> gsi.setProvisionedThroughput(throughput));
+        }
+
         final boolean created = TableUtils.createTableIfNotExists(client, createTableRequest);
         if (created) {
             TableUtils.waitUntilActive(client, createTableRequest.getTableName());
