@@ -129,7 +129,7 @@ public abstract class FlowStep<E extends Contract> {
 				new ApplicationConfigurationInjector<BookingConfig>(bookingConfig, BookingConfig.class),
 				new LocalCacheModule(environment),
 				new BookingApplicationInjector(bookingConfig, environment));
-		logger.info(String.format("Configuring injector with mo dules: %s", modules));
+		logger.info(String.format("Configuring injector with modules: %s", modules));
 		injector = Guice.createInjector(modules);
 	}
 
