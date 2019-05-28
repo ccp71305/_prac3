@@ -309,7 +309,6 @@ public class BookingProcessorTaskTest {
     public void testNoValidContextProvided() {
         //Given
         Map<String, String> projections = new HashMap<>();
-
         MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).build();
 
         BookingRequestContract contract = new BookingRequestContract();
