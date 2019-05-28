@@ -119,7 +119,7 @@ public class Equipment {
                             })
                     );
         } else {
-            return  new HashMap<>();
+            return Collections.emptyMap();
         }
     }
 }

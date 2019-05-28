@@ -166,7 +166,7 @@ public class PackageDetails {
                             })
                     );
         } else{
-            return new HashMap<>();
+            return Collections.emptyMap();
         }
     }
 
