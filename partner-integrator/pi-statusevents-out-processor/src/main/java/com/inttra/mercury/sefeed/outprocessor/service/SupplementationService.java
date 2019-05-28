@@ -223,7 +223,7 @@ public class SupplementationService {
                 return new Booking(bookingDetailList);
             }
         }
-        return null;
+        throw new RuntimeException("No Booking Found for inttraReferenceNumber - " + inttraReferenceNumber);
     }
 
     private String getReferenceValue(ReferenceType referenceType, List<TransactionReference> referenceList) {
