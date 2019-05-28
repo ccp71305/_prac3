@@ -99,6 +99,7 @@ public class ContractImportMapper {
                 .globalParticipantId(globalParticipantId)
                 .effectiveFrom(contractExcelRecord.getEffectiveFrom())
                 .effectiveUntil(contractExcelRecord.getEffectiveUntil())
+                .tradeLane(contractExcelRecord.getTradeLane())
                 .commitments(contractExcelRecord.getCommitments().stream()
                         .map(raw -> createCommitment(raw, globalParticipantId, errors))
                         .collect(Collectors.toList()))

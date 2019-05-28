@@ -8,7 +8,9 @@ public interface ExcelErrorMessages {
     String CONTRACT_NOT_FOUND = "Contract is not found.";
     String CARRIER_SCAC_INVALID = "Carrier %s is invalid.";
     String RATE_TYPE_INVALID = "Rate Type must be FAK or NAC.";
+    String EFFECTIVE_FROM_REQUIRED = "Effective From cannot be blank.";
     String EFFECTIVE_FROM_INVALID = "Invalid Effective From date format: %s";
+    String EFFECTIVE_UNTIL_REQUIRED = "Effective Until cannot be blank.";
     String EFFECTIVE_UNTIL_INVALID = "Invalid Effective Until date format: %s";
     String NO_TERMS = "At least one contract term is required.";
     String NO_ACCOUNT_ALIAS = "Account Alias is required for an NAC contract term.";

@@ -91,4 +91,51 @@ public class ContractFunctionalTest extends TestDataContext {
 
         assertThat(toJson(actual)).isEqualTo(expectedResponse);
     }
+
+    @Test
+    public void shouldCreateContractWithCorrectTradelane() throws Exception {
+        // given
+        customerService.addCustomer(Customer.builder()
+                .customerKey("accountHashKey")
+                .name("My Customer")
+                .alias("The Customer")
+                .address(Address.builder().build())
+                .globalManagingParticipantId(GLOBAL_PARTICIPANT_ID)
+                .build());
+        String request = readFile("contract_with_tradelane_request.json", getClass());
+        String expectedResponse = readFile("contract_with_tradelane_response.json", getClass());
+
+        //when
+        HttpResponse response = executeRequest(() -> resources.target("/contracts").request()
+                .header("Authorization", "Bearer TOKEN")
+                .post(Entity.json(request)));
+
+        //then
+        assertThat(response.getStatus()).isEqualTo(200);
+
+        Contract actual = fromJson(response.getBody(), Contract.class);
+
+        assertThat(toJson(actual)).isEqualTo(expectedResponse);
+    }
+
+    @Test
+    public void shouldFailContractCreationWithBadTradelane() throws Exception {
+        // given
+        customerService.addCustomer(Customer.builder()
+                .customerKey("accountHashKey")
+                .name("My Customer")
+                .alias("The Customer")
+                .address(Address.builder().build())
+                .globalManagingParticipantId(GLOBAL_PARTICIPANT_ID)
+                .build());
+        String request = readFile("contract_with_bad_tradelane_request.json", getClass());
+
+        //when
+        HttpResponse response = executeRequest(() -> resources.target("/contracts").request()
+                .header("Authorization", "Bearer TOKEN")
+                .post(Entity.json(request)));
+
+        //then
+        assertThat(response.getStatus()).isEqualTo(422);
+    }
 }

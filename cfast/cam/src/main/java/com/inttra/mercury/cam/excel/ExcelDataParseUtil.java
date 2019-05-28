@@ -116,12 +116,13 @@ public final class ExcelDataParseUtil {
         }
     }
 
-    public static Optional<LocalDate> getLocalDate(Cell cell, String errorFormat, List<ErrorString> errors) {
-        if (cell == null) {
+    public static Optional<LocalDate> getLocalDate(Cell cell, String errorRequired, String errorFormat, List<ErrorString> errors) {
+        if (cell == null || StringUtils.isBlank(cell.getV())) {
+            errors.add(wrap(errorRequired));
             return Optional.empty();
         }
         try {
-            if (cell.isNumber() && StringUtils.isNotBlank(cell.getV())) {
+            if (cell.isNumber()) {
                 return Optional.of(ExcelDateConverter.getLocalDate(Double.parseDouble(cell.getV())));
             }
             return Optional.ofNullable(ExcelDataParseUtil.toLocalDate(cell.getW()));

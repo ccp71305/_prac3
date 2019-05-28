@@ -17,10 +17,12 @@ import static com.inttra.atlantida.helper.ErrorString.wrap;
 
 public class CommitmentRecordParser {
     private static final String ACCOUNT_ALIASES_DELIMITER = "\\s*~\\s*";
+    private static final int COMMITMENTS_START_INDEX = ContractExcelRecord.Column.TRADELANE + 1;
+    private static final int COMMITMENTS_STEP = 3;
 
     public List<CommitmentExcelRecord> parseCommitments(ExcelRow excelRow, List<ErrorString> errors) {
         List<CommitmentExcelRecord> commitments = new ArrayList<>();
-        for (int i = ContractExcelRecord.Column.CONTRACT_MQC + 1; i < excelRow.getCells().size(); i = i + 3) {
+        for (int i = COMMITMENTS_START_INDEX; i < excelRow.getCells().size(); i = i + COMMITMENTS_STEP) {
             String rateTypeRaw = excelRow.getColumnValue(i + CommitmentExcelRecord.Column.RATE_TYPE);
             String mqcRaw = excelRow.getColumnValue(i + CommitmentExcelRecord.Column.MQC);
             String accountAliases = excelRow.getColumnValue(i + CommitmentExcelRecord.Column.ACCOUNT_ALIASES);

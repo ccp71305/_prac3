@@ -6,7 +6,9 @@
   "uniqueId": "146f6ef0-05c8-35d5-5f45-3643a41ddd28",
   "worksheets": [{
     "sheetName": "Contract Data Import",
-    "cells": [[null,
+    "cells": [
+      [null,
+      null,
       null,
       null,
       null,
@@ -192,7 +194,8 @@
       },
       null,
       null],
-      [{
+      [
+        {
         "t": "s",
         "v": "Carrier ID (SCAC)",
         "r": "<t>Carrier ID (SCAC)</t>",
@@ -233,6 +236,13 @@
           "r": "<t xml:space=\"preserve\">Contract MQC </t>",
           "h": "Contract MQC ",
           "w": "Contract MQC "
+        },
+        {
+          "t": "s",
+          "v": "Tradelane",
+          "r": "<t>Tradelane</t>",
+          "h": "Tradelane",
+          "w": "Tradelane"
         },
         {
           "t": "s",
@@ -668,8 +678,16 @@
           "h": "Sample Number 1",
           "w": "Sample Number 1"
         },
-        null,
-        null,
+        {
+          "t": "n",
+          "v": 43912,
+          "w": "22-Mar-2020"
+        },
+        {
+          "t": "n",
+          "v": 44642,
+          "w": "22-Mar-2022"
+        },
         {
           "t": "s",
           "v": "No dates contract",
@@ -678,6 +696,13 @@
           "w": "No dates contract"
         },
         null,
+        {
+          "t": "s",
+          "v": "Africa-Europe",
+          "r": "<t>Africa-Europe</t>",
+          "h": "Africa-Europe",
+          "w": "Africa-Europe"
+        },
         {
           "t": "s",
           "v": "FAK",
@@ -946,6 +971,13 @@
         null,
         {
           "t": "s",
+          "v": "Africa-Europe",
+          "r": "<t>Africa-Europe</t>",
+          "h": "Africa-Europe",
+          "w": "Africa-Europe"
+        },
+        {
+          "t": "s",
           "v": "FAK",
           "r": "<t>FAK</t>",
           "h": "FAK",
@@ -1147,6 +1179,13 @@
           "t": "n",
           "v": 245,
           "w": "245"
+        },
+        {
+          "t": "s",
+          "v": "Africa-Europe",
+          "r": "<t>Africa-Europe</t>",
+          "h": "Africa-Europe",
+          "w": "Africa-Europe"
         },
         {
           "t": "s",

@@ -35,7 +35,7 @@ public class ContractValidationTest extends ValidationTestBase<Contract> {
     }
 
     @Test
-    public void contract_shouldBeValid_withoutBothEffectiveDates() {
+    public void contract_shouldNotBeValid_withoutBothEffectiveDates() {
         // given
         contractToValidate.setEffectiveFrom(null);
         contractToValidate.setEffectiveUntil(null);
@@ -44,7 +44,9 @@ public class ContractValidationTest extends ValidationTestBase<Contract> {
         final Set<ConstraintViolation<Contract>> validationResults = validator.validate(contractToValidate);
 
         // then
-        assertThat(validationResults).isEmpty();
+        assertThat(validationResults).hasSize(2);
+        final List<ValidationError> validationErrors = convertToValidationErrors(validationResults);
+        assertThat(validationErrors).contains(nullError("effectiveFrom"), nullError("effectiveUntil"));
     }
 
     @Test
@@ -141,8 +143,7 @@ public class ContractValidationTest extends ValidationTestBase<Contract> {
         assertThat(validationResults).hasSize(1);
 
         final List<ValidationError> validationErrors = convertToValidationErrors(validationResults);
-        assertThat(validationErrors).contains(new ValidationError("effectiveUntilDatePresent","Effective Until cannot be blank when Effective From is present."
-        ));
+        assertThat(validationErrors).contains(nullError("effectiveUntil"));
     }
 
     @Test

@@ -20,6 +20,7 @@ public class ContractExcelRecord {
         final static int EFFECTIVE_UNTIL = 3;
         final static int COMMENT = 4;
         final static int CONTRACT_MQC = 5;
+        final static int TRADELANE = 6;
     }
 
     private String carrierScac;
@@ -28,5 +29,6 @@ public class ContractExcelRecord {
     private LocalDate effectiveUntil;
     private String comment;
     private Integer contractMqc;
+    private String tradeLane;
     private List<CommitmentExcelRecord> commitments;
 }

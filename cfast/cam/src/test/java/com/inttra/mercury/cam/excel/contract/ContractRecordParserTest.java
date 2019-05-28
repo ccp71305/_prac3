@@ -45,8 +45,6 @@ public class ContractRecordParserTest {
         //given
         List<Cell> cells = createRowBodyCells();
         cells.addAll(createSingleCommitmentCells());
-        setCell(cells.get(ContractExcelRecord.Column.EFFECTIVE_FROM), "");
-        setCell(cells.get(ContractExcelRecord.Column.EFFECTIVE_UNTIL), "");
         setCell(cells.get(ContractExcelRecord.Column.COMMENT), "");
         ExcelRow excelRow = new ExcelRow(rowIndex, cells);
 
@@ -156,6 +154,22 @@ public class ContractRecordParserTest {
     }
 
     @Test
+    public void shouldNotParseWithInvalidTradelane() {
+        //given
+        List<Cell> cells = createRowBodyCells();
+        cells.addAll(createSingleCommitmentCells());
+        String tradeLane = "Africa-EU";
+        setCell(cells.get(ContractExcelRecord.Column.TRADELANE), tradeLane);
+        ExcelRow excelRow = new ExcelRow(rowIndex, cells);
+
+        //when
+        ProcessedRecord<ContractExcelRecord> processedRecord = parser.parse(excelRow);
+
+        //then
+        assertFailure(processedRecord, wrap(ExcelErrorMessages.INVALID_TRADELANE, tradeLane));
+    }
+
+    @Test
     public void shouldParseWithGapsInCommitments() {
         //given
         List<Cell> cells = createRowBodyCells();
@@ -223,7 +237,7 @@ public class ContractRecordParserTest {
     }
 
     @Test
-    public void shouldParseFAKAccountAlias() { //TODO: ideally ContractRecordParser shouldn't do any validation, but the ContractImportMapper should, will be fixed in CAM-1698
+    public void shouldParseFAKAccountAlias() {
         //given
         List<Cell> cells = createRowBodyCells();
         cells.addAll(toCells("FAK", "123", "Account Alias"));
@@ -255,7 +269,8 @@ public class ContractRecordParserTest {
         Cell effectiveUntil = new Cell("23-Mar-2020");
         Cell comment = new Cell("The comment");
         Cell contractMqc = new Cell("544");
-        return new ArrayList<>(Arrays.asList(scac, contractNumber, effectiveFrom, effectiveUntil, comment, contractMqc));
+        Cell tradeLane = new Cell("Africa-Europe");
+        return new ArrayList<>(Arrays.asList(scac, contractNumber, effectiveFrom, effectiveUntil, comment, contractMqc, tradeLane));
     }
 
     private List<Cell> createSingleCommitmentCells() {

@@ -27,6 +27,7 @@ import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.model.TenantSpecific;
 import com.inttra.mercury.cam.core.model.Versioned;
 import com.inttra.mercury.cam.core.validation.ContainerQuantity;
+import com.inttra.mercury.cam.core.validation.ErrorMessages;
 import com.inttra.mercury.cam.supply.model.Supply;
 import com.inttra.mercury.cam.supply.model.SupplyBooking;
 import io.dropwizard.validation.ValidationMethod;
@@ -67,6 +68,8 @@ public class Contract implements TenantSpecific, Versioned, Auditable,
         OnSupplyMatchReleased, OnSupplyMatchConfirmed {
     public static final String TABLE_NAME = "contract";
     public static final String CONTRACT_NUMBER_PATTERN = "[a-zA-Z0-9_. /-]{0,1024}";
+    public static final String TRADE_LANE_PATTERN = "(AF|AS|EU|OC|NA|SA)-(AF|AS|EU|OC|NA|SA)";
+    public static final String TRADE_LANE_INVALID_MSG = "is invalid, should consist of 2 continent codes separated by dash: AF-EU";
 
     @DynamoDBHashKey(attributeName = "uniqueId")
     private String uniqueId;
@@ -83,11 +86,13 @@ public class Contract implements TenantSpecific, Versioned, Auditable,
     @DynamoDBAttribute(attributeName = "contractNumber")
     private String contractNumber;
 
+    @NotNull
     @DynamoDBTypeConverted(converter = LocalDateTypeConverter.class)
     @DynamoDBAttribute(attributeName = "effectiveFrom")
     @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDate effectiveFrom;
 
+    @NotNull
     @DynamoDBTypeConverted(converter = LocalDateTypeConverter.class)
     @DynamoDBAttribute(attributeName = "effectiveUntil")
     @JsonFormat(pattern = "yyyy-MM-dd")
@@ -95,6 +100,10 @@ public class Contract implements TenantSpecific, Versioned, Auditable,
 
     @DynamoDBAttribute(attributeName = "carrierName")
     private String carrierName;
+
+    @DynamoDBAttribute
+    @Pattern(regexp = TRADE_LANE_PATTERN, message = TRADE_LANE_INVALID_MSG)
+    private String tradeLane;
 
     @NotNull
     @DynamoDBTypeConvertedEnum
@@ -106,6 +115,8 @@ public class Contract implements TenantSpecific, Versioned, Auditable,
 
     @DynamoDBAttribute(attributeName = "comments")
     private String comments;
+
+    private String contractVersionNumber;
 
     @DynamoDBAttribute
     private Audit audit;
@@ -190,20 +201,6 @@ public class Contract implements TenantSpecific, Versioned, Auditable,
     public boolean isEffectiveDateOrderValid() {
         return effectiveFrom == null || effectiveUntil == null ||
                 effectiveFrom.isBefore(effectiveUntil);
-    }
-
-    @ValidationMethod(message = "Effective Until cannot be blank when Effective From is present.")
-    @JsonIgnore
-    @DynamoDBIgnore
-    public boolean isEffectiveUntilDatePresent() {
-        return !(effectiveFrom != null && effectiveUntil == null);
-    }
-
-    @ValidationMethod(message = "Effective From cannot be blank when Effective Until is present.")
-    @JsonIgnore
-    @DynamoDBIgnore
-    public boolean isEffectiveFromDatePresent() {
-        return !(effectiveUntil != null && effectiveFrom == null);
     }
 
     @ValidationMethod(message = "A contract can contain only one FAK term.")
