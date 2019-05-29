@@ -15,7 +15,7 @@ app_dir=network/server
 # maven compile and package
 rel_name=${app}-${RELEASE}
 
-$M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn package -P dw-1.3.9 -pl ${app_dir} --also-make -Dbuild.number=${rel_name}
+$M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn package -pl ${app_dir} --also-make -Dbuild.number=${rel_name}
 
 bld_dir=$(pwd)/${app_dir}/bld
 mkdir -p ${bld_dir}
