@@ -366,8 +366,8 @@ public class ExportBCHelper {
             DangerousGoods dangerousGoods = new DangerousGoods();
             if(piDangerousGoods.getIMOClassCode() != null) {
                 dangerousGoods.setCode(piDangerousGoods.getIMOClassCode().size() > 0 ? piDangerousGoods.getIMOClassCode().get(0) : null);
-                dangerousGoods.setImoCode1(piDangerousGoods.getIMOClassCode().size() > 0 ? piDangerousGoods.getIMOClassCode().get(0) : null);
-                dangerousGoods.setImoCode2(piDangerousGoods.getIMOClassCode().size() > 1 ? piDangerousGoods.getIMOClassCode().get(1) : null);
+                dangerousGoods.setImoCode1(piDangerousGoods.getIMOClassCode().size() > 1 ? piDangerousGoods.getIMOClassCode().get(1) : null);
+                dangerousGoods.setImoCode2(piDangerousGoods.getIMOClassCode().size() > 2 ? piDangerousGoods.getIMOClassCode().get(2) : null);
             }
 
             dangerousGoods.setSubstanceNumber(piDangerousGoods.getIMDGPageNumber());
