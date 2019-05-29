@@ -136,6 +136,6 @@
         <module>aw-uploads</module>
         <module>libs/subscriptionhelper</module>
         <module>libs/authhelper</module>
-        <module>network/OptionalValidations</module>
+        <module>network/optionalvalidations</module>
     </modules>
 </project>

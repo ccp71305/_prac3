@@ -45,7 +45,7 @@
         </dependency>
         <dependency>
             <groupId>com.inttra.mercury</groupId>
-            <artifactId>OptionalValidations</artifactId>
+            <artifactId>optionalvalidations</artifactId>
             <version>1.0</version>
         </dependency>
         <dependency>
