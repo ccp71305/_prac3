@@ -10,6 +10,7 @@ import com.inttra.mercury.optionalvalidations.model.OptionalValidation;
 import com.inttra.mercury.optionalvalidations.service.OptionalValidationsService;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.annotation.security.RolesAllowed;
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
@@ -44,6 +45,7 @@ public class OptionalValidationResource {
 
     @PUT
     @Timed
+    @RolesAllowed({"NETWORK_ADMIN"})
     public OptionalValidation createOrUpdate(@Context SecurityContext secContxt, @Valid OptionalValidation optionalValidation) {
         return optionalValidationsService.createOrUpdate((InttraPrincipal) secContxt.getUserPrincipal(), optionalValidation);
     }
@@ -71,6 +73,7 @@ public class OptionalValidationResource {
     @DELETE
     @Timed
     @Path("/{hashKey}")
+    @RolesAllowed({"NETWORK_ADMIN"})
     public void deleteOptionalValidation(@PathParam("hashKey") @NotNull String hashKey){
         try {
             optionalValidationsService.deleteOptionalValidation(hashKey);
