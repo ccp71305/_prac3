@@ -27,6 +27,7 @@ import com.inttra.mercury.dynamo.respository.command.AbstractDynamoCommand;
 import com.inttra.mercury.emailservice.model.BlacklistEmail;
 import com.inttra.mercury.messageRegister.model.MessageRegister;
 import com.inttra.mercury.messageRegister.support.Expires;
+import com.inttra.mercury.optionalvalidations.model.OptionalValidation;
 import com.inttra.mercury.subscriptions.model.Subscription;
 import io.dropwizard.setup.Bootstrap;
 import lombok.extern.slf4j.Slf4j;
@@ -114,6 +115,9 @@ public class DynamoTableCommand extends AbstractDynamoCommand<NetworkServicesCon
                     // TODO : Add more command below such as index, tables etc.
                     createTableAndWaitUntilActive(client, dynamoDBMapper, Subscription.class);
                     addGsiIfNotExists(Subscription.class, dynamoDBMapper, dynamoDBMapperConfig, client);
+
+                    createTableAndWaitUntilActive(client, dynamoDBMapper, OptionalValidation.class, 25L, 10L);
+                    addGsiIfNotExists(OptionalValidation.class, dynamoDBMapper, dynamoDBMapperConfig, client);
 
                     createTableAndWaitUntilActive(client, dynamoDBMapper, BlacklistEmail.class);
                     addGsiIfNotExists(Subscription.class, dynamoDBMapper, dynamoDBMapperConfig, client);
