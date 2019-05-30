@@ -3,5 +3,5 @@ version: 0.2
 phases:
   build:
     commands:
-      - $M2_HOME/bin/mvn -q -Dsurefire.printSummary=false -Dorg.slf4j.simpleLogger.defaultLogLevel=warn verify -pl network/server --also-make 
+      - $M2_HOME/bin/mvn help:active-profiles verify -pl network/server --also-make -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn 
 
