@@ -1,23 +1,27 @@
  {
-    "family": "${TSK_FAMILY}",
-    "taskRoleArn": "${AWS_ROLE}",
+    "family": "Network-Services-latest-stress-Task",
+    "taskRoleArn": "arn:aws:iam::642960533737:role/INTTRA2-ECS-ST-NetworkServices-Task",
     "volumes": [],
     "containerDefinitions": [
         {
-            "name": "${SERVICE}-Container",
+            "name": "Network-Services-stress-Container",
             "environment": [
                             {
                               "name": "s3_key",
-                              "value": "${S3_CONFIG_KEY}"
+                              "value": "s3://inttra-config/stress/Network-Services-latest.tar.gz"
+                            },
+                            {
+                              "name": "ENV",
+                              "value": "stress"
                             }
 			],
             "mountPoints": [],
-            "image": "081020446316.dkr.ecr.us-east-1.amazonaws.com/centos:base7-jdk8-s3-init",
+            "image": "081020446316.dkr.ecr.us-east-1.amazonaws.com/centos:init-s3_jre11_latest",
              "command": [
                           "init-s3.sh"
             ],
             "cpu": 0,
-            "memory": 1024,
+            "memoryReservation": 1536,
 		    "portMappings": [
                 {
                     "containerPort": 8080,
@@ -35,9 +39,10 @@
 			"logConfiguration": {
 			   "logDriver": "awslogs",
 			   "options": {
-			     "awslogs-group": "inttra2-ecs-logs",
+			     "awslogs-group": "inttra2-st-lg-net-svc",
 				 "awslogs-region": "us-east-1",
-				 "awslogs-stream-prefix": "${TASK_NAME}"
+                                 "awslogs-multiline-pattern": "^(INFO|ERROR|WARN|DEBUG)",
+				 "awslogs-stream-prefix": "Network-Services-latest-stress"
 			   }
 			}
         }

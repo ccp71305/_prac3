@@ -23,7 +23,7 @@ if [[ -d $bld_dir ]]; then
   rm -rf ${bld_dir}/*
 else
   mkdir -p ${bld_dir}
-
+fi
 
 cp ${app_dir}/target/${app_dir}-1.0.jar ${bld_dir}/${rel_name}.jar
 

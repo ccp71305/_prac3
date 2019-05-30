@@ -7,6 +7,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.io.Serializable;
+import java.util.Date;
 import java.util.List;
 
 @Setter
@@ -28,6 +29,8 @@ public class OceanSchedulesOutboundProcessorConfiguration implements Serializabl
     private Boolean exitOnEmptyQueue;
     private String outQueueUrl;
     private String snsTopicArn;
+    private int emrBlockDuration;
+    private Date emrStartDate;
 
     private EventHandlerConfig eventHandlerConfig;
 }

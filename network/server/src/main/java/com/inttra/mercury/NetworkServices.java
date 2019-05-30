@@ -50,6 +50,7 @@ import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantEntitlementsMapper;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
 import com.inttra.mercury.networkparticipant.resources.NetworkParticipantResource;
+import com.inttra.mercury.optionalvalidations.resource.OptionalValidationResource;
 import com.inttra.mercury.packagetype.persistence.mapper.aurora.PackageTypeMapper;
 import com.inttra.mercury.packagetype.resources.PackageTypeResource;
 import com.inttra.mercury.partnerships.persistence.mapper.PartnershipMapper;
@@ -122,7 +123,8 @@ public class NetworkServices {
                 PartnershipResource.class,
                 HSCodeResource.class,
                 BlacklistEmailResource.class,
-                SubscriptionIPFResource.class));
+                SubscriptionIPFResource.class,
+                OptionalValidationResource.class));
 
         List<Task> taskList = new ArrayList<>(Arrays.asList(
                 new CountryMasterDataUpload(),

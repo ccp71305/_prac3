@@ -1,0 +1,28 @@
+package com.inttra.mercury.optionalvalidations.model;
+
+import lombok.Getter;
+
+public enum TargetType {
+
+    PLACE_OF_RECEIPT("Place Of Receipt", ValueType.UNLOC, ValueType.COUNTRY_CODE),
+    PORT_OF_DELIVERY("Port Of Load", ValueType.UNLOC, ValueType.COUNTRY_CODE),
+    BOOKER("Booker Company", ValueType.INTTRA_COMPANY_ID),
+    CHANNEL("Channel name", ValueType.CHANNEL),
+    PARTY_ROLE("PartyRole", ValueType.PARTY_ROLE);
+
+    @Getter
+    private String description;
+    private ValueType[] supportedValueTypes;
+
+    private TargetType(String description, ValueType... supportedTypes) {
+        this.description = description;
+        this.supportedValueTypes = supportedTypes;
+    }
+
+    public static TargetType convertEnum(String description) {
+        for(TargetType v : values()) {
+            if (v.getDescription().equalsIgnoreCase(description)) return v;
+        }
+        throw new IllegalArgumentException();
+    }
+}
