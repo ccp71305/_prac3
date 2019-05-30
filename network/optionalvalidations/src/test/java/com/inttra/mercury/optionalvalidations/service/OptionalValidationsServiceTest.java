@@ -100,7 +100,6 @@ public class OptionalValidationsServiceTest {
         return user;
     }
 
-    @Test
     public void generateSampleRequest() {
         OptionalValidation ov = OptionalValidation.builder()
                 .inttraCompanyId(888999)
