@@ -12,9 +12,9 @@ logging:
       logFormat: "%-5p [%date{ISO8601,GMT}] %-17([%thread]) %-40logger{40}:  %message%n%rEx{3}"
 
 securityResources:
-  oauthTokenValidationUri: https://api-gamma.inttra.com/auth/validate
-  userInfoUri: https://api-gamma.inttra.com/auth/validate-user
-  userPrincipalUri: https://api-gamma.inttra.com/auth/principal
+  oauthTokenValidationUri: https://api-beta.inttra.com/auth/validate
+  userInfoUri: https://api-beta.inttra.com/auth/validate-user
+  userPrincipalUri: https://api-beta.inttra.com/auth/principal
 
 mqPickupConfig:
   hostName: 172.17.30.36
@@ -44,7 +44,7 @@ dynamoDbConfig:
   writeCapacityUnits: 25
 
   # set this specify a prefix for DynamoDB tables, should be of the form: <acct>_<env>_booking
-  environment: inttra2_st
+  environment: inttra2_qa
 
   # set this to enable encryption at rest
   sseEnabled: false

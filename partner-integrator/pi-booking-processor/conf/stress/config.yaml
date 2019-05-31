@@ -1,0 +1,100 @@
+server:
+  type: default
+  rootPath: /booking #this is temp untill entitlement is added
+  applicationContextPath: /
+  adminContextPath: /admin
+  applicationConnectors:
+    - type: http
+      port: 8080
+  adminConnectors:
+    - type: http
+      port: 8081
+
+logging:
+  level: INFO
+  loggers:
+    org.eclipse.jetty:
+      level: INFO
+    org.apache.http:
+      level: INFO
+    org.coursera.metrics.datadog.transport:
+      level: INFO
+  appenders:
+    - type: console
+      logFormat: "%-5p [%date{ISO8601,GMT}] %-17([%thread]) %-40logger{40}:  %message%n%rEx{3}"
+
+securityResources:
+  oauthTokenValidationUri: https://api-beta.inttra.com/auth/validate
+  userInfoUri: https://api-beta.inttra.com/auth/validate-user
+  userPrincipalUri: https://api-beta.inttra.com/auth/principal
+
+jerseyClient:
+  minThreads: 32
+  maxThreads: 128
+  workQueueSize: 8
+  gzipEnabled: true
+  gzipEnabledForRequests: false
+  chunkedEncodingEnabled: false
+  retries: 2
+  timeout: 2s
+
+serviceDefinitions:
+  - name: auth
+    uri: https://api-beta.inttra.com/auth
+    # Use ${awsps:/some/key} for lookup `/some/key` value in Parameter Store
+    clientId: 1000-3392
+    clientSecret: ${awsps:/inttra2/qa/mercuryservices/partner-integration/authclientsecret}
+  - name: geography
+    uri: https://api-beta.inttra.com/network/reference/geography
+  - name: geography-alias
+    uri: https://api-beta.inttra.com/network/geography/aliases
+  - name: alias
+    uri: https://api-beta.inttra.com
+  - name: country
+    uri: https://api-beta.inttra.com/network/reference/country
+  - name: reference-data-packagetype
+    uri: https://api-beta.inttra.com/network/packagetype
+  - name: reference-data-containertype
+    uri: https://api-beta.inttra.com/network/containertype
+  - name: participants-alias
+    uri: https://api-beta.inttra.com/network/participants/aliases
+  - name: network-participant
+    uri: https://api-beta.inttra.com
+  - name: network-participants
+    uri: https://api-beta.inttra.com/network/reference/participants
+
+mqPickupConfig:
+  hostName: 172.17.30.36
+  channel: JBOSS.CHL1
+  port: 1424
+  queueMgrName: QMGR1
+  queueName: BK.TXN.I.PKP
+  backoutQueue: BK.TXN.ERR.PKP
+  backoutThreshold: 3
+
+listenerThreads: 3
+
+mqSOConfig:
+  queueName: SO.TXN.I.PKP
+
+database:
+  driverClass: oracle.jdbc.driver.OracleDriver
+  user: ${awsps:/inttra2/stress/mercuryservices/partner-integration/pise/oracleDB/user}
+  password: ${awsps:/inttra2/stress/mercuryservices/partner-integration/pise/oracleDB/password}
+  url: jdbc:oracle:thin:@172.17.20.20:1521/stress.nj.inttra.com
+  initialSize: 5
+  minSize: 5
+  maxSize: 35
+  logValidationErrors: true
+  validationQuery: select 1 from dual
+
+dynamoDbConfig:
+  # specify read/write capacity, will be applied to all
+  readCapacityUnits: 25
+  writeCapacityUnits: 25
+
+  # set this specify a prefix for DynamoDB tables, should be of the form: <acct>_<env>_booking
+  environment: inttra2_qa_booking
+
+  # set this to enable encryption at rest
+  sseEnabled: false
