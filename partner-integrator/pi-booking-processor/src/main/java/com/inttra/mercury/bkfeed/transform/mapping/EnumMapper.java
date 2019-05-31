@@ -149,8 +149,8 @@ public class EnumMapper {
         enumHashMap1.put(PISOServiceTypeValues.LCLLCL, ServiceType.FCLLCL);
 
         // ManifesterType
-        enumHashMap1.put(ManifestFilerTypeValues.CARRIER, ManifestFilerType.Carrier);
-        enumHashMap1.put(ManifestFilerTypeValues.NOT_CARRIER, ManifestFilerType.NotCarrier);
+        enumHashMap1.put(ManifestFilerTypeValues.CARRIER, ManifestFilerType.Carrier_NVO);
+        enumHashMap1.put(ManifestFilerTypeValues.NOT_CARRIER, ManifestFilerType.Customer);
 
         // ResponseType
         enumHashMap1.put(PIBCResponseTypeValues.ACCEPTED, BookingResponseType.Accepted);
