@@ -55,13 +55,6 @@ public class ContractImportService {
     public ImportResult importContracts(ExcelWorkbook excelWorkbook, TenantContext context) {
         ExcelWorksheet excelWorksheet = excelWorkbook.getWorksheets().get(0);
 
-        boolean isValidSheetName = excelWorksheet.getSheetName().equals(CONTRACT_SHEET_NAME);
-        boolean isValidVersion = excelWorkbook.getProperties().stream()
-                .anyMatch(property -> property.getPropertyName().equals(CONTRACT_VERSION_NAME) && property.getPropertyValue().equals(CONTRACT_VERSION));
-        if (!isValidSheetName || !isValidVersion) {
-            return new ImportResult(excelWorkbook.getUniqueId(), singletonMap(GLOBAL_ERROR, singletonList(ErrorMessages.INCORRECT_WORKSHEET)));
-        }
-
         List<ExcelRow> excelRows = fromWorksheet(excelWorksheet);
         if (excelRows.size() <= HEADER_SIZE) {
             return new ImportResult(excelWorkbook.getUniqueId(), singletonMap(GLOBAL_ERROR, singletonList(ExcelErrorMessages.NO_DATA_TO_IMPORT)));

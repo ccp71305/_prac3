@@ -105,7 +105,7 @@ public final class ExcelDataParseUtil {
         }
         try {
             Integer mqc = Integer.parseInt(mqcRaw);
-            if (mqc < ContainerQuantity.MIN) {
+            if (mqc < 0) {
                 errors.add(wrap(ErrorMessages.CONTAINER_QUANTITY_INVALID));
                 return Optional.empty();
             }

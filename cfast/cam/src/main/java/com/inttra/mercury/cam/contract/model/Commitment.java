@@ -35,7 +35,7 @@ public class Commitment {
     private RateType rateType;
 
     @DynamoDBAttribute
-    @Min(ContainerQuantity.MIN)
+    @Min(0)
     private Integer mqcsInTEUs;
 
     @Deprecated

@@ -226,7 +226,7 @@ public class ContractRecordParserTest {
     public void shouldNotParseWithMQCOutOfRange() {
         //given
         List<Cell> cells = createRowBodyCells();
-        cells.addAll(toCells("FAK", "0", StringUtils.EMPTY));
+        cells.addAll(toCells("FAK", "-1", StringUtils.EMPTY));
         ExcelRow excelRow = new ExcelRow(rowIndex, cells);
 
         //when

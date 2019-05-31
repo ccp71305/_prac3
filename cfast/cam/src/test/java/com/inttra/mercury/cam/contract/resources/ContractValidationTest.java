@@ -237,23 +237,6 @@ public class ContractValidationTest extends ValidationTestBase<Contract> {
     }
 
     @Test
-    public void validate_contractMqcWithinRange() {
-        //given
-        contractToValidate.setContractLevelMqcs(0);
-        contractToValidate.setMqcType(MqcType.CONTRACT);
-        contractToValidate.getCommitments().get(0).setMqcsInTEUs(null);
-
-        //when
-        final Set<ConstraintViolation<Contract>> validationResults = validator.validate(contractToValidate);
-
-        //then
-        assertThat(validationResults).hasSize(1);
-
-        final List<ValidationError> validationErrors = convertToValidationErrors(validationResults);
-        assertThat(validationErrors).contains(new ValidationError("contractLevelMqcs", "must be greater than or equal to 1"));
-    }
-
-    @Test
     public void validate_termMqcWithinRange() {
         //given
         contractToValidate.getCommitments().get(0).setMqcsInTEUs(-1);
@@ -265,7 +248,7 @@ public class ContractValidationTest extends ValidationTestBase<Contract> {
         assertThat(validationResults).hasSize(1);
 
         final List<ValidationError> validationErrors = convertToValidationErrors(validationResults);
-        assertThat(validationErrors).contains(new ValidationError("commitments[0].mqcsInTEUs", "must be greater than or equal to 1"));
+        assertThat(validationErrors).contains(new ValidationError("commitments[0].mqcsInTEUs", "must be greater than or equal to 0"));
     }
 
     @Test

@@ -110,7 +110,7 @@ public class Contract implements TenantSpecific, Versioned, Auditable,
     private MqcType mqcType;
 
     @DynamoDBAttribute
-    @Min(ContainerQuantity.MIN)
+    @Min(0)
     private Integer contractLevelMqcs;
 
     @DynamoDBAttribute(attributeName = "comments")
