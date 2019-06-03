@@ -5,7 +5,7 @@ import lombok.Getter;
 public enum TargetType {
 
     PLACE_OF_RECEIPT("Place Of Receipt", ValueType.UNLOC, ValueType.COUNTRY_CODE),
-    PORT_OF_DELIVERY("Port Of Load", ValueType.UNLOC, ValueType.COUNTRY_CODE),
+    PLACE_OF_DELIVERY("Port Of Load", ValueType.UNLOC, ValueType.COUNTRY_CODE),
     BOOKER("Booker Company", ValueType.INTTRA_COMPANY_ID),
     CHANNEL("Channel name", ValueType.CHANNEL),
     PARTY_ROLE("PartyRole", ValueType.PARTY_ROLE);
