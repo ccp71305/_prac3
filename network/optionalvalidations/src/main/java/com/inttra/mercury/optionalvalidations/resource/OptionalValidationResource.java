@@ -64,6 +64,17 @@ public class OptionalValidationResource {
 
     @GET
     @Timed
+    @Path("/{moduleType}/{inttraCompanyId}/list")
+    public List<String> listCarrierRules(@PathParam("moduleType") @NotNull String module,
+                                         @PathParam("inttraCompanyId") Integer inttraCompanyId,
+                                         @QueryParam("includeInactive") Boolean includeInactive) {
+        ModuleType moduleType = ModuleType.fromCode(module);
+        return optionalValidationsService.listCarrierRules(moduleType, inttraCompanyId,
+                includeInactive == null ? false : includeInactive.booleanValue());
+    }
+
+    @GET
+    @Timed
     @Path("/{hashKey}")
     public OptionalValidation findOptionalValidationByHashKey(@PathParam("hashKey") @NotNull String hashKey) {
         Optional<OptionalValidation> optionalValidation = optionalValidationsService.findByHashKey(hashKey);

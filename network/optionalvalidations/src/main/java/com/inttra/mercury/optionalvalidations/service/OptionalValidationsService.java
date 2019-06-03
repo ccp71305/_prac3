@@ -12,6 +12,7 @@ import com.inttra.mercury.optionalvalidations.persistance.OptionalValidationsDao
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 public class OptionalValidationsService {
 
@@ -89,5 +90,10 @@ public class OptionalValidationsService {
         else {
             throw new DBRecordNotFoundException(String.format("No OptionalValidation found for hashkey %s:", hashKey));
         }
+    }
+
+    public List<String> listCarrierRules(ModuleType moduleType, Integer inttraCompanyId, boolean includeInactive) {
+        return optionalValidationsDao.findByModuleAndCompanyId(moduleType, inttraCompanyId, includeInactive).stream()
+                .map(OptionalValidation::getRuleName).collect(Collectors.toList());
     }
 }
