@@ -92,7 +92,7 @@ public class OptionalValidationsService {
         }
     }
 
-    public List<String> listCarrierRules(ModuleType moduleType, Integer inttraCompanyId, boolean includeInactive) {
+    public List<String> listRules(ModuleType moduleType, Integer inttraCompanyId, boolean includeInactive) {
         return optionalValidationsDao.findByModuleAndCompanyId(moduleType, inttraCompanyId, includeInactive).stream()
                 .map(OptionalValidation::getRuleName).collect(Collectors.toList());
     }

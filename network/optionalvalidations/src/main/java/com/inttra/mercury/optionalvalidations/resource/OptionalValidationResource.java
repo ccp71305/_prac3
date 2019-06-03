@@ -65,11 +65,11 @@ public class OptionalValidationResource {
     @GET
     @Timed
     @Path("/{moduleType}/{inttraCompanyId}/list")
-    public List<String> listCarrierRules(@PathParam("moduleType") @NotNull String module,
+    public List<String> listRules(@PathParam("moduleType") @NotNull String module,
                                          @PathParam("inttraCompanyId") Integer inttraCompanyId,
                                          @QueryParam("includeInactive") Boolean includeInactive) {
         ModuleType moduleType = ModuleType.fromCode(module);
-        return optionalValidationsService.listCarrierRules(moduleType, inttraCompanyId,
+        return optionalValidationsService.listRules(moduleType, inttraCompanyId,
                 includeInactive == null ? false : includeInactive.booleanValue());
     }
 
