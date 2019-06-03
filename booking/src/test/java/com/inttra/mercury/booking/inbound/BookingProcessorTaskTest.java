@@ -9,7 +9,6 @@ import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.exceptions.BookingNotFoundException;
 import com.inttra.mercury.booking.exceptions.StateTransitionException;
-import com.inttra.mercury.booking.exceptions.StructuralValidationException;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
@@ -25,12 +24,8 @@ import com.inttra.mercury.booking.service.PartyLocator;
 import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.booking.validation.ValidationError;
-import com.inttra.mercury.util.CollectionSupport;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.function.Consumer;
-
 import com.inttra.mercury.config.ParameterStoreLookup;
+import com.inttra.mercury.util.CollectionSupport;
 import lombok.extern.slf4j.Slf4j;
 import org.mockito.Mockito;
 import org.testng.Assert;
@@ -40,16 +35,22 @@ import org.testng.annotations.Test;
 
 import javax.ws.rs.core.MultivaluedHashMap;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
+import java.util.function.Consumer;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.anyBoolean;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 import static org.testng.Assert.fail;
 
 /**
@@ -308,7 +309,7 @@ public class BookingProcessorTaskTest {
     public void testNoValidContextProvided() {
         //Given
         Map<String, String> projections = new HashMap<>();
-
+        projections.put(MetaData.Projection.CONTEXT_CODE, "INVALID");
         MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).build();
 
         BookingRequestContract contract = new BookingRequestContract();

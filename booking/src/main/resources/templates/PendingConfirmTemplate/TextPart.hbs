@@ -834,9 +834,12 @@ Container Number:  {{#if identifierValue ~}}
 {{!-- Clean line break --}}
 
    CONTAINER COMMENTS
+   {{~#if comments }}
 {{#each comments }}   {{ this }}
-{{else }}   Not Provided
 {{/each ~}}
+{{else }}
+   Not Provided
+{{~/if ~}}
 
 {{~#each haulage.points }}
 

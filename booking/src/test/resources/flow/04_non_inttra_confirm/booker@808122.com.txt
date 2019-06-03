@@ -492,7 +492,6 @@ Container Number:  FCIU2365543 (Actual)
    CONTAINER COMMENTS
    Not Provided
 
-
    --------------------------------------------------
    EMPTY CONTAINER PICK-UP LOCATION
       Company Pass Thru Code:  NZAKLAF
@@ -541,7 +540,6 @@ Container Number:  MSCU6551141 (Actual)
 
    CONTAINER COMMENTS
    Not Provided
-
 
    --------------------------------------------------
    EMPTY CONTAINER PICK-UP LOCATION
@@ -592,7 +590,6 @@ Container Number:  GLDU5077109 (Actual)
    CONTAINER COMMENTS
    Not Provided
 
-
    --------------------------------------------------
    EMPTY CONTAINER PICK-UP LOCATION
       Company Pass Thru Code:  NZAKLAF
@@ -642,6 +639,54 @@ Container Number:  TGHU3519039 (Actual)
    CONTAINER COMMENTS
    Not Provided
 
+   --------------------------------------------------
+   EMPTY CONTAINER PICK-UP LOCATION
+      Company Pass Thru Code:  NZAKLAF
+      Company Name:  CONTAINER CO OAK ROAD (OCP DEPOT)
+
+      COMPANY ADDRESS
+         21 OAK ROADWIRI,  AUCKLAND
+         AUCKLAND
+
+      Country Code:  NZ
+
+      EMPTY CONTAINER PICK-UP CONTACT
+       Not Provided
+
+   --------------------------------------------------
+      Company Pass Thru Code:  NZTRGPT
+      Company Name:  PORT OF TAURANGA LTD.
+
+      COMPANY ADDRESS
+         SALISBURY AVENUE MOUNT MAUNGANUI PO
+         TAURANGA
+
+      Postal Code:  N/A
+      Country Code:  NZ
+
+      FULL CONTAINER DROP-OFF LOCATION
+       Not Provided
+
+--------------------------------------------------
+Container Number:  Not Provided
+--------------------------------------------------
+   Size/Type Code:  22G0
+
+   Number of Containers:  1
+   Net Weight:  20000 Kilograms
+   Equipment Supplier:  Carrier Supplied
+   Empty/Full:  Full
+   Service Arrangement:  FCL/FCL
+   Haulage Arrangement:  Carrier haulage at Origin, Merchant haulage at Destination (CM)
+
+   --------------------------------------------------
+   OUT OF GAUGE CONTAINER EXCESS DIMENSIONS
+      Not Provided
+
+   --------------------------------------------------
+
+   CONTAINER COMMENTS
+   Not Provided
 
    --------------------------------------------------
    EMPTY CONTAINER PICK-UP LOCATION
@@ -692,6 +737,54 @@ Container Number:  Not Provided
    CONTAINER COMMENTS
    Not Provided
 
+   --------------------------------------------------
+   EMPTY CONTAINER PICK-UP LOCATION
+      Company Pass Thru Code:  NZAKLAF
+      Company Name:  CONTAINER CO OAK ROAD (OCP DEPOT)
+
+      COMPANY ADDRESS
+         21 OAK ROADWIRI,  AUCKLAND
+         AUCKLAND
+
+      Country Code:  NZ
+
+      EMPTY CONTAINER PICK-UP CONTACT
+       Not Provided
+
+   --------------------------------------------------
+      Company Pass Thru Code:  NZTRGPT
+      Company Name:  PORT OF TAURANGA LTD.
+
+      COMPANY ADDRESS
+         SALISBURY AVENUE MOUNT MAUNGANUI PO
+         TAURANGA
+
+      Postal Code:  N/A
+      Country Code:  NZ
+
+      FULL CONTAINER DROP-OFF LOCATION
+       Not Provided
+
+--------------------------------------------------
+Container Number:  Not Provided
+--------------------------------------------------
+   Size/Type Code:  22G0
+
+   Number of Containers:  1
+   Net Weight:  20000 Kilograms
+   Equipment Supplier:  Carrier Supplied
+   Empty/Full:  Full
+   Service Arrangement:  FCL/FCL
+   Haulage Arrangement:  Carrier haulage at Origin, Merchant haulage at Destination (CM)
+
+   --------------------------------------------------
+   OUT OF GAUGE CONTAINER EXCESS DIMENSIONS
+      Not Provided
+
+   --------------------------------------------------
+
+   CONTAINER COMMENTS
+   Not Provided
 
    --------------------------------------------------
    EMPTY CONTAINER PICK-UP LOCATION
@@ -742,6 +835,54 @@ Container Number:  Not Provided
    CONTAINER COMMENTS
    Not Provided
 
+   --------------------------------------------------
+   EMPTY CONTAINER PICK-UP LOCATION
+      Company Pass Thru Code:  NZAKLAF
+      Company Name:  CONTAINER CO OAK ROAD (OCP DEPOT)
+
+      COMPANY ADDRESS
+         21 OAK ROADWIRI,  AUCKLAND
+         AUCKLAND
+
+      Country Code:  NZ
+
+      EMPTY CONTAINER PICK-UP CONTACT
+       Not Provided
+
+   --------------------------------------------------
+      Company Pass Thru Code:  NZTRGPT
+      Company Name:  PORT OF TAURANGA LTD.
+
+      COMPANY ADDRESS
+         SALISBURY AVENUE MOUNT MAUNGANUI PO
+         TAURANGA
+
+      Postal Code:  N/A
+      Country Code:  NZ
+
+      FULL CONTAINER DROP-OFF LOCATION
+       Not Provided
+
+--------------------------------------------------
+Container Number:  Not Provided
+--------------------------------------------------
+   Size/Type Code:  22G0
+
+   Number of Containers:  1
+   Net Weight:  20000 Kilograms
+   Equipment Supplier:  Carrier Supplied
+   Empty/Full:  Full
+   Service Arrangement:  FCL/FCL
+   Haulage Arrangement:  Carrier haulage at Origin, Merchant haulage at Destination (CM)
+
+   --------------------------------------------------
+   OUT OF GAUGE CONTAINER EXCESS DIMENSIONS
+      Not Provided
+
+   --------------------------------------------------
+
+   CONTAINER COMMENTS
+   Not Provided
 
    --------------------------------------------------
    EMPTY CONTAINER PICK-UP LOCATION
@@ -792,6 +933,54 @@ Container Number:  Not Provided
    CONTAINER COMMENTS
    Not Provided
 
+   --------------------------------------------------
+   EMPTY CONTAINER PICK-UP LOCATION
+      Company Pass Thru Code:  NZAKLAF
+      Company Name:  CONTAINER CO OAK ROAD (OCP DEPOT)
+
+      COMPANY ADDRESS
+         21 OAK ROADWIRI,  AUCKLAND
+         AUCKLAND
+
+      Country Code:  NZ
+
+      EMPTY CONTAINER PICK-UP CONTACT
+       Not Provided
+
+   --------------------------------------------------
+      Company Pass Thru Code:  NZTRGPT
+      Company Name:  PORT OF TAURANGA LTD.
+
+      COMPANY ADDRESS
+         SALISBURY AVENUE MOUNT MAUNGANUI PO
+         TAURANGA
+
+      Postal Code:  N/A
+      Country Code:  NZ
+
+      FULL CONTAINER DROP-OFF LOCATION
+       Not Provided
+
+--------------------------------------------------
+Container Number:  Not Provided
+--------------------------------------------------
+   Size/Type Code:  22G0
+
+   Number of Containers:  1
+   Net Weight:  20000 Kilograms
+   Equipment Supplier:  Carrier Supplied
+   Empty/Full:  Full
+   Service Arrangement:  FCL/FCL
+   Haulage Arrangement:  Carrier haulage at Origin, Merchant haulage at Destination (CM)
+
+   --------------------------------------------------
+   OUT OF GAUGE CONTAINER EXCESS DIMENSIONS
+      Not Provided
+
+   --------------------------------------------------
+
+   CONTAINER COMMENTS
+   Not Provided
 
    --------------------------------------------------
    EMPTY CONTAINER PICK-UP LOCATION
@@ -842,6 +1031,54 @@ Container Number:  Not Provided
    CONTAINER COMMENTS
    Not Provided
 
+   --------------------------------------------------
+   EMPTY CONTAINER PICK-UP LOCATION
+      Company Pass Thru Code:  NZAKLAF
+      Company Name:  CONTAINER CO OAK ROAD (OCP DEPOT)
+
+      COMPANY ADDRESS
+         21 OAK ROADWIRI,  AUCKLAND
+         AUCKLAND
+
+      Country Code:  NZ
+
+      EMPTY CONTAINER PICK-UP CONTACT
+       Not Provided
+
+   --------------------------------------------------
+      Company Pass Thru Code:  NZTRGPT
+      Company Name:  PORT OF TAURANGA LTD.
+
+      COMPANY ADDRESS
+         SALISBURY AVENUE MOUNT MAUNGANUI PO
+         TAURANGA
+
+      Postal Code:  N/A
+      Country Code:  NZ
+
+      FULL CONTAINER DROP-OFF LOCATION
+       Not Provided
+
+--------------------------------------------------
+Container Number:  Not Provided
+--------------------------------------------------
+   Size/Type Code:  22G0
+
+   Number of Containers:  1
+   Net Weight:  20000 Kilograms
+   Equipment Supplier:  Carrier Supplied
+   Empty/Full:  Full
+   Service Arrangement:  FCL/FCL
+   Haulage Arrangement:  Carrier haulage at Origin, Merchant haulage at Destination (CM)
+
+   --------------------------------------------------
+   OUT OF GAUGE CONTAINER EXCESS DIMENSIONS
+      Not Provided
+
+   --------------------------------------------------
+
+   CONTAINER COMMENTS
+   Not Provided
 
    --------------------------------------------------
    EMPTY CONTAINER PICK-UP LOCATION
@@ -892,7 +1129,6 @@ Container Number:  Not Provided
    CONTAINER COMMENTS
    Not Provided
 
-
    --------------------------------------------------
    EMPTY CONTAINER PICK-UP LOCATION
       Company Pass Thru Code:  NZAKLAF
@@ -942,7 +1178,6 @@ Container Number:  Not Provided
    CONTAINER COMMENTS
    Not Provided
 
-
    --------------------------------------------------
    EMPTY CONTAINER PICK-UP LOCATION
       Company Pass Thru Code:  NZAKLAF
@@ -991,257 +1226,6 @@ Container Number:  Not Provided
 
    CONTAINER COMMENTS
    Not Provided
-
-
-   --------------------------------------------------
-   EMPTY CONTAINER PICK-UP LOCATION
-      Company Pass Thru Code:  NZAKLAF
-      Company Name:  CONTAINER CO OAK ROAD (OCP DEPOT)
-
-      COMPANY ADDRESS
-         21 OAK ROADWIRI,  AUCKLAND
-         AUCKLAND
-
-      Country Code:  NZ
-
-      EMPTY CONTAINER PICK-UP CONTACT
-       Not Provided
-
-   --------------------------------------------------
-      Company Pass Thru Code:  NZTRGPT
-      Company Name:  PORT OF TAURANGA LTD.
-
-      COMPANY ADDRESS
-         SALISBURY AVENUE MOUNT MAUNGANUI PO
-         TAURANGA
-
-      Postal Code:  N/A
-      Country Code:  NZ
-
-      FULL CONTAINER DROP-OFF LOCATION
-       Not Provided
-
---------------------------------------------------
-Container Number:  Not Provided
---------------------------------------------------
-   Size/Type Code:  22G0
-
-   Number of Containers:  1
-   Net Weight:  20000 Kilograms
-   Equipment Supplier:  Carrier Supplied
-   Empty/Full:  Full
-   Service Arrangement:  FCL/FCL
-   Haulage Arrangement:  Carrier haulage at Origin, Merchant haulage at Destination (CM)
-
-   --------------------------------------------------
-   OUT OF GAUGE CONTAINER EXCESS DIMENSIONS
-      Not Provided
-
-   --------------------------------------------------
-
-   CONTAINER COMMENTS
-   Not Provided
-
-
-   --------------------------------------------------
-   EMPTY CONTAINER PICK-UP LOCATION
-      Company Pass Thru Code:  NZAKLAF
-      Company Name:  CONTAINER CO OAK ROAD (OCP DEPOT)
-
-      COMPANY ADDRESS
-         21 OAK ROADWIRI,  AUCKLAND
-         AUCKLAND
-
-      Country Code:  NZ
-
-      EMPTY CONTAINER PICK-UP CONTACT
-       Not Provided
-
-   --------------------------------------------------
-      Company Pass Thru Code:  NZTRGPT
-      Company Name:  PORT OF TAURANGA LTD.
-
-      COMPANY ADDRESS
-         SALISBURY AVENUE MOUNT MAUNGANUI PO
-         TAURANGA
-
-      Postal Code:  N/A
-      Country Code:  NZ
-
-      FULL CONTAINER DROP-OFF LOCATION
-       Not Provided
-
---------------------------------------------------
-Container Number:  Not Provided
---------------------------------------------------
-   Size/Type Code:  22G0
-
-   Number of Containers:  1
-   Net Weight:  20000 Kilograms
-   Equipment Supplier:  Carrier Supplied
-   Empty/Full:  Full
-   Service Arrangement:  FCL/FCL
-   Haulage Arrangement:  Carrier haulage at Origin, Merchant haulage at Destination (CM)
-
-   --------------------------------------------------
-   OUT OF GAUGE CONTAINER EXCESS DIMENSIONS
-      Not Provided
-
-   --------------------------------------------------
-
-   CONTAINER COMMENTS
-   Not Provided
-
-
-   --------------------------------------------------
-   EMPTY CONTAINER PICK-UP LOCATION
-      Company Pass Thru Code:  NZAKLAF
-      Company Name:  CONTAINER CO OAK ROAD (OCP DEPOT)
-
-      COMPANY ADDRESS
-         21 OAK ROADWIRI,  AUCKLAND
-         AUCKLAND
-
-      Country Code:  NZ
-
-      EMPTY CONTAINER PICK-UP CONTACT
-       Not Provided
-
-   --------------------------------------------------
-      Company Pass Thru Code:  NZTRGPT
-      Company Name:  PORT OF TAURANGA LTD.
-
-      COMPANY ADDRESS
-         SALISBURY AVENUE MOUNT MAUNGANUI PO
-         TAURANGA
-
-      Postal Code:  N/A
-      Country Code:  NZ
-
-      FULL CONTAINER DROP-OFF LOCATION
-       Not Provided
-
---------------------------------------------------
-Container Number:  Not Provided
---------------------------------------------------
-   Size/Type Code:  22G0
-
-   Number of Containers:  1
-   Net Weight:  20000 Kilograms
-   Equipment Supplier:  Carrier Supplied
-   Empty/Full:  Full
-   Service Arrangement:  FCL/FCL
-   Haulage Arrangement:  Carrier haulage at Origin, Merchant haulage at Destination (CM)
-
-   --------------------------------------------------
-   OUT OF GAUGE CONTAINER EXCESS DIMENSIONS
-      Not Provided
-
-   --------------------------------------------------
-
-   CONTAINER COMMENTS
-   Not Provided
-
-
-   --------------------------------------------------
-   EMPTY CONTAINER PICK-UP LOCATION
-      Company Pass Thru Code:  NZAKLAF
-      Company Name:  CONTAINER CO OAK ROAD (OCP DEPOT)
-
-      COMPANY ADDRESS
-         21 OAK ROADWIRI,  AUCKLAND
-         AUCKLAND
-
-      Country Code:  NZ
-
-      EMPTY CONTAINER PICK-UP CONTACT
-       Not Provided
-
-   --------------------------------------------------
-      Company Pass Thru Code:  NZTRGPT
-      Company Name:  PORT OF TAURANGA LTD.
-
-      COMPANY ADDRESS
-         SALISBURY AVENUE MOUNT MAUNGANUI PO
-         TAURANGA
-
-      Postal Code:  N/A
-      Country Code:  NZ
-
-      FULL CONTAINER DROP-OFF LOCATION
-       Not Provided
-
---------------------------------------------------
-Container Number:  Not Provided
---------------------------------------------------
-   Size/Type Code:  22G0
-
-   Number of Containers:  1
-   Net Weight:  20000 Kilograms
-   Equipment Supplier:  Carrier Supplied
-   Empty/Full:  Full
-   Service Arrangement:  FCL/FCL
-   Haulage Arrangement:  Carrier haulage at Origin, Merchant haulage at Destination (CM)
-
-   --------------------------------------------------
-   OUT OF GAUGE CONTAINER EXCESS DIMENSIONS
-      Not Provided
-
-   --------------------------------------------------
-
-   CONTAINER COMMENTS
-   Not Provided
-
-
-   --------------------------------------------------
-   EMPTY CONTAINER PICK-UP LOCATION
-      Company Pass Thru Code:  NZAKLAF
-      Company Name:  CONTAINER CO OAK ROAD (OCP DEPOT)
-
-      COMPANY ADDRESS
-         21 OAK ROADWIRI,  AUCKLAND
-         AUCKLAND
-
-      Country Code:  NZ
-
-      EMPTY CONTAINER PICK-UP CONTACT
-       Not Provided
-
-   --------------------------------------------------
-      Company Pass Thru Code:  NZTRGPT
-      Company Name:  PORT OF TAURANGA LTD.
-
-      COMPANY ADDRESS
-         SALISBURY AVENUE MOUNT MAUNGANUI PO
-         TAURANGA
-
-      Postal Code:  N/A
-      Country Code:  NZ
-
-      FULL CONTAINER DROP-OFF LOCATION
-       Not Provided
-
---------------------------------------------------
-Container Number:  Not Provided
---------------------------------------------------
-   Size/Type Code:  22G0
-
-   Number of Containers:  1
-   Net Weight:  20000 Kilograms
-   Equipment Supplier:  Carrier Supplied
-   Empty/Full:  Full
-   Service Arrangement:  FCL/FCL
-   Haulage Arrangement:  Carrier haulage at Origin, Merchant haulage at Destination (CM)
-
-   --------------------------------------------------
-   OUT OF GAUGE CONTAINER EXCESS DIMENSIONS
-      Not Provided
-
-   --------------------------------------------------
-
-   CONTAINER COMMENTS
-   Not Provided
-
 
    --------------------------------------------------
    EMPTY CONTAINER PICK-UP LOCATION

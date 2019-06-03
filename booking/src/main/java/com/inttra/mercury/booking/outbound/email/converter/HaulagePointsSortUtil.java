@@ -1,10 +1,8 @@
 package com.inttra.mercury.booking.outbound.email.converter;
 
-import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.HaulagePoint;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
-import jdk.nashorn.internal.ir.annotations.Ignore;
 
 import java.util.Comparator;
 import java.util.HashMap;
