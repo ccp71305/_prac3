@@ -1,0 +1,3110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xs:schema xmlns="http://xml.inttra.com/core/services/01" xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="http://xml.inttra.com/core/services/01" elementFormDefault="unqualified" attributeFormDefault="unqualified" version="01.3">
+	<xs:annotation>
+		<xs:documentation xml:lang="en">
+		Publication Date: May 10, 2019 (revised from July 16, 2013) 
+		All Schema files in the INTTRA Specification are made available according to  
+		the terms defined by the INTTRA [License Agreement | Interface Specification] 
+		at http://www.INTTRA.com/Specifications/... and are Proprietary and Confidential 
+		Copyright (C) 2019 INTTRA, Inc.
+		Version 1.4 - Draft
+		</xs:documentation>
+		<xs:appinfo>
+			<references xmlns="http://schemas.microsoft.com/BizTalk/2003">
+				<reference targetNamespace="http://xml.inttra.com/shared/core/services/03"/>
+			</references>
+		</xs:appinfo>
+	</xs:annotation>
+	<xs:simpleType name="CoreTransactionTypeValues">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">Core Transaction Type Values</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:NMTOKEN">
+			<xs:enumeration value="Booking">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Booking Transaction</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="BookingRequest">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Booking Request Transaction</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="BookingConfirmation">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Booking Confirmation Transaction</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="ShippingOrder">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Shipping Order (North China Booking) Transaction</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="ShippingInstruction">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Shipping Instruction Transaction</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="BillOfLading">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Bill Of Lading Transaction</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="ReferenceTypeValues">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">Core Transaction Reference Types</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:NMTOKEN">
+			<xs:enumeration value="BrokerReferenceNumber">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Edifact ADU.  Customs House Broker Ref.</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="FreightTariffNumber">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Edifact AFG.  Refers to Freight Rate Tariff.</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="ContractPartyReferenceNumber">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Reference XX</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="OutboundBookingAgentRefNumber">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Reference XX</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="VehicleIdentificationNumber">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Reference XX</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="ConsigneeReferenceNumber">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Reference XX</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="BillOfLadingNumber">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Reference XX</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="BookingNumber">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Reference XX</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="CarrierSourceBookingNumber">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Reference XX</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="LocalBookingNumber">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Reference XX</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="ContractNumber">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Reference XX</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="InvoiceNumber">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Edifact IV</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="FreightForwarderRefNumber">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Reference XX</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="ContractLineItemNumber">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Reference XX</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="PurchaseOrderNumber">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Reference XX</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="ShipperReferenceNumber">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Reference XX</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="INTTRAReferenceNumber">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Reference XX</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="StockKeepingUnit">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Reference XX</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="CanadianCargoControlNumber">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Canadian Cargo Control Number</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="InternalTransactionNumber">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">US AES TN.  Edifact TN</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="LetterOfCreditNumber">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Edifact LC</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="GovtAssignedIdentifier">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Edifact GN. Govt Tax ID or FMC Number</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="ExportRegistryNumber">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Edifact RF.  Used for Brazil Export Registry Number, SI</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="ExportLicenseNumber">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Edifact EX</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="ExportersReferenceNumber">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Edifact ERN.  SI</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="UniqueConsignmentNumber">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">UK Unique Consignment Number</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="CustomerLoadReference">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Edifact AEF</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="ConsigneeOrderNumber">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Edifact CG.  Distinct from Consignee Reference.</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="SamsungExtendedInformation">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Custom Reference Type, SAM</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="ContainerReleaseNumber">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Edifact RE. AKA Release Number</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="CustomsReleaseCode">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Edifact AHZ</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="HouseBillNumber">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Edifact BH</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="LogicalContainerNumber">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Edifact AGP.  Used to map to Actual Number in Confirmation</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="ShipmentID">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Edifact BGM-C106-1004 Segment.  Unique Shipment Identification Number</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="PartyTypeValues">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">Core Transaction Party (Role) Types</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:NMTOKEN">
+			<xs:enumeration value="WebBLRecipient">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Edifact PJ</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="Booker">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Edifact ZZZ</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="BookingOffice">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Edifact BO</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="Carrier">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Edifact CA</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="Consignee">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Edifact CN</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="ContractParty">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Edifact FC</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="Exporter">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Also Ultimate Shipper, Edifact EX</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="Forwarder">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Edifact FW</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="FreightPayer">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Edifact FP</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="MainNotifyParty">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Edifact NI</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="FirstAdditionalNotifyParty">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Edifact N1</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="SecondAdditionalNotifyParty">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Edifact N2</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="MessageRecipient">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Edifact MR</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="Requestor">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Edifact HI</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="Shipper">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Consignor.  Edifact CZ</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="UltimateConsignee">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Equivalent to Goods Owner and Buyer, 10 + 2.  Edifact UC and GO.</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="Supplier">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">10+2 Requirement. Edifact SU</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="EmptyPickUp">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Edifact CK.</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="FullDropOFF">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Edifact TR</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="IntermediateStopOff">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Edifact CL</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="ShipFromDoor">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Edifact SF</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="ShipToDoor">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Edifact ST</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="ReeferSubcontractor">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Equipment Level Reefer Subcontractor. Edifact EV</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="Consolidator">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Edifact CS</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="Importer">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Edifact IM.</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="OriginalShipper">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Edifact OS</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="ShipAgentParty">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Edifact XX, Used in SO</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="PartyIdentifierTypeValues">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">Core Transaction Party Identfier Types</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:NMTOKEN">
+			<xs:enumeration value="INTTRACompanyID">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Unique Company Identifier assigned by INTTRA.</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="DUNSNumber">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">DUNS Number.</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="PassThroughCode">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Code Identified as 'Pass Through' by Transaction Submitter.</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="PartnerAlias">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Identifier Alias registered by Partner with INTTRA</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="TransportStageTypeValues">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">Core Transaction Transport Stage Type Values</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:NMTOKEN">
+			<xs:enumeration value="PreCarriage">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Pre Carriage</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="MainCarriage">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Main Carriage</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="OnCarriage">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">On Carriage</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="TransportModeTypeValues">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">Core Transaction Transport Mode Types</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:NMTOKEN">
+			<xs:enumeration value="MaritimeTransport">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">XXX</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="RailTransport">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">XXX</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="RoadTransport">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">XXX</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="InlandWaterTransport">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">XXX</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="Rail-WaterTransport">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">XXX</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="Rail-RoadTransport">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">XXX</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="Road-WaterTransport">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">XXX</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="TransportMeansTypeValues">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">Core Transaction Transport Means Types</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:NMTOKEN">
+			<xs:enumeration value="ContainerShip">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">XXX</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="BulkCarrier">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">XXX</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="OceanVessel">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">XXX</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="FeederVessel">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">XXX</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="Ship">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">XXX</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="Rail">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">XXX</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="Road">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">XXX</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="RailOrRoad">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">XXX</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="Barge">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">XXX</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="Other">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">XXX</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="NotSpecified">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">XXX</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="CoreTransactionStateValues">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">Core Transaction State Values</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:NMTOKEN">
+			<xs:enumeration value="SIOriginal">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">First Version of a Shipment Instruction or Status Event</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="SIReplace">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Version replacing a prior version of a Shipment Instruction or Status Event</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="BLDraft">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Carrier's Draft version of a Bill of Lading</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="BLFinal">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Carrier's Final version of a Bill of Lading</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="BookingRequest">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Customer's Original Request for a Booking</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="BookingReplace">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Carrier has Replaced Booking with Splits</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="BookingPending">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Carrier's Confirmation is Pending for a Booking Requested or Amended by a Customer</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="BookingConfirmation">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Carrier's Confirmation of a Booking Requested or Amended by a Customer</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="BookingAmendment">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Customer's Amended version of a Booking</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="BookingCancellation">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Customer's Cancellation of a Booking</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="BookingDeclination">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Carrier's Termination of a Booking</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="LocationTypeValues">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">Core Transaction Location Types</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:NMTOKEN">
+			<xs:enumeration value="PortOfLoad">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Edifact 9</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="PortOfDischarge">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Edifact 11</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="PlaceOfReceipt">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Edifact 88</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="PlaceOfDelivery">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Edifact 7</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="TransshipmentLocation">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">ANSI I</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="ProhibitedTransshipmentLocation">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Edifact 74</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="RequestedTransshipmentLocation">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Edifact 75</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="PlaceOfPayment">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Edifact 57</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="PrepaidChargeLocation"/>
+			<xs:enumeration value="CollectChargeLocation"/>
+			<xs:enumeration value="BLReleaseOffice">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Edifact 73.  AKA Place of Issue.</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="BookingOffice">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Edifact 197</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="GoodsOrigin">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Edifact 198</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="ContainerStuffingLocation">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Edifact CS (Implemented as NAD in IFTMIN)</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="LastNonUSPort">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Edifact 125</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="FirstUSPort">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Edifact 87</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="FirstForeignPortOfAcceptance">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Edifact 10</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="FinalPortForAMSDocumentation">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Edifact 24</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="ContainerEventLocation">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">xx</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="MoveTypeValues">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">Core Transaction Move Type Values</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:NMTOKEN">
+			<xs:enumeration value="DoorToDoor">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Origin Door to Destination Door</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="DoorToPort">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Origin Door to Destination Port</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="PortToPort">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Origin Port to Destination Port</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="PortToDoor">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Origin Port to Destination Door</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:complexType name="EquipmentIdentifierType">
+		<xs:simpleContent>
+			<xs:extension base="xs:string">
+				<xs:attribute name="Actual" type="IndicatorTypeValues" use="optional"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:simpleType name="EquipmentSupplierTypeValues">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">Core Transaction Equipment Supplier Values</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:NMTOKEN">
+			<xs:enumeration value="ShipperSupplied">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Container is Supplied by the Shipper.</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="CarrierSupplied">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Container is Supplied by the Carrier.</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="IMOClassCodeValues">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">Core Transaction IMO Class Code Values</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:NMTOKEN">
+			<xs:enumeration value="1">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Explosives</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="1.1">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Explosives with a mass explosion hazard</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="1.1A">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Explosives with a mass explosion hazard; Primary explosive substance</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="1.1B">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Explosives with a mass explosion hazard; Primary explosive w/o more effective protective features</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="1.1C">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Explosives with a mass explosion hazard; Propellant explosive substance</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="1.1D">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Explosives with a mass explosion hazard; Secondary detonating explosive substance</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="1.1E">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Explosives with a mass explosion hazard; Secondary detonating explosive w/o initiation means</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="1.1F">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Explosives with a mass explosion hazard; Secondary detonating explosive w/ own initiation means</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="1.1G">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Explosives with a mass explosion hazard; Pyrotechnic substance</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="1.1J">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Explosives with a mass explosion hazard; Explosive substance and a flammable liquid or gel</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="1.1L">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Explosives with a mass explosion hazard; Explosive substance and presenting a special risk</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="1.2">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Explosives with a projection hazard</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="1.2B">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Explosives with a projection hazard; Primary explosive w/o more effective protective features</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="1.2C">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Explosives with a projection hazard; Propellant explosive substance</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="1.2D">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Explosives with a projection hazard; Secondary detonating explosive substance</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="1.2E">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Explosives with a projection hazard; Secondary detonating explosive w/o initiation means</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="1.2F">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Explosives with a projection hazard; Secondary detonating explosive w/ own initiation means</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="1.2G">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Explosives with a projection hazard; Pyrotechnic substance</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="1.2H">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Explosives with a projection hazard; Explosive substance and white phosphorus</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="1.2J">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Explosives with a projection hazard; Explosive substance and a flammable liquid or gel</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="1.2K">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Explosives with a projection hazard; Explosive substance and a toxic chemical agent</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="1.2L">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Explosives with a projection hazard; Explosive substance and presenting a special risk</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="1.3">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Explosives with predominantly a fire hazard</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="1.3C">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Explosives with predominantly a fire hazard; Propellant explosive substance</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="1.3F">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Explosives with predominantly a fire hazard; Secondary detonating explosive w/ own initiation means</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="1.3G">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Explosives with predominantly a fire hazard; Pyrotechnic substance</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="1.3H">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Explosives with predominantly a fire hazard; Explosive substance and white phosphorus</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="1.3J">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Explosives with predominantly a fire hazard; Explosive substance and a flammable liquid or gel</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="1.3K">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Explosives with predominantly a fire hazard; Explosive substance and a toxic chemical agent</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="1.3L">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Explosives with predominantly a fire hazard; Explosive substance and presenting a special risk</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="1.4">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Explosives with no significant blast hazard</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="1.4B">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Explosives with no significant blast hazard; Primary explosive w/o more effective protective feature</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="1.4C">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Explosives with no significant blast hazard; Propellant explosive substance</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="1.4D">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Explosives with no significant blast hazard; Secondary detonating explosive substance</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="1.4E">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Explosives with no significant blast hazard; Secondary detonating explosive w/o initiation means</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="1.4F">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Explosives with no significant blast hazard; Secondary detonating explosive w/ own initiation means</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="1.4G">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Explosives with no significant blast hazard; Pyrotechnic substance</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="1.4S">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Explosives with no significant blast hazard; Designed to confine hazardous effect within the package</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="1.5">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Very insensitive explosives; blasting agents</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="1.5D">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Very insensitive explosives; blasting agents; Secondary detonating explosive substance</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="1.6">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Extremely insensitive detonating substances</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="1.6N">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Articles containing only extremely insensitive detonating substances</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="2">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Gases</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="2.1">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Flammable gas</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="2.2">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Non-flammable compressed gas</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="2.3">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Poisonous gas</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="3">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Flammable and combustible liquid</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="3.1">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Flammable and combustible liquid with a low flash point</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="3.2">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Flammable and combustible liquid with a intermediate flash point</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="3.3">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Flammable and combustible liquid with a high flash point</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="4">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Flammable solid</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="4.1">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Flammable solid</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="4.2">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Spontaneously combustible material</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="4.3">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Dangerous when wet material</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="5">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Oxidizer</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="5.1">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Oxidizer</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="5.2">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Organic Peroxide</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="6">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Poisonous and infectious materials</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="6.1">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Poisonous materials</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="6.2">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Infectious substance (Etiologic agent)</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="7">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Radioactive material</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="8">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Corrosive material</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="9">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Miscellaneous hazardous material</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="PackingGroupCodeTypeValues">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">Core Transaction Hazardous Commodity Packing Group Codes</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:NMTOKEN">
+			<xs:enumeration value="GreatDanger"/>
+			<xs:enumeration value="MediumDanger"/>
+			<xs:enumeration value="MinorDanger"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="MarinePollutantStatusValues">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">Core Transaction Hazardous Commodity Marine Pollutant Status Values</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:NMTOKEN">
+			<xs:enumeration value="NotMarinePollutant"/>
+			<xs:enumeration value="MarinePollutant"/>
+			<xs:enumeration value="SevereMarinePollutant"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="AggregationStateValues">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">Core Transaction Hazardous Commodity Aggregation State Values</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:NMTOKEN">
+			<xs:enumeration value="Solid"/>
+			<xs:enumeration value="Liquid"/>
+			<xs:enumeration value="Gas"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="HaulageTypeValues">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">Core Transaction Haulage Type Values</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="CarrierCarrier">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Haulage supplied by Carrier at Origin. Haulage supplied by Carrier at Destination</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="CarrierMerchant">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Haulage supplied by Carrier at Origin. Haulage supplied by Merchant at Destination</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="MerchantCarrier">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Haulage supplied by Merchant at Origin. Haulage supplied by Carrier at Destination</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="MerchantMerchant">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Haulage supplied by Merchant at Origin. Haulage supplied by Merchant at Destination</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="VentSettingValues">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">Core Transaction Container Vent Setting Values</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:NMTOKEN">
+			<xs:enumeration value="Open">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Vent(s) Should be Open</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="Closed">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Vent(s) Should be Closed</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="StowageValues">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">Core Transaction Container Stowage Values</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:NMTOKEN">
+			<xs:enumeration value="AboveDeck">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Container Should be Stowed Above Deck</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="BelowDeck">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Container Should be Stowed Below Deck</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="ControlledAtmosphereGasValues">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">Core Transaction Equipment Supplier Values</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:NMTOKEN">
+			<xs:enumeration value="Nitrogen">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">XX</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="Oxygen">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">XX</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="CarbonDioxide">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">XX</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="ServiceTypeValues">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">Core Transaction Service Type Values</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:NMTOKEN">
+			<xs:enumeration value="FCL">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Full Container Load</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="LCL">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Less Than Container Load</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="FCLFCL">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Full Container Load at Origin and Destination</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="FCLLCL">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Full Container Load at Origin. Less Than Container Load at Destination.</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="LCLFCL">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Less Than Container Load at Origin. Full Container Load at Destination.</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="LCLLCL">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Less Than Container Load at Origin. Less Than Container Load at Destination.</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="ChargeTypeValues">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">Core Transaction Charge Types</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:NMTOKEN">
+			<xs:enumeration value="OriginTerminalHandling">
+				<xs:annotation>
+					<xs:documentation xml:lang="en"> Charges for Terminal Handling at Origin.  Edifact 10</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="DestinationTerminalHandling">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Charges for Terminal Handling at Destination.  Edifact 7</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="BunkerAdjustment">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Bunker Adjustment Charge</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="OceanFreight">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Ocean Freight Charge. Edifact 4</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="ExchangeRateAdjustment">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Charge for Exchange Rate Adjustment</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="ExportFiling">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Charge for Export Filing</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="Documentation">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Documentation Charge</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="Additional">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Additional Charge.   Edifact 2</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="DestinationHaulage">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Charge for Haulage at Destination. Edifact 5</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="OriginHaulage">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Charge for Haulage at Origin. Edifact 11</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="AllCharges">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Combined Charges.  Edifact 1</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="PaymentTermValues">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">Core Transaction Freight (Charge) Term Values</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:NMTOKEN">
+			<xs:enumeration value="Prepaid">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Charge is Prepaid at Origin</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="Collect">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Charge is Payable at Delivery</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="PayableElsewhere">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Charge is Payable at a location other than Origin or Destination</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="ThirdPartyToPay">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Charge is Payable by a Third Party</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="AmountTypeValues">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">Core Transaction Amount Types</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:NMTOKEN">
+			<xs:enumeration value="ShipmentDeclaredValue">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Combined Charges</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="TotalShipmentValue">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Combined Charges</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="DateTypeValues">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">Core Transaction Date Types</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:NMTOKEN">
+			<xs:enumeration value="MessageDate">
+				<xs:annotation>
+					<xs:documentation xml:lang="en"> Date from BGM, Edifact 137.  bk_version.assembled_date.</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="CreationDate">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Constant for life of Transaction.  bk_version.created_date, si.creation_date</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="VersionDate">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Date this version was created. bk_version.version_date  si.last_modified_date</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="SIDueDate">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Date Shipping Instruction is Due. Edifact 407</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="AMSFilingDueDate">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Date Manifest must be Filed with AMS.  Edifact 150</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="ExpiryDate">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Date Document Authorization Expires. Edifact 36 </xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="IssueDate">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Date Document Authorized. Edifact 182</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="EarliestDepartureDate">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Earliest Date of Departure at Place of Receipt. Edifact 196</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="LatestDeliveryDate">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Latest Date at which Container may be Delivered by Carrier to Place of Delivery. Edifact 63</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="EstimatedDepartureDate">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Estimated Date of Departure (ETD). Edifact 133</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="EstimatedArrivalDate">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Estimated Date of Arrival (ETA). Edifact 132</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="EstimatedDoorDeliveryDate">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Estimated Date of Delivery at Ship To Door.  Edifact 17</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="RequestedDoorDeliveryDate">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Requested Date of Delivery at Ship To Door. Edifact 2</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="EmptyPositioningDate">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Date Empty will be Positioned at Ship From or Intermediate Export Stop Off. Edifact 181</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="FullPickUpDateTime">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Date Carrier is Requested to Pick Up Loaded Container at Ship From or Intermediate Export Stop Off.  Edifact 200</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="RequestedPositionDateAtStopOff">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Date Carrier is requested to position container at Intermediate Export Stop Off location. Edifact 396</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="StopOffPositioningDate">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Date Container will be Positioned at Intermediate Export Stop Off Location.  Edifact 395</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="EarliestDropOffDate">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Earliest Date Container may be dropped at Terminal.  Edifact 64</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="ClosingDate">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Date Terminal Gate Closes for Container Delivery. Edifact 180</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="RequestedEmptyPickUpDate">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Requested Date to Pick Up Empty Container. Edifact 393</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="EmptyPickupDate">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Date Empty Container May be Picked Up. Edifact 392</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="BLReleaseDate">
+				<xs:annotation>
+					<xs:documentation xml:lang="en"> Date Bill of Lading is to be Released.Edifact 95</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="AcknowledgementDate">
+				<xs:annotation>
+					<xs:documentation xml:lang="en"> Date of SI Acknowledgement. Edifact 334</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="StatusEventDate">
+				<xs:annotation>
+					<xs:documentation xml:lang="en"> Date of SI Acknowledgement. Edifact 334</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="ContactTypeValues">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">Core Transaction Contact Type Values</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="InformationContact">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Contact.  Edifact IC</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="HazardousMaterialsContact">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Contact.  Edifact HE</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="EquipmentContact">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Contact.  Edifact AO</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="NotificationContact">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Contact.  Edifact NT</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="AlternateContact">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Carrier Facing Contact.  Edifact WI</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="CertificationContact">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Customer Facing Contact.  Edifact BN</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="ConfirmedWithContact">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Contact.  Edifact CW</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="CurrencyCodeTypeValues">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">Core Transaction Country Code Types</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:NMTOKEN">
+			<xs:enumeration value="ISO">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">ISO Currency Codes</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="CountryCodeTypeValues">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">Core Transaction Country Code Types</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:NMTOKEN">
+			<xs:enumeration value="ISO">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">ISO Country Codes</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="CommentTypeValues">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">Core Transaction Comment Types</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:NMTOKEN">
+			<xs:enumeration value="CustomerComments">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">xx</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="CarrierComments">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">xx</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="SplitSpecifics">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">xx</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="CarrierTermsAndConditions">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">xx</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="CarrierCommoditySummary">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">xx</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="CarrierReasonForChange">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">EDIFACT Code: AES</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="CarrierHazardousSummary">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">xx</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="VesselRateOfExchange">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">xx</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="INTTRABookingChanges">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">xx</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="GeneralHazmatComments">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">xx</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="RadioactiveGoodsAdditionalInstructions">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">xx</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="HazmatHandlingInstructions">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">xx</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="TemperatureControlInstructions">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">xx</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="HazmatPlacardInformation">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">xx</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="RegulatoryInformation">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">xx</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="EquipmentComments">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">xx</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="SplitDescription">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">xx</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="PendingDescription">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">xx</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="CarrierChangeSummary">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">xx</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="CustomerChangeSummary">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">xxs</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="GeneralComments">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">xx</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="RoutingInstructions">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">xx</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="HandlingInstructions">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">xx</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="PartyToBeBilledInstructions">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">xx</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="TermsOfPayment">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">xx</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="DescriptionOfAmount">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">xx</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="ExchangeRateInstructions">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">xx</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="SummaryMarksAndNumbers">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">xx</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="StorageObligation">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">xx</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="SpecialInstructions">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">xx</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="CommodityClassificationTypeValues">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">Core Transaction Goods Classifcation Types</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:NMTOKEN">
+			<xs:enumeration value="USHTS">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">US Harmonized Tariff Schedule.</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="NCM">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Nomenclatura Comum do MERCOSUL.</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="WCO">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">World Customs Organization (WCO) 6 Digit Commodity Classification.</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="SchedB">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">US Schedule B (Export).</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="DateFormatValues">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">Core Transaction Date Format Masks</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:NMTOKEN">
+			<xs:enumeration value="CCYYMMDDHHMMSS">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Date Time to Seconds</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="CCYYMMDDHHMM">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Date Time to Minutes</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="CCYYMMDD">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Date Only</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="UOMTypeValues">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">Core Transaction Unit of Measure (UOM) Types</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:NMTOKEN">
+			<xs:enumeration value="KGM"/>
+			<xs:enumeration value="LBR"/>
+			<xs:enumeration value="FTQ"/>
+			<xs:enumeration value="MTQ"/>
+			<xs:enumeration value="GAL"/>
+			<xs:enumeration value="LTR"/>
+			<xs:enumeration value="CEL"/>
+			<xs:enumeration value="FAH"/>
+			<xs:enumeration value="CBM"/>
+			<xs:enumeration value="CBF"/>
+			<xs:enumeration value="CFT"/>
+			<xs:enumeration value="MegaBecquerels"/>
+			<xs:enumeration value="PercantageOfAcidvsWater"/>
+			<xs:enumeration value="PercentOfMoistureInAir"/>
+			<xs:enumeration value="Feet"/>
+			<xs:enumeration value="Meter"/>
+			<xs:enumeration value="Percent"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="WeightUOMTypeValues">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">Set of Units of Measure for Weight.</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="UOMTypeValues">
+			<xs:enumeration value="KGM"/>
+			<xs:enumeration value="LBR"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="VolumeUOMTypeValues">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">Set of Units of Measure for Volume.</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="UOMTypeValues">
+			<xs:enumeration value="FTQ"/>
+			<xs:enumeration value="MTQ"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="TemperatureUOMTypeValues">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">Set of Units of Measure for Temperature.</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="UOMTypeValues">
+			<xs:enumeration value="CEL"/>
+			<xs:enumeration value="FAH"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="AirFlowUOMTypeValues">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">Set of Units of Measure for Air flow.</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="UOMTypeValues">
+			<xs:enumeration value="CBM"/>
+			<xs:enumeration value="CBF"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="ManifestFilerTypeValues">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">Core Transaction Manifest Filer Values</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:NMTOKEN">
+			<xs:enumeration value="Carrier">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Carrier to File Manifest</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="NotCarrier">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Party Other than Carrier to File Manifest</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="ExportDeclarationTypeValues">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">Core Transaction Export Declaration Types</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:NMTOKEN">
+			<xs:enumeration value="DE">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Brazilian Standard Export Declaration.</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="DSE">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Brazilian Simplified Export Declaration.</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="PCI">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Brazilian PCI Export Declaration..</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="SED">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">US Shippers Export Declaration</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="B13A">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Canadian Export Declaration</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="IndicatorTypeValues">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">Core Transaction Indicator Type Values</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:NMTOKEN">
+			<xs:enumeration value="True">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Indicator Is Active (Checked or True)</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="False">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Indicator Is Inactive (Not Checked or False)</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="TransactionIdentifierTypeValues">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">Core Transaction Identifier Types</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:NMTOKEN">
+			<xs:enumeration value="INTTRAReference">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Unique Identifier assigned by INTTRA to a Booking</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="OriginalVersionIdentifier">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Unique Identifier assigned by INTTRA to the Original Version of this Transaction</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="CurrentVersionIdentifier">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Unique Identifier assigned by INTTRA to the Current Version of this Transaction</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="CustomerShipmentID">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Identifier assigned by the Customer Originating this Transaction.  Will be unique in combination with ID of Originating Customer</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="CarrierBookingNumber">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Identifier assigned to a Booking by the Carrier.  Will be unique in combination with ID of Carrier</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="CarrierBLNumber">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Identifier assigned to a Bill Of Lading by the Carrier.  Will be unique in combination with ID of Carrier</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="XLOGID">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Xlog ID (log identifier) assigned by INTTRA to a Transaction</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="String5CharType">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="1"/>
+			<xs:maxLength value="5"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="String2AlphabetsType">
+		<xs:restriction base="xs:string">
+			<xs:pattern value="[A-Z]{2}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="String3CharType">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="1"/>
+			<xs:maxLength value="3"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="String4CharType">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="1"/>
+			<xs:maxLength value="4"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="String6CharType">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="1"/>
+			<xs:maxLength value="6"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="String7CharType">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="1"/>
+			<xs:maxLength value="7"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="String9CharType">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="1"/>
+			<xs:maxLength value="9"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="String10CharType">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="1"/>
+			<xs:maxLength value="10"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="String15CharType">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="1"/>
+			<xs:maxLength value="15"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="String17CharType">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="1"/>
+			<xs:maxLength value="17"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="String35CharType">
+		<xs:annotation>
+			<xs:documentation>Structure can also be used for ReferenceType</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:minLength value="1"/>
+			<xs:maxLength value="35"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="String70CharType">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="1"/>
+			<xs:maxLength value="70"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="String256CharType">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="1"/>
+			<xs:maxLength value="256"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="String512CharType">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="1"/>
+			<xs:maxLength value="512"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="String1024CharType">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="1"/>
+			<xs:maxLength value="1024"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="UNDGNumberType">
+		<xs:restriction base="xs:integer">
+			<xs:pattern value="[0-9][0-9][0-9][0-9]"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="Int5Type">
+		<xs:restriction base="xs:integer">
+			<xs:minInclusive value="0"/>
+			<xs:maxInclusive value="99999"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="IntMin1Max8Type">
+		<xs:restriction base="xs:integer">
+			<xs:minInclusive value="1"/>
+			<xs:maxInclusive value="99999999"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:complexType name="LabelValueType">
+		<xs:simpleContent>
+			<xs:extension base="xs:string">
+				<xs:attribute name="label" type="xs:string" use="required">
+					<xs:annotation>
+						<xs:documentation xml:lang="en">Label and Value pair for Sender-defined tracing elements.</xs:documentation>
+					</xs:annotation>
+				</xs:attribute>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:simpleType name="PITransactionTypeValues">
+		<xs:restriction base="CoreTransactionTypeValues">
+			<xs:enumeration value="ShippingInstruction"/>
+			<xs:enumeration value="BookingRequest"/>
+			<xs:enumeration value="BookingConfirmation"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:complexType name="PITransactionIdentifiersType">
+		<xs:simpleContent>
+			<xs:extension base="String35CharType">
+				<xs:attribute name="Type" type="PITransactionIdentifierTypeValues" use="required"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:simpleType name="PITransactionIdentifierTypeValues">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">Core Transaction Identifier Types</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="TransactionIdentifierTypeValues">
+			<xs:enumeration value="INTTRAReference">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Unique Identifier assigned by INTTRA to a Transaction</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="CurrentVersionIdentifier">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Unique Identifier assigned by INTTRA to the Current Version of this Transaction</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="PIChargeTypeValues">
+		<xs:restriction base="ChargeTypeValues">
+			<xs:enumeration value="Additional"/>
+			<xs:enumeration value="OceanFreight"/>
+			<xs:enumeration value="DestinationHaulage"/>
+			<xs:enumeration value="DestinationTerminalHandling"/>
+			<xs:enumeration value="OriginTerminalHandling"/>
+			<xs:enumeration value="OriginHaulage"/>
+			<xs:enumeration value="AllCharges"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:complexType name="ExportCoreHeaderType">
+		<xs:sequence>
+			<xs:element name="SenderId" type="xs:string">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Value will be "INTTRA"</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="PayloadId">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Unique Response Payload ID</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="36"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="DateTimeStamp" type="xs:dateTime">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Payload Time Stamp - GMT</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="ExportXlogId" type="String35CharType"/>
+			<xs:element name="TracingTokens" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Allows for miscellaneous information exchange</xs:documentation>
+				</xs:annotation>
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="TracingToken" type="LabelValueType" minOccurs="0" maxOccurs="unbounded"/>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="PIPartiesWithAccessType">
+		<xs:sequence>
+			<xs:element name="PartyIdentifier" type="PIPartyIdentifierType" maxOccurs="unbounded"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:simpleType name="PIDateFormatValues">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="8"/>
+			<xs:maxLength value="14"/>
+			<xs:enumeration value="CCYYMMDDHHMMSS"/>
+			<xs:enumeration value="CCYYMMDDHHMM"/>
+			<xs:enumeration value="CCYYMMDD"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:complexType name="PICountryCodeType">
+		<xs:simpleContent>
+			<xs:extension base="String2AlphabetsType">
+				<xs:attribute name="Type" type="PICountryCodeTypeValues" use="required"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:simpleType name="PICountryCodeTypeValues">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">Core Transaction Country Code Types</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="String3CharType">
+			<xs:enumeration value="ISO">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">ISO Country Codes</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:complexType name="PICountryType">
+		<xs:sequence>
+			<xs:element name="Code" type="PICountryCodeType" minOccurs="0"/>
+			<xs:element name="Name" type="String70CharType" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="PILocationIdentifierType">
+		<xs:simpleContent>
+			<xs:extension base="UNLocChar5Type">
+				<xs:attribute name="Type" type="PILocationIdentifierTypeValues" use="required"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:simpleType name="UNLocChar5Type">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="5"/>
+			<xs:maxLength value="5"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="PILocationIdentifierTypeValues">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">Core Transaction Country Code Types</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="String5CharType">
+			<xs:enumeration value="UNLOC">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">ISO Country Codes</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="PIMeaDecimalType">
+		<xs:restriction base="xs:decimal">
+			<xs:totalDigits value="38"/>
+			<xs:fractionDigits value="4"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="PITempDecimalType">
+		<xs:restriction base="xs:decimal">
+			<xs:totalDigits value="38"/>
+			<xs:fractionDigits value="1"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:complexType name="PIWeightType">
+		<xs:simpleContent>
+			<xs:extension base="PIMeaDecimalType">
+				<xs:attribute name="UOM" type="WeightUOMTypeValues" use="required"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:complexType name="PIVolumeType">
+		<xs:simpleContent>
+			<xs:extension base="PIMeaDecimalType">
+				<xs:attribute name="UOM" type="VolumeUOMTypeValues" use="required"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:complexType name="PITemperatureType">
+		<xs:simpleContent>
+			<xs:extension base="PITempDecimalType">
+				<xs:attribute name="UOM" type="TemperatureUOMTypeValues" use="required"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:complexType name="PIAirFlowType">
+		<xs:simpleContent>
+			<xs:extension base="PIMeaDecimalType">
+				<xs:attribute name="UOM" type="AirFlowUOMTypeValues" use="required"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:complexType name="PIHumidityType">
+		<xs:simpleContent>
+			<xs:extension base="PIMeaDecimalType">
+				<xs:attribute name="UOM" type="PIHumidityUOMTypeValues" use="required"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:simpleType name="PIHumidityUOMTypeValues">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">Set of Units of Measure for Humidity</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="UOMTypeValues">
+			<xs:enumeration value="PercentOfMoistureInAir"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:complexType name="PIRadioactivityType">
+		<xs:simpleContent>
+			<xs:extension base="PIMeaDecimalType">
+				<xs:attribute name="UOM" type="PIRadioactivityUOMTypeValues" use="required"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:simpleType name="PIRadioactivityUOMTypeValues">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">Set of Units of Measure for Radioactivity</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="UOMTypeValues">
+			<xs:enumeration value="MegaBecquerels"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:complexType name="PIAcidConcentrationType">
+		<xs:simpleContent>
+			<xs:extension base="PIMeaDecimalType">
+				<xs:attribute name="UOM" type="PIAcidConcentrationUOMTypeValues" use="required"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:simpleType name="PIAcidConcentrationUOMTypeValues">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">Set of Units of Measure for Acid Concentration</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="UOMTypeValues">
+			<xs:enumeration value="PercantageOfAcidvsWater"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:complexType name="PIDimensionType">
+		<xs:simpleContent>
+			<xs:extension base="PIMeaDecimalType">
+				<xs:attribute name="UOM" type="PIDimensionUOMTypeValues" use="required"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:simpleType name="PIDimensionUOMTypeValues">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">Set of Units of Measure for Linear Dimensions</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="UOMTypeValues">
+			<xs:enumeration value="Feet"/>
+			<xs:enumeration value="Meter"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="PIControlledAtmosUOMTypeValues">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">Set of Units of Measure for Controlled Atmosphere Settings</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="UOMTypeValues">
+			<xs:enumeration value="Percent"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:complexType name="PIPartyIdentifierType">
+		<xs:simpleContent>
+			<xs:extension base="String10CharType">
+				<xs:attribute name="Type" type="PIPartyIdentifierTypeValues" use="required"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:simpleType name="PIPartyIdentifierTypeValues">
+		<xs:restriction base="xs:NMTOKEN">
+			<xs:enumeration value="INTTRACompanyID">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Unique Company Identifier assigned by INTTRA.</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:complexType name="PIAddressType">
+		<xs:sequence>
+			<xs:element name="UnstructuredAddress" type="PISIUnstructuredAddressType" minOccurs="0"/>
+			<xs:element name="StructuredAddress" type="PISIStructuredAddressType" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="PISIUnstructuredAddressType">
+		<xs:sequence>
+			<xs:element name="AddressLine" type="String35CharType" minOccurs="0" maxOccurs="4"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="PISIStructuredAddressType">
+		<xs:sequence>
+			<xs:element name="Street" type="String35CharType" minOccurs="0" maxOccurs="2"/>
+			<xs:element name="City" type="String35CharType" minOccurs="0"/>
+			<xs:element name="State" type="String9CharType" minOccurs="0"/>
+			<xs:element name="PostalCode" type="String17CharType" minOccurs="0"/>
+			<xs:element name="Country" type="PICountryCodeType" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="PIContactsType">
+		<xs:sequence>
+			<xs:element name="Contact" type="PIContactType" maxOccurs="9"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="PIContactType">
+		<xs:sequence>
+			<xs:element name="Name" type="String35CharType"/>
+			<xs:element name="CommunicationDetails" type="PICommunicationDetailsType" minOccurs="0"/>
+		</xs:sequence>
+		<xs:attribute name="Type" type="PIContactTypeValues" use="required"/>
+	</xs:complexType>
+	<xs:simpleType name="PIContactTypeValues">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">Type of Contact Entity.</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="ContactTypeValues">
+			<xs:enumeration value="InformationContact"/>
+			<xs:enumeration value="AlternateContact"/>
+			<xs:enumeration value="NotificationContact"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:complexType name="PICommunicationDetailsType">
+		<xs:sequence>
+			<xs:element name="Phone" minOccurs="0" maxOccurs="9">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="512"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="Fax" minOccurs="0" maxOccurs="9">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="512"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="Email" minOccurs="0" maxOccurs="9">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="512"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="TransLocVesselType">
+		<xs:sequence>
+			<xs:element name="VesselName" type="String35CharType"/>
+			<xs:element name="LloydsCode" type="String9CharType" minOccurs="0"/>
+			<xs:element name="VesselFlagCountryCode" type="PICountryCodeType" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="PIPackageTypeType">
+		<xs:simpleContent>
+			<xs:extension base="String35CharType">
+				<xs:attribute name="Code" type="String3CharType" use="optional"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:complexType name="PIHazardousGoodsContactType">
+		<xs:sequence>
+			<xs:element name="Name" type="String35CharType"/>
+			<xs:element name="Phone" type="String512CharType"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="PIEquipmentTypeType">
+		<xs:sequence>
+			<xs:element name="Code" type="PIEquipmentCodeType" minOccurs="0"/>
+			<xs:element name="Description" type="String35CharType" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="PIEquipmentCodeType">
+		<xs:simpleContent>
+			<xs:extension base="String4CharType">
+				<xs:attribute name="Type" type="PIEquipmentCodeTypeValues" use="optional"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:simpleType name="PIEquipmentCodeTypeValues">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">Container Type Code Type</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:NMTOKEN">
+			<xs:enumeration value="ISO">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">ISO Container Type Codes</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:complexType name="PIBKComplianceDetailsType">
+		<xs:sequence>
+			<xs:element name="ManifestFilingStatus" type="PIBKManifestFilingStatusType"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="PIBKManifestFilingStatusType">
+		<xs:sequence>
+			<xs:element name="Filer" type="ManifestFilerTypeValues"/>
+			<xs:element name="FilerID" type="String4CharType" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="PIBKCargoNatureType">
+		<xs:sequence>
+			<xs:element name="HazardousIndicator" type="IndicatorTypeValues" minOccurs="0"/>
+			<xs:element name="ControlledEnvironmentIndicator" type="IndicatorTypeValues" minOccurs="0"/>
+			<xs:element name="EnvironmentalPollutantIndicator" type="IndicatorTypeValues" minOccurs="0"/>
+			<xs:element name="OutofGaugeIndicator" type="IndicatorTypeValues" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:simpleType name="PIBKPartyAlternateIDType">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="1"/>
+			<xs:maxLength value="80"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:complexType name="PIBKLocationType">
+		<xs:sequence>
+			<xs:element name="LocationIdentifier" type="PILocationIdentifierType" minOccurs="0"/>
+			<xs:element name="City" type="String256CharType" minOccurs="0"/>
+			<xs:element name="SubDivision" type="String70CharType" minOccurs="0"/>
+			<xs:element name="Country" type="PICountryType" minOccurs="0"/>
+			<xs:element name="LocationSystemLiteral" type="String256CharType" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="PIBKHazardousGoodsContactsType">
+		<xs:sequence>
+			<xs:element name="Contact" type="PIHazardousGoodsContactType" maxOccurs="3"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="PIOutOfGaugeDetailsType">
+		<xs:sequence>
+			<xs:element name="Length" type="PIDimensionType" minOccurs="0"/>
+			<xs:element name="Width" type="PIDimensionType" minOccurs="0"/>
+			<xs:element name="Height" type="PIDimensionType" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="PIBKClassificationType">
+		<xs:simpleContent>
+			<xs:extension base="String35CharType">
+				<xs:attribute name="Type" type="PIBKClassificationTypeValues" use="required"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:simpleType name="PIBKClassificationTypeValues">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">Schedules of Commodity Classifications.</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="CommodityClassificationTypeValues">
+			<xs:enumeration value="WCO">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">World Customs Organization (WCO) 6 Digit Commodity Classification.</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="SchedB">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">US Schedule B (Export).</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:complexType name="PIBKGoodsReferenceType">
+		<xs:simpleContent>
+			<xs:extension base="String35CharType">
+				<xs:attribute name="Type" type="PIBKGoodsReferenceTypeValues" use="required"/>
+				<xs:attribute name="DateFormat" type="PIDateFormatValues" use="optional"/>
+				<xs:attribute name="IssueDate" type="String15CharType" use="optional"/>
+				<xs:attribute name="ExpiryDate" type="String15CharType" use="optional"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:simpleType name="PIBKGoodsReferenceTypeValues">
+		<xs:restriction base="ReferenceTypeValues">
+			<xs:enumeration value="StockKeepingUnit"/>
+			<xs:enumeration value="VehicleIdentificationNumber"/>
+			<xs:enumeration value="PurchaseOrderNumber"/>
+			<xs:enumeration value="ExportLicenseNumber"/>
+			<xs:enumeration value="CanadianCargoControlNumber"/>
+			<xs:enumeration value="UniqueConsignmentNumber"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:complexType name="PIBKGoodsReeferDetailsType">
+		<xs:sequence>
+			<xs:element name="Temperature" type="PITemperatureType" minOccurs="0"/>
+			<xs:element name="VentSetting" type="VentSettingValues" minOccurs="0"/>
+			<xs:element name="AirFlow" type="PIAirFlowType" minOccurs="0"/>
+			<xs:element name="HumidificationRequested" type="IndicatorTypeValues" minOccurs="0"/>
+			<xs:element name="PercentHumidity" type="PIHumidityType" minOccurs="0"/>
+			<xs:element name="GensetRequested" type="IndicatorTypeValues" minOccurs="0"/>
+			<xs:element name="ControlledAtmosphereRequested" type="IndicatorTypeValues" minOccurs="0"/>
+			<xs:element name="ControlledAtmosphereSettings" type="PIBKControlledAtmosphereType" minOccurs="0" maxOccurs="3"/>
+			<xs:element name="TemperatureControlInstructions" type="String1024CharType" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:simpleType name="PIBKServiceTypeValues">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">SI Transaction Service Type Values</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="ServiceTypeValues">
+			<xs:enumeration value="FCLFCL">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Full Container Load, Export and Import</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="FCLLCL">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Full Container Load, Export; Less Than Container Load, Import</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:complexType name="PIBPIquipmentCommentType">
+		<xs:simpleContent>
+			<xs:extension base="String1024CharType">
+				<xs:attribute name="Type" type="PIBPIquipCommentTypeValues" use="required"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:simpleType name="PIBPIquipCommentTypeValues">
+		<xs:restriction base="CommentTypeValues">
+			<xs:enumeration value="EquipmentComments"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:complexType name="PIBKControlledAtmosphereType">
+		<xs:simpleContent>
+			<xs:extension base="PIMeaDecimalType">
+				<xs:attribute name="UOM" type="PIControlledAtmosUOMTypeValues" use="required"/>
+				<xs:attribute name="Gas" type="ControlledAtmosphereGasValues" use="required"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:simpleType name="PIBKReeferPartyTypeValues">
+		<xs:restriction base="PartyTypeValues">
+			<xs:enumeration value="ReeferSubcontractor"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:complexType name="PIBKSpecialServicesType">
+		<xs:sequence>
+			<xs:element name="Stowage" type="StowageValues" minOccurs="0"/>
+			<xs:element name="FoodGradeEquipmentRequested" type="IndicatorTypeValues" minOccurs="0"/>
+			<xs:element name="FumigationRequested" type="IndicatorTypeValues" minOccurs="0"/>
+			<xs:element name="GarmentOnHangersRequested" type="IndicatorTypeValues" minOccurs="0"/>
+			<xs:element name="HeavyWeightTestedRequested" type="IndicatorTypeValues" minOccurs="0"/>
+			<xs:element name="SweptEquipmentRequested" type="IndicatorTypeValues" minOccurs="0"/>
+			<xs:element name="CleanEquipmentRequested" type="IndicatorTypeValues" minOccurs="0"/>
+			<xs:element name="EquipmentSubstituted" type="IndicatorTypeValues" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:element name="ExportBCPartInt">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="Header" type="ExportCoreHeaderType"/>
+				<xs:element name="Transactions">
+					<xs:complexType>
+						<xs:sequence>
+							<xs:element name="Transaction" type="ExportPIBCTransactionType"/>
+						</xs:sequence>
+					</xs:complexType>
+				</xs:element>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:complexType name="ExportPIBCTransactionType">
+		<xs:sequence>
+			<xs:element name="CoreTransactionType" type="PITransactionTypeValues"/>
+			<xs:element name="ContentSchemaVersion" type="String5CharType"/>
+			<xs:element name="PartiesWithAccess" type="PIPartiesWithAccessType"/>
+			<xs:element name="Content" type="PIBCContentType"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="PIBCContentType">
+		<xs:sequence>
+			<xs:element name="Properties" type="PIBCPropertiesType"/>
+			<xs:element name="Details" type="PIBCDetailsType"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="PIBCPropertiesType">
+		<xs:sequence>
+			<xs:element name="BCTransactionIdentifiers" type="PITransactionIdentifiersType" minOccurs="2" maxOccurs="2"/>
+			<xs:element name="BKTransactionSequence">
+				<xs:simpleType>
+					<xs:restriction base="xs:integer">
+						<xs:minInclusive value="0"/>
+						<xs:maxInclusive value="999999"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="BCTransactionState" type="PIBCMessageStateTypeValues"/>
+			<xs:element name="BCResponseType" type="PIBCResponseTypeValues" minOccurs="0"/>
+			<xs:element name="BCTransactionDate" type="PIBCHdrDateDetailsType" minOccurs="2" maxOccurs="3"/>
+			<xs:element name="BCTransactionContact" type="PIContactType"/>
+			<xs:element name="Comments" minOccurs="0">
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="Comment" type="PIBCHdrCommentType" maxOccurs="8"/>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="NatureOfCargo" type="PIBKCargoNatureType" minOccurs="0"/>
+			<xs:element name="MoveType" type="MoveTypeValues" minOccurs="0"/>
+			<xs:element name="Locations" type="PIBCHdrLocationsType" minOccurs="0"/>
+			<xs:element name="AcknowledgedCharges" minOccurs="0">
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="Charge" type="PIBCChargeType" maxOccurs="6"/>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="BCSplitDetails" type="PIBCSplitDetailsType" minOccurs="0"/>
+			<xs:element name="BCPendingDetails" type="PIBCPendingDetailsType" minOccurs="0"/>
+			<xs:element name="ComplianceDetails" type="PIBKComplianceDetailsType" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="PIBCHdrDateDetailsType">
+		<xs:simpleContent>
+			<xs:extension base="xs:string">
+				<xs:attribute name="Type" type="PIBCHdrDateTypeValues" use="required"/>
+				<xs:attribute name="Format" type="PIDateFormatValues" use="required"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:simpleType name="PIBCHdrDateTypeValues">
+		<xs:restriction base="DateTypeValues">
+			<xs:enumeration value="MessageDate"/>
+			<xs:enumeration value="CreationDate"/>
+			<xs:enumeration value="SIDueDate"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:complexType name="PIBCChargeType">
+		<xs:sequence>
+			<xs:element name="ChargeType" type="PIChargeTypeValues"/>
+			<xs:element name="ChargeNote" minOccurs="0">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="26"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="PIBCSplitDetailsType">
+		<xs:sequence>
+			<xs:element name="SplitIndicator" type="IndicatorTypeValues" minOccurs="0"/>
+			<xs:element name="SplitReason" type="PIBCSplitReasonTypeValues" minOccurs="0" maxOccurs="3"/>
+			<xs:element name="SplitSpecifics" type="String1024CharType" minOccurs="0"/>
+			<xs:element name="SplitDescription" type="String1024CharType" minOccurs="0"/>
+			<xs:element name="ParentInttraReference" type="String35CharType" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:simpleType name="PIBCSplitReasonTypeValues">
+		<xs:restriction base="xs:NMTOKEN">
+			<xs:enumeration value="Documentation"/>
+			<xs:enumeration value="ContainersRolled"/>
+			<xs:enumeration value="PerContainerRelease"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:complexType name="PIBCPendingDetailsType">
+		<xs:sequence>
+			<xs:element name="PendingReason" type="PIBCPendingReasonTypeValues" minOccurs="0" maxOccurs="4"/>
+			<xs:element name="PendingDescription" type="String1024CharType" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:simpleType name="PIBCPendingReasonTypeValues">
+		<xs:restriction base="xs:NMTOKEN">
+			<xs:enumeration value="EquipmentAvailabilityVerification"/>
+			<xs:enumeration value="HazardousCommodityVerification"/>
+			<xs:enumeration value="ChargeVerification"/>
+			<xs:enumeration value="SlotsAvailabilityVerification"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="PIBCMessageStateTypeValues">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">BC Message State Type Values</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="CoreTransactionStateValues">
+			<xs:enumeration value="BookingConfirmation"/>
+			<xs:enumeration value="BookingPending"/>
+			<xs:enumeration value="BookingDeclination"/>
+			<xs:enumeration value="BookingReplace"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="PIBCResponseTypeValues">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">BC Message State Type Values</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:NMTOKEN">
+			<xs:enumeration value="Accepted"/>
+			<xs:enumeration value="ConditionallyAccepted"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:complexType name="PIBCHdrCommentType">
+		<xs:simpleContent>
+			<xs:extension base="String1024CharType">
+				<xs:attribute name="Type" type="PIBCHdrCommentTypeValues" use="required"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:simpleType name="PIBCHdrCommentTypeValues">
+		<xs:restriction base="CommentTypeValues">
+			<xs:enumeration value="GeneralComments"/>
+			<xs:enumeration value="CarrierCommoditySummary"/>
+			<xs:enumeration value="CarrierHazardousSummary"/>
+			<xs:enumeration value="VesselRateOfExchange"/>
+			<xs:enumeration value="CarrierTermsAndConditions"/>
+			<xs:enumeration value="CarrierReasonForChange"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:complexType name="PIBCHdrLocationsType">
+		<xs:sequence>
+			<xs:element name="LocationDetails" type="PIBCHdrLocationType" maxOccurs="4"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="PIBCHdrLocationType">
+		<xs:sequence>
+			<xs:element name="LocationType" type="PIBCHdrLocationTypeValues"/>
+			<xs:element name="Location" type="PIBKLocationType"/>
+			<xs:element name="LocationDate" type="PIBCHdrLocDateDetailsType" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:simpleType name="PIBCHdrLocationTypeValues">
+		<xs:restriction base="LocationTypeValues">
+			<xs:enumeration value="LastNonUSPort"/>
+			<xs:enumeration value="FirstUSPort"/>
+			<xs:enumeration value="FirstForeignPortOfAcceptance"/>
+			<xs:enumeration value="FinalPortForAMSDocumentation"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:complexType name="PIBCHdrLocDateDetailsType">
+		<xs:simpleContent>
+			<xs:extension base="xs:string">
+				<xs:attribute name="Type" type="PIBCHdrLocDateTypeValues" use="required"/>
+				<xs:attribute name="Format" type="PIDateFormatValues" use="required"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:simpleType name="PIBCHdrLocDateTypeValues">
+		<xs:restriction base="DateTypeValues">
+			<xs:enumeration value="EstimatedArrivalDate"/>
+			<xs:enumeration value="AMSFilingDueDate"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:complexType name="PIBCDetailsType">
+		<xs:sequence>
+			<xs:element name="References" type="PIBCHdrReferencesType" minOccurs="0"/>
+			<xs:element name="Parties" type="PIBCHdrPartiesType"/>
+			<xs:element name="Transport" type="PIBCTransportType" minOccurs="0"/>
+			<xs:element name="Cargo" type="PIBCCargoType" minOccurs="0"/>
+			<xs:element name="Equipments" type="PIBCEquipmentsType" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="PIBCHdrReferencesType">
+		<xs:sequence>
+			<xs:element name="Reference" type="PIBCHdrReferenceType" maxOccurs="99"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="PIBCHdrReferenceType">
+		<xs:simpleContent>
+			<xs:extension base="String35CharType">
+				<xs:attribute name="Type" type="PIBCHdrReferenceTypeValues" use="required"/>
+				<xs:attribute name="DateFormat" type="PIDateFormatValues" use="optional"/>
+				<xs:attribute name="IssueDate" type="String15CharType" use="optional"/>
+				<xs:attribute name="ExpiryDate" type="String15CharType" use="optional"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:simpleType name="PIBCHdrReferenceTypeValues">
+		<xs:restriction base="ReferenceTypeValues">
+			<xs:enumeration value="FreightTariffNumber"/>
+			<xs:enumeration value="ContractPartyReferenceNumber"/>
+			<xs:enumeration value="OutboundBookingAgentRefNumber"/>
+			<xs:enumeration value="CarrierSourceBookingNumber"/>
+			<xs:enumeration value="VehicleIdentificationNumber"/>
+			<xs:enumeration value="ConsigneeReferenceNumber"/>
+			<xs:enumeration value="BillOfLadingNumber"/>
+			<xs:enumeration value="BookingNumber"/>
+			<xs:enumeration value="LocalBookingNumber"/>
+			<xs:enumeration value="ContractNumber"/>
+			<xs:enumeration value="ExportLicenseNumber"/>
+			<xs:enumeration value="FreightForwarderRefNumber"/>
+			<xs:enumeration value="ContractLineItemNumber"/>
+			<xs:enumeration value="PurchaseOrderNumber"/>
+			<xs:enumeration value="ShipperReferenceNumber"/>
+			<xs:enumeration value="ContainerReleaseNumber"/>
+			<xs:enumeration value="INTTRAReferenceNumber"/>
+			<xs:enumeration value="CanadianCargoControlNumber"/>
+			<xs:enumeration value="UniqueConsignmentNumber"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:complexType name="PIBCHdrPartiesType">
+		<xs:sequence>
+			<xs:element name="Party" type="PIBCHdrPartyType" maxOccurs="12"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="PIBCHdrPartyType">
+		<xs:sequence>
+			<xs:element name="Role" type="PIBCHdrPartyTypeValues"/>
+			<xs:element name="PartyIdentifier" type="PIPartyIdentifierType" minOccurs="0"/>
+			<xs:element name="PartyName" type="String70CharType" minOccurs="0" maxOccurs="2"/>
+			<xs:element name="DUNSNumber" type="PIBKPartyAlternateIDType" minOccurs="0"/>
+			<xs:element name="PassThroughCode" type="PIBKPartyAlternateIDType" minOccurs="0"/>
+			<xs:element name="Address" type="PIAddressType" minOccurs="0"/>
+			<xs:element name="Contacts" type="PIContactsType" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:simpleType name="PIBCHdrPartyTypeValues">
+		<xs:annotation>
+			<xs:documentation xml:lang="en">Party Types (Transaction Roles).</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="PartyTypeValues">
+			<xs:enumeration value="BookingOffice"/>
+			<xs:enumeration value="Carrier"/>
+			<xs:enumeration value="Consignee"/>
+			<xs:enumeration value="ContractParty"/>
+			<xs:enumeration value="Forwarder"/>
+			<xs:enumeration value="FreightPayer"/>
+			<xs:enumeration value="Booker"/>
+			<xs:enumeration value="Shipper"/>
+			<xs:enumeration value="MessageRecipient"/>
+			<xs:enumeration value="MainNotifyParty"/>
+			<xs:enumeration value="FirstAdditionalNotifyParty"/>
+			<xs:enumeration value="SecondAdditionalNotifyParty"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:complexType name="PIBCTransportType">
+		<xs:sequence>
+			<xs:element name="Leg" type="PIBCCarriageType" maxOccurs="99"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="PIBCCarriageType">
+		<xs:sequence>
+			<xs:element name="TransportStage" type="TransportStageTypeValues"/>
+			<xs:element name="CarrierSCAC" type="String4CharType" minOccurs="0"/>
+			<xs:element name="Mode" type="TransportModeTypeValues" minOccurs="0"/>
+			<xs:element name="Means" type="TransportMeansTypeValues" minOccurs="0"/>
+			<xs:element name="Vessel" type="TransLocVesselType" minOccurs="0"/>
+			<xs:element name="ConveyanceNumber" type="String17CharType" minOccurs="0"/>
+			<xs:element name="Locations" type="PIBCLegLocationsType" minOccurs="0"/>
+		</xs:sequence>
+		<xs:attribute name="SequenceNo" type="xs:string" use="optional"/>
+	</xs:complexType>
+	<xs:complexType name="PIBCLegLocationsType">
+		<xs:sequence>
+			<xs:element name="StartLocation" type="PIBCLocationDetailsType"/>
+			<xs:element name="EndLocation" type="PIBCLocationDetailsType"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="PIBCLocationDetailsType">
+		<xs:sequence>
+			<xs:element name="LocationIdentifier" type="PILocationIdentifierType" minOccurs="0"/>
+			<xs:element name="City" type="String256CharType" minOccurs="0"/>
+			<xs:element name="SubDivision" type="String70CharType" minOccurs="0"/>
+			<xs:element name="Country" type="PICountryType" minOccurs="0"/>
+			<xs:element name="LocationSystemLiteral" type="String256CharType" minOccurs="0"/>
+			<xs:element name="Dates" type="PIBCLegDateType" minOccurs="0" maxOccurs="2"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="PIBCLegDateType">
+		<xs:simpleContent>
+			<xs:extension base="xs:string">
+				<xs:attribute name="Type" type="PIBCLegDateTypeValues" use="required"/>
+				<xs:attribute name="Format" type="PIDateFormatValues" use="required"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:simpleType name="PIBCLegDateTypeValues">
+		<xs:restriction base="DateTypeValues">
+			<xs:enumeration value="EstimatedArrivalDate"/>
+			<xs:enumeration value="EstimatedDepartureDate"/>
+			<xs:enumeration value="ClosingDate"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:complexType name="PIBCCargoType">
+		<xs:sequence>
+			<xs:element name="CargoLine" maxOccurs="999">
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="OuterPackage" type="PIBCOuterPackageType"/>
+					</xs:sequence>
+					<xs:attribute name="LineNumber" type="Int5Type" use="required"/>
+				</xs:complexType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="PIBCOuterPackageType">
+		<xs:sequence>
+			<xs:element name="PackageDetails" type="PIBCPackageDetailsType"/>
+			<xs:element name="ReeferDetails" type="PIBKGoodsReeferDetailsType" minOccurs="0"/>
+			<xs:element name="InnerPackage" type="PIBCInnerPackageType" minOccurs="0" maxOccurs="998"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="PIBCInnerPackageType">
+		<xs:sequence>
+			<xs:element name="PackageDetails" type="PIBCPackageDetailsType"/>
+			<xs:element name="InnerInnerPackage" type="PIBCInnerInnerPackageType" minOccurs="0" maxOccurs="997"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="PIBCInnerInnerPackageType">
+		<xs:sequence>
+			<xs:element name="PackageDetails" type="PIBCPackageDetailsType"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="PIBCPackageDetailsType">
+		<xs:sequence>
+			<xs:element name="PackageCount" type="IntMin1Max8Type" minOccurs="0"/>
+			<xs:element name="PackageType" type="PIPackageTypeType" minOccurs="0"/>
+			<xs:element name="GoodsDescription" type="String1024CharType" minOccurs="0"/>
+			<xs:element name="GoodsClassification" minOccurs="0">
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="Classification" type="PIBKClassificationType" maxOccurs="2"/>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="GoodsGrossWeight" type="PIWeightType" minOccurs="0"/>
+			<xs:element name="GoodsGrossVolume" type="PIVolumeType" minOccurs="0"/>
+			<xs:element name="GoodsReferences" minOccurs="0">
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="Reference" type="PIBKGoodsReferenceType" maxOccurs="9"/>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="OutOfGaugeDetails" type="PIOutOfGaugeDetailsType" minOccurs="0"/>
+			<xs:element name="HazardousDetails" type="PIBCHazardousDetailsType" minOccurs="0" maxOccurs="99"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="PIBCHazardousDetailsType">
+		<xs:sequence>
+			<xs:element name="HazardousGoods" type="PIBCHazardousGoodsType" maxOccurs="99"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="PIBCHazardousGoodsType">
+		<xs:sequence>
+			<xs:element name="IMOClassCode" type="IMOClassCodeValues" maxOccurs="3"/>
+			<xs:element name="IMDGPageNumber" type="String7CharType" minOccurs="0"/>
+			<xs:element name="IMDGVersionNumber" type="String10CharType" minOccurs="0"/>
+			<xs:element name="PackingGroupCode" type="PackingGroupCodeTypeValues" minOccurs="0"/>
+			<xs:element name="UNDGNumber" type="UNDGNumberType"/>
+			<xs:element name="ProperShippingName" type="String1024CharType"/>
+			<xs:element name="FlashpointTemperature" type="PITemperatureType" minOccurs="0"/>
+			<xs:element name="EMSNumber" type="String6CharType" minOccurs="0"/>
+			<xs:element name="TremCardNumber" type="String10CharType" minOccurs="0"/>
+			<xs:element name="TransportInLimitedQuantitiesIndicator" type="IndicatorTypeValues" minOccurs="0"/>
+			<xs:element name="MarinePollutantStatus" type="MarinePollutantStatusValues" minOccurs="0"/>
+			<xs:element name="AggregationState" type="AggregationStateValues" minOccurs="0"/>
+			<xs:element name="InhalantHazardIndicator" type="IndicatorTypeValues" minOccurs="0"/>
+			<xs:element name="EmptyUncleanReceptacleIndicator" type="IndicatorTypeValues" minOccurs="0"/>
+			<xs:element name="TechnicalName" type="String1024CharType" minOccurs="0"/>
+			<xs:element name="PlacardInformation" type="String1024CharType" minOccurs="0"/>
+			<xs:element name="HazardousGoodsComments" type="String1024CharType" minOccurs="0"/>
+			<xs:element name="RadioactiveGoodsInformation" type="String1024CharType" minOccurs="0"/>
+			<xs:element name="IBCPackageCode" type="String17CharType" minOccurs="0"/>
+			<xs:element name="RegulatoryInformation" type="String1024CharType" minOccurs="0"/>
+			<xs:element name="NetNetWeight" type="PIWeightType" minOccurs="0"/>
+			<xs:element name="NetVolume" type="PIVolumeType" minOccurs="0"/>
+			<xs:element name="RadioactivityMeasure" type="PIRadioactivityType" minOccurs="0"/>
+			<xs:element name="AcidConcentration" type="PIAcidConcentrationType" minOccurs="0"/>
+			<xs:element name="HazardousGoodsContacts" type="PIBKHazardousGoodsContactsType" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="PIBCEquipmentsType">
+		<xs:sequence>
+			<xs:element name="Equipment" type="PIBCEquipmentType" minOccurs="0" maxOccurs="999"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="PIBCEquipmentType">
+		<xs:sequence>
+			<xs:element name="EquipmentCount" type="IntMin1Max8Type"/>
+			<xs:element name="EquipmentIdentifier" type="EquipmentIdentifierType" minOccurs="0" maxOccurs="2"/>
+			<xs:element name="EquipmentSizeType" type="PIEquipmentTypeType" minOccurs="0"/>
+			<xs:element name="EquipmentSupplier" type="EquipmentSupplierTypeValues" minOccurs="0"/>
+			<xs:element name="ServiceType" type="PIBKServiceTypeValues" minOccurs="0"/>
+			<xs:element name="FullIndicator" type="IndicatorTypeValues" minOccurs="0"/>
+			<xs:element name="EquipmentNetWeight" type="PIWeightType" minOccurs="0"/>
+			<xs:element name="EquipmentNetVolume" type="PIVolumeType" minOccurs="0"/>
+			<xs:element name="EquipmentReferences" minOccurs="0">
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="Reference" type="PIBCEquipReferenceType" maxOccurs="9"/>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="Comments" type="PIBPIquipmentCommentType" minOccurs="0"/>
+			<xs:element name="ReeferDetails" type="PIBCEquipReeferDetailsType" minOccurs="0"/>
+			<xs:element name="SpecialServices" type="PIBKSpecialServicesType" minOccurs="0"/>
+			<xs:element name="EquipmentOutOfGaugeDetails" type="PIOutOfGaugeDetailsType" minOccurs="0"/>
+			<xs:element name="EquipmentHaulage" type="PIBCEquipHaulageType" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="PIBCEquipReferenceType">
+		<xs:simpleContent>
+			<xs:extension base="String35CharType">
+				<xs:attribute name="Type" type="PIBCEquipReferenceTypeValues" use="required"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:simpleType name="PIBCEquipReferenceTypeValues">
+		<xs:restriction base="ReferenceTypeValues">
+			<xs:enumeration value="VehicleIdentificationNumber"/>
+			<xs:enumeration value="PurchaseOrderNumber"/>
+			<xs:enumeration value="UniqueConsignmentNumber"/>
+			<xs:enumeration value="CanadianCargoControlNumber"/>
+			<xs:enumeration value="CustomerLoadReference"/>
+			<xs:enumeration value="ContainerReleaseNumber"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:complexType name="PIBCEquipReeferDetailsType">
+		<xs:sequence>
+			<xs:element name="InactiveReeferIndicator" type="IndicatorTypeValues" minOccurs="0"/>
+			<xs:element name="Temperature" type="PITemperatureType" minOccurs="0"/>
+			<xs:element name="VentSetting" type="VentSettingValues" minOccurs="0"/>
+			<xs:element name="AirFlow" type="PIAirFlowType" minOccurs="0"/>
+			<xs:element name="HumidificationRequested" type="IndicatorTypeValues" minOccurs="0"/>
+			<xs:element name="PercentHumidity" type="PIHumidityType" minOccurs="0"/>
+			<xs:element name="GensetRequested" type="IndicatorTypeValues" minOccurs="0"/>
+			<xs:element name="ControlledAtmosphereRequested" type="IndicatorTypeValues" minOccurs="0"/>
+			<xs:element name="ControlledAtmosphereSettings" type="PIBKControlledAtmosphereType" minOccurs="0" maxOccurs="3"/>
+			<xs:element name="SuperFreezerRequested" type="IndicatorTypeValues" minOccurs="0"/>
+			<xs:element name="IntransitColdSterilizationRequested" type="IndicatorTypeValues" minOccurs="0"/>
+			<xs:element name="USDProbesCount" type="String512CharType" minOccurs="0"/>
+			<xs:element name="ReeferProbesCount" type="String512CharType" minOccurs="0"/>
+			<xs:element name="TemperatureVariance" type="String512CharType" minOccurs="0"/>
+			<xs:element name="TemperatureControlInstructions" type="String1024CharType" minOccurs="0"/>
+			<xs:element name="ReeferParties" type="PIBCReeferPartiesType" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="PIBCReeferPartiesType">
+		<xs:sequence>
+			<xs:element name="Party" type="PIBCReeferPartyType"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="PIBCReeferPartyType">
+		<xs:sequence>
+			<xs:element name="Role" type="PIBKReeferPartyTypeValues"/>
+			<xs:element name="PartyIdentifier" type="PIPartyIdentifierType" minOccurs="0"/>
+			<xs:element name="PartyName" type="String70CharType" minOccurs="0" maxOccurs="2"/>
+			<xs:element name="DUNSNumber" type="PIBKPartyAlternateIDType" minOccurs="0"/>
+			<xs:element name="PassThroughCode" type="PIBKPartyAlternateIDType" minOccurs="0"/>
+			<xs:element name="Address" type="PIAddressType" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="PIBCEquipHaulageType">
+		<xs:sequence>
+			<xs:element name="HaulageArrangement" type="HaulageTypeValues" minOccurs="0"/>
+			<xs:element name="HaulagePoint" type="PIBCHaulagePointType" minOccurs="0" maxOccurs="9"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="PIBCHaulagePointType">
+		<xs:sequence>
+			<xs:element name="HaulageAddress" type="PIBCHaulagePartyType" minOccurs="0"/>
+			<xs:element name="Date" type="PIBCHaulageDateType" minOccurs="0" maxOccurs="2"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="PIBCHaulagePartyType">
+		<xs:sequence>
+			<xs:element name="Role" type="PIBCHaulagePartyTypeValues"/>
+			<xs:element name="PartyIdentifier" type="PIPartyIdentifierType" minOccurs="0"/>
+			<xs:element name="PartyName" type="String70CharType" minOccurs="0" maxOccurs="2"/>
+			<xs:element name="DUNSNumber" type="PIBKPartyAlternateIDType" minOccurs="0"/>
+			<xs:element name="PassThroughCode" type="PIBKPartyAlternateIDType" minOccurs="0"/>
+			<xs:element name="Address" type="PIAddressType" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:simpleType name="PIBCHaulagePartyTypeValues">
+		<xs:restriction base="PartyTypeValues">
+			<xs:enumeration value="ShipFromDoor"/>
+			<xs:enumeration value="ShipToDoor"/>
+			<xs:enumeration value="IntermediateStopOff"/>
+			<xs:enumeration value="EmptyPickUp"/>
+			<xs:enumeration value="FullDropOFF"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:complexType name="PIBCHaulageDateType">
+		<xs:simpleContent>
+			<xs:extension base="xs:string">
+				<xs:attribute name="Type" type="PIBCHaulageDateTypeValues" use="required"/>
+				<xs:attribute name="Format" type="PIDateFormatValues" use="required"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:simpleType name="PIBCHaulageDateTypeValues">
+		<xs:restriction base="DateTypeValues">
+			<xs:enumeration value="EmptyPositioningDate">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Date Empty will be Positioned at Ship From or Intermediate Export Stop Off. Edifact 181</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="FullPickUpDateTime">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Date Carrier is Requested to Pick Up Loaded Container at Ship From or Intermediate Export Stop Off.  Edifact 200</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="EstimatedDoorDeliveryDate">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Estimated Date of Delivery at Ship To Door.  Edifact 17</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="EarliestDropOffDate">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Earliest Date Container may be dropped at Terminal.  Edifact 64</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="ClosingDate">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Date Terminal Gate Closes for Container Delivery. Edifact 180</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="EmptyPickupDate">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Date Empty Container May be Picked Up. Edifact 392</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="StopOffPositioningDate">
+				<xs:annotation>
+					<xs:documentation xml:lang="en">Date Container will be Positioned at Intermediate Export Stop Off Location.  Edifact 395</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+		</xs:restriction>
+	</xs:simpleType>
+</xs:schema>
