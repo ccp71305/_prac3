@@ -94,6 +94,7 @@ public class UserResource {
         userService.validateUserBeforeAdd(user);
         userService.validateLoginNotInPTUI(user.getLoginName());
         user.setUserType(NEW_USER);
+        user.setCreatedBy(loggedInUser.getId());
         User newUser = userService.createUser(user);
 
         userService.checkOFACHit(newUser, loggedInUser.getId());
