@@ -104,6 +104,7 @@ public class ContractService implements OnSupplyMatchConfirmed, OnSupplyMatchRel
         setUpCarrier(existingContract, tenantContext.getGlobalParticipantId(), contract.getCarrierParticipantId());
         setUpAccounts(existingContract.getCommitments());
         setUpMqc(existingContract);
+        existingContract.setContractVersionNumber(contract.getContractVersionNumber());
 
         try {
             return contractDao.save(existingContract);
