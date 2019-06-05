@@ -50,7 +50,7 @@ public class SEFeedHandler extends CFeedHandler {
         final CContentVO contentVO = service.getSEDetails(headerId.toString());
         final ExportSEPartInt exportData = buildCannonical(contentVO, messageContext);
         messageContext.setPartnerObject(exportData);
-        return buildPersistObject(exportData);
+        return buildPersistObject(exportData, contentVO);
     }
 
     private ExportSEPartInt buildCannonical(CContentVO contentVO, CMessageContext messageContext) throws EDataSupplementationException {
@@ -60,7 +60,7 @@ public class SEFeedHandler extends CFeedHandler {
         return helper.getExportSEPayload(header, transactions);
     }
 
-    private ContainerEvent buildPersistObject(ExportSEPartInt exportData) throws EException {
+    private ContainerEvent buildPersistObject(ExportSEPartInt exportData, CContentVO contentVO) throws EException {
         ContainerEvent containerEvent = new ContainerEvent();
         final String payload = marshalAnnotatedObject(exportData);
         log.debug("Payload ->" + payload);
@@ -90,6 +90,7 @@ public class SEFeedHandler extends CFeedHandler {
         String equipIdentifier = exportData.getTransactions().getTransaction().getContent().getDetails().getEquipmentIdentifier();
         containerEvent.setEquipmentIdentifier(equipIdentifier);
         containerEvent.setMessage(payload);
+        containerEvent.setCarrierId(contentVO.getCarrierId());
         containerEvent.setId(UUID.randomUUID().toString());
         return containerEvent;
     }

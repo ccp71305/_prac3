@@ -44,6 +44,9 @@ public class ContainerEvent implements DynamoHashKey<String> {
     private String blNumber;
 
     @DynamoDBAttribute
+    private String carrierId;
+
+    @DynamoDBAttribute
     private String message;
 
     @Override

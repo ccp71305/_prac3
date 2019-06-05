@@ -625,7 +625,6 @@ public class CSEFeedHelper {
         CEventDetailsVO eventDetails = new CEventDetailsVO();
         eventDetails.setEventCategory(CVisibilityConstants.CONTAINER_STATUS_EVENT);
         eventDetails.setEventSource(CVisibilityConstants.PROVIDED_BY_CARRIER);
-        eventDetails.setReportingEntity(getReportingEntity(stmt));
         getEventCodeDetails(stmt, eventDetails);
         getEventLocationDetails(stmt, eventDetails);
         getEventDateDetails(stmt, eventDetails);
@@ -996,6 +995,17 @@ public class CSEFeedHelper {
         return companyName;
     }
 
+    private void setReportingEntity(CContentVO contentVO, final CallableStatement stmt) throws Exception {
+        ResultSet reportingData = (ResultSet) stmt.getObject(StatusEventFeedDao.STR_SE_REPORTING_ENTITY);
+        if (null != reportingData && reportingData.next()) {
+            contentVO.setCarrierId(reportingData.getString(1));
+            String companyName = reportingData.getString(CVisibilityConstants.STR_COMPANY_NAME);
+            contentVO.getDetails().getEventDetails().setReportingEntity(companyName);
+            reportingData.close();
+        }
+    }
+
+
     /**
      * Gets the details.
      *
@@ -1156,7 +1166,7 @@ public class CSEFeedHelper {
         CContentVO contentVO = new CContentVO();
         contentVO.setDetails(getDetailsVO(stmt));
         contentVO.setProperties(getProperties(stmt));
-
+        setReportingEntity(contentVO, stmt);
         return contentVO;
     }
 
