@@ -31,14 +31,12 @@ public class BookingFeedTask extends CPartnerIntegratorListener {
     }
 
     protected CMessageContext process(String message, CMessageContext msgcontext) throws EException {
-        log.debug("[Method Entry][process]");
         if ("SO_CUSTOMER".equals(msgcontext.getDataFeedSubType().name())) {
             processSOMessage(message);
         } else {
             IFeedHandler handler = bookingFeedHandler;
             handler.process(msgcontext);
         }
-        log.debug("[Method Exit][process]");
         return msgcontext;
     }
 
