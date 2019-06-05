@@ -24,7 +24,7 @@ public class SEFeedService {
 
     public void save(ContainerEvent containerEvent) {
         seDao.save(containerEvent);
-        log.info("Save ContainerEvent with Id :" +containerEvent.getId());
+        log.info("Save ContainerEvent with Id :" + containerEvent.getId());
     }
 
     /**

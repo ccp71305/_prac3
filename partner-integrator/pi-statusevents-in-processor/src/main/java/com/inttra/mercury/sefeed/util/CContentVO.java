@@ -17,6 +17,8 @@ public class CContentVO implements Serializable {
      */
     private static final long serialVersionUID = -5223375280681058099L;
 
+    private String carrierId;
+
     /**
      * The properties.
      */
@@ -61,5 +63,13 @@ public class CContentVO implements Serializable {
      */
     public void setDetails(CDetailsVO details) {
         this.details = details;
+    }
+
+    public String getCarrierId() {
+        return carrierId;
+    }
+
+    public void setCarrierId(String carrierId) {
+        this.carrierId = carrierId;
     }
 }
