@@ -79,8 +79,8 @@ mqSOConfig:
 
 database:
   driverClass: oracle.jdbc.driver.OracleDriver
-  user: ${awsps:/inttra2/stress/mercuryservices/partner-integration/pise/oracleDB/user}
-  password: ${awsps:/inttra2/stress/mercuryservices/partner-integration/pise/oracleDB/password}
+  user: ${awsps:/inttra2/stress/mercuryservices/partner-integration/pibk/oracleDB/user}
+  password: ${awsps:/inttra2/stress/mercuryservices/partner-integration/pibk/oracleDB/password}
   url: jdbc:oracle:thin:@172.17.20.20:1521/stress.nj.inttra.com
   initialSize: 5
   minSize: 5
