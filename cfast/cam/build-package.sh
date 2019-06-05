@@ -19,7 +19,7 @@ $M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn package -pl ${
 bld_dir=$(pwd)/${app_dir}/bld
 mkdir -p ${bld_dir}
 
-mv ${app_dir}/target/cam-1.0-flat.jar ${bld_dir}/${rel_name}.jar
+mv ${app_dir}/target/cam-1.0-fat.jar ${bld_dir}/${rel_name}.jar
 
 # deploy home on target machine
 app_home=/app/${app}
