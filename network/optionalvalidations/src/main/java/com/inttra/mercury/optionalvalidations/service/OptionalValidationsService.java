@@ -1,5 +1,6 @@
 package com.inttra.mercury.optionalvalidations.service;
 
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
@@ -25,7 +26,14 @@ public class OptionalValidationsService {
 
     public OptionalValidation createOrUpdate(InttraPrincipal actor, OptionalValidation optionalValidation) {
         if(optionalValidation != null) {
-            if(foundOptionalValidation(optionalValidation.getHashKey())){
+            Optional<OptionalValidation> ov = null;
+            if(!Strings.isNullOrEmpty(optionalValidation.getHashKey())) {
+                ov = findByHashKey(optionalValidation.getHashKey());
+            }
+
+            if(ov.isPresent()) {
+                optionalValidation.setVersion(ov.get().getVersion());
+                optionalValidation.setAudit(ov.get().getAudit());
                 return update(actor, optionalValidation);
             }
             else {
@@ -49,7 +57,7 @@ public class OptionalValidationsService {
                 optionalValidation.setAudit(new Audit());
             }
             optionalValidation.getAudit().updateLastModified(actor);
-            return optionalValidationsDao.save(optionalValidation);
+            return optionalValidationsDao.save(optionalValidation, DynamoDBMapperConfig.SaveBehavior.UPDATE_SKIP_NULL_ATTRIBUTES);
         }
         return null;
     }
@@ -60,13 +68,6 @@ public class OptionalValidationsService {
                 optionalValidation.setAudit(new Audit(actor));
             }
         }
-    }
-
-    private boolean foundOptionalValidation(String hashKey) {
-        if(!Strings.isNullOrEmpty(hashKey)) {
-            return findByHashKey(hashKey).isPresent();
-        }
-        return false;
     }
 
     public Optional<OptionalValidation> findByHashKey(String hashKey) {
