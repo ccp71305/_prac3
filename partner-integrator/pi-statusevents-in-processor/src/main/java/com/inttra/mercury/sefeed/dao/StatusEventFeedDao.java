@@ -17,8 +17,11 @@ import java.math.BigDecimal;
 import java.sql.CallableStatement;
 import java.sql.Connection;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * The Class StatusEventFeedDao.
@@ -153,9 +156,10 @@ public class StatusEventFeedDao {
      * @author sja002
      */
     public CContentVO getSEDetails(final String transactionId) throws EPersistence {
-        CallableStatement stmt;
+        CallableStatement stmt=null;
         CContentVO contentVO;
         Handle handle = jdbi.open();
+        HashMap<Integer, ResultSet> resultSetMap = null;
 
         try (Connection conn = handle.getConnection()) {
             stmt = conn.prepareCall("{call IKVF.PKG_GET_SE_DETAILS.PRC_GET_SE_DETAILS (?, ?, ?, " +
@@ -176,17 +180,47 @@ public class StatusEventFeedDao {
             stmt.registerOutParameter(STR_SE_EQUIP_SIZE_TYPE, oracle.jdbc.driver.OracleTypes.CURSOR);
             stmt.registerOutParameter(STR_SE_EVENT_TYPE, oracle.jdbc.driver.OracleTypes.CURSOR);
             stmt.registerOutParameter(STR_SE_REPORTING_ENTITY, oracle.jdbc.driver.OracleTypes.CURSOR);
-
-
             setParameters(transactionId, stmt);
             stmt.execute();
 
-            contentVO = CSEFeedHelper.getInstance().getContent(stmt);
+            resultSetMap = new HashMap<>();
+            resultSetMap.put(StatusEventFeedDao.STR_BK2_MATCH_DATA, (ResultSet) stmt.getObject(StatusEventFeedDao.STR_BK2_MATCH_DATA));
+            resultSetMap.put(StatusEventFeedDao.STR_SI_MATCH_DATA, (ResultSet) stmt.getObject(StatusEventFeedDao.STR_SI_MATCH_DATA));
+            resultSetMap.put(StatusEventFeedDao.STR_PARTY_MATCH_DATA, (ResultSet) stmt.getObject(StatusEventFeedDao.STR_PARTY_MATCH_DATA));
+            resultSetMap.put(StatusEventFeedDao.STR_SE_CARRIAGE_DATA, (ResultSet) stmt.getObject(StatusEventFeedDao.STR_SE_CARRIAGE_DATA));
+            resultSetMap.put(StatusEventFeedDao.STR_SE_LOC, (ResultSet) stmt.getObject(StatusEventFeedDao.STR_SE_LOC));
+            resultSetMap.put(StatusEventFeedDao.STR_SE_EVENT_LOCATION, (ResultSet) stmt.getObject(StatusEventFeedDao.STR_SE_EVENT_LOCATION));
+            resultSetMap.put(StatusEventFeedDao.STR_SE_EVENT_DATE, (ResultSet) stmt.getObject(StatusEventFeedDao.STR_SE_EVENT_DATE));
+            resultSetMap.put(StatusEventFeedDao.STR_SE_EVENT_REFERENCES, (ResultSet) stmt.getObject(StatusEventFeedDao.STR_SE_EVENT_REFERENCES));
+            resultSetMap.put(StatusEventFeedDao.STR_SE_EQUIP_SIZE_TYPE, (ResultSet) stmt.getObject(StatusEventFeedDao.STR_SE_EQUIP_SIZE_TYPE));
+            resultSetMap.put(StatusEventFeedDao.STR_SE_EVENT_TYPE, (ResultSet) stmt.getObject(StatusEventFeedDao.STR_SE_EVENT_TYPE));
+            resultSetMap.put(StatusEventFeedDao.STR_SE_REPORTING_ENTITY, (ResultSet) stmt.getObject(StatusEventFeedDao.STR_SE_REPORTING_ENTITY));
+
+            contentVO = CSEFeedHelper.getInstance().getContent(resultSetMap);
         } catch (Exception e) {
             log.error("Could not load data for transaction : " + transactionId, e);
             EPersistence exception = new EPersistence();
             exception.setStackTrace(e.getStackTrace());
             throw exception;
+        } finally {
+            if(resultSetMap!=null) {
+                for (Map.Entry<Integer, ResultSet> entry : resultSetMap.entrySet()) {
+                    if (entry.getValue() != null) {
+                        try {
+                            entry.getValue().close();
+                        } catch (Exception ex) {
+                        }
+                    }
+                }
+            }
+
+            try {
+                if(stmt != null && !stmt.isClosed()){
+                    stmt.close();
+                }
+            } catch (SQLException e) {
+                e.printStackTrace();
+            }
         }
         return contentVO;
     }

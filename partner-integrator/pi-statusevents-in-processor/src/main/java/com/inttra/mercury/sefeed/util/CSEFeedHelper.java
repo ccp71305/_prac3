@@ -122,31 +122,31 @@ public class CSEFeedHelper {
     /**
      * Method to get parties with access.
      *
-     * @param stmt the stmt
+     * @param resultSetMap
      * @return List<CPartiesWithAccessVO>
      * @author sja002
      */
-    private List<CPartiesWithAccessVO> getPartiesWithAccess(final CallableStatement stmt) throws Exception {
-        final ResultSet parties = (ResultSet) stmt.getObject(StatusEventFeedDao.STR_PARTY_MATCH_DATA);
+    private List<CPartiesWithAccessVO> getPartiesWithAccess(final HashMap<Integer, ResultSet> resultSetMap) throws Exception {
+        final ResultSet parties = resultSetMap.get(StatusEventFeedDao.STR_PARTY_MATCH_DATA);
         List<CPartiesWithAccessVO> partiesWithAccess = null;
 
         if (null != parties) {
-            partiesWithAccess = new ArrayList<CPartiesWithAccessVO>();
-            while (parties.next()) {
-                final CPartiesWithAccessVO party = new CPartiesWithAccessVO();
-                party.setPartyIdentifierType(CVisibilityConstants.INTTRA_COMPANY_ID);
+            try {
+                partiesWithAccess = new ArrayList<CPartiesWithAccessVO>();
+                while (parties.next()) {
+                    final CPartiesWithAccessVO party = new CPartiesWithAccessVO();
+                    party.setPartyIdentifierType(CVisibilityConstants.INTTRA_COMPANY_ID);
 
-                final BigDecimal companyId = parties.getBigDecimal(CVisibilityConstants.STR_COMPANY_ID);
-                if (null != companyId) {
-                    party.setPartyIdentifierValue(companyId.toString());
+                    final BigDecimal companyId = parties.getBigDecimal(CVisibilityConstants.STR_COMPANY_ID);
+                    if (null != companyId) {
+                        party.setPartyIdentifierValue(companyId.toString());
+                    }
+                    partiesWithAccess.add(party);
                 }
-
-                partiesWithAccess.add(party);
+            } finally {
+                parties.close();
             }
-
-            parties.close();
         }
-
         return partiesWithAccess;
     }
 
@@ -189,30 +189,32 @@ public class CSEFeedHelper {
     /**
      * Method to get SI matching data.
      *
-     * @param stmt the stmt
+     * @param resultSetMap
      * @return List<CTransactionVO>
      * @author sja002
      */
-    private List<CTransactionVO> getSIMatchData(final CallableStatement stmt) throws Exception {
-        final ResultSet siMatch = (ResultSet) stmt.getObject(StatusEventFeedDao.STR_SI_MATCH_DATA);
+    private List<CTransactionVO> getSIMatchData(final HashMap<Integer, ResultSet> resultSetMap) throws Exception {
+        final ResultSet siMatch = resultSetMap.get(StatusEventFeedDao.STR_SI_MATCH_DATA);
         final List<CTransactionVO> siMatchData = new ArrayList<CTransactionVO>();
         if (null != siMatch) {
-            while (siMatch.next()) {
-                final CTransactionVO siTransactionType = new CTransactionVO();
+            try {
+                while (siMatch.next()) {
+                    final CTransactionVO siTransactionType = new CTransactionVO();
 
-                siTransactionType.setType(CVisibilityConstants.SHIPPING_INSTRUCTION);
-                siTransactionType.setIdentifierType(CVisibilityConstants.INTTRA_REFERENCE);
+                    siTransactionType.setType(CVisibilityConstants.SHIPPING_INSTRUCTION);
+                    siTransactionType.setIdentifierType(CVisibilityConstants.INTTRA_REFERENCE);
 
-                final BigDecimal referenceNumber = siMatch.getBigDecimal(CVisibilityConstants.STR_SI_INTTRA_REFERENCE_NUMBER);
-                if (null != referenceNumber) {
-                    siTransactionType.setIdentifierValue(referenceNumber.toString());
+                    final BigDecimal referenceNumber = siMatch.getBigDecimal(CVisibilityConstants.STR_SI_INTTRA_REFERENCE_NUMBER);
+                    if (null != referenceNumber) {
+                        siTransactionType.setIdentifierValue(referenceNumber.toString());
+                    }
+
+                    siMatchData.add(siTransactionType);
                 }
-
-                siMatchData.add(siTransactionType);
+            } finally {
+                siMatch.close();
             }
-            siMatch.close();
         }
-
         return siMatchData;
     }
 
@@ -254,29 +256,31 @@ public class CSEFeedHelper {
     /**
      * Method to get BK matching data.
      *
-     * @param stmt the stmt
+     * @param resultSetMap
      * @return List<CTransactionVO>
      * @author sja002
      */
-    private List<CTransactionVO> getBKMatchData(final CallableStatement stmt) throws Exception {
-        ResultSet bkMatch = (ResultSet) stmt.getObject(StatusEventFeedDao.STR_BK2_MATCH_DATA);
+    private List<CTransactionVO> getBKMatchData(final HashMap<Integer, ResultSet> resultSetMap) throws Exception {
+        ResultSet bkMatch = resultSetMap.get(StatusEventFeedDao.STR_BK2_MATCH_DATA);
         List<CTransactionVO> bkMatchData = new ArrayList<CTransactionVO>();
         if (null != bkMatch) {
-            while (bkMatch.next()) {
-                CTransactionVO bkTransaction = new CTransactionVO();
-                bkTransaction.setIdentifierType(CVisibilityConstants.INTTRA_REFERENCE);
-                bkTransaction.setType(CVisibilityConstants.BOOKING);
+            try {
+                while (bkMatch.next()) {
+                    CTransactionVO bkTransaction = new CTransactionVO();
+                    bkTransaction.setIdentifierType(CVisibilityConstants.INTTRA_REFERENCE);
+                    bkTransaction.setType(CVisibilityConstants.BOOKING);
 
-                BigDecimal reference = bkMatch.getBigDecimal(CVisibilityConstants.STR_BK_INTTRA_REFERENCE_NUMBER);
-                if (null != reference) {
-                    bkTransaction.setIdentifierValue(reference.toString());
+                    BigDecimal reference = bkMatch.getBigDecimal(CVisibilityConstants.STR_BK_INTTRA_REFERENCE_NUMBER);
+                    if (null != reference) {
+                        bkTransaction.setIdentifierValue(reference.toString());
+                    }
+
+                    bkMatchData.add(bkTransaction);
                 }
-
-                bkMatchData.add(bkTransaction);
+            } finally {
+                bkMatch.close();
             }
-            bkMatch.close();
         }
-
         return bkMatchData;
     }
 
@@ -368,63 +372,67 @@ public class CSEFeedHelper {
     /**
      * Method to get Carriage Data.
      *
-     * @param stmt the stmt
+     * @param resultSetMap
      * @return CCarriageVO
      * @author sja002
      */
-    private CCarriageVO getCarriage(final CallableStatement stmt) throws Exception {
-        ResultSet carriageData = (ResultSet) stmt.getObject(StatusEventFeedDao.STR_SE_CARRIAGE_DATA);
+    private CCarriageVO getCarriage(final HashMap<Integer, ResultSet> resultSetMap) throws Exception {
+        ResultSet carriageData = resultSetMap.get(StatusEventFeedDao.STR_SE_CARRIAGE_DATA);
         CCarriageVO carriage = null;
-        if (null != carriageData && carriageData.next()) {
-            carriage = new CCarriageVO();
+        try {
+            if (null != carriageData && carriageData.next()) {
+                carriage = new CCarriageVO();
 
-            carriage.setCarrierSCAC(carriageData.getString(CVisibilityConstants.STR_CARRIER_SCAC));
-            carriage.setConveyanceNumber(carriageData.getString(CVisibilityConstants.STR_CONVEYANCE_NUMBER));
-            carriage.setCarriageMode(CVisibilityConstants.MARITIME_TRANSPORT);
-            carriage.setTransportStage(carriageData.getString(CVisibilityConstants.STR_TRANSPORT_STAGE));
-            carriage.setVesselFlagCountryCodeValue(carriageData.getString(CVisibilityConstants.STR_VESSEL_COUNTRY_CODE));
-            carriage.setVesselFlagCountryCodeType(CVisibilityConstants.ISO);
-            carriage.setLloydsCode(carriageData.getString(CVisibilityConstants.STR_LLOYDS_CODE));
-            carriage.setVesselName(carriageData.getString(CVisibilityConstants.STR_VESSEL_NAME));
-
-            carriageData.close();
+                carriage.setCarrierSCAC(carriageData.getString(CVisibilityConstants.STR_CARRIER_SCAC));
+                carriage.setConveyanceNumber(carriageData.getString(CVisibilityConstants.STR_CONVEYANCE_NUMBER));
+                carriage.setCarriageMode(CVisibilityConstants.MARITIME_TRANSPORT);
+                carriage.setTransportStage(carriageData.getString(CVisibilityConstants.STR_TRANSPORT_STAGE));
+                carriage.setVesselFlagCountryCodeValue(carriageData.getString(CVisibilityConstants.STR_VESSEL_COUNTRY_CODE));
+                carriage.setVesselFlagCountryCodeType(CVisibilityConstants.ISO);
+                carriage.setLloydsCode(carriageData.getString(CVisibilityConstants.STR_LLOYDS_CODE));
+                carriage.setVesselName(carriageData.getString(CVisibilityConstants.STR_VESSEL_NAME));
+            }
+        } finally {
+            if(carriageData != null)
+                carriageData.close();
         }
-
         return carriage;
     }
 
     /**
      * Method to get Locations Data.
      *
-     * @param stmt the stmt
+     * @param resultSetMap
      * @return List<CLocationDetailsVO>
      * @author sja002
      */
-    private List<CLocationDetailsVO> getLocations(final CallableStatement stmt) throws Exception {
+    private List<CLocationDetailsVO> getLocations(final HashMap<Integer, ResultSet> resultSetMap) throws Exception {
         List<CLocationDetailsVO> locations = null;
-        ResultSet locationData = (ResultSet) stmt.getObject(StatusEventFeedDao.STR_SE_LOC);
+        ResultSet locationData = resultSetMap.get(StatusEventFeedDao.STR_SE_LOC);
 
         if (null != locationData) {
-            locations = new ArrayList<CLocationDetailsVO>();
-            while (locationData.next()) {
-                CLocationDetailsVO location = new CLocationDetailsVO();
-                location.setLocationIdentifierValue(locationData.getString(CVisibilityConstants.STR_LOCATION_IDENTIFIER));
-                location.setLocationIdentifierType(CVisibilityConstants.UNLOC);
-                location.setCity(locationData.getString(CVisibilityConstants.STR_LOCATION_CITY));
-                location.setCountry(locationData.getString(CVisibilityConstants.STR_LOCATION_COUNTRY));
-                location.setLocationSystemLiteral(locationData.getString(CVisibilityConstants.STR_LOCATION_SYSTEM_LTR));
-                location.setLocationType(locationData.getString(CVisibilityConstants.STR_LOCATION_TYPE));
+            try {
+                locations = new ArrayList<CLocationDetailsVO>();
+                while (locationData.next()) {
+                    CLocationDetailsVO location = new CLocationDetailsVO();
+                    location.setLocationIdentifierValue(locationData.getString(CVisibilityConstants.STR_LOCATION_IDENTIFIER));
+                    location.setLocationIdentifierType(CVisibilityConstants.UNLOC);
+                    location.setCity(locationData.getString(CVisibilityConstants.STR_LOCATION_CITY));
+                    location.setCountry(locationData.getString(CVisibilityConstants.STR_LOCATION_COUNTRY));
+                    location.setLocationSystemLiteral(locationData.getString(CVisibilityConstants.STR_LOCATION_SYSTEM_LTR));
+                    location.setLocationType(locationData.getString(CVisibilityConstants.STR_LOCATION_TYPE));
 
-                CLocationDateVO locationDate = new CLocationDateVO();
-                locationDate.setLocationDateFormat(locationData.getString(CVisibilityConstants.STR_SE_LOC_DATE_FORMAT));
-                locationDate.setLocationDateType(locationData.getString(CVisibilityConstants.STR_SE_LOC_DATE_TYPE));
-                locationDate.setLocationDateValue(locationData.getString(CVisibilityConstants.STR_SE_LOC_DATE_VALUE));
-                location.setLocationDate(locationDate);
+                    CLocationDateVO locationDate = new CLocationDateVO();
+                    locationDate.setLocationDateFormat(locationData.getString(CVisibilityConstants.STR_SE_LOC_DATE_FORMAT));
+                    locationDate.setLocationDateType(locationData.getString(CVisibilityConstants.STR_SE_LOC_DATE_TYPE));
+                    locationDate.setLocationDateValue(locationData.getString(CVisibilityConstants.STR_SE_LOC_DATE_VALUE));
+                    location.setLocationDate(locationDate);
 
-                locations.add(location);
+                    locations.add(location);
+                }
+            } finally {
+                locationData.close();
             }
-
-            locationData.close();
         }
 
         return getFilteredLocations(locations);
@@ -618,17 +626,17 @@ public class CSEFeedHelper {
     /**
      * Gets the event details.
      *
-     * @param stmt the stmt
+     * @param resultSetMap
      * @return the event details
      */
-    private CEventDetailsVO getEventDetails(final CallableStatement stmt) throws Exception {
+    private CEventDetailsVO getEventDetails(final HashMap<Integer, ResultSet> resultSetMap) throws Exception {
         CEventDetailsVO eventDetails = new CEventDetailsVO();
         eventDetails.setEventCategory(CVisibilityConstants.CONTAINER_STATUS_EVENT);
         eventDetails.setEventSource(CVisibilityConstants.PROVIDED_BY_CARRIER);
-        getEventCodeDetails(stmt, eventDetails);
-        getEventLocationDetails(stmt, eventDetails);
-        getEventDateDetails(stmt, eventDetails);
-        getEventReferenceDetails(stmt, eventDetails);
+        getEventCodeDetails(resultSetMap, eventDetails);
+        getEventLocationDetails(resultSetMap, eventDetails);
+        getEventDateDetails(resultSetMap, eventDetails);
+        getEventReferenceDetails(resultSetMap, eventDetails);
 
         return eventDetails;
     }
@@ -636,89 +644,99 @@ public class CSEFeedHelper {
     /**
      * Gets the event reference details.
      *
-     * @param stmt         the stmt
+     * @param resultSetMap
      * @param eventDetails the event details
      * @return the event reference details
      */
-    private void getEventReferenceDetails(final CallableStatement stmt, final CEventDetailsVO eventDetails) throws Exception {
-        ResultSet eventRefData = (ResultSet) stmt.getObject(StatusEventFeedDao.STR_SE_EVENT_REFERENCES);
+    private void getEventReferenceDetails(final HashMap<Integer, ResultSet> resultSetMap, final CEventDetailsVO eventDetails) throws Exception {
+        ResultSet eventRefData = resultSetMap.get(StatusEventFeedDao.STR_SE_EVENT_REFERENCES);
         if (null != eventRefData) {
-            List<CEventReferenceVO> eventReferences = new ArrayList<CEventReferenceVO>();
-            while (eventRefData.next()) {
-                CEventReferenceVO reference = new CEventReferenceVO();
-                reference.setEventReferenceType(eventRefData.getString(CVisibilityConstants.STR_SE_REFERENCE_TYPE));
-                reference.setEventReferenceValue(eventRefData.getString(CVisibilityConstants.STR_SE_REFERENCE_VALUE));
+            try {
+                List<CEventReferenceVO> eventReferences = new ArrayList<CEventReferenceVO>();
+                while (eventRefData.next()) {
+                    CEventReferenceVO reference = new CEventReferenceVO();
+                    reference.setEventReferenceType(eventRefData.getString(CVisibilityConstants.STR_SE_REFERENCE_TYPE));
+                    reference.setEventReferenceValue(eventRefData.getString(CVisibilityConstants.STR_SE_REFERENCE_VALUE));
 
-                eventReferences.add(reference);
+                    eventReferences.add(reference);
+                }
+
+                eventDetails.setEventReferences(eventReferences);
+            } finally {
+                eventRefData.close();
             }
-
-            eventDetails.setEventReferences(eventReferences);
-            eventRefData.close();
         }
     }
 
     /**
      * Gets the event date details.
      *
-     * @param stmt         the stmt
+     * @param resultSetMap
      * @param eventDetails the event details
      * @return the event date details
      */
-    private void getEventDateDetails(final CallableStatement stmt, final CEventDetailsVO eventDetails) throws Exception {
-        ResultSet eventDateData = (ResultSet) stmt.getObject(StatusEventFeedDao.STR_SE_EVENT_DATE);
+    private void getEventDateDetails(final HashMap<Integer, ResultSet> resultSetMap, final CEventDetailsVO eventDetails) throws Exception {
+        ResultSet eventDateData = resultSetMap.get(StatusEventFeedDao.STR_SE_EVENT_DATE);
         List<CEventDateVO> eventDates = null;
         if (null != eventDateData) {
-            eventDates = new ArrayList<CEventDateVO>();
-            while (eventDateData.next()) {
-                CEventDateVO eventDate = new CEventDateVO();
-                eventDate.setEventDateFormat(eventDateData.getString(CVisibilityConstants.STR_SE_LOC_DATE_FORMAT));
-                eventDate.setEventDateType(eventDateData.getString(CVisibilityConstants.STR_SE_LOC_DATE_TYPE));
-                eventDate.setEventDateValue(eventDateData.getString(CVisibilityConstants.STR_SE_LOC_DATE_VALUE));
+            try {
+                eventDates = new ArrayList<CEventDateVO>();
+                while (eventDateData.next()) {
+                    CEventDateVO eventDate = new CEventDateVO();
+                    eventDate.setEventDateFormat(eventDateData.getString(CVisibilityConstants.STR_SE_LOC_DATE_FORMAT));
+                    eventDate.setEventDateType(eventDateData.getString(CVisibilityConstants.STR_SE_LOC_DATE_TYPE));
+                    eventDate.setEventDateValue(eventDateData.getString(CVisibilityConstants.STR_SE_LOC_DATE_VALUE));
 
-                eventDates.add(eventDate);
+                    eventDates.add(eventDate);
+                }
+                eventDetails.setEventDates(eventDates);
+            } finally {
+                eventDateData.close();
             }
-
-            eventDetails.setEventDates(eventDates);
-            eventDateData.close();
         }
     }
 
     /**
      * Gets the event location details.
      *
-     * @param stmt         the stmt
+     * @param resultSetMap
      * @param eventDetails the event details
      * @return the event location details
      */
-    private void getEventLocationDetails(final CallableStatement stmt, final CEventDetailsVO eventDetails) throws Exception {
-        ResultSet locationData = (ResultSet) stmt.getObject(StatusEventFeedDao.STR_SE_EVENT_LOCATION);
-        if (null != locationData && locationData.next()) {
-            eventDetails.setEventLocationIdentifierType(CVisibilityConstants.UNLOC);
-            eventDetails.setEventLocationIdentifierValue(locationData.getString(CVisibilityConstants.STR_LOCATION_IDENTIFIER));
-            eventDetails.setEventLocationType(locationData.getString(CVisibilityConstants.STR_LOCATION_TYPE));
-            eventDetails.setEventLocationName(locationData.getString(CVisibilityConstants.STR_LOCATION_NAME));
-            eventDetails.setEventLocationLiteral(locationData.getString(CVisibilityConstants.STR_LOCATION_SYSTEM_LTR));
-
-            locationData.close();
+    private void getEventLocationDetails(final HashMap<Integer, ResultSet> resultSetMap, final CEventDetailsVO eventDetails) throws Exception {
+        ResultSet locationData = resultSetMap.get(StatusEventFeedDao.STR_SE_EVENT_LOCATION);
+        try {
+            if (null != locationData && locationData.next()) {
+                eventDetails.setEventLocationIdentifierType(CVisibilityConstants.UNLOC);
+                eventDetails.setEventLocationIdentifierValue(locationData.getString(CVisibilityConstants.STR_LOCATION_IDENTIFIER));
+                eventDetails.setEventLocationType(locationData.getString(CVisibilityConstants.STR_LOCATION_TYPE));
+                eventDetails.setEventLocationName(locationData.getString(CVisibilityConstants.STR_LOCATION_NAME));
+                eventDetails.setEventLocationLiteral(locationData.getString(CVisibilityConstants.STR_LOCATION_SYSTEM_LTR));
+            }
+        } finally {
+            if(locationData != null)
+                locationData.close();
         }
     }
 
     /**
      * Gets the event code details.
      *
-     * @param stmt         the stmt
+     * @param resultSetMap
      * @param eventDetails the event details
      * @return the event code details
      */
-    private void getEventCodeDetails(final CallableStatement stmt, final CEventDetailsVO eventDetails) throws Exception {
-        ResultSet eventData = (ResultSet) stmt.getObject(StatusEventFeedDao.STR_SE_EVENT_TYPE);
-
-        if (null != eventData && eventData.next()) {
-            eventDetails.setEventCodeValue(eventData.getString(CVisibilityConstants.STR_SE_CODE_VALUE));
-            eventDetails.setEventCodeType(CVisibilityConstants.INTTRA);
-            eventDetails.setEventDescription(eventData.getString(CVisibilityConstants.STR_SE_DESCRIPTION));
-
-            eventData.close();
+    private void getEventCodeDetails(final HashMap<Integer, ResultSet> resultSetMap, final CEventDetailsVO eventDetails) throws Exception {
+        ResultSet eventData = resultSetMap.get(StatusEventFeedDao.STR_SE_EVENT_TYPE);
+        try {
+            if (null != eventData && eventData.next()) {
+                eventDetails.setEventCodeValue(eventData.getString(CVisibilityConstants.STR_SE_CODE_VALUE));
+                eventDetails.setEventCodeType(CVisibilityConstants.INTTRA);
+                eventDetails.setEventDescription(eventData.getString(CVisibilityConstants.STR_SE_DESCRIPTION));
+            }
+        } finally {
+            if(eventData != null)
+                eventData.close();
         }
     }
 
@@ -905,36 +923,37 @@ public class CSEFeedHelper {
     /**
      * Gets the equipment details and full indicator.
      *
-     * @param stmt the stmt
+     * @param resultSetMap
      * @return the equipment details and full indicator
      */
-    private CDetailsVO getEquipmentDetailsAndFullIndicator(final CallableStatement stmt) throws Exception {
+    private CDetailsVO getEquipmentDetailsAndFullIndicator(final HashMap<Integer, ResultSet> resultSetMap) throws Exception {
         CDetailsVO equipmentSize = new CDetailsVO();
-
-        ResultSet equipSizeData = (ResultSet) stmt.getObject(StatusEventFeedDao.STR_SE_EQUIP_SIZE_TYPE);
-        if (null != equipSizeData && equipSizeData.next()) {
-            equipmentSize.setEquipmentSizeCodeType(CVisibilityConstants.ISO);
-            equipmentSize.setEquipmentSizeCodeValue(equipSizeData.getString(CVisibilityConstants.STR_EQUPMENT_CODE_VALUE));
-            equipmentSize.setEquipmentSizeDescription(equipSizeData.getString(CVisibilityConstants.STR_LOCATION_DESCRIPTION));
-            equipmentSize.setFullIndicator(equipSizeData.getString(CVisibilityConstants.STR_EQUPMENT_INDICATOR));
-            equipmentSize.setEquipmentIdentifier(equipSizeData.getString(CVisibilityConstants.STR_EQUPMENT_IDENTIFIER));
-
-            equipSizeData.close();
+        ResultSet equipSizeData = resultSetMap.get(StatusEventFeedDao.STR_SE_EQUIP_SIZE_TYPE);
+        try {
+            if (null != equipSizeData && equipSizeData.next()) {
+                equipmentSize.setEquipmentSizeCodeType(CVisibilityConstants.ISO);
+                equipmentSize.setEquipmentSizeCodeValue(equipSizeData.getString(CVisibilityConstants.STR_EQUPMENT_CODE_VALUE));
+                equipmentSize.setEquipmentSizeDescription(equipSizeData.getString(CVisibilityConstants.STR_LOCATION_DESCRIPTION));
+                equipmentSize.setFullIndicator(equipSizeData.getString(CVisibilityConstants.STR_EQUPMENT_INDICATOR));
+                equipmentSize.setEquipmentIdentifier(equipSizeData.getString(CVisibilityConstants.STR_EQUPMENT_IDENTIFIER));
+            }
+        } finally {
+            if(equipSizeData != null)
+                equipSizeData.close();
         }
-
         return equipmentSize;
     }
 
     /**
      * Gets the details vo.
      *
-     * @param stmt the stmt
+     * @param resultSetMap
      * @return the details vo
      * @throws EDataSupplementationException the e data supplementation exception
      */
-    private CDetailsVO getDetailsVO(final CallableStatement stmt) throws Exception {
-        CDetailsVO detailsVO = getEquipmentDetailsAndFullIndicator(stmt);
-        detailsVO.setEventDetails(getEventDetails(stmt));
+    private CDetailsVO getDetailsVO(final HashMap<Integer, ResultSet> resultSetMap) throws Exception {
+        CDetailsVO detailsVO = getEquipmentDetailsAndFullIndicator(resultSetMap);
+        detailsVO.setEventDetails(getEventDetails(resultSetMap));
 
         return detailsVO;
     }
@@ -981,27 +1000,36 @@ public class CSEFeedHelper {
     /**
      * Gets the reporting entity.
      *
-     * @param stmt the stmt
+     * @param resultSetMap
      * @return the reporting entity
      */
-    private String getReportingEntity(final CallableStatement stmt) throws Exception {
+    /*
+    private String getReportingEntity(final HashMap<Integer, ResultSet> resultSetMap) throws Exception {
         String companyName = null;
-        ResultSet reportingData = (ResultSet) stmt.getObject(StatusEventFeedDao.STR_SE_REPORTING_ENTITY);
-        if (null != reportingData && reportingData.next()) {
-            companyName = reportingData.getString(CVisibilityConstants.STR_COMPANY_NAME);
-            reportingData.close();
+        ResultSet reportingData = resultSetMap.get(StatusEventFeedDao.STR_SE_REPORTING_ENTITY);
+        try {
+            if (null != reportingData && reportingData.next()) {
+                companyName = reportingData.getString(CVisibilityConstants.STR_COMPANY_NAME);
+            }
+        } finally {
+            if(reportingData != null)
+                reportingData.close();
         }
-
         return companyName;
     }
+    */
 
-    private void setReportingEntity(CContentVO contentVO, final CallableStatement stmt) throws Exception {
-        ResultSet reportingData = (ResultSet) stmt.getObject(StatusEventFeedDao.STR_SE_REPORTING_ENTITY);
-        if (null != reportingData && reportingData.next()) {
-            contentVO.setCarrierId(reportingData.getString(1));
-            String companyName = reportingData.getString(CVisibilityConstants.STR_COMPANY_NAME);
-            contentVO.getDetails().getEventDetails().setReportingEntity(companyName);
-            reportingData.close();
+    private void setReportingEntity(CContentVO contentVO, final HashMap<Integer, ResultSet> resultSetMap) throws Exception {
+        ResultSet reportingData = resultSetMap.get(StatusEventFeedDao.STR_SE_REPORTING_ENTITY);
+        try {
+            if (null != reportingData && reportingData.next()) {
+                contentVO.setCarrierId(reportingData.getString(1));
+                String companyName = reportingData.getString(CVisibilityConstants.STR_COMPANY_NAME);
+                contentVO.getDetails().getEventDetails().setReportingEntity(companyName);
+            }
+        } finally {
+            if(reportingData != null)
+                reportingData.close();
         }
     }
 
@@ -1082,22 +1110,19 @@ public class CSEFeedHelper {
     /**
      * Gets the properties.
      *
-     * @param stmt the stmt
+     * @param resultSetMap
      * @return the properties
      * @throws EDataSupplementationException the e data supplementation exception
      */
-    private CPropertiesVO getProperties(final CallableStatement stmt) throws Exception {
+    private CPropertiesVO getProperties(final HashMap<Integer, ResultSet> resultSetMap) throws Exception {
         CPropertiesVO properties = new CPropertiesVO();
-        CCarriageVO carriage = getCarriage(stmt);
+        CCarriageVO carriage = getCarriage(resultSetMap);
 
-        properties.setBkTransactions(getBKMatchData(stmt));
-        properties.setSiTransactions(getSIMatchData(stmt));
-
-        properties.setParties(getPartiesWithAccess(stmt));
-
+        properties.setBkTransactions(getBKMatchData(resultSetMap));
+        properties.setSiTransactions(getSIMatchData(resultSetMap));
+        properties.setParties(getPartiesWithAccess(resultSetMap));
         properties.setCarriage(carriage);
-
-        properties.setLocationDetails(getLocations(stmt));
+        properties.setLocationDetails(getLocations(resultSetMap));
 
         return properties;
     }
@@ -1158,15 +1183,15 @@ public class CSEFeedHelper {
     /**
      * Gets the content.
      *
-     * @param stmt the stmt
+     * @param resultSetMap
      * @return the content
      * @throws EDataSupplementationException the e data supplementation exception
      */
-    public CContentVO getContent(CallableStatement stmt) throws Exception {
+    public CContentVO getContent(HashMap<Integer, ResultSet> resultSetMap) throws Exception {
         CContentVO contentVO = new CContentVO();
-        contentVO.setDetails(getDetailsVO(stmt));
-        contentVO.setProperties(getProperties(stmt));
-        setReportingEntity(contentVO, stmt);
+        contentVO.setDetails(getDetailsVO(resultSetMap));
+        contentVO.setProperties(getProperties(resultSetMap));
+        setReportingEntity(contentVO, resultSetMap);
         return contentVO;
     }
 

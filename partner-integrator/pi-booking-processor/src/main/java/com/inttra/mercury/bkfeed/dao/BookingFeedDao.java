@@ -16,6 +16,7 @@ import java.math.BigDecimal;
 import java.sql.CallableStatement;
 import java.sql.Connection;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -47,9 +48,14 @@ public class BookingFeedDao {
         if (bookingVO == null || bookingVO.getVersionId() == null)
             throw new RuntimeException("Version Id is not set for the Object");
         BigDecimal version_id = bookingVO.getVersionId();
-        ResultSet rs = null;
+        ResultSet rsBKDetails=null;
+        ResultSet rsBKContact=null;
+        ResultSet rsBKLocation=null;
+        ResultSet rsBKLineItem=null;
+        ResultSet rsAccessParties=null;
+        CallableStatement call=null;
         try {
-            CallableStatement call = conn.prepareCall("{call  IKVF.PKG_GET_BOOKING_DETAILS.prc_getbookingdatafeed_details(:VERSION_ID,:OUT_BK_DETAILS, " +
+            call = conn.prepareCall("{call  IKVF.PKG_GET_BOOKING_DETAILS.prc_getbookingdatafeed_details(:VERSION_ID,:OUT_BK_DETAILS, " +
                     ":OUT_BK_CONTACT, :OUT_BK_LOCATION, :OUT_BK_LINE_ITEM, :OUT_BK_ACCESS_PARTIES)}");
             call.setBigDecimal(1, version_id);
             call.registerOutParameter(2, oracle.jdbc.driver.OracleTypes.CURSOR);
@@ -58,60 +64,65 @@ public class BookingFeedDao {
             call.registerOutParameter(5, oracle.jdbc.driver.OracleTypes.CURSOR);
             call.registerOutParameter(6, oracle.jdbc.driver.OracleTypes.CURSOR);
             call.execute();
-            rs = (ResultSet) call.getObject(2);
+            rsBKDetails = (ResultSet) call.getObject(2);
+            rsBKContact = (ResultSet) call.getObject(3);
+            rsBKLocation = (ResultSet) call.getObject(4);
+            rsBKLineItem = (ResultSet) call.getObject(5);
+            rsAccessParties = (ResultSet) call.getObject(6);
 
-            if (rs != null) {
+            if (rsBKDetails != null) {
                 try {
-                    if (rs.next()) {
-                        bookingVO.setVersionSeq(rs.getInt("version_sequence"));
-                        bookingVO.setInttraReference(rs.getString("INTTRA_REFERENCE"));
-                        bookingVO.setParentBookingId(rs.getBigDecimal("parent_booking_id"));
-                        bookingVO.setBookingId(rs.getBigDecimal("booking_id"));
-                        bookingVO.setCreationDate(rs.getTimestamp("created_date"));
-                        bookingVO.setMessageDate(rs.getTimestamp("version_date"));
+                    if (rsBKDetails.next()) {
+                        bookingVO.setVersionSeq(rsBKDetails.getInt("version_sequence"));
+                        bookingVO.setInttraReference(rsBKDetails.getString("INTTRA_REFERENCE"));
+                        bookingVO.setParentBookingId(rsBKDetails.getBigDecimal("parent_booking_id"));
+                        bookingVO.setBookingId(rsBKDetails.getBigDecimal("booking_id"));
+                        bookingVO.setCreationDate(rsBKDetails.getTimestamp("created_date"));
+                        bookingVO.setMessageDate(rsBKDetails.getTimestamp("version_date"));
                     }
                 } finally {
-                    rs.close();
+                    rsBKDetails.close();
                 }
             }
+
+
             // Retrieve header BK_CONTACT
-            rs = (ResultSet) call.getObject(3);
-            if (rs != null) {
+
+            if (rsBKContact != null) {
                 try {
-                    bookingVO.setTransactionContact(getContactDetails(rs));
+                    bookingVO.setTransactionContact(getContactDetails(rsBKContact));
                 } finally {
-                    rs.close();
+                    rsBKContact.close();
                 }
             }
             // Retrieve Location Literals for different locations
-            rs = (ResultSet) call.getObject(4);
-            if (rs != null) {
+
+            if (rsBKLocation != null) {
                 try {
-                    setLocationLiterals(rs, bookingVO);
+                    setLocationLiterals(rsBKLocation, bookingVO);
                 } finally {
-                    rs.close();
+                    rsBKLocation.close();
                 }
             }
             // Retrieve Line item Reefer details
-            rs = (ResultSet) call.getObject(5);
-            if (rs != null) {
+            if (rsBKLineItem != null) {
                 try {
-                    bookingVO.setReeferDetailsMap(getReeferDetailsMap(rs));
+                    bookingVO.setReeferDetailsMap(getReeferDetailsMap(rsBKLineItem));
                 } finally {
-                    rs.close();
+                    rsBKLineItem.close();
                 }
             }
             // Parties with Access
-            rs = (ResultSet) call.getObject(6);
-            if (rs != null) {
+
+            if (rsAccessParties != null) {
                 try {
                     List<Integer> list = new ArrayList<>();
-                    while (rs.next()) {
-                        list.add(rs.getInt("company_id"));
+                    while (rsAccessParties.next()) {
+                        list.add(rsAccessParties.getInt("company_id"));
                     }
                     bookingVO.setPartiesWithAccess(list);
                 } finally {
-                    rs.close();
+                    rsAccessParties.close();
                 }
             }
 
@@ -119,16 +130,33 @@ public class BookingFeedDao {
             log.error("Error in DAO", ex);
             throw new RuntimeException(ex);
         } finally {
+            closeResultSet(rsBKDetails);
+            closeResultSet(rsBKContact);
+            closeResultSet(rsBKLocation);
+            closeResultSet(rsBKLineItem);
+            closeResultSet(rsAccessParties);
+            try {
+                call.close();
+            } catch (SQLException e) {
+                log.error("Error while closing callable",e);
+            }
             if (handle != null)
                 try {
+                    conn.close();
                     handle.close();
                 } catch (Exception e) {
-                    e.printStackTrace();
+                    log.error("Error while closing callable",e);
                 }
         }
         return bookingVO;
     }
 
+    private void closeResultSet(ResultSet rs){
+        try {
+            if (rs != null && !rs.isClosed())
+                rs.close();
+        } catch(Exception ex) {}
+    }
 
     /**
      * Gets the header contact details.

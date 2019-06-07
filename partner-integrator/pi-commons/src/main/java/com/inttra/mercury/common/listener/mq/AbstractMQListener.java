@@ -34,19 +34,19 @@ public abstract class AbstractMQListener implements Listener {
                             "ms - " + retrievedMessage.messageId);
                 } catch (MQException ex) {
                     handleMQExceptions(ex, configuration);
-                } catch (NonRecoverableException ex) {
+                } catch (Exception ex) {
                     try {
                         handleNonRecoverableException(ex, retrievedMessage, configuration);
                     } catch (MQException mqEx) {
                         handleMQExceptions(mqEx, configuration);
                     }
-                } catch (Exception ex) {
+                } /*catch (Exception ex) {
                     try {
                         handleException(ex, retrievedMessage, configuration);
                     } catch (MQException mqEx) {
                         handleMQExceptions(mqEx, configuration);
                     }
-                }
+                }*/
             }
         } catch (Exception ex) {
             log.error("Exception in AbstractMQListener :" + ex);
