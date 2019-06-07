@@ -153,7 +153,7 @@ public class BookingFeedDao {
 
     private void closeResultSet(ResultSet rs){
         try {
-            if (rs != null && !rs.isClosed())
+            if (rs != null)
                 rs.close();
         } catch(Exception ex) {}
     }

@@ -215,7 +215,7 @@ public class StatusEventFeedDao {
             }
 
             try {
-                if(stmt != null && !stmt.isClosed()){
+                if(stmt != null){
                     stmt.close();
                 }
             } catch (SQLException e) {
