@@ -31,7 +31,7 @@ public class OptionalValidationsService {
                 ov = findByHashKey(optionalValidation.getHashKey());
             }
 
-            if(ov.isPresent()) {
+            if(ov != null && ov.isPresent()) {
                 optionalValidation.setVersion(ov.get().getVersion());
                 optionalValidation.setAudit(ov.get().getAudit());
                 return update(actor, optionalValidation);
