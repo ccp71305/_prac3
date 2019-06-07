@@ -96,7 +96,7 @@ public class BookingFeedHandler extends CFeedHandler {
             }
             log.debug(" feedProcessor completed :");
         } catch (Exception e) {
-            log.error("Error occured while processing the message " + e.getMessage());
+            log.error("Error occured while processing the message ",e);
             EDataSupplementationException ex = new EDataSupplementationException(e.getMessage());
             ex.setStackTrace(e.getStackTrace());
             throw ex;
