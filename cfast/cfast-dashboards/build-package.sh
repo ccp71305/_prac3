@@ -13,6 +13,7 @@ app_dir=cfast/cfast-dashboards
 # maven compile and package
 rel_name=${app}-${RELEASE}
 
+sed -i -e s/RELEASE_NAME/${rel_name}/ commons/src/main/java/com/inttra/mercury/resources/util/AppVersion.java
 $M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn package -pl ${app_dir} --also-make -P dw-1.3.9 -Dbuild.number=${rel_name}
 
 bld_dir=$(pwd)/${app_dir}/bld

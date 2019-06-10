@@ -15,7 +15,7 @@ app_dir=oceanschedules
 # maven compile and package
 rel_name=${app}-${RELEASE}
 
-sed -i -e s/RELEASE_NAME/${rel_name}/ commons/src/main/java/com/inttra/mercury/resources/util/AppVersion.java || true;
+sed -i -e s/RELEASE_NAME/${rel_name}/ commons/src/main/java/com/inttra/mercury/resources/util/AppVersion.java
 
 $M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn verify package -pl ${app_dir} --also-make -Dbuild.number=${rel_name}
 

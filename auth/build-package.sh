@@ -14,6 +14,7 @@ app_dir=auth
 
 rel_name=${app}-${RELEASE}
 
+sed -i -e s/RELEASE_NAME/${rel_name}/ commons/src/main/java/com/inttra/mercury/resources/util/AppVersion.java
 $M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn verify package -P dw-1.3.9 -pl ${app_dir} --also-make
 
 # maven compile and package
