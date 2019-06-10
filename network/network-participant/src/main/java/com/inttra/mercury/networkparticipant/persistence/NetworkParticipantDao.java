@@ -3,9 +3,14 @@ package com.inttra.mercury.networkparticipant.persistence;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.model.Identifier;
-import com.inttra.mercury.networkparticipant.model.*;
+import com.inttra.mercury.networkparticipant.model.Address;
+import com.inttra.mercury.networkparticipant.model.Contact;
+import com.inttra.mercury.networkparticipant.model.NetworkFunction;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
+import com.inttra.mercury.networkparticipant.model.ParticipantModule;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
-import com.mysql.jdbc.StringUtils;
+import com.mysql.cj.util.StringUtils;
 import lombok.extern.java.Log;
 import org.mybatis.guice.transactional.Transactional;
 
