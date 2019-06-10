@@ -13,7 +13,7 @@ import com.inttra.mercury.booking.networkservices.alias.model.Alias;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.outbound.services.ServiceHelper;
-import com.mysql.jdbc.StringUtils;
+import com.mysql.cj.util.StringUtils;
 
 import javax.inject.Inject;
 import java.util.Optional;

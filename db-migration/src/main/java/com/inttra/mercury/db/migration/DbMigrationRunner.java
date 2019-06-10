@@ -1,16 +1,13 @@
 package com.inttra.mercury.db.migration;
 
 import com.inttra.mercury.db.migration.aws.ssm.ParamStore;
-import com.mysql.jdbc.jdbc2.optional.MysqlDataSource;
+import com.mysql.cj.jdbc.MysqlDataSource;
 import org.flywaydb.core.Flyway;
 import org.flywaydb.core.api.MigrationVersion;
 
 import java.io.File;
 import java.net.URL;
-import java.util.Arrays;
-import java.util.List;
 import java.util.Map;
-import java.util.stream.Stream;
 
 public class DbMigrationRunner {
 
