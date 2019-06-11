@@ -100,6 +100,7 @@ public class ContractService implements OnSupplyMatchConfirmed, OnSupplyMatchRel
         existingContract.setComments(contract.getComments());
         existingContract.setVersion(contract.getVersion());
         existingContract.setAudit(auditFactory.create(tenantContext, existingContract));
+        existingContract.setTradeLane(contract.getTradeLane());
 
         setUpCarrier(existingContract, tenantContext.getGlobalParticipantId(), contract.getCarrierParticipantId());
         setUpAccounts(existingContract.getCommitments());
