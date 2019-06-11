@@ -98,7 +98,6 @@
         <profile>
             <id>dw-1.3.9-jdk11-java8</id>
             <properties>
-                <java.version>11</java.version>
                 <dropwizard.version>1.3.9</dropwizard.version>
                 <jackson.databind.version>2.9.8</jackson.databind.version>
                 <guice.version>4.1.0</guice.version>
