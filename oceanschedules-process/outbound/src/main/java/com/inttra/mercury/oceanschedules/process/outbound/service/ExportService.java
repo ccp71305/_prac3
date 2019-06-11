@@ -105,11 +105,35 @@ public class ExportService implements Serializable {
         // cleanup worker directories, check every 5 minutes
         sparkConf.set("spark.worker.cleanup.enabled", "true");
         sparkConf.set("spark.worker.cleanup.interval", "600");
-        sparkConf.set("spark.yarn.executor.memoryOverhead","1000");
-        sparkConf.set("spark.yarn.driver.memoryOverhead","1000");
+        sparkConf.set("spark.executor.memoryOverhead","1000");
+        sparkConf.set("spark.driver.memoryOverhead","1000");
         sparkConf.set("spark.yarn.am.memoryOverhead","1000");
         LogManager.getLogger("org").setLevel(Level.ERROR);
         LogManager.getLogger("akka").setLevel(Level.ERROR);
+
+        log.info("spark values after updating config settings");
+        printKeyValue("spark.default.parallelism");
+        printKeyValue("spark.driver.memory");
+        printKeyValue("spark.executor.instances");
+        printKeyValue("spark.executor.cores");
+        printKeyValue("spark.executor.memory");
+        printKeyValue("spark.driver.maxResultSize");
+        printKeyValue("spark.dynamicAllocation.enabled");
+        printKeyValue("spark.worker.cleanup.enabled");
+        printKeyValue("spark.worker.cleanup.interval");
+        printKeyValue("spark.executor.memoryOverhead");
+        printKeyValue("spark.driver.memoryOverhead");
+        printKeyValue("spark.yarn.am.memoryOverhead");
+        printKeyValue("spark.yarn.am.cores");
+    }
+
+    private void printKeyValue(String key) {
+        if (sparkConf.contains(key)) {
+            log.info("{}: {}", key, sparkConf.get(key));
+        } else {
+            log.info("{} does not exist", key);
+        }
+
     }
 
     public void exportCarrierScheduleData(String scac, Set<String> inttraCompanyIds, String outboundProcessingDate, String fullDateFolder, String deltaDateFolder, String rootWorkflowId) throws Exception {
