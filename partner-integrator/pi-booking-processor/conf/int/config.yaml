@@ -5,10 +5,10 @@ server:
   adminContextPath: /admin
   applicationConnectors:
     - type: http
-      port: 8090
+      port: 8080
   adminConnectors:
     - type: http
-      port: 8091
+      port: 8081
 
 logging:
   level: INFO
@@ -79,8 +79,8 @@ mqSOConfig:
 
 database:
   driverClass: oracle.jdbc.driver.OracleDriver
-  user: ikvf
-  password: ikvf
+  user: ${awsps:/inttra/int/mercuryservices/partner-integration/pibk/oracleDB/user}
+  password: ${awsps:/inttra/int/mercuryservices/partner-integration/pibk/oracleDB/password}
   url: jdbc:oracle:thin:@10.1.37.22:1521/qa.nj.inttra.com
   initialSize: 5
   minSize: 5
