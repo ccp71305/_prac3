@@ -61,7 +61,7 @@ public class UserOfacResource {
         verifyIfInttraUser(loggedInUser);
 
         UserOfacStatus ofacStatus = persistenceLayer.getUserOfacStatusById(userOfacStatus.getId());
-        User user = persistenceLayer.getUserById(userId);
+        User user = userService.getUserById(userId);
 
         if (!userOfacStatus.getUserId().equals(userId) || ofacStatus == null || !user.getUserId().equals(userId)) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
@@ -74,8 +74,9 @@ public class UserOfacResource {
         unsuspendUser(userService.getUserById(userId));
 
         // Audit information
+        user.setLastModifiedDateUtc(new Date());
         user.setLastModifiedBy(loggedInUser.getId());
-        persistenceLayer.updateUser(user);
+        userService.updateUser(user, user);
 
         return persistenceLayer.getUserOfacStatusById(userOfacStatus.getId());
     }
@@ -127,7 +128,7 @@ public class UserOfacResource {
         verifyIfInttraUser(loggedInUser);
 
         UserOfacStatus ofacStatus = persistenceLayer.getUserOfacStatusById(userOfacStatus.getId());
-        User user = persistenceLayer.getUserById(userId);
+        User user = userService.getUserById(userId);
 
         if (!userOfacStatus.getUserId().equals(userId) || ofacStatus == null || !user.getUserId().equals(userId)) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
@@ -138,8 +139,9 @@ public class UserOfacResource {
         persistenceLayer.updateUserOfacStatus(userOfacStatus);
 
         // Audit information
+        user.setLastModifiedDateUtc(new Date());
         user.setLastModifiedBy(loggedInUser.getId());
-        persistenceLayer.updateUser(user);
+        userService.updateUser(user, user);
 
         return persistenceLayer.getUserOfacStatusById(userOfacStatus.getId());
     }
