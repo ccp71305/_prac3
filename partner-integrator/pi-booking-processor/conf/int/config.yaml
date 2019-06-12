@@ -81,7 +81,7 @@ database:
   driverClass: oracle.jdbc.driver.OracleDriver
   user: ${awsps:/inttra/int/mercuryservices/partner-integration/pibk/oracleDB/user}
   password: ${awsps:/inttra/int/mercuryservices/partner-integration/pibk/oracleDB/password}
-  url: jdbc:oracle:thin:@10.1.37.22:1521/qa.nj.inttra.com
+  url: jdbc:oracle:thin:@10.1.37.90:1521/int.nj.inttra.com
   initialSize: 5
   minSize: 5
   maxSize: 35
