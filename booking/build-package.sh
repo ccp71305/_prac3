@@ -20,7 +20,7 @@ rel_name=${app}-${RELEASE}
 sed -i -e s/RELEASE_NAME/${rel_name}/ commons/src/main/java/com/inttra/mercury/resources/util/AppVersion.java
 $M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn -DbookingConfig=conf/int/config.yaml clean package -P dw-1.3.9-jdk11-java8 -pl ${app_dir} --also-make -Dbuild.number=${rel_name}
 
-# maven compile and package 
+# maven compile and package
 
 bld_dir=$(pwd)/${app_dir}/bld
 mkdir -p ${bld_dir}
