@@ -23,7 +23,7 @@ mqPickupConfig:
   queueMgrName: QMGR1
   queueName: SE.TXN.I.PKP
   backoutQueue: SE.TXN.ERR.PKP
-  backoutThreshold: 3
+  backoutThreshold: 2
 
 listenerThreads: 3
 

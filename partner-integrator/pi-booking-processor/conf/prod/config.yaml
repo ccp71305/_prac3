@@ -68,9 +68,9 @@ mqPickupConfig:
   channel: JBOSS.CHL1
   port: 1424
   queueMgrName: QMGR1
-  queueName: BK.TXN.I.PKP
+  queueName: SO.TXN.I.PKP
   backoutQueue: BK.TXN.ERR.PKP
-  backoutThreshold: 3
+  backoutThreshold: 2
 
 listenerThreads: 3
 
