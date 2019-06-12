@@ -1,5 +1,6 @@
 package com.inttra.mercury.bkfeed.transform.mapping;
 
+import com.inttra.mercury.booking.inbound.confirmation.types.BCPendingReasonType;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Types.ContactType;
@@ -61,6 +62,7 @@ import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHdrLocationType
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHdrReferenceTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBCLegDateTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBCMessageStateTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCPendingReasonTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBCResponseTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBKClassificationTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBKGoodsReferenceTypeValues;
@@ -430,6 +432,12 @@ public class EnumMapper {
         enumHashMap1.put(PIBRHdrPartyTypeValues.SHIP_FROM_DOOR, PartyRole.ShipFrom);
         enumHashMap1.put(PIBRHdrPartyTypeValues.SHIP_TO_DOOR, PartyRole.ShipTo);
         enumHashMap1.put(PIBRHdrPartyTypeValues.SHIP_AGENT_PARTY, PartyRole.ShipAgentParty);
+
+        //PIBCPendingReasonTypeValues
+        enumHashMap1.put(PIBCPendingReasonTypeValues.CHARGE_VERIFICATION, BCPendingReasonType.ChargeVerification);
+        enumHashMap1.put(PIBCPendingReasonTypeValues.EQUIPMENT_AVAILABILITY_VERIFICATION, BCPendingReasonType.EquipmentAvailabilityVerification);
+        enumHashMap1.put(PIBCPendingReasonTypeValues.HAZARDOUS_COMMODITY_VERIFICATION, BCPendingReasonType.HazardousCommodityVerification);
+        enumHashMap1.put(PIBCPendingReasonTypeValues.SLOTS_AVAILABILITY_VERIFICATION, BCPendingReasonType.SlotsAvailabilityVerification);
 
     }
 

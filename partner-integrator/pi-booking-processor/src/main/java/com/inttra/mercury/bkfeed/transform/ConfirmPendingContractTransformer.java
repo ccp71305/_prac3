@@ -8,6 +8,7 @@ import com.inttra.mercury.bkfeed.vo.CBookingVO;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCCharge;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
+import com.inttra.mercury.booking.inbound.confirmation.types.BCPendingReasonType;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
@@ -35,6 +36,7 @@ import com.inttra.mercury.common.schema.visibility.export.v1.PIBCInnerInnerPacka
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBCInnerPackageType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBCMessageStateTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBCPackageDetailsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCPendingDetailsType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBCPropertiesType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBCResponseTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBCTransportType;
@@ -120,8 +122,8 @@ public class ConfirmPendingContractTransformer implements ContractTransformer {
                 // set MoveType
                 setMoveType(confirmPendingMessage, properties.getMoveType());
 
-                // set general comments
-                setGeneralComments(confirmPendingMessage, properties.getComments());
+                // set comments
+                setComments(confirmPendingMessage, properties.getComments());
 
                 // set Transaction Contact
                 setTransactionContact(confirmPendingMessage, properties.getBCTransactionContact());
@@ -135,6 +137,9 @@ public class ConfirmPendingContractTransformer implements ContractTransformer {
                 // set charge(party)
                 setCharges(confirmPendingMessage, properties.getAcknowledgedCharges());
 
+                // setReason
+                setReason(confirmPendingMessage, properties.getBCPendingDetails());
+
             }
         }
 
@@ -142,6 +147,17 @@ public class ConfirmPendingContractTransformer implements ContractTransformer {
 
         EnrichedAttributes enrichedAttributes = enrichmentService.getEnrichedAttributes(confirmPendingMessage);
         return Utils.getBookingDetail(confirmPendingMessage, enrichedAttributes, Utils.isNonInttraBooking(previousBookingDetailList));
+    }
+
+    private void setReason(ConfirmPendingMessage confirmPendingMessage, PIBCPendingDetailsType bcPendingDetails) {
+        if(bcPendingDetails != null && bcPendingDetails.getPendingReason() != null) {
+            List<BCPendingReasonType> bcPendingReasonTypeList = new ArrayList<>();
+            bcPendingDetails.getPendingReason().forEach(piBCPendingReasonType  -> {
+                bcPendingReasonTypeList.add(EnumMapper.getInstance().getEnumObject(piBCPendingReasonType));
+            });
+            confirmPendingMessage.setPendingReason(bcPendingReasonTypeList.stream().filter(Objects::nonNull).collect(Collectors.toList()));
+        }
+
     }
 
     private void setBookingIdentifiers(ConfirmPendingMessage confirmPendingMessage, PIBCHdrReferencesType references) {
@@ -168,13 +184,34 @@ public class ConfirmPendingContractTransformer implements ContractTransformer {
     private void setBookingDates(ConfirmPendingMessage confirmPendingMessage, List<PIBCHdrDateDetailsType> transactionDateList) {
         confirmPendingMessage.setCreationDate(ExportBCHelper.getBookingDate(transactionDateList, PIBCHdrDateTypeValues.CREATION_DATE));
         confirmPendingMessage.setMessageDate(ExportBCHelper.getBookingDate(transactionDateList, PIBCHdrDateTypeValues.MESSAGE_DATE));
+        confirmPendingMessage.setSiDueDate(ExportBCHelper.getBookingDate(transactionDateList, PIBCHdrDateTypeValues.SI_DUE_DATE));
     }
 
-    private void setGeneralComments(ConfirmPendingMessage confirmPendingMessage, PIBCPropertiesType.Comments comments) {
+    private void setComments(ConfirmPendingMessage confirmPendingMessage, PIBCPropertiesType.Comments comments) {
         if(comments != null && comments.getComment() != null && !comments.getComment().isEmpty()) {
-            List<String> commentList = comments.getComment().stream().filter(cmt -> PIBCHdrCommentTypeValues.GENERAL_COMMENTS.equals(cmt.getType()))
-                    .filter(Objects::nonNull).map(PIBCHdrCommentType::getValue).collect(Collectors.toList());
-            confirmPendingMessage.setGeneralComments(commentList);
+            confirmPendingMessage.setGeneralComments(comments.getComment().stream().filter(cmt ->
+                    PIBCHdrCommentTypeValues.GENERAL_COMMENTS.equals(cmt.getType()))
+                    .filter(Objects::nonNull).map(PIBCHdrCommentType::getValue).collect(Collectors.toList()));
+
+            confirmPendingMessage.setCarrierCommoditySummary(comments.getComment().stream().filter(cmt ->
+                    PIBCHdrCommentTypeValues.CARRIER_COMMODITY_SUMMARY.equals(cmt.getType()))
+                    .filter(Objects::nonNull).map(PIBCHdrCommentType::getValue).collect(Collectors.toList()));
+
+            confirmPendingMessage.setCarrierHazardousSummary(comments.getComment().stream().filter(cmt ->
+                    PIBCHdrCommentTypeValues.CARRIER_HAZARDOUS_SUMMARY.equals(cmt.getType()))
+                    .filter(Objects::nonNull).map(PIBCHdrCommentType::getValue).collect(Collectors.toList()));
+
+            confirmPendingMessage.setVesselRateOfExchange(comments.getComment().stream().filter(cmt ->
+                    PIBCHdrCommentTypeValues.VESSEL_RATE_OF_EXCHANGE.equals(cmt.getType()))
+                    .filter(Objects::nonNull).map(PIBCHdrCommentType::getValue).collect(Collectors.toList()));
+
+            confirmPendingMessage.setCarrierTermsAndConditions(comments.getComment().stream().filter(cmt ->
+                    PIBCHdrCommentTypeValues.CARRIER_TERMS_AND_CONDITIONS.equals(cmt.getType()))
+                    .filter(Objects::nonNull).map(PIBCHdrCommentType::getValue).collect(Collectors.toList()));
+
+            confirmPendingMessage.setCarrierReasonForChange(comments.getComment().stream().filter(cmt ->
+                    PIBCHdrCommentTypeValues.CARRIER_REASON_FOR_CHANGE.equals(cmt.getType()))
+                    .filter(Objects::nonNull).map(PIBCHdrCommentType::getValue).collect(Collectors.toList()));
         }
 
     }
