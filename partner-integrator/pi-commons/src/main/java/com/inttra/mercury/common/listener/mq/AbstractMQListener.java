@@ -36,7 +36,7 @@ public abstract class AbstractMQListener implements Listener {
                     handleMQExceptions(ex, configuration);
                 } catch (Exception ex) {
                     try {
-                        handleNonRecoverableException(ex, retrievedMessage, configuration);
+                        handleException(ex, retrievedMessage, configuration);
                     } catch (MQException mqEx) {
                         handleMQExceptions(mqEx, configuration);
                     }
