@@ -27,6 +27,7 @@
                 <jvm.options></jvm.options>
                 <jmockit.version>1.31</jmockit.version>
                 <beanutils.version>1.9.3</beanutils.version>
+                <guice.version>4.1.0</guice.version>
             </properties>
         </profile>
         <profile>
@@ -37,7 +38,8 @@
             <properties>
                 <jmockit.version>1.34</jmockit.version>
                 <beanutils.version>1.9.3</beanutils.version>
-                <jvm.options>-Djdk.attach.allowAttachSelf=true -javaagent:${settings.localRepository}/org/jmockit/jmockit/${jmockit.version}/jmockit-${jmockit.version}.jar</jvm.options>
+                <jvm.options>-Djdk.attach.allowAttachSelf=true</jvm.options>
+                <guice.version>4.2.2</guice.version>
             </properties>
         </profile>
     </profiles>
@@ -56,10 +58,40 @@
     </properties>
 
     <dependencies>
+        <!-- Added logging to local POM to recognize log4j.properties -->
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+            <version>1.7.26</version>
+        </dependency>
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-log4j12</artifactId>
+            <version>1.7.26</version>
+        </dependency>
         <dependency>
             <groupId>com.inttra.mercury</groupId>
             <artifactId>os-process-common</artifactId>
             <version>1.0</version>
+            <exclusions>
+                <!-- remove logging so dropwizard logging isn't used -->
+                <exclusion>
+                    <groupId>io.slf4j</groupId>
+                    <artifactId>slf4j-api</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.slf4j</groupId>
+                    <artifactId>slf4j-log4j12</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>ch.qos.logback</groupId>
+                    <artifactId>logback-classic</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.slf4j</groupId>
+                    <artifactId>log4j-over-slf4j</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
         <dependency>
             <groupId>org.projectlombok</groupId>
@@ -102,7 +134,7 @@
                 <version>3.0.0-M3</version>
                 <configuration>
                     <!-- Sets the VM argument line used when unit tests are run. -->
-                    <argLine>${surefireArgLine} ${jvm.options}</argLine>
+                    <argLine>${jvm.options}</argLine>
                     <excludedGroups>com.inttra.mercury.base.IntegrationTest</excludedGroups>
                 </configuration>
             </plugin>
