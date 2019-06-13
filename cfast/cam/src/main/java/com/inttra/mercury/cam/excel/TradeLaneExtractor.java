@@ -1,5 +1,6 @@
 package com.inttra.mercury.cam.excel;
 
+import com.google.common.base.Strings;
 import com.inttra.atlantida.helper.ErrorString;
 import com.inttra.mercury.cam.core.model.Continent;
 
@@ -14,6 +15,11 @@ public class TradeLaneExtractor {
     private static final String KEY_SEPARATOR = "-";
 
     public Optional<String> extract(String tradeLane, List<ErrorString> errors) {
+        if(Strings.isNullOrEmpty(tradeLane)) {
+            errors.add(wrap(ExcelErrorMessages.INVALID_TRADELANE, tradeLane));
+            return Optional.empty();
+        }
+
         String[] continents = tradeLane.split(KEY_SEPARATOR);
 
         if (continents.length != 2) {

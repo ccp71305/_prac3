@@ -16,7 +16,7 @@
         <app.main.class>com.inttra.mercury.db.migration.DbMigration</app.main.class>
 
         <flyway.version>4.2.0</flyway.version>
-        <mysql.version>5.1.43</mysql.version>
+        <mysql.version>8.0.16</mysql.version>
         <aws-java-sdk.version>1.11.139</aws-java-sdk.version>
 
         <skipTests>true</skipTests>

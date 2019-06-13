@@ -105,8 +105,8 @@ public class ExportService implements Serializable {
         // cleanup worker directories, check every 5 minutes
         sparkConf.set("spark.worker.cleanup.enabled", "true");
         sparkConf.set("spark.worker.cleanup.interval", "600");
-        sparkConf.set("spark.yarn.executor.memoryOverhead","1000");
-        sparkConf.set("spark.yarn.driver.memoryOverhead","1000");
+        sparkConf.set("spark.executor.memoryOverhead","1000");
+        sparkConf.set("spark.driver.memoryOverhead","1000");
         sparkConf.set("spark.yarn.am.memoryOverhead","1000");
         LogManager.getLogger("org").setLevel(Level.ERROR);
         LogManager.getLogger("akka").setLevel(Level.ERROR);

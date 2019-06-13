@@ -14,22 +14,18 @@ app=Booking
 app_dir=booking
 
 rel_name=${app}-${RELEASE}
-profile_name=dw-1.3.9
 
 #maven booking-model package
 
-$M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn clean package -P ${profile_name},booking-model -pl ${app_dir} --also-make -Dbuild.number=${rel_name}
-
-$M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn -DbookingConfig=conf/int/config.yaml clean package -P ${profile_name} -pl ${app_dir} --also-make -Dbuild.number=${rel_name}
+sed -i -e s/RELEASE_NAME/${rel_name}/ commons/src/main/java/com/inttra/mercury/resources/util/AppVersion.java
+$M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn -DbookingConfig=conf/int/config.yaml clean package -P dw-1.3.9 -pl ${app_dir} --also-make -Dbuild.number=${rel_name}
 
 # maven compile and package
 
-bld_dir=/tmp/${app}_tmp
+bld_dir=$(pwd)/${app_dir}/bld
 mkdir -p ${bld_dir}
 
-
 # maven compile and package
-jar_s3_key=inttra-deployment/${app}/${RELEASER}/build/${rel_name}.jar.gz
 
 # copy swagger json
 cp ${app_dir}/generated/swagger-ui/booking-2.0.json /app/booking-2.0.json

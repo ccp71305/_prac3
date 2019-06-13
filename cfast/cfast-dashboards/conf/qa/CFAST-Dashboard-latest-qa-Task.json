@@ -1,23 +1,27 @@
  {
-    "family": "${TSK_FAMILY}",
-    "taskRoleArn": "${AWS_ROLE}",
+    "family": "CFAST-Dashboard-latest-qa-Task",
+    "taskRoleArn": "arn:aws:iam::642960533737:role/INTTRA2-ECS-QA-CAM-Dashboard-Task",
     "volumes": [],
     "containerDefinitions": [
         {
-            "name": "${SERVICE}-Container",
+            "name": "CFAST-Dashboard-qa-Container",
             "environment": [
                             {
                               "name": "s3_key",
-                              "value": "${S3_CONFIG_KEY}"
+                              "value": "s3://inttra-config/qa/CFAST-Dashboard-latest.tar.gz"
+                            },
+                            {
+                              "name": "ENV",
+                              "value": "qa"
                             }
-			],
+                        ],
             "mountPoints": [],
-            "image": "081020446316.dkr.ecr.us-east-1.amazonaws.com/centos:base7-jdk8-s3-init",
-             "command": [
+            "image": "081020446316.dkr.ecr.us-east-1.amazonaws.com/centos:init-s3_jre11_latest",
+            "command": [
                           "init-s3.sh"
             ],
             "cpu": 0,
-	    "memoryReservation": 256,
+            "memoryReservation": 192,
 		    "portMappings": [
                 {
                     "containerPort": 8080,
@@ -32,14 +36,14 @@
             ],
             "essential": true,
             "volumesFrom": [],
-			"logConfiguration": {
+            "logConfiguration": {
 			   "logDriver": "awslogs",
 			   "options": {
 			     "awslogs-group": "inttra2-ecs-logs",
 				 "awslogs-region": "us-east-1",
-				 "awslogs-stream-prefix": "${TASK_NAME}"
+				 "awslogs-stream-prefix": "CFAST-Dashboard-latest-qa-Task"
 			   }
-			}
+	    }
         }
     ]
  }

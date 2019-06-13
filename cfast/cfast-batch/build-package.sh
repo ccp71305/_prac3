@@ -4,8 +4,8 @@ set -o pipefail
 
 # external $RELEASE $M2_HOME
 
-if [[ -z $RELEASE ]]; then
-  echo "Please set \$RELEASE=ReleaseNumber.BuildNumber"
+if [[ -z $RELEASE || -z $M2_HOME ]]; then
+  echo "Please set \$M2_HOME and \$RELEASE=ReleaseNumber.BuildNumber"
   exit 1
 fi
 
@@ -14,14 +14,15 @@ app_dir=cfast/cfast-batch
 
 rel_name=${app}-${RELEASE}
 
+sed -i -e s/RELEASE_NAME/${rel_name}/ commons/src/main/java/com/inttra/mercury/resources/util/AppVersion.java
 $M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn package -pl ${app_dir} --also-make -P dw-1.3.9 -Dbuild.number=${rel_name}
 
 # maven compile and package
 
-bld_dir=/tmp/${app}_tmp
+bld_dir=$(pwd)/${app_dir}/bld
 mkdir -p ${bld_dir}
 
-cp ${app_dir}/target/cfast-batch-1.0.jar ${bld_dir}/${rel_name}.jar
+mv ${app_dir}/target/cfast-batch-1.0.jar ${bld_dir}/${rel_name}.jar
 
 # deploy home on target machine
 app_home=/app/${app}

@@ -1,0 +1,7 @@
+[
+  {
+    "targetGroupArn": "arn:aws:elasticloadbalancing:us-east-1:642960533737:targetgroup/INTTRA2-TG-CV-CAM-DASHBOARDS/3518b30a38faf9ad",
+    "containerName": "CFAST-Dashboard-cvt-Container",
+    "containerPort": 8080
+  }
+]
