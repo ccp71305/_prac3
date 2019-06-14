@@ -3,5 +3,7 @@ package com.inttra.mercury.oceanschedules.process.common.networkservices.subscri
 public enum ActionType {
     EMAIL,
     EDI,
-    ERROR_EMAIL;
+    ERROR_EMAIL,
+    APERAK_EDI,
+    WEBHOOK;
 }
