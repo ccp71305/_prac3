@@ -27,7 +27,6 @@
                 <jvm.options></jvm.options>
                 <jmockit.version>1.31</jmockit.version>
                 <beanutils.version>1.9.3</beanutils.version>
-                <guice.version>4.1.0</guice.version>
             </properties>
         </profile>
         <profile>
@@ -39,7 +38,6 @@
                 <jmockit.version>1.34</jmockit.version>
                 <beanutils.version>1.9.3</beanutils.version>
                 <jvm.options>-Djdk.attach.allowAttachSelf=true</jvm.options>
-                <guice.version>4.2.2</guice.version>
             </properties>
         </profile>
     </profiles>
@@ -227,7 +225,7 @@
                         </goals>
                         <configuration>
                             <!-- Sets the path to the file which contains the execution data. -->
-                            <destFile>${sonar.jacoco.reportPaths}/jacoco-ut.exec</destFile>
+                            <destFile>${jacoco.reportPaths}/jacoco-ut.exec</destFile>
                             <!--
                                 Sets the name of the property containing the settings
                                 for JaCoCo runtime agent.
@@ -247,9 +245,9 @@
                         </goals>
                         <configuration>
                             <!-- Sets the path to the file which contains the execution data. -->
-                            <dataFile>${sonar.jacoco.reportPaths}/jacoco-ut.exec</dataFile>
+                            <dataFile>${jacoco.reportPaths}/jacoco-ut.exec</dataFile>
                             <!-- Sets the output directory for the code coverage report. -->
-                            <outputDirectory>${sonar.jacoco.reportPaths}/jacoco-ut</outputDirectory>
+                            <outputDirectory>${jacoco.reportPaths}/jacoco-ut</outputDirectory>
                         </configuration>
                     </execution>
                     <!-- The Executions required by unit tests are omitted. -->
@@ -265,7 +263,7 @@
                         </goals>
                         <configuration>
                             <!-- Sets the path to the file which contains the execution data. -->
-                            <destFile>${sonar.jacoco.reportPaths}/jacoco-it.exec</destFile>
+                            <destFile>${jacoco.reportPaths}/jacoco-it.exec</destFile>
                             <!--
                                 Sets the name of the property containing the settings
                                 for JaCoCo runtime agent.
@@ -285,7 +283,7 @@
                         </goals>
                         <configuration>
                             <!-- Sets the path to the file which contains the execution data. -->
-                            <dataFile>${sonar.jacoco.reportPaths}/jacoco-it.exec</dataFile>
+                            <dataFile>${jacoco.reportPaths}/jacoco-it.exec</dataFile>
                             <!-- Sets the output directory for the code coverage report. -->
                             <outputDirectory>${project.reporting.outputDirectory}/jacoco-it</outputDirectory>
                         </configuration>
@@ -333,8 +331,8 @@
                     </execution>
                 </executions>
                 <configuration>
-                    <destFile>${sonar.jacoco.reportPaths}/jacoco-ut.exec</destFile>
-                    <dataFile>${sonar.jacoco.reportPaths}/jacoco-ut.exec</dataFile>
+                    <destFile>${jacoco.reportPaths}/jacoco-ut.exec</destFile>
+                    <dataFile>${jacoco.reportPaths}/jacoco-ut.exec</dataFile>
                 </configuration>
             </plugin>
             <plugin>
