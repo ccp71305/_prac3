@@ -17,7 +17,7 @@ securityResources:
   userPrincipalUri: https://api.inttra.com/auth/principal
 
 mqPickupConfig:
-  hostName: 172.17.3.36
+  hostName: 172.17.2.36
   channel: JBOSS.CHL1
   port: 1424
   queueMgrName: QMGR1
