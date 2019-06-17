@@ -6,6 +6,7 @@ import com.inttra.mercury.bkfeed.service.PartyLocator;
 import com.inttra.mercury.booking.model.Common.Artifacts.Charge;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
@@ -108,9 +109,14 @@ public class EnrichmentService {
 
 
         // enrich leg locations.
-        locationAdditionalInfos.addAll(messageContract.calcTrasnportLegs().stream().filter(Objects::nonNull).map(tLeg -> getEnrichedLocation(tLeg.getStartLocation()))
+        locationAdditionalInfos.addAll(messageContract.calcTrasnportLegs().stream().filter(Objects::nonNull)
+                .map(TransportLeg::getStartLocation).filter(Objects::nonNull)
+                .map(startLocation -> getEnrichedLocation(startLocation))
                 .filter(Objects::nonNull).collect(Collectors.toList()));
-        locationAdditionalInfos.addAll(messageContract.calcTrasnportLegs().stream().filter(Objects::nonNull).map(tLeg -> getEnrichedLocation(tLeg.getEndLocation()))
+
+        locationAdditionalInfos.addAll(messageContract.calcTrasnportLegs().stream().filter(Objects::nonNull)
+                .map(TransportLeg::getEndLocation).filter(Objects::nonNull)
+                .map(endLocation -> getEnrichedLocation(endLocation))
                 .filter(Objects::nonNull).collect(Collectors.toList()));
 
 
@@ -127,25 +133,31 @@ public class EnrichmentService {
 
 
     private LocationAdditionalInfo getEnrichedLocation(Location location) {
-        Geography geography = null;
-        Country country = null;
-        String countryCode = null;
-        geography = getGeography(location);
-        if(geography != null) {
-            country = getCountry(geography.getCountryId());
-            countryCode = getCountryCodeFromCountry(country);
-            geography.setCountryCode(countryCode);
+        if(location != null) {
+            Geography geography = null;
+            Country country = null;
+            String countryCode = null;
+            geography = getGeography(location);
+            if(geography != null) {
+                country = getCountry(geography.getCountryId());
+                countryCode = getCountryCodeFromCountry(country);
+                geography.setCountryCode(countryCode);
+            }
+            return new LocationAdditionalInfo(location.getLocationType(), geography, country, location.getIdentifierValue(), countryCode, location.getIdentifierType());
         }
-        return new LocationAdditionalInfo(location.getLocationType(), geography, country, location.getIdentifierValue(), countryCode, location.getIdentifierType());
+        return null;
     }
 
     private Geography getGeography(Location location) {
-        com.inttra.mercury.common.networkservices.geography.model.Geography geography = null;
-        if (location.getIdentifierType() != null && !StringUtils.isEmpty(location.getIdentifierValue())
-                && location.getIdentifierType().equals(LocationIdentifierType.UNLOC)) {
-            geography = geographyService.getByLocationCode(location.getIdentifierValue()).orElse(null);
+        if(location != null) {
+            com.inttra.mercury.common.networkservices.geography.model.Geography geography = null;
+            if (location.getIdentifierType() != null && !StringUtils.isEmpty(location.getIdentifierValue())
+                    && location.getIdentifierType().equals(LocationIdentifierType.UNLOC)) {
+                geography = geographyService.getByLocationCode(location.getIdentifierValue()).orElse(null);
+            }
+            return getFromBookingClass(geography, Geography.class);
         }
-        return getFromBookingClass(geography, Geography.class);
+        return null;
     }
 
     private Country getCountry(int countryId) {
