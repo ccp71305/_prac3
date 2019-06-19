@@ -1,0 +1,19 @@
+package com.inttra.mercury.booking.carrierrule.model;
+
+import lombok.Getter;
+
+public enum ValueType {
+
+    UNLOC("UNLOC Code"),
+    COUNTRY_CODE("Country Code"),
+    INTTRA_COMPANY_ID("INTTRA Company Id"),
+    CHANNEL("Channel name"),
+    PARTY_ROLE("PartyRole");
+
+    @Getter
+    private String description;
+
+    private ValueType(String description){
+        this.description = description;
+    }
+}
