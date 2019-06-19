@@ -223,6 +223,26 @@ public class ContractServiceTest {
     }
 
     @Test
+    public void saveContract_itSetsAuditInfoToNull() throws Exception {
+        // given
+        final Contract contractToSave = createTestContract();
+        contractToSave.setAudit(Audit.builder().createdBy("Jeffrey Getzin").build());
+
+        given(contractDao.findOne(contractToSave.getUniqueId())).willReturn(Optional.empty());
+        given(contractDao.save(any())).will(returnFirstArgument());
+        given(user.getCompanyId()).willReturn(EXISTING_INTTRA_COMPANY_ID);
+        given(auditService.create(any(), eq(contractToSave)))
+                .willReturn(new Audit("creator", DATE_TIME, "updator", DATE_TIME));
+
+        //when
+        final Contract actualContract = contractService.saveContract(TENANT_CONTEXT, contractToSave);
+
+        //then
+        assertThat(actualContract).isNotNull();
+        assertThat(actualContract.getAudit()).isNull();
+    }
+
+    @Test
     public void updateContract_setUpMqc() throws Exception {
         // given
         Contract contractFromDb = createTestContract();
