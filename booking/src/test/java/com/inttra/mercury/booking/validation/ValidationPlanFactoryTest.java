@@ -1,8 +1,7 @@
 package com.inttra.mercury.booking.validation;
 
 
-import com.inttra.mercury.booking.carrierrule.model.CarrierRuleParameters;
-import com.inttra.mercury.booking.carrierrule.persistence.CarrierRuleDao;
+import com.inttra.mercury.booking.carrierrule.model.RuleParameters;
 import com.inttra.mercury.booking.carrierrule.service.OptionalValidationsService;
 import com.inttra.mercury.booking.inbound.confirmation.validation.CargoValidations;
 import com.inttra.mercury.booking.inbound.confirmation.validation.EquipmentValidations;
@@ -111,7 +110,7 @@ public class ValidationPlanFactoryTest {
     	
     	OptionalValidations optionalValidations = new OptionalValidations(referenceDataService, Clock.systemUTC()) {
     		@ValidationRuleInfo(ruleName = "testLookupValidationRule")
-			public List<ValidationError> testLookupValidationRule(CarrierRuleParameters params, Contract contract, ValidationContext context) {
+			public List<ValidationError> testLookupValidationRule(RuleParameters params, Contract contract, ValidationContext context) {
     			return CollectionSupport.list(ValidationError.builder(Mockito.mock(MessageSupport.class), "code").build());
     		}
     	};
@@ -201,7 +200,7 @@ public class ValidationPlanFactoryTest {
     	
     	Object target = new Object() {
     		@SuppressWarnings("unused")
-			public List<ValidationError> testLookupValidationRule(CarrierRuleParameters params, Contract contract, ValidationContext context) {
+			public List<ValidationError> testLookupValidationRule(RuleParameters params, Contract contract, ValidationContext context) {
     			return CollectionSupport.list(ValidationError.builder(Mockito.mock(MessageSupport.class), "code").build());
     		}
     	};
@@ -244,7 +243,7 @@ public class ValidationPlanFactoryTest {
     	
     	Object target = new Object() {
     		@SuppressWarnings("unused")
-			private List<ValidationError> testLookupValidationRule(CarrierRuleParameters params, Contract contract, ValidationContext context) {
+			private List<ValidationError> testLookupValidationRule(RuleParameters params, Contract contract, ValidationContext context) {
     			return CollectionSupport.list(ValidationError.builder(Mockito.mock(MessageSupport.class), "code").build());
     		}
     	};

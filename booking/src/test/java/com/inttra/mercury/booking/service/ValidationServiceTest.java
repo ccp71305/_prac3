@@ -34,7 +34,6 @@ import java.time.Clock;
 import java.util.List;
 
 import org.mockito.Mockito;
-import org.mockito.invocation.InvocationOnMock;
 import org.mockito.stubbing.Answer;
 import org.testng.Assert;
 import org.testng.annotations.Test;
@@ -87,6 +86,7 @@ public class ValidationServiceTest {
 				.bookerValidations(new BookerValidations(bookingLocator))
 				.requestAmendEquipmentValidations(new EquipmentValidations(referenceDataService, validationHelper))
 				.requestAmendCargoValidations(new CargoValidations(validationHelper, referenceDataService))
+				.optionalValidationsService(optionalValidationsService)
 				.carrierValidations(new CarrierValidations(optionalValidationsService))
 				.build();
 

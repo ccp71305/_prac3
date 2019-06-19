@@ -37,7 +37,7 @@ public class OptionalValidationsService {
 
     @ExternalCall
     public List<OptionalValidation> getOptionalValidations(String inttraCompanyId) {
-        String serviceUri = serviceDefinition.getUri() + "/" + MODULE_TYPE + (inttraCompanyId != null ? ("/" + inttraCompanyId.toString()) : "");
+        String serviceUri = serviceDefinition.getUri() + "/" + MODULE_TYPE + (inttraCompanyId != null ? ("/" + inttraCompanyId) : "");
         final MultivaluedHashMap<String, Integer> params = new MultivaluedHashMap<>();
 
         Optional<List<OptionalValidation>> optionalValidations = client.get(serviceUri,params,new GenericType<List<OptionalValidation>>(){});

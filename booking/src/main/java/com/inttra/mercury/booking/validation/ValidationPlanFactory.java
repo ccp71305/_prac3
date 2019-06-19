@@ -241,9 +241,9 @@ public class ValidationPlanFactory {
 	}
 
 	public List<OptionalValidation> calcCarrierRules(ValidationContext context) {
-		List<OptionalValidation> activatedRules = new ArrayList<OptionalValidation>();
+		List<OptionalValidation> activatedRules = new ArrayList<>();
 		Party carrier = context.getCarrier();
-		if (carrier != null && carrier.getPartyId()!=null) {
+		if (carrier != null && carrier.getPartyId() != null) {
 			List<OptionalValidation> carrierRules = optionalValidationsService.getOptionalValidations(carrier.getPartyId());
 			if (carrierRules != null) {
 				for (OptionalValidation carrierRule : carrierRules) {
