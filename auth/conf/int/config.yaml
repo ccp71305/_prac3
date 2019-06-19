@@ -23,9 +23,10 @@ database:
   # the JDBC URL; the database is called Network
   url: jdbc:mariadb://int-network-db-cluster.cluster-cwn04vp6nhxu.us-east-1.rds.amazonaws.com:3306/Network
   properties:
-    verifyServerCertificate: false
+    trustServerCertificate: true
     useSSL: true
     requireSSL: true
+    autoReconnect: true
   # Connection pool Settings
   initialSize: 5
   minSize: 5
