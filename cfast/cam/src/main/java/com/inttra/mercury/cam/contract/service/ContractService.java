@@ -76,6 +76,8 @@ public class ContractService implements OnSupplyMatchConfirmed, OnSupplyMatchRel
         contract.setGlobalParticipantId(tenantContext.getGlobalParticipantId());
         final String uniqueId = contract.constructPrimaryKey();
         contract.setUniqueId(uniqueId);
+
+        contract.setAudit(null); // this is a new Contract, so it should have a new audit trail.
         auditFactory.populate(tenantContext, contract);
 
         setUpCarrier(contract, tenantContext.getGlobalParticipantId(), contract.getCarrierParticipantId());
