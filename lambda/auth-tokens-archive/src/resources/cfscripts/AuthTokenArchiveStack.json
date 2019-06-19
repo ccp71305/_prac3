@@ -243,7 +243,7 @@
         "TableStreamEventSourceMapping": {
             "Type": "AWS::Lambda::EventSourceMapping",
             "Properties": {
-                "BatchSize": 1,
+                "BatchSize": 100,
                 "Enabled": true,
                 "EventSourceArn": {
                     "Ref": "DynamoTableArn"
