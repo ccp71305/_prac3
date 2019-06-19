@@ -3,6 +3,7 @@ package com.inttra.mercury.booking.validation;
 
 import com.inttra.mercury.booking.carrierrule.model.CarrierRuleParameters;
 import com.inttra.mercury.booking.carrierrule.persistence.CarrierRuleDao;
+import com.inttra.mercury.booking.carrierrule.service.OptionalValidationsService;
 import com.inttra.mercury.booking.inbound.confirmation.validation.CargoValidations;
 import com.inttra.mercury.booking.inbound.confirmation.validation.EquipmentValidations;
 import com.inttra.mercury.booking.inbound.confirmation.validation.HeaderLocationValidations;
@@ -43,7 +44,7 @@ public class ValidationPlanFactoryTest {
 		com.inttra.mercury.booking.inbound.confirmation.validation.PartyValidations confirmPendingPartyValidations =
 				Mockito.mock(com.inttra.mercury.booking.inbound.confirmation.validation.PartyValidations.class);
         OptionalValidations optionalValidations = Mockito.mock(OptionalValidations.class);
-        CarrierRuleDao carrierRuleDao = Mockito.mock(CarrierRuleDao.class);
+        OptionalValidationsService optionalValidationsService = Mockito.mock(OptionalValidationsService.class);
         RequestLegValidations requestLegValidations = Mockito.mock(RequestLegValidations.class);
         ReferenceValidations confirmPendingReferenceValidations =
             Mockito.mock(ReferenceValidations.class);
@@ -57,7 +58,7 @@ public class ValidationPlanFactoryTest {
             .bookerValidations(bookerValidations).partyValidations(partyValidations)
             .headerLocationValidations(headerLocationValidations).confirmPendingHeaderLocationValidations(confirmPendingHeaderLocationValidations)
             .confirmPendingPartyValidations(confirmPendingPartyValidations).optionalValidations(optionalValidations)
-            .carrierRuleDao(carrierRuleDao).requestLegValidations(requestLegValidations)
+            .optionalValidationsService(optionalValidationsService).requestLegValidations(requestLegValidations)
             .confirmPendingReferenceValidations(confirmPendingReferenceValidations)
             .confirmPendingLegValidations(confirmPendingLegValidations).declineCommentValidations(declineCommentValidations)
             .confirmPendingEquipmentValidations(equipmentValidations).confirmPendingCargoValidations(cargoValidations).build();
@@ -99,7 +100,7 @@ public class ValidationPlanFactoryTest {
 				Mockito.mock(HeaderLocationValidations.class);
 		com.inttra.mercury.booking.inbound.confirmation.validation.PartyValidations confirmPendingPartyValidations =
 				Mockito.mock(com.inttra.mercury.booking.inbound.confirmation.validation.PartyValidations.class);
-    	CarrierRuleDao carrierRuleDao = Mockito.mock(CarrierRuleDao.class);
+    	OptionalValidationsService optionalValidationsService = Mockito.mock(OptionalValidationsService.class);
     	RequestLegValidations requestLegValidations = Mockito.mock(RequestLegValidations.class);
         ReferenceValidations confirmPendingReferenceValidations = Mockito.mock(ReferenceValidations.class);
         LegValidations confirmPendingLegValidations = Mockito.mock(LegValidations.class);
@@ -119,7 +120,7 @@ public class ValidationPlanFactoryTest {
             .bookerValidations(bookerValidations).partyValidations(partyValidations)
             .headerLocationValidations(headerLocationValidations).confirmPendingHeaderLocationValidations(confirmPendingHeaderLocationValidations)
             .confirmPendingPartyValidations(confirmPendingPartyValidations).optionalValidations(optionalValidations)
-            .carrierRuleDao(carrierRuleDao).requestLegValidations(requestLegValidations)
+            .optionalValidationsService(optionalValidationsService).requestLegValidations(requestLegValidations)
             .confirmPendingReferenceValidations(confirmPendingReferenceValidations)
             .confirmPendingLegValidations(confirmPendingLegValidations).declineCommentValidations(declineCommentValidations)
             .confirmPendingEquipmentValidations(equipmentValidations).confirmPendingCargoValidations(cargoValidations).build();
@@ -159,7 +160,7 @@ public class ValidationPlanFactoryTest {
 				Mockito.mock(HeaderLocationValidations.class);
 		com.inttra.mercury.booking.inbound.confirmation.validation.PartyValidations confirmPendingPartyValidations =
 				Mockito.mock(com.inttra.mercury.booking.inbound.confirmation.validation.PartyValidations.class);
-    	CarrierRuleDao carrierRuleDao = Mockito.mock(CarrierRuleDao.class);
+    	OptionalValidationsService optionalValidationsService = Mockito.mock(OptionalValidationsService.class);
     	RequestLegValidations requestLegValidations = Mockito.mock(RequestLegValidations.class);
     	ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
     	
@@ -180,7 +181,7 @@ public class ValidationPlanFactoryTest {
             .bookerValidations(bookerValidations).partyValidations(partyValidations)
             .headerLocationValidations(headerLocationValidations).confirmPendingHeaderLocationValidations(confirmPendingHeaderLocationValidations)
             .confirmPendingPartyValidations(confirmPendingPartyValidations).optionalValidations(optionalValidations)
-            .carrierRuleDao(carrierRuleDao).requestLegValidations(requestLegValidations)
+            .optionalValidationsService(optionalValidationsService).requestLegValidations(requestLegValidations)
             .confirmPendingReferenceValidations(confirmPendingReferenceValidations)
             .confirmPendingLegValidations(confirmPendingLegValidations).declineCommentValidations(declineCommentValidations)
             .confirmPendingEquipmentValidations(equipmentValidations).confirmPendingCargoValidations(cargoValidations).build();

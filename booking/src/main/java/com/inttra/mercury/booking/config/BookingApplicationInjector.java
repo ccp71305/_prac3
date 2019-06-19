@@ -13,6 +13,7 @@ import com.google.inject.AbstractModule;
 import com.google.inject.Provides;
 import com.google.inject.Singleton;
 import com.google.inject.name.Names;
+import com.inttra.mercury.booking.carrierrule.service.OptionalValidationsService;
 import com.inttra.mercury.booking.common.listener.Listener;
 import com.inttra.mercury.booking.common.listener.SQSListener;
 import com.inttra.mercury.booking.common.messaging.SQSClient;

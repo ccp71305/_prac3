@@ -1,10 +1,9 @@
 package com.inttra.mercury.booking.flow;
 
 import com.google.inject.AbstractModule;
-import com.inttra.mercury.booking.carrierrule.model.CarrierRule;
-import com.inttra.mercury.booking.carrierrule.service.ConfigurationService;
+import com.inttra.mercury.booking.carrierrule.model.OptionalValidation;
+import com.inttra.mercury.booking.carrierrule.service.OptionalValidationsService;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
-import com.inttra.mercury.booking.networkservices.alias.ParticipantsAliasService;
 import com.inttra.mercury.booking.networkservices.alias.ParticipantsAliasServiceImp;
 import com.inttra.mercury.booking.networkservices.alias.model.Alias;
 import com.inttra.mercury.booking.networkservices.connections.ConnectionsService;
@@ -110,14 +109,15 @@ public class FlowDefaultsModule extends AbstractModule {
 				bind(ConnectionsService.class).toInstance(connectionService);
 			}
 			
-			List<CarrierRule> carrierRules = defaults.getCarrierRules();
+			List<OptionalValidation> carrierRules = defaults.getCarrierRules();
 			if (carrierRules != null) {
-				ConfigurationService carrierRuleService = Mockito.mock(ConfigurationService.class);
-				Map<String, List<CarrierRule>> byCarrierId = carrierRules.stream().collect(Collectors.groupingBy(x -> x.getCarrierId()));
-				for (Map.Entry<String, List<CarrierRule>> entry : byCarrierId.entrySet()) {
-					Mockito.when(carrierRuleService.getCarrierRules(Mockito.eq(entry.getKey()))).thenReturn(entry.getValue());
+				OptionalValidationsService optionalValidationsService = Mockito.mock(OptionalValidationsService.class);
+				Map<String, List<OptionalValidation>> byCarrierId = carrierRules.stream().collect(Collectors.groupingBy(x -> x.getInttraCompanyId().toString()));
+				for (Map.Entry<String, List<OptionalValidation>> entry : byCarrierId.entrySet()) {
+					Mockito.when(optionalValidationsService.getOptionalValidations(Mockito.eq(entry.getKey())))
+							.thenReturn(entry.getValue());
 				}
-				bind(ConfigurationService.class).toInstance(carrierRuleService);
+				bind(OptionalValidationsService.class).toInstance(optionalValidationsService);
 			}
 			
 			List<IntegrationProfileFormat> integrationProfileFormats = defaults.getIntegrationProfileFormats();

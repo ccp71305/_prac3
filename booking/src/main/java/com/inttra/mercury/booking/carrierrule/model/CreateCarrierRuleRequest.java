@@ -1,7 +1,5 @@
 package com.inttra.mercury.booking.carrierrule.model;
 
-import com.inttra.mercury.booking.model.Condition;
-
 import java.util.ArrayList;
 import java.util.List;
 

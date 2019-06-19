@@ -55,6 +55,8 @@ serviceDefinitions:
     uri: https://api-alpha.inttra.com/network/participants/aliases
   - name: connections
     uri: https://api-alpha.inttra.com/network/connections
+  - name: optionalvalidations
+    uri: https://api-alpha.inttra.com/network/optionalvalidations
   - name: geography
     uri: https://api-alpha.inttra.com/network/reference/geography
   - name: geography-alias
