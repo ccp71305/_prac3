@@ -8,24 +8,21 @@ import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
 import com.inttra.mercury.oceanschedules.process.staging.config.AwsConfig;
 import com.inttra.mercury.oceanschedules.process.staging.config.OceanSchedulesLoaderConfig;
 import com.inttra.mercury.oceanschedules.process.staging.tasks.OceanScheduleStagingProcessorTask;
-import io.dropwizard.setup.Environment;
 import mockit.Deencapsulation;
 import mockit.Mock;
 import mockit.MockUp;
 import mockit.Mocked;
 import mockit.integration.junit4.JMockit;
-import static org.junit.Assert.assertEquals;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+
+import static org.junit.Assert.assertEquals;
 
 @RunWith(JMockit.class)
 public class OceanSchedulesStagingProcessorModuleTest {
 
     @Mocked
     OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig;
-
-    @Mocked
-    Environment environment;
 
     @Mocked
     AmazonS3ClientBuilder amazonS3ClientBuilder;
