@@ -62,7 +62,9 @@
         <es.version>6.6.2</es.version>
 
         <!-- default for any JDK version NOTE: May need to change in the future -->
-        <spark.version>2.4.3</spark.version>
+        <spark.version>2.3.3</spark.version>
+        <spark.core.artifact>spark-core_2.11</spark.core.artifact>
+        <spark.sql.artifact>spark-sql_2.11</spark.sql.artifact>
         <hadoop.version>3.0.1</hadoop.version>
         <guava.version>15.0</guava.version>
 
@@ -183,7 +185,7 @@
         </dependency>
         <dependency>
             <groupId>org.apache.spark</groupId>
-            <artifactId>spark-core_2.12</artifactId>
+            <artifactId>${spark.core.artifact}</artifactId>
             <version>${spark.version}</version>
             <exclusions>
                 <exclusion>
@@ -194,8 +196,14 @@
         </dependency>
         <dependency>
             <groupId>org.apache.spark</groupId>
-            <artifactId>spark-sql_2.12</artifactId>
+            <artifactId>${spark.sql.artifact}</artifactId>
             <version>${spark.version}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.scala-lang</groupId>
+                    <artifactId>scala-reflect</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
         <dependency>
             <groupId>org.apache.hadoop</groupId>
