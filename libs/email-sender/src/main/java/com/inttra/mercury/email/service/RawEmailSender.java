@@ -13,6 +13,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import javax.mail.MessagingException;
 import javax.mail.Session;
+import javax.mail.internet.InternetAddress;
 import javax.mail.internet.MimeBodyPart;
 import javax.mail.internet.MimeMessage;
 import javax.mail.internet.MimeMultipart;
@@ -62,6 +63,9 @@ public class RawEmailSender {
         MimeMessage message = new MimeMessage(session);
         MimeMultipart mixed = new MimeMultipart("mixed");
         message.setContent(mixed);
+
+        //from
+        message.setFrom(new InternetAddress(content.getSource()));
 
         // subject
         message.setSubject(content.getSubject(), "UTF-8");
