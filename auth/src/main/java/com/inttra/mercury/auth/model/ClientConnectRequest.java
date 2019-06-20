@@ -2,8 +2,10 @@ package com.inttra.mercury.auth.model;
 
 import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Data
+@NoArgsConstructor
 @Builder
 public class ClientConnectRequest {
     private String client_id;
