@@ -61,7 +61,7 @@ public class ContractImportService {
 
     public ImportResult importContracts(ExcelWorkbook excelWorkbook, TenantContext context) {
         final List<ExcelWorksheet> worksheets = excelWorkbook.getWorksheets();
-        if (worksheets.isEmpty()) {
+        if (worksheets == null || worksheets.isEmpty()) {
             return new ImportResult(excelWorkbook.getUniqueId(), singletonMap(GLOBAL_ERROR, singletonList(ExcelErrorMessages.NO_DATA_TO_IMPORT)));
         }
         ExcelWorksheet excelWorksheet = worksheets.get(0);
