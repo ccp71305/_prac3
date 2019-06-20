@@ -34,4 +34,8 @@ public interface ExcelErrorMessages {
     String INVALID_TRADELANE = "Invalid trade lane '%s'.";
     String UNABLE_TO_PROCESS = "Unable to process import (%s).";
     String FIELD_LENGTH_EXCEEDED ="%s length exceeds %d characters.";
+    String CARRIER_SCAC_COLUMN_NOT_PRESENT = "Contract SCAC is not found.";
+    String EFFECTIVE_FROM_COLUMN_NOT_PRESENT = "Effective From is not found.";
+    String EFFECTIVE_UNTIL_COLUMN_NOT_PRESENT = "Effective Until is not found.";
+    String TRADE_LANE_COLUMN_NOT_PRESENT = "Trade Lane is not found.";
 }
