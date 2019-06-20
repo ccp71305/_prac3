@@ -83,10 +83,7 @@ public class OptionalValidation implements DynamoHashKey<String> {
     @Valid
     @DynamoDBConvertedBool(DynamoDBConvertedBool.Format.true_false)
     private Boolean activeFlag;
-
-
-    @DynamoDBIgnore
-    @JsonIgnore
+    
     public Boolean getActiveFlag() {
         return activeFlag == null ? true : activeFlag;
     }
