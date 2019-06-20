@@ -1,5 +1,6 @@
 package com.inttra.mercury.cam.contract.service;
 
+import com.google.common.collect.ImmutableMap;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.cam.contract.model.Contract;
@@ -12,9 +13,12 @@ import com.inttra.mercury.cam.excel.ExcelWorkbook;
 import com.inttra.mercury.cam.excel.ExcelWorksheet;
 import com.inttra.mercury.cam.excel.ImportResult;
 import com.inttra.mercury.cam.excel.ProcessedRecord;
+import com.inttra.mercury.cam.excel.contract.ContractHeaderMapper;
 import com.inttra.mercury.cam.excel.contract.ContractRecordParser;
+import com.inttra.mercury.cam.excel.contract.StaticSpreadsheetColumn;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -38,7 +42,7 @@ public class ContractImportService {
     private static final String CONTRACT_VERSION = "2.0";
     private static final String CONTRACT_VERSION_NAME = "Version";
 
-    private final ContractRecordParser contractRecordParser = new ContractRecordParser();
+    private final ContractHeaderMapper contractHeaderMapper;
     private final ContractImportMapper contractImportMapper;
     private final ContractService contractService;
     private final ErrorMessagesService errorMessagesService;
@@ -46,14 +50,21 @@ public class ContractImportService {
     @Inject
     public ContractImportService(
             ContractService contractService,
-            ContractImportMapper contractImportMapper, ErrorMessagesService errorMessagesService) {
+            ContractHeaderMapper contractHeaderMapper,
+            ContractImportMapper contractImportMapper,
+            ErrorMessagesService errorMessagesService) {
         this.contractService = contractService;
+        this.contractHeaderMapper = contractHeaderMapper;
         this.contractImportMapper = contractImportMapper;
         this.errorMessagesService = errorMessagesService;
     }
 
     public ImportResult importContracts(ExcelWorkbook excelWorkbook, TenantContext context) {
-        ExcelWorksheet excelWorksheet = excelWorkbook.getWorksheets().get(0);
+        final List<ExcelWorksheet> worksheets = excelWorkbook.getWorksheets();
+        if (worksheets == null || worksheets.isEmpty()) {
+            return new ImportResult(excelWorkbook.getUniqueId(), singletonMap(GLOBAL_ERROR, singletonList(ExcelErrorMessages.NO_DATA_TO_IMPORT)));
+        }
+        ExcelWorksheet excelWorksheet = worksheets.get(0);
 
         List<ExcelRow> excelRows = fromWorksheet(excelWorksheet);
         if (excelRows.size() <= HEADER_SIZE) {
@@ -65,7 +76,14 @@ public class ContractImportService {
                     singletonMap(GLOBAL_ERROR, singletonList(String.format(ExcelErrorMessages.TOO_MANY_RECORDS, excelRows.size(), RECORDS_THRESHOLD))));
         }
 
-        List<ProcessedRecord<Contract>> contracts = parseAndMapExcelRows(excelRows, context);
+        final List<String> headerErrors = new ArrayList<>();
+        final Map<StaticSpreadsheetColumn, Integer> columnMapping = contractHeaderMapper.getColumnMapping(
+                excelRows, HEADER_SIZE - 1, headerErrors);
+        if (!headerErrors.isEmpty()) {
+            return new ImportResult(excelWorkbook.getUniqueId(), ImmutableMap.of(HEADER_SIZE, headerErrors));
+        }
+
+        List<ProcessedRecord<Contract>> contracts = parseAndMapExcelRows(excelRows, columnMapping, context);
         Map<Integer, List<String>> rowErrors = collectErrors(context, contracts);
         if (!rowErrors.isEmpty()) {
             return new ImportResult(excelWorkbook.getUniqueId(), rowErrors);
@@ -113,7 +131,9 @@ public class ContractImportService {
         });
     }
 
-    private List<ProcessedRecord<Contract>> parseAndMapExcelRows(List<ExcelRow> excelRows, TenantContext user) {
+    private List<ProcessedRecord<Contract>> parseAndMapExcelRows(
+            final List<ExcelRow> excelRows, final Map<StaticSpreadsheetColumn, Integer> columnMapping, final TenantContext user) {
+        final ContractRecordParser contractRecordParser = new ContractRecordParser(columnMapping);
         return excelRows.stream()
                 .skip(HEADER_SIZE)
                 .filter(row -> !row.isEmpty())

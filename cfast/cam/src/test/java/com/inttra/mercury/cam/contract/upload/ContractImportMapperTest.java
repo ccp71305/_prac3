@@ -41,6 +41,7 @@ import static org.mockito.BDDMockito.given;
 public class ContractImportMapperTest {
     private static final String CARRIER_SCAC1 = "123";
     private static final String CARRIER_SCAC2 = "124";
+    private static final String VERSION_NUMBER = "Version Number";
     private static final int CARRIER_ID1 = 199;
     private static final int CARRIER_ID2 = 152;
     private static final int GLOBAL_PARTICIPANT_ID = 123;
@@ -197,6 +198,7 @@ public class ContractImportMapperTest {
                 .contractId(contractNumber)
                 .effectiveFrom(EFFECTIVE_FROM)
                 .effectiveUntil(EFFECTIVE_UNTIL)
+                .contractVersionNumber(VERSION_NUMBER)
                 .commitments(new ArrayList<>(
                         Collections.singletonList(new CommitmentExcelRecord(RateType.NAC, MQC,
                                 Collections.singletonList(ACCOUNT_NAME)))))
@@ -213,6 +215,7 @@ public class ContractImportMapperTest {
                 .comments(contractExcelRecord.getComment())
                 .effectiveFrom(contractExcelRecord.getEffectiveFrom())
                 .effectiveUntil(contractExcelRecord.getEffectiveUntil())
+                .contractVersionNumber(contractExcelRecord.getContractVersionNumber())
                 .commitments(contractExcelRecord.getCommitments().stream().map(this::createCommitmentFrom).collect(toList()))
                 .build();
         contract.setUniqueId(contract.constructPrimaryKey());
@@ -242,6 +245,7 @@ public class ContractImportMapperTest {
                 .carrierParticipantId(CARRIER_ID1)
                 .effectiveFrom(EFFECTIVE_FROM)
                 .effectiveUntil(EFFECTIVE_UNTIL)
+                .contractVersionNumber(VERSION_NUMBER)
                 .carrierName("Carrier" + CARRIER_SCAC1)
                 .comments(COMMENT)
                 .mqcType(MqcType.TERM)

@@ -230,9 +230,6 @@ public class ContractServiceTest {
 
         given(contractDao.findOne(contractToSave.getUniqueId())).willReturn(Optional.empty());
         given(contractDao.save(any())).will(returnFirstArgument());
-        given(user.getCompanyId()).willReturn(EXISTING_INTTRA_COMPANY_ID);
-        given(auditService.create(any(), eq(contractToSave)))
-                .willReturn(new Audit("creator", DATE_TIME, "updator", DATE_TIME));
 
         //when
         final Contract actualContract = contractService.saveContract(TENANT_CONTEXT, contractToSave);

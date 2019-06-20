@@ -13,20 +13,11 @@ import java.util.List;
 @NoArgsConstructor
 @Builder
 public class ContractExcelRecord {
-    static class Column {
-        final static int CARRIER_SCAC = 0;
-        final static int CONTRACT_ID = 1;
-        final static int EFFECTIVE_FROM = 2;
-        final static int EFFECTIVE_UNTIL = 3;
-        final static int COMMENT = 4;
-        final static int CONTRACT_MQC = 5;
-        final static int TRADELANE = 6;
-    }
-
     private String carrierScac;
     private String contractId;
     private LocalDate effectiveFrom;
     private LocalDate effectiveUntil;
+    private String contractVersionNumber;
     private String comment;
     private Integer contractMqc;
     private String tradeLane;
