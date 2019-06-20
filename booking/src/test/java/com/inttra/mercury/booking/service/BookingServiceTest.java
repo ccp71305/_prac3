@@ -4,7 +4,7 @@ import com.google.common.collect.Lists;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.TestSupport;
-import com.inttra.mercury.booking.carrierrule.persistence.CarrierRuleDao;
+import com.inttra.mercury.booking.carrierrule.service.OptionalValidationsService;
 import com.inttra.mercury.booking.common.event.EventLogger;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
@@ -111,9 +111,6 @@ public class BookingServiceTest {
     private LocationEnrichment locationEnrichment;
 
     @Mock
-    private CarrierRuleDao carrierRuleDao;
-
-    @Mock
     private CarrierValidations carrierValidations;
 
     @Mock
@@ -133,6 +130,9 @@ public class BookingServiceTest {
 
     @Mock
     private OptionalValidations optionalValidations;
+
+    @Mock
+    private OptionalValidationsService optionalValidationsService;
 
     @Mock
     private RequestLegValidations requestLegValidations;
@@ -200,7 +200,7 @@ public class BookingServiceTest {
         partyValidations = Mockito.mock(PartyValidations.class);
         validationPlanFactory = new ValidationPlanFactory(carrierValidations, bookerValidations,
                 partyValidations, headerLocationValidations, confirmPendingHeaderLocationValidations,
-                confirmPendingPartyValidations, optionalValidations, carrierRuleDao, requestLegValidations,
+                confirmPendingPartyValidations, optionalValidations, optionalValidationsService, requestLegValidations,
                 confirmPendingReferenceValidations, requestAmendReferenceValidations, confirmPendingLegValidations, declineCommentValidations,
                 equipmentValidations, cargoValidations,confirmPendingHeaderValidations,declineHeaderValidations,
                 requestAmendEquipmentValidations, requestAmendCargoValidations, requestAmendLocationValidations);

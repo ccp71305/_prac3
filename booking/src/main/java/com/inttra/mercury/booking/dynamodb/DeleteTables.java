@@ -4,7 +4,6 @@ import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTableMapper;
 import com.amazonaws.services.dynamodbv2.model.ResourceNotFoundException;
-import com.inttra.mercury.booking.carrierrule.model.CarrierRule;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.rapidreservation.model.RapidReservation;
@@ -41,8 +40,8 @@ public class DeleteTables extends ConfiguredCommand<BookingConfig> {
 
         DynamoDBMapper mapper = DynamoSupport.newMapper(client, bookingConfig.getDynamoDbConfig());
 
-        List<Class<?>> tables = CollectionSupport.list(BookingDetail.class, CarrierRule.class,
-            UniqueId.class, ContainerTrackingEvent.class, RapidReservation.class, TemplateSummary.class, SequenceId.class);
+        List<Class<?>> tables = CollectionSupport.list(BookingDetail.class, UniqueId.class,
+                ContainerTrackingEvent.class, RapidReservation.class, TemplateSummary.class, SequenceId.class);
 
         for (Class<?> table : tables) {
             DynamoDBTableMapper<?, ?, ?> tableMapper = mapper.newTableMapper(table);

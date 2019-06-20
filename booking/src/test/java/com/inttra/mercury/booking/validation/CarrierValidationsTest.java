@@ -1,7 +1,7 @@
 package com.inttra.mercury.booking.validation;
 
 import com.inttra.mercury.booking.TestSupport;
-import com.inttra.mercury.booking.carrierrule.service.ConfigurationService;
+import com.inttra.mercury.booking.carrierrule.service.OptionalValidationsService;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
@@ -10,7 +10,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
-import java.util.Arrays;
+
 import java.util.Collections;
 import org.junit.Before;
 import org.junit.Test;
@@ -19,21 +19,23 @@ import org.testng.Assert;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 public class CarrierValidationsTest {
 
-    private ConfigurationService configurationService;
+    private OptionalValidationsService optionalValidationsService;
     private String carrierId;
     private CarrierValidations carrierValidations;
     private ValidationContext validationContext;
 
     @Before
     public void setUp(){
-        configurationService = Mockito.mock(ConfigurationService.class);
+        optionalValidationsService = Mockito.mock(OptionalValidationsService.class);
         carrierId = TestSupport.genRandomString("CARRIER_");
-        carrierValidations = new CarrierValidations(configurationService);
+        carrierValidations = new CarrierValidations(optionalValidationsService);
         validationContext = Mockito.mock(ValidationContext.class);
     }
 
@@ -73,7 +75,7 @@ public class CarrierValidationsTest {
         Mockito.when(contract.getCarrier()).thenReturn(newCarrier1);
         Mockito.when(contract.getCarrier().getPartyName()).thenReturn(newCarrierName);
 
-        CarrierValidations carrierValidations = new CarrierValidations(configurationService);
+        CarrierValidations carrierValidations = new CarrierValidations(optionalValidationsService);
         List<ValidationError> errors = carrierValidations.matchCarrierOnRecord(contract, validationContext);
 
         Assert.assertNotNull(errors);
@@ -85,13 +87,13 @@ public class CarrierValidationsTest {
     public void doesCarrierAllowSMBN() {
         BookingRequestContract requestContract = Mockito.mock(BookingRequestContract.class);
         BRReference reference = BRReference.builder().referenceType(BRReferenceType.BookingNumber).referenceValue(TestSupport.genRandomString("BK_NM_")).build();
-        List<String> carrierRulesList = new ArrayList<>();
+        Set<String> carrierRulesList = new HashSet<>();
         carrierRulesList.add(TestSupport.genRandomString("CAR_RULE_"));
         carrierRulesList.add(TestSupport.genRandomString("CAR_RULE_"));
         TransactionParty carrier = TransactionParty.builder().partyINTTRACompanyId(carrierId).partyRole(PartyRole.Carrier.toString()).build();
 
         Mockito.when(requestContract.calcTransactionReferences()).thenReturn(Collections.singletonList(reference));
-        Mockito.when(configurationService.listCarrierRules(carrierId)).thenReturn(carrierRulesList);
+        Mockito.when(optionalValidationsService.listOptionalValidations(carrierId)).thenReturn(carrierRulesList);
         Mockito.when(validationContext.getCarrier()).thenReturn(carrier);
 
         // When SMBN provided and Carrier does not allow SMBN

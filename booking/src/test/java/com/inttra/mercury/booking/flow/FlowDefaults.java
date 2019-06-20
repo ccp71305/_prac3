@@ -1,6 +1,6 @@
 package com.inttra.mercury.booking.flow;
 
-import com.inttra.mercury.booking.carrierrule.model.CarrierRule;
+import com.inttra.mercury.booking.carrierrule.model.OptionalValidation;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.networkservices.alias.model.Alias;
@@ -27,6 +27,6 @@ public class FlowDefaults {
 	private List<IntegrationProfile> integrationProfiles;
 	private List<IntegrationProfileFormat> integrationProfileFormats;
 	private List<DefaultConnection> connections;
-	private List<CarrierRule> carrierRules;
+	private List<OptionalValidation> carrierRules;
 	private List<Alias> aliases;
 }

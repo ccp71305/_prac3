@@ -5,7 +5,6 @@ import com.google.inject.Injector;
 import com.google.inject.Key;
 import com.google.inject.name.Names;
 import com.inttra.mercury.InttraServer;
-import com.inttra.mercury.booking.carrierrule.resource.ConfigurationResource;
 import com.inttra.mercury.booking.common.listener.Listener;
 import com.inttra.mercury.booking.common.listener.support.ListenerManager;
 import com.inttra.mercury.booking.config.AppianWayConfig;
@@ -207,7 +206,6 @@ public class BookingApplication {
 				.resources(CollectionSupport.list(
 						CarrierBookingResource.class,
 						CustomerBookingResource.class,
-						ConfigurationResource.class,
 						SearchResource.class,
 						OutboundResource.class,
                         RapidReservationResource.class,

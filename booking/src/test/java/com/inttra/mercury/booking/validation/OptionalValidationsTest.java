@@ -1,7 +1,7 @@
 package com.inttra.mercury.booking.validation;
 
 import com.inttra.mercury.booking.TestSupport;
-import com.inttra.mercury.booking.carrierrule.model.CarrierRuleParameters;
+import com.inttra.mercury.booking.carrierrule.model.RuleParameters;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.Charge;
@@ -1164,7 +1164,7 @@ public class OptionalValidationsTest {
 		Mockito.when(context.getCarrier()).thenReturn(carrier);
 		Mockito.when(context.getBooker()).thenReturn(booker);
 
-		CarrierRuleParameters params = new CarrierRuleParameters();
+		RuleParameters params = new RuleParameters();
 		params.setChargeTypes(CollectionSupport.list(ChargeType.OceanFreight, ChargeType.OriginTerminalHandling, ChargeType.DestinationTerminalHandling));
 		
 		List<ValidationError<BookingRequestContract>> errors = optional.specificChargeTypesRequired(params, request, context);
@@ -1202,7 +1202,7 @@ public class OptionalValidationsTest {
 		Mockito.when(context.getCarrier()).thenReturn(carrier);
 		Mockito.when(context.getBooker()).thenReturn(booker);
 
-		CarrierRuleParameters params = new CarrierRuleParameters();
+		RuleParameters params = new RuleParameters();
 		params.setChargeTypes(CollectionSupport.list(ChargeType.OceanFreight, ChargeType.OriginTerminalHandling, ChargeType.DestinationTerminalHandling));
 		
 		List<ValidationError<BookingRequestContract>> errors = optional.specificChargeTypesRequired(params, request, context);
@@ -1236,7 +1236,7 @@ public class OptionalValidationsTest {
 		Mockito.when(context.getCarrier()).thenReturn(carrier);
 		Mockito.when(context.getBooker()).thenReturn(booker);
 
-		CarrierRuleParameters params = new CarrierRuleParameters();
+		RuleParameters params = new RuleParameters();
 		params.setChargeTypes(CollectionSupport.list(ChargeType.AllCharges));
 		
 		List<ValidationError<BookingRequestContract>> errors = optional.specificChargeTypesRequired(params, request, context);
@@ -1277,7 +1277,7 @@ public class OptionalValidationsTest {
 		Mockito.when(context.getCarrier()).thenReturn(carrier);
 		Mockito.when(context.getBooker()).thenReturn(booker);
 
-		CarrierRuleParameters params = new CarrierRuleParameters();
+		RuleParameters params = new RuleParameters();
 		params.setChargeTypes(CollectionSupport.list(ChargeType.AllCharges));
 		
 		List<ValidationError<BookingRequestContract>> errors = optional.specificChargeTypesRequired(params, request, context);
@@ -1311,7 +1311,7 @@ public class OptionalValidationsTest {
 		Mockito.when(context.getCarrier()).thenReturn(carrier);
 		Mockito.when(context.getBooker()).thenReturn(booker);
 
-		CarrierRuleParameters params = new CarrierRuleParameters();
+		RuleParameters params = new RuleParameters();
 		params.setChargeTypes(Collections.emptyList());
 		
 		List<ValidationError<BookingRequestContract>> errors = optional.specificChargeTypesRequired(params, request, context);

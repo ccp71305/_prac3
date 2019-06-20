@@ -2,13 +2,15 @@ package com.inttra.mercury.booking.validation;
 
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.booking.carrierrule.model.Condition;
+import com.inttra.mercury.booking.carrierrule.model.ConditionOperator;
+import com.inttra.mercury.booking.carrierrule.model.Operator;
+import com.inttra.mercury.booking.carrierrule.model.TargetType;
+import com.inttra.mercury.booking.carrierrule.model.ValueType;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
-import com.inttra.mercury.booking.model.Condition;
-import com.inttra.mercury.booking.model.ConditionOperator;
-import com.inttra.mercury.booking.model.ConditionTarget;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
@@ -25,6 +27,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.lang.annotation.Target;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -32,6 +35,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -155,95 +159,128 @@ public class ValidationContext {
 						: conditions.stream().map(this::isActivated).reduce(true, (a, b) -> a && b);
 	}
 
-	public boolean isActivated(Condition condition) {
-		Set<LocationAdditionalInfo> addInfo = getTransactionLocationAddInfoList();
-		ConditionTarget target = condition.getTarget();
-		switch (target) {
-		case BOOKER_COMPANY_ID:
-			Party booker = getBooker();
-			if (booker != null) {
-				return test(
-						condition.getOperator(),
-						CollectionSupport.set(booker.getPartyId()),
-						condition.getValues());
+	private boolean isActivated(List<Condition> conditions, ConditionOperator conditionOperator) {
+		// base case - no special conditions
+		if (conditions == null) {
+			return true;
+		} else {
+			if (ConditionOperator.AND.equals(conditionOperator)) {
+				for (Condition condition : conditions) {
+					if (!isActivated(condition)) {
+						return false;
+					}
+				}
+				return true;
+			} else if (ConditionOperator.OR.equals(conditionOperator)) {
+				for (Condition condition : conditions) {
+					if (isActivated(condition)) {
+						return true;
+					}
+				}
+				return false;
 			} else {
+				// if Operator is null or not configured properly- ignore rule conditions
 				return false;
 			}
-		case PLACE_OF_RECEIPT_COUNTRY_ID:
-			if (addInfo != null) {
-				Set<String> countryCodes =
-						addInfo
-						.stream()
-						.filter(x -> x.getCountry() != null && LocationType.PlaceOfReceipt == x.getLocationType())
-						.map(x -> String.valueOf(x.getCountryISO2Code().orElseGet(null)))
-						.collect(Collectors.toSet());
-				return test(condition.getOperator(), countryCodes, condition.getValues());
-			} else {
-				return false;
-			}
-		case PLACE_OF_RECEIPT_LOCATION_ID:
-			if (addInfo != null) {
-				Set<String> locationCodes =
-						addInfo
-						.stream()
-						.filter(x -> x.getGeography() != null && LocationType.PlaceOfReceipt == x.getLocationType())
-						.map(x -> String.valueOf(x.getGeography().getUnLocode()))
-						.collect(Collectors.toSet());
-				return test(condition.getOperator(), locationCodes, condition.getValues());
-			} else {
-				return false;
-			}
-		case CHANNEL:
-			if (channel != null) {
-				return test(
-						condition.getOperator(),
-						CollectionSupport.set(String.valueOf(channel)),
-						condition.getValues());
-			} else {
-				return false;
-			}
-		case PLACE_OF_DELIVERY_COUNTRY_ID:
-			if (addInfo != null) {
-				Set<String> countryCodes =
-						addInfo
-						.stream()
-						.filter(x -> x.getCountry() != null && LocationType.PlaceOfDelivery == x.getLocationType())
-						.map(x -> String.valueOf(x.getCountryISO2Code().orElseGet(null)))
-						.collect(Collectors.toSet());
-				return test(condition.getOperator(), countryCodes, condition.getValues());
-			} else {
-				return false;
-			}
-		case PLACE_OF_DELIVERY_LOCATION_ID:
-			if (addInfo != null) {
-				Set<String> locationCodes =
-						addInfo
-						.stream()
-						.filter(x -> x.getGeography() != null && LocationType.PlaceOfDelivery == x.getLocationType())
-						.map(x -> String.valueOf(x.getGeography().getUnLocode()))
-						.collect(Collectors.toSet());
-				return test(condition.getOperator(), locationCodes, condition.getValues());
-			} else {
-				return false;
-			}
-		default:
-			throw new IllegalArgumentException(String.format("Unknown target %s", target));
 		}
 	}
 
-	static final boolean test(ConditionOperator op, Set<?> actual, Set<?> configured) {
-		Set<?> actualFiltered = actual.stream().filter(x -> x != null).collect(Collectors.toSet());
-		Set<?> configuredFiltered =
-				configured.stream().filter(x -> x != null).collect(Collectors.toSet());
-		boolean result;
-		if (actualFiltered.isEmpty() || configuredFiltered.isEmpty()) {
-			result = false;
-		} else if (op == ConditionOperator.IN) {
-			result = !Collections.disjoint(actualFiltered, configuredFiltered);
-		} else {
-			result = Collections.disjoint(actualFiltered, configuredFiltered);
+	private boolean isActivated(Condition condition) {
+		TargetType targetType = condition.getTargetType();
+		ValueType valueType = condition.getValueType();
+		Set<LocationAdditionalInfo> addInfo = getTransactionLocationAddInfoList();
+		switch (targetType) {
+			case BOOKER:
+				Party booker = getBooker();
+				if (booker != null && valueType.equals(ValueType.INTTRA_COMPANY_ID)) {
+					return test(condition.getOperator(),
+							CollectionSupport.set(booker.getPartyId()),
+							condition.getValues());
+				} else {
+					return false;
+				}
+			case PLACE_OF_RECEIPT:
+				if (valueType.equals(ValueType.COUNTRY_CODE)) {
+					if (addInfo != null) {
+						Set<String> countryCodes =
+								addInfo
+										.stream()
+										.filter(x -> x.getCountry() != null && LocationType.PlaceOfReceipt == x.getLocationType())
+										.map(x -> String.valueOf(x.getCountryISO2Code().orElseGet(null)))
+										.filter(Objects::nonNull)
+										.collect(Collectors.toSet());
+						return test(condition.getOperator(), countryCodes, condition.getValues());
+					} else {
+						return false;
+					}
+				} else if (valueType.equals(ValueType.UNLOC)) {
+					if (addInfo != null) {
+						Set<String> locationCodes =
+								addInfo
+										.stream()
+										.filter(x -> x.getGeography() != null && LocationType.PlaceOfReceipt == x.getLocationType())
+										.map(x -> String.valueOf(x.getGeography().getUnLocode()))
+										.filter(Objects::nonNull)
+										.collect(Collectors.toSet());
+						return test(condition.getOperator(), locationCodes, condition.getValues());
+					} else {
+						return false;
+					}
+				}
+			case CHANNEL:
+				if (channel != null) {
+					return test(
+							condition.getOperator(),
+							CollectionSupport.set(String.valueOf(channel)),
+							condition.getValues());
+				} else {
+					return false;
+				}
+			case PLACE_OF_DELIVERY:
+				if (valueType.equals(ValueType.COUNTRY_CODE)) {
+					if (addInfo != null) {
+						Set<String> countryCodes =
+								addInfo
+										.stream()
+										.filter(x -> x.getCountry() != null && LocationType.PlaceOfDelivery == x.getLocationType())
+										.map(x -> String.valueOf(x.getCountryISO2Code().orElseGet(null)))
+										.filter(Objects::nonNull)
+										.collect(Collectors.toSet());
+						return test(condition.getOperator(), countryCodes, condition.getValues());
+					} else {
+						return false;
+					}
+				} else if (valueType.equals(ValueType.UNLOC)) {
+					if (addInfo != null) {
+						Set<String> locationCodes =
+								addInfo
+										.stream()
+										.filter(x -> x.getGeography() != null && LocationType.PlaceOfDelivery == x.getLocationType())
+										.map(x -> String.valueOf(x.getGeography().getUnLocode()))
+										.filter(Objects::nonNull)
+										.collect(Collectors.toSet());
+						return test(condition.getOperator(), locationCodes, condition.getValues());
+					} else {
+						return false;
+					}
+				}
+			default:
+				throw new IllegalArgumentException(String.format("Unknown target %s", targetType));
 		}
-		logger.debug(String.format("%s %s %s: %s", actualFiltered, op, configuredFiltered, result));
+	}
+
+	static final boolean test(Operator op, Set<?> actual, List<?> configuredRuleList) {
+		Set<?> configured = new HashSet<>(configuredRuleList);
+		actual.remove(null);
+		configured.remove(null);
+		boolean result;
+		if (actual.isEmpty() || configured.isEmpty()) {
+			result = false;
+		} else if (op == Operator.IN) {
+			result = !Collections.disjoint(actual, configured);
+		} else {
+			result = Collections.disjoint(actual, configured);
+		}
 		return result;
 	}
 

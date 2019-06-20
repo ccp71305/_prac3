@@ -1,7 +1,7 @@
 package com.inttra.mercury.booking.validation;
 
 import com.google.common.base.Strings;
-import com.inttra.mercury.booking.carrierrule.service.ConfigurationService;
+import com.inttra.mercury.booking.carrierrule.service.OptionalValidationsService;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import static com.inttra.mercury.booking.validation.OptionalValidations.SMBN_RULENAME;
@@ -20,11 +21,11 @@ import static com.inttra.mercury.booking.validation.OptionalValidations.SMBN_RUL
 @Singleton
 public class CarrierValidations {
 
-    private ConfigurationService configurationService;
+    private OptionalValidationsService optionalValidationsService;
 
     @Inject
-    public CarrierValidations(ConfigurationService configurationService) {
-        this.configurationService = configurationService;
+    public CarrierValidations(OptionalValidationsService configurationService) {
+        this.optionalValidationsService = configurationService;
     }
 
     static final String ERROR_200118 = "200118";
@@ -82,7 +83,7 @@ public class CarrierValidations {
             .filter(Objects::nonNull).filter(reference -> BRReferenceType.BookingNumber.toString().equalsIgnoreCase(reference.calcReferenceType()))
             .map(TransactionReference::getReferenceValue).findFirst().orElse("");
         if(!Strings.isNullOrEmpty(bookingNumberReference)) {
-            List<String> rulesList =  configurationService.listCarrierRules(context.getCarrier().getPartyId());
+            Set<String> rulesList =  optionalValidationsService.listOptionalValidations(context.getCarrier().getPartyId());
             if(!rulesList.contains(SMBN_RULENAME)) {
                 return Collections.singletonList(ValidationError.builder(messages, ERROR_200068)
                     .name(context.getCarrier().getPartyName()).build());

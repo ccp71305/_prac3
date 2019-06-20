@@ -17,7 +17,6 @@ import com.amazonaws.services.dynamodbv2.model.TimeToLiveSpecification;
 import com.amazonaws.services.dynamodbv2.model.UpdateTableRequest;
 import com.amazonaws.services.dynamodbv2.model.UpdateTimeToLiveRequest;
 import com.amazonaws.services.dynamodbv2.util.TableUtils;
-import com.inttra.mercury.booking.carrierrule.model.CarrierRule;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.rapidreservation.model.RapidReservation;
@@ -64,8 +63,8 @@ public class CreateTables extends ConfiguredCommand<BookingConfig> {
 
         DynamoDBMapper mapper = DynamoSupport.newMapper(client, dynamoDbConfig);
 
-        List<Class<?>> tables = CollectionSupport.list(BookingDetail.class, CarrierRule.class,
-            UniqueId.class, ContainerTrackingEvent.class, RapidReservation.class, TemplateSummary.class, SequenceId.class);
+        List<Class<?>> tables = CollectionSupport.list(BookingDetail.class, UniqueId.class,
+                ContainerTrackingEvent.class, RapidReservation.class, TemplateSummary.class, SequenceId.class);
 
         for (Class<?> table : tables) {
 
