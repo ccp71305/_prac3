@@ -113,6 +113,7 @@ public class ContractHeaderMapper {
                 return Optional.of(StaticSpreadsheetColumn.COMMENT);
             case "contract mqc":
                 return Optional.of(StaticSpreadsheetColumn.CONTRACT_MQC);
+            case "tradelane":
             case "trade lane":
                 return Optional.of(StaticSpreadsheetColumn.TRADELANE);
             default:
