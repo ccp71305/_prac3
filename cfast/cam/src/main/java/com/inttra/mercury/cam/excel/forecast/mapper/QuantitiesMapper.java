@@ -36,7 +36,7 @@ public class QuantitiesMapper implements ExcelRowMapper<List<WeeklyQuantity>> {
 
     @Override
     public Result<List<WeeklyQuantity>> map(ExcelRow row, ExcelRow headers, TenantContext tenantContext) {
-        Set<ErrorString> errors = );
+        Set<ErrorString> errors = new HashSet<>();
         List<WeeklyQuantity> weeklyQuantities = new ArrayList<>();
 
         for (int i = ExcelColumn.WEEK_YEAR_QUANTITY; i < row.getCells().size(); i++) {
