@@ -12,9 +12,11 @@ import com.inttra.mercury.config.ServiceDefinition;
 
 import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedHashMap;
+import javax.ws.rs.core.MultivaluedMap;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -38,7 +40,7 @@ public class OptionalValidationsService {
     @ExternalCall
     public List<OptionalValidation> getOptionalValidations(String inttraCompanyId) {
         String serviceUri = serviceDefinition.getUri() + "/" + MODULE_TYPE + (inttraCompanyId != null ? ("/" + inttraCompanyId) : "");
-        final MultivaluedHashMap<String, Integer> params = new MultivaluedHashMap<>();
+        final MultivaluedMap<String, Integer> params = new MultivaluedHashMap<>();
 
         Optional<List<OptionalValidation>> optionalValidations = client.get(serviceUri,params,new GenericType<List<OptionalValidation>>(){});
         return optionalValidations.orElse(Collections.emptyList());
@@ -47,13 +49,13 @@ public class OptionalValidationsService {
     public Set<String> getOptionalValidationRuleNames() {
         return Arrays.stream(OptionalValidations.class.getMethods())
                 .flatMap(x -> Arrays.stream(x.getAnnotationsByType(ValidationRuleInfo.class)))
-                .map(x -> x.ruleName()).filter(val -> !Strings.isNullOrEmpty(val))
+                .map(ValidationRuleInfo::ruleName).filter(val -> !Strings.isNullOrEmpty(val))
                 .collect(Collectors.toSet());
     }
 
-    public List<String> listOptionalValidations(String carrierId) {
+    public Set<String> listOptionalValidations(String carrierId) {
         return getOptionalValidations(carrierId).stream()
-                .map(OptionalValidation::getRuleName).collect(Collectors.toList());
+                .map(OptionalValidation::getRuleName).filter(Objects::nonNull).collect(Collectors.toSet());
     }
 
 }

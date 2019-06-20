@@ -35,6 +35,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -194,7 +195,7 @@ public class ValidationContext {
 				if (booker != null && valueType.equals(ValueType.INTTRA_COMPANY_ID)) {
 					return test(condition.getOperator(),
 							CollectionSupport.set(booker.getPartyId()),
-							new HashSet<>(condition.getValues()));
+							condition.getValues());
 				} else {
 					return false;
 				}
@@ -206,8 +207,9 @@ public class ValidationContext {
 										.stream()
 										.filter(x -> x.getCountry() != null && LocationType.PlaceOfReceipt == x.getLocationType())
 										.map(x -> String.valueOf(x.getCountryISO2Code().orElseGet(null)))
+										.filter(Objects::nonNull)
 										.collect(Collectors.toSet());
-						return test(condition.getOperator(), countryCodes, new HashSet<>(condition.getValues()));
+						return test(condition.getOperator(), countryCodes, condition.getValues());
 					} else {
 						return false;
 					}
@@ -218,8 +220,9 @@ public class ValidationContext {
 										.stream()
 										.filter(x -> x.getGeography() != null && LocationType.PlaceOfReceipt == x.getLocationType())
 										.map(x -> String.valueOf(x.getGeography().getUnLocode()))
+										.filter(Objects::nonNull)
 										.collect(Collectors.toSet());
-						return test(condition.getOperator(), locationCodes, new HashSet<>(condition.getValues()));
+						return test(condition.getOperator(), locationCodes, condition.getValues());
 					} else {
 						return false;
 					}
@@ -229,7 +232,7 @@ public class ValidationContext {
 					return test(
 							condition.getOperator(),
 							CollectionSupport.set(String.valueOf(channel)),
-							new HashSet<>(condition.getValues()));
+							condition.getValues());
 				} else {
 					return false;
 				}
@@ -241,8 +244,9 @@ public class ValidationContext {
 										.stream()
 										.filter(x -> x.getCountry() != null && LocationType.PlaceOfDelivery == x.getLocationType())
 										.map(x -> String.valueOf(x.getCountryISO2Code().orElseGet(null)))
+										.filter(Objects::nonNull)
 										.collect(Collectors.toSet());
-						return test(condition.getOperator(), countryCodes, new HashSet<>(condition.getValues()));
+						return test(condition.getOperator(), countryCodes, condition.getValues());
 					} else {
 						return false;
 					}
@@ -253,8 +257,9 @@ public class ValidationContext {
 										.stream()
 										.filter(x -> x.getGeography() != null && LocationType.PlaceOfDelivery == x.getLocationType())
 										.map(x -> String.valueOf(x.getGeography().getUnLocode()))
+										.filter(Objects::nonNull)
 										.collect(Collectors.toSet());
-						return test(condition.getOperator(), locationCodes, new HashSet<>(condition.getValues()));
+						return test(condition.getOperator(), locationCodes, condition.getValues());
 					} else {
 						return false;
 					}
@@ -264,7 +269,8 @@ public class ValidationContext {
 		}
 	}
 
-	static final boolean test(Operator op, Set<?> actual, Set<?> configured) {
+	static final boolean test(Operator op, Set<?> actual, List<?> configuredRuleList) {
+		Set<?> configured = new HashSet<>(configuredRuleList);
 		actual.remove(null);
 		configured.remove(null);
 		boolean result;

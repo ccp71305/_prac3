@@ -2,6 +2,8 @@ package com.inttra.mercury.booking.carrierrule.model;
 
 import lombok.Getter;
 
+import java.util.Arrays;
+
 public enum TargetType {
 
     PLACE_OF_RECEIPT("Place Of Receipt", ValueType.UNLOC, ValueType.COUNTRY_CODE),
@@ -21,9 +23,8 @@ public enum TargetType {
     }
 
     public static TargetType convertEnum(String description) {
-        for(TargetType v : values()) {
-            if (v.getDescription().equalsIgnoreCase(description)) return v;
-        }
-        throw new IllegalArgumentException();
+        return Arrays.stream(values())
+                .filter(x -> x.description.equalsIgnoreCase(description))
+                .findFirst().orElseThrow(IllegalArgumentException::new);
     }
 }

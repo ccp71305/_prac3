@@ -19,8 +19,10 @@ import org.testng.Assert;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 public class CarrierValidationsTest {
 
@@ -85,7 +87,7 @@ public class CarrierValidationsTest {
     public void doesCarrierAllowSMBN() {
         BookingRequestContract requestContract = Mockito.mock(BookingRequestContract.class);
         BRReference reference = BRReference.builder().referenceType(BRReferenceType.BookingNumber).referenceValue(TestSupport.genRandomString("BK_NM_")).build();
-        List<String> carrierRulesList = new ArrayList<>();
+        Set<String> carrierRulesList = new HashSet<>();
         carrierRulesList.add(TestSupport.genRandomString("CAR_RULE_"));
         carrierRulesList.add(TestSupport.genRandomString("CAR_RULE_"));
         TransactionParty carrier = TransactionParty.builder().partyINTTRACompanyId(carrierId).partyRole(PartyRole.Carrier.toString()).build();

@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import static com.inttra.mercury.booking.validation.OptionalValidations.SMBN_RULENAME;
@@ -82,7 +83,7 @@ public class CarrierValidations {
             .filter(Objects::nonNull).filter(reference -> BRReferenceType.BookingNumber.toString().equalsIgnoreCase(reference.calcReferenceType()))
             .map(TransactionReference::getReferenceValue).findFirst().orElse("");
         if(!Strings.isNullOrEmpty(bookingNumberReference)) {
-            List<String> rulesList =  optionalValidationsService.listOptionalValidations(context.getCarrier().getPartyId());
+            Set<String> rulesList =  optionalValidationsService.listOptionalValidations(context.getCarrier().getPartyId());
             if(!rulesList.contains(SMBN_RULENAME)) {
                 return Collections.singletonList(ValidationError.builder(messages, ERROR_200068)
                     .name(context.getCarrier().getPartyName()).build());

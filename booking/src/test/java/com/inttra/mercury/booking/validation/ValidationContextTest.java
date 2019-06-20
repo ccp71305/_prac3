@@ -58,34 +58,34 @@ public class ValidationContextTest {
 	@Test
 	public void testTestIn() {
 
-		boolean oneIn = ValidationContext.test(Operator.IN, CollectionSupport.set(1, 2, 3), CollectionSupport.set(3, 4, 5));
+		boolean oneIn = ValidationContext.test(Operator.IN, CollectionSupport.set(1, 2, 3), CollectionSupport.list(3, 4, 5));
 		Assert.assertTrue(oneIn);
 		
-		boolean moreThanOneIn = ValidationContext.test(Operator.IN, CollectionSupport.set(1, 2, 3), CollectionSupport.set(2, 3, 4));
+		boolean moreThanOneIn = ValidationContext.test(Operator.IN, CollectionSupport.set(1, 2, 3), CollectionSupport.list(2, 3, 4));
 		Assert.assertTrue(moreThanOneIn);
 		
-		boolean noneIn1 = ValidationContext.test(Operator.IN, CollectionSupport.set(1, 2, 3), CollectionSupport.set(4, 5, 6));
+		boolean noneIn1 = ValidationContext.test(Operator.IN, CollectionSupport.set(1, 2, 3), CollectionSupport.list(4, 5, 6));
 		Assert.assertFalse(noneIn1);
 
-		boolean noneIn2 = ValidationContext.test(Operator.IN, CollectionSupport.set(1, null), CollectionSupport.set(4, null));
+		boolean noneIn2 = ValidationContext.test(Operator.IN, CollectionSupport.set(1, null), CollectionSupport.list(4, null));
 		Assert.assertFalse(noneIn2);
 
-		boolean emptyActual1 = ValidationContext.test(Operator.IN, Collections.emptySet(), CollectionSupport.set(4, 5, 6));
+		boolean emptyActual1 = ValidationContext.test(Operator.IN, Collections.emptySet(), CollectionSupport.list(4, 5, 6));
 		Assert.assertFalse(emptyActual1);
 
-		boolean emptyActual2 = ValidationContext.test(Operator.IN, CollectionSupport.set(null), CollectionSupport.set(4, 5, 6));
+		boolean emptyActual2 = ValidationContext.test(Operator.IN, CollectionSupport.set(null), CollectionSupport.list(4, 5, 6));
 		Assert.assertFalse(emptyActual2);
 
-		boolean emptyConfigured1 = ValidationContext.test(Operator.IN, CollectionSupport.set(4, 5, 6), Collections.emptySet());
+		boolean emptyConfigured1 = ValidationContext.test(Operator.IN, CollectionSupport.set(4, 5, 6), Collections.emptyList());
 		Assert.assertFalse(emptyConfigured1);
 
-		boolean emptyConfigured2 = ValidationContext.test(Operator.IN, CollectionSupport.set(4, 5, 6), CollectionSupport.set(null));
+		boolean emptyConfigured2 = ValidationContext.test(Operator.IN, CollectionSupport.set(4, 5, 6), CollectionSupport.list(null));
 		Assert.assertFalse(emptyConfigured2);
 
-		boolean bothEmpty1 = ValidationContext.test(Operator.IN, Collections.emptySet(), Collections.emptySet());
+		boolean bothEmpty1 = ValidationContext.test(Operator.IN, Collections.emptySet(), Collections.emptyList());
 		Assert.assertFalse(bothEmpty1);
 
-		boolean bothEmpty2 = ValidationContext.test(Operator.IN, CollectionSupport.set(null), CollectionSupport.set(null));
+		boolean bothEmpty2 = ValidationContext.test(Operator.IN, CollectionSupport.set(null), CollectionSupport.list(null));
 		Assert.assertFalse(bothEmpty2);
 
 	}
@@ -93,34 +93,34 @@ public class ValidationContextTest {
 	@Test
 	public void testTestNotIn() {
 		
-		boolean oneIn = ValidationContext.test(Operator.NOT_IN, CollectionSupport.set(1, 2, 3), CollectionSupport.set(3, 4, 5));
+		boolean oneIn = ValidationContext.test(Operator.NOT_IN, CollectionSupport.set(1, 2, 3), CollectionSupport.list(3, 4, 5));
 		Assert.assertFalse(oneIn);
 		
-		boolean moreThanOneIn = ValidationContext.test(Operator.NOT_IN, CollectionSupport.set(1, 2, 3), CollectionSupport.set(2, 3, 4));
+		boolean moreThanOneIn = ValidationContext.test(Operator.NOT_IN, CollectionSupport.set(1, 2, 3), CollectionSupport.list(2, 3, 4));
 		Assert.assertFalse(moreThanOneIn);
 		
-		boolean noneIn1 = ValidationContext.test(Operator.NOT_IN, CollectionSupport.set(1, 2, 3), CollectionSupport.set(4, 5, 6));
+		boolean noneIn1 = ValidationContext.test(Operator.NOT_IN, CollectionSupport.set(1, 2, 3), CollectionSupport.list(4, 5, 6));
 		Assert.assertTrue(noneIn1);
 
-		boolean noneIn2 = ValidationContext.test(Operator.NOT_IN, CollectionSupport.set(1, null), CollectionSupport.set(4, null));
+		boolean noneIn2 = ValidationContext.test(Operator.NOT_IN, CollectionSupport.set(1, null), CollectionSupport.list(4, null));
 		Assert.assertTrue(noneIn2);
 		
-		boolean emptyActual1 = ValidationContext.test(Operator.NOT_IN, Collections.emptySet(), CollectionSupport.set(4, 5, 6));
+		boolean emptyActual1 = ValidationContext.test(Operator.NOT_IN, Collections.emptySet(), CollectionSupport.list(4, 5, 6));
 		Assert.assertFalse(emptyActual1);
 
-		boolean emptyActual2 = ValidationContext.test(Operator.NOT_IN, CollectionSupport.set(null), CollectionSupport.set(4, 5, 6));
+		boolean emptyActual2 = ValidationContext.test(Operator.NOT_IN, CollectionSupport.set(null), CollectionSupport.list(4, 5, 6));
 		Assert.assertFalse(emptyActual2);
 
-		boolean emptyConfigured1 = ValidationContext.test(Operator.NOT_IN, CollectionSupport.set(4, 5, 6), Collections.emptySet());
+		boolean emptyConfigured1 = ValidationContext.test(Operator.NOT_IN, CollectionSupport.set(4, 5, 6), Collections.emptyList());
 		Assert.assertFalse(emptyConfigured1);
 
-		boolean emptyConfigured2 = ValidationContext.test(Operator.NOT_IN, CollectionSupport.set(4, 5, 6), CollectionSupport.set(null));
+		boolean emptyConfigured2 = ValidationContext.test(Operator.NOT_IN, CollectionSupport.set(4, 5, 6), CollectionSupport.list(null));
 		Assert.assertFalse(emptyConfigured2);
 
-		boolean bothEmpty1 = ValidationContext.test(Operator.NOT_IN, Collections.emptySet(), Collections.emptySet());
+		boolean bothEmpty1 = ValidationContext.test(Operator.NOT_IN, Collections.emptySet(), Collections.emptyList());
 		Assert.assertFalse(bothEmpty1);
 
-		boolean bothEmpty2 = ValidationContext.test(Operator.NOT_IN, CollectionSupport.set(null), CollectionSupport.set(null));
+		boolean bothEmpty2 = ValidationContext.test(Operator.NOT_IN, CollectionSupport.set(null), CollectionSupport.list(null));
 		Assert.assertFalse(bothEmpty2);
 		
 	}

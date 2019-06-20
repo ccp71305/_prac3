@@ -244,11 +244,11 @@ public class ValidationPlanFactory {
 		List<OptionalValidation> activatedRules = new ArrayList<>();
 		Party carrier = context.getCarrier();
 		if (carrier != null && carrier.getPartyId() != null) {
-			List<OptionalValidation> carrierRules = optionalValidationsService.getOptionalValidations(carrier.getPartyId());
-			if (carrierRules != null) {
-				for (OptionalValidation carrierRule : carrierRules) {
-					if (context.isActivated(carrierRule.getConditions())) {
-						activatedRules.add(carrierRule);
+			List<OptionalValidation> optionalValidations = optionalValidationsService.getOptionalValidations(carrier.getPartyId());
+			if (optionalValidations != null) {
+				for (OptionalValidation optionalValidation : optionalValidations) {
+					if (context.isActivated(optionalValidation.getConditions())) {
+						activatedRules.add(optionalValidation);
 					}
 				}
 			}
