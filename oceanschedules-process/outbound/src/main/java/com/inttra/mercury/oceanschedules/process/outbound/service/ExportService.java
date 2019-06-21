@@ -332,7 +332,6 @@ public class ExportService implements Serializable {
                 Optional<Alias> aliasOptional = aliasServiceImpl.findAlias(participantId, ownerId);
                 if (aliasOptional.isPresent()) {
                     Alias alias = aliasOptional.get();
-                    scheduleExportSummary.getLogContext().setScac(alias.getAlias());
                     return alias.getAlias();
                 }
             }
