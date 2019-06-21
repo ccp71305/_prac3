@@ -45,10 +45,10 @@ public class DefaultExportAdapter extends  ExportAdapter implements Serializable
     public void saveToS3(JavaRDD<DeltaPortPairSchedule> sparkPortPairScheduleJavaRDD,
                          ScheduleExportSummary scheduleExportSummary,
                          String outboundProcessingDate) {
-        String scac = scheduleExportSummary.getLogContext().getScac();
+        String scacOrAlias = scheduleExportSummary.getLogContext().getAliasOrScac();
         String inttraCompanyId = scheduleExportSummary.getLogContext().getInttraCompanyId();
         String outputFileName = oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3OutputPath() + BACK_SLASH + outboundProcessingDate + BACK_SLASH +
-                inttraCompanyId + BACK_SLASH + scac + BACK_SLASH;
+                inttraCompanyId + BACK_SLASH + scacOrAlias + BACK_SLASH;
         String transformerBucketName = oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3TransformerBucket();
         List<List<List<DeltaPortPairSchedule>>> sparkPortPairScheduleGroupList = new ArrayList<>();
         List<List<DeltaPortPairSchedule>> sparkPortPairScheduleList = new ArrayList<>();
@@ -163,7 +163,7 @@ public class DefaultExportAdapter extends  ExportAdapter implements Serializable
         projections.put(TARGET_ID, scheduleExportSummary.getIntegrationProfileFormatId());
         projections.put(CONTEXT_CODE, PUBLISH_SCHEDULE);
         projections.put(TARGET_TYPE, INTEGRATION_PROFILE_FORMAT);
-        projections.put(SCAC, scheduleExportSummary.getLogContext().getScac());
+        projections.put(SCAC, scheduleExportSummary.getLogContext().getAliasOrScac());
         String rootWorkflowId = scheduleExportSummary.getLogContext().getRootWorkflowId();
         return new MetaData(
                 UUID.randomUUID().toString(),
