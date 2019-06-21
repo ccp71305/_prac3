@@ -6,6 +6,7 @@ import com.inttra.mercury.cam.core.service.AuditFactory;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.forecast.exception.CannotEditForecastException;
 import com.inttra.mercury.cam.forecast.model.Forecast;
+import com.inttra.mercury.cam.forecast.model.ForecastDetails;
 import com.inttra.mercury.cam.forecast.model.ForecastHeader;
 import com.inttra.mercury.cam.forecast.model.ForecastHeaderMapper;
 import com.inttra.mercury.cam.forecast.persistence.ForecastDao;
@@ -42,18 +43,43 @@ public final class ForecastSaver {
         Optional<Forecast> existingForecastOrEmpty = findExistingForecast(tenantContext, forecast, header);
 
         Forecast forecastToSave = existingForecastOrEmpty
-                .map(existingForecast -> updateQuantityOfExistingForecast(forecast, existingForecast))
+                .map(existingForecast -> updateSelectFieldsOfExistingForecast(forecast, existingForecast))
                 .orElse(forecast);
 
         auditFactory.populate(tenantContext, forecastToSave);
         return forecastDao.save(forecastToSave);
     }
 
-    private Forecast updateQuantityOfExistingForecast(Forecast newForecast, Forecast existingForecast) {
+    private Forecast updateSelectFieldsOfExistingForecast(Forecast newForecast, Forecast existingForecast) {
         validateNewQuantity(newForecast, existingForecast);
         existingForecast.setQuantity(newForecast.getQuantity());
         existingForecast.setTeuQuantity(newForecast.getTeuQuantity());
+
+        updateDetails(newForecast, existingForecast);
+
         return existingForecast;
+    }
+
+    private void updateDetails(final Forecast newForecast, final Forecast existingForecast) {
+        // Should never happen, but just in case the details object is empty, fill in an empty one for safety.
+        if (existingForecast.getDetails() == null) {
+            existingForecast.setDetails(new ForecastDetails());
+        }
+        if (newForecast.getDetails() == null) {
+            newForecast.setDetails(new ForecastDetails());
+        }
+
+        final ForecastDetails existingDetails = existingForecast.getDetails();
+        final ForecastDetails newDetails = newForecast.getDetails();
+
+        existingDetails.setControlOffice(newDetails.getControlOffice());
+        existingDetails.setCustomerPriority(newDetails.getCustomerPriority());
+        existingDetails.setCarrierExclusion(newDetails.getCarrierExclusion());
+        existingDetails.setRequiredTransitTime(newDetails.getRequiredTransitTime());
+        existingDetails.setRequiredFreeTime(newDetails.getRequiredFreeTime());
+        existingDetails.setRequiredDropOff(newDetails.getRequiredDropOff());
+        existingDetails.setSellingRate(newDetails.getSellingRate());
+        existingDetails.setComments(newDetails.getComments());
     }
 
     private Optional<Forecast> findExistingForecast(TenantContext tenantContext, Forecast forecast, ForecastHeader header) {
