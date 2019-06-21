@@ -156,6 +156,10 @@ public class SupplyExternalDataValidator {
     }
 
     private Set<Integer> getEquivalentPortsForSupply(final RatedWeeklyQuantity supply) {
+        if (supply == null) {
+            return Collections.emptySet();
+        }
+
         final Integer portLocationId = supply.getPortLocationId();
 
         return ImmutableSet.<Integer>builder()
@@ -165,6 +169,10 @@ public class SupplyExternalDataValidator {
     }
 
     private Set<Integer> getAliasesForLocationId(final Integer portLocationId) {
+        if (portLocationId == null) {
+            return Collections.emptySet();
+        }
+
         final Optional<Geography> geographyById = geographyClient.getGeographyById(portLocationId);
         return geographyById
                 .map(geography -> geography.getPortsOfEquivalence().stream()
