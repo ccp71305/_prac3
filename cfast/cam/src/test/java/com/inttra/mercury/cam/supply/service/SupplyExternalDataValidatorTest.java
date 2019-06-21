@@ -6,10 +6,12 @@ import com.google.common.collect.ImmutableMap;
 import com.inttra.mercury.cam.contract.model.Contract;
 import com.inttra.mercury.cam.core.model.CarrierService;
 import com.inttra.mercury.cam.core.model.CarrierServicePort;
+import com.inttra.mercury.cam.core.model.Geography;
 import com.inttra.mercury.cam.core.model.NetworkParticipant;
 import com.inttra.mercury.cam.core.model.RateType;
 import com.inttra.mercury.cam.core.model.Seaport;
 import com.inttra.mercury.cam.core.service.external.ConnectionType;
+import com.inttra.mercury.cam.core.service.external.GeographyClient;
 import com.inttra.mercury.cam.core.service.external.NetworkParticipantServiceClient;
 import com.inttra.mercury.cam.core.validation.ErrorMessages;
 import com.inttra.mercury.cam.core.validation.ValidationException;
@@ -32,6 +34,7 @@ import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.Collections;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
@@ -48,6 +51,9 @@ public class SupplyExternalDataValidatorTest {
     @Mock
     private NetworkParticipantServiceClient networkParticipantServiceClient;
 
+    @Mock
+    private GeographyClient geographyClient;
+
     private SupplyExternalDataValidator validator;
     private MultiSupply multiSupply;
     private MultiSupplyExternalData supplyExternalData;
@@ -62,7 +68,7 @@ public class SupplyExternalDataValidatorTest {
                         eq(ConnectionType.CARRIER.getType()),
                         anyList()))
                 .willReturn(ImmutableMap.of(1, true));
-        validator = new SupplyExternalDataValidator(networkParticipantServiceClient, contractValidator);
+        validator = new SupplyExternalDataValidator(networkParticipantServiceClient, contractValidator, geographyClient);
     }
 
     @Test
@@ -167,6 +173,12 @@ public class SupplyExternalDataValidatorTest {
     @Test
     public void shouldValidatePortsBelongToService() {
         //when
+        final Geography geographyForPort100 = new Geography();
+        geographyForPort100.setLocationId(100);
+        geographyForPort100.setPortsOfEquivalence(Collections.emptyList()); // No equivalent ports for 100
+
+        given(geographyClient.getGeographyById(100)).willReturn(Optional.of(geographyForPort100));
+
         CarrierService carrierService = supplyExternalData.getCarrierService();
         CarrierServicePort carrierServicePort = new CarrierServicePort();
         carrierServicePort.setLocationId(777);
@@ -176,6 +188,30 @@ public class SupplyExternalDataValidatorTest {
         assertThatThrownBy(() -> validator.validate(multiSupply, supplyExternalData))
                 .isInstanceOf(ValidationException.class)
                 .hasMessageContaining("Port 'UNLOC' is not in service 'The Service'.");
+    }
+
+    @Test
+    public void shouldValidatePortsBelongToService_usingEquivalentPorts() {
+        //when
+        // Make 777 and equivalent port for 100 and visa-versa.
+        final Geography geographyForPort100 = new Geography();
+        geographyForPort100.setLocationId(100);
+
+        final Geography equivalentPort = new Geography();
+        equivalentPort.setLocationId(777);
+
+        geographyForPort100.setPortsOfEquivalence(ImmutableList.of(equivalentPort));
+        equivalentPort.setPortsOfEquivalence(ImmutableList.of(geographyForPort100));
+
+        given(geographyClient.getGeographyById(100)).willReturn(Optional.of(geographyForPort100));
+
+        CarrierService carrierService = supplyExternalData.getCarrierService();
+        CarrierServicePort carrierServicePort = new CarrierServicePort();
+        carrierServicePort.setLocationId(777);
+        carrierService.setPorts(Collections.singletonList(carrierServicePort));
+
+        //when/then
+        assertThatCode(() -> validator.validate(multiSupply, supplyExternalData)).doesNotThrowAnyException();
     }
 
     private MultiSupplyExternalData createValidExternalData() {
