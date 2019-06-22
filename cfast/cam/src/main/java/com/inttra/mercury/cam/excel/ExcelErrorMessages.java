@@ -38,4 +38,5 @@ public interface ExcelErrorMessages {
     String EFFECTIVE_FROM_COLUMN_NOT_PRESENT = "Effective From is not found.";
     String EFFECTIVE_UNTIL_COLUMN_NOT_PRESENT = "Effective Until is not found.";
     String TRADE_LANE_COLUMN_NOT_PRESENT = "Trade Lane is not found.";
+    String TRADE_LANE_CAN_NOT_BE_EMPTY = "Trade Lane cannot be empty";
 }
