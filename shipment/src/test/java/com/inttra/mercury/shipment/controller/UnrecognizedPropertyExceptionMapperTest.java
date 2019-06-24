@@ -1,6 +1,5 @@
 package com.inttra.mercury.shipment.controller;
 
-import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException;
 import javax.servlet.http.HttpServletRequest;
 import javax.ws.rs.core.Response;
