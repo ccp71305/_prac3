@@ -27,6 +27,7 @@
         <jacoco.branch.percentage>0.1</jacoco.branch.percentage>
         <jacoco.complexity.max>10</jacoco.complexity.max>
         <jvm.options>-Djdk.attach.allowAttachSelf=true</jvm.options>
+        <skip.integration.tests>true</skip.integration.tests>
     </properties>
 
     <profiles>
@@ -207,7 +208,7 @@
                 <version>3.0.0-M3</version>
                 <configuration>
                     <!-- Sets the VM argument line used when unit tests are run. -->
-                    <argLine>${surefireArgLine}</argLine>
+                    <argLine>${jvm.options}</argLine>
                     <excludedGroups>com.inttra.mercury.base.IntegrationTest</excludedGroups>
                 </configuration>
             </plugin>
@@ -228,7 +229,7 @@
                         </goals>
                         <configuration>
                             <!-- Sets the VM argument line used when integration tests are run. -->
-                            <argLine>${failsafeArgLine}</argLine>
+                            <argLine>${jvm.options}</argLine>
                             <!--
                                 Skips integration tests if the value of skip.integration.tests property
                                 is true
