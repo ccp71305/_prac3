@@ -8,8 +8,8 @@
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-        <maven.compiler.source>1.11</maven.compiler.source>
-        <maven.compiler.target>1.11</maven.compiler.target>
+        <maven.compiler.source>11</maven.compiler.source>
+        <maven.compiler.target>11</maven.compiler.target>
         <sonar.host.url>http://localhost:9000</sonar.host.url>
         <sonar.sourceEncoding>UTF-8</sonar.sourceEncoding>
         <sonar.sources>src</sonar.sources>
@@ -21,7 +21,7 @@
         <sonar.dynamicAnalysis>reuseReports</sonar.dynamicAnalysis>
         <sonar.junit.reportsPath>target/test-reports</sonar.junit.reportsPath>
         <sonar.java.coveragePlugin>jacoco</sonar.java.coveragePlugin>
-        <sonar.java.source>1.11</sonar.java.source>
+        <sonar.java.source>11</sonar.java.source>
         <sonar.jacoco.reportPaths>target/test-reports/jacoco.exec</sonar.jacoco.reportPaths>
         <jacoco.instruction.percentage>0.3</jacoco.instruction.percentage>
         <jacoco.branch.percentage>0.1</jacoco.branch.percentage>
