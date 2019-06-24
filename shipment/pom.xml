@@ -32,7 +32,6 @@
         <jacoco.branch.percentage>0.1</jacoco.branch.percentage>
         <jacoco.complexity.max>10</jacoco.complexity.max>
         <jvm.options>-Djdk.attach.allowAttachSelf=true</jvm.options>
-        <skip.integration.tests>true</skip.integration.tests>
     </properties>
 
     <profiles>
@@ -178,15 +177,6 @@
     <build>
         <finalName>shipment-${project.version}</finalName>
         <plugins>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-compiler-plugin</artifactId>
-                <version>3.8.1</version>
-                <configuration>
-                    <source>${maven.compiler.source}</source>
-                    <target>${maven.compiler.target}</target>
-                </configuration>
-            </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
