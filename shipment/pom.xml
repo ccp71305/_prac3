@@ -26,6 +26,7 @@
         <jacoco.instruction.percentage>0.3</jacoco.instruction.percentage>
         <jacoco.branch.percentage>0.1</jacoco.branch.percentage>
         <jacoco.complexity.max>10</jacoco.complexity.max>
+        <jvm.options>-Djdk.attach.allowAttachSelf=true</jvm.options>
     </properties>
 
     <profiles>
