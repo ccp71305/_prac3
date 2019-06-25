@@ -22,7 +22,9 @@ public enum BRReferenceType {
     InvoiceNumber("Invoice Number"),
     InternalTransactionNumber("Internal Transaction Number"),
     ShipmentID("Shipment ID"),
-    INTTRAReferenceNumber("INTTRA Reference Number");
+    INTTRAReferenceNumber("INTTRA Reference Number"),
+    OrderingCustomerSecondReferenceNumber("Ordering Customer's Second Reference Number");
+
 
     private String description;
 
