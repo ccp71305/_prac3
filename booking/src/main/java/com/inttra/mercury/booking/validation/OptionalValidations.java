@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.validation;
 
 import com.inttra.mercury.booking.carrierrule.model.RuleParameters;
 import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.Common.Artifacts.Charge;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
@@ -500,12 +501,12 @@ public class OptionalValidations {
 			}
 			Set<ChargeType> presentChargeTypes = request.getAllCharges()
 					.stream()
-					.map(x -> x.getChargeType())
+					.map(Charge::getChargeType)
 					.collect(Collectors.toSet());
 			if (!presentChargeTypes.containsAll(requiredChargeTypes)) {
 				errors.add(ValidationError.builder(messages, ERROR_233181)
 						.requiredValues(requiredChargeTypes.stream()
-								.map(x -> x.getDescription())
+								.map(ChargeType::getDescription)
 								.collect(Collectors.joining(", ")))
 						.build());
 			}

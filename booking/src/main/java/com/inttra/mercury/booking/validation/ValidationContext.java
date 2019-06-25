@@ -153,13 +153,13 @@ public class ValidationContext {
 		return !this.validationErrors.isEmpty();
 	}
 
-	boolean isActivated(List<Condition> conditions) {
+	private boolean isActivated(List<Condition> conditions) {
 		return conditions == null
 				? true
 						: conditions.stream().map(this::isActivated).reduce(true, (a, b) -> a && b);
 	}
 
-	private boolean isActivated(List<Condition> conditions, ConditionOperator conditionOperator) {
+	public boolean isActivated(List<Condition> conditions, ConditionOperator conditionOperator) {
 		// base case - no special conditions
 		if (conditions == null) {
 			return true;

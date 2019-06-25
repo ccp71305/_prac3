@@ -5,6 +5,7 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.carrierrule.model.Condition;
+import com.inttra.mercury.booking.carrierrule.model.ConditionOperator;
 import com.inttra.mercury.booking.carrierrule.model.Operator;
 import com.inttra.mercury.booking.carrierrule.model.TargetType;
 import com.inttra.mercury.booking.carrierrule.model.ValueType;
@@ -136,7 +137,7 @@ public class ValidationContextTest {
 				.partyId("999994")
 				.partyName1(TestSupport.genRandomString("BOOKER_"))
 				.build()));
-		Assert.assertTrue(context1.isActivated(Collections.singletonList(condition)));
+		Assert.assertTrue(context1.isActivated(Collections.singletonList(condition), ConditionOperator.AND));
 		
 		ValidationContext context2 = newValidationContextWithMocks(CollectionSupport.set(
 				SimpleParty.builder()
@@ -144,10 +145,10 @@ public class ValidationContextTest {
 				.partyId("999999")
 				.partyName1(TestSupport.genRandomString("BOOKER_"))
 				.build()));
-		Assert.assertFalse(context2.isActivated(Collections.singletonList(condition)));
+		Assert.assertFalse(context2.isActivated(Collections.singletonList(condition), ConditionOperator.AND));
 
 		ValidationContext context3 = newValidationContextWithMocks();
-		Assert.assertFalse(context3.isActivated(Collections.singletonList(condition)));
+		Assert.assertFalse(context3.isActivated(Collections.singletonList(condition), ConditionOperator.AND));
 
 	}
 	
@@ -162,7 +163,7 @@ public class ValidationContextTest {
 				.partyId("999994")
 				.partyName1(TestSupport.genRandomString("BOOKER_"))
 				.build()));
-		Assert.assertFalse(context1.isActivated(Collections.singletonList(condition)));
+		Assert.assertFalse(context1.isActivated(Collections.singletonList(condition), ConditionOperator.AND));
 		
 		ValidationContext context2 = newValidationContextWithMocks(CollectionSupport.set(
 				SimpleParty.builder()
@@ -170,10 +171,10 @@ public class ValidationContextTest {
 				.partyId("999999")
 				.partyName1(TestSupport.genRandomString("BOOKER_"))
 				.build()));
-		Assert.assertTrue(context2.isActivated(Collections.singletonList(condition)));
+		Assert.assertTrue(context2.isActivated(Collections.singletonList(condition), ConditionOperator.AND));
 
 		ValidationContext context3 = newValidationContextWithMocks();
-		Assert.assertFalse(context3.isActivated(Collections.singletonList(condition)));
+		Assert.assertFalse(context3.isActivated(Collections.singletonList(condition), ConditionOperator.AND));
 
 	}
 	
@@ -185,60 +186,60 @@ public class ValidationContextTest {
 		List<ValidationContext> contexts = genLocationCountryValidationContexts();
 		
 		// 206153/1844 -> 294418/2075 matches 
-		Assert.assertTrue(contexts.get(0).isActivated(Collections.singletonList(placeOfReceiptCondition)));
+		Assert.assertTrue(contexts.get(0).isActivated(Collections.singletonList(placeOfReceiptCondition), ConditionOperator.AND));
 
 		// 206153/1844 -> none matches
-		Assert.assertTrue(contexts.get(1).isActivated(Collections.singletonList(placeOfReceiptCondition)));
+		Assert.assertTrue(contexts.get(1).isActivated(Collections.singletonList(placeOfReceiptCondition), ConditionOperator.AND));
 
 		// 223017/1892 -> doesn't match
-		Assert.assertFalse(contexts.get(2).isActivated(Collections.singletonList(placeOfReceiptCondition)));
+		Assert.assertFalse(contexts.get(2).isActivated(Collections.singletonList(placeOfReceiptCondition), ConditionOperator.AND));
 
 		// none -> none doesn't match
-		Assert.assertFalse(contexts.get(3).isActivated(Collections.singletonList(placeOfReceiptCondition)));
+		Assert.assertFalse(contexts.get(3).isActivated(Collections.singletonList(placeOfReceiptCondition), ConditionOperator.AND));
 
 		// 294418/2075 -> 206153/1844 doesn't match 
-		Assert.assertFalse(contexts.get(4).isActivated(Collections.singletonList(placeOfReceiptCondition)));
+		Assert.assertFalse(contexts.get(4).isActivated(Collections.singletonList(placeOfReceiptCondition), ConditionOperator.AND));
 
 		// none -> 206153/1844 doesn't match
-		Assert.assertFalse(contexts.get(5).isActivated(Collections.singletonList(placeOfReceiptCondition)));
+		Assert.assertFalse(contexts.get(5).isActivated(Collections.singletonList(placeOfReceiptCondition), ConditionOperator.AND));
 
 		// none -> 294418/2075 doesn't match
-		Assert.assertFalse(contexts.get(6).isActivated(Collections.singletonList(placeOfReceiptCondition)));
+		Assert.assertFalse(contexts.get(6).isActivated(Collections.singletonList(placeOfReceiptCondition), ConditionOperator.AND));
 
 		// 206155/1844 -> 294418/2075 doesn't match 
-		Assert.assertFalse(contexts.get(7).isActivated(Collections.singletonList(placeOfReceiptCondition)));
+		Assert.assertFalse(contexts.get(7).isActivated(Collections.singletonList(placeOfReceiptCondition), ConditionOperator.AND));
 
 		// 223017/1892 -> 222222/1890 doesn't match
-		Assert.assertFalse(contexts.get(8).isActivated(Collections.singletonList(placeOfReceiptCondition)));
+		Assert.assertFalse(contexts.get(8).isActivated(Collections.singletonList(placeOfReceiptCondition), ConditionOperator.AND));
 		
 		Condition placeOfDeliveryCondition = new Condition(TargetType.PLACE_OF_DELIVERY, Operator.IN, ValueType.UNLOC, CollectionSupport.list("USVKJ"));
 
 		// 206153/1844 -> 294418/2075 matches 
-		Assert.assertTrue(contexts.get(0).isActivated(Collections.singletonList(placeOfDeliveryCondition)));
+		Assert.assertTrue(contexts.get(0).isActivated(Collections.singletonList(placeOfDeliveryCondition), ConditionOperator.AND));
 
 		// 206153/1844 -> none doesn't match
-		Assert.assertFalse(contexts.get(1).isActivated(Collections.singletonList(placeOfDeliveryCondition)));
+		Assert.assertFalse(contexts.get(1).isActivated(Collections.singletonList(placeOfDeliveryCondition), ConditionOperator.AND));
 
 		// 223017/1892 -> doesn't match
-		Assert.assertFalse(contexts.get(2).isActivated(Collections.singletonList(placeOfDeliveryCondition)));
+		Assert.assertFalse(contexts.get(2).isActivated(Collections.singletonList(placeOfDeliveryCondition), ConditionOperator.AND));
 
 		// none -> none doesn't match
-		Assert.assertFalse(contexts.get(3).isActivated(Collections.singletonList(placeOfDeliveryCondition)));
+		Assert.assertFalse(contexts.get(3).isActivated(Collections.singletonList(placeOfDeliveryCondition), ConditionOperator.AND));
 
 		// 294418/2075 -> 206153/1844 doesn't match 
-		Assert.assertFalse(contexts.get(4).isActivated(Collections.singletonList(placeOfDeliveryCondition)));
+		Assert.assertFalse(contexts.get(4).isActivated(Collections.singletonList(placeOfDeliveryCondition), ConditionOperator.AND));
 
 		// none -> 206153/1844 doesn't match
-		Assert.assertFalse(contexts.get(5).isActivated(Collections.singletonList(placeOfDeliveryCondition)));
+		Assert.assertFalse(contexts.get(5).isActivated(Collections.singletonList(placeOfDeliveryCondition), ConditionOperator.AND));
 
 		// none -> 294418/2075 matches
-		Assert.assertTrue(contexts.get(6).isActivated(Collections.singletonList(placeOfDeliveryCondition)));
+		Assert.assertTrue(contexts.get(6).isActivated(Collections.singletonList(placeOfDeliveryCondition), ConditionOperator.AND));
 
 		// 206155/1844 -> 294418/2075 matches
-		Assert.assertTrue(contexts.get(7).isActivated(Collections.singletonList(placeOfDeliveryCondition)));
+		Assert.assertTrue(contexts.get(7).isActivated(Collections.singletonList(placeOfDeliveryCondition), ConditionOperator.AND));
 
 		// 223017/1892 -> 222222/1890 doesn't match
-		Assert.assertFalse(contexts.get(8).isActivated(Collections.singletonList(placeOfDeliveryCondition)));
+		Assert.assertFalse(contexts.get(8).isActivated(Collections.singletonList(placeOfDeliveryCondition), ConditionOperator.AND));
 
 	}
 	
@@ -250,58 +251,58 @@ public class ValidationContextTest {
 		List<ValidationContext> contexts = genLocationCountryValidationContexts();
 
 		// 206153/1844 -> 294418/2075 doesn't match 
-		Assert.assertFalse(contexts.get(0).isActivated(Collections.singletonList(placeOfReceiptCondition)));
+		Assert.assertFalse(contexts.get(0).isActivated(Collections.singletonList(placeOfReceiptCondition), ConditionOperator.AND));
 
 		// 206153/1844 -> none doesn't match
-		Assert.assertFalse(contexts.get(1).isActivated(Collections.singletonList(placeOfReceiptCondition)));
+		Assert.assertFalse(contexts.get(1).isActivated(Collections.singletonList(placeOfReceiptCondition), ConditionOperator.AND));
 
 		// 223017/1892 -> matches
-		Assert.assertTrue(contexts.get(2).isActivated(Collections.singletonList(placeOfReceiptCondition)));
+		Assert.assertTrue(contexts.get(2).isActivated(Collections.singletonList(placeOfReceiptCondition), ConditionOperator.AND));
 
 		// none -> none doesn't match
-		Assert.assertFalse(contexts.get(3).isActivated(Collections.singletonList(placeOfReceiptCondition)));
+		Assert.assertFalse(contexts.get(3).isActivated(Collections.singletonList(placeOfReceiptCondition), ConditionOperator.AND));
 
 		// 294418/2075 -> 206153/1844 matches
-		Assert.assertTrue(contexts.get(4).isActivated(Collections.singletonList(placeOfReceiptCondition)));
+		Assert.assertTrue(contexts.get(4).isActivated(Collections.singletonList(placeOfReceiptCondition), ConditionOperator.AND));
 
 		// none -> 206153/1844 doesn't match
-		Assert.assertFalse(contexts.get(5).isActivated(Collections.singletonList(placeOfReceiptCondition)));
+		Assert.assertFalse(contexts.get(5).isActivated(Collections.singletonList(placeOfReceiptCondition), ConditionOperator.AND));
 
 		// none -> 294418/2075 doesn't match
-		Assert.assertFalse(contexts.get(6).isActivated(Collections.singletonList(placeOfReceiptCondition)));
+		Assert.assertFalse(contexts.get(6).isActivated(Collections.singletonList(placeOfReceiptCondition), ConditionOperator.AND));
 
 		// 206155/1844 -> 294418/2075 matches 
-		Assert.assertTrue(contexts.get(7).isActivated(Collections.singletonList(placeOfReceiptCondition)));
+		Assert.assertTrue(contexts.get(7).isActivated(Collections.singletonList(placeOfReceiptCondition), ConditionOperator.AND));
 
 		// delivery location NOT 294418/2075
 		Condition placeOfDeliveryCondition = new Condition(TargetType.PLACE_OF_DELIVERY, Operator.NOT_IN, ValueType.UNLOC, CollectionSupport.list("USVKJ"));
 
 		// 206153/1844 -> 294418/2075 doesn't match 
-		Assert.assertFalse(contexts.get(0).isActivated(Collections.singletonList(placeOfDeliveryCondition)));
+		Assert.assertFalse(contexts.get(0).isActivated(Collections.singletonList(placeOfDeliveryCondition), ConditionOperator.AND));
 
 		// 206153/1844 -> none doesn't match
-		Assert.assertFalse(contexts.get(1).isActivated(Collections.singletonList(placeOfDeliveryCondition)));
+		Assert.assertFalse(contexts.get(1).isActivated(Collections.singletonList(placeOfDeliveryCondition), ConditionOperator.AND));
 
 		// 223017/1892 -> none doesn't match
-		Assert.assertFalse(contexts.get(2).isActivated(Collections.singletonList(placeOfDeliveryCondition)));
+		Assert.assertFalse(contexts.get(2).isActivated(Collections.singletonList(placeOfDeliveryCondition), ConditionOperator.AND));
 
 		// none -> none doesn't match
-		Assert.assertFalse(contexts.get(3).isActivated(Collections.singletonList(placeOfDeliveryCondition)));
+		Assert.assertFalse(contexts.get(3).isActivated(Collections.singletonList(placeOfDeliveryCondition), ConditionOperator.AND));
 
 		// 294418/2075 -> 206153/1844 matches
-		Assert.assertTrue(contexts.get(4).isActivated(Collections.singletonList(placeOfDeliveryCondition)));
+		Assert.assertTrue(contexts.get(4).isActivated(Collections.singletonList(placeOfDeliveryCondition), ConditionOperator.AND));
 
 		// none -> 206153/1844 matches
-		Assert.assertTrue(contexts.get(5).isActivated(Collections.singletonList(placeOfDeliveryCondition)));
+		Assert.assertTrue(contexts.get(5).isActivated(Collections.singletonList(placeOfDeliveryCondition), ConditionOperator.AND));
 
 		// none -> 294418/2075 doesn't match
-		Assert.assertFalse(contexts.get(6).isActivated(Collections.singletonList(placeOfDeliveryCondition)));
+		Assert.assertFalse(contexts.get(6).isActivated(Collections.singletonList(placeOfDeliveryCondition), ConditionOperator.AND));
 
 		// 206155/1844 -> 294418/2075 doesn't match 
-		Assert.assertFalse(contexts.get(7).isActivated(Collections.singletonList(placeOfDeliveryCondition)));
+		Assert.assertFalse(contexts.get(7).isActivated(Collections.singletonList(placeOfDeliveryCondition), ConditionOperator.AND));
 		
 		// 223017/1892 -> 222222/1890 matches
-		Assert.assertTrue(contexts.get(8).isActivated(Collections.singletonList(placeOfDeliveryCondition)));
+		Assert.assertTrue(contexts.get(8).isActivated(Collections.singletonList(placeOfDeliveryCondition), ConditionOperator.AND));
 
 	}
 	
@@ -462,57 +463,57 @@ public class ValidationContextTest {
 		List<ValidationContext> contexts = genLocationCountryValidationContexts();
 		
 		// 206153/1844 -> 294418/2075 matches 
-		Assert.assertTrue(contexts.get(0).isActivated(Collections.singletonList(placeOfReceiptCondition)));
+		Assert.assertTrue(contexts.get(0).isActivated(Collections.singletonList(placeOfReceiptCondition), ConditionOperator.AND));
 
 		// 206153/1844 -> none matches
-		Assert.assertTrue(contexts.get(1).isActivated(Collections.singletonList(placeOfReceiptCondition)));
+		Assert.assertTrue(contexts.get(1).isActivated(Collections.singletonList(placeOfReceiptCondition), ConditionOperator.AND));
 
 		// 223017/1892 -> none doesn't match
-		Assert.assertFalse(contexts.get(2).isActivated(Collections.singletonList(placeOfReceiptCondition)));
+		Assert.assertFalse(contexts.get(2).isActivated(Collections.singletonList(placeOfReceiptCondition), ConditionOperator.AND));
 
 		// none -> none doesn't match
-		Assert.assertFalse(contexts.get(3).isActivated(Collections.singletonList(placeOfReceiptCondition)));
+		Assert.assertFalse(contexts.get(3).isActivated(Collections.singletonList(placeOfReceiptCondition), ConditionOperator.AND));
 
 		// 294418/2075 -> 206153/1844 doesn't match
-		Assert.assertFalse(contexts.get(4).isActivated(Collections.singletonList(placeOfReceiptCondition)));
+		Assert.assertFalse(contexts.get(4).isActivated(Collections.singletonList(placeOfReceiptCondition), ConditionOperator.AND));
 
 		// none -> 206153/1844
-		Assert.assertFalse(contexts.get(5).isActivated(Collections.singletonList(placeOfReceiptCondition)));
+		Assert.assertFalse(contexts.get(5).isActivated(Collections.singletonList(placeOfReceiptCondition), ConditionOperator.AND));
 
 		// none -> 294418/2075
-		Assert.assertFalse(contexts.get(6).isActivated(Collections.singletonList(placeOfReceiptCondition)));
+		Assert.assertFalse(contexts.get(6).isActivated(Collections.singletonList(placeOfReceiptCondition), ConditionOperator.AND));
 
 		// 206155/1844 -> 294418/2075 matches 
-		Assert.assertTrue(contexts.get(7).isActivated(Collections.singletonList(placeOfReceiptCondition)));
+		Assert.assertTrue(contexts.get(7).isActivated(Collections.singletonList(placeOfReceiptCondition), ConditionOperator.AND));
 
 		Condition placeOfDeliveryCondition = new Condition(TargetType.PLACE_OF_DELIVERY, Operator.IN, ValueType.COUNTRY_CODE, CollectionSupport.list("US"));
 
 		// 206153/1844 -> 294418/2075 matches 
-		Assert.assertTrue(contexts.get(0).isActivated(Collections.singletonList(placeOfDeliveryCondition)));
+		Assert.assertTrue(contexts.get(0).isActivated(Collections.singletonList(placeOfDeliveryCondition), ConditionOperator.AND));
 
 		// 206153/1844 -> doesn't match
-		Assert.assertFalse(contexts.get(1).isActivated(Collections.singletonList(placeOfDeliveryCondition)));
+		Assert.assertFalse(contexts.get(1).isActivated(Collections.singletonList(placeOfDeliveryCondition), ConditionOperator.AND));
 
 		// 223017/1892 -> none doesn't match
-		Assert.assertFalse(contexts.get(2).isActivated(Collections.singletonList(placeOfDeliveryCondition)));
+		Assert.assertFalse(contexts.get(2).isActivated(Collections.singletonList(placeOfDeliveryCondition), ConditionOperator.AND));
 
 		// none -> none doesn't match
-		Assert.assertFalse(contexts.get(3).isActivated(Collections.singletonList(placeOfDeliveryCondition)));
+		Assert.assertFalse(contexts.get(3).isActivated(Collections.singletonList(placeOfDeliveryCondition), ConditionOperator.AND));
 
 		// 294418/2075 -> 206153/1844 doesn't match
-		Assert.assertFalse(contexts.get(4).isActivated(Collections.singletonList(placeOfDeliveryCondition)));
+		Assert.assertFalse(contexts.get(4).isActivated(Collections.singletonList(placeOfDeliveryCondition), ConditionOperator.AND));
 
 		// none -> 206153/1844
-		Assert.assertFalse(contexts.get(5).isActivated(Collections.singletonList(placeOfDeliveryCondition)));
+		Assert.assertFalse(contexts.get(5).isActivated(Collections.singletonList(placeOfDeliveryCondition), ConditionOperator.AND));
 
 		// none -> 294418/2075 matches
-		Assert.assertTrue(contexts.get(6).isActivated(Collections.singletonList(placeOfDeliveryCondition)));
+		Assert.assertTrue(contexts.get(6).isActivated(Collections.singletonList(placeOfDeliveryCondition), ConditionOperator.AND));
 
 		// 206155/1844 -> 294418/2075 matches 
-		Assert.assertTrue(contexts.get(7).isActivated(Collections.singletonList(placeOfDeliveryCondition)));
+		Assert.assertTrue(contexts.get(7).isActivated(Collections.singletonList(placeOfDeliveryCondition), ConditionOperator.AND));
 		
 		// 223017/1892 -> 222222/1890 doesn't match
-		Assert.assertFalse(contexts.get(8).isActivated(Collections.singletonList(placeOfDeliveryCondition)));
+		Assert.assertFalse(contexts.get(8).isActivated(Collections.singletonList(placeOfDeliveryCondition), ConditionOperator.AND));
 
 	}
 	
@@ -524,17 +525,17 @@ public class ValidationContextTest {
 		Booking booking1 = Mockito.mock(Booking.class);
 		Mockito.when(booking1.getChannel()).thenReturn(Channel.WEB);
 		ValidationContext context1 = newValidationContextWithMocks(booking1, Collections.emptySet(), Collections.emptySet());
-		Assert.assertTrue(context1.isActivated(Collections.singletonList(condition)));
+		Assert.assertTrue(context1.isActivated(Collections.singletonList(condition), ConditionOperator.AND));
 		
 		Booking booking2 = Mockito.mock(Booking.class);
 		Mockito.when(booking2.getChannel()).thenReturn(Channel.DESKTOP);
 		ValidationContext context2 = newValidationContextWithMocks(booking2, Collections.emptySet(), Collections.emptySet());
-		Assert.assertTrue(context2.isActivated(Collections.singletonList(condition)));
+		Assert.assertTrue(context2.isActivated(Collections.singletonList(condition), ConditionOperator.AND));
 
 		Booking booking3 = Mockito.mock(Booking.class);
 		Mockito.when(booking3.getChannel()).thenReturn(Channel.EDI);
 		ValidationContext context3 = newValidationContextWithMocks(booking3, Collections.emptySet(), Collections.emptySet());
-		Assert.assertFalse(context3.isActivated(Collections.singletonList(condition)));
+		Assert.assertFalse(context3.isActivated(Collections.singletonList(condition), ConditionOperator.AND));
 
 	}
 
@@ -546,17 +547,17 @@ public class ValidationContextTest {
 		Booking booking1 = Mockito.mock(Booking.class);
 		Mockito.when(booking1.getChannel()).thenReturn(Channel.WEB);
 		ValidationContext context1 = newValidationContextWithMocks(booking1, Collections.emptySet(), Collections.emptySet());
-		Assert.assertFalse(context1.isActivated(Collections.singletonList(condition)));
+		Assert.assertFalse(context1.isActivated(Collections.singletonList(condition), ConditionOperator.AND));
 		
 		Booking booking2 = Mockito.mock(Booking.class);
 		Mockito.when(booking2.getChannel()).thenReturn(Channel.DESKTOP);
 		ValidationContext context2 = newValidationContextWithMocks(booking2, Collections.emptySet(), Collections.emptySet());
-		Assert.assertFalse(context2.isActivated(Collections.singletonList(condition)));
+		Assert.assertFalse(context2.isActivated(Collections.singletonList(condition), ConditionOperator.AND));
 
 		Booking booking3 = Mockito.mock(Booking.class);
 		Mockito.when(booking3.getChannel()).thenReturn(Channel.EDI);
 		ValidationContext context3 = newValidationContextWithMocks(booking3, Collections.emptySet(), Collections.emptySet());
-		Assert.assertTrue(context3.isActivated(Collections.singletonList(condition)));
+		Assert.assertTrue(context3.isActivated(Collections.singletonList(condition), ConditionOperator.AND));
 
 	}
 
@@ -569,61 +570,61 @@ public class ValidationContextTest {
 		List<ValidationContext> contexts = genLocationCountryValidationContexts();
 		
 		// 206153/1844 -> 294418/2075 doesn't match 
-		Assert.assertFalse(contexts.get(0).isActivated(Collections.singletonList(placeOfReceiptCondition)));
+		Assert.assertFalse(contexts.get(0).isActivated(Collections.singletonList(placeOfReceiptCondition), ConditionOperator.AND));
 
 		// 206153/1844 -> none doesn't match
-		Assert.assertFalse(contexts.get(1).isActivated(Collections.singletonList(placeOfReceiptCondition)));
+		Assert.assertFalse(contexts.get(1).isActivated(Collections.singletonList(placeOfReceiptCondition), ConditionOperator.AND));
 
 		// 223017/1892 -> matches
-		Assert.assertTrue(contexts.get(2).isActivated(Collections.singletonList(placeOfReceiptCondition)));
+		Assert.assertTrue(contexts.get(2).isActivated(Collections.singletonList(placeOfReceiptCondition), ConditionOperator.AND));
 
 		// none -> none doesn't match
-		Assert.assertFalse(contexts.get(3).isActivated(Collections.singletonList(placeOfReceiptCondition)));
+		Assert.assertFalse(contexts.get(3).isActivated(Collections.singletonList(placeOfReceiptCondition), ConditionOperator.AND));
 
 		// 294418/2075 -> 206153/1844 matches
-		Assert.assertTrue(contexts.get(4).isActivated(Collections.singletonList(placeOfReceiptCondition)));
+		Assert.assertTrue(contexts.get(4).isActivated(Collections.singletonList(placeOfReceiptCondition), ConditionOperator.AND));
 
 		// none -> 206153/1844 doesn't match
-		Assert.assertFalse(contexts.get(5).isActivated(Collections.singletonList(placeOfReceiptCondition)));
+		Assert.assertFalse(contexts.get(5).isActivated(Collections.singletonList(placeOfReceiptCondition), ConditionOperator.AND));
 
 		// none -> 294418/2075 doesn't match
-		Assert.assertFalse(contexts.get(6).isActivated(Collections.singletonList(placeOfReceiptCondition)));
+		Assert.assertFalse(contexts.get(6).isActivated(Collections.singletonList(placeOfReceiptCondition), ConditionOperator.AND));
 
 		// 206155/1844 -> 294418/2075 doesn't match 
-		Assert.assertFalse(contexts.get(7).isActivated(Collections.singletonList(placeOfReceiptCondition)));
+		Assert.assertFalse(contexts.get(7).isActivated(Collections.singletonList(placeOfReceiptCondition), ConditionOperator.AND));
 		
 		// 223017/1892 -> 222222/1890 matches
-		Assert.assertTrue(contexts.get(8).isActivated(Collections.singletonList(placeOfReceiptCondition)));
+		Assert.assertTrue(contexts.get(8).isActivated(Collections.singletonList(placeOfReceiptCondition), ConditionOperator.AND));
 
 		Condition placeOfDeliveryCondition = new Condition(TargetType.PLACE_OF_DELIVERY, Operator.NOT_IN,
 				ValueType.COUNTRY_CODE, CollectionSupport.list("US"));
 
 		// 206153/1844 -> 294418/2075 doesn't match 
-		Assert.assertFalse(contexts.get(0).isActivated(Collections.singletonList(placeOfDeliveryCondition)));
+		Assert.assertFalse(contexts.get(0).isActivated(Collections.singletonList(placeOfDeliveryCondition), ConditionOperator.AND));
 
 		// 206153/1844 -> none doesn't match
-		Assert.assertFalse(contexts.get(1).isActivated(Collections.singletonList(placeOfDeliveryCondition)));
+		Assert.assertFalse(contexts.get(1).isActivated(Collections.singletonList(placeOfDeliveryCondition), ConditionOperator.AND));
 
 		// 223017/1892 -> none doesn't match
-		Assert.assertFalse(contexts.get(2).isActivated(Collections.singletonList(placeOfDeliveryCondition)));
+		Assert.assertFalse(contexts.get(2).isActivated(Collections.singletonList(placeOfDeliveryCondition), ConditionOperator.AND));
 
 		// none -> none doesn't match
-		Assert.assertFalse(contexts.get(3).isActivated(Collections.singletonList(placeOfDeliveryCondition)));
+		Assert.assertFalse(contexts.get(3).isActivated(Collections.singletonList(placeOfDeliveryCondition), ConditionOperator.AND));
 
 		// 294418/2075 -> 206153/1844 matches
-		Assert.assertTrue(contexts.get(4).isActivated(Collections.singletonList(placeOfDeliveryCondition)));
+		Assert.assertTrue(contexts.get(4).isActivated(Collections.singletonList(placeOfDeliveryCondition), ConditionOperator.AND));
 
 		// none -> 206153/1844 matches
-		Assert.assertTrue(contexts.get(5).isActivated(Collections.singletonList(placeOfDeliveryCondition)));
+		Assert.assertTrue(contexts.get(5).isActivated(Collections.singletonList(placeOfDeliveryCondition), ConditionOperator.AND));
 
 		// none -> 294418/2075 doesn't match
-		Assert.assertFalse(contexts.get(6).isActivated(Collections.singletonList(placeOfDeliveryCondition)));
+		Assert.assertFalse(contexts.get(6).isActivated(Collections.singletonList(placeOfDeliveryCondition), ConditionOperator.AND));
 
 		// 206155/1844 -> 294418/2075 doesn't match 
-		Assert.assertFalse(contexts.get(7).isActivated(Collections.singletonList(placeOfDeliveryCondition)));
+		Assert.assertFalse(contexts.get(7).isActivated(Collections.singletonList(placeOfDeliveryCondition), ConditionOperator.AND));
 		
 		// 223017/1892 -> 222222/1890 matches
-		Assert.assertTrue(contexts.get(8).isActivated(Collections.singletonList(placeOfDeliveryCondition)));
+		Assert.assertTrue(contexts.get(8).isActivated(Collections.singletonList(placeOfDeliveryCondition), ConditionOperator.AND));
 
 	}
 	
@@ -647,7 +648,7 @@ public class ValidationContextTest {
 										null),
 						"USNYC",
 						TestSupport.genRandomString("COUNTRYIDENTIFIER_"))));
-		Assert.assertTrue(context1.isActivated(conditions));
+		Assert.assertTrue(context1.isActivated(conditions, ConditionOperator.AND));
 
 		ValidationContext context2 = newValidationContextWithMocks(
 				CollectionSupport.set(SimpleParty.builder()
@@ -662,7 +663,7 @@ public class ValidationContextTest {
 										null),
 						"CNWLD",
 						TestSupport.genRandomString("COUNTRYIDENTIFIER_"))));
-		Assert.assertFalse(context2.isActivated(conditions));
+		Assert.assertFalse(context2.isActivated(conditions, ConditionOperator.AND));
 
 		ValidationContext context3 = newValidationContextWithMocks(
 				CollectionSupport.set(SimpleParty.builder()
@@ -677,7 +678,7 @@ public class ValidationContextTest {
 										null),
 						"USNYC",
 						TestSupport.genRandomString("COUNTRYIDENTIFIER_"))));
-		Assert.assertFalse(context3.isActivated(conditions));
+		Assert.assertFalse(context3.isActivated(conditions, ConditionOperator.AND));
 
 		ValidationContext context4 = newValidationContextWithMocks(
 				CollectionSupport.set(SimpleParty.builder()
@@ -692,7 +693,7 @@ public class ValidationContextTest {
 										null),
 						"CNWLD",
 						TestSupport.genRandomString("COUNTRYIDENTIFIER_"))));
-		Assert.assertFalse(context4.isActivated(conditions));
+		Assert.assertFalse(context4.isActivated(conditions, ConditionOperator.AND));
 
 	}
 	
@@ -712,7 +713,7 @@ public class ValidationContextTest {
 										null),
 						"CNWUK",
 						TestSupport.genRandomString("COUNTRYIDENTIFIER_"))));
-		Assert.assertTrue(context1.isActivated(conditions));
+		Assert.assertTrue(context1.isActivated(conditions, ConditionOperator.AND));
 
 		ValidationContext context2 = newValidationContextWithMocks(
 				Collections.emptySet(),
@@ -723,7 +724,7 @@ public class ValidationContextTest {
 										null),
 						"CNWLD",
 						TestSupport.genRandomString("COUNTRYIDENTIFIER_"))));
-		Assert.assertFalse(context2.isActivated(conditions));
+		Assert.assertFalse(context2.isActivated(conditions, ConditionOperator.AND));
 
 		ValidationContext context3 = newValidationContextWithMocks(
 				Collections.emptySet(),
@@ -734,7 +735,7 @@ public class ValidationContextTest {
 										null),
 						"USNYC",
 						TestSupport.genRandomString("COUNTRYIDENTIFIER_"))));
-		Assert.assertFalse(context3.isActivated(conditions));
+		Assert.assertFalse(context3.isActivated(conditions, ConditionOperator.AND));
 	}
 	
 	@Test
@@ -833,7 +834,7 @@ public class ValidationContextTest {
 						"CNWLD",
 						TestSupport.genRandomString("COUNTRYIDENTIFIER_"))));
 
-		Assert.assertTrue(context.isActivated(conditions1));
+		Assert.assertTrue(context.isActivated(conditions1, ConditionOperator.AND));
 		
 	}
 }
