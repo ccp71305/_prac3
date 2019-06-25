@@ -12,6 +12,30 @@ public class TradeLaneExtractorTest {
     private TradeLaneExtractor tradeLaneExtractor = new TradeLaneExtractor();
 
     @Test
+    public void shouldFailOnNullValue() {
+        //given
+        final List<ErrorString> errors = new ArrayList<>();
+        final String tradelane = null;
+
+        //when //then
+        assertThat(tradeLaneExtractor.extract(tradelane, errors)).isEmpty();
+        assertThat(errors).isNotEmpty();
+        assertThat(errors.get(0).asString()).isEqualTo("Trade Lane cannot be empty");
+    }
+
+    @Test
+    public void shouldFailOnEmptyValue() {
+        //given
+        final List<ErrorString> errors = new ArrayList<>();
+        final String tradelane = "";
+
+        //when //then
+        assertThat(tradeLaneExtractor.extract(tradelane, errors)).isEmpty();
+        assertThat(errors).isNotEmpty();
+        assertThat(errors.get(0).asString()).isEqualTo("Trade Lane cannot be empty");
+    }
+
+    @Test
     public void shouldExtractIntraContinentsCorrectly() {
         //given
         List<ErrorString> errors = new ArrayList<>();
@@ -21,6 +45,7 @@ public class TradeLaneExtractorTest {
         //when //then
         assertThat(tradeLaneExtractor.extract(tradelane, errors)).hasValue(extractedValue);
     }
+
 
     @Test
     public void shouldExtractContinentsCorrectly() {

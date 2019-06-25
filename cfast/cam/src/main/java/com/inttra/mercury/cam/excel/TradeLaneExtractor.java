@@ -16,7 +16,7 @@ public class TradeLaneExtractor {
 
     public Optional<String> extract(String tradeLane, List<ErrorString> errors) {
         if(Strings.isNullOrEmpty(tradeLane)) {
-            errors.add(wrap(ExcelErrorMessages.INVALID_TRADELANE, tradeLane));
+            errors.add(wrap(ExcelErrorMessages.TRADE_LANE_CAN_NOT_BE_EMPTY));
             return Optional.empty();
         }
 
