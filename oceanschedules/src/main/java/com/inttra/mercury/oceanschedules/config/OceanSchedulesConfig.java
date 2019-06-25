@@ -3,12 +3,16 @@ package com.inttra.mercury.oceanschedules.config;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.DatabaseAppConfig;
+import com.inttra.mercury.config.ServiceDefinition;
 import io.dropwizard.db.DataSourceFactory;
+import lombok.Data;
 
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
+import java.util.List;
 import java.util.Map;
 
+@Data
 public class OceanSchedulesConfig extends ApplicationConfiguration implements DatabaseAppConfig {
     @Valid
     @NotNull
@@ -32,6 +36,9 @@ public class OceanSchedulesConfig extends ApplicationConfiguration implements Da
 
     @Valid
     private ElasticSearchConfig elasticSearchConfig;
+
+    private List<ServiceDefinition> mercuryServiceDefinitions;
+    private List<ExternalServiceDefinition> externalServiceDefinitions;
 
     @JsonProperty("database")
     public DataSourceFactory getDataSourceFactory() {
