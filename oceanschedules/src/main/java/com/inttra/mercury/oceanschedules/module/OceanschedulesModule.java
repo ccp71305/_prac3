@@ -7,6 +7,7 @@ import com.amazonaws.services.sns.AmazonSNSClientBuilder;
 import com.google.inject.AbstractModule;
 import com.google.inject.name.Names;
 import com.inttra.mercury.module.JestModule;
+import com.inttra.mercury.oceanschedules.client.auth.AuthUtil;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import io.dropwizard.setup.Environment;
@@ -22,6 +23,12 @@ public class OceanschedulesModule  extends AbstractModule {
 
     @Override
     protected void configure() {
+        try {
+            AuthUtil.setClientIdAndClientSecret(configuration.getMercuryServiceDefinitions(), "auth");
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+
         bind(OceanSchedulesConfig.class).toInstance(configuration);
 
         bind(AmazonSNS.class).toInstance(AmazonSNSClientBuilder.standard().withClientConfiguration(AWSClientConfiguration.sns_publish).build());
