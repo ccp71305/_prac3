@@ -247,7 +247,7 @@ public class ValidationPlanFactory {
 			List<OptionalValidation> optionalValidations = optionalValidationsService.getOptionalValidations(carrier.getPartyId());
 			if (optionalValidations != null) {
 				for (OptionalValidation optionalValidation : optionalValidations) {
-					if (context.isActivated(optionalValidation.getConditions())) {
+					if (context.isActivated(optionalValidation.getConditions(), optionalValidation.getConditionOperator())) {
 						activatedRules.add(optionalValidation);
 					}
 				}
