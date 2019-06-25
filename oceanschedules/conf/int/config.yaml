@@ -92,6 +92,60 @@ elasticSearchConfig:
   endpointUrl: https://search-inttra-int-es-osng-hexrya7ovva6z5prjhy5e5cp6e.us-east-1.es.amazonaws.com
   oceanschedulesIndex: oceanschedulesdata
 
+mercuryServiceDefinitions:
+  - name: auth
+    uri: https://api-alpha.inttra.com/auth
+    clientId: /inttra/int/oceanschedules/admin/authclientid
+    clientSecret: /inttra/int/oceanschedules/admin/authclientsecret
+  - name: network-participant
+    uri: https://api-alpha.inttra.com
+  - name: network-participants
+    uri: https://api-alpha.inttra.com/network/reference/participants
+  - name: geography
+    uri: https://api-alpha.inttra.com/network/reference/geography
+  - name: geography-alias
+    uri: https://api-alpha.inttra.com/network/geography/aliases
+  - name: alias
+    uri: https://api-alpha.inttra.com
+  - name: country
+    uri: https://api-alpha.inttra.com/network/reference/country
+  - name: format
+    uri: https://api-alpha.inttra.com/network/message/format
+
+externalServiceDefinitions:
+  - name: hamburgSud
+    uri: https://hsvk14nbqe.execute-api.eu-central-1.amazonaws.com/api/v1/schedules/pointtopoint
+    method: GET
+    queryParams:
+    headers:
+      x-api-key: AVWflB2CD01fEpMAFkQluZegms4pr8i0YqtXT700
+    scacs:
+      - SUDU
+      - ANRM
+  - name: weccLines
+    uri: https://dev02.locuslive.com/Odyssey/seam/resource/rest/schedules
+    method: GET
+    queryParams:
+      pin: 2EDDFBBE-1AD0-11E8-ACCF-0ED5F89F718B
+    headers:
+    scacs:
+      - WECC
+  - name: spil
+    uri: http://api.spil.co.id:6492/spilapi/api/services.json
+    method: POST
+    queryParams:
+    headers:
+      Authorization: '5422031a52353002aae49d9ae744930b031742b1 : 7110eda4d09e062aa5e4a390b0a572ac0d2c0220'
+    scacs:
+      - SPIL
+  - name: marfret
+    uri: http://api.marfret.fr:80/schedule
+    method: GET
+    queryParams:
+    headers:
+    scacs:
+      - MFUS
+
 serviceDiscovery:
   inttraResources:
   - type: inttra-oauth
