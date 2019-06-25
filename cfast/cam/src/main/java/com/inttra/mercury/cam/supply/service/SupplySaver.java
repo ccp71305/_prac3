@@ -6,6 +6,7 @@ import com.inttra.mercury.cam.core.service.AuditFactory;
 import com.inttra.mercury.cam.core.tenant.TenantContext;
 import com.inttra.mercury.cam.supply.exceptions.CannotEditSupplyException;
 import com.inttra.mercury.cam.supply.model.Supply;
+import com.inttra.mercury.cam.supply.model.SupplyDetails;
 import com.inttra.mercury.cam.supply.model.SupplyHeader;
 import com.inttra.mercury.cam.supply.model.SupplyHeaderMapper;
 import com.inttra.mercury.cam.supply.persistence.SupplyDao;
@@ -42,17 +43,35 @@ public final class SupplySaver {
         Optional<Supply> existingSupplyOrEmpty = findExistingSupply(tenantContext, supply, header);
 
         Supply supplyToSave = existingSupplyOrEmpty
-                .map(existingSupply -> updateQuantityOfExistingSupply(supply, existingSupply))
+                .map(existingSupply -> updateSelectFieldsOfExistingSupply(supply, existingSupply))
                 .orElse(supply);
 
         auditFactory.populate(tenantContext, supplyToSave);
         return supplyDao.save(supplyToSave);
     }
 
-    private Supply updateQuantityOfExistingSupply(Supply newSupply, Supply existingSupply) {
+    private Supply updateSelectFieldsOfExistingSupply(Supply newSupply, Supply existingSupply) {
         validateNewQuantity(newSupply, existingSupply);
         existingSupply.setTeuQuantity(newSupply.getTeuQuantity());
+
+        updateDetails(newSupply, existingSupply);
+
         return existingSupply;
+    }
+
+    private void updateDetails(final Supply newSupply, final Supply existingSupply) {
+        // Should never happen, but just in case the details object is empty, fill in an empty one for safety.
+        if (existingSupply.getDetails() == null) {
+            existingSupply.setDetails(new SupplyDetails());
+        }
+        if (newSupply.getDetails() == null) {
+            newSupply.setDetails(new SupplyDetails());
+        }
+
+        final SupplyDetails existingDetails = existingSupply.getDetails();
+        final SupplyDetails newDetails = newSupply.getDetails();
+
+        existingDetails.setComments(newDetails.getComments());
     }
 
     private Optional<Supply> findExistingSupply(TenantContext tenantContext, Supply newSupply, SupplyHeader header) {
