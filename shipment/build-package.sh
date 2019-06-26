@@ -5,7 +5,7 @@ set -o pipefail
 # external $RELEASE $M2_HOME
 
 if [[ -z $RELEASE ]]; then
-  echo "Please set \$RELEASE=ReleaseNumber.BuildNumber"
+  echo "Please set \$RELEASE=release.build"
   exit 1
 fi
 
@@ -20,12 +20,6 @@ $M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn package -pl ${
 
 bld_dir=$(pwd)/${app_dir}/bld
 mkdir -p ${bld_dir}
-
-# maven compile and package
-
-# copy swagger json
-cp ${app_dir}/generated/swagger-ui/booking-2.0.json /app/booking-2.0.json
-cp ${app_dir}/generated/swagger-ui/booking-customer-2.0.json /app/booking-customer-2.0.json
 
 mv ${app_dir}/target/${app_dir}-1.0.jar ${bld_dir}/${rel_name}.jar
 
