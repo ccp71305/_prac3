@@ -1,0 +1,7 @@
+[
+  {
+    "targetGroupArn": "arn:aws:elasticloadbalancing:us-east-1:642960533737:targetgroup/INTTRA2-TG-ST-SHAPI/3ba411d4763689e1",
+    "containerName": "Shipment-stress-Container",
+    "containerPort": 8080
+  }
+]
