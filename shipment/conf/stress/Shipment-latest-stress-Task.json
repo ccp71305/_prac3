@@ -1,0 +1,50 @@
+ {
+    "family": "Shipment-latest-stress-Task",
+    "taskRoleArn": "arn:aws:iam::642960533737:role/INTTRA2-ECS-ST-SHAPI-Task",
+    "volumes": [],
+    "containerDefinitions": [
+        {
+            "name": "Shipment-stress-Container",
+            "environment": [
+                            {
+                              "name": "s3_key",
+                              "value": "s3://inttra-config/stress/Shipment-latest.tar.gz"
+                            },
+                            {
+                              "name": "ENV",
+                              "value": "stress"
+                            }
+                        ],
+            "mountPoints": [],
+            "image": "081020446316.dkr.ecr.us-east-1.amazonaws.com/centos:init-s3_jre11_latest",
+            "command": [
+                          "init-s3.sh"
+            ],
+            "cpu": 0,
+            "memoryReservation": 512,
+		    "portMappings": [
+                {
+                    "containerPort": 8080,
+                    "hostPort": 0,
+                    "protocol": "tcp"
+                },
+                {
+                    "containerPort": 8081,
+                    "hostPort": 0,
+                    "protocol": "tcp"
+                }
+            ],
+            "essential": true,
+            "volumesFrom": [],
+            "logConfiguration": {
+			   "logDriver": "awslogs",
+			   "options": {
+			     "awslogs-group": "inttra2-ecs-logs",
+				 "awslogs-region": "us-east-1",
+				 "awslogs-stream-prefix": "Shipment-latest-stress"
+			   }
+	    }
+        }
+    ]
+ }
+
