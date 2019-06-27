@@ -36,7 +36,6 @@ public class NetworkParticipantClientTest {
         networkParticipantClient = new NetworkParticipantClient(participantServiceDefinition, networkServiceClient);
         voCarriers = Arrays.asList(createCarrierData("1", "123456", "ABCD"));
         nvoCarriers = Arrays.asList(createCarrierData("2", "987654", "WXYZ"));
-
     }
 
     @Test

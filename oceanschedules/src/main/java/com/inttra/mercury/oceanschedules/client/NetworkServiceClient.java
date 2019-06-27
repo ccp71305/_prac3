@@ -97,7 +97,7 @@ public class NetworkServiceClient {
                 throw wae;
             }
         }
-        throw new NetworkServiceException(String.format("Could not connect / retrieve %s from network after 3 retries.", webTarget.getUri().toString()), lastException);
+        throw new NetworkServiceException(String.format("Could not connect / retrieve %s from network after %s retries.", webTarget.getUri().toString(), retryLimit), lastException);
     }
 
     private Invocation.Builder prepareAuthenticatedRequest(final WebTarget webTarget) {

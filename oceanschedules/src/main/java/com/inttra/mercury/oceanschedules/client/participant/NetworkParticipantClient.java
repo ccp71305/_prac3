@@ -137,5 +137,4 @@ public class NetworkParticipantClient {
         }
         return carrierData;
     }
-
 }

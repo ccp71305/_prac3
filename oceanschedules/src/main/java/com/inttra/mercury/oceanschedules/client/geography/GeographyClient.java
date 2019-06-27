@@ -5,13 +5,14 @@ import com.google.inject.name.Named;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.oceanschedules.client.NetworkServiceClient;
 import com.inttra.mercury.oceanschedules.rto.geography.Geography;
+import com.inttra.mercury.oceanschedules.util.SharedUtil;
 import com.inttra.mercury.oceanschedules.util.TimeAttribute;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedHashMap;
-import java.text.SimpleDateFormat;
-import java.util.Date;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -26,7 +27,7 @@ import java.util.Set;
 public class GeographyClient {
     private static final String GEOGRAPHY_SERVICE_KEY = "geography";
     private static final String EFFECTIVE_DATE = "effectiveDate";
-    private static final SimpleDateFormat EFFECTIVE_DATE_FORMAT = new SimpleDateFormat(
+    private static final DateTimeFormatter EFFECTIVE_DATE_FORMAT = DateTimeFormatter.ofPattern(
             TimeAttribute.SCHEDULE_QUERY_DATE_RANGE_PATTERN.getAttribute());
     private static final GenericType<List<Geography>> GEOGRAPHY_LIST_TYPE = new GenericType<List<Geography>>() {};
     private final ServiceDefinition geographyServiceDefinition;
@@ -47,13 +48,9 @@ public class GeographyClient {
      * @return Optional Geography object
      */
     public Optional<Geography> getGeoLocationDataByCode(String unLocationCode) {
-        String url = geographyServiceDefinition.getUri();
-        if (!url.endsWith("/")) {
-            url = url + "/";
-        }
-        url = url + unLocationCode;
+        String url = SharedUtil.joinWithSlash(geographyServiceDefinition.getUri(), unLocationCode);
 
-        String date = EFFECTIVE_DATE_FORMAT.format(new Date());
+        String date = LocalDate.now().format(EFFECTIVE_DATE_FORMAT);
         final MultivaluedHashMap<String, Object> params = new MultivaluedHashMap<>();
         params.add(EFFECTIVE_DATE, date);
         final List<Geography> geographyList = networkServiceClient.get(url, params, GEOGRAPHY_LIST_TYPE);

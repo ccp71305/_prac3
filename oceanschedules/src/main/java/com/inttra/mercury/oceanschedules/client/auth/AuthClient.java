@@ -20,7 +20,7 @@ public class AuthClient {
     private final static String CLIENT_CREDENTIALS = "client_credentials";
     private final static String CLIENT_ID = "client_id";
     private final static String CLIENT_SECRET = "client_secret";
-    private final String SERVICE_KEY = "auth";
+    private final static String SERVICE_KEY = "auth";
 
     private final ServiceDefinition definition;
     private final Client client;

@@ -71,7 +71,7 @@ public class GeographyClientTest {
     }
 
     /**
-     * Create a map where the url is the key and the a list of Geography objects is the value
+     * Create a map where the url is the key and the list of Geography objects is the value
      * Used to mock the request/response of a call to Geography API
      */
     private Map<String, List<Geography>> createGeographyList(int id, String unLocCode) {
