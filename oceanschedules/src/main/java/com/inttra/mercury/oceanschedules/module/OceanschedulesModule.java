@@ -6,6 +6,7 @@ import com.amazonaws.services.sns.AmazonSNS;
 import com.amazonaws.services.sns.AmazonSNSClientBuilder;
 import com.google.inject.AbstractModule;
 import com.google.inject.name.Names;
+import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.module.JestModule;
 import com.inttra.mercury.oceanschedules.client.auth.AuthUtil;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
@@ -26,16 +27,22 @@ public class OceanschedulesModule  extends AbstractModule {
         try {
             AuthUtil.setClientIdAndClientSecret(configuration.getMercuryServiceDefinitions(), "auth");
         } catch (Exception e) {
-            throw new RuntimeException(e);
+            throw new RuntimeException("Could not substitute auth clientID/clientSecret from AWS", e);
         }
 
         bind(OceanSchedulesConfig.class).toInstance(configuration);
-
         bind(AmazonSNS.class).toInstance(AmazonSNSClientBuilder.standard().withClientConfiguration(AWSClientConfiguration.sns_publish).build());
         bind(AmazonS3.class).toInstance(AmazonS3ClientBuilder.standard().withClientConfiguration(AWSClientConfiguration.s3_read_put_copy).build());
-
         install(new JestModule(configuration.getElasticSearchConfig()));
 
+        this.configuration.getMercuryServiceDefinitions().
+                forEach(serviceDefinition ->{
+                    bind(ServiceDefinition.class)
+                            .annotatedWith(Names.named(serviceDefinition.getName()))
+                            .toInstance(serviceDefinition);
+                });
+
+        //TODO: Remove code once refactoring is complete
         this.configuration.getServiceDiscovery().getInttraResources()
                 .forEach(serviceDiscoveryConfig -> {
                     bind(ServiceDiscoveryConfig.class)

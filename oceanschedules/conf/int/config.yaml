@@ -97,20 +97,16 @@ mercuryServiceDefinitions:
     uri: https://api-alpha.inttra.com/auth
     clientId: /inttra/int/oceanschedules/admin/authclientid
     clientSecret: /inttra/int/oceanschedules/admin/authclientsecret
-  - name: network-participant
-    uri: https://api-alpha.inttra.com
-  - name: network-participants
+  - name: participants
     uri: https://api-alpha.inttra.com/network/reference/participants
   - name: geography
     uri: https://api-alpha.inttra.com/network/reference/geography
-  - name: geography-alias
-    uri: https://api-alpha.inttra.com/network/geography/aliases
-  - name: alias
-    uri: https://api-alpha.inttra.com
-  - name: country
-    uri: https://api-alpha.inttra.com/network/reference/country
-  - name: format
-    uri: https://api-alpha.inttra.com/network/message/format
+#  - name: geography-alias
+#    uri: https://api-alpha.inttra.com/network/geography/aliases
+#  - name: alias
+#    uri: https://api-alpha.inttra.com
+#  - name: country
+#    uri: https://api-alpha.inttra.com/network/reference/country
 
 externalServiceDefinitions:
   - name: hamburgSud
@@ -148,36 +144,6 @@ externalServiceDefinitions:
 
 serviceDiscovery:
   inttraResources:
-  - type: inttra-oauth
-    id: 0
-    owner: inttra
-    method: GET
-    protocol: https
-    domain: api-alpha.inttra.com
-    port:
-    baseUri: /auth
-    path:
-    queryParams:
-    headers:
-      client_id: ${awsps:/inttra/int/oceanschedules/mercuryservices/authclientid}
-      client_secret: ${awsps:/inttra/int/oceanschedules/mercuryservices/authclientsecret}
-      grant_type: client_credentials
-    payload:
-    authorizationRequired: false
-  - type: carrier-data
-    id: 0
-    owner: inttra
-    method: GET
-    protocol: https
-    domain: api-alpha.inttra.com
-    port:
-    baseUri: /network
-    path: /reference/participants
-    queryParams:
-      networkFunctionCode: Carrier_VO
-    headers:
-    payload:
-    authorizationRequired: true
   #TODO: Change type from schedule to elasticsearch
   - type: schedule
     id: 0
@@ -194,19 +160,6 @@ serviceDiscovery:
     headers:
     payload:
     authorizationRequired: true
-  - type: geography
-    id: 0
-    owner: inttra
-    method: GET
-    protocol: https
-    domain: api-alpha.inttra.com
-    port:
-    baseUri: /network/reference/geography
-    path: /all
-    queryParams:
-    headers:
-    payload:
-    authorizationRequired: true
   - type: geography-by-code
     id: 0
     owner: inttra
@@ -215,45 +168,6 @@ serviceDiscovery:
     domain: api-alpha.inttra.com
     port:
     baseUri: /network/reference/geography
-    path:
-    queryParams:
-    headers:
-    payload:
-    authorizationRequired: true
-  - type: integration-profile
-    id: 0
-    owner: inttra
-    method: GET
-    protocol: https
-    domain: api-alpha.inttra.com
-    port:
-    baseUri: /network/participant/integrationProfile
-    path:
-    queryParams:
-    headers:
-    payload:
-    authorizationRequired: true
-  - type: integration-profile-format
-    id: 0
-    owner: inttra
-    method: GET
-    protocol: https
-    domain: api-alpha.inttra.com
-    port:
-    baseUri: /network/participant/integrationProfile/format
-    path:
-    queryParams:
-    headers:
-    payload:
-    authorizationRequired: true
-  - type: format
-    id: 0
-    owner: inttra
-    method: GET
-    protocol: https
-    domain: api-alpha.inttra.com
-    port:
-    baseUri: /network/message/format
     path:
     queryParams:
     headers:

@@ -1,14 +1,17 @@
 package com.inttra.mercury.oceanschedules.rto.geography;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.Data;
+
 import java.io.Serializable;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import lombok.Data;
 
 // TODO : remove this class duplicate with geography project
 @Data
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class Geography implements Serializable {
 
     @JsonProperty(value = "locationId")

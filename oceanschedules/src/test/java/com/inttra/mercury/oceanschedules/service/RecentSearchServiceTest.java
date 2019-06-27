@@ -1,7 +1,7 @@
 package com.inttra.mercury.oceanschedules.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.inttra.mercury.oceanschedules.client.GeographyClient;
+import com.inttra.mercury.oceanschedules.client.geography.GeographyClient;
 import com.inttra.mercury.oceanschedules.domain.ScheduleUserData;
 import com.inttra.mercury.oceanschedules.domain.UserDataType;
 import com.inttra.mercury.oceanschedules.persistence.UserDataDao;

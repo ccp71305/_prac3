@@ -1,10 +1,14 @@
-package com.inttra.mercury.oceanschedules.client.inttraNetworkServices;
+package com.inttra.mercury.oceanschedules.client;
 
 import com.google.inject.Inject;
-import com.inttra.mercury.oceanschedules.client.auth.InttraNetworkAuthClient;
+import com.inttra.mercury.oceanschedules.client.auth.AuthClient;
 import com.inttra.mercury.oceanschedules.client.auth.Token;
+import com.inttra.mercury.oceanschedules.exception.NetworkServiceException;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.ws.rs.NotAuthorizedException;
+import javax.ws.rs.NotFoundException;
+import javax.ws.rs.ServerErrorException;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.client.Client;
 import javax.ws.rs.client.Entity;
@@ -18,15 +22,21 @@ import java.util.function.Function;
 
 import static javax.ws.rs.core.MediaType.APPLICATION_JSON;
 
+/**
+ * Makes POST and GET API calls to Network Services (INTTRA APIs on AWS platform)
+ * Handles failures with access tokens (refresh when necessary)
+ * Retries
+ */
 @Slf4j
 public class NetworkServiceClient {
-    private static final int retryLimit = 2;
+    private static final int retryLimit = 3;
+    private static final String ERROR_MESSAGE = "{} making a {} request to service: {} with error: {}";
 
-    private final InttraNetworkAuthClient authClient;
+    private final AuthClient authClient;
     private final Client client;
 
     @Inject
-    public NetworkServiceClient(Client client, InttraNetworkAuthClient authClient) {
+    public NetworkServiceClient(Client client, AuthClient authClient) {
         this.client = client;
         this.authClient = authClient;
     }
@@ -50,25 +60,7 @@ public class NetworkServiceClient {
     private <T> T postInternal(final String url, final Function<Invocation.Builder, T> function) {
         long start = System.currentTimeMillis();
         final WebTarget webTarget = prepareWebTarget(url, null);
-        int retry = 0;
-        while (retry < retryLimit) {
-            final Invocation.Builder preparedRequest = prepareAuthenticatedRequest(webTarget);
-            try {
-                T response = function.apply(preparedRequest);
-                log.debug("Post call: " + url + " in (ms): " + (System.currentTimeMillis() - start));
-                return response;
-            } catch (WebApplicationException wae) {
-                int returnStatus = handleException(webTarget, wae, "POST");
-                if (returnStatus == 404) {
-                    return null;
-                } else if (returnStatus == 401) {
-                    retry++;
-                } else {
-                    throw wae;
-                }
-            }
-        }
-        throw new WebApplicationException(String.format("Failed authorization after %d retries", retryLimit), 401);
+        return makeRequest(start, webTarget, "POST", function);
     }
 
     private <T, P> T getInternal(final String path,
@@ -76,41 +68,36 @@ public class NetworkServiceClient {
                                  final Function<Invocation.Builder, T> function) {
         long start = System.currentTimeMillis();
         final WebTarget webTarget = prepareWebTarget(path, params);
-        int retry = 0;
-        while (retry < retryLimit) {
+        return makeRequest(start, webTarget, "GET", function);
+    }
+
+    private <T, P> T makeRequest(long startTime,
+                                 final WebTarget webTarget,
+                                 String method,
+                                 final Function<Invocation.Builder, T> function) {
+        Exception lastException = null;
+        for (int i = 0; i < retryLimit; i++) {
             final Invocation.Builder preparedRequest = prepareAuthenticatedRequest(webTarget);
             try {
                 T response = function.apply(preparedRequest);
-                log.debug("Get call: " + path + " in (ms): " + (System.currentTimeMillis() - start));
+                log.debug("{} call: {} in (ms): {}", method, webTarget.getUri().toString(), (System.currentTimeMillis() - startTime));
                 return response;
+            } catch (NotAuthorizedException wae) {
+                lastException = wae;
+                log.debug(ERROR_MESSAGE, "NotAuthorizedException", method, webTarget.getUri().toString(), wae.getMessage());
+                authClient.newToken();
+            } catch (ServerErrorException wae) {
+                lastException = wae;
+                log.debug(ERROR_MESSAGE, "ServerErrorException", method, webTarget.getUri().toString(), wae.getMessage());
+            } catch (NotFoundException wae) {
+                lastException = wae;
+                log.debug(ERROR_MESSAGE, "NotFoundException", method, webTarget.getUri().toString(), wae.getMessage());
             } catch (WebApplicationException wae) {
-                int returnStatus = handleException(webTarget, wae, "GET");
-                if (returnStatus == 404) {
-                    return null;
-                } else if (returnStatus == 401) {
-                    retry++;
-                } else {
-                    throw wae;
-                }
+                log.error(ERROR_MESSAGE, "WebApplicationException", method, webTarget.getUri().toString(), wae.getMessage());
+                throw wae;
             }
         }
-        throw new WebApplicationException(String.format("Failed authorization after %d retries", retryLimit), 401);
-    }
-
-    private int handleException(final WebTarget webTarget,
-                                final WebApplicationException wae,
-                                final String method) {
-        final String url = webTarget.getUri().toString();
-        int httpStatusCode = wae.getResponse().getStatus();
-        if (httpStatusCode == 401) {
-            log.debug("HTTP 401 Unauthorized was returned, Retrying {} with new token", url, wae);
-            authClient.newToken();
-        } else if (httpStatusCode == 404) {
-            log.debug("404 occurred while calling GET to service: " + url, wae);
-        } else {
-            log.error("Exception occurred while calling " + method + " to following service: " + url, wae);
-        }
-        return httpStatusCode;
+        throw new NetworkServiceException(String.format("Could not connect / retrieve %s from network after 3 retries.", webTarget.getUri().toString()), lastException);
     }
 
     private Invocation.Builder prepareAuthenticatedRequest(final WebTarget webTarget) {
@@ -146,3 +133,4 @@ public class NetworkServiceClient {
         return target;
     }
 }
+
