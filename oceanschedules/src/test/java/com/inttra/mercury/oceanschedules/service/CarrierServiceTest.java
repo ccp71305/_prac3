@@ -1,7 +1,7 @@
 package com.inttra.mercury.oceanschedules.service;
 
 import com.amazonaws.services.s3.model.S3ObjectSummary;
-import com.inttra.mercury.oceanschedules.client.NetworkParticipantClient;
+import com.inttra.mercury.oceanschedules.client.participant.NetworkParticipantClient;
 import com.inttra.mercury.oceanschedules.config.ElasticSearchConfig;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.config.S3Config;

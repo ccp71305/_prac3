@@ -2,7 +2,7 @@ package com.inttra.mercury.oceanschedules.resources;
 
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
-import com.inttra.mercury.oceanschedules.client.NetworkParticipantClient;
+import com.inttra.mercury.oceanschedules.client.participant.NetworkParticipantClient;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.rto.CarrierData;

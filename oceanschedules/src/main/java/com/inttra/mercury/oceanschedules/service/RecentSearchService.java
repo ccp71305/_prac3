@@ -1,6 +1,6 @@
 package com.inttra.mercury.oceanschedules.service;
 
-import com.inttra.mercury.oceanschedules.client.GeographyClient;
+import com.inttra.mercury.oceanschedules.client.geography.GeographyClient;
 import com.google.common.collect.Lists;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;

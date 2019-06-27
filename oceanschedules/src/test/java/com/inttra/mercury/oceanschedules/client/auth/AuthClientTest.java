@@ -46,7 +46,6 @@ public class AuthClientTest {
         authServiceDefinition.setName("auth");
         authServiceDefinition.setUri("http://inttra.com/auth");
         authclient = new AuthClient(client, authServiceDefinition);
-
     }
 
     @Test
@@ -59,8 +58,7 @@ public class AuthClientTest {
         }};
 
         assertNull(authclient.getToken());
-        boolean result = authclient.newToken();
-        assertTrue(result);
+        assertTrue(authclient.newToken());
         assertEquals(token, authclient.getToken());
     }
 
@@ -77,8 +75,7 @@ public class AuthClientTest {
             builder.get(Token.class); result = token;
         }};
 
-        boolean result = authclient.newToken();
-        assertTrue(result);
+        assertTrue(authclient.newToken());
         assertEquals(token, authclient.getToken());
     }
 
@@ -91,8 +88,7 @@ public class AuthClientTest {
             token.isValid(); result = true;
         }};
 
-        boolean result = authclient.newToken();
-        assertFalse(result);
+        assertFalse(authclient.newToken());
         assertEquals(token, authclient.getToken());
     }
 

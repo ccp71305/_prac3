@@ -1,7 +1,7 @@
 package com.inttra.mercury.oceanschedules.enrichment;
 
 import com.google.common.base.Strings;
-import com.inttra.mercury.oceanschedules.client.GeographyClient;
+import com.inttra.mercury.oceanschedules.client.geography.GeographyClient;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.enrichment.type.CutoffOffsetTerminalEnricher;
 import com.inttra.mercury.oceanschedules.enrichment.type.GeographyEnricher;

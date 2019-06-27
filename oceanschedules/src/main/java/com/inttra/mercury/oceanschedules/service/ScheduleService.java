@@ -4,7 +4,7 @@ import com.google.inject.Inject;
 import com.inttra.mercury.exception.MercurySecurityException;
 import com.inttra.mercury.exception.MercuryUuidException;
 import com.inttra.mercury.log.MDC_TAG;
-import com.inttra.mercury.oceanschedules.client.GeographyClient;
+import com.inttra.mercury.oceanschedules.client.geography.GeographyClient;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.restclient.OceanSchedulesRestExchangeService;

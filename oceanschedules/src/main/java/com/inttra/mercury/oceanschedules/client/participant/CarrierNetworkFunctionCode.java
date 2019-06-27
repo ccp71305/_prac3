@@ -1,4 +1,4 @@
-package com.inttra.mercury.oceanschedules.client;
+package com.inttra.mercury.oceanschedules.client.participant;
 
 public enum CarrierNetworkFunctionCode {
     CARRIER_VO("Carrier_VO"),

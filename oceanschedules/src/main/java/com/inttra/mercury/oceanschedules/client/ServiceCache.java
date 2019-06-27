@@ -1,26 +1,25 @@
-package com.inttra.mercury.oceanschedules.client.inttraNetworkServices;
+package com.inttra.mercury.oceanschedules.client;
 
 import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import lombok.extern.slf4j.Slf4j;
 
-import java.util.Optional;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 
 @Slf4j
 public class ServiceCache<K, V> {
     private static final int EXPIRATION_TIME = 1440; // minutes
-    private final LoadingCache<K, Optional<V>> cache;
+    private final LoadingCache<K, V> cache;
 
-    public ServiceCache(final CacheLoader<K, Optional<V>> cacheLoader) {
+    public ServiceCache(final CacheLoader<K, V> cacheLoader) {
         this.cache = CacheBuilder.newBuilder()
             .expireAfterAccess(EXPIRATION_TIME, TimeUnit.MINUTES)
             .build(cacheLoader);
     }
 
-    public Optional<V> getValue(final K key) {
+    public V getValue(final K key) {
         try {
             return cache.get(key);
         } catch (ExecutionException e) {

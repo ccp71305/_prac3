@@ -9,10 +9,18 @@ import javax.inject.Singleton;
 import javax.ws.rs.client.Client;
 import javax.ws.rs.client.WebTarget;
 
+/**
+ * Retrieve and save access tokens for Network Services
+ * (Network Services refers to INTTRA APIs on the AWS platform)
+ */
 @Singleton
 @Slf4j
 public class AuthClient {
-    private final String SERVICE_KEY = "auth";
+    private final static String GRANT_TYPE = "grant_type";
+    private final static String CLIENT_CREDENTIALS = "client_credentials";
+    private final static String CLIENT_ID = "client_id";
+    private final static String CLIENT_SECRET = "client_secret";
+    private final static String SERVICE_KEY = "auth";
 
     private final ServiceDefinition definition;
     private final Client client;
@@ -38,9 +46,9 @@ public class AuthClient {
             //Parameterstore has to be used here manually because this class is initialized during server configuration
             //and before ParameterStoreLookup has had a chance to decode the config.
             token = target.request()
-                    .header("grant_type", "client_credentials")
-                    .header("client_id", definition.getClientId())
-                    .header("client_secret", definition.getClientSecret())
+                    .header(GRANT_TYPE, CLIENT_CREDENTIALS)
+                    .header(CLIENT_ID, definition.getClientId())
+                    .header(CLIENT_SECRET, definition.getClientSecret())
                     .get(Token.class);
             log.debug("Get call: " + definition.getUri() + " in (ms): " + (System.currentTimeMillis() - start));
             return true;
