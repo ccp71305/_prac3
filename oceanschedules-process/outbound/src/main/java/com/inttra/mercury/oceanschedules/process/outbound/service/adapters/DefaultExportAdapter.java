@@ -14,7 +14,6 @@ import com.inttra.mercury.oceanschedules.process.outbound.service.EdifactControl
 import lombok.extern.slf4j.Slf4j;
 import org.apache.spark.api.java.JavaRDD;
 
-import java.io.File;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -92,20 +91,6 @@ public class DefaultExportAdapter extends  ExportAdapter implements Serializable
         }
     }
 
-    private void writeToS3LargeFileAndSendSQSMessage(String transformerBucketName,
-                                                     List<List<List<DeltaPortPairSchedule>>> sparkPortPairScheduleGroupList,
-                                                     ScheduleExportSummary scheduleExportSummary,
-                                                     String targetFileName,
-                                                     String inttraCompanyId) {
-        try {
-            String transformerOutputFileName = targetFileName + UUID.randomUUID().toString() + ".json";
-            writeToS3LargeFile(transformerBucketName, transformerOutputFileName, sparkPortPairScheduleGroupList, inttraCompanyId);
-            createMetaDataAndSendSQSMessage(scheduleExportSummary, transformerOutputFileName, inttraCompanyId);
-        } catch (Exception ex) {
-            informationLogger.addErrorLog(String.format("%s - Exception due to %s", inttraCompanyId, ex));
-        }
-    }
-
     private void writeToS3(String bucketName, String transformerOutputFileName, List<List<List<DeltaPortPairSchedule>>> sparkPortPairScheduleGroupList, String inttraCompanyId) throws Exception {
         informationLogger.addInfoLog(String.format("%s - Output Filename: %s", inttraCompanyId, transformerOutputFileName));
         String content = OBJECT_MAPPER.writeValueAsString(sparkPortPairScheduleGroupList);
@@ -113,20 +98,6 @@ public class DefaultExportAdapter extends  ExportAdapter implements Serializable
         informationLogger.addInfoLog(String.format("%s - File Written to S3", inttraCompanyId));
     }
 
-    private void writeToS3LargeFile(String bucketName, String fileName, List<List<List<DeltaPortPairSchedule>>> sparkPortPairScheduleGroupList, String inttraCompanyId) throws Exception {
-        informationLogger.addInfoLog(String.format("%s - Output Filename: %s", inttraCompanyId, fileName));
-        String tempFilename = String.format("/tmp/%s.txt", UUID.randomUUID().toString());
-        OBJECT_MAPPER.writeValue(new File(tempFilename), sparkPortPairScheduleGroupList);
-        informationLogger.addInfoLog(String.format("%s - File Written to local directory: %s", inttraCompanyId, tempFilename));
-        File file = new File(tempFilename);
-        s3WorkspaceService.multiPartUpload(bucketName, fileName, file);
-        informationLogger.addInfoLog(String.format("%s - File Written to S3", inttraCompanyId));
-        if (file.delete()) {
-            informationLogger.addInfoLog(String.format("%s - Successfully deleted temp file %s", inttraCompanyId, tempFilename));
-        } else {
-            informationLogger.addWarnLog(String.format("%s - Failed to delete temp file %s", inttraCompanyId, tempFilename));
-        }
-    }
     private void createMetaDataAndSendSQSMessage(ScheduleExportSummary scheduleExportSummary, String transformerOutputFileName, String inttraCompanyId) {
         try {
             MetaData metaData = buildMetaData(scheduleExportSummary, transformerOutputFileName);
