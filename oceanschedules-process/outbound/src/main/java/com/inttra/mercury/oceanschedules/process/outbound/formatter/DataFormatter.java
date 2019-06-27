@@ -4,9 +4,7 @@ import com.google.common.base.Strings;
 import com.google.common.collect.Sets;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.PortCombination;
-import com.inttra.mercury.oceanschedules.process.outbound.preference.model.CustomAdapters;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.EnumUtils;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -126,7 +124,8 @@ public class DataFormatter {
                 return transactionCount;
             }
         }
-        return null;
+        informationLogger.addWarnLog(String.format("%s - Transactions Per File NOT SET, setting it to %s", inttraCompanyId, MAX_LIMIT));
+        return MAX_LIMIT;
     }
 
 }
