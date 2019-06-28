@@ -2,7 +2,7 @@ package com.inttra.mercury.oceanschedules.config;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.inject.Inject;
-import com.inttra.mercury.oceanschedules.client.geography.GeographyClient;
+import com.inttra.mercury.oceanschedules.client.networkservices.geography.GeographyClient;
 import com.inttra.mercury.oceanschedules.enrichment.ElasticSearchScheduleEnrichmentFunction;
 import com.inttra.mercury.oceanschedules.enrichment.EnrichmentFunction;
 import com.inttra.mercury.oceanschedules.enrichment.HamburgSudScheduleEnrichmentFunction;

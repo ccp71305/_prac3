@@ -1,10 +1,10 @@
 package com.inttra.mercury.oceanschedules.enrichment;
 
 import com.inttra.mercury.MockUpBase;
-import com.inttra.mercury.oceanschedules.client.geography.GeographyClient;
+import com.inttra.mercury.oceanschedules.client.networkservices.geography.GeographyClient;
 import com.inttra.mercury.oceanschedules.rto.CutoffOffset;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
-import com.inttra.mercury.oceanschedules.rto.geography.Geography;
+import com.inttra.mercury.oceanschedules.client.networkservices.geography.model.Geography;
 import com.inttra.mercury.oceanschedules.service.CutoffOffsetService;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;

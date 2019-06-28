@@ -4,7 +4,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import com.inttra.mercury.oceanschedules.rto.geography.Geography;
+import com.inttra.mercury.oceanschedules.client.networkservices.geography.model.Geography;
 import junit.framework.Assert;
 import mockit.Deencapsulation;
 import mockit.integration.junit4.JMockit;

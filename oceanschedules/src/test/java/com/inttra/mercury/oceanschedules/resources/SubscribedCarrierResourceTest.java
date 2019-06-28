@@ -1,7 +1,7 @@
 package com.inttra.mercury.oceanschedules.resources;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.inttra.mercury.oceanschedules.client.participant.NetworkParticipantClient;
+import com.inttra.mercury.oceanschedules.client.networkservices.participant.NetworkParticipantClient;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import junit.framework.Assert;

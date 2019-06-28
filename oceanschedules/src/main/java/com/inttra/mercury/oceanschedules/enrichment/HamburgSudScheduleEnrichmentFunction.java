@@ -1,14 +1,14 @@
 package com.inttra.mercury.oceanschedules.enrichment;
 
 import com.google.common.base.Strings;
-import com.inttra.mercury.oceanschedules.client.geography.GeographyClient;
+import com.inttra.mercury.oceanschedules.client.networkservices.geography.GeographyClient;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.enrichment.type.CutoffOffsetTerminalEnricher;
 import com.inttra.mercury.oceanschedules.enrichment.type.GeographyEnricher;
 import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.rto.TransportLeg;
-import com.inttra.mercury.oceanschedules.rto.geography.Geography;
+import com.inttra.mercury.oceanschedules.client.networkservices.geography.model.Geography;
 import com.inttra.mercury.oceanschedules.service.CutoffOffsetService;
 import com.inttra.mercury.oceanschedules.util.HamburgSudScheduleResponseData;
 import com.inttra.mercury.oceanschedules.util.ScheduleType;

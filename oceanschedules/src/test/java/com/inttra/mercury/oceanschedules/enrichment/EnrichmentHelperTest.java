@@ -2,10 +2,10 @@ package com.inttra.mercury.oceanschedules.enrichment;
 
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.rto.TransportLeg;
-import com.inttra.mercury.oceanschedules.rto.geography.Geography;
-import com.inttra.mercury.oceanschedules.rto.geography.GeographyIdentifier;
-import com.inttra.mercury.oceanschedules.rto.geography.LocationIdentifierAssociation;
-import com.inttra.mercury.oceanschedules.rto.geography.LocationIdentifierType;
+import com.inttra.mercury.oceanschedules.client.networkservices.geography.model.Geography;
+import com.inttra.mercury.oceanschedules.client.networkservices.geography.model.GeographyIdentifier;
+import com.inttra.mercury.oceanschedules.client.networkservices.geography.model.LocationIdentifierAssociation;
+import com.inttra.mercury.oceanschedules.client.networkservices.geography.model.LocationIdentifierType;
 
 import java.util.ArrayList;
 import java.util.HashMap;
