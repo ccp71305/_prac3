@@ -2,10 +2,10 @@ package com.inttra.mercury.oceanschedules.service;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.oceanschedules.client.geography.GeographyClient;
+import com.inttra.mercury.oceanschedules.client.networkservices.geography.GeographyClient;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.rto.TransportLeg;
-import com.inttra.mercury.oceanschedules.rto.geography.Geography;
+import com.inttra.mercury.oceanschedules.client.networkservices.geography.model.Geography;
 import com.inttra.mercury.oceanschedules.util.TimeAttribute;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import lombok.extern.slf4j.Slf4j;

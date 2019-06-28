@@ -9,7 +9,7 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import com.google.inject.Inject;
-import com.inttra.mercury.oceanschedules.client.participant.NetworkParticipantClient;
+import com.inttra.mercury.oceanschedules.client.networkservices.participant.NetworkParticipantClient;
 import com.inttra.mercury.oceanschedules.config.ElasticSearchConfig;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;

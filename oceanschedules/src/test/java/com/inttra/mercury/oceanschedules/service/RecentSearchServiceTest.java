@@ -1,14 +1,14 @@
 package com.inttra.mercury.oceanschedules.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.inttra.mercury.oceanschedules.client.geography.GeographyClient;
+import com.inttra.mercury.oceanschedules.client.networkservices.geography.GeographyClient;
 import com.inttra.mercury.oceanschedules.domain.ScheduleUserData;
 import com.inttra.mercury.oceanschedules.domain.UserDataType;
 import com.inttra.mercury.oceanschedules.persistence.UserDataDao;
 import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.UserDataMapper;
 import com.inttra.mercury.oceanschedules.rto.LocationSearch;
 import com.inttra.mercury.oceanschedules.rto.SearchDateType;
-import com.inttra.mercury.oceanschedules.rto.geography.Geography;
+import com.inttra.mercury.oceanschedules.client.networkservices.geography.model.Geography;
 import org.junit.Before;
 import org.junit.Test;
 

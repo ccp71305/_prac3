@@ -1,6 +1,6 @@
 package com.inttra.mercury.oceanschedules.enrichment;
 
-import com.inttra.mercury.oceanschedules.client.geography.GeographyClient;
+import com.inttra.mercury.oceanschedules.client.networkservices.geography.GeographyClient;
 import com.inttra.mercury.oceanschedules.service.CutoffOffsetService;
 import mockit.Mocked;
 import org.junit.Before;

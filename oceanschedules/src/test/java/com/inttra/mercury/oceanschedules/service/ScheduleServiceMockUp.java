@@ -2,14 +2,14 @@ package com.inttra.mercury.oceanschedules.service;
 
 import com.inttra.mercury.MockUpBase;
 import com.inttra.mercury.exception.MercuryUuidException;
-import com.inttra.mercury.oceanschedules.client.geography.GeographyClient;
+import com.inttra.mercury.oceanschedules.client.networkservices.geography.GeographyClient;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
-import com.inttra.mercury.oceanschedules.rto.geography.Geography;
-import com.inttra.mercury.oceanschedules.rto.geography.GeographyIdentifier;
-import com.inttra.mercury.oceanschedules.rto.geography.LocationIdentifierAssociation;
-import com.inttra.mercury.oceanschedules.rto.geography.LocationIdentifierType;
+import com.inttra.mercury.oceanschedules.client.networkservices.geography.model.Geography;
+import com.inttra.mercury.oceanschedules.client.networkservices.geography.model.GeographyIdentifier;
+import com.inttra.mercury.oceanschedules.client.networkservices.geography.model.LocationIdentifierAssociation;
+import com.inttra.mercury.oceanschedules.client.networkservices.geography.model.LocationIdentifierType;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchHelper;
 

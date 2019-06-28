@@ -3,7 +3,7 @@ package com.inttra.mercury.oceanschedules.enrichment.type;
 import com.inttra.mercury.oceanschedules.enrichment.EnrichmentHelper;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.rto.TransportLeg;
-import com.inttra.mercury.oceanschedules.rto.geography.Geography;
+import com.inttra.mercury.oceanschedules.client.networkservices.geography.model.Geography;
 import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapContainsKey;
 import java.util.List;
 import java.util.Map;
