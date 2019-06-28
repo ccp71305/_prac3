@@ -4,6 +4,7 @@ import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.exception.CommonClientException;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.ws.rs.HttpMethod;
 import javax.ws.rs.NotAuthorizedException;
 import javax.ws.rs.NotFoundException;
 import javax.ws.rs.ServerErrorException;
@@ -21,8 +22,6 @@ import static javax.ws.rs.core.MediaType.APPLICATION_JSON;
 
 @Slf4j
 public class CommonClient {
-    private static final String POST = "POST";
-    private static final String GET = "GET";
     private static final String RETRY_ERROR_MESSAGE = "Retryable error: {}, making a {} request to service: {} with error: {}";
     private static final String FAILED_ERROR_MESSAGE = "Critical error: {}, making a {} request to service: {} with error: {}";
     private final Client client;
@@ -33,19 +32,19 @@ public class CommonClient {
     }
 
     public <T, U> T post(final String url, final U payload, final int retries, final MultivaluedMap<String, Object> headers, final Class<T> response) {
-        return makeRequest(url, POST, null, retries, headers, (request) -> request.post(Entity.entity(payload, APPLICATION_JSON), response));
+        return makeRequest(url, HttpMethod.POST, null, retries, headers, (request) -> request.post(Entity.entity(payload, APPLICATION_JSON), response));
     }
 
     public <T, U> T post(final String url, final U payload, final int retries, final MultivaluedMap<String, Object> headers,  final GenericType<T> response) {
-        return makeRequest(url, POST, null, retries, headers, (request) -> request.post(Entity.entity(payload, APPLICATION_JSON), response));
+        return makeRequest(url, HttpMethod.POST, null, retries, headers, (request) -> request.post(Entity.entity(payload, APPLICATION_JSON), response));
     }
 
     public <T, P> T get(final String url, final MultivaluedMap<String, P> params, final int retries, final MultivaluedMap<String, Object> headers,  final Class<T> response) {
-        return makeRequest(url, GET, params, retries, headers,( request) -> request.get(response));
+        return makeRequest(url, HttpMethod.GET, params, retries, headers,( request) -> request.get(response));
     }
 
     public <T, P> T get(final String url, final MultivaluedMap<String, P> params, final int retries, final MultivaluedMap<String, Object> headers,  final GenericType<T> response) {
-        return makeRequest(url, GET, params, retries, headers, (request) -> request.get(response));
+        return makeRequest(url, HttpMethod.GET, params, retries, headers, (request) -> request.get(response));
     }
 
     private <T, P> T makeRequest(final String url,
