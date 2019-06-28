@@ -21,8 +21,8 @@ import static javax.ws.rs.core.MediaType.APPLICATION_JSON;
 
 @Slf4j
 public class CommonClient {
-    private static final String POST = "POST";
-    private static final String GET = "GET";
+    public static final String POST = "POST";
+    public static final String GET = "GET";
     private static final String RETRY_ERROR_MESSAGE = "Retryable error: {}, making a {} request to service: {} with error: {}";
     private static final String FAILED_ERROR_MESSAGE = "Critical error: {}, making a {} request to service: {} with error: {}";
     private final Client client;
