@@ -5,6 +5,7 @@ import com.inttra.mercury.oceanschedules.client.CommonClient;
 import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 
+import javax.ws.rs.HttpMethod;
 import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedHashMap;
 import javax.ws.rs.core.MultivaluedMap;
@@ -51,7 +52,7 @@ public class HamburgSudClient {
                 headers.add(entry.getKey(), entry.getValue());
             }
         }
-        if (CommonClient.POST.equalsIgnoreCase(hsServiceDefinition.getMethod())) {
+        if (HttpMethod.POST.equalsIgnoreCase(hsServiceDefinition.getMethod())) {
             return (client.post(hsServiceDefinition.getUri(), null, hsServiceDefinition.getRetry(), headers, LIST_OF_MAP_TYPE));
         }
 
