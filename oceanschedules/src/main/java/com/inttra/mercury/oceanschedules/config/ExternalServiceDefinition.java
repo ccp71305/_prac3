@@ -5,8 +5,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import javax.validation.constraints.NotNull;
+import javax.ws.rs.core.MultivaluedMap;
 import java.util.List;
-import java.util.Map;
 
 /**
  * Defines API endpoints to "external" APIs
@@ -25,8 +25,8 @@ public class ExternalServiceDefinition {
     @NotNull
     private String method;
 
-    private Map<String, Object> queryParams;
-    private Map<String, String> headers;
+    private MultivaluedMap<String, String> queryParams;
+    private MultivaluedMap<String, Object> headers;
     private int retry = 2;
 
     @NotNull
