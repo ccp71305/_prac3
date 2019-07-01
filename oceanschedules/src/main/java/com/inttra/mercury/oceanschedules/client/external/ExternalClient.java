@@ -35,10 +35,10 @@ public abstract class ExternalClient {
         externalApi = buildRequestApi();
     }
 
-    public List<Schedule> gerSchedules(Map<String, Object> inputQueryParams) {
+    public List<Schedule> getSchedules(Map<String, Object> inputQueryParams) {
         List<Schedule> response = getCarrierResponse(inputQueryParams);
         if (response == null) {
-            response = elasticSearchQueryBuilder.gerSchedules(inputQueryParams);
+            response = elasticSearchQueryBuilder.getSchedules(inputQueryParams);
         }
         return response;
     }
@@ -56,6 +56,7 @@ public abstract class ExternalClient {
                     LIST_OF_MAP_TYPE);
             return mapCarrierResponseToSchedules(carrierResponse);
         } catch (Exception e) {
+            log.debug("Call to Carrier API failed or error with mapping response to Schedules", e);
             return null;
         }
     }
@@ -92,26 +93,38 @@ public abstract class ExternalClient {
     }
 
     private void setDefaultQueryParams() {
-        MultivaluedMap<String, String> queryParams = new MultivaluedHashMap<>();
-        for (Map.Entry<String, String> entry : externalServiceDefinition.getQueryParams().entrySet()) {
-            if (entry.getKey() != null && entry.getValue() != null && !entry.getValue().isEmpty()) {
-                queryParams.add(entry.getKey(), entry.getValue());
-            }
-        }
-        externalServiceDefinition.setDefaultQueryParams(queryParams);
+        externalServiceDefinition.setDefaultQueryParams(copyToMultivaluedMap(externalServiceDefinition.getQueryParams()));
     }
 
     private void setDefaultHeaders() {
-        MultivaluedMap<String, Object> headers = new MultivaluedHashMap<>();
-        for (Map.Entry<String, String> entry : externalServiceDefinition.getHeaders().entrySet()) {
-            if (entry.getKey() != null && entry.getValue() != null && !entry.getValue().isEmpty()) {
-                headers.add(entry.getKey(), entry.getValue());
-            }
-        }
-        externalServiceDefinition.setDefaultHeaders(headers);
+        externalServiceDefinition.setDefaultHeaders(copyToMultivaluedMap(externalServiceDefinition.getHeaders()));
     }
 
+    private <T, U> MultivaluedMap<String, U> copyToMultivaluedMap(Map<String, T> source) {
+        MultivaluedMap<String, U> destination = new MultivaluedHashMap<>();
+        if (source != null) {
+            for (Map.Entry<String, T> entry : source.entrySet()) {
+                if (entry.getKey() != null && entry.getValue() != null) {
+                    destination.add(entry.getKey(), (U)entry.getValue());
+                }
+            }
+        }
+        return destination;
+    }
+
+    /**
+     * Map query parameters received by INTTRA's OS API into
+     * Carrier specific request query parameters
+     * @param inputQueryParam - Request parameters received by INTTRA's OS API
+     * @return Request parameters to be sent to Carrier API
+     */
     protected abstract MultivaluedMap<String, String> mapInputQueryParamsToCarrierRequestQueryParams(Map<String, Object> inputQueryParam);
+
+    /**
+     * Maps carrier API response to Schedule object
+     * @param carrierResponse List of port-pair responses for a request
+     * @return List of Schedule objects to be returned to user
+     */
     protected abstract List<Schedule> mapCarrierResponseToSchedules(List<Map<String, String>> carrierResponse);
 
 }

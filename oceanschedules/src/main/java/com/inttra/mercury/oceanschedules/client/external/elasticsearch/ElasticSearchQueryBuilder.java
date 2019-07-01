@@ -34,7 +34,7 @@ public class ElasticSearchQueryBuilder {
         this.jestClient = jestClient;
     }
 
-    public List<Schedule> gerSchedules(Map<String, Object> inputQueryParams) {
+    public List<Schedule> getSchedules(Map<String, Object> inputQueryParams) {
         QueryBuilder qb = QueryBuilders
                 .boolQuery();
 
