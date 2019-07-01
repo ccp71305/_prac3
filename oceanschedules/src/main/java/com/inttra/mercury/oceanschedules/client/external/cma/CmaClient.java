@@ -15,6 +15,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * TODO: Complete implementation
+ */
 @Slf4j
 public class CmaClient extends ExternalClient {
     private static final String CMA_API_KEY = "cma";
@@ -27,7 +30,7 @@ public class CmaClient extends ExternalClient {
     }
 
     @Override
-    protected MultivaluedMap<String, String> mapInputQueryParamsToCarrierRequestQueryParams(Map<String, String> inputQueryParam) {
+    protected MultivaluedMap<String, String> mapInputQueryParamsToCarrierRequestQueryParams(Map<String, Object> inputQueryParam) {
         return new MultivaluedHashMap<>();
     }
     protected List<Schedule> mapCarrierResponseToSchedules(List<Map<String, String>> carrierResponse) {

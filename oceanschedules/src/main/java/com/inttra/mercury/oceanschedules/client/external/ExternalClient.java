@@ -31,7 +31,7 @@ public abstract class ExternalClient {
         this.externalServiceDefinition = externalServiceDefinition;
         this.client = client;
         this.elasticSearchQueryBuilder = elasticSearchQueryBuilder;
-        updateRequestMaps();
+        setMultivaluedMaps();
         externalApi = buildRequestApi();
     }
 
@@ -52,7 +52,7 @@ public abstract class ExternalClient {
                     queryParams,
                     null,
                     externalServiceDefinition.getRetry(),
-                    externalServiceDefinition.getRequestHeaders(),
+                    externalServiceDefinition.getDefaultHeaders(),
                     LIST_OF_MAP_TYPE);
             return mapCarrierResponseToSchedules(carrierResponse);
         } catch (Exception e) {
@@ -62,7 +62,7 @@ public abstract class ExternalClient {
 
     private MultivaluedMap<String, String> combineCarrierAndRequestedParams(MultivaluedMap<String, String> requestedQueryParams) {
         MultivaluedMap<String, String> queryParams = new MultivaluedHashMap<>();
-        mergeMultivaluedMap(externalServiceDefinition.getRequestQueryParams(), queryParams);
+        mergeMultivaluedMap(externalServiceDefinition.getDefaultQueryParams(), queryParams);
         mergeMultivaluedMap(requestedQueryParams, queryParams);
         return queryParams;
     }
@@ -86,29 +86,29 @@ public abstract class ExternalClient {
                 client.post(url, payload, retries, headers, response);
     }
 
-    private void updateRequestMaps() {
-        setRequestQueryParams();
-        setRequestedHeaders();
+    private void setMultivaluedMaps() {
+        setDefaultQueryParams();
+        setDefaultHeaders();
     }
 
-    private void setRequestQueryParams() {
+    private void setDefaultQueryParams() {
         MultivaluedMap<String, String> queryParams = new MultivaluedHashMap<>();
         for (Map.Entry<String, String> entry : externalServiceDefinition.getQueryParams().entrySet()) {
             if (entry.getKey() != null && entry.getValue() != null && !entry.getValue().isEmpty()) {
                 queryParams.add(entry.getKey(), entry.getValue());
             }
         }
-        externalServiceDefinition.setRequestQueryParams(queryParams);
+        externalServiceDefinition.setDefaultQueryParams(queryParams);
     }
 
-    private void setRequestedHeaders() {
+    private void setDefaultHeaders() {
         MultivaluedMap<String, Object> headers = new MultivaluedHashMap<>();
         for (Map.Entry<String, String> entry : externalServiceDefinition.getHeaders().entrySet()) {
             if (entry.getKey() != null && entry.getValue() != null && !entry.getValue().isEmpty()) {
                 headers.add(entry.getKey(), entry.getValue());
             }
         }
-        externalServiceDefinition.setRequestHeaders(headers);
+        externalServiceDefinition.setDefaultHeaders(headers);
     }
 
     protected abstract MultivaluedMap<String, String> mapInputQueryParamsToCarrierRequestQueryParams(Map<String, Object> inputQueryParam);

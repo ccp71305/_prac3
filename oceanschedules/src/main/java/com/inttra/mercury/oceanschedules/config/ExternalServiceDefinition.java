@@ -22,8 +22,8 @@ public class ExternalServiceDefinition {
     private List<String> scacs;
 
     @JsonIgnore
-    private MultivaluedMap<String, String> requestQueryParams;
+    private MultivaluedMap<String, String> defaultQueryParams;
 
     @JsonIgnore
-    private MultivaluedMap<String, Object> requestHeaders;
+    private MultivaluedMap<String, Object> defaultHeaders;
 }
