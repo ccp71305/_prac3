@@ -10,6 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -37,7 +38,8 @@ public class StatusEventDataFeedExportJob {
         final Long startTime = new Date().getTime();
         try {
             log.info("Executing Job : " + config.get("batch_id"));
-            final List<Integer> batchNumbers = SEFeedHelper.getBatchNumbersForJob(Integer.parseInt(config.get("batch_id")));
+            //final List<Integer> batchNumbers = SEFeedHelper.getBatchNumbersForJob(Integer.parseInt(config.get("batch_id"))); //TODO
+            final List batchNumbers = Arrays.asList(new Integer(config.get("batch_id")));
 
             if (!batchNumbers.isEmpty()) {
                 final List<BigDecimal> sentFeeds = new ArrayList<>();
@@ -55,6 +57,7 @@ public class StatusEventDataFeedExportJob {
                         final String integratorMessage = integrationUtil.buildIntegratorXML(SE_FEED_TYPE, txHeaderId, props, EMPTY);
                         sqsClient.sendMessage(pollerConfig.getSqsDestinationConfig().getQueueUrl(),
                                 integratorMessage);
+                        log.info("integratorMessage->" + integratorMessage);
                         sentFeeds.add(feedId);
                     } catch (Throwable e) {
                         failedFeeds.add(feedId);
