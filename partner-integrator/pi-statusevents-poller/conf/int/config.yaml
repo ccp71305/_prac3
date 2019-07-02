@@ -12,9 +12,9 @@ logging:
       logFormat: "%-5p [%date{ISO8601,GMT}] %-17([%thread]) %-40logger{40}:  %message%n%rEx{3}"
 
 securityResources:
-  oauthTokenValidationUri: http://localhost:8095/network/auth/validate
-  userInfoUri: http://localhost:8095/network/auth/validate-user
-  userPrincipalUri: http://localhost:8095/network/auth/principal
+  oauthTokenValidationUri: https://api-alpha.inttra.com/auth/validate
+  userInfoUri: https://api-alpha.inttra.com/auth/validate-user
+  userPrincipalUri: https://api-alpha.inttra.com/auth/principal
 
 database:
   driverClass: oracle.jdbc.driver.OracleDriver
@@ -56,3 +56,7 @@ listeners:
     batch_id : 7
     fetch_size : 500
     delay_ms : 5000
+
+sqsDestinationConfig:
+  queueUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_pi_statusevents_pu
+
