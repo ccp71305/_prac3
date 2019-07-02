@@ -118,37 +118,6 @@ public class CSEFeedHelper {
     }
 
     /**
-     * Method to get parties with access.
-     *
-     * @param resultSetMap
-     * @return List<CPartiesWithAccessVO>
-     * @author sja002
-     */
-    private List<CPartiesWithAccessVO> getPartiesWithAccess(final HashMap<Integer, ResultSet> resultSetMap) throws Exception {
-        final ResultSet parties = resultSetMap.get(StatusEventFeedDao.STR_PARTY_MATCH_DATA);
-        List<CPartiesWithAccessVO> partiesWithAccess = null;
-
-        if (null != parties) {
-            try {
-                partiesWithAccess = new ArrayList<CPartiesWithAccessVO>();
-                while (parties.next()) {
-                    final CPartiesWithAccessVO party = new CPartiesWithAccessVO();
-                    party.setPartyIdentifierType(CVisibilityConstants.INTTRA_COMPANY_ID);
-
-                    final BigDecimal companyId = parties.getBigDecimal(CVisibilityConstants.STR_COMPANY_ID);
-                    if (null != companyId) {
-                        party.setPartyIdentifierValue(companyId.toString());
-                    }
-                    partiesWithAccess.add(party);
-                }
-            } finally {
-                parties.close();
-            }
-        }
-        return partiesWithAccess;
-    }
-
-    /**
      * Method to get SI matching data.
      *
      * @param siTransactions the si transactions
