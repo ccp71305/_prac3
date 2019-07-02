@@ -18,6 +18,14 @@
         <dynamodb-local.version>1.11.86</dynamodb-local.version>
     </properties>
 
+    <repositories>
+        <repository>
+            <id>booking-model-s3-release</id>
+            <name>booking-model-s3-release</name>
+            <url>s3://inttra-deployment/Booking/repo/release</url>
+        </repository>
+    </repositories>
+
     <dependencies>
         <dependency>
             <groupId>com.inttra.mercury</groupId>
@@ -78,6 +86,33 @@
     <build>
         <finalName>pi-statusevents-in-processor-${project.version}</finalName>
         <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <version>3.1.1</version>
+                <executions>
+                    <execution>
+                        <id>purge-local-repo</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>purge-local-repository</goal>
+                        </goals>
+                        <configuration>
+                            <manualInclude>com.inttra.mercury:booking</manualInclude>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>get-repo</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>get</goal>
+                        </goals>
+                        <configuration>
+                            <artifact>com.inttra.mercury:booking:1.0.M</artifact>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-shade-plugin</artifactId>
