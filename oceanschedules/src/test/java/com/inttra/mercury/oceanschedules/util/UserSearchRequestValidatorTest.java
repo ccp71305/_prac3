@@ -290,6 +290,25 @@ public class UserSearchRequestValidatorTest {
         assertEquals(((Set<String>)result.get(ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute())).size(), 2);
     }
 
+    @Test
+    public void invalidPort() {
+        new Expectations() {{
+            carrierService.getCarriers(); result = carrierDataList;
+            geographyClient.getGeoLocationDataByCode(CNSHA); result = Optional.empty();
+        }};
+
+        String message = MercuryOSRequestException.MER_OSREQ_EX.INVALID_ORIGN.getErrorMessage();
+        MultivaluedMap<String, String> userRequestParams = createQueryParam();
+        userRequestParams.addFirst( ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute(), CNSHA);
+        try {
+            UserSearchRequestValidator validator  = new UserSearchRequestValidator(carrierService, geographyClient, config);
+            Map<String, Object>  result = validator.validate(userRequestParams);
+        } catch (MercuryOSRequestException e) {
+            assertEquals(e.getErrorMessage(), message);
+        }
+
+    }
+
     private MultivaluedMap<String, String>  createQueryParam() {
         MultivaluedMap<String, String> userRequestParams = new MultivaluedHashMap<>();
         userRequestParams.add( ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute(), AUMEL);

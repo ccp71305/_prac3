@@ -199,15 +199,22 @@ public class UserSearchRequestValidator {
      * @param queryParams Map containing verified user request parameters
      */
     private void validatePorts(Map<String, Object> queryParams) {
-        validateUnLocationCode(queryParams,
+        if (!validateUnLocationCode(queryParams,
                 ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute(),
                 ScheduleSearchEnrichmentFields.ORIGIN_GEOGRAPHY.getAttribute(),
-                ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_ORIGIN_PORTS.getAttribute());
+                ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_ORIGIN_PORTS.getAttribute())) {
+            throw new MercuryOSRequestException(
+                    MercuryOSRequestException.MER_OSREQ_EX.INVALID_ORIGN);
 
-        validateUnLocationCode(queryParams,
+        };
+
+        if (!validateUnLocationCode(queryParams,
                 ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute(),
                 ScheduleSearchEnrichmentFields.DESTINATION_GEOGRAPHY.getAttribute(),
-                ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_DESTINATION_PORTS.getAttribute());
+                ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_DESTINATION_PORTS.getAttribute())) {
+            throw new MercuryOSRequestException(
+                    MercuryOSRequestException.MER_OSREQ_EX.INVALID_DESTINATION);
+        };
     }
 
     /**
@@ -225,16 +232,15 @@ public class UserSearchRequestValidator {
      * @param geographyKey Query param key for geography type of port (origin or destination)
      * @param nearbyPortKey Query param key for nearby by port flag (origin or destination)
      */
-    private void validateUnLocationCode(Map<String, Object> queryParams,
+    private boolean validateUnLocationCode(Map<String, Object> queryParams,
                                         String portKey,
                                         String geographyKey,
                                         String nearbyPortKey) {
         String port = (String)queryParams.get(portKey);
         Optional<Geography> optGeography = geographyClient.getGeoLocationDataByCode(port);
         if (!optGeography.isPresent()) {
-            log.debug("Invalid UN LOC CODE {}", port);
-            throw new MercuryOSRequestException(
-                    MercuryOSRequestException.MER_OSREQ_EX.GENERIC_BAD_REQUEST);
+            log.debug("Invalid uncode: {}", port);
+            return false;
         }
         Geography geography = optGeography.get();
         queryParams.put(geographyKey, geography);
@@ -255,6 +261,7 @@ public class UserSearchRequestValidator {
 
         // Replace single port with set
         queryParams.put(portKey, unlocs);
+        return true;
     }
 
     /**
