@@ -46,9 +46,10 @@ public class SEFeedService {
     private BookingDao bookingDao;
 
     @Inject
-    public SEFeedService(ContainerEventDao seDao, SERepository repository) {
+    public SEFeedService(ContainerEventDao seDao, SERepository repository, BookingDao bookingDao) {
         this.seDao = seDao;
         this.repository = repository;
+        this.bookingDao = bookingDao;
     }
 
     public void save(ContainerEvent containerEvent) {
