@@ -77,8 +77,6 @@ public class ScheduleService {
      * @return a list of schedules found based on input search criteria
      */
     public List<Schedule> getSchedules(MultivaluedMap<String, String> filterMap) {
-        //TODO: remove this line, used for testing
-        Map<String, Object> qp = userSearchRequestValidator.validate(filterMap);
         Map<String, Object> queryParams = ScheduleSearchHelper.resolveAllQueryParameters(filterMap);
 
         Geography originGeography = getSearchPortAsGeography(queryParams,

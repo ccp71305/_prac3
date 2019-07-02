@@ -16,6 +16,7 @@ import java.util.Map;
 /**
  * Provides access to external API
  * Assumed to be carrier integration, to get Ocean Schedules
+ * T is the response type returned from the carrier API. Typically it should be List<Map<String,String>>
  */
 @Slf4j
 public abstract class ExternalClient<T> implements ExternalClientInterface<T> {

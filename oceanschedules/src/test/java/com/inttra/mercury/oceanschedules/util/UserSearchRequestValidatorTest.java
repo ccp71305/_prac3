@@ -21,6 +21,7 @@ import javax.ws.rs.core.MultivaluedMap;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -118,6 +119,7 @@ public class UserSearchRequestValidatorTest {
             MultivaluedMap<String, String> userRequestParams = createQueryParam();
             userRequestParams.remove(ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute());
             userSearchRequestValidator.validate(userRequestParams);
+            assertFalse("Exception not thrown", true);
         } catch (MercuryOSRequestException e) {
             assertEquals(e.getErrorMessage(), message);
         }
@@ -130,6 +132,7 @@ public class UserSearchRequestValidatorTest {
             MultivaluedMap<String, String> userRequestParams = createQueryParam();
             userRequestParams.remove(ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute());
             userSearchRequestValidator.validate(userRequestParams);
+            assertFalse("Exception not thrown", true);
         } catch (MercuryOSRequestException e) {
             assertEquals(e.getErrorMessage(), message);
         }
@@ -142,6 +145,7 @@ public class UserSearchRequestValidatorTest {
             MultivaluedMap<String, String> userRequestParams = createQueryParam();
             userRequestParams.remove(ScheduleSearchRequiredCriteria.SEARCH_DATE.getAttribute());
             userSearchRequestValidator.validate(userRequestParams);
+            assertFalse("Exception not thrown", true);
         } catch (MercuryOSRequestException e) {
             assertEquals(e.getErrorMessage(), message);
         }
@@ -154,6 +158,7 @@ public class UserSearchRequestValidatorTest {
             MultivaluedMap<String, String> userRequestParams = createQueryParam();
             userRequestParams.remove(ScheduleSearchRequiredCriteria.SEARCH_DATE_TYPE.getAttribute());
             userSearchRequestValidator.validate(userRequestParams);
+            assertFalse("Exception not thrown", true);
         } catch (MercuryOSRequestException e) {
             assertEquals(e.getErrorMessage(), message);
         }
@@ -166,6 +171,7 @@ public class UserSearchRequestValidatorTest {
             MultivaluedMap<String, String> userRequestParams = createQueryParam();
             userRequestParams.remove(ScheduleSearchRequiredCriteria.WEEKS_OUT.getAttribute());
             userSearchRequestValidator.validate(userRequestParams);
+            assertFalse("Exception not thrown", true);
         } catch (MercuryOSRequestException e) {
             assertEquals(e.getErrorMessage(), message);
         }
@@ -195,6 +201,7 @@ public class UserSearchRequestValidatorTest {
         String message = MercuryOSRequestException.MER_OSREQ_EX.INVALID_SEARCH_DATE_TYPE.getErrorMessage();
         try {
             userSearchRequestValidator.validate(userRequestParams);
+            assertFalse("Exception not thrown", true);
         } catch (MercuryOSRequestException e) {
             assertEquals(e.getErrorMessage(), message);
         }
@@ -208,6 +215,7 @@ public class UserSearchRequestValidatorTest {
         String message = MercuryOSRequestException.MER_OSREQ_EX.INVALID_SEARCH_DATE_FORMAT.getErrorMessage();
         try {
             userSearchRequestValidator.validate(userRequestParams);
+            assertFalse("Exception not thrown", true);
         } catch (MercuryOSRequestException e) {
             assertEquals(e.getErrorMessage(), message);
         }
@@ -221,6 +229,7 @@ public class UserSearchRequestValidatorTest {
         String message = MercuryOSRequestException.MER_OSREQ_EX.INVALID_NEARBY_ORIGIN_PORTS_PARAM_FORMAT.getErrorMessage();
         try {
             userSearchRequestValidator.validate(userRequestParams);
+            assertFalse("Exception not thrown", true);
         } catch (MercuryOSRequestException e) {
             assertEquals(e.getErrorMessage(), message);
         }
@@ -244,8 +253,9 @@ public class UserSearchRequestValidatorTest {
         Map<String, Object>  result = validator.validate(userRequestParams);
 
         assertEquals(((Set<String>)result.get(ScheduleSearchOptionalCriteria.API_SCACS.getAttribute())).size(), 1);
+        assertEquals((Set<String>)result.get(ScheduleSearchOptionalCriteria.API_SCACS.getAttribute()), new HashSet<>(Arrays.asList(CMDU)));
         assertEquals(((Set<String>)result.get(ScheduleSearchOptionalCriteria.EDI_CARRIER_ID.getAttribute())).size(), 1);
-        assertEquals(((String)result.get(ScheduleSearchOptionalCriteria.SCACS.getAttribute())).split(",").length, 3);
+        assertEquals((Set<String>)result.get(ScheduleSearchOptionalCriteria.EDI_CARRIER_ID.getAttribute()), new HashSet<>(Arrays.asList(SUDU_ID)));
     }
 
     /**
@@ -265,7 +275,9 @@ public class UserSearchRequestValidatorTest {
         Map<String, Object>  result = validator.validate(userRequestParams);
 
         assertEquals(((Set<String>)result.get(ScheduleSearchOptionalCriteria.API_SCACS.getAttribute())).size(), 1);
+        assertEquals((Set<String>)result.get(ScheduleSearchOptionalCriteria.API_SCACS.getAttribute()), new HashSet<>(Arrays.asList(CMDU)));
         assertEquals(((Set<String>)result.get(ScheduleSearchOptionalCriteria.EDI_CARRIER_ID.getAttribute())).size(), 1);
+        assertEquals((Set<String>)result.get(ScheduleSearchOptionalCriteria.EDI_CARRIER_ID.getAttribute()), new HashSet<>(Arrays.asList(SUDU_ID)));
     }
 
     /**
@@ -287,7 +299,9 @@ public class UserSearchRequestValidatorTest {
         Map<String, Object>  result = validator.validate(userRequestParams);
 
         assertEquals(((Set<String>)result.get(ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute())).size(), 2);
+        assertEquals((Set<String>)result.get(ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute()), new HashSet<>(Arrays.asList(CNSHA, CNSGH)));
         assertEquals(((Set<String>)result.get(ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute())).size(), 2);
+        assertEquals((Set<String>)result.get(ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute()), new HashSet<>(Arrays.asList(USNYC, USEWR)));
     }
 
     @Test
@@ -302,7 +316,8 @@ public class UserSearchRequestValidatorTest {
         userRequestParams.addFirst( ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute(), CNSHA);
         try {
             UserSearchRequestValidator validator  = new UserSearchRequestValidator(carrierService, geographyClient, config);
-            Map<String, Object>  result = validator.validate(userRequestParams);
+            validator.validate(userRequestParams);
+            assertFalse("Exception not thrown", true);
         } catch (MercuryOSRequestException e) {
             assertEquals(e.getErrorMessage(), message);
         }

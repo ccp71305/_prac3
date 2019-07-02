@@ -16,6 +16,7 @@ import org.elasticsearch.search.builder.SearchSourceBuilder;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -51,7 +52,7 @@ public class ElasticSearchClient implements ExternalClientInterface<SearchResult
         if (response != null) {
             return mapCarrierResponseToSchedules(response);
         }
-        return new ArrayList<>();
+        return Collections.emptyList();
     }
 
     @Override

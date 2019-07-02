@@ -17,6 +17,7 @@ import javax.ws.rs.core.MultivaluedMap;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -32,7 +33,7 @@ public class UserSearchRequestValidator {
     private static final String API = "API";
     private static final DateTimeFormatter SCHEDULE_QUERY_DATE_RANGE_PATTERN = DateTimeFormatter.ofPattern(TimeAttribute.SCHEDULE_QUERY_DATE_RANGE_PATTERN.getAttribute());
     private final Set<String> apiScacCodes = new HashSet<>();
-    private final Map<String, String> ediScacCodes = new HashMap<>();
+    private final Map<String, String> ediScacToCarrierIdmap = new HashMap<>();
     private final GeographyClient geographyClient;
     private final OceanSchedulesConfig config;
     private final Map<String, Set<String>> portGroups = new HashMap<>();
@@ -48,7 +49,7 @@ public class UserSearchRequestValidator {
             if (carrierData.getOsDataSourceType().contains("API")) {
                 apiScacCodes.add(carrierData.getScacCode());
             } else {
-                ediScacCodes.put(carrierData.getScacCode(), carrierData.getCarrierId());
+                ediScacToCarrierIdmap.put(carrierData.getScacCode(), carrierData.getCarrierId());
             }
         }
     }
@@ -169,7 +170,7 @@ public class UserSearchRequestValidator {
         Set<String> selectedScacs;
         if (Strings.isNullOrEmpty(userRequestScacs)) {
             queryParams.put(ScheduleSearchOptionalCriteria.API_SCACS.getAttribute(), apiScacCodes);
-            queryParams.put(ScheduleSearchOptionalCriteria.EDI_CARRIER_ID.getAttribute(), new HashSet<>(ediScacCodes.values()));
+            queryParams.put(ScheduleSearchOptionalCriteria.EDI_CARRIER_ID.getAttribute(), new HashSet<>(ediScacToCarrierIdmap.values()));
         } else {
             selectedScacs = new HashSet<>(Arrays.asList(userRequestScacs.toUpperCase().split(",")));
             Set<String> api = new HashSet<>();
@@ -177,8 +178,8 @@ public class UserSearchRequestValidator {
             for (String selectedScac : selectedScacs) {
                 if (apiScacCodes.contains(selectedScac)) {
                     api.add(selectedScac);
-                } else if (ediScacCodes.keySet().contains(selectedScac)) {
-                    edi.add(ediScacCodes.get(selectedScac));
+                } else if (ediScacToCarrierIdmap.keySet().contains(selectedScac)) {
+                    edi.add(ediScacToCarrierIdmap.get(selectedScac));
                 } else {
                     log.debug("Invalid scac code {}", selectedScac);
                 }
@@ -276,6 +277,6 @@ public class UserSearchRequestValidator {
         if (portGroupName != null) {
             return portGroups.getOrDefault(portGroupName, new HashSet<>());
         }
-        return new HashSet<>();
+        return Collections.emptySet();
     }
 }
