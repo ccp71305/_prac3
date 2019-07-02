@@ -16,6 +16,7 @@ import com.inttra.mercury.oceanschedules.util.ScheduleSearchEnrichmentFields;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchHelper;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchOptionalCriteria;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria;
+import com.inttra.mercury.oceanschedules.util.UserSearchRequestValidator;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import com.inttra.mercury.oceanschedules.util.thread.MdcThreadFactory;
 import lombok.extern.slf4j.Slf4j;
@@ -52,18 +53,21 @@ public class ScheduleService {
     private final EnrichmentService enrichmentService;
     protected ServiceLocator serviceLocator;
     private final GeographyClient geographyClient;
+    private final UserSearchRequestValidator userSearchRequestValidator;
 
     @Inject
     public ScheduleService(OceanSchedulesRestExchangeService restExchangeService,
                            CarrierApiBuilderService apiBuilderService, ServiceLocator serviceLocator,
                            TranslatorService translatorService, EnrichmentService enrichmentService,
-                           GeographyClient geographyClient) {
+                           GeographyClient geographyClient,
+                           UserSearchRequestValidator userSearchRequestValidator) {
         this.restExchangeService = restExchangeService;
         this.apiBuilderService = apiBuilderService;
         this.serviceLocator = serviceLocator;
         this.translatorService = translatorService;
         this.enrichmentService = enrichmentService;
         this.geographyClient = geographyClient;
+        this.userSearchRequestValidator = userSearchRequestValidator;
     }
 
     /**
@@ -73,6 +77,8 @@ public class ScheduleService {
      * @return a list of schedules found based on input search criteria
      */
     public List<Schedule> getSchedules(MultivaluedMap<String, String> filterMap) {
+        //TODO: remove this line, used for testing
+        Map<String, Object> qp = userSearchRequestValidator.validate(filterMap);
         Map<String, Object> queryParams = ScheduleSearchHelper.resolveAllQueryParameters(filterMap);
 
         Geography originGeography = getSearchPortAsGeography(queryParams,

@@ -11,7 +11,10 @@ public enum ScheduleSearchOptionalCriteria {
     VESSEL_NAME("vesselName"),
     DIRECT_ONLY("directOnly"),
     INCLUDE_NEARBY_ORIGIN_PORTS("includeNearbyOriginPorts"),
-    INCLUDE_NEARBY_DESTINATION_PORTS("includeNearbyDestinationPorts");
+    INCLUDE_NEARBY_DESTINATION_PORTS("includeNearbyDestinationPorts"),
+    API_SCACS("apiScacs"),
+    EDI_CARRIER_ID("ediCarrierId"),
+    ;
 
     private final String attribute;
 
