@@ -71,7 +71,7 @@ public class CStatusEventFeedHandlerTest {
         props.setSiTransactions(siTransactions);
 
         contentVO.setProperties(props);
-        when(seFeedService.getSEDetails(any())).thenReturn(contentVO);
+        when(seFeedService.getContent(any())).thenReturn(contentVO);
     }
 
     @Test
