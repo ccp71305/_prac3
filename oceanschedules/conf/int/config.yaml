@@ -109,38 +109,20 @@ mercuryServiceDefinitions:
 #    uri: https://api-alpha.inttra.com/network/reference/country
 
 externalServiceDefinitions:
-  - name: hamburgSud
-    uri: https://hsvk14nbqe.execute-api.eu-central-1.amazonaws.com/api/v1/schedules/pointtopoint
+  - name: cma
+    uri: https://digital-services-apis-pre.cma-cgm.com/vesseloperation/route/v1/routings
     method: GET
     queryParams:
     headers:
-      x-api-key: AVWflB2CD01fEpMAFkQluZegms4pr8i0YqtXT700
+      KeyId: 843b1dc4-5296-4877-a149-55c9df11f1f8
     scacs:
-      - SUDU
-      - ANRM
-  - name: weccLines
-    uri: https://dev02.locuslive.com/Odyssey/seam/resource/rest/schedules
-    method: GET
-    queryParams:
-      pin: 2EDDFBBE-1AD0-11E8-ACCF-0ED5F89F718B
-    headers:
-    scacs:
-      - WECC
-  - name: spil
-    uri: http://api.spil.co.id:6492/spilapi/api/services.json
+      - CMDU
+  - name: es_api
+    uri: https://search-inttra-int-es-osng-hexrya7ovva6z5prjhy5e5cp6e.us-east-1.es.amazonaws.com/oceanschedulesdata/_search
     method: POST
     queryParams:
     headers:
-      Authorization: '5422031a52353002aae49d9ae744930b031742b1 : 7110eda4d09e062aa5e4a390b0a572ac0d2c0220'
     scacs:
-      - SPIL
-  - name: marfret
-    uri: http://api.marfret.fr:80/schedule
-    method: GET
-    queryParams:
-    headers:
-    scacs:
-      - MFUS
 
 serviceDiscovery:
   inttraResources:

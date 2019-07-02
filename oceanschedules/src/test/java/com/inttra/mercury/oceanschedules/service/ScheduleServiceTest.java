@@ -2,18 +2,19 @@ package com.inttra.mercury.oceanschedules.service;
 
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.exception.MercuryUuidException;
-import com.inttra.mercury.oceanschedules.client.networkservices.geography.GeographyClient;
 import com.inttra.mercury.oceanschedules.client.networkservices.NetworkServiceClient;
+import com.inttra.mercury.oceanschedules.client.networkservices.geography.GeographyClient;
+import com.inttra.mercury.oceanschedules.client.networkservices.geography.model.Geography;
 import com.inttra.mercury.oceanschedules.client.networkservices.participant.NetworkParticipantClient;
 import com.inttra.mercury.oceanschedules.config.ApiAggregationStrategy;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.restclient.AuthorizationService;
 import com.inttra.mercury.oceanschedules.restclient.OceanSchedulesRestExchangeService;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
-import com.inttra.mercury.oceanschedules.client.networkservices.geography.model.Geography;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchOptionalCriteria;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria;
+import com.inttra.mercury.oceanschedules.util.UserSearchRequestValidator;
 import com.inttra.mercury.oceanschedules.util.s3.S3Service;
 import io.searchbox.client.JestClient;
 import mockit.Deencapsulation;
@@ -94,6 +95,9 @@ public class ScheduleServiceTest {
     @Mocked
     private ServiceDefinition geographyServiceDefinition;
 
+    @Mocked
+    UserSearchRequestValidator userSearchRequestValidator;
+
     public ScheduleServiceTest() throws IOException {
         scheduleServiceMockUp = new ScheduleServiceMockUp();
         serviceLocator = new ServiceLocator(scheduleServiceMockUp.getConfig());
@@ -115,7 +119,7 @@ public class ScheduleServiceTest {
     public void setUp() {
         scheduleServiceMockUp = new ScheduleServiceMockUp();
         scheduleService = new ScheduleService(restExchangeService, apiConfigurationService,
-                serviceLocator, translatorService, enrichmentService, geoLocationService);
+                serviceLocator, translatorService, enrichmentService, geoLocationService, userSearchRequestValidator);
 
     }
 

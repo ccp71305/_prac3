@@ -9,6 +9,7 @@ import com.google.inject.name.Names;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.module.JestModule;
 import com.inttra.mercury.oceanschedules.client.networkservices.auth.AuthUtil;
+import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import io.dropwizard.setup.Environment;
@@ -40,6 +41,13 @@ public class OceanschedulesModule  extends AbstractModule {
                     bind(ServiceDefinition.class)
                             .annotatedWith(Names.named(serviceDefinition.getName()))
                             .toInstance(serviceDefinition);
+                });
+
+        this.configuration.getExternalServiceDefinitions().
+                forEach(externalServiceDefinition ->{
+                    bind(ExternalServiceDefinition.class)
+                            .annotatedWith(Names.named(externalServiceDefinition.getName()))
+                            .toInstance(externalServiceDefinition);
                 });
 
         //TODO: Remove code once refactoring is complete

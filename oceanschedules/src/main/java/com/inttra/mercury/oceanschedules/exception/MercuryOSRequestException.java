@@ -27,7 +27,10 @@ public class MercuryOSRequestException extends MercuryUuidException {
                 ". Must be 'true' or 'false'."),
         INVALID_NEARBY_DESTINATION_PORTS_PARAM_FORMAT(4413, "Invalid parameter format for " +
                 ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_DESTINATION_PORTS.getAttribute() +
-                ". Must be 'true' or 'false'.");
+                ". Must be 'true' or 'false'."),
+        INVALID_ORIGN(4415, "Invalid origin UN location code."),
+        INVALID_DESTINATION(4420, "Invalid destination UN location code.");
+
 
         private final int errorCode;
         private final String errorMessage;
