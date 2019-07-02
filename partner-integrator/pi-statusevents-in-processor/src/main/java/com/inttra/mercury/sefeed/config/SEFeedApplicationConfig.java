@@ -1,8 +1,9 @@
 package com.inttra.mercury.sefeed.config;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.inttra.mercury.common.listener.mq.MQConfig;
+import com.inttra.mercury.common.config.SQSConfig;
 import com.inttra.mercury.config.ApplicationConfiguration;
+import com.inttra.mercury.config.DatabaseAppConfig;
 import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
 import io.dropwizard.db.DataSourceFactory;
 import lombok.Builder;
@@ -15,10 +16,10 @@ import javax.validation.constraints.NotNull;
 @Data
 @Builder
 @EqualsAndHashCode(callSuper = false)
-public class SEFeedApplicationConfig extends ApplicationConfiguration {
+public class SEFeedApplicationConfig extends ApplicationConfiguration implements DatabaseAppConfig {
     @JsonProperty
     @NotNull
-    private MQConfig mqPickupConfig;
+    private SQSConfig sqsPickupConfig;
 
     @JsonProperty
     @NotNull
@@ -26,8 +27,7 @@ public class SEFeedApplicationConfig extends ApplicationConfiguration {
 
     @Valid
     @NotNull
-    @JsonProperty
-    private DataSourceFactory database = new DataSourceFactory();
+    private DataSourceFactory database;
 
     @JsonProperty
     @NotNull

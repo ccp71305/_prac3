@@ -40,7 +40,7 @@ public class CCarriageVO implements Serializable {
     /**
      * The vessel flag country code type.
      */
-    private String vesselFlagCountryCodeType;
+    private String vesselFlagCountryCodeType = "ISO";
 
     /**
      * The vessel flag country code value.

@@ -1,10 +1,13 @@
 package com.inttra.mercury.sefeed.util;
 
+import lombok.EqualsAndHashCode;
+
 import java.io.Serializable;
 
 /**
  * The Class CPartiesWithAccessVO.
  */
+@EqualsAndHashCode
 public class CPartiesWithAccessVO implements Serializable {
 
     /**
