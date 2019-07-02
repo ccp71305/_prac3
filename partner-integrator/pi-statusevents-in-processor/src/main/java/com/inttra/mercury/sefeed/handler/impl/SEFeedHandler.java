@@ -47,7 +47,7 @@ public class SEFeedHandler extends CFeedHandler {
     }
 
     private ContainerEvent buildContainerEvent(BigDecimal headerId, CMessageContext messageContext) throws Exception {
-        final CContentVO contentVO = service.getSEDetails(headerId.toString());
+        final CContentVO contentVO = service.getContent(headerId.toString());
         final ExportSEPartInt exportData = buildCannonical(contentVO, messageContext);
         messageContext.setPartnerObject(exportData);
         return buildPersistObject(exportData, contentVO);
@@ -63,7 +63,7 @@ public class SEFeedHandler extends CFeedHandler {
     private ContainerEvent buildPersistObject(ExportSEPartInt exportData, CContentVO contentVO) throws EException {
         ContainerEvent containerEvent = new ContainerEvent();
         final String payload = marshalAnnotatedObject(exportData);
-        log.debug("Payload ->" + payload);
+        log.info("Payload ->" + payload);
         PIMatchedCoreTransactionsType coreTransactionsType =
                 exportData.getTransactions().getTransaction().getContent().getProperties().getMatchedCoreTransactions();
         if (coreTransactionsType != null) {

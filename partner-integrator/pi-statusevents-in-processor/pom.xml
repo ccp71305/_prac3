@@ -21,6 +21,11 @@
     <dependencies>
         <dependency>
             <groupId>com.inttra.mercury</groupId>
+            <artifactId>booking</artifactId>
+            <version>1.0.M</version>
+        </dependency>
+        <dependency>
+            <groupId>com.inttra.mercury</groupId>
             <artifactId>pi-commons</artifactId>
             <version>1.0</version>
             <scope>compile</scope>
@@ -29,11 +34,6 @@
             <groupId>commons-io</groupId>
             <artifactId>commons-io</artifactId>
             <version>${commons-io.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>io.dropwizard</groupId>
-            <artifactId>dropwizard-jdbi</artifactId>
-            <version>0.7.0-rc1</version>
         </dependency>
 
         <!-- swagger gen dependencies start -->

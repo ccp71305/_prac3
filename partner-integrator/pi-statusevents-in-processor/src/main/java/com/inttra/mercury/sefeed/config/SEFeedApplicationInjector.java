@@ -3,21 +3,24 @@ package com.inttra.mercury.sefeed.config;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
+import com.amazonaws.services.sqs.AmazonSQS;
+import com.amazonaws.services.sqs.AmazonSQSClientBuilder;
 import com.google.inject.AbstractModule;
+import com.google.inject.Provider;
 import com.google.inject.Provides;
+import com.google.inject.Singleton;
+import com.google.inject.name.Names;
+import com.inttra.mercury.common.config.SQSConfig;
 import com.inttra.mercury.common.dynamodb.DynamoSupport;
-import com.inttra.mercury.common.listener.mq.Listener;
-import com.inttra.mercury.common.listener.mq.MQService;
-import com.inttra.mercury.sefeed.listener.MQListener;
+import com.inttra.mercury.common.listener.sqs.ListenerManager;
+import com.inttra.mercury.common.listener.sqs.SQSListener;
+import com.inttra.mercury.common.messaging.SQSListenerClient;
+import com.inttra.mercury.common.task.TaskFactory;
+import com.inttra.mercury.common.threaddispatcher.AsyncDispatcher;
+import com.inttra.mercury.common.threaddispatcher.Dispatcher;
 import com.inttra.mercury.sefeed.listener.StatusEventFeedTask;
-import io.dropwizard.jdbi.DBIFactory;
 import io.dropwizard.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
-import org.skife.jdbi.v2.DBI;
-
-import java.util.List;
-import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 
 import static com.inttra.mercury.common.dynamodb.DynamoSupport.newDynamoDBMapperConfig;
 import static com.inttra.mercury.common.dynamodb.DynamoSupport.newMapper;
@@ -39,33 +42,37 @@ public class SEFeedApplicationInjector extends AbstractModule {
     }
 
     @Provides
-    public List<Listener> bridgeListener(StatusEventFeedTask statusEventFeedTask, SEFeedApplicationConfig seApplicationConfig) throws Exception {
-        return IntStream.rangeClosed(1, seApplicationConfig.getListenerThreads())
-                .boxed()
-                .map(value -> {
-                            try {
-                                return new MQListener(
-                                        seApplicationConfig,
-                                        new MQService(seApplicationConfig.getMqPickupConfig()), statusEventFeedTask);
-                            } catch (Exception e) {
-                                throw new RuntimeException(e);
-                            }
-                        }
-                )
-                .collect(Collectors.toList());
+    @Singleton
+    public ListenerManager listenerManager(final SQSListener sqsListener) {
+        return new ListenerManager(sqsListener);
+    }
+
+    @Provides
+    @Singleton
+    public SQSListener getSQSListener(final Dispatcher dispatcher, final SQSListenerClient sqsClient) {
+        final SQSConfig pickupSqsConfig = sePIApplicationConfig.getSqsPickupConfig();
+        return new SQSListener(
+                sqsClient,
+                pickupSqsConfig.getWaitTimeSeconds(),
+                pickupSqsConfig.getMaxNumberOfMessages(),
+                pickupSqsConfig.getQueueUrl(),
+                dispatcher
+        );
     }
 
 
     @Override
     public void configure() {
-        bind(com.inttra.mercury.common.listener.mq.Listener.class).to(MQListener.class);
-        final DBIFactory factory = new DBIFactory();
-        try {
-            DBI jdbi = factory.build(environment, sePIApplicationConfig.getDataSourceFactory(), "oracle");
-            bind(DBI.class).toInstance(jdbi);
-        } catch (ClassNotFoundException e) {
-            throw new RuntimeException(e);
-        }
+        bind(AmazonSQS.class).annotatedWith(Names.named("amazonSQSForListener"))
+                .toInstance(AmazonSQSClientBuilder.standard().build());
+        bind(AmazonSQS.class).annotatedWith(Names.named("amazonSQSForSender"))
+                .toInstance(AmazonSQSClientBuilder.standard().build());
+
+        final Provider<StatusEventFeedTask> taskProvider = getProvider(StatusEventFeedTask.class);
+        final SQSConfig pickupSqsConfig = sePIApplicationConfig.getSqsPickupConfig();
+        final TaskFactory taskFactory = message -> taskProvider.get();
+        bind(Dispatcher.class).toInstance(new AsyncDispatcher(taskFactory, pickupSqsConfig.getMaxNumberOfMessages()));
+
 
         AmazonDynamoDB client = DynamoSupport.newClient(sePIApplicationConfig.getDynamoDbConfig());
         bind(AmazonDynamoDB.class).toInstance(client);
