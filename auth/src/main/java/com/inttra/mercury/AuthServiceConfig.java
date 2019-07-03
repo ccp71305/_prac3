@@ -4,10 +4,12 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.inttra.mercury.auth.config.AccuityConfig;
 import com.inttra.mercury.auth.config.EnvironmentConfig;
 import com.inttra.mercury.auth.config.PTUIConfig;
+import com.inttra.mercury.auth.config.XlogConfig;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.DatabaseAppConfig;
 import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
 import io.dropwizard.db.DataSourceFactory;
+import lombok.NonNull;
 
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
@@ -26,6 +28,9 @@ public class AuthServiceConfig extends ApplicationConfiguration
     @Valid
     @NotNull
     private DynamoDbConfig dynamoDbConfig;
+
+    @NonNull
+    private XlogConfig xlogConfig;
     
     @JsonProperty("ptuiConfig")
     public PTUIConfig getPtuiConfig() {
@@ -76,5 +81,14 @@ public class AuthServiceConfig extends ApplicationConfiguration
 
     public void setDynamoDbConfig(DynamoDbConfig dynamoDbConfig) {
         this.dynamoDbConfig = dynamoDbConfig;
+    }
+
+    @JsonProperty("xlogConfig")
+    public XlogConfig getXlogConfig() {
+        return xlogConfig;
+    }
+
+    public void setXlogConfig(XlogConfig xlogConfig) {
+        this.xlogConfig = xlogConfig;
     }
 }

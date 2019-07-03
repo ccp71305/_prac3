@@ -295,6 +295,13 @@ public class UserResource {
 
     @POST
     @Timed
+    @Path("/validateEmailForRegistration")
+    public ValidateEmailAddressResponse validateEmailForRegistration(String emailAddress){
+        return userService.validateEmailAddressForRegistration(emailAddress);
+    }
+
+    @POST
+    @Timed
     @Path("/activate")
     public void activateUser(ChangePasswordRequest changePasswordRequest){
         if (Strings.isNullOrEmpty(changePasswordRequest.getToken())) {
