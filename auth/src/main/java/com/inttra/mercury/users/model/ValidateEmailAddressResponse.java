@@ -1,6 +1,5 @@
 package com.inttra.mercury.users.model;
 
-import com.inttra.mercury.xlog.model.ResponseStatusTypeValues;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -12,6 +11,6 @@ import lombok.NoArgsConstructor;
 @Builder
 public class ValidateEmailAddressResponse {
     private String xLogId;
-    private ResponseStatusTypeValues responseStatusType;
+    private boolean isValid;
     private String errorText;
 }

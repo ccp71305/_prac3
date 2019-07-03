@@ -1,0 +1,81 @@
+package com.inttra.mercury.users.providers.inttra;
+
+import com.inttra.mercury.AuthServiceConfig;
+import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.auth.providers.inttra.TokenService;
+import com.inttra.mercury.config.ApplicationConfiguration;
+import com.inttra.mercury.config.MailConfig;
+import com.inttra.mercury.config.SecurityResources;
+import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
+import com.inttra.mercury.security.CryptoLib;
+import com.inttra.mercury.users.model.ValidateEmailAddressResponse;
+import com.inttra.mercury.users.persistence.UserDao;
+import com.inttra.mercury.users.providers.ptui.services.PTUIUserMgmtService;
+import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
+import com.inttra.mercury.users.service.AccuityValidationService;
+import com.inttra.mercury.users.service.PasswordValidationService;
+import com.inttra.mercury.utils.email.EmailSender;
+import com.inttra.mercury.utils.email.EmailValidator;
+import com.inttra.mercury.xlog.service.XlogService;
+import org.junit.Assert;
+import org.junit.Before;
+import org.junit.Test;
+
+import javax.ws.rs.WebApplicationException;
+
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+public class UserServiceTest {
+
+
+    private UserService userService;
+    private EmailValidator emailValidator;
+    private UserDao userDao;
+    private ApplicationConfiguration applicationConfiguration;
+
+    private final String emailAddress1 = "testOne@email.com";
+    private final String emailAddress2 = "testTwo@email.com";
+    private final String emailAddress3 = "testThree@email.com";
+
+
+    @Before
+    public void setUp() throws Exception {
+
+        emailValidator = mock(EmailValidator.class);
+        userDao = mock(UserDao.class);
+        applicationConfiguration = mock(ApplicationConfiguration.class);
+        when(emailValidator.validate(emailAddress1)).thenReturn(true);
+        when(emailValidator.validate(emailAddress2)).thenReturn(false);
+        when(emailValidator.validate(emailAddress3)).thenReturn(true);
+        when(userDao.validateLoginName(emailAddress1)).thenReturn(new User());
+        when(userDao.validateLoginName(emailAddress3)).thenReturn(null);
+        applicationConfiguration = mock(AuthServiceConfig.class);
+        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources( "uri", "uri", "uri", "uri", "7", "uri", "7", "", "", ""));
+        when(applicationConfiguration.getMailConfig()).thenReturn(MailConfig.builder().senderEmailAddress("testOne@inttra.com").build());
+
+        userService = new UserService(applicationConfiguration, userDao,
+                mock(EntitlementsService.class), mock(PTUIUserService.class), mock(PTUIUserMgmtService.class),
+                mock(TokenService.class), mock(AccuityValidationService.class), mock(EmailSender.class),
+                emailValidator, mock(PasswordValidationService.class), new CryptoLib(), mock(XlogService.class));
+    }
+
+    @Test
+    public void validateEmailAddressForRegistration_UserExist() {
+        ValidateEmailAddressResponse response = userService.validateEmailAddressForRegistration(emailAddress1);
+        Assert.assertNotNull(response);
+        Assert.assertEquals(response.isValid(), false);
+    }
+
+    @Test(expected = WebApplicationException.class)
+    public void validateEmailAddressForRegistration_InvalidEmail() {
+        ValidateEmailAddressResponse response = userService.validateEmailAddressForRegistration(emailAddress2);
+    }
+
+    @Test
+    public void validateEmailAddressForRegistration() {
+        ValidateEmailAddressResponse response = userService.validateEmailAddressForRegistration(emailAddress3);
+        Assert.assertNotNull(response);
+        Assert.assertEquals(response.isValid(), true);
+    }
+}

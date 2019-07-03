@@ -19,7 +19,7 @@ import com.inttra.mercury.users.service.AccuityValidationService;
 import com.inttra.mercury.users.service.PasswordValidationService;
 import com.inttra.mercury.utils.email.EmailSender;
 import com.inttra.mercury.utils.email.EmailValidator;
-import com.inttra.mercury.xlog.model.ResponseStatusTypeValues;
+import com.inttra.mercury.xlog.model.CreateXlogEntryResponse;
 import com.inttra.mercury.xlog.service.XlogService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.binary.Base64;
@@ -480,12 +480,19 @@ public class UserService {
 
         if (checkLoginExists(emailAddress)) {
             return ValidateEmailAddressResponse.builder().errorText(USER_ALREADY_EXISTS_ERROR_MESSAGE)
-                    .responseStatusType(ResponseStatusTypeValues.ProcessingFailed).build();
+                    .isValid(false).build();
         }
 
         Map<String, String> params = new HashMap<>();
         params.put("${EMAIL_ADDRESS}", emailAddress);
-        return xlogService.createLogEntry(xlogService.getRegistrationCreateLogKey(), params);
+
+        CreateXlogEntryResponse xlogEntryResponse = xlogService.createLogEntry(xlogService.getRegistrationCreateLogKey(), params);
+
+        return ValidateEmailAddressResponse.builder()
+                .isValid(true)
+                .xLogId(xlogEntryResponse != null ? xlogEntryResponse.getXlogId() : null)
+                .errorText(xlogEntryResponse != null ? xlogEntryResponse.getErrorText() : null)
+                .build();
     }
 
     public boolean validateEmailAddress(String emailAddress) {

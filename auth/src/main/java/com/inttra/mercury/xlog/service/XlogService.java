@@ -4,8 +4,8 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.AuthServiceConfig;
 import com.inttra.mercury.auth.config.XlogConfig;
-import com.inttra.mercury.users.model.ValidateEmailAddressResponse;
 import com.inttra.mercury.utils.misc.ResourceHelper;
+import com.inttra.mercury.xlog.model.CreateXlogEntryResponse;
 import com.inttra.mercury.xlog.model.ResponseStatusTypeValues;
 import lombok.extern.slf4j.Slf4j;
 import org.joda.time.DateTime;
@@ -31,7 +31,7 @@ public class XlogService {
         this.xlogConfig = authServiceConfig.getXlogConfig();
     }
 
-    public ValidateEmailAddressResponse createLogEntry(String requestMessageKey, Map<String, String> params) {
+    public CreateXlogEntryResponse createLogEntry(String requestMessageKey, Map<String, String> params) {
         try
         {
             addXlogProperties(params);
@@ -41,7 +41,7 @@ public class XlogService {
         catch (Exception ex) {
             String errorText = "Error occured during XlogService createlog : " + ex.getMessage();
             log.warn(errorText);
-            return ValidateEmailAddressResponse.builder().responseStatusType(ResponseStatusTypeValues.XlogFailure)
+            return CreateXlogEntryResponse.builder().responseStatus(ResponseStatusTypeValues.XlogFailure)
                     .errorText(errorText).build();
         }
     }
@@ -113,11 +113,11 @@ public class XlogService {
         return this.REGISTRATION_CREATELOG_KEY;
     }
 
-    private ValidateEmailAddressResponse getResponse(SOAPMessage responseMessage) throws SOAPException {
+    private CreateXlogEntryResponse getResponse(SOAPMessage responseMessage) throws SOAPException {
         if(responseMessage != null && responseMessage.getSOAPBody() != null) {
             var faultNode = responseMessage.getSOAPBody().getFault();
             if(faultNode != null) {
-                return ValidateEmailAddressResponse.builder().responseStatusType(ResponseStatusTypeValues.XlogFailure)
+                return CreateXlogEntryResponse.builder().responseStatus(ResponseStatusTypeValues.XlogFailure)
                         .errorText(faultNode.getFaultString()).build();
             }
             else {
@@ -149,7 +149,7 @@ public class XlogService {
                          .filter(xNode ->  "LogEntryID".equalsIgnoreCase(xNode.getLocalName()))
                          .map(Node::getValue).findFirst().orElse(null);
 
-                return ValidateEmailAddressResponse.builder().responseStatusType(responseStatus).xLogId(xLogId).build();
+                return CreateXlogEntryResponse.builder().responseStatus(responseStatus).xlogId(xLogId).build();
 
             }
         }
