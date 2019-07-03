@@ -29,9 +29,29 @@ import java.util.Set;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 @RunWith(JMockit.class)
 public class UserSearchRequestValidatorTest {
+    // User request keys
+    private static final String ORIGIN_PORT = ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute();
+    private static final String DESTINATION_PORT = ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute();
+    private static final String SEARCH_DATE_TYPE =  ScheduleSearchRequiredCriteria.SEARCH_DATE_TYPE.getAttribute();
+    private static final String SEARCH_DATE = ScheduleSearchRequiredCriteria.SEARCH_DATE.getAttribute();
+    private static final String WEEKS_OUT = ScheduleSearchRequiredCriteria.WEEKS_OUT.getAttribute();
+    private static final String INCLUDE_NEARBY_ORIGIN_FLAG = ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_ORIGIN_PORTS.getAttribute();
+    private static final String INCLUDE_NEARBY_DEST_FLAG = ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_DESTINATION_PORTS.getAttribute();
+    private static final String DIRECT_ONLY = ScheduleSearchOptionalCriteria.DIRECT_ONLY.getAttribute();
+    private static final String SCACS = ScheduleSearchOptionalCriteria.SCACS.getAttribute();
+
+    //  Enriched request data keys
+    private static final String ENRICH_API_CARRIER_MAP = ScheduleSearchEnrichmentFields.API_CARRIER_MAP.getAttribute();
+    private static final String ENRICH_EDI_CARRIER_MAP = ScheduleSearchEnrichmentFields.EDI_CARRIER_MAP.getAttribute();
+    private static final String ENRICH_ORIGIN_GEO = ScheduleSearchEnrichmentFields.ORIGIN_GEOGRAPHY.getAttribute();
+    private static final String ENRICH_DESTINATION_GEO = ScheduleSearchEnrichmentFields.DESTINATION_GEOGRAPHY.getAttribute();
+    private static final String ENRICH_ORIGIN_LOC_SET = ScheduleSearchEnrichmentFields.ORIGIN_UNLOC_SET.getAttribute();
+    private static final String ENRICH_DESTINATION_LOC_SET = ScheduleSearchEnrichmentFields.DESTINATION_UNLOC_SET.getAttribute();
+
     @Mocked
     CarrierService carrierService;
 
@@ -252,10 +272,11 @@ public class UserSearchRequestValidatorTest {
         UserSearchRequestValidator validator  = new UserSearchRequestValidator(carrierService, geographyClient, config);
         Map<String, Object>  result = validator.validate(userRequestParams);
 
-        assertEquals(((Set<String>)result.get(ScheduleSearchOptionalCriteria.API_SCACS.getAttribute())).size(), 1);
-        assertEquals((Set<String>)result.get(ScheduleSearchOptionalCriteria.API_SCACS.getAttribute()), new HashSet<>(Arrays.asList(CMDU)));
-        assertEquals(((Set<String>)result.get(ScheduleSearchOptionalCriteria.EDI_CARRIER_ID.getAttribute())).size(), 1);
-        assertEquals((Set<String>)result.get(ScheduleSearchOptionalCriteria.EDI_CARRIER_ID.getAttribute()), new HashSet<>(Arrays.asList(SUDU_ID)));
+
+        assertEquals(((Map)result.get(ENRICH_API_CARRIER_MAP)).size(), 1);
+        assertTrue(((Map)result.get(ENRICH_API_CARRIER_MAP)).containsKey(CMDU));
+        assertEquals(((Map)result.get(ENRICH_EDI_CARRIER_MAP)).size(), 1);
+        assertTrue(((Map)result.get(ENRICH_EDI_CARRIER_MAP)).containsKey(SUDU));
     }
 
     /**
@@ -274,10 +295,10 @@ public class UserSearchRequestValidatorTest {
         UserSearchRequestValidator validator  = new UserSearchRequestValidator(carrierService, geographyClient, config);
         Map<String, Object>  result = validator.validate(userRequestParams);
 
-        assertEquals(((Set<String>)result.get(ScheduleSearchOptionalCriteria.API_SCACS.getAttribute())).size(), 1);
-        assertEquals((Set<String>)result.get(ScheduleSearchOptionalCriteria.API_SCACS.getAttribute()), new HashSet<>(Arrays.asList(CMDU)));
-        assertEquals(((Set<String>)result.get(ScheduleSearchOptionalCriteria.EDI_CARRIER_ID.getAttribute())).size(), 1);
-        assertEquals((Set<String>)result.get(ScheduleSearchOptionalCriteria.EDI_CARRIER_ID.getAttribute()), new HashSet<>(Arrays.asList(SUDU_ID)));
+        assertEquals(((Map)result.get(ENRICH_API_CARRIER_MAP)).size(), 1);
+        assertTrue(((Map)result.get(ENRICH_API_CARRIER_MAP)).containsKey(CMDU));
+        assertEquals(((Map)result.get(ENRICH_EDI_CARRIER_MAP)).size(), 1);
+        assertTrue(((Map)result.get(ENRICH_EDI_CARRIER_MAP)).containsKey(SUDU));
     }
 
     /**
@@ -298,10 +319,10 @@ public class UserSearchRequestValidatorTest {
         UserSearchRequestValidator validator  = new UserSearchRequestValidator(carrierService, geographyClient, config);
         Map<String, Object>  result = validator.validate(userRequestParams);
 
-        assertEquals(((Set<String>)result.get(ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute())).size(), 2);
-        assertEquals((Set<String>)result.get(ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute()), new HashSet<>(Arrays.asList(CNSHA, CNSGH)));
-        assertEquals(((Set<String>)result.get(ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute())).size(), 2);
-        assertEquals((Set<String>)result.get(ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute()), new HashSet<>(Arrays.asList(USNYC, USEWR)));
+        assertEquals(((Set)result.get(ENRICH_ORIGIN_LOC_SET)).size(), 2);
+        assertEquals(((Set)result.get(ENRICH_ORIGIN_LOC_SET)), new HashSet<>(Arrays.asList(CNSHA, CNSGH)));
+        assertEquals(((Set)result.get(ENRICH_DESTINATION_LOC_SET)).size(), 2);
+        assertEquals(((Set)result.get(ENRICH_DESTINATION_LOC_SET)), new HashSet<>(Arrays.asList(USNYC, USEWR)));
     }
 
     @Test
@@ -326,15 +347,15 @@ public class UserSearchRequestValidatorTest {
 
     private MultivaluedMap<String, String>  createQueryParam() {
         MultivaluedMap<String, String> userRequestParams = new MultivaluedHashMap<>();
-        userRequestParams.add( ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute(), AUMEL);
-        userRequestParams.add( ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute(), USNYC);
-        userRequestParams.add( ScheduleSearchRequiredCriteria.SEARCH_DATE.getAttribute(), "2019-01-01");
-        userRequestParams.add( ScheduleSearchRequiredCriteria.SEARCH_DATE_TYPE.getAttribute(), SearchDateType.ByDepartureDate.name());
-        userRequestParams.add( ScheduleSearchRequiredCriteria.WEEKS_OUT.getAttribute(), SearchDateType.ByDepartureDate.name());
-        userRequestParams.add( ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_ORIGIN_PORTS.getAttribute(), "false");
-        userRequestParams.add( ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_DESTINATION_PORTS.getAttribute(), "false");
-        userRequestParams.add( ScheduleSearchOptionalCriteria.DIRECT_ONLY.getAttribute(), "false");
-        userRequestParams.add( ScheduleSearchOptionalCriteria.SCACS.getAttribute(), SUDU + "," + CMDU);
+        userRequestParams.add( ORIGIN_PORT, AUMEL);
+        userRequestParams.add( DESTINATION_PORT, USNYC);
+        userRequestParams.add( SEARCH_DATE, "2019-01-01");
+        userRequestParams.add( SEARCH_DATE_TYPE, SearchDateType.ByDepartureDate.name());
+        userRequestParams.add( WEEKS_OUT, SearchDateType.ByDepartureDate.name());
+        userRequestParams.add( INCLUDE_NEARBY_ORIGIN_FLAG, "false");
+        userRequestParams.add( INCLUDE_NEARBY_DEST_FLAG, "false");
+        userRequestParams.add( DIRECT_ONLY, "false");
+        userRequestParams.add( SCACS, SUDU + "," + CMDU);
         return userRequestParams;
     }
 }

@@ -80,12 +80,8 @@ public class CommonClient {
         if (params != null) {
             for (Map.Entry<String, List<P>> entry : params.entrySet()) {
                 if (entry.getKey() != null && entry.getValue() != null && entry.getValue().size() > 0) {
-                    if (entry.getValue().size() == 1) {
-                        target = target.queryParam(entry.getKey(), entry.getValue().get(0));
-                    } else {
-                        for (P value : entry.getValue()) {
-                            target = target.queryParam(entry.getKey(), value);
-                        }
+                    for (P value : entry.getValue()) {
+                        target = target.queryParam(entry.getKey(), value);
                     }
                 }
             }

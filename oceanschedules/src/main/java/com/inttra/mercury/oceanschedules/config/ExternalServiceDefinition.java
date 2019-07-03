@@ -1,9 +1,7 @@
 package com.inttra.mercury.oceanschedules.config;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
 
-import javax.ws.rs.core.MultivaluedMap;
 import java.util.List;
 import java.util.Map;
 
@@ -20,10 +18,4 @@ public class ExternalServiceDefinition {
     private Map<String, String> headers;
     private int retry = 2;
     private List<String> scacs;
-
-    @JsonIgnore
-    private MultivaluedMap<String, String> defaultQueryParams;
-
-    @JsonIgnore
-    private MultivaluedMap<String, Object> defaultHeaders;
 }

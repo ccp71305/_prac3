@@ -21,7 +21,7 @@ import java.util.Map;
  */
 @Singleton
 @Slf4j
-public class CmaClient extends ExternalClient<List<Map<String,String>>> {
+public class CmaClient extends ExternalClient<List<Map<String, Object>>> {
     private static final String CMA_API_KEY = "cma";
 
     @Inject
@@ -32,12 +32,12 @@ public class CmaClient extends ExternalClient<List<Map<String,String>>> {
     }
 
     @Override
-    protected MultivaluedMap<String, String> mapInputQueryParamsToCarrierRequestQueryParams(Map<String, Object> inputQueryParam) {
+    protected MultivaluedMap<String, Object> mapInputQueryParamsToCarrierRequestQueryParams(Map<String, Object> inputQueryParam) {
         return new MultivaluedHashMap<>();
     }
 
     @Override
-    protected List<Schedule> mapCarrierResponseToSchedules(List<Map<String, String>> carrierResponse) {
+    protected List<Schedule> mapCarrierResponseToSchedules(List<Map<String, Object>> carrierResponse) {
         return new ArrayList<>();
     }
 
