@@ -156,7 +156,7 @@ public class XlogService {
         return null;
     }
 
-    public List<Node> getListOfNodes(NodeList nodeList) {
+    private List<Node> getListOfNodes(NodeList nodeList) {
         List<Node> listOfNode = new ArrayList<>();
         for (int index=0; index < nodeList.getLength(); index++) {
             Node namedNode = (Node) nodeList.item(index);
