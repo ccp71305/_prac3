@@ -1,10 +1,8 @@
 package com.inttra.mercury.users.resources;
 
-import com.google.inject.AbstractModule;
 import com.inttra.mercury.AuthServiceConfig;
 import com.inttra.mercury.auth.model.TokenWrapper;
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.auth.persistence.TokenDao;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.config.MailConfig;
@@ -24,14 +22,12 @@ import com.inttra.mercury.users.service.AccuityValidationService;
 import com.inttra.mercury.users.service.PasswordValidationService;
 import com.inttra.mercury.utils.email.EmailSender;
 import com.inttra.mercury.utils.email.EmailValidator;
-import org.junit.*;
+import com.inttra.mercury.xlog.service.XlogService;
+import org.junit.BeforeClass;
+import org.junit.ClassRule;
 
 import javax.ws.rs.core.SecurityContext;
-import java.util.Arrays;
-import java.util.Date;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -96,7 +92,8 @@ public class UserOfacResourceTest {
         when(ptuiUserMgmtService.createUser(any(User.class))).thenReturn(User.builder().legacyUserId(123456).build());
 
         userService = new UserService(applicationConfiguration, userDao, mock(EntitlementsService.class), mock(PTUIUserService.class), ptuiUserMgmtService, tokenService,
-                mock(AccuityValidationService.class), templateEmailSender, emailValidator, passwordValidator, new CryptoLib());
+                mock(AccuityValidationService.class), templateEmailSender, emailValidator, passwordValidator, new CryptoLib(),
+                databaseRule.getInstance(XlogService.class));
 
         userResource = new UserResource(userDao, userService,
                 databaseRule.getInstance(EntitlementsService.class), databaseRule.getInstance(TokenService.class), ptuiUserService);
