@@ -69,6 +69,10 @@
                     <groupId>org.glassfish.hk2.external</groupId>
                     <artifactId>javax.inject</artifactId>
                 </exclusion>
+                <exclusion>
+                    <groupId>io.dropwizard</groupId>
+                    <artifactId>dropwizard-core</artifactId>
+                </exclusion>
             </exclusions>
         </dependency>
 	    <dependency>
@@ -186,6 +190,12 @@
             <groupId>org.zapodot</groupId>
             <artifactId>hystrix-dropwizard-bundle</artifactId>
             <version>${hystrix.dropwizard.version}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>io.dropwizard.metrics</groupId>
+                    <artifactId>metrics-core</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
         <dependency>
             <groupId>tec.uom</groupId>
@@ -273,6 +283,17 @@
             <groupId>io.dropwizard</groupId>
             <artifactId>dropwizard-assets</artifactId>
             <version>${dropwizard.version}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>io.dropwizard.metrics</groupId>
+                    <artifactId>metrics-core</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>io.dropwizard</groupId>
+            <artifactId>dropwizard-core</artifactId>
+            <version>${dropwizard.version}</version>
         </dependency>
         <dependency>
             <groupId>io.dropwizard</groupId>
@@ -284,6 +305,11 @@
                     <artifactId>javax.inject</artifactId>
                 </exclusion>
 	    </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>io.dropwizard.metrics</groupId>
+            <artifactId>metrics-annotation</artifactId>
+            <version>4.0.5</version>
         </dependency>
         <dependency>
             <groupId>io.swagger</groupId>
@@ -334,15 +360,16 @@
         <version>2.4.3</version>
         <scope>test</scope>
     </dependency>
-    <dependency>
-        <groupId>io.dropwizard.metrics</groupId>
-        <artifactId>metrics-annotation</artifactId>
-        <version>4.0.5</version>
-    </dependency>
 	<dependency>
 	    <groupId>com.palominolabs.metrics</groupId>
 	    <artifactId>metrics-guice</artifactId>
 	    <version>3.2.2</version>
+        <exclusions>
+            <exclusion>
+                <groupId>io.dropwizard.metrics</groupId>
+                <artifactId>metrics-core</artifactId>
+            </exclusion>
+        </exclusions>
 	</dependency>
         <dependency>
             <groupId>com.github.tomakehurst</groupId>
