@@ -105,3 +105,9 @@ ptuiConfig:
 accuityConfig:
   accuityURL: https://uat.compliance-link.com/ComplianceLinkWS/services/FilterService
   accuityClientId: ba724a8c-f5f3-44e8-a8b9-d22099cd4e8a
+
+xlogConfig:
+  xlogServiceUrl: http://10.1.37.92:8180/xlog/services/xlogservice
+  appSecurityKey: a6c340e1ee723a8aa901758eff8a40f8
+  appGuid: b395e43b6360475f94a32987af1dcedc
+  webServiceID: INTTRADOTCOM

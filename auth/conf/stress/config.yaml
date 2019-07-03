@@ -128,3 +128,9 @@ metrics:
         apiKey: 6e7a9baece7a210a6b377b816338620a
         #connectTimeout: <duration>          # Optional. Default is 5 seconds
         #socketTimeout: <duration>           # Optional. Default is 5 seconds
+
+xlogConfig:
+  xlogServiceUrl: http://172.17.20.38:8180/xlog/services/xlogservice
+  appSecurityKey: a6c340e1ee723a8aa901758eff8a40f8
+  appGuid: b395e43b6360475f94a32987af1dcedc
+  webServiceID: INTTRADOTCOM
