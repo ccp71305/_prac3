@@ -27,9 +27,10 @@ public class BookingDao extends DynamoDBCrudRepository<BookingDetail, DynamoHash
         );
     }
 
-    public List<BookingDetail> findByCarrierScacAndCarrierReferenceNumber(String carrierScac, String carrierReferenceNumber) {
-        List<BookingDetail> details = query(BookingDetail.CARRIER_SCAC_CARRIER_REFERENCE_NUMBER_INDEX, carrierScac,
-                carrierReferenceNumber, "carrierScac = :hashKeyValue and carrierReferenceNumber = :sortKeyValue");
+    public List<BookingDetail> findByCarrierIdAndCarrierReferenceNumber(String carrierId,
+                                                                        String carrierReferenceNumber) {
+        List<BookingDetail> details = query(BookingDetail.CARRIER_ID_CARRIER_REFERENCE_NUMBER_INDEX, carrierId,
+                carrierReferenceNumber, "carrierId = :hashKeyValue and carrierReferenceNumber = :sortKeyValue");
         return findByBookingIds(details.stream().map(BookingDetail::getBookingId).collect(Collectors.toSet()));
     }
 

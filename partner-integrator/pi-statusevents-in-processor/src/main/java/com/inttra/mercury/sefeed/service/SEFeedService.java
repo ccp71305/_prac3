@@ -5,7 +5,6 @@ import com.google.inject.Inject;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.Party;
-import com.inttra.mercury.common.exception.EPersistence;
 import com.inttra.mercury.common.vo.ContainerEvent;
 import com.inttra.mercury.sefeed.dao.BookingDao;
 import com.inttra.mercury.sefeed.dao.ContainerEventDao;
@@ -46,9 +45,10 @@ public class SEFeedService {
     private BookingDao bookingDao;
 
     @Inject
-    public SEFeedService(ContainerEventDao seDao, SERepository repository) {
+    public SEFeedService(ContainerEventDao seDao, SERepository repository, BookingDao bookingDao) {
         this.seDao = seDao;
         this.repository = repository;
+        this.bookingDao = bookingDao;
     }
 
     public void save(ContainerEvent containerEvent) {
@@ -58,7 +58,7 @@ public class SEFeedService {
 
     public CContentVO getContent(String transactionId) throws Exception {
         StatusEventHeaderInfo statusEventInfo = repository.getStatusEventHeaderInfo(transactionId);
-        Booking booking = getBooking(statusEventInfo.getCarrier(), statusEventInfo.getCarrierReferenceNum());
+        Booking booking = getBooking(statusEventInfo.getCarrierId(), statusEventInfo.getCarrierReferenceNum());
         CContentVO contentVO = new CContentVO();
         contentVO.setDetails(getDetailsVO(transactionId));
         contentVO.setProperties(getProperties(transactionId, statusEventInfo, booking));
@@ -76,7 +76,7 @@ public class SEFeedService {
     private CPropertiesVO getProperties(String transactionId, StatusEventHeaderInfo statusEventInfo, final Booking booking) throws Exception {
         CPropertiesVO properties = new CPropertiesVO();
         CCarriageVO carriage = getCarriage(transactionId);
-        if (statusEventInfo.isBk2_match_ind())
+        if (booking != null)
             properties.setBkTransactions(getBKMatchData(booking));
         if (statusEventInfo.isSi_match_ind())
             properties.setSiTransactions(getSIMatchData(transactionId));
@@ -287,17 +287,18 @@ public class SEFeedService {
     private List<CPartiesWithAccessVO> getPartiesWithAccess(final String transactionId, final StatusEventHeaderInfo matchIndicator,
                                                             final Booking booking) throws Exception {
         Set<CPartiesWithAccessVO> partiesWithAccess = new HashSet<>();
-        if (matchIndicator.isBk2_match_ind()) {
-            Optional<List<String>> bk = repository.getBKPartiesWithAccess(transactionId);
-            if (bk.isPresent()) {
-                Set<Party> parties = booking.calcValidRequestParties();
-                for (Party party : parties) {
-                    final CPartiesWithAccessVO partyVO = new CPartiesWithAccessVO();
-                    partyVO.setPartyIdentifierType(CVisibilityConstants.INTTRA_COMPANY_ID);
-                    partyVO.setPartyIdentifierValue(party.getPartyId());
-                    partiesWithAccess.add(partyVO);
-                }
+        if (booking != null) {
+            Set<Party> parties = booking.calcValidRequestParties();
+            for (Party party : parties) {
+                final CPartiesWithAccessVO partyVO = new CPartiesWithAccessVO();
+                partyVO.setPartyIdentifierType(CVisibilityConstants.INTTRA_COMPANY_ID);
+                partyVO.setPartyIdentifierValue(party.getPartyId());
+                partiesWithAccess.add(partyVO);
             }
+            final CPartiesWithAccessVO partyVO = new CPartiesWithAccessVO();
+            partyVO.setPartyIdentifierType(CVisibilityConstants.INTTRA_COMPANY_ID);
+            partyVO.setPartyIdentifierValue(booking.getCarrierId());
+            partiesWithAccess.add(partyVO);
         }
 
         if (matchIndicator.isSi_match_ind()) {
@@ -331,14 +332,14 @@ public class SEFeedService {
         return partiesWithAccess;
     }
 
-    private Booking getBooking(String carrierScac, String carrierReferenceNumber) {
-        if (!Strings.isNullOrEmpty(carrierScac) && !Strings.isNullOrEmpty(carrierReferenceNumber)) {
-            List<BookingDetail> bookingDetailList = bookingDao.findByCarrierScacAndCarrierReferenceNumber(carrierScac, carrierReferenceNumber);
+    private Booking getBooking(String carrierId, String carrierReferenceNumber) {
+        if (!Strings.isNullOrEmpty(carrierId) && !Strings.isNullOrEmpty(carrierReferenceNumber)) {
+            List<BookingDetail> bookingDetailList = bookingDao.findByCarrierIdAndCarrierReferenceNumber(carrierId, carrierReferenceNumber);
             if (bookingDetailList != null && !bookingDetailList.isEmpty()) {
                 return new Booking(bookingDetailList);
             }
         }
-        throw new RuntimeException("No Booking Found for carrierScac - " + carrierScac + ", carrierReferenceNumber - " + carrierReferenceNumber);
+        throw new RuntimeException("No Booking Found for carrierId - " + carrierId + ", carrierReferenceNumber - " + carrierReferenceNumber);
     }
 
 }
