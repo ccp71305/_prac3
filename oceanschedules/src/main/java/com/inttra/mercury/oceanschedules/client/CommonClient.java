@@ -8,6 +8,7 @@ import javax.ws.rs.HttpMethod;
 import javax.ws.rs.NotAuthorizedException;
 import javax.ws.rs.NotFoundException;
 import javax.ws.rs.ServerErrorException;
+import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.client.Client;
 import javax.ws.rs.client.Entity;
 import javax.ws.rs.client.Invocation;
@@ -22,8 +23,9 @@ import static javax.ws.rs.core.MediaType.APPLICATION_JSON;
 
 @Slf4j
 public class CommonClient {
-    private static final String RETRY_ERROR_MESSAGE = "Retryable error: {}, making a {} request to service: {} with error: {}";
-    private static final String FAILED_ERROR_MESSAGE = "Critical error: {}, making a {} request to service: {} with error: {}";
+    private static final String RETRY_ERROR_MESSAGE = "Retryable error: ({}), making a {} request to service: {} with error: {}";
+    private static final String API_ERROR_MESSAGE = "Failed request: ({}), making a {} request to service: {} with error: {}";
+    private static final String FAILED_ERROR_MESSAGE = "Critical error: ({}), making a {} request to service: {} with error: {}";
     private final Client client;
 
     @Inject
@@ -65,6 +67,9 @@ public class CommonClient {
             } catch (NotAuthorizedException | ServerErrorException | NotFoundException wae) {
                 lastException = wae;
                 log.debug(RETRY_ERROR_MESSAGE, wae.getClass().getName(), method, webTarget.getUri().toString(), wae.getMessage());
+            } catch (WebApplicationException wae) {
+                log.error(API_ERROR_MESSAGE, wae.getClass().getName(), method, webTarget.getUri().toString(), wae.getMessage());
+                return null;
             } catch (Exception wae) {
                 log.error(FAILED_ERROR_MESSAGE, wae.getClass().getName(), method, webTarget.getUri().toString(), wae.getMessage());
                 throw wae;

@@ -16,20 +16,18 @@ import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.ScheduleVesse
 import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.UserDataMapper;
 import com.inttra.mercury.oceanschedules.resources.CarrierResource;
 import com.inttra.mercury.oceanschedules.resources.OSProcessResource;
-import com.inttra.mercury.oceanschedules.resources.ProgressiveRenderTestResource;
 import com.inttra.mercury.oceanschedules.resources.RecentSearchResource;
 import com.inttra.mercury.oceanschedules.resources.ScheduleResource;
 import com.inttra.mercury.oceanschedules.resources.SubscribedCarrierResource;
-import com.inttra.mercury.oceanschedules.resources.TestCarrierResource;
 import com.inttra.mercury.oceanschedules.resources.UserPreferenceResource;
 import com.inttra.mercury.oceanschedules.resources.VesselDetailsResource;
 import io.dropwizard.setup.Environment;
 
+import javax.ws.rs.ext.ExceptionMapper;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.function.BiFunction;
-import javax.ws.rs.ext.ExceptionMapper;
 
 /**
  * Represents a DropWizard web service that operates on {@link OceanSchedulesApplication} resources.
@@ -49,9 +47,9 @@ public class OceanSchedulesApplication {
         resourceList.add(RecentSearchResource.class);
         resourceList.add(VesselDetailsResource.class);
         resourceList.add(UserPreferenceResource.class);
-        resourceList.add(TestCarrierResource.class);
+        //resourceList.add(TestCarrierResource.class);
         resourceList.add(SubscribedCarrierResource.class);
-        resourceList.add(ProgressiveRenderTestResource.class);
+        //resourceList.add(ProgressiveRenderTestResource.class);
         resourceList.add(CarrierResource.class);
         resourceList.add(OSProcessResource.class);
 

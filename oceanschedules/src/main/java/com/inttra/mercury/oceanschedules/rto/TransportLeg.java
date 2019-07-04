@@ -2,9 +2,9 @@ package com.inttra.mercury.oceanschedules.rto;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 import java.time.ZonedDateTime;
-import lombok.EqualsAndHashCode;
 
 /**
  * rest contract object supporting legs of a carrier schedule
@@ -14,12 +14,12 @@ import lombok.EqualsAndHashCode;
 @EqualsAndHashCode
 public class TransportLeg {
 
-    private Integer sequence;
-    private String transportID;
-    private String serviceName;
-    private String transportType;
-    private String transportName;
-    private String conveyanceNumber;
+    private Integer sequence;           // sequence counter starting from 1
+    private String transportID;         // Lloyds number (aka IMO code)
+    private String serviceName;         // Service name
+    private String transportType;       // Vessel, truck, rail, etc.
+    private String transportName;       // Vessel name
+    private String conveyanceNumber;    // Voyage Number
     private String departureUnloc;
     private String departureCityName;
     private String departureCountry;

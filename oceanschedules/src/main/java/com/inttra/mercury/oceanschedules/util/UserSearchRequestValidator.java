@@ -66,6 +66,7 @@ public class UserSearchRequestValidator {
                 ediScacToCarrierIdmap.put(carrierData.getScacCode(), carrierData);
             }
         }
+        log.info("Started UserSearchRequestValidator");
     }
 
     /**

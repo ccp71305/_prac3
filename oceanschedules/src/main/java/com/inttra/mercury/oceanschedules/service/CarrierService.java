@@ -11,14 +11,15 @@ import com.google.common.collect.Sets;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.client.networkservices.participant.NetworkParticipantClient;
 import com.inttra.mercury.oceanschedules.config.ElasticSearchConfig;
+import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.restclient.OceanSchedulesRestExchangeService;
 import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
-import com.inttra.mercury.oceanschedules.util.s3.S3Service;
 import com.inttra.mercury.oceanschedules.util.InttraScheduleDataResponse;
+import com.inttra.mercury.oceanschedules.util.s3.S3Service;
 import io.searchbox.client.JestClient;
 import io.searchbox.client.JestResult;
 import io.searchbox.indices.DeleteIndex;
@@ -170,8 +171,15 @@ public class CarrierService {
                     MercuryOSServiceException.MER_OSSVC_EX.API_REQUEST_CONFIGURATOR_NOT_AVAILABLE);
         }
 
-
         carrierIds.addAll(subscribedCarriers.keySet());
+        for (ExternalServiceDefinition def : oceanSchedulesConfig.getExternalServiceDefinitions()) {
+            List<String> scacs = def.getScacs();
+            if (scacs != null && scacs.size() > 0) {
+                List<CarrierData> carrierDataList = networkParticipantClient.getCarrierDataByScacs(scacs);
+                carrierDataList.parallelStream().forEach(carrierData -> carrierIds.add(carrierData.getCarrierId()));
+            }
+        }
+
         if (carrierIds == null) {
             throw new MercuryOSServiceException(
                     MercuryOSServiceException.MER_OSSVC_EX.API_REQUEST_CONFIGURATOR_NOT_AVAILABLE);

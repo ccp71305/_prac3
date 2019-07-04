@@ -56,11 +56,6 @@ public class ElasticSearchClient implements ExternalClientInterface<SearchResult
     }
 
     @Override
-    public ExternalServiceDefinition getExternalServiceDefinition() {
-        return externalServiceDefinition;
-    }
-
-    @Override
     public SearchResult getCarrierResponse(Map<String, Object> inputQueryParams) {
         QueryBuilder qb = QueryBuilders.boolQuery();
 
