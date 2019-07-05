@@ -37,7 +37,6 @@ public class ScheduleResource {
 
     @Inject
     public ScheduleResource(ScheduleService scheduleService) {
-        log.info("Started ScheduleResource");
         this.scheduleService = scheduleService;
     }
 

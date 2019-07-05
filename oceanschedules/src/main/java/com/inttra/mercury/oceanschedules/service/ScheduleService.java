@@ -72,7 +72,6 @@ public class ScheduleService {
         this.geographyClient = geographyClient;
         this.userSearchRequestValidator = userSearchRequestValidator;
         this.cmaClient = cmaClient;
-        log.info("Started ScheduleService");
     }
 
     /**
@@ -83,9 +82,6 @@ public class ScheduleService {
      */
     public List<Schedule> getSchedules(MultivaluedMap<String, String> filterMap) {
         Map<String, Object> queryParams = ScheduleSearchHelper.resolveAllQueryParameters(filterMap);
-        Map<String, Object> qp = userSearchRequestValidator.validate(filterMap);
-        cmaClient.getSchedules(qp);
-
         Geography originGeography = getSearchPortAsGeography(queryParams,
                 ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute());
         queryParams.put(ScheduleSearchEnrichmentFields.ORIGIN_GEOGRAPHY.getAttribute(),
