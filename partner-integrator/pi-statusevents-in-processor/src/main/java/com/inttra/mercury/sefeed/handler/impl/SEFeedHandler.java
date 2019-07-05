@@ -4,6 +4,7 @@
 package com.inttra.mercury.sefeed.handler.impl;
 
 import com.google.inject.Inject;
+import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.common.exception.EDataSupplementationException;
 import com.inttra.mercury.common.exception.EException;
 import com.inttra.mercury.common.handler.CFeedHandler;
@@ -14,7 +15,9 @@ import com.inttra.mercury.common.schema.visibility.export.v1.PIMatchedCoreTransa
 import com.inttra.mercury.common.schema.visibility.export.v1.PIMatchedCoreTransactionsType;
 import com.inttra.mercury.common.util.CMessageContext;
 import com.inttra.mercury.common.vo.ContainerEvent;
+import com.inttra.mercury.sefeed.dao.StatusEventHeaderInfo;
 import com.inttra.mercury.sefeed.service.SEFeedService;
+import com.inttra.mercury.sefeed.service.SupplementationService;
 import com.inttra.mercury.sefeed.util.CContentVO;
 import com.inttra.mercury.sefeed.util.CSEFeedHelper;
 import lombok.extern.slf4j.Slf4j;
@@ -27,10 +30,12 @@ import java.util.UUID;
 public class SEFeedHandler extends CFeedHandler {
 
     private SEFeedService service;
+    private SupplementationService supplementationService;
 
     @Inject
-    public SEFeedHandler(SEFeedService seFeedService) {
+    public SEFeedHandler(SEFeedService seFeedService, SupplementationService supplementationService) {
         this.service = seFeedService;
+        this.supplementationService = supplementationService;
     }
 
     public void processMessage(final CMessageContext messageContext) throws EException {
@@ -47,8 +52,11 @@ public class SEFeedHandler extends CFeedHandler {
     }
 
     private ContainerEvent buildContainerEvent(BigDecimal headerId, CMessageContext messageContext) throws Exception {
-        final CContentVO contentVO = service.getContent(headerId.toString());
+        StatusEventHeaderInfo statusEventHeaderInfo = service.getStatusEventHeaderInfo(headerId.toString());
+        Booking booking = service.getBooking(statusEventHeaderInfo);
+        final CContentVO contentVO = service.getContent(headerId.toString(), booking, statusEventHeaderInfo);
         final ExportSEPartInt exportData = buildCannonical(contentVO, messageContext);
+        supplementationService.supplementStatusEventsExport(exportData, booking);
         messageContext.setPartnerObject(exportData);
         return buildPersistObject(exportData, contentVO);
     }

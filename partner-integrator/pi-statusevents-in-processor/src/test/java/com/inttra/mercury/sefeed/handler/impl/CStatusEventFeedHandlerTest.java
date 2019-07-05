@@ -4,6 +4,7 @@ import com.inttra.mercury.common.ilog.NDataFeedType;
 import com.inttra.mercury.common.util.CMessageContext;
 import com.inttra.mercury.common.vo.ContainerEvent;
 import com.inttra.mercury.sefeed.service.SEFeedService;
+import com.inttra.mercury.sefeed.service.SupplementationService;
 import com.inttra.mercury.sefeed.util.CContentVO;
 import com.inttra.mercury.sefeed.util.CDetailsVO;
 import com.inttra.mercury.sefeed.util.CEventDetailsVO;
@@ -71,7 +72,7 @@ public class CStatusEventFeedHandlerTest {
         props.setSiTransactions(siTransactions);
 
         contentVO.setProperties(props);
-        when(seFeedService.getContent(any())).thenReturn(contentVO);
+        when(seFeedService.getContent(any(), any(), any())).thenReturn(contentVO);
     }
 
     @Test
@@ -80,7 +81,7 @@ public class CStatusEventFeedHandlerTest {
         messageContext.setTransactionId(new BigDecimal("2147483647"));
         messageContext.setDataFeedType(NDataFeedType.SE);
 
-        (new SEFeedHandler(seFeedService)).processMessage(messageContext);
+        (new SEFeedHandler(seFeedService, new SupplementationService())).processMessage(messageContext);
         verify(seFeedService).save(ceCaptor.capture());
         final ContainerEvent containerEvent = ceCaptor.getValue();
         System.out.println(containerEvent);

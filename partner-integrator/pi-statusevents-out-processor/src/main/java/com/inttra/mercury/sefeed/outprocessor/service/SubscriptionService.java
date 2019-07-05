@@ -60,9 +60,9 @@ public class SubscriptionService {
         return subscription.orElse(null);
     }
 
-    public List<String> getSubscriptionList(ExportSEPartInt se) {
+    public List<String> getSubscriptionList() {
         List<Subscription> listSubscriptions = getSubscriptions(-100);
-        PIPartiesWithAccessType parties = se.getTransactions().getTransaction().getContent().getProperties().getPartiesWithAccess();
+        //PIPartiesWithAccessType parties = se.getTransactions().getTransaction().getContent().getProperties().getPartiesWithAccess();
         List<String> ipfs = new ArrayList<>();
         HashMap map = new HashMap();
         for (Subscription subscription : listSubscriptions) {

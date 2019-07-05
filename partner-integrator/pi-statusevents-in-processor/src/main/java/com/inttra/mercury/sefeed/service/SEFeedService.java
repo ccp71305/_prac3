@@ -56,9 +56,15 @@ public class SEFeedService {
         log.info("Save ContainerEvent with Id :" + containerEvent.getId());
     }
 
-    public CContentVO getContent(String transactionId) throws Exception {
-        StatusEventHeaderInfo statusEventInfo = repository.getStatusEventHeaderInfo(transactionId);
-        Booking booking = getBooking(statusEventInfo.getCarrierId(), statusEventInfo.getCarrierReferenceNum());
+    public StatusEventHeaderInfo getStatusEventHeaderInfo(String transactionId){
+        return repository.getStatusEventHeaderInfo(transactionId);
+    }
+
+    public Booking getBooking(StatusEventHeaderInfo statusEventInfo){
+        return getBooking(statusEventInfo.getCarrierId(), statusEventInfo.getCarrierReferenceNum());
+    }
+
+    public CContentVO getContent(String transactionId, Booking booking, StatusEventHeaderInfo statusEventInfo) throws Exception {
         CContentVO contentVO = new CContentVO();
         contentVO.setDetails(getDetailsVO(transactionId));
         contentVO.setProperties(getProperties(transactionId, statusEventInfo, booking));
