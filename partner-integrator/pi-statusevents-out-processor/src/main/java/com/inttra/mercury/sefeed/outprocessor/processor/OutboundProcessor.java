@@ -25,19 +25,16 @@ public class OutboundProcessor extends AbstractTask {
     private final ContainerEventDao dao;
     private final SubscriptionService subscriptionService;
     private final AppianwayIntegrator appianwayIntegrator;
-    private final SupplementationService supplementationService;
 
     @Inject
     public OutboundProcessor(final SQSClient sqsClient,
                              final ContainerEventDao dao,
                              final SubscriptionService subscriptionService,
-                             final AppianwayIntegrator appianwayIntegrator,
-                             final SupplementationService supplementationService) {
+                             final AppianwayIntegrator appianwayIntegrator) {
         super(sqsClient);
         this.dao = dao;
         this.subscriptionService = subscriptionService;
         this.appianwayIntegrator = appianwayIntegrator;
-        this.supplementationService = supplementationService;
     }
 
     @Override
@@ -49,10 +46,9 @@ public class OutboundProcessor extends AbstractTask {
     public void processMessage(String keyId) {
         log.info("Processing SE message with id :" + keyId);
         try {
-            ExportSEPartInt exportSEPartInt = getContainerEvent(keyId);
-            List<String> ipfIds = subscriptionService.getSubscriptionList(exportSEPartInt);
+            List<String> ipfIds = subscriptionService.getSubscriptionList();
             if (ipfIds != null && !ipfIds.isEmpty()) {
-                String outContent = buildOutboundMessage(exportSEPartInt);
+                String outContent =  getContainerEvent(keyId);
                 appianwayIntegrator.outbound(outContent, ipfIds, keyId);
             }
             log.info("Successfully Processed SE message with id :" + keyId);
@@ -74,19 +70,8 @@ public class OutboundProcessor extends AbstractTask {
         return keys.get("id").getS();
     }
 
-    private ExportSEPartInt getContainerEvent(String keyId) throws Exception {
+    private String getContainerEvent(String keyId) throws Exception {
         ContainerEvent containerEvent = dao.load(keyId);
-        ExportSEPartInt exportSEPartInt;
-        exportSEPartInt = Utils.unmarshalPayloadToObject(
-                containerEvent.getMessage(), ExportSEPartInt.class,
-                "com.inttra.mercury.common.schema.visibility.export.v1");
-        log.info("Message unmarshaled to ExportSEPartInt.class");
-        return exportSEPartInt;
-    }
-
-    private String buildOutboundMessage(ExportSEPartInt exportSEPartInt) throws EException {
-        supplementationService.SupplementStatusEventsExport(exportSEPartInt);
-        log.info("Supplementation completed");
-        return Utils.marshalAnnotatedObject(exportSEPartInt);
+        return containerEvent.getMessage();
     }
 }
