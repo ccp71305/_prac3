@@ -16,15 +16,6 @@ securityResources:
   userInfoUri: https://api.inttra.com/auth/validate-user
   userPrincipalUri: https://api.inttra.com/auth/principal
 
-mqPickupConfig:
-  hostName: 172.17.2.36
-  channel: JBOSS.CHL1
-  port: 1424
-  queueMgrName: QMGR1
-  queueName: SE.TXN.I.PKP
-  backoutQueue: SE.TXN.ERR.PKP
-  backoutThreshold: 2
-
 listenerThreads: 3
 
 database:
@@ -48,3 +39,8 @@ dynamoDbConfig:
 
   # set this to enable encryption at rest
   sseEnabled: false
+
+sqsPickupConfig:
+  queueUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_pr_sqs_pi_statusevents_pu
+  waitTimeSeconds: 20
+  maxNumberOfMessages: 3

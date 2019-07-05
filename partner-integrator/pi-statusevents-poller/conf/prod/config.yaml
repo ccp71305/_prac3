@@ -1,0 +1,61 @@
+logging:
+  level: INFO
+  loggers:
+    org.eclipse.jetty:
+      level: INFO
+    org.apache.http:
+      level: INFO
+    org.coursera.metrics.datadog.transport:
+      level: INFO
+  appenders:
+    - type: console
+      logFormat: "%-5p [%date{ISO8601,GMT}] %-17([%thread]) %-40logger{40}:  %message%n%rEx{3}"
+
+securityResources:
+  oauthTokenValidationUri: https://api.inttra.com/auth/validate
+  userInfoUri: https://api.inttra.com/auth/validate-user
+  userPrincipalUri: https://api.inttra.com/auth/principal
+
+database:
+  driverClass: oracle.jdbc.driver.OracleDriver
+  user: ${awsps:/inttra2/prod/mercuryservices/partner-integration/pise-poller/oracleDB/user}
+  password: ${awsps:/inttra2/prod/mercuryservices/partner-integration/pise-poller/oracleDB/password}
+  url: jdbc:oracle:thin:@172.17.2.20:1521/prod.nj.inttra.com
+  initialSize: 5
+  minSize: 5
+  maxSize: 35
+  logValidationErrors: true
+  validationQuery: select 1 from dual
+
+listeners:
+  1 :
+    batch_id : 1
+    fetch_size : 500
+    delay_ms : 5000
+  2 :
+    batch_id : 2
+    fetch_size : 500
+    delay_ms : 5000
+  3 :
+    batch_id : 3
+    fetch_size : 500
+    delay_ms : 5000
+  4 :
+    batch_id : 4
+    fetch_size : 500
+    delay_ms : 5000
+  5 :
+    batch_id : 5
+    fetch_size : 500
+    delay_ms : 5000
+  6 :
+    batch_id : 6
+    fetch_size : 500
+    delay_ms : 5000
+  7 :
+    batch_id : 7
+    fetch_size : 500
+    delay_ms : 5000
+
+sqsDestinationConfig:
+  queueUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_pr_sqs_pi_statusevents_pu

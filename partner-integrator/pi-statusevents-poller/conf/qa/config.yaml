@@ -18,8 +18,8 @@ securityResources:
 
 database:
   driverClass: oracle.jdbc.driver.OracleDriver
-  user: ikvf
-  password: ikvf
+  user: ${awsps:/inttra2/qa/mercuryservices/partner-integration/pise-poller/oracleDB/user}
+  password: ${awsps:/inttra2/qa/mercuryservices/partner-integration/pise-poller/oracleDB/password}
   url: jdbc:oracle:thin:@10.1.37.22:1521/qa.nj.inttra.com
   initialSize: 5
   minSize: 5
@@ -60,4 +60,3 @@ listeners:
 
 sqsDestinationConfig:
   queueUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_qa_sqs_pi_statusevents_pu
-
