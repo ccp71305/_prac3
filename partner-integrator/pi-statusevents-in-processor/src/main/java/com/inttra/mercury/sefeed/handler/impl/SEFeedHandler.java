@@ -53,7 +53,12 @@ public class SEFeedHandler extends CFeedHandler {
 
     private ContainerEvent buildContainerEvent(BigDecimal headerId, CMessageContext messageContext) throws Exception {
         StatusEventHeaderInfo statusEventHeaderInfo = service.getStatusEventHeaderInfo(headerId.toString());
-        Booking booking = service.getBooking(statusEventHeaderInfo);
+        Booking booking = null;
+        try {
+            booking = service.getBooking(statusEventHeaderInfo);
+        } catch (Exception ex){
+            log.error("Error while reading Booking :", ex);
+        }
         final CContentVO contentVO = service.getContent(headerId.toString(), booking, statusEventHeaderInfo);
         final ExportSEPartInt exportData = buildCannonical(contentVO, messageContext);
         supplementationService.supplementStatusEventsExport(exportData, booking);
