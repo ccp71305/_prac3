@@ -47,9 +47,7 @@ public class OceanSchedulesApplication {
         resourceList.add(RecentSearchResource.class);
         resourceList.add(VesselDetailsResource.class);
         resourceList.add(UserPreferenceResource.class);
-        //resourceList.add(TestCarrierResource.class);
         resourceList.add(SubscribedCarrierResource.class);
-        //resourceList.add(ProgressiveRenderTestResource.class);
         resourceList.add(CarrierResource.class);
         resourceList.add(OSProcessResource.class);
 

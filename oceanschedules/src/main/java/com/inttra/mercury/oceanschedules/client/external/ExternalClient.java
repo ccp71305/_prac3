@@ -15,18 +15,19 @@ import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedHashMap;
 import javax.ws.rs.core.MultivaluedMap;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Provides access to external API
  * Assumed to be carrier integration, to get Ocean Schedules
  */
 @Slf4j
-public abstract class ExternalClient implements ExternalClientInterface<List<LinkedHashMap<String, Object>>> {
+public abstract class ExternalClient<T> implements ExternalClientInterface {
     //Keys for enriched request data
     private static final String ENRICH_API_CARRIER_MAP = ScheduleSearchEnrichmentFields.API_CARRIER_MAP.getAttribute();
     private static final String ENRICH_ORIGIN_LOC_SET = ScheduleSearchEnrichmentFields.ORIGIN_UNLOC_SET.getAttribute();
@@ -36,13 +37,12 @@ public abstract class ExternalClient implements ExternalClientInterface<List<Lin
     private static final String DESTINATION_PORT = ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute();
     private static final String SCACS = ScheduleSearchOptionalCriteria.SCACS.getAttribute();
 
-    private final GenericType<List<LinkedHashMap<String, Object>>> LIST_OF_MAP_TYPE = new GenericType<List<LinkedHashMap<String, Object>>>() {};
     private final ExternalServiceDefinition externalServiceDefinition;
     private final CommonClient client;
     protected final ElasticSearchClient elasticSearchClient;
     protected final MultivaluedMap<String, Object> defaultHeaders = new MultivaluedHashMap<>();
     protected final MultivaluedMap<String, Object> defaultQueryParams = new MultivaluedHashMap<>();
-    private ExternalApi<Object, List<LinkedHashMap<String, Object>>> externalApi;
+    private ExternalApi<Object, T> externalApi;
 
 
     public ExternalClient(ExternalServiceDefinition externalServiceDefinition,
@@ -56,18 +56,19 @@ public abstract class ExternalClient implements ExternalClientInterface<List<Lin
     }
 
     /**
-     * Get INTTRA Schedules (port-pairs) from the external API defined in ExternalServiceDefinition
+     * Create INTTRA Schedules (port-pairs) from response type T from external API defined in ExternalServiceDefinition
      * - Create a list of requests, one request for each carrier, origin port and destination port
      * - Maps input query parameters to api specific request parameters
-     * - If response is not null, maps api response to INTTRA Schedules
-     * - If response is null, calls ElasticSearch APi for results
+     * - Call external APi to get response
+     * - If response is not null, map api response T to INTTRA Schedules
+     * - If response is null, calls ElasticSearch API for results
      * @param inputQueryParams Resolved user requested search parameters, submitted to OS Search API
      * @return List of INTTRA Schedules (port-pairs)
      */
     @Override
     public List<Schedule> getSchedules(Map<String, Object> inputQueryParams) {
         List<Map<String, Object>> requests = buildRequests(inputQueryParams);
-        return processRequests(requests);
+        return processRequests(requests, getResponseType());
     }
 
     /**
@@ -100,26 +101,26 @@ public abstract class ExternalClient implements ExternalClientInterface<List<Lin
     }
 
     /**
-     * Make an External API call to get Carrier Schedules for each request in the requests list
+     * Make an External API call to get Carrier Schedules of type T for each request in the requests list
      * If call fails, default to Elastic Search
      * @param requests List of requests based on user input from OS Search API
      * @return List of INTTRA schedules, either provided by carrier or by ES (on failure)
      */
-    private List<Schedule> processRequests(List<Map<String, Object>> requests) {
-        List<Schedule> schedules = new ArrayList<>();
-        for (Map<String, Object> request : requests) {
-            List<LinkedHashMap<String, Object>> carrierResponse = getCarrierResponse(request);
-            if (carrierResponse != null) {
-                schedules.addAll(mapCarrierResponseToSchedules(carrierResponse));
-            } else {
-                schedules.addAll(elasticSearchClient.getSchedules(request));
-            }
-        }
-        return schedules;
+    private List<Schedule> processRequests(List<Map<String, Object>> requests, GenericType<T> responseType) {
+        return requests.parallelStream()
+                .map(request -> {
+                    T carrierResponse = getCarrierResponse(request, responseType);
+                    if (carrierResponse != null) {
+                        return mapCarrierResponseToSchedules(carrierResponse);
+                    } else {
+                        return elasticSearchClient.getSchedules(request);
+                    }
+                })
+                .flatMap(Collection::stream)
+                .collect(Collectors.toList());
     }
 
-    @Override
-    public List<LinkedHashMap<String, Object>> getCarrierResponse(Map<String, Object> requestQueryParams) {
+    protected T getCarrierResponse(Map<String, Object> requestQueryParams, GenericType<T> responseType) {
         MultivaluedMap<String, Object> requestedQueryParams = mapInputQueryParamsToCarrierRequestQueryParams(requestQueryParams);
         MultivaluedMap<String, Object> mergedQueryParams = combineCarrierAndRequestedParams(requestedQueryParams);
         try {
@@ -129,7 +130,7 @@ public abstract class ExternalClient implements ExternalClientInterface<List<Lin
                     null,
                     externalServiceDefinition.getRetry(),
                     defaultHeaders,
-                    LIST_OF_MAP_TYPE);
+                    responseType);
         } catch (Exception e) {
             log.error("Call to {} failed with input {}",externalServiceDefinition.getUri(), mergedQueryParams, e);
         }
@@ -153,7 +154,7 @@ public abstract class ExternalClient implements ExternalClientInterface<List<Lin
         }
     }
 
-    private ExternalApi<Object, List<LinkedHashMap<String, Object>>>  buildRequestApi() {
+    private ExternalApi<Object, T>  buildRequestApi() {
         if (HttpMethod.GET.equalsIgnoreCase(externalServiceDefinition.getMethod())) {
             return (url, params, payload, retries, headers, response) ->
                     client.get(url, params, retries, headers, response);
@@ -194,10 +195,14 @@ public abstract class ExternalClient implements ExternalClientInterface<List<Lin
     protected abstract MultivaluedMap<String, Object> mapInputQueryParamsToCarrierRequestQueryParams(Map<String, Object> inputQueryParam);
 
     /**
-     * Maps carrier API response to Schedule object
+     * Maps carrier API response of type T to Schedule object
      * @param carrierResponse List of port-pair responses for a request
      * @return List of Schedule objects to be returned to user
      */
-    protected abstract List<Schedule> mapCarrierResponseToSchedules(List<LinkedHashMap<String, Object>> carrierResponse);
+    protected abstract List<Schedule> mapCarrierResponseToSchedules(T carrierResponse);
 
+    /**
+     * Get GenericType T specific to this carrier API response
+     */
+    protected abstract GenericType<T> getResponseType();
 }

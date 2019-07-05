@@ -7,10 +7,8 @@ import java.util.Map;
 
 /**
  * Interface for external APIs to resolve API specific results into INTTRA Schedules (port-pairs)
- * T is the response type returned from the carrier API. Typically it should be List<Map<String,String>>
  */
 
-public interface ExternalClientInterface<T> {
+public interface ExternalClientInterface {
     public List<Schedule> getSchedules(Map<String, Object> inputQueryParams);
-    public T getCarrierResponse(Map<String, Object> inputQueryParams);
 }
