@@ -30,9 +30,8 @@ import java.util.Map;
  *  - Location codes
  */
 @Slf4j
-public class ElasticSearchClient implements ExternalClientInterface<SearchResult> {
+public class ElasticSearchClient implements ExternalClientInterface {
     private static final String ES_API_KEY = "es_api";
-    private final static String ES_INDEX = "oceanschedules-data";
     private final JestClient jestClient;
     private final ExternalServiceDefinition externalServiceDefinition;
     private OceanSchedulesConfig config;
@@ -55,13 +54,7 @@ public class ElasticSearchClient implements ExternalClientInterface<SearchResult
         return Collections.emptyList();
     }
 
-    @Override
-    public ExternalServiceDefinition getExternalServiceDefinition() {
-        return externalServiceDefinition;
-    }
-
-    @Override
-    public SearchResult getCarrierResponse(Map<String, Object> inputQueryParams) {
+    private SearchResult getCarrierResponse(Map<String, Object> inputQueryParams) {
         QueryBuilder qb = QueryBuilders.boolQuery();
 
         SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();

@@ -4,6 +4,7 @@ import com.google.inject.Inject;
 import com.inttra.mercury.exception.MercurySecurityException;
 import com.inttra.mercury.exception.MercuryUuidException;
 import com.inttra.mercury.log.MDC_TAG;
+import com.inttra.mercury.oceanschedules.client.external.cma.CmaClient;
 import com.inttra.mercury.oceanschedules.client.networkservices.geography.GeographyClient;
 import com.inttra.mercury.oceanschedules.client.networkservices.geography.model.Geography;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
@@ -54,13 +55,15 @@ public class ScheduleService {
     protected ServiceLocator serviceLocator;
     private final GeographyClient geographyClient;
     private final UserSearchRequestValidator userSearchRequestValidator;
+    private final CmaClient cmaClient;
 
     @Inject
     public ScheduleService(OceanSchedulesRestExchangeService restExchangeService,
                            CarrierApiBuilderService apiBuilderService, ServiceLocator serviceLocator,
                            TranslatorService translatorService, EnrichmentService enrichmentService,
                            GeographyClient geographyClient,
-                           UserSearchRequestValidator userSearchRequestValidator) {
+                           UserSearchRequestValidator userSearchRequestValidator,
+                           CmaClient cmaClient) {
         this.restExchangeService = restExchangeService;
         this.apiBuilderService = apiBuilderService;
         this.serviceLocator = serviceLocator;
@@ -68,6 +71,7 @@ public class ScheduleService {
         this.enrichmentService = enrichmentService;
         this.geographyClient = geographyClient;
         this.userSearchRequestValidator = userSearchRequestValidator;
+        this.cmaClient = cmaClient;
     }
 
     /**
@@ -78,6 +82,8 @@ public class ScheduleService {
      */
     public List<Schedule> getSchedules(MultivaluedMap<String, String> filterMap) {
         Map<String, Object> queryParams = ScheduleSearchHelper.resolveAllQueryParameters(filterMap);
+        Map<String, Object> qp = userSearchRequestValidator.validate(filterMap);
+        cmaClient.getSchedules(qp);
 
         Geography originGeography = getSearchPortAsGeography(queryParams,
                 ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute());

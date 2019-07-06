@@ -22,5 +22,5 @@ public interface ExternalApi <U, T>  {
      * @param response - Response type
      * @return Returns a class of the given response type
      */
-    public T apply(String url, MultivaluedMap<String, String> params, U payload, int retries, MultivaluedMap<String, Object> headers, GenericType<T> response);
+    public T apply(String url, MultivaluedMap<String, Object> params, U payload, int retries, MultivaluedMap<String, Object> headers, GenericType<T> response);
 }

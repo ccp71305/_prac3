@@ -30,10 +30,24 @@ public class UserSearchRequestValidator {
 
     private static final String TRUE_STR = Boolean.TRUE.toString();
     private static final String FALSE_STR = Boolean.FALSE.toString();
-    private static final String API = "API";
     private static final DateTimeFormatter SCHEDULE_QUERY_DATE_RANGE_PATTERN = DateTimeFormatter.ofPattern(TimeAttribute.SCHEDULE_QUERY_DATE_RANGE_PATTERN.getAttribute());
-    private final Set<String> apiScacCodes = new HashSet<>();
-    private final Map<String, String> ediScacToCarrierIdmap = new HashMap<>();
+    // Keys for user request
+    private static final String INCLUDE_NEARBY_ORIGIN_FLAG = ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_ORIGIN_PORTS.getAttribute();
+    private static final String INCLUDE_NEARBY_DEST_FLAG = ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_DESTINATION_PORTS.getAttribute();
+    private static final String SEARCH_DATE_TYPE =  ScheduleSearchRequiredCriteria.SEARCH_DATE_TYPE.getAttribute();
+    private static final String SEARCH_DATE = ScheduleSearchRequiredCriteria.SEARCH_DATE.getAttribute();
+    private static final String ORIGIN_PORT = ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute();
+    private static final String DESTINATION_PORT = ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute();
+    //Keys for enriched request data
+    private static final String ENRICH_API_CARRIER_MAP = ScheduleSearchEnrichmentFields.API_CARRIER_MAP.getAttribute();
+    private static final String ENRICH_EDI_CARRIER_MAP = ScheduleSearchEnrichmentFields.EDI_CARRIER_MAP.getAttribute();
+    private static final String ENRICH_ORIGIN_GEO = ScheduleSearchEnrichmentFields.ORIGIN_GEOGRAPHY.getAttribute();
+    private static final String ENRICH_DESTINATION_GEO = ScheduleSearchEnrichmentFields.DESTINATION_GEOGRAPHY.getAttribute();
+    private static final String ENRICH_ORIGIN_LOC_SET = ScheduleSearchEnrichmentFields.ORIGIN_UNLOC_SET.getAttribute();
+    private static final String ENRICH_DESTINATION_LOC_SET = ScheduleSearchEnrichmentFields.DESTINATION_UNLOC_SET.getAttribute();
+
+    private final Map<String, CarrierData> apiScacToCarrierData = new HashMap<>();
+    private final Map<String, CarrierData> ediScacToCarrierIdmap = new HashMap<>();
     private final GeographyClient geographyClient;
     private final OceanSchedulesConfig config;
     private final Map<String, Set<String>> portGroups = new HashMap<>();
@@ -47,9 +61,9 @@ public class UserSearchRequestValidator {
         pivotPortGroups();
         for (CarrierData carrierData : carrierService.getCarriers()) {
             if (carrierData.getOsDataSourceType().contains("API")) {
-                apiScacCodes.add(carrierData.getScacCode());
+                apiScacToCarrierData.put(carrierData.getScacCode(), carrierData);
             } else {
-                ediScacToCarrierIdmap.put(carrierData.getScacCode(), carrierData.getCarrierId());
+                ediScacToCarrierIdmap.put(carrierData.getScacCode(), carrierData);
             }
         }
     }
@@ -77,8 +91,8 @@ public class UserSearchRequestValidator {
 
         validateSearchDateType(queryParams);
         validateSearchDateValue(queryParams);
-        validateNearByPortFlag(queryParams, ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_ORIGIN_PORTS.getAttribute());
-        validateNearByPortFlag(queryParams, ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_DESTINATION_PORTS.getAttribute());
+        validateNearByPortFlag(queryParams, INCLUDE_NEARBY_ORIGIN_FLAG);
+        validateNearByPortFlag(queryParams, INCLUDE_NEARBY_DEST_FLAG);
         validateCarrier(queryParams);
         validatePorts(queryParams);
         return queryParams;
@@ -121,7 +135,7 @@ public class UserSearchRequestValidator {
      * @param queryParams Map containing verified user request parameters
      */
     private void validateSearchDateType(Map<String, Object> queryParams) {
-        String searchDateTypeValue = (String) queryParams.get(ScheduleSearchRequiredCriteria.SEARCH_DATE_TYPE.getAttribute());
+        String searchDateTypeValue = (String) queryParams.get(SEARCH_DATE_TYPE);
         for (SearchDateType searchDateType : SearchDateType.values()) {
             if (searchDateType.name().equals(searchDateTypeValue)) {
                 return;
@@ -135,7 +149,7 @@ public class UserSearchRequestValidator {
      * @param queryParams Map containing verified user request parameters
      */
     private void validateSearchDateValue(Map<String, Object> queryParams) {
-        String searchDateValue = (String) queryParams.get(ScheduleSearchRequiredCriteria.SEARCH_DATE.getAttribute());
+        String searchDateValue = (String) queryParams.get(SEARCH_DATE);
         try {
             LocalDate.parse(searchDateValue, SCHEDULE_QUERY_DATE_RANGE_PATTERN);
         } catch (Exception e) {
@@ -169,26 +183,27 @@ public class UserSearchRequestValidator {
         String userRequestScacs = (String) queryParams.get(ScheduleSearchOptionalCriteria.SCACS.getAttribute());
         Set<String> selectedScacs;
         if (Strings.isNullOrEmpty(userRequestScacs)) {
-            queryParams.put(ScheduleSearchOptionalCriteria.API_SCACS.getAttribute(), apiScacCodes);
-            queryParams.put(ScheduleSearchOptionalCriteria.EDI_CARRIER_ID.getAttribute(), new HashSet<>(ediScacToCarrierIdmap.values()));
+            queryParams.put(ENRICH_API_CARRIER_MAP, apiScacToCarrierData);
+            queryParams.put(ENRICH_EDI_CARRIER_MAP, ediScacToCarrierIdmap);
         } else {
             selectedScacs = new HashSet<>(Arrays.asList(userRequestScacs.toUpperCase().split(",")));
-            Set<String> api = new HashSet<>();
-            Set<String> edi = new HashSet<>();
+            Map<String, CarrierData> api = new HashMap<>();
+            Map<String, CarrierData> edi = new HashMap<>();
             for (String selectedScac : selectedScacs) {
-                if (apiScacCodes.contains(selectedScac)) {
-                    api.add(selectedScac);
+                selectedScac = selectedScac.trim();
+                if (apiScacToCarrierData.containsKey(selectedScac)) {
+                    api.put(selectedScac, apiScacToCarrierData.get(selectedScac));
                 } else if (ediScacToCarrierIdmap.keySet().contains(selectedScac)) {
-                    edi.add(ediScacToCarrierIdmap.get(selectedScac));
+                    edi.put(selectedScac, ediScacToCarrierIdmap.get(selectedScac));
                 } else {
                     log.debug("Invalid scac code {}", selectedScac);
                 }
             }
             if (api.size() > 0) {
-                queryParams.put(ScheduleSearchOptionalCriteria.API_SCACS.getAttribute(), api);
+                queryParams.put(ENRICH_API_CARRIER_MAP, api);
             }
             if (edi.size() > 0) {
-                queryParams.put(ScheduleSearchOptionalCriteria.EDI_CARRIER_ID.getAttribute(), edi);
+                queryParams.put(ENRICH_EDI_CARRIER_MAP, edi);
             }
         }
     }
@@ -201,18 +216,19 @@ public class UserSearchRequestValidator {
      */
     private void validatePorts(Map<String, Object> queryParams) {
         if (!validateUnLocationCode(queryParams,
-                ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute(),
-                ScheduleSearchEnrichmentFields.ORIGIN_GEOGRAPHY.getAttribute(),
-                ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_ORIGIN_PORTS.getAttribute())) {
+                ORIGIN_PORT,
+                ENRICH_ORIGIN_GEO,
+                ENRICH_ORIGIN_LOC_SET,
+                INCLUDE_NEARBY_ORIGIN_FLAG)) {
             throw new MercuryOSRequestException(
                     MercuryOSRequestException.MER_OSREQ_EX.INVALID_ORIGN);
 
         };
 
-        if (!validateUnLocationCode(queryParams,
-                ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute(),
-                ScheduleSearchEnrichmentFields.DESTINATION_GEOGRAPHY.getAttribute(),
-                ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_DESTINATION_PORTS.getAttribute())) {
+        if (!validateUnLocationCode(queryParams, DESTINATION_PORT,
+                ENRICH_DESTINATION_GEO,
+                ENRICH_DESTINATION_LOC_SET,
+                INCLUDE_NEARBY_DEST_FLAG)) {
             throw new MercuryOSRequestException(
                     MercuryOSRequestException.MER_OSREQ_EX.INVALID_DESTINATION);
         };
@@ -229,22 +245,24 @@ public class UserSearchRequestValidator {
      *      When one location of that group is selected, then all locations in that group are added
      *      TODO: Include "alternate" locations for each of the locations in the group?
      * @param queryParams Map containing verified user request parameters
-     * @param portKey Query param key for location type of port (origin or destination)
-     * @param geographyKey Query param key for geography type of port (origin or destination)
+     * @param requestedPortKey Query param key for location type of port (origin or destination)
+     * @param enrichedGeographyKey Query param key for geography type of port (origin or destination)
+     * @param enrichedUnlocSetKeyy Query param key for set of alternate location codes  (origin or destination)
      * @param nearbyPortKey Query param key for nearby by port flag (origin or destination)
      */
     private boolean validateUnLocationCode(Map<String, Object> queryParams,
-                                        String portKey,
-                                        String geographyKey,
-                                        String nearbyPortKey) {
-        String port = (String)queryParams.get(portKey);
+                                           String requestedPortKey,
+                                           String enrichedGeographyKey,
+                                           String enrichedUnlocSetKeyy,
+                                           String nearbyPortKey) {
+        String port = (String)queryParams.get(requestedPortKey);
         Optional<Geography> optGeography = geographyClient.getGeoLocationDataByCode(port);
         if (!optGeography.isPresent()) {
             log.debug("Invalid uncode: {}", port);
             return false;
         }
         Geography geography = optGeography.get();
-        queryParams.put(geographyKey, geography);
+        queryParams.put(enrichedGeographyKey, geography);
 
         port = geography.getUnLocode();
         Set<String> unlocs = new HashSet<>();
@@ -261,7 +279,7 @@ public class UserSearchRequestValidator {
         }
 
         // Replace single port with set
-        queryParams.put(portKey, unlocs);
+        queryParams.put(enrichedUnlocSetKeyy, unlocs);
         return true;
     }
 
