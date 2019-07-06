@@ -176,7 +176,7 @@ public class CarrierService {
             List<String> scacs = def.getScacs();
             if (scacs != null && scacs.size() > 0) {
                 List<CarrierData> carrierDataList = networkParticipantClient.getCarrierDataByScacs(scacs);
-                carrierDataList.parallelStream().forEach(carrierData -> carrierIds.add(carrierData.getCarrierId()));
+                carrierDataList.forEach(carrierData -> carrierIds.add(carrierData.getCarrierId()));
             }
         }
 

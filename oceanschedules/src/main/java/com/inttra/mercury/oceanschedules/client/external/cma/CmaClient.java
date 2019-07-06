@@ -37,6 +37,7 @@ public class CmaClient extends ExternalClient<List<CmaResult>> {
     private static final String CMA_ORIGIN_KEY = "portOfLoading";
     private static final String CMA_DESTINATION_KEY = "portOfDischarge";
     private static final String LINER = "LINER";
+    private static final String CMDU = "CMDU";
 
 
     @Inject
@@ -66,79 +67,30 @@ public class CmaClient extends ExternalClient<List<CmaResult>> {
                 .map(cmaSchedule ->{
                     Schedule schedule = new Schedule();
                     // TODO: Missing SCAC Code or mapping from shippingCompany to scac code
-                    schedule.setScac("CMDU");
+                    schedule.setScac(CMDU);
                     schedule.setTotalDuration(cmaSchedule.getTransitTime());
                     List<TransportLeg> scheduleLegs = new ArrayList<>();
                     for (int sequence = 0; sequence < cmaSchedule.getRoutingDetails().size(); sequence++) {
                         Leg cmaLeg = cmaSchedule.getRoutingDetails().get(sequence);
-
                         TransportLeg transportLeg = new TransportLeg();
                         transportLeg.setSequence(sequence+1);
-                        updateDeparture(transportLeg, cmaLeg.getPointFrom());
-                        updateDestination(transportLeg, cmaLeg.getPointTo());
-                        if (cmaLeg.hasVessel()) {
-                            transportLeg.setTransportName(cmaLeg.getVessel().getName());
-                            transportLeg.setTransportName(cmaLeg.getVessel().getImo());
-                        }
-                        transportLeg.setConveyanceNumber(cmaLeg.getVoyageReference());
-                        if (cmaLeg.hasService()) {
-                            transportLeg.setServiceName(cmaLeg.getService().getName());
-                            if (transportLeg.getServiceName() == null) {
-                                transportLeg.setServiceName(cmaLeg.getService().getCode());
-                            }
-                        }
                         transportLeg.setTransitDuration(cmaLeg.getLegTransitTime());
-                        if (cmaLeg.getTransportMode() == null) {
-                            transportLeg.setTransportType(LINER);
-                        } else {
-                            transportLeg.setTransportType(cmaLeg.getTransportMode());
-                        }
-                        if (sequence > 0) {
-                            transportLeg.setTransshipmentIndicator(true);
-                        } else {
-                            transportLeg.setTransshipmentIndicator(false);
-                            schedule.setOriginUnloc(transportLeg.getDepartureUnloc());
-                            schedule.setOriginTerminal(transportLeg.getDepartureTerminal());
-                            schedule.setOriginDepartureDate(transportLeg.getDepartureDate());
-
-                            String terminalCutoff  = cmaLeg.getPointFrom().getPortCutoffDate();
-                            if (!Strings.isNullOrEmpty(terminalCutoff)) {
-                                schedule.setTerminalCutoff(ZonedDateTime.parse(terminalCutoff, CMA_DATE_FORMAT));
-                            }
-                            String vgmCutoff  = cmaLeg.getPointFrom().getVgmCutoffDate();
-                            if (!Strings.isNullOrEmpty(vgmCutoff)) {
-                                schedule.setVgmCutoff(ZonedDateTime.parse(vgmCutoff, CMA_DATE_FORMAT));
-                            }
-                        }
+                        setDeparture(transportLeg, cmaLeg.getPointFrom());
+                        setDestination(transportLeg, cmaLeg.getPointTo());
+                        setVessel(transportLeg, cmaLeg);
+                        setService(transportLeg, cmaLeg);
+                        setTransportMode(transportLeg, cmaLeg);
+                        setTransshipmentIndicator(schedule, sequence, transportLeg, cmaLeg);
                         scheduleLegs.add(transportLeg);
                     }
-                    //Set Vessel of schedule to the first Liner
-                    for (TransportLeg leg: scheduleLegs) {
-                        if (LINER.equalsIgnoreCase(leg.getTransportType())) {
-                            schedule.setServiceName(leg.getServiceName());
-                            schedule.setVesselName(leg.getTransportName());
-                            schedule.setVoyageNumber(leg.getConveyanceNumber());
-                            schedule.setImoNumber(leg.getTransportID());
-                            break;
-                        }
-                    }
-                    int lastLeg = scheduleLegs.size() - 1;
-                    schedule.setDestinationUnloc(scheduleLegs.get(lastLeg).getArrivalUnloc());
-                    schedule.setDestinationTerminal(scheduleLegs.get(lastLeg).getArrivalTerminal());
-                    schedule.setDestinationArrivalDate(scheduleLegs.get(lastLeg).getArrivalDate());
-                    if (lastLeg > 0) {
-                        schedule.setLegs(scheduleLegs);
-                        schedule.setScheduleType("transshipment");
-                    } else {
-                        schedule.setScheduleType("direct");
-                    }
+                    setScheduleArrivalPortAndLegs(schedule, scheduleLegs);
                     return schedule;
                 })
                 .collect(Collectors.toList())
                 ;
     }
 
-    private void updateDeparture(TransportLeg transportLeg, PortDetails origin) {
+    private void setDeparture(TransportLeg transportLeg, PortDetails origin) {
         if (origin.getPoint() != null) {
             transportLeg.setDepartureUnloc(origin.getPoint().getCode());
         }
@@ -151,7 +103,7 @@ public class CmaClient extends ExternalClient<List<CmaResult>> {
         transportLeg.setDepartureDate(ZonedDateTime.parse(departureDate, CMA_DATE_FORMAT));
     }
 
-    private void updateDestination(TransportLeg transportLeg, PortDetails destination) {
+    private void setDestination(TransportLeg transportLeg, PortDetails destination) {
         if (destination.getPoint() != null) {
             transportLeg.setArrivalUnloc(destination.getPoint().getCode());
         }
@@ -160,5 +112,73 @@ public class CmaClient extends ExternalClient<List<CmaResult>> {
         }
         String arrivalDate = destination.getDate();
         transportLeg.setArrivalDate(ZonedDateTime.parse(arrivalDate, CMA_DATE_FORMAT));
+    }
+
+    private void setVessel(TransportLeg transportLeg, Leg cmaLeg) {
+        if (cmaLeg.hasVessel()) {
+            transportLeg.setTransportName(cmaLeg.getVessel().getName());
+            transportLeg.setTransportID(cmaLeg.getVessel().getImo());
+        }
+        transportLeg.setConveyanceNumber(cmaLeg.getVoyageReference());
+    }
+
+    private void setService(TransportLeg transportLeg, Leg cmaLeg) {
+        if (cmaLeg.hasService()) {
+            transportLeg.setServiceName(cmaLeg.getService().getName());
+            if (Strings.isNullOrEmpty(transportLeg.getServiceName())) {
+                transportLeg.setServiceName(cmaLeg.getService().getCode());
+            }
+        }
+    }
+
+    private void setTransportMode(TransportLeg transportLeg, Leg cmaLeg) {
+        if (cmaLeg.getTransportMode() == null) {
+            transportLeg.setTransportType(LINER);
+        } else {
+            transportLeg.setTransportType(cmaLeg.getTransportMode());
+        }
+    }
+
+    private void setTransshipmentIndicator(Schedule schedule, int sequence, TransportLeg transportLeg, Leg cmaLeg) {
+        if (sequence > 0) {
+            transportLeg.setTransshipmentIndicator(true);
+        } else {
+            transportLeg.setTransshipmentIndicator(false);
+            schedule.setOriginUnloc(transportLeg.getDepartureUnloc());
+            schedule.setOriginTerminal(transportLeg.getDepartureTerminal());
+            schedule.setOriginDepartureDate(transportLeg.getDepartureDate());
+
+            String terminalCutoff  = cmaLeg.getPointFrom().getPortCutoffDate();
+            if (!Strings.isNullOrEmpty(terminalCutoff)) {
+                schedule.setTerminalCutoff(ZonedDateTime.parse(terminalCutoff, CMA_DATE_FORMAT));
+            }
+            String vgmCutoff  = cmaLeg.getPointFrom().getVgmCutoffDate();
+            if (!Strings.isNullOrEmpty(vgmCutoff)) {
+                schedule.setVgmCutoff(ZonedDateTime.parse(vgmCutoff, CMA_DATE_FORMAT));
+            }
+        }
+    }
+
+    private void setScheduleArrivalPortAndLegs(Schedule schedule, List<TransportLeg> scheduleLegs) {
+        //Set Vessel of schedule to the first Liner
+        for (TransportLeg leg: scheduleLegs) {
+            if (LINER.equalsIgnoreCase(leg.getTransportType())) {
+                schedule.setServiceName(leg.getServiceName());
+                schedule.setVesselName(leg.getTransportName());
+                schedule.setVoyageNumber(leg.getConveyanceNumber());
+                schedule.setImoNumber(leg.getTransportID());
+                break;
+            }
+        }
+        int lastLeg = scheduleLegs.size() - 1;
+        schedule.setDestinationUnloc(scheduleLegs.get(lastLeg).getArrivalUnloc());
+        schedule.setDestinationTerminal(scheduleLegs.get(lastLeg).getArrivalTerminal());
+        schedule.setDestinationArrivalDate(scheduleLegs.get(lastLeg).getArrivalDate());
+        if (lastLeg > 0) {
+            schedule.setLegs(scheduleLegs);
+            schedule.setScheduleType("transshipment");
+        } else {
+            schedule.setScheduleType("direct");
+        }
     }
 }

@@ -295,10 +295,10 @@ public class UserSearchRequestValidatorTest {
         UserSearchRequestValidator validator  = new UserSearchRequestValidator(carrierService, geographyClient, config);
         Map<String, Object>  result = validator.validate(userRequestParams);
 
-        assertEquals(((Map)result.get(ENRICH_API_CARRIER_MAP)).size(), 1);
-        assertTrue(((Map)result.get(ENRICH_API_CARRIER_MAP)).containsKey(CMDU));
-        assertEquals(((Map)result.get(ENRICH_EDI_CARRIER_MAP)).size(), 1);
-        assertTrue(((Map)result.get(ENRICH_EDI_CARRIER_MAP)).containsKey(SUDU));
+        assertEquals(((Map<String, CarrierData>)result.get(ENRICH_API_CARRIER_MAP)).size(), 1);
+        assertTrue(((Map<String, CarrierData>)result.get(ENRICH_API_CARRIER_MAP)).containsKey(CMDU));
+        assertEquals(((Map<String, CarrierData>)result.get(ENRICH_EDI_CARRIER_MAP)).size(), 1);
+        assertTrue(((Map<String, CarrierData>)result.get(ENRICH_EDI_CARRIER_MAP)).containsKey(SUDU));
     }
 
     /**
