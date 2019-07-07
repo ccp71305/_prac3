@@ -1,5 +1,8 @@
 package com.inttra.mercury.oceanschedules.translator;
 
+import java.time.ZonedDateTime;
+import java.util.Map;
+
 import static com.inttra.mercury.oceanschedules.util.ScheduleSearchHelper.verifyAndParseDate;
 import static com.inttra.mercury.oceanschedules.util.TimeAttribute.WEC_LINES_SCHEDULE_DATE_PATTERN;
 import static com.inttra.mercury.oceanschedules.util.WecLinesScheduleLegResponse.ARRIVAL_DATE;
@@ -18,8 +21,6 @@ import static com.inttra.mercury.oceanschedules.util.WecLinesScheduleLegResponse
 import static com.inttra.mercury.oceanschedules.util.WecLinesScheduleLegResponse.TRANSSHIPMENT_INDICATOR;
 import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.extractSingleMapAttribute;
 import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapContainsKey;
-import java.time.ZonedDateTime;
-import java.util.Map;
 
 /**
  * handles data extraction from wec lines transport leg data

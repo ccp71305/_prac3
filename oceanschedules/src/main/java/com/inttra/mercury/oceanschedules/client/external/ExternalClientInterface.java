@@ -1,6 +1,6 @@
 package com.inttra.mercury.oceanschedules.client.external;
 
-import com.inttra.mercury.oceanschedules.rto.Schedule;
+import com.inttra.mercury.oceanschedules.model.InttraSchedule;
 
 import java.util.List;
 import java.util.Map;
@@ -10,5 +10,5 @@ import java.util.Map;
  */
 
 public interface ExternalClientInterface {
-    public List<Schedule> getSchedules(Map<String, Object> inputQueryParams);
+    public List<InttraSchedule> getSchedules(Map<String, Object> inputQueryParams);
 }

@@ -5,7 +5,7 @@ import com.google.inject.name.Named;
 import com.inttra.mercury.oceanschedules.client.external.ExternalClientInterface;
 import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
-import com.inttra.mercury.oceanschedules.rto.Schedule;
+import com.inttra.mercury.oceanschedules.model.InttraSchedule;
 import io.searchbox.client.JestClient;
 import io.searchbox.core.Search;
 import io.searchbox.core.SearchResult;
@@ -46,7 +46,7 @@ public class ElasticSearchClient implements ExternalClientInterface {
     }
 
     @Override
-    public List<Schedule> getSchedules(Map<String, Object> inputQueryParams) {
+    public List<InttraSchedule> getSchedules(Map<String, Object> inputQueryParams) {
         SearchResult response = getCarrierResponse(inputQueryParams);
         if (response != null) {
             return mapCarrierResponseToSchedules(response);
@@ -74,7 +74,7 @@ public class ElasticSearchClient implements ExternalClientInterface {
         return null;
     }
 
-    private List<Schedule> mapCarrierResponseToSchedules(SearchResult response) {
+    private List<InttraSchedule> mapCarrierResponseToSchedules(SearchResult response) {
         return new ArrayList<>();
     }
 

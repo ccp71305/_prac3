@@ -6,7 +6,8 @@ import com.inttra.mercury.oceanschedules.client.CommonClient;
 import com.inttra.mercury.oceanschedules.client.external.cma.model.CmaResult;
 import com.inttra.mercury.oceanschedules.client.external.elasticsearch.ElasticSearchClient;
 import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
-import com.inttra.mercury.oceanschedules.rto.Schedule;
+import com.inttra.mercury.oceanschedules.model.InttraLeg;
+import com.inttra.mercury.oceanschedules.model.InttraSchedule;
 import com.inttra.mercury.oceanschedules.rto.SearchDateType;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria;
 import mockit.Mocked;
@@ -26,7 +27,9 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 @RunWith(JMockit.class)
 public class CmaClientTest {
@@ -261,10 +264,8 @@ public class CmaClientTest {
 
     @Test
     public void validMapCarrierResponseToSchedules() throws IOException {
-        List<Schedule> schedules = cmaClient.mapCarrierResponseToSchedules(cmaResponse);
-        Schedule schedule = schedules.get(0);
-        String s = mapper.writeValueAsString(schedule);
-        System.out.println(s);
+        List<InttraSchedule> schedules = cmaClient.mapCarrierResponseToSchedules(cmaResponse);
+        InttraSchedule schedule = schedules.get(0);
         assertEquals(cmaResponse.size(), schedules.size());
         assertEquals(CMDU, schedule.getScac());
         assertEquals("CJX", schedule.getServiceName());
@@ -280,6 +281,58 @@ public class CmaClientTest {
         assertNull(schedule.getTerminalCutoff());
         assertEquals(35, schedule.getTotalDuration().intValue());
         assertEquals("transshipment", schedule.getScheduleType());
+    }
+
+    @Test
+    public void validLegMapCarrierResponseToSchedules() throws IOException {
+        List<InttraSchedule> schedules = cmaClient.mapCarrierResponseToSchedules(cmaResponse);
+        InttraSchedule schedule = schedules.get(0);
+        assertEquals(cmaResponse.get(0).getRoutingDetails().size(), schedule.getLegs().size());
+
+        InttraLeg inttraLeg = schedule.getLegs().get(0);
+        assertEquals(1, inttraLeg.getSequence().intValue());
+        assertNull(inttraLeg.getTransportID());
+        assertNull(inttraLeg.getServiceName());
+        assertEquals("RAIL", inttraLeg.getTransportType());
+        assertNull(inttraLeg.getConveyanceNumber());
+        assertEquals("USNYC", inttraLeg.getDepartureUnloc());
+        assertNull(inttraLeg.getDepartureTerminal());
+        assertEquals("2019-07-06 23:00:00", inttraLeg.getDepartureDate().format(scheduleFormatter));
+        assertEquals("USLAX", inttraLeg.getArrivalUnloc());
+        assertEquals("MARINE TERMINAL YANG MING", inttraLeg.getArrivalTerminal());
+        assertEquals("2019-07-16 22:00:00", inttraLeg.getArrivalDate().format(scheduleFormatter));
+        assertFalse(inttraLeg.getTransshipmentIndicator());
+        assertEquals(10, inttraLeg.getTransitDuration().intValue());
+
+        inttraLeg = schedule.getLegs().get(1);
+        assertEquals(2, inttraLeg.getSequence().intValue());
+        assertEquals("9674543", inttraLeg.getTransportID());
+        assertEquals("CJX", inttraLeg.getServiceName());
+        assertEquals("LINER", inttraLeg.getTransportType());
+        assertEquals("0TU6OW1MA", inttraLeg.getConveyanceNumber());
+        assertEquals("USLAX", inttraLeg.getDepartureUnloc());
+        assertEquals("APL GLOBAL GATEWAY SOUTH", inttraLeg.getDepartureTerminal());
+        assertEquals("2019-07-20 16:00:00", inttraLeg.getDepartureDate().format(scheduleFormatter));
+        assertEquals("HKHKG", inttraLeg.getArrivalUnloc());
+        assertEquals("HONG KONG INT'L TERMINAL (HIT4)", inttraLeg.getArrivalTerminal());
+        assertEquals("2019-08-07 08:00:00", inttraLeg.getArrivalDate().format(scheduleFormatter));
+        assertTrue(inttraLeg.getTransshipmentIndicator());
+        assertEquals(17, inttraLeg.getTransitDuration().intValue());
+
+        inttraLeg = schedule.getLegs().get(2);
+        assertEquals(3, inttraLeg.getSequence().intValue());
+        assertNull(inttraLeg.getTransportID());
+        assertNull(inttraLeg.getServiceName());
+        assertEquals("FEEDER", inttraLeg.getTransportType());
+        assertNull(inttraLeg.getConveyanceNumber());
+        assertEquals("HKHKG", inttraLeg.getDepartureUnloc());
+        assertEquals("HONG KONG INT'L TERMINAL (HIT4)", inttraLeg.getDepartureTerminal());
+        assertEquals("2019-08-08 14:10:00", inttraLeg.getDepartureDate().format(scheduleFormatter));
+        assertEquals("CNSHG", inttraLeg.getArrivalUnloc());
+        assertEquals("SANSHAN TERMINAL", inttraLeg.getArrivalTerminal());
+        assertEquals("2019-08-11 16:00:00", inttraLeg.getArrivalDate().format(scheduleFormatter));
+        assertTrue(inttraLeg.getTransshipmentIndicator());
+        assertEquals(3, inttraLeg.getTransitDuration().intValue());
     }
 
     private Map<String, Object> buildRequest(String origin,
