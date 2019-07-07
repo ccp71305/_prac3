@@ -198,6 +198,45 @@ public class UserSearchRequestValidatorTest {
     }
 
     @Test
+    public void invalidNumberValueWeeksOut() {
+        String message = MercuryOSRequestException.MER_OSREQ_EX.INVALID_WEEKS_OUT.getErrorMessage();
+        try {
+            MultivaluedMap<String, String> userRequestParams = createQueryParam();
+            userRequestParams.addFirst(ScheduleSearchRequiredCriteria.WEEKS_OUT.getAttribute(),"NUMBER");
+            userSearchRequestValidator.validate(userRequestParams);
+            assertFalse("Exception not thrown", true);
+        } catch (MercuryOSRequestException e) {
+            assertEquals(e.getErrorMessage(), message);
+        }
+    }
+
+    @Test
+    public void belowMinNumberValueWeeksOut() {
+        String message = MercuryOSRequestException.MER_OSREQ_EX.INVALID_WEEKS_OUT.getErrorMessage();
+        try {
+            MultivaluedMap<String, String> userRequestParams = createQueryParam();
+            userRequestParams.addFirst(ScheduleSearchRequiredCriteria.WEEKS_OUT.getAttribute(),"0");
+            userSearchRequestValidator.validate(userRequestParams);
+            assertFalse("Exception not thrown", true);
+        } catch (MercuryOSRequestException e) {
+            assertEquals(e.getErrorMessage(), message);
+        }
+    }
+
+    @Test
+    public void aboveMaxNumberValueWeeksOut() {
+        String message = MercuryOSRequestException.MER_OSREQ_EX.INVALID_WEEKS_OUT.getErrorMessage();
+        try {
+            MultivaluedMap<String, String> userRequestParams = createQueryParam();
+            userRequestParams.addFirst(ScheduleSearchRequiredCriteria.WEEKS_OUT.getAttribute(),"10");
+            userSearchRequestValidator.validate(userRequestParams);
+            assertFalse("Exception not thrown", true);
+        } catch (MercuryOSRequestException e) {
+            assertEquals(e.getErrorMessage(), message);
+        }
+    }
+
+    @Test
     public void skipInvalidParameter() {
         new Expectations() {{
             carrierService.getCarriers(); result = carrierDataList;
@@ -332,7 +371,7 @@ public class UserSearchRequestValidatorTest {
             geographyClient.getGeoLocationDataByCode(CNSHA); result = Optional.empty();
         }};
 
-        String message = MercuryOSRequestException.MER_OSREQ_EX.INVALID_ORIGN.getErrorMessage();
+        String message = MercuryOSRequestException.MER_OSREQ_EX.INVALID_ORIGIN.getErrorMessage();
         MultivaluedMap<String, String> userRequestParams = createQueryParam();
         userRequestParams.addFirst( ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute(), CNSHA);
         try {
@@ -351,7 +390,7 @@ public class UserSearchRequestValidatorTest {
         userRequestParams.add( DESTINATION_PORT, USNYC);
         userRequestParams.add( SEARCH_DATE, "2019-01-01");
         userRequestParams.add( SEARCH_DATE_TYPE, SearchDateType.ByDepartureDate.name());
-        userRequestParams.add( WEEKS_OUT, SearchDateType.ByDepartureDate.name());
+        userRequestParams.add( WEEKS_OUT, "5");
         userRequestParams.add( INCLUDE_NEARBY_ORIGIN_FLAG, "false");
         userRequestParams.add( INCLUDE_NEARBY_DEST_FLAG, "false");
         userRequestParams.add( DIRECT_ONLY, "false");

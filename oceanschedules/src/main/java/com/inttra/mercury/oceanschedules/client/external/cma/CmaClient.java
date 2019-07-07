@@ -12,6 +12,7 @@ import com.inttra.mercury.oceanschedules.client.external.cma.model.PortDetails;
 import com.inttra.mercury.oceanschedules.client.external.elasticsearch.ElasticSearchClient;
 import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
+import com.inttra.mercury.oceanschedules.rto.SearchDateType;
 import com.inttra.mercury.oceanschedules.rto.TransportLeg;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria;
 import lombok.extern.slf4j.Slf4j;
@@ -19,6 +20,7 @@ import lombok.extern.slf4j.Slf4j;
 import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedHashMap;
 import javax.ws.rs.core.MultivaluedMap;
+import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -32,12 +34,19 @@ public class CmaClient extends ExternalClient<List<CmaResult>> {
     private static final GenericType<List<CmaResult>> responseType = new GenericType<List<CmaResult>>(){};
     private static final DateTimeFormatter CMA_DATE_FORMAT = DateTimeFormatter.ISO_OFFSET_DATE_TIME;
     private static final String CMA_API_KEY = "cma";
-    private static final String REQUEST_ORIGIN_KEY = ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute();
-    private static final String REQUEST_DESTINATION_KEY = ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute();
-    private static final String CMA_ORIGIN_KEY = "portOfLoading";
-    private static final String CMA_DESTINATION_KEY = "portOfDischarge";
     private static final String LINER = "LINER";
     private static final String CMDU = "CMDU";
+    private static final String REQUEST_ORIGIN_KEY = ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute();
+    private static final String REQUEST_DESTINATION_KEY = ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute();
+    private static final String REQUEST_SEARCH_BY_DATE_TYPE = ScheduleSearchRequiredCriteria.SEARCH_DATE_TYPE.getAttribute();
+    private static final String REQUEST_SEARCH_BY_DATE = ScheduleSearchRequiredCriteria.SEARCH_DATE.getAttribute();
+    private static final String REQUEST_WEEKS_OUT = ScheduleSearchRequiredCriteria.WEEKS_OUT.getAttribute();
+    private static final String CMA_ORIGIN_KEY = "portOfLoading";
+    private static final String CMA_DESTINATION_KEY = "portOfDischarge";
+    private static final String CMA_SEARCH_BY_DEPARTURE = "sailingDate";
+    private static final String CMA_SEARCH_BY_ARRIVAL = "arrivalDate";
+    private static final String CMA_SEARCH_RANGE_IN_DAYS = "searchRange";
+    private static final Integer CMA_MAX_SEARCH_DAYS = 35;
 
 
     @Inject
@@ -52,7 +61,24 @@ public class CmaClient extends ExternalClient<List<CmaResult>> {
         MultivaluedMap<String, Object> cmaRequest = new MultivaluedHashMap<>();
         cmaRequest.add(CMA_ORIGIN_KEY, inputQueryParam.get(REQUEST_ORIGIN_KEY));
         cmaRequest.add(CMA_DESTINATION_KEY, inputQueryParam.get(REQUEST_DESTINATION_KEY));
+        setCmaRequestDate(cmaRequest, inputQueryParam);
+        setCmaSearchRange(cmaRequest, inputQueryParam);
         return cmaRequest;
+    }
+
+    private void setCmaRequestDate(MultivaluedMap<String, Object> cmaRequest, Map<String, Object> inputQueryParam) {
+        if (SearchDateType.ByDepartureDate.name().equalsIgnoreCase( (String)inputQueryParam.get(REQUEST_SEARCH_BY_DATE_TYPE))) {
+            cmaRequest.add(CMA_SEARCH_BY_DEPARTURE, inputQueryParam.get(REQUEST_SEARCH_BY_DATE));
+        } else {
+            cmaRequest.add(CMA_SEARCH_BY_ARRIVAL, inputQueryParam.get(REQUEST_SEARCH_BY_DATE));
+        }
+    }
+
+    private void setCmaSearchRange(MultivaluedMap<String, Object> cmaRequest, Map<String, Object> inputQueryParam) {
+        Integer weeksOut = (Integer)inputQueryParam.get(REQUEST_WEEKS_OUT);
+        int days = weeksOut * 7;
+        int cmaDays = Math.min(days, CMA_MAX_SEARCH_DAYS);
+        cmaRequest.add(CMA_SEARCH_RANGE_IN_DAYS, cmaDays);
     }
 
     @Override
@@ -100,7 +126,7 @@ public class CmaClient extends ExternalClient<List<CmaResult>> {
         //TODO: Need to review how timezones are addressed. OS datetime should not have timezones
         //Treat localtime as UTC
         String departureDate = origin.getDate();
-        transportLeg.setDepartureDate(ZonedDateTime.parse(departureDate, CMA_DATE_FORMAT));
+        transportLeg.setDepartureDate(parseDate(departureDate));
     }
 
     private void setDestination(TransportLeg transportLeg, PortDetails destination) {
@@ -111,7 +137,7 @@ public class CmaClient extends ExternalClient<List<CmaResult>> {
             transportLeg.setArrivalTerminal(destination.getTerminal().getName());
         }
         String arrivalDate = destination.getDate();
-        transportLeg.setArrivalDate(ZonedDateTime.parse(arrivalDate, CMA_DATE_FORMAT));
+        transportLeg.setArrivalDate(parseDate(arrivalDate));
     }
 
     private void setVessel(TransportLeg transportLeg, Leg cmaLeg) {
@@ -150,11 +176,11 @@ public class CmaClient extends ExternalClient<List<CmaResult>> {
 
             String terminalCutoff  = cmaLeg.getPointFrom().getPortCutoffDate();
             if (!Strings.isNullOrEmpty(terminalCutoff)) {
-                schedule.setTerminalCutoff(ZonedDateTime.parse(terminalCutoff, CMA_DATE_FORMAT));
+                schedule.setTerminalCutoff(parseDate(terminalCutoff));
             }
             String vgmCutoff  = cmaLeg.getPointFrom().getVgmCutoffDate();
             if (!Strings.isNullOrEmpty(vgmCutoff)) {
-                schedule.setVgmCutoff(ZonedDateTime.parse(vgmCutoff, CMA_DATE_FORMAT));
+                schedule.setVgmCutoff(parseDate(vgmCutoff));
             }
         }
     }
@@ -180,5 +206,10 @@ public class CmaClient extends ExternalClient<List<CmaResult>> {
         } else {
             schedule.setScheduleType("direct");
         }
+    }
+
+    private ZonedDateTime parseDate(String cmaDateValue) {
+        return ZonedDateTime.parse(cmaDateValue,
+                CMA_DATE_FORMAT.withZone(ZoneId.of("UTC")));
     }
 }
