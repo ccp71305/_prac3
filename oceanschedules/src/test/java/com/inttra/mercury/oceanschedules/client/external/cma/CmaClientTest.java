@@ -191,7 +191,7 @@ public class CmaClientTest {
     private static final String CMA_SEARCH_RANGE_IN_DAYS = "searchRange";
 
     String CMDU = "CMDU";
-    String URI = "http;//cma.com/api";
+    String URI = "http://cma.com/api";
     ExternalServiceDefinition externalServiceDefinition;
 
     @Mocked
@@ -333,6 +333,14 @@ public class CmaClientTest {
         assertEquals("2019-08-11 16:00:00", inttraLeg.getArrivalDate().format(scheduleFormatter));
         assertTrue(inttraLeg.getTransshipmentIndicator());
         assertEquals(3, inttraLeg.getTransitDuration().intValue());
+    }
+
+    @Test
+    public void invalidDepartureDate() throws IOException {
+        String invalidCmsResponseString = cmsResponseString.replace("2019-07-06T23:00:00-06:00", "2019");
+        List<CmaResult> invalidCmaResponse = mapper.readValue(invalidCmsResponseString, new TypeReference<List<CmaResult>>(){});
+        List<InttraSchedule> schedules = cmaClient.mapCarrierResponseToSchedules(invalidCmaResponse);
+        assertEquals(0, schedules.size());
     }
 
     private Map<String, Object> buildRequest(String origin,

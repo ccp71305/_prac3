@@ -25,6 +25,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Singleton
@@ -109,8 +110,12 @@ public class CmaClient extends ExternalClient<List<CmaResult>> {
                         scheduleLegs.add(inttraLeg);
                     }
                     setScheduleArrivalPortAndLegs(schedule, scheduleLegs);
+                    if (isScheduleInvalid(schedule)) {
+                        return null;
+                    }
                     return schedule;
                 })
+                .filter(Objects::nonNull)
                 .collect(Collectors.toList())
                 ;
     }
@@ -122,8 +127,8 @@ public class CmaClient extends ExternalClient<List<CmaResult>> {
         if (origin.getTerminal() != null) {
             inttraLeg.setDepartureTerminal(origin.getTerminal().getName());
         }
-        String departureDate = origin.getDate();
-        inttraLeg.setDepartureDate(parseDate(departureDate));
+        LocalDateTime departureDate = parseDate("departureDate", origin.getDate());
+        inttraLeg.setDepartureDate(departureDate);
     }
 
     private void setDestination(InttraLeg inttraLeg, PortDetails destination) {
@@ -133,8 +138,8 @@ public class CmaClient extends ExternalClient<List<CmaResult>> {
         if (destination.getTerminal() != null) {
             inttraLeg.setArrivalTerminal(destination.getTerminal().getName());
         }
-        String arrivalDate = destination.getDate();
-        inttraLeg.setArrivalDate(parseDate(arrivalDate));
+        LocalDateTime arrivalDate = parseDate("arrivalDate", destination.getDate());
+        inttraLeg.setArrivalDate(arrivalDate);
     }
 
     private void setVessel(InttraLeg inttraLeg, Leg cmaLeg) {
@@ -173,11 +178,11 @@ public class CmaClient extends ExternalClient<List<CmaResult>> {
 
             String terminalCutoff  = cmaLeg.getPointFrom().getPortCutoffDate();
             if (!Strings.isNullOrEmpty(terminalCutoff)) {
-                schedule.setTerminalCutoff(parseDate(terminalCutoff));
+                schedule.setTerminalCutoff(parseDate("terminalCutoff", terminalCutoff));
             }
             String vgmCutoff  = cmaLeg.getPointFrom().getVgmCutoffDate();
             if (!Strings.isNullOrEmpty(vgmCutoff)) {
-                schedule.setVgmCutoff(parseDate(vgmCutoff));
+                schedule.setVgmCutoff(parseDate("vgmCutoff", vgmCutoff));
             }
         }
     }
@@ -205,7 +210,16 @@ public class CmaClient extends ExternalClient<List<CmaResult>> {
         }
     }
 
-    private LocalDateTime parseDate(String cmaDateValue) {
-        return LocalDateTime.parse(cmaDateValue, CMA_DATE_FORMAT);
+    private boolean isScheduleInvalid(InttraSchedule schedule) {
+        return schedule.getLegs().stream().anyMatch(leg -> leg.getArrivalDate() == null || leg.getDepartureDate() == null);
+    }
+
+    private LocalDateTime parseDate(String dateType, String cmaDateValue) {
+        try {
+            return LocalDateTime.parse(cmaDateValue, CMA_DATE_FORMAT);
+        } catch (Exception e) {
+            log.warn("Could not parse {} with date value {}, using ISO_OFFSET_DATE_TIME format", dateType, cmaDateValue);
+            return null;
+        }
     }
 }
