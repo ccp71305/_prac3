@@ -295,7 +295,7 @@ public class UserResource {
 
     @POST
     @Timed
-    @Path("/validateEmailForRegistration")
+    @Path("/registration/validate")
     public ValidateEmailAddressResponse validateEmailForRegistration(String emailAddress){
         return userService.validateEmailAddressForRegistration(emailAddress);
     }

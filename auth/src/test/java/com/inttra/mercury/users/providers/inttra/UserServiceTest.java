@@ -64,7 +64,7 @@ public class UserServiceTest {
     public void validateEmailAddressForRegistration_UserExist() {
         ValidateEmailAddressResponse response = userService.validateEmailAddressForRegistration(emailAddress1);
         Assert.assertNotNull(response);
-        Assert.assertEquals(response.isValid(), false);
+        Assert.assertTrue(!response.isValid());
     }
 
     @Test(expected = WebApplicationException.class)
@@ -76,6 +76,6 @@ public class UserServiceTest {
     public void validateEmailAddressForRegistration() {
         ValidateEmailAddressResponse response = userService.validateEmailAddressForRegistration(emailAddress3);
         Assert.assertNotNull(response);
-        Assert.assertEquals(response.isValid(), true);
+        Assert.assertTrue(response.isValid());
     }
 }

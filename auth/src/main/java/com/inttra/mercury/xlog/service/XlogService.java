@@ -13,7 +13,8 @@ import org.w3c.dom.NodeList;
 
 import javax.xml.soap.*;
 import java.io.ByteArrayInputStream;
-import java.io.InputStream;
+import java.io.IOException;
+import java.security.InvalidParameterException;
 import java.util.*;
 
 @Slf4j
@@ -22,9 +23,27 @@ public class XlogService {
     private XlogConfig xlogConfig;
 
     private final String REGISTRATION_XLOG_SOAP_REQUEST = "Registration_Soap_CreateLogEntryRequest.xml";
-    private final String XLOG_RES_PATH_FRMT = "xlog/%s";
+    private final String XLOG_RES_PATH_FORMAT = "xlog/%s";
     private final String REGISTRATION_CREATELOG_KEY = "Registration_CreateLog";
     private final String SOAP_ACTION_DO_CREATE = "doCreateLogEntry";
+
+    private final String APP_SECURITY_KEY = "${APP_SECURITY_KEY}";
+    private final String APP_GUID = "${APP_GUID}";
+    private final String WEBSERVICE_ID = "${WEBSERVICEID}";
+    private final String EVENT_START_DATE_TIME = "${EVENT_START_DATETIME}";
+    private final String EVENT_END_DATE_TIME = "${EVENT_END_DATETIME}";
+    private final String REQUEST_DATETIME = "${REQUEST_DATETIME}";
+
+    private final String SOAP_HEADER_SOAPACTION = "SOAPAction";
+    private final String SOAP_HEADER_OPERATION = "Operation";
+    private final String SOAP_HEADER_TYPE = "Type";
+    private final String SOAP_HEADER_STYLE = "Style";
+    private final String SOAP_HEADER_VALUE_REQ_RES = "Request-Response";
+    private final String SOAP_HEADER_VALUE_DOCUMENT = "Document";
+
+    private final String NODE_NAME_LOGENTRYID = "LogEntryID";
+    private final String NODE_NAME_RESPONSE_STATUS = "ResponseStatus";
+
 
     @Inject
     public XlogService(AuthServiceConfig authServiceConfig) {
@@ -51,12 +70,12 @@ public class XlogService {
             params = new HashMap<>();
         }
 
-        params.put("${APP_SECURITY_KEY}", xlogConfig.getAppSecurityKey());
-        params.put("${APP_GUID}", xlogConfig.getAppGuid());
-        params.put("${WEBSERVICEID}", xlogConfig.getWebServiceID());
-        params.put("${EVENT_START_DATETIME}", DateTime.now().toString());
-        params.put("${EVENT_END_DATETIME}", DateTime.now().toString());
-        params.put("${REQUEST_DATETIME}", DateTime.now().toString());
+        params.put(APP_SECURITY_KEY, xlogConfig.getAppSecurityKey());
+        params.put(APP_GUID, xlogConfig.getAppGuid());
+        params.put(WEBSERVICE_ID, xlogConfig.getWebServiceID());
+        params.put(EVENT_START_DATE_TIME, DateTime.now().toString());
+        params.put(EVENT_END_DATE_TIME, DateTime.now().toString());
+        params.put(REQUEST_DATETIME, DateTime.now().toString());
     }
 
     private String buildMessage(String requestMessageKey, Map<String, String> params) {
@@ -72,18 +91,9 @@ public class XlogService {
     private SOAPMessage makeSoapCall(String requestMessage, String soapAction) {
         SOAPConnection soapConnection = null;
         try {
-            InputStream requestStream = new ByteArrayInputStream(requestMessage.getBytes());
-            MimeHeaders mimeHeaders = new MimeHeaders();
-            mimeHeaders.addHeader("SOAPAction", soapAction);
-            mimeHeaders.addHeader("Operation", soapAction);
-            mimeHeaders.addHeader("Style", "Document");
-            mimeHeaders.addHeader("Type", "Request-Response");
-
-            SOAPMessage soapRequest = MessageFactory.newInstance().createMessage(mimeHeaders, requestStream);
-
             soapConnection = SOAPConnectionFactory.newInstance().createConnection();
-
-            return soapConnection.call(soapRequest, xlogConfig.getXlogServiceUrl());
+            SOAPMessage requestSoapMessage = getSoapRequestMessage(requestMessage, soapAction);
+            return soapConnection.call(requestSoapMessage, xlogConfig.getXlogServiceUrl());
         }
         catch (Exception ex) {
             throw new RuntimeException(ex);
@@ -99,10 +109,19 @@ public class XlogService {
         }
     }
 
+    private SOAPMessage getSoapRequestMessage(String requestMessage, String soapAction) throws SOAPException, IOException {
+        MimeHeaders mimeHeaders = new MimeHeaders();
+        mimeHeaders.addHeader(SOAP_HEADER_SOAPACTION, soapAction);
+        mimeHeaders.addHeader(SOAP_HEADER_OPERATION, soapAction);
+        mimeHeaders.addHeader(SOAP_HEADER_STYLE, SOAP_HEADER_VALUE_DOCUMENT);
+        mimeHeaders.addHeader(SOAP_HEADER_TYPE, SOAP_HEADER_VALUE_REQ_RES);
+        return MessageFactory.newInstance().createMessage(mimeHeaders, new ByteArrayInputStream(requestMessage.getBytes()));
+    }
+
     private String getXlogSoapRequest(String requestKey) {
         switch (requestKey) {
             case REGISTRATION_CREATELOG_KEY:
-                return getResourceAsString(String.format(XLOG_RES_PATH_FRMT, REGISTRATION_XLOG_SOAP_REQUEST));
+                return getResourceAsString(String.format(XLOG_RES_PATH_FORMAT, REGISTRATION_XLOG_SOAP_REQUEST));
 
             default:
                 return null;
@@ -142,11 +161,11 @@ public class XlogService {
                 * */
                 var childNodeList = getListOfNodes(responseMessage.getSOAPBody().getChildNodes());
                 ResponseStatusTypeValues responseStatus = childNodeList.stream().filter(Objects::nonNull)
-                        .filter(xNode ->  "ResponseStatus".equalsIgnoreCase(xNode.getLocalName()))
+                        .filter(xNode ->  NODE_NAME_RESPONSE_STATUS.equalsIgnoreCase(xNode.getLocalName()))
                         .map(xNode -> ResponseStatusTypeValues.valueOf(xNode.getValue()))
                         .findFirst().orElse(ResponseStatusTypeValues.XlogFailure);
                  String xLogId = childNodeList.stream().filter(Objects::nonNull)
-                         .filter(xNode ->  "LogEntryID".equalsIgnoreCase(xNode.getLocalName()))
+                         .filter(xNode ->  NODE_NAME_LOGENTRYID.equalsIgnoreCase(xNode.getLocalName()))
                          .map(Node::getValue).findFirst().orElse(null);
 
                 return CreateXlogEntryResponse.builder().responseStatus(responseStatus).xlogId(xLogId).build();
@@ -163,8 +182,7 @@ public class XlogService {
             if(Node.ELEMENT_NODE == namedNode.getNodeType() && namedNode.getChildNodes().getLength() > 0 ) {
                 if(Strings.isNullOrEmpty(namedNode.getValue())) {
                     listOfNode.addAll(getListOfNodes(namedNode.getChildNodes()));
-                }
-                else {
+                } else {
                     listOfNode.add(namedNode);
                 }
             }
@@ -174,11 +192,10 @@ public class XlogService {
     }
 
     private String getResourceAsString(String resourceFileName) {
-
         try {
             return ResourceHelper.getResourceAsString(resourceFileName);
-        } catch (Exception e) {
-            throw new RuntimeException(e);
+        } catch (IOException e) {
+            throw new InvalidParameterException("Invalid resource key: " + e.getMessage());
         }
     }
 
