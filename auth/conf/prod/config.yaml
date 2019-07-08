@@ -132,6 +132,6 @@ metrics:
 
 xlogConfig:
   xlogServiceUrl: http://172.17.2.38:8180/xlog/services/xlogservice
-  appSecurityKey: ${awsps:/inttra2/qa/mercuryservices/delphiadmin/xlogservice/appsecuritykey}
-  appGuid: ${awsps:/inttra2/qa/mercuryservices/delphiadmin/xlogservice/appguid}
-  webServiceID: ${awsps:/inttra2/qa/mercuryservices/delphiadmin/xlogservice/webserviceid}
+  appSecurityKey: ${awsps:/inttra2/prod/mercuryservices/delphiadmin/xlogservice/appsecuritykey}
+  appGuid: ${awsps:/inttra2/prod/mercuryservices/delphiadmin/xlogservice/appguid}
+  webServiceID: ${awsps:/inttra2/prod/mercuryservices/delphiadmin/xlogservice/webserviceid}
