@@ -30,6 +30,7 @@ import java.util.Set;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
 @RunWith(JMockit.class)
 public class UserSearchRequestValidatorTest {
@@ -139,7 +140,7 @@ public class UserSearchRequestValidatorTest {
             MultivaluedMap<String, String> userRequestParams = createQueryParam();
             userRequestParams.remove(ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute());
             userSearchRequestValidator.validate(userRequestParams);
-            assertFalse("Exception not thrown", true);
+            fail("Exception not thrown");
         } catch (MercuryOSRequestException e) {
             assertEquals(e.getErrorMessage(), message);
         }
@@ -152,7 +153,7 @@ public class UserSearchRequestValidatorTest {
             MultivaluedMap<String, String> userRequestParams = createQueryParam();
             userRequestParams.remove(ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute());
             userSearchRequestValidator.validate(userRequestParams);
-            assertFalse("Exception not thrown", true);
+            fail("Exception not thrown");
         } catch (MercuryOSRequestException e) {
             assertEquals(e.getErrorMessage(), message);
         }
@@ -165,7 +166,7 @@ public class UserSearchRequestValidatorTest {
             MultivaluedMap<String, String> userRequestParams = createQueryParam();
             userRequestParams.remove(ScheduleSearchRequiredCriteria.SEARCH_DATE.getAttribute());
             userSearchRequestValidator.validate(userRequestParams);
-            assertFalse("Exception not thrown", true);
+            fail("Exception not thrown");
         } catch (MercuryOSRequestException e) {
             assertEquals(e.getErrorMessage(), message);
         }
@@ -178,7 +179,7 @@ public class UserSearchRequestValidatorTest {
             MultivaluedMap<String, String> userRequestParams = createQueryParam();
             userRequestParams.remove(ScheduleSearchRequiredCriteria.SEARCH_DATE_TYPE.getAttribute());
             userSearchRequestValidator.validate(userRequestParams);
-            assertFalse("Exception not thrown", true);
+            fail("Exception not thrown");
         } catch (MercuryOSRequestException e) {
             assertEquals(e.getErrorMessage(), message);
         }
@@ -191,7 +192,46 @@ public class UserSearchRequestValidatorTest {
             MultivaluedMap<String, String> userRequestParams = createQueryParam();
             userRequestParams.remove(ScheduleSearchRequiredCriteria.WEEKS_OUT.getAttribute());
             userSearchRequestValidator.validate(userRequestParams);
-            assertFalse("Exception not thrown", true);
+            fail("Exception not thrown");
+        } catch (MercuryOSRequestException e) {
+            assertEquals(e.getErrorMessage(), message);
+        }
+    }
+
+    @Test
+    public void invalidNumberValueWeeksOut() {
+        String message = MercuryOSRequestException.MER_OSREQ_EX.INVALID_WEEKS_OUT.getErrorMessage();
+        try {
+            MultivaluedMap<String, String> userRequestParams = createQueryParam();
+            userRequestParams.addFirst(ScheduleSearchRequiredCriteria.WEEKS_OUT.getAttribute(),"NUMBER");
+            userSearchRequestValidator.validate(userRequestParams);
+            fail("Exception not thrown");
+        } catch (MercuryOSRequestException e) {
+            assertEquals(e.getErrorMessage(), message);
+        }
+    }
+
+    @Test
+    public void belowMinNumberValueWeeksOut() {
+        String message = MercuryOSRequestException.MER_OSREQ_EX.INVALID_WEEKS_OUT.getErrorMessage();
+        try {
+            MultivaluedMap<String, String> userRequestParams = createQueryParam();
+            userRequestParams.addFirst(ScheduleSearchRequiredCriteria.WEEKS_OUT.getAttribute(),"0");
+            userSearchRequestValidator.validate(userRequestParams);
+            fail("Exception not thrown");
+        } catch (MercuryOSRequestException e) {
+            assertEquals(e.getErrorMessage(), message);
+        }
+    }
+
+    @Test
+    public void aboveMaxNumberValueWeeksOut() {
+        String message = MercuryOSRequestException.MER_OSREQ_EX.INVALID_WEEKS_OUT.getErrorMessage();
+        try {
+            MultivaluedMap<String, String> userRequestParams = createQueryParam();
+            userRequestParams.addFirst(ScheduleSearchRequiredCriteria.WEEKS_OUT.getAttribute(),"10");
+            userSearchRequestValidator.validate(userRequestParams);
+            fail("Exception not thrown");
         } catch (MercuryOSRequestException e) {
             assertEquals(e.getErrorMessage(), message);
         }
@@ -221,7 +261,7 @@ public class UserSearchRequestValidatorTest {
         String message = MercuryOSRequestException.MER_OSREQ_EX.INVALID_SEARCH_DATE_TYPE.getErrorMessage();
         try {
             userSearchRequestValidator.validate(userRequestParams);
-            assertFalse("Exception not thrown", true);
+            fail("Exception not thrown");
         } catch (MercuryOSRequestException e) {
             assertEquals(e.getErrorMessage(), message);
         }
@@ -235,7 +275,7 @@ public class UserSearchRequestValidatorTest {
         String message = MercuryOSRequestException.MER_OSREQ_EX.INVALID_SEARCH_DATE_FORMAT.getErrorMessage();
         try {
             userSearchRequestValidator.validate(userRequestParams);
-            assertFalse("Exception not thrown", true);
+            fail("Exception not thrown");
         } catch (MercuryOSRequestException e) {
             assertEquals(e.getErrorMessage(), message);
         }
@@ -249,7 +289,7 @@ public class UserSearchRequestValidatorTest {
         String message = MercuryOSRequestException.MER_OSREQ_EX.INVALID_NEARBY_ORIGIN_PORTS_PARAM_FORMAT.getErrorMessage();
         try {
             userSearchRequestValidator.validate(userRequestParams);
-            assertFalse("Exception not thrown", true);
+            fail("Exception not thrown");
         } catch (MercuryOSRequestException e) {
             assertEquals(e.getErrorMessage(), message);
         }
@@ -332,13 +372,13 @@ public class UserSearchRequestValidatorTest {
             geographyClient.getGeoLocationDataByCode(CNSHA); result = Optional.empty();
         }};
 
-        String message = MercuryOSRequestException.MER_OSREQ_EX.INVALID_ORIGN.getErrorMessage();
+        String message = MercuryOSRequestException.MER_OSREQ_EX.INVALID_ORIGIN.getErrorMessage();
         MultivaluedMap<String, String> userRequestParams = createQueryParam();
         userRequestParams.addFirst( ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute(), CNSHA);
         try {
             UserSearchRequestValidator validator  = new UserSearchRequestValidator(carrierService, geographyClient, config);
             validator.validate(userRequestParams);
-            assertFalse("Exception not thrown", true);
+            fail("Exception not thrown");
         } catch (MercuryOSRequestException e) {
             assertEquals(e.getErrorMessage(), message);
         }
@@ -351,7 +391,7 @@ public class UserSearchRequestValidatorTest {
         userRequestParams.add( DESTINATION_PORT, USNYC);
         userRequestParams.add( SEARCH_DATE, "2019-01-01");
         userRequestParams.add( SEARCH_DATE_TYPE, SearchDateType.ByDepartureDate.name());
-        userRequestParams.add( WEEKS_OUT, SearchDateType.ByDepartureDate.name());
+        userRequestParams.add( WEEKS_OUT, "5");
         userRequestParams.add( INCLUDE_NEARBY_ORIGIN_FLAG, "false");
         userRequestParams.add( INCLUDE_NEARBY_DEST_FLAG, "false");
         userRequestParams.add( DIRECT_ONLY, "false");

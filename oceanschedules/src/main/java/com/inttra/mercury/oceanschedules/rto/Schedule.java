@@ -8,11 +8,10 @@ import java.util.List;
 
 /**
  * rest contract object supporting the schedule resource
- *
+ * TODO: Remove this class or update with LocalDateTime (and all associated mappings)
  */
 @Data
 public class Schedule {
-
     private String scac;
     private String carrierName;
     private String serviceName;

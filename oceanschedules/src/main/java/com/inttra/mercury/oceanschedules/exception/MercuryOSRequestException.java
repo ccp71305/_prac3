@@ -28,8 +28,9 @@ public class MercuryOSRequestException extends MercuryUuidException {
         INVALID_NEARBY_DESTINATION_PORTS_PARAM_FORMAT(4413, "Invalid parameter format for " +
                 ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_DESTINATION_PORTS.getAttribute() +
                 ". Must be 'true' or 'false'."),
-        INVALID_ORIGN(4415, "Invalid origin UN location code."),
-        INVALID_DESTINATION(4420, "Invalid destination UN location code.");
+        INVALID_ORIGIN(4415, "Invalid origin UN location code."),
+        INVALID_DESTINATION(4420, "Invalid destination UN location code."),
+        INVALID_WEEKS_OUT(4425, "Weeks out must be a whole number between 1 to 6");
 
 
         private final int errorCode;

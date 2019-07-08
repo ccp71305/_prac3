@@ -12,6 +12,7 @@ import com.inttra.mercury.oceanschedules.rto.SearchDateType;
 import com.inttra.mercury.oceanschedules.service.CarrierService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.BooleanUtils;
+import org.apache.commons.lang3.math.NumberUtils;
 
 import javax.ws.rs.core.MultivaluedMap;
 import java.time.LocalDate;
@@ -34,6 +35,7 @@ public class UserSearchRequestValidator {
     // Keys for user request
     private static final String INCLUDE_NEARBY_ORIGIN_FLAG = ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_ORIGIN_PORTS.getAttribute();
     private static final String INCLUDE_NEARBY_DEST_FLAG = ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_DESTINATION_PORTS.getAttribute();
+    private static final String WEEKS_OUT =  ScheduleSearchRequiredCriteria.WEEKS_OUT.getAttribute();
     private static final String SEARCH_DATE_TYPE =  ScheduleSearchRequiredCriteria.SEARCH_DATE_TYPE.getAttribute();
     private static final String SEARCH_DATE = ScheduleSearchRequiredCriteria.SEARCH_DATE.getAttribute();
     private static final String ORIGIN_PORT = ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute();
@@ -91,6 +93,7 @@ public class UserSearchRequestValidator {
 
         validateSearchDateType(queryParams);
         validateSearchDateValue(queryParams);
+        validateWeeksOut(queryParams);
         validateNearByPortFlag(queryParams, INCLUDE_NEARBY_ORIGIN_FLAG);
         validateNearByPortFlag(queryParams, INCLUDE_NEARBY_DEST_FLAG);
         validateCarrier(queryParams);
@@ -128,6 +131,19 @@ public class UserSearchRequestValidator {
                 queryParams.put(optionalKey, value);
             }
         }
+    }
+
+    /**
+     * Verify weeksOut is an integer and with 1 to 6 weeks
+     * @param queryParams Map containing verified user request parameters
+     */
+    private void validateWeeksOut(Map<String, Object> queryParams) {
+        String weeksOut = (String) queryParams.get(WEEKS_OUT);
+        int weeksAsInt = NumberUtils.toInt(weeksOut);
+        if (weeksAsInt < 1 || weeksAsInt > 6) {
+            throw new MercuryOSRequestException(MercuryOSRequestException.MER_OSREQ_EX.INVALID_WEEKS_OUT);
+        }
+        queryParams.put(WEEKS_OUT, weeksAsInt);
     }
 
     /**
@@ -221,7 +237,7 @@ public class UserSearchRequestValidator {
                 ENRICH_ORIGIN_LOC_SET,
                 INCLUDE_NEARBY_ORIGIN_FLAG)) {
             throw new MercuryOSRequestException(
-                    MercuryOSRequestException.MER_OSREQ_EX.INVALID_ORIGN);
+                    MercuryOSRequestException.MER_OSREQ_EX.INVALID_ORIGIN);
 
         };
 

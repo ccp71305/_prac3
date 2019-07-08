@@ -3,8 +3,8 @@ package com.inttra.mercury.oceanschedules.client.external;
 import com.inttra.mercury.oceanschedules.client.CommonClient;
 import com.inttra.mercury.oceanschedules.client.external.elasticsearch.ElasticSearchClient;
 import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
+import com.inttra.mercury.oceanschedules.model.InttraSchedule;
 import com.inttra.mercury.oceanschedules.rto.CarrierData;
-import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchEnrichmentFields;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchOptionalCriteria;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria;
@@ -66,7 +66,7 @@ public abstract class ExternalClient<T> implements ExternalClientInterface {
      * @return List of INTTRA Schedules (port-pairs)
      */
     @Override
-    public List<Schedule> getSchedules(Map<String, Object> inputQueryParams) {
+    public List<InttraSchedule> getSchedules(Map<String, Object> inputQueryParams) {
         List<Map<String, Object>> requests = buildRequests(inputQueryParams);
         return processRequests(requests, getResponseType());
     }
@@ -106,7 +106,7 @@ public abstract class ExternalClient<T> implements ExternalClientInterface {
      * @param requests List of requests based on user input from OS Search API
      * @return List of INTTRA schedules, either provided by carrier or by ES (on failure)
      */
-    private List<Schedule> processRequests(List<Map<String, Object>> requests, GenericType<T> responseType) {
+    private List<InttraSchedule> processRequests(List<Map<String, Object>> requests, GenericType<T> responseType) {
         return requests.parallelStream()
                 .map(request -> {
                     T carrierResponse = getCarrierResponse(request, responseType);
@@ -199,7 +199,7 @@ public abstract class ExternalClient<T> implements ExternalClientInterface {
      * @param carrierResponse List of port-pair responses for a request
      * @return List of Schedule objects to be returned to user
      */
-    protected abstract List<Schedule> mapCarrierResponseToSchedules(T carrierResponse);
+    protected abstract List<InttraSchedule> mapCarrierResponseToSchedules(T carrierResponse);
 
     /**
      * Get GenericType T specific to this carrier API response
