@@ -108,6 +108,6 @@ accuityConfig:
 
 xlogConfig:
   xlogServiceUrl: http://10.1.37.92:8180/xlog/services/xlogservice
-  appSecurityKey: a6c340e1ee723a8aa901758eff8a40f8
-  appGuid: b395e43b6360475f94a32987af1dcedc
-  webServiceID: INTTRADOTCOM
+  appSecurityKey: ${awsps:/inttra/int/mercuryservices/delphiadmin/xlogservice/appsecuritykey}
+  appGuid: ${awsps:/inttra/int/mercuryservices/delphiadmin/xlogservice/appguid}
+  webServiceID: ${awsps:/inttra/int/mercuryservices/delphiadmin/xlogservice/webserviceid}
