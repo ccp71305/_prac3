@@ -19,6 +19,8 @@ import com.inttra.mercury.users.service.AccuityValidationService;
 import com.inttra.mercury.users.service.PasswordValidationService;
 import com.inttra.mercury.utils.email.EmailSender;
 import com.inttra.mercury.utils.email.EmailValidator;
+import com.inttra.mercury.xlog.model.CreateXlogEntryResponse;
+import com.inttra.mercury.xlog.service.XlogService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.binary.Base64;
 import org.apache.ibatis.exceptions.PersistenceException;
@@ -27,14 +29,7 @@ import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
 import java.net.MalformedURLException;
 import java.rmi.RemoteException;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
@@ -94,13 +89,15 @@ public class UserService {
     private final String cfastLandingPage;
     private final String shipLandingPage;
     private final CryptoLib cryptoLib;
+    private final XlogService xlogService;
 
     @Inject
     public UserService(ApplicationConfiguration applicationConfiguration,
                        UserDao userDao, EntitlementsService entitlementsService,
                        PTUIUserService ptuiUserService, PTUIUserMgmtService ptuiUserMgmtService, TokenService tokenService,
                        AccuityValidationService accuityValidationService, EmailSender emailSender,
-                       EmailValidator emailValidator, PasswordValidationService passwordValidationService, CryptoLib cryptoLib) {
+                       EmailValidator emailValidator, PasswordValidationService passwordValidationService, CryptoLib cryptoLib,
+                       XlogService xlogService) {
         this.userDao = userDao;
         this.entitlementsService = entitlementsService;
         this.accuityValidationService = accuityValidationService;
@@ -119,6 +116,7 @@ public class UserService {
         this.shipLandingPage = applicationConfiguration.getSecurityResources().getShipLandingPage();
         this.resetTokenTTLSeconds = Integer.parseInt(resetPasswordLinkExpiryDays) * 24 * 60 * 60;
         this.cryptoLib = cryptoLib;
+        this.xlogService = xlogService;
     }
 
     public User createUser(User user) {
@@ -473,6 +471,28 @@ public class UserService {
                 throwUserUpdateError(user, SECONDARY_EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE);
             }
         }
+    }
+
+    public ValidateEmailAddressResponse validateEmailAddressForRegistration(String emailAddress) {
+        if(!validateEmailAddress(emailAddress)) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
+        if (checkLoginExists(emailAddress)) {
+            return ValidateEmailAddressResponse.builder().errorText(USER_ALREADY_EXISTS_ERROR_MESSAGE)
+                    .isValid(false).build();
+        }
+
+        Map<String, String> params = new HashMap<>();
+        params.put("${EMAIL_ADDRESS}", emailAddress);
+
+        CreateXlogEntryResponse xlogEntryResponse = xlogService.createLogEntry(xlogService.getRegistrationCreateLogKey(), params);
+
+        return ValidateEmailAddressResponse.builder()
+                .isValid(true)
+                .xLogId(xlogEntryResponse != null ? xlogEntryResponse.getXlogId() : null)
+                .errorText(xlogEntryResponse != null ? xlogEntryResponse.getErrorText() : null)
+                .build();
     }
 
     public boolean validateEmailAddress(String emailAddress) {

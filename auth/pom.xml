@@ -26,6 +26,11 @@
             <version>1.0</version>
         </dependency>
         <dependency>
+            <groupId>com.sun.xml.messaging.saaj</groupId>
+            <artifactId>saaj-impl</artifactId>
+            <version>1.5.0</version>
+        </dependency>
+        <dependency>
             <groupId>com.inttra.mercury</groupId>
             <artifactId>email-sender</artifactId>
             <version>1.0</version>

@@ -24,6 +24,7 @@ import com.inttra.mercury.users.service.AccuityValidationService;
 import com.inttra.mercury.users.service.PasswordValidationService;
 import com.inttra.mercury.utils.email.EmailSender;
 import com.inttra.mercury.utils.email.EmailValidator;
+import com.inttra.mercury.xlog.service.XlogService;
 import org.junit.Assert;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
@@ -85,7 +86,8 @@ public class UserPasswordResourceTest {
         EmailSender templateEmailSender = mock(EmailSender.class);
 
         userService = new UserService(applicationConfiguration, userDao, mock(EntitlementsService.class), mock(PTUIUserService.class), mock(PTUIUserMgmtService.class), mock(TokenService.class),
-                mock(AccuityValidationService.class), templateEmailSender, mock(EmailValidator.class), mock(PasswordValidationService.class), new CryptoLib());
+                mock(AccuityValidationService.class), templateEmailSender, mock(EmailValidator.class), mock(PasswordValidationService.class), new CryptoLib(),
+                mock(XlogService.class));
 
         instance = new UserPasswordResource(applicationConfiguration, userService,
                 databaseRule.getInstance(TokenService.class), templateEmailSender, ptuiUserService, passwordValidator);

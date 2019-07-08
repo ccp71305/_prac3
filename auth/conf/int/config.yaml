@@ -105,3 +105,9 @@ ptuiConfig:
 accuityConfig:
   accuityURL: https://uat.compliance-link.com/ComplianceLinkWS/services/FilterService
   accuityClientId: ba724a8c-f5f3-44e8-a8b9-d22099cd4e8a
+
+xlogConfig:
+  xlogServiceUrl: http://10.1.37.92:8180/xlog/services/xlogservice
+  appSecurityKey: ${awsps:/inttra/int/mercuryservices/delphiadmin/xlogservice/appsecuritykey}
+  appGuid: ${awsps:/inttra/int/mercuryservices/delphiadmin/xlogservice/appguid}
+  webServiceID: ${awsps:/inttra/int/mercuryservices/delphiadmin/xlogservice/webserviceid}

@@ -38,6 +38,7 @@ import com.inttra.mercury.utils.email.EmailClient;
 import com.inttra.mercury.utils.email.EmailSender;
 import com.inttra.mercury.utils.email.EmailValidator;
 import com.inttra.mercury.utils.templateengine.TemplateEngine;
+import com.inttra.mercury.xlog.service.XlogService;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Test;
@@ -122,7 +123,8 @@ public class TokenServiceTest {
         jerseyClient = ClientBuilder.newClient();
 
         userService = new UserService(applicationConfiguration, userDao, mock(EntitlementsService.class), mock(PTUIUserService.class), mock(PTUIUserMgmtService.class), tokenService,
-                mock(AccuityValidationService.class), mock(EmailSender.class), emailValidator, passwordValidator, new CryptoLib());
+                mock(AccuityValidationService.class), mock(EmailSender.class), emailValidator, passwordValidator, new CryptoLib(),
+                mock(XlogService.class));
 
         userProfilePreferencesService = databaseRule.getInstance(UserProfilePreferencesService.class);
 

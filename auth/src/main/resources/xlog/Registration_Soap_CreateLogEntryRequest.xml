@@ -1,0 +1,57 @@
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:ns="http://xml.inttra.com/log/services/01">
+    <soapenv:Header>
+        <soapenv:securitykey>${APP_SECURITY_KEY}</soapenv:securitykey>
+        <soapenv:guid>${APP_GUID}</soapenv:guid>
+    </soapenv:Header>
+    <soapenv:Body>
+        <ns:CreateLogEntryRequest>
+            <RequestHeader>
+                <SenderId>VALIDATEUSERWS</SenderId>
+                <ReceiverId>XLog</ReceiverId>
+                <RequestId>urn:uuid:64C687E889F7DE1E0F1257922391411</RequestId>
+                <RequestDateTimeStamp>${REQUEST_DATETIME}</RequestDateTimeStamp>
+                <RequestType>CreateLogEntry</RequestType>
+                <RequestTarget>Production</RequestTarget>
+                <RequestMessageVersion>1.0</RequestMessageVersion>
+                <RequestActionIndicator>Original</RequestActionIndicator>
+                <TransactionType>Registration</TransactionType>
+                <TransactionChannel>DirectWebService</TransactionChannel>
+                <TransactionVersion>ValidateUser</TransactionVersion>
+                <TransactionIdentifiers>
+                    <TransactionIdentifier Type="RUID"></TransactionIdentifier>
+                </TransactionIdentifiers>
+                <TransactionActionIndicator>Original</TransactionActionIndicator>
+            </RequestHeader>
+            <LogObjectCategory>Preprocessed</LogObjectCategory>
+            <LogStatus>Success</LogStatus>
+            <SuppressErrorNotification>false</SuppressErrorNotification>
+            <LoggingService>
+                <Service>Registration</Service>
+                <Interface>WebService</Interface>
+                <Direction>Mixed</Direction>
+            </LoggingService>
+            <LoggingActor>
+                <ID IDType="WebServiceID">${WEBSERVICEID}</ID>
+                <Type>SchedulesWebService</Type>
+                <Interface>WebService</Interface>
+            </LoggingActor>
+            <LoggingTP Type="WebServiceID">${WEBSERVICEID}</LoggingTP>
+            <LoggedTransaction>
+                <LoggedTransactionCharacteristics>
+                    <EnvelopeType>XML</EnvelopeType>
+                </LoggedTransactionCharacteristics>
+            </LoggedTransaction>
+            <LoggedTransactionEvents>
+                <LoggedTransactionEvent>
+                    <TransactionEventType>ValidateRegistrationLoginNameforUniqueness</TransactionEventType>
+                    <TransactionEventStatus>Success</TransactionEventStatus>
+                    <EventStartDateTime>${EVENT_START_DATETIME}</EventStartDateTime>
+                    <EventEndDateTime>${EVENT_END_DATETIME}</EventEndDateTime>
+                    <TransactionEventAttributes>
+                        <EventAttribute Type="UserName">${EMAIL_ADDRESS}</EventAttribute>
+                    </TransactionEventAttributes>
+                </LoggedTransactionEvent>
+            </LoggedTransactionEvents>
+        </ns:CreateLogEntryRequest>
+    </soapenv:Body>
+</soapenv:Envelope>

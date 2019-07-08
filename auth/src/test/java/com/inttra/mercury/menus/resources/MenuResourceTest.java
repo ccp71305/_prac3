@@ -26,6 +26,7 @@ import com.inttra.mercury.users.service.PasswordValidationService;
 import com.inttra.mercury.utils.email.EmailSender;
 import com.inttra.mercury.utils.email.EmailValidator;
 import com.inttra.mercury.utils.templateengine.TemplateEngine;
+import com.inttra.mercury.xlog.service.XlogService;
 import org.junit.Assert;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
@@ -71,7 +72,7 @@ public class MenuResourceTest {
         UserService userService = new UserService(applicationConfiguration, userDao, mock(EntitlementsService.class),
                 mock(PTUIUserService.class), ptuiUserMgmtService , mock(TokenService.class),
                 mock(AccuityValidationService.class), mock(EmailSender.class), mock(EmailValidator.class),
-                mock(PasswordValidationService.class), new CryptoLib());
+                mock(PasswordValidationService.class), new CryptoLib(), mock(XlogService.class));
 
         menuResource = new MenuResource(applicationConfiguration, databaseRule.getInstance(TemplateEngine.class), userService, new I18nService());
 

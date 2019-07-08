@@ -128,3 +128,9 @@ metrics:
         apiKey: 6e7a9baece7a210a6b377b816338620a
         #connectTimeout: <duration>          # Optional. Default is 5 seconds
         #socketTimeout: <duration>           # Optional. Default is 5 seconds
+
+xlogConfig:
+  xlogServiceUrl: http://10.1.37.81:8180/xlog/services/xlogservice
+  appSecurityKey: ${awsps:/inttra2/cvt/mercuryservices/delphiadmin/xlogservice/appsecuritykey}
+  appGuid: ${awsps:/inttra2/cvt/mercuryservices/delphiadmin/xlogservice/appguid}
+  webServiceID: ${awsps:/inttra2/cvt/mercuryservices/delphiadmin/xlogservice/webserviceid}
