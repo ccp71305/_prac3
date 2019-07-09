@@ -1,0 +1,62 @@
+ {
+    "family": "OS-Staging-latest-cvt-Task",
+    "taskRoleArn": "arn:aws:iam::642960533737:role/INTTRA2-ECS-CV-OS-Staging-Processor-Task",
+    "volumes": [
+       {
+          "name": "app-share",
+          "host": {
+              "sourcePath": "/app01"
+          }
+       }
+    ],
+    "containerDefinitions": [
+        {
+            "name": "OS-Staging-cvt-Container",
+            "environment": [
+                            {
+                              "name": "s3_key",
+                              "value": "s3://inttra-config/cvt/OS-Staging-latest.tar.gz"
+                            },
+                            {
+                              "name": "ENV",
+                              "value": "cvt"
+                            }
+                        ],
+            "mountPoints": [
+              {
+                 "sourceVolume": "app-share",
+                 "containerPath": "/app01"
+              }
+            ],
+            "image": "081020446316.dkr.ecr.us-east-1.amazonaws.com/centos:init-s3_jre11_latest",
+            "command": [
+                          "init-s3.sh"
+            ],
+            "cpu": 0,
+            "memoryReservation": 1024,
+                    "portMappings": [
+                {
+                    "containerPort": 8080,
+                    "hostPort": 0,
+                    "protocol": "tcp"
+                },
+                {
+                    "containerPort": 8081,
+                    "hostPort": 0,
+                    "protocol": "tcp"
+                }
+            ],
+            "essential": true,
+            "volumesFrom": [],
+            "logConfiguration": {
+                           "logDriver": "awslogs",
+                           "options": {
+                             "awslogs-group": "inttra2-cv-lg-osng-appway",
+                                 "awslogs-region": "us-east-1",
+                                 "awslogs-stream-prefix": "OS-Staging-latest-cvt"
+                           }
+            }
+        }
+    ]
+ }
+
