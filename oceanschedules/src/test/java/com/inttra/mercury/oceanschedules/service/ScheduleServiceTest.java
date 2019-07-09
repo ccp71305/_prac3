@@ -110,7 +110,7 @@ public class ScheduleServiceTest {
         restExchangeService = new OceanSchedulesRestExchangeService(client, authorizationService,
                 scheduleServiceMockUp.getConfig());
         networkParticipantClient = new NetworkParticipantClient(participantServiceDefinition, networkServiceClient);
-        carrierService = new CarrierService(serviceLocator, networkParticipantClient, restExchangeService, s3Service, scheduleServiceMockUp.getConfig(), jestClient);
+        carrierService = new CarrierService( networkParticipantClient, s3Service, scheduleServiceMockUp.getConfig(), jestClient);
         geoLocationService = new GeographyClient(geographyServiceDefinition, networkServiceClient);
         apiAggregationStrategy = new ApiAggregationStrategy(geoLocationService, cutoffOffsetService);
         translatorService = new TranslatorService(apiAggregationStrategy);
