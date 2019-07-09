@@ -23,6 +23,7 @@ import com.inttra.mercury.xlog.model.CreateXlogEntryResponse;
 import com.inttra.mercury.xlog.service.XlogService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.binary.Base64;
+import org.apache.commons.lang.StringEscapeUtils;
 import org.apache.ibatis.exceptions.PersistenceException;
 
 import javax.ws.rs.WebApplicationException;
@@ -483,8 +484,9 @@ public class UserService {
                     .isValid(false).build();
         }
 
+        String escapedEmailAddress = StringEscapeUtils.escapeXml(emailAddress);
         Map<String, String> params = new HashMap<>();
-        params.put("${EMAIL_ADDRESS}", emailAddress);
+        params.put("${EMAIL_ADDRESS}", escapedEmailAddress);
 
         CreateXlogEntryResponse xlogEntryResponse = xlogService.createLogEntry(xlogService.getRegistrationCreateLogKey(), params);
 
