@@ -1,33 +1,33 @@
 package com.inttra.mercury.oceanschedules.service;
 
 import com.amazonaws.services.s3.model.S3ObjectSummary;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Strings;
+import com.google.common.cache.CacheLoader;
 import com.google.common.collect.ImmutableMap;
-import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import com.google.inject.Inject;
+import com.inttra.mercury.oceanschedules.client.networkservices.ServiceCache;
 import com.inttra.mercury.oceanschedules.client.networkservices.participant.NetworkParticipantClient;
 import com.inttra.mercury.oceanschedules.config.ElasticSearchConfig;
-import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
-import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
-import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
-import com.inttra.mercury.oceanschedules.restclient.OceanSchedulesRestExchangeService;
 import com.inttra.mercury.oceanschedules.rto.CarrierData;
-import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
-import com.inttra.mercury.oceanschedules.util.InttraScheduleDataResponse;
 import com.inttra.mercury.oceanschedules.util.s3.S3Service;
 import io.searchbox.client.JestClient;
 import io.searchbox.client.JestResult;
+import io.searchbox.core.Search;
+import io.searchbox.core.SearchResult;
+import io.searchbox.core.search.aggregation.TermsAggregation;
 import io.searchbox.indices.DeleteIndex;
 import lombok.extern.slf4j.Slf4j;
+import org.elasticsearch.index.query.QueryBuilders;
+import org.elasticsearch.search.aggregations.AggregationBuilders;
+import org.elasticsearch.search.aggregations.bucket.terms.TermsAggregationBuilder;
+import org.elasticsearch.search.builder.SearchSourceBuilder;
 
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -35,18 +35,18 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapContainsKey;
-
 @Slf4j
 public class CarrierService {
 
+    // Cache set of OS Carriers, same for all instances
+    private static final String CACHE_KEY = "oc_carriers";
+    private final ServiceCache<String, Set<CarrierData>> osCarriers;
+
     // Constants for Elasticsearch Unique Carrier List Request
-    private static final String ES_CARRIER_LIST_AGG_QUERY = "{\"size\":0,\"aggs\":{\"unique_carrier_id\":{\"terms\":{\"field\":\"CARRIER_ID\", \"size\": 500}}}}}";
-    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper()
-            .enable(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY)
-            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
-    private static final String APISUBSCRIBED = "apiSubscribed";
-    private static final String ELASTIC = "elastic";
+    private static final String AGGREGATE_TERM = "unique_carrier_id";
+    private static final String CARRIER_ID = "CARRIER_ID";
+    private static final int RESULT_SIZE = 500;
+
     private static final String EDI = "EDI";
     private static final String API = "API";
     private static final Set<String> EXCLUDE_PATHS = Sets.newHashSet("archive", "temp");
@@ -59,35 +59,23 @@ public class CarrierService {
     private static final String PURGE_S3_PATH_FAILURE = "Failed to delete objects due to %s";
     private static final String PURGE_S3_PATH_NO_FOLDERS_FOUND = "No objects found in path";
 
-    private final Map<String,Object> carrierListPayloadForES = new HashMap<>();
-    private final ServiceLocator serviceLocator;
     private final NetworkParticipantClient networkParticipantClient;
-    private final OceanSchedulesRestExchangeService oceanSchedulesRestExchangeService;
     private final S3Service s3Service;
     private final OceanSchedulesConfig oceanSchedulesConfig;
     private final JestClient jestClient;
 
     @Inject
-    public CarrierService(ServiceLocator serviceLocator,
-                          NetworkParticipantClient networkParticipantClient,
-                          OceanSchedulesRestExchangeService oceanSchedulesRestExchangeService,
+    public CarrierService(NetworkParticipantClient networkParticipantClient,
                           S3Service s3Service,
                           OceanSchedulesConfig oceanSchedulesConfig,
-                          JestClient jestClient) throws IOException {
-        this.serviceLocator = serviceLocator;
+                          JestClient jestClient) {
         this.networkParticipantClient = networkParticipantClient;
-        this.oceanSchedulesRestExchangeService = oceanSchedulesRestExchangeService;
         this.s3Service = s3Service;
         this.oceanSchedulesConfig = oceanSchedulesConfig;
         this.jestClient = jestClient;
-        setCarrierPayloadForES();
+        osCarriers = new ServiceCache<>(createCacheLoader());
     }
 
-    private void setCarrierPayloadForES() throws IOException{
-            carrierListPayloadForES.clear();
-            TypeReference<HashMap<String,Object>> typeRef = new TypeReference<HashMap<String,Object>>() {};
-            carrierListPayloadForES.putAll(OBJECT_MAPPER.readValue(ES_CARRIER_LIST_AGG_QUERY, typeRef));
-   }
 
     /**
      * Get a list of Carriers who provide Ocean Schedules data via EDI or API
@@ -95,108 +83,92 @@ public class CarrierService {
      * @return List of CarrierData objects
      */
     public List<CarrierData> getCarriers() {
-        log.debug("ES Carrier Search = {}",  carrierListPayloadForES);
-        if (serviceLocator == null || networkParticipantClient == null) {
-            throw new MercuryOSServiceException(
-                    MercuryOSServiceException.MER_OSSVC_EX.RESOURCE_CREATE_EXCEPTION);
-        }
-
-        //Map to hold list of api subscribed and elastic carriers
-        Map<String, Set<String>> carrierMap = new HashMap<>();
-
-        Set<String> apiSubscribedCarrierIds = new HashSet<>();
-        // Get "api subscribed carrier" (carriers with external API)
-        getApiSubscribedCarriers(apiSubscribedCarrierIds);
-        log.debug("apiSubscribedCarrierIds = {}", apiSubscribedCarrierIds);
-        carrierMap.put(APISUBSCRIBED, apiSubscribedCarrierIds);
-
-        Set<String> elasticCarrierIds = new HashSet<>();
-        // Get "elastic carrier" (Distinct list from elasticsearch)
-        getElasticCarriers(elasticCarrierIds);
-        log.debug("elasticCarrierIds = {}", elasticCarrierIds);
-        carrierMap.put(ELASTIC, elasticCarrierIds);
-
-        List<CarrierData> carrierDataList = networkParticipantClient.getAllCarrierData();
-        Set<CarrierData> carrierDataSet = Sets.newHashSet(carrierDataList);
-        if (carrierDataSet == null) {
-            throw new MercuryOSServiceException(
-                    MercuryOSServiceException.MER_OSSVC_EX.NO_CARRIER_DATA_FOUND);
-        }
-
-        Set<String> carrierIds = new HashSet<>();
-        carrierIds.addAll(apiSubscribedCarrierIds);
-        carrierIds.addAll(elasticCarrierIds);
-
-        carrierDataSet = carrierDataSet
-                .stream()
-                .filter((CarrierData carrier) -> carrierIds.contains(carrier.getCarrierId()))
-                .map((CarrierData carrier) -> {
-                    return setCarrierSourceType(carrier, carrierMap);
-                })
-                .collect(Collectors.toSet());
-
-        carrierDataList = Lists.newArrayList(carrierDataSet);
-
-        return carrierDataList;
+        return new ArrayList<>(osCarriers.getValue(CACHE_KEY));
     }
 
-    private void getElasticCarriers(Set<String> carrierIds) {
-        ServiceDiscoveryConfig elasticCarrierResource = serviceLocator.getInttraScheduleResource();
-        elasticCarrierResource.setPayload(carrierListPayloadForES);
-        List<Map> elasticResponse = oceanSchedulesRestExchangeService.exchange(elasticCarrierResource, Map.class);
-        if (elasticResponse != null && !elasticResponse.isEmpty()) {
-            Map elasticMap = elasticResponse.get(0);
-            if (mapContainsKey(elasticMap, InttraScheduleDataResponse.AGGREGATIONS.getAttribute())) {
-                HashMap aggregationsAttribute = (HashMap) elasticMap.get(InttraScheduleDataResponse.AGGREGATIONS.getAttribute());
-                if (mapContainsKey(aggregationsAttribute, InttraScheduleDataResponse.UNIQUE_CARRIER_ID.getAttribute())) {
-                    HashMap uniqueCarrierAttribute = (HashMap) aggregationsAttribute.get(InttraScheduleDataResponse.UNIQUE_CARRIER_ID.getAttribute());
-                    if (mapContainsKey(uniqueCarrierAttribute, InttraScheduleDataResponse.BUCKETS.getAttribute())) {
-                        List<Map<String, Object>> bucketAttribute = (List<Map<String, Object>>) uniqueCarrierAttribute.get(InttraScheduleDataResponse.BUCKETS.getAttribute());
-                        for (Map<String, Object> document : bucketAttribute) {
-                            if (mapContainsKey(document, InttraScheduleDataResponse.KEY.getAttribute())) {
-                                carrierIds.add((String) document.get(InttraScheduleDataResponse.KEY.getAttribute()));
-                            }
+    // Control loading and refreshing set of CarrierData objects
+    //TODO; look into converting CarrierData.getOsDataSourceType() into a Set instead of a List
+    private CacheLoader<String, Set<CarrierData>> createCacheLoader() {
+        return new CacheLoader<String, Set<CarrierData>>() {
+            @Override
+            public Set<CarrierData> load(final String dummyString) throws Exception {
+                List<CarrierData> allCarriers = networkParticipantClient.getAllCarrierData();
+                Set<String> apiCarriers = getApiScacSet();
+                Set<String> ediCarriers = getEdiCarrierIdSet();
+                Set<CarrierData> osCarriers = new HashSet<>();
+                for (CarrierData carrierData : allCarriers) {
+                    boolean addCarrier = false;
+                    if (apiCarriers.contains(carrierData.getScacCode())) {
+                        if (!carrierData.getOsDataSourceType().contains(API)) {
+                            carrierData.getOsDataSourceType().add(API);
                         }
+                        addCarrier = true;
+                    }
+                    if (ediCarriers.contains(carrierData.getCarrierId())) {
+                        if (!carrierData.getOsDataSourceType().contains(EDI)) {
+                            carrierData.getOsDataSourceType().add(EDI);
+                        }
+                        addCarrier = true;
+                    }
+                    if (addCarrier) {
+                        osCarriers.add(carrierData);
                     }
                 }
+                return osCarriers;
             }
-        }
+        };
     }
 
-    private void getApiSubscribedCarriers(Set<String> carrierIds) {
-        Map<String, ServiceDiscoveryConfig> subscribedCarriers = serviceLocator.
-                buildSubscribedCarrierResourceMap();
-        if (subscribedCarriers == null) {
-            throw new MercuryOSServiceException(
-                    MercuryOSServiceException.MER_OSSVC_EX.API_REQUEST_CONFIGURATOR_NOT_AVAILABLE);
+    // Get set of scac codes configured for API access
+    private Set<String> getApiScacSet() {
+        Set<String> scacSet = new HashSet<>();
+        if (oceanSchedulesConfig.getServiceDiscovery() != null &&
+                oceanSchedulesConfig.getServiceDiscovery().getCarrierResources() != null) {
+            scacSet.addAll(
+                    oceanSchedulesConfig.getServiceDiscovery().getCarrierResources()
+                            .stream()
+                            .filter(definition -> !Strings.isNullOrEmpty(definition.getOwner()))
+                            .map(definition -> definition.getOwner().toUpperCase())
+                            .collect(Collectors.toList())
+            );
         }
 
-        carrierIds.addAll(subscribedCarriers.keySet());
-        for (ExternalServiceDefinition def : oceanSchedulesConfig.getExternalServiceDefinitions()) {
-            List<String> scacs = def.getScacs();
-            if (scacs != null && scacs.size() > 0) {
-                List<CarrierData> carrierDataList = networkParticipantClient.getCarrierDataByScacs(scacs);
-                carrierDataList.forEach(carrierData -> carrierIds.add(carrierData.getCarrierId()));
-            }
+        if (oceanSchedulesConfig.getExternalServiceDefinitions() != null) {
+            scacSet.addAll(
+                    oceanSchedulesConfig.getExternalServiceDefinitions()
+                            .stream()
+                            .filter(definition -> definition.getScacs() != null)
+                            .flatMap(definition -> definition.getScacs().stream())
+                            .map(String::toUpperCase)
+                            .collect(Collectors.toList())
+            );
         }
-
-        if (carrierIds == null) {
-            throw new MercuryOSServiceException(
-                    MercuryOSServiceException.MER_OSSVC_EX.API_REQUEST_CONFIGURATOR_NOT_AVAILABLE);
-        }
+        return scacSet;
     }
 
-    private CarrierData setCarrierSourceType(CarrierData carrierData, Map<String, Set<String>> carrierMap) {
-        List<String> osDataSourceType = new ArrayList<>();
-        if (carrierMap.get(APISUBSCRIBED).contains(carrierData.getCarrierId())) {
-            osDataSourceType.add(API);
-            carrierData.setOsDataSourceType(osDataSourceType);
+    // Get set of carrier IDs who are searchable (i.e send EDI data which is loaded into Elasticsearch)
+    private Set<String> getEdiCarrierIdSet() {
+        TermsAggregationBuilder aggTerm = AggregationBuilders.terms(AGGREGATE_TERM).field(CARRIER_ID).size(RESULT_SIZE);
+
+        SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
+        searchSourceBuilder.query(QueryBuilders.matchAllQuery());
+        searchSourceBuilder.aggregation(aggTerm);
+        searchSourceBuilder.size(0);
+
+        Search search = new Search.Builder(searchSourceBuilder.toString())
+                .addIndex(oceanSchedulesConfig.getElasticSearchConfig().getOceanschedulesIndex())
+                .build();
+        try {
+            SearchResult response = jestClient.execute(search);
+            if (response.isSucceeded()) {
+                TermsAggregation aggregateTerm = response.getAggregations().getTermsAggregation(AGGREGATE_TERM);
+                return aggregateTerm.getBuckets().parallelStream().map(TermsAggregation.Entry::getKey).collect(Collectors.toSet());
+            }
+            throw new IOException(String.format("Carrier ID Elasticsearch search request failed due to : %s", response.getErrorMessage()));
+        } catch (IOException e) {
+            log.warn("Could not retrieve list of Carrier Id from ElasticSearch", e);
         }
-        if (carrierMap.get(ELASTIC).contains(carrierData.getCarrierId())) {
-            osDataSourceType.add(EDI);
-            carrierData.setOsDataSourceType(osDataSourceType);
-        }
-        return carrierData;
+        return Collections.emptySet();
     }
 
     /**

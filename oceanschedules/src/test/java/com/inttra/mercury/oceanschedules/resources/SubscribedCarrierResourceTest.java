@@ -1,10 +1,10 @@
 package com.inttra.mercury.oceanschedules.resources;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.inttra.mercury.oceanschedules.client.networkservices.participant.NetworkParticipantClient;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
-import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
-import junit.framework.Assert;
+import com.inttra.mercury.oceanschedules.rto.CarrierData;
+import com.inttra.mercury.oceanschedules.service.CarrierService;
+import mockit.Expectations;
 import mockit.Mocked;
 import mockit.integration.junit4.JMockit;
 import org.junit.Test;
@@ -12,6 +12,10 @@ import org.junit.runner.RunWith;
 
 import javax.ws.rs.core.Response;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+import static org.junit.Assert.assertEquals;
 
 
 /**
@@ -25,11 +29,7 @@ public class SubscribedCarrierResourceTest {
     private SubscribedCarrierResource subscribedCarrierResource;
 
     @Mocked
-    private ServiceLocator serviceLocator;
-
-    @Mocked
-    private NetworkParticipantClient networkParticipantClient;
-
+    private CarrierService carrierService;
 
     public SubscribedCarrierResourceTest() {
     }
@@ -37,47 +37,53 @@ public class SubscribedCarrierResourceTest {
 
     /**
      * Positive Test
-     * - Carrier are configured
-     * - Carrier List can be retrieved from Network Services
      * Expecting list of configured carriers (List of Carrier Data)
      */
     @Test
     public void testValidRequest() {
-        subscribedCarrierResource = new SubscribedCarrierResource(serviceLocator, networkParticipantClient);
+        List<CarrierData> osCarriers = createCarrierDataList();
+
+        new Expectations() {{
+            carrierService.getCarriers(); result = osCarriers;
+        }};
+
+        subscribedCarrierResource = new SubscribedCarrierResource(carrierService);
         Response response = subscribedCarrierResource.get();
         ArrayList<String> root = (ArrayList<String> )response.getEntity();
-        Assert.assertEquals("Expected 200 on successful response", 200, response.getStatus());
-        Assert.assertNotNull("Response is not null", root);
+        assertEquals("Expected 200 on successful response", 200, response.getStatus());
+        assertEquals(3, root.size());
     }
 
     /**
-     * Null Service Locator
-     * Expecting an exception to be thrown
+     * Negative Test
+     * Issues with accessing network is the only way for a failure to occur
+     * MercuryOSServiceException would be thrown in this case (or any unhandled exception)
      */
-    @Test
-    public void missingServiceLocator() {
-        subscribedCarrierResource = new SubscribedCarrierResource(null, networkParticipantClient);
-        try {
-            Response response = subscribedCarrierResource.get();
-            Assert.fail("Expected exception to be thrown!");
-        } catch (MercuryOSServiceException e) {
-            Assert.assertEquals("Expected RESOURCE_CREATE_EXCEPTION", MercuryOSServiceException.MER_OSSVC_EX.RESOURCE_CREATE_EXCEPTION.getErrorCode(), e.getErrorCode());
-        }
+    @Test(expected = MercuryOSServiceException.class)
+    public void testExceptionReponse() {
+        new Expectations() {{
+            carrierService.getCarriers(); result = new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.NO_CARRIER_DATA_FOUND);
+        }};
+
+        subscribedCarrierResource = new SubscribedCarrierResource(carrierService);
+        Response response = subscribedCarrierResource.get();
     }
 
-    /**
-     * Null Network Participant Service
-     * Expecting an exception to be thrown
-     */
-    @Test
-    public void missingNetworkParticipant() {
-        subscribedCarrierResource = new SubscribedCarrierResource(serviceLocator, null);
-        try {
-            Response response = subscribedCarrierResource.get();
-            Assert.fail("Expected exception to be thrown!");
-        } catch (MercuryOSServiceException e) {
-            Assert.assertEquals("Expected RESOURCE_CREATE_EXCEPTION", MercuryOSServiceException.MER_OSSVC_EX.RESOURCE_CREATE_EXCEPTION.getErrorCode(), e.getErrorCode());
-        }
+    private List<CarrierData> createCarrierDataList() {
+        return Arrays.asList(
+                createCarrierData("1", "MAEU", Arrays.asList("API")),
+                createCarrierData("2", "CMDU", Arrays.asList("API", "EDI")),
+                createCarrierData("3", "SUDU", Arrays.asList("EDI")),
+                createCarrierData("4", "APLU", Arrays.asList("API", "EDI")),
+                createCarrierData("5", "CA20", Arrays.asList("EDI"))
+        );
     }
 
+    private CarrierData createCarrierData(String carrierId, String scac, List<String> connections) {
+        CarrierData carrierData = new CarrierData();
+        carrierData.setCarrierId(carrierId);
+        carrierData.setScacCode(scac);
+        carrierData.setOsDataSourceType(connections);
+        return carrierData;
+    }
 }

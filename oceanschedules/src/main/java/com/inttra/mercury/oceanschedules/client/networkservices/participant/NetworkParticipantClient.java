@@ -1,6 +1,5 @@
 package com.inttra.mercury.oceanschedules.client.networkservices.participant;
 
-import com.google.common.base.Strings;
 import com.google.common.cache.CacheLoader;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
@@ -47,8 +46,7 @@ public class NetworkParticipantClient {
     }
 
     /**
-     * This method lists all carriers provided by
-     * the corresponding Participant api
+     * This method lists all VO and NVO carriers provided by the corresponding Participant api
      *
      * @return List of CarrierData objects representing all carriers (VO and NVO)
      */
@@ -118,12 +116,9 @@ public class NetworkParticipantClient {
     private CarrierData mapCarrierData(NetworkParticipant networkParticipant) {
         CarrierData carrierData = new CarrierData();
         carrierData.setId(networkParticipant.getId());
-        if (!Strings.isNullOrEmpty(networkParticipant.getGlobalId())) {
-            carrierData.setGlobalId(networkParticipant.getGlobalId());
-        }
-        if (!Strings.isNullOrEmpty(networkParticipant.getName())) {
-            carrierData.setCarrierName(networkParticipant.getName());
-        }
+        carrierData.setGlobalId(networkParticipant.getGlobalId());
+        carrierData.setCarrierName(networkParticipant.getName());
+        carrierData.setOsDataSourceType(new ArrayList<>());
         List<Identifier> identifiers = networkParticipant.getIdentifier();
         if (null != identifiers && !identifiers.isEmpty()) {
             identifiers.forEach((Identifier identifier) -> {
@@ -138,4 +133,5 @@ public class NetworkParticipantClient {
         }
         return carrierData;
     }
+
 }
