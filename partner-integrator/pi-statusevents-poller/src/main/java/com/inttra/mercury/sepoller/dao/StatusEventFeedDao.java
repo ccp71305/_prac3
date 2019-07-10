@@ -15,16 +15,12 @@ import java.math.BigDecimal;
 import java.sql.CallableStatement;
 import java.sql.Connection;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
 import static java.sql.Types.NUMERIC;
 
-/**
- * The Class StatusEventFeedDao.
- *
- * @author sja002
- */
 @Slf4j
 public class StatusEventFeedDao {
     final private DBI jdbi;
@@ -46,25 +42,25 @@ public class StatusEventFeedDao {
      * @author sja002
      */
     public List<String> getStatusEventByBatchNumbers(final List<Integer> batchNumbers, final Integer fetchSize) throws EPersistence {
-        CallableStatement selectStmt;
-
+        CallableStatement selectStmt=null;
         List<String> statusEvents = new ArrayList<>();
+        ResultSet resultSet = null;
         Handle handle = jdbi.open();
+        Connection conn = handle.getConnection();
 
-        try (Connection conn = handle.getConnection()) {
+        try {
             selectStmt = conn.prepareCall("{call IKVF.PKG_GET_SE_DETAILS.prc_get_se_feed_byBatch(?, ?, ?)}");
             selectStmt.setString(1, getIntegerListAsCommaSeparatedString(batchNumbers));
             selectStmt.setInt(2, fetchSize);
             selectStmt.registerOutParameter(3, oracle.jdbc.driver.OracleTypes.CURSOR);
             selectStmt.execute();
 
-            final ResultSet resultSet = (ResultSet) selectStmt.getObject(3);
+            resultSet = (ResultSet) selectStmt.getObject(3);
             if (null != resultSet) {
                 while (resultSet.next()) {
                     statusEvents.add(resultSet.getBigDecimal(CVisibilityConstants.STR_TX_HDR_NUMBER) + CVisibilityConstants.STR_DELIM_COMMA
                             + resultSet.getBigDecimal(CVisibilityConstants.STR_SE_FEED_ID));
                 }
-                resultSet.close();
             }
             return statusEvents;
         } catch (Exception e) {
@@ -72,6 +68,8 @@ public class StatusEventFeedDao {
             EPersistence exception = new EPersistence();
             exception.setStackTrace(e.getStackTrace());
             throw exception;
+        } finally {
+            close(handle, conn, selectStmt, resultSet);
         }
     }
 
@@ -84,9 +82,10 @@ public class StatusEventFeedDao {
      * @author sja002
      */
     public void updateSEFeedStatus(final List<BigDecimal> seFeedIds, final int status) throws EPersistence {
-        OracleCallableStatement stmt;
+        OracleCallableStatement stmt = null;
         Handle handle = jdbi.open();
-        try (Connection conn = handle.getConnection()) {
+        Connection conn = handle.getConnection();
+        try {
             stmt = (OracleCallableStatement) conn.prepareCall("{call IKVF.PKG_GET_SE_DETAILS.prc_update_se_feed_byfeed_id (? , ?, ?)}");
             ArrayDescriptor arraydesc = ArrayDescriptor.createDescriptor(
                     "INTTRA.NUMBERARRAY",
@@ -107,6 +106,8 @@ public class StatusEventFeedDao {
             EPersistence exception = new EPersistence();
             exception.setStackTrace(e.getStackTrace());
             throw exception;
+        } finally {
+            close(handle, conn, stmt, null);
         }
     }
 
@@ -117,9 +118,10 @@ public class StatusEventFeedDao {
      * @author sja002
      */
     public void resetSEFeedStatus() throws EPersistence {
-        CallableStatement stmt;
+        CallableStatement stmt=null;
         Handle handle = jdbi.open();
-        try (Connection conn = handle.getConnection()) {
+        Connection conn = handle.getConnection();
+        try {
             stmt = conn.prepareCall("{call IKVF.PKG_GET_SE_DETAILS.prc_reset_se_feed_status ()}");
             stmt.execute();
         } catch (Exception e) {
@@ -127,6 +129,8 @@ public class StatusEventFeedDao {
             EPersistence exception = new EPersistence();
             exception.setStackTrace(e.getStackTrace());
             throw exception;
+        } finally {
+            close(handle, conn, stmt, null);
         }
     }
 
@@ -153,5 +157,24 @@ public class StatusEventFeedDao {
             }
         }
         return buffer.toString();
+    }
+
+    private void close(Handle handle, Connection conn, CallableStatement callStmt, ResultSet resultSet){
+        try {
+            if (resultSet != null)
+                resultSet.close();
+        } catch(Exception ex) {}
+        try {
+            callStmt.close();
+        } catch (SQLException e) {
+            log.error("Error while closing callable",e);
+        }
+        if (handle != null)
+            try {
+                conn.close();
+                handle.close();
+            } catch (Exception e) {
+                log.error("Error while closing connection",e);
+            }
     }
 }

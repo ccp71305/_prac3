@@ -246,13 +246,14 @@ public class SEFeedService {
                 location.setLocationSystemLiteral(locationDetail.getLocationSystemLiteral());
                 location.setLocationType(locationDetail.getLocationType());
 
-                CLocationDateVO locationDate = new CLocationDateVO();
-                locationDate.setLocationDateFormat(locationDetail.getLocationDate().getLocationDateFormat());
-                locationDate.setLocationDateType(locationDetail.getLocationDate().getLocationDateType());
-                locationDate.setLocationDateValue(locationDetail.getLocationDate().getLocationDateValue());
-                location.setLocationDate(locationDate);
-
-                locations.add(location);
+                if(locationDetail.getLocationDate() != null) {
+                    CLocationDateVO locationDate = new CLocationDateVO();
+                    locationDate.setLocationDateFormat(locationDetail.getLocationDate().getLocationDateFormat());
+                    locationDate.setLocationDateType(locationDetail.getLocationDate().getLocationDateType());
+                    locationDate.setLocationDateValue(locationDetail.getLocationDate().getLocationDateValue());
+                    location.setLocationDate(locationDate);
+                    locations.add(location);
+                }
 
             }
         }

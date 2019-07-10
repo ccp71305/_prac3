@@ -37,7 +37,7 @@ public class StatusEventDataFeedExportJob {
     public void execute() {
         final Long startTime = new Date().getTime();
         try {
-            log.info("Executing Job : " + config.get("batch_id"));
+            log.debug("Executing Job : " + config.get("batch_id"));
             //final List<Integer> batchNumbers = SEFeedHelper.getBatchNumbersForJob(Integer.parseInt(config.get("batch_id"))); //TODO
             final List batchNumbers = Arrays.asList(new Integer(config.get("batch_id")));
 
