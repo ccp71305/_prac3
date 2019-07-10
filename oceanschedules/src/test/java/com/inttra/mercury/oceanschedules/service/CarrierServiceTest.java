@@ -118,7 +118,7 @@ public class CarrierServiceTest {
         assertTrue(sudu.getOsDataSourceType().contains("API"));
         assertFalse(sudu.getOsDataSourceType().contains("EDI"));
 
-        // SUDU carrier has API only
+        // APLU carrier has API only
         CarrierData aplu = osCarriers.stream().filter(carrierData -> carrierData.getScacCode().equalsIgnoreCase("APLU")).findFirst().get();
         assertTrue(aplu.getOsDataSourceType().contains("API"));
         assertFalse(aplu.getOsDataSourceType().contains("EDI"));
@@ -128,7 +128,7 @@ public class CarrierServiceTest {
         assertTrue(cmdu.getOsDataSourceType().contains("API"));
         assertTrue(cmdu.getOsDataSourceType().contains("EDI"));
 
-        // SUDU carrier has API only
+        // CA20 is not an OS carrier
         Optional<CarrierData> ca20 = osCarriers.stream().filter(carrierData -> carrierData.getScacCode().equalsIgnoreCase("CA20")).findFirst();
         assertFalse(ca20.isPresent());
     }

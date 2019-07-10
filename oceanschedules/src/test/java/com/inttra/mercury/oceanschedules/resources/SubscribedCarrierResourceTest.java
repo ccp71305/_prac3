@@ -1,6 +1,7 @@
 package com.inttra.mercury.oceanschedules.resources;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.rto.CarrierData;
 import com.inttra.mercury.oceanschedules.service.CarrierService;
 import mockit.Expectations;
@@ -36,8 +37,6 @@ public class SubscribedCarrierResourceTest {
 
     /**
      * Positive Test
-     * - Carrier are configured
-     * - Carrier List can be retrieved from Network Services
      * Expecting list of configured carriers (List of Carrier Data)
      */
     @Test
@@ -53,6 +52,21 @@ public class SubscribedCarrierResourceTest {
         ArrayList<String> root = (ArrayList<String> )response.getEntity();
         assertEquals("Expected 200 on successful response", 200, response.getStatus());
         assertEquals(3, root.size());
+    }
+
+    /**
+     * Negative Test
+     * Issues with accessing network is the only way for a failure to occur
+     * MercuryOSServiceException would be thrown in this case (or any unhandled exception)
+     */
+    @Test(expected = MercuryOSServiceException.class)
+    public void testExceptionReponse() {
+        new Expectations() {{
+            carrierService.getCarriers(); result = new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.NO_CARRIER_DATA_FOUND);
+        }};
+
+        subscribedCarrierResource = new SubscribedCarrierResource(carrierService);
+        Response response = subscribedCarrierResource.get();
     }
 
     private List<CarrierData> createCarrierDataList() {
