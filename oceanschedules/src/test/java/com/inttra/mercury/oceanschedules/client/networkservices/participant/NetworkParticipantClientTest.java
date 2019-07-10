@@ -1,10 +1,16 @@
 package com.inttra.mercury.oceanschedules.client.networkservices.participant;
 
+import com.inttra.mercury.TestHelper;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.oceanschedules.client.networkservices.NetworkServiceClient;
-import com.inttra.mercury.oceanschedules.client.networkservices.ServiceCache;
-import com.inttra.mercury.oceanschedules.client.networkservices.participant.model.CarrierNetworkFunctionCode;
 import com.inttra.mercury.oceanschedules.client.networkservices.participant.model.CarrierData;
+import com.inttra.mercury.oceanschedules.client.networkservices.participant.model.NetworkParticipant;
+import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
+import com.inttra.mercury.oceanschedules.util.RequestUtil;
+import io.searchbox.client.JestClient;
+import io.searchbox.core.Search;
+import io.searchbox.core.SearchResult;
+import io.searchbox.core.search.aggregation.TermsAggregation;
 import mockit.Expectations;
 import mockit.Mocked;
 import mockit.integration.junit4.JMockit;
@@ -12,66 +18,206 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
+import javax.ws.rs.core.GenericType;
+import javax.ws.rs.core.MultivaluedHashMap;
+import java.io.IOException;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 @RunWith(JMockit.class)
 public class NetworkParticipantClientTest {
+    private TestHelper testHelper = new TestHelper();
+
     @Mocked
     ServiceDefinition participantServiceDefinition;
 
     @Mocked
     NetworkServiceClient networkServiceClient;
 
+    ;
+
+    OceanSchedulesConfig oceanSchedulesConfig = testHelper.createConfig();
+
     @Mocked
-    ServiceCache<String, List<CarrierData>> carrierDatasByFunctionCode;
+    JestClient jestClient;
 
     NetworkParticipantClient networkParticipantClient;
-    List<CarrierData> voCarriers;
-    List<CarrierData> nvoCarriers;
+    List<NetworkParticipant> voCarriers;
+    List<NetworkParticipant> nvoCarriers;
 
     @Before
     public void setUp() throws Exception {
-        networkParticipantClient = new NetworkParticipantClient(participantServiceDefinition, networkServiceClient);
-        voCarriers = Arrays.asList(createCarrierData("1", "123456", "ABCD"));
-        nvoCarriers = Arrays.asList(createCarrierData("2", "987654", "WXYZ"));
+        voCarriers = testHelper.createNetworkParticipantList();
+        nvoCarriers = Collections.emptyList();
     }
 
     @Test
-    public void getAllCarrierData() {
+    public void validGetOsCarrierData(@Mocked SearchResult searchResult,
+                                      @Mocked TermsAggregation aggregateTerm) throws IOException {
+        networkParticipantClient = new NetworkParticipantClient(participantServiceDefinition, networkServiceClient, oceanSchedulesConfig, jestClient);
+        GenericType<List<NetworkParticipant>> PARTICIPANT_LIST_TYPE = new GenericType<List<NetworkParticipant>>() {};
+
+        // mock ES carriers (2 EDI carriers)
+        TermsAggregation.Entry entry1 = new TermsAggregation("test", null).new Entry(null, TestHelper.MAEU_ID, 0L);
+        TermsAggregation.Entry entry2 = new TermsAggregation("test", null).new Entry(null, TestHelper.CMDU_ID, 0L);
+        List<TermsAggregation.Entry> buckets = Arrays.asList(entry1, entry2);
+
         new Expectations() {{
-            carrierDatasByFunctionCode.getValue(CarrierNetworkFunctionCode.CARRIER_VO.getAttribute());
-            result = voCarriers;
-            carrierDatasByFunctionCode.getValue(CarrierNetworkFunctionCode.CARRIER_NVO.getAttribute());
-            result = nvoCarriers;
+            networkServiceClient.get(anyString, (MultivaluedHashMap<String, Object>) any, PARTICIPANT_LIST_TYPE); result = voCarriers;
+            jestClient.execute((Search) any); result = searchResult;
+            searchResult.isSucceeded(); result = true;
+            searchResult.getAggregations().getTermsAggregation(anyString); result = aggregateTerm;
+            aggregateTerm.getBuckets(); result = buckets;
         }};
-        List<CarrierData> carrierDataList = networkParticipantClient.getAllCarrierData();
-        assertEquals(2, carrierDataList.size());
+        List<CarrierData> osCarriers = networkParticipantClient.getOsCarrierData();
+        // 4 out of 5 carriers are OS carreirs
+        // 2 from ES, 3 from Config
+        assertEquals(4, osCarriers.size());
+
+        // MAEU carrier has EDI only
+        CarrierData maeu = osCarriers.stream().filter(carrierData -> carrierData.getScacCode().equalsIgnoreCase(TestHelper.MAEU)).findFirst().get();
+        assertTrue(maeu.getOsDataSourceType().contains(RequestUtil.EDI));
+        assertFalse(maeu.getOsDataSourceType().contains(RequestUtil.API));
+
+        // SUDU carrier has API only
+        CarrierData sudu = osCarriers.stream().filter(carrierData -> carrierData.getScacCode().equalsIgnoreCase(TestHelper.SUDU)).findFirst().get();
+        assertTrue(sudu.getOsDataSourceType().contains(RequestUtil.API));
+        assertFalse(sudu.getOsDataSourceType().contains(RequestUtil.EDI));
+
+        // APLU carrier has API only
+        CarrierData aplu = osCarriers.stream().filter(carrierData -> carrierData.getScacCode().equalsIgnoreCase(TestHelper.APLU)).findFirst().get();
+        assertTrue(aplu.getOsDataSourceType().contains(RequestUtil.API));
+        assertFalse(aplu.getOsDataSourceType().contains(RequestUtil.EDI));
+
+        // CMDU carrier has both EDI and API connections
+        CarrierData cmdu = osCarriers.stream().filter(carrierData -> carrierData.getScacCode().equalsIgnoreCase(TestHelper.CMDU)).findFirst().get();
+        assertTrue(cmdu.getOsDataSourceType().contains(RequestUtil.API));
+        assertTrue(cmdu.getOsDataSourceType().contains(RequestUtil.EDI));
+
+        // CA20 is not an OS carrier
+        Optional<CarrierData> ca20 = osCarriers.stream().filter(carrierData -> carrierData.getScacCode().equalsIgnoreCase(TestHelper.CA20)).findFirst();
+        assertFalse(ca20.isPresent());
     }
 
     @Test
-    public void getCarrierDataByScacs() {
+    public void noAPIConfig(@Mocked SearchResult searchResult,
+                            @Mocked TermsAggregation aggregateTerm) throws IOException {
+        oceanSchedulesConfig.setServiceDiscovery(null);
+        oceanSchedulesConfig.setExternalServiceDefinitions(null);
+        networkParticipantClient = new NetworkParticipantClient(participantServiceDefinition, networkServiceClient, oceanSchedulesConfig, jestClient);
+        GenericType<List<NetworkParticipant>> PARTICIPANT_LIST_TYPE = new GenericType<List<NetworkParticipant>>() {};
+
+        // mock ES carriers (2 EDI carriers)
+        TermsAggregation.Entry entry1 = new TermsAggregation("test", null).new Entry(null, TestHelper.MAEU_ID, 0L);
+        TermsAggregation.Entry entry2 = new TermsAggregation("test", null).new Entry(null, TestHelper.CMDU_ID, 0L);
+        List<TermsAggregation.Entry> buckets = Arrays.asList(entry1, entry2);
+
         new Expectations() {{
-            carrierDatasByFunctionCode.getValue(CarrierNetworkFunctionCode.CARRIER_VO.getAttribute());
-            result = voCarriers;
-            carrierDatasByFunctionCode.getValue(CarrierNetworkFunctionCode.CARRIER_NVO.getAttribute());
-            result = nvoCarriers;
+            networkServiceClient.get(anyString, (MultivaluedHashMap<String, Object>) any, PARTICIPANT_LIST_TYPE); result = voCarriers;
+            jestClient.execute((Search) any); result = searchResult;
+            searchResult.isSucceeded(); result = true;
+            searchResult.getAggregations().getTermsAggregation(anyString); result = aggregateTerm;
+            aggregateTerm.getBuckets(); result = buckets;
         }};
-        List<String> scacCodes = Arrays.asList("WXYZ");
+        List<CarrierData> osCarriers = networkParticipantClient.getOsCarrierData();
+        // 2 out of 5 carriers are OS carreirs
+        // 2 from ES, 3 from Config
+        assertEquals(2, osCarriers.size());
+
+        // MAEU carrier has EDI only
+        CarrierData maeu = osCarriers.stream().filter(carrierData -> carrierData.getScacCode().equalsIgnoreCase(TestHelper.MAEU)).findFirst().get();
+        assertTrue(maeu.getOsDataSourceType().contains(RequestUtil.EDI));
+        assertFalse(maeu.getOsDataSourceType().contains(RequestUtil.API));
+
+        // SUDU carrier has API only - null
+        Optional<CarrierData> sudu = osCarriers.stream().filter(carrierData -> carrierData.getScacCode().equalsIgnoreCase(TestHelper.SUDU)).findFirst();
+        assertFalse(sudu.isPresent());
+
+        // APLU carrier has API only - null
+        Optional<CarrierData> aplu = osCarriers.stream().filter(carrierData -> carrierData.getScacCode().equalsIgnoreCase(TestHelper.APLU)).findFirst();
+        assertFalse(aplu.isPresent());
+
+        // CMDU carrier has both EDI only
+        CarrierData cmdu = osCarriers.stream().filter(carrierData -> carrierData.getScacCode().equalsIgnoreCase(TestHelper.CMDU)).findFirst().get();
+        assertTrue(cmdu.getOsDataSourceType().contains(RequestUtil.EDI));
+        assertFalse(cmdu.getOsDataSourceType().contains(RequestUtil.API));
+
+        // CA20 is not an OS carrier
+        Optional<CarrierData> ca20 = osCarriers.stream().filter(carrierData -> carrierData.getScacCode().equalsIgnoreCase(TestHelper.CA20)).findFirst();
+        assertFalse(ca20.isPresent());
+    }
+
+    @Test
+    public void noEdiGetOsCarrierData(@Mocked SearchResult searchResult,
+                                      @Mocked TermsAggregation aggregateTerm) throws IOException {
+        networkParticipantClient = new NetworkParticipantClient(participantServiceDefinition, networkServiceClient, oceanSchedulesConfig, jestClient);
+        GenericType<List<NetworkParticipant>> PARTICIPANT_LIST_TYPE = new GenericType<List<NetworkParticipant>>() {};
+
+        new Expectations() {{
+            networkServiceClient.get(anyString, (MultivaluedHashMap<String, Object>) any, PARTICIPANT_LIST_TYPE); result = voCarriers;
+            jestClient.execute((Search) any); result = searchResult;
+            searchResult.isSucceeded(); result = false;
+        }};
+        List<CarrierData> osCarriers = networkParticipantClient.getOsCarrierData();
+        // 3 out of 5 carriers are OS carreirs
+        // 0 from ES, 3 from Config
+        assertEquals(3, osCarriers.size());
+
+        // MAEU carrier has EDI only
+        Optional<CarrierData> maeu = osCarriers.stream().filter(carrierData -> carrierData.getScacCode().equalsIgnoreCase(TestHelper.MAEU)).findFirst();
+        assertFalse(maeu.isPresent());
+
+        // SUDU carrier has API only
+        CarrierData sudu = osCarriers.stream().filter(carrierData -> carrierData.getScacCode().equalsIgnoreCase(TestHelper.SUDU)).findFirst().get();
+        assertTrue(sudu.getOsDataSourceType().contains(RequestUtil.API));
+        assertFalse(sudu.getOsDataSourceType().contains(RequestUtil.EDI));
+
+        // APLU carrier has API only
+        CarrierData aplu = osCarriers.stream().filter(carrierData -> carrierData.getScacCode().equalsIgnoreCase(TestHelper.APLU)).findFirst().get();
+        assertTrue(aplu.getOsDataSourceType().contains(RequestUtil.API));
+        assertFalse(aplu.getOsDataSourceType().contains(RequestUtil.EDI));
+
+        // CMDU carrier has API only
+        CarrierData cmdu = osCarriers.stream().filter(carrierData -> carrierData.getScacCode().equalsIgnoreCase(TestHelper.CMDU)).findFirst().get();
+        assertTrue(cmdu.getOsDataSourceType().contains(RequestUtil.API));
+        assertFalse(cmdu.getOsDataSourceType().contains(RequestUtil.EDI));
+
+        // CA20 is not an OS carrier
+        Optional<CarrierData> ca20 = osCarriers.stream().filter(carrierData -> carrierData.getScacCode().equalsIgnoreCase(TestHelper.CA20)).findFirst();
+        assertFalse(ca20.isPresent());
+    }
+
+    @Test
+    public void getCarrierDataByScacs(@Mocked SearchResult searchResult,
+                                      @Mocked TermsAggregation aggregateTerm) throws IOException {
+        networkParticipantClient = new NetworkParticipantClient(participantServiceDefinition, networkServiceClient, oceanSchedulesConfig, jestClient);
+        GenericType<List<NetworkParticipant>> PARTICIPANT_LIST_TYPE = new GenericType<List<NetworkParticipant>>() {};
+
+        // mock ES carriers (2 EDI carriers)
+        TermsAggregation.Entry entry1 = new TermsAggregation("test", null).new Entry(null, TestHelper.MAEU_ID, 0L);
+        TermsAggregation.Entry entry2 = new TermsAggregation("test", null).new Entry(null, TestHelper.CMDU_ID, 0L);
+        List<TermsAggregation.Entry> buckets = Arrays.asList(entry1, entry2);
+
+        new Expectations() {{
+            networkServiceClient.get(anyString, (MultivaluedHashMap<String, Object>) any, PARTICIPANT_LIST_TYPE); result = voCarriers;
+            jestClient.execute((Search) any); result = searchResult;
+            searchResult.isSucceeded(); result = true;
+            searchResult.getAggregations().getTermsAggregation(anyString); result = aggregateTerm;
+            aggregateTerm.getBuckets(); result = buckets;
+        }};
+        List<CarrierData> osCarriers = networkParticipantClient.getOsCarrierData();
+        // 4 out of 5 carriers are OS carreirs
+        // 2 from ES, 3 from Config
+        List<String> scacCodes = Arrays.asList(TestHelper.CMDU, TestHelper.CA20);
         List<CarrierData> carrierDataList = networkParticipantClient.getCarrierDataByScacs(scacCodes);
         assertEquals(1, carrierDataList.size());
-        assertEquals("WXYZ", carrierDataList.get(0).getScacCode());
-    }
-
-    private CarrierData createCarrierData(String id, String inttraCompanyId, String scac) {
-        CarrierData carrierData = new CarrierData();
-        carrierData.setId(Integer.valueOf(id));
-        carrierData.setCarrierId(id);
-        carrierData.setInttraCompanyId(inttraCompanyId);
-        carrierData.setScacCode(scac);
-        return carrierData;
+        assertEquals(TestHelper.CMDU, carrierDataList.get(0).getScacCode());
     }
 
 }

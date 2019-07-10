@@ -13,7 +13,7 @@ import com.inttra.mercury.oceanschedules.client.networkservices.participant.mode
 import com.inttra.mercury.oceanschedules.client.networkservices.participant.model.Identifier;
 import com.inttra.mercury.oceanschedules.client.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
-import com.inttra.mercury.oceanschedules.util.CarrierDataField;
+import com.inttra.mercury.oceanschedules.client.networkservices.participant.model.CarrierDataField;
 import com.inttra.mercury.oceanschedules.util.RequestUtil;
 import io.searchbox.client.JestClient;
 import io.searchbox.core.Search;
@@ -60,13 +60,12 @@ public class NetworkParticipantClient {
     public NetworkParticipantClient(@Named(PARTICIPANT_SERVICE_KEY) final ServiceDefinition participantServiceDefinition,
                                     final NetworkServiceClient networkServiceClient,
                                     OceanSchedulesConfig oceanSchedulesConfig,
-                                    JestClient jestClient
-                                    ) {
+                                    JestClient jestClient) {
         this.participantServiceDefinition = participantServiceDefinition;
         this.networkServiceClient = networkServiceClient;
-        this.osCarrierData = new ServiceCache<>(createCacheLoaderForCarrierData());
         this.oceanSchedulesConfig = oceanSchedulesConfig;
         this.jestClient = jestClient;
+        this.osCarrierData = new ServiceCache<>(createCacheLoaderForCarrierData());
     }
 
     /**
@@ -106,7 +105,7 @@ public class NetworkParticipantClient {
             public List<CarrierData> load(final String cacheKey) throws Exception {
                 Set<String> apiCarriers = getApiScacSet();
                 Set<String> ediCarriers = getEdiCarrierIdSet();
-                List<NetworkParticipant> participants = new ArrayList<>();
+                Set<NetworkParticipant> participants = new HashSet<>();
                 participants.addAll(getNetworkParticipantByNetworkFunctionCode(CarrierNetworkFunctionCode.CARRIER_VO.getAttribute()));
                 participants.addAll(getNetworkParticipantByNetworkFunctionCode(CarrierNetworkFunctionCode.CARRIER_NVO.getAttribute()));
 

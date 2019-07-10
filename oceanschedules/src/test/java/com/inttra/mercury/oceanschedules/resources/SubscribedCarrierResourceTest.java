@@ -1,8 +1,8 @@
 package com.inttra.mercury.oceanschedules.resources;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.client.networkservices.participant.model.CarrierData;
+import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.service.CarrierService;
 import mockit.Expectations;
 import mockit.Mocked;
@@ -13,7 +13,9 @@ import org.junit.runner.RunWith;
 import javax.ws.rs.core.Response;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.Assert.assertEquals;
 
@@ -71,15 +73,15 @@ public class SubscribedCarrierResourceTest {
 
     private List<CarrierData> createCarrierDataList() {
         return Arrays.asList(
-                createCarrierData("1", "MAEU", Arrays.asList("API")),
-                createCarrierData("2", "CMDU", Arrays.asList("API", "EDI")),
-                createCarrierData("3", "SUDU", Arrays.asList("EDI")),
-                createCarrierData("4", "APLU", Arrays.asList("API", "EDI")),
-                createCarrierData("5", "CA20", Arrays.asList("EDI"))
+                createCarrierData("1", "MAEU", new HashSet<String>(Arrays.asList("API"))),
+                createCarrierData("2", "CMDU", new HashSet<String>(Arrays.asList("API", "EDI"))),
+                createCarrierData("3", "SUDU", new HashSet<String>(Arrays.asList("EDI"))),
+                createCarrierData("4", "APLU", new HashSet<String>(Arrays.asList("API", "EDI"))),
+                createCarrierData("5", "CA20", new HashSet<String>(Arrays.asList("EDI")))
         );
     }
 
-    private CarrierData createCarrierData(String carrierId, String scac, List<String> connections) {
+    private CarrierData createCarrierData(String carrierId, String scac, Set<String> connections) {
         CarrierData carrierData = new CarrierData();
         carrierData.setCarrierId(carrierId);
         carrierData.setScacCode(scac);

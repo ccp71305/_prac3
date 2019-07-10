@@ -1,4 +1,4 @@
-package com.inttra.mercury.oceanschedules.util;
+package com.inttra.mercury.oceanschedules.client.networkservices.participant.model;
 
 /**
  * holds values for mapping network-participant carrier data response
