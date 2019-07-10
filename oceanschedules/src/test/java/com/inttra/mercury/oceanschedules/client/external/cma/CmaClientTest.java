@@ -9,6 +9,7 @@ import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
 import com.inttra.mercury.oceanschedules.model.InttraLeg;
 import com.inttra.mercury.oceanschedules.model.InttraSchedule;
 import com.inttra.mercury.oceanschedules.rto.SearchDateType;
+import com.inttra.mercury.oceanschedules.util.RequestUtil;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria;
 import mockit.Mocked;
 import mockit.integration.junit4.JMockit;
@@ -308,7 +309,7 @@ public class CmaClientTest {
         assertEquals(2, inttraLeg.getSequence().intValue());
         assertEquals("9674543", inttraLeg.getTransportID());
         assertEquals("CJX", inttraLeg.getServiceName());
-        assertEquals("LINER", inttraLeg.getTransportType());
+        assertEquals(RequestUtil.LINER, inttraLeg.getTransportType());
         assertEquals("0TU6OW1MA", inttraLeg.getConveyanceNumber());
         assertEquals("USLAX", inttraLeg.getDepartureUnloc());
         assertEquals("APL GLOBAL GATEWAY SOUTH", inttraLeg.getDepartureTerminal());

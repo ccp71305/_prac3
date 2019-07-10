@@ -9,9 +9,6 @@ import com.inttra.mercury.oceanschedules.util.RequestUtil;
 import com.inttra.mercury.oceanschedules.util.s3.S3Service;
 import io.searchbox.client.JestClient;
 import io.searchbox.client.JestResult;
-import io.searchbox.core.Search;
-import io.searchbox.core.SearchResult;
-import io.searchbox.core.search.aggregation.TermsAggregation;
 import io.searchbox.indices.DeleteIndex;
 import lombok.extern.slf4j.Slf4j;
 import mockit.Deencapsulation;
@@ -31,6 +28,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static org.junit.Assert.assertEquals;
@@ -70,22 +68,12 @@ public class CarrierServiceTest {
      * Test initialization of cached OS CarrierData Set
      */
     @Test
-    public void testOsCarriers(@Mocked SearchResult searchResult,
-                               @Mocked TermsAggregation aggregateTerm) throws IOException {
+    public void testOsCarriers() throws IOException {
         // total of 5 carriers
-        List<CarrierData> allCarriers = testHelper.createCarrierDataList();
-
-        // mock ES carriers (2 EDI carriers)
-        TermsAggregation.Entry entry1 = new TermsAggregation("test", null).new Entry(null, TestHelper.MAEU_ID, 0L);
-        TermsAggregation.Entry entry2 = new TermsAggregation("test", null).new Entry(null, TestHelper.CMDU_ID, 0L);
-        List<TermsAggregation.Entry> buckets = Arrays.asList(entry1, entry2);
+        List<CarrierData> allOsCarriers = createOsCarrier();
 
         new Expectations() {{
-            networkParticipantClient.getOsCarrierData(); result = allCarriers;
-            jestClient.execute((Search) any); result = searchResult;
-            searchResult.isSucceeded(); result = true;
-            searchResult.getAggregations().getTermsAggregation(anyString); result = aggregateTerm;
-            aggregateTerm.getBuckets(); result = buckets;
+            networkParticipantClient.getOsCarrierData(); result = allOsCarriers;
         }};
 
         carrierService = new CarrierService(networkParticipantClient, s3Service, oceanSchedulesConfig, jestClient);
@@ -335,5 +323,33 @@ public class CarrierServiceTest {
         assertEquals(totalExpectedFolder, purgeS3FolderResult.size());
         assertEquals("No objects found in path", purgeS3FolderResult.get(testHelper.PATHS.get(0) + scac + "/"));
         assertEquals("No objects found in path", purgeS3FolderResult.get(testHelper.PATHS.get(1) + scac + "/"));
+    }
+
+    private List<CarrierData> createOsCarrier() {
+        List<CarrierData> allCarriers  = testHelper.createCarrierDataList();
+        return allCarriers
+                .stream()
+                .filter(carrierData -> !carrierData.getScacCode().equalsIgnoreCase(TestHelper.CA20))
+                .peek(carrierData -> {
+                    switch(carrierData.getScacCode()) {
+                        case TestHelper.MAEU:
+                            carrierData.getOsDataSourceType().add(RequestUtil.EDI);
+                            break;
+
+                        case TestHelper.SUDU:
+                        case TestHelper.APLU:
+                            // SUDU carrier has API only
+                            carrierData.getOsDataSourceType().add(RequestUtil.API);
+                            break;
+
+                        case TestHelper.CMDU:
+                            carrierData.getOsDataSourceType().add(RequestUtil.API);
+                            carrierData.getOsDataSourceType().add(RequestUtil.EDI);
+                            break;
+
+                    }
+                })
+                .collect(Collectors.toList());
+
     }
 }
