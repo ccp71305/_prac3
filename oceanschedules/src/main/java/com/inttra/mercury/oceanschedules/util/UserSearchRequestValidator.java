@@ -7,7 +7,7 @@ import com.inttra.mercury.oceanschedules.client.networkservices.geography.Geogra
 import com.inttra.mercury.oceanschedules.client.networkservices.geography.model.Geography;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSRequestException;
-import com.inttra.mercury.oceanschedules.rto.CarrierData;
+import com.inttra.mercury.oceanschedules.client.networkservices.participant.model.CarrierData;
 import com.inttra.mercury.oceanschedules.rto.SearchDateType;
 import com.inttra.mercury.oceanschedules.service.CarrierService;
 import lombok.extern.slf4j.Slf4j;
@@ -32,21 +32,6 @@ public class UserSearchRequestValidator {
     private static final String TRUE_STR = Boolean.TRUE.toString();
     private static final String FALSE_STR = Boolean.FALSE.toString();
     private static final DateTimeFormatter SCHEDULE_QUERY_DATE_RANGE_PATTERN = DateTimeFormatter.ofPattern(TimeAttribute.SCHEDULE_QUERY_DATE_RANGE_PATTERN.getAttribute());
-    // Keys for user request
-    private static final String INCLUDE_NEARBY_ORIGIN_FLAG = ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_ORIGIN_PORTS.getAttribute();
-    private static final String INCLUDE_NEARBY_DEST_FLAG = ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_DESTINATION_PORTS.getAttribute();
-    private static final String WEEKS_OUT =  ScheduleSearchRequiredCriteria.WEEKS_OUT.getAttribute();
-    private static final String SEARCH_DATE_TYPE =  ScheduleSearchRequiredCriteria.SEARCH_DATE_TYPE.getAttribute();
-    private static final String SEARCH_DATE = ScheduleSearchRequiredCriteria.SEARCH_DATE.getAttribute();
-    private static final String ORIGIN_PORT = ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute();
-    private static final String DESTINATION_PORT = ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute();
-    //Keys for enriched request data
-    private static final String ENRICH_API_CARRIER_MAP = ScheduleSearchEnrichmentFields.API_CARRIER_MAP.getAttribute();
-    private static final String ENRICH_EDI_CARRIER_MAP = ScheduleSearchEnrichmentFields.EDI_CARRIER_MAP.getAttribute();
-    private static final String ENRICH_ORIGIN_GEO = ScheduleSearchEnrichmentFields.ORIGIN_GEOGRAPHY.getAttribute();
-    private static final String ENRICH_DESTINATION_GEO = ScheduleSearchEnrichmentFields.DESTINATION_GEOGRAPHY.getAttribute();
-    private static final String ENRICH_ORIGIN_LOC_SET = ScheduleSearchEnrichmentFields.ORIGIN_UNLOC_SET.getAttribute();
-    private static final String ENRICH_DESTINATION_LOC_SET = ScheduleSearchEnrichmentFields.DESTINATION_UNLOC_SET.getAttribute();
 
     private final Map<String, CarrierData> apiScacToCarrierData = new HashMap<>();
     private final Map<String, CarrierData> ediScacToCarrierIdmap = new HashMap<>();
@@ -94,8 +79,8 @@ public class UserSearchRequestValidator {
         validateSearchDateType(queryParams);
         validateSearchDateValue(queryParams);
         validateWeeksOut(queryParams);
-        validateNearByPortFlag(queryParams, INCLUDE_NEARBY_ORIGIN_FLAG);
-        validateNearByPortFlag(queryParams, INCLUDE_NEARBY_DEST_FLAG);
+        validateNearByPortFlag(queryParams, RequestUtil.INCLUDE_NEARBY_ORIGIN_PORTS);
+        validateNearByPortFlag(queryParams, RequestUtil.INCLUDE_NEARBY_DESTINATION_PORTS);
         validateCarrier(queryParams);
         validatePorts(queryParams);
         return queryParams;
@@ -108,14 +93,13 @@ public class UserSearchRequestValidator {
      */
     private void addRequiredInputParams(MultivaluedMap<String, String> userRequestParams, Map<String, Object> queryParams) {
         Set<String> keys = userRequestParams.keySet();
-        for (ScheduleSearchRequiredCriteria requiredParam : ScheduleSearchRequiredCriteria.values()) {
-            String requiredKey = requiredParam.getAttribute();
+        RequestUtil.REQUIRED_SCHEDULE_SEARCH_REQUEST_PARAMETERS.forEach(requiredKey -> {
             String value = userRequestParams.getFirst(requiredKey);
             if (!keys.contains(requiredKey) || Strings.isNullOrEmpty(value)) {
                 throw new MercuryOSRequestException(MercuryOSRequestException.MER_OSREQ_EX.MISSING_REQUIRED_QUERY_PARAM);
             }
             queryParams.put(requiredKey, value);
-        }
+        });
     }
 
     /**
@@ -124,13 +108,12 @@ public class UserSearchRequestValidator {
      * @param queryParams Updated map of valid optional keys
      */
     private void addOptionalInputParams(MultivaluedMap<String, String> userRequestParams, Map<String, Object> queryParams) {
-        for (ScheduleSearchOptionalCriteria optionalParam : ScheduleSearchOptionalCriteria.values()) {
-            String optionalKey = optionalParam.getAttribute();
+        RequestUtil.OPTIONAL_SCHEDULE_SEARCH_REQUEST_PARAMETERS.forEach(optionalKey -> {
             String value = userRequestParams.getFirst(optionalKey);
             if (!Strings.isNullOrEmpty(value)) {
                 queryParams.put(optionalKey, value);
             }
-        }
+        });
     }
 
     /**
@@ -138,12 +121,12 @@ public class UserSearchRequestValidator {
      * @param queryParams Map containing verified user request parameters
      */
     private void validateWeeksOut(Map<String, Object> queryParams) {
-        String weeksOut = (String) queryParams.get(WEEKS_OUT);
+        String weeksOut = (String) queryParams.get(RequestUtil.WEEKS_OUT);
         int weeksAsInt = NumberUtils.toInt(weeksOut);
         if (weeksAsInt < 1 || weeksAsInt > 6) {
             throw new MercuryOSRequestException(MercuryOSRequestException.MER_OSREQ_EX.INVALID_WEEKS_OUT);
         }
-        queryParams.put(WEEKS_OUT, weeksAsInt);
+        queryParams.put(RequestUtil.WEEKS_OUT, weeksAsInt);
     }
 
     /**
@@ -151,7 +134,7 @@ public class UserSearchRequestValidator {
      * @param queryParams Map containing verified user request parameters
      */
     private void validateSearchDateType(Map<String, Object> queryParams) {
-        String searchDateTypeValue = (String) queryParams.get(SEARCH_DATE_TYPE);
+        String searchDateTypeValue = (String) queryParams.get(RequestUtil.SEARCH_DATE_TYPE);
         for (SearchDateType searchDateType : SearchDateType.values()) {
             if (searchDateType.name().equals(searchDateTypeValue)) {
                 return;
@@ -165,7 +148,7 @@ public class UserSearchRequestValidator {
      * @param queryParams Map containing verified user request parameters
      */
     private void validateSearchDateValue(Map<String, Object> queryParams) {
-        String searchDateValue = (String) queryParams.get(SEARCH_DATE);
+        String searchDateValue = (String) queryParams.get(RequestUtil.SEARCH_DATE);
         try {
             LocalDate.parse(searchDateValue, SCHEDULE_QUERY_DATE_RANGE_PATTERN);
         } catch (Exception e) {
@@ -199,8 +182,8 @@ public class UserSearchRequestValidator {
         String userRequestScacs = (String) queryParams.get(ScheduleSearchOptionalCriteria.SCACS.getAttribute());
         Set<String> selectedScacs;
         if (Strings.isNullOrEmpty(userRequestScacs)) {
-            queryParams.put(ENRICH_API_CARRIER_MAP, apiScacToCarrierData);
-            queryParams.put(ENRICH_EDI_CARRIER_MAP, ediScacToCarrierIdmap);
+            queryParams.put(RequestUtil.ENRICH_API_CARRIER_MAP, apiScacToCarrierData);
+            queryParams.put(RequestUtil.ENRICH_EDI_CARRIER_MAP, ediScacToCarrierIdmap);
         } else {
             selectedScacs = new HashSet<>(Arrays.asList(userRequestScacs.toUpperCase().split(",")));
             Map<String, CarrierData> api = new HashMap<>();
@@ -216,10 +199,10 @@ public class UserSearchRequestValidator {
                 }
             }
             if (api.size() > 0) {
-                queryParams.put(ENRICH_API_CARRIER_MAP, api);
+                queryParams.put(RequestUtil.ENRICH_API_CARRIER_MAP, api);
             }
             if (edi.size() > 0) {
-                queryParams.put(ENRICH_EDI_CARRIER_MAP, edi);
+                queryParams.put(RequestUtil.ENRICH_EDI_CARRIER_MAP, edi);
             }
         }
     }
@@ -232,19 +215,20 @@ public class UserSearchRequestValidator {
      */
     private void validatePorts(Map<String, Object> queryParams) {
         if (!validateUnLocationCode(queryParams,
-                ORIGIN_PORT,
-                ENRICH_ORIGIN_GEO,
-                ENRICH_ORIGIN_LOC_SET,
-                INCLUDE_NEARBY_ORIGIN_FLAG)) {
+                RequestUtil.ORIGIN_PORT,
+                RequestUtil.ENRICH_ORIGIN_GEOGRAPHY,
+                RequestUtil.ENRICH_ORIGIN_UNLOC_SET,
+                RequestUtil.INCLUDE_NEARBY_ORIGIN_PORTS)) {
             throw new MercuryOSRequestException(
                     MercuryOSRequestException.MER_OSREQ_EX.INVALID_ORIGIN);
 
         };
 
-        if (!validateUnLocationCode(queryParams, DESTINATION_PORT,
-                ENRICH_DESTINATION_GEO,
-                ENRICH_DESTINATION_LOC_SET,
-                INCLUDE_NEARBY_DEST_FLAG)) {
+        if (!validateUnLocationCode(queryParams,
+                RequestUtil.DESTINATION_PORT,
+                RequestUtil.ENRICH_DESTINATION_GEOGRAPHY,
+                RequestUtil.ENRICH_DESTINATION_UNLOC_SET,
+                RequestUtil.INCLUDE_NEARBY_DESTINATION_PORTS)) {
             throw new MercuryOSRequestException(
                     MercuryOSRequestException.MER_OSREQ_EX.INVALID_DESTINATION);
         };

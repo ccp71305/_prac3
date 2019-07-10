@@ -5,7 +5,7 @@ import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import static com.inttra.mercury.oceanschedules.request.RequestConfiguratorHelper.buildHandledRequestParameters;
 import static com.inttra.mercury.oceanschedules.request.RequestConfiguratorHelper.extractUnlocCodes;
 import static com.inttra.mercury.oceanschedules.request.RequestConfiguratorHelper.setScacCode;
-import com.inttra.mercury.oceanschedules.rto.CarrierData;
+import com.inttra.mercury.oceanschedules.client.networkservices.participant.model.CarrierData;
 import com.inttra.mercury.oceanschedules.rto.SearchDateType;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchOptionalCriteria;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria;

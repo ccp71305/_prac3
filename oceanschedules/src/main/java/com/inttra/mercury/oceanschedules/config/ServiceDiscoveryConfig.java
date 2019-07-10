@@ -1,7 +1,7 @@
 package com.inttra.mercury.oceanschedules.config;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.inttra.mercury.oceanschedules.rto.CarrierData;
+import com.inttra.mercury.oceanschedules.client.networkservices.participant.model.CarrierData;
 import java.io.Serializable;
 import java.util.Map;
 import java.util.Objects;

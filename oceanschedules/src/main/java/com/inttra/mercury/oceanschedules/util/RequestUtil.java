@@ -1,0 +1,44 @@
+package com.inttra.mercury.oceanschedules.util;
+
+import com.google.common.collect.ImmutableSet;
+
+import java.util.Map;
+import java.util.Set;
+
+public class RequestUtil {
+    // Required schedule search request parameters
+    public static final String ORIGIN_PORT = "originPort";
+    public static final String DESTINATION_PORT = "destinationPort";
+    public static final String SEARCH_DATE = "searchDate";
+    public static final String SEARCH_DATE_TYPE = "searchDateType";
+    public static final String WEEKS_OUT = "weeksOut";
+    public static final Set<String> REQUIRED_SCHEDULE_SEARCH_REQUEST_PARAMETERS = ImmutableSet.of(ORIGIN_PORT, DESTINATION_PORT, SEARCH_DATE, SEARCH_DATE_TYPE, WEEKS_OUT);
+
+    // Optional schedule search request parameters
+    public static final String SCACS = "scacs";
+    public static final String SERVICES = "services";
+    public static final String VESSEL_NAME = "vesselName";
+    public static final String DIRECT_ONLY = "directOnly";
+    public static final String INCLUDE_NEARBY_ORIGIN_PORTS = "includeNearbyOriginPorts";
+    public static final String INCLUDE_NEARBY_DESTINATION_PORTS = "includeNearbyDestinationPorts";
+    public static final Set<String> OPTIONAL_SCHEDULE_SEARCH_REQUEST_PARAMETERS = ImmutableSet.of(SCACS, SERVICES, VESSEL_NAME, DIRECT_ONLY, INCLUDE_NEARBY_ORIGIN_PORTS, INCLUDE_NEARBY_DESTINATION_PORTS);
+
+    // Enriched schedule search request parameters
+    public static final String ENRICH_NEARBY_UNLOC_LIST = "nearbyPortsList";
+    public static final String ENRICH_ALTERNATE_UNLOC_LIST = "alternateCodesList";
+    public static final String ENRICH_ORIGIN_GEOGRAPHY = "originGeography";
+    public static final String ENRICH_DESTINATION_GEOGRAPHY = "destinationGeography";
+    public static final String ENRICH_API_CARRIER_MAP = "apiCarrierDataMap";
+    public static final String ENRICH_EDI_CARRIER_MAP = "ediCarrierDataMap";
+    public static final String ENRICH_ORIGIN_UNLOC_SET = "originUnlocSet";
+    public static final String ENRICH_DESTINATION_UNLOC_SET = "destinationUnlocSet";
+
+    public static final String LINER = "Liner";
+    public static final String EDI = "EDI";
+    public static final String API = "API";
+
+    public static <T> T getValueFromMap(String key, Map<String, Object> map) {
+        return (T) map.get(key);
+    }
+
+}
