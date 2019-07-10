@@ -1,7 +1,7 @@
 package com.inttra.mercury.oceanschedules.util;
 
-import java.util.Arrays;
-import java.util.HashSet;
+import com.google.common.collect.ImmutableSet;
+
 import java.util.Map;
 import java.util.Set;
 
@@ -12,7 +12,7 @@ public class RequestUtil {
     public static final String SEARCH_DATE = "searchDate";
     public static final String SEARCH_DATE_TYPE = "searchDateType";
     public static final String WEEKS_OUT = "weeksOut";
-    public static final Set<String> REQUIRED_SCHEDULE_SEARCH_REQUEST_PARAMETERS = new HashSet<>(Arrays.asList(ORIGIN_PORT, DESTINATION_PORT, SEARCH_DATE, SEARCH_DATE_TYPE, WEEKS_OUT));
+    public static final Set<String> REQUIRED_SCHEDULE_SEARCH_REQUEST_PARAMETERS = ImmutableSet.of(ORIGIN_PORT, DESTINATION_PORT, SEARCH_DATE, SEARCH_DATE_TYPE, WEEKS_OUT);
 
     // Optional schedule search request parameters
     public static final String SCACS = "scacs";
@@ -21,7 +21,7 @@ public class RequestUtil {
     public static final String DIRECT_ONLY = "directOnly";
     public static final String INCLUDE_NEARBY_ORIGIN_PORTS = "includeNearbyOriginPorts";
     public static final String INCLUDE_NEARBY_DESTINATION_PORTS = "includeNearbyDestinationPorts";
-    public static final Set<String> OPTIONAL_SCHEDULE_SEARCH_REQUEST_PARAMETERS = new HashSet<>(Arrays.asList(SCACS, SERVICES, VESSEL_NAME, DIRECT_ONLY, INCLUDE_NEARBY_ORIGIN_PORTS, INCLUDE_NEARBY_DESTINATION_PORTS));
+    public static final Set<String> OPTIONAL_SCHEDULE_SEARCH_REQUEST_PARAMETERS = ImmutableSet.of(SCACS, SERVICES, VESSEL_NAME, DIRECT_ONLY, INCLUDE_NEARBY_ORIGIN_PORTS, INCLUDE_NEARBY_DESTINATION_PORTS);
 
     // Enriched schedule search request parameters
     public static final String ENRICH_NEARBY_UNLOC_LIST = "nearbyPortsList";
