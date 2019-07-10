@@ -3,7 +3,7 @@ package com.inttra.mercury.oceanschedules.service;
 import com.inttra.mercury.oceanschedules.client.networkservices.geography.GeographyClient;
 import com.inttra.mercury.oceanschedules.config.ApiAggregationStrategy;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
-import com.inttra.mercury.oceanschedules.rto.CarrierData;
+import com.inttra.mercury.oceanschedules.client.networkservices.participant.model.CarrierData;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import java.util.ArrayList;
 import java.util.HashMap;

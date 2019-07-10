@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.client.networkservices.participant;
 
+import com.google.common.base.Strings;
 import com.google.common.cache.CacheLoader;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
@@ -7,20 +8,31 @@ import com.google.inject.name.Named;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.oceanschedules.client.networkservices.NetworkServiceClient;
 import com.inttra.mercury.oceanschedules.client.networkservices.ServiceCache;
+import com.inttra.mercury.oceanschedules.client.networkservices.participant.model.CarrierData;
 import com.inttra.mercury.oceanschedules.client.networkservices.participant.model.CarrierNetworkFunctionCode;
 import com.inttra.mercury.oceanschedules.client.networkservices.participant.model.Identifier;
 import com.inttra.mercury.oceanschedules.client.networkservices.participant.model.NetworkParticipant;
-import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
-import com.inttra.mercury.oceanschedules.rto.CarrierData;
+import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.util.CarrierDataField;
+import com.inttra.mercury.oceanschedules.util.RequestUtil;
+import io.searchbox.client.JestClient;
+import io.searchbox.core.Search;
+import io.searchbox.core.SearchResult;
+import io.searchbox.core.search.aggregation.TermsAggregation;
 import lombok.extern.slf4j.Slf4j;
+import org.elasticsearch.index.query.QueryBuilders;
+import org.elasticsearch.search.aggregations.AggregationBuilders;
+import org.elasticsearch.search.aggregations.bucket.terms.TermsAggregationBuilder;
+import org.elasticsearch.search.builder.SearchSourceBuilder;
 
 import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedHashMap;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
-import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -30,35 +42,40 @@ import java.util.stream.Collectors;
 @Slf4j
 public class NetworkParticipantClient {
 
+    private static final String CACHE_KEY = "os_carriers";
+    private static final String AGGREGATE_TERM = "unique_carrier_id";
+    private static final String CARRIER_ID = "CARRIER_ID";
+    private static final int RESULT_SIZE = 500;
+
     private static final String PARTICIPANT_SERVICE_KEY = "participants";
     private static final String NETWORK_FUNCTION_CODE = "networkFunctionCode";
     private static final GenericType<List<NetworkParticipant>> PARTICIPANT_LIST_TYPE = new GenericType<List<NetworkParticipant>>() {};
     private final ServiceDefinition participantServiceDefinition;
     private final NetworkServiceClient networkServiceClient;
-    private final ServiceCache<String, List<CarrierData>> carrierDatasByFunctionCode;
+    private final OceanSchedulesConfig oceanSchedulesConfig;
+    private final JestClient jestClient;
+    private final ServiceCache<String, List<CarrierData>> osCarrierData;
 
     @Inject
     public NetworkParticipantClient(@Named(PARTICIPANT_SERVICE_KEY) final ServiceDefinition participantServiceDefinition,
-                                    final NetworkServiceClient networkServiceClient) {
+                                    final NetworkServiceClient networkServiceClient,
+                                    OceanSchedulesConfig oceanSchedulesConfig,
+                                    JestClient jestClient
+                                    ) {
         this.participantServiceDefinition = participantServiceDefinition;
         this.networkServiceClient = networkServiceClient;
-        this.carrierDatasByFunctionCode = new ServiceCache<>(createCacheLoaderForCarrierDataByFunctionCode());
+        this.osCarrierData = new ServiceCache<>(createCacheLoaderForCarrierData());
+        this.oceanSchedulesConfig = oceanSchedulesConfig;
+        this.jestClient = jestClient;
     }
 
     /**
-     * This method lists all VO and NVO carriers provided by the corresponding Participant api
+     * This method lists all OS carriers
      *
-     * @return List of CarrierData objects representing all carriers (VO and NVO)
+     * @return List of CarrierData objects representing all OS carriers (API and/or EDI)
      */
-    public List<CarrierData> getAllCarrierData() {
-        List<CarrierData> carrierData = new ArrayList<>();
-        for (CarrierNetworkFunctionCode carrierNetworkFunctionCode : CarrierNetworkFunctionCode.values()) {
-            carrierData.addAll(getByNetworkFunctionCode(carrierNetworkFunctionCode.getAttribute()));
-        }
-        if (carrierData.isEmpty()) {
-            throw new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.NO_CARRIER_DATA_FOUND);
-        }
-        return carrierData;
+    public List<CarrierData> getOsCarrierData() {
+        return osCarrierData.getValue(CACHE_KEY);
     }
 
     /**
@@ -71,7 +88,7 @@ public class NetworkParticipantClient {
         if (requestedScacCodes == null) {
             return Collections.emptyList();
         }
-        List<CarrierData> carrierDataList = getAllCarrierData();
+        List<CarrierData> carrierDataList = getOsCarrierData();
         return carrierDataList
                 .stream()
                 .filter((CarrierData carrierData) -> requestedScacCodes.contains(carrierData.getScacCode()))
@@ -79,36 +96,36 @@ public class NetworkParticipantClient {
     }
 
     /**
-     * Get list of cached CarrierData objects for the request network function code
-     * Or gets participants from Participant API and converts list to CarrierData
-     * @param networkFunctionCode VO or NVO function code
-     * @return List of participants matching search criteria or empty list
+     * Get list of carrier participants (VO and NVO)
+     * - map from NetworkParticipant to CarrierData Object
+     * - identify OS Carriers (API and/or EDI)
      */
-    private List<CarrierData> getByNetworkFunctionCode(String networkFunctionCode) {
-        // if absent then trigger cache loader to load from network service
-        return carrierDatasByFunctionCode.getValue(networkFunctionCode);
-    }
-
-    /**
-     * Get list of participants from Participant API and converts to CarrierData List
-     */
-    private CacheLoader<String, List<CarrierData>> createCacheLoaderForCarrierDataByFunctionCode() {
+    private CacheLoader<String, List<CarrierData>> createCacheLoaderForCarrierData() {
         return new CacheLoader<String, List<CarrierData>>() {
             @Override
-            public List<CarrierData> load(final String networkFunctionCode) throws Exception {
-                final MultivaluedHashMap<String, Object> params = new MultivaluedHashMap<>();
-                params.add(NETWORK_FUNCTION_CODE, networkFunctionCode);
-                final List<NetworkParticipant> participants = networkServiceClient.get(
-                        participantServiceDefinition.getUri(),
-                        params,
-                        PARTICIPANT_LIST_TYPE);
-                if (participants == null || participants.isEmpty()) {
-                    return Collections.emptyList();
+            public List<CarrierData> load(final String cacheKey) throws Exception {
+                Set<String> apiCarriers = getApiScacSet();
+                Set<String> ediCarriers = getEdiCarrierIdSet();
+                List<NetworkParticipant> participants = new ArrayList<>();
+                participants.addAll(getNetworkParticipantByNetworkFunctionCode(CarrierNetworkFunctionCode.CARRIER_VO.getAttribute()));
+                participants.addAll(getNetworkParticipantByNetworkFunctionCode(CarrierNetworkFunctionCode.CARRIER_NVO.getAttribute()));
+
+                List<CarrierData> osCarriers = new ArrayList<>();
+                for (NetworkParticipant participant : participants) {
+                    if (participant != null) {
+                        CarrierData carrierData = mapCarrierData(participant);
+                        if (apiCarriers.contains(carrierData.getScacCode())) {
+                            carrierData.getOsDataSourceType().add(RequestUtil.API);
+                        }
+                        if (ediCarriers.contains(carrierData.getCarrierId())) {
+                            carrierData.getOsDataSourceType().add(RequestUtil.EDI);
+                        }
+                        if (carrierData.getOsDataSourceType().size() > 0) {
+                            osCarriers.add(carrierData);
+                        }
+                    }
                 }
-                return participants.stream()
-                        .filter(Objects::nonNull)
-                        .map(networkParticipant -> mapCarrierData(networkParticipant))
-                        .collect(Collectors.toList());
+                return osCarriers;
             }
         };
     }
@@ -118,7 +135,7 @@ public class NetworkParticipantClient {
         carrierData.setId(networkParticipant.getId());
         carrierData.setGlobalId(networkParticipant.getGlobalId());
         carrierData.setCarrierName(networkParticipant.getName());
-        carrierData.setOsDataSourceType(new ArrayList<>());
+        carrierData.setOsDataSourceType(new HashSet<>());
         List<Identifier> identifiers = networkParticipant.getIdentifier();
         if (null != identifiers && !identifiers.isEmpty()) {
             identifiers.forEach((Identifier identifier) -> {
@@ -127,11 +144,76 @@ public class NetworkParticipantClient {
                 } else if (CarrierDataField.CARRIER_ID_TYPE.getField().equalsIgnoreCase(identifier.getType())) {
                     carrierData.setCarrierId(identifier.getValue());
                 } else if (CarrierDataField.SCAC_CODE_TYPE.getField().equalsIgnoreCase(identifier.getType())) {
-                    carrierData.setScacCode(identifier.getValue());
+                    carrierData.setScacCode(identifier.getValue().toUpperCase());
                 }
             });
         }
         return carrierData;
     }
 
+    // Get set of scac codes configured for API access
+    private Set<String> getApiScacSet() {
+        Set<String> scacSet = new HashSet<>();
+        if (oceanSchedulesConfig.getServiceDiscovery() != null &&
+                oceanSchedulesConfig.getServiceDiscovery().getCarrierResources() != null) {
+            scacSet.addAll(
+                    oceanSchedulesConfig.getServiceDiscovery().getCarrierResources()
+                            .stream()
+                            .filter(definition -> !Strings.isNullOrEmpty(definition.getOwner()))
+                            .map(definition -> definition.getOwner().toUpperCase())
+                            .collect(Collectors.toList())
+            );
+        }
+
+        if (oceanSchedulesConfig.getExternalServiceDefinitions() != null) {
+            scacSet.addAll(
+                    oceanSchedulesConfig.getExternalServiceDefinitions()
+                            .stream()
+                            .filter(definition -> definition.getScacs() != null)
+                            .flatMap(definition -> definition.getScacs().stream())
+                            .map(String::toUpperCase)
+                            .collect(Collectors.toList())
+            );
+        }
+        return scacSet;
+    }
+
+    // Get set of carrier IDs who are searchable (i.e send EDI data which is loaded into Elasticsearch)
+    private Set<String> getEdiCarrierIdSet() {
+        TermsAggregationBuilder aggTerm = AggregationBuilders.terms(AGGREGATE_TERM).field(CARRIER_ID).size(RESULT_SIZE);
+
+        SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
+        searchSourceBuilder.query(QueryBuilders.matchAllQuery());
+        searchSourceBuilder.aggregation(aggTerm);
+        searchSourceBuilder.size(0);
+
+        Search search = new Search.Builder(searchSourceBuilder.toString())
+                .addIndex(oceanSchedulesConfig.getElasticSearchConfig().getOceanschedulesIndex())
+                .build();
+        try {
+            SearchResult response = jestClient.execute(search);
+            if (response.isSucceeded()) {
+                TermsAggregation aggregateTerm = response.getAggregations().getTermsAggregation(AGGREGATE_TERM);
+                return aggregateTerm.getBuckets().parallelStream().map(TermsAggregation.Entry::getKey).collect(Collectors.toSet());
+            }
+            log.warn("Carrier ID Elasticsearch search request failed due to {}", response.getErrorMessage());
+        } catch (IOException e) {
+            log.warn("Could not retrieve list of Carrier Id from ElasticSearch", e);
+        }
+        return Collections.emptySet();
+    }
+
+    private List<NetworkParticipant> getNetworkParticipantByNetworkFunctionCode(String networkFunctionCode) {
+        final MultivaluedHashMap<String, Object> params = new MultivaluedHashMap<>();
+        params.add(NETWORK_FUNCTION_CODE, networkFunctionCode);
+        final List<NetworkParticipant> participants = networkServiceClient.get(
+                participantServiceDefinition.getUri(),
+                params,
+                PARTICIPANT_LIST_TYPE);
+        if (participants == null || participants.isEmpty()) {
+            log.warn("Could not find any carriers for given Network Function Code {}", networkFunctionCode);
+            return Collections.emptyList();
+        }
+        return participants;
+    }
 }

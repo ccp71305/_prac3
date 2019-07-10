@@ -1,9 +1,9 @@
-package com.inttra.mercury.oceanschedules.rto;
-
-import java.io.Serializable;
-import java.util.List;
+package com.inttra.mercury.oceanschedules.client.networkservices.participant.model;
 
 import lombok.Data;
+
+import java.io.Serializable;
+import java.util.Set;
 
 /**
  * rest contract object for holding carrier data
@@ -20,5 +20,5 @@ public class CarrierData implements Serializable {
     private String inttraCompanyId;
     private String carrierId;
     private String scacCode;
-    List<String> osDataSourceType;
+    Set<String> osDataSourceType;
 }

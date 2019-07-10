@@ -6,7 +6,7 @@ import com.inttra.mercury.oceanschedules.config.ApiAggregationStrategy;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException.MER_OSSVC_EX;
-import com.inttra.mercury.oceanschedules.rto.CarrierData;
+import com.inttra.mercury.oceanschedules.client.networkservices.participant.model.CarrierData;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.translator.*;
 import static com.inttra.mercury.oceanschedules.util.ResourceOwner.INTTRA;

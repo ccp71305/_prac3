@@ -2,7 +2,7 @@ package com.inttra.mercury.oceanschedules.resources;
 
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
-import com.inttra.mercury.oceanschedules.rto.CarrierData;
+import com.inttra.mercury.oceanschedules.client.networkservices.participant.model.CarrierData;
 import com.inttra.mercury.oceanschedules.service.CarrierService;
 import lombok.extern.slf4j.Slf4j;
 
@@ -39,7 +39,7 @@ public class SubscribedCarrierResource {
      * @authorization required
      * @scope OCEANSCHEDULE_USER
      * @responseMessage 200 List of carrier data resources returned
-     * @responseType java.util.List<com.inttra.mercury.oceanschedules.rto.CarrierData>
+     * @responseType java.util.List<com.inttra.mercury.oceanschedules.client.networkservices.participant.model.CarrierData>
      * @responseMessage 400 Invalid parameters passed `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
      * @responseMessage 401 User is unauthorized `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
      * @responseMessage 403 User is forbidden `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
