@@ -11,7 +11,6 @@ import com.inttra.mercury.oceanschedules.model.InttraLeg;
 import com.inttra.mercury.oceanschedules.model.InttraSchedule;
 import com.inttra.mercury.oceanschedules.rto.SearchDateType;
 import com.inttra.mercury.oceanschedules.service.CarrierService;
-import com.inttra.mercury.oceanschedules.util.SharedConstants;
 import com.inttra.mercury.oceanschedules.util.TimeAttribute;
 import io.searchbox.client.JestClient;
 import io.searchbox.core.Search;
@@ -33,12 +32,18 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.DESTINATION_PORT;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.ENRICH_DESTINATION_UNLOC_SET;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.ENRICH_ORIGIN_UNLOC_SET;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.ENRICH_SCAC_CODE_SET;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.LINER;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.ORIGIN_PORT;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.SCACS;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.SEARCH_DATE;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.SEARCH_DATE_TYPE;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.TRANSSHIPMENT;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.UNSPECIFIED;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.WEEKS_OUT;
 import static com.inttra.mercury.oceanschedules.util.SharedUtil.getValueFromMap;
 
 /**
@@ -102,7 +107,7 @@ public class ElasticSearchClient implements ExternalClientInterface {
     private QueryBuilder buildSingleElasticSearchRequest(Map<String, Object> externalApiQueryParams) {
         String scac = getValueFromMap(SCACS, externalApiQueryParams);
         String loadPort = getValueFromMap(ORIGIN_PORT, externalApiQueryParams);
-        String destinationPort = getValueFromMap(SharedConstants.DESTINATION_PORT, externalApiQueryParams);
+        String destinationPort = getValueFromMap(DESTINATION_PORT, externalApiQueryParams);
 
         return QueryBuilders.boolQuery()
                 .must(createCarrierTerm(Stream.of(scac)))
@@ -131,7 +136,7 @@ public class ElasticSearchClient implements ExternalClientInterface {
     }
 
     private String getDateType(Map<String, Object> externalApiQueryParams) {
-        String requestedDateType = getValueFromMap(SharedConstants.SEARCH_DATE_TYPE, externalApiQueryParams);
+        String requestedDateType = getValueFromMap(SEARCH_DATE_TYPE, externalApiQueryParams);
         if (SearchDateType.ByDepartureDate.name().equalsIgnoreCase(requestedDateType)) {
             return LOAD_DEPARTURE_DATE;
         }
@@ -140,7 +145,7 @@ public class ElasticSearchClient implements ExternalClientInterface {
 
     private String getEndDate(String startDate, Map<String, Object> externalApiQueryParams) {
         LocalDate startLocalDate = LocalDate.parse(startDate, SCHEDULE_QUERY_DATE_RANGE_PATTERN);
-        int weeksOut = (int)externalApiQueryParams.get(SharedConstants.WEEKS_OUT);
+        int weeksOut = (int)externalApiQueryParams.get(WEEKS_OUT);
         return startLocalDate.plusWeeks(weeksOut).plusDays(1).format(SCHEDULE_QUERY_DATE_RANGE_PATTERN);
     }
 
@@ -218,7 +223,7 @@ public class ElasticSearchClient implements ExternalClientInterface {
                         inttraLeg.setSequence((int)esLeg.getSequence());
                         inttraLeg.setTransportID(esLeg.getLloydsNumber());
                         inttraLeg.setServiceName(esLeg.getServiceName());
-                        inttraLeg.setTransportType(SharedConstants.LINER);
+                        inttraLeg.setTransportType(LINER);
                         inttraLeg.setTransportName(esLeg.getVesselName());
                         inttraLeg.setConveyanceNumber(esLeg.getVoyageNumber());
                         inttraLeg.setDepartureUnloc(esLeg.getLoadUncode());
@@ -237,9 +242,9 @@ public class ElasticSearchClient implements ExternalClientInterface {
                     })
                     .collect(Collectors.toList());
             inttraSchedule.setLegs(inttraLegs);
-            inttraSchedule.setScheduleType(SharedConstants.TRANSSHIPMENT);
+            inttraSchedule.setScheduleType(TRANSSHIPMENT);
         } else {
-            inttraSchedule.setScheduleType(SharedConstants.UNSPECIFIED);
+            inttraSchedule.setScheduleType(UNSPECIFIED);
         }
     }
 }

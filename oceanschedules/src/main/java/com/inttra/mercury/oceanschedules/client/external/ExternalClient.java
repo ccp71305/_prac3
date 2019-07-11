@@ -4,8 +4,6 @@ import com.inttra.mercury.oceanschedules.client.CommonClient;
 import com.inttra.mercury.oceanschedules.client.external.elasticsearch.ElasticSearchClient;
 import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
 import com.inttra.mercury.oceanschedules.model.InttraSchedule;
-import com.inttra.mercury.oceanschedules.util.SharedConstants;
-import com.inttra.mercury.oceanschedules.util.SharedUtil;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.HttpMethod;
@@ -19,6 +17,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.DESTINATION_PORT;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.ENRICH_DESTINATION_UNLOC_SET;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.ENRICH_ORIGIN_UNLOC_SET;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.ENRICH_SCAC_CODE_SET;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.ORIGIN_PORT;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.SCACS;
+import static com.inttra.mercury.oceanschedules.util.SharedUtil.getValueFromMap;
 
 /**
  * Provides access to external API
@@ -70,17 +76,17 @@ public abstract class ExternalClient<T> implements ExternalClientInterface {
     private List<Map<String, Object>> buildRequests(Map<String, Object> inputQueryParams) {
         List<Map<String, Object>> requests = new ArrayList<>();
         List<String> myScacs = externalServiceDefinition.getScacs();
-        Set<String> requestedScacs = SharedUtil.getValueFromMap(SharedConstants.ENRICH_SCAC_CODE_SET, inputQueryParams);
-        Set<String> originPorts = SharedUtil.getValueFromMap( SharedConstants.ENRICH_ORIGIN_UNLOC_SET, inputQueryParams);
-        Set<String> destPorts = SharedUtil.getValueFromMap( SharedConstants.ENRICH_DESTINATION_UNLOC_SET, inputQueryParams);
+        Set<String> requestedScacs = getValueFromMap(ENRICH_SCAC_CODE_SET, inputQueryParams);
+        Set<String> originPorts = getValueFromMap(ENRICH_ORIGIN_UNLOC_SET, inputQueryParams);
+        Set<String> destPorts = getValueFromMap(ENRICH_DESTINATION_UNLOC_SET, inputQueryParams);
         for (String scac : myScacs) {
             if (requestedScacs.contains(scac)) {
                 for (String originPort : originPorts) {
                     for (String destPort : destPorts) {
                         Map<String, Object> copiedUserQueryParams = new HashMap<>(inputQueryParams);
-                        copiedUserQueryParams.put(SharedConstants.SCACS, scac);
-                        copiedUserQueryParams.put(SharedConstants.ORIGIN_PORT, originPort);
-                        copiedUserQueryParams.put(SharedConstants.DESTINATION_PORT, destPort);
+                        copiedUserQueryParams.put(SCACS, scac);
+                        copiedUserQueryParams.put(ORIGIN_PORT, originPort);
+                        copiedUserQueryParams.put(DESTINATION_PORT, destPort);
                         requests.add(copiedUserQueryParams);
                     }
                 }
