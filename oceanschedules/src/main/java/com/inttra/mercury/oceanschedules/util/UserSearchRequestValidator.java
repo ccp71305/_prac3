@@ -25,6 +25,21 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.DESTINATION_PORT;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.ENRICH_DESTINATION_GEOGRAPHY;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.ENRICH_DESTINATION_UNLOC_SET;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.ENRICH_ORIGIN_GEOGRAPHY;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.ENRICH_ORIGIN_UNLOC_SET;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.ENRICH_SCAC_CODE_SET;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.INCLUDE_NEARBY_DESTINATION_PORTS;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.INCLUDE_NEARBY_ORIGIN_PORTS;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.OPTIONAL_SCHEDULE_SEARCH_REQUEST_PARAMETERS;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.ORIGIN_PORT;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.REQUIRED_SCHEDULE_SEARCH_REQUEST_PARAMETERS;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.SEARCH_DATE;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.SEARCH_DATE_TYPE;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.WEEKS_OUT;
+
 @Slf4j
 @Singleton
 public class UserSearchRequestValidator {
@@ -72,8 +87,8 @@ public class UserSearchRequestValidator {
         validateSearchDateType(queryParams);
         validateSearchDateValue(queryParams);
         validateWeeksOut(queryParams);
-        validateNearByPortFlag(queryParams, SharedConstants.INCLUDE_NEARBY_ORIGIN_PORTS);
-        validateNearByPortFlag(queryParams, SharedConstants.INCLUDE_NEARBY_DESTINATION_PORTS);
+        validateNearByPortFlag(queryParams, INCLUDE_NEARBY_ORIGIN_PORTS);
+        validateNearByPortFlag(queryParams, INCLUDE_NEARBY_DESTINATION_PORTS);
         validateCarrier(queryParams);
         validatePorts(queryParams);
         return queryParams;
@@ -86,7 +101,7 @@ public class UserSearchRequestValidator {
      */
     private void addRequiredInputParams(MultivaluedMap<String, String> userRequestParams, Map<String, Object> queryParams) {
         Set<String> keys = userRequestParams.keySet();
-        SharedConstants.REQUIRED_SCHEDULE_SEARCH_REQUEST_PARAMETERS.forEach(requiredKey -> {
+        REQUIRED_SCHEDULE_SEARCH_REQUEST_PARAMETERS.forEach(requiredKey -> {
             String value = userRequestParams.getFirst(requiredKey);
             if (!keys.contains(requiredKey) || Strings.isNullOrEmpty(value)) {
                 throw new MercuryOSRequestException(MercuryOSRequestException.MER_OSREQ_EX.MISSING_REQUIRED_QUERY_PARAM);
@@ -101,7 +116,7 @@ public class UserSearchRequestValidator {
      * @param queryParams Updated map of valid optional keys
      */
     private void addOptionalInputParams(MultivaluedMap<String, String> userRequestParams, Map<String, Object> queryParams) {
-        SharedConstants.OPTIONAL_SCHEDULE_SEARCH_REQUEST_PARAMETERS.forEach(optionalKey -> {
+        OPTIONAL_SCHEDULE_SEARCH_REQUEST_PARAMETERS.forEach(optionalKey -> {
             String value = userRequestParams.getFirst(optionalKey);
             if (!Strings.isNullOrEmpty(value)) {
                 queryParams.put(optionalKey, value);
@@ -114,12 +129,12 @@ public class UserSearchRequestValidator {
      * @param queryParams Map containing verified user request parameters
      */
     private void validateWeeksOut(Map<String, Object> queryParams) {
-        String weeksOut = (String) queryParams.get(SharedConstants.WEEKS_OUT);
+        String weeksOut = (String) queryParams.get(WEEKS_OUT);
         int weeksAsInt = NumberUtils.toInt(weeksOut);
         if (weeksAsInt < 1 || weeksAsInt > 6) {
             throw new MercuryOSRequestException(MercuryOSRequestException.MER_OSREQ_EX.INVALID_WEEKS_OUT);
         }
-        queryParams.put(SharedConstants.WEEKS_OUT, weeksAsInt);
+        queryParams.put(WEEKS_OUT, weeksAsInt);
     }
 
     /**
@@ -127,7 +142,7 @@ public class UserSearchRequestValidator {
      * @param queryParams Map containing verified user request parameters
      */
     private void validateSearchDateType(Map<String, Object> queryParams) {
-        String searchDateTypeValue = (String) queryParams.get(SharedConstants.SEARCH_DATE_TYPE);
+        String searchDateTypeValue = (String) queryParams.get(SEARCH_DATE_TYPE);
         for (SearchDateType searchDateType : SearchDateType.values()) {
             if (searchDateType.name().equals(searchDateTypeValue)) {
                 return;
@@ -141,7 +156,7 @@ public class UserSearchRequestValidator {
      * @param queryParams Map containing verified user request parameters
      */
     private void validateSearchDateValue(Map<String, Object> queryParams) {
-        String searchDateValue = (String) queryParams.get(SharedConstants.SEARCH_DATE);
+        String searchDateValue = (String) queryParams.get(SEARCH_DATE);
         try {
             LocalDate.parse(searchDateValue, SCHEDULE_QUERY_DATE_RANGE_PATTERN);
         } catch (Exception e) {
@@ -176,7 +191,7 @@ public class UserSearchRequestValidator {
         String userRequestScacs = (String) queryParams.get(ScheduleSearchOptionalCriteria.SCACS.getAttribute());
 
         if (Strings.isNullOrEmpty(userRequestScacs)) {
-            queryParams.put(SharedConstants.ENRICH_SCAC_CODE_SET, validScacCodes);
+            queryParams.put(ENRICH_SCAC_CODE_SET, validScacCodes);
         } else {
             Set<String> selectedScacs = Arrays.stream(userRequestScacs.toUpperCase().split(",")).map(String::trim).collect(Collectors.toSet());
             selectedScacs.removeIf(selectedScac -> {
@@ -186,7 +201,7 @@ public class UserSearchRequestValidator {
                 log.warn("Ignoring invalid SCAC Code {}.", selectedScac);
                 return true;
             });
-            queryParams.put(SharedConstants.ENRICH_SCAC_CODE_SET, selectedScacs);
+            queryParams.put(ENRICH_SCAC_CODE_SET, selectedScacs);
         }
     }
 
@@ -197,21 +212,21 @@ public class UserSearchRequestValidator {
      * @param queryParams Map containing verified user request parameters
      */
     private void validatePorts(Map<String, Object> queryParams) {
-        if (!validateUnLocationCode(queryParams,
-                SharedConstants.ORIGIN_PORT,
-                SharedConstants.ENRICH_ORIGIN_GEOGRAPHY,
-                SharedConstants.ENRICH_ORIGIN_UNLOC_SET,
-                SharedConstants.INCLUDE_NEARBY_ORIGIN_PORTS)) {
+        if (invalidateUnLocationCode(queryParams,
+                ORIGIN_PORT,
+                ENRICH_ORIGIN_GEOGRAPHY,
+                ENRICH_ORIGIN_UNLOC_SET,
+                INCLUDE_NEARBY_ORIGIN_PORTS)) {
             throw new MercuryOSRequestException(
                     MercuryOSRequestException.MER_OSREQ_EX.INVALID_ORIGIN);
 
         };
 
-        if (!validateUnLocationCode(queryParams,
-                SharedConstants.DESTINATION_PORT,
-                SharedConstants.ENRICH_DESTINATION_GEOGRAPHY,
-                SharedConstants.ENRICH_DESTINATION_UNLOC_SET,
-                SharedConstants.INCLUDE_NEARBY_DESTINATION_PORTS)) {
+        if (invalidateUnLocationCode(queryParams,
+                DESTINATION_PORT,
+                ENRICH_DESTINATION_GEOGRAPHY,
+                ENRICH_DESTINATION_UNLOC_SET,
+                INCLUDE_NEARBY_DESTINATION_PORTS)) {
             throw new MercuryOSRequestException(
                     MercuryOSRequestException.MER_OSREQ_EX.INVALID_DESTINATION);
         };
@@ -233,16 +248,16 @@ public class UserSearchRequestValidator {
      * @param enrichedUnlocSetKeyy Query param key for set of alternate location codes  (origin or destination)
      * @param nearbyPortKey Query param key for nearby by port flag (origin or destination)
      */
-    private boolean validateUnLocationCode(Map<String, Object> queryParams,
-                                           String requestedPortKey,
-                                           String enrichedGeographyKey,
-                                           String enrichedUnlocSetKeyy,
-                                           String nearbyPortKey) {
+    private boolean invalidateUnLocationCode(Map<String, Object> queryParams,
+                                             String requestedPortKey,
+                                             String enrichedGeographyKey,
+                                             String enrichedUnlocSetKeyy,
+                                             String nearbyPortKey) {
         String port = (String)queryParams.get(requestedPortKey);
         Optional<Geography> optGeography = geographyClient.getGeoLocationDataByCode(port);
         if (!optGeography.isPresent()) {
             log.debug("Invalid uncode: {}", port);
-            return false;
+            return true;
         }
         Geography geography = optGeography.get();
         queryParams.put(enrichedGeographyKey, geography);
@@ -263,7 +278,7 @@ public class UserSearchRequestValidator {
 
         // Replace single port with set
         queryParams.put(enrichedUnlocSetKeyy, unlocs);
-        return true;
+        return false;
     }
 
     /**
