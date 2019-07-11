@@ -2,12 +2,10 @@ package com.inttra.mercury.oceanschedules.client.external;
 
 import com.inttra.mercury.oceanschedules.client.CommonClient;
 import com.inttra.mercury.oceanschedules.client.external.elasticsearch.ElasticSearchClient;
+import com.inttra.mercury.oceanschedules.client.networkservices.participant.model.CarrierData;
 import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
 import com.inttra.mercury.oceanschedules.model.InttraSchedule;
-import com.inttra.mercury.oceanschedules.client.networkservices.participant.model.CarrierData;
-import com.inttra.mercury.oceanschedules.util.ScheduleSearchEnrichmentFields;
-import com.inttra.mercury.oceanschedules.util.ScheduleSearchOptionalCriteria;
-import com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria;
+import com.inttra.mercury.oceanschedules.util.SharedContants;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.HttpMethod;
@@ -28,15 +26,6 @@ import java.util.stream.Collectors;
  */
 @Slf4j
 public abstract class ExternalClient<T> implements ExternalClientInterface {
-    //Keys for enriched request data
-    private static final String ENRICH_API_CARRIER_MAP = ScheduleSearchEnrichmentFields.API_CARRIER_MAP.getAttribute();
-    private static final String ENRICH_ORIGIN_LOC_SET = ScheduleSearchEnrichmentFields.ORIGIN_UNLOC_SET.getAttribute();
-    private static final String ENRICH_DESTINATION_LOC_SET = ScheduleSearchEnrichmentFields.DESTINATION_UNLOC_SET.getAttribute();
-    //Keys for api request
-    private static final String ORIGIN_PORT = ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute();
-    private static final String DESTINATION_PORT = ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute();
-    private static final String SCACS = ScheduleSearchOptionalCriteria.SCACS.getAttribute();
-
     private final ExternalServiceDefinition externalServiceDefinition;
     private final CommonClient client;
     protected final ElasticSearchClient elasticSearchClient;
@@ -81,17 +70,18 @@ public abstract class ExternalClient<T> implements ExternalClientInterface {
     private List<Map<String, Object>> buildRequests(Map<String, Object> inputQueryParams) {
         List<Map<String, Object>> requests = new ArrayList<>();
         List<String> myScacs = externalServiceDefinition.getScacs();
-        Map<String, CarrierData> requestedScacs = (Map<String, CarrierData>)inputQueryParams.get(ENRICH_API_CARRIER_MAP);
-        Set<String> originPorts = (Set<String>)inputQueryParams.get(ENRICH_ORIGIN_LOC_SET);
-        Set<String> destPorts = (Set<String>)inputQueryParams.get(ENRICH_DESTINATION_LOC_SET);
+        Map<String, CarrierData> requestedScacs = SharedContants.getValueFromMap(SharedContants.ENRICH_API_CARRIER_MAP, inputQueryParams);
+        Set<String> originPorts = SharedContants.getValueFromMap( SharedContants.ENRICH_ORIGIN_UNLOC_SET, inputQueryParams);
+        Set<String> destPorts = SharedContants.getValueFromMap( SharedContants.ENRICH_DESTINATION_UNLOC_SET, inputQueryParams);
         for (String scac : myScacs) {
             if (requestedScacs.containsKey(scac)) {
                 for (String originPort : originPorts) {
                     for (String destPort : destPorts) {
                         Map<String, Object> copiedUserQueryParams = new HashMap<>(inputQueryParams);
-                        copiedUserQueryParams.put(SCACS, scac);
-                        copiedUserQueryParams.put(ORIGIN_PORT, originPort);
-                        copiedUserQueryParams.put(DESTINATION_PORT, destPort);
+                        copiedUserQueryParams.put(SharedContants.SCACS, scac);
+                        copiedUserQueryParams.put(SharedContants.ENRICH_CARRIER_ID, requestedScacs.get(scac).getCarrierId());
+                        copiedUserQueryParams.put(SharedContants.ORIGIN_PORT, originPort);
+                        copiedUserQueryParams.put(SharedContants.DESTINATION_PORT, destPort);
                         requests.add(copiedUserQueryParams);
                     }
                 }
@@ -113,7 +103,7 @@ public abstract class ExternalClient<T> implements ExternalClientInterface {
                     if (carrierResponse != null) {
                         return mapCarrierResponseToSchedules(carrierResponse);
                     } else {
-                        return elasticSearchClient.getSchedules(request);
+                        return elasticSearchClient.getSchedulesForExternalApiFailure(request);
                     }
                 })
                 .flatMap(Collection::stream)

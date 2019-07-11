@@ -14,7 +14,7 @@ import com.inttra.mercury.oceanschedules.client.networkservices.participant.mode
 import com.inttra.mercury.oceanschedules.client.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.client.networkservices.participant.model.CarrierDataField;
-import com.inttra.mercury.oceanschedules.util.RequestUtil;
+import com.inttra.mercury.oceanschedules.util.SharedContants;
 import io.searchbox.client.JestClient;
 import io.searchbox.core.Search;
 import io.searchbox.core.SearchResult;
@@ -114,10 +114,10 @@ public class NetworkParticipantClient {
                     if (participant != null) {
                         CarrierData carrierData = mapCarrierData(participant);
                         if (apiCarriers.contains(carrierData.getScacCode())) {
-                            carrierData.getOsDataSourceType().add(RequestUtil.API);
+                            carrierData.getOsDataSourceType().add(SharedContants.API);
                         }
                         if (ediCarriers.contains(carrierData.getCarrierId())) {
-                            carrierData.getOsDataSourceType().add(RequestUtil.EDI);
+                            carrierData.getOsDataSourceType().add(SharedContants.EDI);
                         }
                         if (carrierData.getOsDataSourceType().size() > 0) {
                             osCarriers.add(carrierData);

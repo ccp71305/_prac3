@@ -2,10 +2,9 @@ package com.inttra.mercury.oceanschedules.util;
 
 import com.google.common.collect.ImmutableSet;
 
-import java.util.Map;
 import java.util.Set;
 
-public class RequestUtil {
+public class SharedContants {
     // Required schedule search request parameters
     public static final String ORIGIN_PORT = "originPort";
     public static final String DESTINATION_PORT = "destinationPort";
@@ -38,8 +37,9 @@ public class RequestUtil {
     public static final String EDI = "EDI";
     public static final String API = "API";
 
-    public static <T> T getValueFromMap(String key, Map<String, Object> map) {
-        return (T) map.get(key);
-    }
+    public static final String UNSPECIFIED = "unspecified";
+    public static final String DIRECT = "direct";
+    public static final String TRANSSHIPMENT = "transshipment";
+
 
 }

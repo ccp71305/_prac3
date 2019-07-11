@@ -79,8 +79,8 @@ public class UserSearchRequestValidator {
         validateSearchDateType(queryParams);
         validateSearchDateValue(queryParams);
         validateWeeksOut(queryParams);
-        validateNearByPortFlag(queryParams, RequestUtil.INCLUDE_NEARBY_ORIGIN_PORTS);
-        validateNearByPortFlag(queryParams, RequestUtil.INCLUDE_NEARBY_DESTINATION_PORTS);
+        validateNearByPortFlag(queryParams, SharedContants.INCLUDE_NEARBY_ORIGIN_PORTS);
+        validateNearByPortFlag(queryParams, SharedContants.INCLUDE_NEARBY_DESTINATION_PORTS);
         validateCarrier(queryParams);
         validatePorts(queryParams);
         return queryParams;
@@ -93,7 +93,7 @@ public class UserSearchRequestValidator {
      */
     private void addRequiredInputParams(MultivaluedMap<String, String> userRequestParams, Map<String, Object> queryParams) {
         Set<String> keys = userRequestParams.keySet();
-        RequestUtil.REQUIRED_SCHEDULE_SEARCH_REQUEST_PARAMETERS.forEach(requiredKey -> {
+        SharedContants.REQUIRED_SCHEDULE_SEARCH_REQUEST_PARAMETERS.forEach(requiredKey -> {
             String value = userRequestParams.getFirst(requiredKey);
             if (!keys.contains(requiredKey) || Strings.isNullOrEmpty(value)) {
                 throw new MercuryOSRequestException(MercuryOSRequestException.MER_OSREQ_EX.MISSING_REQUIRED_QUERY_PARAM);
@@ -108,7 +108,7 @@ public class UserSearchRequestValidator {
      * @param queryParams Updated map of valid optional keys
      */
     private void addOptionalInputParams(MultivaluedMap<String, String> userRequestParams, Map<String, Object> queryParams) {
-        RequestUtil.OPTIONAL_SCHEDULE_SEARCH_REQUEST_PARAMETERS.forEach(optionalKey -> {
+        SharedContants.OPTIONAL_SCHEDULE_SEARCH_REQUEST_PARAMETERS.forEach(optionalKey -> {
             String value = userRequestParams.getFirst(optionalKey);
             if (!Strings.isNullOrEmpty(value)) {
                 queryParams.put(optionalKey, value);
@@ -121,12 +121,12 @@ public class UserSearchRequestValidator {
      * @param queryParams Map containing verified user request parameters
      */
     private void validateWeeksOut(Map<String, Object> queryParams) {
-        String weeksOut = (String) queryParams.get(RequestUtil.WEEKS_OUT);
+        String weeksOut = (String) queryParams.get(SharedContants.WEEKS_OUT);
         int weeksAsInt = NumberUtils.toInt(weeksOut);
         if (weeksAsInt < 1 || weeksAsInt > 6) {
             throw new MercuryOSRequestException(MercuryOSRequestException.MER_OSREQ_EX.INVALID_WEEKS_OUT);
         }
-        queryParams.put(RequestUtil.WEEKS_OUT, weeksAsInt);
+        queryParams.put(SharedContants.WEEKS_OUT, weeksAsInt);
     }
 
     /**
@@ -134,7 +134,7 @@ public class UserSearchRequestValidator {
      * @param queryParams Map containing verified user request parameters
      */
     private void validateSearchDateType(Map<String, Object> queryParams) {
-        String searchDateTypeValue = (String) queryParams.get(RequestUtil.SEARCH_DATE_TYPE);
+        String searchDateTypeValue = (String) queryParams.get(SharedContants.SEARCH_DATE_TYPE);
         for (SearchDateType searchDateType : SearchDateType.values()) {
             if (searchDateType.name().equals(searchDateTypeValue)) {
                 return;
@@ -148,7 +148,7 @@ public class UserSearchRequestValidator {
      * @param queryParams Map containing verified user request parameters
      */
     private void validateSearchDateValue(Map<String, Object> queryParams) {
-        String searchDateValue = (String) queryParams.get(RequestUtil.SEARCH_DATE);
+        String searchDateValue = (String) queryParams.get(SharedContants.SEARCH_DATE);
         try {
             LocalDate.parse(searchDateValue, SCHEDULE_QUERY_DATE_RANGE_PATTERN);
         } catch (Exception e) {
@@ -182,8 +182,8 @@ public class UserSearchRequestValidator {
         String userRequestScacs = (String) queryParams.get(ScheduleSearchOptionalCriteria.SCACS.getAttribute());
         Set<String> selectedScacs;
         if (Strings.isNullOrEmpty(userRequestScacs)) {
-            queryParams.put(RequestUtil.ENRICH_API_CARRIER_MAP, apiScacToCarrierData);
-            queryParams.put(RequestUtil.ENRICH_EDI_CARRIER_MAP, ediScacToCarrierIdmap);
+            queryParams.put(SharedContants.ENRICH_API_CARRIER_MAP, apiScacToCarrierData);
+            queryParams.put(SharedContants.ENRICH_EDI_CARRIER_MAP, ediScacToCarrierIdmap);
         } else {
             selectedScacs = new HashSet<>(Arrays.asList(userRequestScacs.toUpperCase().split(",")));
             Map<String, CarrierData> api = new HashMap<>();
@@ -199,10 +199,10 @@ public class UserSearchRequestValidator {
                 }
             }
             if (api.size() > 0) {
-                queryParams.put(RequestUtil.ENRICH_API_CARRIER_MAP, api);
+                queryParams.put(SharedContants.ENRICH_API_CARRIER_MAP, api);
             }
             if (edi.size() > 0) {
-                queryParams.put(RequestUtil.ENRICH_EDI_CARRIER_MAP, edi);
+                queryParams.put(SharedContants.ENRICH_EDI_CARRIER_MAP, edi);
             }
         }
     }
@@ -215,20 +215,20 @@ public class UserSearchRequestValidator {
      */
     private void validatePorts(Map<String, Object> queryParams) {
         if (!validateUnLocationCode(queryParams,
-                RequestUtil.ORIGIN_PORT,
-                RequestUtil.ENRICH_ORIGIN_GEOGRAPHY,
-                RequestUtil.ENRICH_ORIGIN_UNLOC_SET,
-                RequestUtil.INCLUDE_NEARBY_ORIGIN_PORTS)) {
+                SharedContants.ORIGIN_PORT,
+                SharedContants.ENRICH_ORIGIN_GEOGRAPHY,
+                SharedContants.ENRICH_ORIGIN_UNLOC_SET,
+                SharedContants.INCLUDE_NEARBY_ORIGIN_PORTS)) {
             throw new MercuryOSRequestException(
                     MercuryOSRequestException.MER_OSREQ_EX.INVALID_ORIGIN);
 
         };
 
         if (!validateUnLocationCode(queryParams,
-                RequestUtil.DESTINATION_PORT,
-                RequestUtil.ENRICH_DESTINATION_GEOGRAPHY,
-                RequestUtil.ENRICH_DESTINATION_UNLOC_SET,
-                RequestUtil.INCLUDE_NEARBY_DESTINATION_PORTS)) {
+                SharedContants.DESTINATION_PORT,
+                SharedContants.ENRICH_DESTINATION_GEOGRAPHY,
+                SharedContants.ENRICH_DESTINATION_UNLOC_SET,
+                SharedContants.INCLUDE_NEARBY_DESTINATION_PORTS)) {
             throw new MercuryOSRequestException(
                     MercuryOSRequestException.MER_OSREQ_EX.INVALID_DESTINATION);
         };
