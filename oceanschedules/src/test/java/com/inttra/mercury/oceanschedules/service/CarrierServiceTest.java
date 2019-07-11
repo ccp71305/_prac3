@@ -5,7 +5,7 @@ import com.inttra.mercury.TestHelper;
 import com.inttra.mercury.oceanschedules.client.networkservices.participant.NetworkParticipantClient;
 import com.inttra.mercury.oceanschedules.client.networkservices.participant.model.CarrierData;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
-import com.inttra.mercury.oceanschedules.util.SharedContants;
+import com.inttra.mercury.oceanschedules.util.SharedConstants;
 import com.inttra.mercury.oceanschedules.util.s3.S3Service;
 import io.searchbox.client.JestClient;
 import io.searchbox.client.JestResult;
@@ -83,23 +83,23 @@ public class CarrierServiceTest {
 
         // MAEU carrier has EDI only
         CarrierData maeu = osCarriers.stream().filter(carrierData -> carrierData.getScacCode().equalsIgnoreCase(TestHelper.MAEU)).findFirst().get();
-        assertTrue(maeu.getOsDataSourceType().contains(SharedContants.EDI));
-        assertFalse(maeu.getOsDataSourceType().contains(SharedContants.API));
+        assertTrue(maeu.getOsDataSourceType().contains(SharedConstants.EDI));
+        assertFalse(maeu.getOsDataSourceType().contains(SharedConstants.API));
 
         // SUDU carrier has API only
         CarrierData sudu = osCarriers.stream().filter(carrierData -> carrierData.getScacCode().equalsIgnoreCase(TestHelper.SUDU)).findFirst().get();
-        assertTrue(sudu.getOsDataSourceType().contains(SharedContants.API));
-        assertFalse(sudu.getOsDataSourceType().contains(SharedContants.EDI));
+        assertTrue(sudu.getOsDataSourceType().contains(SharedConstants.API));
+        assertFalse(sudu.getOsDataSourceType().contains(SharedConstants.EDI));
 
         // APLU carrier has API only
         CarrierData aplu = osCarriers.stream().filter(carrierData -> carrierData.getScacCode().equalsIgnoreCase(TestHelper.APLU)).findFirst().get();
-        assertTrue(aplu.getOsDataSourceType().contains(SharedContants.API));
-        assertFalse(aplu.getOsDataSourceType().contains(SharedContants.EDI));
+        assertTrue(aplu.getOsDataSourceType().contains(SharedConstants.API));
+        assertFalse(aplu.getOsDataSourceType().contains(SharedConstants.EDI));
 
         // CMDU carrier has both EDI and API connections
         CarrierData cmdu = osCarriers.stream().filter(carrierData -> carrierData.getScacCode().equalsIgnoreCase(TestHelper.CMDU)).findFirst().get();
-        assertTrue(cmdu.getOsDataSourceType().contains(SharedContants.API));
-        assertTrue(cmdu.getOsDataSourceType().contains(SharedContants.EDI));
+        assertTrue(cmdu.getOsDataSourceType().contains(SharedConstants.API));
+        assertTrue(cmdu.getOsDataSourceType().contains(SharedConstants.EDI));
 
         // CA20 is not an OS carrier
         Optional<CarrierData> ca20 = osCarriers.stream().filter(carrierData -> carrierData.getScacCode().equalsIgnoreCase(TestHelper.CA20)).findFirst();
@@ -333,18 +333,18 @@ public class CarrierServiceTest {
                 .peek(carrierData -> {
                     switch(carrierData.getScacCode()) {
                         case TestHelper.MAEU:
-                            carrierData.getOsDataSourceType().add(SharedContants.EDI);
+                            carrierData.getOsDataSourceType().add(SharedConstants.EDI);
                             break;
 
                         case TestHelper.SUDU:
                         case TestHelper.APLU:
                             // SUDU carrier has API only
-                            carrierData.getOsDataSourceType().add(SharedContants.API);
+                            carrierData.getOsDataSourceType().add(SharedConstants.API);
                             break;
 
                         case TestHelper.CMDU:
-                            carrierData.getOsDataSourceType().add(SharedContants.API);
-                            carrierData.getOsDataSourceType().add(SharedContants.EDI);
+                            carrierData.getOsDataSourceType().add(SharedConstants.API);
+                            carrierData.getOsDataSourceType().add(SharedConstants.EDI);
                             break;
 
                     }

@@ -14,7 +14,7 @@ import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
 import com.inttra.mercury.oceanschedules.model.InttraLeg;
 import com.inttra.mercury.oceanschedules.model.InttraSchedule;
 import com.inttra.mercury.oceanschedules.rto.SearchDateType;
-import com.inttra.mercury.oceanschedules.util.SharedContants;
+import com.inttra.mercury.oceanschedules.util.SharedConstants;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.core.GenericType;
@@ -53,23 +53,23 @@ public class CmaClient extends ExternalClient<List<CmaResult>> {
     @Override
     protected MultivaluedMap<String, Object> mapInputQueryParamsToCarrierRequestQueryParams(Map<String, Object> inputQueryParam) {
         MultivaluedMap<String, Object> cmaRequest = new MultivaluedHashMap<>();
-        cmaRequest.add(CMA_ORIGIN_KEY, inputQueryParam.get(SharedContants.ORIGIN_PORT));
-        cmaRequest.add(CMA_DESTINATION_KEY, inputQueryParam.get(SharedContants.DESTINATION_PORT));
+        cmaRequest.add(CMA_ORIGIN_KEY, inputQueryParam.get(SharedConstants.ORIGIN_PORT));
+        cmaRequest.add(CMA_DESTINATION_KEY, inputQueryParam.get(SharedConstants.DESTINATION_PORT));
         setCmaRequestDate(cmaRequest, inputQueryParam);
         setCmaSearchRange(cmaRequest, inputQueryParam);
         return cmaRequest;
     }
 
     private void setCmaRequestDate(MultivaluedMap<String, Object> cmaRequest, Map<String, Object> inputQueryParam) {
-        if (SearchDateType.ByDepartureDate.name().equalsIgnoreCase( (String)inputQueryParam.get(SharedContants.SEARCH_DATE_TYPE))) {
-            cmaRequest.add(CMA_SEARCH_BY_DEPARTURE, inputQueryParam.get(SharedContants.SEARCH_DATE));
+        if (SearchDateType.ByDepartureDate.name().equalsIgnoreCase( (String)inputQueryParam.get(SharedConstants.SEARCH_DATE_TYPE))) {
+            cmaRequest.add(CMA_SEARCH_BY_DEPARTURE, inputQueryParam.get(SharedConstants.SEARCH_DATE));
         } else {
-            cmaRequest.add(CMA_SEARCH_BY_ARRIVAL, inputQueryParam.get(SharedContants.SEARCH_DATE));
+            cmaRequest.add(CMA_SEARCH_BY_ARRIVAL, inputQueryParam.get(SharedConstants.SEARCH_DATE));
         }
     }
 
     private void setCmaSearchRange(MultivaluedMap<String, Object> cmaRequest, Map<String, Object> inputQueryParam) {
-        Integer weeksOut = (Integer)inputQueryParam.get(SharedContants.WEEKS_OUT);
+        Integer weeksOut = (Integer)inputQueryParam.get(SharedConstants.WEEKS_OUT);
         int days = weeksOut * 7;
         int cmaDays = Math.min(days, CMA_MAX_SEARCH_DAYS);
         cmaRequest.add(CMA_SEARCH_RANGE_IN_DAYS, cmaDays);
@@ -155,7 +155,7 @@ public class CmaClient extends ExternalClient<List<CmaResult>> {
 
     private void setTransportMode(InttraLeg inttraLeg, Leg cmaLeg) {
         if (cmaLeg.getTransportMode() == null) {
-            inttraLeg.setTransportType(SharedContants.LINER);
+            inttraLeg.setTransportType(SharedConstants.LINER);
         } else {
             inttraLeg.setTransportType(cmaLeg.getTransportMode());
         }
@@ -184,7 +184,7 @@ public class CmaClient extends ExternalClient<List<CmaResult>> {
     private void setScheduleArrivalPortAndLegs(InttraSchedule schedule, List<InttraLeg> scheduleLegs) {
         //Set Vessel of schedule to the first Liner
         for (InttraLeg leg: scheduleLegs) {
-            if (SharedContants.LINER.equalsIgnoreCase(leg.getTransportType())) {
+            if (SharedConstants.LINER.equalsIgnoreCase(leg.getTransportType())) {
                 schedule.setServiceName(leg.getServiceName());
                 schedule.setVesselName(leg.getTransportName());
                 schedule.setVoyageNumber(leg.getConveyanceNumber());

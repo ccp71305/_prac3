@@ -9,8 +9,7 @@ import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
 import com.inttra.mercury.oceanschedules.model.InttraLeg;
 import com.inttra.mercury.oceanschedules.model.InttraSchedule;
 import com.inttra.mercury.oceanschedules.rto.SearchDateType;
-import com.inttra.mercury.oceanschedules.util.SharedContants;
-import com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria;
+import com.inttra.mercury.oceanschedules.util.SharedConstants;
 import mockit.Mocked;
 import mockit.integration.junit4.JMockit;
 import org.junit.Before;
@@ -309,7 +308,7 @@ public class CmaClientTest {
         assertEquals(2, inttraLeg.getSequence().intValue());
         assertEquals("9674543", inttraLeg.getTransportID());
         assertEquals("CJX", inttraLeg.getServiceName());
-        assertEquals(SharedContants.LINER, inttraLeg.getTransportType());
+        assertEquals(SharedConstants.LINER, inttraLeg.getTransportType());
         assertEquals("0TU6OW1MA", inttraLeg.getConveyanceNumber());
         assertEquals("USLAX", inttraLeg.getDepartureUnloc());
         assertEquals("APL GLOBAL GATEWAY SOUTH", inttraLeg.getDepartureTerminal());
@@ -350,11 +349,11 @@ public class CmaClientTest {
                                              String searchDate,
                                              int weeksOut) {
         Map<String, Object> inputQueryParam = new HashMap<>();
-        inputQueryParam.put(ScheduleSearchRequiredCriteria.ORIGIN_PORT.getAttribute(), origin);
-        inputQueryParam.put(ScheduleSearchRequiredCriteria.DESTINATION_PORT.getAttribute(), destination);
-        inputQueryParam.put(ScheduleSearchRequiredCriteria.SEARCH_DATE_TYPE.getAttribute(), dateType);
-        inputQueryParam.put(ScheduleSearchRequiredCriteria.SEARCH_DATE.getAttribute(), searchDate);
-        inputQueryParam.put(ScheduleSearchRequiredCriteria.WEEKS_OUT.getAttribute(), weeksOut);
+        inputQueryParam.put(SharedConstants.ORIGIN_PORT, origin);
+        inputQueryParam.put(SharedConstants.DESTINATION_PORT, destination);
+        inputQueryParam.put(SharedConstants.SEARCH_DATE_TYPE, dateType);
+        inputQueryParam.put(SharedConstants.SEARCH_DATE, searchDate);
+        inputQueryParam.put(SharedConstants.WEEKS_OUT, weeksOut);
         return inputQueryParam;
     }
 

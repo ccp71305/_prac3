@@ -1,15 +1,17 @@
 package com.inttra.mercury.oceanschedules.client.external.elasticsearch;
 
+import com.google.common.collect.Sets;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.client.external.ExternalClientInterface;
 import com.inttra.mercury.oceanschedules.client.external.elasticsearch.model.ElasticSearchLeg;
 import com.inttra.mercury.oceanschedules.client.external.elasticsearch.model.ElasticSearchSchedule;
+import com.inttra.mercury.oceanschedules.client.networkservices.participant.model.CarrierData;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.model.InttraLeg;
 import com.inttra.mercury.oceanschedules.model.InttraSchedule;
 import com.inttra.mercury.oceanschedules.rto.SearchDateType;
-import com.inttra.mercury.oceanschedules.util.SharedContants;
-import com.inttra.mercury.oceanschedules.util.SharedUtil;
+import com.inttra.mercury.oceanschedules.service.CarrierService;
+import com.inttra.mercury.oceanschedules.util.SharedConstants;
 import com.inttra.mercury.oceanschedules.util.TimeAttribute;
 import io.searchbox.client.JestClient;
 import io.searchbox.core.Search;
@@ -27,10 +29,19 @@ import java.time.format.DateTimeFormatter;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.ENRICH_DESTINATION_UNLOC_SET;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.ENRICH_ORIGIN_UNLOC_SET;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.ENRICH_SCAC_CODE_SET;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.ORIGIN_PORT;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.SCACS;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.SEARCH_DATE;
+import static com.inttra.mercury.oceanschedules.util.SharedUtil.getValueFromMap;
 
 /**
- * TODO: Complete implementation
  * Search Elasticsearch for Ocean Schedules, based on fixed query
  * Query is fairly static. Elements which can change are
  *  - Carriers
@@ -53,55 +64,92 @@ public class ElasticSearchClient implements ExternalClientInterface {
 
     private final JestClient jestClient;
     private final OceanSchedulesConfig config;
+    private final CarrierService carrierService;
 
     @Inject
-    public ElasticSearchClient(JestClient jestClient, OceanSchedulesConfig config) {
+    public ElasticSearchClient(JestClient jestClient,
+                               OceanSchedulesConfig config,
+                               CarrierService carrierService) {
         this.jestClient = jestClient;
         this.config = config;
+        this.carrierService = carrierService;
     }
 
     @Override
-    public List<InttraSchedule> getSchedules(Map<String, Object> inputQueryParams) {
-        return Collections.emptyList();
+    public List<InttraSchedule> getSchedules(Map<String, Object> inputQueryParams){
+        QueryBuilder qb = buildMultipleElasticSearchRequest(inputQueryParams);
+        return processRequest(qb);
     }
 
     public List<InttraSchedule> getSchedulesForExternalApiFailure(Map<String, Object> externalApiQueryParams) {
-        QueryBuilder qb = buildSingleRequest(externalApiQueryParams);
-        String scac = SharedUtil.getValueFromMap(SharedContants.SCACS, externalApiQueryParams);
-        return processRequest(qb)
-                .stream()
-                .peek(inttraSchedule -> inttraSchedule.setScac(scac))
-                .collect(Collectors.toList());
-
+        QueryBuilder qb = buildSingleElasticSearchRequest(externalApiQueryParams);
+        return processRequest(qb);
     }
 
-    private QueryBuilder buildSingleRequest(Map<String, Object> externalApiQueryParams) {
-        String carrierId = SharedUtil.getValueFromMap(SharedContants.ENRICH_CARRIER_ID, externalApiQueryParams);
-        String dateType = getDateType(externalApiQueryParams);
-        String startDate = SharedUtil.getValueFromMap(SharedContants.SEARCH_DATE, externalApiQueryParams);
-        String endDate = getEndDate(startDate, externalApiQueryParams);
-        String loadPort = (String)externalApiQueryParams.get(SharedContants.ORIGIN_PORT);
-        String destinationPort = (String)externalApiQueryParams.get(SharedContants.DESTINATION_PORT);
-
-        QueryBuilder carrierQuery = QueryBuilders.termsQuery(CARRIER_ID, carrierId);
-
-        QueryBuilder dateQuery = QueryBuilders
-                .rangeQuery(dateType)
-                .from(startDate + ES_TIME)
-                .to(endDate + ES_TIME)
-                .includeLower(true)
-                .includeUpper(false);
-
-        QueryBuilder loadPortQuery = QueryBuilders.termsQuery(LOAD_PORT_UN_CODE, loadPort);
-
-        QueryBuilder destinationPortQuery = QueryBuilders.termsQuery(DESTINATION_PORT_UN_CODE, destinationPort);
+    private QueryBuilder buildMultipleElasticSearchRequest(Map<String, Object> inputQueryParams) {
+        Set<String> scacs = getValueFromMap(ENRICH_SCAC_CODE_SET, inputQueryParams);
+        Set<String> loadPorts = getValueFromMap( ENRICH_ORIGIN_UNLOC_SET, inputQueryParams);
+        Set<String> destinationPorts = getValueFromMap( ENRICH_DESTINATION_UNLOC_SET, inputQueryParams);
 
         return QueryBuilders.boolQuery()
-                .must(carrierQuery)
-                .filter(dateQuery)
-                .filter(loadPortQuery)
-                .filter(destinationPortQuery)
+                .must(createCarrierTerm(scacs.stream()))
+                .filter(createDateTerm(inputQueryParams))
+                .filter(createLoadPortTerm(loadPorts))
+                .filter(createDestinationPortTerm(destinationPorts))
                 ;
+    }
+
+    private QueryBuilder buildSingleElasticSearchRequest(Map<String, Object> externalApiQueryParams) {
+        String scac = getValueFromMap(SCACS, externalApiQueryParams);
+        String loadPort = getValueFromMap(ORIGIN_PORT, externalApiQueryParams);
+        String destinationPort = getValueFromMap(SharedConstants.DESTINATION_PORT, externalApiQueryParams);
+
+        return QueryBuilders.boolQuery()
+                .must(createCarrierTerm(Stream.of(scac)))
+                .filter(createDateTerm(externalApiQueryParams))
+                .filter(createLoadPortTerm(Sets.newHashSet(loadPort)))
+                .filter(createDestinationPortTerm(Sets.newHashSet(destinationPort)))
+                ;
+    }
+
+    private QueryBuilder createCarrierTerm(Stream<String> scacs) {
+        Set<String> carrierIds = scacs.map(scac -> carrierService.getCarrierByScacCode(scac).getCarrierId()).collect(Collectors.toSet());
+        return QueryBuilders.termsQuery(CARRIER_ID, carrierIds);
+    }
+
+    private QueryBuilder createDateTerm(Map<String, Object> queryParams) {
+        String dateType = getDateType(queryParams);
+        String startDate = getValueFromMap(SEARCH_DATE, queryParams);
+        String endDate = getEndDate(startDate, queryParams);
+
+        return QueryBuilders
+              .rangeQuery(dateType)
+              .from(startDate + ES_TIME)
+              .to(endDate + ES_TIME)
+              .includeLower(true)
+              .includeUpper(false);
+    }
+
+    private String getDateType(Map<String, Object> externalApiQueryParams) {
+        String requestedDateType = getValueFromMap(SharedConstants.SEARCH_DATE_TYPE, externalApiQueryParams);
+        if (SearchDateType.ByDepartureDate.name().equalsIgnoreCase(requestedDateType)) {
+            return LOAD_DEPARTURE_DATE;
+        }
+        return DESTINATION_ARRIVAL_DATE;
+    }
+
+    private String getEndDate(String startDate, Map<String, Object> externalApiQueryParams) {
+        LocalDate startLocalDate = LocalDate.parse(startDate, SCHEDULE_QUERY_DATE_RANGE_PATTERN);
+        int weeksOut = (int)externalApiQueryParams.get(SharedConstants.WEEKS_OUT);
+        return startLocalDate.plusWeeks(weeksOut).plusDays(1).format(SCHEDULE_QUERY_DATE_RANGE_PATTERN);
+    }
+
+    private QueryBuilder createLoadPortTerm(Set<String> loadPorts) {
+        return QueryBuilders.termsQuery(LOAD_PORT_UN_CODE, loadPorts);
+    }
+
+    private QueryBuilder createDestinationPortTerm(Set<String> destinationPorts) {
+        return QueryBuilders.termsQuery(DESTINATION_PORT_UN_CODE, destinationPorts);
     }
 
     private List<InttraSchedule> processRequest(QueryBuilder qb) {
@@ -118,9 +166,9 @@ public class ElasticSearchClient implements ExternalClientInterface {
             if (result.isSucceeded()) {
                 return mapSearchResultsToSchedules(result);
             }
-            log.warn("Exception executing ES search {} due to {}", searchSourceBuilder.toString(), result.getErrorMessage());
+            log.warn("Failed ES search {}, due to {}", searchSourceBuilder.toString(), result.getErrorMessage());
         } catch (IOException e) {
-            log.warn("Exception executing ES search {}", searchSourceBuilder.toString(), e);
+            log.warn("Exception raised while executing ES search {}, due to {}", searchSourceBuilder.toString(), e.getMessage());
         }
         return Collections.emptyList();
     }
@@ -134,34 +182,27 @@ public class ElasticSearchClient implements ExternalClientInterface {
                 .parallelStream()
                 .map( esSchedule -> {
                     InttraSchedule inttraSchedule = new InttraSchedule();
+
+                    CarrierData carrierData = carrierService.getCarrierByCarrierId(esSchedule.getCarrierId());
+                    inttraSchedule.setScac(carrierData.getScacCode());
+                    inttraSchedule.setCarrierName(carrierData.getCarrierName());
+
                     inttraSchedule.setServiceName(esSchedule.getServiceName());
                     inttraSchedule.setVesselName(esSchedule.getVesselName());
                     inttraSchedule.setVoyageNumber(esSchedule.getVoyageNumber());
                     inttraSchedule.setImoNumber(esSchedule.getLloydsNumber());
                     inttraSchedule.setOriginUnloc(esSchedule.getLoadUncode());
-                    inttraSchedule.setOriginDepartureDate(LocalDateTime.parse(esSchedule.getLoadDepartureDate(), ES_SCHEDULE_DATE_RANGE_PATTERN));
                     inttraSchedule.setDestinationUnloc(esSchedule.getDestinationUncode());
+
+                    inttraSchedule.setOriginDepartureDate(LocalDateTime.parse(esSchedule.getLoadDepartureDate(), ES_SCHEDULE_DATE_RANGE_PATTERN));
                     inttraSchedule.setDestinationArrivalDate(LocalDateTime.parse(esSchedule.getDestinationArrivalDate(), ES_SCHEDULE_DATE_RANGE_PATTERN));
+
                     int totalDuration = getDuration(inttraSchedule.getOriginDepartureDate(), inttraSchedule.getDestinationArrivalDate());
                     inttraSchedule.setTotalDuration(totalDuration);
                     setInttraLegs(inttraSchedule, esSchedule.getLegs());
                     return inttraSchedule;
                 })
                 .collect(Collectors.toList());
-    }
-
-    private String getDateType(Map<String, Object> externalApiQueryParams) {
-        String requestedDateType = (String)externalApiQueryParams.get(SharedContants.SEARCH_DATE_TYPE);
-        if (SearchDateType.ByDepartureDate.name().equalsIgnoreCase(requestedDateType)) {
-            return LOAD_DEPARTURE_DATE;
-        }
-        return DESTINATION_ARRIVAL_DATE;
-    }
-
-    private String getEndDate(String startDate, Map<String, Object> externalApiQueryParams) {
-        LocalDate startLocalDate = LocalDate.parse(startDate, SCHEDULE_QUERY_DATE_RANGE_PATTERN);
-        int weeksOut = (int)externalApiQueryParams.get(SharedContants.WEEKS_OUT);
-        return startLocalDate.plusWeeks(weeksOut).plusDays(1).format(SCHEDULE_QUERY_DATE_RANGE_PATTERN);
     }
 
     private int getDuration(LocalDateTime departureDate, LocalDateTime arrivalDate) {
@@ -177,12 +218,13 @@ public class ElasticSearchClient implements ExternalClientInterface {
                         inttraLeg.setSequence((int)esLeg.getSequence());
                         inttraLeg.setTransportID(esLeg.getLloydsNumber());
                         inttraLeg.setServiceName(esLeg.getServiceName());
-                        inttraLeg.setTransportType(SharedContants.LINER);
+                        inttraLeg.setTransportType(SharedConstants.LINER);
                         inttraLeg.setTransportName(esLeg.getVesselName());
                         inttraLeg.setConveyanceNumber(esLeg.getVoyageNumber());
                         inttraLeg.setDepartureUnloc(esLeg.getLoadUncode());
-                        inttraLeg.setDepartureDate(LocalDateTime.parse(esLeg.getLoadDepartureDate(), ES_SCHEDULE_DATE_RANGE_PATTERN));
                         inttraLeg.setArrivalUnloc(esLeg.getDestinationUncode());
+
+                        inttraLeg.setDepartureDate(LocalDateTime.parse(esLeg.getLoadDepartureDate(), ES_SCHEDULE_DATE_RANGE_PATTERN));
                         inttraLeg.setArrivalDate(LocalDateTime.parse(esLeg.getDestinationArrivalDate(), ES_SCHEDULE_DATE_RANGE_PATTERN));
                         if (inttraLeg.getSequence() > 1) {
                             inttraLeg.setTransshipmentIndicator(true);
@@ -195,9 +237,9 @@ public class ElasticSearchClient implements ExternalClientInterface {
                     })
                     .collect(Collectors.toList());
             inttraSchedule.setLegs(inttraLegs);
-            inttraSchedule.setScheduleType("transshipment");
+            inttraSchedule.setScheduleType(SharedConstants.TRANSSHIPMENT);
         } else {
-            inttraSchedule.setScheduleType("direct");
+            inttraSchedule.setScheduleType(SharedConstants.UNSPECIFIED);
         }
     }
 }
