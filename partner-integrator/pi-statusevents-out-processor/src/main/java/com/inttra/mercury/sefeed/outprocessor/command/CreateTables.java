@@ -11,10 +11,13 @@ import com.amazonaws.services.dynamodbv2.model.GlobalSecondaryIndexUpdate;
 import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughput;
 import com.amazonaws.services.dynamodbv2.model.SSESpecification;
 import com.amazonaws.services.dynamodbv2.model.StreamSpecification;
+import com.amazonaws.services.dynamodbv2.model.TimeToLiveSpecification;
 import com.amazonaws.services.dynamodbv2.model.UpdateTableRequest;
+import com.amazonaws.services.dynamodbv2.model.UpdateTimeToLiveRequest;
 import com.amazonaws.services.dynamodbv2.util.TableUtils;
 import com.inttra.mercury.common.dynamodb.DynamoSupport;
 import com.inttra.mercury.common.vo.ContainerEvent;
+import com.inttra.mercury.common.vo.Expires;
 import com.inttra.mercury.dynamo.annotation.DynamoDBStream;
 import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
 import com.inttra.mercury.sefeed.outprocessor.config.SEFeedApplicationConfig;
@@ -70,7 +73,6 @@ public class CreateTables extends ConfiguredCommand<SEFeedApplicationConfig> {
                 String tableName = tableMapper.describeTable().getTableName();
                 logger.info(String.format("Created %s", tableName));
                 waitUntilActive(client, tableName);
-                /*
                 try {
                     if (Expires.class.isAssignableFrom(table)) {
                         UpdateTimeToLiveRequest updateTimeToLiveRequest = new UpdateTimeToLiveRequest();
@@ -85,7 +87,6 @@ public class CreateTables extends ConfiguredCommand<SEFeedApplicationConfig> {
                 } catch (Exception e) {
                     logger.warn(String.format("Unable to set TTL on table %s", tableName));
                 }
-                */
             } else {
                 logger.warn(String.format("Table for class %s already exists, skipping", table));
             }

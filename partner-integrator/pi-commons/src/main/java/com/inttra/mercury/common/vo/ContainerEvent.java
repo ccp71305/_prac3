@@ -4,6 +4,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBHashKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverted;
 import com.amazonaws.services.dynamodbv2.model.StreamViewType;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
@@ -15,6 +16,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.Date;
+
 @DynamoDBTable(tableName = "container_events")
 @Data
 @Builder
@@ -22,7 +25,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @DynamoDBStream(StreamViewType.KEYS_ONLY)
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class ContainerEvent implements DynamoHashKey<String> {
+public class ContainerEvent implements  Expires, DynamoHashKey<String> {
 
     @DynamoDBIgnore
     @ApiModelProperty
@@ -49,6 +52,10 @@ public class ContainerEvent implements DynamoHashKey<String> {
     @DynamoDBAttribute
     private String message;
 
+    @DynamoDBAttribute
+    @DynamoDBTypeConverted(converter = DateToEpochSecond.class)
+    private Date expiresOn;
+
     @Override
     @JsonIgnore
     @DynamoDBHashKey
@@ -60,5 +67,10 @@ public class ContainerEvent implements DynamoHashKey<String> {
     @Override
     public void setHashKey(String hashKey) {
         this.id = hashKey;
+    }
+
+    @Override
+    public Date getExpiresOn() {
+        return this.expiresOn;
     }
 }
