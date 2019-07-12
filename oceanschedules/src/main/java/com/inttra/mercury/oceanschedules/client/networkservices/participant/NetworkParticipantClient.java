@@ -35,6 +35,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
@@ -270,6 +271,6 @@ public class NetworkParticipantClient {
         carrierDataByCarrierId.putAll(
                 osCarriers
                         .stream()
-                        .collect(Collectors.toMap(CarrierData::getCarrierId, carrierData -> carrierData)));
+                        .collect(Collectors.toMap(CarrierData::getCarrierId, Function.identity())));
     }
 }

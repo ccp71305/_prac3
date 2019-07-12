@@ -247,6 +247,7 @@ public class UserSearchRequestValidator {
      * @param enrichedGeographyKey Query param key for geography type of port (origin or destination)
      * @param enrichedUnlocSetKeyy Query param key for set of alternate location codes  (origin or destination)
      * @param nearbyPortKey Query param key for nearby by port flag (origin or destination)
+     * @return TRUE - Port is invalid. FALSE - Port is valid
      */
     private boolean invalidateUnLocationCode(Map<String, Object> queryParams,
                                              String requestedPortKey,
