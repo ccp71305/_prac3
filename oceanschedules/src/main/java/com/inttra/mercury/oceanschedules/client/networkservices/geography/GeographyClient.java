@@ -1,9 +1,11 @@
 package com.inttra.mercury.oceanschedules.client.networkservices.geography;
 
+import com.google.common.cache.CacheLoader;
 import com.google.inject.Inject;
 import com.google.inject.name.Named;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.oceanschedules.client.networkservices.NetworkServiceClient;
+import com.inttra.mercury.oceanschedules.client.networkservices.ServiceCache;
 import com.inttra.mercury.oceanschedules.client.networkservices.geography.model.Geography;
 import com.inttra.mercury.oceanschedules.util.SharedUtil;
 import com.inttra.mercury.oceanschedules.util.TimeAttribute;
@@ -32,12 +34,14 @@ public class GeographyClient {
     private static final GenericType<List<Geography>> GEOGRAPHY_LIST_TYPE = new GenericType<List<Geography>>() {};
     private final ServiceDefinition geographyServiceDefinition;
     private final NetworkServiceClient networkServiceClient;
+    private final ServiceCache<String, Optional<Geography>> cachedGeographyByUncode;
 
     @Inject
     public GeographyClient(@Named(GEOGRAPHY_SERVICE_KEY) final ServiceDefinition geographyServiceDefinition,
                                     final NetworkServiceClient networkServiceClient) {
         this.geographyServiceDefinition = geographyServiceDefinition;
         this.networkServiceClient = networkServiceClient;
+        this.cachedGeographyByUncode = new ServiceCache<>(createCacheLoaderForGeography());
     }
 
     /**
@@ -48,16 +52,7 @@ public class GeographyClient {
      * @return Optional Geography object
      */
     public Optional<Geography> getGeoLocationDataByCode(String unLocationCode) {
-        String url = SharedUtil.joinWithSlash(geographyServiceDefinition.getUri(), unLocationCode);
-
-        String date = LocalDate.now().format(EFFECTIVE_DATE_FORMAT);
-        final MultivaluedHashMap<String, Object> params = new MultivaluedHashMap<>();
-        params.add(EFFECTIVE_DATE, date);
-        final List<Geography> geographyList = networkServiceClient.get(url, params, GEOGRAPHY_LIST_TYPE);
-        if (geographyList == null || geographyList.isEmpty()) {
-            return Optional.empty();
-        }
-        return Optional.of(geographyList.get(0));
+        return cachedGeographyByUncode.getValue(unLocationCode);
     }
 
     /**
@@ -76,4 +71,26 @@ public class GeographyClient {
         }
         return unLocationCodeMap;
     }
+
+    /**
+     * TODO: Change Optional<Geography> to Geography
+     * Cache Optional Geography by UN Location Code
+     */
+    private CacheLoader<String, Optional<Geography>> createCacheLoaderForGeography() {
+        return new CacheLoader<String, Optional<Geography>>() {
+            @Override
+            public Optional<Geography> load(final String unLocCode) throws Exception {
+                String url = SharedUtil.joinWithSlash(geographyServiceDefinition.getUri(), unLocCode);
+                String date = LocalDate.now().format(EFFECTIVE_DATE_FORMAT);
+                final MultivaluedHashMap<String, Object> params = new MultivaluedHashMap<>();
+                params.add(EFFECTIVE_DATE, date);
+                final List<Geography> geographyList = networkServiceClient.get(url, params, GEOGRAPHY_LIST_TYPE);
+                if (geographyList == null || geographyList.isEmpty()) {
+                    return Optional.empty();
+                }
+                return Optional.of(geographyList.get(0));
+            }
+        };
+    }
+
 }

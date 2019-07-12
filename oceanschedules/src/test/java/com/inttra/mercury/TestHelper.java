@@ -1,5 +1,7 @@
 package com.inttra.mercury;
 
+import com.google.common.base.Strings;
+import com.google.common.collect.Sets;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.oceanschedules.client.networkservices.participant.model.CarrierData;
 import com.inttra.mercury.oceanschedules.client.networkservices.participant.model.CarrierDataField;
@@ -11,10 +13,15 @@ import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.config.S3Config;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscovery;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
+import com.inttra.mercury.oceanschedules.rto.SearchDateType;
+import com.inttra.mercury.oceanschedules.util.SharedConstants;
 
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 public class TestHelper {
 
@@ -38,8 +45,26 @@ public class TestHelper {
     public static final String CA20_ID = "5";
 
     // Locations
-    public static final String AUMEL = "AUMEL";
-    public static final String USNYC = "USNYC";
+    public static final String AUMEL = "AUMEL"; //nearby 1
+    public static final String AUABD = "AUABD"; //nearby 2
+    public static final String AUBGW = "AUBGW"; //nearby 3
+
+    public static final String USNYC = "USNYC"; //nearby 1
+    public static final String USEWR = "USEWR"; //nearby 2
+
+    public static final String DEHAM = "DEHAM";
+
+    // Search Request values
+    public static final String DEFAULT_ORIGIN = AUMEL;
+    public static final String DEFAULT_DESTINATION = USNYC;
+    public static final String DEFAULT_SEARCH_DATE = "2019-07-01";
+    public static final String DEFAULT_SEARCH_DATE_TYPE = SearchDateType.ByDepartureDate.name();
+    public static final int DEFAULT_WEEKS_OUT = 5;
+    public static final String DEFAULT_SCACS = CMDU;
+    public static final String DEFAULT_DIRECT_ONLY = "false";
+    public static final String DEFAULT_INCLUDE_NEARBY_ORIGIN_PORTS = "false";
+    public static final String DEFAULT_INCLUDE_NEARBY_DESTINATION_PORTS = "false";
+
 
     public OceanSchedulesConfig createConfig() {
         OceanSchedulesConfig oceanSchedulesConfig = new OceanSchedulesConfig();
@@ -122,6 +147,7 @@ public class TestHelper {
         CarrierData carrierData = new CarrierData();
         carrierData.setCarrierId(carrierId);
         carrierData.setScacCode(scac);
+        carrierData.setCarrierName(scac);
         carrierData.setOsDataSourceType(new HashSet<>());
         return carrierData;
     }
@@ -151,4 +177,79 @@ public class TestHelper {
         return networkParticipant;
     }
 
+    public Map<String, Object> buildValidatedRequest(String scacs,
+                                                     String origin,
+                                                     String destination,
+                                                     String dateType,
+                                                     String searchDate,
+                                                     int weeksOut,
+                                                     String directOnly,
+                                                     String includeNearbyOrigin,
+                                                     String includeNearbyDestination,
+                                                     Set<String> validScacs,
+                                                     Set<String> validOrigins,
+                                                     Set<String> validDestinations) {
+        Map<String, Object> inputQueryParam = new HashMap<>();
+        if (!Strings.isNullOrEmpty(scacs)) {
+            inputQueryParam.put(SharedConstants.SCACS, scacs);
+        }
+        inputQueryParam.put(SharedConstants.ORIGIN_PORT, origin);
+        inputQueryParam.put(SharedConstants.DESTINATION_PORT, destination);
+        inputQueryParam.put(SharedConstants.SEARCH_DATE_TYPE, dateType);
+        inputQueryParam.put(SharedConstants.SEARCH_DATE, searchDate);
+        inputQueryParam.put(SharedConstants.WEEKS_OUT, weeksOut);
+        if (!Strings.isNullOrEmpty(directOnly)) {
+            inputQueryParam.put(SharedConstants.DIRECT, directOnly);
+        }
+        if (!Strings.isNullOrEmpty(includeNearbyOrigin)) {
+            inputQueryParam.put(SharedConstants.INCLUDE_NEARBY_ORIGIN_PORTS, includeNearbyOrigin);
+        }
+        if (!Strings.isNullOrEmpty(includeNearbyDestination)) {
+            inputQueryParam.put(SharedConstants.INCLUDE_NEARBY_DESTINATION_PORTS, includeNearbyDestination);
+        }
+        if (validScacs != null && !validScacs.isEmpty()) {
+            inputQueryParam.put(SharedConstants.ENRICH_SCAC_CODE_SET, validScacs);
+        }
+        if (validOrigins != null && !validOrigins.isEmpty()) {
+            inputQueryParam.put(SharedConstants.ENRICH_ORIGIN_UNLOC_SET, validOrigins);
+        }
+        if (validDestinations != null && !validDestinations.isEmpty()) {
+            inputQueryParam.put(SharedConstants.ENRICH_DESTINATION_UNLOC_SET, validDestinations);
+        }
+        return inputQueryParam;
+    }
+
+    public Map<String, Object> buildSingleDefaultRequest() {
+        return buildValidatedRequest(
+                DEFAULT_SCACS,
+                DEFAULT_ORIGIN,
+                DEFAULT_DESTINATION,
+                DEFAULT_SEARCH_DATE_TYPE,
+                DEFAULT_SEARCH_DATE,
+                DEFAULT_WEEKS_OUT,
+                DEFAULT_DIRECT_ONLY,
+                DEFAULT_INCLUDE_NEARBY_ORIGIN_PORTS,
+                DEFAULT_INCLUDE_NEARBY_DESTINATION_PORTS,
+                Sets.newHashSet(DEFAULT_SCACS),
+                Sets.newHashSet(DEFAULT_ORIGIN),
+                Sets.newHashSet(DEFAULT_DESTINATION)
+        );
+    }
+
+    public Map<String, Object> buildMultiDefaultRequest() {
+        return buildValidatedRequest(
+                DEFAULT_SCACS + "," + SUDU,
+                DEFAULT_ORIGIN,
+                DEFAULT_DESTINATION,
+                DEFAULT_SEARCH_DATE_TYPE,
+                DEFAULT_SEARCH_DATE,
+                DEFAULT_WEEKS_OUT,
+                DEFAULT_DIRECT_ONLY,
+                "true",
+                "true",
+                Sets.newHashSet(DEFAULT_SCACS, SUDU),
+                Sets.newHashSet(DEFAULT_ORIGIN, AUABD, AUBGW),
+                Sets.newHashSet(DEFAULT_DESTINATION, USEWR)
+        );
+    }
 }

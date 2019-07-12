@@ -63,6 +63,32 @@ public class CarrierService {
     }
 
     /**
+     * Find CarrierData object for the given Scac Code
+     * @param scacCode Carrier SCAC Code
+     * @return CarrierData Object with matching scac code
+     */
+    public CarrierData getCarrierByScacCode(String scacCode) {
+        return networkParticipantClient.getCarrierDataByScacCode(scacCode);
+    }
+
+    /**
+     * Find CarrierData object for the given Carrier ID
+     * @param carrierId Carrier Id
+     * @return CarrierData Object with matching carrier id
+     */
+    public CarrierData getCarrierByCarrierId(String carrierId) {
+        return networkParticipantClient.getCarrierDataByCarrierId(carrierId);
+    }
+
+    /**
+     * Get scac codes for OS Carriers
+     * @return Set<String> represetning OS Carrier Scac Codes
+     */
+    public Set<String> getScacCodes() {
+        return networkParticipantClient.getScacCodes();
+    }
+
+    /**
      * Get a list scac codes of Carrier who provide Ocean Schedules data via EDI
      * The list of scac codes is derived by searching S3 locations
      * @return List of Strings, where the values are scac codes

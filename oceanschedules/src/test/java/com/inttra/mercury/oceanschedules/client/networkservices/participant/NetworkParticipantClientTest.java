@@ -6,7 +6,7 @@ import com.inttra.mercury.oceanschedules.client.networkservices.NetworkServiceCl
 import com.inttra.mercury.oceanschedules.client.networkservices.participant.model.CarrierData;
 import com.inttra.mercury.oceanschedules.client.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
-import com.inttra.mercury.oceanschedules.util.RequestUtil;
+import com.inttra.mercury.oceanschedules.util.SharedConstants;
 import io.searchbox.client.JestClient;
 import io.searchbox.core.Search;
 import io.searchbox.core.SearchResult;
@@ -82,23 +82,23 @@ public class NetworkParticipantClientTest {
 
         // MAEU carrier has EDI only
         CarrierData maeu = osCarriers.stream().filter(carrierData -> carrierData.getScacCode().equalsIgnoreCase(TestHelper.MAEU)).findFirst().get();
-        assertTrue(maeu.getOsDataSourceType().contains(RequestUtil.EDI));
-        assertFalse(maeu.getOsDataSourceType().contains(RequestUtil.API));
+        assertTrue(maeu.getOsDataSourceType().contains(SharedConstants.EDI));
+        assertFalse(maeu.getOsDataSourceType().contains(SharedConstants.API));
 
         // SUDU carrier has API only
         CarrierData sudu = osCarriers.stream().filter(carrierData -> carrierData.getScacCode().equalsIgnoreCase(TestHelper.SUDU)).findFirst().get();
-        assertTrue(sudu.getOsDataSourceType().contains(RequestUtil.API));
-        assertFalse(sudu.getOsDataSourceType().contains(RequestUtil.EDI));
+        assertTrue(sudu.getOsDataSourceType().contains(SharedConstants.API));
+        assertFalse(sudu.getOsDataSourceType().contains(SharedConstants.EDI));
 
         // APLU carrier has API only
         CarrierData aplu = osCarriers.stream().filter(carrierData -> carrierData.getScacCode().equalsIgnoreCase(TestHelper.APLU)).findFirst().get();
-        assertTrue(aplu.getOsDataSourceType().contains(RequestUtil.API));
-        assertFalse(aplu.getOsDataSourceType().contains(RequestUtil.EDI));
+        assertTrue(aplu.getOsDataSourceType().contains(SharedConstants.API));
+        assertFalse(aplu.getOsDataSourceType().contains(SharedConstants.EDI));
 
         // CMDU carrier has both EDI and API connections
         CarrierData cmdu = osCarriers.stream().filter(carrierData -> carrierData.getScacCode().equalsIgnoreCase(TestHelper.CMDU)).findFirst().get();
-        assertTrue(cmdu.getOsDataSourceType().contains(RequestUtil.API));
-        assertTrue(cmdu.getOsDataSourceType().contains(RequestUtil.EDI));
+        assertTrue(cmdu.getOsDataSourceType().contains(SharedConstants.API));
+        assertTrue(cmdu.getOsDataSourceType().contains(SharedConstants.EDI));
 
         // CA20 is not an OS carrier
         Optional<CarrierData> ca20 = osCarriers.stream().filter(carrierData -> carrierData.getScacCode().equalsIgnoreCase(TestHelper.CA20)).findFirst();
@@ -132,8 +132,8 @@ public class NetworkParticipantClientTest {
 
         // MAEU carrier has EDI only
         CarrierData maeu = osCarriers.stream().filter(carrierData -> carrierData.getScacCode().equalsIgnoreCase(TestHelper.MAEU)).findFirst().get();
-        assertTrue(maeu.getOsDataSourceType().contains(RequestUtil.EDI));
-        assertFalse(maeu.getOsDataSourceType().contains(RequestUtil.API));
+        assertTrue(maeu.getOsDataSourceType().contains(SharedConstants.EDI));
+        assertFalse(maeu.getOsDataSourceType().contains(SharedConstants.API));
 
         // SUDU carrier has API only - null
         Optional<CarrierData> sudu = osCarriers.stream().filter(carrierData -> carrierData.getScacCode().equalsIgnoreCase(TestHelper.SUDU)).findFirst();
@@ -145,8 +145,8 @@ public class NetworkParticipantClientTest {
 
         // CMDU carrier has both EDI only
         CarrierData cmdu = osCarriers.stream().filter(carrierData -> carrierData.getScacCode().equalsIgnoreCase(TestHelper.CMDU)).findFirst().get();
-        assertTrue(cmdu.getOsDataSourceType().contains(RequestUtil.EDI));
-        assertFalse(cmdu.getOsDataSourceType().contains(RequestUtil.API));
+        assertTrue(cmdu.getOsDataSourceType().contains(SharedConstants.EDI));
+        assertFalse(cmdu.getOsDataSourceType().contains(SharedConstants.API));
 
         // CA20 is not an OS carrier
         Optional<CarrierData> ca20 = osCarriers.stream().filter(carrierData -> carrierData.getScacCode().equalsIgnoreCase(TestHelper.CA20)).findFirst();
@@ -175,18 +175,18 @@ public class NetworkParticipantClientTest {
 
         // SUDU carrier has API only
         CarrierData sudu = osCarriers.stream().filter(carrierData -> carrierData.getScacCode().equalsIgnoreCase(TestHelper.SUDU)).findFirst().get();
-        assertTrue(sudu.getOsDataSourceType().contains(RequestUtil.API));
-        assertFalse(sudu.getOsDataSourceType().contains(RequestUtil.EDI));
+        assertTrue(sudu.getOsDataSourceType().contains(SharedConstants.API));
+        assertFalse(sudu.getOsDataSourceType().contains(SharedConstants.EDI));
 
         // APLU carrier has API only
         CarrierData aplu = osCarriers.stream().filter(carrierData -> carrierData.getScacCode().equalsIgnoreCase(TestHelper.APLU)).findFirst().get();
-        assertTrue(aplu.getOsDataSourceType().contains(RequestUtil.API));
-        assertFalse(aplu.getOsDataSourceType().contains(RequestUtil.EDI));
+        assertTrue(aplu.getOsDataSourceType().contains(SharedConstants.API));
+        assertFalse(aplu.getOsDataSourceType().contains(SharedConstants.EDI));
 
         // CMDU carrier has API only
         CarrierData cmdu = osCarriers.stream().filter(carrierData -> carrierData.getScacCode().equalsIgnoreCase(TestHelper.CMDU)).findFirst().get();
-        assertTrue(cmdu.getOsDataSourceType().contains(RequestUtil.API));
-        assertFalse(cmdu.getOsDataSourceType().contains(RequestUtil.EDI));
+        assertTrue(cmdu.getOsDataSourceType().contains(SharedConstants.API));
+        assertFalse(cmdu.getOsDataSourceType().contains(SharedConstants.EDI));
 
         // CA20 is not an OS carrier
         Optional<CarrierData> ca20 = osCarriers.stream().filter(carrierData -> carrierData.getScacCode().equalsIgnoreCase(TestHelper.CA20)).findFirst();
