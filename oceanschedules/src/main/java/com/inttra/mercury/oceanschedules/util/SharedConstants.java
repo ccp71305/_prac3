@@ -40,5 +40,7 @@ public class SharedConstants {
     public static final String DIRECT = "direct";
     public static final String TRANSSHIPMENT = "transshipment";
 
+    public static final String INTTRA = "inttra";
+
 
 }

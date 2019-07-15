@@ -103,7 +103,7 @@ public class ScheduleService {
         if (null != serviceDiscoveryApis && !serviceDiscoveryApis.isEmpty()) {
             return aggregateCarrierSchedules(serviceDiscoveryApis);
         }
-        return Collections.EMPTY_LIST;
+        return Collections.emptyList();
     }
 
     /**
