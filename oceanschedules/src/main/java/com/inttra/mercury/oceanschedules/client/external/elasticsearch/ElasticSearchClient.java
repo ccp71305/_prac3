@@ -11,7 +11,6 @@ import com.inttra.mercury.oceanschedules.model.InttraLeg;
 import com.inttra.mercury.oceanschedules.model.InttraSchedule;
 import com.inttra.mercury.oceanschedules.rto.SearchDateType;
 import com.inttra.mercury.oceanschedules.service.CarrierService;
-import com.inttra.mercury.oceanschedules.util.TimeAttribute;
 import io.searchbox.client.JestClient;
 import io.searchbox.core.Search;
 import io.searchbox.core.SearchResult;
@@ -39,6 +38,7 @@ import static com.inttra.mercury.oceanschedules.util.SharedConstants.ENRICH_SCAC
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.LINER;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.ORIGIN_PORT;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.SCACS;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.SCHEDULE_REQUEST_DATE_FORMATTER;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.SEARCH_DATE;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.SEARCH_DATE_TYPE;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.TRANSSHIPMENT;
@@ -58,7 +58,6 @@ import static com.inttra.mercury.oceanschedules.util.SharedUtil.getValueFromMap;
 public class ElasticSearchClient implements ExternalClientInterface {
     private static final String ES_SCHEDULE_DATE_FORMAT = "yyyy-MM-dd HH:mm:ss.S";
     private static final DateTimeFormatter ES_SCHEDULE_DATE_FORMATTER = DateTimeFormatter.ofPattern(ES_SCHEDULE_DATE_FORMAT);
-    private static final DateTimeFormatter SCHEDULE_REQUEST_DATE_FORMATTER = DateTimeFormatter.ofPattern(TimeAttribute.SCHEDULE_QUERY_DATE_RANGE_PATTERN.getAttribute());
 
     // ES FIELD NAMES
     private static final String ES_TIME = " 00:00:00.0";

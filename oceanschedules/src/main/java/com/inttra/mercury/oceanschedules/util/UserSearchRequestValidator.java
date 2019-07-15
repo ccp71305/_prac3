@@ -15,7 +15,6 @@ import org.apache.commons.lang3.math.NumberUtils;
 
 import javax.ws.rs.core.MultivaluedMap;
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
@@ -37,6 +36,7 @@ import static com.inttra.mercury.oceanschedules.util.SharedConstants.INCLUDE_NEA
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.OPTIONAL_SCHEDULE_SEARCH_REQUEST_PARAMETERS;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.ORIGIN_PORT;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.REQUIRED_SCHEDULE_SEARCH_REQUEST_PARAMETERS;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.SCHEDULE_REQUEST_DATE_FORMATTER;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.SEARCH_DATE;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.SEARCH_DATE_TYPE;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.WEEKS_OUT;
@@ -47,7 +47,6 @@ public class UserSearchRequestValidator {
 
     private static final String TRUE_STR = Boolean.TRUE.toString();
     private static final String FALSE_STR = Boolean.FALSE.toString();
-    private static final DateTimeFormatter SCHEDULE_QUERY_DATE_RANGE_PATTERN = DateTimeFormatter.ofPattern(TimeAttribute.SCHEDULE_QUERY_DATE_RANGE_PATTERN.getAttribute());
 
     private final GeographyClient geographyClient;
     private final OceanSchedulesConfig config;
@@ -160,7 +159,7 @@ public class UserSearchRequestValidator {
     private void validateSearchDateValue(Map<String, Object> queryParams) {
         String searchDateValue = (String) queryParams.get(SEARCH_DATE);
         try {
-            LocalDate.parse(searchDateValue, SCHEDULE_QUERY_DATE_RANGE_PATTERN);
+            LocalDate.parse(searchDateValue, SCHEDULE_REQUEST_DATE_FORMATTER);
         } catch (Exception e) {
             throw new MercuryOSRequestException(MercuryOSRequestException.MER_OSREQ_EX.INVALID_SEARCH_DATE_FORMAT);
         }

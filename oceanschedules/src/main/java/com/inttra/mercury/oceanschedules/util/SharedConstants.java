@@ -2,6 +2,7 @@ package com.inttra.mercury.oceanschedules.util;
 
 import com.google.common.collect.ImmutableSet;
 
+import java.time.format.DateTimeFormatter;
 import java.util.Set;
 
 public class SharedConstants {
@@ -42,5 +43,7 @@ public class SharedConstants {
 
     public static final String INTTRA = "inttra";
 
+    public static final String SCHEDULE_REQUEST_DATE_PATTERN = "yyyy-MM-dd";
+    public static final DateTimeFormatter SCHEDULE_REQUEST_DATE_FORMATTER = DateTimeFormatter.ofPattern(SCHEDULE_REQUEST_DATE_PATTERN);
 
 }
