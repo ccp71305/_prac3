@@ -3,8 +3,13 @@ package com.inttra.mercury.oceanschedules.exception;
 import com.google.common.collect.ImmutableMap;
 import com.inttra.mercury.exception.MercuryUuidException;
 import com.inttra.mercury.oceanschedules.rto.SearchDateType;
-import com.inttra.mercury.oceanschedules.util.ScheduleSearchOptionalCriteria;
+
 import java.util.UUID;
+
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.DIRECT_ONLY;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.INCLUDE_NEARBY_DESTINATION_PORTS;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.INCLUDE_NEARBY_ORIGIN_PORTS;
+
 
 /**
  * This exception holds messages which will be mapped to 400 http responses
@@ -23,14 +28,18 @@ public class MercuryOSRequestException extends MercuryUuidException {
                 SearchDateType.ByDepartureDate.name() + ", " + SearchDateType.ByArrivalDate.name() +
                 "]"),
         INVALID_NEARBY_ORIGIN_PORTS_PARAM_FORMAT(4412, "Invalid parameter format for " +
-                ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_ORIGIN_PORTS.getAttribute() +
+                INCLUDE_NEARBY_ORIGIN_PORTS +
                 ". Must be 'true' or 'false'."),
         INVALID_NEARBY_DESTINATION_PORTS_PARAM_FORMAT(4413, "Invalid parameter format for " +
-                ScheduleSearchOptionalCriteria.INCLUDE_NEARBY_DESTINATION_PORTS.getAttribute() +
+                INCLUDE_NEARBY_DESTINATION_PORTS +
                 ". Must be 'true' or 'false'."),
         INVALID_ORIGIN(4415, "Invalid origin UN location code."),
         INVALID_DESTINATION(4420, "Invalid destination UN location code."),
-        INVALID_WEEKS_OUT(4425, "Weeks out must be a whole number between 1 to 6");
+        INVALID_WEEKS_OUT(4425, "Weeks out must be a whole number between 1 to 6"),
+        INVALID_DIRECT_ONLY_FORMAT(4430, "Invalid parameter format for " +
+                DIRECT_ONLY +
+                ". Must be 'true' or 'false'."),
+        ;
 
 
         private final int errorCode;
