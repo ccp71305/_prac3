@@ -1,5 +1,7 @@
 package com.inttra.mercury.oceanschedules.client.external;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.oceanschedules.client.CommonClient;
 import com.inttra.mercury.oceanschedules.client.external.elasticsearch.ElasticSearchClient;
 import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
@@ -29,15 +31,19 @@ import static com.inttra.mercury.oceanschedules.util.SharedUtil.getValueFromMap;
 /**
  * Provides access to external API
  * Assumed to be carrier integration, to get Ocean Schedules
+ * U - payload type for POST requests
+ * T - carrier response type
  */
 @Slf4j
-public abstract class ExternalClient<T> implements ExternalClientInterface {
+public abstract class ExternalClient<U, T> implements ExternalClientInterface {
+    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final TypeReference payloadTypeReference = new TypeReference<U>() {};
     private final ExternalServiceDefinition externalServiceDefinition;
     private final CommonClient client;
     protected final ElasticSearchClient elasticSearchClient;
     protected final MultivaluedMap<String, Object> defaultHeaders = new MultivaluedHashMap<>();
     protected final MultivaluedMap<String, Object> defaultQueryParams = new MultivaluedHashMap<>();
-    private ExternalApi<Object, T> externalApi;
+    private ExternalApi<U, T> externalApi;
 
 
     public ExternalClient(ExternalServiceDefinition externalServiceDefinition,
@@ -116,18 +122,25 @@ public abstract class ExternalClient<T> implements ExternalClientInterface {
     }
 
     protected T getCarrierResponse(Map<String, Object> requestQueryParams, GenericType<T> responseType) {
-        MultivaluedMap<String, Object> requestedQueryParams = mapInputQueryParamsToCarrierRequestQueryParams(requestQueryParams);
-        MultivaluedMap<String, Object> mergedQueryParams = combineCarrierAndRequestedParams(requestedQueryParams);
+        U payload = null;
+        MultivaluedMap<String, Object> carrierQueryParams = mapInputQueryParamsToCarrierRequestQueryParams(requestQueryParams);
+
+        if (HttpMethod.POST.equalsIgnoreCase(externalServiceDefinition.getMethod())) {
+            payload = convertCarrierRequestMapToPayload(carrierQueryParams);
+            carrierQueryParams = new MultivaluedHashMap<>();
+        }
+
+        MultivaluedMap<String, Object> mergedCarrierQueryParams = combineCarrierAndRequestedParams(carrierQueryParams);
         try {
             return externalApi.apply(
                     externalServiceDefinition.getUri(),
-                    mergedQueryParams,
-                    null,
+                    mergedCarrierQueryParams,
+                    payload,
                     externalServiceDefinition.getRetry(),
                     defaultHeaders,
                     responseType);
         } catch (Exception e) {
-            log.error("Call to {} failed with input {}",externalServiceDefinition.getUri(), mergedQueryParams, e);
+            log.error("Call to {} failed with input {}",externalServiceDefinition.getUri(), mergedCarrierQueryParams, e);
         }
         return null;
     }
@@ -149,7 +162,7 @@ public abstract class ExternalClient<T> implements ExternalClientInterface {
         }
     }
 
-    private ExternalApi<Object, T>  buildRequestApi() {
+    private ExternalApi<U, T>  buildRequestApi() {
         if (HttpMethod.GET.equalsIgnoreCase(externalServiceDefinition.getMethod())) {
             return (url, params, payload, retries, headers, response) ->
                     client.get(url, params, retries, headers, response);
@@ -188,6 +201,19 @@ public abstract class ExternalClient<T> implements ExternalClientInterface {
      * @return Request parameters to be sent to Carrier API
      */
     protected abstract MultivaluedMap<String, Object> mapInputQueryParamsToCarrierRequestQueryParams(Map<String, Object> inputQueryParam);
+
+    /**
+     * Convert carrier specific request query parameters in a map to an Carrier specific payload object
+     * @param carrierRequestQueryParams - MultivaluedMap containing carrier specific request parameters
+     * @return Carreir request payload of type U
+     */
+    protected U convertCarrierRequestMapToPayload(MultivaluedMap<String, Object> carrierRequestQueryParams) {
+        Map<String, Object> carrierRequestMap = new HashMap<>();
+        for (String key: carrierRequestQueryParams.keySet()) {
+            carrierRequestMap.put(key, carrierRequestQueryParams.getFirst(key));
+        }
+        return objectMapper.convertValue(carrierRequestMap, payloadTypeReference );
+    }
 
     /**
      * Maps carrier API response of type T to Schedule object

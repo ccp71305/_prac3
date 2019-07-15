@@ -1,6 +1,7 @@
 package com.inttra.mercury.oceanschedules.client.external.cma;
 
 import com.google.common.base.Strings;
+import com.google.common.collect.ImmutableMap;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.google.inject.name.Named;
@@ -14,7 +15,6 @@ import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
 import com.inttra.mercury.oceanschedules.model.InttraLeg;
 import com.inttra.mercury.oceanschedules.model.InttraSchedule;
 import com.inttra.mercury.oceanschedules.rto.SearchDateType;
-import com.inttra.mercury.oceanschedules.util.SharedConstants;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.core.GenericType;
@@ -23,20 +23,42 @@ import javax.ws.rs.core.MultivaluedMap;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.DESTINATION_PORT;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.LINER;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.ORIGIN_PORT;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.SCACS;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.SEARCH_DATE;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.SEARCH_DATE_TYPE;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.WEEKS_OUT;
+
 @Singleton
 @Slf4j
-public class CmaClient extends ExternalClient<List<CmaResult>> {
+public class CmaClient extends ExternalClient<Object, List<CmaResult>> {
     private static final GenericType<List<CmaResult>> responseType = new GenericType<List<CmaResult>>(){};
-    private static final DateTimeFormatter CMA_DATE_FORMAT = DateTimeFormatter.ISO_OFFSET_DATE_TIME;
+    private static final String CMA_RESPONSE_FORMAT = "yyyy-MM-dd'T'HH:mm:ssxxx";
+    private static final DateTimeFormatter CMA_RESPONSE_FORMATTER = DateTimeFormatter.ofPattern(CMA_RESPONSE_FORMAT);
+    private static final ImmutableMap<String, String> scacToShippingCompany =
+            ImmutableMap.of(
+                    "CMDU", "0001",
+                    "ANNU", "0002",
+                    "APLU", "0015");
+    private static final ImmutableMap<String, String> shippingCompanyToScac =
+            ImmutableMap.of(
+                    "0001", "CMDU",
+                    "0002", "ANNU",
+                    "0015", "APLU");
+
     private static final String CMA_API_KEY = "cma";
     private static final String CMDU = "CMDU";
     private static final String CMA_ORIGIN_KEY = "portOfLoading";
     private static final String CMA_DESTINATION_KEY = "portOfDischarge";
+    private static final String CMA_SHIPPING_COMPANY = "shippingCompany";
     private static final String CMA_SEARCH_BY_DEPARTURE = "sailingDate";
     private static final String CMA_SEARCH_BY_ARRIVAL = "arrivalDate";
     private static final String CMA_SEARCH_RANGE_IN_DAYS = "searchRange";
@@ -53,23 +75,24 @@ public class CmaClient extends ExternalClient<List<CmaResult>> {
     @Override
     protected MultivaluedMap<String, Object> mapInputQueryParamsToCarrierRequestQueryParams(Map<String, Object> inputQueryParam) {
         MultivaluedMap<String, Object> cmaRequest = new MultivaluedHashMap<>();
-        cmaRequest.add(CMA_ORIGIN_KEY, inputQueryParam.get(SharedConstants.ORIGIN_PORT));
-        cmaRequest.add(CMA_DESTINATION_KEY, inputQueryParam.get(SharedConstants.DESTINATION_PORT));
+        cmaRequest.add(CMA_ORIGIN_KEY, inputQueryParam.get(ORIGIN_PORT));
+        cmaRequest.add(CMA_DESTINATION_KEY, inputQueryParam.get(DESTINATION_PORT));
+        cmaRequest.add(CMA_SHIPPING_COMPANY, scacToShippingCompany.get((String)inputQueryParam.get(SCACS)));
         setCmaRequestDate(cmaRequest, inputQueryParam);
         setCmaSearchRange(cmaRequest, inputQueryParam);
         return cmaRequest;
     }
 
     private void setCmaRequestDate(MultivaluedMap<String, Object> cmaRequest, Map<String, Object> inputQueryParam) {
-        if (SearchDateType.ByDepartureDate.name().equalsIgnoreCase( (String)inputQueryParam.get(SharedConstants.SEARCH_DATE_TYPE))) {
-            cmaRequest.add(CMA_SEARCH_BY_DEPARTURE, inputQueryParam.get(SharedConstants.SEARCH_DATE));
+        if (SearchDateType.ByDepartureDate.name().equalsIgnoreCase( (String)inputQueryParam.get(SEARCH_DATE_TYPE))) {
+            cmaRequest.add(CMA_SEARCH_BY_DEPARTURE, inputQueryParam.get(SEARCH_DATE));
         } else {
-            cmaRequest.add(CMA_SEARCH_BY_ARRIVAL, inputQueryParam.get(SharedConstants.SEARCH_DATE));
+            cmaRequest.add(CMA_SEARCH_BY_ARRIVAL, inputQueryParam.get(SEARCH_DATE));
         }
     }
 
     private void setCmaSearchRange(MultivaluedMap<String, Object> cmaRequest, Map<String, Object> inputQueryParam) {
-        Integer weeksOut = (Integer)inputQueryParam.get(SharedConstants.WEEKS_OUT);
+        Integer weeksOut = (Integer)inputQueryParam.get(WEEKS_OUT);
         int days = weeksOut * 7;
         int cmaDays = Math.min(days, CMA_MAX_SEARCH_DAYS);
         cmaRequest.add(CMA_SEARCH_RANGE_IN_DAYS, cmaDays);
@@ -82,12 +105,14 @@ public class CmaClient extends ExternalClient<List<CmaResult>> {
 
     @Override
     protected List<InttraSchedule> mapCarrierResponseToSchedules(List<CmaResult> carrierResponse) {
+        if (carrierResponse == null || carrierResponse.isEmpty()) {
+            return Collections.emptyList();
+        }
         return carrierResponse
                 .parallelStream()
                 .map(cmaSchedule ->{
                     InttraSchedule schedule = new InttraSchedule();
-                    // TODO: Missing SCAC Code or mapping from shippingCompany to scac code
-                    schedule.setScac(CMDU);
+                    schedule.setScac(shippingCompanyToScac.get(cmaSchedule.getShippingCompany()));
                     schedule.setTotalDuration(cmaSchedule.getTransitTime());
                     List<InttraLeg> scheduleLegs = new ArrayList<>();
                     for (int sequence = 0; sequence < cmaSchedule.getRoutingDetails().size(); sequence++) {
@@ -104,9 +129,6 @@ public class CmaClient extends ExternalClient<List<CmaResult>> {
                         scheduleLegs.add(inttraLeg);
                     }
                     setScheduleArrivalPortAndLegs(schedule, scheduleLegs);
-                    if (isScheduleInvalid(schedule)) {
-                        return null;
-                    }
                     return schedule;
                 })
                 .filter(Objects::nonNull)
@@ -155,7 +177,7 @@ public class CmaClient extends ExternalClient<List<CmaResult>> {
 
     private void setTransportMode(InttraLeg inttraLeg, Leg cmaLeg) {
         if (cmaLeg.getTransportMode() == null) {
-            inttraLeg.setTransportType(SharedConstants.LINER);
+            inttraLeg.setTransportType(LINER);
         } else {
             inttraLeg.setTransportType(cmaLeg.getTransportMode());
         }
@@ -184,7 +206,7 @@ public class CmaClient extends ExternalClient<List<CmaResult>> {
     private void setScheduleArrivalPortAndLegs(InttraSchedule schedule, List<InttraLeg> scheduleLegs) {
         //Set Vessel of schedule to the first Liner
         for (InttraLeg leg: scheduleLegs) {
-            if (SharedConstants.LINER.equalsIgnoreCase(leg.getTransportType())) {
+            if (LINER.equalsIgnoreCase(leg.getTransportType())) {
                 schedule.setServiceName(leg.getServiceName());
                 schedule.setVesselName(leg.getTransportName());
                 schedule.setVoyageNumber(leg.getConveyanceNumber());
@@ -204,15 +226,14 @@ public class CmaClient extends ExternalClient<List<CmaResult>> {
         }
     }
 
-    private boolean isScheduleInvalid(InttraSchedule schedule) {
-        return schedule.getLegs().stream().anyMatch(leg -> leg.getArrivalDate() == null || leg.getDepartureDate() == null);
-    }
-
     private LocalDateTime parseDate(String dateType, String cmaDateValue) {
         try {
-            return LocalDateTime.parse(cmaDateValue, CMA_DATE_FORMAT);
+            if (Strings.isNullOrEmpty(cmaDateValue)) {
+                return null;
+            }
+            return LocalDateTime.parse(cmaDateValue, CMA_RESPONSE_FORMATTER);
         } catch (Exception e) {
-            log.warn("Could not parse {} with date value {}, using ISO_OFFSET_DATE_TIME format", dateType, cmaDateValue);
+            log.warn("Could not parse {} with date value {}, using {} format", dateType, cmaDateValue, CMA_RESPONSE_FORMAT);
             return null;
         }
     }
