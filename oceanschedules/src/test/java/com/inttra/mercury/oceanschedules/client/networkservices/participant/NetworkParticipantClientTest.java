@@ -60,7 +60,6 @@ public class NetworkParticipantClientTest {
     @Test
     public void validGetOsCarrierData(@Mocked SearchResult searchResult,
                                       @Mocked TermsAggregation aggregateTerm) throws IOException {
-        networkParticipantClient = new NetworkParticipantClient(participantServiceDefinition, networkServiceClient, oceanSchedulesConfig, jestClient);
         GenericType<List<NetworkParticipant>> PARTICIPANT_LIST_TYPE = new GenericType<List<NetworkParticipant>>() {};
 
         // mock ES carriers (2 EDI carriers)
@@ -75,6 +74,7 @@ public class NetworkParticipantClientTest {
             searchResult.getAggregations().getTermsAggregation(anyString); result = aggregateTerm;
             aggregateTerm.getBuckets(); result = buckets;
         }};
+        networkParticipantClient = new NetworkParticipantClient(participantServiceDefinition, networkServiceClient, oceanSchedulesConfig, jestClient);
         List<CarrierData> osCarriers = networkParticipantClient.getOsCarrierData();
         // 4 out of 5 carriers are OS carreirs
         // 2 from ES, 3 from Config
@@ -110,7 +110,6 @@ public class NetworkParticipantClientTest {
                             @Mocked TermsAggregation aggregateTerm) throws IOException {
         oceanSchedulesConfig.setServiceDiscovery(null);
         oceanSchedulesConfig.setExternalServiceDefinitions(null);
-        networkParticipantClient = new NetworkParticipantClient(participantServiceDefinition, networkServiceClient, oceanSchedulesConfig, jestClient);
         GenericType<List<NetworkParticipant>> PARTICIPANT_LIST_TYPE = new GenericType<List<NetworkParticipant>>() {};
 
         // mock ES carriers (2 EDI carriers)
@@ -125,6 +124,7 @@ public class NetworkParticipantClientTest {
             searchResult.getAggregations().getTermsAggregation(anyString); result = aggregateTerm;
             aggregateTerm.getBuckets(); result = buckets;
         }};
+        networkParticipantClient = new NetworkParticipantClient(participantServiceDefinition, networkServiceClient, oceanSchedulesConfig, jestClient);
         List<CarrierData> osCarriers = networkParticipantClient.getOsCarrierData();
         // 2 out of 5 carriers are OS carreirs
         // 2 from ES, 3 from Config
@@ -156,7 +156,6 @@ public class NetworkParticipantClientTest {
     @Test
     public void noEdiGetOsCarrierData(@Mocked SearchResult searchResult,
                                       @Mocked TermsAggregation aggregateTerm) throws IOException {
-        networkParticipantClient = new NetworkParticipantClient(participantServiceDefinition, networkServiceClient, oceanSchedulesConfig, jestClient);
         GenericType<List<NetworkParticipant>> PARTICIPANT_LIST_TYPE = new GenericType<List<NetworkParticipant>>() {};
 
         new Expectations() {{
@@ -164,6 +163,7 @@ public class NetworkParticipantClientTest {
             jestClient.execute((Search) any); result = searchResult;
             searchResult.isSucceeded(); result = false;
         }};
+        networkParticipantClient = new NetworkParticipantClient(participantServiceDefinition, networkServiceClient, oceanSchedulesConfig, jestClient);
         List<CarrierData> osCarriers = networkParticipantClient.getOsCarrierData();
         // 3 out of 5 carriers are OS carreirs
         // 0 from ES, 3 from Config
@@ -196,7 +196,6 @@ public class NetworkParticipantClientTest {
     @Test
     public void getCarrierDataByScacs(@Mocked SearchResult searchResult,
                                       @Mocked TermsAggregation aggregateTerm) throws IOException {
-        networkParticipantClient = new NetworkParticipantClient(participantServiceDefinition, networkServiceClient, oceanSchedulesConfig, jestClient);
         GenericType<List<NetworkParticipant>> PARTICIPANT_LIST_TYPE = new GenericType<List<NetworkParticipant>>() {};
 
         // mock ES carriers (2 EDI carriers)
@@ -211,6 +210,7 @@ public class NetworkParticipantClientTest {
             searchResult.getAggregations().getTermsAggregation(anyString); result = aggregateTerm;
             aggregateTerm.getBuckets(); result = buckets;
         }};
+        networkParticipantClient = new NetworkParticipantClient(participantServiceDefinition, networkServiceClient, oceanSchedulesConfig, jestClient);
         List<CarrierData> osCarriers = networkParticipantClient.getOsCarrierData();
         // 4 out of 5 carriers are OS carreirs
         // 2 from ES, 3 from Config

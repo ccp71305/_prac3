@@ -71,6 +71,8 @@ public class NetworkParticipantClient {
         this.oceanSchedulesConfig = oceanSchedulesConfig;
         this.jestClient = jestClient;
         this.osCarrierData = new ServiceCache<>(createCacheLoaderForCarrierData());
+        //initialize cache
+        getOsCarrierData();
     }
 
     /**

@@ -123,6 +123,14 @@ externalServiceDefinitions:
     queryParams:
     headers:
     scacs:
+  - name: spil
+    uri: http://api.spil.co.id:6492/spilapi/api/services.json
+    method: POST
+    queryParams:
+    headers:
+      Authorization: '5422031a52353002aae49d9ae744930b031742b1 : 7110eda4d09e062aa5e4a390b0a572ac0d2c0220'
+    scacs:
+      - SPNU
 
 serviceDiscovery:
   inttraResources:

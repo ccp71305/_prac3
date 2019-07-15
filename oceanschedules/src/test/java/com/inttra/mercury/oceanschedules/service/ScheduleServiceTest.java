@@ -26,10 +26,7 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
-import javax.ws.rs.client.Client;
-import javax.ws.rs.client.ClientBuilder;
 import javax.ws.rs.core.MultivaluedMap;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -46,40 +43,38 @@ public class ScheduleServiceTest {
     private ScheduleService scheduleService;
     private ScheduleServiceMockUp scheduleServiceMockUp;
 
-    private final Client client;
+    @Mocked
+    private OceanSchedulesRestExchangeService restExchangeService;
 
     @Mocked
-    private final OceanSchedulesRestExchangeService restExchangeService;
+    private ServiceLocator serviceLocator;
 
     @Mocked
-    private final ServiceLocator serviceLocator;
+    private NetworkParticipantClient networkParticipantClient;
 
     @Mocked
-    private final NetworkParticipantClient networkParticipantClient;
+    private CarrierApiBuilderService apiConfigurationService;
 
     @Mocked
-    private final CarrierApiBuilderService apiConfigurationService;
+    private CarrierService carrierService;
 
     @Mocked
-    private final CarrierService carrierService;
+    private AuthorizationService authorizationService;
 
     @Mocked
-    private final AuthorizationService authorizationService;
+    private TranslatorService translatorService;
 
     @Mocked
-    private final TranslatorService translatorService;
-
-    @Mocked
-    private final GeographyClient geoLocationService;
+    private GeographyClient geoLocationService;
 
     @Mocked
     private CutoffOffsetService cutoffOffsetService;
 
     @Mocked
-    private final ApiAggregationStrategy apiAggregationStrategy;
+    private ApiAggregationStrategy apiAggregationStrategy;
 
     @Mocked
-    private final EnrichmentService enrichmentService;
+    private EnrichmentService enrichmentService;
 
     @Mocked
     private S3Service s3Service;
@@ -102,21 +97,7 @@ public class ScheduleServiceTest {
     @Mocked
     CmaClient cmaClient;
 
-    public ScheduleServiceTest() throws IOException {
-        scheduleServiceMockUp = new ScheduleServiceMockUp();
-        serviceLocator = new ServiceLocator(scheduleServiceMockUp.getConfig());
-        authorizationService = new AuthorizationService(serviceLocator);
-        client = ClientBuilder.newClient();
-        restExchangeService = new OceanSchedulesRestExchangeService(client, authorizationService,
-                scheduleServiceMockUp.getConfig());
-        networkParticipantClient = new NetworkParticipantClient(participantServiceDefinition, networkServiceClient, scheduleServiceMockUp.getConfig(), jestClient);
-        carrierService = new CarrierService( networkParticipantClient, s3Service, scheduleServiceMockUp.getConfig(), jestClient);
-        geoLocationService = new GeographyClient(geographyServiceDefinition, networkServiceClient);
-        apiAggregationStrategy = new ApiAggregationStrategy(geoLocationService, cutoffOffsetService);
-        translatorService = new TranslatorService(apiAggregationStrategy);
-        enrichmentService = new EnrichmentService(apiAggregationStrategy);
-        apiConfigurationService = new CarrierApiBuilderService(carrierService,
-                serviceLocator, apiAggregationStrategy);
+    public ScheduleServiceTest() {
     }
 
     @Before
@@ -128,25 +109,11 @@ public class ScheduleServiceTest {
     }
 
     /**
-     * Test of getSchedules method, of class ScheduleService. test success with null filter map
-     */
-    @Test
-    public void testGetSchedulesNullFilterMap() {
-        System.out.println("testGetSchedulesNullFilterMap");
-        scheduleServiceMockUp.initializeGetSchedulesSuccessMockUp();
-        List<Schedule> result = scheduleService.getSchedules(null);
-        Assert.assertEquals("Expected response containing \"scac1001\" ", "scac1001", result.get(0).
-                getScac());
-    }
-
-    /**
      * Test of getSchedules method, of class ScheduleService. test success with populated filter map
      */
     @Test
     public void testGetSchedulesSuccess() {
-        System.out.println("testGetSchedulesSuccess");
-        MultivaluedMap<String, String> filterMap = scheduleServiceMockUp.
-                populateRequiredQueryParams();
+        MultivaluedMap<String, String> filterMap = scheduleServiceMockUp.populateRequiredQueryParams();
         scheduleServiceMockUp.initializeGetSchedulesSuccessMockUp();
         List<Schedule> result = scheduleService.getSchedules(filterMap);
         Assert.assertEquals("Expected response containing \"scac1001\" ", "scac1001", result.get(0).
@@ -159,9 +126,7 @@ public class ScheduleServiceTest {
      */
     @Test
     public void testGetSchedulesGetApiServiceException() {
-        System.out.println("testGetSchedulesGetApiServiceException");
-        MultivaluedMap<String, String> filterMap = scheduleServiceMockUp.
-                populateRequiredQueryParams();
+        MultivaluedMap<String, String> filterMap = scheduleServiceMockUp.populateRequiredQueryParams();
         scheduleServiceMockUp.initializeGetSchedulesGetApiServicesExceptionMockUp();
         int errorCode = 999999999;
         try {
@@ -179,9 +144,7 @@ public class ScheduleServiceTest {
      */
     @Test
     public void testGetSchedulesAggregateCarrierSchedulesException() {
-        System.out.println("testGetSchedulesAggregateCarrierSchedulesException");
-        MultivaluedMap<String, String> filterMap = scheduleServiceMockUp.
-                populateRequiredQueryParams();
+        MultivaluedMap<String, String> filterMap = scheduleServiceMockUp.populateRequiredQueryParams();
         scheduleServiceMockUp.initializeGetSchedulesAggregateCarrierSchedulesExceptionMockUp();
         int errorCode = 999999999;
         try {
@@ -198,7 +161,6 @@ public class ScheduleServiceTest {
      */
     @Test
     public void testAggregateCarrierSchedulesNull() {
-        System.out.println("testAggregateCarrierSchedulesNull");
         scheduleServiceMockUp.initializeAggregateCarrierSchedulesSuccessMockUp();
         List<ServiceDiscoveryConfig> serviceDiscoveryConfigs = null;
         List<Schedule> result = Deencapsulation.invoke(scheduleService, "aggregateCarrierSchedules",
@@ -212,7 +174,6 @@ public class ScheduleServiceTest {
      */
     @Test
     public void testAggregateCarrierSchedulesNullServiceDiscoveryApis() {
-        System.out.println("testAggregateCarrierSchedulesNullServiceDiscoveryApis");
         scheduleServiceMockUp.initializeAggregateCarrierSchedulesSuccessMockUp();
         List<Schedule> result = Deencapsulation.invoke(scheduleService, "aggregateCarrierSchedules",
                 new Class<?>[]{List.class}, new ArrayList<>());
@@ -224,7 +185,6 @@ public class ScheduleServiceTest {
      */
     @Test
     public void testAggregateCarrierSchedulesSuccess() {
-        System.out.println("testAggregateCarrierSchedulesSuccess");
         List<ServiceDiscoveryConfig> carrierResources = scheduleServiceMockUp.getConfig().
                 getServiceDiscovery().getCarrierResources();
         List<ServiceDiscoveryConfig> singleCarrierResource = new ArrayList<>();
@@ -444,9 +404,7 @@ public class ScheduleServiceTest {
      */
     @Test
     public void testAggregateCarrierSchedulesExecuteScheduleListFutureException() {
-        System.out.println("testAggregateCarrierSchedulesDoPerformRestRequestException");
-        List<ServiceDiscoveryConfig> carrierResources = scheduleServiceMockUp.getConfig().
-                getServiceDiscovery().getCarrierResources();
+        List<ServiceDiscoveryConfig> carrierResources = scheduleServiceMockUp.getConfig().getServiceDiscovery().getCarrierResources();
         List<ServiceDiscoveryConfig> singleCarrierResource = new ArrayList<>();
         singleCarrierResource.add(carrierResources.get(0));
         scheduleServiceMockUp.initializeAggregateCarrierSchedulesSuccessMockUp();
