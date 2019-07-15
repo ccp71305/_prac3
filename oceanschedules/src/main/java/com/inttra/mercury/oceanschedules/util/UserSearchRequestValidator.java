@@ -26,6 +26,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.DESTINATION_PORT;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.DIRECT_ONLY;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.ENRICH_DESTINATION_GEOGRAPHY;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.ENRICH_DESTINATION_UNLOC_SET;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.ENRICH_ORIGIN_GEOGRAPHY;
@@ -87,8 +88,9 @@ public class UserSearchRequestValidator {
         validateSearchDateType(queryParams);
         validateSearchDateValue(queryParams);
         validateWeeksOut(queryParams);
-        validateNearByPortFlag(queryParams, INCLUDE_NEARBY_ORIGIN_PORTS);
-        validateNearByPortFlag(queryParams, INCLUDE_NEARBY_DESTINATION_PORTS);
+        validateBooleanValue(queryParams, INCLUDE_NEARBY_ORIGIN_PORTS, MercuryOSRequestException.MER_OSREQ_EX.INVALID_NEARBY_ORIGIN_PORTS_PARAM_FORMAT);
+        validateBooleanValue(queryParams, INCLUDE_NEARBY_DESTINATION_PORTS, MercuryOSRequestException.MER_OSREQ_EX.INVALID_NEARBY_DESTINATION_PORTS_PARAM_FORMAT);
+        validateBooleanValue(queryParams, DIRECT_ONLY, MercuryOSRequestException.MER_OSREQ_EX.INVALID_DIRECT_ONLY_FORMAT);
         validateCarrier(queryParams);
         validatePorts(queryParams);
         return queryParams;
@@ -165,17 +167,18 @@ public class UserSearchRequestValidator {
     }
 
     /**
-     * Verify boolean value was provided for nearbyPorts flags
+     * Verify boolean value was provided, If not a valid boolen value, then throw error
      * @param queryParams Map containing verified user request parameters
+     * @param key Key of value to be validated
+     * @param errorType Error message in case of invalid boolean
      */
-    private void validateNearByPortFlag(Map<String, Object> queryParams, String nearbyPortKey) {
-        String nearByPortValue = (String) queryParams.getOrDefault(nearbyPortKey, "False");
-        if ( TRUE_STR.equalsIgnoreCase(nearByPortValue) ||
-                FALSE_STR.equalsIgnoreCase(nearByPortValue)) {
-            queryParams.put(nearbyPortKey, BooleanUtils.toBoolean(nearByPortValue));
+    private void validateBooleanValue(Map<String, Object> queryParams, String key, MercuryOSRequestException.MER_OSREQ_EX errorType) {
+        String booleanValue = (String) queryParams.getOrDefault(key, "False");
+        if ( TRUE_STR.equalsIgnoreCase(booleanValue) ||
+                FALSE_STR.equalsIgnoreCase(booleanValue)) {
+            queryParams.put(key, BooleanUtils.toBoolean(booleanValue));
         } else {
-            throw new MercuryOSRequestException(
-                    MercuryOSRequestException.MER_OSREQ_EX.INVALID_NEARBY_ORIGIN_PORTS_PARAM_FORMAT);
+            throw new MercuryOSRequestException(errorType);
         }
     }
 
@@ -197,9 +200,10 @@ public class UserSearchRequestValidator {
             selectedScacs.removeIf(selectedScac -> {
                 if (validScacCodes.contains(selectedScac.trim())) {
                     return false;
+                } else {
+                    log.warn("Ignoring invalid SCAC Code {}.", selectedScac);
+                    return true;
                 }
-                log.warn("Ignoring invalid SCAC Code {}.", selectedScac);
-                return true;
             });
             queryParams.put(ENRICH_SCAC_CODE_SET, selectedScacs);
         }
