@@ -340,7 +340,7 @@ public class CmaClientTest {
         String invalidCmsResponseString = cmsResponseString.replace("2019-07-06T23:00:00-06:00", "2019");
         List<CmaResult> invalidCmaResponse = mapper.readValue(invalidCmsResponseString, new TypeReference<List<CmaResult>>(){});
         List<InttraSchedule> schedules = cmaClient.mapCarrierResponseToSchedules(invalidCmaResponse);
-        assertEquals(0, schedules.size());
+        assertNull(schedules.get(0).getLegs().get(0).getDepartureDate());
     }
 
     private Map<String, Object> buildRequest(String origin,
