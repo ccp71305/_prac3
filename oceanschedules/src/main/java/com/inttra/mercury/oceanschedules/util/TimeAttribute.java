@@ -4,7 +4,7 @@ import java.time.format.DateTimeFormatter;
 
 /**
  * holds api resource owner name values
- * TODO: In the next PR, remove invalid date formats to some other ENUM of Class (SharedConstants?)
+ * TODO: In the next PR, remove invalid date formats to some other ENUM or Class (SharedConstants?)
  */
 public enum TimeAttribute {
 
