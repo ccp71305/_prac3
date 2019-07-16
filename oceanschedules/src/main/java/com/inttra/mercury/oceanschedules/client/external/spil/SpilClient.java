@@ -50,6 +50,15 @@ public class SpilClient extends ExternalClient<SpilRequest, SpilResponse> {
     private static final String START_DATE = "start_date";
     private static final String END_DATE = "end_date";
 
+    private static final String ORIGIN_DATE_TYPE = "Origin Departure Date";
+    private static final String DESTINATION_DATE_TYPE = "Destination Arrival Date";
+    private static final String TERMINAL_CUTOFF_DATE_TYPE = "Terminal Cutoff Date";
+    private static final String BK_CUTOFF_DATE_TYPE = "Booking Cutoff Date";
+    private static final String SI_CUTOFF_DATE_TYPE = "SI Cutoff Date";
+    private static final String HZ_BK_CUTOFF_DATE_TYPE = "Hazardous BK Cutoff Date";
+    private static final String VGM_CUTOFF_DATE_TYPE = "VGM Cutoff Date";
+    private static final String REEFER_CUTOFF_DATE_TYPE = "Reefer Cutoff Date";
+
     @Inject
     public SpilClient(@Named(SPIL_API_KEY) ExternalServiceDefinition externalServiceDefinition,
                       CommonClient client,
@@ -103,18 +112,18 @@ public class SpilClient extends ExternalClient<SpilRequest, SpilResponse> {
 
                     schedule.setOriginUnloc(spilSchedule.getOriginUnloc());
                     schedule.setOriginTerminal(spilSchedule.getOriginTerminal());
-                    schedule.setOriginDepartureDate(parseDate("Origin Departure Date", spilSchedule.getOriginDepartureDate()));
+                    schedule.setOriginDepartureDate(parseDate(ORIGIN_DATE_TYPE, spilSchedule.getOriginDepartureDate()));
 
                     schedule.setDestinationUnloc(spilSchedule.getDestinationUnloc());
                     schedule.setDestinationTerminal(spilSchedule.getDestinationTerminal());
-                    schedule.setDestinationArrivalDate(parseDate("Destination Arrival Date", spilSchedule.getDestinationArrivalDate()));
+                    schedule.setDestinationArrivalDate(parseDate(DESTINATION_DATE_TYPE, spilSchedule.getDestinationArrivalDate()));
 
-                    schedule.setTerminalCutoff(parseDate("Terminal Cutoff Date", spilSchedule.getTerminalCutoff()));
-                    schedule.setBkCutoff(parseDate("Booking Cutoff Date", spilSchedule.getBkCutoff()));
-                    schedule.setSiCutoff(parseDate("SI Cutoff Date", spilSchedule.getSiCutoff()));
-                    schedule.setHazBkCutoff(parseDate("Hazardous BK Cutoff Date", spilSchedule.getHazBkCutoff()));
-                    schedule.setVgmCutoff(parseDate("VGM Cutoff Date", spilSchedule.getVgmCutoff()));
-                    schedule.setReeferCutoff(parseDate("Reefer Cutoff Date", spilSchedule.getReeferCutoff()));
+                    schedule.setTerminalCutoff(parseDate(TERMINAL_CUTOFF_DATE_TYPE, spilSchedule.getTerminalCutoff()));
+                    schedule.setBkCutoff(parseDate(BK_CUTOFF_DATE_TYPE, spilSchedule.getBkCutoff()));
+                    schedule.setSiCutoff(parseDate(SI_CUTOFF_DATE_TYPE, spilSchedule.getSiCutoff()));
+                    schedule.setHazBkCutoff(parseDate(HZ_BK_CUTOFF_DATE_TYPE, spilSchedule.getHazBkCutoff()));
+                    schedule.setVgmCutoff(parseDate(VGM_CUTOFF_DATE_TYPE, spilSchedule.getVgmCutoff()));
+                    schedule.setReeferCutoff(parseDate(REEFER_CUTOFF_DATE_TYPE, spilSchedule.getReeferCutoff()));
                     schedule.setScheduleType(DIRECT);
 
                     setDuration(schedule, spilSchedule);
@@ -134,7 +143,12 @@ public class SpilClient extends ExternalClient<SpilRequest, SpilResponse> {
         }
     }
 
-
+    /**
+     * Convert String date to LocalDate
+     * @param dateType Type of date to be parsed
+     * @param dateValue Date value to be parsed
+     * @return LocalDate
+     */
     private LocalDateTime parseDate(String dateType, String dateValue) {
         try {
             if (Strings.isNullOrEmpty(dateValue)) {
@@ -142,7 +156,7 @@ public class SpilClient extends ExternalClient<SpilRequest, SpilResponse> {
             }
             return LocalDateTime.parse(dateValue, SPIL_RESPONSE_FORMATTER);
         } catch (Exception e) {
-            log.warn("Could not parse {} with date value {}, using {} format", dateType, dateValue, SPIL_RESPONSE_FORMAT);
+            log.warn("Could not parse date type {} due to {}, using {} format", dateType, e.getMessage(), SPIL_RESPONSE_FORMAT);
             return null;
         }
     }
