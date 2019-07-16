@@ -43,6 +43,8 @@ public class TestHelper {
     public static final String APLU_ID = "5";
     public static final String CA20 = "CA20";
     public static final String CA20_ID = "5";
+    public static final String SPNU = "SPNU";
+    public static final String SPNU_ID = "6";
 
     // Locations
     public static final String AUMEL = "AUMEL"; //nearby 1
@@ -58,6 +60,7 @@ public class TestHelper {
     public static final String DEFAULT_ORIGIN = AUMEL;
     public static final String DEFAULT_DESTINATION = USNYC;
     public static final String DEFAULT_SEARCH_DATE = "2019-07-01";
+    public static final String DEFAULT_END_DATE = "2019-08-05";
     public static final String DEFAULT_SEARCH_DATE_TYPE = SearchDateType.ByDepartureDate.name();
     public static final int DEFAULT_WEEKS_OUT = 5;
     public static final String DEFAULT_SCACS = CMDU;
