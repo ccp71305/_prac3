@@ -1,7 +1,13 @@
 package com.inttra.mercury.oceanschedules.util;
 
+import lombok.extern.slf4j.Slf4j;
+
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Map;
 
+@Slf4j
 public class SharedUtil {
     public static final String SLASH = "/";
 
@@ -14,5 +20,34 @@ public class SharedUtil {
 
     public static <T> T getValueFromMap(String key, Map<String, Object> map) {
         return (T) map.get(key);
+    }
+
+    /**
+     * Convert String date to LocalDateTime
+     * @param dateType Type of date to be parsed
+     * @param dateValue Date value to be parsed
+     * @param formatter DateTimeFormatter used to format string into LocalDateTime
+     * @return LocalDateTime
+     */
+    public static LocalDateTime parseDate(String dateType, String dateValue, DateTimeFormatter formatter) {
+        try {
+            return LocalDateTime.parse(dateValue, formatter);
+        } catch (Exception e) {
+            log.warn("Could not parse date type {} due to {}", dateType, e.getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * Calculates duration as END_DATE - START_DATE + 1, in days
+     * @param startDate - LocalDateTime representing a start date
+     * @param endDate - LocalDateTime representing a end date
+     * @return int - number of days traveled from start date to end date
+     */
+    public static int durationInDays(LocalDateTime startDate, LocalDateTime endDate ) {
+        if (startDate == null || endDate == null) {
+            return 0;
+        }
+        return (int) Duration.between(startDate, endDate).plusDays(1).toDays();
     }
 }
