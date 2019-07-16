@@ -7,5 +7,4 @@ public class HsPort {
     private String unlocode;
     private String facilityCode;
     private String facilityName;
-
 }
