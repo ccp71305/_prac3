@@ -147,9 +147,8 @@ public class HamburgSudClient extends ExternalClient<Object, List<HsSchedule>> {
         HsProduct product = hsSchedule.getProducts();
         if (product != null && product.getScac() != null && !product.getScac().isEmpty()) {
             return product.getScac().get(0);
-        } else {
-            log.warn("HS API did not return a SCAC code");
         }
+        log.warn("HS API did not return a SCAC code");
         return null;
     }
 

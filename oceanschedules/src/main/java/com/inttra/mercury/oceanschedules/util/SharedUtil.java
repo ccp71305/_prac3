@@ -34,8 +34,8 @@ public class SharedUtil {
             return LocalDateTime.parse(dateValue, formatter);
         } catch (Exception e) {
             log.warn("Could not parse date type {} due to {}", dateType, e.getMessage());
+            return null;
         }
-        return null;
     }
 
     /**
