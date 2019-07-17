@@ -2,6 +2,7 @@ package com.inttra.mercury.oceanschedules.client.external.elasticsearch;
 
 import com.google.common.collect.Sets;
 import com.google.inject.Inject;
+import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.client.external.ExternalClientInterface;
 import com.inttra.mercury.oceanschedules.client.external.elasticsearch.model.ElasticSearchLeg;
 import com.inttra.mercury.oceanschedules.client.external.elasticsearch.model.ElasticSearchSchedule;
@@ -54,6 +55,7 @@ import static com.inttra.mercury.oceanschedules.util.SharedUtil.getValueFromMap;
  *  - Date range
  *  - Location codes
  */
+@Singleton
 @Slf4j
 public class ElasticSearchClient implements ExternalClientInterface {
     private static final String ES_SCHEDULE_DATE_FORMAT = "yyyy-MM-dd HH:mm:ss.S";
