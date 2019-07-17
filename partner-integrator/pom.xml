@@ -21,5 +21,6 @@
         <module>pi-statusevents-out-processor</module>
         <module>pi-lambda-streamToSns</module>
         <module>pi-statusevents-poller</module>
+        <module>pi-si-in-processor</module>
     </modules>
 </project>
