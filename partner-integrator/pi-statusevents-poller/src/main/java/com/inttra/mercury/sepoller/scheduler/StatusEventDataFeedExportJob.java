@@ -54,10 +54,12 @@ public class StatusEventDataFeedExportJob {
                         final String id[] = seFeedId.split(",");
                         final String txHeaderId = id[0];
                         feedId = new BigDecimal(id[1]);
-                        final String integratorMessage = integrationUtil.buildIntegratorXML(SE_FEED_TYPE, txHeaderId, props, EMPTY);
-                        sqsClient.sendMessage(pollerConfig.getSqsDestinationConfig().getQueueUrl(),
-                                integratorMessage);
-                        log.info("integratorMessage->" + integratorMessage);
+                        if(pollerConfig.isEnableSEProcessing()) {
+                            final String integratorMessage = integrationUtil.buildIntegratorXML(SE_FEED_TYPE, txHeaderId, props, EMPTY);
+                            sqsClient.sendMessage(pollerConfig.getSqsDestinationConfig().getQueueUrl(),
+                                    integratorMessage);
+                            log.info("integratorMessage->" + integratorMessage);
+                        }
                         sentFeeds.add(feedId);
                     } catch (Throwable e) {
                         failedFeeds.add(feedId);

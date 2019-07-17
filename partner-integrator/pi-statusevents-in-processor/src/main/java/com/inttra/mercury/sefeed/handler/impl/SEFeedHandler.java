@@ -23,6 +23,7 @@ import com.inttra.mercury.sefeed.util.CSEFeedHelper;
 import lombok.extern.slf4j.Slf4j;
 
 import java.math.BigDecimal;
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -105,9 +106,14 @@ public class SEFeedHandler extends CFeedHandler {
         containerEvent.setMessage(payload);
         containerEvent.setCarrierId(contentVO.getCarrierId());
         containerEvent.setId(UUID.randomUUID().toString());
+        containerEvent.setExpiresOn(calcExpiresOn());
         return containerEvent;
     }
 
+    private final java.util.Date calcExpiresOn() {
+        OffsetDateTime expiresOn = OffsetDateTime.now().plusDays(400);
+        return java.util.Date.from(expiresOn.toInstant());
+    }
 
     private String getMainReferenceValue(List<PIMatchedCoreTransactionType> transactionType, String prod) {
         for (PIMatchedCoreTransactionType transType : transactionType) {

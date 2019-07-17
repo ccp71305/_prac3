@@ -59,3 +59,5 @@ listeners:
 
 sqsDestinationConfig:
   queueUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_st_sqs_pi_statusevents_pu
+
+enableSEProcessing : ${awsps:/inttra2/stress/mercuryservices/partner-integration/pise-poller/enableSEProcessing}

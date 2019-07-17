@@ -58,4 +58,6 @@ listeners:
     delay_ms : 5000
 
 sqsDestinationConfig:
-  queueUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_file_delivery
+  queueUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_pi_statusevents_pu
+
+enableSEProcessing : ${awsps:/inttra/int/mercuryservices/partner-integration/pise-poller/enableSEProcessing}

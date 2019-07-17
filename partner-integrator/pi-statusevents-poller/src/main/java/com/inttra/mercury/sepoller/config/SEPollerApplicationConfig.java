@@ -39,5 +39,11 @@ public class SEPollerApplicationConfig extends ApplicationConfiguration {
     @NotNull
     @Valid
     private SQSConfig sqsDestinationConfig;
+
+    @JsonProperty
+    @NotNull
+    private boolean enableSEProcessing;
+
+
 }
 
