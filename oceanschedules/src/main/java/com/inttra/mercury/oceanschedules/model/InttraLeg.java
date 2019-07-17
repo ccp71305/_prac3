@@ -1,7 +1,10 @@
 package com.inttra.mercury.oceanschedules.model;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
@@ -9,6 +12,9 @@ import java.time.LocalDateTime;
  * INTTRA's Representation of a Leg - indirect movement of a container within an Inttra Schedule
  */
 @Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class InttraLeg {
     private Integer sequence;           // sequence counter starting from 1
     private String transportID;         // Lloyds number (aka IMO code)
