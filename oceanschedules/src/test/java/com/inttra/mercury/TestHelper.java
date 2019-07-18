@@ -45,6 +45,8 @@ public class TestHelper {
     public static final String CA20_ID = "5";
     public static final String SPNU = "SPNU";
     public static final String SPNU_ID = "6";
+    public static final String WECC = "WECC";
+    public static final String WECC_ID = "7";
 
     // Locations
     public static final String AUMEL = "AUMEL"; //nearby 1
