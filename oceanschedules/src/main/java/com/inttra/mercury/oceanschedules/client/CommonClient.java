@@ -41,6 +41,10 @@ public class CommonClient {
         return makeRequest(url, HttpMethod.POST, null, retries, headers, (request) -> request.post(Entity.entity(payload, APPLICATION_JSON), response));
     }
 
+    public <T, P, U> T postWithQueryParam(final String url, final MultivaluedMap<String, P> params, final U payload, final int retries, final MultivaluedMap<String, Object> headers,  final GenericType<T> response) {
+        return makeRequest(url, HttpMethod.POST, params, retries, headers, (request) -> request.post(Entity.entity(payload, APPLICATION_JSON), response));
+    }
+
     public <T, P> T get(final String url, final MultivaluedMap<String, P> params, final int retries, final MultivaluedMap<String, Object> headers,  final Class<T> response) {
         return makeRequest(url, HttpMethod.GET, params, retries, headers,( request) -> request.get(response));
     }

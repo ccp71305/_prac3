@@ -148,6 +148,14 @@ externalServiceDefinitions:
     headers:
     scacs:
       - WECC
+  - name: mfus
+    uri: http://api.marfret.fr:80/schedule
+    method: POST
+    queryParams:
+    headers:
+    scacs:
+      - MFUS
+
 
 serviceDiscovery:
   inttraResources:
@@ -240,7 +248,7 @@ serviceDiscovery:
   - type: schedule
     id: 410
     owner: mfus
-    method: GET
+    method: POST
     protocol: http
     domain: api.marfret.fr
     port: 80
