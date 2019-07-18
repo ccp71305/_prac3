@@ -24,14 +24,12 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
-import static com.inttra.mercury.TestHelper.SUDU;
 import static com.inttra.mercury.TestHelper.WECC;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.DESTINATION_PORT;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.LINER;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.ORIGIN_PORT;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.SEARCH_DATE;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.SEARCH_DATE_TYPE;
-
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
@@ -134,7 +132,7 @@ public class WeccClientTest {
         externalServiceDefinition.setMethod(HttpMethod.GET);
         externalServiceDefinition.setName(KEY_NAME);
         externalServiceDefinition.setRetry(1);
-        externalServiceDefinition.setScacs(Arrays.asList(SUDU));
+        externalServiceDefinition.setScacs(Arrays.asList(WECC));
         externalServiceDefinition.setUri(WECC_URI);
         weccClient = new WeccClient(externalServiceDefinition, commonClient, elasticSearchClient);
     }
