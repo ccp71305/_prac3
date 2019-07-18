@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.util;
 
+import com.google.common.base.Strings;
 import lombok.extern.slf4j.Slf4j;
 
 import java.time.Duration;
@@ -12,8 +13,8 @@ public class SharedUtil {
     public static final String SLASH = "/";
 
     public static String joinWithSlash(String source, String appendedValue) {
-        if (!source.endsWith("/")) {
-            source = source + "/";
+        if (!source.endsWith(SLASH)) {
+            source = source + SLASH;
         }
         return source + appendedValue;
     }
@@ -30,10 +31,13 @@ public class SharedUtil {
      * @return LocalDateTime
      */
     public static LocalDateTime parseDate(String dateType, String dateValue, DateTimeFormatter formatter) {
+        if (Strings.isNullOrEmpty(dateValue)) {
+            return null;
+        }
         try {
             return LocalDateTime.parse(dateValue, formatter);
         } catch (Exception e) {
-            log.warn("Could not parse date type {} due to {}", dateType, e.getMessage());
+            log.warn("Could not parse date type \"{}\" due to {}", dateType, e.getMessage());
             return null;
         }
     }

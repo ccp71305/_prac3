@@ -101,12 +101,6 @@ mercuryServiceDefinitions:
     uri: https://api-alpha.inttra.com/network/reference/participants
   - name: geography
     uri: https://api-alpha.inttra.com/network/reference/geography
-#  - name: geography-alias
-#    uri: https://api-alpha.inttra.com/network/geography/aliases
-#  - name: alias
-#    uri: https://api-alpha.inttra.com
-#  - name: country
-#    uri: https://api-alpha.inttra.com/network/reference/country
 
 externalServiceDefinitions:
   - name: cma
@@ -117,6 +111,8 @@ externalServiceDefinitions:
       KeyId: 843b1dc4-5296-4877-a149-55c9df11f1f8
     scacs:
       - CMDU
+      - ANNU
+      - APLU
   - name: es_api
     uri: https://search-inttra-int-es-osng-hexrya7ovva6z5prjhy5e5cp6e.us-east-1.es.amazonaws.com/oceanschedulesdata/_search
     method: POST
@@ -140,6 +136,18 @@ externalServiceDefinitions:
     scacs:
       - SUDU
       - ANRM
+  - name: wecc
+    # Dev configuration not working. Using PROD
+    #uri: https://dev02.locuslive.com/Odyssey/seam/resource/rest/schedules
+    #queryParams:
+    #  pin: 2EDDFBBE-1AD0-11E8-ACCF-0ED5F89F718B
+    uri: http://odyssey.weclines.com/Odyssey/seam/resource/rest/schedules
+    queryParams:
+      pin: D6FE5D3B-BC75-4CD9-9487-219FC43E1DA2
+    method: GET
+    headers:
+    scacs:
+      - WECC
 
 serviceDiscovery:
   inttraResources:
