@@ -38,8 +38,8 @@ import static com.inttra.mercury.oceanschedules.util.SharedUtil.getValueFromMap;
 public abstract class ExternalClient<U, T> implements ExternalClientInterface {
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final TypeReference payloadTypeReference = new TypeReference<U>() {};
-    private final ExternalServiceDefinition externalServiceDefinition;
-    private final CommonClient client;
+    protected final ExternalServiceDefinition externalServiceDefinition;
+    protected final CommonClient client;
     protected final ElasticSearchClient elasticSearchClient;
     protected final MultivaluedMap<String, Object> defaultHeaders = new MultivaluedHashMap<>();
     protected final MultivaluedMap<String, Object> defaultQueryParams = new MultivaluedHashMap<>();
@@ -145,7 +145,7 @@ public abstract class ExternalClient<U, T> implements ExternalClientInterface {
         return null;
     }
 
-    private MultivaluedMap<String, Object> combineCarrierAndRequestedParams(MultivaluedMap<String, Object> requestedQueryParams) {
+    protected MultivaluedMap<String, Object> combineCarrierAndRequestedParams(MultivaluedMap<String, Object> requestedQueryParams) {
         MultivaluedMap<String, Object> queryParams = new MultivaluedHashMap<>();
         mergeMultivaluedMap(defaultQueryParams, queryParams);
         mergeMultivaluedMap(requestedQueryParams, queryParams);

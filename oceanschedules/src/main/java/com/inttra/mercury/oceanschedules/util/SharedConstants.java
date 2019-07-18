@@ -33,6 +33,7 @@ public class SharedConstants {
     public static final String ENRICH_CARRIER_ID = "carrierId";
     public static final String ENRICH_SCAC_CODE_SET = "scacCodeSet";
 
+    public static final String OCEAN_VESSEL = "Ocean Vessel";
     public static final String LINER = "Liner";
     public static final String EDI = "EDI";
     public static final String API = "API";
