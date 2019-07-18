@@ -270,15 +270,13 @@ public class CustomerBookingResource {
         }
 
         // Add Submitter Contact information to Booker Party
-        if (participant.getContact() != null) {
-            NetworkContact infoContact = participant.getContact();
+        User user = (User) principal;
+
+        if (user.getPrimaryPhone() != null && !user.getPrimaryPhone().isEmpty()) {
             List<Contact> contacts = new ArrayList<>();
             contacts.add(Contact.builder()
                     .contactType(ContactType.InformationContact)
-                    .name(infoContact.getFirstName() + " " +infoContact.getSurname())
-                    .phones(Collections.singletonList(infoContact.getPrimaryPhone()))
-                    .faxes(Collections.singletonList(infoContact.getFax()))
-                    .emails(Collections.singletonList(infoContact.getEmailAddress()))
+                    .phones(Collections.singletonList(user.getPrimaryPhone()))
                     .build());
             party.setContacts(contacts);
         }
