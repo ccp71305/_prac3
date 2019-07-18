@@ -54,4 +54,20 @@ public class SharedUtil {
         }
         return (int) Duration.between(startDate, endDate).plusDays(1).toDays();
     }
+
+    /**
+     * Convert String to an Integer
+     * @param intValue Type of date to be parsed
+     * @return Integer or null
+     */
+    public static Integer stringToInteger(String intValue) {
+        if (Strings.isNullOrEmpty(intValue)) {
+            return null;
+        }
+        try {
+            return Integer.valueOf(intValue);
+        } catch (Exception e) {
+            return null;
+        }
+    }
 }

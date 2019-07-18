@@ -148,14 +148,13 @@ externalServiceDefinitions:
     headers:
     scacs:
       - WECC
-  - name: mfus
+  - name: mf
     uri: http://api.marfret.fr:80/schedule
     method: POST
     queryParams:
     headers:
     scacs:
       - MFUS
-
 
 serviceDiscovery:
   inttraResources:
