@@ -12,6 +12,7 @@ import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.Address;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Country;
+import com.inttra.mercury.booking.model.Common.Artifacts.NetworkContact;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Types.ContactType;
@@ -25,6 +26,7 @@ import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationRule;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
+import com.inttra.mercury.util.CollectionSupport;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
@@ -50,6 +52,7 @@ import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -264,6 +267,20 @@ public class CustomerBookingResource {
                 .country(Country.builder().countryName(participantAddress.getCountry()).build())
                 .build();
             party.setAddress(address);
+        }
+
+        // Add Submitter Contact information to Booker Party
+        if (participant.getContact() != null) {
+            NetworkContact infoContact = participant.getContact();
+            List<Contact> contacts = new ArrayList<>();
+            contacts.add(Contact.builder()
+                    .contactType(ContactType.InformationContact)
+                    .name(infoContact.getFirstName() + " " +infoContact.getSurname())
+                    .phones(Collections.singletonList(infoContact.getPrimaryPhone()))
+                    .faxes(Collections.singletonList(infoContact.getFax()))
+                    .emails(Collections.singletonList(infoContact.getEmailAddress()))
+                    .build());
+            party.setContacts(contacts);
         }
 
     }
