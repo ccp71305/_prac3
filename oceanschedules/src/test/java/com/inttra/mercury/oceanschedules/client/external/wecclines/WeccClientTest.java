@@ -151,7 +151,6 @@ public class WeccClientTest {
         assertEquals(TestHelper.DEFAULT_WEEKS_OUT, weccRequest.getFirst(WECC_REQUEST_DURATION_KEY));
     }
 
-
     @Test
     public void mapValidCarrierResponseToSchedules() throws IOException {
         List<WeccSchedule> weccResponse = mapper.readValue(weccResponseString, new TypeReference<List<WeccSchedule>>(){});
