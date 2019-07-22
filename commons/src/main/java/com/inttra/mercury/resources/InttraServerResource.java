@@ -30,6 +30,6 @@ public class InttraServerResource {
     @GET
     @Path("/version")
     public Response getAppVersion() {
-        return Response.ok().build();
+        return Response.ok(new AppVersion(), MediaType.APPLICATION_JSON_TYPE).build();
     }
 }

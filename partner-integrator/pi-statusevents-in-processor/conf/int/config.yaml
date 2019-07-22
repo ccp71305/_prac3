@@ -20,9 +20,9 @@ listenerThreads: 3
 
 database:
   driverClass: oracle.jdbc.driver.OracleDriver
-  user: ${awsps:/inttra2/qa/mercuryservices/partner-integration/pise/oracleDB/user}
-  password: ${awsps:/inttra2/qa/mercuryservices/partner-integration/pise/oracleDB/password}
-  url: jdbc:oracle:thin:@10.1.37.22:1521/qa.nj.inttra.com
+  user: ${awsps:/inttra/int/mercuryservices/partner-integration/pise/oracleDB/user}
+  password: ${awsps:/inttra/int/mercuryservices/partner-integration/pise/oracleDB/password}
+  url: jdbc:oracle:thin:@10.1.37.90:1521/int.nj.inttra.com
   initialSize: 5
   minSize: 5
   maxSize: 35
@@ -35,12 +35,12 @@ dynamoDbConfig:
   writeCapacityUnits: 25
 
   # set this specify a prefix for DynamoDB tables, should be of the form: <acct>_<env>_booking
-  environment: inttra2_qa
+  environment: inttra_int
 
   # set this to enable encryption at rest
   sseEnabled: false
 
 sqsPickupConfig:
-  queueUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_qa_sqs_bridgeob_pu_dlq
+  queueUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_pi_statusevents_pu
   waitTimeSeconds: 20
   maxNumberOfMessages: 3
