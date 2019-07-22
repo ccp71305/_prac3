@@ -1,0 +1,54 @@
+logging:
+  level: INFO
+  loggers:
+    org.eclipse.jetty:
+      level: INFO
+    org.apache.http:
+      level: INFO
+    org.coursera.metrics.datadog.transport:
+      level: INFO
+  appenders:
+    - type: console
+      logFormat: "%-5p [%date{ISO8601,GMT}] %-17([%thread]) %-40logger{40}:  %message%n%rEx{3}"
+
+securityResources:
+  oauthTokenValidationUri: https://api-test.inttra.com/auth/validate
+  userInfoUri: https://api-test.inttra.com/auth/validate-user
+  userPrincipalUri: https://api-test.inttra.com/auth/principal
+
+serviceDefinitions:
+  - name: auth
+    uri: https://api-test.inttra.com/auth
+    # Use ${awsps:/some/key} for lookup `/some/key` value in Parameter Store
+    clientId: 1000-44601
+    clientSecret: ${awsps:/inttra2/cvt/mercuryservices/partner-integration/authclientsecret}
+  - name: subscription
+    uri: https://api-test.inttra.com/network/subscription
+  - name: format-service
+    uri: https://api-test.inttra.com/network/message/format
+  - name: integration-profile
+    uri: https://api-test.inttra.com/network/participant/integrationProfile
+  - name: integration-profile-format
+    uri: https://api-test.inttra.com/network/participant/integrationProfile/format
+
+dynamoDbConfig:
+  # specify read/write capacity, will be applied to all
+  readCapacityUnits: 25
+  writeCapacityUnits: 25
+
+  # set this specify a prefix for DynamoDB tables, should be of the form: <acct>_<env>_booking
+  environment: inttra2_test
+
+  # set this to enable encryption at rest
+  sseEnabled: false
+
+s3WorkspaceConfig:
+  bucket: inttra2-cv-workspace
+
+sqsPickupConfig:
+  queueUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_cv_sqs_pi_statusevents
+  waitTimeSeconds: 20
+  maxNumberOfMessages: 3
+
+sqsDestinationConfig:
+  queueUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_cv_sqs_file_delivery
