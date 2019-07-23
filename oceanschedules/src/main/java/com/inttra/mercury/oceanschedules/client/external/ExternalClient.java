@@ -232,7 +232,7 @@ public abstract class ExternalClient<U, T> extends CommonClient implements Exter
                 return response;
             } catch (NotAuthorizedException | NotFoundException wae) {
                 lastException = wae;
-                log.info(RETRY_ERROR_MESSAGE, wae.getClass().getName(), method, webTarget.getUri().toString(), wae.getMessage(), wae.getResponse().getEntity());
+                log.warn(RETRY_ERROR_MESSAGE, wae.getClass().getName(), method, webTarget.getUri().toString(), wae.getMessage(), wae.getResponse().getEntity());
             } catch (WebApplicationException wae) {
                 log.error(buildWebAppError(wae, method, webTarget));
                 return null;
