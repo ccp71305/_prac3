@@ -163,6 +163,7 @@ public class ElasticSearchClient implements ExternalClientInterface {
         try {
             SearchResult result = jestClient.execute(search);
             if (result.isSucceeded()) {
+                log.info("ES Request: {} returned {} results", searchSourceBuilder.toString(), result.getTotal());
                 return mapSearchResultsToSchedules(result);
             }
             log.warn("Failed ES search {}, due to {}", searchSourceBuilder.toString(), result.getErrorMessage());
