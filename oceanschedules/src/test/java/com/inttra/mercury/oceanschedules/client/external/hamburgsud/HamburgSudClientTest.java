@@ -28,6 +28,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 
 public class HamburgSudClientTest {
+    
     private final static String hsResponseStr = "[\n" +
             "    {\n" +
             "        \"routing\": {\n" +
