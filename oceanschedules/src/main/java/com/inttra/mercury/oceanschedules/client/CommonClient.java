@@ -91,5 +91,11 @@ public abstract class CommonClient {
     }
 
     protected abstract <T> T handleRequestAndResponse(final WebTarget webTarget,
+                                             final String method,
+                                             final int retries,
+                                             final MultivaluedMap<String, Object> headers,
+                                             final Function<Invocation.Builder, T> function,
+                                             final long startTime);
+
 }
 

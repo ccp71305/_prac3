@@ -3,16 +3,20 @@ package com.inttra.mercury.oceanschedules.service;
 import com.inttra.mercury.MockUpBase;
 import com.inttra.mercury.exception.MercuryUuidException;
 import com.inttra.mercury.oceanschedules.client.networkservices.geography.GeographyClient;
-import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
-import com.inttra.mercury.oceanschedules.client.networkservices.participant.model.CarrierData;
-import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.client.networkservices.geography.model.Geography;
 import com.inttra.mercury.oceanschedules.client.networkservices.geography.model.GeographyIdentifier;
 import com.inttra.mercury.oceanschedules.client.networkservices.geography.model.LocationIdentifierAssociation;
 import com.inttra.mercury.oceanschedules.client.networkservices.geography.model.LocationIdentifierType;
+import com.inttra.mercury.oceanschedules.client.networkservices.participant.model.CarrierData;
+import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
+import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchHelper;
+import mockit.Invocation;
+import mockit.Mock;
+import mockit.MockUp;
 
+import javax.ws.rs.core.MultivaluedMap;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -23,15 +27,12 @@ import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.function.Function;
-import javax.ws.rs.core.MultivaluedMap;
-import mockit.Invocation;
-import mockit.Mock;
-import mockit.MockUp;
 
 /**
  * Handles the creation of mock objects used with the ScheduleServiceTest class
  *
  */
+
 public class ScheduleServiceMockUp extends MockUpBase {
 
     public ScheduleServiceMockUp() {

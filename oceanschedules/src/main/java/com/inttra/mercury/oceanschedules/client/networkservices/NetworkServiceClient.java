@@ -78,7 +78,7 @@ public class NetworkServiceClient extends CommonClient {
                 return function.apply(request);
             } catch (NotAuthorizedException | ServerErrorException | NotFoundException wae) {
                 lastException = wae;
-                log.info(RETRY_ERROR_MESSAGE, wae.getClass().getName(), method, webTarget.getUri().toString(), wae.getMessage(), wae.getResponse().getEntity());
+                log.warn(RETRY_ERROR_MESSAGE, wae.getClass().getName(), method, webTarget.getUri().toString(), wae.getMessage(), wae.getResponse().getEntity());
             } catch (WebApplicationException wae) {
                 log.error(API_ERROR_MESSAGE, wae.getClass().getName(), method, webTarget.getUri().toString(), wae.getMessage(), wae.getResponse());
                 return null;
