@@ -4,14 +4,16 @@ import com.inttra.mercury.oceanschedules.domain.ScheduleCutoffOffset;
 import com.inttra.mercury.oceanschedules.persistence.ScheduleCutoffOffsetDao;
 import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.ScheduleCutoffOffsetMapper;
 import com.inttra.mercury.oceanschedules.rto.CutoffOffset;
+import org.junit.Before;
+import org.junit.Test;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
-import org.junit.Before;
-import org.junit.Test;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -140,4 +142,5 @@ public class CutoffOffsetServiceTest {
         Optional<CutoffOffset> cutoffOffset = service.getByScacAndLocation("ANNU", null);
         assertFalse(cutoffOffset.isPresent());
     }
+    
 }
