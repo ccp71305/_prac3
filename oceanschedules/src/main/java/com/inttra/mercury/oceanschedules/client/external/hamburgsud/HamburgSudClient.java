@@ -1,9 +1,9 @@
 package com.inttra.mercury.oceanschedules.client.external.hamburgsud;
 
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.google.inject.name.Named;
-import com.inttra.mercury.oceanschedules.client.CommonClient;
 import com.inttra.mercury.oceanschedules.client.external.ExternalClient;
 import com.inttra.mercury.oceanschedules.client.external.elasticsearch.ElasticSearchClient;
 import com.inttra.mercury.oceanschedules.client.external.hamburgsud.model.HsLeg;
@@ -24,7 +24,9 @@ import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedHashMap;
 import javax.ws.rs.core.MultivaluedMap;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -41,7 +43,6 @@ import static com.inttra.mercury.oceanschedules.util.SharedConstants.SCHEDULE_RE
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.SEARCH_DATE;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.SEARCH_DATE_TYPE;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.TRANSSHIPMENT;
-import static com.inttra.mercury.oceanschedules.util.SharedUtil.durationInDays;
 
 /**
  * Manages submitting requests to HS Schedule API and converting responses to INTTRA Schedules
@@ -51,8 +52,11 @@ import static com.inttra.mercury.oceanschedules.util.SharedUtil.durationInDays;
 public class HamburgSudClient extends ExternalClient<Object, List<HsSchedule>> {
     private static final String HS_API_KEY = "hs";
     private static final GenericType<List<HsSchedule>> responseType = new GenericType<List<HsSchedule>>(){};
-    private static final String HS_DATE_PATTERN = "yyyy-MM-dd'T'HH:mm:ss'Z'";
-    private static final DateTimeFormatter HS_DATE_FORMATTER = DateTimeFormatter.ofPattern(HS_DATE_PATTERN);
+    private static final String HS_REQUEST_DATE_PATTERN = "yyyy-MM-dd'T'HH:mm:ss'Z'";
+    private static final DateTimeFormatter HS_REQUEST_DATE_FORMATTER = DateTimeFormatter.ofPattern(HS_REQUEST_DATE_PATTERN);
+    private static final String HS_RESPONSE_DATE_PATTERN = "yyyy-MM-dd'T'HH:mm:ss[xxx]['Z']";
+    private static final DateTimeFormatter HS_RESPONSE_DATE_FORMATTER = DateTimeFormatter.ofPattern(HS_RESPONSE_DATE_PATTERN);
+    private static final String HS_TERMINAL_CUTOFF_DATE_TYPE = "Hamburg Sud Terminal Cutoff Date";
 
     // Request Parameters
     private static final String HS_REQUEST_FROM = "from";
@@ -102,7 +106,7 @@ public class HamburgSudClient extends ExternalClient<Object, List<HsSchedule>> {
     private String getHsRequestSearchDate(Map<String, Object> inputQueryParam) {
         String searchDateStr = (String) inputQueryParam.get(SEARCH_DATE);
         LocalDate searchDate = LocalDate.parse(searchDateStr, SCHEDULE_REQUEST_DATE_FORMATTER);
-        return searchDate.atStartOfDay().format(HS_DATE_FORMATTER);
+        return searchDate.atStartOfDay().format(HS_REQUEST_DATE_FORMATTER);
     }
 
     private String getHsRequestSearchDateType(Map<String, Object> inputQueryParam) {
@@ -133,14 +137,15 @@ public class HamburgSudClient extends ExternalClient<Object, List<HsSchedule>> {
     private InttraSchedule createInttraSchedule(HsSchedule hsSchedule) {
         InttraSchedule schedule = new InttraSchedule();
         schedule.setScac(getScac(hsSchedule));
+        schedule.setTerminalCutoff( getTerminalCutoff(hsSchedule) );
+        schedule.setTotalDuration( getCommercialDuration(hsSchedule) );
         schedule.setLegs(createInttraLegList(hsSchedule));
+
         setInttraScheduleOriginDetails(schedule);
         setInttraScheduleDestinationDetails(schedule);
         setInttraScheduleVesselDetails(schedule);
 
-        schedule.setTotalDuration( getCommercialDuration(hsSchedule, schedule) );
-
-        setInttraScheduleDurationDetails(schedule);
+        setInttraScheduleScheduleType(schedule);
         return schedule;
     }
 
@@ -153,12 +158,48 @@ public class HamburgSudClient extends ExternalClient<Object, List<HsSchedule>> {
         return null;
     }
 
+    private LocalDateTime getTerminalCutoff(HsSchedule hsSchedule) {
+        List<HsLeg> hsLegs = hsSchedule.getLeg();
+        if (hsLegs != null && hsLegs.size() > 0) {
+            HsLeg firstLeg = hsLegs.get(0);
+            return SharedUtil.parseDate(HS_TERMINAL_CUTOFF_DATE_TYPE, firstLeg.getCargoCutOffLT(), HS_RESPONSE_DATE_FORMATTER);
+        }
+        return null;
+    }
+
+    // Create Inttra Legs, by combining ports pairs with the same vessel
     private List<InttraLeg> createInttraLegList(HsSchedule hsSchedule) {
         List<HsLeg> hsLegs = getHsLegs(hsSchedule);
+        if (hsLegs.isEmpty()) {
+            return null;
+        }
+
+        List<InttraLeg> inttraLegs = new ArrayList<>();
         AtomicInteger legSequence = new AtomicInteger(0);
-        return hsLegs.stream()
-                .map(hsLeg -> createInttraLeg(hsLeg, legSequence))
-                .collect(Collectors.toList());
+        // Convert first leg from HS into an INTTRA Leg
+        inttraLegs.add( createInttraLeg(hsLegs.remove(0),  legSequence));
+
+        // Now add each leg of HS to INTTRA, reducing (as noted below) if needed.
+        // Vessel 1 has A -> B, B -> C, reduces to A -> C
+        for (HsLeg hsLeg : hsLegs) {
+            InttraLeg currentLeg = inttraLegs.get(inttraLegs.size()-1);
+            InttraLeg nextLeg = createInttraLeg(hsLeg,  legSequence);
+            // For vessels only, reduce A->B, B->C to A->C
+            if (LINER.equalsIgnoreCase(currentLeg.getTransportType()) &&
+                    LINER.equalsIgnoreCase(nextLeg.getTransportType()) &&
+                    Strings.nullToEmpty(nextLeg.getTransportName()).equalsIgnoreCase(Strings.nullToEmpty(currentLeg.getTransportName()))) {
+                currentLeg.setArrivalUnloc(nextLeg.getArrivalUnloc());
+                currentLeg.setArrivalTerminal(nextLeg.getArrivalTerminal());
+                currentLeg.setArrivalDate(nextLeg.getArrivalDate());
+                legSequence.set(currentLeg.getSequence());
+            } else {
+                if (!LINER.equalsIgnoreCase(nextLeg.getTransportType())) {
+                    nextLeg.setTransshipmentIndicator(Boolean.FALSE);
+                }
+                inttraLegs.add(nextLeg);
+            }
+        }
+        return inttraLegs;
     }
 
     private List<HsLeg> getHsLegs(HsSchedule hsSchedule) {
@@ -176,7 +217,6 @@ public class HamburgSudClient extends ExternalClient<Object, List<HsSchedule>> {
         setInttraLegTransportDetails(hsLeg, inttraLeg);
         setInttraLegOriginDetails(hsLeg, inttraLeg);
         setInttraLegDestinationDetails(hsLeg, inttraLeg);
-        inttraLeg.setTransitDuration(durationInDays(inttraLeg.getDepartureDate(), inttraLeg.getArrivalDate()));
         return inttraLeg;
     }
 
@@ -196,6 +236,8 @@ public class HamburgSudClient extends ExternalClient<Object, List<HsSchedule>> {
             inttraLeg.setTransportName(vessel.getName());
             inttraLeg.setTransportID(vessel.getImo());
             inttraLeg.setConveyanceNumber(vessel.getVoyage());
+        } else {
+            inttraLeg.setTransportName(hsLeg.getTransportMode());
         }
     }
 
@@ -205,7 +247,7 @@ public class HamburgSudClient extends ExternalClient<Object, List<HsSchedule>> {
             inttraLeg.setDepartureUnloc(fromPort.getUnlocode());
             inttraLeg.setDepartureTerminal(fromPort.getFacilityName());
         }
-        inttraLeg.setDepartureDate(SharedUtil.parseDate(HS_DEPARTURE_DATE_TYPE, hsLeg.getExpectedDepartureLT(), HS_DATE_FORMATTER));
+        inttraLeg.setDepartureDate(SharedUtil.parseDate(HS_DEPARTURE_DATE_TYPE, hsLeg.getExpectedDepartureLT(), HS_RESPONSE_DATE_FORMATTER));
     }
 
     private void setInttraLegDestinationDetails(HsLeg hsLeg, InttraLeg inttraLeg) {
@@ -214,7 +256,7 @@ public class HamburgSudClient extends ExternalClient<Object, List<HsSchedule>> {
             inttraLeg.setArrivalUnloc(toPort.getUnlocode());
             inttraLeg.setArrivalTerminal(toPort.getFacilityName());
         }
-        inttraLeg.setArrivalDate(SharedUtil.parseDate(HS_ARRIVAL_DATE_TYPE, hsLeg.getExpectedArrivalLT(), HS_DATE_FORMATTER));
+        inttraLeg.setArrivalDate(SharedUtil.parseDate(HS_ARRIVAL_DATE_TYPE, hsLeg.getExpectedArrivalLT(), HS_RESPONSE_DATE_FORMATTER));
     }
 
     private void setInttraScheduleOriginDetails(InttraSchedule schedule ) {
@@ -252,21 +294,24 @@ public class HamburgSudClient extends ExternalClient<Object, List<HsSchedule>> {
         }
     }
 
-    private int getCommercialDuration(HsSchedule hsSchedule, InttraSchedule schedule) {
+    private Integer getCommercialDuration(HsSchedule hsSchedule) {
         HsRouting routing = hsSchedule.getRouting();
         if (routing != null) {
             return routing.getCommercialTransitTime();
         }
         log.warn("HS API did not return a Commercial Transit Time, Calculating duration");
-        return durationInDays(schedule.getOriginDepartureDate(), schedule.getDestinationArrivalDate());
+        return null;
     }
 
-    private void setInttraScheduleDurationDetails(InttraSchedule schedule) {
-        if (schedule.getLegs().size() > 1) {
+    private void setInttraScheduleScheduleType(InttraSchedule schedule) {
+        long vesselLegCount = schedule.getLegs().stream().filter(inttraLeg -> LINER.equalsIgnoreCase(inttraLeg.getTransportType())).count();
+        if (vesselLegCount > 1) {
             schedule.setScheduleType(TRANSSHIPMENT);
         } else {
             schedule.setScheduleType(DIRECT);
-            schedule.setLegs(null);
+            if (schedule.getLegs().size() <= 1){
+                schedule.setLegs(null);
+            }
         }
     }
 }
