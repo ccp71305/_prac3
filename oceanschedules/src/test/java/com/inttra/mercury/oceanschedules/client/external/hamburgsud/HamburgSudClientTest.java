@@ -26,9 +26,9 @@ import static com.inttra.mercury.TestHelper.SUDU;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
 
 public class HamburgSudClientTest {
+    
     private final static String hsResponseStr = "[\n" +
             "    {\n" +
             "        \"routing\": {\n" +
@@ -160,9 +160,9 @@ public class HamburgSudClientTest {
         assertEquals("USSPQ", schedule.getDestinationUnloc());
         assertNull(schedule.getDestinationTerminal());
         assertEquals("2019-08-10 04:00:00", schedule.getDestinationArrivalDate().format(scheduleFormatter));
-        assertNull(schedule.getTerminalCutoff());
+        assertEquals("2019-07-13 14:00:00", schedule.getTerminalCutoff().format(scheduleFormatter));
         assertEquals(27, schedule.getTotalDuration().intValue());
-        assertEquals("transshipment", schedule.getScheduleType());
+        assertEquals("direct", schedule.getScheduleType());
 
         InttraLeg leg1 = schedule.getLegs().get(0);
         assertEquals(Integer.valueOf(1), leg1.getSequence());
@@ -178,14 +178,14 @@ public class HamburgSudClientTest {
         assertEquals("2019-07-15 16:10:00", leg1.getDepartureDate().format(scheduleFormatter));
         assertEquals("2019-08-07 15:00:00", leg1.getArrivalDate().format(scheduleFormatter));
         assertFalse(leg1.getTransshipmentIndicator());
-        assertEquals(Integer.valueOf(24), leg1.getTransitDuration());
+        assertNull(leg1.getTransitDuration());
 
         InttraLeg leg2 = schedule.getLegs().get(1);
         assertEquals(Integer.valueOf(2), leg2.getSequence());
         assertNull(leg2.getTransportID());
         assertNull(leg2.getServiceName());
         assertEquals("Truck", leg2.getTransportType());
-        assertNull(leg2.getTransportName());
+        assertEquals("Truck", leg2.getTransportName());
         assertNull(leg2.getConveyanceNumber());
         assertEquals("USLGB", leg2.getDepartureUnloc());
         assertEquals("TOTAL TERMINALS - PIER T", leg2.getDepartureTerminal());
@@ -193,8 +193,8 @@ public class HamburgSudClientTest {
         assertNull(leg2.getArrivalTerminal());
         assertEquals("2019-08-10 03:00:00", leg2.getDepartureDate().format(scheduleFormatter));
         assertEquals("2019-08-10 04:00:00", leg2.getArrivalDate().format(scheduleFormatter));
-        assertTrue(leg2.getTransshipmentIndicator());
-        assertEquals(Integer.valueOf(1), leg2.getTransitDuration());
+        assertFalse(leg2.getTransshipmentIndicator());
+        assertNull(leg2.getTransitDuration());
 
     }
 
@@ -215,10 +215,9 @@ public class HamburgSudClientTest {
         assertEquals("USSPQ", schedule.getDestinationUnloc());
         assertNull(schedule.getDestinationTerminal());
         assertEquals("2019-08-10 04:00:00", schedule.getDestinationArrivalDate().format(scheduleFormatter));
-        assertNull(schedule.getTerminalCutoff());
-        assertEquals("transshipment", schedule.getScheduleType());
-
-        assertEquals(27, schedule.getTotalDuration().intValue());
+        assertEquals("2019-07-13 14:00:00", schedule.getTerminalCutoff().format(scheduleFormatter));
+        assertEquals("direct", schedule.getScheduleType());
+        assertNull(schedule.getTotalDuration());
     }
 
     @Test
@@ -236,9 +235,9 @@ public class HamburgSudClientTest {
         assertEquals("USSPQ", schedule.getDestinationUnloc());
         assertNull(schedule.getDestinationTerminal());
         assertEquals("2019-08-10 04:00:00", schedule.getDestinationArrivalDate().format(scheduleFormatter));
-        assertNull(schedule.getTerminalCutoff());
+        assertEquals("2019-07-13 14:00:00", schedule.getTerminalCutoff().format(scheduleFormatter));
         assertEquals(27, schedule.getTotalDuration().intValue());
-        assertEquals("transshipment", schedule.getScheduleType());
+        assertEquals("direct", schedule.getScheduleType());
 
         assertNull(schedule.getOriginUnloc());
         assertNull(schedule.getOriginTerminal());
@@ -263,9 +262,9 @@ public class HamburgSudClientTest {
         assertEquals("USSPQ", schedule.getDestinationUnloc());
         assertNull(schedule.getDestinationTerminal());
         assertEquals("2019-08-10 04:00:00", schedule.getDestinationArrivalDate().format(scheduleFormatter));
-        assertNull(schedule.getTerminalCutoff());
+        assertEquals("2019-07-13 14:00:00", schedule.getTerminalCutoff().format(scheduleFormatter));
         assertEquals(27, schedule.getTotalDuration().intValue());
-        assertEquals("transshipment", schedule.getScheduleType());
+        assertEquals("direct", schedule.getScheduleType());
 
         InttraLeg leg1 = schedule.getLegs().get(0);
         assertNull(leg1.getArrivalUnloc());
