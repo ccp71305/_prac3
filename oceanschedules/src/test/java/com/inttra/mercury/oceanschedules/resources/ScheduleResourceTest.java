@@ -1,12 +1,12 @@
 package com.inttra.mercury.oceanschedules.resources;
 
 import com.inttra.mercury.exception.MercuryUuidException;
-import com.inttra.mercury.oceanschedules.client.external.cma.CmaClient;
 import com.inttra.mercury.oceanschedules.client.networkservices.geography.GeographyClient;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.restclient.OceanSchedulesRestExchangeService;
 import com.inttra.mercury.oceanschedules.service.CarrierApiBuilderService;
 import com.inttra.mercury.oceanschedules.service.EnrichmentService;
+import com.inttra.mercury.oceanschedules.service.InttraScheduleCollector;
 import com.inttra.mercury.oceanschedules.service.ScheduleService;
 import com.inttra.mercury.oceanschedules.service.TranslatorService;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
@@ -58,7 +58,7 @@ public class ScheduleResourceTest {
     private UserSearchRequestValidator userSearchRequestValidator;
 
     @Mocked
-    private CmaClient cmaClient;
+    private InttraScheduleCollector inttraScheduleCollector;
 
     public ScheduleResourceTest() {
     }
@@ -66,7 +66,7 @@ public class ScheduleResourceTest {
     @Before
     public void setUp() {
         scheduleResourceMockUp = new ScheduleResourceMockUp();
-        scheduleResource = new ScheduleResource(new ScheduleService(restExchangeService, apiBuilderService, serviceLocator, translatorService, enrichmentService, geographyClient, userSearchRequestValidator, cmaClient));
+        scheduleResource = new ScheduleResource(new ScheduleService(restExchangeService, apiBuilderService, serviceLocator, translatorService, enrichmentService, geographyClient, userSearchRequestValidator, inttraScheduleCollector));
     }
     
     /**

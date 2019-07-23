@@ -4,11 +4,11 @@ import com.google.inject.Inject;
 import com.inttra.mercury.exception.MercurySecurityException;
 import com.inttra.mercury.exception.MercuryUuidException;
 import com.inttra.mercury.log.MDC_TAG;
-import com.inttra.mercury.oceanschedules.client.external.cma.CmaClient;
 import com.inttra.mercury.oceanschedules.client.networkservices.geography.GeographyClient;
 import com.inttra.mercury.oceanschedules.client.networkservices.geography.model.Geography;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
+import com.inttra.mercury.oceanschedules.model.InttraSchedule;
 import com.inttra.mercury.oceanschedules.restclient.OceanSchedulesRestExchangeService;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
@@ -55,7 +55,7 @@ public class ScheduleService {
     protected ServiceLocator serviceLocator;
     private final GeographyClient geographyClient;
     private final UserSearchRequestValidator userSearchRequestValidator;
-    private final CmaClient cmaClient;
+    private final InttraScheduleCollector inttraScheduleCollector;
 
     @Inject
     public ScheduleService(OceanSchedulesRestExchangeService restExchangeService,
@@ -63,15 +63,15 @@ public class ScheduleService {
                            TranslatorService translatorService, EnrichmentService enrichmentService,
                            GeographyClient geographyClient,
                            UserSearchRequestValidator userSearchRequestValidator,
-                           CmaClient cmaClient) {
+                           InttraScheduleCollector inttraScheduleCollector) {
         this.restExchangeService = restExchangeService;
         this.apiBuilderService = apiBuilderService;
         this.serviceLocator = serviceLocator;
         this.translatorService = translatorService;
         this.enrichmentService = enrichmentService;
         this.geographyClient = geographyClient;
+        this.inttraScheduleCollector = inttraScheduleCollector;
         this.userSearchRequestValidator = userSearchRequestValidator;
-        this.cmaClient = cmaClient;
     }
 
     /**
@@ -299,5 +299,18 @@ public class ScheduleService {
                     throw new MercuryOSServiceException(
                             MercuryOSServiceException.MER_OSSVC_EX.INTTRA_FALLBACK_RESOURCE_COMMUNICATION_FAILURE);
                 }).join();
+    }
+
+    /**
+     * This method handles searching for schedule data based on input query parameters
+     *
+     * @param searchCriteria
+     * @return a list of schedules found based on input search criteria
+     */
+    public List<InttraSchedule> getSchedulesNewProcess(MultivaluedMap<String, String> searchCriteria) {
+        Map<String, Object> validatedInputQueryParams = userSearchRequestValidator.validate(searchCriteria);
+        List<InttraSchedule> inttraSchedules = inttraScheduleCollector.getSchedules(validatedInputQueryParams);
+        enrichmentService.enrichSchedules(inttraSchedules, validatedInputQueryParams);
+        return inttraSchedules;
     }
 }
