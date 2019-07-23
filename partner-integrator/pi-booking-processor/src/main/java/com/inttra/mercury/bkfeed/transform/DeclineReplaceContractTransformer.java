@@ -26,7 +26,7 @@ import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHdrReferencesTy
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBCMessageStateTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBCPropertiesType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIContactType;
-
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHdrReferenceTypeValues;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -85,6 +85,9 @@ public class DeclineReplaceContractTransformer implements ContractTransformer {
                 // set references
                 setReferences(declineReplaceMessage, details.getReferences());
 
+                //set carrierReferenceNumber
+                setCarrierReferenceNumber(declineReplaceMessage, details.getReferences());
+
                 // set inttrareferencenumber
                 setBookingIdentifiers(declineReplaceMessage, details.getReferences());
 
@@ -99,6 +102,10 @@ public class DeclineReplaceContractTransformer implements ContractTransformer {
         List<BookingDetail> previousBookingDetailList = bookingDao.findByInttraReferenceNumber(declineReplaceMessage.getInttraReference());
         EnrichedAttributes enrichedAttributes = enrichmentService.getEnrichedAttributes(declineReplaceMessage);
         return Utils.getBookingDetail(declineReplaceMessage, enrichedAttributes, Utils.isNonInttraBooking(previousBookingDetailList));
+    }
+
+    private void setCarrierReferenceNumber(DeclineReplaceMessage declineReplaceMessage, PIBCHdrReferencesType references) {
+        declineReplaceMessage.setCarrierReferenceNumber(ExportBCHelper.getNamedReferenceValue(references, PIBCHdrReferenceTypeValues.BOOKING_NUMBER));
     }
 
     private void setBookingIdentifiers(DeclineReplaceMessage declineReplaceMessage, PIBCHdrReferencesType references) {

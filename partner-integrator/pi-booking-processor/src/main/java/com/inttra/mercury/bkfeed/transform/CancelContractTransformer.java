@@ -85,6 +85,9 @@ public class CancelContractTransformer implements ContractTransformer {
                 // set inttrareferencenumber
                 setInttraReferenceNumber(cancelMessage, details.getReferences());
 
+                // set carrier reference number
+                setCarrierReferenceNumber(cancelMessage, details.getReferences());
+
                 // set header Party
                 setHeaderParties(cancelMessage, details.getParties());
 
@@ -93,6 +96,10 @@ public class CancelContractTransformer implements ContractTransformer {
         }
 
         return Utils.getBookingDetail(cancelMessage, enrichmentService.getEnrichedAttributes(cancelMessage), false);
+    }
+
+    private void setCarrierReferenceNumber(CancelMessage cancelMessage, PIBRHdrReferencesType references) {
+        cancelMessage.setCarrierReferenceNumber(ExportBRHelper.getNamedReferenceValue(references, PIBRHdrReferenceTypeValues.BOOKING_NUMBER));
     }
 
     private void setInttraReferenceNumber(CancelMessage cancelMessage,PIBRHdrReferencesType references) {

@@ -43,6 +43,7 @@ import com.inttra.mercury.common.schema.visibility.export.v1.PIBCTransportType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBKCargoNatureType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBKComplianceDetailsType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIContactType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHdrReferenceTypeValues;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -86,6 +87,9 @@ public class ConfirmPendingContractTransformer implements ContractTransformer {
 
                 // set references
                 setReferences(confirmPendingMessage, details.getReferences());
+
+                //set carrierReferenceNumber
+                setCarrierReferenceNumber(confirmPendingMessage, details.getReferences());
 
                 // set inttrareference number
                 setBookingIdentifiers(confirmPendingMessage, details.getReferences());
@@ -147,6 +151,10 @@ public class ConfirmPendingContractTransformer implements ContractTransformer {
 
         EnrichedAttributes enrichedAttributes = enrichmentService.getEnrichedAttributes(confirmPendingMessage);
         return Utils.getBookingDetail(confirmPendingMessage, enrichedAttributes, Utils.isNonInttraBooking(previousBookingDetailList));
+    }
+
+    private void setCarrierReferenceNumber(ConfirmPendingMessage confirmPendingMessage, PIBCHdrReferencesType references) {
+        confirmPendingMessage.setCarrierReferenceNumber(ExportBCHelper.getNamedReferenceValue(references, PIBCHdrReferenceTypeValues.BOOKING_NUMBER));
     }
 
     private void setReason(ConfirmPendingMessage confirmPendingMessage, PIBCPendingDetailsType bcPendingDetails) {
