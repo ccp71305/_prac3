@@ -1,0 +1,97 @@
+package com.inttra.mercury.oceanschedules.service;
+
+import com.google.common.collect.ImmutableMap;
+import com.google.inject.Inject;
+import com.inttra.mercury.oceanschedules.client.external.ExternalClient;
+import com.inttra.mercury.oceanschedules.client.external.cma.CmaClient;
+import com.inttra.mercury.oceanschedules.client.external.elasticsearch.ElasticSearchClient;
+import com.inttra.mercury.oceanschedules.client.external.hamburgsud.HamburgSudClient;
+import com.inttra.mercury.oceanschedules.client.external.marfret.MarfretClient;
+import com.inttra.mercury.oceanschedules.client.external.spil.SpilClient;
+import com.inttra.mercury.oceanschedules.client.external.wecclines.WeccClient;
+import com.inttra.mercury.oceanschedules.model.InttraSchedule;
+import lombok.extern.slf4j.Slf4j;
+import org.slf4j.MDC;
+
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.ENRICH_SCAC_CODE_SET;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.SCACS;
+
+@Slf4j
+public class InttraScheduleCollector {
+    private final ImmutableMap<String, ExternalClient> externalClients;
+    private final ElasticSearchClient elasticSearchClient;
+
+    @Inject
+    public InttraScheduleCollector(ElasticSearchClient elasticSearchClient,
+                                   CmaClient cmaClient,
+                                   HamburgSudClient hamburgSudClient,
+                                   MarfretClient marfretClient,
+                                   SpilClient spilClient,
+                                   WeccClient weccClient) {
+        this.elasticSearchClient = elasticSearchClient;
+        externalClients =  buildExternalClientMap(cmaClient,
+                hamburgSudClient,
+                marfretClient,
+                spilClient,
+                weccClient);
+    }
+
+    // Map scac code to an external client (API end point of a carrier)
+    private ImmutableMap<String, ExternalClient> buildExternalClientMap(ExternalClient... clients) {
+        Map<String, ExternalClient> connectionMap = new HashMap<>();
+        for (ExternalClient client : clients) {
+            for (String scac : client.getExternalServiceDefinition().getScacs()) {
+                connectionMap.put(scac, client);
+            }
+        }
+        return ImmutableMap.copyOf(connectionMap);
+    }
+
+    public List<InttraSchedule> getSchedules(Map<String, Object> validatedInputQueryParams) {
+        Set<String> requestedScacs = new HashSet<>((Set<String>)validatedInputQueryParams.get(ENRICH_SCAC_CODE_SET));
+        List<InttraSchedule> inttraSchedules = getSchedulesFromExternalApi(requestedScacs, validatedInputQueryParams);
+        inttraSchedules.addAll( getSchedulesFromElasticSearch(requestedScacs, validatedInputQueryParams));
+        return inttraSchedules;
+    }
+
+    // Get schedules from external API
+    private List<InttraSchedule> getSchedulesFromExternalApi(Set<String> requestedScacs, Map<String, Object> validatedInputQueryParams) {
+        final Map<String, String> contextMap = MDC.getCopyOfContextMap();
+        List<InttraSchedule> inttraSchedules =
+                requestedScacs
+                        .parallelStream()
+                        .peek(scac->{
+                            MDC.setContextMap(contextMap);
+                        })
+                        .filter(externalClients::containsKey)
+                        .map(requestedScac->{
+                            Map<String, Object> copyOfQueryParams = new HashMap<>(validatedInputQueryParams);
+                            copyOfQueryParams.put(SCACS, requestedScac);
+                            return (List<InttraSchedule>) externalClients.get(requestedScac).getSchedules(copyOfQueryParams);
+                        })
+                        .flatMap(Collection::stream)
+                        .collect(Collectors.toList());
+
+        requestedScacs.removeIf(externalClients::containsKey);
+        return inttraSchedules;
+    }
+
+    // Get schedules from elastic search API
+    private List<InttraSchedule> getSchedulesFromElasticSearch(Set<String> requestedScacs, Map<String, Object> validatedInputQueryParams) {
+        if (requestedScacs.size() > 0) {
+            Map<String, Object> copyOfQueryParams = new HashMap<>(validatedInputQueryParams);
+            copyOfQueryParams.put(ENRICH_SCAC_CODE_SET, requestedScacs);
+            return elasticSearchClient.getSchedules(copyOfQueryParams);
+        }
+        return Collections.emptyList();
+    }
+}

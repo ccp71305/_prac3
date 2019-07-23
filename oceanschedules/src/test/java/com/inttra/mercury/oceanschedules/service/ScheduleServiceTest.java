@@ -2,7 +2,6 @@ package com.inttra.mercury.oceanschedules.service;
 
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.exception.MercuryUuidException;
-import com.inttra.mercury.oceanschedules.client.external.cma.CmaClient;
 import com.inttra.mercury.oceanschedules.client.networkservices.NetworkServiceClient;
 import com.inttra.mercury.oceanschedules.client.networkservices.geography.GeographyClient;
 import com.inttra.mercury.oceanschedules.client.networkservices.geography.model.Geography;
@@ -95,7 +94,7 @@ public class ScheduleServiceTest {
     UserSearchRequestValidator userSearchRequestValidator;
 
     @Mocked
-    CmaClient cmaClient;
+    InttraScheduleCollector inttraScheduleCollector;
 
     public ScheduleServiceTest() {
     }
@@ -104,7 +103,7 @@ public class ScheduleServiceTest {
     public void setUp() {
         scheduleServiceMockUp = new ScheduleServiceMockUp();
         scheduleService = new ScheduleService(restExchangeService, apiConfigurationService,
-                serviceLocator, translatorService, enrichmentService, geoLocationService, userSearchRequestValidator, cmaClient);
+                serviceLocator, translatorService, enrichmentService, geoLocationService, userSearchRequestValidator, inttraScheduleCollector);
 
     }
 
