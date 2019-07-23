@@ -1,0 +1,62 @@
+package com.inttra.mercury.sifeed.alias;
+
+import com.google.inject.Inject;
+import com.inttra.mercury.common.exception.EPersistence;
+import org.skife.jdbi.v2.DBI;
+import org.skife.jdbi.v2.Handle;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+public class CAliasDao {
+	private final DBI jdbi;
+
+	@Inject
+	public CAliasDao(DBI jdbi) {
+		this.jdbi = jdbi;
+	}
+
+
+	public int getEntityIdByAlias(String alias, NAliasType aliasType,
+			int ownerEntityId, NEntityType entityType) throws EPersistence,
+			EAliasNoDataFound {
+		int entityId = 0;
+		Handle handle = jdbi.open();
+
+		try (Connection conn = handle.getConnection()) {
+			PreparedStatement stmt = conn.prepareStatement(" SELECT ENTITY_ID FROM ALIAS_ENTITY AE,ALIAS A WHERE " +
+			" AE.alias_entity_id = A.alias_entity_id " +
+			" AND upper(A.ALIAS) = ? " +
+			" AND AE.ALIAS_TYPE_ID = ? " +
+			" AND AE.OWNER_ENTITY_ID= ? " +
+			" AND AE.OWNER_ENTITY_TYPE_ID= ? " +
+			" AND A.DELETED= ? ") ;
+
+
+			stmt.setString(1, alias != null ? alias.toUpperCase() : alias);
+			stmt.setInt(2, aliasType.getCode());
+			stmt.setInt(3, ownerEntityId);
+			stmt.setInt(4, entityType.getCode());
+			stmt.setInt(5, 0);
+
+			ResultSet resultRow = stmt.executeQuery();
+
+			if (resultRow != null) {
+				entityId = resultRow.getInt("ENTITY_ID");
+			} else {
+				throw new EAliasNoDataFound("Entity Id not found. alias:"
+						+ alias + ", aliasType:" + aliasType
+						+ ", ownerEntityId:" + ownerEntityId + ", entityType:"
+						+ entityType); // TODO: throw specific error
+			}
+			return entityId;
+		} catch (Exception e) {
+			throw new RuntimeException(e);
+		}	}
+
+}
