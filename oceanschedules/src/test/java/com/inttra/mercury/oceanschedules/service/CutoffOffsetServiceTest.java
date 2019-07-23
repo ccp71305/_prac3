@@ -142,5 +142,4 @@ public class CutoffOffsetServiceTest {
         Optional<CutoffOffset> cutoffOffset = service.getByScacAndLocation("ANNU", null);
         assertFalse(cutoffOffset.isPresent());
     }
-    
 }
