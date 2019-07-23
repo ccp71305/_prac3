@@ -28,6 +28,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 
 public class HamburgSudClientTest {
+    
     private final static String hsResponseStr = "[\n" +
             "    {\n" +
             "        \"routing\": {\n" +
@@ -216,7 +217,6 @@ public class HamburgSudClientTest {
         assertEquals("2019-08-10 04:00:00", schedule.getDestinationArrivalDate().format(scheduleFormatter));
         assertEquals("2019-07-13 14:00:00", schedule.getTerminalCutoff().format(scheduleFormatter));
         assertEquals("direct", schedule.getScheduleType());
-
         assertNull(schedule.getTotalDuration());
     }
 
