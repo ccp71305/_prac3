@@ -1321,4 +1321,34 @@ public class OptionalValidationsTest {
 		
 	}
 
+	@Test
+	public void testDangerousGoodsAndNonDangerousGoodsMustNotBeInSameBooking() {
+
+		PackageDetails packageDetails0 = new PackageDetails();
+		DangerousGoods dangerousGoods0 = new DangerousGoods();
+		packageDetails0.setDangerousGoods(CollectionSupport.list(dangerousGoods0));
+
+		PackageDetails packageDetails1 = new PackageDetails();
+
+		BookingRequestContract contract = new BookingRequestContract();
+		contract.setBookingState(BookingState.REQUEST);
+		contract.setPackageDetails(CollectionSupport.list(packageDetails0, packageDetails1));
+
+		ValidationContext context = Mockito.mock(ValidationContext.class);
+		Mockito.when(context.getLocale()).thenReturn(Locale.getDefault());
+
+		OptionalValidations optional = new OptionalValidations(Mockito.mock(ReferenceDataService.class), Clock.systemUTC());
+
+		List<ValidationError<BookingRequestContract>> errors = optional.dangerousGoodsAndNonDangerousGoodsMustNotBeInSameBooking(null, contract, context);
+
+		Assert.assertNotNull(errors);
+		Assert.assertEquals(errors.size(), 1);
+
+		errors.forEach(x -> x.calcMessage(contract, context));
+
+		Assert.assertEquals(errors.get(0).getCode(), OptionalValidations.ERROR_233182);
+		Assert.assertTrue(errors.get(0).getMessage().endsWith("all DG Cargos or All non-DG Cargos in a Booking."));
+
+	}
+
 }

@@ -93,6 +93,8 @@ public class OptionalValidations {
 
 	static final String ERROR_233181 = "233181";
 
+    static final String ERROR_233182 = "233182";
+
 	public static final String SMBN_RULENAME = "submitterBookingNumberAllowed";
 	
 	public static final String SPECIFIC_CHARGES_REQUIRED_RULE_NAME = "specificChargeTypesRequired";
@@ -513,5 +515,28 @@ public class OptionalValidations {
 		}
 		return errors;
 	}
+
+	@ValidationRuleInfo(ruleName = "dangerousGoodsAndNonDangerousGoodsMustNotBeInSameBooking")
+    public List<ValidationError<BookingRequestContract>> dangerousGoodsAndNonDangerousGoodsMustNotBeInSameBooking(RuleParameters params, Contract contract, ValidationContext context) {
+        List<ValidationError<BookingRequestContract>> errors = new ArrayList<ValidationError<BookingRequestContract>>();
+        boolean hasDangerousGoods = false;
+        boolean hasNonDangerousGoods = false;
+        if (contract instanceof BookingRequestContract) {
+            BookingRequestContract request = (BookingRequestContract)contract;
+            for (PackageDetails packageDetail : request.getPackageDetails()) {
+                List<DangerousGoods> dangerousGoods = packageDetail.getDangerousGoods();
+                if(dangerousGoods != null && dangerousGoods.size() > 0) {
+                    hasDangerousGoods = true;
+                }
+                else {
+                    hasNonDangerousGoods = true;
+                }
+            }
+            if(hasDangerousGoods && hasNonDangerousGoods) {
+                errors.add(ValidationError.builder(messages, ERROR_233182).build());
+            }
+        }
+        return errors;
+    }
 
 }
