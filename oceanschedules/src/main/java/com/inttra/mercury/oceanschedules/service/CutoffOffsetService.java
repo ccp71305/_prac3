@@ -13,6 +13,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Added ServiceCache to avoid always hitting database for lookup
+ * The results for a given key are always saved to the cache, even if the result is null (i.e. not found in database)
+ * This avoids acalling the database for any known key value.
+ */
 @Singleton
 @Slf4j
 public class CutoffOffsetService {
