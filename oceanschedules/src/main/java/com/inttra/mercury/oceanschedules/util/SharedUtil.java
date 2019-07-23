@@ -52,7 +52,7 @@ public class SharedUtil {
         if (startDate == null || endDate == null) {
             return 0;
         }
-        return (int) Duration.between(startDate, endDate).plusDays(1).toDays();
+        return (int) Duration.between(startDate.toLocalDate().atStartOfDay(), endDate.toLocalDate().atStartOfDay()).plusDays(1).toDays();
     }
 
     /**

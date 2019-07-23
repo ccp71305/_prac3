@@ -46,9 +46,11 @@ logging:
       level: ERROR
     "com.amazonaws":
       level: ERROR
+    "com.inttra.mercury.filters.JerseyClientRequestLoggingFilter":
+      level: ERROR
   appenders:
   - type: console
-    logFormat: "%-5p [%d{yyyy-MM-dd HH:mm:ss.SSS}] [id:%X{ID}] %X{USER} %X{COMPANY} %c: %msg%n"
+    logFormat: "%-5p [%d{yyyy-MM-dd HH:mm:ss.SSS}] [id:%X{ID}] %X{USER} %X{COMPANY} %c{0}: %msg%n"
 
 
 jerseyClient:
@@ -137,10 +139,6 @@ externalServiceDefinitions:
       - SUDU
       - ANRM
   - name: wecc
-    # Dev configuration not working. Using PROD
-    #uri: https://dev02.locuslive.com/Odyssey/seam/resource/rest/schedules
-    #queryParams:
-    #  pin: 2EDDFBBE-1AD0-11E8-ACCF-0ED5F89F718B
     uri: http://odyssey.weclines.com/Odyssey/seam/resource/rest/schedules
     queryParams:
       pin: D6FE5D3B-BC75-4CD9-9487-219FC43E1DA2
@@ -220,13 +218,13 @@ serviceDiscovery:
     id: 316
     owner: wecc
     method: GET
-    protocol: https
-    domain: dev02.locuslive.com
+    protocol: http
+    domain: odyssey.weclines.com
     port:
     baseUri: /Odyssey/seam/resource/rest
     path: /schedules
     queryParams:
-      pin: 2EDDFBBE-1AD0-11E8-ACCF-0ED5F89F718B
+      pin: D6FE5D3B-BC75-4CD9-9487-219FC43E1DA2
     headers:
     payload:
     authorizationRequired: false
