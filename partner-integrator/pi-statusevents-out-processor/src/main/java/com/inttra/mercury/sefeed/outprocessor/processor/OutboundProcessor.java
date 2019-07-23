@@ -6,14 +6,12 @@ import com.amazonaws.services.lambda.runtime.events.SNSEvent;
 import com.amazonaws.services.sqs.model.Message;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Inject;
-import com.inttra.mercury.common.exception.EException;
 import com.inttra.mercury.common.messaging.SQSClient;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportSEPartInt;
 import com.inttra.mercury.common.task.AbstractTask;
 import com.inttra.mercury.common.vo.ContainerEvent;
 import com.inttra.mercury.sefeed.outprocessor.dao.ContainerEventDao;
-import com.inttra.mercury.sefeed.outprocessor.service.SubscriptionService;
-import com.inttra.mercury.sefeed.outprocessor.service.SupplementationService;
+import com.inttra.mercury.sefeed.outprocessor.service.CacheSubscriptionService;
 import com.inttra.mercury.sefeed.outprocessor.support.Utils;
 import lombok.extern.slf4j.Slf4j;
 
@@ -23,13 +21,13 @@ import java.util.Map;
 @Slf4j
 public class OutboundProcessor extends AbstractTask {
     private final ContainerEventDao dao;
-    private final SubscriptionService subscriptionService;
+    private final CacheSubscriptionService subscriptionService;
     private final AppianwayIntegrator appianwayIntegrator;
 
     @Inject
     public OutboundProcessor(final SQSClient sqsClient,
                              final ContainerEventDao dao,
-                             final SubscriptionService subscriptionService,
+                             final CacheSubscriptionService subscriptionService,
                              final AppianwayIntegrator appianwayIntegrator) {
         super(sqsClient);
         this.dao = dao;
@@ -46,7 +44,7 @@ public class OutboundProcessor extends AbstractTask {
     public void processMessage(String keyId) {
         log.info("Processing SE message with id :" + keyId);
         try {
-            List<String> ipfIds = subscriptionService.getSubscriptionList();
+            List<String> ipfIds = subscriptionService.getSubscriptionList(-100);
             if (ipfIds != null && !ipfIds.isEmpty()) {
                 String outContent =  getContainerEvent(keyId);
                 appianwayIntegrator.outbound(outContent, ipfIds, keyId);

@@ -77,7 +77,7 @@ public class SEFeedHandler extends CFeedHandler {
     private ContainerEvent buildPersistObject(ExportSEPartInt exportData, CContentVO contentVO) throws EException {
         ContainerEvent containerEvent = new ContainerEvent();
         final String payload = marshalAnnotatedObject(exportData);
-        log.info("Payload ->" + payload);
+        log.debug("Payload ->" + payload);
         PIMatchedCoreTransactionsType coreTransactionsType =
                 exportData.getTransactions().getTransaction().getContent().getProperties().getMatchedCoreTransactions();
         if (coreTransactionsType != null) {

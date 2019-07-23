@@ -4,8 +4,6 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.google.inject.name.Named;
 import com.inttra.mercury.common.networkservices.NetworkServiceClient;
-import com.inttra.mercury.common.schema.visibility.export.v1.ExportSEPartInt;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIPartiesWithAccessType;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.subscription.ConditionEvaluator;
 import com.inttra.mercury.subscription.model.Action;
@@ -25,7 +23,7 @@ import java.util.stream.Collectors;
 
 @Slf4j
 @Singleton
-public class SubscriptionService {
+class SubscriptionService {
 
     private final NetworkServiceClient client;
     private final ServiceDefinition serviceDefinition;
@@ -40,7 +38,7 @@ public class SubscriptionService {
         this.serviceDefinition = serviceDefinition;
     }
 
-    public List<Subscription> getSubscriptions(Integer inttraCompanyId) {
+    private List<Subscription> getSubscriptions(Integer inttraCompanyId) {
         String serviceUri = serviceDefinition.getUri() + "/" + MODULE_TYPE + (inttraCompanyId != null ? ("/" + inttraCompanyId.toString()) : "");
         final MultivaluedHashMap<String, Integer> params = new MultivaluedHashMap<>();
 
@@ -49,20 +47,8 @@ public class SubscriptionService {
         return subscriptions.orElse(Collections.emptyList());
     }
 
-    public List<Subscription> getSubscriptions() {
-        return getSubscriptions(null);
-    }
-
-    public Subscription findByHashKey(String hashKey) {
-        String serviceUri = serviceDefinition.getUri() + "/subscription/" + hashKey;
-        final MultivaluedHashMap<String, Integer> params = new MultivaluedHashMap<>();
-        Optional<Subscription> subscription = client.get(serviceUri, params, Subscription.class);
-        return subscription.orElse(null);
-    }
-
-    public List<String> getSubscriptionList() {
-        List<Subscription> listSubscriptions = getSubscriptions(-100);
-        //PIPartiesWithAccessType parties = se.getTransactions().getTransaction().getContent().getProperties().getPartiesWithAccess();
+    public List<String> getSubscriptionList(Integer inttraCompanyId) {
+        List<Subscription> listSubscriptions = getSubscriptions(inttraCompanyId);
         List<String> ipfs = new ArrayList<>();
         HashMap map = new HashMap();
         for (Subscription subscription : listSubscriptions) {
