@@ -2,7 +2,6 @@ package com.inttra.mercury.oceanschedules.client.external.cma;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.inttra.mercury.oceanschedules.client.CommonClient;
 import com.inttra.mercury.oceanschedules.client.external.cma.model.CmaResult;
 import com.inttra.mercury.oceanschedules.client.external.elasticsearch.ElasticSearchClient;
 import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
@@ -17,6 +16,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 import javax.ws.rs.HttpMethod;
+import javax.ws.rs.client.Client;
 import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedMap;
 import java.io.IOException;
@@ -195,7 +195,7 @@ public class CmaClientTest {
     ExternalServiceDefinition externalServiceDefinition;
 
     @Mocked
-    CommonClient commonClient;
+    Client client;
 
     @Mocked
     ElasticSearchClient elasticSearchClient;
@@ -211,7 +211,7 @@ public class CmaClientTest {
         externalServiceDefinition.setRetry(1);
         externalServiceDefinition.setScacs(Arrays.asList(CMDU));
         externalServiceDefinition.setUri(URI);
-        cmaClient = new CmaClient(externalServiceDefinition, commonClient, elasticSearchClient);
+        cmaClient = new CmaClient(externalServiceDefinition, client, elasticSearchClient);
 
         cmaResponse = mapper.readValue(cmsResponseString, new TypeReference<List<CmaResult>>(){});
     }

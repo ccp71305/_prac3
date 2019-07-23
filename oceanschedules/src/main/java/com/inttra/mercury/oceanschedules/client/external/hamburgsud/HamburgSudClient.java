@@ -19,6 +19,7 @@ import com.inttra.mercury.oceanschedules.rto.SearchDateType;
 import com.inttra.mercury.oceanschedules.util.SharedUtil;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.ws.rs.client.Client;
 import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedHashMap;
 import javax.ws.rs.core.MultivaluedMap;
@@ -78,7 +79,7 @@ public class HamburgSudClient extends ExternalClient<Object, List<HsSchedule>> {
 
     @Inject
     public HamburgSudClient(@Named(HS_API_KEY) ExternalServiceDefinition externalServiceDefinition,
-                     CommonClient client,
+                     Client client,
                      ElasticSearchClient elasticSearchClient) {
         super(externalServiceDefinition, client, elasticSearchClient);
     }

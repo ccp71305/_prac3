@@ -5,19 +5,29 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.oceanschedules.client.CommonClient;
 import com.inttra.mercury.oceanschedules.client.external.elasticsearch.ElasticSearchClient;
 import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
+import com.inttra.mercury.oceanschedules.exception.CommonClientException;
 import com.inttra.mercury.oceanschedules.model.InttraSchedule;
 import lombok.extern.slf4j.Slf4j;
+import org.slf4j.MDC;
 
 import javax.ws.rs.HttpMethod;
+import javax.ws.rs.NotAuthorizedException;
+import javax.ws.rs.NotFoundException;
+import javax.ws.rs.WebApplicationException;
+import javax.ws.rs.client.Client;
+import javax.ws.rs.client.Invocation;
+import javax.ws.rs.client.WebTarget;
 import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedHashMap;
 import javax.ws.rs.core.MultivaluedMap;
+import javax.ws.rs.core.Response;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.DESTINATION_PORT;
@@ -35,11 +45,10 @@ import static com.inttra.mercury.oceanschedules.util.SharedUtil.getValueFromMap;
  * T - carrier response type
  */
 @Slf4j
-public abstract class ExternalClient<U, T> implements ExternalClientInterface {
+public abstract class ExternalClient<U, T> extends CommonClient implements ExternalClientInterface {
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final TypeReference payloadTypeReference = new TypeReference<U>() {};
     protected final ExternalServiceDefinition externalServiceDefinition;
-    protected final CommonClient client;
     protected final ElasticSearchClient elasticSearchClient;
     protected final MultivaluedMap<String, Object> defaultHeaders = new MultivaluedHashMap<>();
     protected final MultivaluedMap<String, Object> defaultQueryParams = new MultivaluedHashMap<>();
@@ -47,13 +56,21 @@ public abstract class ExternalClient<U, T> implements ExternalClientInterface {
 
 
     public ExternalClient(ExternalServiceDefinition externalServiceDefinition,
-                          CommonClient client,
+                          Client client,
                           ElasticSearchClient elasticSearchClient) {
+        super(client);
         this.externalServiceDefinition = externalServiceDefinition;
-        this.client = client;
         this.elasticSearchClient = elasticSearchClient;
         setDefaultMultivaluedMaps();
         externalApi = buildRequestApi();
+    }
+
+    /**
+     * Get external service defintion
+     * @return ExternalServiceDefinition
+     */
+    public ExternalServiceDefinition getExternalServiceDefinition() {
+        return externalServiceDefinition;
     }
 
     /**
@@ -108,7 +125,11 @@ public abstract class ExternalClient<U, T> implements ExternalClientInterface {
      * @return List of INTTRA schedules, either provided by carrier or by ES (on failure)
      */
     private List<InttraSchedule> processRequests(List<Map<String, Object>> requests, GenericType<T> responseType) {
+        final Map<String, String> contextMap = MDC.getCopyOfContextMap();
         return requests.parallelStream()
+                .peek(scac->{
+                    MDC.setContextMap(contextMap);
+                })
                 .map(request -> {
                     T carrierResponse = getCarrierResponse(request, responseType);
                     if (carrierResponse != null) {
@@ -139,8 +160,8 @@ public abstract class ExternalClient<U, T> implements ExternalClientInterface {
                     externalServiceDefinition.getRetry(),
                     defaultHeaders,
                     responseType);
-        } catch (Exception e) {
-            log.error("Call to {} failed with input {}",externalServiceDefinition.getUri(), mergedCarrierQueryParams, e);
+        } catch (CommonClientException e) {
+            log.error("{}, cause; {}", e.getMessage(), e.getCause().getMessage());
         }
         return null;
     }
@@ -165,10 +186,10 @@ public abstract class ExternalClient<U, T> implements ExternalClientInterface {
     private ExternalApi<U, T>  buildRequestApi() {
         if (HttpMethod.GET.equalsIgnoreCase(externalServiceDefinition.getMethod())) {
             return (url, params, payload, retries, headers, response) ->
-                    client.get(url, params, retries, headers, response);
+                    get(url, params, retries, headers, response);
         }
         return (url, params, payload, retries, headers, response) ->
-                client.post(url, payload, retries, headers, response);
+                post(url, payload, retries, headers, response);
     }
 
     private void setDefaultMultivaluedMaps() {
@@ -192,6 +213,52 @@ public abstract class ExternalClient<U, T> implements ExternalClientInterface {
                 }
             }
         }
+    }
+
+    @Override
+    protected <T> T handleRequestAndResponse(final WebTarget webTarget,
+                                             final String method,
+                                             final int retries,
+                                             final MultivaluedMap<String, Object> headers,
+                                             final Function<Invocation.Builder, T> function,
+                                             final long startTime) {
+        Exception lastException = null;
+        for (int i = 0; i < retries; i++) {
+            final Invocation.Builder request = prepareRequest(webTarget, headers);
+            try {
+                T response = function.apply(request);
+                long durationInMillis = System.currentTimeMillis() - startTime;
+                log.info("{} request made to {} took {} ms, with response of {}", method, webTarget.getUri().toString(), durationInMillis , response.toString());
+                return response;
+            } catch (NotAuthorizedException | NotFoundException wae) {
+                lastException = wae;
+                log.warn(RETRY_ERROR_MESSAGE, wae.getClass().getName(), method, webTarget.getUri().toString(), wae.getMessage(), wae.getResponse().getEntity());
+            } catch (WebApplicationException wae) {
+                log.error(buildWebAppError(wae, method, webTarget));
+                return null;
+            }
+        }
+        throw new CommonClientException(String.format("Error calling %s after %s retries.", webTarget.getUri().toString(), retries), lastException);
+    }
+
+    private String buildWebAppError(WebApplicationException webAppError,
+                                    String method,
+                                    WebTarget webTarget) {
+        return webAppError.getMessage() +
+                " while making a " +
+                method +
+                " request to " +
+                webTarget.getUri().toString() +
+                getResponsePayload(webAppError);
+    }
+
+    private String getResponsePayload(WebApplicationException webAppError) {
+        Response response = webAppError.getResponse();
+        String payloadMessage = "";
+        if (response != null && response.getEntity() != null) {
+            payloadMessage = " with error response " + response.readEntity(String.class);
+        }
+        return payloadMessage;
     }
 
     /**

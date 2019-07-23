@@ -16,6 +16,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 import javax.ws.rs.HttpMethod;
+import javax.ws.rs.client.Client;
 import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedMap;
 import java.io.IOException;
@@ -124,7 +125,7 @@ public class MarfretClientTest {
     private static final String KEY_NAME = "marfret";
 
     @Mocked
-    CommonClient commonClient;
+    Client client;
 
     @Mocked
     ElasticSearchClient elasticSearchClient;
@@ -139,11 +140,11 @@ public class MarfretClientTest {
         externalServiceDefinition.setRetry(1);
         externalServiceDefinition.setScacs(Arrays.asList(MFUS));
         externalServiceDefinition.setUri(MF_URI);
-        mfClient = new MarfretClient(externalServiceDefinition, commonClient, elasticSearchClient);
+        mfClient = new MarfretClient(externalServiceDefinition, client, elasticSearchClient);
     }
 
     @Test
-    public void getCarrierResponse() throws IOException {
+    public void getCarrierResponse(@Mocked CommonClient commonClient) throws IOException {
         Map<String, Object> userRequest = helper.buildSingleDefaultRequest();
         userRequest.put(SharedConstants.SCACS, MFUS);
         MarfretResponse expectedMfResponse = mapper.readValue(mfResponseString, new TypeReference<MarfretResponse>(){});

@@ -3,7 +3,6 @@ package com.inttra.mercury.oceanschedules.client.external.spil;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.TestHelper;
-import com.inttra.mercury.oceanschedules.client.CommonClient;
 import com.inttra.mercury.oceanschedules.client.external.elasticsearch.ElasticSearchClient;
 import com.inttra.mercury.oceanschedules.client.external.spil.model.SpilRequest;
 import com.inttra.mercury.oceanschedules.client.external.spil.model.SpilResponse;
@@ -16,6 +15,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 import javax.ws.rs.HttpMethod;
+import javax.ws.rs.client.Client;
 import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedMap;
 import java.time.format.DateTimeFormatter;
@@ -71,7 +71,7 @@ public class SpilClientTest {
     ExternalServiceDefinition externalServiceDefinition;
 
     @Mocked
-    CommonClient commonClient;
+    Client client;
 
     @Mocked
     ElasticSearchClient elasticSearchClient;
@@ -88,7 +88,7 @@ public class SpilClientTest {
         externalServiceDefinition.setScacs(Arrays.asList("SPNU"));
         externalServiceDefinition.setUri("http://api.spil.co.id:6492/spilapi/api/services.json");
 
-        spilClient = new SpilClient(externalServiceDefinition, commonClient, elasticSearchClient);
+        spilClient = new SpilClient(externalServiceDefinition, client, elasticSearchClient);
         spilResponse = mapper.readValue(spilResponseString, SpilResponse.class);
     }
 

@@ -3,7 +3,6 @@ package com.inttra.mercury.oceanschedules.client.external.wecclines;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.google.inject.name.Named;
-import com.inttra.mercury.oceanschedules.client.CommonClient;
 import com.inttra.mercury.oceanschedules.client.external.ExternalClient;
 import com.inttra.mercury.oceanschedules.client.external.elasticsearch.ElasticSearchClient;
 import com.inttra.mercury.oceanschedules.client.external.wecclines.model.WeccSchedule;
@@ -13,6 +12,7 @@ import com.inttra.mercury.oceanschedules.model.InttraSchedule;
 import com.inttra.mercury.oceanschedules.util.SharedConstants;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.ws.rs.client.Client;
 import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedHashMap;
 import javax.ws.rs.core.MultivaluedMap;
@@ -68,7 +68,7 @@ public class WeccClient extends ExternalClient<Object, List<WeccSchedule>> {
 
     @Inject
     public WeccClient(@Named(WECC_API_KEY) ExternalServiceDefinition externalServiceDefinition,
-                      CommonClient client,
+                      Client client,
                       ElasticSearchClient elasticSearchClient) {
         super(externalServiceDefinition, client, elasticSearchClient);
     }

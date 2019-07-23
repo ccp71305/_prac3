@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.client;
 
+import com.inttra.mercury.oceanschedules.exception.CommonClientException;
 import mockit.Expectations;
 import mockit.Mocked;
 import mockit.integration.junit4.JMockit;
@@ -7,13 +8,19 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
+import javax.ws.rs.NotAuthorizedException;
+import javax.ws.rs.NotFoundException;
+import javax.ws.rs.ServerErrorException;
+import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.client.Client;
 import javax.ws.rs.client.Entity;
 import javax.ws.rs.client.Invocation;
 import javax.ws.rs.client.WebTarget;
 import javax.ws.rs.core.GenericType;
+import javax.ws.rs.core.MultivaluedMap;
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.Function;
 
 import static javax.ws.rs.core.MediaType.APPLICATION_JSON;
 import static org.junit.Assert.assertEquals;
@@ -27,7 +34,31 @@ public class CommonClientTest {
 
     @Before
     public void setUp() throws Exception {
-        commonClient = new CommonClient(client);
+        commonClient = new CommonClient(client){
+            @Override
+            protected <T> T handleRequestAndResponse(final WebTarget webTarget,
+                                                     final String method,
+                                                     final int retries,
+                                                     final MultivaluedMap<String, Object> headers,
+                                                     final Function<Invocation.Builder, T> function,
+                                                     final long startTime) {
+                Exception lastException = null;
+                for (int i = 0; i < retries; i++) {
+                    final Invocation.Builder request = prepareRequest(webTarget, headers);
+                    try {
+                        return function.apply(request);
+                    } catch (NotAuthorizedException | ServerErrorException | NotFoundException wae) {
+                        lastException = wae;
+                    } catch (WebApplicationException wae) {
+                        return null;
+                    } catch (Exception wae) {
+                        throw wae;
+                    }
+                }
+                throw new CommonClientException(String.format("Error calling %s after %s retries.", webTarget.getUri().toString(), retries), lastException);
+            }
+
+        };
     }
 
     @Test

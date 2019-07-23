@@ -5,7 +5,6 @@ import com.google.common.collect.ImmutableMap;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.google.inject.name.Named;
-import com.inttra.mercury.oceanschedules.client.CommonClient;
 import com.inttra.mercury.oceanschedules.client.external.ExternalClient;
 import com.inttra.mercury.oceanschedules.client.external.cma.model.CmaResult;
 import com.inttra.mercury.oceanschedules.client.external.cma.model.Leg;
@@ -17,6 +16,7 @@ import com.inttra.mercury.oceanschedules.model.InttraSchedule;
 import com.inttra.mercury.oceanschedules.rto.SearchDateType;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.ws.rs.client.Client;
 import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedHashMap;
 import javax.ws.rs.core.MultivaluedMap;
@@ -67,7 +67,7 @@ public class CmaClient extends ExternalClient<Object, List<CmaResult>> {
 
     @Inject
     public CmaClient(@Named(CMA_API_KEY) ExternalServiceDefinition externalServiceDefinition,
-                     CommonClient client,
+                     Client client,
                      ElasticSearchClient elasticSearchClient) {
         super(externalServiceDefinition, client, elasticSearchClient);
     }

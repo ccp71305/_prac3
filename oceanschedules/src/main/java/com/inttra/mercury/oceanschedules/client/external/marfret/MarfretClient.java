@@ -3,7 +3,6 @@ package com.inttra.mercury.oceanschedules.client.external.marfret;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.google.inject.name.Named;
-import com.inttra.mercury.oceanschedules.client.CommonClient;
 import com.inttra.mercury.oceanschedules.client.external.ExternalClient;
 import com.inttra.mercury.oceanschedules.client.external.elasticsearch.ElasticSearchClient;
 import com.inttra.mercury.oceanschedules.client.external.marfret.model.MarfretResponse;
@@ -14,6 +13,7 @@ import com.inttra.mercury.oceanschedules.model.InttraSchedule;
 import com.inttra.mercury.oceanschedules.util.SharedConstants;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.ws.rs.client.Client;
 import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedHashMap;
 import javax.ws.rs.core.MultivaluedMap;
@@ -71,7 +71,7 @@ public class MarfretClient extends ExternalClient<Object, MarfretResponse> {
 
     @Inject
     public MarfretClient(@Named(MF_API_KEY) ExternalServiceDefinition externalServiceDefinition,
-                         CommonClient client,
+                         Client client,
                          ElasticSearchClient elasticSearchClient) {
         super(externalServiceDefinition, client, elasticSearchClient);
     }
@@ -81,7 +81,7 @@ public class MarfretClient extends ExternalClient<Object, MarfretResponse> {
         MultivaluedMap<String, Object> carrierQueryParams = mapInputQueryParamsToCarrierRequestQueryParams(requestQueryParams);
         MultivaluedMap<String, Object> mergedCarrierQueryParams = combineCarrierAndRequestedParams(carrierQueryParams);
         try {
-            return client.postWithQueryParam(
+            return postWithQueryParam(
                     externalServiceDefinition.getUri(),
                     mergedCarrierQueryParams,
                     null,

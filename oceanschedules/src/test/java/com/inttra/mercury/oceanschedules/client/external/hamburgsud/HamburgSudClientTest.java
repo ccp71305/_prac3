@@ -3,7 +3,6 @@ package com.inttra.mercury.oceanschedules.client.external.hamburgsud;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.TestHelper;
-import com.inttra.mercury.oceanschedules.client.CommonClient;
 import com.inttra.mercury.oceanschedules.client.external.elasticsearch.ElasticSearchClient;
 import com.inttra.mercury.oceanschedules.client.external.hamburgsud.model.HsSchedule;
 import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
@@ -15,6 +14,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 import javax.ws.rs.HttpMethod;
+import javax.ws.rs.client.Client;
 import javax.ws.rs.core.MultivaluedMap;
 import java.io.IOException;
 import java.time.format.DateTimeFormatter;
@@ -110,9 +110,8 @@ public class HamburgSudClientTest {
     private static final String HS_REQUEST_SCAC = "scac";
     private static final DateTimeFormatter scheduleFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
-
     @Mocked
-    CommonClient commonClient;
+    Client client;
 
     @Mocked
     ElasticSearchClient elasticSearchClient;
@@ -127,7 +126,7 @@ public class HamburgSudClientTest {
         externalServiceDefinition.setRetry(1);
         externalServiceDefinition.setScacs(Arrays.asList(SUDU));
         externalServiceDefinition.setUri(uri);
-        hsClient = new HamburgSudClient(externalServiceDefinition, commonClient, elasticSearchClient);
+        hsClient = new HamburgSudClient(externalServiceDefinition, client, elasticSearchClient);
     }
 
     @Test

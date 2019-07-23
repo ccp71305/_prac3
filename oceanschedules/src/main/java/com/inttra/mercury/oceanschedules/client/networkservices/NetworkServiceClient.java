@@ -4,13 +4,19 @@ import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.client.CommonClient;
 import com.inttra.mercury.oceanschedules.client.networkservices.auth.AuthClient;
 import com.inttra.mercury.oceanschedules.client.networkservices.auth.model.Token;
+import com.inttra.mercury.oceanschedules.exception.CommonClientException;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.ws.rs.NotAuthorizedException;
+import javax.ws.rs.NotFoundException;
+import javax.ws.rs.ServerErrorException;
+import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.client.Client;
 import javax.ws.rs.client.Invocation;
 import javax.ws.rs.client.WebTarget;
 import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedMap;
+import java.util.function.Function;
 
 import static javax.ws.rs.core.MediaType.APPLICATION_JSON;
 
@@ -58,5 +64,30 @@ public class NetworkServiceClient extends CommonClient {
                 .accept(APPLICATION_JSON);
     }
 
+    @Override
+    protected <T> T handleRequestAndResponse(final WebTarget webTarget,
+                                             final String method,
+                                             final int retries,
+                                             final MultivaluedMap<String, Object> headers,
+                                             final Function<Invocation.Builder, T> function,
+                                             final long startTime) {
+        Exception lastException = null;
+        for (int i = 0; i < retries; i++) {
+            final Invocation.Builder request = prepareRequest(webTarget, headers);
+            try {
+                return function.apply(request);
+            } catch (NotAuthorizedException | ServerErrorException | NotFoundException wae) {
+                lastException = wae;
+                log.warn(RETRY_ERROR_MESSAGE, wae.getClass().getName(), method, webTarget.getUri().toString(), wae.getMessage(), wae.getResponse().getEntity());
+            } catch (WebApplicationException wae) {
+                log.error(API_ERROR_MESSAGE, wae.getClass().getName(), method, webTarget.getUri().toString(), wae.getMessage(), wae.getResponse());
+                return null;
+            } catch (Exception wae) {
+                log.error(CRITICAL_ERROR_MESSAGE, wae.getClass().getName(), method, webTarget.getUri().toString(), wae.getMessage());
+                throw wae;
+            }
+        }
+        throw new CommonClientException(String.format("Error calling %s after %s retries.", webTarget.getUri().toString(), retries), lastException);
+    }
 }
 
