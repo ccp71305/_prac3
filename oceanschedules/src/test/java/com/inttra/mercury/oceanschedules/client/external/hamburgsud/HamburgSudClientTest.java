@@ -110,9 +110,8 @@ public class HamburgSudClientTest {
     private static final String HS_REQUEST_SCAC = "scac";
     private static final DateTimeFormatter scheduleFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
-
     @Mocked
-    CommonClient commonClient;
+    Client client;
 
     @Mocked
     ElasticSearchClient elasticSearchClient;
@@ -127,7 +126,7 @@ public class HamburgSudClientTest {
         externalServiceDefinition.setRetry(1);
         externalServiceDefinition.setScacs(Arrays.asList(SUDU));
         externalServiceDefinition.setUri(uri);
-        hsClient = new HamburgSudClient(externalServiceDefinition, commonClient, elasticSearchClient);
+        hsClient = new HamburgSudClient(externalServiceDefinition, client, elasticSearchClient);
     }
 
     @Test
