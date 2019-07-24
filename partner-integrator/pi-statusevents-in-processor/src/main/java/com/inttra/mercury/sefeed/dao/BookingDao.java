@@ -31,15 +31,18 @@ public class BookingDao extends DynamoDBCrudRepository<BookingDetail, DynamoHash
                                                                         String carrierReferenceNumber) {
         List<BookingDetail> details = query(BookingDetail.CARRIER_ID_CARRIER_REFERENCE_NUMBER_INDEX, carrierId,
                 carrierReferenceNumber, "carrierId = :hashKeyValue and carrierReferenceNumber = :sortKeyValue");
-        return findByBookingIds(details.stream().map(BookingDetail::getBookingId).collect(Collectors.toSet()));
+        if (details != null && details.size() >= 1) {
+            String inttraRefNumber = findByBookingId(details.get(0).getBookingId()).get(0).getInttraReferenceNumber();
+            details = findByInttraReferenceNumber(inttraRefNumber);
+        }
+        return details;
     }
 
-    public List<BookingDetail> findByCarrierScacAndCarrierReferenceNumber(String carrierScac, String carrierReferenceNumber) {
-        List<BookingDetail> details = query(BookingDetail.CARRIER_SCAC_CARRIER_REFERENCE_NUMBER_INDEX, carrierScac,
-                carrierReferenceNumber, "carrierScac = :hashKeyValue and carrierReferenceNumber = :sortKeyValue");
+    public List<BookingDetail> findByInttraReferenceNumber(String inttraReferenceNumber) {
+        List<BookingDetail> details = query(BookingDetail.INTTRA_REFERENCE_NUMBER_INDEX, inttraReferenceNumber,
+                null, "inttraReferenceNumber = :hashKeyValue");
         return findByBookingIds(details.stream().map(BookingDetail::getBookingId).collect(Collectors.toSet()));
     }
-
 
     public List<BookingDetail> findByBookingIds(Set<String> bookingIds) {
         return bookingIds.stream()

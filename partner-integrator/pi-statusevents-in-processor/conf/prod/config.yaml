@@ -16,7 +16,7 @@ securityResources:
   userInfoUri: https://api.inttra.com/auth/validate-user
   userPrincipalUri: https://api.inttra.com/auth/principal
 
-listenerThreads: 3
+listenerThreads: 5
 
 database:
   driverClass: oracle.jdbc.driver.OracleDriver

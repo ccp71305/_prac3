@@ -50,7 +50,6 @@ import lombok.extern.slf4j.Slf4j;
 import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -101,6 +100,9 @@ public class RequestAmendContractTransformer implements ContractTransformer{
 
                     // setShipmentId
                     setShipmentId(bookingRequestContract, details.getReferences());
+
+                    // set carrier reference number
+                    setCarrierReferenceNumber(bookingRequestContract, details.getReferences());
 
                     // set header Party
                     setHeaderParties(bookingRequestContract, details.getParties());
@@ -169,6 +171,10 @@ public class RequestAmendContractTransformer implements ContractTransformer{
 
     private void setInttraReferenceNumber(BookingRequestContract bookingRequestContract,PIBRHdrReferencesType references) {
         bookingRequestContract.setInttraReference(ExportBRHelper.getInttraReferenceNumber(references));
+    }
+
+    private void setCarrierReferenceNumber(BookingRequestContract bookingRequestContract, PIBRHdrReferencesType references) {
+        bookingRequestContract.setCarrierReferenceNumber(ExportBRHelper.getNamedReferenceValue(references, PIBRHdrReferenceTypeValues.BOOKING_NUMBER));
     }
 
     private void setShipmentId(BookingRequestContract bookingRequestContract, PIBRHdrReferencesType references) {
