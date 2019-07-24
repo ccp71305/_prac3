@@ -13,7 +13,6 @@ import com.inttra.mercury.oceanschedules.client.external.spil.model.SpilService;
 import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
 import com.inttra.mercury.oceanschedules.model.InttraSchedule;
 import com.inttra.mercury.oceanschedules.util.SharedConstants;
-import com.inttra.mercury.oceanschedules.util.TimeAttribute;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.client.Client;
@@ -44,7 +43,6 @@ public class SpilClient extends ExternalClient<SpilRequest, SpilResponse> {
     private static final DateTimeFormatter SPIL_REQUEST_DATE_FORMATTER = DateTimeFormatter.ofPattern(SPIL_REQUEST_DATE_PATTERN);
     private static final String SPIL_RESPONSE_DATE_PATTERN = "dd/MM/yyyy HH:mm";
     private static final DateTimeFormatter SPIL_RESPONSE_DATE_FORMATTER = DateTimeFormatter.ofPattern(SPIL_RESPONSE_DATE_PATTERN);
-    private static final String SPIL_RESPONSE_FORMAT = TimeAttribute.SPIL_SCHEDULE_DATE_PATTERN.getAttribute();
     private static final String SPIL_API_KEY = "spil";
     private static final String PLATFORM = "platform";
     private static final String UN_LOADPORTID = "un_loadportid";
@@ -109,7 +107,7 @@ public class SpilClient extends ExternalClient<SpilRequest, SpilResponse> {
     }
 
     private InttraSchedule createInttraSchedule(SpilSchedule spilSchedule) {
-        return InttraSchedule.builder()
+        InttraSchedule inttraSchedule = InttraSchedule.builder()
                 .scac(spilSchedule.getScac())
                 .serviceName(spilSchedule.getServiceName())
                 .vesselName(spilSchedule.getVesselName())
@@ -134,7 +132,12 @@ public class SpilClient extends ExternalClient<SpilRequest, SpilResponse> {
                 .totalDuration(validateDuration(spilSchedule.getTransitDuration()))
                 .scheduleType(DIRECT)
                 .build();
+        if (inttraSchedule.getTerminalCutoff() == null && inttraSchedule.getBkCutoff() != null) {
+            inttraSchedule.setTerminalCutoff(inttraSchedule.getBkCutoff());
+        }
+        return inttraSchedule;
     }
+
 
     private Integer validateDuration(String duration) {
         if (Strings.isNullOrEmpty(duration)) {
