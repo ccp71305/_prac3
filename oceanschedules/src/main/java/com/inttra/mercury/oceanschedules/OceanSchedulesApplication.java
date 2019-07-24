@@ -18,7 +18,6 @@ import com.inttra.mercury.oceanschedules.resources.CarrierResource;
 import com.inttra.mercury.oceanschedules.resources.OSProcessResource;
 import com.inttra.mercury.oceanschedules.resources.RecentSearchResource;
 import com.inttra.mercury.oceanschedules.resources.ScheduleResource;
-import com.inttra.mercury.oceanschedules.resources.SearchResource;
 import com.inttra.mercury.oceanschedules.resources.SubscribedCarrierResource;
 import com.inttra.mercury.oceanschedules.resources.UserPreferenceResource;
 import com.inttra.mercury.oceanschedules.resources.VesselDetailsResource;
@@ -51,7 +50,6 @@ public class OceanSchedulesApplication {
         resourceList.add(SubscribedCarrierResource.class);
         resourceList.add(CarrierResource.class);
         resourceList.add(OSProcessResource.class);
-        resourceList.add(SearchResource.class);
 
         List<Class<?>> myBatisMapperClasses = new ArrayList<>(Arrays.asList(
                 DatabaseHealthCheckMapper.class,

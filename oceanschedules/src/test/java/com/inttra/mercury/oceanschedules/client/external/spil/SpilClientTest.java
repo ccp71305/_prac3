@@ -133,7 +133,7 @@ public class SpilClientTest {
         assertEquals("2019-09-22 12:40:00", schedule.getDestinationArrivalDate().format(dateTimeFormatter));
         assertEquals("2019-07-12 23:59:00", schedule.getBkCutoff().format(dateTimeFormatter));
         assertEquals("2019-07-16 11:40:00", schedule.getSiCutoff().format(dateTimeFormatter));
-        assertNull(schedule.getTerminalCutoff());
+        assertEquals("2019-07-12 23:59:00", schedule.getTerminalCutoff().format(dateTimeFormatter));
         assertNull(schedule.getTotalDuration());
         assertEquals("direct", schedule.getScheduleType());
     }
