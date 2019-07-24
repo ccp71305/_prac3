@@ -23,9 +23,6 @@ update Format set format = 'IFTSAI' where Id = 62 and format = 'SailingSchedule'
 update Format set format = 'IFTMBF' where Id = 79 and format = 'FFConf';
 
 
-INSERT INTO `Module` (`code`,`rootPath`,`description`,`lastModifiedDate`,`lastModifiedBy`) 
-VALUES ('ShippingInstruction','shippinginstruction','moduleCode','2019-07-24 12:00:00','Admin');
-
 INSERT INTO `Context` (`code`,`moduleCode`,`description`,`createdDate`,`createdBy`,`lastModifiedDate`,`lastModifiedBy`) 
 VALUES ('submitShippingInstruction','ShippingInstruction','Submit SI To Carrier','2019-07-24 12:00:00','Admin','2019-07-24 12:00:00','Admin');
 
