@@ -77,24 +77,6 @@ public class MarfretClient extends ExternalClient<Object, MarfretResponse> {
     }
 
     @Override
-    protected MarfretResponse getCarrierResponse(Map<String, Object> requestQueryParams, GenericType<MarfretResponse> responseType) {
-        MultivaluedMap<String, Object> carrierQueryParams = mapInputQueryParamsToCarrierRequestQueryParams(requestQueryParams);
-        MultivaluedMap<String, Object> mergedCarrierQueryParams = combineCarrierAndRequestedParams(carrierQueryParams);
-        try {
-            return postWithQueryParam(
-                    externalServiceDefinition.getUri(),
-                    mergedCarrierQueryParams,
-                    null,
-                    externalServiceDefinition.getRetry(),
-                    defaultHeaders,
-                    responseType);
-        } catch (Exception e) {
-            log.error("Call to {} failed with input {}", externalServiceDefinition.getUri(), mergedCarrierQueryParams, e);
-        }
-        return null;
-    }
-
-    @Override
     protected MultivaluedMap<String, Object> mapInputQueryParamsToCarrierRequestQueryParams(Map<String, Object> inputQueryParam) {
         MultivaluedMap<String, Object> mfRequest = new MultivaluedHashMap<>();
         mfRequest.add(MF_ORIGIN_PORT_KEY, inputQueryParam.get(ORIGIN_PORT));

@@ -62,18 +62,6 @@ public class CommonClientTest {
     }
 
     @Test
-    public void postWithClass(@Mocked WebTarget webTarget,
-                              @Mocked Invocation.Builder request) {
-        String url = "http://api.com/api";
-        new Expectations() {{
-            request.post(Entity.entity(null, APPLICATION_JSON), String.class); result = url;
-        }};
-
-        String result = commonClient.post(url, null, 1, null, String.class);
-        assertEquals(result, url);
-    }
-
-    @Test
     public void postWithGenericType(@Mocked WebTarget webTarget,
                                     @Mocked Invocation.Builder request) {
         String url = "http://api.com/api";
@@ -85,18 +73,6 @@ public class CommonClientTest {
 
         List<String> result = commonClient.post(url, null, 1, null, listStringType);
         assertEquals(result, values);
-    }
-
-    @Test
-    public void getWithClass(@Mocked WebTarget webTarget,
-                             @Mocked Invocation.Builder request) {
-        String url = "http://api.com/api";
-        new Expectations() {{
-            request.get(String.class); result = url;
-        }};
-
-        String result = commonClient.get(url, null, 1, null, String.class);
-        assertEquals(result, url);
     }
 
     @Test

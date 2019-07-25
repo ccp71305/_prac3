@@ -36,22 +36,9 @@ public class NetworkServiceClient extends CommonClient {
         this.authClient = authClient;
     }
 
-    public <T, U> T post(final String url, final U payload, final Class<T> response) {
-        return post(url, payload, retryLimit, null, response);
-    }
-
-    public <T, U> T post(final String url, final U payload, final GenericType<T> response) {
-        return post(url, payload, retryLimit, null, response);
-    }
-
-    public <T, P> T get(final String url, final MultivaluedMap<String, P> params, final Class<T> response) {
-        return get(url, params, retryLimit, null, response);
-    }
-
     public <T, P> T get(final String url, final MultivaluedMap<String, P> params, final GenericType<T> response) {
         return get(url, params, retryLimit, null, response);
     }
-
 
     @Override
     protected Invocation.Builder prepareRequest(final WebTarget webTarget,
