@@ -94,7 +94,7 @@ dynamoDbConfig:
   writeCapacityUnits: 25
 
   # set this specify a prefix for DynamoDB tables, should be of the form: <acct>_<env>_booking
-  environment: inttra_int_booking
+  environment: inttra_int
 
   # set this to enable encryption at rest
   sseEnabled: false
