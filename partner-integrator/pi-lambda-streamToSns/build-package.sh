@@ -28,7 +28,7 @@ $M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn package -pl ${
 echo "create directories"
 mkdir -p /app/cfscripts/
 
-cp ${app_dir}/cfscripts/* /app/cfscripts/
+cp -r ${app_dir}/cfscripts/* /app/cfscripts/
 
 # create release jar.gz
 cd ${app_dir}/target
