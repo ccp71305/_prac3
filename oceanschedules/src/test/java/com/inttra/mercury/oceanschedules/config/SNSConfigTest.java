@@ -15,8 +15,8 @@ public class SNSConfigTest {
     private static final String outbound = "outboundArn";
     private static final String staging = "stagingArn";
     private SNSConfig snsConfig;
-    @Before
 
+    @Before
     public void setUp() {
         snsConfig = new SNSConfig();
         snsConfig.setOceanSchedulesLoaderArn(loader);

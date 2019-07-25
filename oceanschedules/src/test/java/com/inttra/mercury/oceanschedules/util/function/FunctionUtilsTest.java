@@ -8,19 +8,24 @@ package com.inttra.mercury.oceanschedules.util.function;
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
 import com.google.common.collect.Sets;
-import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapContainsKey;
+import junit.framework.Assert;
+import mockit.integration.junit4.JMockit;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+
 import java.time.ZonedDateTime;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
-import junit.framework.Assert;
-import org.junit.Test;
+
+import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapContainsKey;
 
 /**
  *
  * @author rmr001
  */
+@RunWith(JMockit.class)
 public class FunctionUtilsTest {
 
     public FunctionUtilsTest() {

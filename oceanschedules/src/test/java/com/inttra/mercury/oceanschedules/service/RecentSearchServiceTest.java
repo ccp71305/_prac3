@@ -2,21 +2,34 @@ package com.inttra.mercury.oceanschedules.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.oceanschedules.client.networkservices.geography.GeographyClient;
+import com.inttra.mercury.oceanschedules.client.networkservices.geography.model.Geography;
 import com.inttra.mercury.oceanschedules.domain.ScheduleUserData;
 import com.inttra.mercury.oceanschedules.domain.UserDataType;
 import com.inttra.mercury.oceanschedules.persistence.UserDataDao;
 import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.UserDataMapper;
 import com.inttra.mercury.oceanschedules.rto.LocationSearch;
 import com.inttra.mercury.oceanschedules.rto.SearchDateType;
-import com.inttra.mercury.oceanschedules.client.networkservices.geography.model.Geography;
+import mockit.integration.junit4.JMockit;
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 
 import java.io.IOException;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Date;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
 
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.anyString;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
+@RunWith(JMockit.class)
 public class RecentSearchServiceTest {
 
     private RecentSearchService recentSearchService;

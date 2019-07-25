@@ -1,19 +1,23 @@
 package com.inttra.mercury.oceanschedules.translator;
 
+import mockit.integration.junit4.JMockit;
+import org.junit.Assert;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+
 import java.io.IOException;
 import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
 
 /**
  * Test class for HamburgSudTransportLegTranslator
  *
  */
+@RunWith(JMockit.class)
 public class HamburgSudTransportLegTranslatorFunctionTest {
 
     private HamburgSudTransportLegTranslatorFunction hamburgSudTransportLegTranslator;

@@ -1,7 +1,11 @@
 package com.inttra.mercury.oceanschedules.translator;
 
-import static com.inttra.mercury.oceanschedules.util.TimeAttribute.WEC_LINES_SCHEDULE_DATE_PATTERN;
-import static com.inttra.mercury.oceanschedules.util.TimeAttribute.ZONE_ID_UTC;
+import mockit.integration.junit4.JMockit;
+import org.junit.Assert;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+
 import java.io.IOException;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
@@ -11,14 +15,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+
+import static com.inttra.mercury.oceanschedules.util.TimeAttribute.WEC_LINES_SCHEDULE_DATE_PATTERN;
+import static com.inttra.mercury.oceanschedules.util.TimeAttribute.ZONE_ID_UTC;
 
 /**
  * Test class for WecLinesTransportLegTranslator
  *
  */
+@RunWith(JMockit.class)
 public class WecLinesTransportLegTranslatorFunctionTest {
 
     private WecLinesTransportLegTranslatorFunction wecLinesTransportLegTranslator;

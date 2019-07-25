@@ -33,7 +33,6 @@ public class ElasticSearchScheduleEnrichmentFunctionTest {
         elasticSearchScheduleEnrichmentFunctionMockUp =
                 new ElasticSearchScheduleEnrichmentFunctionMockUp();
     }
-
     @Test
     public void accept() {
         // do nothing for now. Class will soon be removed
