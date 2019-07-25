@@ -148,7 +148,7 @@ externalServiceDefinitions:
       - WECC
   - name: mf
     uri: http://api.marfret.fr:80/schedule
-    method: POST
+    method: GET
     queryParams:
     headers:
     scacs:

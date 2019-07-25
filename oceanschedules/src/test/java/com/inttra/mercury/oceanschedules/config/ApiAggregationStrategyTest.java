@@ -18,13 +18,16 @@ import com.inttra.mercury.oceanschedules.util.ResourceOwner;
 import com.inttra.mercury.oceanschedules.util.SpecialCharacter;
 import mockit.Deencapsulation;
 import mockit.Mocked;
+import mockit.integration.junit4.JMockit;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 
 /**
  * Test class for ApiAggregationStrategy
  */
+@RunWith(JMockit.class)
 public class ApiAggregationStrategyTest {
 
     private final String functionMapKeySchedulePart = SpecialCharacter.UNDERSCORE.getCharacter() +

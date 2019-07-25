@@ -3,21 +3,20 @@ package com.inttra.mercury.oceanschedules.client.external.marfret;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.TestHelper;
-import com.inttra.mercury.oceanschedules.client.CommonClient;
 import com.inttra.mercury.oceanschedules.client.external.elasticsearch.ElasticSearchClient;
 import com.inttra.mercury.oceanschedules.client.external.marfret.model.MarfretResponse;
 import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
 import com.inttra.mercury.oceanschedules.model.InttraLeg;
 import com.inttra.mercury.oceanschedules.model.InttraSchedule;
 import com.inttra.mercury.oceanschedules.util.SharedConstants;
-import mockit.Expectations;
 import mockit.Mocked;
+import mockit.integration.junit4.JMockit;
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 
 import javax.ws.rs.HttpMethod;
 import javax.ws.rs.client.Client;
-import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedMap;
 import java.io.IOException;
 import java.time.format.DateTimeFormatter;
@@ -38,6 +37,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+@RunWith(JMockit.class)
 public class MarfretClientTest {
     private static final String mfResponseString = "{\n" +
             "    \"direct\": [],\n" +
@@ -141,25 +141,6 @@ public class MarfretClientTest {
         externalServiceDefinition.setScacs(Arrays.asList(MFUS));
         externalServiceDefinition.setUri(MF_URI);
         mfClient = new MarfretClient(externalServiceDefinition, client, elasticSearchClient);
-    }
-
-    @Test
-    public void getCarrierResponse(@Mocked CommonClient commonClient) throws IOException {
-        Map<String, Object> userRequest = helper.buildSingleDefaultRequest();
-        userRequest.put(SharedConstants.SCACS, MFUS);
-        MarfretResponse expectedMfResponse = mapper.readValue(mfResponseString, new TypeReference<MarfretResponse>(){});
-
-        new Expectations() {{
-            commonClient.postWithQueryParam(
-                    anyString,
-                    (MultivaluedMap<String, Object>) any,
-                    null,
-                    anyInt,
-                    (MultivaluedMap<String, Object>) any,
-                    (GenericType<MarfretResponse>) any); result = expectedMfResponse;
-        }};
-        MarfretResponse mfResponse = mfClient.getCarrierResponse(userRequest, mfClient.getResponseType());
-        assertEquals(expectedMfResponse, mfResponse);
     }
 
     @Test
