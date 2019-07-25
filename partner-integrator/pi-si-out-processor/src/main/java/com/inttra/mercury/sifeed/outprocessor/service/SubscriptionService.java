@@ -29,7 +29,7 @@ public class SubscriptionService {
     private final ServiceDefinition serviceDefinition;
     private final String NETWORK_SERVICE_KEY = "subscription";
 
-    private final String MODULE_TYPE = "container-event";
+    private final String MODULE_TYPE = "shipping-instruction";
 
     @Inject
     public SubscriptionService(@Named(NETWORK_SERVICE_KEY) final ServiceDefinition serviceDefinition,
