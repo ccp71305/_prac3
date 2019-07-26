@@ -4,9 +4,10 @@ import com.inttra.mercury.oceanschedules.domain.ScheduleVesselDetails;
 import com.inttra.mercury.oceanschedules.persistence.ScheduleVesselDetailsDao;
 import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.ScheduleVesselDetailsMapper;
 import com.inttra.mercury.oceanschedules.rto.VesselDetails;
-import lombok.extern.slf4j.Slf4j;
+import mockit.integration.junit4.JMockit;
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 
 import java.util.Optional;
 
@@ -15,6 +16,7 @@ import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+@RunWith(JMockit.class)
 public class VesselDetailsServiceTest {
 
     /**

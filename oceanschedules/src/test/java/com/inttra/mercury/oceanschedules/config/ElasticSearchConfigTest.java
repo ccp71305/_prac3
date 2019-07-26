@@ -1,12 +1,15 @@
 package com.inttra.mercury.oceanschedules.config;
 
+import mockit.integration.junit4.JMockit;
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 
 
+@RunWith(JMockit.class)
 public class ElasticSearchConfigTest {
     private static final String endpointUrl = "endPoint";
     private static final String region = "region";
