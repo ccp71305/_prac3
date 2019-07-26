@@ -245,7 +245,7 @@ serviceDiscovery:
   - type: schedule
     id: 410
     owner: mfus
-    method: POST
+    method: GET
     protocol: http
     domain: api.marfret.fr
     port: 80
