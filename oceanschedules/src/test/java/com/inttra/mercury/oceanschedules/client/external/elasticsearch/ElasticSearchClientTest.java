@@ -28,11 +28,11 @@ import static com.inttra.mercury.TestHelper.CMDU_ID;
 import static com.inttra.mercury.TestHelper.DEFAULT_DESTINATION;
 import static com.inttra.mercury.TestHelper.DEFAULT_ORIGIN;
 import static com.inttra.mercury.TestHelper.DEHAM;
-import static com.inttra.mercury.oceanschedules.util.SharedConstants.LINER;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.TRANSSHIPMENT;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.UNSPECIFIED;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 @RunWith(JMockit.class)
@@ -127,7 +127,7 @@ public class ElasticSearchClientTest {
         assertEquals(1L, (long)schedules.get(0).getLegs().get(0).getSequence());
         assertEquals(LLOYDS1, schedules.get(0).getLegs().get(0).getTransportID());
         assertEquals(SERVICE1, schedules.get(0).getLegs().get(0).getServiceName());
-        assertEquals(LINER, schedules.get(0).getLegs().get(0).getTransportType());
+        assertNull(schedules.get(0).getLegs().get(0).getTransportType());
         assertEquals(VOYAGE1, schedules.get(0).getLegs().get(0).getConveyanceNumber());
         assertEquals(DEFAULT_ORIGIN, schedules.get(0).getLegs().get(0).getDepartureUnloc());
         assertEquals(DATE1.substring(0,10), schedules.get(0).getLegs().get(0).getDepartureDate().format(df));
@@ -139,7 +139,7 @@ public class ElasticSearchClientTest {
         assertEquals(2L, (long)schedules.get(0).getLegs().get(1).getSequence());
         assertEquals(LLOYDS2, schedules.get(0).getLegs().get(1).getTransportID());
         assertEquals(SERVICE2, schedules.get(0).getLegs().get(1).getServiceName());
-        assertEquals(LINER, schedules.get(0).getLegs().get(1).getTransportType());
+        assertNull(schedules.get(0).getLegs().get(1).getTransportType());
         assertEquals(VOYAGE2, schedules.get(0).getLegs().get(1).getConveyanceNumber());
         assertEquals(DEHAM, schedules.get(0).getLegs().get(1).getDepartureUnloc());
         assertEquals(DATE2.substring(0,10), schedules.get(0).getLegs().get(1).getDepartureDate().format(df));
