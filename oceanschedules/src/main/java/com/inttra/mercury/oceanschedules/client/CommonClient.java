@@ -30,7 +30,7 @@ public abstract class CommonClient {
         this.client = client;
     }
 
-    public <T, U> T post(final String url, final U payload, final int retries, final MultivaluedMap<String, Object> headers,  final GenericType<T> response) {
+    public <T, P> T post(final String url, final MultivaluedMap<String, P> payload, final int retries, final MultivaluedMap<String, Object> headers,  final GenericType<T> response) {
         return makeRequest(url, HttpMethod.POST, null, retries, headers, (request) -> request.post(Entity.entity(payload, APPLICATION_JSON), response));
     }
 

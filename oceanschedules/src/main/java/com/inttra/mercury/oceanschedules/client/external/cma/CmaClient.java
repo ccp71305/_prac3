@@ -39,7 +39,7 @@ import static com.inttra.mercury.oceanschedules.util.SharedConstants.WEEKS_OUT;
 
 @Singleton
 @Slf4j
-public class CmaClient extends ExternalClient<Object, List<CmaResult>> {
+public class CmaClient extends ExternalClient<List<CmaResult>> {
     private static final GenericType<List<CmaResult>> responseType = new GenericType<List<CmaResult>>(){};
     private static final String CMA_RESPONSE_FORMAT = "yyyy-MM-dd'T'HH:mm:ssxxx";
     private static final DateTimeFormatter CMA_RESPONSE_FORMATTER = DateTimeFormatter.ofPattern(CMA_RESPONSE_FORMAT);

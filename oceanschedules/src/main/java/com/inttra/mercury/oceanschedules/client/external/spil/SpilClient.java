@@ -6,7 +6,6 @@ import com.google.inject.Singleton;
 import com.google.inject.name.Named;
 import com.inttra.mercury.oceanschedules.client.external.ExternalClient;
 import com.inttra.mercury.oceanschedules.client.external.elasticsearch.ElasticSearchClient;
-import com.inttra.mercury.oceanschedules.client.external.spil.model.SpilRequest;
 import com.inttra.mercury.oceanschedules.client.external.spil.model.SpilResponse;
 import com.inttra.mercury.oceanschedules.client.external.spil.model.SpilSchedule;
 import com.inttra.mercury.oceanschedules.client.external.spil.model.SpilService;
@@ -37,7 +36,7 @@ import static com.inttra.mercury.oceanschedules.util.SharedUtil.parseDate;
 
 @Singleton
 @Slf4j
-public class SpilClient extends ExternalClient<SpilRequest, SpilResponse> {
+public class SpilClient extends ExternalClient<SpilResponse> {
     private static final GenericType<SpilResponse> responseType = new GenericType<SpilResponse>(){};
     private static final String SPIL_REQUEST_DATE_PATTERN = "yyyyMMdd";
     private static final DateTimeFormatter SPIL_REQUEST_DATE_FORMATTER = DateTimeFormatter.ofPattern(SPIL_REQUEST_DATE_PATTERN);

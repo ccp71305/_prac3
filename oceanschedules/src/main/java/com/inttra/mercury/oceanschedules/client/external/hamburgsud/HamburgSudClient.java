@@ -49,7 +49,7 @@ import static com.inttra.mercury.oceanschedules.util.SharedConstants.TRANSSHIPME
  */
 @Singleton
 @Slf4j
-public class HamburgSudClient extends ExternalClient<Object, List<HsSchedule>> {
+public class HamburgSudClient extends ExternalClient<List<HsSchedule>> {
     private static final String HS_API_KEY = "hs";
     private static final GenericType<List<HsSchedule>> responseType = new GenericType<List<HsSchedule>>(){};
     private static final String HS_REQUEST_DATE_PATTERN = "yyyy-MM-dd'T'HH:mm:ss'Z'";
