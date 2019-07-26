@@ -29,7 +29,6 @@ import static com.inttra.mercury.TestHelper.MFUS;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.DESTINATION_PORT;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.LINER;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.ORIGIN_PORT;
-import static com.inttra.mercury.oceanschedules.util.SharedConstants.SCACS;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.SEARCH_DATE;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.SEARCH_DATE_TYPE;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.WEEKS_OUT;
@@ -123,6 +122,7 @@ public class MarfretClientTest {
     private static final ObjectMapper mapper = new ObjectMapper();
     private static final String MF_URI = "http://mf.com";
     private static final String KEY_NAME = "marfret";
+    private static final String MFUS_SCAC_KEY = "scac";
 
     @Mocked
     Client client;
@@ -151,10 +151,10 @@ public class MarfretClientTest {
 
         assertEquals(TestHelper.DEFAULT_ORIGIN, mfRequest.getFirst(ORIGIN_PORT));
         assertEquals(TestHelper.DEFAULT_DESTINATION, mfRequest.getFirst(DESTINATION_PORT));
-        assertEquals(MFUS, mfRequest.getFirst(SCACS));
+        assertEquals(MFUS, mfRequest.getFirst(MFUS_SCAC_KEY));
         assertEquals(TestHelper.DEFAULT_SEARCH_DATE, mfRequest.getFirst(SEARCH_DATE));
         assertEquals(TestHelper.DEFAULT_SEARCH_DATE_TYPE, mfRequest.getFirst(SEARCH_DATE_TYPE));
-        assertEquals(TestHelper.DEFAULT_WEEKS_OUT, mfRequest.getFirst(WEEKS_OUT));
+        assertEquals(TestHelper.DEFAULT_WEEKS_OUT.toString(), mfRequest.getFirst(WEEKS_OUT));
     }
 
 
@@ -175,7 +175,7 @@ public class MarfretClientTest {
         assertEquals("BANAK", schedule.getVesselName());
         assertEquals("9504607", schedule.getImoNumber());
         assertEquals("19050003", schedule.getVoyageNumber());
-        assertEquals(13, schedule.getTotalDuration().intValue());
+        assertEquals(44, schedule.getTotalDuration().intValue());
         assertEquals("transshipment", schedule.getScheduleType());
 
         InttraLeg leg1 = schedule.getLegs().get(0);

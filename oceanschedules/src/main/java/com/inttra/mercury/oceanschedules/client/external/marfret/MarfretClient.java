@@ -5,12 +5,14 @@ import com.google.inject.Singleton;
 import com.google.inject.name.Named;
 import com.inttra.mercury.oceanschedules.client.external.ExternalClient;
 import com.inttra.mercury.oceanschedules.client.external.elasticsearch.ElasticSearchClient;
+import com.inttra.mercury.oceanschedules.client.external.marfret.model.MarfretLeg;
 import com.inttra.mercury.oceanschedules.client.external.marfret.model.MarfretResponse;
 import com.inttra.mercury.oceanschedules.client.external.marfret.model.MarfretSchedule;
 import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
 import com.inttra.mercury.oceanschedules.model.InttraLeg;
 import com.inttra.mercury.oceanschedules.model.InttraSchedule;
 import com.inttra.mercury.oceanschedules.util.SharedConstants;
+import com.inttra.mercury.oceanschedules.util.SharedUtil;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.client.Client;
@@ -66,7 +68,7 @@ public class MarfretClient extends ExternalClient<MarfretResponse> {
     private static final String MF_SEARCH_DATE_KEY = "searchDate";
     private static final String MF_SEARCH_DATE_TYPE_KEY = "searchDateType";
     private static final String MF_WEEKS_OUT_KEY = "weeksOut";
-    private static final String MF_SCAC_KEY = "scacs";
+    private static final String MF_SCAC_KEY = "scac";
 
 
     @Inject
@@ -82,7 +84,7 @@ public class MarfretClient extends ExternalClient<MarfretResponse> {
         mfRequest.add(MF_ORIGIN_PORT_KEY, inputQueryParam.get(ORIGIN_PORT));
         mfRequest.add(MF_DESTINATION_PORT_KEY, inputQueryParam.get(DESTINATION_PORT));
         mfRequest.add(MF_SCAC_KEY, inputQueryParam.get(SCACS));
-        mfRequest.add( MF_WEEKS_OUT_KEY, inputQueryParam.get(SharedConstants.WEEKS_OUT));
+        mfRequest.add( MF_WEEKS_OUT_KEY, inputQueryParam.get(SharedConstants.WEEKS_OUT).toString());
         mfRequest.add( MF_SEARCH_DATE_TYPE_KEY, inputQueryParam.get(SharedConstants.SEARCH_DATE_TYPE));
         mfRequest.add( MF_SEARCH_DATE_KEY, getMfRequestDate(inputQueryParam));
         return mfRequest;
@@ -150,10 +152,13 @@ public class MarfretClient extends ExternalClient<MarfretResponse> {
                 .hazBkCutoff(parseDate(HZ_BK_CUTOFF_DATE_TYPE, mfSchedule.getHazBkCutoff(), MF_RESPONSE_DATE_FORMATTER))
                 .vgmCutoff(parseDate(VGM_CUTOFF_DATE_TYPE, mfSchedule.getVgmCutoff(), MF_RESPONSE_DATE_FORMATTER))
                 .reeferCutoff(parseDate(REEFER_CUTOFF_DATE_TYPE, mfSchedule.getReeferCutoff(), MF_RESPONSE_DATE_FORMATTER))
-                .totalDuration(mfSchedule.getTotalDuration())
                 .legs(createlegs(mfSchedule))
                 .build();
-        if (inttraSchedule.getLegs() == null || inttraSchedule.getLegs().size() == 1) {
+
+        inttraSchedule.setTotalDuration(
+                SharedUtil.durationInDays(inttraSchedule.getOriginDepartureDate(), inttraSchedule.getDestinationArrivalDate()));
+
+        if (inttraSchedule.getLegs() == null || inttraSchedule.getLegs().size() <= 1) {
             inttraSchedule.setScheduleType(DIRECT);
             inttraSchedule.setLegs(null);
         } else {
@@ -163,10 +168,11 @@ public class MarfretClient extends ExternalClient<MarfretResponse> {
     }
     
     private List<InttraLeg> createlegs(MarfretSchedule mfSchedule) {
-        if (mfSchedule.getLegs() == null) {
+        List<MarfretLeg> marfretLegs = mfSchedule.getLegs();
+        if ( marfretLegs == null || marfretLegs.isEmpty()) {
             return null;
         }
-        return mfSchedule.getLegs()
+        return marfretLegs
                 .stream()
                 .map(mfLeg ->{
                     return InttraLeg.builder()
