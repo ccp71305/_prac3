@@ -78,7 +78,6 @@ public class MarfretClient extends ExternalClient<MarfretResponse> {
         super(externalServiceDefinition, client, elasticSearchClient);
     }
 
-    // Marfret uses a POST with APPLICATION_FORM_URLENCODED, so all values must be a string
     @Override
     protected MultivaluedMap<String, Object> mapInputQueryParamsToCarrierRequestQueryParams(Map<String, Object> inputQueryParam) {
         MultivaluedMap<String, Object> mfRequest = new MultivaluedHashMap<>();
