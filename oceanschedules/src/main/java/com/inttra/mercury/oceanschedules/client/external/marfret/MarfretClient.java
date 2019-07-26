@@ -173,7 +173,7 @@ public class MarfretClient extends ExternalClient<MarfretResponse> {
         if ( marfretLegs == null || marfretLegs.isEmpty()) {
             return null;
         }
-        return mfSchedule.getLegs()
+        return marfretLegs
                 .stream()
                 .map(mfLeg ->{
                     return InttraLeg.builder()
