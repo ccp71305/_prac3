@@ -39,6 +39,7 @@ public class CIntegratorDao {
             call.execute();
             CSIFeedHelper.getInstance().setCSIBuilderObject(call, csiBuilderVO);
         } catch (Exception e) {
+            e.printStackTrace();
             log.debug(e.getMessage());
             throw new EDataSupplementationException("data fecthing failed for transaction Id: " + csiBuilderVO.getSid());
         }
