@@ -39,7 +39,7 @@ import static com.inttra.mercury.oceanschedules.util.SharedUtil.stringToInteger;
 
 @Singleton
 @Slf4j
-public class MarfretClient extends ExternalClient<Object, MarfretResponse> {
+public class MarfretClient extends ExternalClient<MarfretResponse> {
     private static final String MF_API_KEY = "mf";
     private static final GenericType<MarfretResponse> responseType = new GenericType<MarfretResponse>(){};
 

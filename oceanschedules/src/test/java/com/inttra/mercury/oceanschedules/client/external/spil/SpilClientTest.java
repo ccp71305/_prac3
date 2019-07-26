@@ -1,10 +1,8 @@
 package com.inttra.mercury.oceanschedules.client.external.spil;
 
-import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.TestHelper;
 import com.inttra.mercury.oceanschedules.client.external.elasticsearch.ElasticSearchClient;
-import com.inttra.mercury.oceanschedules.client.external.spil.model.SpilRequest;
 import com.inttra.mercury.oceanschedules.client.external.spil.model.SpilResponse;
 import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
 import com.inttra.mercury.oceanschedules.model.InttraSchedule;
@@ -21,7 +19,6 @@ import javax.ws.rs.core.MultivaluedMap;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -67,6 +64,10 @@ public class SpilClientTest {
             "}";
 
     private static final ObjectMapper mapper = new ObjectMapper();
+    private static final String UN_LOADPORTID = "un_loadportid";
+    private static final String UN_DISCPORTID = "un_discportid";
+    private static final String START_DATE = "start_date";
+    private static final String END_DATE = "end_date";
 
     ExternalServiceDefinition externalServiceDefinition;
 
@@ -97,16 +98,10 @@ public class SpilClientTest {
         Map<String, Object> userRequest = helper.buildSingleDefaultRequest();
         userRequest.put(SCACS, TestHelper.SPNU);
         MultivaluedMap<String, Object> requestMap = spilClient.mapInputQueryParamsToCarrierRequestQueryParams(userRequest);
-        Map<String, Object> carrierRequestMap = new HashMap<>();
-        for (String key: requestMap.keySet()) {
-            carrierRequestMap.put(key, requestMap.getFirst(key));
-        }
-
-        SpilRequest request = mapper.convertValue(carrierRequestMap, new TypeReference<SpilRequest>() {});
-        assertEquals(TestHelper.DEFAULT_ORIGIN, request.getOriginPort());
-        assertEquals(TestHelper.DEFAULT_DESTINATION, request.getDestinationPort());
-        assertEquals(TestHelper.DEFAULT_SEARCH_DATE.replaceAll("-","") , request.getStartDate());
-        assertEquals(TestHelper.DEFAULT_END_DATE.replaceAll("-","") , request.getEndDate());
+        assertEquals(TestHelper.DEFAULT_ORIGIN, requestMap.getFirst(UN_LOADPORTID));
+        assertEquals(TestHelper.DEFAULT_DESTINATION, requestMap.getFirst(UN_DISCPORTID));
+        assertEquals(TestHelper.DEFAULT_SEARCH_DATE.replaceAll("-","") , requestMap.getFirst(START_DATE));
+        assertEquals(TestHelper.DEFAULT_END_DATE.replaceAll("-","") , requestMap.getFirst(END_DATE));
     }
 
     @Test

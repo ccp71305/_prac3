@@ -35,7 +35,7 @@ import static com.inttra.mercury.oceanschedules.util.SharedUtil.parseDate;
 
 @Singleton
 @Slf4j
-public class WeccClient extends ExternalClient<Object, List<WeccSchedule>> {
+public class WeccClient extends ExternalClient<List<WeccSchedule>> {
     private static final String WECC_API_KEY = "wecc";
     private static final GenericType<List<WeccSchedule>> responseType = new GenericType<List<WeccSchedule>>(){};
 
