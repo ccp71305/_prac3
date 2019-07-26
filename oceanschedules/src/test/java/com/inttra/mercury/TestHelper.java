@@ -66,7 +66,7 @@ public class TestHelper {
     public static final String DEFAULT_SEARCH_DATE = "2019-07-01";
     public static final String DEFAULT_END_DATE = "2019-08-05";
     public static final String DEFAULT_SEARCH_DATE_TYPE = SearchDateType.ByDepartureDate.name();
-    public static final int DEFAULT_WEEKS_OUT = 5;
+    public static final Integer DEFAULT_WEEKS_OUT = 5;
     public static final String DEFAULT_SCACS = CMDU;
     public static final String DEFAULT_DIRECT_ONLY = "false";
     public static final String DEFAULT_INCLUDE_NEARBY_ORIGIN_PORTS = "false";
@@ -259,5 +259,4 @@ public class TestHelper {
                 Sets.newHashSet(DEFAULT_DESTINATION, USEWR)
         );
     }
-    
 }

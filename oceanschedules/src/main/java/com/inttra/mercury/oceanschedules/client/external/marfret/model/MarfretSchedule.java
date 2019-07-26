@@ -32,6 +32,6 @@ public class MarfretSchedule {
     private String reeferCutoff;
     private String siCutoff;
     private String vgmCutoff;
-    private Integer totalDuration;
+    private String totalDuration;
     private List<MarfretLeg> legs;
 }
