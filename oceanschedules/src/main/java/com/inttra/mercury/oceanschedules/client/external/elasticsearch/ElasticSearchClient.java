@@ -12,6 +12,7 @@ import com.inttra.mercury.oceanschedules.model.InttraLeg;
 import com.inttra.mercury.oceanschedules.model.InttraSchedule;
 import com.inttra.mercury.oceanschedules.rto.SearchDateType;
 import com.inttra.mercury.oceanschedules.service.CarrierService;
+import com.inttra.mercury.oceanschedules.util.SharedUtil;
 import io.searchbox.client.JestClient;
 import io.searchbox.core.Search;
 import io.searchbox.core.SearchResult;
@@ -21,7 +22,6 @@ import org.elasticsearch.index.query.QueryBuilders;
 import org.elasticsearch.search.builder.SearchSourceBuilder;
 
 import java.io.IOException;
-import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -36,7 +36,6 @@ import static com.inttra.mercury.oceanschedules.util.SharedConstants.DESTINATION
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.ENRICH_DESTINATION_UNLOC_SET;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.ENRICH_ORIGIN_UNLOC_SET;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.ENRICH_SCAC_CODE_SET;
-import static com.inttra.mercury.oceanschedules.util.SharedConstants.LINER;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.ORIGIN_PORT;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.SCACS;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.SCHEDULE_REQUEST_DATE_FORMATTER;
@@ -197,16 +196,11 @@ public class ElasticSearchClient implements ExternalClientInterface {
                     inttraSchedule.setOriginDepartureDate(LocalDateTime.parse(esSchedule.getLoadDepartureDate(), ES_SCHEDULE_DATE_FORMATTER));
                     inttraSchedule.setDestinationArrivalDate(LocalDateTime.parse(esSchedule.getDestinationArrivalDate(), ES_SCHEDULE_DATE_FORMATTER));
 
-                    int totalDuration = getDuration(inttraSchedule.getOriginDepartureDate(), inttraSchedule.getDestinationArrivalDate());
-                    inttraSchedule.setTotalDuration(totalDuration);
+                    inttraSchedule.setTotalDuration(SharedUtil.durationInDays(inttraSchedule.getOriginDepartureDate(), inttraSchedule.getDestinationArrivalDate()));
                     setInttraLegs(inttraSchedule, esSchedule.getLegs());
                     return inttraSchedule;
                 })
                 .collect(Collectors.toList());
-    }
-
-    private int getDuration(LocalDateTime departureDate, LocalDateTime arrivalDate) {
-        return (int) Duration.between(departureDate, arrivalDate).plusDays(1).toDays();
     }
 
     private void setInttraLegs(InttraSchedule inttraSchedule, List<ElasticSearchLeg> eslegs) {
@@ -218,7 +212,6 @@ public class ElasticSearchClient implements ExternalClientInterface {
                         inttraLeg.setSequence((int)esLeg.getSequence());
                         inttraLeg.setTransportID(esLeg.getLloydsNumber());
                         inttraLeg.setServiceName(esLeg.getServiceName());
-                        inttraLeg.setTransportType(LINER);
                         inttraLeg.setTransportName(esLeg.getVesselName());
                         inttraLeg.setConveyanceNumber(esLeg.getVoyageNumber());
                         inttraLeg.setDepartureUnloc(esLeg.getLoadUncode());
@@ -231,8 +224,8 @@ public class ElasticSearchClient implements ExternalClientInterface {
                         } else {
                             inttraLeg.setTransshipmentIndicator(false);
                         }
-                        int legDuration = getDuration(inttraLeg.getDepartureDate(), inttraLeg.getArrivalDate());
-                        inttraLeg.setTransitDuration(legDuration);
+
+                        inttraLeg.setTransitDuration(SharedUtil.durationInDays(inttraLeg.getDepartureDate(), inttraLeg.getArrivalDate()));
                         return inttraLeg;
                     })
                     .collect(Collectors.toList());
