@@ -59,7 +59,7 @@
 		},
 		"Code": {
 		    "ZipFile": {
-			"Fn::Sub": "import boto3\nimport json\nimport os\nimport logging\ndef handler(event, context):\n    try:\n        sns = boto3.client(\"sns\")\n        sns.publish(TopicArn=os.environ[\"topic_arn\"], Message=json.dumps(event))\n        return True\n    except Exception as e:\n        logging.error(\"SNS publish failed due to \" + e.__str__())\n"
+			"Fn::Sub": "import boto3\nimport json\nimport os\nimport logging\ndef handler(event, context):\n    try:\n        sns = boto3.client(\"sns\")\n        sns.publish(TopicArn=os.environ[\"topic_arn\"], Message=json.dumps(event))\n        return True\n    except Exception as e:\n        logging.error(\"SNS publish failed due to \" + e.__str__())\n        raise e\n"
 		    }
 		}
 	    }
