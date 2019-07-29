@@ -1,6 +1,6 @@
 server:
   type: default
-  rootPath: /booking #this is temp untill entitlement is added
+  rootPath: /pisi #this is temp untill entitlement is added
   applicationContextPath: /
   adminContextPath: /admin
   applicationConnectors:

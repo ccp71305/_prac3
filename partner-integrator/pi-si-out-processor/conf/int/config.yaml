@@ -1,6 +1,6 @@
 server:
   type: default
-  rootPath: /booking
+  rootPath: /pisi
   applicationContextPath: /
   adminContextPath: /admin
   applicationConnectors:
