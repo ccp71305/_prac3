@@ -68,19 +68,16 @@ mqPickupConfig:
   channel: JBOSS.CHL1
   port: 1424
   queueMgrName: QMGR1
-  queueName: BK.TXN.I.PKP
-  backoutQueue: BK.TXN.ERR.PKP
+  queueName: SI.TXN.I.PKP
+  backoutQueue: SI.TXN.ERR.PKP
   backoutThreshold: 3
 
 listenerThreads: 3
 
-mqSOConfig:
-  queueName: SO.TXN.I.PKP
-
 database:
   driverClass: oracle.jdbc.driver.OracleDriver
-  user: ${awsps:/inttra2/cvt/mercuryservices/partner-integration/pibk/oracleDB/user}
-  password: ${awsps:/inttra2/cvt/mercuryservices/partner-integration/pibk/oracleDB/password}
+  user: ${awsps:/inttra2/cvt/mercuryservices/partner-integration/pisi/oracleDB/user}
+  password: ${awsps:/inttra2/cvt/mercuryservices/partner-integration/pisi/oracleDB/password}
   url: jdbc:oracle:thin:@10.1.37.28:1521/cvt.nj.inttra.com
   initialSize: 5
   minSize: 5
@@ -94,7 +91,7 @@ dynamoDbConfig:
   writeCapacityUnits: 25
 
   # set this specify a prefix for DynamoDB tables, should be of the form: <acct>_<env>_booking
-  environment: inttra2_test_booking
+  environment: inttra2_test
 
   # set this to enable encryption at rest
   sseEnabled: false

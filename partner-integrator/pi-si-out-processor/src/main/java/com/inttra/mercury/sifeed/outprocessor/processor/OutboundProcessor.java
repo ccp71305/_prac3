@@ -38,8 +38,7 @@ public class OutboundProcessor extends AbstractTask {
     @Override
     public void process(final Message message,
                         final String pickupQueueUrl) {
-        //processMessage(getKey(message));
-        processMessage("093d1569-8307-4339-bbf0-04961e789a8e");
+        processMessage(getKey(message));
     }
 
     public void processMessage(String keyId) {

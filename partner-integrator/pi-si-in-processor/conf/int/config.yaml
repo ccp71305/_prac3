@@ -74,9 +74,6 @@ mqPickupConfig:
 
 listenerThreads: 3
 
-mqSOConfig:
-  queueName: SO.TXN.I.PKP
-
 database:
   driverClass: oracle.jdbc.driver.OracleDriver
   user: ${awsps:/inttra/int/mercuryservices/partner-integration/pisi/oracleDB/user}

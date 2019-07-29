@@ -74,9 +74,6 @@ mqPickupConfig:
 
 listenerThreads: 3
 
-mqSOConfig:
-  queueName: APPWAY.BRIDGE.PKP
-
 database:
   driverClass: oracle.jdbc.driver.OracleDriver
   user: ikvf
