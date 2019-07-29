@@ -77,9 +77,11 @@ with ZipFile("Schedule_Errors.zip", "w", ZIP_DEFLATED) as zip:
 s3Client.upload_file("Schedule_Errors.zip", s3Bucket, s3Prefix + "Schedule_Errors.zip")
 
 # Generate presigned url
+# Expires in 90 days (as seconds)
 key = s3Prefix + "Schedule_Errors.zip"
 url = s3Client.generate_presigned_url(
     ClientMethod='get_object',
+    ExpiresIn=7776000,
     Params={
         'Bucket': s3Bucket,
         'Key': key
