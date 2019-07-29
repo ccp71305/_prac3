@@ -1,3 +1,15 @@
+server:
+  type: default
+  rootPath: /pisi
+  applicationContextPath: /
+  adminContextPath: /admin
+  applicationConnectors:
+    - type: http
+      port: 8080
+  adminConnectors:
+    - type: http
+      port: 8081
+
 logging:
   level: INFO
   loggers:
@@ -46,7 +58,7 @@ s3WorkspaceConfig:
   bucket: inttra2-pr-workspace
 
 sqsPickupConfig:
-  queueUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_pr_sqs_pi_statusevents
+  queueUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_pr_sqs_pi_si
   waitTimeSeconds: 20
   maxNumberOfMessages: 3
 

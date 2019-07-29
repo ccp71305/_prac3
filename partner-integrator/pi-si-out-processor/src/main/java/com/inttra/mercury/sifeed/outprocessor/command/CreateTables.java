@@ -45,7 +45,7 @@ public class CreateTables extends ConfiguredCommand<SIFeedApplicationConfig> {
     private static final Long lowerThroughPutCapacity = 5L;
 
     public CreateTables() {
-        super("create-tables", "Create all of the booking DynamoDB tables");
+        super("create-tables", "Create all of the si DynamoDB tables");
     }
 
     @Override

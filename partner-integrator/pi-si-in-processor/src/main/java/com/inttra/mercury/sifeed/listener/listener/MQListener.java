@@ -19,7 +19,7 @@ public class MQListener extends AbstractMQListener {
 
     @Override
     public void process(String content) throws Exception {
-        log.info("Booking_Message -> " + content);
+        log.info("SI_Message -> " + content);
         task.processMessage(content, null);
     }
 }

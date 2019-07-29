@@ -20,10 +20,6 @@ public class SIApplicationConfig extends ApplicationConfiguration {
     @NotNull
     private MQConfig mqPickupConfig;
 
-    @JsonProperty
-    @NotNull
-    private MQConfig mqSOConfig;
-
     @Valid
     @NotNull
     @JsonProperty

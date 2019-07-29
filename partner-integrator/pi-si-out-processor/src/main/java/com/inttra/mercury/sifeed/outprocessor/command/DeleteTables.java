@@ -22,7 +22,7 @@ public class DeleteTables extends ConfiguredCommand<SIFeedApplicationConfig> {
     private static final Logger logger = LoggerFactory.getLogger(DeleteTables.class);
 
     public DeleteTables() {
-        super("delete-tables", "Delete all of the booking DynamoDB tables");
+        super("delete-tables", "Delete all of the si DynamoDB tables");
     }
 
     @Override

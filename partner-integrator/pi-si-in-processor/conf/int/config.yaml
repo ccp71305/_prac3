@@ -1,6 +1,6 @@
 server:
   type: default
-  rootPath: /booking #this is temp untill entitlement is added
+  rootPath: /pisi #this is temp untill entitlement is added
   applicationContextPath: /
   adminContextPath: /admin
   applicationConnectors:
@@ -73,9 +73,6 @@ mqPickupConfig:
   backoutThreshold: 3
 
 listenerThreads: 3
-
-mqSOConfig:
-  queueName: SO.TXN.I.PKP
 
 database:
   driverClass: oracle.jdbc.driver.OracleDriver
