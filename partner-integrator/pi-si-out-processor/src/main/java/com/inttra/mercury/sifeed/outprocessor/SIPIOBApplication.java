@@ -30,7 +30,7 @@ public class SIPIOBApplication {
     }
 
     public static void main(final String[] args) throws Exception {
-        logger.info("Starting StatusEventPIOBApplication...");
+        logger.info("Starting SIPIOBApplication...");
         InttraServer<SIFeedApplicationConfig> server = newServer();
         server.run(args);
     }
