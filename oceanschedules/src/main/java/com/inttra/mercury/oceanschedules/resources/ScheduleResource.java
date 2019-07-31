@@ -5,8 +5,7 @@ import com.google.inject.Inject;
 import com.inttra.mercury.exception.MercuryUuidException;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.model.InttraSchedule;
-import com.inttra.mercury.oceanschedules.rto.Schedule;
-import com.inttra.mercury.oceanschedules.service.ScheduleService;
+import com.inttra.mercury.oceanschedules.service.ScheduleSearchService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
@@ -28,7 +27,6 @@ import javax.ws.rs.core.SecurityContext;
 import javax.ws.rs.core.UriInfo;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.Collections;
 import java.util.List;
 
 /**
@@ -41,19 +39,19 @@ import java.util.List;
 @Api(value = "Schedule Search API")
 public class ScheduleResource {
 
-    private final ScheduleService scheduleService;
+    private final ScheduleSearchService scheduleService;
 
     @Inject
-    public ScheduleResource(ScheduleService scheduleService) {
+    public ScheduleResource(ScheduleSearchService scheduleService) {
         this.scheduleService = scheduleService;
     }
 
     /**
      * Search for carrier schedules
      *
-     * @param uriInfo
-     * @param securityContext
-     * @throws MercuryUuidException
+     * @param uriInfo HTTP URI details
+     * @param securityContext Identity and security info of the entity invoking request
+     * @throws MercuryUuidException On failures, throws common Mercury Exception
      */
     @GET
     @RolesAllowed({"OCEANSCHEDULE_API_USER", "OCEANSCHEDULE_USER"})
@@ -79,22 +77,16 @@ public class ScheduleResource {
             @ApiResponse(code = 500, message = "An error has occurred")
     })
     public Response getSchedules(@Context UriInfo uriInfo, @Context SecurityContext securityContext) {
-        Instant startTime = Instant.now();
-        MultivaluedMap<String, String> queryParameters = null;
         if (null == uriInfo) {
             throw new MercuryOSServiceException(
                     MercuryOSServiceException.MER_OSSVC_EX.RESOURCE_FETCH_EXCEPTION);
-        } else {
-            queryParameters = uriInfo.getQueryParameters();
-            log.debug("uriInfo -> {0}", queryParameters.toString());
         }
-        List<Schedule> schedules = scheduleService.getSchedules(queryParameters);
-        Instant endTime = Instant.now();
-        double duration = Duration.between(startTime,endTime).toMillis() / 1.0;
-        if (schedules == null) {
-            schedules = Collections.emptyList();
-        }
-        log.info(String.format("Duration: %s ms", duration));
+        Instant startTime = Instant.now();
+        MultivaluedMap<String, String> queryParameters = uriInfo.getQueryParameters();
+        log.debug("uriInfo -> {}", queryParameters);
+        List<InttraSchedule> schedules = scheduleService.getSchedules(queryParameters);
+        long elapsedMills = Duration.between(startTime, Instant.now()).toMillis();
+        log.info("Completed request to {} in {}, returning {} schedules", uriInfo.getRequestUri(), elapsedMills, schedules.size() );
         return Response.status(Response.Status.OK).entity(schedules).build();
     }
 

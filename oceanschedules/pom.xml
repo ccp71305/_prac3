@@ -236,7 +236,7 @@
                                 <version>${build.number}</version>
                             </info>
                             <swaggerDirectory>${basedir}/generated/swagger-ui</swaggerDirectory>
-                            <swaggerFileName>rates-api-1.0</swaggerFileName>
+                            <swaggerFileName>oceanschedules-api-1.0</swaggerFileName>
                             <swaggerApiReader>com.github.kongchen.swagger.docgen.reader.JaxrsReader</swaggerApiReader>
                         </apiSource>
                     </apiSources>

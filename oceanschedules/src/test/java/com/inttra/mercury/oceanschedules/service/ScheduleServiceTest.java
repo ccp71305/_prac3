@@ -14,7 +14,6 @@ import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchOptionalCriteria;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria;
-import com.inttra.mercury.oceanschedules.util.UserSearchRequestValidator;
 import com.inttra.mercury.oceanschedules.util.s3.S3Service;
 import io.searchbox.client.JestClient;
 import mockit.Deencapsulation;
@@ -90,12 +89,6 @@ public class ScheduleServiceTest {
     @Mocked
     private ServiceDefinition geographyServiceDefinition;
 
-    @Mocked
-    UserSearchRequestValidator userSearchRequestValidator;
-
-    @Mocked
-    InttraScheduleCollector inttraScheduleCollector;
-
     public ScheduleServiceTest() {
     }
 
@@ -103,7 +96,7 @@ public class ScheduleServiceTest {
     public void setUp() {
         scheduleServiceMockUp = new ScheduleServiceMockUp();
         scheduleService = new ScheduleService(restExchangeService, apiConfigurationService,
-                serviceLocator, translatorService, enrichmentService, geoLocationService, userSearchRequestValidator, inttraScheduleCollector);
+                serviceLocator, translatorService, enrichmentService, geoLocationService);
 
     }
 
