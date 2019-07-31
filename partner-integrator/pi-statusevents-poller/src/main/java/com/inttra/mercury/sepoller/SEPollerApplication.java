@@ -8,6 +8,8 @@ import com.inttra.mercury.common.listener.mq.Listener;
 import com.inttra.mercury.common.listener.mq.ListenerManager;
 import com.inttra.mercury.sepoller.config.SEPollerApplicationConfig;
 import com.inttra.mercury.sepoller.config.SEPollerApplicationInjector;
+import com.inttra.mercury.sepoller.scheduler.StatusEventDataFeedExportJob;
+import com.inttra.mercury.sepoller.service.SEFeedService;
 import io.dropwizard.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
@@ -24,6 +26,7 @@ public class SEPollerApplication {
         return InttraServer.<SEPollerApplicationConfig>builder()
                 .configurationClass(SEPollerApplicationConfig.class)
                 .moduleGenerator(SEPollerApplicationInjector::generator)
+                .postSetupHook(SEPollerApplication::resetPendingStatus)
                 .postSetupHook(SEPollerApplication::startListener)
                 .build();
     }
@@ -41,5 +44,11 @@ public class SEPollerApplication {
         final ListenerManager listenerManager = new ListenerManager(listeners);
         env.lifecycle().manage(listenerManager);
         listenerManager.start();
+    }
+
+    private static void resetPendingStatus(SEPollerApplicationConfig config, Environment env, Injector injector) {
+        SEFeedService job = injector.getInstance(SEFeedService.class);
+        job.resetSEFeedStatus();
+        log.info("Reset Status completed");
     }
 }

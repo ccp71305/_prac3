@@ -21,7 +21,6 @@ public class Poller implements Listener {
     }
 
     public void startup() {
-        job.init();
         while (!isStop()) {
             try {
                 long startTime = System.currentTimeMillis();
