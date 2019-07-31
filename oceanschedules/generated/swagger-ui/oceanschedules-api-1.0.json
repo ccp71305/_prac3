@@ -39,25 +39,28 @@
         }, {
           "name" : "searchDate",
           "in" : "query",
-          "description" : "Departure Date or Arrival Date",
-          "required" : true,
-          "type" : "LocalDate"
-        }, {
-          "name" : "searchDateType",
-          "in" : "query",
-          "description" : "Type of date: ByDepartureDate, ByArrivalDate",
+          "description" : "Local Departure Date or Arrival Date, [YYYY-MM-DD] format",
           "required" : true,
           "type" : "string"
         }, {
+          "name" : "searchDateType",
+          "in" : "query",
+          "description" : "Type of date",
+          "required" : true,
+          "type" : "string",
+          "enum" : [ "ByDepartureDate", "ByArrivalDate" ]
+        }, {
           "name" : "weeksOut",
           "in" : "query",
-          "description" : "Number of weeks (1 to 6)",
+          "description" : "Number of weeks",
           "required" : true,
-          "type" : "int"
+          "type" : "int",
+          "maximum" : 6,
+          "minimum" : 1
         }, {
           "name" : "scacs",
           "in" : "query",
-          "description" : "Comma sepaarated list of scac codes, or empty for all scac codes",
+          "description" : "Comma separated list of scac codes. If scac code(s) are not provided, defaults to all available scac codes",
           "required" : false,
           "type" : "string"
         }, {
@@ -65,19 +68,22 @@
           "in" : "query",
           "description" : "Search for direct schedules only",
           "required" : false,
-          "type" : "boolean"
+          "type" : "boolean",
+          "default" : false
         }, {
           "name" : "includeNearbyOriginPorts",
           "in" : "query",
           "description" : "Include surrounding ports for Origin port",
           "required" : false,
-          "type" : "boolean"
+          "type" : "boolean",
+          "default" : false
         }, {
           "name" : "includeNearbyDestinationPorts",
           "in" : "query",
           "description" : "Include surrounding ports for Destination port",
           "required" : false,
-          "type" : "boolean"
+          "type" : "boolean",
+          "default" : false
         } ],
         "responses" : {
           "200" : {

@@ -61,13 +61,13 @@ public class ScheduleResource {
             @ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header"),
             @ApiImplicitParam(name = "originPort", value = "UNECE Location Code of Origin Port", required = true, dataType = "string", paramType = "query"),
             @ApiImplicitParam(name = "destinationPort", value = "UNECE Location Code of Destination Port", required = true, dataType = "string", paramType = "query"),
-            @ApiImplicitParam(name = "searchDate", value = "Departure Date or Arrival Date", required = true, dataType = "LocalDate", paramType = "query"),
-            @ApiImplicitParam(name = "searchDateType", value = "Type of date: ByDepartureDate, ByArrivalDate", required = true, dataType = "string", paramType = "query"),
-            @ApiImplicitParam(name = "weeksOut", value = "Number of weeks (1 to 6)", required = true, dataType = "int", paramType = "query"),
-            @ApiImplicitParam(name = "scacs", value = "Comma sepaarated list of scac codes, or empty for all scac codes", required = false, dataType = "string", paramType = "query"),
-            @ApiImplicitParam(name = "directOnly", value = "Search for direct schedules only", required = false, dataType = "boolean", paramType = "query"),
-            @ApiImplicitParam(name = "includeNearbyOriginPorts", value = "Include surrounding ports for Origin port", required = false, dataType = "boolean", paramType = "query"),
-            @ApiImplicitParam(name = "includeNearbyDestinationPorts", value = "Include surrounding ports for Destination port", required = false, dataType = "boolean", paramType = "query")
+            @ApiImplicitParam(name = "searchDate", value = "Local Departure Date or Arrival Date, [YYYY-MM-DD] format", required = true, dataType = "string", paramType = "query"),
+            @ApiImplicitParam(name = "searchDateType", value = "Type of date", allowableValues = "ByDepartureDate, ByArrivalDate", required = true, dataType = "string", paramType = "query"),
+            @ApiImplicitParam(name = "weeksOut", value = "Number of weeks", allowableValues = "range[1, 6]", required = true, dataType = "int", paramType = "query"),
+            @ApiImplicitParam(name = "scacs", value = "Comma separated list of scac codes. If scac code(s) are not provided, defaults to all available scac codes", required = false, dataType = "string", paramType = "query"),
+            @ApiImplicitParam(name = "directOnly", value = "Search for direct schedules only", required = false, dataType = "boolean", paramType = "query", defaultValue = "false"),
+            @ApiImplicitParam(name = "includeNearbyOriginPorts", value = "Include surrounding ports for Origin port", required = false, dataType = "boolean", paramType = "query", defaultValue = "false"),
+            @ApiImplicitParam(name = "includeNearbyDestinationPorts", value = "Include surrounding ports for Destination port", required = false, dataType = "boolean", paramType = "query", defaultValue = "false")
     })
     @ApiResponses(value = {
             @ApiResponse(code = 200, message = "200 Successful response returning a list of schedules"),
