@@ -4,11 +4,18 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.inttra.mercury.exception.MercuryUuidException;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
-import com.inttra.mercury.oceanschedules.rto.Schedule;
-import com.inttra.mercury.oceanschedules.service.ScheduleService;
+import com.inttra.mercury.oceanschedules.model.InttraSchedule;
+import com.inttra.mercury.oceanschedules.service.ScheduleSearchService;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiImplicitParam;
+import io.swagger.annotations.ApiImplicitParams;
+import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiResponse;
+import io.swagger.annotations.ApiResponses;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.annotation.security.RolesAllowed;
+import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
 import javax.ws.rs.Path;
 import javax.ws.rs.Produces;
@@ -20,71 +27,66 @@ import javax.ws.rs.core.SecurityContext;
 import javax.ws.rs.core.UriInfo;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.Collections;
 import java.util.List;
 
 /**
- * Schedule resources related to carrier scheduling
- *
- * @swaggerNotes 'implicitParam' notation - name|dataType|paramType|required|defaultValue|minValue|maxValue|allowableValues|allowMultiple|description
- * 'responseMessage' notation - statusCode message `object
+ * Schedule search resource
  */
 @Path("/schedule")
 @Slf4j
+@Consumes(MediaType.APPLICATION_JSON)
+@Produces(MediaType.APPLICATION_JSON)
+@Api(value = "Schedule Search API")
 public class ScheduleResource {
 
-    private final ScheduleService scheduleService;
+    private final ScheduleSearchService scheduleService;
 
     @Inject
-    public ScheduleResource(ScheduleService scheduleService) {
+    public ScheduleResource(ScheduleSearchService scheduleService) {
         this.scheduleService = scheduleService;
     }
 
     /**
      * Search for carrier schedules
      *
-     * @param uriInfo
-     * @param securityContext
-     * @throws MercuryUuidException
-     * @authorization required
-     * @scope OCEANSCHEDULE_USER
-     * @scope OCEANSCHEDULE_API_USER
-     * @implicitParam scac|String|query|true|||||true|carrier SCAC code
-     * @implicitParam searchDate|String|query|true|||||false|search date in format yyyy-MM-dd
-     * @implicitParam searchDateType|String|query|true||||byArrivalDate,byDepartureDate|false|Search date type which can be 'byArrivalDate' or 'byDepartureDate'
-     * @implicitParam originPort|String|query|true|||||false|origin port UN location code
-     * @implicitParam destinationPort|String|query|true|||||false|destination port UN location code
-     * @implicitParam weeksOut|Integer|query|true||1|6|1,2,3,4,5,6|false|number of weeks to include in the search. Can be a single digit between 1 and 6
-     * @implicitParam includeNearbyOriginPorts|boolean|query|false||||true,false|false|includes nearby ports to the submitted originPort
-     * @implicitParam includeNearbyDestinationPorts|boolean|query|false||||true,false|false|includes nearby ports to the submitted destinationPort
-     * @responseMessage 200 Successful response returning a list of schedules
-     * @responseType java.util.List<com.inttra.mercury.oceanschedules.rto.Schedule>
-     * @responseMessage 400 Invalid parameters passed `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
-     * @responseMessage 401 User is unauthorized `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
-     * @responseMessage 403 User is forbidden `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
-     * @responseMessage 500 An error has occurred `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
+     * @param uriInfo HTTP URI details
+     * @param securityContext Identity and security info of the entity invoking request
+     * @throws MercuryUuidException On failures, throws common Mercury Exception
      */
     @GET
     @RolesAllowed({"OCEANSCHEDULE_API_USER", "OCEANSCHEDULE_USER"})
     @Timed
-    @Produces(MediaType.APPLICATION_JSON)
+    @ApiOperation(value = "Search for port-pairs", response = InttraSchedule.class, responseContainer = "List")
+    @ApiImplicitParams({
+            @ApiImplicitParam(name = "Authorization", value = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header"),
+            @ApiImplicitParam(name = "originPort", value = "UNECE Location Code of Origin Port", required = true, dataType = "string", paramType = "query"),
+            @ApiImplicitParam(name = "destinationPort", value = "UNECE Location Code of Destination Port", required = true, dataType = "string", paramType = "query"),
+            @ApiImplicitParam(name = "searchDate", value = "Local Departure Date or Arrival Date, [YYYY-MM-DD] format", required = true, dataType = "string", paramType = "query"),
+            @ApiImplicitParam(name = "searchDateType", value = "Type of date", allowableValues = "ByDepartureDate, ByArrivalDate", required = true, dataType = "string", paramType = "query"),
+            @ApiImplicitParam(name = "weeksOut", value = "Number of weeks", allowableValues = "range[1, 6]", required = true, dataType = "int", paramType = "query"),
+            @ApiImplicitParam(name = "scacs", value = "Comma separated list of scac codes. If scac code(s) are not provided, defaults to all available scac codes", required = false, dataType = "string", paramType = "query"),
+            @ApiImplicitParam(name = "directOnly", value = "Search for direct schedules only", required = false, dataType = "boolean", paramType = "query", defaultValue = "false"),
+            @ApiImplicitParam(name = "includeNearbyOriginPorts", value = "Include surrounding ports for Origin port", required = false, dataType = "boolean", paramType = "query", defaultValue = "false"),
+            @ApiImplicitParam(name = "includeNearbyDestinationPorts", value = "Include surrounding ports for Destination port", required = false, dataType = "boolean", paramType = "query", defaultValue = "false")
+    })
+    @ApiResponses(value = {
+            @ApiResponse(code = 200, message = "200 Successful response returning a list of schedules"),
+            @ApiResponse(code = 400, message = "Invalid parameters passed"),
+            @ApiResponse(code = 401, message = "User is unauthorized "),
+            @ApiResponse(code = 403, message = "User is forbidden"),
+            @ApiResponse(code = 500, message = "An error has occurred")
+    })
     public Response getSchedules(@Context UriInfo uriInfo, @Context SecurityContext securityContext) {
-        Instant startTime = Instant.now();
-        MultivaluedMap<String, String> queryParameters = null;
         if (null == uriInfo) {
             throw new MercuryOSServiceException(
                     MercuryOSServiceException.MER_OSSVC_EX.RESOURCE_FETCH_EXCEPTION);
-        } else {
-            queryParameters = uriInfo.getQueryParameters();
-            log.debug("uriInfo -> {0}", queryParameters.toString());
         }
-        List<Schedule> schedules = scheduleService.getSchedules(queryParameters);
-        Instant endTime = Instant.now();
-        double duration = Duration.between(startTime,endTime).toMillis() / 1.0;
-        if (schedules == null) {
-            schedules = Collections.emptyList();
-        }
-        log.info(String.format("Duration: %s ms", duration));
+        Instant startTime = Instant.now();
+        MultivaluedMap<String, String> queryParameters = uriInfo.getQueryParameters();
+        log.debug("uriInfo -> {}", queryParameters);
+        List<InttraSchedule> schedules = scheduleService.getSchedules(queryParameters);
+        long elapsedMills = Duration.between(startTime, Instant.now()).toMillis();
+        log.info("Completed request to {} in {}, returning {} schedules", uriInfo.getRequestUri(), elapsedMills, schedules.size() );
         return Response.status(Response.Status.OK).entity(schedules).build();
     }
 

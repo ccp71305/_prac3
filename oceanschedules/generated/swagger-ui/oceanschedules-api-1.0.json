@@ -1,0 +1,297 @@
+{
+  "swagger" : "2.0",
+  "info" : {
+    "version" : "1.0",
+    "title" : "Ocean Schedules API"
+  },
+  "basePath" : "/oceanschedules",
+  "tags" : [ {
+    "name" : "Schedule Search API"
+  } ],
+  "schemes" : [ "https" ],
+  "paths" : {
+    "/schedule" : {
+      "get" : {
+        "tags" : [ "Schedule Search API" ],
+        "summary" : "Search for port-pairs",
+        "description" : "",
+        "operationId" : "getSchedules",
+        "consumes" : [ "application/json" ],
+        "produces" : [ "application/json" ],
+        "parameters" : [ {
+          "name" : "Authorization",
+          "in" : "header",
+          "description" : "Bearer <your-token-here>",
+          "required" : true,
+          "type" : "string"
+        }, {
+          "name" : "originPort",
+          "in" : "query",
+          "description" : "UNECE Location Code of Origin Port",
+          "required" : true,
+          "type" : "string"
+        }, {
+          "name" : "destinationPort",
+          "in" : "query",
+          "description" : "UNECE Location Code of Destination Port",
+          "required" : true,
+          "type" : "string"
+        }, {
+          "name" : "searchDate",
+          "in" : "query",
+          "description" : "Local Departure Date or Arrival Date, [YYYY-MM-DD] format",
+          "required" : true,
+          "type" : "string"
+        }, {
+          "name" : "searchDateType",
+          "in" : "query",
+          "description" : "Type of date",
+          "required" : true,
+          "type" : "string",
+          "enum" : [ "ByDepartureDate", "ByArrivalDate" ]
+        }, {
+          "name" : "weeksOut",
+          "in" : "query",
+          "description" : "Number of weeks",
+          "required" : true,
+          "type" : "int",
+          "maximum" : 6,
+          "minimum" : 1
+        }, {
+          "name" : "scacs",
+          "in" : "query",
+          "description" : "Comma separated list of scac codes. If scac code(s) are not provided, defaults to all available scac codes",
+          "required" : false,
+          "type" : "string"
+        }, {
+          "name" : "directOnly",
+          "in" : "query",
+          "description" : "Search for direct schedules only",
+          "required" : false,
+          "type" : "boolean",
+          "default" : false
+        }, {
+          "name" : "includeNearbyOriginPorts",
+          "in" : "query",
+          "description" : "Include surrounding ports for Origin port",
+          "required" : false,
+          "type" : "boolean",
+          "default" : false
+        }, {
+          "name" : "includeNearbyDestinationPorts",
+          "in" : "query",
+          "description" : "Include surrounding ports for Destination port",
+          "required" : false,
+          "type" : "boolean",
+          "default" : false
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "200 Successful response returning a list of schedules",
+            "schema" : {
+              "type" : "array",
+              "items" : {
+                "$ref" : "#/definitions/InttraSchedule"
+              }
+            }
+          },
+          "400" : {
+            "description" : "Invalid parameters passed"
+          },
+          "401" : {
+            "description" : "User is unauthorized "
+          },
+          "403" : {
+            "description" : "User is forbidden"
+          },
+          "500" : {
+            "description" : "An error has occurred"
+          }
+        }
+      }
+    }
+  },
+  "securityDefinitions" : {
+    "INTTRA Authentication" : {
+      "type" : "oauth2",
+      "tokenUrl" : "https://api.inttra.com/auth",
+      "flow" : "application",
+      "scopes" : {
+        "Rates" : ""
+      }
+    }
+  },
+  "definitions" : {
+    "InttraLeg" : {
+      "type" : "object",
+      "properties" : {
+        "sequence" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "transportID" : {
+          "type" : "string"
+        },
+        "serviceName" : {
+          "type" : "string"
+        },
+        "transportType" : {
+          "type" : "string"
+        },
+        "transportName" : {
+          "type" : "string"
+        },
+        "conveyanceNumber" : {
+          "type" : "string"
+        },
+        "departureUnloc" : {
+          "type" : "string"
+        },
+        "departureCityName" : {
+          "type" : "string"
+        },
+        "departureCountry" : {
+          "type" : "string"
+        },
+        "departureSubdivision" : {
+          "type" : "string"
+        },
+        "departureTerminal" : {
+          "type" : "string"
+        },
+        "departureDate" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "arrivalUnloc" : {
+          "type" : "string"
+        },
+        "arrivalCityName" : {
+          "type" : "string"
+        },
+        "arrivalCountry" : {
+          "type" : "string"
+        },
+        "arrivalSubdivision" : {
+          "type" : "string"
+        },
+        "arrivalTerminal" : {
+          "type" : "string"
+        },
+        "arrivalDate" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "transshipmentIndicator" : {
+          "type" : "boolean"
+        },
+        "transitDuration" : {
+          "type" : "integer",
+          "format" : "int32"
+        }
+      }
+    },
+    "InttraSchedule" : {
+      "type" : "object",
+      "properties" : {
+        "scac" : {
+          "type" : "string"
+        },
+        "carrierName" : {
+          "type" : "string"
+        },
+        "serviceName" : {
+          "type" : "string"
+        },
+        "vesselName" : {
+          "type" : "string"
+        },
+        "voyageNumber" : {
+          "type" : "string"
+        },
+        "imoNumber" : {
+          "type" : "string"
+        },
+        "originUnloc" : {
+          "type" : "string"
+        },
+        "originCountry" : {
+          "type" : "string"
+        },
+        "originCityName" : {
+          "type" : "string"
+        },
+        "originSubdivision" : {
+          "type" : "string"
+        },
+        "originTerminal" : {
+          "type" : "string"
+        },
+        "destinationUnloc" : {
+          "type" : "string"
+        },
+        "destinationCountry" : {
+          "type" : "string"
+        },
+        "destinationSubdivision" : {
+          "type" : "string"
+        },
+        "destinationCityName" : {
+          "type" : "string"
+        },
+        "destinationTerminal" : {
+          "type" : "string"
+        },
+        "originDepartureDate" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "destinationArrivalDate" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "estimatedTerminalCutoff" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "terminalCutoff" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "bkCutoff" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "siCutoff" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "hazBkCutoff" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "vgmCutoff" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "reeferCutoff" : {
+          "type" : "string",
+          "format" : "date-time"
+        },
+        "totalDuration" : {
+          "type" : "integer",
+          "format" : "int32"
+        },
+        "scheduleType" : {
+          "type" : "string"
+        },
+        "legs" : {
+          "type" : "array",
+          "items" : {
+            "$ref" : "#/definitions/InttraLeg"
+          }
+        }
+      }
+    }
+  }
+}

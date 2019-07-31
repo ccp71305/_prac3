@@ -1,0 +1,10 @@
+{
+  "INTTRA Authentication": {
+    "type": "oauth2",
+    "tokenUrl": "https://api.inttra.com/auth",
+    "flow": "application",
+    "scopes": {
+      "Rates" : ""
+    }
+  }
+}

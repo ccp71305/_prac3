@@ -8,7 +8,6 @@ import com.inttra.mercury.oceanschedules.client.networkservices.geography.Geogra
 import com.inttra.mercury.oceanschedules.client.networkservices.geography.model.Geography;
 import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
-import com.inttra.mercury.oceanschedules.model.InttraSchedule;
 import com.inttra.mercury.oceanschedules.restclient.OceanSchedulesRestExchangeService;
 import com.inttra.mercury.oceanschedules.rto.Schedule;
 import com.inttra.mercury.oceanschedules.service.locator.ServiceLocator;
@@ -17,7 +16,6 @@ import com.inttra.mercury.oceanschedules.util.ScheduleSearchEnrichmentFields;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchHelper;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchOptionalCriteria;
 import com.inttra.mercury.oceanschedules.util.ScheduleSearchRequiredCriteria;
-import com.inttra.mercury.oceanschedules.util.UserSearchRequestValidator;
 import com.inttra.mercury.oceanschedules.util.function.FunctionUtils;
 import com.inttra.mercury.oceanschedules.util.thread.MdcThreadFactory;
 import lombok.extern.slf4j.Slf4j;
@@ -42,7 +40,11 @@ import java.util.stream.IntStream;
  * This class handles the logic behind a call to the schedule resource. This includes reaching out
  * to any carrier api's and inttra databases, to receive schedule data and maps them to a proper
  * rest contract object
+ *
+ * @deprecated
+ * Refactored service. Use ScheduleSearchService instead
  */
+@Deprecated
 @Slf4j
 public class ScheduleService {
 
@@ -54,24 +56,18 @@ public class ScheduleService {
     private final EnrichmentService enrichmentService;
     protected ServiceLocator serviceLocator;
     private final GeographyClient geographyClient;
-    private final UserSearchRequestValidator userSearchRequestValidator;
-    private final InttraScheduleCollector inttraScheduleCollector;
 
     @Inject
     public ScheduleService(OceanSchedulesRestExchangeService restExchangeService,
                            CarrierApiBuilderService apiBuilderService, ServiceLocator serviceLocator,
                            TranslatorService translatorService, EnrichmentService enrichmentService,
-                           GeographyClient geographyClient,
-                           UserSearchRequestValidator userSearchRequestValidator,
-                           InttraScheduleCollector inttraScheduleCollector) {
+                           GeographyClient geographyClient) {
         this.restExchangeService = restExchangeService;
         this.apiBuilderService = apiBuilderService;
         this.serviceLocator = serviceLocator;
         this.translatorService = translatorService;
         this.enrichmentService = enrichmentService;
         this.geographyClient = geographyClient;
-        this.inttraScheduleCollector = inttraScheduleCollector;
-        this.userSearchRequestValidator = userSearchRequestValidator;
     }
 
     /**
@@ -299,18 +295,5 @@ public class ScheduleService {
                     throw new MercuryOSServiceException(
                             MercuryOSServiceException.MER_OSSVC_EX.INTTRA_FALLBACK_RESOURCE_COMMUNICATION_FAILURE);
                 }).join();
-    }
-
-    /**
-     * This method handles searching for schedule data based on input query parameters
-     *
-     * @param searchCriteria
-     * @return a list of schedules found based on input search criteria
-     */
-    public List<InttraSchedule> getSchedulesNewProcess(MultivaluedMap<String, String> searchCriteria) {
-        Map<String, Object> validatedInputQueryParams = userSearchRequestValidator.validate(searchCriteria);
-        List<InttraSchedule> inttraSchedules = inttraScheduleCollector.getSchedules(validatedInputQueryParams);
-        enrichmentService.enrichSchedules(inttraSchedules, validatedInputQueryParams);
-        return inttraSchedules;
     }
 }
