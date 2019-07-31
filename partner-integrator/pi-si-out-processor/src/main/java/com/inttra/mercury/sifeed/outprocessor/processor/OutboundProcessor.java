@@ -23,6 +23,9 @@ public class OutboundProcessor extends AbstractTask {
     private final SIDao dao;
     private final SubscriptionService subscriptionService;
     private final AppianwayIntegrator appianwayIntegrator;
+    private final static String COMPONENT_NAME = "pi-si-out-processor";
+    private final static String CONTEXT_CODE = "submitShippingInstruction";
+
 
     @Inject
     public OutboundProcessor(final SQSClient sqsClient,
@@ -42,16 +45,16 @@ public class OutboundProcessor extends AbstractTask {
     }
 
     public void processMessage(String keyId) {
-        log.info("Processing SE message with id :" + keyId);
+        log.info("Processing SI message with id :" + keyId);
         try {
             List<String> ipfIds = subscriptionService.getSubscriptionList();
             if (ipfIds != null && !ipfIds.isEmpty()) {
                 String outContent = getContainerEvent(keyId);
-                appianwayIntegrator.outbound(outContent, ipfIds, keyId);
+                appianwayIntegrator.outbound(outContent, ipfIds, keyId, COMPONENT_NAME, CONTEXT_CODE);
             }
-            log.info("Successfully Processed SE message with id :" + keyId);
+            log.info("Successfully Processed SI message with id :" + keyId);
         } catch (Exception ex) {
-            log.error("Error processing SE message with id :" + keyId, ex);
+            log.error("Error processing SI message with id :" + keyId, ex);
             throw new RuntimeException(ex);
         }
     }
