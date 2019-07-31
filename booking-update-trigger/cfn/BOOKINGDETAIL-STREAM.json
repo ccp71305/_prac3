@@ -49,7 +49,7 @@
 		"Runtime": "python3.6",
 		"Handler": "index.handler",
 		"Role": { "Ref" : "SendLambdaRoleArn" },
-		"Timeout": 5,
+		"Timeout": 15,
 		"Environment": {
 		    "Variables": {
 			"topic_arn": {
