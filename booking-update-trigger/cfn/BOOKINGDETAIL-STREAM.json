@@ -48,7 +48,7 @@
 		},
 		"Runtime": "python3.6",
 		"Handler": "index.handler",
-		"Role": { "Ref" : "${Account}_${Environment}_${Application}_SendLambdaRole" },
+		"Role": { "Ref" : "SendLambdaRoleArn" },
 		"Timeout": 5,
 		"Environment": {
 		    "Variables": {
