@@ -40,6 +40,9 @@ import java.util.stream.IntStream;
  * This class handles the logic behind a call to the schedule resource. This includes reaching out
  * to any carrier api's and inttra databases, to receive schedule data and maps them to a proper
  * rest contract object
+ *
+ * @deprecated
+ * Refactored service. Use ScheduleSearchService instead
  */
 @Deprecated
 @Slf4j

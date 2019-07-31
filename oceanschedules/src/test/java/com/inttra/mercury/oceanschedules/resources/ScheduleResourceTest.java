@@ -49,7 +49,7 @@ public class ScheduleResourceTest {
      * Test empty response from scheduleSearchService
      */
     @Test
-    public void testGetSchedulesNullResponse() {
+    public void testGetSchedulesEmptyResponse() {
         new Expectations() {{
             scheduleSearchService.getSchedules((MultivaluedMap<String, String>) any);
             result = Collections.emptyList();
