@@ -16,17 +16,18 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.PaymentTermType;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.util.CollectionSupport;
+import org.apache.commons.lang.StringUtils;
+
+import javax.inject.Singleton;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
-import javax.inject.Singleton;
-import org.apache.commons.lang.StringUtils;
+
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Booker;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carrier;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Consignee;
@@ -397,7 +398,9 @@ public class PartyValidations {
         errors = checkPhone(errors, contact.getPhones(), party.calcPartyRole(), contact.getName());
 
         // check Faxes Rules
-        errors = checkFax(errors, contact.getFaxes(), party.calcPartyRole(), contact.getName());
+          if(contact.getFaxes() != null) {
+              errors = checkFax(errors, contact.getFaxes(), party.calcPartyRole(), contact.getName());
+          }
       }
 
       // Notification Contact Validation Rules
