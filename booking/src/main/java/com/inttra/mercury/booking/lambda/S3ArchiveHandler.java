@@ -164,9 +164,13 @@ public class S3ArchiveHandler {
 	}
 
 	public String writeToS3(BookingDetail bookingDetail) {
-		String key = calcKey(bookingDetail.getAudit().getCreatedDateUtc(), bookingDetail.getBookingId(), bookingDetail.getSequenceNumber());
-		String convertedPayload = toS3Json(bookingDetail);
-		return writeToS3(key, convertedPayload);
+		if (bookingDetail != null) {
+			String key = calcKey(bookingDetail.getAudit().getCreatedDateUtc(), bookingDetail.getBookingId(), bookingDetail.getSequenceNumber());
+			String convertedPayload = toS3Json(bookingDetail);
+			return writeToS3(key, convertedPayload);
+		} else {
+			return "No booking details are available.";
+		}
 	}
 
 	public String writeToS3(String key, String convertedPayload) {
