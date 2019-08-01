@@ -272,7 +272,7 @@ public class CustomerBookingResource {
         if (user.getPrimaryPhone() != null && !user.getPrimaryPhone().isEmpty()) {
             List<Contact> contacts = new ArrayList<>();
             contacts.add(Contact.builder()
-                    .name(user.getFirstName().concat(user.getSurName()))
+                    .name(user.getFirstName().concat(" ").concat(user.getSurName()))
                     .contactType(ContactType.InformationContact)
                     .phones(Collections.singletonList(user.getPrimaryPhone()))
                     .build());
