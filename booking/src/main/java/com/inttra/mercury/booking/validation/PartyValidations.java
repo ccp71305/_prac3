@@ -28,7 +28,17 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.*;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Booker;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carrier;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Consignee;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.ContractParty;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.FirstAdditionalNotifyParty;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Forwarder;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.FreightPayer;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.MainNotifyParty;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.MessageRecipient;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.SecondAdditionalNotifyParty;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Shipper;
 
 @Singleton
 public class PartyValidations {
