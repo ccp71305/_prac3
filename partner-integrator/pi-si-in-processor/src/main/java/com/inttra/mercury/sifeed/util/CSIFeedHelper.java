@@ -351,5 +351,4 @@ public class CSIFeedHelper {
         }
         return packageDescVO;
     }
-
 }
