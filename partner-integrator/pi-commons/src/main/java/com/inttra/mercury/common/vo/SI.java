@@ -38,6 +38,18 @@ public class SI implements Expires, DynamoHashKey<String> {
     private String carrierId;
 
     @DynamoDBAttribute
+    private String requestorId;
+
+    @DynamoDBAttribute
+    private String shipperId;
+
+    @DynamoDBAttribute
+    private String bookingNumber;
+
+    @DynamoDBAttribute
+    private String blNumber;
+
+    @DynamoDBAttribute
     private String message;
 
     @DynamoDBAttribute
