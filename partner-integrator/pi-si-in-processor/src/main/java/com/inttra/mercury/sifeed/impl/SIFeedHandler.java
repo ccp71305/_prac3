@@ -6,6 +6,14 @@ import com.inttra.mercury.common.handler.CFeedHandler;
 import com.inttra.mercury.common.schema.sivalidate.v1.ValidateSI;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportCoreHeaderType;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportSIPartInt;
+import com.inttra.mercury.common.schema.visibility.export.v1.PISIHdrPartiesType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PISIHdrPartyType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PISIHdrPartyTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PISIHdrReferenceType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PISIHdrReferenceTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PISIHdrReferencesType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PITransactionIdentifierTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PITransactionIdentifiersType;
 import com.inttra.mercury.common.util.CMessageContext;
 import com.inttra.mercury.common.vo.SI;
 import com.inttra.mercury.sifeed.alias.CAliasService;
@@ -34,54 +42,66 @@ public class SIFeedHandler extends CFeedHandler {
         this.aliasService = aliasService;
     }
 
-    /**
-     * Implemented method for message processing
-     */
     @Override
     public void processMessage(CMessageContext messageContext) throws EException {
-
         try {
+            log.info("Processing SI inbound message with transaction id : " + messageContext.getTransactionId());
             Long startTime = new Date().getTime();
             String siHarmPayload = messageContext.getPayload();
             ValidateSI validateSI = unmarshalPayloadToObject(siHarmPayload, ValidateSI.class, SI_HARM_PACKAGE);
-
-            /* retrieve values from DB*/
             CSIBuilderVO csiBuilderVO = new CSIBuilderVO();
             csiBuilderVO.setSid(messageContext.getTransactionId().toString());
             siFeedService.getSIDetails(csiBuilderVO);
-
-            /* To build the final Kewill XML using SI Harm values and DB values */
             CSIFeedBuilder builder = new CSIFeedBuilder(siFeedService, aliasService);
             ExportCoreHeaderType header = getHeader(messageContext);
             ExportSIPartInt exportSIKewill = builder.buildKewillXML(header, validateSI, csiBuilderVO);
-            /* Marshall SI Kewill payload*/
-            //String payload = marshalAnnotatedObject(exportSIKewill);
-            //messageContext.setPartnerPayload(payload);
             Long endTime = new Date().getTime();
-            log.debug("Message processing finished for transaction Id:" + messageContext.getTransactionId() + " took" + (endTime - startTime)
-                    + " milli seconds");
             siFeedService.save(buildPersistObject(exportSIKewill));
+            log.info("Successfully Processed SI message with transaction id :" + messageContext.getTransactionId() + " took" + (endTime - startTime)
+                    + " ms");
         } catch (Exception e) {
-            log.error("Exception :" + e.getMessage());
+            log.error("Error Processing SI message - " + messageContext.getTransactionId(), e);
             EException eException = new EException();
             eException.setStackTrace(e.getStackTrace());
             throw eException;
         }
-
-        log.debug("[Method Exit][process]");
-
     }
 
     private SI buildPersistObject(ExportSIPartInt exportSIKewill) throws EException {
         String payload = marshalAnnotatedObject(exportSIKewill);
-        log.info(payload);
-        //messageContext.setPartnerPayload(payload);
         SI si = new SI();
-        si.setCarrierId("1");
         si.setMessage(payload);
-        //si.setCarrierId(contentVO.getCarrierId());
         si.setId(UUID.randomUUID().toString());
         si.setExpiresOn(calcExpiresOn());
+
+        for (PITransactionIdentifiersType identifier : exportSIKewill.getTransactions().getTransaction().getContent().getProperties().getSITransactionIdentifiers()) {
+            if (identifier.getType() != null && identifier.getType().equals(PITransactionIdentifierTypeValues.INTTRA_REFERENCE)) {
+                si.setSiInttraReferenceNumber(identifier.getValue());
+            }
+        }
+
+        PISIHdrPartiesType parties = exportSIKewill.getTransactions().getTransaction().getContent().getDetails().getParties();
+        for (PISIHdrPartyType party : parties.getParty()) {
+            if (party.getRole() != null && party.getRole().equals(PISIHdrPartyTypeValues.CARRIER)) {
+                si.setCarrierId(party.getPartyIdentifier().getValue());
+            }
+            if (party.getRole() != null && party.getRole().equals(PISIHdrPartyTypeValues.REQUESTOR)) {
+                si.setRequestorId(party.getPartyIdentifier().getValue());
+            }
+            if (party.getRole() != null && party.getRole().equals(PISIHdrPartyTypeValues.SHIPPER)) {
+                si.setShipperId(party.getPartyIdentifier().getValue());
+            }
+        }
+
+        PISIHdrReferencesType references = exportSIKewill.getTransactions().getTransaction().getContent().getDetails().getReferences();
+        for (PISIHdrReferenceType reference : references.getReference()) {
+            if (reference.getType() != null && reference.getType().equals(PISIHdrReferenceTypeValues.BOOKING_NUMBER)) {
+                si.setBookingNumber(reference.getValue());
+            }
+            if (reference.getType() != null && reference.getType().equals(PISIHdrReferenceTypeValues.BILL_OF_LADING_NUMBER)) {
+                si.setBlNumber(reference.getValue());
+            }
+        }
         return si;
     }
 

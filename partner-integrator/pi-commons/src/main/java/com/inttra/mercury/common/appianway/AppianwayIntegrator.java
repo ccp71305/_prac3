@@ -16,8 +16,6 @@ import java.util.UUID;
 
 @Slf4j
 public class AppianwayIntegrator {
-    private final static String COMPONENT_NAME = "pi-statusevents-out-processor";
-    private final static String CONTEXT_CODE = "publishContainerEvent";
     private final S3WorkspaceService workspaceService;
     private final SQSClient sqsClient;
     private final SQSConfig sqsPickupConfig;
@@ -36,22 +34,25 @@ public class AppianwayIntegrator {
         this.integrationProfileFormatService = integrationProfileFormatService;
     }
 
-    public void outbound(String outContent, List<String> ipfIds, String keyId) {
+    public void outbound(String outContent, List<String> ipfIds, String keyId,
+                         String componentName, String contextCode) {
         String rootWorkflow = UUID.randomUUID().toString();
         String fileName = rootWorkflow + "/" + UUID.randomUUID().toString();
         workspaceService.putObject(s3WorkspaceConfig.getBucket(),
                 fileName,
                 outContent);
-        ipfIds.forEach(ipfId -> sendSubscription(rootWorkflow, fileName, ipfId, keyId));
+        ipfIds.forEach(ipfId -> sendSubscription(rootWorkflow, fileName, ipfId, keyId,
+                componentName, contextCode));
     }
 
-    private void sendSubscription(String rootWorkflow, String fileName, String ipfId, String ceId) {
+    private void sendSubscription(String rootWorkflow, String fileName, String ipfId, String ceId,
+                                  String componentName, String contextCode) {
         log.info("Message with workflowId:{} sent to {}", rootWorkflow, ipfId);
         IntegrationProfileFormat integrationProfileFormat = integrationProfileFormatService.getIntegrationProfileFormat(ipfId);
         MetaData metaData = buildMetaData(rootWorkflow, s3WorkspaceConfig.getBucket(),
                 fileName,
-                COMPONENT_NAME,
-                CONTEXT_CODE,
+                componentName,
+                contextCode,
                 ipfId,
                 integrationProfileFormat.getFormatId(),
                 integrationProfileFormat.getIntegrationProfileId(),
