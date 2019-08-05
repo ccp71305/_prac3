@@ -32,15 +32,20 @@ public class CIntegratorDao {
      */
     public void getSIDetails(CSIBuilderVO csiBuilderVO) throws EDataSupplementationException {
         Handle handle = jdbi.open();
+        CallableStatement call=null;
+        Connection conn=null;
 
-        try (Connection conn = handle.getConnection()) {
-            CallableStatement call = conn.prepareCall("{call IKVF.PKG_GET_SI_DETAILS.PRC_GET_SI_DATA_FEED_DETAILS (:p_si_id, :p_si_acceskey, :p_si_reefer_ind, :p_si_details, :p_si_location, :p_si_payterm_dtls, :p_si_es_comp_id, :p_si_packag_dtls, :p_si_container_location, :p_si_vessel_details, :p_si_clause ) }");
+        try{
+            conn = handle.getConnection();
+            call = conn.prepareCall("{call IKVF.PKG_GET_SI_DETAILS.PRC_GET_SI_DATA_FEED_DETAILS (:p_si_id, :p_si_acceskey, :p_si_reefer_ind, :p_si_details, :p_si_location, :p_si_payterm_dtls, :p_si_es_comp_id, :p_si_packag_dtls, :p_si_container_location, :p_si_vessel_details, :p_si_clause ) }");
             setSIParameters(csiBuilderVO.getSid(), call);
             call.execute();
             CSIFeedHelper.getInstance().setCSIBuilderObject(call, csiBuilderVO);
         } catch (Exception e) {
             log.debug(e.getMessage());
             throw new EDataSupplementationException("data fecthing failed for transaction Id: " + csiBuilderVO.getSid());
+        } finally {
+            close(handle, conn, call);
         }
     }
 
@@ -71,15 +76,20 @@ public class CIntegratorDao {
     public CSIPackageDescVO getPackageTypeDescription(String sid, String code) throws EDataSupplementationException {
         CSIPackageDescVO csiPackageDescVO = null;
         Handle handle = jdbi.open();
+        CallableStatement call=null;
+        Connection conn=null;
 
-        try (Connection conn = handle.getConnection()) {
+        try {
+            conn = handle.getConnection();
             CallableStatement stmt = conn.prepareCall("{call IKVF.PKG_GET_SI_DETAILS.PRC_GET_SI_PKG_TYP_DETAILS (:p_si_id, :p_edi_ansi, :p_cur_si_pkg_typ_dtls) }");
             setPkgParameters(sid, code, stmt);
             stmt.execute();
             csiPackageDescVO = CSIFeedHelper.getInstance().getPackageDescription(stmt);
         } catch (Exception e) {
             log.debug(e.getMessage());
-            throw new EDataSupplementationException("data fecthing failed for transaction Id: " + sid);
+            throw new EDataSupplementationException("data fetching failed for transaction Id: " + sid);
+        } finally {
+            close(handle, conn, call);
         }
 
         return csiPackageDescVO;
@@ -89,5 +99,22 @@ public class CIntegratorDao {
         stmt.setLong(1, Long.parseLong(sid));
         stmt.setString(2, code);
         stmt.registerOutParameter(3, oracle.jdbc.driver.OracleTypes.CURSOR);
+    }
+
+    private void close(Handle handle, Connection conn, CallableStatement stmt){
+        try {
+            if (stmt != null)
+                stmt.close();
+        } catch(Exception ex) {}
+
+        try {
+            if (conn != null)
+                conn.close();
+        } catch(Exception ex) {}
+
+        try {
+            if (handle != null)
+                handle.close();
+        } catch(Exception ex) {}
     }
 }
