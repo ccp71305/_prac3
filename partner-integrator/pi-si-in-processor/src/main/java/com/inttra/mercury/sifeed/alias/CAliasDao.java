@@ -55,8 +55,11 @@ public class CAliasDao {
 						+ entityType); // TODO: throw specific error
 			}
 			return entityId;
+		} catch (EAliasNoDataFound ex) {
+			throw ex;
 		} catch (Exception e) {
 			throw new RuntimeException(e);
-		}	}
+		}
+	}
 
 }
