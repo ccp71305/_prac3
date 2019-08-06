@@ -5,9 +5,14 @@ import com.inttra.mercury.oceanschedules.client.networkservices.geography.Geogra
 import com.inttra.mercury.oceanschedules.client.networkservices.geography.model.Geography;
 import com.inttra.mercury.oceanschedules.client.networkservices.participant.NetworkParticipantClient;
 import com.inttra.mercury.oceanschedules.client.networkservices.participant.model.CarrierData;
+import com.inttra.mercury.oceanschedules.config.ApiAggregationStrategy;
+import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
+import com.inttra.mercury.oceanschedules.enrichment.EnrichmentFunction;
 import com.inttra.mercury.oceanschedules.model.InttraLeg;
 import com.inttra.mercury.oceanschedules.model.InttraSchedule;
 import com.inttra.mercury.oceanschedules.rto.CutoffOffset;
+import com.inttra.mercury.oceanschedules.rto.Schedule;
+import com.inttra.mercury.oceanschedules.util.ResourceOwner;
 import com.inttra.mercury.oceanschedules.util.SharedUtil;
 import lombok.extern.slf4j.Slf4j;
 
@@ -19,6 +24,7 @@ import java.util.Set;
 
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.ENRICH_DESTINATION_GEOGRAPHY;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.ENRICH_ORIGIN_GEOGRAPHY;
+import static com.inttra.mercury.oceanschedules.util.function.FunctionUtils.mapContainsKey;
 
 /**
  * handles enrichment of aggregated schedule data
@@ -27,17 +33,46 @@ import static com.inttra.mercury.oceanschedules.util.SharedConstants.ENRICH_ORIG
 @Slf4j
 public class EnrichmentService {
 
+    private final Map<String, EnrichmentFunction> enrichmentFunctionMap;
+    private final EnrichmentFunction inttraScheduleEnrichmentFunction;
     private final GeographyClient geographyClient;
     private final CutoffOffsetService cutoffOffsetService;
     private final NetworkParticipantClient networkParticipantClient;
 
     @Inject
-    public EnrichmentService(GeographyClient geographyClient,
+    public EnrichmentService(ApiAggregationStrategy apiAggregationStrategy,
+                             GeographyClient geographyClient,
                              CutoffOffsetService cutoffOffsetService,
                              NetworkParticipantClient networkParticipantClient) {
+        enrichmentFunctionMap = apiAggregationStrategy.getEnrichmentFunctionMap();
+        inttraScheduleEnrichmentFunction = apiAggregationStrategy.
+                getInttraScheduleEnrichmentFunction();
         this.geographyClient = geographyClient;
         this.cutoffOffsetService = cutoffOffsetService;
         this.networkParticipantClient = networkParticipantClient;
+    }
+
+    public List<Schedule> enrichScheduleData(ServiceDiscoveryConfig serviceDiscoveryConfig,
+                                             List<Schedule> scheduleData) {
+        if (serviceDiscoveryConfig != null && scheduleData != null && !scheduleData.isEmpty()) {
+            if (serviceDiscoveryConfig.getOwner().equals(ResourceOwner.INTTRA.getOwner())) {
+                inttraScheduleEnrichmentFunction.accept(scheduleData, serviceDiscoveryConfig);
+            } else {
+                String owner = serviceDiscoveryConfig.getOwner();
+                String enrichmentFunctionMapKey = ApiAggregationStrategy.
+                        buildScheduleFunctionMapKey(owner);
+                if (mapContainsKey(enrichmentFunctionMap, enrichmentFunctionMapKey)) {
+                    EnrichmentFunction enrichmentFunction = enrichmentFunctionMap.get(
+                            enrichmentFunctionMapKey);
+                    enrichmentFunction.accept(scheduleData, serviceDiscoveryConfig);
+                } else {
+                    log.error(
+                            "enrichScheduleData() -> no function available to enrich schedule data for owner " +
+                                    owner);
+                }
+            }
+        }
+        return scheduleData;
     }
 
     public void enrichSchedules(List<InttraSchedule> schedules, Map<String, Object> validatedInputQueryParams) {
