@@ -8,7 +8,6 @@ import com.inttra.mercury.oceanschedules.client.networkservices.NetworkServiceCl
 import com.inttra.mercury.oceanschedules.client.networkservices.ServiceCache;
 import com.inttra.mercury.oceanschedules.client.networkservices.geography.model.Geography;
 import com.inttra.mercury.oceanschedules.util.SharedUtil;
-import com.inttra.mercury.oceanschedules.util.TimeAttribute;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.core.GenericType;
@@ -21,6 +20,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.SCHEDULE_REQUEST_DATE_FORMATTER;
+
 /**
  * handles retrieving of geo-location data from network services
  *
@@ -29,8 +30,7 @@ import java.util.Set;
 public class GeographyClient {
     private static final String GEOGRAPHY_SERVICE_KEY = "geography";
     private static final String EFFECTIVE_DATE = "effectiveDate";
-    private static final DateTimeFormatter EFFECTIVE_DATE_FORMAT = DateTimeFormatter.ofPattern(
-            TimeAttribute.SCHEDULE_QUERY_DATE_RANGE_PATTERN.getAttribute());
+    private static final DateTimeFormatter EFFECTIVE_DATE_FORMAT = SCHEDULE_REQUEST_DATE_FORMATTER;
     private static final GenericType<List<Geography>> GEOGRAPHY_LIST_TYPE = new GenericType<List<Geography>>() {};
     private final ServiceDefinition geographyServiceDefinition;
     private final NetworkServiceClient networkServiceClient;
