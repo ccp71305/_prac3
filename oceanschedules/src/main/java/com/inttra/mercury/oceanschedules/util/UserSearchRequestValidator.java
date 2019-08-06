@@ -36,6 +36,7 @@ import static com.inttra.mercury.oceanschedules.util.SharedConstants.INCLUDE_NEA
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.OPTIONAL_SCHEDULE_SEARCH_REQUEST_PARAMETERS;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.ORIGIN_PORT;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.REQUIRED_SCHEDULE_SEARCH_REQUEST_PARAMETERS;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.SCACS;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.SCHEDULE_REQUEST_DATE_FORMATTER;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.SEARCH_DATE;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.SEARCH_DATE_TYPE;
@@ -190,7 +191,7 @@ public class UserSearchRequestValidator {
      */
     private void validateCarrier(Map<String, Object> queryParams) {
         Set<String> validScacCodes = carrierService.getScacCodes();
-        String userRequestScacs = (String) queryParams.get(ScheduleSearchOptionalCriteria.SCACS.getAttribute());
+        String userRequestScacs = (String) queryParams.get(SCACS);
 
         if (Strings.isNullOrEmpty(userRequestScacs)) {
             queryParams.put(ENRICH_SCAC_CODE_SET, validScacCodes);

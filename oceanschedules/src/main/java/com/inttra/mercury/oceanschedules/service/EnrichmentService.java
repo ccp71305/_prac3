@@ -53,7 +53,7 @@ public class EnrichmentService {
     }
 
     public List<Schedule> enrichScheduleData(ServiceDiscoveryConfig serviceDiscoveryConfig,
-            List<Schedule> scheduleData) {
+                                             List<Schedule> scheduleData) {
         if (serviceDiscoveryConfig != null && scheduleData != null && !scheduleData.isEmpty()) {
             if (serviceDiscoveryConfig.getOwner().equals(ResourceOwner.INTTRA.getOwner())) {
                 inttraScheduleEnrichmentFunction.accept(scheduleData, serviceDiscoveryConfig);
@@ -68,7 +68,7 @@ public class EnrichmentService {
                 } else {
                     log.error(
                             "enrichScheduleData() -> no function available to enrich schedule data for owner " +
-                            owner);
+                                    owner);
                 }
             }
         }
