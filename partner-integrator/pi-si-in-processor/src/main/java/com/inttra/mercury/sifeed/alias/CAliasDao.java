@@ -46,7 +46,7 @@ public class CAliasDao {
 
 			ResultSet resultRow = stmt.executeQuery();
 
-			if (resultRow != null) {
+			if (resultRow != null && resultRow.next()) {
 				entityId = resultRow.getInt("ENTITY_ID");
 			} else {
 				throw new EAliasNoDataFound("Entity Id not found. alias:"
