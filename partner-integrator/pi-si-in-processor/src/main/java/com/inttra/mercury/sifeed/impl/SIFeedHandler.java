@@ -82,14 +82,16 @@ public class SIFeedHandler extends CFeedHandler {
 
         PISIHdrPartiesType parties = exportSIKewill.getTransactions().getTransaction().getContent().getDetails().getParties();
         for (PISIHdrPartyType party : parties.getParty()) {
-            if (party.getRole() != null && party.getRole().equals(PISIHdrPartyTypeValues.CARRIER)) {
-                si.setCarrierId(party.getPartyIdentifier().getValue());
-            }
-            if (party.getRole() != null && party.getRole().equals(PISIHdrPartyTypeValues.REQUESTOR)) {
-                si.setRequestorId(party.getPartyIdentifier().getValue());
-            }
-            if (party.getRole() != null && party.getRole().equals(PISIHdrPartyTypeValues.SHIPPER)) {
-                si.setShipperId(party.getPartyIdentifier().getValue());
+            if (party.getRole() != null && party.getPartyIdentifier() != null) {
+                if (party.getRole().equals(PISIHdrPartyTypeValues.CARRIER)) {
+                    si.setCarrierId(party.getPartyIdentifier().getValue());
+                }
+                if (party.getRole().equals(PISIHdrPartyTypeValues.REQUESTOR)) {
+                    si.setRequestorId(party.getPartyIdentifier().getValue());
+                }
+                if (party.getRole().equals(PISIHdrPartyTypeValues.SHIPPER)) {
+                    si.setShipperId(party.getPartyIdentifier().getValue());
+                }
             }
         }
 
