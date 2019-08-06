@@ -58,7 +58,7 @@ partitionPredicate = "(partition_0 == '{}')".format(currentProcessDate)
 osReportTable = glueContext.create_dynamic_frame.from_catalog(database = database, table_name = table, transformation_ctx = "osReportTable", push_down_predicate  = partitionPredicate)
 log.info("Current Process Date: %s, Partition %s, has rowCount %s", currentProcessDate, partitionPredicate, osReportTable.count())
 if osReportTable.count() == 0:
-    log.info("No new files found. Ending now without a report")
+    log.warn("No new files found. Ending now without a report")
 else:
     log.info("Found files. Continue processing....")
 
