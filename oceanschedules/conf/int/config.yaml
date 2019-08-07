@@ -43,8 +43,8 @@ logging:
       level: ERROR
     "com.amazonaws":
       level: ERROR
-    "com.inttra.mercury.filters.JerseyClientRequestLoggingFilter":
-      level: ERROR
+    #"com.inttra.mercury.filters.JerseyClientRequestLoggingFilter":
+    #  level: ERROR
   appenders:
   - type: console
     logFormat: "%-5p [%d{yyyy-MM-dd HH:mm:ss.SSS}] [id:%X{ID}] %X{USER} %X{COMPANY} %c{0}: %msg%n"
@@ -101,28 +101,30 @@ mercuryServiceDefinitions:
     uri: https://api-alpha.inttra.com/network/reference/geography
 
 externalServiceDefinitions:
-  - name: cma
-    uri: https://digital-services-apis-pre.cma-cgm.com/vesseloperation/route/v1/routings
-    method: GET
-    queryParams:
-    headers:
-      KeyId: 843b1dc4-5296-4877-a149-55c9df11f1f8
-    scacs:
-      - CMDU
-      - ANNU
-      - APLU
   - name: es_api
     uri: https://search-inttra-int-es-osng-hexrya7ovva6z5prjhy5e5cp6e.us-east-1.es.amazonaws.com/oceanschedulesdata/_search
     method: POST
     queryParams:
     headers:
     scacs:
+  - name: cma
+    uri: https://digital-services-apis-pre.cma-cgm.com/vesseloperation/route/v1/routings
+    method: GET
+    queryParams:
+    headers:
+      KeyId: 843b1dc4-5296-4877-a149-55c9df11f1f8
+    retry: 1
+    scacs:
+      - CMDU
+      - ANNU
+      - APLU
   - name: spil
     uri: http://api.spil.co.id:6492/spilapi/api/services.json
     method: POST
     queryParams:
     headers:
       Authorization: '5422031a52353002aae49d9ae744930b031742b1 : 7110eda4d09e062aa5e4a390b0a572ac0d2c0220'
+    retry: 1
     scacs:
       - SPNU
   - name: hs
@@ -131,6 +133,7 @@ externalServiceDefinitions:
     queryParams:
     headers:
       x-api-key: AVWflB2CD01fEpMAFkQluZegms4pr8i0YqtXT700
+    retry: 1
     scacs:
       - SUDU
       - ANRM
@@ -140,6 +143,7 @@ externalServiceDefinitions:
       pin: D6FE5D3B-BC75-4CD9-9487-219FC43E1DA2
     method: GET
     headers:
+    retry: 1
     scacs:
       - WECC
   - name: mf
@@ -147,6 +151,7 @@ externalServiceDefinitions:
     method: GET
     queryParams:
     headers:
+    retry: 1
     scacs:
       - MFUS
 
