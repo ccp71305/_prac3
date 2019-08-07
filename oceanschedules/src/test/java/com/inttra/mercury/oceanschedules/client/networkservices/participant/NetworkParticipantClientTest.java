@@ -40,9 +40,7 @@ public class NetworkParticipantClientTest {
     @Mocked
     NetworkServiceClient networkServiceClient;
 
-    ;
-
-    OceanSchedulesConfig oceanSchedulesConfig = testHelper.createConfig();
+     OceanSchedulesConfig oceanSchedulesConfig = testHelper.createConfig();
 
     @Mocked
     JestClient jestClient;
@@ -108,7 +106,6 @@ public class NetworkParticipantClientTest {
     @Test
     public void noAPIConfig(@Mocked SearchResult searchResult,
                             @Mocked TermsAggregation aggregateTerm) throws IOException {
-        oceanSchedulesConfig.setServiceDiscovery(null);
         oceanSchedulesConfig.setExternalServiceDefinitions(null);
         GenericType<List<NetworkParticipant>> PARTICIPANT_LIST_TYPE = new GenericType<List<NetworkParticipant>>() {};
 

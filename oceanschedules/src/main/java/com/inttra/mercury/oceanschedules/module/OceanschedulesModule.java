@@ -11,7 +11,6 @@ import com.inttra.mercury.module.JestModule;
 import com.inttra.mercury.oceanschedules.client.networkservices.auth.AuthUtil;
 import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
-import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import io.dropwizard.setup.Environment;
 
 public class OceanschedulesModule  extends AbstractModule {
@@ -48,14 +47,6 @@ public class OceanschedulesModule  extends AbstractModule {
                     bind(ExternalServiceDefinition.class)
                             .annotatedWith(Names.named(externalServiceDefinition.getName()))
                             .toInstance(externalServiceDefinition);
-                });
-
-        //TODO: Remove code once refactoring is complete
-        this.configuration.getServiceDiscovery().getInttraResources()
-                .forEach(serviceDiscoveryConfig -> {
-                    bind(ServiceDiscoveryConfig.class)
-                            .annotatedWith(Names.named(serviceDiscoveryConfig.getType()))
-                            .toInstance(serviceDiscoveryConfig);
                 });
     }
 }
