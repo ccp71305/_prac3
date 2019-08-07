@@ -16,6 +16,7 @@ import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.rto.SearchDateType;
 import com.inttra.mercury.oceanschedules.util.SharedConstants;
 
+import javax.ws.rs.HttpMethod;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -72,6 +73,12 @@ public class TestHelper {
     public static final String DEFAULT_INCLUDE_NEARBY_ORIGIN_PORTS = "false";
     public static final String DEFAULT_INCLUDE_NEARBY_DESTINATION_PORTS = "false";
 
+    public static final String PARTICIPANTS = "participants";
+    public static final String PARTICIPANTS_URL = "https://api-alpha.inttra.com/network/reference/participants";
+    public static final String CMA = "cma";
+    public static final String CMA_URL = "https://cma-address.com";
+    public static final String HS = "hs";
+    public static final String HS_URL = "https://hs-address.com";
 
     public OceanSchedulesConfig createConfig() {
         OceanSchedulesConfig oceanSchedulesConfig = new OceanSchedulesConfig();
@@ -100,22 +107,22 @@ public class TestHelper {
 
     public List<ServiceDefinition> createServiceDefinitions() {
         ServiceDefinition sd = new ServiceDefinition();
-        sd.setName("participants");
-        sd.setUri("https://api-alpha.inttra.com/network/reference/participants");
+        sd.setName(PARTICIPANTS);
+        sd.setUri(PARTICIPANTS_URL);
         return Arrays.asList(sd);
     }
 
     public List<ExternalServiceDefinition> createExternalServiceDefinitions() {
         ExternalServiceDefinition cmaApi = new ExternalServiceDefinition();
-        cmaApi.setName("cma");
-        cmaApi.setUri("https://cma-address.com");
-        cmaApi.setMethod("GET");
+        cmaApi.setName(CMA);
+        cmaApi.setUri(CMA_URL);
+        cmaApi.setMethod(HttpMethod.GET);
         cmaApi.setScacs(Arrays.asList(CMDU, APLU));
 
         ExternalServiceDefinition hsApi = new ExternalServiceDefinition();
-        hsApi.setName("hs");
-        hsApi.setUri("https://hs-address.com");
-        hsApi.setMethod("GET");
+        hsApi.setName(HS);
+        hsApi.setUri(HS_URL);
+        cmaApi.setMethod(HttpMethod.GET);
         hsApi.setScacs(Arrays.asList(SUDU));
 
         return Arrays.asList(cmaApi, hsApi);
