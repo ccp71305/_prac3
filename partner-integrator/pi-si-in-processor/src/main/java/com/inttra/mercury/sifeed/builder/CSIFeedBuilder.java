@@ -1773,7 +1773,7 @@ public class CSIFeedBuilder {
                                         NEntityType.Organization);
                         }catch (EAliasNoDataFound e) {
                             log.warn(e.getMessage());
-                            throw new Exception("Alias could not be resolved");
+                            throw e;
                         }catch(Exception e){
                             log.warn(e.getMessage());
                             throw new Exception("Alias could not be resolved");
