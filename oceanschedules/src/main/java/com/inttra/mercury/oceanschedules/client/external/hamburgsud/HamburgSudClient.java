@@ -1,5 +1,7 @@
 package com.inttra.mercury.oceanschedules.client.external.hamburgsud;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
@@ -23,6 +25,7 @@ import javax.ws.rs.client.Client;
 import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedHashMap;
 import javax.ws.rs.core.MultivaluedMap;
+import java.io.IOException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -49,9 +52,10 @@ import static com.inttra.mercury.oceanschedules.util.SharedConstants.TRANSSHIPME
  */
 @Singleton
 @Slf4j
-public class HamburgSudClient extends ExternalClient<List<HsSchedule>> {
+public class HamburgSudClient extends ExternalClient<String> {
+    private static final ObjectMapper mapper = new ObjectMapper();
     private static final String HS_API_KEY = "hs";
-    private static final GenericType<List<HsSchedule>> responseType = new GenericType<List<HsSchedule>>(){};
+    private static final GenericType<String> responseType = new GenericType<String>(){};
     private static final String HS_REQUEST_DATE_PATTERN = "yyyy-MM-dd'T'HH:mm:ss'Z'";
     private static final DateTimeFormatter HS_REQUEST_DATE_FORMATTER = DateTimeFormatter.ofPattern(HS_REQUEST_DATE_PATTERN);
     private static final String HS_RESPONSE_DATE_PATTERN = "yyyy-MM-dd'T'HH:mm:ss[xxx]['Z']";
@@ -119,16 +123,17 @@ public class HamburgSudClient extends ExternalClient<List<HsSchedule>> {
     }
 
     @Override
-    protected GenericType<List<HsSchedule>> getResponseType() {
+    protected GenericType<String> getResponseType() {
         return responseType;
     }
 
     @Override
-    protected List<InttraSchedule> mapCarrierResponseToSchedules(List<HsSchedule> carrierResponse) {
-        if (carrierResponse == null || carrierResponse.isEmpty()) {
+    protected List<InttraSchedule> mapCarrierResponseToSchedules(String carrierResponse) {
+        if (Strings.isNullOrEmpty(carrierResponse)) {
             return Collections.emptyList();
         }
-        return carrierResponse
+        List<HsSchedule> hsSchedules = mapStringToHsSchedules(carrierResponse);
+        return hsSchedules
                 .parallelStream()
                 .map(this::createInttraSchedule)
                 .collect(Collectors.toList());
@@ -313,5 +318,19 @@ public class HamburgSudClient extends ExternalClient<List<HsSchedule>> {
                 schedule.setLegs(null);
             }
         }
+    }
+
+    private List<HsSchedule> mapStringToHsSchedules(String stringResponseFromCarrier) {
+        List<HsSchedule> hsSchedules = new ArrayList<>();
+        try {
+            if (stringResponseFromCarrier.startsWith("[")) {
+                hsSchedules.addAll(mapper.readValue(stringResponseFromCarrier, new TypeReference<List<HsSchedule>>() {}));
+            } else {
+                hsSchedules.add(mapper.readValue(stringResponseFromCarrier, new TypeReference<HsSchedule>() {}));
+            }
+        } catch (IOException e) {
+            log.error("Could not parse string to HsSchedule(s) ", e);
+        }
+        return hsSchedules;
     }
 }

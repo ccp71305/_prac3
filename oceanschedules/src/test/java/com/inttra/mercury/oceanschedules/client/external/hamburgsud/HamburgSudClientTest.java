@@ -1,10 +1,8 @@
 package com.inttra.mercury.oceanschedules.client.external.hamburgsud;
 
-import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.TestHelper;
 import com.inttra.mercury.oceanschedules.client.external.elasticsearch.ElasticSearchClient;
-import com.inttra.mercury.oceanschedules.client.external.hamburgsud.model.HsSchedule;
 import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
 import com.inttra.mercury.oceanschedules.model.InttraLeg;
 import com.inttra.mercury.oceanschedules.model.InttraSchedule;
@@ -148,9 +146,7 @@ public class HamburgSudClientTest {
 
     @Test
     public void mapValidCarrierResponseToSchedules() throws IOException {
-        List<HsSchedule> hsResponse = mapper.readValue(hsResponseStr, new TypeReference<List<HsSchedule>>(){});
-
-        List<InttraSchedule> schedules = hsClient.mapCarrierResponseToSchedules(hsResponse);
+        List<InttraSchedule> schedules = hsClient.mapCarrierResponseToSchedules(hsResponseStr);
         InttraSchedule schedule = schedules.get(0);
         assertEquals(SUDU, schedule.getScac());
         assertNull(schedule.getServiceName());
@@ -203,9 +199,7 @@ public class HamburgSudClientTest {
 
     @Test
     public void mapMissingRoutnigCarrierResponseToSchedules() throws IOException {
-        List<HsSchedule> hsResponse = mapper.readValue(hsResponseStr.replace("routing", "badData"), new TypeReference<List<HsSchedule>>(){});
-
-        List<InttraSchedule> schedules = hsClient.mapCarrierResponseToSchedules(hsResponse);
+        List<InttraSchedule> schedules = hsClient.mapCarrierResponseToSchedules(hsResponseStr.replace("routing", "badData"));
         InttraSchedule schedule = schedules.get(0);
         assertEquals(SUDU, schedule.getScac());
         assertNull(schedule.getServiceName());
@@ -225,9 +219,7 @@ public class HamburgSudClientTest {
 
     @Test
     public void mapMissingFirstFromCarrierResponseToSchedules() throws IOException {
-        List<HsSchedule> hsResponse = mapper.readValue(hsResponseStr.replaceFirst("\"from\"", "\"badData\""), new TypeReference<List<HsSchedule>>(){});
-
-        List<InttraSchedule> schedules = hsClient.mapCarrierResponseToSchedules(hsResponse);
+        List<InttraSchedule> schedules = hsClient.mapCarrierResponseToSchedules(hsResponseStr.replaceFirst("\"from\"", "\"badData\""));
         InttraSchedule schedule = schedules.get(0);
         assertEquals(SUDU, schedule.getScac());
         assertNull(schedule.getServiceName());
@@ -250,9 +242,7 @@ public class HamburgSudClientTest {
 
     @Test
     public void mapMissingFirstToCarrierResponseToSchedules() throws IOException {
-        List<HsSchedule> hsResponse = mapper.readValue(hsResponseStr.replaceFirst("\"to\"", "\"badData\""), new TypeReference<List<HsSchedule>>(){});
-
-        List<InttraSchedule> schedules = hsClient.mapCarrierResponseToSchedules(hsResponse);
+        List<InttraSchedule> schedules = hsClient.mapCarrierResponseToSchedules(hsResponseStr.replaceFirst("\"to\"", "\"badData\""));
         InttraSchedule schedule = schedules.get(0);
         assertEquals(SUDU, schedule.getScac());
         assertNull(schedule.getServiceName());
