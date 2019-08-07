@@ -2,6 +2,7 @@ package com.inttra.mercury.oceanschedules.service;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.inject.Inject;
+import com.inttra.mercury.log.MDC_TAG;
 import com.inttra.mercury.oceanschedules.client.external.ExternalClient;
 import com.inttra.mercury.oceanschedules.client.external.cma.CmaClient;
 import com.inttra.mercury.oceanschedules.client.external.elasticsearch.ElasticSearchClient;
@@ -20,6 +21,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
 
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.ENRICH_SCAC_CODE_SET;
@@ -66,11 +68,14 @@ public class InttraScheduleCollector {
     // Get schedules from external API
     private List<InttraSchedule> getSchedulesFromExternalApi(Set<String> requestedScacs, Map<String, Object> validatedInputQueryParams) {
         final Map<String, String> contextMap = MDC.getCopyOfContextMap();
+        final AtomicLong counter = new AtomicLong();
         List<InttraSchedule> inttraSchedules =
                 requestedScacs
                         .parallelStream()
                         .peek(scac->{
                             MDC.setContextMap(contextMap);
+                            String id = MDC.get(MDC_TAG.ID.getValue()) + " - " + counter.incrementAndGet();
+                            MDC.put(MDC_TAG.ID.getValue(), id);
                         })
                         .filter(externalClients::containsKey)
                         .map(requestedScac->{

@@ -1,6 +1,7 @@
 package com.inttra.mercury.oceanschedules.client.external;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.inttra.mercury.log.MDC_TAG;
 import com.inttra.mercury.oceanschedules.client.CommonClient;
 import com.inttra.mercury.oceanschedules.client.external.elasticsearch.ElasticSearchClient;
 import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
@@ -26,6 +27,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -123,9 +125,12 @@ public abstract class ExternalClient<T> extends CommonClient implements External
      */
     private List<InttraSchedule> processRequests(List<Map<String, Object>> requests, GenericType<T> responseType) {
         final Map<String, String> contextMap = MDC.getCopyOfContextMap();
+        final AtomicLong counter = new AtomicLong();
         return requests.parallelStream()
                 .peek(scac->{
                     MDC.setContextMap(contextMap);
+                    String id = MDC.get(MDC_TAG.ID.getValue()) + " - " + counter.incrementAndGet();
+                    MDC.put(MDC_TAG.ID.getValue(), id);
                 })
                 .map(request -> {
                     T carrierResponse = getCarrierResponse(request, responseType);
