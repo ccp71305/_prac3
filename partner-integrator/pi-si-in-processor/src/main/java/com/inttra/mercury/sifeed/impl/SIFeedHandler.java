@@ -17,6 +17,7 @@ import com.inttra.mercury.common.schema.visibility.export.v1.PITransactionIdenti
 import com.inttra.mercury.common.util.CMessageContext;
 import com.inttra.mercury.common.vo.SI;
 import com.inttra.mercury.sifeed.alias.CAliasService;
+import com.inttra.mercury.sifeed.alias.EAliasNoDataFound;
 import com.inttra.mercury.sifeed.builder.CSIFeedBuilder;
 import com.inttra.mercury.sifeed.service.SIFeedService;
 import com.inttra.mercury.sifeed.util.CSIBuilderVO;
@@ -59,6 +60,8 @@ public class SIFeedHandler extends CFeedHandler {
             siFeedService.save(buildPersistObject(exportSIKewill));
             log.info("Successfully Processed SI message with transaction id :" + messageContext.getTransactionId() + " took" + (endTime - startTime)
                     + " ms");
+        } catch (EAliasNoDataFound ex) {
+            log.error("Error Processing SI message Alias Error - " + messageContext.getTransactionId(), ex);
         } catch (Exception e) {
             log.error("Error Processing SI message - " + messageContext.getTransactionId(), e);
             EException eException = new EException();

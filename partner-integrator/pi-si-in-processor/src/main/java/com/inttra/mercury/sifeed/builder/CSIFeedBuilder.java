@@ -133,7 +133,7 @@ public class CSIFeedBuilder {
      * @return
      */
     public ExportSIPartInt buildKewillXML(ExportCoreHeaderType headerType, ValidateSI validateSI,
-                                          CSIBuilderVO csiBuilderVO) throws EDataSupplementationException {
+                                          CSIBuilderVO csiBuilderVO) throws EAliasNoDataFound, EDataSupplementationException {
 
         ExportSIPartInt exportSIKewill = new ExportSIPartInt();
         ExportSIPartInt.Transactions transactions = new ExportSIPartInt.Transactions();
@@ -149,6 +149,8 @@ public class CSIFeedBuilder {
                 setTransactions(transactions, validateSI.getIPayloadBody().getTransactions().getTransaction().get(0),
                         csiBuilderVO);
             }
+        } catch (EAliasNoDataFound ex) {
+            throw ex;
         } catch (Exception e) {
             log.error(e.getMessage());
             EDataSupplementationException eDataSupplementationException = new EDataSupplementationException();
@@ -1771,7 +1773,7 @@ public class CSIFeedBuilder {
                                         NEntityType.Organization);
                         }catch (EAliasNoDataFound e) {
                             log.warn(e.getMessage());
-                            throw new Exception("Alias could not be resolved");
+                            throw e;
                         }catch(Exception e){
                             log.warn(e.getMessage());
                             throw new Exception("Alias could not be resolved");

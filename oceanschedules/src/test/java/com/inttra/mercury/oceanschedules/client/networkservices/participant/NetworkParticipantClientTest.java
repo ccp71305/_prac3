@@ -40,7 +40,7 @@ public class NetworkParticipantClientTest {
     @Mocked
     NetworkServiceClient networkServiceClient;
 
-     OceanSchedulesConfig oceanSchedulesConfig = testHelper.createConfig();
+    OceanSchedulesConfig oceanSchedulesConfig = testHelper.createConfig();
 
     @Mocked
     JestClient jestClient;
