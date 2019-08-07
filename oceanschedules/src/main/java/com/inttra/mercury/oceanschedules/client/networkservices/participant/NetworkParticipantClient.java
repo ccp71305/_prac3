@@ -197,17 +197,6 @@ public class NetworkParticipantClient {
     // Get set of scac codes configured for API access
     private Set<String> getApiScacSet() {
         Set<String> scacSet = new HashSet<>();
-        if (oceanSchedulesConfig.getServiceDiscovery() != null &&
-                oceanSchedulesConfig.getServiceDiscovery().getCarrierResources() != null) {
-            scacSet.addAll(
-                    oceanSchedulesConfig.getServiceDiscovery().getCarrierResources()
-                            .stream()
-                            .filter(definition -> !Strings.isNullOrEmpty(definition.getOwner()))
-                            .map(definition -> definition.getOwner().toUpperCase())
-                            .collect(Collectors.toList())
-            );
-        }
-
         if (oceanSchedulesConfig.getExternalServiceDefinitions() != null) {
             scacSet.addAll(
                     oceanSchedulesConfig.getExternalServiceDefinitions()

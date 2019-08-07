@@ -106,12 +106,19 @@ public class TestHelper {
     }
 
     public List<ExternalServiceDefinition> createExternalServiceDefinitions() {
-        ExternalServiceDefinition esd = new ExternalServiceDefinition();
-        esd.setName("cma");
-        esd.setUri("https://digital-services-apis-pre.cma-cgm.com/vesseloperation/route/v1/routings");
-        esd.setMethod("GET");
-        esd.setScacs(Arrays.asList(CMDU, APLU));
-        return Arrays.asList(esd);
+        ExternalServiceDefinition cmaApi = new ExternalServiceDefinition();
+        cmaApi.setName("cma");
+        cmaApi.setUri("https://cma-address.com");
+        cmaApi.setMethod("GET");
+        cmaApi.setScacs(Arrays.asList(CMDU, APLU));
+
+        ExternalServiceDefinition hsApi = new ExternalServiceDefinition();
+        hsApi.setName("hs");
+        hsApi.setUri("https://hs-address.com");
+        hsApi.setMethod("GET");
+        hsApi.setScacs(Arrays.asList(SUDU));
+
+        return Arrays.asList(cmaApi, hsApi);
     }
 
     public ServiceDiscovery createServiceDiscovery() {
