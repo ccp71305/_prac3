@@ -29,7 +29,7 @@ public class CAliasDao {
 		Handle handle = jdbi.open();
 
 		try (Connection conn = handle.getConnection()) {
-			PreparedStatement stmt = conn.prepareStatement(" SELECT ENTITY_ID FROM ALIAS_ENTITY AE,ALIAS A WHERE " +
+			PreparedStatement stmt = conn.prepareStatement(" SELECT ENTITY_ID FROM inttra.ALIAS_ENTITY AE, inttra.ALIAS A WHERE " +
 			" AE.alias_entity_id = A.alias_entity_id " +
 			" AND upper(A.ALIAS) = ? " +
 			" AND AE.ALIAS_TYPE_ID = ? " +
@@ -46,7 +46,7 @@ public class CAliasDao {
 
 			ResultSet resultRow = stmt.executeQuery();
 
-			if (resultRow != null) {
+			if (resultRow != null && resultRow.next()) {
 				entityId = resultRow.getInt("ENTITY_ID");
 			} else {
 				throw new EAliasNoDataFound("Entity Id not found. alias:"
