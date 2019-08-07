@@ -149,8 +149,8 @@ public class HamburgSudClientTest {
     @Test
     public void mapValidCarrierResponseToSchedules() throws IOException {
         List<HsSchedule> hsResponse = mapper.readValue(hsResponseStr, new TypeReference<List<HsSchedule>>(){});
-
-        List<InttraSchedule> schedules = hsClient.mapCarrierResponseToSchedules(hsResponse);
+        //List<InttraSchedule> schedules = hsClient.mapCarrierResponseToSchedules(hsResponse);
+        List<InttraSchedule> schedules = hsClient.mapCarrierResponseToSchedules(hsResponseStr);
         InttraSchedule schedule = schedules.get(0);
         assertEquals(SUDU, schedule.getScac());
         assertNull(schedule.getServiceName());
@@ -205,7 +205,8 @@ public class HamburgSudClientTest {
     public void mapMissingRoutnigCarrierResponseToSchedules() throws IOException {
         List<HsSchedule> hsResponse = mapper.readValue(hsResponseStr.replace("routing", "badData"), new TypeReference<List<HsSchedule>>(){});
 
-        List<InttraSchedule> schedules = hsClient.mapCarrierResponseToSchedules(hsResponse);
+        //List<InttraSchedule> schedules = hsClient.mapCarrierResponseToSchedules(hsResponse);
+        List<InttraSchedule> schedules = hsClient.mapCarrierResponseToSchedules(hsResponseStr);
         InttraSchedule schedule = schedules.get(0);
         assertEquals(SUDU, schedule.getScac());
         assertNull(schedule.getServiceName());
@@ -227,7 +228,8 @@ public class HamburgSudClientTest {
     public void mapMissingFirstFromCarrierResponseToSchedules() throws IOException {
         List<HsSchedule> hsResponse = mapper.readValue(hsResponseStr.replaceFirst("\"from\"", "\"badData\""), new TypeReference<List<HsSchedule>>(){});
 
-        List<InttraSchedule> schedules = hsClient.mapCarrierResponseToSchedules(hsResponse);
+        //List<InttraSchedule> schedules = hsClient.mapCarrierResponseToSchedules(hsResponse);
+        List<InttraSchedule> schedules = hsClient.mapCarrierResponseToSchedules(hsResponseStr);
         InttraSchedule schedule = schedules.get(0);
         assertEquals(SUDU, schedule.getScac());
         assertNull(schedule.getServiceName());
@@ -252,7 +254,8 @@ public class HamburgSudClientTest {
     public void mapMissingFirstToCarrierResponseToSchedules() throws IOException {
         List<HsSchedule> hsResponse = mapper.readValue(hsResponseStr.replaceFirst("\"to\"", "\"badData\""), new TypeReference<List<HsSchedule>>(){});
 
-        List<InttraSchedule> schedules = hsClient.mapCarrierResponseToSchedules(hsResponse);
+        //List<InttraSchedule> schedules = hsClient.mapCarrierResponseToSchedules(hsResponse);
+        List<InttraSchedule> schedules = hsClient.mapCarrierResponseToSchedules(hsResponseStr);
         InttraSchedule schedule = schedules.get(0);
         assertEquals(SUDU, schedule.getScac());
         assertNull(schedule.getServiceName());
