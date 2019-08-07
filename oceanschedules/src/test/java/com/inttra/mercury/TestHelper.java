@@ -11,8 +11,6 @@ import com.inttra.mercury.oceanschedules.config.ElasticSearchConfig;
 import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.config.S3Config;
-import com.inttra.mercury.oceanschedules.config.ServiceDiscovery;
-import com.inttra.mercury.oceanschedules.config.ServiceDiscoveryConfig;
 import com.inttra.mercury.oceanschedules.rto.SearchDateType;
 import com.inttra.mercury.oceanschedules.util.SharedConstants;
 
@@ -86,7 +84,6 @@ public class TestHelper {
         oceanSchedulesConfig.setElasticSearchConfig(createEsConfig());
         oceanSchedulesConfig.setServiceDefinitions(createServiceDefinitions());
         oceanSchedulesConfig.setExternalServiceDefinitions(createExternalServiceDefinitions());
-        oceanSchedulesConfig.setServiceDiscovery(createServiceDiscovery());
         return oceanSchedulesConfig;
     }
 
@@ -126,32 +123,6 @@ public class TestHelper {
         hsApi.setScacs(Arrays.asList(SUDU));
 
         return Arrays.asList(cmaApi, hsApi);
-    }
-
-    public ServiceDiscovery createServiceDiscovery() {
-        ServiceDiscovery sd = new ServiceDiscovery();
-        ServiceDiscoveryConfig inttraService = new ServiceDiscoveryConfig();
-        inttraService.setType("geography-by-code");
-        inttraService.setId(INTTRA_ID);
-        inttraService.setOwner(INTTRA.toLowerCase());
-        inttraService.setMethod("GET");
-        inttraService.setProtocol("https");
-        inttraService.setDomain("api-alpha.inttra.com");
-        inttraService.setBaseUri("/network/reference/geography");
-
-        ServiceDiscoveryConfig carrierService = new ServiceDiscoveryConfig();
-        carrierService.setType("schedule");
-        carrierService.setId(SUDU_ID);
-        carrierService.setOwner(SUDU.toLowerCase());
-        carrierService.setMethod("GET");
-        carrierService.setProtocol("https");
-        carrierService.setDomain("hsvk14nbqe.execute-api.eu-central-1.amazonaws.com");
-        carrierService.setBaseUri("/api/v1");
-        carrierService.setPath("/schedules/pointtopoint");
-
-        sd.setInttraResources(Arrays.asList(inttraService));
-        sd.setCarrierResources(Arrays.asList(carrierService));
-        return sd;
     }
 
     public List<CarrierData> createCarrierDataList() {
