@@ -5,7 +5,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTableMapper;
 import com.amazonaws.services.dynamodbv2.model.ResourceNotFoundException;
 import com.inttra.mercury.common.dynamodb.DynamoSupport;
-import com.inttra.mercury.common.vo.ContainerEvent;
+import com.inttra.mercury.common.vo.SI;
 import com.inttra.mercury.sifeed.outprocessor.config.SIFeedApplicationConfig;
 import com.inttra.mercury.util.CollectionSupport;
 import io.dropwizard.cli.ConfiguredCommand;
@@ -33,7 +33,7 @@ public class DeleteTables extends ConfiguredCommand<SIFeedApplicationConfig> {
 
         DynamoDBMapper mapper = DynamoSupport.newMapper(client, bookingConfig.getDynamoDbConfig());
 
-        List<Class<?>> tables = CollectionSupport.list(ContainerEvent.class);
+        List<Class<?>> tables = CollectionSupport.list(SI.class);
 
         for (Class<?> table : tables) {
             DynamoDBTableMapper<?, ?, ?> tableMapper = mapper.newTableMapper(table);
