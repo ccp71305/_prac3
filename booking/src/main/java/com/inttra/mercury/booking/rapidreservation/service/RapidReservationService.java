@@ -234,7 +234,7 @@ public class RapidReservationService {
         if (nextNumber != null && replenishAt != null) {
             float percent = Float.valueOf(nextNumber) / Float.valueOf(replenishAt);
             if (percent > 0.8) {
-                log.info(String.format("More than 80 percent of Rapid reservation numbers consumed for: %s", inttraCompanyId));
+                log.info(String.format("More than 80 percent of Rapid reservation numbers consumed for: %s with last value used as %s", inttraCompanyId, nextNumber.toString()));
             }
         }
     }
