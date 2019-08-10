@@ -64,7 +64,7 @@ serviceDefinitions:
     uri: https://api.inttra.com/network/reference/participants
 
 mqPickupConfig:
-  hostName: 172.17.3.36
+  hostName: 172.17.2.36
   channel: JBOSS.CHL1
   port: 1424
   queueMgrName: QMGR1
