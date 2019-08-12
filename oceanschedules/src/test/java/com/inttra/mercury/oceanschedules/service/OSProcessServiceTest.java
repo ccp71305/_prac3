@@ -3,7 +3,7 @@ package com.inttra.mercury.oceanschedules.service;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.config.SNSConfig;
-import com.inttra.mercury.oceanschedules.domain.OSProcessStatus;
+import com.inttra.mercury.oceanschedules.model.CutoffOffset;
 import com.inttra.mercury.oceanschedules.util.sns.SNSClient;
 import com.inttra.mercury.oceanschedules.util.sns.model.MetaData;
 import mockit.Deencapsulation;
@@ -18,8 +18,6 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 import java.io.IOException;
-import java.time.ZoneId;
-import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -91,7 +89,7 @@ public class OSProcessServiceTest {
         String expectedResult = "Successfully submitted message to SNS";
         List<Map> result = osProcessService.startStaging(new ArrayList<>(scacsSet1));
         assertEquals(2, result.size());
-        OSProcessStatus status = (OSProcessStatus)result.get(0).values().stream().findFirst().get();
+        CutoffOffset.OSProcessStatus status = (CutoffOffset.OSProcessStatus)result.get(0).values().stream().findFirst().get();
         assertEquals(expectedResult, status.getStatus());
     }
 
@@ -109,7 +107,7 @@ public class OSProcessServiceTest {
         };
         List<Map> result = osProcessService.startStaging(new ArrayList<>(scacsSet1));
         assertEquals(2, result.size());
-        OSProcessStatus status = (OSProcessStatus)result.get(0).values().stream().findFirst().get();
+        CutoffOffset.OSProcessStatus status = (CutoffOffset.OSProcessStatus)result.get(0).values().stream().findFirst().get();
         assertEquals(expectedResult, status.getStatus());
     }
 
@@ -126,7 +124,7 @@ public class OSProcessServiceTest {
                 scac);
         List<Map> result = osProcessService.startLoader(metaData);
         assertEquals(1, result.size());
-        OSProcessStatus status = (OSProcessStatus)result.get(0).values().stream().findFirst().get();
+        CutoffOffset.OSProcessStatus status = (CutoffOffset.OSProcessStatus)result.get(0).values().stream().findFirst().get();
         assertEquals(expectedResult, status.getStatus());
     }
 
@@ -143,7 +141,7 @@ public class OSProcessServiceTest {
                 scac);
         List<Map> result = osProcessService.startLoader(metaData);
         assertEquals(1, result.size());
-        OSProcessStatus status = (OSProcessStatus)result.get(0).values().stream().findFirst().get();
+        CutoffOffset.OSProcessStatus status = (CutoffOffset.OSProcessStatus)result.get(0).values().stream().findFirst().get();
         assertEquals(expectedResult, status.getStatus());
     }
 
@@ -161,7 +159,7 @@ public class OSProcessServiceTest {
         metaData.getProjections().put("scac", null);
         List<Map> result = osProcessService.startLoader(metaData);
         assertEquals(1, result.size());
-        OSProcessStatus status = (OSProcessStatus)result.get(0).values().stream().findFirst().get();
+        CutoffOffset.OSProcessStatus status = (CutoffOffset.OSProcessStatus)result.get(0).values().stream().findFirst().get();
         assertEquals(expectedResult, status.getStatus());
     }
 

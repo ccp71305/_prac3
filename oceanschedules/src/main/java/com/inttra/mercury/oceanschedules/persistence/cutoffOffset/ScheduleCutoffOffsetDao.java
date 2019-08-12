@@ -1,12 +1,10 @@
-package com.inttra.mercury.oceanschedules.persistence;
+package com.inttra.mercury.oceanschedules.persistence.cutoffOffset;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.oceanschedules.domain.ScheduleCutoffOffset;
-import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.ScheduleCutoffOffsetMapper;
+import com.inttra.mercury.oceanschedules.persistence.cutoffOffset.model.ScheduleCutoffOffset;
 import lombok.extern.slf4j.Slf4j;
 
-import java.io.IOException;
 import java.util.List;
 
 

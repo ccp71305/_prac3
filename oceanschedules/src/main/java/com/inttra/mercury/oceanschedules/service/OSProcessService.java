@@ -7,9 +7,8 @@ import com.google.common.base.Strings;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.inject.Inject;
-import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
-import com.inttra.mercury.oceanschedules.domain.OSProcessStatus;
+import com.inttra.mercury.oceanschedules.model.CutoffOffset;
 import com.inttra.mercury.oceanschedules.util.sns.SNSClient;
 import com.inttra.mercury.oceanschedules.util.sns.model.MetaData;
 import lombok.extern.slf4j.Slf4j;
@@ -282,7 +281,7 @@ public class OSProcessService {
         return ImmutableList.of(result);
     }
 
-    private OSProcessStatus createNewProcessStatus(String message) {
-        return new OSProcessStatus(message, ZonedDateTime.now(ZoneId.of("UTC")).format(DATE_TIME_FORMATTER));
+    private CutoffOffset.OSProcessStatus createNewProcessStatus(String message) {
+        return new CutoffOffset.OSProcessStatus(message, ZonedDateTime.now(ZoneId.of("UTC")).format(DATE_TIME_FORMATTER));
     }
 }

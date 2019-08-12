@@ -1,9 +1,9 @@
 package com.inttra.mercury.oceanschedules.service;
 
-import com.inttra.mercury.oceanschedules.domain.ScheduleVesselDetails;
-import com.inttra.mercury.oceanschedules.persistence.ScheduleVesselDetailsDao;
-import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.ScheduleVesselDetailsMapper;
-import com.inttra.mercury.oceanschedules.rto.VesselDetails;
+import com.inttra.mercury.oceanschedules.persistence.vesselDetails.model.ScheduleVesselDetails;
+import com.inttra.mercury.oceanschedules.persistence.vesselDetails.ScheduleVesselDetailsDao;
+import com.inttra.mercury.oceanschedules.persistence.vesselDetails.ScheduleVesselDetailsMapper;
+import com.inttra.mercury.oceanschedules.model.VesselDetails;
 import mockit.integration.junit4.JMockit;
 import org.junit.Before;
 import org.junit.Test;

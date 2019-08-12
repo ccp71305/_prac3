@@ -4,8 +4,8 @@ import com.inttra.mercury.oceanschedules.client.networkservices.geography.Geogra
 import com.google.common.collect.Lists;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.oceanschedules.persistence.UserDataDao;
-import com.inttra.mercury.oceanschedules.rto.LocationSearch;
+import com.inttra.mercury.oceanschedules.persistence.userData.UserDataDao;
+import com.inttra.mercury.oceanschedules.persistence.userData.model.LocationSearch;
 import com.inttra.mercury.oceanschedules.client.networkservices.geography.model.Geography;
 import lombok.extern.slf4j.Slf4j;
 import org.mybatis.guice.transactional.Transactional;

@@ -7,7 +7,7 @@ import com.inttra.mercury.oceanschedules.client.networkservices.participant.Netw
 import com.inttra.mercury.oceanschedules.client.networkservices.participant.model.CarrierData;
 import com.inttra.mercury.oceanschedules.model.InttraLeg;
 import com.inttra.mercury.oceanschedules.model.InttraSchedule;
-import com.inttra.mercury.oceanschedules.rto.CutoffOffset;
+import com.inttra.mercury.oceanschedules.model.CutoffOffset;
 import com.inttra.mercury.oceanschedules.util.SharedUtil;
 import lombok.extern.slf4j.Slf4j;
 

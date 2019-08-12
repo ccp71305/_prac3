@@ -1,15 +1,14 @@
-package com.inttra.mercury.oceanschedules.persistence;
+package com.inttra.mercury.oceanschedules.persistence.userData;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.type.CollectionType;
 import com.fasterxml.jackson.databind.type.TypeFactory;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.oceanschedules.domain.ScheduleUserData;
+import com.inttra.mercury.oceanschedules.persistence.userData.model.ScheduleUserData;
 import com.inttra.mercury.oceanschedules.util.UserDataType;
-import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.UserDataMapper;
-import com.inttra.mercury.oceanschedules.rto.LocationSearch;
-import com.inttra.mercury.oceanschedules.rto.UserPreference;
+import com.inttra.mercury.oceanschedules.persistence.userData.model.LocationSearch;
+import com.inttra.mercury.oceanschedules.persistence.userData.model.UserPreference;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;

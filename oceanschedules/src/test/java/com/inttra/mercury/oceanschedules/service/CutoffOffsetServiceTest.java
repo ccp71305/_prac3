@@ -1,9 +1,9 @@
 package com.inttra.mercury.oceanschedules.service;
 
-import com.inttra.mercury.oceanschedules.domain.ScheduleCutoffOffset;
-import com.inttra.mercury.oceanschedules.persistence.ScheduleCutoffOffsetDao;
-import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.ScheduleCutoffOffsetMapper;
-import com.inttra.mercury.oceanschedules.rto.CutoffOffset;
+import com.inttra.mercury.oceanschedules.persistence.cutoffOffset.model.ScheduleCutoffOffset;
+import com.inttra.mercury.oceanschedules.persistence.cutoffOffset.ScheduleCutoffOffsetDao;
+import com.inttra.mercury.oceanschedules.persistence.cutoffOffset.ScheduleCutoffOffsetMapper;
+import com.inttra.mercury.oceanschedules.model.CutoffOffset;
 import mockit.integration.junit4.JMockit;
 import org.junit.Before;
 import org.junit.Test;

@@ -1,4 +1,4 @@
-package com.inttra.mercury.oceanschedules.rto;
+package com.inttra.mercury.oceanschedules.persistence.userData.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
