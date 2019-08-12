@@ -1,7 +1,6 @@
 package com.inttra.mercury.oceanschedules.client.external;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.inttra.mercury.log.MDC_TAG;
 import com.inttra.mercury.oceanschedules.client.CommonClient;
 import com.inttra.mercury.oceanschedules.client.external.elasticsearch.ElasticSearchClient;
 import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
@@ -34,7 +33,7 @@ import java.util.stream.Collectors;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.DESTINATION_PORT;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.ENRICH_DESTINATION_UNLOC_SET;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.ENRICH_ORIGIN_UNLOC_SET;
-import static com.inttra.mercury.oceanschedules.util.SharedConstants.ENRICH_SCAC_CODE_SET;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.MDC_TAG_ID;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.ORIGIN_PORT;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.SCACS;
 import static com.inttra.mercury.oceanschedules.util.SharedUtil.getValueFromMap;
@@ -97,21 +96,16 @@ public abstract class ExternalClient<T> extends CommonClient implements External
      */
     private List<Map<String, Object>> buildRequests(Map<String, Object> inputQueryParams) {
         List<Map<String, Object>> requests = new ArrayList<>();
-        List<String> myScacs = externalServiceDefinition.getScacs();
-        Set<String> requestedScacs = getValueFromMap(ENRICH_SCAC_CODE_SET, inputQueryParams);
+        String requestedScac = getValueFromMap(SCACS, inputQueryParams);
         Set<String> originPorts = getValueFromMap(ENRICH_ORIGIN_UNLOC_SET, inputQueryParams);
         Set<String> destPorts = getValueFromMap(ENRICH_DESTINATION_UNLOC_SET, inputQueryParams);
-        for (String scac : myScacs) {
-            if (requestedScacs.contains(scac)) {
-                for (String originPort : originPorts) {
-                    for (String destPort : destPorts) {
-                        Map<String, Object> copiedUserQueryParams = new HashMap<>(inputQueryParams);
-                        copiedUserQueryParams.put(SCACS, scac);
-                        copiedUserQueryParams.put(ORIGIN_PORT, originPort);
-                        copiedUserQueryParams.put(DESTINATION_PORT, destPort);
-                        requests.add(copiedUserQueryParams);
-                    }
-                }
+        for (String originPort : originPorts) {
+            for (String destPort : destPorts) {
+                Map<String, Object> copiedUserQueryParams = new HashMap<>(inputQueryParams);
+                copiedUserQueryParams.put(SCACS, requestedScac);
+                copiedUserQueryParams.put(ORIGIN_PORT, originPort);
+                copiedUserQueryParams.put(DESTINATION_PORT, destPort);
+                requests.add(copiedUserQueryParams);
             }
         }
         return requests;
@@ -126,19 +120,23 @@ public abstract class ExternalClient<T> extends CommonClient implements External
     private List<InttraSchedule> processRequests(List<Map<String, Object>> requests, GenericType<T> responseType) {
         final Map<String, String> contextMap = MDC.getCopyOfContextMap();
         final AtomicLong counter = new AtomicLong();
+        final String mdcTagIdValue = MDC.get(MDC_TAG_ID);
         return requests.parallelStream()
-                .peek(scac->{
-                    MDC.setContextMap(contextMap);
-                    String id = MDC.get(MDC_TAG.ID.getValue()) + " - " + counter.incrementAndGet();
-                    MDC.put(MDC_TAG.ID.getValue(), id);
-                })
                 .map(request -> {
+                    MDC.setContextMap(contextMap);
+                    String id = mdcTagIdValue + " - " + counter.incrementAndGet();
+                    MDC.put(MDC_TAG_ID, id);
                     T carrierResponse = getCarrierResponse(request, responseType);
+                    List<InttraSchedule> schedules = null;
                     if (carrierResponse != null) {
-                        return mapCarrierResponseToSchedules(carrierResponse);
+                        schedules = mapCarrierResponseToSchedules(carrierResponse);
                     } else {
-                        return elasticSearchClient.getSchedulesForExternalApiFailure(request);
+                        schedules = elasticSearchClient.getSchedulesForExternalApiFailure(request);
                     }
+
+                    MDC.setContextMap(contextMap);
+                    MDC.put(MDC_TAG_ID, mdcTagIdValue);
+                    return schedules;
                 })
                 .flatMap(Collection::stream)
                 .collect(Collectors.toList());
