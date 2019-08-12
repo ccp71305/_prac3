@@ -45,8 +45,8 @@ serviceDefinitions:
 
 dynamoDbConfig:
   # specify read/write capacity, will be applied to all
-  readCapacityUnits: 25
-  writeCapacityUnits: 25
+  readCapacityUnits: 100
+  writeCapacityUnits: 100
 
   # set this specify a prefix for DynamoDB tables, should be of the form: <acct>_<env>_booking
   environment: inttra2_test
