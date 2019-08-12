@@ -23,6 +23,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.ENRICH_SCAC_CODE_SET;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.MDC_TAG_ID;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.SCACS;
 
 @Slf4j
@@ -66,21 +67,26 @@ public class InttraScheduleCollector {
     // Get schedules from external API
     private List<InttraSchedule> getSchedulesFromExternalApi(Set<String> requestedScacs, Map<String, Object> validatedInputQueryParams) {
         final Map<String, String> contextMap = MDC.getCopyOfContextMap();
+        final String mdcTagIdValue = MDC.get(MDC_TAG_ID);
         List<InttraSchedule> inttraSchedules =
                 requestedScacs
                         .parallelStream()
-                        .peek(scac->{
-                            MDC.setContextMap(contextMap);
-                        })
                         .filter(externalClients::containsKey)
                         .map(requestedScac->{
+                            // Updated MDC for logging, per thread
+                            MDC.setContextMap(contextMap);
+                            String id = mdcTagIdValue + " - " + requestedScac;
+                            MDC.put(MDC_TAG_ID, id);
                             Map<String, Object> copyOfQueryParams = new HashMap<>(validatedInputQueryParams);
                             copyOfQueryParams.put(SCACS, requestedScac);
-                            return (List<InttraSchedule>) externalClients.get(requestedScac).getSchedules(copyOfQueryParams);
+                            List<InttraSchedule> schedules =  (List<InttraSchedule>) externalClients.get(requestedScac).getSchedules(copyOfQueryParams);
+
+                            // reset to original value
+                            MDC.setContextMap(contextMap);
+                            return schedules;
                         })
                         .flatMap(Collection::stream)
                         .collect(Collectors.toList());
-
         requestedScacs.removeIf(externalClients::containsKey);
         return inttraSchedules;
     }

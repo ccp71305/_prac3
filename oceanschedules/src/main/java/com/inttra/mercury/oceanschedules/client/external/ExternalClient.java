@@ -26,12 +26,14 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.DESTINATION_PORT;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.ENRICH_DESTINATION_UNLOC_SET;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.ENRICH_ORIGIN_UNLOC_SET;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.MDC_TAG_ID;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.ORIGIN_PORT;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.SCACS;
 import static com.inttra.mercury.oceanschedules.util.SharedUtil.getValueFromMap;
@@ -117,17 +119,24 @@ public abstract class ExternalClient<T> extends CommonClient implements External
      */
     private List<InttraSchedule> processRequests(List<Map<String, Object>> requests, GenericType<T> responseType) {
         final Map<String, String> contextMap = MDC.getCopyOfContextMap();
+        final AtomicLong counter = new AtomicLong();
+        final String mdcTagIdValue = MDC.get(MDC_TAG_ID);
         return requests.parallelStream()
-                .peek(scac->{
-                    MDC.setContextMap(contextMap);
-                })
                 .map(request -> {
+                    MDC.setContextMap(contextMap);
+                    String id = mdcTagIdValue + " - " + counter.incrementAndGet();
+                    MDC.put(MDC_TAG_ID, id);
                     T carrierResponse = getCarrierResponse(request, responseType);
+                    List<InttraSchedule> schedules = null;
                     if (carrierResponse != null) {
-                        return mapCarrierResponseToSchedules(carrierResponse);
+                        schedules = mapCarrierResponseToSchedules(carrierResponse);
                     } else {
-                        return elasticSearchClient.getSchedulesForExternalApiFailure(request);
+                        schedules = elasticSearchClient.getSchedulesForExternalApiFailure(request);
                     }
+
+                    MDC.setContextMap(contextMap);
+                    MDC.put(MDC_TAG_ID, mdcTagIdValue);
+                    return schedules;
                 })
                 .flatMap(Collection::stream)
                 .collect(Collectors.toList());
