@@ -17,7 +17,7 @@ import com.inttra.mercury.oceanschedules.client.external.hamburgsud.model.HsVess
 import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
 import com.inttra.mercury.oceanschedules.model.InttraLeg;
 import com.inttra.mercury.oceanschedules.model.InttraSchedule;
-import com.inttra.mercury.oceanschedules.rto.SearchDateType;
+import com.inttra.mercury.oceanschedules.util.SearchDateType;
 import com.inttra.mercury.oceanschedules.util.SharedUtil;
 import lombok.extern.slf4j.Slf4j;
 

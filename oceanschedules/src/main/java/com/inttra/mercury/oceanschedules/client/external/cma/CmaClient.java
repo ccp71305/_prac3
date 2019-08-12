@@ -13,7 +13,7 @@ import com.inttra.mercury.oceanschedules.client.external.elasticsearch.ElasticSe
 import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
 import com.inttra.mercury.oceanschedules.model.InttraLeg;
 import com.inttra.mercury.oceanschedules.model.InttraSchedule;
-import com.inttra.mercury.oceanschedules.rto.SearchDateType;
+import com.inttra.mercury.oceanschedules.util.SearchDateType;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.client.Client;

@@ -2,7 +2,7 @@ package com.inttra.mercury.oceanschedules.exception;
 
 import com.google.common.collect.ImmutableMap;
 import com.inttra.mercury.exception.MercuryUuidException;
-import com.inttra.mercury.oceanschedules.rto.SearchDateType;
+import com.inttra.mercury.oceanschedules.util.SearchDateType;
 
 import java.util.UUID;
 

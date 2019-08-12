@@ -2,6 +2,7 @@ package com.inttra.mercury.oceanschedules.rto;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.inttra.mercury.oceanschedules.util.SearchDateType;
 import lombok.Data;
 
 import java.util.List;
