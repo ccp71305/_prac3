@@ -7,7 +7,6 @@ import com.inttra.mercury.oceanschedules.client.networkservices.geography.Geogra
 import com.inttra.mercury.oceanschedules.client.networkservices.geography.model.Geography;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSRequestException;
-import com.inttra.mercury.oceanschedules.rto.SearchDateType;
 import com.inttra.mercury.oceanschedules.service.CarrierService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.BooleanUtils;

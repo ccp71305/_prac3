@@ -1,4 +1,4 @@
-package com.inttra.mercury.oceanschedules.domain;
+package com.inttra.mercury.oceanschedules.util;
 
 public enum UserDataType {
     /**

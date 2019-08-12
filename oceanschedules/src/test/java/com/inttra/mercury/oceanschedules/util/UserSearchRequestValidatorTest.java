@@ -8,7 +8,6 @@ import com.inttra.mercury.oceanschedules.client.networkservices.geography.model.
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSRequestException;
 import com.inttra.mercury.oceanschedules.client.networkservices.participant.model.CarrierData;
-import com.inttra.mercury.oceanschedules.rto.SearchDateType;
 import com.inttra.mercury.oceanschedules.service.CarrierService;
 import mockit.Expectations;
 import mockit.Mocked;

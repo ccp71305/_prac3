@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.domain;
 
+import com.inttra.mercury.oceanschedules.util.UserDataType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
