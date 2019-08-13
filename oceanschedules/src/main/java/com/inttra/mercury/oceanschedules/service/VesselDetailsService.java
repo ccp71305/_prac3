@@ -2,9 +2,9 @@ package com.inttra.mercury.oceanschedules.service;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.oceanschedules.domain.ScheduleVesselDetails;
-import com.inttra.mercury.oceanschedules.persistence.ScheduleVesselDetailsDao;
-import com.inttra.mercury.oceanschedules.rto.VesselDetails;
+import com.inttra.mercury.oceanschedules.persistence.vesselDetails.model.ScheduleVesselDetails;
+import com.inttra.mercury.oceanschedules.persistence.vesselDetails.ScheduleVesselDetailsDao;
+import com.inttra.mercury.oceanschedules.model.VesselDetails;
 import lombok.extern.slf4j.Slf4j;
 
 

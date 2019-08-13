@@ -4,9 +4,9 @@ import com.google.common.cache.CacheLoader;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.client.networkservices.ServiceCache;
-import com.inttra.mercury.oceanschedules.domain.ScheduleCutoffOffset;
-import com.inttra.mercury.oceanschedules.persistence.ScheduleCutoffOffsetDao;
-import com.inttra.mercury.oceanschedules.rto.CutoffOffset;
+import com.inttra.mercury.oceanschedules.persistence.cutoffOffset.model.ScheduleCutoffOffset;
+import com.inttra.mercury.oceanschedules.persistence.cutoffOffset.ScheduleCutoffOffsetDao;
+import com.inttra.mercury.oceanschedules.model.CutoffOffset;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;

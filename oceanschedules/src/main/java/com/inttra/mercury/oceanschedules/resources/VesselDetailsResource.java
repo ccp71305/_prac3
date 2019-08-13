@@ -4,7 +4,7 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
-import com.inttra.mercury.oceanschedules.rto.VesselDetails;
+import com.inttra.mercury.oceanschedules.model.VesselDetails;
 import com.inttra.mercury.oceanschedules.service.VesselDetailsService;
 import java.io.IOException;
 import java.util.Optional;
@@ -37,7 +37,7 @@ public class VesselDetailsResource {
      * @scope OCEANSCHEDULE_USER
      * @implicitParam imoNumber|String|query|true|||||false|vessel imo number
      * @responseMessage 200 Vessel details returned
-     * @responseType com.inttra.mercury.oceanschedules.rto.VesselDetails
+     * @responseType com.inttra.mercury.oceanschedules.model.VesselDetails
      * @responseMessage 400 Invalid parameters passed `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
      * @responseMessage 401 User is unauthorized `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
      * @responseMessage 403 User is forbidden `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse

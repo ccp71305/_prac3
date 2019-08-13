@@ -4,7 +4,7 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
-import com.inttra.mercury.oceanschedules.rto.UserPreference;
+import com.inttra.mercury.oceanschedules.persistence.userData.model.UserPreference;
 import com.inttra.mercury.oceanschedules.service.UserPreferenceService;
 import java.io.IOException;
 import java.util.Optional;
@@ -38,7 +38,7 @@ public class UserPreferenceResource {
      * @authorization required
      * @scope OCEANSCHEDULE_USER
      * @responseMessage 200 User's ocean schedules preferences returned
-     * @responseType com.inttra.mercury.oceanschedules.rto.UserPreference
+     * @responseType com.inttra.mercury.oceanschedules.persistence.userData.model.UserPreference
      * @responseMessage 400 Invalid parameters passed `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
      * @responseMessage 401 User is unauthorized `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
      * @responseMessage 403 User is forbidden `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse

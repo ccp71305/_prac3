@@ -2,8 +2,8 @@ package com.inttra.mercury.oceanschedules.service;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.oceanschedules.persistence.UserDataDao;
-import com.inttra.mercury.oceanschedules.rto.UserPreference;
+import com.inttra.mercury.oceanschedules.persistence.userData.UserDataDao;
+import com.inttra.mercury.oceanschedules.persistence.userData.model.UserPreference;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;

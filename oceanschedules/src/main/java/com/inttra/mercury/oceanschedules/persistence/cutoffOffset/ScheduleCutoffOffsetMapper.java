@@ -1,6 +1,6 @@
-package com.inttra.mercury.oceanschedules.persistence.mapper.aurora;
+package com.inttra.mercury.oceanschedules.persistence.cutoffOffset;
 
-import com.inttra.mercury.oceanschedules.domain.ScheduleCutoffOffset;
+import com.inttra.mercury.oceanschedules.persistence.cutoffOffset.model.ScheduleCutoffOffset;
 import org.apache.ibatis.annotations.*;
 
 import java.util.List;

@@ -1,8 +1,6 @@
-package com.inttra.mercury.oceanschedules.rto;
+package com.inttra.mercury.oceanschedules.model;
 
 import lombok.Data;
-
-import java.time.ZonedDateTime;
 
 /**
  * rest contract object supporting vessel details

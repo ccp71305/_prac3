@@ -1,6 +1,6 @@
-package com.inttra.mercury.oceanschedules.persistence.mapper.aurora;
+package com.inttra.mercury.oceanschedules.persistence.userData;
 
-import com.inttra.mercury.oceanschedules.domain.ScheduleUserData;
+import com.inttra.mercury.oceanschedules.persistence.userData.model.ScheduleUserData;
 import com.inttra.mercury.oceanschedules.util.UserDataType;
 import org.apache.ibatis.annotations.*;
 import org.apache.ibatis.type.EnumTypeHandler;

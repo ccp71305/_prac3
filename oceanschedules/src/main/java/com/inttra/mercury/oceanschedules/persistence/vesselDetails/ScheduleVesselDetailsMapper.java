@@ -1,6 +1,6 @@
-package com.inttra.mercury.oceanschedules.persistence.mapper.aurora;
+package com.inttra.mercury.oceanschedules.persistence.vesselDetails;
 
-import com.inttra.mercury.oceanschedules.domain.ScheduleVesselDetails;
+import com.inttra.mercury.oceanschedules.persistence.vesselDetails.model.ScheduleVesselDetails;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Result;
 import org.apache.ibatis.annotations.Results;

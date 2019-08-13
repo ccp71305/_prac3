@@ -1,4 +1,4 @@
-package com.inttra.mercury.oceanschedules.domain;
+package com.inttra.mercury.oceanschedules.persistence.userData.model;
 
 import com.inttra.mercury.oceanschedules.util.UserDataType;
 import lombok.AllArgsConstructor;

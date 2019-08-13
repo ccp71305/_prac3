@@ -1,9 +1,8 @@
-package com.inttra.mercury.oceanschedules.persistence;
+package com.inttra.mercury.oceanschedules.persistence.vesselDetails;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.oceanschedules.persistence.mapper.aurora.ScheduleVesselDetailsMapper;
-import com.inttra.mercury.oceanschedules.domain.ScheduleVesselDetails;
+import com.inttra.mercury.oceanschedules.persistence.vesselDetails.model.ScheduleVesselDetails;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;

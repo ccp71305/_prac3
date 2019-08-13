@@ -4,7 +4,7 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
-import com.inttra.mercury.oceanschedules.rto.LocationSearch;
+import com.inttra.mercury.oceanschedules.persistence.userData.model.LocationSearch;
 import com.inttra.mercury.oceanschedules.service.RecentSearchService;
 import java.io.IOException;
 import java.util.Date;
@@ -40,7 +40,7 @@ public class RecentSearchResource {
      * @authorization required
      * @scope OCEANSCHEDULE_USER
      * @responseMessage 200 List of recent searches returned
-     * @responseType java.util.List<com.inttra.mercury.oceanschedules.rto.LocationSearch>
+     * @responseType java.util.List<com.inttra.mercury.oceanschedules.persistence.userData.model.LocationSearch>
      * @responseMessage 400 Invalid parameters passed `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
      * @responseMessage 401 User is unauthorized `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
      * @responseMessage 403 User is forbidden `com.inttra.mercury.oceanschedules.exception.OSExceptionResponse
