@@ -42,7 +42,7 @@ public class CIntegratorDao {
             call.execute();
             CSIFeedHelper.getInstance().setCSIBuilderObject(call, csiBuilderVO);
         } catch (Exception e) {
-            log.debug(e.getMessage());
+            log.error("Error in getSIDetails -", e);
             throw new EDataSupplementationException("data fecthing failed for transaction Id: " + csiBuilderVO.getSid());
         } finally {
             close(handle, conn, call);
@@ -86,7 +86,7 @@ public class CIntegratorDao {
             stmt.execute();
             csiPackageDescVO = CSIFeedHelper.getInstance().getPackageDescription(stmt);
         } catch (Exception e) {
-            log.debug(e.getMessage());
+            log.error("Error in getPackageTypeDescription -",e);
             throw new EDataSupplementationException("data fetching failed for transaction Id: " + sid);
         } finally {
             close(handle, conn, call);

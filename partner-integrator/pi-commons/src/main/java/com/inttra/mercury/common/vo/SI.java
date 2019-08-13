@@ -50,6 +50,7 @@ public class SI implements Expires, DynamoHashKey<String> {
     private String blNumber;
 
     @DynamoDBAttribute
+    @DynamoDBTypeConverted(converter = CompressionConverter.class)
     private String message;
 
     @DynamoDBAttribute
