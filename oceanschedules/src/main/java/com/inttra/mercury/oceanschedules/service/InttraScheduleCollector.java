@@ -83,6 +83,7 @@ public class InttraScheduleCollector {
 
                             // reset to original value
                             MDC.setContextMap(contextMap);
+                            MDC.put(MDC_TAG_ID, mdcTagIdValue);
                             return schedules;
                         })
                         .flatMap(Collection::stream)
