@@ -91,189 +91,70 @@ elasticSearchConfig:
   endpointUrl: https://search-inttra2-qa-es-osng-vmjrp74pzh4pty4kcx7rb5u2ue.us-east-1.es.amazonaws.com
   oceanschedulesIndex: oceanschedulesdata
 
-serviceDiscovery:
-  inttraResources:
-    - type: inttra-oauth
-      id: 0
-      owner: inttra
-      method: GET
-      protocol: https
-      domain: api-beta.inttra.com
-      port:
-      baseUri: /auth
-      path:
-      queryParams:
-      headers:
-        client_id: ${awsps:/inttra2/qa/oceanschedules/mercuryservices/authclientid}
-        client_secret: ${awsps:/inttra2/qa/oceanschedules/mercuryservices/authclientsecret}
-        grant_type: client_credentials
-      payload:
-      authorizationRequired: false
-    - type: carrier-data
-      id: 0
-      owner: inttra
-      method: GET
-      protocol: https
-      domain: api-beta.inttra.com
-      port:
-      baseUri: /network
-      path: /reference/participants
-      queryParams:
-        networkFunctionCode: Carrier_VO
-      headers:
-      payload:
-      authorizationRequired: true
-    #TODO: Change type from schedule to elasticsearch
-    - type: schedule
-      id: 0
-      owner: inttra
-      method: POST
-      protocol: https
-      domain: search-inttra2-qa-es-osng-vmjrp74pzh4pty4kcx7rb5u2ue.us-east-1.es.amazonaws.com
-      port:
-      baseUri: /oceanschedulesdata
-      path: /_search
-      queryParams:
-        startDate:
-        endDate:
-      headers:
-      payload:
-      authorizationRequired: true
-    - type: geography
-      id: 0
-      owner: inttra
-      method: GET
-      protocol: http
-      domain: https://api-beta.inttra.com
-      port: 8080
-      baseUri: /network/reference/geography
-      path: /all
-      queryParams:
-      headers:
-      payload:
-      authorizationRequired: true
-    - type: geography-by-code
-      id: 0
-      owner: inttra
-      method: GET
-      protocol: https
-      domain: api-beta.inttra.com
-      port:
-      baseUri: /network/reference/geography
-      path:
-      queryParams:
-      headers:
-      payload:
-      authorizationRequired: true
-    - type: integration-profile
-      id: 0
-      owner: inttra
-      method: GET
-      protocol: https
-      domain: api-beta.inttra.com
-      port:
-      baseUri: /network/participant/integrationProfile
-      path:
-      queryParams:
-      headers:
-      payload:
-      authorizationRequired: true
-    - type: integration-profile-format
-      id: 0
-      owner: inttra
-      method: GET
-      protocol: https
-      domain: api-beta.inttra.com
-      port:
-      baseUri: /network/participant/integrationProfile/format
-      path:
-      queryParams:
-      headers:
-      payload:
-      authorizationRequired: true
-    - type: format
-      id: 0
-      owner: inttra
-      method: GET
-      protocol: https
-      domain: api-beta.inttra.com
-      port:
-      baseUri: /network/message/format
-      path:
-      queryParams:
-      headers:
-      payload:
-      authorizationRequired: true
-  carrierResources:
-    - type: schedule
-      id: 3
-      owner: sudu
-      method: GET
-      protocol: https
-      domain: hsvk14nbqe.execute-api.eu-central-1.amazonaws.com
-      port:
-      baseUri: /api/v1
-      path: /schedules/pointtopoint
-      queryParams:
-      headers:
-        x-api-key: AVWflB2CD01fEpMAFkQluZegms4pr8i0YqtXT700
-      payload:
-      authorizationRequired: false
-    - type: schedule
-      id: 8
-      owner: anrm
-      method: GET
-      protocol: https
-      domain: hsvk14nbqe.execute-api.eu-central-1.amazonaws.com
-      port:
-      baseUri: /api/v1
-      path: /schedules/pointtopoint
-      queryParams:
-      headers:
-        x-api-key: AVWflB2CD01fEpMAFkQluZegms4pr8i0YqtXT700
-      payload:
-      authorizationRequired: false
-    - type: schedule
-      id: 316
-      owner: wecc
-      method: GET
-      protocol: https
-      domain: dev02.locuslive.com
-      port:
-      baseUri: /Odyssey/seam/resource/rest
-      path: /schedules
-      queryParams:
-        pin: 2EDDFBBE-1AD0-11E8-ACCF-0ED5F89F718B
-      headers:
-      payload:
-      authorizationRequired: false
-    - type: schedule
-      id: 324
-      owner: spnu
-      method: POST
-      protocol: http
-      domain: api.spil.co.id
-      port: 6492
-      baseUri: /spilapi/api
-      path: /services.json
-      queryParams:
-      headers:
-        Authorization: '5422031a52353002aae49d9ae744930b031742b1 : 7110eda4d09e062aa5e4a390b0a572ac0d2c0220'
-      payload:
-      authorizationRequired: false
-    - type: schedule
-      id: 410
-      owner: mfus
-      method: GET
-      protocol: http
-      domain: api.marfret.fr
-      port: 80
-      baseUri: /
-      path: schedule
-      queryParams:
-      headers:
-      payload:
-      authorizationRequired: false
+mercuryServiceDefinitions:
+  - name: auth
+    uri: https://api-beta.inttra.com/auth
+    clientId: /inttra2/qa/oceanschedules/mercuryservices/authclientid
+    clientSecret: /inttra2/qa/oceanschedules/mercuryservices/authclientsecret
+  - name: participants
+    uri: https://api-beta.inttra.com/network/reference/participants
+  - name: geography
+    uri: https://api-beta.inttra.com/network/reference/geography
+
+externalServiceDefinitions:
+  - name: es_api
+    uri: https://search-inttra2-qa-es-osng-vmjrp74pzh4pty4kcx7rb5u2ue.us-east-1.es.amazonaws.com/oceanschedulesdata/_search
+    method: POST
+    queryParams:
+    headers:
+    scacs:
+  - name: cma
+    uri: https://digital-services-apis-pre.cma-cgm.com/vesseloperation/route/v1/routings
+    method: GET
+    queryParams:
+    headers:
+      KeyId: 843b1dc4-5296-4877-a149-55c9df11f1f8
+    retry: 1
+    scacs:
+      - CMDU
+      - ANNU
+      - APLU
+  - name: spil
+    uri: http://api.spil.co.id:6492/spilapi/api/services.json
+    method: POST
+    queryParams:
+    headers:
+      Authorization: '5422031a52353002aae49d9ae744930b031742b1 : 7110eda4d09e062aa5e4a390b0a572ac0d2c0220'
+    retry: 1
+    scacs:
+      - SPNU
+  - name: hs
+    uri: https://hsvk14nbqe.execute-api.eu-central-1.amazonaws.com/api/v1/schedules/pointtopoint
+    method: GET
+    queryParams:
+    headers:
+      x-api-key: AVWflB2CD01fEpMAFkQluZegms4pr8i0YqtXT700
+    retry: 1
+    scacs:
+      - SUDU
+      - ANRM
+  - name: wecc
+    uri: http://odyssey.weclines.com/Odyssey/seam/resource/rest/schedules
+    queryParams:
+      pin: D6FE5D3B-BC75-4CD9-9487-219FC43E1DA2
+    method: GET
+    headers:
+    retry: 1
+    scacs:
+      - WECC
+  - name: mf
+    uri: http://api.marfret.fr:80/schedule
+    method: GET
+    queryParams:
+    headers:
+    retry: 1
+    scacs:
+      - MFUS
 
 surroundingPortMapping:
   USEWR: 'NEW_YORK_NY_UNITED_STATES'
