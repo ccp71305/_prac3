@@ -47,7 +47,7 @@ logging:
       level: ERROR
   appenders:
   - type: console
-    logFormat: "%-5p [%d{yyyy-MM-dd HH:mm:ss.SSS}] [id:%X{ID}] %X{USER} %X{COMPANY} %c{0}: %msg%n"
+    logFormat: "%-5p\t[%d{yyyy-MM-dd HH:mm:ss.SSS}]\t[id:%X{ID}]\t%X{USER} %X{COMPANY}\t%c{0}:\t%msg%n"
 
 jerseyClient:
   minThreads: 32
