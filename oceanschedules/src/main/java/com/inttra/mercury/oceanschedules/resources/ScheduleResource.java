@@ -13,6 +13,7 @@ import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiResponse;
 import io.swagger.annotations.ApiResponses;
 import lombok.extern.slf4j.Slf4j;
+import org.eclipse.jetty.http.HttpStatus;
 
 import javax.annotation.security.RolesAllowed;
 import javax.ws.rs.Consumes;
@@ -82,12 +83,24 @@ public class ScheduleResource {
                     MercuryOSServiceException.MER_OSSVC_EX.RESOURCE_FETCH_EXCEPTION);
         }
         Instant startTime = Instant.now();
-        MultivaluedMap<String, String> queryParameters = uriInfo.getQueryParameters();
-        log.debug("uriInfo -> {}", queryParameters);
-        List<InttraSchedule> schedules = scheduleService.getSchedules(queryParameters);
-        long elapsedMills = Duration.between(startTime, Instant.now()).toMillis();
-        log.info("Completed request to {} in {}, returning {} schedules", uriInfo.getRequestUri(), elapsedMills, schedules.size() );
-        return Response.status(Response.Status.OK).entity(schedules).build();
+        List<InttraSchedule> schedules = null;
+        int status = HttpStatus.OK_200;
+        try {
+            MultivaluedMap<String, String> queryParameters = uriInfo.getQueryParameters();
+            log.debug("uriInfo -> {}", queryParameters);
+            schedules = scheduleService.getSchedules(queryParameters);
+            return Response.status(status).entity(schedules).build();
+        } catch (MercuryUuidException e) {
+            status = e.getErrorCode();
+            throw e;
+        } catch (Exception e) {
+            log.error("Unknown Exception Occurred: ", e);
+            status = HttpStatus.INTERNAL_SERVER_ERROR_500;
+            return Response.status(status).entity(e.getMessage()).build();
+        } finally {
+            long elapsedMills = Duration.between(startTime, Instant.now()).toMillis();
+            log.info("Completed request to {} in {} ms, returning status code {}, with {} schedules", uriInfo.getRequestUri(), elapsedMills, status, schedules==null?0:schedules.size() );
+        }
     }
 
 }

@@ -6,7 +6,6 @@ import com.inttra.mercury.oceanschedules.util.UserSearchRequestValidator;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.core.MultivaluedMap;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -38,14 +37,9 @@ public class ScheduleSearchService {
      * @return a list of schedules found based on input search criteria
      */
     public List<InttraSchedule> getSchedules(MultivaluedMap<String, String> searchCriteria) {
-        try {
-            Map<String, Object> validatedInputQueryParams = userSearchRequestValidator.validate(searchCriteria);
-            List<InttraSchedule> inttraSchedules = inttraScheduleCollector.getSchedules(validatedInputQueryParams);
-            enrichmentService.enrichSchedules(inttraSchedules, validatedInputQueryParams);
-            return inttraSchedules;
-        } catch (Exception e) {
-            log.error("Unknown exception occurred while collecting results", e);
-            return Collections.emptyList();
-        }
+        Map<String, Object> validatedInputQueryParams = userSearchRequestValidator.validate(searchCriteria);
+        List<InttraSchedule> inttraSchedules = inttraScheduleCollector.getSchedules(validatedInputQueryParams);
+        enrichmentService.enrichSchedules(inttraSchedules, validatedInputQueryParams);
+        return inttraSchedules;
     }
 }
