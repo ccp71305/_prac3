@@ -259,8 +259,14 @@ public abstract class DynamoDBCrudRepository<T, ID extends DynamoDBId> implement
     
     protected List<T> query(String globalSecondaryIndexName, Map<String, AttributeValue> expressionAttributeValues, String queryExpression, String filterExpression) {
 
+        boolean readConsistency = false;
+        if (dynamoDBMapperConfig.getConsistentReads() != null
+                && dynamoDBMapperConfig.getConsistentReads().equals(DynamoDBMapperConfig.ConsistentReads.CONSISTENT)) {
+            readConsistency = true;
+        }
+
         final DynamoDBQueryExpression<T> dynamoDBQueryExpression = new DynamoDBQueryExpression<T>()
-            .withConsistentRead(false)
+            .withConsistentRead(readConsistency)
             .withKeyConditionExpression(queryExpression)
             .withExpressionAttributeValues(expressionAttributeValues);
 
