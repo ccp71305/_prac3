@@ -259,14 +259,8 @@ public abstract class DynamoDBCrudRepository<T, ID extends DynamoDBId> implement
     
     protected List<T> query(String globalSecondaryIndexName, Map<String, AttributeValue> expressionAttributeValues, String queryExpression, String filterExpression) {
 
-        boolean readConsistency = false;
-        if (dynamoDBMapperConfig.getConsistentReads() != null
-                && dynamoDBMapperConfig.getConsistentReads().equals(DynamoDBMapperConfig.ConsistentReads.CONSISTENT)) {
-            readConsistency = true;
-        }
-
         final DynamoDBQueryExpression<T> dynamoDBQueryExpression = new DynamoDBQueryExpression<T>()
-            .withConsistentRead(readConsistency)
+            .withConsistentRead(isReadConsistent())
             .withKeyConditionExpression(queryExpression)
             .withExpressionAttributeValues(expressionAttributeValues);
 
@@ -281,6 +275,11 @@ public abstract class DynamoDBCrudRepository<T, ID extends DynamoDBId> implement
         PaginatedQueryList<T> results = this.dynamoDBMapper.query(domainType, dynamoDBQueryExpression);
         results.loadAllResults();
         return new ArrayList<>(results);
+    }
+
+    private boolean isReadConsistent() {
+        return dynamoDBMapperConfig.getConsistentReads() != null
+                && dynamoDBMapperConfig.getConsistentReads().equals(DynamoDBMapperConfig.ConsistentReads.CONSISTENT);
     }
 
     protected String getOverriddenTableName() {
