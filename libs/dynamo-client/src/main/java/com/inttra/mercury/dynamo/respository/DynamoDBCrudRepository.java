@@ -280,6 +280,27 @@ public abstract class DynamoDBCrudRepository<T, ID extends DynamoDBId> implement
     protected List<T> query(String globalSecondaryIndexName, Map<String, AttributeValue> expressionAttributeValues, String queryExpression, boolean readConsistent) {
         return query(globalSecondaryIndexName, expressionAttributeValues, queryExpression, null, readConsistent);
     }
+
+    protected List<T> query(String globalSecondaryIndexName, Map<String, AttributeValue> expressionAttributeValues, String queryExpression,
+                            String filterExpression) {
+
+        final DynamoDBQueryExpression<T> dynamoDBQueryExpression = new DynamoDBQueryExpression<T>()
+                .withConsistentRead(false)
+                .withKeyConditionExpression(queryExpression)
+                .withExpressionAttributeValues(expressionAttributeValues);
+
+        if (globalSecondaryIndexName != null) {
+            dynamoDBQueryExpression.withIndexName(globalSecondaryIndexName);
+        }
+
+        if (filterExpression != null) {
+            dynamoDBQueryExpression.withFilterExpression(filterExpression);
+        }
+
+        PaginatedQueryList<T> results = this.dynamoDBMapper.query(domainType, dynamoDBQueryExpression);
+        results.loadAllResults();
+        return new ArrayList<>(results);
+    }
     
     protected List<T> query(String globalSecondaryIndexName, Map<String, AttributeValue> expressionAttributeValues, String queryExpression,
                             String filterExpression, boolean readConsistent) {
