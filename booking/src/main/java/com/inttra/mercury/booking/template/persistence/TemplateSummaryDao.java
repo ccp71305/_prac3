@@ -42,7 +42,7 @@ public class TemplateSummaryDao extends DynamoDBCrudRepository<TemplateSummary, 
 		expressionAttributeValues.put(":hashKeyValue", new AttributeValue().withS(String.valueOf(companyId)));
 		expressionAttributeValues.put(":sortKeyValue", new AttributeValue().withS("s_"));
 		expressionAttributeValues.put(":carrierId", new AttributeValue().withN(String.valueOf(carrierId)));
-		return query(null, expressionAttributeValues, "hashKey = :hashKeyValue and begins_with(sortKey, :sortKeyValue)", "carrierId = :carrierId");
+		return query(null, expressionAttributeValues, "hashKey = :hashKeyValue and begins_with(sortKey, :sortKeyValue)", "carrierId = :carrierId", false);
 	}
 
 	public List<TemplateSummary> findByCompanyIdAndPortOfDischargeLocationCode(Integer companyId, String portOfDischargeLocationCode) {
@@ -50,7 +50,7 @@ public class TemplateSummaryDao extends DynamoDBCrudRepository<TemplateSummary, 
 		expressionAttributeValues.put(":hashKeyValue", new AttributeValue().withS(String.valueOf(companyId)));
 		expressionAttributeValues.put(":sortKeyValue", new AttributeValue().withS("s_"));
 		expressionAttributeValues.put(":portOfDischargeLocationCode", new AttributeValue().withS(portOfDischargeLocationCode));
-		return query(null, expressionAttributeValues, "hashKey = :hashKeyValue and begins_with(sortKey, :sortKeyValue)", "portOfDischargeLocationCode = :portOfDischargeLocationCode");
+		return query(null, expressionAttributeValues, "hashKey = :hashKeyValue and begins_with(sortKey, :sortKeyValue)", "portOfDischargeLocationCode = :portOfDischargeLocationCode", false);
 	}
 
 	public Optional<TemplateSummary> findByCompanyIdAndName(Integer companyId, String name) {

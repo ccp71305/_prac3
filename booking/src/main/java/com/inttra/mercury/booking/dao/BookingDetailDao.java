@@ -36,12 +36,12 @@ public class BookingDetailDao extends DynamoDBCrudRepository<BookingDetail, Dyna
     }
 
     public List<BookingDetail> findByBookingId(String bookingId) {
-        return query(bookingId, "bookingId = :hashKeyValue");
+        return query(bookingId, "bookingId = :hashKeyValue", true);
     }
 
     public List<BookingDetail> findByInttraReferenceNumber(String inttraReferenceNumber) {
         List<BookingDetail> details = query(BookingDetail.INTTRA_REFERENCE_NUMBER_INDEX, inttraReferenceNumber,
-                null, "inttraReferenceNumber = :hashKeyValue");
+                null, "inttraReferenceNumber = :hashKeyValue", false);
         return findByBookingIds(details.stream().map(BookingDetail::getBookingId).collect(Collectors.toSet()));
     }
 
@@ -49,20 +49,20 @@ public class BookingDetailDao extends DynamoDBCrudRepository<BookingDetail, Dyna
                                                                         String carrierReferenceNumber) {
 
         List<BookingDetail> details = query(BookingDetail.CARRIER_ID_CARRIER_REFERENCE_NUMBER_INDEX, carrierId,
-            carrierReferenceNumber, "carrierId = :hashKeyValue and carrierReferenceNumber = :sortKeyValue");
+            carrierReferenceNumber, "carrierId = :hashKeyValue and carrierReferenceNumber = :sortKeyValue", false);
         return findByBookingIds(details.stream().map(BookingDetail::getBookingId).collect(Collectors.toSet()));
     }
 
     public List<BookingDetail> findBySubmitterIdAndShipmentId(String bookerId, String shipmentId) {
 
         List<BookingDetail> details = query(BookingDetail.BOOKER_ID_SHIPMENT_ID_INDEX, bookerId,
-            shipmentId, "bookerId = :hashKeyValue and shipmentId = :sortKeyValue");
+            shipmentId, "bookerId = :hashKeyValue and shipmentId = :sortKeyValue", false);
         return findByBookingIds(details.stream().map(BookingDetail::getBookingId).collect(Collectors.toSet()));
     }
     
     public List<BookingDetail> findByCarrierScacAndCarrierReferenceNumber(String carrierScac, String carrierReferenceNumber) {
     	List<BookingDetail> details = query(BookingDetail.CARRIER_SCAC_CARRIER_REFERENCE_NUMBER_INDEX, carrierScac, 
-    			carrierReferenceNumber, "carrierScac = :hashKeyValue and carrierReferenceNumber = :sortKeyValue");
+    			carrierReferenceNumber, "carrierScac = :hashKeyValue and carrierReferenceNumber = :sortKeyValue", false);
         return findByBookingIds(details.stream().map(BookingDetail::getBookingId).collect(Collectors.toSet()));
     }
 

@@ -222,11 +222,19 @@ public abstract class DynamoDBCrudRepository<T, ID extends DynamoDBId> implement
     }
 
     protected List<T> query(String hashKey, String queryExpression) {
-        return this.query(null, hashKey, null, queryExpression);
+        return this.query(null, hashKey, null, queryExpression, false);
+    }
+
+    protected List<T> query(String hashKey, String queryExpression, boolean readConsistent) {
+        return this.query(null, hashKey, null, queryExpression, readConsistent);
     }
 
     protected List<T> query(String hashKey, String sortKey, String queryExpression) {
-        return this.query(null, hashKey, sortKey, queryExpression);
+        return this.query(null, hashKey, sortKey, queryExpression, false);
+    }
+
+    protected List<T> query(String hashKey, String sortKey, String queryExpression,  boolean readConsistent) {
+        return this.query(null, hashKey, sortKey, queryExpression, readConsistent);
     }
 
     protected List<T> query(String globalSecondaryIndexName, AttributeValue hashKey, AttributeValue sortKey, String queryExpression) {
@@ -241,7 +249,7 @@ public abstract class DynamoDBCrudRepository<T, ID extends DynamoDBId> implement
         return query(globalSecondaryIndexName, expressionAttributeValues, queryExpression);
     }
 
-    protected List<T> query(String globalSecondaryIndexName, String hashKey, String sortKey, String queryExpression) {
+    protected List<T> query(String globalSecondaryIndexName, String hashKey, String sortKey, String queryExpression, boolean readConsistent) {
         final Map<String, AttributeValue> expressionAttributeValues = new HashMap<>();
         if (hashKey != null) {
             expressionAttributeValues.put(":hashKeyValue", new AttributeValue().withS(hashKey));
@@ -250,17 +258,22 @@ public abstract class DynamoDBCrudRepository<T, ID extends DynamoDBId> implement
         if (sortKey != null) {
             expressionAttributeValues.put(":sortKeyValue", new AttributeValue().withS(sortKey));
         }
-        return query(globalSecondaryIndexName, expressionAttributeValues, queryExpression);
+        return query(globalSecondaryIndexName, expressionAttributeValues, queryExpression, readConsistent);
     }
 
     protected List<T> query(String globalSecondaryIndexName, Map<String, AttributeValue> expressionAttributeValues, String queryExpression) {
-    	return query(globalSecondaryIndexName, expressionAttributeValues, queryExpression, null);
+    	return query(globalSecondaryIndexName, expressionAttributeValues, queryExpression, null, false);
+    }
+
+    protected List<T> query(String globalSecondaryIndexName, Map<String, AttributeValue> expressionAttributeValues, String queryExpression, boolean readConsistent) {
+        return query(globalSecondaryIndexName, expressionAttributeValues, queryExpression, null, readConsistent);
     }
     
-    protected List<T> query(String globalSecondaryIndexName, Map<String, AttributeValue> expressionAttributeValues, String queryExpression, String filterExpression) {
+    protected List<T> query(String globalSecondaryIndexName, Map<String, AttributeValue> expressionAttributeValues, String queryExpression,
+                            String filterExpression, boolean readConsistent) {
 
         final DynamoDBQueryExpression<T> dynamoDBQueryExpression = new DynamoDBQueryExpression<T>()
-            .withConsistentRead(isReadConsistent())
+            .withConsistentRead(readConsistent)
             .withKeyConditionExpression(queryExpression)
             .withExpressionAttributeValues(expressionAttributeValues);
 
@@ -275,11 +288,6 @@ public abstract class DynamoDBCrudRepository<T, ID extends DynamoDBId> implement
         PaginatedQueryList<T> results = this.dynamoDBMapper.query(domainType, dynamoDBQueryExpression);
         results.loadAllResults();
         return new ArrayList<>(results);
-    }
-
-    private boolean isReadConsistent() {
-        return dynamoDBMapperConfig.getConsistentReads() != null
-                && dynamoDBMapperConfig.getConsistentReads().equals(DynamoDBMapperConfig.ConsistentReads.CONSISTENT);
     }
 
     protected String getOverriddenTableName() {
