@@ -222,11 +222,25 @@ public abstract class DynamoDBCrudRepository<T, ID extends DynamoDBId> implement
     }
 
     protected List<T> query(String hashKey, String queryExpression) {
-        return this.query(null, hashKey, null, queryExpression);
+        return this.query(null, hashKey, null, queryExpression, DYNAMO_READ_BEHAVIOUR.NOT_CONSISTENT);
+    }
+
+    /*
+    Provide additional method overload to check dynamo read behavior with a choice between Read Consistent or Not.
+     */
+    protected List<T> query(String hashKey, String queryExpression, DYNAMO_READ_BEHAVIOUR dynamo_read_behaviour) {
+        return this.query(null, hashKey, null, queryExpression, dynamo_read_behaviour);
     }
 
     protected List<T> query(String hashKey, String sortKey, String queryExpression) {
-        return this.query(null, hashKey, sortKey, queryExpression);
+        return this.query(null, hashKey, sortKey, queryExpression, DYNAMO_READ_BEHAVIOUR.NOT_CONSISTENT);
+    }
+
+    /*
+    Provide additional method overload to check dynamo read behavior with a choice between Read Consistent or Not.
+    */
+    protected List<T> query(String hashKey, String sortKey, String queryExpression,  DYNAMO_READ_BEHAVIOUR dynamo_read_behaviour) {
+        return this.query(null, hashKey, sortKey, queryExpression, dynamo_read_behaviour);
     }
 
     protected List<T> query(String globalSecondaryIndexName, AttributeValue hashKey, AttributeValue sortKey, String queryExpression) {
@@ -250,17 +264,62 @@ public abstract class DynamoDBCrudRepository<T, ID extends DynamoDBId> implement
         if (sortKey != null) {
             expressionAttributeValues.put(":sortKeyValue", new AttributeValue().withS(sortKey));
         }
-        return query(globalSecondaryIndexName, expressionAttributeValues, queryExpression);
+        return query(globalSecondaryIndexName, expressionAttributeValues, queryExpression, DYNAMO_READ_BEHAVIOUR.NOT_CONSISTENT);
+    }
+
+    /*
+    Provide additional method overload to check dynamo read behavior with a choice between Read Consistent or Not.
+    */
+    protected List<T> query(String globalSecondaryIndexName, String hashKey, String sortKey, String queryExpression, DYNAMO_READ_BEHAVIOUR dynamo_read_behaviour) {
+        final Map<String, AttributeValue> expressionAttributeValues = new HashMap<>();
+        if (hashKey != null) {
+            expressionAttributeValues.put(":hashKeyValue", new AttributeValue().withS(hashKey));
+        }
+
+        if (sortKey != null) {
+            expressionAttributeValues.put(":sortKeyValue", new AttributeValue().withS(sortKey));
+        }
+        return query(globalSecondaryIndexName, expressionAttributeValues, queryExpression, dynamo_read_behaviour);
     }
 
     protected List<T> query(String globalSecondaryIndexName, Map<String, AttributeValue> expressionAttributeValues, String queryExpression) {
-    	return query(globalSecondaryIndexName, expressionAttributeValues, queryExpression, null);
+    	return query(globalSecondaryIndexName, expressionAttributeValues, queryExpression, null, DYNAMO_READ_BEHAVIOUR.NOT_CONSISTENT);
     }
-    
-    protected List<T> query(String globalSecondaryIndexName, Map<String, AttributeValue> expressionAttributeValues, String queryExpression, String filterExpression) {
+
+    /*
+    Provide additional method overload to check dynamo read behavior with a choice between Read Consistent or Not.
+    */
+    protected List<T> query(String globalSecondaryIndexName, Map<String, AttributeValue> expressionAttributeValues, String queryExpression,
+                            DYNAMO_READ_BEHAVIOUR dynamo_read_behaviour) {
+        return query(globalSecondaryIndexName, expressionAttributeValues, queryExpression, null, dynamo_read_behaviour);
+    }
+
+    protected List<T> query(String globalSecondaryIndexName, Map<String, AttributeValue> expressionAttributeValues, String queryExpression,
+                            String filterExpression) {
 
         final DynamoDBQueryExpression<T> dynamoDBQueryExpression = new DynamoDBQueryExpression<T>()
-            .withConsistentRead(false)
+                .withConsistentRead(false)
+                .withKeyConditionExpression(queryExpression)
+                .withExpressionAttributeValues(expressionAttributeValues);
+
+        if (globalSecondaryIndexName != null) {
+            dynamoDBQueryExpression.withIndexName(globalSecondaryIndexName);
+        }
+
+        if (filterExpression != null) {
+            dynamoDBQueryExpression.withFilterExpression(filterExpression);
+        }
+
+        PaginatedQueryList<T> results = this.dynamoDBMapper.query(domainType, dynamoDBQueryExpression);
+        results.loadAllResults();
+        return new ArrayList<>(results);
+    }
+    
+    protected List<T> query(String globalSecondaryIndexName, Map<String, AttributeValue> expressionAttributeValues, String queryExpression,
+                            String filterExpression, DYNAMO_READ_BEHAVIOUR dynamo_read_behaviour) {
+
+        final DynamoDBQueryExpression<T> dynamoDBQueryExpression = new DynamoDBQueryExpression<T>()
+            .withConsistentRead(dynamo_read_behaviour.isReadConsistent())
             .withKeyConditionExpression(queryExpression)
             .withExpressionAttributeValues(expressionAttributeValues);
 
