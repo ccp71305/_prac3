@@ -81,10 +81,10 @@ public class CIntegratorDao {
 
         try {
             conn = handle.getConnection();
-            CallableStatement stmt = conn.prepareCall("{call IKVF.PKG_GET_SI_DETAILS.PRC_GET_SI_PKG_TYP_DETAILS (:p_si_id, :p_edi_ansi, :p_cur_si_pkg_typ_dtls) }");
-            setPkgParameters(sid, code, stmt);
-            stmt.execute();
-            csiPackageDescVO = CSIFeedHelper.getInstance().getPackageDescription(stmt);
+            call = conn.prepareCall("{call IKVF.PKG_GET_SI_DETAILS.PRC_GET_SI_PKG_TYP_DETAILS (:p_si_id, :p_edi_ansi, :p_cur_si_pkg_typ_dtls) }");
+            setPkgParameters(sid, code, call);
+            call.execute();
+            csiPackageDescVO = CSIFeedHelper.getInstance().getPackageDescription(call);
         } catch (Exception e) {
             log.error("Error in getPackageTypeDescription -",e);
             throw new EDataSupplementationException("data fetching failed for transaction Id: " + sid);
