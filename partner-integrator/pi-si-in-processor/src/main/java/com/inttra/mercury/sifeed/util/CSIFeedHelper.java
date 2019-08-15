@@ -304,16 +304,26 @@ public class CSIFeedHelper {
                 csiBuilderVO.setBlClause(blClauseMap);
             }
         } finally {
-            blClause.close();
-            vesselDetails.close();
-            containerLocation.close();
-            packageDetails.close();
-            compId.close();
-            payTerms.close();
-            location.close();
-            details.close();
-            reeferInd.close();
-            companyId.close();
+            if(blClause != null)
+                blClause.close();
+            if(vesselDetails != null)
+                vesselDetails.close();
+            if(containerLocation != null)
+                containerLocation.close();
+            if(packageDetails != null)
+                packageDetails.close();
+            if(compId != null)
+                compId.close();
+            if(payTerms != null)
+                payTerms.close();
+            if(location != null)
+                location.close();
+            if(details != null)
+                details.close();
+            if(reeferInd != null)
+                reeferInd.close();
+            if(companyId != null)
+                companyId.close();
         }
     }
 
