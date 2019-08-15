@@ -47,7 +47,6 @@ public final class DynamoSupport {
             ? dynamoDbConfig.getEnvironment() : "";
         return DynamoDBMapperConfig.builder()
             .withTableNameOverride(DynamoDBMapperConfig.TableNameOverride.withTableNamePrefix(String.format("%s_", prefix)))
-            .withConsistentReads(DynamoDBMapperConfig.ConsistentReads.CONSISTENT)
             .withTableNameResolver((Class<?> arg0, DynamoDBMapperConfig arg1) -> String.format("%s_%s", prefix, Optional.ofNullable(arg0.getAnnotation(DynamoDBTable.class)).map(x -> x.tableName()).orElse(arg0.getSimpleName())))
             .build();
     }
