@@ -9,6 +9,7 @@ import javax.inject.Inject;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.inttra.mercury.booking.model.BookingDetail;
+import com.inttra.mercury.dynamo.respository.DYNAMO_READ_BEHAVIOUR;
 import com.inttra.mercury.dynamo.respository.DynamoDBCrudRepository;
 import com.inttra.mercury.dynamo.respository.DynamoRepositoryConfig;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
@@ -36,12 +37,12 @@ public class BookingDetailDao extends DynamoDBCrudRepository<BookingDetail, Dyna
     }
 
     public List<BookingDetail> findByBookingId(String bookingId) {
-        return query(bookingId, "bookingId = :hashKeyValue", true);
+        return query(bookingId, "bookingId = :hashKeyValue", DYNAMO_READ_BEHAVIOUR.CONSISTENT);
     }
 
     public List<BookingDetail> findByInttraReferenceNumber(String inttraReferenceNumber) {
         List<BookingDetail> details = query(BookingDetail.INTTRA_REFERENCE_NUMBER_INDEX, inttraReferenceNumber,
-                null, "inttraReferenceNumber = :hashKeyValue", false);
+                null, "inttraReferenceNumber = :hashKeyValue", DYNAMO_READ_BEHAVIOUR.NOT_CONSISTENT);
         return findByBookingIds(details.stream().map(BookingDetail::getBookingId).collect(Collectors.toSet()));
     }
 
@@ -49,20 +50,20 @@ public class BookingDetailDao extends DynamoDBCrudRepository<BookingDetail, Dyna
                                                                         String carrierReferenceNumber) {
 
         List<BookingDetail> details = query(BookingDetail.CARRIER_ID_CARRIER_REFERENCE_NUMBER_INDEX, carrierId,
-            carrierReferenceNumber, "carrierId = :hashKeyValue and carrierReferenceNumber = :sortKeyValue", false);
+            carrierReferenceNumber, "carrierId = :hashKeyValue and carrierReferenceNumber = :sortKeyValue", DYNAMO_READ_BEHAVIOUR.NOT_CONSISTENT);
         return findByBookingIds(details.stream().map(BookingDetail::getBookingId).collect(Collectors.toSet()));
     }
 
     public List<BookingDetail> findBySubmitterIdAndShipmentId(String bookerId, String shipmentId) {
 
         List<BookingDetail> details = query(BookingDetail.BOOKER_ID_SHIPMENT_ID_INDEX, bookerId,
-            shipmentId, "bookerId = :hashKeyValue and shipmentId = :sortKeyValue", false);
+            shipmentId, "bookerId = :hashKeyValue and shipmentId = :sortKeyValue", DYNAMO_READ_BEHAVIOUR.NOT_CONSISTENT);
         return findByBookingIds(details.stream().map(BookingDetail::getBookingId).collect(Collectors.toSet()));
     }
     
     public List<BookingDetail> findByCarrierScacAndCarrierReferenceNumber(String carrierScac, String carrierReferenceNumber) {
     	List<BookingDetail> details = query(BookingDetail.CARRIER_SCAC_CARRIER_REFERENCE_NUMBER_INDEX, carrierScac, 
-    			carrierReferenceNumber, "carrierScac = :hashKeyValue and carrierReferenceNumber = :sortKeyValue", false);
+    			carrierReferenceNumber, "carrierScac = :hashKeyValue and carrierReferenceNumber = :sortKeyValue", DYNAMO_READ_BEHAVIOUR.NOT_CONSISTENT);
         return findByBookingIds(details.stream().map(BookingDetail::getBookingId).collect(Collectors.toSet()));
     }
 

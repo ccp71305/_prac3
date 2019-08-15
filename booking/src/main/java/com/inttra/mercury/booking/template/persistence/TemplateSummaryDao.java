@@ -4,6 +4,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.amazonaws.services.dynamodbv2.model.AttributeValue;
 import com.inttra.mercury.booking.template.model.TemplateSummary;
+import com.inttra.mercury.dynamo.respository.DYNAMO_READ_BEHAVIOUR;
 import com.inttra.mercury.dynamo.respository.DynamoDBCrudRepository;
 import com.inttra.mercury.dynamo.respository.DynamoRepositoryConfig;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
@@ -42,7 +43,8 @@ public class TemplateSummaryDao extends DynamoDBCrudRepository<TemplateSummary, 
 		expressionAttributeValues.put(":hashKeyValue", new AttributeValue().withS(String.valueOf(companyId)));
 		expressionAttributeValues.put(":sortKeyValue", new AttributeValue().withS("s_"));
 		expressionAttributeValues.put(":carrierId", new AttributeValue().withN(String.valueOf(carrierId)));
-		return query(null, expressionAttributeValues, "hashKey = :hashKeyValue and begins_with(sortKey, :sortKeyValue)", "carrierId = :carrierId", false);
+		return query(null, expressionAttributeValues, "hashKey = :hashKeyValue and begins_with(sortKey, :sortKeyValue)", "carrierId = :carrierId",
+				DYNAMO_READ_BEHAVIOUR.NOT_CONSISTENT);
 	}
 
 	public List<TemplateSummary> findByCompanyIdAndPortOfDischargeLocationCode(Integer companyId, String portOfDischargeLocationCode) {
@@ -50,7 +52,8 @@ public class TemplateSummaryDao extends DynamoDBCrudRepository<TemplateSummary, 
 		expressionAttributeValues.put(":hashKeyValue", new AttributeValue().withS(String.valueOf(companyId)));
 		expressionAttributeValues.put(":sortKeyValue", new AttributeValue().withS("s_"));
 		expressionAttributeValues.put(":portOfDischargeLocationCode", new AttributeValue().withS(portOfDischargeLocationCode));
-		return query(null, expressionAttributeValues, "hashKey = :hashKeyValue and begins_with(sortKey, :sortKeyValue)", "portOfDischargeLocationCode = :portOfDischargeLocationCode", false);
+		return query(null, expressionAttributeValues, "hashKey = :hashKeyValue and begins_with(sortKey, :sortKeyValue)", "portOfDischargeLocationCode = :portOfDischargeLocationCode",
+				DYNAMO_READ_BEHAVIOUR.NOT_CONSISTENT);
 	}
 
 	public Optional<TemplateSummary> findByCompanyIdAndName(Integer companyId, String name) {
