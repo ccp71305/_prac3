@@ -96,7 +96,7 @@ public class ScheduleResource {
         } catch (Exception e) {
             log.error("Unknown Exception Occurred: ", e);
             status = HttpStatus.INTERNAL_SERVER_ERROR_500;
-            return Response.status(status).entity(e.getMessage()).build();
+            throw new MercuryUuidException(500, "INTERNAL SERVER ERROR");
         } finally {
             long elapsedMills = Duration.between(startTime, Instant.now()).toMillis();
             log.info("Completed request to {} in {} ms, returning status code {}, with {} schedules", uriInfo.getRequestUri(), elapsedMills, status, schedules==null?0:schedules.size() );
