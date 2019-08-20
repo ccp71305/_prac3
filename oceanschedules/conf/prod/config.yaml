@@ -31,10 +31,6 @@ database:
   minSize: 5
   maxSize: 5
 
-apiBehavior:
-  maxScheduleQueryResultSize: 500
-  restClientRetryCount: 1
-
 logging:
   level: INFO
   loggers:
@@ -63,7 +59,6 @@ metrics:
         - org.eclipse
         - p75
         - p999
-      prefix: inttra.prod.oceanschedules   # Optional. Defaults to (none).
       #expansions:                           # Optional. Defaults to (all).
       #metricNameFormatter:                  # Optional. Default is "default".
       #dynamicTagsCallback:                  # Optional. Defaults to (none).

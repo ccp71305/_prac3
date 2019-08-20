@@ -31,10 +31,6 @@ database:
   minSize: 5
   maxSize: 5
 
-apiBehavior:
-  maxScheduleQueryResultSize: 500
-  restClientRetryCount: 1
-
 logging:
   level: INFO
   loggers:
