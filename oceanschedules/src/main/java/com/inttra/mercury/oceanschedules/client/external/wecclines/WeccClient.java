@@ -128,7 +128,6 @@ public class WeccClient extends ExternalClient<List<WeccSchedule>> {
                 .hazBkCutoff(parseDate(HZ_BK_CUTOFF_DATE_TYPE, weccSchedule.getHazBkCutoff(), WECC_RESPONSE_DATE_FORMATTER))
                 .vgmCutoff(parseDate(VGM_CUTOFF_DATE_TYPE, weccSchedule.getVgmCutoff(), WECC_RESPONSE_DATE_FORMATTER))
                 .reeferCutoff(parseDate(REEFER_CUTOFF_DATE_TYPE, weccSchedule.getReeferCutoff(), WECC_RESPONSE_DATE_FORMATTER))
-                .totalDuration(weccSchedule.getTransitDuration())
                 .legs(createlegs(weccSchedule))
                 .build();
         if (inttraSchedule.getLegs() == null || inttraSchedule.getLegs().size() == 1) {
@@ -161,7 +160,6 @@ public class WeccClient extends ExternalClient<List<WeccSchedule>> {
                             .arrivalTerminal(weccLeg.getArrivalTerminal())
                             .arrivalDate(parseDate(LEG_ARRIVAL_DATE_TYPE, weccLeg.getArrivalDate(), WECC_RESPONSE_DATE_FORMATTER))
                             .transshipmentIndicator(weccLeg.getSequence() != 1)
-                            .transitDuration(weccLeg.getTransitDuration())
                             .build();
                 })
                 .collect(Collectors.toList());

@@ -129,6 +129,7 @@ public class SpilClientTest {
         assertEquals("2019-07-12 23:59:00", schedule.getBkCutoff().format(dateTimeFormatter));
         assertEquals("2019-07-16 11:40:00", schedule.getSiCutoff().format(dateTimeFormatter));
         assertEquals("2019-07-12 23:59:00", schedule.getTerminalCutoff().format(dateTimeFormatter));
+        // Ignore carrier value. Duration will be calculated during Enrichment
         assertNull(schedule.getTotalDuration());
         assertEquals("direct", schedule.getScheduleType());
     }

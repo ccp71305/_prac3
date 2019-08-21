@@ -113,13 +113,11 @@ public class CmaClient extends ExternalClient<List<CmaResult>> {
                 .map(cmaSchedule ->{
                     InttraSchedule schedule = new InttraSchedule();
                     schedule.setScac(shippingCompanyToScac.get(cmaSchedule.getShippingCompany()));
-                    schedule.setTotalDuration(cmaSchedule.getTransitTime());
                     List<InttraLeg> scheduleLegs = new ArrayList<>();
                     for (int sequence = 0; sequence < cmaSchedule.getRoutingDetails().size(); sequence++) {
                         Leg cmaLeg = cmaSchedule.getRoutingDetails().get(sequence);
                         InttraLeg inttraLeg = new InttraLeg();
                         inttraLeg.setSequence(sequence+1);
-                        inttraLeg.setTransitDuration(cmaLeg.getLegTransitTime());
                         setDeparture(inttraLeg, cmaLeg.getPointFrom());
                         setDestination(inttraLeg, cmaLeg.getPointTo());
                         setVessel(inttraLeg, cmaLeg);

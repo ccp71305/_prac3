@@ -1,6 +1,5 @@
 package com.inttra.mercury.oceanschedules.client.external.spil;
 
-import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.google.inject.name.Named;
@@ -128,7 +127,6 @@ public class SpilClient extends ExternalClient<SpilResponse> {
                 .vgmCutoff(parseDate(VGM_CUTOFF_DATE_TYPE, spilSchedule.getVgmCutoff(), SPIL_RESPONSE_DATE_FORMATTER))
                 .reeferCutoff(parseDate(REEFER_CUTOFF_DATE_TYPE, spilSchedule.getReeferCutoff(), SPIL_RESPONSE_DATE_FORMATTER))
 
-                .totalDuration(validateDuration(spilSchedule.getTransitDuration()))
                 .scheduleType(DIRECT)
                 .build();
         if (inttraSchedule.getTerminalCutoff() == null && inttraSchedule.getBkCutoff() != null) {
@@ -136,17 +134,4 @@ public class SpilClient extends ExternalClient<SpilResponse> {
         }
         return inttraSchedule;
     }
-
-
-    private Integer validateDuration(String duration) {
-        if (Strings.isNullOrEmpty(duration)) {
-            try {
-                return Integer.valueOf(duration);
-            } catch (Exception e) {
-                log.warn("SPIL provided an invalid value for total duration {}", duration);
-            }
-        }
-        return null;
-    }
-
 }

@@ -169,7 +169,8 @@ public class WeccClientTest {
         assertEquals("Kenya Ports Authority", schedule.getDestinationTerminal());
         assertEquals("2019-08-30 06:30:00", schedule.getDestinationArrivalDate().format(dateTimeFormatter));
         assertEquals("2019-07-24 00:00:00", schedule.getTerminalCutoff().format(dateTimeFormatter));
-        assertEquals(34, schedule.getTotalDuration().intValue());
+        // Ignore carrier value. Duration will be calculated during Enrichment
+        assertNull(schedule.getTotalDuration());
         assertEquals("transshipment", schedule.getScheduleType());
 
         InttraLeg leg1 = schedule.getLegs().get(0);
@@ -185,7 +186,8 @@ public class WeccClientTest {
         assertEquals("SAKAC", leg1.getArrivalUnloc());
         assertEquals("King Abdullah Port", leg1.getArrivalTerminal());
         assertEquals("2019-08-07 12:00:00", leg1.getArrivalDate().format(dateTimeFormatter));
-        assertEquals(Integer.valueOf(11), leg1.getTransitDuration());
+        // Ignore carrier value. Duration will be calculated during Enrichment
+        assertNull(leg1.getTransitDuration());
         assertFalse(leg1.getTransshipmentIndicator());
 
         InttraLeg leg2 = schedule.getLegs().get(1);
@@ -201,7 +203,8 @@ public class WeccClientTest {
         assertEquals("AEJEA", leg2.getArrivalUnloc());
         assertEquals("Jebel Ali CT", leg2.getArrivalTerminal());
         assertEquals("2019-08-16 20:30:00", leg2.getArrivalDate().format(dateTimeFormatter));
-        assertEquals(Integer.valueOf(6), leg2.getTransitDuration());
+        // Ignore carrier value. Duration will be calculated during Enrichment
+        assertNull(leg2.getTransitDuration());
         assertTrue(leg2.getTransshipmentIndicator());
 
         InttraLeg leg3 = schedule.getLegs().get(2);
@@ -217,7 +220,8 @@ public class WeccClientTest {
         assertEquals("KEMBA", leg3.getArrivalUnloc());
         assertEquals("Kenya Ports Authority", leg3.getArrivalTerminal());
         assertEquals("2019-08-30 06:30:00", leg3.getArrivalDate().format(dateTimeFormatter));
-        assertEquals(Integer.valueOf(6), leg3.getTransitDuration());
+        // Ignore carrier value. Duration will be calculated during Enrichment
+        assertNull(leg3.getTransitDuration());
         assertTrue(leg3.getTransshipmentIndicator());
     }
 
@@ -240,7 +244,8 @@ public class WeccClientTest {
         assertEquals("Kenya Ports Authority", schedule.getDestinationTerminal());
         assertEquals("2019-08-30 06:30:00", schedule.getDestinationArrivalDate().format(dateTimeFormatter));
         assertEquals("2019-07-24 00:00:00", schedule.getTerminalCutoff().format(dateTimeFormatter));
-        assertEquals(34, schedule.getTotalDuration().intValue());
+        // Ignore carrier value. Duration will be calculated during Enrichment
+        assertNull(schedule.getTotalDuration());
         assertEquals("direct", schedule.getScheduleType());
         assertNull(schedule.getLegs());
 

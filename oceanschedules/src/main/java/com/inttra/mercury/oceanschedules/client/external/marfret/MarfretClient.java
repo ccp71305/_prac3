@@ -12,7 +12,6 @@ import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
 import com.inttra.mercury.oceanschedules.model.InttraLeg;
 import com.inttra.mercury.oceanschedules.model.InttraSchedule;
 import com.inttra.mercury.oceanschedules.util.SharedConstants;
-import com.inttra.mercury.oceanschedules.util.SharedUtil;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.client.Client;
@@ -155,9 +154,6 @@ public class MarfretClient extends ExternalClient<MarfretResponse> {
                 .legs(createlegs(mfSchedule))
                 .build();
 
-        inttraSchedule.setTotalDuration(
-                SharedUtil.durationInDays(inttraSchedule.getOriginDepartureDate(), inttraSchedule.getDestinationArrivalDate()));
-
         if (inttraSchedule.getLegs() == null || inttraSchedule.getLegs().size() <= 1) {
             inttraSchedule.setScheduleType(DIRECT);
             inttraSchedule.setLegs(null);
@@ -189,10 +185,8 @@ public class MarfretClient extends ExternalClient<MarfretResponse> {
                             .arrivalTerminal(mfLeg.getArrivalTerminal())
                             .arrivalDate(parseDate(LEG_ARRIVAL_DATE_TYPE, mfLeg.getArrivalDate(), MF_RESPONSE_DATE_FORMATTER))
                             .transshipmentIndicator(mfLeg.getSequence() != 1)
-                            .transitDuration(stringToInteger(mfLeg.getTransitDuration()))
                             .build();
                 })
                 .collect(Collectors.toList());
     }
-
 }

@@ -279,7 +279,8 @@ public class CmaClientTest {
         assertEquals("2019-07-06 23:00:00", schedule.getOriginDepartureDate().format(scheduleFormatter));
         assertEquals("2019-08-11 16:00:00", schedule.getDestinationArrivalDate().format(scheduleFormatter));
         assertNull(schedule.getTerminalCutoff());
-        assertEquals(35, schedule.getTotalDuration().intValue());
+        // Ignore carrier value. Duration will be calculated during Enrichment
+        assertNull(schedule.getTotalDuration());
         assertEquals("transshipment", schedule.getScheduleType());
     }
 
@@ -302,7 +303,8 @@ public class CmaClientTest {
         assertEquals("MARINE TERMINAL YANG MING", inttraLeg.getArrivalTerminal());
         assertEquals("2019-07-16 22:00:00", inttraLeg.getArrivalDate().format(scheduleFormatter));
         assertFalse(inttraLeg.getTransshipmentIndicator());
-        assertEquals(10, inttraLeg.getTransitDuration().intValue());
+        // Ignore carrier value. Duration will be calculated during Enrichment
+        assertNull(inttraLeg.getTransitDuration());
 
         inttraLeg = schedule.getLegs().get(1);
         assertEquals(2, inttraLeg.getSequence().intValue());
@@ -317,7 +319,8 @@ public class CmaClientTest {
         assertEquals("HONG KONG INT'L TERMINAL (HIT4)", inttraLeg.getArrivalTerminal());
         assertEquals("2019-08-07 08:00:00", inttraLeg.getArrivalDate().format(scheduleFormatter));
         assertTrue(inttraLeg.getTransshipmentIndicator());
-        assertEquals(17, inttraLeg.getTransitDuration().intValue());
+        // Ignore carrier value. Duration will be calculated during Enrichment
+        assertNull(inttraLeg.getTransitDuration());
 
         inttraLeg = schedule.getLegs().get(2);
         assertEquals(3, inttraLeg.getSequence().intValue());
@@ -332,7 +335,8 @@ public class CmaClientTest {
         assertEquals("SANSHAN TERMINAL", inttraLeg.getArrivalTerminal());
         assertEquals("2019-08-11 16:00:00", inttraLeg.getArrivalDate().format(scheduleFormatter));
         assertTrue(inttraLeg.getTransshipmentIndicator());
-        assertEquals(3, inttraLeg.getTransitDuration().intValue());
+        // Ignore carrier value. Duration will be calculated during Enrichment
+        assertNull(inttraLeg.getTransitDuration());
     }
 
     @Test
