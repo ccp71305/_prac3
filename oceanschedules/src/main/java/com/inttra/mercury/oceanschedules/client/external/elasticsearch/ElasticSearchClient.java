@@ -196,7 +196,6 @@ public class ElasticSearchClient implements ExternalClientInterface {
                     inttraSchedule.setOriginDepartureDate(LocalDateTime.parse(esSchedule.getLoadDepartureDate(), ES_SCHEDULE_DATE_FORMATTER));
                     inttraSchedule.setDestinationArrivalDate(LocalDateTime.parse(esSchedule.getDestinationArrivalDate(), ES_SCHEDULE_DATE_FORMATTER));
 
-                    inttraSchedule.setTotalDuration(SharedUtil.durationInDays(inttraSchedule.getOriginDepartureDate(), inttraSchedule.getDestinationArrivalDate()));
                     setInttraLegs(inttraSchedule, esSchedule.getLegs());
                     return inttraSchedule;
                 })
@@ -224,8 +223,6 @@ public class ElasticSearchClient implements ExternalClientInterface {
                         } else {
                             inttraLeg.setTransshipmentIndicator(false);
                         }
-
-                        inttraLeg.setTransitDuration(SharedUtil.durationInDays(inttraLeg.getDepartureDate(), inttraLeg.getArrivalDate()));
                         return inttraLeg;
                     })
                     .collect(Collectors.toList());

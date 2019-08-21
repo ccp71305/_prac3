@@ -11,7 +11,6 @@ import com.inttra.mercury.oceanschedules.client.external.elasticsearch.ElasticSe
 import com.inttra.mercury.oceanschedules.client.external.hamburgsud.model.HsLeg;
 import com.inttra.mercury.oceanschedules.client.external.hamburgsud.model.HsPort;
 import com.inttra.mercury.oceanschedules.client.external.hamburgsud.model.HsProduct;
-import com.inttra.mercury.oceanschedules.client.external.hamburgsud.model.HsRouting;
 import com.inttra.mercury.oceanschedules.client.external.hamburgsud.model.HsSchedule;
 import com.inttra.mercury.oceanschedules.client.external.hamburgsud.model.HsVessel;
 import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
@@ -143,7 +142,6 @@ public class HamburgSudClient extends ExternalClient<String> {
         InttraSchedule schedule = new InttraSchedule();
         schedule.setScac(getScac(hsSchedule));
         schedule.setTerminalCutoff( getTerminalCutoff(hsSchedule) );
-        schedule.setTotalDuration( getCommercialDuration(hsSchedule) );
         schedule.setLegs(createInttraLegList(hsSchedule));
 
         setInttraScheduleOriginDetails(schedule);
@@ -297,15 +295,6 @@ public class HamburgSudClient extends ExternalClient<String> {
             schedule.setVoyageNumber( firstLinerLeg.getConveyanceNumber() );
             schedule.setImoNumber( firstLinerLeg.getTransportID() );
         }
-    }
-
-    private Integer getCommercialDuration(HsSchedule hsSchedule) {
-        HsRouting routing = hsSchedule.getRouting();
-        if (routing != null) {
-            return routing.getCommercialTransitTime();
-        }
-        log.warn("HS API did not return a Commercial Transit Time, Calculating duration");
-        return null;
     }
 
     private void setInttraScheduleScheduleType(InttraSchedule schedule) {

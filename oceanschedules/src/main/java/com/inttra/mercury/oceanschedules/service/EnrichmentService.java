@@ -111,9 +111,7 @@ public class EnrichmentService {
 
     // Set total duration, if not set
     private void enrichScheduleDuration(InttraSchedule schedule) {
-        if (schedule.getTotalDuration() == null) {
-            schedule.setTotalDuration(SharedUtil.durationInDays(schedule.getOriginDepartureDate(), schedule.getDestinationArrivalDate()));
-        }
+        schedule.setTotalDuration(SharedUtil.durationInDays(schedule.getOriginDepartureDate(), schedule.getDestinationArrivalDate()));
     }
 
     // Update INTTRA Schedule Legs
@@ -161,8 +159,6 @@ public class EnrichmentService {
 
     // Set leg duration, if not set
     private void enrichLegDuration(InttraLeg leg) {
-        if (leg.getTransitDuration() == null) {
-            leg.setTransitDuration(SharedUtil.durationInDays(leg.getDepartureDate(), leg.getArrivalDate()));
-        }
+        leg.setTransitDuration(SharedUtil.durationInDays(leg.getDepartureDate(), leg.getArrivalDate()));
     }
 }
