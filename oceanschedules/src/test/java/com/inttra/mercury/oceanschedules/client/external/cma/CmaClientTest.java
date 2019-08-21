@@ -279,6 +279,7 @@ public class CmaClientTest {
         assertEquals("2019-07-06 23:00:00", schedule.getOriginDepartureDate().format(scheduleFormatter));
         assertEquals("2019-08-11 16:00:00", schedule.getDestinationArrivalDate().format(scheduleFormatter));
         assertNull(schedule.getTerminalCutoff());
+        // Ignore carrier value. Duration will be calculated during Enrichment
         assertNull(schedule.getTotalDuration());
         assertEquals("transshipment", schedule.getScheduleType());
     }
@@ -302,6 +303,7 @@ public class CmaClientTest {
         assertEquals("MARINE TERMINAL YANG MING", inttraLeg.getArrivalTerminal());
         assertEquals("2019-07-16 22:00:00", inttraLeg.getArrivalDate().format(scheduleFormatter));
         assertFalse(inttraLeg.getTransshipmentIndicator());
+        // Ignore carrier value. Duration will be calculated during Enrichment
         assertNull(inttraLeg.getTransitDuration());
 
         inttraLeg = schedule.getLegs().get(1);
@@ -317,6 +319,7 @@ public class CmaClientTest {
         assertEquals("HONG KONG INT'L TERMINAL (HIT4)", inttraLeg.getArrivalTerminal());
         assertEquals("2019-08-07 08:00:00", inttraLeg.getArrivalDate().format(scheduleFormatter));
         assertTrue(inttraLeg.getTransshipmentIndicator());
+        // Ignore carrier value. Duration will be calculated during Enrichment
         assertNull(inttraLeg.getTransitDuration());
 
         inttraLeg = schedule.getLegs().get(2);
@@ -332,6 +335,7 @@ public class CmaClientTest {
         assertEquals("SANSHAN TERMINAL", inttraLeg.getArrivalTerminal());
         assertEquals("2019-08-11 16:00:00", inttraLeg.getArrivalDate().format(scheduleFormatter));
         assertTrue(inttraLeg.getTransshipmentIndicator());
+        // Ignore carrier value. Duration will be calculated during Enrichment
         assertNull(inttraLeg.getTransitDuration());
     }
 

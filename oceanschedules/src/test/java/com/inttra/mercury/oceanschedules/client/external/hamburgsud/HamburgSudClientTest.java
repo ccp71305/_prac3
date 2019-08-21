@@ -160,6 +160,7 @@ public class HamburgSudClientTest {
         assertNull(schedule.getDestinationTerminal());
         assertEquals("2019-08-10 04:00:00", schedule.getDestinationArrivalDate().format(scheduleFormatter));
         assertEquals("2019-07-13 14:00:00", schedule.getTerminalCutoff().format(scheduleFormatter));
+        // Ignore carrier value. Duration will be calculated during Enrichment
         assertNull(schedule.getTotalDuration());
         assertEquals("direct", schedule.getScheduleType());
 
@@ -177,6 +178,7 @@ public class HamburgSudClientTest {
         assertEquals("2019-07-15 16:10:00", leg1.getDepartureDate().format(scheduleFormatter));
         assertEquals("2019-08-07 15:00:00", leg1.getArrivalDate().format(scheduleFormatter));
         assertFalse(leg1.getTransshipmentIndicator());
+        // Ignore carrier value. Duration will be calculated during Enrichment
         assertNull(leg1.getTransitDuration());
 
         InttraLeg leg2 = schedule.getLegs().get(1);
@@ -193,8 +195,8 @@ public class HamburgSudClientTest {
         assertEquals("2019-08-10 03:00:00", leg2.getDepartureDate().format(scheduleFormatter));
         assertEquals("2019-08-10 04:00:00", leg2.getArrivalDate().format(scheduleFormatter));
         assertFalse(leg2.getTransshipmentIndicator());
+        // Ignore carrier value. Duration will be calculated during Enrichment
         assertNull(leg2.getTransitDuration());
-
     }
 
     @Test
@@ -214,6 +216,7 @@ public class HamburgSudClientTest {
         assertEquals("2019-08-10 04:00:00", schedule.getDestinationArrivalDate().format(scheduleFormatter));
         assertEquals("2019-07-13 14:00:00", schedule.getTerminalCutoff().format(scheduleFormatter));
         assertEquals("direct", schedule.getScheduleType());
+        // Ignore carrier value. Duration will be calculated during Enrichment
         assertNull(schedule.getTotalDuration());
     }
 
@@ -231,6 +234,7 @@ public class HamburgSudClientTest {
         assertNull(schedule.getDestinationTerminal());
         assertEquals("2019-08-10 04:00:00", schedule.getDestinationArrivalDate().format(scheduleFormatter));
         assertEquals("2019-07-13 14:00:00", schedule.getTerminalCutoff().format(scheduleFormatter));
+        // Ignore carrier value. Duration will be calculated during Enrichment
         assertNull(schedule.getTotalDuration());
         assertEquals("direct", schedule.getScheduleType());
 
@@ -256,6 +260,7 @@ public class HamburgSudClientTest {
         assertNull(schedule.getDestinationTerminal());
         assertEquals("2019-08-10 04:00:00", schedule.getDestinationArrivalDate().format(scheduleFormatter));
         assertEquals("2019-07-13 14:00:00", schedule.getTerminalCutoff().format(scheduleFormatter));
+        // Ignore carrier value. Duration will be calculated during Enrichment
         assertNull(schedule.getTotalDuration());
         assertEquals("direct", schedule.getScheduleType());
 

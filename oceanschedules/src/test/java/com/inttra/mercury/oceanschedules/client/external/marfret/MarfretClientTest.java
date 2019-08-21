@@ -176,6 +176,7 @@ public class MarfretClientTest {
         assertEquals("BANAK", schedule.getVesselName());
         assertEquals("9504607", schedule.getImoNumber());
         assertEquals("19050003", schedule.getVoyageNumber());
+        // Ignore carrier value. Duration will be calculated during Enrichment
         assertNull(schedule.getTotalDuration());
         assertEquals("transshipment", schedule.getScheduleType());
 
@@ -192,6 +193,7 @@ public class MarfretClientTest {
         assertEquals("COCTG", leg1.getArrivalUnloc());
         assertEquals("TER COCTG", leg1.getArrivalTerminal());
         assertEquals("2018-12-30 00:00:00", leg1.getArrivalDate().format(dateTimeFormatter));
+        // Ignore carrier value. Duration will be calculated during Enrichment
         assertNull(leg1.getTransitDuration());
         assertFalse(leg1.getTransshipmentIndicator());
 
@@ -208,6 +210,7 @@ public class MarfretClientTest {
         assertEquals("PFPPT", leg2.getArrivalUnloc());
         assertEquals("TER PFPPT", leg2.getArrivalTerminal());
         assertEquals("2019-01-23 00:00:00", leg2.getArrivalDate().format(dateTimeFormatter));
+        // Ignore carrier value. Duration will be calculated during Enrichment
         assertNull(leg2.getTransitDuration());
         assertTrue(leg2.getTransshipmentIndicator());
     }

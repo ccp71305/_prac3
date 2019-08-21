@@ -121,6 +121,7 @@ public class ElasticSearchClientTest {
         assertEquals(DATE1.substring(0,10), schedules.get(0).getOriginDepartureDate().format(df));
         assertEquals(DATE3.substring(0,10), schedules.get(0).getDestinationArrivalDate().format(df));
         assertEquals(2, schedules.get(0).getLegs().size());
+        // Ignore carrier value. Duration will be calculated during Enrichment
         assertNull(schedules.get(0).getTotalDuration());
         assertEquals(TRANSSHIPMENT, schedules.get(0).getScheduleType());
 
@@ -134,6 +135,7 @@ public class ElasticSearchClientTest {
         assertEquals(DEHAM, schedules.get(0).getLegs().get(0).getArrivalUnloc());
         assertEquals(DATE2.substring(0,10), schedules.get(0).getLegs().get(0).getArrivalDate().format(df));
         assertFalse(schedules.get(0).getLegs().get(0).getTransshipmentIndicator());
+        // Ignore carrier value. Duration will be calculated during Enrichment
         assertNull(schedules.get(0).getLegs().get(0).getTransitDuration());
 
         assertEquals(2L, (long)schedules.get(0).getLegs().get(1).getSequence());
@@ -146,6 +148,7 @@ public class ElasticSearchClientTest {
         assertEquals(DEFAULT_DESTINATION, schedules.get(0).getLegs().get(1).getArrivalUnloc());
         assertEquals(DATE3.substring(0,10), schedules.get(0).getLegs().get(1).getArrivalDate().format(df));
         assertTrue(schedules.get(0).getLegs().get(1).getTransshipmentIndicator());
+        // Ignore carrier value. Duration will be calculated during Enrichment
         assertNull(schedules.get(0).getLegs().get(1).getTransitDuration());
     }
 
