@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.client.external;
 
+import com.amazonaws.util.IOUtils;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.oceanschedules.client.CommonClient;
 import com.inttra.mercury.oceanschedules.client.external.elasticsearch.ElasticSearchClient;
@@ -10,8 +11,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;
 
 import javax.ws.rs.HttpMethod;
-import javax.ws.rs.NotAuthorizedException;
-import javax.ws.rs.NotFoundException;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.client.Client;
 import javax.ws.rs.client.Invocation;
@@ -20,6 +19,8 @@ import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedHashMap;
 import javax.ws.rs.core.MultivaluedMap;
 import javax.ws.rs.core.Response;
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -226,33 +227,41 @@ public abstract class ExternalClient<T> extends CommonClient implements External
                 long durationInMillis = System.currentTimeMillis() - startTime;
                 log.info("{} request made to {} took {} ms, with response of {}", method, webTarget.getUri().toString(), durationInMillis , response.toString());
                 return response;
-            } catch (NotAuthorizedException | NotFoundException wae) {
-                lastException = wae;
-                log.warn(RETRY_ERROR_MESSAGE, wae.getClass().getName(), method, webTarget.getUri().toString(), wae.getMessage(), wae.getResponse().getEntity());
-            } catch (WebApplicationException wae) {
-                log.error(buildWebAppError(wae, method, webTarget));
+            } catch (Exception e) {
+                log.error(buildWebAppError(e, method, webTarget));
                 return null;
             }
         }
         throw new CommonClientException(String.format("Error calling %s after %s retries.", webTarget.getUri().toString(), retries), lastException);
     }
 
-    private String buildWebAppError(WebApplicationException webAppError,
+    private String buildWebAppError(Exception webAppError,
                                     String method,
                                     WebTarget webTarget) {
-        return webAppError.getMessage() +
+        String errormessage = webAppError.getMessage() +
                 " while making a " +
                 method +
                 " request to " +
-                webTarget.getUri().toString() +
-                getResponsePayload(webAppError);
+                webTarget.getUri().toString();
+        if (webAppError instanceof WebApplicationException) {
+            errormessage += getResponsePayload((WebApplicationException)webAppError);
+        }
+        return errormessage;
     }
 
     private String getResponsePayload(WebApplicationException webAppError) {
         Response response = webAppError.getResponse();
         String payloadMessage = "";
         if (response != null && response.getEntity() != null) {
-            payloadMessage = " with error response " + response.readEntity(String.class);
+            if (response.getEntity() instanceof InputStream) {
+                try {
+                    payloadMessage = " with error response " + IOUtils.toString((InputStream) response.getEntity());
+                } catch (IOException e) {
+                    log.warn("Could not read response.getEntity() as an InputStream: {}", response.getEntity());
+                }
+            } else {
+                payloadMessage = " with error response " + response.readEntity(String.class);
+            }
         }
         return payloadMessage;
     }
