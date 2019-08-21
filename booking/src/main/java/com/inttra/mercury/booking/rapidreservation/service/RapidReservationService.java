@@ -177,11 +177,9 @@ public class RapidReservationService {
 		if (lastUsedValue == null) {
             if (range1 != null) {
                 nextNumber = range1.getStartingValue();
-                checkPercentConsumed(nextNumber, range1.getReplenishAt(), rapidReservation.getInttraCompanyId());
             }
             else if (range2 != null) {
                 nextNumber = range2.getStartingValue();
-                checkPercentConsumed(nextNumber, range2.getReplenishAt(), rapidReservation.getInttraCompanyId());
             }
         }
         else {
@@ -190,31 +188,29 @@ public class RapidReservationService {
                 // Last used number was in Range1
                 if (isNumberInRange(lastUsedValue + 1, range1)) {
                     nextNumber = lastUsedValue + 1;
-                    checkPercentConsumed(nextNumber, range1.getReplenishAt(), rapidReservation.getInttraCompanyId());
                 }
                 else {
                     nextNumber = range2 != null ? range2.getStartingValue() : null;
-                    if (range2 != null) {
-                        checkPercentConsumed(nextNumber, range2.getReplenishAt(), rapidReservation.getInttraCompanyId());
-                    }
+                }
+                // if range2 is not available, check if Range1 is exhausting soon
+                if (range2 == null) {
+                    checkPercentConsumed(nextNumber, range1.getReplenishAt(), rapidReservation.getInttraCompanyId());
                 }
             }
             else if (isNumberInRange(lastUsedValue, range2)) {
                 // Last used number was in Range 2
-                if(isNumberInRange(lastUsedValue + 1, range2)) {
+                if (isNumberInRange(lastUsedValue + 1, range2)) {
                     nextNumber = lastUsedValue + 1;
-                    checkPercentConsumed(nextNumber, range1.getReplenishAt(), rapidReservation.getInttraCompanyId());
+                    checkPercentConsumed(nextNumber, range2.getReplenishAt(), rapidReservation.getInttraCompanyId());
                 }
             }
             else {
             	// last used is in neither known range, fall back to range1 if present or range 2
                 if (range1 != null) {
                     nextNumber = range1.getStartingValue();
-                    checkPercentConsumed(nextNumber, range1.getReplenishAt(), rapidReservation.getInttraCompanyId());
                 }
                 else if (range2 != null) {
                     nextNumber = range2.getStartingValue();
-                    checkPercentConsumed(nextNumber, range2.getReplenishAt(), rapidReservation.getInttraCompanyId());
                 }
             }
         }
@@ -232,9 +228,8 @@ public class RapidReservationService {
 
     private void checkPercentConsumed(Long nextNumber, Long replenishAt, String inttraCompanyId) {
         if (nextNumber != null && replenishAt != null) {
-            float percent = Float.valueOf(nextNumber) / Float.valueOf(replenishAt);
-            if (percent > 0.8) {
-                log.info(String.format("More than 80 percent of Rapid reservation numbers consumed for: %s with last value used as %s", inttraCompanyId, nextNumber.toString()));
+            if (nextNumber.equals(replenishAt)) {
+                log.info(String.format("Rapid reservation numbers exhausting soon for: %s with last value used as %s", inttraCompanyId, nextNumber.toString()));
             }
         }
     }
