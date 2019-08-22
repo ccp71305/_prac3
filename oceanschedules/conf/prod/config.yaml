@@ -128,17 +128,17 @@ externalServiceDefinitions:
     headers:
     scacs:
   #TODO: Update CMA to production URL
-  - name: cma
-    uri: https://digital-services-apis-pre.cma-cgm.com/vesseloperation/route/v1/routings
-    method: GET
-    queryParams:
-    headers:
-      KeyId: 843b1dc4-5296-4877-a149-55c9df11f1f8
-    retry: 1
-    scacs:
-      - CMDU
-      - ANNU
-      - APLU
+  #- name: cma
+  #  uri: https://digital-services-apis-pre.cma-cgm.com/vesseloperation/route/v1/routings
+  #  method: GET
+  #  queryParams:
+  #  headers:
+  #    KeyId: 843b1dc4-5296-4877-a149-55c9df11f1f8
+  #  retry: 1
+  #  scacs:
+  #    - CMDU
+  #    - ANNU
+  #    - APLU
   - name: spil
     uri: http://api.spil.co.id:6492/spilapi/api/services.json
     method: POST
