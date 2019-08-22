@@ -123,8 +123,4 @@ public class SSOModule extends AbstractModule {
         }
         return metadataProviderMap;
     }
-
-
-
-
 }
