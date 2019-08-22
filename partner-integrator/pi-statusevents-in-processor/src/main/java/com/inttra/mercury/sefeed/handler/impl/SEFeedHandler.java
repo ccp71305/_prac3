@@ -40,14 +40,17 @@ public class SEFeedHandler extends CFeedHandler {
     }
 
     public void processMessage(final CMessageContext messageContext) throws EException {
+        BigDecimal headerId = null;
         try {
-            final BigDecimal headerId = messageContext.getTransactionId();
+            headerId = messageContext.getTransactionId();
             log.info("Processing SE inbound message with transaction id : " + headerId);
             ContainerEvent se = buildContainerEvent(headerId, messageContext);
             service.save(se);
             log.info("Successfully Processed SE message with transaction id : " + headerId);
+        } catch (EDataSupplementationException e) {
+            log.error("Error Processing SE message - Data Error" + headerId, e);
         } catch (Exception e) {
-            log.error("Error Processing SE message", e);
+            log.error("Error Processing SE message" + headerId, e);
             throw new EException(e);
         }
     }
@@ -57,7 +60,7 @@ public class SEFeedHandler extends CFeedHandler {
         Booking booking = null;
         try {
             booking = service.getBooking(statusEventHeaderInfo);
-        } catch (Exception ex){
+        } catch (Exception ex) {
             log.error("Error while reading Booking :", ex);
         }
         final CContentVO contentVO = service.getContent(headerId.toString(), booking, statusEventHeaderInfo);

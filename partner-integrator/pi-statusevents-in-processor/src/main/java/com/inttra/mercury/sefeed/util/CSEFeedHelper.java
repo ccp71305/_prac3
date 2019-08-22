@@ -49,11 +49,9 @@ import com.inttra.mercury.common.schema.visibility.export.v1.TransLocCarriageTyp
 import com.inttra.mercury.common.schema.visibility.export.v1.TransLocModeTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.TransLocStageTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.TransLocVesselType;
+import lombok.extern.slf4j.Slf4j;
 
-import java.math.BigDecimal;
-import java.sql.ResultSet;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -62,6 +60,7 @@ import java.util.Map;
  *
  * @author sja002
  */
+@Slf4j
 public class CSEFeedHelper {
 
     /**
@@ -312,10 +311,7 @@ public class CSEFeedHelper {
                     transLocation.setLocationType(SETransLocLocationTypeValues.fromValue(LocationTypeValues.fromValue(location
                             .getLocationType())));
                 } catch (Exception e) {
-                    // Throw data validation exception if location type cannot
-                    // be resolved
-                    throw new EDataSupplementationException(CVisibilityExceptionConstants.INVALID_QUALIFIER_ERROR
-                            + CVisibilityExceptionConstants.LOCATION_TYPE_NOT_RESOLVED);
+                    log.info("Ignoring error in transLocation", e);
                 }
 
                 transLocation.setLocation(getLocationValue(location));
@@ -424,9 +420,6 @@ public class CSEFeedHelper {
             locationId = new PILocationIdentifierType();
             locationId.setType(PILocationIdentifierTypeValues.UNLOC);
             locationId.setValue(locationIdValue);
-        } else if (locationIdValue != null) {
-            throw new EDataSupplementationException(CVisibilityExceptionConstants.INVALID_QUALIFIER_ERROR
-                    + CVisibilityExceptionConstants.LOCATION_IDENT_VALUE_CHK);
         }
 
         return locationId;
@@ -485,9 +478,6 @@ public class CSEFeedHelper {
                 locationId.setType(PILocationIdentifierTypeValues.UNLOC);
                 locationId.setValue(eventDetails.getEventLocationIdentifierValue());
                 eventLocation.setLocationIdentifier(locationId);
-            } else {
-                throw new EDataSupplementationException(CVisibilityExceptionConstants.INVALID_QUALIFIER_ERROR
-                        + CVisibilityExceptionConstants.EVENT_LOC_IDENT_INVALID);
             }
 
             String locationName = eventDetails.getEventLocationName();
