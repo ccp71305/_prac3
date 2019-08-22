@@ -1,0 +1,16 @@
+package com.inttra.mercury.booking.carrierspotrates.model;
+
+public class Surcharge_Per_Doc {
+
+    private float rate;
+    private float rateusd;
+    private long qty;
+    private float amount;
+    private float amountusd;
+    private String currency;
+    private String ratebasis;
+    private String ratetype;
+    private String chargecode;
+    private String chargedescription;
+
+}
