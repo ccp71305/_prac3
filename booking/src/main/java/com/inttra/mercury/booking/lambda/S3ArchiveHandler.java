@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.lambda;
 
 import com.amazonaws.ClientConfiguration;
 import com.amazonaws.services.dynamodbv2.model.AttributeValue;
+import com.amazonaws.services.dynamodbv2.model.OperationType;
 import com.amazonaws.services.lambda.runtime.events.DynamodbEvent;
 import com.amazonaws.services.lambda.runtime.events.DynamodbEvent.DynamodbStreamRecord;
 import com.amazonaws.services.lambda.runtime.events.SNSEvent.SNS;
@@ -94,36 +95,38 @@ public class S3ArchiveHandler {
 			SNS sns = extractSns(objectMapper, sqsMessage);
 			DynamodbEvent dynamoDbEvent = extractDynamoDbEvent(objectMapper, sns);
 			for (DynamodbStreamRecord dynamoDbRecord : dynamoDbEvent.getRecords()) {
-				Map<String, AttributeValue> keys = dynamoDbRecord.getDynamodb().getKeys();
-				String bookingId = keys.get("bookingId").getS();
-				String sequenceNumber = keys.get("sequenceNumber").getS();
-				Booking booking = getBooking(bookingId);
-				BookingDetail bookingDetail = booking.getDetails().stream().filter(x -> x.getSequenceNumber().equals(sequenceNumber)).findFirst().orElse(null);
-				if (bookingDetail != null) {
-				    if (!bookingDetail.isCoreBooking()) {
-						Long versionId = calcUniqueVersionId(booking, sequenceNumber);
-						logger.debug(String.format("versionId for this record is %d", versionId));
-						bookingDetail.setUniqueVersionId(versionId);
-						// check split hierarchy
-						if (bookingDetail.getPayload().isSplit()) {
-							bookingDetail.setSplitCopy(calcSplitCopy(booking, sequenceNumber));
-						}
-						writeToS3(bookingDetail);
-						//ParameterStoreLookup parameterStoreLookup = new ParameterStoreLookup();
-						//if (Boolean.valueOf(parameterStoreLookup.lookup(tntEnabled))) {
-						if (Boolean.valueOf(tntEnabled)) {
-							if (!StringUtils.isBlank(tntAPI) && !StringUtils.isBlank(tokenEnv)) {
-								//writeToTrackAndTrace(bookingDetail, tntAPI, parameterStoreLookup.lookup(tokenEnv));
-								writeToTrackAndTrace(bookingDetail, tntAPI, tokenEnv);
-								logger.info(String.format("Sent booking version %d to track and trace", versionId));
-							} else {
-								logger.info(String.format("tntAPI: %s , tokenEnv: %s .", tntAPI, tokenEnv));
-								logger.error("Please configure environment variables for track and trace");
+				if (OperationType.INSERT.equals(OperationType.fromValue(dynamoDbRecord.getEventName()))) {
+					Map<String, AttributeValue> keys = dynamoDbRecord.getDynamodb().getKeys();
+					String bookingId = keys.get("bookingId").getS();
+					String sequenceNumber = keys.get("sequenceNumber").getS();
+					Booking booking = getBooking(bookingId);
+					BookingDetail bookingDetail = booking.getDetails().stream().filter(x -> x.getSequenceNumber().equals(sequenceNumber)).findFirst().orElse(null);
+					if (bookingDetail != null) {
+						if (!bookingDetail.isCoreBooking()) {
+							Long versionId = calcUniqueVersionId(booking, sequenceNumber);
+							logger.debug(String.format("versionId for this record is %d", versionId));
+							bookingDetail.setUniqueVersionId(versionId);
+							// check split hierarchy
+							if (bookingDetail.getPayload().isSplit()) {
+								bookingDetail.setSplitCopy(calcSplitCopy(booking, sequenceNumber));
+							}
+							writeToS3(bookingDetail);
+							//ParameterStoreLookup parameterStoreLookup = new ParameterStoreLookup();
+							//if (Boolean.valueOf(parameterStoreLookup.lookup(tntEnabled))) {
+							if (Boolean.valueOf(tntEnabled)) {
+								if (!StringUtils.isBlank(tntAPI) && !StringUtils.isBlank(tokenEnv)) {
+									//writeToTrackAndTrace(bookingDetail, tntAPI, parameterStoreLookup.lookup(tokenEnv));
+									writeToTrackAndTrace(bookingDetail, tntAPI, tokenEnv);
+									logger.info(String.format("Sent booking version %d to track and trace", versionId));
+								} else {
+									logger.info(String.format("tntAPI: %s , tokenEnv: %s .", tntAPI, tokenEnv));
+									logger.error("Please configure environment variables for track and trace");
+								}
 							}
 						}
+					} else {
+						throw new IllegalArgumentException(String.format("Can't find detail %s for booking %s", sequenceNumber, bookingId));
 					}
-				} else {
-					throw new IllegalArgumentException(String.format("Can't find detail %s for booking %s", sequenceNumber, bookingId));
 				}
 			}
 		}
