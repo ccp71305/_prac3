@@ -8,8 +8,8 @@ public class Surcharge_Per_Doc {
     private float amount;
     private float amountusd;
     private String currency;
-    private String ratebasis;
-    private String ratetype;
+    private RateBasis ratebasis;
+    private RateType ratetype;
     private String chargecode;
     private String chargedescription;
 

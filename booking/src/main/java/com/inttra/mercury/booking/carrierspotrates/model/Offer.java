@@ -24,9 +24,8 @@ import java.util.List;
 @Builder
 public class Offer {
 
-    // carrier inttra company id
-    private String inttraCompanyId;
+    private ProductOffer productOffer;
 
-    private String name;
+    private List<RouteSchedulesWithPrice> routeSchedulesWithPrices;
 
 }
