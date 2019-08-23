@@ -1,7 +1,7 @@
 package com.inttra.mercury.booking.carrierspotrates.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.inttra.mercury.booking.model.Common.Artifacts.Date;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -12,9 +12,19 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 
 public class Location {
+
+    @JsonProperty
     private String siteGeoId;
+
+    @JsonProperty
     private String siteName;
+
+    @JsonProperty
     private String rkstCode;
+
+    @JsonProperty
     private String date;
+
+    @JsonProperty
     private String time;
 }

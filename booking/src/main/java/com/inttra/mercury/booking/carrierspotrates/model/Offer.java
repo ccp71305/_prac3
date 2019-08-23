@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.carrierspotrates.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -15,8 +16,11 @@ import java.util.List;
 @Builder
 public class Offer {
 
+
+    @JsonProperty
     private ProductOffer productOffer;
 
+    @JsonProperty
     private List<RouteSchedulesWithPrice> routeSchedulesWithPrices;
 
 }
