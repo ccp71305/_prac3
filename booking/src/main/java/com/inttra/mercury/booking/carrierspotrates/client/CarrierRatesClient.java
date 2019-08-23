@@ -29,6 +29,9 @@ public class CarrierRatesClient {
 
     @ExternalCall(maxAttempts = 2)
     public List<Offer> getSpotRateOffersForInttraCompanyId(String inttraCompanyId) {
+        /* Todo
+        Build offers object
+         */
         return offers;
     }
 }
