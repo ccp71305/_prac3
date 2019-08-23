@@ -104,7 +104,6 @@ public class EnrichmentService {
                 int terminalCutoffOffset = cutoffOffset.getTerminalCutoffOffset();
                 LocalDateTime estimatedTerminalCutoff = originDepartureDate.minusDays(terminalCutoffOffset);
                 schedule.setEstimatedTerminalCutoff(estimatedTerminalCutoff);
-                schedule.setTerminalCutoff(estimatedTerminalCutoff);
             });
         }
     }
