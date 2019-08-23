@@ -11,8 +11,8 @@ import java.util.Map;
 
 public class TriggerResponse {
 
-	private final int statusCode ;
-    private    final String body;
+	private final int statusCode;
+	private final String body;
 	private final Map<String, String> headers;
 	private final boolean isBase64Encoded;
 
