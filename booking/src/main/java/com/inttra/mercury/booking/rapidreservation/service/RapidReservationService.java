@@ -6,7 +6,6 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.dynamodb.Audit;
-import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
@@ -35,11 +34,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import static java.util.stream.Collectors.groupingBy;
 
 @Slf4j
 public class RapidReservationService {
@@ -174,6 +171,7 @@ public class RapidReservationService {
 		Long lastUsedValue = rapidReservation.getLastUsedValue();
 		Range range1 = rapidReservation.getRange1();
 		Range range2 = rapidReservation.getRange2();
+		String groupName = rapidReservation.getName();
 		if (lastUsedValue == null) {
             if (range1 != null) {
                 nextNumber = range1.getStartingValue();
@@ -194,14 +192,14 @@ public class RapidReservationService {
                 }
                 // if range2 is not available, check if Range1 is exhausting soon
                 if (range2 == null) {
-                    checkPercentConsumed(nextNumber, range1.getReplenishAt(), rapidReservation.getInttraCompanyId());
+                    checkPercentConsumed(nextNumber, range1.getReplenishAt(), rapidReservation.getInttraCompanyId(), groupName);
                 }
             }
             else if (isNumberInRange(lastUsedValue, range2)) {
                 // Last used number was in Range 2
                 if (isNumberInRange(lastUsedValue + 1, range2)) {
                     nextNumber = lastUsedValue + 1;
-                    checkPercentConsumed(nextNumber, range2.getReplenishAt(), rapidReservation.getInttraCompanyId());
+                    checkPercentConsumed(nextNumber, range2.getReplenishAt(), rapidReservation.getInttraCompanyId(), groupName);
                 }
             }
             else {
@@ -226,10 +224,10 @@ public class RapidReservationService {
         return nextCarrierReferenceNumber;
     }
 
-    private void checkPercentConsumed(Long nextNumber, Long replenishAt, String inttraCompanyId) {
+    private void checkPercentConsumed(Long nextNumber, Long replenishAt, String inttraCompanyId, String groupName) {
         if (nextNumber != null && replenishAt != null) {
             if (nextNumber.equals(replenishAt)) {
-                log.info(String.format("Rapid reservation numbers exhausting soon for: %s with last value used as %s", inttraCompanyId, nextNumber.toString()));
+                log.info(String.format("Rapid reservation numbers exhausting soon for: %s, group %s with last value used as %s", inttraCompanyId, groupName, nextNumber.toString()));
             }
         }
     }
