@@ -1,7 +1,16 @@
 package com.inttra.mercury.booking.carrierspotrates.model;
 
-public class Container {
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
+@JsonIgnoreProperties(ignoreUnknown = true)
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+
+public class Container {
     private String size;
     private String height;
     private ContainerType type;
