@@ -28,12 +28,12 @@
                  "containerPath": "/app01"
               }
             ],
-            "image": "081020446316.dkr.ecr.us-east-1.amazonaws.com/centos:init-s3_jre11_latest",
-             "command": [
+            "image": "081020446316.dkr.ecr.us-east-1.amazonaws.com/centos:init-s3-jdk8_latest",
+            "command": [
                           "init-s3.sh"
             ],
             "cpu": 0,
-            "memoryReservation": 1024,
+            "memoryReservation": 61440,
 		    "portMappings": [
                 {
                     "containerPort": 8080,
