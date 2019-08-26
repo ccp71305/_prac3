@@ -18,8 +18,10 @@ import javax.ws.rs.client.Client;
 import javax.ws.rs.client.Invocation;
 import javax.ws.rs.client.WebTarget;
 import javax.ws.rs.core.GenericType;
+import javax.ws.rs.core.MultivaluedHashMap;
 import javax.ws.rs.core.MultivaluedMap;
 import java.net.SocketTimeoutException;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -34,7 +36,6 @@ public class CarrierRatesClient {
 
     private final ServiceDefinition definition;
     private final Client client;
-    private List<Offer> offers;
 
     @Inject
     public CarrierRatesClient(Client client,
@@ -43,61 +44,41 @@ public class CarrierRatesClient {
         this.definition = definition;
     }
 
-    @ExternalCall(maxAttempts = 2)
-    public List<Offer> getSpotRateOffersForInttraCompanyId(String inttraCompanyId) {
-        /* Todo
-        Build offers object
-         */
-        return offers;
+    public List<Offer> getSpotRateOffersForInttraCompanyId(String inttraCompanyId, final Map<String, String> params) {
+        String serviceUri = definition.getUri() + "/" + (inttraCompanyId != null ? ("/" + inttraCompanyId) : "");
+
+        Optional<List<Offer>> offers = get(serviceUri, params, new GenericType<List<Offer>>(){});
+        return offers.orElse(Collections.emptyList());
     }
 
-    public <T, P> Optional<T> get(final String url, final MultivaluedMap<String, P> params, final Class<T> response) {
-        return getInternal(url, params, (request) -> request.get(response));
-    }
-
-    public <T, P> Optional<T> get(final String url, final MultivaluedMap<String, P> params, final GenericType<T> response) {
+    public <T> Optional<T> get(final String url, final Map<String, String> params, final GenericType<T> response) {
         return getInternal(url, params, (request) -> request.get(response));
     }
 
     @Timed
-    private <T, P> Optional<T> getInternal(final String path,
-                                           final MultivaluedMap<String, P> params,
+    private <T> Optional<T> getInternal(final String path,
+                                           final Map<String, String> params,
                                            final Function<Invocation.Builder, T> function) {
         final WebTarget webTarget = prepareWebTarget(path, params);
-        Exception lastException = null;
         //retry
-        for (int i = 0; i < 3; i++) {
+        int i = 0;
+        while (i < 3) {
             try {
                 final Invocation.Builder preparedRequest = prepareAuthenticatedRequest(webTarget);
                 T response = function.apply(preparedRequest);
                 return Optional.ofNullable(response);
-            } catch (ProcessingException pe) {
-                if (pe.getCause() instanceof SocketTimeoutException) {
-                    log.info("SocketTimeOutException occurred while calling GET  to following service: " + webTarget.getUri().toString() + ": " + pe.getMessage());
-                } else {
-                    //Retry for now.
-                    log.error("ProcessingException occurred while calling GET  to following service: " + webTarget.getUri().toString() + ": " + pe.getMessage());
-                }
-                lastException = pe;
-            } catch (NotAuthorizedException wae) {
-                if (i > 1) {
-                    //Log when more than 1 time.
-                    log.info("NotAuthorizedException occurred while calling GET  to following service: " + webTarget.getUri().toString() + ": " + wae.getMessage());
-                }
-            } catch (ServerErrorException wae) {
-                log.info("ServerErrorException occurred while calling GET  to following service: " + webTarget.getUri().toString() + ": " + wae.getMessage());
-                lastException = wae;
-            } catch (NotFoundException wae) {
-                log.info("NotFoundException occurred while calling GET to following service: " + webTarget.getUri().toString() + ": " + wae.getMessage());
-                return Optional.empty();
             } catch (WebApplicationException wae) {
-                log.error("WebApplicationException occurred while calling GET to following service: " + webTarget.getUri().toString(), wae);
-                throw wae;
+                log.warn("Retrying GET call to following service: " + webTarget.getUri().toString());
+                i++;
+                if (i == 3) {
+                    log.error("WebApplicationException occurred while calling GET to following service: " + webTarget.getUri().toString(), wae);
+                    throw wae;
+                }
             }
         }
 
-        //exhausted retries throw InternalServer Exception.
-        throw new RuntimeException("Could not connect to external api after 3 retries.", lastException);
+        //exhausted retries throw Runtime Exception.
+        throw new RuntimeException("Could not connect to external api after 3 retries. API url: " + webTarget.getUri().toString());
     }
 
     private Invocation.Builder prepareAuthenticatedRequest(final WebTarget webTarget) {
@@ -111,21 +92,13 @@ public class CarrierRatesClient {
                 .accept(APPLICATION_JSON);
     }
 
-    private <P> WebTarget prepareWebTarget(final String url,
-                                           final MultivaluedMap<String, P> params) {
+    private WebTarget prepareWebTarget(final String url,
+                                           final Map<String, String> params) {
         WebTarget target = client.target(url);
 
         if (params != null) {
-            for (Map.Entry<String, List<P>> entry : params.entrySet()) {
-                if (entry.getKey() == null || entry.getValue() == null || entry.getValue().size() == 0) {
-                    continue;
-                } else if (entry.getValue().size() == 1) {
-                    target = target.queryParam(entry.getKey(), entry.getValue().get(0));
-                } else {
-                    for (P value : entry.getValue()) {
-                        target = target.queryParam(entry.getKey(), value);
-                    }
-                }
+            for (Map.Entry<String, String> entry : params.entrySet()) {
+                target = target.queryParam(entry.getKey(), entry.getValue());
             }
         }
         return target;
