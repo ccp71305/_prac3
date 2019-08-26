@@ -14,12 +14,6 @@ import lombok.NoArgsConstructor;
 public class Vessel {
 
     @JsonProperty
-    private String offerId;
-
-    @JsonProperty
-    private String productCode;
-
-    @JsonProperty
     private String code;
 
     @JsonProperty
