@@ -52,6 +52,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Path("/")
 @Consumes(MediaType.APPLICATION_JSON)
@@ -266,11 +267,21 @@ public class CustomerBookingResource {
             party.setAddress(address);
         }
 
+        // Keep notification contacts
+        List<Contact> notificationContacts = party.getContacts()
+                .stream()
+                .filter( contact ->
+                        contact.getContactType().equals(ContactType.NotificationContact))
+                .collect(Collectors.toList());
         // Add Submitter Contact information to Booker Party
         User user = (User) principal;
 
         if (user.getPrimaryPhone() != null && !user.getPrimaryPhone().isEmpty()) {
             List<Contact> contacts = new ArrayList<>();
+
+            if (!notificationContacts.isEmpty()) {
+                contacts.addAll(notificationContacts);
+            }
             contacts.add(Contact.builder()
                     .name(user.getFirstName().concat(" ").concat(user.getSurName()))
                     .contactType(ContactType.InformationContact)
