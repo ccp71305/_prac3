@@ -35,7 +35,7 @@ public class Surcharge_Per_Container {
     private RateBasis ratebasis;
 
     @JsonProperty
-    private RateType ratetype;
+    private String ratetype;
 
     @JsonProperty
     private String chargecode;

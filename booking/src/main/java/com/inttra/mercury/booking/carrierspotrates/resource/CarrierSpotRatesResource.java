@@ -4,6 +4,7 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.inttra.mercury.booking.carrierspotrates.client.CarrierRatesClient;
 import com.inttra.mercury.booking.carrierspotrates.model.Offer;
+import com.inttra.mercury.booking.carrierspotrates.model.Offers;
 import io.swagger.annotations.Api;
 import org.hibernate.validator.constraints.NotEmpty;
 
@@ -34,10 +35,10 @@ public class CarrierSpotRatesResource {
     @GET
     @Timed
     @Path("/{inttraCompanyId}")
-    public List<Offer> getCarrierSpotRateOffers(@Context SecurityContext secContxt,
+    public Offers getCarrierSpotRateOffers(@Context SecurityContext secContxt,
                                            @NotEmpty @PathParam("inttraCompanyId") String inttraCompanyId,
                                            @QueryParam("name") String name) {
-        return carrierRatesClient.getSpotRateOffersForInttraCompanyId(inttraCompanyId);
+        return carrierRatesClient.getSpotRateOffersForInttraCompanyId(inttraCompanyId, null);
     }
 
 }

@@ -36,7 +36,7 @@ public class Surcharge_Per_Doc {
     private RateBasis ratebasis;
 
     @JsonProperty
-    private RateType ratetype;
+    private String ratetype;
 
     @JsonProperty
     private String chargecode;
