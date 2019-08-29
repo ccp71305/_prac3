@@ -267,29 +267,38 @@ public class CustomerBookingResource {
             party.setAddress(address);
         }
 
-        // Keep notification contacts
-        List<Contact> notificationContacts = party.getContacts()
+        // Add Booker contacts from Submitter if missing
+        List<Contact> contacts = new ArrayList<>();
+        List<Contact> informationContacts = party.getContacts()
                 .stream()
                 .filter( contact ->
-                        contact.getContactType().equals(ContactType.NotificationContact))
+                        contact.getContactType().equals(ContactType.InformationContact))
                 .collect(Collectors.toList());
-        // Add Submitter Contact information to Booker Party
-        User user = (User) principal;
 
-        if (user.getPrimaryPhone() != null && !user.getPrimaryPhone().isEmpty()) {
-            List<Contact> contacts = new ArrayList<>();
+        // if no information contact is available - add user contact details
+        if (informationContacts.isEmpty()) {
+            User user = (User) principal;
+            if (user.getPrimaryPhone() != null && !user.getPrimaryPhone().isEmpty()) {
+                contacts.add(Contact.builder()
+                        .name(user.getFirstName().concat(" ").concat(user.getSurName()))
+                        .contactType(ContactType.InformationContact)
+                        .phones(Collections.singletonList(user.getPrimaryPhone()))
+                        .build());
+            }
+
+            // Also add notification contacts if present
+            List<Contact> notificationContacts = party.getContacts()
+                    .stream()
+                    .filter( contact ->
+                            contact.getContactType().equals(ContactType.NotificationContact))
+                    .collect(Collectors.toList());
 
             if (!notificationContacts.isEmpty()) {
                 contacts.addAll(notificationContacts);
             }
-            contacts.add(Contact.builder()
-                    .name(user.getFirstName().concat(" ").concat(user.getSurName()))
-                    .contactType(ContactType.InformationContact)
-                    .phones(Collections.singletonList(user.getPrimaryPhone()))
-                    .build());
+
             party.setContacts(contacts);
         }
-
     }
 
 	@GET
