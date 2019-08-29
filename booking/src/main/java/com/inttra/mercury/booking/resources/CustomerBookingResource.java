@@ -268,7 +268,6 @@ public class CustomerBookingResource {
         }
 
         // Add Booker contacts from Submitter if missing
-        List<Contact> contacts = new ArrayList<>();
         List<Contact> informationContacts = party.getContacts()
                 .stream()
                 .filter( contact ->
@@ -277,6 +276,7 @@ public class CustomerBookingResource {
 
         // if no information contact is available - add user contact details
         if (informationContacts.isEmpty()) {
+            List<Contact> contacts = new ArrayList<>();
             User user = (User) principal;
             if (user.getPrimaryPhone() != null && !user.getPrimaryPhone().isEmpty()) {
                 contacts.add(Contact.builder()
