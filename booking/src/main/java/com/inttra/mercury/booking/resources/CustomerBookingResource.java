@@ -276,28 +276,14 @@ public class CustomerBookingResource {
 
         // if no information contact is available - add user contact details
         if (informationContacts.isEmpty()) {
-            List<Contact> contacts = new ArrayList<>();
             User user = (User) principal;
             if (user.getPrimaryPhone() != null && !user.getPrimaryPhone().isEmpty()) {
-                contacts.add(Contact.builder()
+                party.getContacts().add(Contact.builder()
                         .name(user.getFirstName().concat(" ").concat(user.getSurName()))
                         .contactType(ContactType.InformationContact)
                         .phones(Collections.singletonList(user.getPrimaryPhone()))
                         .build());
             }
-
-            // Also add notification contacts if present
-            List<Contact> notificationContacts = party.getContacts()
-                    .stream()
-                    .filter( contact ->
-                            contact.getContactType().equals(ContactType.NotificationContact))
-                    .collect(Collectors.toList());
-
-            if (!notificationContacts.isEmpty()) {
-                contacts.addAll(notificationContacts);
-            }
-
-            party.setContacts(contacts);
         }
     }
 
