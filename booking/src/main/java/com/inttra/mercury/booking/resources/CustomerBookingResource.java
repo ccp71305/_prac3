@@ -278,11 +278,16 @@ public class CustomerBookingResource {
         if (party.getContacts() == null || informationContacts.isEmpty()) {
             User user = (User) principal;
             if (user.getPrimaryPhone() != null && !user.getPrimaryPhone().isEmpty()) {
-                party.getContacts().add(Contact.builder()
+                Contact userInformationContact = Contact.builder()
                         .name(user.getFirstName().concat(" ").concat(user.getSurName()))
                         .contactType(ContactType.InformationContact)
                         .phones(Collections.singletonList(user.getPrimaryPhone()))
-                        .build());
+                        .build();
+                if (party.getContacts() == null) {
+                    party.setContacts(Collections.singletonList(userInformationContact));
+                } else {
+                    party.getContacts().add(userInformationContact);
+                }
             }
         }
     }
