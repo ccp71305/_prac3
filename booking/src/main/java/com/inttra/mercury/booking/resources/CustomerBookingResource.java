@@ -275,7 +275,7 @@ public class CustomerBookingResource {
                 .collect(Collectors.toList());
 
         // if no information contact is available - add user contact details
-        if (informationContacts.isEmpty()) {
+        if (party.getContacts() == null || informationContacts.isEmpty()) {
             User user = (User) principal;
             if (user.getPrimaryPhone() != null && !user.getPrimaryPhone().isEmpty()) {
                 party.getContacts().add(Contact.builder()
