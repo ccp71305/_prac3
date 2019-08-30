@@ -285,7 +285,13 @@ public class CustomerBookingResource {
                         .contactType(ContactType.InformationContact)
                         .phones(Collections.singletonList(user.getPrimaryPhone()))
                         .build();
-                party.getContacts().add(userInformationContact);
+                if (party.getContacts() == null) {
+                    List<Contact> contacts = new ArrayList<>();
+                    contacts.add(userInformationContact);
+                    party.setContacts(contacts);
+                } else {
+                    party.getContacts().add(userInformationContact);
+                }
             }
         }
     }
