@@ -52,6 +52,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Path("/")
 @Consumes(MediaType.APPLICATION_JSON)
@@ -266,19 +267,33 @@ public class CustomerBookingResource {
             party.setAddress(address);
         }
 
-        // Add Submitter Contact information to Booker Party
-        User user = (User) principal;
+        // Add Booker contacts from Submitter if missing
+        // if no contacts are available - set information contact list to empty list
+        List<Contact> informationContacts = party.getContacts() == null ? Collections.emptyList() :
+                party.getContacts()
+                        .stream()
+                        .filter( contact ->
+                        contact.getContactType().equals(ContactType.InformationContact))
+                        .collect(Collectors.toList());
 
-        if (user.getPrimaryPhone() != null && !user.getPrimaryPhone().isEmpty()) {
-            List<Contact> contacts = new ArrayList<>();
-            contacts.add(Contact.builder()
-                    .name(user.getFirstName().concat(" ").concat(user.getSurName()))
-                    .contactType(ContactType.InformationContact)
-                    .phones(Collections.singletonList(user.getPrimaryPhone()))
-                    .build());
-            party.setContacts(contacts);
+        // if no information contact is available or if no contacts are available
+        if (informationContacts.isEmpty()) {
+            User user = (User) principal;
+            if (user.getPrimaryPhone() != null && !user.getPrimaryPhone().isEmpty()) {
+                Contact userInformationContact = Contact.builder()
+                        .name(user.getFirstName().concat(" ").concat(user.getSurName()))
+                        .contactType(ContactType.InformationContact)
+                        .phones(Collections.singletonList(user.getPrimaryPhone()))
+                        .build();
+                if (party.getContacts() == null) {
+                    List<Contact> contacts = new ArrayList<>();
+                    contacts.add(userInformationContact);
+                    party.setContacts(contacts);
+                } else {
+                    party.getContacts().add(userInformationContact);
+                }
+            }
         }
-
     }
 
 	@GET
