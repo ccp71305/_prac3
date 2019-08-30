@@ -268,14 +268,16 @@ public class CustomerBookingResource {
         }
 
         // Add Booker contacts from Submitter if missing
-        List<Contact> informationContacts = party.getContacts()
-                .stream()
-                .filter( contact ->
+        // if no contacts are available - set information contact list to empty list
+        List<Contact> informationContacts = party.getContacts() == null ? Collections.emptyList() :
+                party.getContacts()
+                        .stream()
+                        .filter( contact ->
                         contact.getContactType().equals(ContactType.InformationContact))
-                .collect(Collectors.toList());
+                        .collect(Collectors.toList());
 
-        // if no information contact is available - add user contact details
-        if (party.getContacts() == null || informationContacts.isEmpty()) {
+        // if no information contact is available or if no contacts are available
+        if (informationContacts.isEmpty()) {
             User user = (User) principal;
             if (user.getPrimaryPhone() != null && !user.getPrimaryPhone().isEmpty()) {
                 Contact userInformationContact = Contact.builder()
@@ -283,11 +285,7 @@ public class CustomerBookingResource {
                         .contactType(ContactType.InformationContact)
                         .phones(Collections.singletonList(user.getPrimaryPhone()))
                         .build();
-                if (party.getContacts() == null) {
-                    party.setContacts(Collections.singletonList(userInformationContact));
-                } else {
-                    party.getContacts().add(userInformationContact);
-                }
+                party.getContacts().add(userInformationContact);
             }
         }
     }
