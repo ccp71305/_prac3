@@ -28,7 +28,7 @@ public class CarrierRatesClientTest {
 
         String departureDateNextMonth = String.valueOf(LocalDate.now().plusDays(10));
 
-        String uri = String.format("https://offers.api-cdt.maersk.com/offers/v2/offers/brand/maeu/departuredate/%s?", departureDateNextMonth);
+        String uri = "https://offers.api-cdt.maersk.com/offers/v2/offers";
 
         ServiceDefinition serviceDefinition = Mockito.mock(ServiceDefinition.class);
         Mockito.when(serviceDefinition.getUri()).thenReturn(uri);
@@ -42,9 +42,21 @@ public class CarrierRatesClientTest {
         Mockito.when(bookingConfig.getSpotRatesConfig()).thenReturn(carriersWithSpotRateOffers);
 
         client = ClientBuilder.newClient();
-        String paramsStr = "originRkstCode=CNTST&destinationRkstCode=GRPIR&includeContainerInfo=true&containers=3x20DRY&containers=2x40HDRY";
+        List<String> containers = new ArrayList<>();
+        containers.add("3x20DRY");
+        containers.add("2x40HDRY");
+        String productCode = null;
+        String numberOfWeeks = null;
+        String originUnLocCode = null;
+        String originRkstCode = "CNTST";
+        String originGeoId = null;
+        String destinationUnLocCode = null;
+        String destinationRkstCode = "GRPIR";
+        String destinationGeoId = null;
 
         carrierRatesClient = new CarrierRatesClient(client, serviceDefinition, bookingConfig);
-        Assert.assertNotNull(carrierRatesClient.getSpotRateOffersForInttraCompanyId("800000", paramsStr));
+        Assert.assertNotNull(carrierRatesClient.getSpotRateOffersForInttraCompanyId("800000", "maeu", departureDateNextMonth,
+                containers, productCode, numberOfWeeks, originUnLocCode, originRkstCode, originGeoId, destinationUnLocCode,
+                destinationRkstCode, destinationGeoId));
     }
 }

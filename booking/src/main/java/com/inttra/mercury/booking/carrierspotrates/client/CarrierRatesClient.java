@@ -25,7 +25,7 @@ import static javax.ws.rs.core.MediaType.APPLICATION_JSON;
 @Singleton
 @Slf4j
 public class CarrierRatesClient {
-    private final String SERVICE_KEY = "client";
+    private final String SERVICE_KEY = "spot-rates";
 
     private final ServiceDefinition definition;
     private final Client client;
@@ -40,12 +40,46 @@ public class CarrierRatesClient {
         this.spotRatesConfig = config == null ? null : config.getSpotRatesConfig();
     }
 
-    public Offers getSpotRateOffersForInttraCompanyId(String inttraCompanyId, final String params) {
+    public Offers getSpotRateOffersForInttraCompanyId(String inttraCompanyId, String scac, String departuredate,
+                                                      List<String> containers, String productCode, String numberOfWeeks,
+                                                      String originUnLocCode, String originRkstCode, String originGeoId,
+                                                      String destinationUnLocCode, String destinationRkstCode, String destinationGeoId) {
+
         if (inttraCompanyId != null && spotRatesConfig.size() > 0 && spotRatesConfig.get("carrierCompanyIds").contains(inttraCompanyId)) {
-            String serviceUri = definition.getUri();
-            if (params != null) {
-                serviceUri = serviceUri + params;
+            String serviceUri = String.format(definition.getUri() + "/brand/%s/departuredate/%s?", scac, departuredate) ;
+
+            StringBuilder params = new StringBuilder();
+            if (!containers.isEmpty()) {
+                params.append("includeContainerInfo=").append("true");
+                for (String container : containers) {
+                    params.append("&containers=").append(container);
+                }
             }
+            if (productCode != null) {
+                params.append("&productCode=").append(productCode);
+            }
+            if (numberOfWeeks != null) {
+                params.append("&numberOfWeeks=").append(numberOfWeeks);
+            }
+            if (originUnLocCode != null) {
+                params.append("&originUnLocCode=").append(originUnLocCode);
+            }
+            if (originRkstCode != null) {
+                params.append("&originRkstCode=").append(originRkstCode);
+            }
+            if (originGeoId != null) {
+                params.append("&originGeoId=").append(originGeoId);
+            }
+            if (destinationUnLocCode != null) {
+                params.append("&destinationUnLocCode=").append(destinationUnLocCode);
+            }
+            if (destinationRkstCode != null) {
+                params.append("&destinationRkstCode=").append(destinationRkstCode);
+            }
+            if (destinationGeoId != null) {
+                params.append("&destinationGeoId=").append(destinationGeoId);
+            }
+            serviceUri = serviceUri + params;
 
             Optional<Offers> offers = get(serviceUri, new GenericType<Offers>() {
             });
