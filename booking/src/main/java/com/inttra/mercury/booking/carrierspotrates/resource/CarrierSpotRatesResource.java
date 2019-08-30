@@ -3,7 +3,6 @@ package com.inttra.mercury.booking.carrierspotrates.resource;
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.inttra.mercury.booking.carrierspotrates.client.CarrierRatesClient;
-import com.inttra.mercury.booking.carrierspotrates.model.Offer;
 import com.inttra.mercury.booking.carrierspotrates.model.Offers;
 import io.swagger.annotations.Api;
 import org.hibernate.validator.constraints.NotEmpty;
@@ -17,7 +16,6 @@ import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.SecurityContext;
-import java.util.List;
 
 @Path("/carrier-spot-rates")
 @Consumes(MediaType.APPLICATION_JSON)
@@ -37,8 +35,8 @@ public class CarrierSpotRatesResource {
     @Path("/{inttraCompanyId}")
     public Offers getCarrierSpotRateOffers(@Context SecurityContext secContxt,
                                            @NotEmpty @PathParam("inttraCompanyId") String inttraCompanyId,
-                                           @QueryParam("name") String name) {
-        return carrierRatesClient.getSpotRateOffersForInttraCompanyId(inttraCompanyId, null);
+                                           @QueryParam("params") String params) {
+        return carrierRatesClient.getSpotRateOffersForInttraCompanyId(inttraCompanyId, params);
     }
 
 }

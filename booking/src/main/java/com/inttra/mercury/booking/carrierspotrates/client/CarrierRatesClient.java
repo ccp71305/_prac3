@@ -1,8 +1,8 @@
 package com.inttra.mercury.booking.carrierspotrates.client;
 
 import com.codahale.metrics.annotation.Timed;
-import com.inttra.mercury.booking.carrierspotrates.model.Offer;
 import com.inttra.mercury.booking.carrierspotrates.model.Offers;
+import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.config.ServiceDefinition;
 import lombok.extern.slf4j.Slf4j;
 
@@ -15,8 +15,6 @@ import javax.ws.rs.client.Client;
 import javax.ws.rs.client.Invocation;
 import javax.ws.rs.client.WebTarget;
 import javax.ws.rs.core.GenericType;
-import javax.ws.rs.core.MultivaluedHashMap;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -31,30 +29,46 @@ public class CarrierRatesClient {
 
     private final ServiceDefinition definition;
     private final Client client;
+    private BookingConfig config;
+    private Map<String, List<String>> spotRatesConfig;
 
     @Inject
-    public CarrierRatesClient(Client client,
-                              @Named(SERVICE_KEY) ServiceDefinition definition) {
+    public CarrierRatesClient(Client client, @Named(SERVICE_KEY) ServiceDefinition definition, BookingConfig config) {
         this.client = client;
         this.definition = definition;
+        this.config = config;
+        this.spotRatesConfig = config == null ? null : config.getSpotRatesConfig();
     }
 
-    public Offers getSpotRateOffersForInttraCompanyId(String inttraCompanyId, final MultivaluedHashMap<String, String> params) {
-        String serviceUri = definition.getUri();
+    public Offers getSpotRateOffersForInttraCompanyId(String inttraCompanyId, final String params) {
+        if (inttraCompanyId != null && spotRatesConfig.size() > 0 && spotRatesConfig.get("carrierCompanyIds").contains(inttraCompanyId)) {
+            String serviceUri = definition.getUri();
+            if (params != null) {
+                serviceUri = serviceUri + params;
+            }
 
-        Optional<Offers> offers = get(serviceUri, params, new GenericType<Offers>(){});
-        return offers.orElse(null);
+            Optional<Offers> offers = get(serviceUri, new GenericType<Offers>() {
+            });
+            // return null if no offers are available
+            return offers.orElse(null);
+        } else {
+            // this carrier doesn't offer any spot rates.
+            return null;
+        }
     }
 
-    public <T> Optional<T> get(final String url, final MultivaluedHashMap<String, String> params, final GenericType<T> response) {
-        return getInternal(url, params, (request) -> request.get(response));
+    /*
+        When carrier is:
+         1. Maersk or its alliance partners - the response should map to: "Offers" object.
+     */
+
+    public <T> Optional<T> get(final String url, final GenericType<T> response) {
+        return getInternal(url, (request) -> request.get(response));
     }
 
     @Timed
-    private <T> Optional<T> getInternal(final String path,
-                                           final MultivaluedHashMap<String, String> params,
-                                           final Function<Invocation.Builder, T> function) {
-        final WebTarget webTarget = prepareWebTarget(path, params);
+    private <T> Optional<T> getInternal(final String path, final Function<Invocation.Builder, T> function) {
+        final WebTarget webTarget = prepareWebTarget(path);
         //retry
         int i = 0;
         while (i < 3) {
@@ -76,33 +90,27 @@ public class CarrierRatesClient {
     }
 
     private Invocation.Builder prepareAuthenticatedRequest(final WebTarget webTarget) {
-        String token = "Atmosphere atmosphere_app_id=inttra-y7Mg3CNEhyWX6VDWSUwEjNfHaYNg8Wcw";
-        /* Todo
-            get one time token from param store
-         */
+        String token = getMaerskAPIToken();
         return webTarget
                 .request()
                 .header("Authorization", token)
                 .accept(APPLICATION_JSON);
     }
 
-    private WebTarget prepareWebTarget(final String url,
-                                           final MultivaluedHashMap<String, String> params) {
-        WebTarget target = client.target(url);
-        if (params != null) {
-            for (Map.Entry<String, List<String>> entry : params.entrySet()) {
-               if (entry.getValue().size() == 1) {
-                    target = target.queryParam(entry.getKey(), entry.getValue().get(0));
-                } else {
-                    for (String value : entry.getValue()) {
-                        target = target.queryParam(entry.getKey(), value);
-                    }
-                }
+    private WebTarget prepareWebTarget(final String url) {
+        return client.target(url);
+    }
+
+    private String getMaerskAPIToken() {
+        if (config != null) {
+            try {
+                return config.getMaerskAPIToken();
+            } catch (Exception e) {
+                throw new RuntimeException("Please configure a valid token for Maersk Spot Rates API", e);
             }
+        } else {
+            throw new RuntimeException("Please configure a valid token for Maersk Spot Rates API");
         }
-        return target;
-        //offers.api-cdt.maersk.com/offers/v2/offers/brand/maeu/departuredate/2019-08-30?
-        // originRkstCode=CNTST&destinationRkstCode=GRPIR&includeContainerInfo=true&containers=3x20DRY&containers=2x40HDRY
     }
 
 }

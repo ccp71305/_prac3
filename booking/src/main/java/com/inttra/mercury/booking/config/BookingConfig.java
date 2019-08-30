@@ -49,7 +49,13 @@ public class BookingConfig extends ApplicationConfiguration {
 	private Map<String, List<String>> inttraRefConfig;
 
 	@NotNull
+	private Map<String, List<String>> spotRatesConfig;
+
+	@NotNull
 	private String nonInttraEnabled;
+
+	@NotNull
+	private String maerskAPIToken;
 
 	@NotNull
 	private String useSequenceId;

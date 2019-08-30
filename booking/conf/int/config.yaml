@@ -496,3 +496,9 @@ customizationConfig:
 inttraRefConfig:
   carrierCompanyIds:
     ["850803", "900395"]
+
+spotRatesConfig:
+  carrierCompanyIds:
+    ["800000"]
+
+maerskAPIToken: ${awsps:/inttra/int/booking/config/maerskAPIToken}
