@@ -1,8 +1,8 @@
 package com.inttra.mercury.sso.services;
 
 import com.inttra.mercury.auth.config.ConsumerServiceConfig;
-import com.inttra.mercury.auth.config.IdpConfig;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import org.apache.commons.lang.StringUtils;
 import org.joda.time.DateTime;
 import org.opensaml.Configuration;
 import org.opensaml.saml2.core.Assertion;
@@ -14,6 +14,7 @@ import org.opensaml.saml2.core.AudienceRestriction;
 import org.opensaml.saml2.core.AuthenticatingAuthority;
 import org.opensaml.saml2.core.AuthnContext;
 import org.opensaml.saml2.core.AuthnContextClassRef;
+import org.opensaml.saml2.core.AuthnRequest;
 import org.opensaml.saml2.core.AuthnStatement;
 import org.opensaml.saml2.core.Conditions;
 import org.opensaml.saml2.core.Issuer;
@@ -34,8 +35,12 @@ import org.opensaml.xml.signature.Signature;
 import org.opensaml.xml.signature.SignatureConstants;
 import org.opensaml.xml.signature.SignatureException;
 import org.opensaml.xml.signature.Signer;
+import org.opensaml.xml.util.XMLHelper;
+import org.w3c.dom.Element;
 
 import javax.xml.namespace.QName;
+import java.io.IOException;
+import java.util.Base64;
 import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
@@ -43,6 +48,10 @@ import java.util.UUID;
 import static java.util.stream.Collectors.toList;
 
 public class SAMLMessageBuilder {
+
+
+    public static final int NOT_BEFORE_IN_SECONDS = 180;
+    public static final int NOT_ON_OR_AFTER_IN_SECONDS = 180;
 
     private static final XMLObjectBuilderFactory builderFactory = Configuration.getBuilderFactory();
 
@@ -69,27 +78,44 @@ public class SAMLMessageBuilder {
         return "_" + UUID.randomUUID().toString();
     }
 
-    public static Assertion buildAssertion(InttraPrincipal principal, Status status, IdpConfig idpConfig, ConsumerServiceConfig consumerServiceConfig) {
+    public static Assertion buildAssertion(InttraPrincipal principal, Status status, String entityId, ConsumerServiceConfig consumerServiceConfig, AuthnRequest authnRequest) {
+
+        String recipientEntityId = null;
+        String assertionConsumerUrl = null;
+        String inResponseTo = null;
+        if(consumerServiceConfig != null) {
+            recipientEntityId = consumerServiceConfig.getEntityId();
+            assertionConsumerUrl = consumerServiceConfig.getAssertionConsumerUrl();
+        }
+        else if(authnRequest != null) {
+            recipientEntityId = authnRequest.getIssuer().getValue();
+            assertionConsumerUrl = authnRequest.getAssertionConsumerServiceURL();
+            inResponseTo = authnRequest.getID();
+        }
+        else {
+            throw new  RuntimeException("Either consumenService config or  authnrequest should be provided.");
+        }
+
         Audience audience = buildSAMLObject(Audience.class, Audience.DEFAULT_ELEMENT_NAME);
-        audience.setAudienceURI(consumerServiceConfig.getEntityId());
+        audience.setAudienceURI(recipientEntityId);
         AudienceRestriction audienceRestriction = buildSAMLObject(AudienceRestriction.class, AudienceRestriction.DEFAULT_ELEMENT_NAME);
         audienceRestriction.getAudiences().add(audience);
 
         Conditions conditions = buildSAMLObject(Conditions.class, Conditions.DEFAULT_ELEMENT_NAME);
-        conditions.setNotBefore(new DateTime().minusMinutes(3));
-        conditions.setNotOnOrAfter(new DateTime().plusMinutes(3));
+        conditions.setNotBefore(new DateTime().minusSeconds(NOT_BEFORE_IN_SECONDS));
+        conditions.setNotOnOrAfter(new DateTime().plusSeconds(NOT_ON_OR_AFTER_IN_SECONDS));
         conditions.getAudienceRestrictions().add(audienceRestriction);
 
-        AuthnStatement authnStatement = buildAuthnStatement(new DateTime(), idpConfig.getEntityId());
+        AuthnStatement authnStatement = buildAuthnStatement(new DateTime(), entityId);
 
         Assertion assertion = buildSAMLObject(Assertion.class, Assertion.DEFAULT_ELEMENT_NAME);
 
         if (status.getStatusCode().getValue().equals(StatusCode.SUCCESS_URI)) {
-            Subject subject = buildSubject(principal, consumerServiceConfig.getAssertConsumerUrl());
+            Subject subject = buildSubject(principal.getName(), NameIDType.UNSPECIFIED, assertionConsumerUrl, inResponseTo, NOT_BEFORE_IN_SECONDS, NOT_ON_OR_AFTER_IN_SECONDS);
             assertion.setSubject(subject);
         }
         assertion.setConditions(conditions);
-        assertion.setIssuer(buildIssuer(idpConfig.getEntityId()));
+        assertion.setIssuer(buildIssuer(entityId));
         assertion.getAuthnStatements().add(authnStatement);
 
         assertion.getAttributeStatements().add(buildAttributeStatement(principal));
@@ -104,7 +130,7 @@ public class SAMLMessageBuilder {
     private static AttributeStatement buildAttributeStatement(InttraPrincipal inttraPrincipal) {
 
         Attribute nameAtt = buildAttribute("Name", Attribute.BASIC, Collections.singletonList(inttraPrincipal.getName()));
-        Attribute companyNameAtt = buildAttribute("Name", Attribute.BASIC, Collections.singletonList(inttraPrincipal.getName()));
+        Attribute companyNameAtt = buildAttribute("CompanyName", Attribute.BASIC, Collections.singletonList(inttraPrincipal.getCompanyName()));
 
         AttributeStatement attributeStatement = buildSAMLObject(AttributeStatement.class, AttributeStatement.DEFAULT_ELEMENT_NAME);
         attributeStatement.getAttributes().add(nameAtt);
@@ -129,31 +155,38 @@ public class SAMLMessageBuilder {
         return attribute;
     }
 
-    private static Subject buildSubject(InttraPrincipal principal, String recipient) {
+    private static Subject buildSubject(String nameIdValue, String nameIdType, String recipient, String inResponseTo, Integer notBeforeInSeconds, Integer notOnOrAfterInSeconds) {
 
         NameID nameID = buildSAMLObject(NameID.class, NameID.DEFAULT_ELEMENT_NAME);
-        nameID.setValue(principal.getName());
-        nameID.setFormat(NameIDType.UNSPECIFIED);
-
-        SubjectConfirmationData subjectConfirmationData = buildSAMLObject(SubjectConfirmationData.class, SubjectConfirmationData.DEFAULT_ELEMENT_NAME);
-        subjectConfirmationData.setRecipient(recipient);
-        subjectConfirmationData.setNotOnOrAfter(new DateTime().plusMinutes(3));
-
-        SubjectConfirmation subjectConfirmation = buildSAMLObject(SubjectConfirmation.class, SubjectConfirmation.DEFAULT_ELEMENT_NAME);
-        subjectConfirmation.setMethod(SubjectConfirmation.METHOD_BEARER);
-        subjectConfirmation.setSubjectConfirmationData(subjectConfirmationData);
+        nameID.setValue(nameIdValue);
+        nameID.setFormat(nameIdType);
 
         Subject subject = buildSAMLObject(Subject.class, Subject.DEFAULT_ELEMENT_NAME);
         subject.setNameID(nameID);
-        subject.getSubjectConfirmations().add(subjectConfirmation);
 
+
+        if(StringUtils.isNotEmpty(inResponseTo)) {
+            // Unsolicit response.
+
+            SubjectConfirmation subjectConfirmation = buildSAMLObject(SubjectConfirmation.class, SubjectConfirmation.DEFAULT_ELEMENT_NAME);
+            subjectConfirmation.setMethod(SubjectConfirmation.METHOD_BEARER);
+
+            SubjectConfirmationData subjectConfirmationData = buildSAMLObject(SubjectConfirmationData.class, SubjectConfirmationData.DEFAULT_ELEMENT_NAME);
+            subjectConfirmationData.setRecipient(recipient);
+            subjectConfirmationData.setInResponseTo(inResponseTo);
+            subjectConfirmationData.setNotOnOrAfter(new DateTime().plusSeconds(notOnOrAfterInSeconds));
+            subjectConfirmationData.setNotBefore(new DateTime().minusSeconds(notBeforeInSeconds));
+            subjectConfirmation.setSubjectConfirmationData(subjectConfirmationData);
+            subject.getSubjectConfirmations().add(subjectConfirmation);
+
+        }
         return subject;
     }
 
     private static AuthnStatement buildAuthnStatement(DateTime authnInstant, String entityID) {
 
         AuthnContextClassRef authnContextClassRef = buildSAMLObject(AuthnContextClassRef.class, AuthnContextClassRef.DEFAULT_ELEMENT_NAME);
-        authnContextClassRef.setAuthnContextClassRef(AuthnContext.PREVIOUS_SESSION_AUTHN_CTX);
+        authnContextClassRef.setAuthnContextClassRef(AuthnContext.PASSWORD_AUTHN_CTX);
 
         AuthenticatingAuthority authenticatingAuthority = buildSAMLObject(AuthenticatingAuthority.class, AuthenticatingAuthority.DEFAULT_ELEMENT_NAME);
         authenticatingAuthority.setURI(entityID);
@@ -171,15 +204,40 @@ public class SAMLMessageBuilder {
     }
 
     public static void signAssertion(SignableXMLObject signableXMLObject, Credential signingCredential) throws MarshallingException, SignatureException {
-        Signature signature = buildSAMLObject(Signature.class, Signature.DEFAULT_ELEMENT_NAME);
+        if(signableXMLObject == null) {
+            throw new RuntimeException("Cannot sign empty objects");
+        }
 
-        signature.setSigningCredential(signingCredential);
-        signature.setSignatureAlgorithm(Configuration.getGlobalSecurityConfiguration().getSignatureAlgorithmURI(signingCredential));
-        signature.setCanonicalizationAlgorithm(SignatureConstants.ALGO_ID_C14N_EXCL_OMIT_COMMENTS);
+        Signature signature = getSignature(signingCredential, SignatureConstants.ALGO_ID_C14N_EXCL_OMIT_COMMENTS);
 
         signableXMLObject.setSignature(signature);
 
-        Configuration.getMarshallerFactory().getMarshaller(signableXMLObject).marshall(signableXMLObject);
+        marshallToElement(signableXMLObject);
         Signer.signObject(signature);
+    }
+
+    public static String encodeSAMLMessage(SignableXMLObject signableXMLObject) throws MarshallingException, IOException {
+        String encodedMessage = Base64.getEncoder().encodeToString(marshallToString(signableXMLObject).getBytes());
+        return encodedMessage;
+    }
+
+    public static String marshallToString(SignableXMLObject signableXMLObject) throws MarshallingException {
+        if(signableXMLObject != null) {
+            return XMLHelper.nodeToString(marshallToElement(signableXMLObject));
+        }
+        throw new RuntimeException("Cannot marshall null objects");
+    }
+
+    public static Element marshallToElement(SignableXMLObject signableXMLObject) throws MarshallingException {
+        return Configuration.getMarshallerFactory()
+                .getMarshaller(signableXMLObject).marshall(signableXMLObject);
+    }
+
+    public static Signature getSignature(Credential credential, String canonicalizationAlgorithm) {
+        Signature signature = buildSAMLObject(Signature.class, Signature.DEFAULT_ELEMENT_NAME);
+        signature.setSigningCredential(credential);
+        signature.setSignatureAlgorithm(Configuration.getGlobalSecurityConfiguration().getSignatureAlgorithmURI(credential));
+        signature.setCanonicalizationAlgorithm(canonicalizationAlgorithm);
+        return signature;
     }
 }

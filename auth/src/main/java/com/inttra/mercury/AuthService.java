@@ -16,6 +16,7 @@ import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMap
 import com.inttra.mercury.legalagreement.persistence.mapper.aurora.LegalAgreementMapper;
 import com.inttra.mercury.legalagreement.resources.LegalAgreementResource;
 import com.inttra.mercury.menus.resources.MenuResource;
+import com.inttra.mercury.sso.resources.SSOIdpServiceResource;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
 import com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora.PTUIUserMapper;
 import com.inttra.mercury.users.resources.UserLegalAgreementResource;
@@ -58,7 +59,8 @@ public class AuthService {
                 LegalAgreementResource.class,
                 UserProfilePreferenceResource.class,
                 MenuResource.class,
-                AuthConnectResource.class));
+                AuthConnectResource.class,
+                SSOIdpServiceResource.class));
 
         InttraServer<AuthServiceConfig> server = InttraServer.<AuthServiceConfig>builder()
                 .configurationClass(AuthServiceConfig.class)
@@ -67,7 +69,7 @@ public class AuthService {
                 .moduleGenerator((c, e) -> (new MyBatisConfigModule<>(c, e, myBatisMapperClasses)))
                 .moduleGenerator((c, e) -> new EmailSenderModule(null, e))
                 .moduleGenerator((c, e) -> new DynamoDBModule(c.getDynamoDbConfig(), e))
-                .moduleGenerator((c, e) -> new SSOModule(c.getSsoConfig(), e))
+                .moduleGenerator((c, e) -> new SSOModule(c.getSsoConfig(), e)) // Add SSOModule.
                 .build();
 
         server.run(args);

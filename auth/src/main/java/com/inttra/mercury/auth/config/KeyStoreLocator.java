@@ -32,10 +32,10 @@ public class KeyStoreLocator {
     public static KeyStore createKeyStore(String pemPassPhrase) {
         try {
             KeyStore keyStore = KeyStore.getInstance("JKS");
-            //keyStore.load(null, pemPassPhrase.toCharArray());
+            keyStore.load(null, pemPassPhrase.toCharArray());
             return keyStore;
         } catch (Exception e) {
-            throw new RuntimeException(e);
+            throw new RuntimeException("Error while creating in-memory keystore", e);
         }
     }
 
