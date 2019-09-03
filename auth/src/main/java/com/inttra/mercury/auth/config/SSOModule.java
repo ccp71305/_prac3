@@ -64,11 +64,10 @@ public class SSOModule extends AbstractModule {
 
             try {
                 parserPool.initialize();
+                bind(ParserPool.class).toInstance(parserPool);
             } catch (XMLParserException e) {
                 throw new RuntimeException(e);
             }
-
-            bind(ParserPool.class).toInstance(parserPool);
 
             SecurityPolicy securityPolicy = getSamlSecurityPolicy();
             bind(SecurityPolicyResolver.class).toInstance(new StaticSecurityPolicyResolver(securityPolicy));
@@ -123,4 +122,8 @@ public class SSOModule extends AbstractModule {
         }
         return metadataProviderMap;
     }
+
+
+
+
 }
