@@ -31,9 +31,6 @@
           - itemName: bookingSearch
             itemLabel: ${langBundle['header.label.search']}
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/bkact/bkSearch#/bkSearch/{ts}
-          - itemName: teste2open
-            itemLabel: ${langBundle['header.label.testservice']}
-            itemLinkUrl: ${environmentConfig.authApiURL}/sso/idp/singlesignonservice?serviceName=testservice
     <#if companyFunction?contains("INTTRA") || companyFunction?contains("Carrier_VO") || companyFunction?contains("Carrier_NVO")>
       - itemName: bookingnewsub
         itemLabel: ${langBundle['header.label.booking']} (New)

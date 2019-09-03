@@ -49,37 +49,37 @@ public class SSOModule extends AbstractModule {
     @Override
     protected void configure() {
 
-        // Create and bind KeyManager.
-        JKSKeyManager keyManager = getNewKeyManager();
-        bind(KeyManager.class).toInstance(keyManager);
-        bind(SSOConfig.class).toInstance(ssoConfig);
+        if(ssoConfig.isEnabled()) {
+            // Create and bind KeyManager.
+            JKSKeyManager keyManager = getNewKeyManager();
+            bind(KeyManager.class).toInstance(keyManager);
+            bind(SSOConfig.class).toInstance(ssoConfig);
 
-        //setSessionHandler();
-        try {
-            DefaultBootstrap.bootstrap();
-        } catch (Exception e) {
-            throw new RuntimeException("Error while running saml bootstrap", e);
+            //setSessionHandler();
+            try {
+                DefaultBootstrap.bootstrap();
+            } catch (Exception e) {
+                throw new RuntimeException("Error while running saml bootstrap", e);
+            }
+
+            try {
+                parserPool.initialize();
+            } catch (XMLParserException e) {
+                throw new RuntimeException(e);
+            }
+
+            bind(ParserPool.class).toInstance(parserPool);
+
+            SecurityPolicy securityPolicy = getSamlSecurityPolicy();
+            bind(SecurityPolicyResolver.class).toInstance(new StaticSecurityPolicyResolver(securityPolicy));
+
+            try {
+                Map<String, MetadataProvider> metaDataProviderMap = getMetadataProviderforIDP();
+                bind(MetaDataProviderService.class).toInstance(new MetaDataProviderService(metaDataProviderMap));
+            } catch (MetadataProviderException e) {
+                throw new RuntimeException(e);
+            }
         }
-
-        try {
-            parserPool.initialize();
-        } catch (XMLParserException e) {
-            throw new RuntimeException(e);
-        }
-
-        bind(ParserPool.class).toInstance(parserPool);
-
-        SecurityPolicy securityPolicy = getSamlSecurityPolicy();
-        bind(SecurityPolicyResolver.class).toInstance(new StaticSecurityPolicyResolver(securityPolicy));
-
-        try {
-            Map<String, MetadataProvider> metaDataProviderMap = getMetadataProviderforIDP();
-            bind(MetaDataProviderService.class).toInstance(new MetaDataProviderService(metaDataProviderMap));
-        } catch (MetadataProviderException e) {
-            throw new RuntimeException(e);
-        }
-
-
     }
 
     private JKSKeyManager getNewKeyManager() {

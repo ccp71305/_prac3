@@ -4,8 +4,6 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.NonNull;
-import org.hibernate.validator.constraints.NotEmpty;
 
 import java.util.List;
 
@@ -15,11 +13,12 @@ import java.util.List;
 @AllArgsConstructor
 public class SSOConfig {
 
-    @NonNull
+    private boolean enabled = false;
+
+    private boolean enableShipmentExecutionMenu = false;
+
     private IdpConfig idp;
 
-    @NonNull
-    @NotEmpty
     private String keyStorePassPhrase;
 
 
