@@ -125,6 +125,7 @@ xlogConfig:
   appGuid: ${awsps:/inttra/int/mercuryservices/delphiadmin/xlogservice/appguid}
   webServiceID: ${awsps:/inttra/int/mercuryservices/delphiadmin/xlogservice/webserviceid}
 
+
 samlConfig:
   enabled: true
   enableShipmentExecutionMenu: true
