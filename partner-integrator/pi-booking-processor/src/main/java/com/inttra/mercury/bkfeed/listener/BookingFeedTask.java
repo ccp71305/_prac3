@@ -10,7 +10,6 @@ import com.inttra.mercury.bkfeed.handler.impl.BookingFeedHandler;
 import com.inttra.mercury.common.exception.EException;
 import com.inttra.mercury.common.handler.IFeedHandler;
 import com.inttra.mercury.common.listener.CPartnerIntegratorListener;
-import com.inttra.mercury.common.listener.mq.MQService;
 import com.inttra.mercury.common.util.CMessageContext;
 import lombok.extern.slf4j.Slf4j;
 
@@ -18,15 +17,18 @@ import lombok.extern.slf4j.Slf4j;
 public class BookingFeedTask extends CPartnerIntegratorListener {
 
     private BookingFeedHandler bookingFeedHandler;
-    private MQService mqService;
+    private MQSenderService mqService;
     private BookingApplicationConfig config;
 
     @Inject
     public BookingFeedTask(BookingFeedHandler bookingFeedHandler
-            , MQService mqService
             , BookingApplicationConfig config) {
         this.bookingFeedHandler = bookingFeedHandler;
-        this.mqService = mqService;
+        try {
+            this.mqService = new MQSenderService(config);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
         this.config = config;
     }
 
@@ -40,12 +42,11 @@ public class BookingFeedTask extends CPartnerIntegratorListener {
         return msgcontext;
     }
 
-    private void processSOMessage(String message){
+    private void processSOMessage(String message) {
         MQMessage mqMessage = new MQMessage();
         try {
             mqMessage.writeString(message);
-            mqService.sendToQueue(config.getMqSOConfig().getQueueName(),
-                    mqMessage);
+            mqService.sendToQueue(mqMessage);
             log.info("SO_CUSTOMER message is placed in queue :" + config.getMqSOConfig().getQueueName());
         } catch (Exception e) {
             e.printStackTrace();
