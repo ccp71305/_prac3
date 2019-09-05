@@ -2,7 +2,6 @@ package com.inttra.mercury.sso.services;
 
 import com.inttra.mercury.auth.config.ConsumerServiceConfig;
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import org.apache.commons.lang.StringUtils;
 import org.joda.time.DateTime;
 import org.opensaml.Configuration;
 import org.opensaml.saml2.core.Assertion;
@@ -165,21 +164,17 @@ public class SAMLMessageBuilder {
         subject.setNameID(nameID);
 
 
-        if(StringUtils.isNotEmpty(inResponseTo)) {
-            // Unsolicit response.
+        SubjectConfirmation subjectConfirmation = buildSAMLObject(SubjectConfirmation.class, SubjectConfirmation.DEFAULT_ELEMENT_NAME);
+        subjectConfirmation.setMethod(SubjectConfirmation.METHOD_BEARER);
 
-            SubjectConfirmation subjectConfirmation = buildSAMLObject(SubjectConfirmation.class, SubjectConfirmation.DEFAULT_ELEMENT_NAME);
-            subjectConfirmation.setMethod(SubjectConfirmation.METHOD_BEARER);
+        SubjectConfirmationData subjectConfirmationData = buildSAMLObject(SubjectConfirmationData.class, SubjectConfirmationData.DEFAULT_ELEMENT_NAME);
+        subjectConfirmationData.setRecipient(recipient);
+        subjectConfirmationData.setInResponseTo(inResponseTo);
+        subjectConfirmationData.setNotOnOrAfter(new DateTime().plusSeconds(notOnOrAfterInSeconds));
+        subjectConfirmationData.setNotBefore(new DateTime().minusSeconds(notBeforeInSeconds));
+        subjectConfirmation.setSubjectConfirmationData(subjectConfirmationData);
+        subject.getSubjectConfirmations().add(subjectConfirmation);
 
-            SubjectConfirmationData subjectConfirmationData = buildSAMLObject(SubjectConfirmationData.class, SubjectConfirmationData.DEFAULT_ELEMENT_NAME);
-            subjectConfirmationData.setRecipient(recipient);
-            subjectConfirmationData.setInResponseTo(inResponseTo);
-            subjectConfirmationData.setNotOnOrAfter(new DateTime().plusSeconds(notOnOrAfterInSeconds));
-            subjectConfirmationData.setNotBefore(new DateTime().minusSeconds(notBeforeInSeconds));
-            subjectConfirmation.setSubjectConfirmationData(subjectConfirmationData);
-            subject.getSubjectConfirmations().add(subjectConfirmation);
-
-        }
         return subject;
     }
 
