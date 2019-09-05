@@ -2,8 +2,8 @@ package com.inttra.mercury.auth.config;
 
 import com.google.inject.AbstractModule;
 import com.google.inject.Binder;
-import com.inttra.mercury.sso.services.idp.MetaDataProviderService;
-import com.inttra.mercury.sso.services.metadata.ResourceMetadataProvider;
+import com.inttra.mercury.sso.saml.services.idp.MetaDataProviderService;
+import com.inttra.mercury.sso.saml.services.metadata.ResourceMetadataProvider;
 import io.dropwizard.setup.Environment;
 import org.eclipse.jetty.server.session.SessionHandler;
 import org.opensaml.DefaultBootstrap;
@@ -31,14 +31,14 @@ import java.util.Map;
 
 public class SSOModule extends AbstractModule {
 
-    private SSOConfig ssoConfig;
+    private SamlConfig samlConfig;
     private Environment environment;
     private static final List<String> spMetadataListForIdp = Arrays.asList("logisticssolution_staging_e2open.xml");
-    private static final String RESOURCE_PATTERN = "sso/metadata/sp/%s";
+    private static final String RESOURCE_PATTERN = "sso/saml/metadata/sp/%s";
     private StaticBasicParserPool parserPool;
 
-    public SSOModule(SSOConfig ssoConfig, Environment environment) {
-        this.ssoConfig = ssoConfig;
+    public SSOModule(SamlConfig samlConfig, Environment environment) {
+        this.samlConfig = samlConfig;
         this.environment = environment;
         this.parserPool = new StaticBasicParserPool();
     }
@@ -49,11 +49,11 @@ public class SSOModule extends AbstractModule {
     @Override
     protected void configure() {
 
-        if(ssoConfig.isEnabled()) {
+        if(samlConfig.isEnabled()) {
             // Create and bind KeyManager.
             JKSKeyManager keyManager = getNewKeyManager();
             bind(KeyManager.class).toInstance(keyManager);
-            bind(SSOConfig.class).toInstance(ssoConfig);
+            bind(SamlConfig.class).toInstance(samlConfig);
 
             //setSessionHandler();
             try {
@@ -85,12 +85,12 @@ public class SSOModule extends AbstractModule {
     private JKSKeyManager getNewKeyManager() {
 
         // IDP Keys
-        IdpConfig idpConfig = ssoConfig.getIdp();
+        IdpConfig idpConfig = samlConfig.getIdp();
 
         try {
-            KeyStore keyStore = KeyStoreLocator.createKeyStore(ssoConfig.getKeyStorePassPhrase());
-            KeyStoreLocator.addPrivateKey(keyStore, idpConfig.getEntityId(), idpConfig.getPrivateKey(), idpConfig.getCertificate(), ssoConfig.getKeyStorePassPhrase());
-            return new JKSKeyManager(keyStore, Collections.singletonMap(idpConfig.getEntityId(), ssoConfig.getKeyStorePassPhrase()), idpConfig.getEntityId());
+            KeyStore keyStore = KeyStoreLocator.createKeyStore(samlConfig.getKeyStorePassPhrase());
+            KeyStoreLocator.addPrivateKey(keyStore, idpConfig.getEntityId(), idpConfig.getPrivateKey(), idpConfig.getCertificate(), samlConfig.getKeyStorePassPhrase());
+            return new JKSKeyManager(keyStore, Collections.singletonMap(idpConfig.getEntityId(), samlConfig.getKeyStorePassPhrase()), idpConfig.getEntityId());
         } catch (Exception e) {
             throw new RuntimeException("Error while creating a new KeyManager", e);
         }
@@ -105,7 +105,7 @@ public class SSOModule extends AbstractModule {
 
     private SecurityPolicy getSamlSecurityPolicy() {
         BasicSecurityPolicy securityPolicy = new BasicSecurityPolicy();
-        securityPolicy.getPolicyRules().addAll(Arrays.asList(new IssueInstantRule(ssoConfig.getIdp().getClockSkew(), ssoConfig.getIdp().getExpiresAfter())));
+        securityPolicy.getPolicyRules().addAll(Arrays.asList(new IssueInstantRule(samlConfig.getIdp().getClockSkew(), samlConfig.getIdp().getExpiresAfter())));
         return securityPolicy;
     }
 

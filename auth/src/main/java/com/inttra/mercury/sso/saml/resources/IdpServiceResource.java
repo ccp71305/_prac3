@@ -1,10 +1,10 @@
-package com.inttra.mercury.sso.resources;
+package com.inttra.mercury.sso.saml.resources;
 
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.sso.services.idp.SSOIdpService;
+import com.inttra.mercury.sso.saml.services.idp.IdpService;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.servlet.http.HttpServletRequest;
@@ -25,13 +25,13 @@ import javax.ws.rs.core.SecurityContext;
             MediaType.APPLICATION_XML
         })
 @Slf4j
-public class SSOIdpServiceResource {
+public class IdpServiceResource {
 
-    private SSOIdpService ssoIdpService;
+    private IdpService idpService;
 
     @Inject
-    public SSOIdpServiceResource(SSOIdpService ssoIdpService) {
-        this.ssoIdpService = ssoIdpService;
+    public IdpServiceResource(IdpService idpService) {
+        this.idpService = idpService;
     }
 
     @GET
@@ -41,7 +41,7 @@ public class SSOIdpServiceResource {
     public String getIdpMetadata(@Context SecurityContext securityContext) {
         try {
             log.debug("Get IDP metadata");
-            return ssoIdpService.getMetaData();
+            return idpService.getMetaData();
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
@@ -53,7 +53,7 @@ public class SSOIdpServiceResource {
     public void singleSingleOnService(@Context SecurityContext securityContext, @Context HttpServletRequest request, @Context HttpServletResponse response , @QueryParam("serviceName") String serviceName) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
         try {
-            ssoIdpService.doSSOWithServiceName(response, loggedInUser, serviceName);
+            idpService.doSSOWithServiceName(response, loggedInUser, serviceName);
         } catch (Exception ex) {
             throw new RuntimeException(ex);
         }
@@ -65,7 +65,7 @@ public class SSOIdpServiceResource {
     public void singleSignOnServiceRedirect(@Context SecurityContext securityContext, @Context HttpServletRequest request, @Context HttpServletResponse response) {
         try {
             InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-            ssoIdpService.doSSOWithAuthnRequest(request, response, loggedInUser);
+            idpService.doSSOWithAuthnRequest(request, response, loggedInUser);
         }
         catch (Exception ex) {
             throw new RuntimeException(ex);
@@ -78,7 +78,7 @@ public class SSOIdpServiceResource {
     public void singleSignOnServicePost(@Context SecurityContext securityContext, @Context HttpServletRequest request, @Context HttpServletResponse response) {
         try {
             InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-            ssoIdpService.doSSOWithAuthnRequest(request, response, loggedInUser);
+            idpService.doSSOWithAuthnRequest(request, response, loggedInUser);
         }
         catch (Exception ex) {
             throw new RuntimeException(ex);

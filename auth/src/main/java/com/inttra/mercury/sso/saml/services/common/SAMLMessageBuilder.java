@@ -1,4 +1,4 @@
-package com.inttra.mercury.sso.services;
+package com.inttra.mercury.sso.saml.services.common;
 
 import com.inttra.mercury.auth.config.ConsumerServiceConfig;
 import com.inttra.mercury.auth.model.InttraPrincipal;

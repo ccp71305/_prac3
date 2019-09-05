@@ -1,4 +1,4 @@
-package com.inttra.mercury.sso.services.metadata;
+package com.inttra.mercury.sso.saml.services.metadata;
 
 import org.opensaml.saml2.metadata.EntityDescriptor;
 import org.opensaml.saml2.metadata.provider.AbstractMetadataProvider;

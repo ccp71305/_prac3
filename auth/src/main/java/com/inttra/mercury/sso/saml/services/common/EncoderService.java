@@ -1,4 +1,4 @@
-package com.inttra.mercury.sso.services;
+package com.inttra.mercury.sso.saml.services.common;
 
 import com.google.inject.Inject;
 import lombok.extern.slf4j.Slf4j;

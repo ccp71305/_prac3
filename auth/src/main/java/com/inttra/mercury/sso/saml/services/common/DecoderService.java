@@ -1,6 +1,7 @@
-package com.inttra.mercury.sso.services;
+package com.inttra.mercury.sso.saml.services.common;
 
 import com.google.inject.Inject;
+import com.inttra.mercury.utils.misc.Constants;
 import lombok.extern.slf4j.Slf4j;
 import org.opensaml.common.binding.decoding.SAMLMessageDecoder;
 import org.opensaml.saml2.binding.decoding.HTTPPostDecoder;
@@ -19,10 +20,10 @@ public class DecoderService {
 
     public SAMLMessageDecoder getDecoder(String requestType) {
         switch (requestType) {
-            case SSOService.REQUEST_TYPE_GET:
+            case Constants.HTTPMETHOD_GET :
                 return new HTTPRedirectDeflateDecoder(parserPool);
 
-            case SSOService.REQUEST_TYPE_POST:
+            case Constants.HTTPMETHOD_POST:
                 return new HTTPPostDecoder(parserPool);
 
                 default:

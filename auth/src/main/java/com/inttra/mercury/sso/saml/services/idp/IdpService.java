@@ -1,13 +1,13 @@
-package com.inttra.mercury.sso.services.idp;
+package com.inttra.mercury.sso.saml.services.idp;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.config.ConsumerServiceConfig;
-import com.inttra.mercury.auth.config.SSOConfig;
+import com.inttra.mercury.auth.config.SamlConfig;
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.sso.services.DecoderService;
-import com.inttra.mercury.sso.services.EncoderService;
-import com.inttra.mercury.sso.services.SSOService;
-import com.inttra.mercury.utils.misc.ResourceHelper;
+import com.inttra.mercury.sso.saml.services.common.DecoderService;
+import com.inttra.mercury.sso.saml.services.common.EncoderService;
+import com.inttra.mercury.sso.saml.services.common.SamlService;
+import com.inttra.mercury.sso.saml.services.common.SamlServiceHelper;
 import lombok.extern.slf4j.Slf4j;
 import org.joda.time.DateTime;
 import org.opensaml.common.xml.SAMLConstants;
@@ -21,6 +21,7 @@ import org.opensaml.saml2.core.StatusCode;
 import org.opensaml.saml2.metadata.EntityDescriptor;
 import org.opensaml.saml2.metadata.IDPSSODescriptor;
 import org.opensaml.saml2.metadata.NameIDFormat;
+import org.opensaml.saml2.metadata.SingleSignOnService;
 import org.opensaml.ws.message.decoder.MessageDecodingException;
 import org.opensaml.ws.message.encoder.MessageEncodingException;
 import org.opensaml.ws.security.SecurityPolicyResolver;
@@ -37,40 +38,40 @@ import org.springframework.security.saml.key.KeyManager;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import java.io.IOException;
-import java.security.InvalidParameterException;
 import java.security.cert.X509Certificate;
+import java.util.Arrays;
+import java.util.List;
 
-import static com.inttra.mercury.sso.services.SAMLMessageBuilder.buildAssertion;
-import static com.inttra.mercury.sso.services.SAMLMessageBuilder.buildIssuer;
-import static com.inttra.mercury.sso.services.SAMLMessageBuilder.buildSAMLObject;
-import static com.inttra.mercury.sso.services.SAMLMessageBuilder.buildStatus;
-import static com.inttra.mercury.sso.services.SAMLMessageBuilder.getSignature;
-import static com.inttra.mercury.sso.services.SAMLMessageBuilder.marshallToElement;
-import static com.inttra.mercury.sso.services.SAMLMessageBuilder.marshallToString;
-import static com.inttra.mercury.sso.services.SAMLMessageBuilder.randomSAMLId;
-import static com.inttra.mercury.sso.services.SAMLMessageBuilder.signAssertion;
+import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.buildAssertion;
+import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.buildIssuer;
+import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.buildSAMLObject;
+import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.buildStatus;
+import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.getSignature;
+import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.marshallToElement;
+import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.marshallToString;
+import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.randomSAMLId;
+import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.signAssertion;
 
 @Slf4j
-public class SSOIdpService extends SSOService {
-    private SSOConfig ssoConfig;
+public class IdpService extends SamlService {
+    private SamlConfig samlConfig;
     private KeyManager keyManager;
     private DecoderService decoderService;
     private EncoderService encoderService;
     private SecurityPolicyResolver securityPolicyResolver;
 
-    private static final String SSO_RESOURCE_FILES_FORMAT = "sso/%s";
-
     @Inject
-    public SSOIdpService(SSOConfig ssoConfig, KeyManager keyManager, DecoderService decoderService, EncoderService encoderService, SecurityPolicyResolver securityPolicyResolver) {
-        super(ssoConfig, keyManager, decoderService, encoderService, securityPolicyResolver);
-        this.ssoConfig = ssoConfig;
+    public IdpService(SamlConfig samlConfig, KeyManager keyManager, DecoderService decoderService, EncoderService encoderService, SecurityPolicyResolver securityPolicyResolver) {
+        super(samlConfig, keyManager, decoderService, encoderService, securityPolicyResolver);
+        this.samlConfig = samlConfig;
         this.keyManager = keyManager;
         this.decoderService = decoderService;
         this.encoderService = encoderService;
         this.securityPolicyResolver = securityPolicyResolver;
     }
 
+
+    @Override
     public String getMetaData() {
         try {
             return marshallToString(getIdpEntityDescriptor());
@@ -85,14 +86,14 @@ public class SSOIdpService extends SSOService {
         AuthnRequest authnRequest = (AuthnRequest) messageContext.getInboundSAMLMessage();
         validateSAMLMessage(authnRequest);
         Response samlResponse = generateSolicitSamlResponse(loggedInUser, authnRequest);
-        sendSAMLObject(samlResponse, response, authnRequest.getAssertionConsumerServiceURL(), ssoConfig.getIdp().getEntityId(), messageContext.getRelayState());
+        sendSAMLObject(samlResponse, response, authnRequest.getAssertionConsumerServiceURL(), samlConfig.getIdp().getEntityId(), messageContext.getRelayState());
     }
 
 
     public void doSSOWithServiceName(HttpServletResponse response, InttraPrincipal loggedInUser, String serviceName) throws MarshallingException, SignatureException, MessageEncodingException {
         Response samlResponse = generateUnSolicitSamlResponse(loggedInUser, serviceName);
         ConsumerServiceConfig consumerServiceConfig = getConsumerServiceConfig(serviceName);
-        sendSAMLObject(samlResponse, response, consumerServiceConfig.getAssertionConsumerUrl(), ssoConfig.getIdp().getEntityId(), consumerServiceConfig.getServiceUrl());
+        sendSAMLObject(samlResponse, response, consumerServiceConfig.getAssertionConsumerUrl(), samlConfig.getIdp().getEntityId(), consumerServiceConfig.getServiceUrl());
     }
 
 
@@ -101,7 +102,7 @@ public class SSOIdpService extends SSOService {
         log.debug("Generate SAML Response");
 
         // Get IDP entityId
-        String entityId = ssoConfig.getIdp().getEntityId();
+        String entityId = samlConfig.getIdp().getEntityId();
 
         // build status (Always SUCCESS, this method will only by called after authentication)
         Status status = buildStatus(StatusCode.SUCCESS_URI);
@@ -114,7 +115,7 @@ public class SSOIdpService extends SSOService {
         ConsumerServiceConfig consumerServiceConfig = getConsumerServiceConfig(serviceName);;
 
         // build & Sign Assertion.
-        Assertion assertion = buildAssertion(loggedInUser, status, ssoConfig.getIdp().getEntityId(), consumerServiceConfig, null);
+        Assertion assertion = buildAssertion(loggedInUser, status, samlConfig.getIdp().getEntityId(), consumerServiceConfig, null);
         signAssertion(assertion, signingCredential);
 
         Response response = buildSAMLObject(Response.class, Response.DEFAULT_ELEMENT_NAME);
@@ -132,7 +133,7 @@ public class SSOIdpService extends SSOService {
         log.debug("Generate SAML Response");
 
         // Get IDP entityId
-        String entityId = ssoConfig.getIdp().getEntityId();
+        String entityId = samlConfig.getIdp().getEntityId();
 
         // build status (Always SUCCESS, this method will only by called after authentication)
         Status status = buildStatus(StatusCode.SUCCESS_URI);
@@ -142,7 +143,7 @@ public class SSOIdpService extends SSOService {
         Issuer issuer = buildIssuer(entityId);
 
         // build & Sign Assertion.
-        Assertion assertion = buildAssertion(loggedInUser, status, ssoConfig.getIdp().getEntityId(), null, authnRequest);
+        Assertion assertion = buildAssertion(loggedInUser, status, samlConfig.getIdp().getEntityId(), null, authnRequest);
         signAssertion(assertion, signingCredential);
 
         Response response = buildSAMLObject(Response.class, Response.DEFAULT_ELEMENT_NAME);
@@ -159,8 +160,8 @@ public class SSOIdpService extends SSOService {
     private ConsumerServiceConfig getConsumerServiceConfig(String serviceName) {
 
         ConsumerServiceConfig consumerServiceConfig = null;
-        if(ssoConfig.getConsumerServiceConfigs() != null && !ssoConfig.getConsumerServiceConfigs().isEmpty()) {
-            consumerServiceConfig = ssoConfig.getConsumerServiceConfigs().stream().filter(config -> serviceName.equalsIgnoreCase(config.getServiceName()))
+        if(samlConfig.getConsumerServiceConfigs() != null && !samlConfig.getConsumerServiceConfigs().isEmpty()) {
+            consumerServiceConfig = samlConfig.getConsumerServiceConfigs().stream().filter(config -> serviceName.equalsIgnoreCase(config.getServiceName()))
                     .findFirst().orElse(null);
         }
 
@@ -173,15 +174,8 @@ public class SSOIdpService extends SSOService {
 
     private EntityDescriptor getIdpEntityDescriptor() throws MarshallingException, SignatureException, SecurityException {
 
-        DateTime validUntillDateTime = null;
-        try {
-            validUntillDateTime = getIDPCertificateValidity();
-        }
-        catch (Exception ex) {
-            throw new RuntimeException("Invalid IDP DateTime (ValidUntill)", ex);
-        }
-
-        Credential credential = resolveCredential(ssoConfig.getIdp().getEntityId());
+        X509Certificate certificate = keyManager.getCertificate(samlConfig.getIdp().getEntityId());
+        Credential credential = resolveCredential(samlConfig.getIdp().getEntityId());
         Signature signature = getSignature(credential, SignatureConstants.ALGO_ID_C14N_EXCL_OMIT_COMMENTS);
 
         NameIDFormat nameIDFormat = buildSAMLObject(NameIDFormat.class, NameIDFormat.DEFAULT_ELEMENT_NAME);
@@ -192,13 +186,13 @@ public class SSOIdpService extends SSOService {
         idpssoDescriptor.getNameIDFormats().add(nameIDFormat);
         idpssoDescriptor.addSupportedProtocol(SAMLConstants.SAML20P_NS);
         idpssoDescriptor.getSingleSignOnServices().addAll(getSingleSignOnServiceList());
-        idpssoDescriptor.getKeyDescriptors().add(getKeyDescriptorForSigning(credential));
+        idpssoDescriptor.getKeyDescriptors().add(SamlServiceHelper.getKeyDescriptorForSigning(credential));
         idpssoDescriptor.setWantAuthnRequestsSigned(true);
 
         EntityDescriptor entityDescriptor = buildSAMLObject(EntityDescriptor.class, EntityDescriptor.DEFAULT_ELEMENT_NAME);
-        entityDescriptor.setEntityID(ssoConfig.getIdp().getEntityId());
+        entityDescriptor.setEntityID(samlConfig.getIdp().getEntityId());
         entityDescriptor.setID(randomSAMLId());
-        entityDescriptor.setValidUntil(validUntillDateTime);
+        entityDescriptor.setValidUntil(new DateTime(certificate.getNotAfter()));
         entityDescriptor.setSignature(signature);
 
         marshallToElement(entityDescriptor);
@@ -208,18 +202,15 @@ public class SSOIdpService extends SSOService {
         return entityDescriptor;
     }
 
-    private String getResourceAsString(String resourceFileName) {
-        try {
-            String fileName = String.format(SSO_RESOURCE_FILES_FORMAT, resourceFileName);
-            return ResourceHelper.getResourceAsString(fileName);
-        } catch (IOException e) {
-            throw new InvalidParameterException("Invalid resource key: " + e.getMessage());
-        }
-    }
+    private List<SingleSignOnService> getSingleSignOnServiceList() {
+        SingleSignOnService singleSignOnServiceRedirect = buildSAMLObject(SingleSignOnService.class, SingleSignOnService.DEFAULT_ELEMENT_NAME);
+        singleSignOnServiceRedirect.setLocation(samlConfig.getIdp().getSingleSignOnServiceUrlRedirect());
+        singleSignOnServiceRedirect.setBinding(SAMLConstants.SAML2_REDIRECT_BINDING_URI);
 
-    private DateTime getIDPCertificateValidity() {
-        X509Certificate certificate = keyManager.getCertificate(ssoConfig.getIdp().getEntityId());
-        return new DateTime(certificate.getNotAfter());
+        SingleSignOnService singleSignOnServicePost = buildSAMLObject(SingleSignOnService.class, SingleSignOnService.DEFAULT_ELEMENT_NAME);
+        singleSignOnServicePost.setLocation(samlConfig.getIdp().getSingleSignOnServiceUrlPost());
+        singleSignOnServicePost.setBinding(SAMLConstants.SAML2_POST_BINDING_URI);
+        return Arrays.asList(singleSignOnServiceRedirect, singleSignOnServicePost);
     }
 
 
