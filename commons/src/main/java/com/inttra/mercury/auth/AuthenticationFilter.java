@@ -19,6 +19,7 @@ import javax.ws.rs.core.Cookie;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 import java.security.Principal;
+import java.util.Map;
 
 @Singleton
 @PreMatching
@@ -56,7 +57,6 @@ public class AuthenticationFilter implements ContainerRequestFilter {
 
         // get authtoken from Authorization Headers
         String authToken = containerRequestContext.getHeaderString("Authorization");
-
         if(Strings.isNullOrEmpty(authToken)) {
             // check if cookies has authtoken
             if(containerRequestContext.getCookies() != null) {
