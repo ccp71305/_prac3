@@ -85,14 +85,14 @@ public class SSOIdpService extends SSOService {
         AuthnRequest authnRequest = (AuthnRequest) messageContext.getInboundSAMLMessage();
         validateSAMLMessage(authnRequest);
         Response samlResponse = generateSolicitSamlResponse(loggedInUser, authnRequest);
-        sendSAMLObject(samlResponse, response, authnRequest.getAssertionConsumerServiceURL(), ssoConfig.getIdp().getEntityId());
+        sendSAMLObject(samlResponse, response, authnRequest.getAssertionConsumerServiceURL(), ssoConfig.getIdp().getEntityId(), messageContext.getRelayState());
     }
 
 
     public void doSSOWithServiceName(HttpServletResponse response, InttraPrincipal loggedInUser, String serviceName) throws MarshallingException, SignatureException, MessageEncodingException {
         Response samlResponse = generateUnSolicitSamlResponse(loggedInUser, serviceName);
         ConsumerServiceConfig consumerServiceConfig = getConsumerServiceConfig(serviceName);
-        sendSAMLObject(samlResponse, response, consumerServiceConfig.getAssertionConsumerUrl(), ssoConfig.getIdp().getEntityId());
+        sendSAMLObject(samlResponse, response, consumerServiceConfig.getAssertionConsumerUrl(), ssoConfig.getIdp().getEntityId(), consumerServiceConfig.getServiceUrl());
     }
 
 

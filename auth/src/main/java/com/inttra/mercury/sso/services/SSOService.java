@@ -30,6 +30,8 @@ import org.springframework.security.saml.key.KeyManager;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import java.net.URLEncoder;
+import java.nio.charset.Charset;
 import java.util.Arrays;
 import java.util.List;
 
@@ -45,6 +47,7 @@ public abstract class SSOService {
 
     private static final String SAML2_CORE_SCHEMA_VALIDATOR_SUITE_ID = "saml2-core-schema-validator";
     private static final String SAML2_CORE_SPEC_VALIDATOR_SUITE_ID = "saml2-core-spec-validator";
+    private static final Charset CHARSET_UTF_8 = Charset.forName("UTF-8");
 
     private SSOConfig ssoConfig;
     private KeyManager keyManager;
@@ -123,7 +126,7 @@ public abstract class SSOService {
         }
     }
 
-    protected void sendSAMLObject(SignableSAMLObject samlObject, HttpServletResponse response, String endPointLocation, String issueEntityId) throws MessageEncodingException {
+    protected void sendSAMLObject(SignableSAMLObject samlObject, HttpServletResponse response, String endPointLocation, String issueEntityId, String relayState) throws MessageEncodingException {
         Endpoint endpoint = buildSAMLObject(Endpoint.class, SingleSignOnService.DEFAULT_ELEMENT_NAME);
         endpoint.setLocation(endPointLocation);
 
@@ -136,6 +139,7 @@ public abstract class SSOService {
         messageContext.setOutboundSAMLMessage(samlObject);
         messageContext.setOutboundSAMLMessageSigningCredential(credential);
         messageContext.setOutboundMessageIssuer(issueEntityId);
+        messageContext.setRelayState(URLEncoder.encode(relayState, CHARSET_UTF_8));
         encoderService.getEncoder().encode(messageContext);
     }
 }
