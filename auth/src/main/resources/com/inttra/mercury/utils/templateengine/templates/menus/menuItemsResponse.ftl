@@ -150,6 +150,11 @@
           - itemName: advancedTracking
             itemLabel: ${langBundle['header.label.vision.advancedTracking']}
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/track/trackView#/advancedSearch/{ts}
+    <#if showShipmentExecutionLink>
+          - itemName: shipmentexecution
+            itemLabel: ${langBundle['header.label.shipmentexecution']}
+            itemLinkUrl: ${environmentConfig.authApiURL}/sso/idp/singlesignonservice?serviceName=shipmentexecution
+    </#if>
 <#if roles?contains("3020")>
   - itemName: analyze
     itemLabel: ${langBundle['header.label.analyze']}

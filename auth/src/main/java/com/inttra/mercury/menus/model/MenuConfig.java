@@ -25,4 +25,5 @@ public class MenuConfig {
     private Map<String, String> langBundle;
     private Boolean showSwitchCompanyLink;
     private Boolean switchedContext;
+    private Boolean showShipmentExecutionLink;
 }

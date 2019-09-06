@@ -2,6 +2,7 @@ package com.inttra.mercury.menus.resources;
 
 import com.inttra.mercury.AuthServiceConfig;
 import com.inttra.mercury.auth.config.EnvironmentConfig;
+import com.inttra.mercury.auth.config.SamlConfig;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
 import com.inttra.mercury.base.GuiceDatabaseRule;
@@ -60,8 +61,9 @@ public class MenuResourceTest {
         applicationConfiguration = mock(AuthServiceConfig.class);
         when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources( "uri", "uri", "uri", "uri", "7", "uri", "7", "", "", ""));
         when(applicationConfiguration.getMailConfig()).thenReturn(MailConfig.builder().senderEmailAddress("raghul.nandagopal@inttra.com").build());
+        when(applicationConfiguration.getSamlConfig()).thenReturn(SamlConfig.builder().enableShipmentExecutionMenu(true).build());
 
-        EnvironmentConfig environmentConfig = EnvironmentConfig.builder().shipmentPortalURL("https://ship.inttra.com").bookingPortalURL("https://booking.inttra.com").cfastPortalURL("https://cfast.inttra.com").myAccountPortalURL("https://myaccount.inttra.com").myAdminPortalURL("https://myadmin.inttra.com").osPortalURL("https://os.inttra.com").build();
+        EnvironmentConfig environmentConfig = EnvironmentConfig.builder().shipmentPortalURL("https://ship.inttra.com").bookingPortalURL("https://booking.inttra.com").cfastPortalURL("https://cfast.inttra.com").myAccountPortalURL("https://myaccount.inttra.com").myAdminPortalURL("https://myadmin.inttra.com").osPortalURL("https://os.inttra.com").authApiURL("https://api.inttra.com").build();
         when(applicationConfiguration.getEnvironmentConfig()).thenReturn(environmentConfig);
 
         ptuiUserMgmtService = mock(PTUIUserMgmtService.class);
