@@ -47,6 +47,18 @@ logging:
       level: ERROR
     "com.inttra.mercury.geography.persistence.mapper.aurora.GeographyMapper":
       level: ERROR
+    "org.opensaml.xml.XMLConfigurator":
+      level: INFO
+    "org.opensaml.xml.Configuration":
+      level: INFO
+    "org.opensaml.xml.XMLObjectBuilderFactory":
+      level: INFO
+    "org.opensaml.xml.io.MarshallerFactory":
+      level: INFO
+    "org.opensaml.xml.io.UnmarshallerFactory":
+      level: INFO
+    "org.opensaml.xml.security.*":
+      level: INFO
   appenders:
     - type: console
       logFormat: "%-5p [%d{yyyy-MM-dd HH:mm:ss.SSS}] [id:%X{ID}] %X{USER} %X{COMPANY} %c: %msg%n"
@@ -92,6 +104,7 @@ environmentConfig:
   bookingPortalURL: https://booking-alpha.inttra.com
   myAdminPortalURL: https://myadmin-alpha.inttra.com
   myAccountPortalURL: https://myaccount-alpha.inttra.com
+  authApiURL: https://api-alpha.inttra.com/auth
 
 ptuiConfig:
   createUserURL: https://alpha.inttra.com/portal/delphi/user/create
@@ -111,3 +124,21 @@ xlogConfig:
   appSecurityKey: ${awsps:/inttra/int/mercuryservices/delphiadmin/xlogservice/appsecuritykey}
   appGuid: ${awsps:/inttra/int/mercuryservices/delphiadmin/xlogservice/appguid}
   webServiceID: ${awsps:/inttra/int/mercuryservices/delphiadmin/xlogservice/webserviceid}
+
+samlConfig:
+  enabled: true
+  enableShipmentExecutionMenu: true
+  idp:
+    entityId: https://api-alpha.inttra.com/idp/sso
+    privateKey: ${awsps:/inttra/int/mercuryservices/delphiadmin/sso/idp/privatekey}
+    certificate: ${awsps:/inttra/int/mercuryservices/delphiadmin/sso/idp/certificate}
+    singleSignOnServiceUrlRedirect: https://api-alpha.inttra.com/auth/sso/idp/redirect/singlesignonservice
+    singleSignOnServiceUrlPost: https://api-alpha.inttra.com/auth/sso/idp/post/singlesignonservice
+    clockSkew: 300
+    expiresAfter: 300
+  keyStorePassPhrase: ${awsps:/inttra/int/mercuryservices/delphiadmin/sso/keystorepassphrase}
+  consumerServiceConfigs:
+    - serviceName: shipmentexecution
+      serviceUrl: https://logisticssolution.staging.e2open.com
+      assertionConsumerUrl: https://logisticssolution.staging.e2open.com/simplesaml/module.php/saml/sp/saml2-acs.php/logisticssolution.staging.e2open.com
+      entityId: https://logisticssolution.staging.e2open.com
