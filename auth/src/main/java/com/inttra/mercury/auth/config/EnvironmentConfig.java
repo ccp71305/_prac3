@@ -22,4 +22,6 @@ public class EnvironmentConfig {
     private String myAdminPortalURL;
 
     private String myAccountPortalURL;
+
+    private String authApiURL;
 }
