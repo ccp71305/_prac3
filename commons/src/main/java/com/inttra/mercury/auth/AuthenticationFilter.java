@@ -15,9 +15,11 @@ import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.container.ContainerRequestContext;
 import javax.ws.rs.container.ContainerRequestFilter;
 import javax.ws.rs.container.PreMatching;
+import javax.ws.rs.core.Cookie;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 import java.security.Principal;
+import java.util.Map;
 
 @Singleton
 @PreMatching
@@ -29,6 +31,8 @@ public class AuthenticationFilter implements ContainerRequestFilter {
     public static final String SESSION_KEY = "session_key";
     public static final String RESOURCE_OWNER = "password";
     public static final String AUTHORIZATION_CODE = "authorization_code";
+
+    private static final String TOKEN_COOKIE_KEY_STR = "TOKEN";
 
     private OAuthProvider oAuthProvider;
     private MercuryAuthorizer mercuryAuthorizer;
@@ -51,7 +55,20 @@ public class AuthenticationFilter implements ContainerRequestFilter {
             return;
         }
 
+        // get authtoken from Authorization Headers
         String authToken = containerRequestContext.getHeaderString("Authorization");
+
+        if(Strings.isNullOrEmpty(authToken)) {
+            // check if cookies has authtoken
+            if(containerRequestContext.getCookies() != null) {
+                Map<String, Cookie> cookieMap = containerRequestContext.getCookies();
+                Cookie tokenCookie = cookieMap.getOrDefault(TOKEN_COOKIE_KEY_STR, null);
+                if(tokenCookie != null) {
+                    authToken = tokenCookie.getValue();
+                }
+            }
+        }
+
         String sudoCompanyId = containerRequestContext.getHeaderString("sudoCompanyId");
         String sudoModule = containerRequestContext.getHeaderString("sudoModule");
 
