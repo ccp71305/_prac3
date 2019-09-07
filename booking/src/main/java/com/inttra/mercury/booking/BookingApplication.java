@@ -5,6 +5,8 @@ import com.google.inject.Injector;
 import com.google.inject.Key;
 import com.google.inject.name.Names;
 import com.inttra.mercury.InttraServer;
+import com.inttra.mercury.booking.carrierspotrates.client.CarrierRatesClient;
+import com.inttra.mercury.booking.carrierspotrates.resource.CarrierSpotRatesResource;
 import com.inttra.mercury.booking.common.listener.Listener;
 import com.inttra.mercury.booking.common.listener.support.ListenerManager;
 import com.inttra.mercury.booking.config.AppianWayConfig;
@@ -209,7 +211,8 @@ public class BookingApplication {
 						SearchResource.class,
 						OutboundResource.class,
                         RapidReservationResource.class,
-                        TemplateResource.class)) // Jersey Resources
+                        TemplateResource.class,
+						CarrierSpotRatesResource.class)) // Jersey Resources
 				.postSetupHook(BookingApplication::configureLifecycle)
 				.postSetupHook(BookingApplication::configureSwagger)
 				.postSetupHook(BookingApplication::startListener)

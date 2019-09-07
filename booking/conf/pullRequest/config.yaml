@@ -79,6 +79,8 @@ serviceDefinitions:
   uri: https://api-alpha.inttra.com/network/blacklist-email
 - name: integration-profile-format
   uri: https://api-alpha.inttra.com/network/participant/integrationProfile/format
+- name: spot-rates
+  uri: https://offers.api-cdt.maersk.com/offers/v2/offers
 
 metrics:
   frequency: 5 second                       # Default is 1 second.
@@ -498,3 +500,9 @@ customizationConfig:
 inttraRefConfig:
   carrierCompanyIds:
     ["850803", "900395"]
+
+spotRatesConfig:
+  carrierCompanyIds:
+    ["800000"]
+
+maerskAPIToken: ${awsps:/inttra/int/booking/config/maerskAPIToken}

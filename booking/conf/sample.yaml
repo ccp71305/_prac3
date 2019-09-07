@@ -72,6 +72,8 @@ serviceDefinitions:
     uri: https://localhost:8095/network/blacklist-email
   - name: integration-profile-format
     uri: https://api-alpha.inttra.com/network/participant/integrationProfile/format
+  - name: spot-rates
+    uri: https://offers.api-cdt.maersk.com/offers/v2/offers
 
 dynamoDbConfig:
   # set these only when running the local Dynamo emulator
@@ -244,3 +246,9 @@ customizationConfig:
 inttraRefConfig:
   carrierCompanyIds:
     ["850803"]
+
+spotRatesConfig:
+  carrierCompanyIds:
+    ["800000"]
+
+maerskAPIToken: ${awsps:/inttra/int/booking/config/maerskAPIToken}
