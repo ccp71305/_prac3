@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.inttra.mercury.auth.config.AccuityConfig;
 import com.inttra.mercury.auth.config.EnvironmentConfig;
 import com.inttra.mercury.auth.config.PTUIConfig;
+import com.inttra.mercury.auth.config.SamlConfig;
 import com.inttra.mercury.auth.config.XlogConfig;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.DatabaseAppConfig;
@@ -31,7 +32,10 @@ public class AuthServiceConfig extends ApplicationConfiguration
 
     @NonNull
     private XlogConfig xlogConfig;
-    
+
+    @NonNull
+    private SamlConfig samlConfig;
+
     @JsonProperty("ptuiConfig")
     public PTUIConfig getPtuiConfig() {
         return ptuiConfig;
@@ -90,5 +94,14 @@ public class AuthServiceConfig extends ApplicationConfiguration
 
     public void setXlogConfig(XlogConfig xlogConfig) {
         this.xlogConfig = xlogConfig;
+    }
+
+    @JsonProperty("samlConfig")
+    public SamlConfig getSamlConfig() {
+        return samlConfig;
+    }
+
+    public void setSamlConfig(SamlConfig samlConfig) {
+        this.samlConfig = samlConfig;
     }
 }

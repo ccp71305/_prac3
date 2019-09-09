@@ -12,6 +12,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.AuthServiceConfig;
 import com.inttra.mercury.auth.config.EnvironmentConfig;
+import com.inttra.mercury.auth.config.SamlConfig;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.menus.model.Menu;
 import com.inttra.mercury.menus.model.MenuConfig;
@@ -53,6 +54,8 @@ public class MenuResource {
     private Cache<String, List<Menu>> menuCache;
     private Cache<String, List<Menu>> headerCache;
 
+    private SamlConfig samlConfig;
+
     @Inject
     public MenuResource(AuthServiceConfig authServiceConfig, TemplateEngine templateEngine, UserService userService, I18nService i18nService) {
         this.templateEngine = templateEngine;
@@ -61,6 +64,7 @@ public class MenuResource {
             this.environmentConfig = authServiceConfig.getEnvironmentConfig();
             this.userService = userService;
             this.i18nService = i18nService;
+            this.samlConfig = authServiceConfig.getSamlConfig();
 
             ObjectMapper objectMapper = new ObjectMapper();
             String moduleItemsResponseString = templateEngine.prepareModuleItemsResponseTemplate(environmentConfig);
@@ -103,6 +107,7 @@ public class MenuResource {
                     .entitlements(Joiner.on(" ").join(loggedInUser.getEntitlements()) + COMMON_MODULE_ENTITLEMENTS)
                     .companyFunction(Joiner.on(" ").join(userService.getUserCompanyFunctions(loggedInUser.getCompanyId())))
                     .langBundle(langBundle)
+                    .showShipmentExecutionLink(samlConfig.isEnableShipmentExecutionMenu())
                     .build());
 
             return new ObjectMapper(new YAMLFactory()).readValue(menuItemsResponseString, new TypeReference<List<Menu>>(){});

@@ -23,5 +23,4 @@ public class SamlConfig {
 
 
     private List<ConsumerServiceConfig> consumerServiceConfigs;
-
 }
