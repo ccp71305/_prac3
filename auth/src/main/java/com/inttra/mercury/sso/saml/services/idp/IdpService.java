@@ -14,6 +14,8 @@ import org.opensaml.common.xml.SAMLConstants;
 import org.opensaml.saml2.core.Assertion;
 import org.opensaml.saml2.core.AuthnRequest;
 import org.opensaml.saml2.core.Issuer;
+import org.opensaml.saml2.core.LogoutRequest;
+import org.opensaml.saml2.core.LogoutResponse;
 import org.opensaml.saml2.core.NameIDType;
 import org.opensaml.saml2.core.Response;
 import org.opensaml.saml2.core.Status;
@@ -78,6 +80,24 @@ public class IdpService extends SamlService {
         } catch (Exception e) {
             throw new RuntimeException( "Error while generator IDP metaData", e);
         }
+    }
+
+    //@Override
+    public LogoutResponse doSingleLogout(HttpServletRequest request, HttpServletResponse response) {
+        try {
+            SAMLMessageContext messageContext = extractSAMLMessageContext(request, response);
+            LogoutRequest logoutRequest = (LogoutRequest) messageContext.getInboundSAMLMessage();
+            validateSAMLMessage(logoutRequest);
+            String entityID = logoutRequest.getIssuer().getValue();
+
+        } catch (ValidationException e) {
+            e.printStackTrace();
+        } catch (SecurityException e) {
+            e.printStackTrace();
+        } catch (MessageDecodingException e) {
+            e.printStackTrace();
+        }
+        return null;
     }
 
     public void doSSOWithAuthnRequest(HttpServletRequest request, HttpServletResponse response, InttraPrincipal loggedInUser)

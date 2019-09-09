@@ -1,6 +1,7 @@
 package com.inttra.mercury.auth.config;
 
 import org.apache.commons.io.IOUtils;
+import org.opensaml.xml.security.x509.X509Util;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -10,24 +11,17 @@ import java.security.KeyStoreException;
 import java.security.NoSuchAlgorithmException;
 import java.security.cert.Certificate;
 import java.security.cert.CertificateException;
-import java.security.cert.CertificateFactory;
+import java.security.cert.X509Certificate;
 import java.security.interfaces.RSAPrivateKey;
 import java.security.spec.InvalidKeySpecException;
 import java.security.spec.KeySpec;
 import java.security.spec.PKCS8EncodedKeySpec;
-import java.util.ArrayList;
 import java.util.Base64;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
 
 public class KeyStoreLocator {
-    private static CertificateFactory certificateFactory;
-
-    static {
-        try {
-            certificateFactory = CertificateFactory.getInstance("X.509");
-        } catch (CertificateException e) {
-            throw new RuntimeException(e);
-        }
-    }
 
     public static KeyStore createKeyStore(String pemPassPhrase) {
         try {
@@ -45,13 +39,10 @@ public class KeyStoreLocator {
     * */
     public static void addPrivateKey(KeyStore keyStore, String alias, String privateKey, String certificate, String password)
             throws IOException, NoSuchAlgorithmException, InvalidKeySpecException, KeyStoreException, CertificateException {
-        String wrappedCert = wrapCert(certificate);
         byte[] decodedKey = Base64.getDecoder().decode(privateKey.getBytes());
 
         char[] passwordChars = password.toCharArray();
-        Certificate cert = certificateFactory.generateCertificate(new ByteArrayInputStream(wrappedCert.getBytes()));
-        ArrayList<Certificate> certs = new ArrayList<>();
-        certs.add(cert);
+        List<Certificate> certs = Collections.singletonList(getCertificateFromString(certificate));
 
         byte[] privKeyBytes = IOUtils.toByteArray(new ByteArrayInputStream(decodedKey));
 
@@ -60,7 +51,13 @@ public class KeyStoreLocator {
         keyStore.setKeyEntry(alias, privKey, passwordChars, certs.toArray(new Certificate[certs.size()]));
     }
 
-    private static String wrapCert(String certificate) {
-        return "-----BEGIN CERTIFICATE-----\n" + certificate + "\n-----END CERTIFICATE-----";
+
+    private static Certificate getCertificateFromString(String certificate) throws CertificateException {
+        Collection<X509Certificate> certs = X509Util.decodeCertificate(org.opensaml.xml.util.Base64.decode(certificate));
+        if (certs != null && certs.iterator().hasNext()) {
+            return certs.iterator().next();
+        } else {
+            return null;
+        }
     }
 }
