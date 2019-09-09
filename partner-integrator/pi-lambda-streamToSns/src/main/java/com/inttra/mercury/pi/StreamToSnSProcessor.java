@@ -1,5 +1,6 @@
 package com.inttra.mercury.pi;
 
+import com.amazonaws.services.dynamodbv2.model.OperationType;
 import com.amazonaws.services.lambda.runtime.Context;
 import com.amazonaws.services.lambda.runtime.LambdaLogger;
 import com.amazonaws.services.lambda.runtime.RequestHandler;
@@ -33,11 +34,13 @@ public class StreamToSnSProcessor implements RequestHandler<DynamodbEvent, Dynam
 
         try {
             for (DynamodbEvent.DynamodbStreamRecord record : dynamodbEvent.getRecords()) {
-                String message = JsonHelper.toJson(jsonMapper, record);
-                logger.log("Record to publish: "+ message);
-                PublishRequest publishReq = new PublishRequest().withTopicArn(topicArn).withMessage(message);
-                snsClient.publish(publishReq);
-                logger.log("Record Published: ");
+                if (OperationType.INSERT.equals(OperationType.fromValue(record.getEventName()))) {
+                    String message = JsonHelper.toJson(jsonMapper, record);
+                    logger.log("Record to publish: " + message);
+                    PublishRequest publishReq = new PublishRequest().withTopicArn(topicArn).withMessage(message);
+                    snsClient.publish(publishReq);
+                    logger.log("Record Published: ");
+                }
             }
         } catch (Exception e) {
             logger.log("Cannot send notification to SNS service due to error :" + e.getMessage());
