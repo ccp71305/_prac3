@@ -5,6 +5,7 @@ import com.inttra.mercury.booking.carrierspotrates.model.Offers;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.config.ServiceDefinition;
 import lombok.extern.slf4j.Slf4j;
+import org.glassfish.jersey.client.ClientProperties;
 
 import javax.inject.Inject;
 import javax.inject.Named;
@@ -132,6 +133,9 @@ public class CarrierRatesClient {
     }
 
     private WebTarget prepareWebTarget(final String url) {
+        // override default timeout value for all requests to 5 secs
+        client.property(ClientProperties.CONNECT_TIMEOUT, 5000);
+        client.property(ClientProperties.READ_TIMEOUT, 5000);
         return client.target(url);
     }
 

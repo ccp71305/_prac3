@@ -50,6 +50,14 @@ public class CarrierSpotRatesResource {
                                            @QueryParam("destinationRkstCode") String destinationRkstCode,
                                            @QueryParam("destinationGeoId") String destinationGeoId) {
 
+        if (originUnLocCode == null && originGeoId == null && originRkstCode == null) {
+            throw new IllegalArgumentException("At least one of the origin params must be provided.");
+        }
+
+        if (destinationUnLocCode == null && destinationGeoId == null && destinationRkstCode == null) {
+            throw new IllegalArgumentException("At least one of the destination params must be provided.");
+        }
+
         return carrierRatesClient.getSpotRateOffersForInttraCompanyId(inttraCompanyId, scac, departureDate, containers,
                 productCode,numberOfWeeks, originUnLocCode, originRkstCode, originGeoId, destinationUnLocCode,
                 destinationRkstCode, destinationGeoId);
