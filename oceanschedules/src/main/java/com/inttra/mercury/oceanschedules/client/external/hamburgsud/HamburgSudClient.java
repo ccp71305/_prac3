@@ -38,6 +38,7 @@ import java.util.stream.Collectors;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.DESTINATION_PORT;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.DIRECT;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.DIRECT_ONLY;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.HS_DEF_KEY;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.LINER;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.ORIGIN_PORT;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.SCACS;
@@ -53,7 +54,6 @@ import static com.inttra.mercury.oceanschedules.util.SharedConstants.TRANSSHIPME
 @Slf4j
 public class HamburgSudClient extends ExternalClient<String> {
     private static final ObjectMapper mapper = new ObjectMapper();
-    private static final String HS_API_KEY = "hs";
     private static final GenericType<String> responseType = new GenericType<String>(){};
     private static final String HS_REQUEST_DATE_PATTERN = "yyyy-MM-dd'T'HH:mm:ss'Z'";
     private static final DateTimeFormatter HS_REQUEST_DATE_FORMATTER = DateTimeFormatter.ofPattern(HS_REQUEST_DATE_PATTERN);
@@ -85,7 +85,7 @@ public class HamburgSudClient extends ExternalClient<String> {
     private static final String HS_ARRIVAL_DATE_TYPE = "Hamburg Sud To Arrival Date (Local";
 
     @Inject
-    public HamburgSudClient(@Named(HS_API_KEY) ExternalServiceDefinition externalServiceDefinition,
+    public HamburgSudClient(@Named(HS_DEF_KEY) ExternalServiceDefinition externalServiceDefinition,
                      Client client,
                      ElasticSearchClient elasticSearchClient) {
         super(externalServiceDefinition, client, elasticSearchClient);

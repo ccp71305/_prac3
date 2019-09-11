@@ -29,6 +29,7 @@ import java.util.stream.Collectors;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.DESTINATION_PORT;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.DIRECT;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.LINER;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.MF_DEF_KEY;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.OCEAN_VESSEL;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.ORIGIN_PORT;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.SCACS;
@@ -36,12 +37,10 @@ import static com.inttra.mercury.oceanschedules.util.SharedConstants.SCHEDULE_RE
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.SEARCH_DATE;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.TRANSSHIPMENT;
 import static com.inttra.mercury.oceanschedules.util.SharedUtil.parseDate;
-import static com.inttra.mercury.oceanschedules.util.SharedUtil.stringToInteger;
 
 @Singleton
 @Slf4j
 public class MarfretClient extends ExternalClient<MarfretResponse> {
-    private static final String MF_API_KEY = "mf";
     private static final GenericType<MarfretResponse> responseType = new GenericType<MarfretResponse>(){};
 
     private static final String MF_RESPONSE_DATE_PATTERN = "yyyy-MM-dd HH:mm:ss";
@@ -71,7 +70,7 @@ public class MarfretClient extends ExternalClient<MarfretResponse> {
 
 
     @Inject
-    public MarfretClient(@Named(MF_API_KEY) ExternalServiceDefinition externalServiceDefinition,
+    public MarfretClient(@Named(MF_DEF_KEY) ExternalServiceDefinition externalServiceDefinition,
                          Client client,
                          ElasticSearchClient elasticSearchClient) {
         super(externalServiceDefinition, client, elasticSearchClient);

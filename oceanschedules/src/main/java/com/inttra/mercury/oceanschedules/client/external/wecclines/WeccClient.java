@@ -31,12 +31,12 @@ import static com.inttra.mercury.oceanschedules.util.SharedConstants.SCACS;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.SCHEDULE_REQUEST_DATE_FORMATTER;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.SEARCH_DATE;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.TRANSSHIPMENT;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.WECC_DEF_KEY;
 import static com.inttra.mercury.oceanschedules.util.SharedUtil.parseDate;
 
 @Singleton
 @Slf4j
 public class WeccClient extends ExternalClient<List<WeccSchedule>> {
-    private static final String WECC_API_KEY = "wecc";
     private static final GenericType<List<WeccSchedule>> responseType = new GenericType<List<WeccSchedule>>(){};
 
     private static final String WECC_RESPONSE_DATE_PATTERN = "yyyy-MM-dd HH:mm:ss";
@@ -54,7 +54,6 @@ public class WeccClient extends ExternalClient<List<WeccSchedule>> {
     private static final String LEG_DEPARTURE_DATE_TYPE = WECC_SCAC + " Leg Departure Date";
     private static final String LEG_ARRIVAL_DATE_TYPE = WECC_SCAC + " Leg Arrival Date";
 
-
     private static final String WECC_REQUEST_DATE_FORMAT = "yyyy-MM-dd";
     private static final DateTimeFormatter WECC_REQUEST_DATE_FORMATTER = DateTimeFormatter.ofPattern(WECC_REQUEST_DATE_FORMAT);
     private static final String WECC_ORIGIN_PORT_KEY = "originPort";
@@ -67,7 +66,7 @@ public class WeccClient extends ExternalClient<List<WeccSchedule>> {
 
 
     @Inject
-    public WeccClient(@Named(WECC_API_KEY) ExternalServiceDefinition externalServiceDefinition,
+    public WeccClient(@Named(WECC_DEF_KEY) ExternalServiceDefinition externalServiceDefinition,
                       Client client,
                       ElasticSearchClient elasticSearchClient) {
         super(externalServiceDefinition, client, elasticSearchClient);

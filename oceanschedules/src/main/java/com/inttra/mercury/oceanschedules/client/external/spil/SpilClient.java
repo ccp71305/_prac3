@@ -31,6 +31,7 @@ import static com.inttra.mercury.oceanschedules.util.SharedConstants.INTTRA;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.ORIGIN_PORT;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.SCHEDULE_REQUEST_DATE_FORMATTER;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.SEARCH_DATE;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.SPIL_DEF_KEY;
 import static com.inttra.mercury.oceanschedules.util.SharedUtil.parseDate;
 
 @Singleton
@@ -41,7 +42,6 @@ public class SpilClient extends ExternalClient<SpilResponse> {
     private static final DateTimeFormatter SPIL_REQUEST_DATE_FORMATTER = DateTimeFormatter.ofPattern(SPIL_REQUEST_DATE_PATTERN);
     private static final String SPIL_RESPONSE_DATE_PATTERN = "dd/MM/yyyy HH:mm";
     private static final DateTimeFormatter SPIL_RESPONSE_DATE_FORMATTER = DateTimeFormatter.ofPattern(SPIL_RESPONSE_DATE_PATTERN);
-    private static final String SPIL_API_KEY = "spil";
     private static final String PLATFORM = "platform";
     private static final String UN_LOADPORTID = "un_loadportid";
     private static final String UN_DISCPORTID = "un_discportid";
@@ -58,7 +58,7 @@ public class SpilClient extends ExternalClient<SpilResponse> {
     private static final String REEFER_CUTOFF_DATE_TYPE = "Reefer Cutoff Date";
 
     @Inject
-    public SpilClient(@Named(SPIL_API_KEY) ExternalServiceDefinition externalServiceDefinition,
+    public SpilClient(@Named(SPIL_DEF_KEY) ExternalServiceDefinition externalServiceDefinition,
                       Client client,
                       ElasticSearchClient elasticSearchClient) {
         super(externalServiceDefinition, client, elasticSearchClient);
