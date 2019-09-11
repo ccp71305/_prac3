@@ -3,12 +3,9 @@ package com.inttra.mercury.oceanschedules.service;
 import com.google.common.collect.ImmutableMap;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.client.external.ExternalClient;
-import com.inttra.mercury.oceanschedules.client.external.cma.CmaClient;
+import com.inttra.mercury.oceanschedules.client.external.ExternalClientFactory;
 import com.inttra.mercury.oceanschedules.client.external.elasticsearch.ElasticSearchClient;
-import com.inttra.mercury.oceanschedules.client.external.hamburgsud.HamburgSudClient;
-import com.inttra.mercury.oceanschedules.client.external.marfret.MarfretClient;
-import com.inttra.mercury.oceanschedules.client.external.spil.SpilClient;
-import com.inttra.mercury.oceanschedules.client.external.wecclines.WeccClient;
+import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.model.InttraSchedule;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;
@@ -33,27 +30,23 @@ public class InttraScheduleCollector {
 
     @Inject
     public InttraScheduleCollector(ElasticSearchClient elasticSearchClient,
-                                   CmaClient cmaClient,
-                                   HamburgSudClient hamburgSudClient,
-                                   MarfretClient marfretClient,
-                                   SpilClient spilClient,
-                                   WeccClient weccClient) {
+                                   OceanSchedulesConfig oceanSchedulesConfig,
+                                   ExternalClientFactory externalClientFactory) {
         this.elasticSearchClient = elasticSearchClient;
-        externalClients =  buildExternalClientMap(cmaClient,
-                hamburgSudClient,
-                marfretClient,
-                spilClient,
-                weccClient);
+        externalClients =  buildExternalClientMap(oceanSchedulesConfig, externalClientFactory);
     }
 
     // Map scac code to an external client (API end point of a carrier)
-    private ImmutableMap<String, ExternalClient> buildExternalClientMap(ExternalClient... clients) {
+    private ImmutableMap<String, ExternalClient> buildExternalClientMap(OceanSchedulesConfig oceanSchedulesConfig, ExternalClientFactory externalClientFactory) {
         Map<String, ExternalClient> connectionMap = new HashMap<>();
-        for (ExternalClient client : clients) {
-            for (String scac : client.getExternalServiceDefinition().getScacs()) {
-                connectionMap.put(scac, client);
+        oceanSchedulesConfig.getExternalServiceDefinitions().forEach( externalServiceDefinition -> {
+            ExternalClient externalClient = externalClientFactory.getExternalClient(externalServiceDefinition.getName());
+            if (externalClient != null && externalServiceDefinition.getScacs() != null) {
+                for (String scac : externalServiceDefinition.getScacs()) {
+                    connectionMap.put(scac, externalClient);
+                }
             }
-        }
+        });
         return ImmutableMap.copyOf(connectionMap);
     }
 

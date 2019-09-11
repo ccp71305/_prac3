@@ -29,6 +29,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.CMA_DEF_KEY;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.DESTINATION_PORT;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.LINER;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.ORIGIN_PORT;
@@ -54,7 +55,6 @@ public class CmaClient extends ExternalClient<List<CmaResult>> {
                     "0002", "ANNU",
                     "0015", "APLU");
 
-    private static final String CMA_API_KEY = "cma";
     private static final String CMDU = "CMDU";
     private static final String CMA_ORIGIN_KEY = "portOfLoading";
     private static final String CMA_DESTINATION_KEY = "portOfDischarge";
@@ -64,9 +64,8 @@ public class CmaClient extends ExternalClient<List<CmaResult>> {
     private static final String CMA_SEARCH_RANGE_IN_DAYS = "searchRange";
     private static final Integer CMA_MAX_SEARCH_DAYS = 35;
 
-
     @Inject
-    public CmaClient(@Named(CMA_API_KEY) ExternalServiceDefinition externalServiceDefinition,
+    public CmaClient(@Named(CMA_DEF_KEY) ExternalServiceDefinition externalServiceDefinition,
                      Client client,
                      ElasticSearchClient elasticSearchClient) {
         super(externalServiceDefinition, client, elasticSearchClient);
