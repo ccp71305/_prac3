@@ -18,20 +18,21 @@ public class ResourceMetadataProvider extends AbstractMetadataProvider {
     public ResourceMetadataProvider(String resourcePath, ParserPool parserPool) {
         this.resourcePath = resourcePath;
         this.setParserPool(parserPool);
-        try {
-            setEntityDescriptor();
-        } catch (MetadataProviderException e) {
-            throw new RuntimeException(e);
-        }
-
     }
 
     public EntityDescriptor getEntityDescriptor() throws MetadataProviderException {
+        if(this.entityDescriptor == null) {
+            try {
+                this.entityDescriptor = (EntityDescriptor)doGetMetadata();
+            } catch (Exception e) {
+                throw new RuntimeException("Exception during IDP Metadata generation");
+            }
+        }
         return entityDescriptor;
     }
 
     public String getEntityId() throws MetadataProviderException {
-        return this.entityDescriptor.getEntityID();
+        return this.getEntityDescriptor().getEntityID();
     }
 
     @Override
@@ -42,18 +43,6 @@ public class ResourceMetadataProvider extends AbstractMetadataProvider {
             }
         } catch (UnmarshallingException | IOException e) {
             throw new MetadataProviderException(e);
-        }
-    }
-
-    private void setEntityDescriptor() throws MetadataProviderException {
-        if(entityDescriptor == null) {
-            XMLObject metaData = doGetMetadata();
-            if(metaData instanceof EntityDescriptor) {
-                entityDescriptor = (EntityDescriptor) metaData;
-            }
-            else {
-                throw new MetadataProviderException("Invalid metadata xml.");
-            }
         }
     }
 }

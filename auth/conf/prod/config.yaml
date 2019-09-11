@@ -46,20 +46,6 @@ logging:
       level: ERROR
     "org.coursera.metrics.datadog.transport":
       level: ERROR
-    "com.inttra.mercury.geography.persistence.mapper.aurora.GeographyMapper":
-      level: ERROR
-    "org.opensaml.xml.XMLConfigurator":
-      level: INFO
-    "org.opensaml.xml.Configuration":
-      level: INFO
-    "org.opensaml.xml.XMLObjectBuilderFactory":
-      level: INFO
-    "org.opensaml.xml.io.MarshallerFactory":
-      level: INFO
-    "org.opensaml.xml.io.UnmarshallerFactory":
-      level: INFO
-    "org.opensaml.xml.security.*":
-      level: INFO
   appenders:
     - type: console
       logFormat: "%-5p [%d{yyyy-MM-dd HH:mm:ss.SSS}] [id:%X{ID}] %X{USER} %X{COMPANY} %c: %msg%n"

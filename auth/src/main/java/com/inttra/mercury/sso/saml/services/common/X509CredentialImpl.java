@@ -17,11 +17,14 @@ import java.util.Collection;
 public class X509CredentialImpl implements X509Credential {
 
     private X509Certificate certificate;
+    private String entityId;
+    private UsageType usageType;
 
-    public X509CredentialImpl(X509Certificate certificate) {
-        this.certificate = (X509Certificate) certificate;
+    public X509CredentialImpl(X509Certificate certificate, String entityId, UsageType usageType) {
+        this.certificate = certificate;
+        this.entityId = entityId;
+        this.usageType = usageType;
     }
-
 
     @Override
     public X509Certificate getEntityCertificate() {
@@ -40,12 +43,12 @@ public class X509CredentialImpl implements X509Credential {
 
     @Override
     public String getEntityId() {
-        return null;
+        return entityId;
     }
 
     @Override
     public UsageType getUsageType() {
-        return null;
+        return usageType;
     }
 
     @Override
