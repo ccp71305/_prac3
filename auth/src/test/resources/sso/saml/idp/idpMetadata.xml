@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<md:EntityDescriptor xmlns:md="urn:oasis:names:tc:SAML:2.0:metadata" ID="_dca7d1ba-105c-4ca6-82a4-ac28b8f71297" entityID="https://api-alpha.inttra.com/idp/sso" validUntil="2020-09-27T12:37:16.000Z">
+    <ds:Signature xmlns:ds="http://www.w3.org/2000/09/xmldsig#">
+        <ds:SignedInfo>
+            <ds:CanonicalizationMethod Algorithm="http://www.w3.org/2001/10/xml-exc-c14n#"/>
+            <ds:SignatureMethod Algorithm="http://www.w3.org/2000/09/xmldsig#rsa-sha1"/>
+            <ds:Reference URI="#_dca7d1ba-105c-4ca6-82a4-ac28b8f71297">
+                <ds:Transforms>
+                    <ds:Transform Algorithm="http://www.w3.org/2000/09/xmldsig#enveloped-signature"/>
+                    <ds:Transform Algorithm="http://www.w3.org/2001/10/xml-exc-c14n#"/>
+                </ds:Transforms>
+                <ds:DigestMethod Algorithm="http://www.w3.org/2000/09/xmldsig#sha1"/>
+                <ds:DigestValue/>
+            </ds:Reference>
+        </ds:SignedInfo>
+        <ds:SignatureValue/>
+    </ds:Signature>
+    <md:IDPSSODescriptor WantAuthnRequestsSigned="true" protocolSupportEnumeration="urn:oasis:names:tc:SAML:2.0:protocol">
+        <md:KeyDescriptor use="signing">
+            <ds:KeyInfo xmlns:ds="http://www.w3.org/2000/09/xmldsig#">
+                <ds:X509Data>
+                    <ds:X509Certificate>MIID0DCCArigAwIBAgIQEfjlGLhHdptgzfTF+2H7QTANBgkqhkiG9w0BAQsFADB2MQswCQYDVQQG
+                        EwJVUzETMBEGA1UECAwKTmV3IEplcnNleTETMBEGA1UEBwwKUGFyc2lwcGFueTETMBEGA1UECgwK
+                        SU5UVFJBIEluYzELMAkGA1UECwwCSVQxGzAZBgNVBAMMEnNhbWwuY2EuaW50dHJhLmNvbTAeFw0x
+                        OTA4MjcxMTM3MTZaFw0yMDA5MjcxMjM3MTZaMCgxJjAkBgNVBAMMHWF1dGgtYWxwaGEuc2FtbC5j
+                        YS5pbnR0cmEuY29tMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAoslv7TQAeSI3FgL+
+                        WvEahjxH7QWg8VQotT5KlDuNHstBEbGNuv7uNdpohnXHcLRpYm56NgZ2VSnqOjMdKk23XtSBv7rj
+                        /V6f4gzdzDmgO9Its6WG/vspmKrJdGamfwDhfrRxuO7+PfS7DRM+Ix2MCSRRkfE/oHomUekuB52s
+                        idueODv8FgGkHrEEJT0xt255paxd9BDe3JKZPmJr/T6vGAb/ctG9G+ZaSofP52RnMfpS5PKeogkn
+                        RbRfyrTjolyJWRORm3qC540B6vgo9RZttgNpslcnYm/g9pb+8jUK+dDnJ2jteE0KG6hLshaa56O3
+                        F/TpQmRorsqIKJZynvXXoQIDAQABo4GnMIGkMCgGA1UdEQQhMB+CHWF1dGgtYWxwaGEuc2FtbC5j
+                        YS5pbnR0cmEuY29tMAkGA1UdEwQCMAAwHwYDVR0jBBgwFoAUcQZQUY552rIO12KnD3OWtyRdTk0w
+                        HQYDVR0OBBYEFADkXCv3Yzp4oWf1MB1yT8SDuewtMA4GA1UdDwEB/wQEAwIFoDAdBgNVHSUEFjAU
+                        BggrBgEFBQcDAQYIKwYBBQUHAwIwDQYJKoZIhvcNAQELBQADggEBAAfhKjMAhYlevfF2q5ZXvO3W
+                        uvT+yLobf4qA20UHKsT66dC+T4a9m6VriF3LIHjFS6bAFW7NG4vPr2KZ1k76uPLQDBgCbtXCDeee
+                        BHHYcZxGH7uZw7y8Be0WEcIpv4srSwYhwvFvrMsTkJ9XfW8PTDTj1LKkv1MLGHs0+uyO4F7+Y0Mn
+                        h2aaj2JIw2egqiCouSAIwmtht/1iOt4sRyTBldVN25Z04YXeiwLN8rPza9ncxG4ksCFYP2ETpg3e
+                        WQkUItK6Q8v84cuuMxBravH5oYKIj/O5UweDljZ9Z/VyTRdry7GKKCfA1lJ3kT6A4BXct+UKxCf5
+                        aT9jDQn4rceEbug=</ds:X509Certificate>
+                </ds:X509Data>
+            </ds:KeyInfo>
+        </md:KeyDescriptor>
+        <md:NameIDFormat>urn:oasis:names:tc:SAML:1.1:nameid-format:unspecified</md:NameIDFormat>
+        <md:SingleSignOnService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect" Location="https://api-alpha.inttra.com/auth/sso/idp/redirect/singlesignonservice"/>
+        <md:SingleSignOnService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST" Location="https://api-alpha.inttra.com/auth/sso/idp/post/singlesignonservice"/>
+    </md:IDPSSODescriptor>
+</md:EntityDescriptor>
