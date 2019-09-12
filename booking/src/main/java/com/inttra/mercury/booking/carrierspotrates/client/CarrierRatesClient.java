@@ -47,6 +47,7 @@ public class CarrierRatesClient {
                                                       String destinationUnLocCode, String destinationRkstCode, String destinationGeoId) {
 
         if (inttraCompanyId != null && spotRatesConfig.size() > 0 && spotRatesConfig.get("carrierCompanyIds").contains(inttraCompanyId)) {
+            scac = scac != null ? scac.toLowerCase() : null;
             String serviceUri = String.format(definition.getUri() + "/brand/%s/departuredate/%s?", scac, departuredate) ;
 
             StringBuilder params = new StringBuilder();
