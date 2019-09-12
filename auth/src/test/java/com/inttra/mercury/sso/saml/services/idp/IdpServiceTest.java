@@ -39,21 +39,18 @@ public class IdpServiceTest {
     private SamlConfig samlConfig;
     private IdpService idpService;
     private KeyManager keyManager;
-    private DecoderService decoderService = mock(DecoderService.class);
+    private DecoderService mockDecoderService = mock(DecoderService.class);
     private EncoderService encoderService = new EncoderService();
-    private SecurityPolicyResolver securityPolicyResolver = mock(SecurityPolicyResolver.class);
-    private MetadataManager metadataManager = mock(MetadataManager.class);
-    private boolean setUpOnce = false;
+    private SecurityPolicyResolver mockSecurityPolicyResolver = mock(SecurityPolicyResolver.class);
+    private MetadataManager mockMetadataManager = mock(MetadataManager.class);
 
     @Before
     public void setUp() throws Exception {
-        if(!setUpOnce) {
-            DefaultBootstrap.bootstrap();
-            samlConfig = SamlTestHelper.getSamlConfig();
-            keyManager = SamlTestHelper.getNewKeyManager(samlConfig);
-            idpService = new IdpService(samlConfig, keyManager, decoderService, encoderService, securityPolicyResolver, metadataManager);
-            Mockito.when(metadataManager.getEntityDescriptor(samlConfig.getIdp().getEntityId())).thenReturn(SamlTestHelper.getIdpMetadata());
-        }
+        DefaultBootstrap.bootstrap();
+        samlConfig = SamlTestHelper.getSamlConfig();
+        keyManager = SamlTestHelper.getNewKeyManager(samlConfig);
+        idpService = new IdpService(samlConfig, keyManager, mockDecoderService, encoderService, mockSecurityPolicyResolver, mockMetadataManager);
+        Mockito.when(mockMetadataManager.getEntityDescriptor(samlConfig.getIdp().getEntityId())).thenReturn(SamlTestHelper.getIdpMetadata());
     }
 
     @Test

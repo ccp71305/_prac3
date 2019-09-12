@@ -46,7 +46,7 @@ public class IDPMetadataProvider extends AbstractMetadataProvider {
             try {
                 this.entityDescriptor = (EntityDescriptor)doGetMetadata();
             } catch (Exception e) {
-                throw new RuntimeException("Exception during IDP Metadata generation");
+                throw new RuntimeException("Exception during IDP Metadata generation", e);
             }
         }
         return entityDescriptor;
@@ -61,14 +61,16 @@ public class IDPMetadataProvider extends AbstractMetadataProvider {
         try {
             return getIdpEntityDescriptor();
         } catch (Exception e) {
-            throw new RuntimeException("Exception during IDP Metadata generation");
+            throw new RuntimeException("Exception during IDP Metadata generation", e);
         }
     }
 
     private EntityDescriptor getIdpEntityDescriptor() throws MarshallingException, SignatureException, SecurityException {
 
-        X509Certificate certificate = keyManager.getCertificate(samlConfig.getIdp().getEntityId());
-        Credential credential = keyManager.getCredential(samlConfig.getIdp().getEntityId());
+        String entityId = samlConfig.getIdp().getEntityId();
+
+        X509Certificate certificate = keyManager.getCertificate(entityId);
+        Credential credential = keyManager.getCredential(entityId);
         Signature signature = getSignature(credential, SignatureConstants.ALGO_ID_C14N_EXCL_OMIT_COMMENTS);
 
         NameIDFormat nameIDFormat = buildSAMLObject(NameIDFormat.class, NameIDFormat.DEFAULT_ELEMENT_NAME);
@@ -82,7 +84,7 @@ public class IDPMetadataProvider extends AbstractMetadataProvider {
         idpssoDescriptor.setWantAuthnRequestsSigned(true);
 
         EntityDescriptor entityDescriptor = buildSAMLObject(EntityDescriptor.class, EntityDescriptor.DEFAULT_ELEMENT_NAME);
-        entityDescriptor.setEntityID(samlConfig.getIdp().getEntityId());
+        entityDescriptor.setEntityID(entityId);
         entityDescriptor.setID(randomSAMLId());
         entityDescriptor.setValidUntil(new DateTime(certificate.getNotAfter()));
         entityDescriptor.setSignature(signature);

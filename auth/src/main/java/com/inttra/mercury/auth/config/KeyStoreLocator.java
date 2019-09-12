@@ -23,9 +23,16 @@ import java.util.List;
 
 public class KeyStoreLocator {
 
+    public static final String KEY_STORE_TYPE_JKS = "JKS";
+
+    /** +
+     * Creates a new In-memory keystore.
+     * @param pemPassPhrase passPhrase
+     * @return
+     */
     public static KeyStore createKeyStore(String pemPassPhrase) {
         try {
-            KeyStore keyStore = KeyStore.getInstance("JKS");
+            KeyStore keyStore = KeyStore.getInstance(KEY_STORE_TYPE_JKS);
             keyStore.load(null, pemPassPhrase.toCharArray());
             return keyStore;
         } catch (Exception e) {

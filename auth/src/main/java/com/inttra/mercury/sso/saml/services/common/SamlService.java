@@ -48,7 +48,7 @@ public abstract class SamlService extends CredentialService {
 
 
     @Inject
-    public SamlService(SamlConfig samlConfig, KeyManager keyManager, DecoderService decoderService,
+    protected SamlService(SamlConfig samlConfig, KeyManager keyManager, DecoderService decoderService,
                        EncoderService encoderService, SecurityPolicyResolver securityPolicyResolver,
                        MetadataManager metadataManager, QName peerEntityRole) {
         super(keyManager);
@@ -63,8 +63,24 @@ public abstract class SamlService extends CredentialService {
                 getValidatorSuite(SAML2_CORE_SPEC_VALIDATOR_SUITE_ID));
     }
 
+
+    /**
+     *  Override this method to generate metadata (EntityDescriptor)
+     *  for IDP/SP
+     *  Marshall the entityDescriptor object to string.
+     * @return
+     */
     public abstract String getMetaData();
 
+    /**
+     *
+     * @param request
+     * @param response
+     * @return
+     * @throws SecurityException
+     * @throws MessageDecodingException
+     * @throws MetadataProviderException
+     */
     protected SAMLMessageContext extractSAMLMessageContext(HttpServletRequest request, HttpServletResponse response)
             throws SecurityException, MessageDecodingException, MetadataProviderException {
         SAMLMessageContext messageContext = new SAMLMessageContext();

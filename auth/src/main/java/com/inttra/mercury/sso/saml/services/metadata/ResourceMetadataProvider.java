@@ -25,7 +25,7 @@ public class ResourceMetadataProvider extends AbstractMetadataProvider {
             try {
                 this.entityDescriptor = (EntityDescriptor)doGetMetadata();
             } catch (Exception e) {
-                throw new RuntimeException("Exception during IDP Metadata generation");
+                throw new RuntimeException("Exception during IDP Metadata generation", e);
             }
         }
         return entityDescriptor;
@@ -37,12 +37,10 @@ public class ResourceMetadataProvider extends AbstractMetadataProvider {
 
     @Override
     protected XMLObject doGetMetadata() throws MetadataProviderException {
-        try {
-            try (InputStream inputStream = getClass().getClassLoader().getResourceAsStream(resourcePath)) {
-                return super.unmarshallMetadata(inputStream);
-            }
+        try (InputStream inputStream = getClass().getClassLoader().getResourceAsStream(resourcePath)) {
+            return super.unmarshallMetadata(inputStream);
         } catch (UnmarshallingException | IOException e) {
-            throw new MetadataProviderException(e);
+            throw new MetadataProviderException("Exception during IDP Metadata generation", e);
         }
     }
 }

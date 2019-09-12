@@ -66,8 +66,7 @@ public class IdpServiceResource {
         try {
             InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
             idpService.doSSOWithAuthnRequest(request, response, loggedInUser);
-        }
-        catch (Exception ex) {
+        } catch (Exception ex) {
             throw new RuntimeException(ex);
         }
     }
@@ -79,8 +78,7 @@ public class IdpServiceResource {
         try {
             InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
             idpService.doSSOWithAuthnRequest(request, response, loggedInUser);
-        }
-        catch (Exception ex) {
+        } catch (Exception ex) {
             throw new RuntimeException(ex);
         }
     }

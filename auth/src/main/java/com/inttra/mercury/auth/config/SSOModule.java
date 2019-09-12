@@ -30,6 +30,7 @@ import org.opensaml.xml.security.credential.Credential;
 import org.opensaml.xml.security.credential.UsageType;
 import org.opensaml.xml.security.keyinfo.KeyInfoCredentialResolver;
 import org.opensaml.xml.security.keyinfo.KeyInfoHelper;
+import org.opensaml.xml.signature.KeyInfo;
 import org.opensaml.xml.signature.SignatureTrustEngine;
 import org.opensaml.xml.signature.impl.ExplicitKeySignatureTrustEngine;
 import org.springframework.security.saml.key.JKSKeyManager;
@@ -54,7 +55,7 @@ public class SSOModule extends AbstractModule {
     private static final List<String> spMetadataListForIdp = Arrays.asList("logisticssolution_staging_e2open.xml");
     private static final String RESOURCE_PATTERN = "sso/saml/metadata/sp/%s";
     private StaticBasicParserPool parserPool;
-    private  MetadataManager metadataManager = null;
+    private MetadataManager metadataManager = null;
 
     public SSOModule(SamlConfig samlConfig, Environment environment) {
         this.samlConfig = samlConfig;
@@ -128,10 +129,6 @@ public class SSOModule extends AbstractModule {
     }
 
     private void addExternalMetadataProviders(List<MetadataProvider> metadataProviders) {
-        if(metadataProviders == null) {
-            metadataProviders = new ArrayList<>();
-        }
-
         for (String spResourceName : spMetadataListForIdp) {
             String fileName = String.format(RESOURCE_PATTERN, spResourceName);
             metadataProviders.add(new ResourceMetadataProvider(fileName, parserPool));
@@ -143,8 +140,8 @@ public class SSOModule extends AbstractModule {
 
         List<Credential> allCredentialList = getAllCredentials();
         CollectionCredentialResolver credResolver = new CollectionCredentialResolver(allCredentialList);
-        KeyInfoCredentialResolver kiResolver = SecurityHelper.buildBasicInlineKeyInfoResolver();
-        SignatureTrustEngine engine = new ExplicitKeySignatureTrustEngine(credResolver, kiResolver);
+        KeyInfoCredentialResolver keyInfoResolver = SecurityHelper.buildBasicInlineKeyInfoResolver();
+        SignatureTrustEngine engine = new ExplicitKeySignatureTrustEngine(credResolver, keyInfoResolver);
 
         // IssueInstant Rule
         securityPolicyRuleList.add(new IssueInstantRule(samlConfig.getIdp().getClockSkew(), samlConfig.getIdp().getExpiresAfter()));
@@ -153,14 +150,14 @@ public class SSOModule extends AbstractModule {
         securityPolicyRuleList.add(new SAML2HTTPRedirectDeflateSignatureRule(engine));
 
         //SAML2HTTPPostSimpleSignRule
-        securityPolicyRuleList.add(new SAML2HTTPPostSimpleSignRule(engine, this.parserPool, kiResolver));
+        securityPolicyRuleList.add(new SAML2HTTPPostSimpleSignRule(engine, this.parserPool, keyInfoResolver));
 
         return securityPolicyRuleList;
 
     }
 
 
-    private List<Credential> getAllCredentials(){
+    private List<Credential> getAllCredentials() {
         List<Credential> credentialList = new ArrayList<>();
 
         if(metadataManager == null || metadataManager.getAvailableProviders() == null || metadataManager.getAvailableProviders().isEmpty()) {
@@ -189,24 +186,28 @@ public class SSOModule extends AbstractModule {
 
     public List<X509Certificate> getCerificatesFromMetadata(XMLObject metadata) {
         List<X509Certificate> x509CertificateList = new ArrayList<>();
-        if(metadata instanceof EntityDescriptor) {
+        if (metadata != null && metadata instanceof EntityDescriptor) {
             EntityDescriptor entityDescriptor = (EntityDescriptor) metadata;
-            if(entityDescriptor != null) {
-
-                entityDescriptor.getRoleDescriptors().stream().filter(Objects::nonNull)
-                        .map(roleDescriptor -> roleDescriptor.getKeyDescriptors()).flatMap(List::stream)
-                        .filter(Objects::nonNull).map(keyDescriptor -> (KeyDescriptorImpl) keyDescriptor)
-                        .filter(keyDescriptor ->  UsageType.SIGNING.equals(keyDescriptor.getUse()))
-                        .map(KeyDescriptorImpl::getKeyInfo).filter(Objects::nonNull).forEach(keyInfo -> {
-                    try {
-                        x509CertificateList.addAll(KeyInfoHelper.getCertificates(keyInfo));
-                    } catch (CertificateException e) {
-                        throw new RuntimeException("Error while loading certificates... ", e);
-                    }
-                });
-            }
+            entityDescriptor.getRoleDescriptors().stream()
+                    .filter(Objects::nonNull)
+                    .map(roleDescriptor -> roleDescriptor.getKeyDescriptors())
+                    .flatMap(List::stream).filter(Objects::nonNull)
+                    .map(keyDescriptor -> (KeyDescriptorImpl) keyDescriptor)
+                    .filter(keyDescriptor ->  UsageType.SIGNING.equals(keyDescriptor.getUse()))
+                    .map(KeyDescriptorImpl::getKeyInfo)
+                    .filter(Objects::nonNull)
+                    .forEach(keyInfo -> addCertificateToList(x509CertificateList, keyInfo));
         }
 
         return x509CertificateList;
+    }
+
+    private void addCertificateToList(List<X509Certificate> x509CertificateList, KeyInfo keyInfo) {
+        try {
+            x509CertificateList.addAll(KeyInfoHelper.getCertificates(keyInfo));
+        }
+        catch (CertificateException e) {
+            throw new RuntimeException("Error while loading certificates... ", e);
+        }
     }
 }

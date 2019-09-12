@@ -26,8 +26,8 @@ public class DecoderService {
             case Constants.HTTPMETHOD_POST:
                 return new HTTPPostDecoder(parserPool);
 
-                default:
-                    throw new RuntimeException("Invalid request type for decoders.");
+            default:
+                throw new RuntimeException("Invalid request type for decoders: " + requestType);
         }
     }
 }

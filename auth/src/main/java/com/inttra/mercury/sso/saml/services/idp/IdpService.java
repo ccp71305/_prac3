@@ -99,11 +99,11 @@ public class IdpService extends SamlService {
         // Get IDP entityId
         String entityId = samlConfig.getIdp().getEntityId();
 
-        // build status (Always SUCCESS, this method will only by called after authentication)
+        // build status (Always SUCCESS, this method will only be called after authentication)
         Status status = buildStatus(StatusCode.SUCCESS_URI);
-        // build credentials from entityID
+        // fetch credentials from KeyStore using entityId
         Credential signingCredential = resolveCredential(entityId);
-        // Issuer
+        // build issuer object
         Issuer issuer = buildIssuer(entityId);
 
         // Get consumer service config.
@@ -130,11 +130,11 @@ public class IdpService extends SamlService {
         // Get IDP entityId
         String entityId = samlConfig.getIdp().getEntityId();
 
-        // build status (Always SUCCESS, this method will only by called after authentication)
+        // build status (Always SUCCESS, this method will only be called after authentication)
         Status status = buildStatus(StatusCode.SUCCESS_URI);
-        // build credentials from entityID
+        // fetch credentials from KeyStore using entityId
         Credential signingCredential = resolveCredential(entityId);
-        // Issuer
+        // build issuer object
         Issuer issuer = buildIssuer(entityId);
 
         // build & Sign Assertion.
