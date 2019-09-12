@@ -1,0 +1,173 @@
+package com.inttra.mercury.sso.saml;
+
+import com.inttra.mercury.auth.config.ConsumerServiceConfig;
+import com.inttra.mercury.auth.config.IdpConfig;
+import com.inttra.mercury.auth.config.KeyStoreLocator;
+import com.inttra.mercury.auth.config.SamlConfig;
+import com.inttra.mercury.sso.saml.services.metadata.ResourceMetadataProvider;
+import org.bouncycastle.asn1.ASN1EncodableVector;
+import org.bouncycastle.asn1.ASN1Encoding;
+import org.bouncycastle.asn1.ASN1Integer;
+import org.bouncycastle.asn1.DERBitString;
+import org.bouncycastle.asn1.DERNull;
+import org.bouncycastle.asn1.DERSequence;
+import org.bouncycastle.asn1.pkcs.PKCSObjectIdentifiers;
+import org.bouncycastle.asn1.x500.X500Name;
+import org.bouncycastle.asn1.x509.AlgorithmIdentifier;
+import org.bouncycastle.asn1.x509.SubjectPublicKeyInfo;
+import org.bouncycastle.asn1.x509.TBSCertificate;
+import org.bouncycastle.asn1.x509.Time;
+import org.bouncycastle.asn1.x509.V1TBSCertificateGenerator;
+import org.bouncycastle.jce.provider.BouncyCastleProvider;
+import org.bouncycastle.openssl.jcajce.JcaPEMWriter;
+import org.bouncycastle.openssl.jcajce.JcaPKCS8Generator;
+import org.bouncycastle.util.io.pem.PemObject;
+import org.opensaml.saml2.metadata.EntityDescriptor;
+import org.opensaml.saml2.metadata.provider.MetadataProviderException;
+import org.opensaml.xml.parse.StaticBasicParserPool;
+import org.opensaml.xml.parse.XMLParserException;
+import org.springframework.security.saml.key.JKSKeyManager;
+import org.springframework.security.saml.key.KeyManager;
+
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.StringWriter;
+import java.math.BigInteger;
+import java.nio.charset.Charset;
+import java.security.KeyPair;
+import java.security.KeyPairGenerator;
+import java.security.KeyStore;
+import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
+import java.security.Security;
+import java.security.Signature;
+import java.security.cert.Certificate;
+import java.security.cert.CertificateFactory;
+import java.security.cert.X509Certificate;
+import java.util.Arrays;
+import java.util.Base64;
+import java.util.Collections;
+import java.util.Date;
+import java.util.Scanner;
+
+public class SamlTestHelper {
+
+    public static final String PASS_PHRASE = "testKeyStorePhase";
+    public static final String TEST_SERVICE_NAME = "testServiceName";
+
+    public static SamlConfig getSamlConfig() throws Exception {
+        return SamlConfig.builder()
+                .enableShipmentExecutionMenu(true)
+                .enabled(true)
+                .keyStorePassPhrase(PASS_PHRASE)
+                .consumerServiceConfigs(Arrays.asList(getConsumerServiceConfig()))
+                .idp(getIdpConfig())
+                .build();
+    }
+
+    public static ConsumerServiceConfig getConsumerServiceConfig() {
+        return ConsumerServiceConfig.builder()
+                .assertionConsumerUrl("https://test.assertionconsumerurl.com")
+                .entityId("testentityid")
+                .serviceName(TEST_SERVICE_NAME)
+                .serviceUrl("http://testserviceurl.com")
+                .build();
+    }
+
+    public static IdpConfig getIdpConfig() throws Exception {
+        KeyPair keyPair = getKeyPair();
+        return IdpConfig.builder()
+                .privateKey(getEncodedPrivateKey(keyPair))
+                .certificate(getEncodedCertificate(keyPair))
+                .clockSkew(300)
+                .expiresAfter(300)
+                .entityId("idpEntityId")
+                .singleSignOnServiceUrlPost("https://localhost:8080/auth/sso/idp/post/singlesignonservice")
+                .singleSignOnServiceUrlRedirect("https://localhost:8080/auth/sso/idp/redirect/singlesignonservice")
+                .build();
+    }
+
+    public static KeyPair getKeyPair() throws NoSuchAlgorithmException {
+        KeyPairGenerator kpGen = KeyPairGenerator.getInstance("RSA");
+        kpGen.initialize(2048, new SecureRandom());  ;
+        return kpGen.generateKeyPair();
+    }
+
+    public static String getEncodedPrivateKey(KeyPair keyPair) throws IOException {
+        JcaPKCS8Generator gen1 = new JcaPKCS8Generator(keyPair.getPrivate(), null);
+        PemObject obj1 = gen1.generate();
+        StringWriter sw1 = new StringWriter();
+        try (JcaPEMWriter pw = new JcaPEMWriter(sw1)) {
+            pw.writeObject(obj1);
+        }
+        return sw1.toString().replace("-----BEGIN PRIVATE KEY-----", "").replace("-----END PRIVATE KEY-----", "").replaceAll("\n", "");
+    }
+
+    private static String getEncodedCertificate(KeyPair keyPair) throws Exception {
+
+        Certificate certificate = createSelfSignedCert(keyPair);
+        return new String(Base64.getEncoder().encode(certificate.getEncoded()));
+    }
+
+    public static X509Certificate createSelfSignedCert(KeyPair keyPair)
+            throws Exception
+    {
+        Security.addProvider(new org.bouncycastle.jce.provider.BouncyCastleProvider());
+        X500Name dn = new X500Name("CN=Test CA Certificate");
+        String sigName = "SHA256withRSA";
+        AlgorithmIdentifier algorithmIdentifier = new AlgorithmIdentifier(PKCSObjectIdentifiers.sha256WithRSAEncryption, DERNull.INSTANCE);
+        V1TBSCertificateGenerator certGen = new V1TBSCertificateGenerator();
+
+        long time = System.currentTimeMillis();
+
+        certGen.setSerialNumber(new ASN1Integer(BigInteger.valueOf(System.currentTimeMillis())));
+        certGen.setIssuer(dn);
+        certGen.setSubject(dn);
+        certGen.setStartDate(new Time(new Date(time - 5000)));
+        certGen.setEndDate(new Time(new Date(time + 30 * 60 * 1000)));
+        certGen.setSignature(algorithmIdentifier);
+        certGen.setSubjectPublicKeyInfo(SubjectPublicKeyInfo.getInstance(keyPair.getPublic().getEncoded()));
+
+        Signature sig = Signature.getInstance(sigName, BouncyCastleProvider.PROVIDER_NAME);
+        sig.initSign(keyPair.getPrivate());
+        sig.update(certGen.generateTBSCertificate().getEncoded(ASN1Encoding.DER));
+        TBSCertificate tbsCert = certGen.generateTBSCertificate();
+        ASN1EncodableVector v = new ASN1EncodableVector();
+        v.add(tbsCert);
+        v.add(algorithmIdentifier);
+        v.add(new DERBitString(sig.sign()));
+
+        return (X509Certificate) CertificateFactory.getInstance("X.509", BouncyCastleProvider.PROVIDER_NAME)
+                .generateCertificate(new ByteArrayInputStream(new DERSequence(v).getEncoded(ASN1Encoding.DER)));
+    }
+
+    public static EntityDescriptor getIdpMetadata() throws IOException, XMLParserException, MetadataProviderException {
+        StaticBasicParserPool parserPool =  new StaticBasicParserPool();
+        parserPool.initialize();
+        return new ResourceMetadataProvider("sso/saml/idp/idpMetadata.xml", parserPool).getEntityDescriptor();
+    }
+
+    public static final String getResourceAsString(String resource) throws IOException {
+        Charset charset =  Charset.forName("UTF-8");
+        try (InputStream inputStream = SamlTestHelper.class.getClassLoader().getResourceAsStream(resource);
+             Scanner scanner = new Scanner(inputStream, charset.name()).useDelimiter("\\A")) {
+            return scanner.hasNext() ? scanner.next() : "";
+        }
+    }
+
+    public static KeyManager getNewKeyManager(SamlConfig samlConfig) {
+
+        // IDP Keys
+        IdpConfig idpConfig = samlConfig.getIdp();
+
+        try {
+            KeyStore keyStore = KeyStoreLocator.createKeyStore(samlConfig.getKeyStorePassPhrase());
+            KeyStoreLocator.addPrivateKey(keyStore, idpConfig.getEntityId(), idpConfig.getPrivateKey(), idpConfig.getCertificate(), samlConfig.getKeyStorePassPhrase());
+            return new JKSKeyManager(keyStore, Collections.singletonMap(idpConfig.getEntityId(), samlConfig.getKeyStorePassPhrase()), idpConfig.getEntityId());
+        } catch (Exception e) {
+            throw new RuntimeException("Error while creating a new KeyManager", e);
+        }
+    }
+
+}
