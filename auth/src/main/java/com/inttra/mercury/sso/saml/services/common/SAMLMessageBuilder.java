@@ -1,6 +1,5 @@
 package com.inttra.mercury.sso.saml.services.common;
 
-import com.inttra.mercury.auth.config.ConsumerServiceConfig;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import org.joda.time.DateTime;
 import org.opensaml.Configuration;
@@ -13,7 +12,6 @@ import org.opensaml.saml2.core.AudienceRestriction;
 import org.opensaml.saml2.core.AuthenticatingAuthority;
 import org.opensaml.saml2.core.AuthnContext;
 import org.opensaml.saml2.core.AuthnContextClassRef;
-import org.opensaml.saml2.core.AuthnRequest;
 import org.opensaml.saml2.core.AuthnStatement;
 import org.opensaml.saml2.core.Conditions;
 import org.opensaml.saml2.core.Issuer;
@@ -78,30 +76,13 @@ public class SAMLMessageBuilder {
         return "_" + UUID.randomUUID().toString();
     }
 
-    public static Assertion buildAssertion(InttraPrincipal principal, Status status, String entityId, ConsumerServiceConfig consumerServiceConfig, AuthnRequest authnRequest) {
-
-        // build recipientEntityId, assertionConsumerUrl and inResponseTo field.
-        String recipientEntityId = null;
-        String assertionConsumerUrl = null;
-        String inResponseTo = null;
-        if(consumerServiceConfig != null) {
-            recipientEntityId = consumerServiceConfig.getEntityId();
-            assertionConsumerUrl = consumerServiceConfig.getAssertionConsumerUrl();
-        }
-        else if(authnRequest != null) {
-            recipientEntityId = authnRequest.getIssuer().getValue();
-            assertionConsumerUrl = authnRequest.getAssertionConsumerServiceURL();
-            inResponseTo = authnRequest.getID();
-        }
-        else {
-            throw new  RuntimeException("Either consumerService config or authnRequest should be provided.");
-        }
-
+    public static Assertion buildAssertion(InttraPrincipal principal, Status status, String issuerEntityId, String recipientEntityId,
+                                           String assertionConsumerUrl, String inResponseTo) {
 
         // audiencerestriction
         AudienceRestriction audienceRestriction = getAudienceRestriction(Collections.singletonList(recipientEntityId));
         Conditions conditions = getConditions(audienceRestriction);
-        AuthnStatement authnStatement = buildAuthnStatement(new DateTime(), entityId);
+        AuthnStatement authnStatement = buildAuthnStatement(new DateTime(), issuerEntityId);
 
         // build assertion
         Assertion assertion = buildSAMLObject(Assertion.class, Assertion.DEFAULT_ELEMENT_NAME);
@@ -111,7 +92,7 @@ public class SAMLMessageBuilder {
             assertion.setSubject(subject);
         }
         assertion.setConditions(conditions);
-        assertion.setIssuer(buildIssuer(entityId));
+        assertion.setIssuer(buildIssuer(issuerEntityId));
         assertion.getAuthnStatements().add(authnStatement);
         assertion.getAttributeStatements().add(buildAttributeStatement(principal));
         assertion.setID(randomSAMLId());
