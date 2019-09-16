@@ -23,10 +23,6 @@ public class ConsumerServiceConfig {
 
     @NonNull
     @NotEmpty
-    private String assertionConsumerUrl;
-
-    @NonNull
-    @NotEmpty
     private String entityId;
 
 }

@@ -27,11 +27,7 @@ public class IdpConfig {
 
     @NotEmpty
     @NonNull
-    private String singleSignOnServiceUrlRedirect;
-
-    @NotEmpty
-    @NonNull
-    private String singleSignOnServiceUrlPost;
+    private String baseUrl;
 
     private Integer clockSkew = 60; // default value
 

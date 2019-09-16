@@ -28,6 +28,10 @@ import javax.ws.rs.core.SecurityContext;
 public class IdpServiceResource {
 
     private IdpService idpService;
+    public static final String SINGLE_SIGN_ON_REDIRECT_PATH = "redirect/singlesignonservice";
+    public static final String SINGLE_SIGN_ON_POST_PATH = "post/singlesignonservice";
+    public static final String SINGLE_LOGOUT_REDIRECT_PATH = "redirect/singlelogout";
+    public static final String SINGLE_LOGOUT_POST_PATH = "post/singlelogout";
 
     @Inject
     public IdpServiceResource(IdpService idpService) {
@@ -61,7 +65,7 @@ public class IdpServiceResource {
 
     @GET
     @Timed
-    @Path("redirect/singlesignonservice")
+    @Path(SINGLE_SIGN_ON_REDIRECT_PATH)
     public void singleSignOnServiceRedirect(@Context SecurityContext securityContext, @Context HttpServletRequest request, @Context HttpServletResponse response) {
         try {
             InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
@@ -73,11 +77,35 @@ public class IdpServiceResource {
 
     @POST
     @Timed
-    @Path("post/singlesignonservice")
+    @Path(SINGLE_SIGN_ON_POST_PATH)
     public void singleSignOnServicePost(@Context SecurityContext securityContext, @Context HttpServletRequest request, @Context HttpServletResponse response) {
         try {
             InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
             idpService.doSSOWithAuthnRequest(request, response, loggedInUser);
+        } catch (Exception ex) {
+            throw new RuntimeException(ex);
+        }
+    }
+
+
+    @POST
+    @Timed
+    @Path(SINGLE_LOGOUT_POST_PATH)
+    public void singleLogoutPost(@Context HttpServletRequest request, @Context HttpServletResponse response) {
+        try {
+            idpService.doSingleLogout(request, response);
+        } catch (Exception ex) {
+            throw new RuntimeException(ex);
+        }
+    }
+
+
+    @GET
+    @Timed
+    @Path(SINGLE_LOGOUT_REDIRECT_PATH)
+    public void singleLogoutRedirect(@Context HttpServletRequest request, @Context HttpServletResponse response) {
+        try {
+            idpService.doSingleLogout(request, response);
         } catch (Exception ex) {
             throw new RuntimeException(ex);
         }
