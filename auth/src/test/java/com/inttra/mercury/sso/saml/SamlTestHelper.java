@@ -86,7 +86,7 @@ public class SamlTestHelper {
 
     public static ConsumerServiceConfig getConsumerServiceConfig() {
         return ConsumerServiceConfig.builder()
-                .entityId("testentityid")
+                .entityId(TEST_SP_ENTITTY_ID)
                 .serviceName(TEST_SERVICE_NAME)
                 .serviceUrl("http://testserviceurl.com")
                 .build();
