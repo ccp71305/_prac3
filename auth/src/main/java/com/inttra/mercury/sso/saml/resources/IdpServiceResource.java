@@ -94,8 +94,7 @@ public class IdpServiceResource {
     public void singleLogoutPost(@Context HttpServletRequest request, @Context HttpServletResponse response) {
         try {
             idpService.doSingleLogout(request, response);
-        }
-        catch (Exception ex) {
+        } catch (Exception ex) {
             throw new RuntimeException(ex);
         }
     }
@@ -107,8 +106,7 @@ public class IdpServiceResource {
     public void singleLogoutRedirect(@Context HttpServletRequest request, @Context HttpServletResponse response) {
         try {
             idpService.doSingleLogout(request, response);
-        }
-        catch (Exception ex) {
+        } catch (Exception ex) {
             throw new RuntimeException(ex);
         }
     }

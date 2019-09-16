@@ -37,6 +37,7 @@ import javax.servlet.http.HttpServletResponse;
 import javax.xml.namespace.QName;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 
 import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.buildSAMLObject;
 import static java.util.Arrays.asList;
@@ -167,7 +168,9 @@ public abstract class SamlService extends CredentialService {
         String authToken = request.getHeader(AUTHORIZATION_STR);
         if(StringUtils.isEmpty(authToken)) {
            if(request.getCookies() != null && request.getCookies().length > 0) {
-               authToken = Arrays.stream(request.getCookies()).filter(cookie -> TOKEN_NAME_STR.equalsIgnoreCase(cookie.getName()))
+               authToken = Arrays.stream(request.getCookies())
+                       .filter(Objects::nonNull)
+                       .filter(cookie -> TOKEN_NAME_STR.equalsIgnoreCase(cookie.getName()))
                                 .map(Cookie::getValue).findFirst().orElse(null);
            }
         }
@@ -189,7 +192,9 @@ public abstract class SamlService extends CredentialService {
 
     protected <T extends Endpoint> T getFirstEndPoint(String entityId, Class<T> classType, QName qName) throws MetadataProviderException {
         EntityDescriptor entityDescriptor = getEntityDesciptor(entityId);
-        return entityDescriptor.getRoleDescriptors().stream().map(RoleDescriptor::getEndpoints).flatMap(List::stream)
+        return entityDescriptor.getRoleDescriptors().stream()
+                .map(RoleDescriptor::getEndpoints)
+                .flatMap(List::stream)
                 .filter(endpoint -> qName.equals(endpoint.getElementQName()))
                 .map(endpoint -> (T) endpoint).findFirst().orElse(null);
     }
