@@ -138,8 +138,9 @@ xlogConfig:
 samlConfig:
   enabled: false
   enableShipmentExecutionMenu: false
+  loginServiceUrl: https://login.inttra.com
   #idp:
-  #  entityId: https://api.inttra.com/idp/sso
+  #  entityId: https://api.inttra.com/saml/idp
   #  privateKey: ${awsps:/inttra2/prod/mercuryservices/delphiadmin/sso/idp/privatekey}
   #  certificate: ${awsps:/inttra2/prod/mercuryservices/delphiadmin/sso/idp/certificate}
   #  baseUrl: https://api.inttra.com/auth

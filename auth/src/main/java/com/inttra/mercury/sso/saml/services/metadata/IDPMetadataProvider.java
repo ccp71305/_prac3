@@ -38,7 +38,7 @@ public class IDPMetadataProvider extends AbstractMetadataProvider {
     private SamlConfig samlConfig;
     private EntityDescriptor entityDescriptor;
 
-    private static final String SAML_IDP_BASE_PATH = "/sso/idp";
+    private static final String SAML_IDP_BASE_PATH = "/saml/idp";
     private static final String SAML_ENDPOINT_URL_FORMAT = "%s%s/%s";
 
     public IDPMetadataProvider(KeyManager keyManager, SamlConfig samlConfig) {
