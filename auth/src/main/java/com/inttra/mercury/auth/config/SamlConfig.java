@@ -17,10 +17,11 @@ public class SamlConfig {
 
     private boolean enableShipmentExecutionMenu = false;
 
+    private String loginServiceUrl;
+
     private IdpConfig idp;
 
     private String keyStorePassPhrase;
-
 
     private List<ConsumerServiceConfig> consumerServiceConfigs;
 }

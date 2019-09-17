@@ -1,5 +1,6 @@
 package com.inttra.mercury.sso.saml.services.idp;
 
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.config.ConsumerServiceConfig;
 import com.inttra.mercury.auth.config.SamlConfig;
@@ -34,8 +35,12 @@ import org.springframework.security.saml.metadata.MetadataManager;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import javax.ws.rs.core.Context;
+import javax.ws.rs.core.SecurityContext;
 import javax.xml.namespace.QName;
+import java.io.IOException;
 import java.net.URISyntaxException;
+import java.util.Base64;
 import java.util.Comparator;
 
 import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.buildAssertion;
@@ -56,6 +61,7 @@ public class IdpService extends SamlService {
     private MetadataManager metadataManager;
     private TokenService tokenService;
     private static final QName peerEntityRole = SPSSODescriptor.DEFAULT_ELEMENT_NAME; //SP is always peer for IDP
+    private static final String REDIRECT_PARAM = "?redirect_url=%s";
 
     @Inject
     public IdpService(SamlConfig samlConfig, KeyManager keyManager, DecoderService decoderService,
@@ -79,6 +85,18 @@ public class IdpService extends SamlService {
 
         } catch (Exception e) {
             throw new RuntimeException( "Error while generator IDP metaData", e);
+        }
+    }
+
+    public void validateSecurityContext(@Context SecurityContext securityContext, @Context HttpServletRequest request, @Context HttpServletResponse response) {
+        if(securityContext == null || securityContext.getUserPrincipal() == null) {
+            String redirectUrl = Base64.getEncoder().encodeToString(getFullURL(request).getBytes());
+            String loginServiceUrl = samlConfig.getLoginServiceUrl() + String.format(REDIRECT_PARAM , redirectUrl);
+            try {
+                response.sendRedirect(loginServiceUrl);
+            } catch (IOException e) {
+               throw new RuntimeException(e);
+            }
         }
     }
 
@@ -214,6 +232,11 @@ public class IdpService extends SamlService {
         else {
             throw new MetadataProviderException("Metadata does not have Roledescriptors defined for entityId: " + serviceProviderEntityId);
         }
+    }
 
+    private String getFullURL(HttpServletRequest request) {
+        StringBuilder requestURL = new StringBuilder(request.getRequestURL().toString());
+        return Strings.isNullOrEmpty(request.getQueryString()) ? requestURL.toString() :
+                requestURL.append('?').append(request.getQueryString()).toString();
     }
 }
