@@ -34,9 +34,6 @@ public class OffersDetail implements Expires, DynamoHashKey<String> {
     @DynamoDBIgnore
     private String offerKey;
 
-    @DynamoDBIgnore
-    private boolean isSplitCopy;
-
     @DynamoDBVersionAttribute
     private Integer version;
 
