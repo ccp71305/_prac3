@@ -155,6 +155,7 @@ containerEventsConfig:
   queryResultsBucket: inttra2-cv-s3-booking-container-tracking-query-results
 
 nonInttraEnabled: ${awsps:/inttra2/cvt/booking/config/noninttra}
+spotRatesEnabled: ${awsps:/inttra2/cvt/booking/config/spotRates}
 useSequenceId: ${awsps:/inttra2/cvt/booking/config/useSequence}
 
 customizationConfig:

@@ -46,7 +46,11 @@ public class CarrierRatesClient {
                                                       String originUnLocCode, String originRkstCode, String originGeoId,
                                                       String destinationUnLocCode, String destinationRkstCode, String destinationGeoId) {
 
-        if (inttraCompanyId != null && spotRatesConfig.size() > 0 && spotRatesConfig.get("carrierCompanyIds").contains(inttraCompanyId)) {
+        // check if processing is enabled and required params are available
+        if (isSpotRatesProcessingEnabled()
+                && inttraCompanyId != null
+                && spotRatesConfig.size() > 0
+                && spotRatesConfig.get("carrierCompanyIds").contains(inttraCompanyId)) {
             scac = scac != null ? scac.toLowerCase() : null;
             String serviceUri = String.format(definition.getUri() + "/brand/%s/departuredate/%s?", scac, departuredate) ;
 
@@ -149,6 +153,15 @@ public class CarrierRatesClient {
             }
         } else {
             throw new RuntimeException("Please configure a valid token for Maersk Spot Rates API");
+        }
+    }
+
+    private boolean isSpotRatesProcessingEnabled() {
+        if (config != null) {
+            return Boolean.valueOf(config.getNonInttraEnabled());
+        } else {
+            log.info("Please configure a valid choice for carrier spot rates processing. Accepted values are true of false");
+            return false;
         }
     }
 
