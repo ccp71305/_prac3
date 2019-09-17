@@ -19,7 +19,6 @@ import javax.ws.rs.core.Cookie;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 import java.security.Principal;
-import java.util.Map;
 
 @Singleton
 @PreMatching
@@ -68,6 +67,10 @@ public class AuthenticationFilter implements ContainerRequestFilter {
             }
         }
 
+        if(Strings.isNullOrEmpty(authToken) && isSamlIntegrationPath(path)) {
+            return;
+        }
+
         String sudoCompanyId = containerRequestContext.getHeaderString("sudoCompanyId");
         String sudoModule = containerRequestContext.getHeaderString("sudoModule");
 
@@ -85,6 +88,23 @@ public class AuthenticationFilter implements ContainerRequestFilter {
         }
     }
 
+    /**
+     * The below list of urls are for Saml integration, which in the first attempt may not
+     * have authtoken. Application (API endpoint) will redirect them to login page.
+     * Once authenticated, they will return this filter with auth token.
+     * @param path
+     * @return
+     */
+    private boolean isSamlIntegrationPath(String path) {
+        if ("/auth/saml/idp/redirect/singlelogout".equals(path)
+                || "/auth/saml/idp/post/singlelogout".equals(path)
+                || "/auth/saml/idp/redirect/singlesignonservice".equals(path)
+                || "/auth/saml/idp/post/singlesignonservice".equals(path)) {
+            return true;
+        }
+        return false;
+    }
+
     private boolean isExemptedPath(ContainerRequestContext containerRequestContext, String path) {
 
         if ("OPTIONS".equalsIgnoreCase(containerRequestContext.getMethod())) {
@@ -99,7 +119,8 @@ public class AuthenticationFilter implements ContainerRequestFilter {
                 || "/auth/users/password/reset".equals(path)
                 || "/auth/users/password/change".equals(path)
                 || "/auth/users/password/validate".equals(path)
-                || "/network/ui-configuration/chatbot-config".equals(path)) {
+                || "/network/ui-configuration/chatbot-config".equals(path)
+                || "/auth/saml/idp/metadata".equals(path)) {
                 return true;
             }
 
