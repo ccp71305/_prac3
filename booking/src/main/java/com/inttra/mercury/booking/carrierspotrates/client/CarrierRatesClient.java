@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.carrierspotrates.client;
 
 import com.codahale.metrics.annotation.Timed;
+import com.inttra.mercury.booking.carrierspotrates.dao.SpotRateOffersDao;
 import com.inttra.mercury.booking.carrierspotrates.model.Offers;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.config.ServiceDefinition;
@@ -86,7 +87,15 @@ public class CarrierRatesClient {
             Optional<Offers> offers = get(serviceUri, new GenericType<Offers>() {
             });
             // return null if no offers are available
-            return offers.orElse(null);
+            if (offers != null && offers.isPresent()) {
+                /*Todo
+                // save the new model to dynamo table
+                //SpotRateOffersDao.save(OffersDetail.builder.buiild());
+                */
+                return offers.get();
+            } else {
+                return null;
+            }
         } else {
             // this carrier doesn't offer any spot rates.
             return null;

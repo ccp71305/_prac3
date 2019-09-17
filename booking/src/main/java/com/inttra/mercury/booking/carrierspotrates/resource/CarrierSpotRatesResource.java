@@ -8,6 +8,7 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.hibernate.validator.constraints.NotEmpty;
 
+import javax.annotation.security.RolesAllowed;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
 import javax.ws.rs.Path;
@@ -35,6 +36,7 @@ public class CarrierSpotRatesResource {
     @GET
     @Timed
     @ApiOperation(value = "Get Spot Rate offers for provided carrier company")
+    @RolesAllowed({"BOOKING_RAC"})
     @Path("/{inttraCompanyId}")
     public Offers getCarrierSpotRateOffers(@Context SecurityContext secContxt,
                                            @NotEmpty @PathParam("inttraCompanyId") String inttraCompanyId,
