@@ -14,9 +14,6 @@ import javax.ws.rs.client.Invocation;
 import javax.ws.rs.client.WebTarget;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
-import java.nio.file.attribute.UserPrincipal;
-import java.util.Calendar;
-import java.util.Date;
 
 /**
  *
@@ -66,6 +63,22 @@ public class OAuthProvider {
         } else {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }
+    }
+
+    public Token getToken(String authToken, String rootPath) {
+        if (!Strings.isNullOrEmpty(authToken)) {
+            try {
+                WebTarget webResource = jerseyClient.target(oauthTokenValidationUri);
+                Invocation.Builder invocationBuilder = webResource.request(MediaType.APPLICATION_JSON_TYPE)
+                        .header("Authorization", authToken).header("rootPath", rootPath);
+                Response response = invocationBuilder.get();
+                return response.readEntity(Token.class);
+            } catch (Exception ex) {
+                log.error("getToken Failed", ex);
+                return null;
+            }
+        }
+        return null;
     }
 
     public User getUserInfo(String accessToken) {
