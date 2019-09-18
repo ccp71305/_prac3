@@ -124,7 +124,7 @@ public class IdpService extends SamlService {
     public void doSingleLogout(HttpServletRequest request, HttpServletResponse response) {
         try {
             log.debug("Process logout request");
-            processLogout(request, response);
+            processLogout(samlConfig.getIdp().getEntityId(), request, response);
         } catch (Exception e) {
             throw new RuntimeException("Error while processing logout request. ", e);
         }
