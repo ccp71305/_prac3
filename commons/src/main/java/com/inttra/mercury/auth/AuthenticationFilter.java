@@ -70,9 +70,9 @@ public class AuthenticationFilter implements ContainerRequestFilter {
         Token token = null;
         if(isSamlIntegrationPath(path)) {
             /**
-             * By pass authcheck on followin scenarios.
+             * Bypass authcheck on following scenarios.
              * 1. authtoken is empty (required from external SP)
-             * 2. authtoken is present by Token is either null or no valid.(Token expired, should be redirected to login page).
+             * 2. authtoken is present but Token is either null or not valid.(Token expired, should be redirected to login page).
              */
 
             if(Strings.isNullOrEmpty(authToken)) {
