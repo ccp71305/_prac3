@@ -5,7 +5,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.dynamodb.Expires;
-import com.inttra.mercury.booking.dynamodb.SportRatesConverter;
+import com.inttra.mercury.booking.dynamodb.SpotRatesConverter;
 import com.inttra.mercury.booking.model.DateToEpochSecond;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
 import lombok.AllArgsConstructor;
@@ -35,7 +35,7 @@ public class OffersDetail implements Expires, DynamoHashKey<String> {
     private Audit audit;
 
     @DynamoDBAttribute
-    @DynamoDBTypeConverted(converter = SportRatesConverter.class)
+    @DynamoDBTypeConverted(converter = SpotRatesConverter.class)
     private Offers offers;
 
     @DynamoDBAttribute

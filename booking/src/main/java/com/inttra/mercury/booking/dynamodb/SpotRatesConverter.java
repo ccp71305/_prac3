@@ -12,7 +12,7 @@ import com.inttra.mercury.booking.util.GZip;
 import java.nio.charset.Charset;
 import java.util.Base64;
 
-public class SportRatesConverter implements DynamoDBTypeConverter<String, Offers> {
+public class SpotRatesConverter implements DynamoDBTypeConverter<String, Offers> {
 
 	private static final ObjectMapper om = new ObjectMapper();
 	private static final long MAX_CONTRACT_SIZE = 1024 * 300; // Max Size dynamoDB can accept is 400KB.
