@@ -47,7 +47,8 @@ public class CarrierRatesClient {
                                                       String destinationUnLocCode, String destinationRkstCode, String destinationGeoId) {
 
         // check if processing is enabled and required params are available
-        if (isSpotRatesProcessingEnabled()
+        boolean enabled = isSpotRatesProcessingEnabled() ;
+        if (enabled
                 && inttraCompanyId != null
                 && spotRatesConfig.size() > 0
                 && spotRatesConfig.get("carrierCompanyIds").contains(inttraCompanyId)) {
@@ -139,8 +140,8 @@ public class CarrierRatesClient {
 
     private WebTarget prepareWebTarget(final String url) {
         // override default timeout value for all requests to 5 secs
-        client.property(ClientProperties.CONNECT_TIMEOUT, 5000);
-        client.property(ClientProperties.READ_TIMEOUT, 5000);
+        client.property(ClientProperties.CONNECT_TIMEOUT, 15000);
+        client.property(ClientProperties.READ_TIMEOUT, 15000);
         return client.target(url);
     }
 
@@ -158,7 +159,7 @@ public class CarrierRatesClient {
 
     private boolean isSpotRatesProcessingEnabled() {
         if (config != null) {
-            return Boolean.valueOf(config.getNonInttraEnabled());
+            return Boolean.valueOf(config.getSpotRatesEnabled());
         } else {
             log.info("Please configure a valid choice for carrier spot rates processing. Accepted values are true of false");
             return false;
