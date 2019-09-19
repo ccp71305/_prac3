@@ -161,7 +161,7 @@ public class CarrierRatesClient {
         if (config != null) {
             return Boolean.valueOf(config.getSpotRatesEnabled());
         } else {
-            log.info("Please configure a valid choice for carrier spot rates processing. Accepted values are true of false");
+            log.error("Please configure a valid choice for carrier spot rates processing. Accepted values are true of false");
             return false;
         }
     }
