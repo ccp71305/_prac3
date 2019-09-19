@@ -55,6 +55,9 @@ public class BookingConfig extends ApplicationConfiguration {
 	private String nonInttraEnabled;
 
 	@NotNull
+	private String spotRatesEnabled;
+
+	@NotNull
 	private String maerskAPIToken;
 
 	@NotNull

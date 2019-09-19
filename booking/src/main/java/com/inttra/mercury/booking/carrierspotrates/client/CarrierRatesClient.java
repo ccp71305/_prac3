@@ -46,7 +46,12 @@ public class CarrierRatesClient {
                                                       String originUnLocCode, String originRkstCode, String originGeoId,
                                                       String destinationUnLocCode, String destinationRkstCode, String destinationGeoId) {
 
-        if (inttraCompanyId != null && spotRatesConfig.size() > 0 && spotRatesConfig.get("carrierCompanyIds").contains(inttraCompanyId)) {
+        // check if processing is enabled and required params are available
+        boolean enabled = isSpotRatesProcessingEnabled() ;
+        if (enabled
+                && inttraCompanyId != null
+                && spotRatesConfig.size() > 0
+                && spotRatesConfig.get("carrierCompanyIds").contains(inttraCompanyId)) {
             scac = scac != null ? scac.toLowerCase() : null;
             String serviceUri = String.format(definition.getUri() + "/brand/%s/departuredate/%s?", scac, departuredate) ;
 
@@ -135,8 +140,8 @@ public class CarrierRatesClient {
 
     private WebTarget prepareWebTarget(final String url) {
         // override default timeout value for all requests to 5 secs
-        client.property(ClientProperties.CONNECT_TIMEOUT, 5000);
-        client.property(ClientProperties.READ_TIMEOUT, 5000);
+        client.property(ClientProperties.CONNECT_TIMEOUT, 15000);
+        client.property(ClientProperties.READ_TIMEOUT, 15000);
         return client.target(url);
     }
 
@@ -149,6 +154,15 @@ public class CarrierRatesClient {
             }
         } else {
             throw new RuntimeException("Please configure a valid token for Maersk Spot Rates API");
+        }
+    }
+
+    private boolean isSpotRatesProcessingEnabled() {
+        if (config != null) {
+            return Boolean.valueOf(config.getSpotRatesEnabled());
+        } else {
+            log.error("Please configure a valid choice for carrier spot rates processing. Accepted values are true of false");
+            return false;
         }
     }
 

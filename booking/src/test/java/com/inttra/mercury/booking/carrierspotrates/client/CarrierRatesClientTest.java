@@ -5,12 +5,10 @@ import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.config.ServiceDefinition;
 import org.junit.Assert;
 import org.junit.Test;
-import org.mockito.Mock;
 import org.mockito.Mockito;
 
 import javax.ws.rs.client.Client;
 import javax.ws.rs.client.ClientBuilder;
-import javax.ws.rs.core.MultivaluedHashMap;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -35,6 +33,7 @@ public class CarrierRatesClientTest {
 
         BookingConfig bookingConfig = Mockito.mock(BookingConfig.class);
         Mockito.when(bookingConfig.getMaerskAPIToken()).thenReturn("Atmosphere atmosphere_app_id=inttra-y7Mg3CNEhyWX6VDWSUwEjNfHaYNg8Wcw");
+        Mockito.when(bookingConfig.getSpotRatesEnabled()).thenReturn("true");
 
         Map<String, List<String>> carriersWithSpotRateOffers = new HashMap<>();
         carriersWithSpotRateOffers.put("carrierCompanyIds", Collections.singletonList("800000"));
