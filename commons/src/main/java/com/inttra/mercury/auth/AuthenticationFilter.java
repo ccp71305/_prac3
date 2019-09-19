@@ -77,8 +77,7 @@ public class AuthenticationFilter implements ContainerRequestFilter {
 
             if(Strings.isNullOrEmpty(authToken)) {
                 return;
-            }
-            else {
+            } else {
                 token = oAuthProvider.getToken(authToken, rootPath);
                 if(token == null || !token.isValid()) {
                     return;
