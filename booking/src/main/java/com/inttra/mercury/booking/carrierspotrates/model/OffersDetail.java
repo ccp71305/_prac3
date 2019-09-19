@@ -39,7 +39,6 @@ public class OffersDetail implements Expires, DynamoHashKey<String> {
     private Offers offers;
 
     @DynamoDBAttribute
-    //@DynamoDBTypeConvertedEpochDate
     @DynamoDBTypeConverted(converter = DateToEpochSecond.class)
     private Date expiresOn;
 
@@ -71,7 +70,7 @@ public class OffersDetail implements Expires, DynamoHashKey<String> {
     }
 
     public void setExpiresOn(Date expiresOn) {
-        // drop millisec precision
+        //drop milli sec precision
         expiresOn.setTime((expiresOn.getTime() / 1000) * 1000);
         this.expiresOn = expiresOn;
     }
