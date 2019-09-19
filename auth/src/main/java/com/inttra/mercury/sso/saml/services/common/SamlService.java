@@ -5,10 +5,12 @@ import com.inttra.mercury.auth.config.SamlConfig;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
+import org.joda.time.DateTime;
 import org.opensaml.common.SignableSAMLObject;
 import org.opensaml.common.binding.decoding.SAMLMessageDecoder;
 import org.opensaml.saml2.core.LogoutRequest;
 import org.opensaml.saml2.core.LogoutResponse;
+import org.opensaml.saml2.core.StatusCode;
 import org.opensaml.saml2.core.impl.LogoutResponseBuilder;
 import org.opensaml.saml2.metadata.Endpoint;
 import org.opensaml.saml2.metadata.EntityDescriptor;
@@ -39,7 +41,10 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
+import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.buildIssuer;
 import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.buildSAMLObject;
+import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.buildStatus;
+import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.randomSAMLId;
 import static java.util.Arrays.asList;
 import static org.opensaml.xml.Configuration.getValidatorSuite;
 
@@ -88,7 +93,7 @@ public abstract class SamlService extends CredentialService {
     public abstract String getMetaData();
 
 
-    protected void processLogout(HttpServletRequest request, HttpServletResponse response) throws SecurityException, MetadataProviderException, MessageDecodingException, ValidationException, MessageEncodingException {
+    protected void processLogout(String hostEntityId, HttpServletRequest request, HttpServletResponse response) throws SecurityException, MetadataProviderException, MessageDecodingException, ValidationException, MessageEncodingException {
         SAMLMessageContext requestMessageContext = extractSAMLMessageContext(request, response);
         LogoutRequest logoutRequest = (LogoutRequest) requestMessageContext.getInboundSAMLMessage();
         validateSAMLMessage(logoutRequest);
@@ -99,12 +104,14 @@ public abstract class SamlService extends CredentialService {
         if(StringUtils.isNotEmpty(authtoken)) {
             tokenService.invalidateToken(authtoken);
         }
-        LogoutResponse logoutResponse = buildLogOutResponse();
+
         SingleLogoutService singleLogoutService = getFirstEndPoint(issuerEntityId, SingleLogoutService.class, SingleLogoutService.DEFAULT_ELEMENT_NAME);
         if(singleLogoutService == null) {
             throw new MetadataProviderException("No SingleLogoutService endpoint defined for Issuer: " + issuerEntityId);
         }
-        SAMLMessageContext responseMessageContext = buildSamlOutboundMessageContext(logoutResponse, response, singleLogoutService.getLocation(), samlConfig.getIdp().getEntityId(), requestMessageContext.getRelayState());
+
+        LogoutResponse logoutResponse = buildLogOutResponse(hostEntityId, logoutRequest.getID(), singleLogoutService.getLocation());
+        SAMLMessageContext responseMessageContext = buildSamlOutboundMessageContext(logoutResponse, response, singleLogoutService.getLocation(), hostEntityId, requestMessageContext.getRelayState());
         sendMessageContext(responseMessageContext, singleLogoutService.getBinding());
     }
 
@@ -177,8 +184,14 @@ public abstract class SamlService extends CredentialService {
         return authToken;
     }
 
-    private LogoutResponse buildLogOutResponse() {
+    private LogoutResponse buildLogOutResponse(String hostEntityId, String logoutRequestId, String destination) {
         LogoutResponse response = new LogoutResponseBuilder().buildObject();
+        response.setID(randomSAMLId());
+        response.setIssueInstant(DateTime.now());
+        response.setDestination(destination);
+        response.setInResponseTo(logoutRequestId);
+        response.setIssuer(buildIssuer(hostEntityId));
+        response.setStatus(buildStatus(StatusCode.SUCCESS_URI));
         return response;
     }
 

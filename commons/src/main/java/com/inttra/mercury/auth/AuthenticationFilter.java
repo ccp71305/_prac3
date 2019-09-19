@@ -67,15 +67,33 @@ public class AuthenticationFilter implements ContainerRequestFilter {
             }
         }
 
-        if(Strings.isNullOrEmpty(authToken) && isSamlIntegrationPath(path)) {
-            return;
+        Token token = null;
+        if(isSamlIntegrationPath(path)) {
+            /**
+             * Bypass authcheck on following scenarios.
+             * 1. authtoken is empty (required from external SP)
+             * 2. authtoken is present but Token is either null or not valid.(Token expired, should be redirected to login page).
+             */
+
+            if(Strings.isNullOrEmpty(authToken)) {
+                return;
+            } else {
+                token = oAuthProvider.getToken(authToken, rootPath);
+                if(token == null || !token.isValid()) {
+                    return;
+                }
+            }
+
         }
 
         String sudoCompanyId = containerRequestContext.getHeaderString("sudoCompanyId");
         String sudoModule = containerRequestContext.getHeaderString("sudoModule");
 
         if (!Strings.isNullOrEmpty(authToken)) {
-            Token token = oAuthProvider.validateToken(authToken, rootPath);
+            if(token == null) {
+                token = oAuthProvider.validateToken(authToken, rootPath);
+            }
+
             if (token != null) {
                 if (!(("/auth/validate-user".equals(path) || "/auth/principal".equals(path)))) {
                     containerRequestContext.setSecurityContext(createPrincipalContext(authToken, token, path, sudoCompanyId, sudoModule));
@@ -99,7 +117,8 @@ public class AuthenticationFilter implements ContainerRequestFilter {
         if ("/auth/saml/idp/redirect/singlelogout".equals(path)
                 || "/auth/saml/idp/post/singlelogout".equals(path)
                 || "/auth/saml/idp/redirect/singlesignonservice".equals(path)
-                || "/auth/saml/idp/post/singlesignonservice".equals(path)) {
+                || "/auth/saml/idp/post/singlesignonservice".equals(path)
+                || "/auth/saml/idp/singlesignonservice".equals(path)) {
             return true;
         }
         return false;
