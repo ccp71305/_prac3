@@ -1,17 +1,11 @@
 package com.inttra.mercury.booking.carrierspotrates.model;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBHashKey;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIndexHashKey;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverted;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBVersionAttribute;
+import com.amazonaws.services.dynamodbv2.datamodeling.*;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.inttra.mercury.booking.dynamodb.Audit;
-import com.inttra.mercury.booking.dynamodb.ContractTypeConverter;
 import com.inttra.mercury.booking.dynamodb.Expires;
+import com.inttra.mercury.booking.dynamodb.SportRatesConverter;
 import com.inttra.mercury.booking.model.DateToEpochSecond;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
 import lombok.AllArgsConstructor;
@@ -41,7 +35,7 @@ public class OffersDetail implements Expires, DynamoHashKey<String> {
     private Audit audit;
 
     @DynamoDBAttribute
-    @DynamoDBTypeConverted(converter = ContractTypeConverter.class)
+    @DynamoDBTypeConverted(converter = SportRatesConverter.class)
     private Offers offers;
 
     @DynamoDBAttribute
