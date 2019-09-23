@@ -1,7 +1,7 @@
 package com.inttra.mercury.booking.carrierspotrates.client;
 
 import com.codahale.metrics.annotation.Timed;
-import com.inttra.mercury.booking.carrierspotrates.dao.SpotRateOffersDao;
+import com.inttra.mercury.booking.carrierspotrates.model.Canonical.Container;
 import com.inttra.mercury.booking.carrierspotrates.model.Offers;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.config.ServiceDefinition;
@@ -42,10 +42,12 @@ public class CarrierRatesClient {
         this.spotRatesConfig = config == null ? null : config.getSpotRatesConfig();
     }
 
-    public Offers getSpotRateOffersForInttraCompanyId(String inttraCompanyId, String scac, String departuredate,
-                                                      List<String> containers, String productCode, String numberOfWeeks,
-                                                      String originUnLocCode, String originRkstCode, String originGeoId,
-                                                      String destinationUnLocCode, String destinationRkstCode, String destinationGeoId) {
+    public Offers getSpotRateOffersForInttraCompanyId(String inttraCompanyId,
+                                                      String carrierScac,
+                                                      String departureDate,
+                                                      List<Container> containers,
+                                                      String originUnloc,
+                                                      String destinationUnloc) {
 
         // check if processing is enabled and required params are available
         boolean enabled = isSpotRatesProcessingEnabled() ;
@@ -53,40 +55,26 @@ public class CarrierRatesClient {
                 && inttraCompanyId != null
                 && spotRatesConfig.size() > 0
                 && spotRatesConfig.get("carrierCompanyIds").contains(inttraCompanyId)) {
-            scac = scac != null ? scac.toLowerCase() : null;
-            String serviceUri = String.format(definition.getUri() + "/brand/%s/departuredate/%s?", scac, departuredate) ;
+
+            carrierScac = carrierScac != null ? carrierScac.toLowerCase() : null;
+            String serviceUri = String.format(definition.getUri() + "/brand/%s/departuredate/%s?", carrierScac, departureDate) ;
 
             StringBuilder params = new StringBuilder();
-            if (!containers.isEmpty()) {
+            if (containers != null && !containers.isEmpty()) {
                 params.append("includeContainerInfo=").append("true");
-                for (String container : containers) {
-                    params.append("&containers=").append(container);
+                for (Container container : containers) {
+                    params.append("&containers=").append(container.getCount()).append("x").append(container.getType());
                 }
             }
-            if (productCode != null) {
-                params.append("&productCode=").append(productCode);
+
+            if (originUnloc != null) {
+                params.append("&originUnLocCode=").append(originUnloc);
             }
-            if (numberOfWeeks != null) {
-                params.append("&numberOfWeeks=").append(numberOfWeeks);
+
+            if (destinationUnloc != null) {
+                params.append("&destinationUnLocCode=").append(destinationUnloc);
             }
-            if (originUnLocCode != null) {
-                params.append("&originUnLocCode=").append(originUnLocCode);
-            }
-            if (originRkstCode != null) {
-                params.append("&originRkstCode=").append(originRkstCode);
-            }
-            if (originGeoId != null) {
-                params.append("&originGeoId=").append(originGeoId);
-            }
-            if (destinationUnLocCode != null) {
-                params.append("&destinationUnLocCode=").append(destinationUnLocCode);
-            }
-            if (destinationRkstCode != null) {
-                params.append("&destinationRkstCode=").append(destinationRkstCode);
-            }
-            if (destinationGeoId != null) {
-                params.append("&destinationGeoId=").append(destinationGeoId);
-            }
+
             serviceUri = serviceUri + params;
 
             Optional<Offers> offers = get(serviceUri, new GenericType<Offers>() {
@@ -149,7 +137,7 @@ public class CarrierRatesClient {
 
     private WebTarget prepareWebTarget(final String url) {
         // override default timeout value for all requests to 5 secs
-        client.property(ClientProperties.CONNECT_TIMEOUT, 15000);
+        client.property(ClientProperties.CONNECT_TIMEOUT, config);
         client.property(ClientProperties.READ_TIMEOUT, 15000);
         return client.target(url);
     }
