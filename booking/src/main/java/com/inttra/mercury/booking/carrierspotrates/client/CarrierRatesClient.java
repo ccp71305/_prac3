@@ -137,7 +137,7 @@ public class CarrierRatesClient {
 
     private WebTarget prepareWebTarget(final String url) {
         // override default timeout value for all requests to 5 secs
-        client.property(ClientProperties.CONNECT_TIMEOUT, config);
+        client.property(ClientProperties.CONNECT_TIMEOUT, 15000);
         client.property(ClientProperties.READ_TIMEOUT, 15000);
         return client.target(url);
     }
