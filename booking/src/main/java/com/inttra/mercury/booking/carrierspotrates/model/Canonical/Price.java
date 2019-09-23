@@ -19,7 +19,7 @@ public class Price {
     private String priceId;
 
     @JsonProperty
-    private String containerSizeType;
+    private String containerType;
 
     @JsonProperty
     private String priceValidFromDate;
