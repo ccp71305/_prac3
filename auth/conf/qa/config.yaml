@@ -37,7 +37,7 @@ dynamoDbConfig:
   sseEnabled: false
 
 logging:
-  level: DEBUG
+  level: ERROR
   loggers:
     "com.inttra.mercury":
       level: INFO
