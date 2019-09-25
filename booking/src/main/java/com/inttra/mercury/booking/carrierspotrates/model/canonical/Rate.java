@@ -7,8 +7,6 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.util.List;
-
 @JsonIgnoreProperties(ignoreUnknown = true)
 @Data
 @NoArgsConstructor
@@ -35,7 +33,4 @@ public class Rate {
 
     @JsonProperty
     private String rateType;
-
-    @JsonProperty
-    private List<Rate> surcharges;
 }

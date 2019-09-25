@@ -2,8 +2,6 @@ package com.inttra.mercury.booking.carrierspotrates.model.canonical;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.inttra.mercury.booking.carrierspotrates.model.Container;
-import com.inttra.mercury.booking.carrierspotrates.model.RouteSchedulesWithPrice;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -38,10 +36,7 @@ public class SpotRate {
     private Date validToDate;
 
     @JsonProperty
-    private List<Container> containers;
-
-    @JsonProperty
-    private List<RouteSchedulesWithPrice> routeSchedulesWithPrices;
+    private List<Price> prices;
 
     @JsonProperty
     private String termsAndConditionsUrl;
