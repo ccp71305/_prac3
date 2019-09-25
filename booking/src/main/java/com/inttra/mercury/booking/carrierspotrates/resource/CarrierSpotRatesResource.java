@@ -4,7 +4,7 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.inttra.mercury.booking.carrierspotrates.client.CarrierRatesClient;
 import com.inttra.mercury.booking.carrierspotrates.model.canonical.Container;
-import com.inttra.mercury.booking.carrierspotrates.model.Offers;
+import com.inttra.mercury.booking.carrierspotrates.model.mearsk.Offers;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.hibernate.validator.constraints.NotEmpty;

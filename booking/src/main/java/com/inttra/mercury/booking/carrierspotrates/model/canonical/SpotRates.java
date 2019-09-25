@@ -1,45 +1,44 @@
-package com.inttra.mercury.booking.carrierspotrates.model;
+package com.inttra.mercury.booking.carrierspotrates.model.canonical;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
+import java.util.Date;
+import java.util.List;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-
-public class Surcharge_Per_Container {
-
-    @JsonProperty
-    private float rate;
+@Builder
+public class SpotRates {
 
     @JsonProperty
-    private float rateusd;
+    private long spotRateId;
 
     @JsonProperty
-    private long qty;
+    private String carrierScac;
 
     @JsonProperty
-    private float amount;
+    private String originUnloc;
 
     @JsonProperty
-    private float amountusd;
+    private String destinationUnloc;
 
     @JsonProperty
-    private String currency;
+    private Date validFromDate;
 
     @JsonProperty
-    private RateBasis ratebasis;
+    private Date validToDate;
 
     @JsonProperty
-    private String ratetype;
+    private List<Rates> rates;
 
     @JsonProperty
-    private String chargecode;
+    private String termsAndConditionsUrl;
 
-    @JsonProperty
-    private String chargedescription;
 }

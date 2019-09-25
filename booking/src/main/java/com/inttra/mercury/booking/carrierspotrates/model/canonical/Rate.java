@@ -2,7 +2,6 @@ package com.inttra.mercury.booking.carrierspotrates.model.canonical;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.inttra.mercury.booking.carrierspotrates.model.RateBasis;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -14,23 +13,29 @@ import lombok.NoArgsConstructor;
 public class Rate {
 
     @JsonProperty
+    private ChargeType chargeType;
+
+    @JsonProperty
+    private RateType rateType;
+
+    @JsonProperty
     private String chargeName;
 
     @JsonProperty
-    private float unitRate;
+    private double unitRate;
 
     @JsonProperty
-    private int qty;
+    private double unitRateInUSD;
 
     @JsonProperty
-    private float totalAmount;
+    private int quantity;
 
     @JsonProperty
-    private String currency;
+    private double totalAmount;
 
     @JsonProperty
-    private RateBasis rateBasis;
+    private double totalAmountInUSD;
 
     @JsonProperty
-    private String rateType;
+    private String originCurrency;
 }

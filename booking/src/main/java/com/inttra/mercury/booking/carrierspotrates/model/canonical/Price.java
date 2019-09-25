@@ -6,6 +6,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.Date;
 import java.util.List;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -22,15 +23,11 @@ public class Price {
     private String containerType;
 
     @JsonProperty
-    private String priceValidFromDate;
+    private Date priceValidFromDate;
 
     @JsonProperty
     private List<Rate> rates;
 
     @JsonProperty
-    private long total;
-
-    @JsonProperty
-    private long totalBas;
-
+    private long totalPrice;
 }

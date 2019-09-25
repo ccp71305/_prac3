@@ -1,4 +1,4 @@
-package com.inttra.mercury.booking.carrierspotrates.model;
+package com.inttra.mercury.booking.carrierspotrates.model.mearsk;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -14,9 +14,13 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class Offers {
+public class Offer {
+
 
     @JsonProperty
-    private List<Offer> offers;
+    private ProductOffer productOffer;
+
+    @JsonProperty
+    private List<RouteSchedulesWithPrice> routeSchedulesWithPrices;
 
 }

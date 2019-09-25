@@ -2,8 +2,8 @@ package com.inttra.mercury.booking.carrierspotrates.dao;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
-import com.inttra.mercury.booking.carrierspotrates.model.Offers;
-import com.inttra.mercury.booking.carrierspotrates.model.OffersDetail;
+import com.inttra.mercury.booking.carrierspotrates.model.canonical.SpotRatesDetail;
+import com.inttra.mercury.booking.carrierspotrates.model.mearsk.Offers;
 import com.inttra.mercury.dynamo.respository.DYNAMO_READ_BEHAVIOUR;
 import com.inttra.mercury.dynamo.respository.DynamoDBCrudRepository;
 import com.inttra.mercury.dynamo.respository.DynamoRepositoryConfig;
@@ -15,7 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Slf4j
-public class SpotRateOffersDao extends DynamoDBCrudRepository<OffersDetail, DynamoHashAndSortKey<String, String>> {
+public class SpotRateOffersDao extends DynamoDBCrudRepository<SpotRatesDetail, DynamoHashAndSortKey<String, String>> {
 
     @Inject
     public SpotRateOffersDao(DynamoDBMapper dynamoDBMapper, DynamoDBMapperConfig dynamoDBMapperConfig) {
@@ -29,17 +29,17 @@ public class SpotRateOffersDao extends DynamoDBCrudRepository<OffersDetail, Dyna
     }
 
     // find using hashkey
-    public List<OffersDetail> findByOfferKey(String offerKey) {
+    public List<SpotRatesDetail> findByOfferKey(String offerKey) {
         return query(offerKey, "offerKey = :hashKeyValue", DYNAMO_READ_BEHAVIOUR.CONSISTENT);
     }
 
     // find by offer Id from external API
-    public List<OffersDetail> findByOfferId(String offerId) {
-        List<OffersDetail> offersDetails = query(OffersDetail.OFFER_ID_INDEX, offerId,
-                null, "offerId = :hashKeyValue", DYNAMO_READ_BEHAVIOUR.CONSISTENT);
+    public List<SpotRatesDetail> findByOfferId(String offerId) {
+        List<SpotRatesDetail> spotRatesDetails = query(SpotRatesDetail.OFFER_ID_INDEX, offerId,
+                null, "spotRateId = :hashKeyValue", DYNAMO_READ_BEHAVIOUR.CONSISTENT);
         // take key from first matching offers detail
-        if (!offersDetails.isEmpty()) {
-            return findByOfferKey(offersDetails.get(0).getOfferKey());
+        if (!spotRatesDetails.isEmpty()) {
+            return findByOfferKey(spotRatesDetails.get(0).getOfferKey());
         } else {
             return new ArrayList<>();
         }

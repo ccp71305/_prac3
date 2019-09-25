@@ -16,5 +16,5 @@ public class Container {
     private int count;
 
     @JsonProperty
-    private String type;
+    private String typeCode;
 }

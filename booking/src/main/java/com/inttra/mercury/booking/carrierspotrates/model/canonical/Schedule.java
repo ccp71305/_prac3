@@ -1,44 +1,36 @@
 package com.inttra.mercury.booking.carrierspotrates.model.canonical;
 
+
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.util.Date;
 import java.util.List;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
-public class SpotRate {
+
+public class Schedule {
 
     @JsonProperty
-    private long offerId;
+    private String fromLocation;
 
     @JsonProperty
-    private String carrierScac;
+    private String toLocation;
 
     @JsonProperty
-    private String originUnloc;
+    private String vessel;
 
     @JsonProperty
-    private String destinationUnloc;
+    private String voyageNumber;
 
     @JsonProperty
-    private Date validFromDate;
+    private int transitTimeInDays;
 
     @JsonProperty
-    private Date validToDate;
-
-    @JsonProperty
-    private List<Price> prices;
-
-    @JsonProperty
-    private String termsAndConditionsUrl;
-
+    private List<ScheduleDetail> scheduleDetails;
 }

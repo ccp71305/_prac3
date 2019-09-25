@@ -1,8 +1,9 @@
-package com.inttra.mercury.booking.carrierspotrates.model;
+package com.inttra.mercury.booking.carrierspotrates.model.canonical;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.*;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.inttra.mercury.booking.carrierspotrates.model.mearsk.Offers;
 import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.dynamodb.Expires;
 import com.inttra.mercury.booking.dynamodb.SpotRatesConverter;
@@ -15,13 +16,13 @@ import lombok.NoArgsConstructor;
 
 import java.util.Date;
 
-@DynamoDBTable(tableName = "OffersDetail")
+@DynamoDBTable(tableName = "SpotRatesDetail")
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown=true)
-public class OffersDetail implements Expires, DynamoHashKey<String> {
+public class SpotRatesDetail implements Expires, DynamoHashKey<String> {
 
     public static final String OFFER_ID_INDEX = "OFFER_ID_INDEX";
 
@@ -46,7 +47,7 @@ public class OffersDetail implements Expires, DynamoHashKey<String> {
     @DynamoDBIndexHashKey(globalSecondaryIndexName = OFFER_ID_INDEX)
     private String offerId;
 
-    public OffersDetail(String offerKey, String offerId, Date expiresOn) {
+    public SpotRatesDetail(String offerKey, String offerId, Date expiresOn) {
         this.offerKey = offerKey;
         this.offerId = offerId;
         setExpiresOn(expiresOn);

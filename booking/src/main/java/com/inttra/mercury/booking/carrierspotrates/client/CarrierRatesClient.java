@@ -2,7 +2,7 @@ package com.inttra.mercury.booking.carrierspotrates.client;
 
 import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.booking.carrierspotrates.model.canonical.Container;
-import com.inttra.mercury.booking.carrierspotrates.model.Offers;
+import com.inttra.mercury.booking.carrierspotrates.model.mearsk.Offers;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.config.ServiceDefinition;
 import lombok.extern.slf4j.Slf4j;
@@ -62,7 +62,7 @@ public class CarrierRatesClient {
             if (containers != null && !containers.isEmpty()) {
                 params.append("includeContainerInfo=").append("true");
                 for (Container container : containers) {
-                    params.append("&containers=").append(container.getCount()).append("x").append(container.getType());
+                    params.append("&containers=").append(container.getCount()).append("x").append(container.getTypeCode());
                 }
             }
 
@@ -82,7 +82,7 @@ public class CarrierRatesClient {
             if (offers != null && offers.isPresent()) {
                 /*Todo
                 // save the new model to dynamo table
-                //SpotRateOffersDao.save(OffersDetail.builder.buiild());
+                //SpotRateOffersDao.save(SpotRatesDetail.builder.buiild());
                 */
                 return offers.get();
             } else {
