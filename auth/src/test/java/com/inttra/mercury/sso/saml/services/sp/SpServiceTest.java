@@ -21,7 +21,6 @@ import org.opensaml.xml.parse.StaticBasicParserPool;
 import org.opensaml.xml.parse.XMLParserException;
 import org.springframework.security.saml.key.KeyManager;
 import org.springframework.security.saml.metadata.MetadataManager;
-
 import static com.inttra.mercury.sso.saml.SamlTestHelper.TEST_SP_ENTITTY_ID;
 import static org.mockito.Mockito.mock;
 
