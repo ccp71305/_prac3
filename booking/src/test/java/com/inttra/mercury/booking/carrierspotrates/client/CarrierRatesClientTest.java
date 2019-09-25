@@ -45,12 +45,12 @@ public class CarrierRatesClientTest {
         List<Container> containers = new ArrayList<>();
         Container container = new Container();
         container.setCount(3);
-        container.setType("20DRY");
+        container.setTypeCode("20DRY");
         containers.add(container);
 
         container = new Container();
         container.setCount(2);
-        container.setType("40DRY");
+        container.setTypeCode("40DRY");
         containers.add(container);
 
         String originUnLocCode = "CNTST";

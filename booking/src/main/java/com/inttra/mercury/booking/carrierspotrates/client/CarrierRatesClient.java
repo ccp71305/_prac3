@@ -2,7 +2,7 @@ package com.inttra.mercury.booking.carrierspotrates.client;
 
 import com.codahale.metrics.annotation.Timed;
 import com.inttra.mercury.booking.carrierspotrates.model.canonical.Container;
-import com.inttra.mercury.booking.carrierspotrates.model.mearsk.Offers;
+import com.inttra.mercury.booking.carrierspotrates.model.canonical.SpotRates;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.config.ServiceDefinition;
 import lombok.extern.slf4j.Slf4j;
@@ -42,12 +42,12 @@ public class CarrierRatesClient {
         this.spotRatesConfig = config == null ? null : config.getSpotRatesConfig();
     }
 
-    public Offers getSpotRateOffersForInttraCompanyId(String inttraCompanyId,
-                                                      String carrierScac,
-                                                      String departureDate,
-                                                      List<Container> containers,
-                                                      String originUnloc,
-                                                      String destinationUnloc) {
+    public SpotRates getSpotRateOffersForInttraCompanyId(String inttraCompanyId,
+                                                         String carrierScac,
+                                                         String departureDate,
+                                                         List<Container> containers,
+                                                         String originUnloc,
+                                                         String destinationUnloc) {
 
         // check if processing is enabled and required params are available
         boolean enabled = isSpotRatesProcessingEnabled() ;
@@ -76,15 +76,15 @@ public class CarrierRatesClient {
 
             serviceUri = serviceUri + params;
 
-            Optional<Offers> offers = get(serviceUri, new GenericType<Offers>() {
+            SpotRates spotRates = get(serviceUri, new GenericType<SpotRates>() {
             });
             // return null if no offers are available
-            if (offers != null && offers.isPresent()) {
+            if (spotRates != null ) {
                 /*Todo
                 // save the new model to dynamo table
                 //SpotRateOffersDao.save(SpotRatesDetail.builder.buiild());
                 */
-                return offers.get();
+                return spotRates;
             } else {
                 return null;
             }
@@ -99,12 +99,12 @@ public class CarrierRatesClient {
          1. Maersk or its alliance partners - the response should map to: "Offers" object.
      */
 
-    public <T> Optional<T> get(final String url, final GenericType<T> response) {
+    public <T> SpotRates get(final String url, final GenericType<T> response) {
         return getInternal(url, (request) -> request.get(response));
     }
 
     @Timed
-    private <T> Optional<T> getInternal(final String path, final Function<Invocation.Builder, T> function) {
+    private <T> SpotRates getInternal(final String path, final Function<Invocation.Builder, T> function) {
         final WebTarget webTarget = prepareWebTarget(path);
         //retry
         int i = 0;
@@ -112,7 +112,7 @@ public class CarrierRatesClient {
             try {
                 final Invocation.Builder preparedRequest = prepareAuthenticatedRequest(webTarget);
                 T response = function.apply(preparedRequest);
-                return Optional.ofNullable(response);
+                return mapCarrierResponseToCanonical(Optional.ofNullable(response));
             } catch (WebApplicationException | ProcessingException e) {
                 log.warn("Retrying GET call to following service: " + webTarget.getUri().toString());
                 i++;
@@ -160,6 +160,11 @@ public class CarrierRatesClient {
             log.error("Please configure a valid choice for carrier spot rates processing. Accepted values are true of false");
             return false;
         }
+    }
+
+    private <T> SpotRates mapCarrierResponseToCanonical(Optional<T> carrierResponse){
+        //TODO - carrier response to canonical object mapping
+        return new SpotRates();
     }
 
 }
