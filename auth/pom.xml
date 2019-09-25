@@ -17,6 +17,7 @@
 
     <properties>
         <build.number>1.0</build.number>
+        <jackson.annotations.version>2.9.9</jackson.annotations.version>
     </properties>
 
     <dependencies>
@@ -157,7 +158,7 @@
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-annotations</artifactId>
-            <version>${jackson.databind.version}</version>
+            <version>${jackson.annotations.version}</version>
         </dependency>
         <dependency>
             <groupId>org.mockito</groupId>
