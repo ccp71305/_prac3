@@ -70,7 +70,7 @@ import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 /**
- * Processes the message, gets the file from S3 and maps it to Canonical Schedule Object POJO
+ * Processes the message, gets the file from S3 and maps it to canonical Schedule Object POJO
  */
 @Singleton
 @Slf4j

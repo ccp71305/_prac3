@@ -1,4 +1,4 @@
-package com.inttra.mercury.booking.carrierspotrates.model.Canonical;
+package com.inttra.mercury.booking.carrierspotrates.model.canonical;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -9,6 +9,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.Date;
 import java.util.List;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -17,7 +18,6 @@ import java.util.List;
 @AllArgsConstructor
 @Builder
 public class SpotRate {
-
 
     @JsonProperty
     private long offerId;
@@ -32,15 +32,18 @@ public class SpotRate {
     private String destinationUnloc;
 
     @JsonProperty
-    private String validFromDate;
+    private Date validFromDate;
 
     @JsonProperty
-    private String validToDate;
+    private Date validToDate;
 
     @JsonProperty
     private List<Container> containers;
 
     @JsonProperty
     private List<RouteSchedulesWithPrice> routeSchedulesWithPrices;
+
+    @JsonProperty
+    private String termsAndConditionsUrl;
 
 }

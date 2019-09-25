@@ -1,7 +1,7 @@
 package com.inttra.mercury.booking.carrierspotrates.client;
 
 
-import com.inttra.mercury.booking.carrierspotrates.model.Canonical.Container;
+import com.inttra.mercury.booking.carrierspotrates.model.canonical.Container;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.config.ServiceDefinition;
 import org.junit.Assert;

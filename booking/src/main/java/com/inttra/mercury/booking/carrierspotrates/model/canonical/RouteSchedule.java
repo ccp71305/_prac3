@@ -1,4 +1,4 @@
-package com.inttra.mercury.booking.carrierspotrates.model.Canonical;
+package com.inttra.mercury.booking.carrierspotrates.model.canonical;
 
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
@@ -30,7 +30,7 @@ public class RouteSchedule {
     private String voyageNumber;
 
     @JsonProperty
-    private String transitTime;
+    private int transitTimeInDays;
 
     @JsonProperty
     private List<ScheduleDetail> scheduleDetails;

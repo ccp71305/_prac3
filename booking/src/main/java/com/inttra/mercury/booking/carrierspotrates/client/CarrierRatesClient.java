@@ -1,7 +1,7 @@
 package com.inttra.mercury.booking.carrierspotrates.client;
 
 import com.codahale.metrics.annotation.Timed;
-import com.inttra.mercury.booking.carrierspotrates.model.Canonical.Container;
+import com.inttra.mercury.booking.carrierspotrates.model.canonical.Container;
 import com.inttra.mercury.booking.carrierspotrates.model.Offers;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.config.ServiceDefinition;
@@ -56,7 +56,6 @@ public class CarrierRatesClient {
                 && spotRatesConfig.size() > 0
                 && spotRatesConfig.get("carrierCompanyIds").contains(inttraCompanyId)) {
 
-            carrierScac = carrierScac != null ? carrierScac.toLowerCase() : null;
             String serviceUri = String.format(definition.getUri() + "/brand/%s/departuredate/%s?", carrierScac, departureDate) ;
 
             StringBuilder params = new StringBuilder();

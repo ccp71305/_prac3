@@ -1,4 +1,4 @@
-package com.inttra.mercury.booking.carrierspotrates.model.Canonical;
+package com.inttra.mercury.booking.carrierspotrates.model.canonical;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;

@@ -1,4 +1,4 @@
-package com.inttra.mercury.booking.carrierspotrates.model.Canonical;
+package com.inttra.mercury.booking.carrierspotrates.model.canonical;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -13,20 +13,19 @@ import java.util.List;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-
 public class Rate {
 
     @JsonProperty
     private String chargeName;
 
     @JsonProperty
-    private float rate;
+    private float unitRate;
 
     @JsonProperty
-    private long qty;
+    private int qty;
 
     @JsonProperty
-    private float amount;
+    private float totalAmount;
 
     @JsonProperty
     private String currency;
@@ -38,5 +37,5 @@ public class Rate {
     private String rateType;
 
     @JsonProperty
-    private List<Rate> surCharges;
+    private List<Rate> surcharges;
 }
