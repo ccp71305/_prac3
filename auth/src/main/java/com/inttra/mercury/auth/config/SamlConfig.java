@@ -19,6 +19,8 @@ public class SamlConfig {
 
     private IdpConfig idp;
 
+    private SpConfig sp;
+
     private String keyStorePassPhrase;
 
     private List<ConsumerServiceConfig> consumerServiceConfigs;
