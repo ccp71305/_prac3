@@ -31,6 +31,7 @@
         <swagger.compile.version>3.1.7</swagger.compile.version>
         <surefire.excluded.groups>integration,canary</surefire.excluded.groups>
         <booking-model-s3-repo-url>s3://inttra-deployment/Booking/repo</booking-model-s3-repo-url>
+        <jackson.afterburner.version>2.9.9</jackson.afterburner.version>
     </properties>
     <distributionManagement>
         <repository>
@@ -174,7 +175,7 @@
         <dependency>
             <groupId>com.fasterxml.jackson.module</groupId>
             <artifactId>jackson-module-afterburner</artifactId>
-            <version>${jackson.databind.version}</version>
+            <version>${jackson.afterburner.version}</version>
         </dependency>
         <!-- exclude commons-logging from any dependencies, prefer jcl-over-slf4j -->
         <dependency>
