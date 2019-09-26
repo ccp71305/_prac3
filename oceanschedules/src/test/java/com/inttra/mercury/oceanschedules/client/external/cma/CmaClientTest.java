@@ -294,6 +294,7 @@ public class CmaClientTest {
         assertEquals(1, inttraLeg.getSequence().intValue());
         assertNull(inttraLeg.getTransportID());
         assertNull(inttraLeg.getServiceName());
+        assertEquals("RAIL", inttraLeg.getTransportName());
         assertEquals("RAIL", inttraLeg.getTransportType());
         assertNull(inttraLeg.getConveyanceNumber());
         assertEquals("USNYC", inttraLeg.getDepartureUnloc());
@@ -360,5 +361,4 @@ public class CmaClientTest {
         inputQueryParam.put(SharedConstants.WEEKS_OUT, weeksOut);
         return inputQueryParam;
     }
-
 }
