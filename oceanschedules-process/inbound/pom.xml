@@ -53,6 +53,7 @@
         <jacoco.branch.percentage>0.00</jacoco.branch.percentage>
         <jacoco.complexity.max>1000</jacoco.complexity.max>
         <skip.integration.tests>true</skip.integration.tests>
+        <jackson.csv.version>2.9.9</jackson.csv.version>
     </properties>
 
     <dependencies>
@@ -110,7 +111,7 @@
         <dependency>
             <groupId>com.fasterxml.jackson.dataformat</groupId>
             <artifactId>jackson-dataformat-csv</artifactId>
-            <version>${jackson.databind.version}</version>
+            <version>${jackson.csv.version}</version>
         </dependency>
     </dependencies>
 
