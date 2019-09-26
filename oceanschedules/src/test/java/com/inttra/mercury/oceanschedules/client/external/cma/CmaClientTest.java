@@ -33,6 +33,7 @@ import static org.junit.Assert.assertTrue;
 
 @RunWith(JMockit.class)
 public class CmaClientTest {
+    
     private static final String cmsResponseString = "[\n" +
             "    {\n" +
             "        \"transitTime\": 35,\n" +
