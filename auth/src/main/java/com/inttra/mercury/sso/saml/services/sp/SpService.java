@@ -11,9 +11,7 @@ import org.opensaml.saml2.metadata.IDPSSODescriptor;
 import org.opensaml.ws.security.SecurityPolicyResolver;
 import org.springframework.security.saml.key.KeyManager;
 import org.springframework.security.saml.metadata.MetadataManager;
-
 import javax.xml.namespace.QName;
-
 import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.marshallToString;
 
 @Slf4j
@@ -25,8 +23,6 @@ public class SpService extends SamlService {
     private SecurityPolicyResolver securityPolicyResolver;
     private MetadataManager metadataManager;
     private static final QName peerEntityRole = IDPSSODescriptor.DEFAULT_ELEMENT_NAME; //IDP is always peer for SP
-
-
 
     @Inject
     public SpService(SamlConfig samlConfig, KeyManager keyManager, DecoderService decoderService,
@@ -50,7 +46,6 @@ public class SpService extends SamlService {
     public String getMetaData() {
         try {
             return marshallToString(metadataManager.getEntityDescriptor(samlConfig.getSp().getEntityId()));
-
         } catch (Exception e) {
             throw new RuntimeException( "Error while generator IDP metaData", e);
         }

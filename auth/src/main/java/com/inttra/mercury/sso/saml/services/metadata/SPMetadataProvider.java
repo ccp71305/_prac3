@@ -26,8 +26,8 @@ import org.springframework.security.saml.key.KeyManager;
 
 import java.security.cert.X509Certificate;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Collections;
-import java.util.List;
 
 import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.buildSAMLObject;
 import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.getSignature;
@@ -35,6 +35,9 @@ import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.mar
 import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.randomSAMLId;
 import static com.inttra.mercury.sso.saml.services.metadata.MetadataHelper.getKeyDescriptorForSigning;
 
+/**
+ * This class provides metadata for INTTRA as Service Provider.
+ */
 public class SPMetadataProvider extends AbstractMetadataProvider {
 
     private KeyManager keyManager;
@@ -104,7 +107,7 @@ public class SPMetadataProvider extends AbstractMetadataProvider {
         return entityDescriptor;
     }
 
-    private static List<SingleLogoutService> getSingleLogoutServiceList(SpConfig samlSpConfig) {
+    private static Collection<SingleLogoutService> getSingleLogoutServiceList(SpConfig samlSpConfig) {
         SingleLogoutService singleLogoutServiceRedirect = buildSAMLObject(SingleLogoutService.class, SingleLogoutService.DEFAULT_ELEMENT_NAME);
         singleLogoutServiceRedirect.setLocation(String.format(SAML_ENDPOINT_URL_FORMAT, samlSpConfig.getBaseUrl(), SAML_SP_BASE_PATH, SpServiceResource.SINGLE_LOGOUT_REDIRECT_PATH));
         singleLogoutServiceRedirect.setBinding(SAMLConstants.SAML2_REDIRECT_BINDING_URI);
@@ -112,10 +115,10 @@ public class SPMetadataProvider extends AbstractMetadataProvider {
         SingleLogoutService singleLogoutServicePost = buildSAMLObject(SingleLogoutService.class, SingleLogoutService.DEFAULT_ELEMENT_NAME);
         singleLogoutServicePost.setLocation(String.format(SAML_ENDPOINT_URL_FORMAT, samlSpConfig.getBaseUrl(), SAML_SP_BASE_PATH, SpServiceResource.SINGLE_LOGOUT_POST_PATH));
         singleLogoutServicePost.setBinding(SAMLConstants.SAML2_POST_BINDING_URI);
-        return Arrays.asList(singleLogoutServiceRedirect, singleLogoutServicePost);
+        return  Arrays.asList(singleLogoutServiceRedirect, singleLogoutServicePost);
     }
 
-    private static List<AssertionConsumerService> getAssertionConsumerServiceList(SpConfig samlSpConfig) {
+    private static Collection<AssertionConsumerService> getAssertionConsumerServiceList(SpConfig samlSpConfig) {
         AssertionConsumerService assertionConsumerService = new AssertionConsumerServiceBuilder().buildObject();
         assertionConsumerService.setLocation(String.format(SAML_ENDPOINT_URL_FORMAT, samlSpConfig.getBaseUrl(), SAML_SP_BASE_PATH, SpServiceResource.ASSERTION_CONSUMER_SERVICE_POST_PATH));
         assertionConsumerService.setBinding(SAMLConstants.SAML2_POST_BINDING_URI);
