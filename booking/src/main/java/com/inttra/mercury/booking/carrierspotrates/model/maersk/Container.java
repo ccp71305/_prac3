@@ -1,4 +1,4 @@
-package com.inttra.mercury.booking.carrierspotrates.model.mearsk;
+package com.inttra.mercury.booking.carrierspotrates.model.maersk;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -11,17 +11,26 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 
-public class Transport {
+public class Container {
 
     @JsonProperty
-    private String transportMode;
+    private String size;
 
     @JsonProperty
-    private Vessel vessel;
+    private String height;
 
     @JsonProperty
-    private String tradeLane;
+    private ContainerType type;
 
     @JsonProperty
-    private String voyageNumber;
+    private String iso;
+
+    @JsonProperty
+    private String name;
+
+    @JsonProperty
+    private String label;
+
+    @JsonProperty
+    private boolean isOperational;
 }

@@ -146,10 +146,10 @@ public class CarrierRatesClient {
             try {
                 return config.getMaerskAPIToken();
             } catch (Exception e) {
-                throw new RuntimeException("Please configure a valid token for Maersk Spot Rates API", e);
+                throw new RuntimeException("Please configure a valid token for Maersk Spot ScheduleRate API", e);
             }
         } else {
-            throw new RuntimeException("Please configure a valid token for Maersk Spot Rates API");
+            throw new RuntimeException("Please configure a valid token for Maersk Spot ScheduleRate API");
         }
     }
 

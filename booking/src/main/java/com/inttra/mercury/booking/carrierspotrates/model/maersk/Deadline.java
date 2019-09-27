@@ -1,6 +1,4 @@
-package com.inttra.mercury.booking.carrierspotrates.model.mearsk;
-
-import java.util.List;
+package com.inttra.mercury.booking.carrierspotrates.model.maersk;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -13,21 +11,17 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 
-public class Price_Per_Container {
-
-
-    @JsonProperty
-    private String priceid;
+public class Deadline {
 
     @JsonProperty
-    private String containersizetype;
+    private String deadlineKey;
 
     @JsonProperty
-    private String priceValidFromDate;
+    private String name;
 
     @JsonProperty
-    private Bas bas;
+    private String type;
 
     @JsonProperty
-    private List<Surcharge_Per_Container> surcharges_per_container;
+    private String deadline;
 }

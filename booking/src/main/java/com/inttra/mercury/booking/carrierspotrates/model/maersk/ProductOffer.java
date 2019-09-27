@@ -1,4 +1,4 @@
-package com.inttra.mercury.booking.carrierspotrates.model.mearsk;
+package com.inttra.mercury.booking.carrierspotrates.model.maersk;
 
 import java.util.List;
 

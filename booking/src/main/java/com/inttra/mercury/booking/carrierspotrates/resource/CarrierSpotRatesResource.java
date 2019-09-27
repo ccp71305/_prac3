@@ -19,7 +19,7 @@ import java.util.List;
 @Path("/carrier-spot-rates")
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
-@Api(value = "Carrier Spot Rates API")
+@Api(value = "Carrier Spot ScheduleRate API")
 public class CarrierSpotRatesResource {
 
     private CarrierRatesClient carrierRatesClient;
@@ -31,12 +31,12 @@ public class CarrierSpotRatesResource {
 
     @GET
     @Timed
-    @ApiOperation(value = "Get Spot Rate offers for provided carrier company")
+    @ApiOperation(value = "Get Spot PriceLineItem offers for provided carrier company")
     @RolesAllowed({"BOOKING_RAC"})
     @Path("/{inttraCompanyId}")
     public SpotRates getCarrierSpotRateOffers(@Context SecurityContext secContxt,
                                               @NotEmpty @PathParam("inttraCompanyId") String inttraCompanyId,
-                                              @NotEmpty @QueryParam("carrierScac") String scac,
+                                              @QueryParam("carrierScac") String scac,
                                               @NotEmpty @QueryParam("departureDate") String departureDate,
                                               @NotEmpty @QueryParam("originUnloc") String originUnloc,
                                               @NotEmpty @QueryParam("destinationUnloc") String destinationUnloc,

@@ -13,7 +13,6 @@ import java.util.List;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-
 public class Price {
 
     @JsonProperty
@@ -26,8 +25,11 @@ public class Price {
     private Date priceValidFromDate;
 
     @JsonProperty
-    private List<Rate> rates;
+    private List<PriceLineItem> priceLineItems;
 
     @JsonProperty
-    private long totalPrice;
+    private long totalPriceUSD;
+
+    @JsonProperty
+    private long totalBaseOceanFreightPriceUSD;
 }

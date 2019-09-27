@@ -36,7 +36,7 @@ public class SpotRates {
     private Date validToDate;
 
     @JsonProperty
-    private List<Rates> rates;
+    private List<ScheduleRate> scheduleRates;
 
     @JsonProperty
     private String termsAndConditionsUrl;

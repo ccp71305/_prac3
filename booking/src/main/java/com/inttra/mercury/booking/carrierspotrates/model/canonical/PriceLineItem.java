@@ -1,4 +1,4 @@
-package com.inttra.mercury.booking.carrierspotrates.model.mearsk;
+package com.inttra.mercury.booking.carrierspotrates.model.canonical;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -10,36 +10,32 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-
-public class Bas {
-
-    @JsonProperty
-    private float rate;
+public class PriceLineItem {
 
     @JsonProperty
-    private float rateusd;
+    private String chargeType;
 
     @JsonProperty
-    private long qty;
+    private String rateType;
 
     @JsonProperty
-    private float amount;
+    private String chargeName;
 
     @JsonProperty
-    private float amountusd;
+    private double unitRate;
 
     @JsonProperty
-    private String currency;
+    private double unitRateInUSD;
 
     @JsonProperty
-    private RateBasis ratebasis;
+    private int quantity;
 
     @JsonProperty
-    private String ratetype;
+    private double totalAmount;
 
     @JsonProperty
-    private String chargecode;
+    private double totalAmountInUSD;
 
     @JsonProperty
-    private String chargedescription;
+    private String originCurrency;
 }
