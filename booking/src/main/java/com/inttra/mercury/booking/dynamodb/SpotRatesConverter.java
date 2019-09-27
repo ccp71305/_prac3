@@ -5,7 +5,7 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.MapperFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.module.SimpleModule;
-import com.inttra.mercury.booking.carrierspotrates.model.Offers;
+import com.inttra.mercury.booking.carrierspotrates.model.maersk.Offers;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.util.GZip;
 

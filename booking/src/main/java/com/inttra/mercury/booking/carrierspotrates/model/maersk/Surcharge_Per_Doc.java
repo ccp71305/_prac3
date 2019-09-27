@@ -1,4 +1,4 @@
-package com.inttra.mercury.booking.carrierspotrates.model;
+package com.inttra.mercury.booking.carrierspotrates.model.maersk;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -11,7 +11,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 
-public class Surcharge_Per_Container {
+public class Surcharge_Per_Doc {
+
 
     @JsonProperty
     private float rate;
@@ -42,4 +43,5 @@ public class Surcharge_Per_Container {
 
     @JsonProperty
     private String chargedescription;
+
 }

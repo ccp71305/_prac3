@@ -1,8 +1,8 @@
 package com.inttra.mercury.booking.carrierspotrates.client;
 
 import com.codahale.metrics.annotation.Timed;
-import com.inttra.mercury.booking.carrierspotrates.dao.SpotRateOffersDao;
-import com.inttra.mercury.booking.carrierspotrates.model.Offers;
+import com.inttra.mercury.booking.carrierspotrates.model.canonical.Container;
+import com.inttra.mercury.booking.carrierspotrates.model.canonical.SpotRates;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.config.ServiceDefinition;
 import lombok.extern.slf4j.Slf4j;
@@ -42,10 +42,12 @@ public class CarrierRatesClient {
         this.spotRatesConfig = config == null ? null : config.getSpotRatesConfig();
     }
 
-    public Offers getSpotRateOffersForInttraCompanyId(String inttraCompanyId, String scac, String departuredate,
-                                                      List<String> containers, String productCode, String numberOfWeeks,
-                                                      String originUnLocCode, String originRkstCode, String originGeoId,
-                                                      String destinationUnLocCode, String destinationRkstCode, String destinationGeoId) {
+    public SpotRates getSpotRateOffersForInttraCompanyId(String inttraCompanyId,
+                                                         String carrierScac,
+                                                         String departureDate,
+                                                         List<Container> containers,
+                                                         String originUnloc,
+                                                         String destinationUnloc) {
 
         // check if processing is enabled and required params are available
         boolean enabled = isSpotRatesProcessingEnabled() ;
@@ -53,51 +55,36 @@ public class CarrierRatesClient {
                 && inttraCompanyId != null
                 && spotRatesConfig.size() > 0
                 && spotRatesConfig.get("carrierCompanyIds").contains(inttraCompanyId)) {
-            scac = scac != null ? scac.toLowerCase() : null;
-            String serviceUri = String.format(definition.getUri() + "/brand/%s/departuredate/%s?", scac, departuredate) ;
+
+            String serviceUri = String.format(definition.getUri() + "/brand/%s/departuredate/%s?", carrierScac, departureDate) ;
 
             StringBuilder params = new StringBuilder();
-            if (!containers.isEmpty()) {
+            if (containers != null && !containers.isEmpty()) {
                 params.append("includeContainerInfo=").append("true");
-                for (String container : containers) {
-                    params.append("&containers=").append(container);
+                for (Container container : containers) {
+                    params.append("&containers=").append(container.getCount()).append("x").append(container.getTypeCode());
                 }
             }
-            if (productCode != null) {
-                params.append("&productCode=").append(productCode);
+
+            if (originUnloc != null) {
+                params.append("&originUnLocCode=").append(originUnloc);
             }
-            if (numberOfWeeks != null) {
-                params.append("&numberOfWeeks=").append(numberOfWeeks);
+
+            if (destinationUnloc != null) {
+                params.append("&destinationUnLocCode=").append(destinationUnloc);
             }
-            if (originUnLocCode != null) {
-                params.append("&originUnLocCode=").append(originUnLocCode);
-            }
-            if (originRkstCode != null) {
-                params.append("&originRkstCode=").append(originRkstCode);
-            }
-            if (originGeoId != null) {
-                params.append("&originGeoId=").append(originGeoId);
-            }
-            if (destinationUnLocCode != null) {
-                params.append("&destinationUnLocCode=").append(destinationUnLocCode);
-            }
-            if (destinationRkstCode != null) {
-                params.append("&destinationRkstCode=").append(destinationRkstCode);
-            }
-            if (destinationGeoId != null) {
-                params.append("&destinationGeoId=").append(destinationGeoId);
-            }
+
             serviceUri = serviceUri + params;
 
-            Optional<Offers> offers = get(serviceUri, new GenericType<Offers>() {
+            SpotRates spotRates = get(serviceUri, new GenericType<SpotRates>() {
             });
             // return null if no offers are available
-            if (offers != null && offers.isPresent()) {
+            if (spotRates != null ) {
                 /*Todo
                 // save the new model to dynamo table
-                //SpotRateOffersDao.save(OffersDetail.builder.buiild());
+                //SpotRateOffersDao.save(SpotRatesDetail.builder.buiild());
                 */
-                return offers.get();
+                return spotRates;
             } else {
                 return null;
             }
@@ -112,12 +99,12 @@ public class CarrierRatesClient {
          1. Maersk or its alliance partners - the response should map to: "Offers" object.
      */
 
-    public <T> Optional<T> get(final String url, final GenericType<T> response) {
+    public <T> SpotRates get(final String url, final GenericType<T> response) {
         return getInternal(url, (request) -> request.get(response));
     }
 
     @Timed
-    private <T> Optional<T> getInternal(final String path, final Function<Invocation.Builder, T> function) {
+    private <T> SpotRates getInternal(final String path, final Function<Invocation.Builder, T> function) {
         final WebTarget webTarget = prepareWebTarget(path);
         //retry
         int i = 0;
@@ -125,7 +112,7 @@ public class CarrierRatesClient {
             try {
                 final Invocation.Builder preparedRequest = prepareAuthenticatedRequest(webTarget);
                 T response = function.apply(preparedRequest);
-                return Optional.ofNullable(response);
+                return mapCarrierResponseToCanonical(Optional.ofNullable(response));
             } catch (WebApplicationException | ProcessingException e) {
                 log.warn("Retrying GET call to following service: " + webTarget.getUri().toString());
                 i++;
@@ -159,10 +146,10 @@ public class CarrierRatesClient {
             try {
                 return config.getMaerskAPIToken();
             } catch (Exception e) {
-                throw new RuntimeException("Please configure a valid token for Maersk Spot Rates API", e);
+                throw new RuntimeException("Please configure a valid token for Maersk Spot ScheduleRate API", e);
             }
         } else {
-            throw new RuntimeException("Please configure a valid token for Maersk Spot Rates API");
+            throw new RuntimeException("Please configure a valid token for Maersk Spot ScheduleRate API");
         }
     }
 
@@ -173,6 +160,11 @@ public class CarrierRatesClient {
             log.error("Please configure a valid choice for carrier spot rates processing. Accepted values are true of false");
             return false;
         }
+    }
+
+    private <T> SpotRates mapCarrierResponseToCanonical(Optional<T> carrierResponse){
+        //TODO - carrier response to canonical object mapping
+        return new SpotRates();
     }
 
 }
