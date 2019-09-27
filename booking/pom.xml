@@ -33,6 +33,7 @@
         <booking-model-s3-repo-url>s3://inttra-deployment/Booking/repo</booking-model-s3-repo-url>
         <jackson.afterburner.version>2.9.9</jackson.afterburner.version>
     </properties>
+    
     <distributionManagement>
         <repository>
             <id>booking-model-s3-release</id>
