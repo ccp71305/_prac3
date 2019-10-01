@@ -16,12 +16,11 @@ import org.opensaml.saml2.metadata.Endpoint;
 import org.opensaml.saml2.metadata.EntityDescriptor;
 import org.opensaml.saml2.metadata.RoleDescriptor;
 import org.opensaml.saml2.metadata.SingleLogoutService;
-import org.opensaml.saml2.metadata.SingleSignOnService;
 import org.opensaml.saml2.metadata.provider.MetadataProviderException;
-import org.opensaml.ws.message.MessageContext;
 import org.opensaml.ws.message.decoder.MessageDecodingException;
 import org.opensaml.ws.message.encoder.MessageEncodingException;
 import org.opensaml.ws.security.SecurityPolicyResolver;
+import org.opensaml.ws.security.SecurityPolicyRule;
 import org.opensaml.ws.transport.http.HttpServletRequestAdapter;
 import org.opensaml.ws.transport.http.HttpServletResponseAdapter;
 import org.opensaml.xml.XMLObject;
@@ -37,12 +36,12 @@ import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.xml.namespace.QName;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
 import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.buildIssuer;
-import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.buildSAMLObject;
 import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.buildStatus;
 import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.randomSAMLId;
 import static java.util.Arrays.asList;
@@ -64,12 +63,15 @@ public abstract class SamlService extends CredentialService {
     private MetadataManager metadataManager;
     private QName peerEntityRole;
     private TokenService tokenService;
+    private String hostEntityId;
+    protected List<SecurityPolicyRule> customSecurityValidationRules;
 
 
     @Inject
     protected SamlService(SamlConfig samlConfig, KeyManager keyManager, DecoderService decoderService,
                        EncoderService encoderService, SecurityPolicyResolver securityPolicyResolver,
-                       MetadataManager metadataManager, QName peerEntityRole, TokenService tokenService) {
+                       MetadataManager metadataManager, QName peerEntityRole, TokenService tokenService,
+                       String hostEntityId) {
         super(keyManager);
         this.samlConfig = samlConfig;
         this.decoderService = decoderService;
@@ -78,9 +80,15 @@ public abstract class SamlService extends CredentialService {
         this.metadataManager = metadataManager;
         this.peerEntityRole = peerEntityRole;
         this.tokenService = tokenService;
+        this.hostEntityId = hostEntityId;
         this.validatorSuites = asList(
                 getValidatorSuite(SAML2_CORE_SCHEMA_VALIDATOR_SUITE_ID),
                 getValidatorSuite(SAML2_CORE_SPEC_VALIDATOR_SUITE_ID));
+        this.customSecurityValidationRules = new ArrayList<>();
+    }
+
+    public String getHostEntityId() {
+        return this.hostEntityId;
     }
 
 
@@ -93,7 +101,7 @@ public abstract class SamlService extends CredentialService {
     public abstract String getMetaData();
 
 
-    protected void processLogout(String hostEntityId, HttpServletRequest request, HttpServletResponse response) throws SecurityException, MetadataProviderException, MessageDecodingException, ValidationException, MessageEncodingException {
+    protected void processLogout(HttpServletRequest request, HttpServletResponse response) throws SecurityException, MetadataProviderException, MessageDecodingException, ValidationException, MessageEncodingException {
         SAMLMessageContext requestMessageContext = extractSAMLMessageContext(request, response);
         LogoutRequest logoutRequest = (LogoutRequest) requestMessageContext.getInboundSAMLMessage();
         validateSAMLMessage(logoutRequest);
@@ -105,14 +113,13 @@ public abstract class SamlService extends CredentialService {
             tokenService.invalidateToken(authtoken);
         }
 
-        SingleLogoutService singleLogoutService = getFirstEndPoint(issuerEntityId, SingleLogoutService.class, SingleLogoutService.DEFAULT_ELEMENT_NAME);
+        SingleLogoutService singleLogoutService = getFirstEndPoint(issuerEntityId, SingleLogoutService.DEFAULT_ELEMENT_NAME);
         if(singleLogoutService == null) {
             throw new MetadataProviderException("No SingleLogoutService endpoint defined for Issuer: " + issuerEntityId);
         }
 
-        LogoutResponse logoutResponse = buildLogOutResponse(hostEntityId, logoutRequest.getID(), singleLogoutService.getLocation());
-        SAMLMessageContext responseMessageContext = buildSamlOutboundMessageContext(logoutResponse, response, singleLogoutService.getLocation(), hostEntityId, requestMessageContext.getRelayState());
-        sendMessageContext(responseMessageContext, singleLogoutService.getBinding());
+        LogoutResponse logoutResponse = buildLogOutResponse(logoutRequest.getID(), singleLogoutService.getLocation());
+        buildAndSendSamlOutboundMessage(logoutResponse, response, singleLogoutService, requestMessageContext.getRelayState());
     }
 
     /**
@@ -131,6 +138,11 @@ public abstract class SamlService extends CredentialService {
         messageContext.setSecurityPolicyResolver(securityPolicyResolver);
         SAMLMessageDecoder samlMessageDecoder = decoderService.getDecoder(request.getMethod());
         samlMessageDecoder.decode(messageContext);
+
+        // execute custom security validation
+        for (SecurityPolicyRule securityPolicyRule : customSecurityValidationRules) {
+            securityPolicyRule.evaluate(messageContext);
+        }
         return messageContext;
     }
 
@@ -140,25 +152,19 @@ public abstract class SamlService extends CredentialService {
         }
     }
 
-    protected SAMLMessageContext buildSamlOutboundMessageContext(SignableSAMLObject samlObject, HttpServletResponse response, String endPointLocation, String issuerEntityId, String relayState) {
-        Endpoint endpoint = buildSAMLObject(Endpoint.class, SingleSignOnService.DEFAULT_ELEMENT_NAME);
-        endpoint.setLocation(endPointLocation);
-        Credential credential = resolveCredential(issuerEntityId);
+    protected void buildAndSendSamlOutboundMessage(SignableSAMLObject samlObject, HttpServletResponse response,
+                                                   Endpoint endPoint, String relayState) throws MessageEncodingException {
+        Credential credential = resolveCredential(hostEntityId);
         HttpServletResponseAdapter outTransport = new HttpServletResponseAdapter(response, false);
-
         SAMLMessageContext messageContext = new SAMLMessageContext();
         messageContext.setOutboundMessageTransport(outTransport);
-        messageContext.setPeerEntityEndpoint(endpoint);
+        messageContext.setPeerEntityEndpoint(endPoint);
         messageContext.setOutboundSAMLMessage(samlObject);
         messageContext.setOutboundSAMLMessageSigningCredential(credential);
-        messageContext.setOutboundMessageIssuer(issuerEntityId);
+        messageContext.setOutboundMessageIssuer(hostEntityId);
         messageContext.setRelayState(relayState);
+        encoderService.getEncoder(endPoint.getBinding()).encode(messageContext);
 
-        return messageContext;
-    }
-
-    protected void sendMessageContext(MessageContext messageContext, String protocolbinding) throws MessageEncodingException {
-        encoderService.getEncoder(protocolbinding).encode(messageContext);
     }
 
     private void populateGenericContext(HttpServletRequest request, HttpServletResponse response, SAMLMessageContext context) {
@@ -184,7 +190,7 @@ public abstract class SamlService extends CredentialService {
         return authToken;
     }
 
-    private LogoutResponse buildLogOutResponse(String hostEntityId, String logoutRequestId, String destination) {
+    private LogoutResponse buildLogOutResponse(String logoutRequestId, String destination) {
         LogoutResponse response = new LogoutResponseBuilder().buildObject();
         response.setID(randomSAMLId());
         response.setIssueInstant(DateTime.now());
@@ -203,7 +209,7 @@ public abstract class SamlService extends CredentialService {
         return entityDescriptor;
     }
 
-    protected <T extends Endpoint> T getFirstEndPoint(String entityId, Class<T> classType, QName qName) throws MetadataProviderException {
+    protected <T extends Endpoint> T getFirstEndPoint(String entityId, QName qName) throws MetadataProviderException {
         EntityDescriptor entityDescriptor = getEntityDesciptor(entityId);
         return entityDescriptor.getRoleDescriptors().stream()
                 .map(RoleDescriptor::getEndpoints)
@@ -211,5 +217,4 @@ public abstract class SamlService extends CredentialService {
                 .filter(endpoint -> qName.equals(endpoint.getElementQName()))
                 .map(endpoint -> (T) endpoint).findFirst().orElse(null);
     }
-
 }

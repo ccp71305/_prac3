@@ -49,7 +49,7 @@ import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.bui
 import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.buildStatus;
 import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.marshallToString;
 import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.randomSAMLId;
-import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.signAssertion;
+import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.signXmlObject;
 
 @Slf4j
 public class IdpService extends SamlService {
@@ -59,7 +59,6 @@ public class IdpService extends SamlService {
     private EncoderService encoderService;
     private SecurityPolicyResolver securityPolicyResolver;
     private MetadataManager metadataManager;
-    private TokenService tokenService;
     private static final QName peerEntityRole = SPSSODescriptor.DEFAULT_ELEMENT_NAME; //SP is always peer for IDP
     private static final String REDIRECT_PARAM = "?redirect_url=%s";
 
@@ -68,7 +67,7 @@ public class IdpService extends SamlService {
                       EncoderService encoderService, SecurityPolicyResolver securityPolicyResolver,
                       MetadataManager metadataManager, TokenService tokenService) throws URISyntaxException {
         super(samlConfig, keyManager, decoderService, encoderService,
-                securityPolicyResolver, metadataManager, peerEntityRole, tokenService);
+                securityPolicyResolver, metadataManager, peerEntityRole, tokenService, samlConfig.getIdp().getEntityId());
         this.samlConfig = samlConfig;
         this.keyManager = keyManager;
         this.decoderService = decoderService;
@@ -76,6 +75,7 @@ public class IdpService extends SamlService {
         this.securityPolicyResolver = securityPolicyResolver;
         this.metadataManager = metadataManager;
     }
+
 
 
     @Override
@@ -107,8 +107,7 @@ public class IdpService extends SamlService {
         validateSAMLMessage(authnRequest);
         Response samlResponse = generateSolicitSamlResponse(loggedInUser, authnRequest);
         AssertionConsumerService assertionConsumerService = getAssertionConsumerServiceForServiceProvider(authnRequest.getIssuer().getValue());
-        SAMLMessageContext responseMessageContext = buildSamlOutboundMessageContext(samlResponse, response, assertionConsumerService.getLocation(), samlConfig.getIdp().getEntityId(), requestMessageContext.getRelayState());
-        sendMessageContext(responseMessageContext, assertionConsumerService.getBinding());
+        buildAndSendSamlOutboundMessage(samlResponse, response, assertionConsumerService, requestMessageContext.getRelayState());
     }
 
 
@@ -116,15 +115,14 @@ public class IdpService extends SamlService {
         Response samlResponse = generateUnSolicitSamlResponse(loggedInUser, serviceName);
         ConsumerServiceConfig consumerServiceConfig = getConsumerServiceConfig(serviceName);
         AssertionConsumerService assertionConsumerService = getAssertionConsumerServiceForServiceProvider(consumerServiceConfig.getEntityId());
-        SAMLMessageContext responseMessageContext = buildSamlOutboundMessageContext(samlResponse, response, assertionConsumerService.getLocation(), samlConfig.getIdp().getEntityId(), consumerServiceConfig.getServiceUrl());
-        sendMessageContext(responseMessageContext, assertionConsumerService.getBinding());
+        buildAndSendSamlOutboundMessage(samlResponse, response, assertionConsumerService, consumerServiceConfig.getServiceUrl());
     }
 
 
     public void doSingleLogout(HttpServletRequest request, HttpServletResponse response) {
         try {
             log.debug("Process logout request");
-            processLogout(samlConfig.getIdp().getEntityId(), request, response);
+            processLogout(request, response);
         } catch (Exception e) {
             throw new RuntimeException("Error while processing logout request. ", e);
         }
@@ -154,7 +152,7 @@ public class IdpService extends SamlService {
         // build & Sign Assertion.
         Assertion assertion = buildAssertion(loggedInUser, status, samlConfig.getIdp().getEntityId(), consumerServiceConfig.getEntityId(),
                 assertionConsumerService.getLocation(), null);
-        signAssertion(assertion, signingCredential);
+        signXmlObject(assertion, signingCredential);
 
         Response response = buildSAMLObject(Response.class, Response.DEFAULT_ELEMENT_NAME);
         response.setIssuer(issuer);
@@ -189,7 +187,7 @@ public class IdpService extends SamlService {
 
         // build & Sign Assertion.
         Assertion assertion = buildAssertion(loggedInUser, status, issuerEntityId, recipientEntityId, assertionConsumerService.getLocation(), authnRequest.getID());
-        signAssertion(assertion, signingCredential);
+        signXmlObject(assertion, signingCredential);
 
         Response response = buildSAMLObject(Response.class, Response.DEFAULT_ELEMENT_NAME);
         response.setIssuer(issuer);
