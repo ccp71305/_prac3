@@ -137,7 +137,6 @@ xlogConfig:
   webServiceID: ${awsps:/inttra2/cvt/mercuryservices/delphiadmin/xlogservice/webserviceid}
 
 ssoConfig:
-  enabled: true
   enableShipmentExecutionMenu: true
   loginServiceUrl: https://login-test.inttra.com
   idp:
