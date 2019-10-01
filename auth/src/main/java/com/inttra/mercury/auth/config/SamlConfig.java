@@ -13,8 +13,6 @@ import java.util.List;
 @AllArgsConstructor
 public class SamlConfig {
 
-    private boolean enabled = false;
-
     private boolean enableShipmentExecutionMenu = false;
 
     private String loginServiceUrl;
