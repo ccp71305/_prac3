@@ -5,6 +5,7 @@ import com.google.inject.Binder;
 import com.inttra.mercury.sso.saml.services.common.X509CredentialImpl;
 import com.inttra.mercury.sso.saml.services.metadata.IDPMetadataProvider;
 import com.inttra.mercury.sso.saml.services.metadata.ResourceMetadataProvider;
+import com.inttra.mercury.sso.saml.services.metadata.SPMetadataProvider;
 import io.dropwizard.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
 import org.opensaml.DefaultBootstrap;
@@ -42,8 +43,9 @@ import java.security.cert.CertificateException;
 import java.security.cert.X509Certificate;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
@@ -113,13 +115,16 @@ public class SSOModule extends AbstractModule {
 
     private JKSKeyManager getNewKeyManager() {
 
-        // IDP Keys
-        IdpConfig idpConfig = samlConfig.getIdp();
+        Map<String, String> entityIdPasswordMap = new HashMap<>();
+
 
         try {
             KeyStore keyStore = KeyStoreLocator.createKeyStore(samlConfig.getKeyStorePassPhrase());
-            KeyStoreLocator.addPrivateKey(keyStore, idpConfig.getEntityId(), idpConfig.getPrivateKey(), idpConfig.getCertificate(), samlConfig.getKeyStorePassPhrase());
-            return new JKSKeyManager(keyStore, Collections.singletonMap(idpConfig.getEntityId(), samlConfig.getKeyStorePassPhrase()), idpConfig.getEntityId());
+            KeyStoreLocator.addPrivateKey(keyStore, samlConfig.getIdp());
+            KeyStoreLocator.addPrivateKey(keyStore, samlConfig.getSp());
+            entityIdPasswordMap.put(samlConfig.getIdp().getEntityId(), samlConfig.getIdp().getKeyStorePassword());
+            entityIdPasswordMap.put(samlConfig.getSp().getEntityId(), samlConfig.getSp().getKeyStorePassword());
+            return new JKSKeyManager(keyStore, entityIdPasswordMap, null);
         } catch (Exception e) {
             throw new RuntimeException("Error while creating a new KeyManager", e);
         }

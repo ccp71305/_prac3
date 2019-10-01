@@ -22,8 +22,12 @@ import org.opensaml.saml2.core.StatusCode;
 import org.opensaml.saml2.core.Subject;
 import org.opensaml.saml2.core.SubjectConfirmation;
 import org.opensaml.saml2.core.SubjectConfirmationData;
+import org.opensaml.xml.XMLObject;
 import org.opensaml.xml.XMLObjectBuilderFactory;
 import org.opensaml.xml.io.MarshallingException;
+import org.opensaml.xml.io.UnmarshallingException;
+import org.opensaml.xml.parse.ParserPool;
+import org.opensaml.xml.parse.XMLParserException;
 import org.opensaml.xml.schema.XSString;
 import org.opensaml.xml.schema.impl.XSStringBuilder;
 import org.opensaml.xml.security.credential.Credential;
@@ -33,10 +37,12 @@ import org.opensaml.xml.signature.SignatureConstants;
 import org.opensaml.xml.signature.SignatureException;
 import org.opensaml.xml.signature.Signer;
 import org.opensaml.xml.util.XMLHelper;
+import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
 import javax.xml.namespace.QName;
 import java.io.IOException;
+import java.io.StringReader;
 import java.util.Base64;
 import java.util.Collections;
 import java.util.List;
@@ -202,6 +208,12 @@ public class SAMLMessageBuilder {
             return XMLHelper.nodeToString(marshallToElement(signableXMLObject));
         }
         throw new RuntimeException("Cannot marshall null objects");
+    }
+
+    public static XMLObject unmarshallToXmlObject(ParserPool parserPool, String xmlMessage) throws XMLParserException, UnmarshallingException {
+        Document messageDoc = parserPool.parse(new StringReader(xmlMessage));
+        Element element = messageDoc.getDocumentElement();
+        return Configuration.getUnmarshallerFactory().getUnmarshaller(element).unmarshall(element);
     }
 
     public static Element marshallToElement(SignableXMLObject signableXMLObject) throws MarshallingException {

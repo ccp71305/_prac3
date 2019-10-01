@@ -4,6 +4,7 @@ import com.inttra.mercury.auth.config.ConsumerServiceConfig;
 import com.inttra.mercury.auth.config.IdpConfig;
 import com.inttra.mercury.auth.config.KeyStoreLocator;
 import com.inttra.mercury.auth.config.SamlConfig;
+import com.inttra.mercury.auth.config.SpConfig;
 import com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder;
 import com.inttra.mercury.sso.saml.services.metadata.ResourceMetadataProvider;
 import org.bouncycastle.asn1.ASN1EncodableVector;
@@ -63,8 +64,9 @@ import java.security.cert.CertificateFactory;
 import java.security.cert.X509Certificate;
 import java.util.Arrays;
 import java.util.Base64;
-import java.util.Collections;
 import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Scanner;
 import java.util.UUID;
 
@@ -73,6 +75,9 @@ public class SamlTestHelper {
     public static final String PASS_PHRASE = "testKeyStorePhase";
     public static final String TEST_SERVICE_NAME = "testServiceName";
     public static final String TEST_SP_ENTITTY_ID = "testspEntityId";
+    public static final String TEST_IDP_KSPASSWORD = "IDPKeyStorePassword";
+    public static final String TEST_SP_KSPASSWORD = "SPKeyStorePassword";
+    public static final String TEST_BASE_URL = "https://localhost:8080/auth";
 
     public static SamlConfig getSamlConfig() throws Exception {
         return SamlConfig.builder()
@@ -80,6 +85,7 @@ public class SamlTestHelper {
                 .keyStorePassPhrase(PASS_PHRASE)
                 .consumerServiceConfigs(Arrays.asList(getConsumerServiceConfig()))
                 .idp(getIdpConfig())
+                .sp(getSpConfig())
                 .build();
     }
 
@@ -99,7 +105,21 @@ public class SamlTestHelper {
                 .clockSkew(300)
                 .expiresAfter(300)
                 .entityId("idpEntityId")
-                .baseUrl("https://localhost:8080/auth")
+                .baseUrl(TEST_BASE_URL)
+                .keyStorePassword(TEST_SP_KSPASSWORD)
+                .build();
+    }
+
+    public static SpConfig getSpConfig() throws Exception {
+        KeyPair keyPair = getKeyPair();
+        return SpConfig.builder()
+                .privateKey(getEncodedPrivateKey(keyPair))
+                .certificate(getEncodedCertificate(keyPair))
+                .clockSkew(300)
+                .expiresAfter(300)
+                .entityId(TEST_SP_ENTITTY_ID)
+                .baseUrl(TEST_BASE_URL)
+                .keyStorePassword(TEST_IDP_KSPASSWORD)
                 .build();
     }
 
@@ -179,13 +199,15 @@ public class SamlTestHelper {
 
     public static KeyManager getNewKeyManager(SamlConfig samlConfig) {
 
-        // IDP Keys
-        IdpConfig idpConfig = samlConfig.getIdp();
+        Map<String, String> entityIdPasswordMap = new HashMap<>();
 
         try {
             KeyStore keyStore = KeyStoreLocator.createKeyStore(samlConfig.getKeyStorePassPhrase());
-            KeyStoreLocator.addPrivateKey(keyStore, idpConfig.getEntityId(), idpConfig.getPrivateKey(), idpConfig.getCertificate(), samlConfig.getKeyStorePassPhrase());
-            return new JKSKeyManager(keyStore, Collections.singletonMap(idpConfig.getEntityId(), samlConfig.getKeyStorePassPhrase()), idpConfig.getEntityId());
+            KeyStoreLocator.addPrivateKey(keyStore, samlConfig.getIdp());
+            KeyStoreLocator.addPrivateKey(keyStore, samlConfig.getSp());
+            entityIdPasswordMap.put(samlConfig.getIdp().getEntityId(), samlConfig.getIdp().getKeyStorePassword());
+            entityIdPasswordMap.put(samlConfig.getSp().getEntityId(), samlConfig.getSp().getKeyStorePassword());
+            return new JKSKeyManager(keyStore, entityIdPasswordMap, null);
         } catch (Exception e) {
             throw new RuntimeException("Error while creating a new KeyManager", e);
         }

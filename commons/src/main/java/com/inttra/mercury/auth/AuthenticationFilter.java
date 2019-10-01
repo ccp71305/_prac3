@@ -139,7 +139,8 @@ public class AuthenticationFilter implements ContainerRequestFilter {
                 || "/auth/users/password/change".equals(path)
                 || "/auth/users/password/validate".equals(path)
                 || "/network/ui-configuration/chatbot-config".equals(path)
-                || "/auth/saml/idp/metadata".equals(path)) {
+                || "/auth/saml/idp/metadata".equals(path)
+                || "/auth/saml/sp/metadata".equals(path)) {
                 return true;
             }
 
