@@ -119,12 +119,12 @@ samlConfig:
   loginServiceUrl: https://login-alpha.inttra.com
   idp:
     entityId: https://api-alpha.inttra.com/saml/idp
-    privateKey: ${awsps:/inttra/int/mercuryservices/delphiadmin/sso/idp/privatekey}
-    certificate: ${awsps:/inttra/int/mercuryservices/delphiadmin/sso/idp/certificate}
+    privateKey: ${awsps:/inttra/int/mercuryservices/delphiadmin/saml/idp/privatekey}
+    certificate: ${awsps:/inttra/int/mercuryservices/delphiadmin/saml/idp/certificate}
     baseUrl: https://api-alpha.inttra.com/auth
     clockSkew: 300
     expiresAfter: 300
-  keyStorePassPhrase: ${awsps:/inttra/int/mercuryservices/delphiadmin/sso/keystorepassphrase}
+  keyStorePassPhrase: ${awsps:/inttra/int/mercuryservices/delphiadmin/saml/keystorepassphrase}
   consumerServiceConfigs:
     - serviceName: shipmentexecution
       serviceUrl: https://logisticssolution.staging.e2open.com
