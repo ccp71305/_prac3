@@ -29,7 +29,7 @@ public class SpService extends SamlService {
                      EncoderService encoderService, SecurityPolicyResolver securityPolicyResolver,
                      MetadataManager metadataManager, TokenService tokenService) {
         super(samlConfig, keyManager, decoderService, encoderService,
-                securityPolicyResolver, metadataManager, peerEntityRole, tokenService);
+                securityPolicyResolver, metadataManager, peerEntityRole, tokenService, samlConfig.getSp().getEntityId());
         this.metadataManager = metadataManager;
         this.samlConfig = samlConfig;
         this.keyManager = keyManager;

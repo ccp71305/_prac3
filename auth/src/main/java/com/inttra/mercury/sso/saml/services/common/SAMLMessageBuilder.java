@@ -82,6 +82,11 @@ public class SAMLMessageBuilder {
         return "_" + UUID.randomUUID().toString();
     }
 
+    public static String randomId() {
+        return UUID.randomUUID().toString();
+    }
+
+
     public static Assertion buildAssertion(InttraPrincipal principal, Status status, String issuerEntityId, String recipientEntityId,
                                            String assertionConsumerUrl, String inResponseTo) {
 
@@ -187,7 +192,7 @@ public class SAMLMessageBuilder {
         return authnStatement;
     }
 
-    public static void signAssertion(SignableXMLObject signableXMLObject, Credential signingCredential) throws MarshallingException, SignatureException {
+    public static void signXmlObject(SignableXMLObject signableXMLObject, Credential signingCredential) throws MarshallingException, SignatureException {
         if(signableXMLObject == null) {
             throw new RuntimeException("Cannot sign null objects");
         }

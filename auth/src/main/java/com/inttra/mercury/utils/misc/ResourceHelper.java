@@ -1,8 +1,13 @@
 package com.inttra.mercury.utils.misc;
 
+import org.apache.commons.io.Charsets;
+import org.apache.commons.io.IOUtils;
+
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.List;
 import java.util.Scanner;
+import java.util.stream.Collectors;
 
 public class ResourceHelper {
     public static String getResourceAsString(String resource) throws IOException {
@@ -10,5 +15,10 @@ public class ResourceHelper {
              Scanner scanner = new Scanner(inputStream).useDelimiter("\\A")) {
             return scanner.hasNext() ? scanner.next() : "";
         }
+    }
+
+    public static List<String> getAllFileNames(String sourcePath) throws IOException {
+        List<String> fileNames = IOUtils.readLines(ResourceHelper.class.getClassLoader().getResourceAsStream(sourcePath), Charsets.UTF_8);
+        return fileNames.stream().map(fileName -> sourcePath + fileName).collect(Collectors.toList());
     }
 }

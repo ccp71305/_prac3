@@ -153,6 +153,32 @@ public abstract class AbstractDynamoCommand<T extends Configuration> extends Con
             Class clazz,
             Long readThroughput,
             Long writeThroughput,
+            boolean sseEnabled) throws InterruptedException {
+
+        final ProvisionedThroughput throughput = new ProvisionedThroughput(readThroughput, writeThroughput);
+
+        CreateTableRequest createTableRequest = dynamoDBMapper.generateCreateTableRequest(clazz)
+                .withProvisionedThroughput(throughput).withSSESpecification(new SSESpecification().withEnabled(sseEnabled));
+
+        if (createTableRequest.getGlobalSecondaryIndexes() != null) {
+            createTableRequest.getGlobalSecondaryIndexes().forEach(gsi -> gsi.setProvisionedThroughput(throughput));
+        }
+
+        final boolean created = TableUtils.createTableIfNotExists(client, createTableRequest);
+        if (created) {
+            TableUtils.waitUntilActive(client, createTableRequest.getTableName());
+        } else {
+            log.info("Table already exists for {} ", clazz.getName());
+        }
+        log.info("Processed resources: {}", createTableRequest);
+    }
+
+    protected void createTableAndWaitUntilActive(
+            AmazonDynamoDB client,
+            DynamoDBMapper dynamoDBMapper,
+            Class clazz,
+            Long readThroughput,
+            Long writeThroughput,
             List<DynamoDbGsiConfig> gsiConfigs) throws InterruptedException {
 
         final ProvisionedThroughput throughput = new ProvisionedThroughput(readThroughput, writeThroughput);
