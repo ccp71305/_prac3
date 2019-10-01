@@ -1,6 +1,7 @@
 package com.inttra.mercury.sso.saml.services.sp;
 
 import com.inttra.mercury.auth.config.SamlConfig;
+import com.inttra.mercury.auth.persistence.SamlMessageDetailDao;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
 import com.inttra.mercury.sso.saml.SamlTestHelper;
 import com.inttra.mercury.sso.saml.services.common.DecoderService;
@@ -36,6 +37,7 @@ public class SpServiceTest {
     private MetadataManager mockMetadataManager = mock(MetadataManager.class);
     private TokenService mockTokenService = mock(TokenService.class);
     private StaticBasicParserPool parserPool;
+    private SamlMessageDetailDao samlMessageDetailDao = mock(SamlMessageDetailDao.class);
 
     @Before
     public void setUp() throws Exception {
@@ -45,7 +47,7 @@ public class SpServiceTest {
         samlConfig = SamlTestHelper.getSamlConfig();
         keyManager = SamlTestHelper.getNewKeyManager(samlConfig);
         spService = new SpService(samlConfig, keyManager, mockDecoderService, encoderService,
-                mockSecurityPolicyResolver, mockMetadataManager, mockTokenService);
+                mockSecurityPolicyResolver, mockMetadataManager, mockTokenService, samlMessageDetailDao);
         Mockito.when(mockMetadataManager.getEntityDescriptor(samlConfig.getIdp().getEntityId())).thenReturn(SamlTestHelper.getIdpMetadata());
         Mockito.when(mockMetadataManager.getEntityDescriptor(TEST_SP_ENTITTY_ID)).thenReturn(SamlTestHelper.getSpMetadata());
     }

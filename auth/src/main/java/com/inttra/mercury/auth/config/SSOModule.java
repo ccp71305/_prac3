@@ -6,6 +6,7 @@ import com.inttra.mercury.sso.saml.services.common.X509CredentialImpl;
 import com.inttra.mercury.sso.saml.services.metadata.IDPMetadataProvider;
 import com.inttra.mercury.sso.saml.services.metadata.ResourceMetadataProvider;
 import com.inttra.mercury.sso.saml.services.metadata.SPMetadataProvider;
+import com.inttra.mercury.utils.misc.ResourceHelper;
 import io.dropwizard.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
 import org.opensaml.DefaultBootstrap;
@@ -38,11 +39,11 @@ import org.springframework.security.saml.key.JKSKeyManager;
 import org.springframework.security.saml.key.KeyManager;
 import org.springframework.security.saml.metadata.MetadataManager;
 
+import java.io.IOException;
 import java.security.KeyStore;
 import java.security.cert.CertificateException;
 import java.security.cert.X509Certificate;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -54,8 +55,8 @@ public class SSOModule extends AbstractModule {
 
     private SamlConfig samlConfig;
     private Environment environment;
-    private static final List<String> spMetadataListForIdp = Arrays.asList("logisticssolution_staging_e2open.xml");
-    private static final String RESOURCE_PATTERN = "sso/saml/metadata/sp/%s";
+    private static final String RESOURCE_PATH_FOR_EXTERNAL_SP = "sso/saml/metadata/sp/";
+    private static final String RESOURCE_PATH_FOR_EXTERNAL_IDP = "sso/saml/metadata/idp/";
     private StaticBasicParserPool parserPool;
     private MetadataManager metadataManager = null;
 
@@ -130,10 +131,13 @@ public class SSOModule extends AbstractModule {
         }
     }
 
-    private void addExternalMetadataProviders(List<MetadataProvider> metadataProviders) {
-        for (String spResourceName : spMetadataListForIdp) {
-            String fileName = String.format(RESOURCE_PATTERN, spResourceName);
-            metadataProviders.add(new ResourceMetadataProvider(fileName, parserPool));
+    private void addExternalMetadataProviders(List<MetadataProvider> metadataProviders) throws IOException {
+        List<String> resourceMetadataFiles = new ArrayList<>();
+        resourceMetadataFiles.addAll(ResourceHelper.getAllFileNames(RESOURCE_PATH_FOR_EXTERNAL_SP));
+        resourceMetadataFiles.addAll(ResourceHelper.getAllFileNames(RESOURCE_PATH_FOR_EXTERNAL_IDP));
+
+        for (String metadataFileName : resourceMetadataFiles) {
+            metadataProviders.add(new ResourceMetadataProvider(metadataFileName, parserPool));
         }
     }
 
