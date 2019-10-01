@@ -1,0 +1,49 @@
+package com.inttra.mercury.auth.persistence;
+
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
+import com.google.inject.Inject;
+import com.inttra.mercury.auth.model.SamlMessageDetail;
+import com.inttra.mercury.dynamo.respository.DynamoDBCrudRepository;
+import com.inttra.mercury.dynamo.respository.DynamoRepositoryConfig;
+import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
+
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.time.ZonedDateTime;
+import java.util.Date;
+import java.util.Map;
+
+public class SamlMessageDetailDao extends DynamoDBCrudRepository<SamlMessageDetail, DynamoHashKey<String>> {
+
+    private static final int SAML_MESSAGE_DETAIL_TTL_IN_SEC = 10 * 60;
+    @Inject
+    public SamlMessageDetailDao(DynamoDBMapper dynamoDBMapper, DynamoDBMapperConfig dynamoDBMapperConfig) {
+        super(dynamoDBMapper, dynamoDBMapperConfig, DynamoRepositoryConfig
+                .builder()
+                .domainType(SamlMessageDetail.class)
+                .build());
+    }
+
+    public void saveSamlMessage(String messageId, String messageType, Map<String, String> elements) {
+        SamlMessageDetail samlMessageDetail = SamlMessageDetail.builder()
+                .hashKey(messageId)
+                .messageType(messageType)
+                .details(elements)
+                .ttl(getTTLTimeInSeconds(new Date().toInstant().plusSeconds(SAML_MESSAGE_DETAIL_TTL_IN_SEC)))
+                .build();
+        save(samlMessageDetail);
+    }
+
+    public SamlMessageDetail getSamlMessageDetail(String messageId) {
+        String hashKey = messageId;
+        if(hashKey.startsWith("_")) {
+            hashKey.replace("_", "");
+        }
+        return findOne(SamlMessageDetail.builder().hashKey(messageId).build()).orElse(null);
+    }
+
+    private Long getTTLTimeInSeconds(Instant dateTimeInstant) {
+        return ZonedDateTime.ofInstant(dateTimeInstant, ZoneOffset.UTC).toEpochSecond();
+    }
+}
