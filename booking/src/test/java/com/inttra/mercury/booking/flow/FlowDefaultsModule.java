@@ -119,7 +119,8 @@ public class FlowDefaultsModule extends AbstractModule {
 				}
 				bind(OptionalValidationsService.class).toInstance(optionalValidationsService);
 			}
-			
+
+			/*
 			List<IntegrationProfileFormat> integrationProfileFormats = defaults.getIntegrationProfileFormats();
 			if (integrationProfileFormats != null) {
 				IntegrationProfileFormatService integrationProfileFormatService = Mockito.mock(IntegrationProfileFormatService.class);
@@ -128,6 +129,7 @@ public class FlowDefaultsModule extends AbstractModule {
 				}
 				bind(IntegrationProfileFormatService.class).toInstance(integrationProfileFormatService);
 			}
+		 */
 			
 			List<Alias> aliases = defaults.getAliases();
 			if (aliases != null) {
