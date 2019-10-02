@@ -382,7 +382,7 @@ public abstract class FlowStep<E extends Contract> {
 		private Map<String, Object> payloads = new HashMap<>();
 				
 		public TransformerServiceImpl() {
-			super(new AppianWayConfig(), null, null);
+			super(new AppianWayConfig(), null, null, null);
 		}
 
 		@Override

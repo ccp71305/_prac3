@@ -132,7 +132,7 @@ elasticsearchConfig:
 
   # set this to explicity specify a signing region when running in AWS
   region: us-east-1
-  
+
   # set these only when running Elasticsearch locally
   #username: elastic
   #password: changeme
@@ -149,6 +149,7 @@ appianWayConfig:
   s3WorkSpaceLocation: inttra-int-workspace
   transformerSQSUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_transformer_inbound
   inQueueUrl: https://queue.amazonaws.com/081020446316/inttra_int_sqs_bk_inbound
+  distributorQueueUrl: https://queue.amazonaws.com/081020446316/inttra_int_sqs_file_delivery
   snsTopicARN: arn:aws:sns:us-east-1:081020446316:inttra_int_sns_event
   waitTimeSeconds: 20
   maxNumberOfMessages: 1

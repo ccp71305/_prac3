@@ -12,6 +12,7 @@ import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
 import com.inttra.mercury.booking.config.AppianWayConfig;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.networkservices.integrationprofileformat.IntegrationProfileFormatService;
 import com.inttra.mercury.subscription.model.Action;
 import com.inttra.mercury.subscription.model.ActionType;
 import com.inttra.mercury.subscription.model.Subscription;
@@ -50,6 +51,7 @@ public class TransformerServiceTest {
 
       SQSClient sqsClient = Mockito.mock(SQSClient.class);
       S3WorkspaceService s3Service = Mockito.mock(S3WorkspaceService.class);
+      IntegrationProfileFormatService ipfService = Mockito.mock(IntegrationProfileFormatService.class);
       PutObjectResult putObjectResult = new PutObjectResult();
       SendMessageResult sendMessageResult = new SendMessageResult();
 
@@ -63,7 +65,7 @@ public class TransformerServiceTest {
       
       Event event = eventGenerator.getStartRunEvent(metaData, "runid", Json.toJsonString(metaData.getProjections()), "booking", "booking-inbound" );
       
-      TransformerService transformerService = new TransformerService(appianWayConfig, sqsClient, s3Service);
+      TransformerService transformerService = new TransformerService(appianWayConfig, sqsClient, s3Service, ipfService);
       String contextCode = "requestBooking";
       transformerService.sendToTransformer(bookingRequestContract, tranformerActions, metaData, event, new HashMap<>(), bookingRequestContract.getBookingStateValue());
 
