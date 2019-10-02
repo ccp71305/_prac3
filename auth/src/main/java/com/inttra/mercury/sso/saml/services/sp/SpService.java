@@ -24,6 +24,11 @@ public class SpService extends SamlService {
     private MetadataManager metadataManager;
     private static final QName peerEntityRole = IDPSSODescriptor.DEFAULT_ELEMENT_NAME; //IDP is always peer for SP
 
+    public static final String KEY_DESTINATION_URL = "DESTINATION_URL";
+    public static final String KEY_RELAY_STATE = "RELAY_STATE";
+    private static final String SAML_MESSAGE_ID_FORMAT = "_%s";
+    private static final String REFERRER_ENTITY_RESOURCE_PATH = "sso/saml/referrer_entityId.json";
+
     @Inject
     public SpService(SamlConfig samlConfig, KeyManager keyManager, DecoderService decoderService,
                      EncoderService encoderService, SecurityPolicyResolver securityPolicyResolver,
