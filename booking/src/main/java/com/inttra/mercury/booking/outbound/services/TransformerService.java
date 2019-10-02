@@ -6,7 +6,7 @@ import com.inttra.mercury.booking.common.messaging.SQSClient;
 import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
 import com.inttra.mercury.booking.config.AppianWayConfig;
 import com.inttra.mercury.booking.model.BookingState;
-import com.inttra.mercury.booking.model.SOBookingRequestContract;
+import com.inttra.mercury.booking.model.SOContract;
 import com.inttra.mercury.booking.networkservices.integrationprofileformat.IntegrationProfileFormat;
 import com.inttra.mercury.booking.networkservices.integrationprofileformat.IntegrationProfileFormatService;
 import com.inttra.mercury.booking.util.Json;
@@ -60,7 +60,7 @@ public class TransformerService {
             metaData.getProjections().put(MetaData.Projection.TARGET_ID, String.valueOf(action.getRefId()));
             tokenAccumulator.put(EventGenerator.TOKEN_INTEGRATION_PROFILE_FORMAT_ID, String.valueOf(action.getRefId()));
 
-            if (payload instanceof SOBookingRequestContract) {
+            if (payload instanceof SOContract) {
                 IntegrationProfileFormat integrationProfileFormat = integrationProfileFormatService.getIntegrationProfileFormat(action.getRefId());
                 metaData.getProjections().put(MetaData.Projection.OUTBOUND_INTEGRATION_PROFILE_FORMAT_ID, action.getRefId());
                 metaData.getProjections().put(MetaData.Projection.OUTBOUND_FORMAT_ID, String.valueOf(integrationProfileFormat.getFormatId()));
@@ -90,8 +90,8 @@ public class TransformerService {
     public void sendToS3(String s3BucketName, String workspaceFileName, Object payload) {
         try {
             String content;
-            if (payload instanceof SOBookingRequestContract) {
-                content = ((SOBookingRequestContract) payload).getXmlPayload();
+            if (payload instanceof SOContract) {
+                content = ((SOContract) payload).getXmlPayload();
             } else {
                 content = Json.toJsonString(payload);
             }

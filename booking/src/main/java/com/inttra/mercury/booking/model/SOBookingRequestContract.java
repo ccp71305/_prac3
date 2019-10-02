@@ -13,7 +13,7 @@ import javax.validation.Valid;
 @Data
 @NoArgsConstructor
 @ApiModel(description = "The payload model for REQUEST and AMEND SO booking.")
-public class SOBookingRequestContract extends BookingRequestContract {
+public class SOBookingRequestContract extends BookingRequestContract  implements SOContract {
 
     public SOBookingRequestContract(BookingRequestContract bookingRequestContract) {
         super.setBookingState(bookingRequestContract.getBookingStateValue());

@@ -15,7 +15,7 @@ import javax.validation.Valid;
 @AllArgsConstructor
 @NoArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class SOCancelContract extends CancelMessage {
+public class SOCancelContract extends CancelMessage implements SOContract{
 
     @JsonProperty
     @Valid
