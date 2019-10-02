@@ -13,14 +13,15 @@ import java.util.List;
 @AllArgsConstructor
 public class SamlConfig {
 
-    private boolean enabled = false;
-
     private boolean enableShipmentExecutionMenu = false;
+
+    private String loginServiceUrl;
 
     private IdpConfig idp;
 
-    private String keyStorePassPhrase;
+    private SpConfig sp;
 
+    private String keyStorePassPhrase;
 
     private List<ConsumerServiceConfig> consumerServiceConfigs;
 }

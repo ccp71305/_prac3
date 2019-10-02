@@ -170,6 +170,7 @@ containerEventsConfig:
   queryResultsBucket: inttra-int-s3-booking-container-tracking-query-results
 
 nonInttraEnabled: ${awsps:/inttra/int/booking/config/noninttra}
+spotRatesEnabled: ${awsps:/inttra/int/booking/config/spotRates}
 useSequenceId: ${awsps:/inttra/int/booking/config/useSequence}
 
 customizationConfig:

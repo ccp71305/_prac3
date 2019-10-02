@@ -1,12 +1,14 @@
 package com.inttra.mercury.sso.saml.services.metadata;
 
 import com.inttra.mercury.auth.config.SamlConfig;
+import com.inttra.mercury.sso.saml.resources.IdpServiceResource;
 import org.joda.time.DateTime;
 import org.opensaml.common.xml.SAMLConstants;
 import org.opensaml.saml2.core.NameIDType;
 import org.opensaml.saml2.metadata.EntityDescriptor;
 import org.opensaml.saml2.metadata.IDPSSODescriptor;
 import org.opensaml.saml2.metadata.NameIDFormat;
+import org.opensaml.saml2.metadata.SingleLogoutService;
 import org.opensaml.saml2.metadata.SingleSignOnService;
 import org.opensaml.saml2.metadata.provider.AbstractMetadataProvider;
 import org.opensaml.saml2.metadata.provider.MetadataProviderException;
@@ -35,6 +37,9 @@ public class IDPMetadataProvider extends AbstractMetadataProvider {
     private KeyManager keyManager;
     private SamlConfig samlConfig;
     private EntityDescriptor entityDescriptor;
+
+    private static final String SAML_IDP_BASE_PATH = "/saml/idp";
+    private static final String SAML_ENDPOINT_URL_FORMAT = "%s%s/%s";
 
     public IDPMetadataProvider(KeyManager keyManager, SamlConfig samlConfig) {
         this.keyManager = keyManager;
@@ -81,6 +86,7 @@ public class IDPMetadataProvider extends AbstractMetadataProvider {
         idpssoDescriptor.addSupportedProtocol(SAMLConstants.SAML20P_NS);
         idpssoDescriptor.getSingleSignOnServices().addAll(getSingleSignOnServiceList(samlConfig));
         idpssoDescriptor.getKeyDescriptors().add(getKeyDescriptorForSigning(credential));
+        idpssoDescriptor.getSingleLogoutServices().addAll(getSingleLogOutService(samlConfig));
         idpssoDescriptor.setWantAuthnRequestsSigned(true);
 
         EntityDescriptor entityDescriptor = buildSAMLObject(EntityDescriptor.class, EntityDescriptor.DEFAULT_ELEMENT_NAME);
@@ -97,12 +103,23 @@ public class IDPMetadataProvider extends AbstractMetadataProvider {
 
     private static List<SingleSignOnService> getSingleSignOnServiceList(SamlConfig samlConfig) {
         SingleSignOnService singleSignOnServiceRedirect = buildSAMLObject(SingleSignOnService.class, SingleSignOnService.DEFAULT_ELEMENT_NAME);
-        singleSignOnServiceRedirect.setLocation(samlConfig.getIdp().getSingleSignOnServiceUrlRedirect());
+        singleSignOnServiceRedirect.setLocation(String.format(SAML_ENDPOINT_URL_FORMAT, samlConfig.getIdp().getBaseUrl(), SAML_IDP_BASE_PATH, IdpServiceResource.SINGLE_SIGN_ON_REDIRECT_PATH));
         singleSignOnServiceRedirect.setBinding(SAMLConstants.SAML2_REDIRECT_BINDING_URI);
 
         SingleSignOnService singleSignOnServicePost = buildSAMLObject(SingleSignOnService.class, SingleSignOnService.DEFAULT_ELEMENT_NAME);
-        singleSignOnServicePost.setLocation(samlConfig.getIdp().getSingleSignOnServiceUrlPost());
+        singleSignOnServicePost.setLocation(String.format(SAML_ENDPOINT_URL_FORMAT, samlConfig.getIdp().getBaseUrl(), SAML_IDP_BASE_PATH, IdpServiceResource.SINGLE_SIGN_ON_POST_PATH));
         singleSignOnServicePost.setBinding(SAMLConstants.SAML2_POST_BINDING_URI);
         return Arrays.asList(singleSignOnServiceRedirect, singleSignOnServicePost);
+    }
+
+    private static List<SingleLogoutService> getSingleLogOutService(SamlConfig samlConfig) {
+        SingleLogoutService singleLogoutServiceRedirect = buildSAMLObject(SingleLogoutService.class, SingleLogoutService.DEFAULT_ELEMENT_NAME);
+        singleLogoutServiceRedirect.setLocation(String.format(SAML_ENDPOINT_URL_FORMAT, samlConfig.getIdp().getBaseUrl(), SAML_IDP_BASE_PATH, IdpServiceResource.SINGLE_LOGOUT_REDIRECT_PATH));
+        singleLogoutServiceRedirect.setBinding(SAMLConstants.SAML2_REDIRECT_BINDING_URI);
+
+        SingleLogoutService singleLogoutServicePost = buildSAMLObject(SingleLogoutService.class, SingleLogoutService.DEFAULT_ELEMENT_NAME);
+        singleLogoutServicePost.setLocation(String.format(SAML_ENDPOINT_URL_FORMAT, samlConfig.getIdp().getBaseUrl(), SAML_IDP_BASE_PATH, IdpServiceResource.SINGLE_LOGOUT_POST_PATH));
+        singleLogoutServicePost.setBinding(SAMLConstants.SAML2_POST_BINDING_URI);
+        return Arrays.asList(singleLogoutServiceRedirect, singleLogoutServicePost);
     }
 }

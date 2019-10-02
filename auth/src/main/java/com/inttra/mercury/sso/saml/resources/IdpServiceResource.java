@@ -19,7 +19,7 @@ import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.SecurityContext;
 
 @Singleton
-@Path("/sso/idp")
+@Path("/saml/idp")
 @Produces({
             MediaType.TEXT_HTML,
             MediaType.APPLICATION_XML
@@ -28,6 +28,10 @@ import javax.ws.rs.core.SecurityContext;
 public class IdpServiceResource {
 
     private IdpService idpService;
+    public static final String SINGLE_SIGN_ON_REDIRECT_PATH = "redirect/singlesignonservice";
+    public static final String SINGLE_SIGN_ON_POST_PATH = "post/singlesignonservice";
+    public static final String SINGLE_LOGOUT_REDIRECT_PATH = "redirect/singlelogout";
+    public static final String SINGLE_LOGOUT_POST_PATH = "post/singlelogout";
 
     @Inject
     public IdpServiceResource(IdpService idpService) {
@@ -38,7 +42,7 @@ public class IdpServiceResource {
     @Timed
     @Path("/metadata")
     @Produces(MediaType.APPLICATION_XML)
-    public String getIdpMetadata(@Context SecurityContext securityContext) {
+    public String getIdpMetadata() {
         try {
             log.debug("Get IDP metadata");
             return idpService.getMetaData();
@@ -51,8 +55,9 @@ public class IdpServiceResource {
     @Timed
     @Path("/singlesignonservice")
     public void singleSingleOnService(@Context SecurityContext securityContext, @Context HttpServletRequest request, @Context HttpServletResponse response , @QueryParam("serviceName") String serviceName) {
-        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
         try {
+            idpService.validateSecurityContext(securityContext, request, response);
+            InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
             idpService.doSSOWithServiceName(response, loggedInUser, serviceName);
         } catch (Exception ex) {
             throw new RuntimeException(ex);
@@ -61,9 +66,10 @@ public class IdpServiceResource {
 
     @GET
     @Timed
-    @Path("redirect/singlesignonservice")
+    @Path(SINGLE_SIGN_ON_REDIRECT_PATH)
     public void singleSignOnServiceRedirect(@Context SecurityContext securityContext, @Context HttpServletRequest request, @Context HttpServletResponse response) {
         try {
+            idpService.validateSecurityContext(securityContext, request, response);
             InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
             idpService.doSSOWithAuthnRequest(request, response, loggedInUser);
         } catch (Exception ex) {
@@ -73,11 +79,36 @@ public class IdpServiceResource {
 
     @POST
     @Timed
-    @Path("post/singlesignonservice")
+    @Path(SINGLE_SIGN_ON_POST_PATH)
     public void singleSignOnServicePost(@Context SecurityContext securityContext, @Context HttpServletRequest request, @Context HttpServletResponse response) {
         try {
+            idpService.validateSecurityContext(securityContext, request, response);
             InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
             idpService.doSSOWithAuthnRequest(request, response, loggedInUser);
+        } catch (Exception ex) {
+            throw new RuntimeException(ex);
+        }
+    }
+
+
+    @POST
+    @Timed
+    @Path(SINGLE_LOGOUT_POST_PATH)
+    public void singleLogoutPost(@Context HttpServletRequest request, @Context HttpServletResponse response) {
+        try {
+            idpService.doSingleLogout(request, response);
+        } catch (Exception ex) {
+            throw new RuntimeException(ex);
+        }
+    }
+
+
+    @GET
+    @Timed
+    @Path(SINGLE_LOGOUT_REDIRECT_PATH)
+    public void singleLogoutRedirect(@Context SecurityContext securityContext, @Context HttpServletRequest request, @Context HttpServletResponse response) {
+        try {
+            idpService.doSingleLogout(request, response);
         } catch (Exception ex) {
             throw new RuntimeException(ex);
         }

@@ -1,6 +1,5 @@
 package com.inttra.mercury.sso.saml.services.common;
 
-import com.inttra.mercury.auth.config.ConsumerServiceConfig;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import org.joda.time.DateTime;
 import org.opensaml.Configuration;
@@ -13,7 +12,6 @@ import org.opensaml.saml2.core.AudienceRestriction;
 import org.opensaml.saml2.core.AuthenticatingAuthority;
 import org.opensaml.saml2.core.AuthnContext;
 import org.opensaml.saml2.core.AuthnContextClassRef;
-import org.opensaml.saml2.core.AuthnRequest;
 import org.opensaml.saml2.core.AuthnStatement;
 import org.opensaml.saml2.core.Conditions;
 import org.opensaml.saml2.core.Issuer;
@@ -24,8 +22,12 @@ import org.opensaml.saml2.core.StatusCode;
 import org.opensaml.saml2.core.Subject;
 import org.opensaml.saml2.core.SubjectConfirmation;
 import org.opensaml.saml2.core.SubjectConfirmationData;
+import org.opensaml.xml.XMLObject;
 import org.opensaml.xml.XMLObjectBuilderFactory;
 import org.opensaml.xml.io.MarshallingException;
+import org.opensaml.xml.io.UnmarshallingException;
+import org.opensaml.xml.parse.ParserPool;
+import org.opensaml.xml.parse.XMLParserException;
 import org.opensaml.xml.schema.XSString;
 import org.opensaml.xml.schema.impl.XSStringBuilder;
 import org.opensaml.xml.security.credential.Credential;
@@ -35,10 +37,12 @@ import org.opensaml.xml.signature.SignatureConstants;
 import org.opensaml.xml.signature.SignatureException;
 import org.opensaml.xml.signature.Signer;
 import org.opensaml.xml.util.XMLHelper;
+import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
 import javax.xml.namespace.QName;
 import java.io.IOException;
+import java.io.StringReader;
 import java.util.Base64;
 import java.util.Collections;
 import java.util.List;
@@ -78,30 +82,18 @@ public class SAMLMessageBuilder {
         return "_" + UUID.randomUUID().toString();
     }
 
-    public static Assertion buildAssertion(InttraPrincipal principal, Status status, String entityId, ConsumerServiceConfig consumerServiceConfig, AuthnRequest authnRequest) {
+    public static String randomId() {
+        return UUID.randomUUID().toString();
+    }
 
-        // build recipientEntityId, assertionConsumerUrl and inResponseTo field.
-        String recipientEntityId = null;
-        String assertionConsumerUrl = null;
-        String inResponseTo = null;
-        if(consumerServiceConfig != null) {
-            recipientEntityId = consumerServiceConfig.getEntityId();
-            assertionConsumerUrl = consumerServiceConfig.getAssertionConsumerUrl();
-        }
-        else if(authnRequest != null) {
-            recipientEntityId = authnRequest.getIssuer().getValue();
-            assertionConsumerUrl = authnRequest.getAssertionConsumerServiceURL();
-            inResponseTo = authnRequest.getID();
-        }
-        else {
-            throw new  RuntimeException("Either consumerService config or authnRequest should be provided.");
-        }
 
+    public static Assertion buildAssertion(InttraPrincipal principal, Status status, String issuerEntityId, String recipientEntityId,
+                                           String assertionConsumerUrl, String inResponseTo) {
 
         // audiencerestriction
         AudienceRestriction audienceRestriction = getAudienceRestriction(Collections.singletonList(recipientEntityId));
         Conditions conditions = getConditions(audienceRestriction);
-        AuthnStatement authnStatement = buildAuthnStatement(new DateTime(), entityId);
+        AuthnStatement authnStatement = buildAuthnStatement(new DateTime(), issuerEntityId);
 
         // build assertion
         Assertion assertion = buildSAMLObject(Assertion.class, Assertion.DEFAULT_ELEMENT_NAME);
@@ -111,7 +103,7 @@ public class SAMLMessageBuilder {
             assertion.setSubject(subject);
         }
         assertion.setConditions(conditions);
-        assertion.setIssuer(buildIssuer(entityId));
+        assertion.setIssuer(buildIssuer(issuerEntityId));
         assertion.getAuthnStatements().add(authnStatement);
         assertion.getAttributeStatements().add(buildAttributeStatement(principal));
         assertion.setID(randomSAMLId());
@@ -200,7 +192,7 @@ public class SAMLMessageBuilder {
         return authnStatement;
     }
 
-    public static void signAssertion(SignableXMLObject signableXMLObject, Credential signingCredential) throws MarshallingException, SignatureException {
+    public static void signXmlObject(SignableXMLObject signableXMLObject, Credential signingCredential) throws MarshallingException, SignatureException {
         if(signableXMLObject == null) {
             throw new RuntimeException("Cannot sign null objects");
         }
@@ -221,6 +213,12 @@ public class SAMLMessageBuilder {
             return XMLHelper.nodeToString(marshallToElement(signableXMLObject));
         }
         throw new RuntimeException("Cannot marshall null objects");
+    }
+
+    public static XMLObject unmarshallToXmlObject(ParserPool parserPool, String xmlMessage) throws XMLParserException, UnmarshallingException {
+        Document messageDoc = parserPool.parse(new StringReader(xmlMessage));
+        Element element = messageDoc.getDocumentElement();
+        return Configuration.getUnmarshallerFactory().getUnmarshaller(element).unmarshall(element);
     }
 
     public static Element marshallToElement(SignableXMLObject signableXMLObject) throws MarshallingException {

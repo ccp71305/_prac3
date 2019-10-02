@@ -1,4 +1,5 @@
-package com.inttra.mercury.booking.carrierspotrates.model;
+package com.inttra.mercury.booking.carrierspotrates.model.canonical;
+
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -6,22 +7,30 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
+
 @JsonIgnoreProperties(ignoreUnknown = true)
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 
-public class Transport {
+public class Schedule {
 
     @JsonProperty
-    private String transportMode;
+    private String fromLocation;
 
     @JsonProperty
-    private Vessel vessel;
+    private String toLocation;
 
     @JsonProperty
-    private String tradeLane;
+    private String vessel;
 
     @JsonProperty
     private String voyageNumber;
+
+    @JsonProperty
+    private int transitTimeInDays;
+
+    @JsonProperty
+    private List<ScheduleDetail> scheduleDetails;
 }

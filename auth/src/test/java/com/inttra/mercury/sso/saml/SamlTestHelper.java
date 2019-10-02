@@ -4,6 +4,8 @@ import com.inttra.mercury.auth.config.ConsumerServiceConfig;
 import com.inttra.mercury.auth.config.IdpConfig;
 import com.inttra.mercury.auth.config.KeyStoreLocator;
 import com.inttra.mercury.auth.config.SamlConfig;
+import com.inttra.mercury.auth.config.SpConfig;
+import com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder;
 import com.inttra.mercury.sso.saml.services.metadata.ResourceMetadataProvider;
 import org.bouncycastle.asn1.ASN1EncodableVector;
 import org.bouncycastle.asn1.ASN1Encoding;
@@ -22,16 +24,31 @@ import org.bouncycastle.jce.provider.BouncyCastleProvider;
 import org.bouncycastle.openssl.jcajce.JcaPEMWriter;
 import org.bouncycastle.openssl.jcajce.JcaPKCS8Generator;
 import org.bouncycastle.util.io.pem.PemObject;
+import org.joda.time.DateTime;
+import org.opensaml.saml2.core.LogoutRequest;
+import org.opensaml.saml2.core.NameID;
+import org.opensaml.saml2.core.NameIDType;
 import org.opensaml.saml2.metadata.EntityDescriptor;
 import org.opensaml.saml2.metadata.provider.MetadataProviderException;
+import org.opensaml.xml.Configuration;
+import org.opensaml.xml.XMLObject;
+import org.opensaml.xml.io.Unmarshaller;
 import org.opensaml.xml.parse.StaticBasicParserPool;
 import org.opensaml.xml.parse.XMLParserException;
 import org.springframework.security.saml.key.JKSKeyManager;
 import org.springframework.security.saml.key.KeyManager;
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+import org.xml.sax.InputSource;
 
+import javax.servlet.http.Cookie;
+import javax.xml.namespace.QName;
+import javax.xml.parsers.DocumentBuilder;
+import javax.xml.parsers.DocumentBuilderFactory;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.StringReader;
 import java.io.StringWriter;
 import java.math.BigInteger;
 import java.nio.charset.Charset;
@@ -47,29 +64,34 @@ import java.security.cert.CertificateFactory;
 import java.security.cert.X509Certificate;
 import java.util.Arrays;
 import java.util.Base64;
-import java.util.Collections;
 import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Scanner;
+import java.util.UUID;
 
 public class SamlTestHelper {
 
     public static final String PASS_PHRASE = "testKeyStorePhase";
     public static final String TEST_SERVICE_NAME = "testServiceName";
+    public static final String TEST_SP_ENTITTY_ID = "testspEntityId";
+    public static final String TEST_IDP_KSPASSWORD = "IDPKeyStorePassword";
+    public static final String TEST_SP_KSPASSWORD = "SPKeyStorePassword";
+    public static final String TEST_BASE_URL = "https://localhost:8080/auth";
 
     public static SamlConfig getSamlConfig() throws Exception {
         return SamlConfig.builder()
                 .enableShipmentExecutionMenu(true)
-                .enabled(true)
                 .keyStorePassPhrase(PASS_PHRASE)
                 .consumerServiceConfigs(Arrays.asList(getConsumerServiceConfig()))
                 .idp(getIdpConfig())
+                .sp(getSpConfig())
                 .build();
     }
 
     public static ConsumerServiceConfig getConsumerServiceConfig() {
         return ConsumerServiceConfig.builder()
-                .assertionConsumerUrl("https://test.assertionconsumerurl.com")
-                .entityId("testentityid")
+                .entityId(TEST_SP_ENTITTY_ID)
                 .serviceName(TEST_SERVICE_NAME)
                 .serviceUrl("http://testserviceurl.com")
                 .build();
@@ -83,8 +105,21 @@ public class SamlTestHelper {
                 .clockSkew(300)
                 .expiresAfter(300)
                 .entityId("idpEntityId")
-                .singleSignOnServiceUrlPost("https://localhost:8080/auth/sso/idp/post/singlesignonservice")
-                .singleSignOnServiceUrlRedirect("https://localhost:8080/auth/sso/idp/redirect/singlesignonservice")
+                .baseUrl(TEST_BASE_URL)
+                .keyStorePassword(TEST_SP_KSPASSWORD)
+                .build();
+    }
+
+    public static SpConfig getSpConfig() throws Exception {
+        KeyPair keyPair = getKeyPair();
+        return SpConfig.builder()
+                .privateKey(getEncodedPrivateKey(keyPair))
+                .certificate(getEncodedCertificate(keyPair))
+                .clockSkew(300)
+                .expiresAfter(300)
+                .entityId(TEST_SP_ENTITTY_ID)
+                .baseUrl(TEST_BASE_URL)
+                .keyStorePassword(TEST_IDP_KSPASSWORD)
                 .build();
     }
 
@@ -148,6 +183,12 @@ public class SamlTestHelper {
         return new ResourceMetadataProvider("sso/saml/idp/idpMetadata.xml", parserPool).getEntityDescriptor();
     }
 
+    public static EntityDescriptor getSpMetadata() throws IOException, XMLParserException, MetadataProviderException {
+        StaticBasicParserPool parserPool =  new StaticBasicParserPool();
+        parserPool.initialize();
+        return new ResourceMetadataProvider("sso/saml/idp/spMetadata.xml", parserPool).getEntityDescriptor();
+    }
+
     public static final String getResourceAsString(String resource) throws IOException {
         Charset charset =  Charset.forName("UTF-8");
         try (InputStream inputStream = SamlTestHelper.class.getClassLoader().getResourceAsStream(resource);
@@ -158,16 +199,50 @@ public class SamlTestHelper {
 
     public static KeyManager getNewKeyManager(SamlConfig samlConfig) {
 
-        // IDP Keys
-        IdpConfig idpConfig = samlConfig.getIdp();
+        Map<String, String> entityIdPasswordMap = new HashMap<>();
 
         try {
             KeyStore keyStore = KeyStoreLocator.createKeyStore(samlConfig.getKeyStorePassPhrase());
-            KeyStoreLocator.addPrivateKey(keyStore, idpConfig.getEntityId(), idpConfig.getPrivateKey(), idpConfig.getCertificate(), samlConfig.getKeyStorePassPhrase());
-            return new JKSKeyManager(keyStore, Collections.singletonMap(idpConfig.getEntityId(), samlConfig.getKeyStorePassPhrase()), idpConfig.getEntityId());
+            KeyStoreLocator.addPrivateKey(keyStore, samlConfig.getIdp());
+            KeyStoreLocator.addPrivateKey(keyStore, samlConfig.getSp());
+            entityIdPasswordMap.put(samlConfig.getIdp().getEntityId(), samlConfig.getIdp().getKeyStorePassword());
+            entityIdPasswordMap.put(samlConfig.getSp().getEntityId(), samlConfig.getSp().getKeyStorePassword());
+            return new JKSKeyManager(keyStore, entityIdPasswordMap, null);
         } catch (Exception e) {
             throw new RuntimeException("Error while creating a new KeyManager", e);
         }
+    }
+
+    public static XMLObject unmarshallMessage(String inputMessage, QName qName) {
+        try {
+            DocumentBuilder db = DocumentBuilderFactory.newInstance().newDocumentBuilder();
+            InputSource is = new InputSource();
+            is.setCharacterStream(new StringReader(inputMessage));
+
+            Document messageDoc = db.parse(is);
+            Element messageElem = messageDoc.getDocumentElement();
+            Unmarshaller unmarshaller = Configuration.getUnmarshallerFactory().getUnmarshaller(qName);
+            return unmarshaller.unmarshall(messageElem);
+        } catch (Exception ex) {
+            throw new RuntimeException(ex);
+        }
+    }
+
+    public static LogoutRequest getTestLogoutRequest() {
+        LogoutRequest logoutRequest = SAMLMessageBuilder.buildSAMLObject(LogoutRequest.class, LogoutRequest.DEFAULT_ELEMENT_NAME);
+        logoutRequest.setIssuer(SAMLMessageBuilder.buildIssuer(TEST_SP_ENTITTY_ID));
+        logoutRequest.setID(UUID.randomUUID().toString());
+        logoutRequest.setIssueInstant(DateTime.now());
+        logoutRequest.setDestination("testDestination");
+        NameID nameID = SAMLMessageBuilder.buildSAMLObject(NameID.class, NameID.DEFAULT_ELEMENT_NAME);
+        nameID.setValue("testuser@inttra.com");
+        nameID.setFormat(NameIDType.UNSPECIFIED);
+        logoutRequest.setNameID(nameID);
+        return logoutRequest;
+    }
+
+    public static Cookie getAuthCookie() {
+        return new Cookie("TOKEN", UUID.randomUUID().toString());
     }
 
 }

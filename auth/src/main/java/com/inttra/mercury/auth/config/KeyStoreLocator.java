@@ -40,11 +40,8 @@ public class KeyStoreLocator {
         }
     }
 
-    /*
-    * The SAML Spring Security library needs a private DSA key / public certificate pair for the IdP / SP
-    * The Java KeyStore expects a pkcs8 DER format for RSA private keys
-    * */
-    public static void addPrivateKey(KeyStore keyStore, String alias, String privateKey, String certificate, String password)
+
+    private static void addPrivateKey(KeyStore keyStore, String alias, String privateKey, String certificate, String password)
             throws IOException, NoSuchAlgorithmException, InvalidKeySpecException, KeyStoreException, CertificateException {
         byte[] decodedKey = Base64.getDecoder().decode(privateKey.getBytes());
 
@@ -56,6 +53,17 @@ public class KeyStoreLocator {
         KeySpec ks = new PKCS8EncodedKeySpec(privKeyBytes);
         RSAPrivateKey privKey = (RSAPrivateKey) KeyFactory.getInstance("RSA").generatePrivate(ks);
         keyStore.setKeyEntry(alias, privKey, passwordChars, certs.toArray(new Certificate[certs.size()]));
+    }
+
+
+    /*
+     * The SAML Spring Security library needs a private DSA key / public certificate pair for the IdP / SP
+     * The Java KeyStore expects a pkcs8 DER format for RSA private keys
+     * */
+    public static void addPrivateKey(KeyStore keyStore, SamlComponentConfig samlComponentConfig) throws InvalidKeySpecException,
+            CertificateException, NoSuchAlgorithmException, KeyStoreException, IOException {
+        addPrivateKey(keyStore, samlComponentConfig.getEntityId(), samlComponentConfig.getPrivateKey(),
+                samlComponentConfig.getCertificate(), samlComponentConfig.getKeyStorePassword());
     }
 
 

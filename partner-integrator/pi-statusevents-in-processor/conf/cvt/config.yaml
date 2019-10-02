@@ -44,3 +44,14 @@ sqsPickupConfig:
   queueUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_cv_sqs_pi_statusevents_pu
   waitTimeSeconds: 20
   maxNumberOfMessages: 3
+
+metrics:
+  frequency: 5 second                       # Default is 1 second.
+  reporters:
+    - type: datadog
+      host: https://app.datadoghq.com/api/  # Optional with UDP Transport
+      tags:
+        - pise_in:test                      # Optional. Defaults to (empty)
+      transport:
+        type: http
+        apiKey: 6e7a9baece7a210a6b377b816338620a

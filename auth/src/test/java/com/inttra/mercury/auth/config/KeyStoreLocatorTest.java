@@ -34,8 +34,7 @@ public class KeyStoreLocatorTest {
     public void addPrivateKey() throws InvalidKeySpecException, CertificateException, NoSuchAlgorithmException, KeyStoreException, IOException {
         KeyStore keyStore = KeyStoreLocator.createKeyStore(SamlTestHelper.PASS_PHRASE);
         Assert.assertNotNull(keyStore);
-        KeyStoreLocator.addPrivateKey(keyStore, samlConfig.getIdp().getEntityId(), samlConfig.getIdp().getPrivateKey(),
-                samlConfig.getIdp().getCertificate(), SamlTestHelper.PASS_PHRASE);
+        KeyStoreLocator.addPrivateKey(keyStore, samlConfig.getIdp());
         Assert.assertNotNull(keyStore);
         Assert.assertEquals(1, keyStore.size());
         Certificate certificate = keyStore.getCertificate(samlConfig.getIdp().getEntityId());

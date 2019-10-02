@@ -5,6 +5,7 @@ import com.google.inject.Binder;
 import com.inttra.mercury.sso.saml.services.common.X509CredentialImpl;
 import com.inttra.mercury.sso.saml.services.metadata.IDPMetadataProvider;
 import com.inttra.mercury.sso.saml.services.metadata.ResourceMetadataProvider;
+import com.inttra.mercury.sso.saml.services.metadata.SPMetadataProvider;
 import io.dropwizard.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
 import org.opensaml.DefaultBootstrap;
@@ -42,8 +43,9 @@ import java.security.cert.CertificateException;
 import java.security.cert.X509Certificate;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
@@ -68,61 +70,61 @@ public class SSOModule extends AbstractModule {
      */
     @Override
     protected void configure() {
+        log.info("creating keymanager");
+        // Create and bind KeyManager.
+        JKSKeyManager keyManager = getNewKeyManager();
+        bind(KeyManager.class).toInstance(keyManager);
+        bind(SamlConfig.class).toInstance(samlConfig);
 
-        if(samlConfig.isEnabled()) {
-            log.info("creating keymanager");
-            // Create and bind KeyManager.
-            JKSKeyManager keyManager = getNewKeyManager();
-            bind(KeyManager.class).toInstance(keyManager);
-            bind(SamlConfig.class).toInstance(samlConfig);
-
-            try {
-                log.info("Default bootstrap");
-                DefaultBootstrap.bootstrap();
-            } catch (Exception e) {
-                throw new RuntimeException("Error while running saml bootstrap", e);
-            }
-
-            try {
-                log.info("parserpool initialization");
-                parserPool.initialize();
-                bind(ParserPool.class).toInstance(parserPool);
-            } catch (XMLParserException e) {
-                throw new RuntimeException("Error while initialization of parser pool", e);
-            }
-
-            try {
-                log.info("Loading metadata providers");
-                List<MetadataProvider> metadataProviders = new ArrayList<>();
-                // add IDP metadata provide
-                metadataProviders.add(new IDPMetadataProvider(keyManager, samlConfig));
-
-                // add external sp metadata providers.
-                addExternalMetadataProviders(metadataProviders);
-                metadataManager = new MetadataManager(metadataProviders);
-                metadataManager.setKeyManager(keyManager);
-                metadataManager.refreshMetadata();
-                bind(MetadataManager.class).toInstance(metadataManager);
-
-            } catch (Exception e) {
-                throw new RuntimeException("Error while loading external metadata", e);
-            }
-
-            SecurityPolicy securityPolicy = new BasicSecurityPolicy();
-            securityPolicy.getPolicyRules().addAll(getSecurityPolicyRules());
-            bind(SecurityPolicyResolver.class).toInstance(new StaticSecurityPolicyResolver(securityPolicy));
+        try {
+            log.info("Default bootstrap");
+            DefaultBootstrap.bootstrap();
+        } catch (Exception e) {
+            throw new RuntimeException("Error while running saml bootstrap", e);
         }
+
+        try {
+            log.info("parserpool initialization");
+            parserPool.initialize();
+            bind(ParserPool.class).toInstance(parserPool);
+        } catch (XMLParserException e) {
+            throw new RuntimeException("Error while initialization of parser pool", e);
+        }
+
+        try {
+            log.info("Loading metadata providers");
+            List<MetadataProvider> metadataProviders = new ArrayList<>();
+            // add IDP metadata provide
+            metadataProviders.add(new IDPMetadataProvider(keyManager, samlConfig));
+
+            // add external sp metadata providers.
+            addExternalMetadataProviders(metadataProviders);
+            metadataManager = new MetadataManager(metadataProviders);
+            metadataManager.setKeyManager(keyManager);
+            metadataManager.refreshMetadata();
+            bind(MetadataManager.class).toInstance(metadataManager);
+
+        } catch (Exception e) {
+            throw new RuntimeException("Error while loading external metadata", e);
+        }
+
+        SecurityPolicy securityPolicy = new BasicSecurityPolicy();
+        securityPolicy.getPolicyRules().addAll(getSecurityPolicyRules());
+        bind(SecurityPolicyResolver.class).toInstance(new StaticSecurityPolicyResolver(securityPolicy));
     }
 
     private JKSKeyManager getNewKeyManager() {
 
-        // IDP Keys
-        IdpConfig idpConfig = samlConfig.getIdp();
+        Map<String, String> entityIdPasswordMap = new HashMap<>();
+
 
         try {
             KeyStore keyStore = KeyStoreLocator.createKeyStore(samlConfig.getKeyStorePassPhrase());
-            KeyStoreLocator.addPrivateKey(keyStore, idpConfig.getEntityId(), idpConfig.getPrivateKey(), idpConfig.getCertificate(), samlConfig.getKeyStorePassPhrase());
-            return new JKSKeyManager(keyStore, Collections.singletonMap(idpConfig.getEntityId(), samlConfig.getKeyStorePassPhrase()), idpConfig.getEntityId());
+            KeyStoreLocator.addPrivateKey(keyStore, samlConfig.getIdp());
+            KeyStoreLocator.addPrivateKey(keyStore, samlConfig.getSp());
+            entityIdPasswordMap.put(samlConfig.getIdp().getEntityId(), samlConfig.getIdp().getKeyStorePassword());
+            entityIdPasswordMap.put(samlConfig.getSp().getEntityId(), samlConfig.getSp().getKeyStorePassword());
+            return new JKSKeyManager(keyStore, entityIdPasswordMap, null);
         } catch (Exception e) {
             throw new RuntimeException("Error while creating a new KeyManager", e);
         }

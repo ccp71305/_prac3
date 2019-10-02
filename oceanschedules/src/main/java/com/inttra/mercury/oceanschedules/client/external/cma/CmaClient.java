@@ -159,6 +159,8 @@ public class CmaClient extends ExternalClient<List<CmaResult>> {
         if (cmaLeg.hasVessel()) {
             inttraLeg.setTransportName(cmaLeg.getVessel().getName());
             inttraLeg.setTransportID(cmaLeg.getVessel().getImo());
+        } else if (!Strings.isNullOrEmpty(cmaLeg.getTransportMode())) {
+            inttraLeg.setTransportName(cmaLeg.getTransportMode());
         }
         inttraLeg.setConveyanceNumber(cmaLeg.getVoyageReference());
     }

@@ -19,7 +19,6 @@ import javax.ws.rs.core.Cookie;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 import java.security.Principal;
-import java.util.Map;
 
 @Singleton
 @PreMatching
@@ -68,11 +67,33 @@ public class AuthenticationFilter implements ContainerRequestFilter {
             }
         }
 
+        Token token = null;
+        if(isSamlIntegrationPath(path)) {
+            /**
+             * Bypass authcheck on following scenarios.
+             * 1. authtoken is empty (required from external SP)
+             * 2. authtoken is present but Token is either null or not valid.(Token expired, should be redirected to login page).
+             */
+
+            if(Strings.isNullOrEmpty(authToken)) {
+                return;
+            } else {
+                token = oAuthProvider.getToken(authToken, rootPath);
+                if(token == null || !token.isValid()) {
+                    return;
+                }
+            }
+
+        }
+
         String sudoCompanyId = containerRequestContext.getHeaderString("sudoCompanyId");
         String sudoModule = containerRequestContext.getHeaderString("sudoModule");
 
         if (!Strings.isNullOrEmpty(authToken)) {
-            Token token = oAuthProvider.validateToken(authToken, rootPath);
+            if(token == null) {
+                token = oAuthProvider.validateToken(authToken, rootPath);
+            }
+
             if (token != null) {
                 if (!(("/auth/validate-user".equals(path) || "/auth/principal".equals(path)))) {
                     containerRequestContext.setSecurityContext(createPrincipalContext(authToken, token, path, sudoCompanyId, sudoModule));
@@ -83,6 +104,24 @@ public class AuthenticationFilter implements ContainerRequestFilter {
         } else {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }
+    }
+
+    /**
+     * The below list of urls are for Saml integration, which in the first attempt may not
+     * have authtoken. Application (API endpoint) will redirect them to login page.
+     * Once authenticated, they will return this filter with auth token.
+     * @param path
+     * @return
+     */
+    private boolean isSamlIntegrationPath(String path) {
+        if ("/auth/saml/idp/redirect/singlelogout".equals(path)
+                || "/auth/saml/idp/post/singlelogout".equals(path)
+                || "/auth/saml/idp/redirect/singlesignonservice".equals(path)
+                || "/auth/saml/idp/post/singlesignonservice".equals(path)
+                || "/auth/saml/idp/singlesignonservice".equals(path)) {
+            return true;
+        }
+        return false;
     }
 
     private boolean isExemptedPath(ContainerRequestContext containerRequestContext, String path) {
@@ -99,7 +138,9 @@ public class AuthenticationFilter implements ContainerRequestFilter {
                 || "/auth/users/password/reset".equals(path)
                 || "/auth/users/password/change".equals(path)
                 || "/auth/users/password/validate".equals(path)
-                || "/network/ui-configuration/chatbot-config".equals(path)) {
+                || "/network/ui-configuration/chatbot-config".equals(path)
+                || "/auth/saml/idp/metadata".equals(path)
+                || "/auth/saml/sp/metadata".equals(path)) {
                 return true;
             }
 
