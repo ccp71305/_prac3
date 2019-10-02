@@ -8,7 +8,7 @@ public class SamlDetailConverter implements DynamoDBTypeConverter<String, Map<St
 
     private static final ObjectMapper om = new ObjectMapper();
     /**
-     * Turns an object of type T into an object of type S.
+     * Turns an object of type Map<String, String> into JSON String.
      *
      * @param elements
      */
@@ -16,14 +16,13 @@ public class SamlDetailConverter implements DynamoDBTypeConverter<String, Map<St
     public String convert(Map<String, String> elements) {
         try {
             return om.writeValueAsString(elements);
-        }
-        catch (Exception e) {
-            throw new IllegalArgumentException(e);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
         }
     }
 
     /**
-     * Turns an object of type S into an object of type T.
+     * Turns a JSON String into an object of type Map<String, String>.
      *
      * @param mappedString
      */
@@ -31,9 +30,8 @@ public class SamlDetailConverter implements DynamoDBTypeConverter<String, Map<St
     public Map<String, String> unconvert(String mappedString) {
         try {
             return om.readValue(mappedString, Map.class);
-        }
-        catch (Exception e) {
-            throw new IllegalArgumentException(e);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
         }
     }
 }

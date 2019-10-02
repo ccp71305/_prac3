@@ -30,7 +30,7 @@ public class SamlMessageDetailDao extends DynamoDBCrudRepository<SamlMessageDeta
                 .hashKey(messageId)
                 .messageType(messageType)
                 .details(elements)
-                .ttl(getTTLTimeInSeconds(new Date().toInstant().plusSeconds(SAML_MESSAGE_DETAIL_TTL_IN_SEC)))
+                .ttlInEpochSeconds(getTTLTimeInEpochSeconds(new Date().toInstant().plusSeconds(SAML_MESSAGE_DETAIL_TTL_IN_SEC)))
                 .build();
         save(samlMessageDetail);
     }
@@ -43,7 +43,7 @@ public class SamlMessageDetailDao extends DynamoDBCrudRepository<SamlMessageDeta
         return findOne(SamlMessageDetail.builder().hashKey(messageId).build()).orElse(null);
     }
 
-    private Long getTTLTimeInSeconds(Instant dateTimeInstant) {
+    private Long getTTLTimeInEpochSeconds(Instant dateTimeInstant) {
         return ZonedDateTime.ofInstant(dateTimeInstant, ZoneOffset.UTC).toEpochSecond();
     }
 }

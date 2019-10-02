@@ -6,5 +6,5 @@ package com.inttra.mercury.auth.model;
 public interface DynamoTTL {
     public static final String TTL_ON_ATTRIBUTE_NAME = "ttl";
 
-    public Long getTtl();
+    public Long getTtlInEpochSeconds();
 }

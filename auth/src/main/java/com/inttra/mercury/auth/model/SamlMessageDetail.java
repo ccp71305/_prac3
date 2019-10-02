@@ -32,6 +32,6 @@ public class SamlMessageDetail implements DynamoTTL,  DynamoHashKey<String> {
     @DynamoDBTypeConverted(converter = SamlDetailConverter.class)
     public Map<String, String> details;
 
-    @DynamoDBAttribute
-    private Long ttl;
+    @DynamoDBAttribute(attributeName = DynamoTTL.TTL_ON_ATTRIBUTE_NAME)
+    private Long ttlInEpochSeconds;
 }
