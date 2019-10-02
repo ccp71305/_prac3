@@ -35,6 +35,12 @@ public class SamlMessageDetailDao extends DynamoDBCrudRepository<SamlMessageDeta
         save(samlMessageDetail);
     }
 
+    /**
+     * Saml Message id is used as Hashkey and as by standards
+     * Saml messageid starts with "_". hence mechanism to remove it.
+     * @param messageId
+     * @return
+     */
     public SamlMessageDetail getSamlMessageDetail(String messageId) {
         String hashKey = messageId;
         if(hashKey.startsWith("_")) {
