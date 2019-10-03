@@ -7,6 +7,8 @@ import com.inttra.mercury.auth.model.SamlMessageDetail;
 import com.inttra.mercury.dynamo.respository.DynamoDBCrudRepository;
 import com.inttra.mercury.dynamo.respository.DynamoRepositoryConfig;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
+import org.opensaml.xml.XMLObject;
+import org.springframework.security.saml.storage.SAMLMessageStorage;
 
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -14,9 +16,10 @@ import java.time.ZonedDateTime;
 import java.util.Date;
 import java.util.Map;
 
-public class SamlMessageDetailDao extends DynamoDBCrudRepository<SamlMessageDetail, DynamoHashKey<String>> {
+public class SamlMessageDetailDao extends DynamoDBCrudRepository<SamlMessageDetail, DynamoHashKey<String>> implements SAMLMessageStorage {
 
     private static final int SAML_MESSAGE_DETAIL_TTL_IN_SEC = 10 * 60;
+    private static final String UNDERSCORE = "_";
     @Inject
     public SamlMessageDetailDao(DynamoDBMapper dynamoDBMapper, DynamoDBMapperConfig dynamoDBMapperConfig) {
         super(dynamoDBMapper, dynamoDBMapperConfig, DynamoRepositoryConfig
@@ -25,7 +28,10 @@ public class SamlMessageDetailDao extends DynamoDBCrudRepository<SamlMessageDeta
                 .build());
     }
 
-    public void saveSamlMessage(String messageId, String messageType, Map<String, String> elements) {
+    private void saveSamlMessage(String messageId, String messageType, Map<String, String> elements) {
+        if(messageId.startsWith(UNDERSCORE)) {
+            messageId.replace(UNDERSCORE, "");
+        }
         SamlMessageDetail samlMessageDetail = SamlMessageDetail.builder()
                 .hashKey(messageId)
                 .messageType(messageType)
@@ -43,13 +49,35 @@ public class SamlMessageDetailDao extends DynamoDBCrudRepository<SamlMessageDeta
      */
     public SamlMessageDetail getSamlMessageDetail(String messageId) {
         String hashKey = messageId;
-        if(hashKey.startsWith("_")) {
-            hashKey.replace("_", "");
+        if(hashKey.startsWith(UNDERSCORE)) {
+            hashKey.replace(UNDERSCORE, "");
         }
         return findOne(SamlMessageDetail.builder().hashKey(messageId).build()).orElse(null);
     }
 
     private Long getTTLTimeInEpochSeconds(Instant dateTimeInstant) {
         return ZonedDateTime.ofInstant(dateTimeInstant, ZoneOffset.UTC).toEpochSecond();
+    }
+
+    /**
+     * Stores given message in the data store. Request must have the ID filled.
+     *
+     * @param messageId key under which will the message be stored
+     * @param message   message to store
+     */
+    @Override
+    public void storeMessage(String messageId, XMLObject message) {
+
+    }
+
+    /**
+     * Retrieves message stored under given ID.
+     *
+     * @param messageID message ID to look up
+     * @return request or null if not found
+     */
+    @Override
+    public XMLObject retrieveMessage(String messageID) {
+        return null;
     }
 }

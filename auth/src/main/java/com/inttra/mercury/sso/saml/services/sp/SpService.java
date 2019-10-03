@@ -9,6 +9,7 @@ import com.inttra.mercury.sso.saml.services.common.AuthNResponseValidationRule;
 import com.inttra.mercury.sso.saml.services.common.DecoderService;
 import com.inttra.mercury.sso.saml.services.common.EncoderService;
 import com.inttra.mercury.sso.saml.services.common.SamlService;
+import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.utils.misc.ResourceHelper;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
@@ -46,7 +47,6 @@ import java.util.Map;
 
 import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.buildIssuer;
 import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.marshallToString;
-import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.randomId;
 import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.randomSAMLId;
 import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.signXmlObject;
 
@@ -57,18 +57,17 @@ public class SpService extends SamlService {
     private MetadataManager metadataManager;
     private SamlMessageDetailDao samlMessageDetailDao;
     private static final QName peerEntityRole = IDPSSODescriptor.DEFAULT_ELEMENT_NAME; //IDP is always peer for SP
-
     public static final String KEY_DESTINATION_URL = "DESTINATION_URL";
     public static final String KEY_RELAY_STATE = "RELAY_STATE";
-    private static final String SAML_MESSAGE_ID_FORMAT = "_%s";
     private static final String REFERRER_ENTITY_RESOURCE_PATH = "sso/saml/referrer_entityId.json";
     private Map<String, String> referrerEntityMap;
+    private UserService userService;
 
     @Inject
     public SpService(SamlConfig samlConfig, KeyManager keyManager, DecoderService decoderService,
                      EncoderService encoderService, SecurityPolicyResolver securityPolicyResolver,
                      MetadataManager metadataManager, TokenService tokenService,
-                     SamlMessageDetailDao samlMessageDetailDao) {
+                     SamlMessageDetailDao samlMessageDetailDao, UserService userService) {
         super(samlConfig, keyManager, decoderService, encoderService,
                 securityPolicyResolver, metadataManager, peerEntityRole, tokenService, samlConfig.getSp().getEntityId());
         this.metadataManager = metadataManager;
@@ -77,6 +76,7 @@ public class SpService extends SamlService {
         this.samlMessageDetailDao = samlMessageDetailDao;
         this.referrerEntityMap = getReferrerEntityMap();
         this.customSecurityValidationRules.add(new AuthNResponseValidationRule(samlMessageDetailDao));
+        this.userService = userService;
     }
 
     /**
@@ -102,7 +102,7 @@ public class SpService extends SamlService {
             throw new RuntimeException("No mapping found for given refferrer url domain and entityId : " + referrer);
         }
 
-        String messageId = randomId();
+        String messageId = randomSAMLId();
         String relayState = randomSAMLId();
         AssertionConsumerService assertionConsumerService = getFirstEndPoint(getHostEntityId(), AssertionConsumerService.DEFAULT_ELEMENT_NAME);
         SingleSignOnService singleSignOnService = getFirstEndPoint(referrerEntityId, SingleSignOnService.DEFAULT_ELEMENT_NAME);
@@ -138,7 +138,7 @@ public class SpService extends SamlService {
         nameIDPolicy.setFormat(NameIDType.UNSPECIFIED);
 
         AuthnRequest authnRequest = new AuthnRequestBuilder().buildObject();
-        authnRequest.setID(String.format(SAML_MESSAGE_ID_FORMAT, messageId));
+        authnRequest.setID(messageId);
         authnRequest.setIssueInstant(DateTime.now());
         authnRequest.setDestination(destinationSingleSignOnService.getLocation());
         authnRequest.setProtocolBinding(destinationSingleSignOnService.getBinding());
@@ -157,4 +157,6 @@ public class SpService extends SamlService {
             throw new RuntimeException(e);
         }
     }
+
+    private String get
 }
