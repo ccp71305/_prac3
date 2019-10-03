@@ -386,7 +386,7 @@ public abstract class FlowStep<E extends Contract> {
 		}
 
 		@Override
-	    public void sendToS3(String s3BucketName, String workspaceFileName, Object payload) {
+	    public void sendToS3(String s3BucketName, String workspaceFileName, String payload) {
 			payloads.put(workspaceFileName, payload);
 		}
 		

@@ -41,7 +41,8 @@ public class TransformerService {
                                                  MetaData metaData,
                                                  Event startEvent,
                                                  Map<String, String> tokenAccumulator,
-                                                 BookingState state) {
+                                                 BookingState state,
+                                                 boolean isSOBooking) {
         log.info("send to transformer started.");
         final String s3BucketName = appianWayConfig.getS3WorkSpaceLocation();
         final String workspaceFileName = metaData.getRootWorkflowId() + "/" + UUID.randomUUID().toString();
@@ -52,7 +53,8 @@ public class TransformerService {
         metaData.getProjections().put(MetaData.Projection.CONTEXT_CODE, state.getContextCode());
         metaData.getProjections().put(MetaData.Projection.TARGET_TYPE, "IntegrationProfileFormat");
         // Send to S3
-        sendToS3(s3BucketName, workspaceFileName, payload);
+        final String content = getContent(payload, isSOBooking);
+        sendToS3(s3BucketName, workspaceFileName, content);
         log.info("Uploaded to bucket: " + s3BucketName + " , fileKey: " + workspaceFileName);
 
         // Send to Sqs - should never really be greater than 1. 
@@ -60,7 +62,7 @@ public class TransformerService {
             metaData.getProjections().put(MetaData.Projection.TARGET_ID, String.valueOf(action.getRefId()));
             tokenAccumulator.put(EventGenerator.TOKEN_INTEGRATION_PROFILE_FORMAT_ID, String.valueOf(action.getRefId()));
 
-            if (payload instanceof SOContract) {
+            if (isSOBooking) {
                 IntegrationProfileFormat integrationProfileFormat = integrationProfileFormatService.getIntegrationProfileFormat(action.getRefId());
                 metaData.getProjections().put(MetaData.Projection.OUTBOUND_INTEGRATION_PROFILE_FORMAT_ID, action.getRefId());
                 metaData.getProjections().put(MetaData.Projection.OUTBOUND_FORMAT_ID, String.valueOf(integrationProfileFormat.getFormatId()));
@@ -87,14 +89,15 @@ public class TransformerService {
         }
     }
 
-    public void sendToS3(String s3BucketName, String workspaceFileName, Object payload) {
+    private String getContent(Object payload, boolean isSOBooking){
+        if (isSOBooking)
+            return  ((SOContract) payload).getXmlPayload();
+        else
+            return Json.toJsonString(payload);
+    }
+
+    public void sendToS3(String s3BucketName, String workspaceFileName, final String content) {
         try {
-            String content;
-            if (payload instanceof SOContract) {
-                content = ((SOContract) payload).getXmlPayload();
-            } else {
-                content = Json.toJsonString(payload);
-            }
             s3Service.putObject(s3BucketName, workspaceFileName, content);
         } catch (Exception ex) {
             throw ex;
