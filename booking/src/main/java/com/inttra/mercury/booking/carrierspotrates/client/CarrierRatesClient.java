@@ -1,11 +1,19 @@
 package com.inttra.mercury.booking.carrierspotrates.client;
 
 import com.codahale.metrics.annotation.Timed;
+import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.booking.carrierspotrates.dao.SpotRatesDao;
 import com.inttra.mercury.booking.carrierspotrates.mapping.CarrierResponseToCanonical;
 import com.inttra.mercury.booking.carrierspotrates.model.canonical.Container;
 import com.inttra.mercury.booking.carrierspotrates.model.canonical.SpotRates;
+import com.inttra.mercury.booking.carrierspotrates.model.canonical.SpotRatesDetail;
 import com.inttra.mercury.booking.carrierspotrates.model.maersk.Offers;
 import com.inttra.mercury.booking.config.BookingConfig;
+import com.inttra.mercury.booking.dynamodb.Audit;
+import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
+import com.inttra.mercury.booking.util.IdGenerator;
+import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.config.ServiceDefinition;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
@@ -20,9 +28,13 @@ import javax.ws.rs.client.Client;
 import javax.ws.rs.client.Invocation;
 import javax.ws.rs.client.WebTarget;
 import javax.ws.rs.core.GenericType;
+import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.function.Function;
 
 import static javax.ws.rs.core.MediaType.APPLICATION_JSON;
@@ -37,20 +49,30 @@ public class CarrierRatesClient {
     private BookingConfig config;
     private Map<String, List<String>> spotRatesConfig;
     private CarrierResponseToCanonical carrierResponseToCanonical;
+    private NetworkParticipantService networkParticipantService;
+    private IdGenerator idGenerator;
+    private SpotRatesDao spotRatesDao;
 
     @Inject
     public CarrierRatesClient(Client client,
                               @Named(SERVICE_KEY) ServiceDefinition definition,
                               BookingConfig bookingConfig,
-                              CarrierResponseToCanonical carrierResponseToCanonical) {
+                              CarrierResponseToCanonical carrierResponseToCanonical,
+                              NetworkParticipantService networkParticipantService,
+                              IdGenerator idGenerator,
+                              SpotRatesDao spotRatesDao) {
         this.client = client;
         this.definition = definition;
         this.config = bookingConfig;
         this.spotRatesConfig = bookingConfig == null ? null : bookingConfig.getSpotRatesConfig();
         this.carrierResponseToCanonical = carrierResponseToCanonical;
+        this.networkParticipantService = networkParticipantService;
+        this.idGenerator = idGenerator;
+        this.spotRatesDao = spotRatesDao;
     }
 
-    public SpotRates getSpotRateOffersForInttraCompanyId(String inttraCompanyId,
+    public SpotRates getSpotRateOffersForInttraCompanyId(InttraPrincipal actor,
+                                                         String inttraCompanyId,
                                                          String carrierScac,
                                                          String departureDate,
                                                          List<Container> containers,
@@ -65,8 +87,13 @@ public class CarrierRatesClient {
                 && spotRatesConfig.get("carrierCompanyIds").contains(inttraCompanyId)) {
 
             if (StringUtils.isBlank(carrierScac)) {
-                //TODO hit NW API to get scac from ID
-                carrierScac = "maeu";
+                Optional<NetworkParticipant> networkParticipant = this.networkParticipantService.getByInttraCompanyId(inttraCompanyId);
+                if (networkParticipant.isPresent()) {
+                    carrierScac = networkParticipant.get().getScacCode();
+                } else {
+                    log.warn("No Scac found for Inttra Company Id : " + inttraCompanyId);
+                    return null;
+                }
             }
 
             String serviceUri = String.format(definition.getUri() + "/brand/%s/departuredate/%s?", carrierScac, departureDate);
@@ -96,10 +123,12 @@ public class CarrierRatesClient {
             if (response.isPresent()) {
                 try {
                     spotRates = this.carrierResponseToCanonical.map(carrierScac, response.get());
-                    /*Todo
-                // save the new model to dynamo table
-                //SpotRateOffersDao.save(SpotRatesDetail.builder.buiild());
-                */
+                    try {
+                        spotRates.setSpotRateId(saveSpotRates(inttraCompanyId, actor, Json.toJsonString(response.get()), spotRates));
+                    }catch (Exception ex){
+                        ex.printStackTrace();
+                    }
+
                     return spotRates;
                 } catch (Exception ex) {
                     log.warn("Carrier Response to spot rates mapping error : " + ex.getMessage());
@@ -147,6 +176,7 @@ public class CarrierRatesClient {
 
     private Invocation.Builder prepareAuthenticatedRequest(final WebTarget webTarget) {
         String token = getMaerskAPIToken();
+        //String token = "Atmosphere atmosphere_app_id=inttra-7nMaP7PtNxzR4LGqV49KxgqsAUD6b3nZ";
         return webTarget
                 .request()
                 .header("Authorization", token)
@@ -179,5 +209,30 @@ public class CarrierRatesClient {
             log.error("Please configure a valid choice for carrier spot rates processing. Accepted values are true of false");
             return false;
         }
+    }
+
+    private String saveSpotRates(String inttraCompanyId, InttraPrincipal actor, String carrierResponse, SpotRates spotRates) {
+        String uniqueId = idGenerator.getUniqueId(Instant.now().toEpochMilli(), inttraCompanyId) ;
+        Audit audit = new Audit(actor);
+        SpotRatesDetail spotRatesDetail = new SpotRatesDetail(
+                calcRandomUUID(),
+                uniqueId,
+                calcExpiresOn(audit.getCreatedDateUtc())
+        );
+        spotRatesDetail.setAudit(audit);
+        spotRatesDetail.setCarrierId(inttraCompanyId);
+        spotRatesDetail.setSpotRates(spotRates);
+        spotRatesDetail.setCarrierResponse(carrierResponse);
+        this.spotRatesDao.save(spotRatesDetail);
+        return uniqueId;
+    }
+
+    private String calcRandomUUID() {
+        return UUID.randomUUID().toString().replaceAll("\\-", "");
+    }
+
+    private Date calcExpiresOn(OffsetDateTime odt) {
+        OffsetDateTime expiresOn = odt.plusDays(400);
+        return Date.from(expiresOn.toInstant());
     }
 }

@@ -18,7 +18,7 @@ import java.util.List;
 public class SpotRates {
 
     @JsonProperty
-    private long spotRateId;
+    private String spotRateId;
 
     @JsonProperty
     private String carrierScac;

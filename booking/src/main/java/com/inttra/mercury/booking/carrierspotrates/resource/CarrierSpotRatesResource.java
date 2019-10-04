@@ -4,6 +4,7 @@ import com.codahale.metrics.annotation.Timed;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Inject;
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.carrierspotrates.client.CarrierRatesClient;
 import com.inttra.mercury.booking.carrierspotrates.model.canonical.Container;
 import com.inttra.mercury.booking.carrierspotrates.model.canonical.SpotRates;
@@ -50,6 +51,8 @@ public class CarrierSpotRatesResource {
                                               @NotEmpty @QueryParam("containersJson") String containers,
                                               @QueryParam("carrierScac") String scac) {
 
+        final InttraPrincipal actor = (InttraPrincipal) secContxt.getUserPrincipal();
+
         List<Container> containerList = null;
         try {
             containerList = Json.fromJsonArrayString(containers, new TypeReference<List<Container>>() {
@@ -59,7 +62,9 @@ public class CarrierSpotRatesResource {
             throw  new IllegalArgumentException("Container JSON String is invalid. valid Example: [{\"count\":10,\"isoCode\":\"40DRY\"},{\"count\":10,\"isoCode\":\"20DRY\"}] " );
         }
 
-        return carrierRatesClient.getSpotRateOffersForInttraCompanyId(inttraCompanyId,
+        return carrierRatesClient.getSpotRateOffersForInttraCompanyId(
+                actor ,
+                inttraCompanyId,
                 scac,
                 departureDate,
                 containerList,

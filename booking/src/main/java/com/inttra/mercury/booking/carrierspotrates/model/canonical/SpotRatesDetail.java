@@ -1,9 +1,13 @@
 package com.inttra.mercury.booking.carrierspotrates.model.canonical;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.*;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBHashKey;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIndexHashKey;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverted;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.inttra.mercury.booking.carrierspotrates.model.maersk.Offers;
 import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.dynamodb.Expires;
 import com.inttra.mercury.booking.dynamodb.SpotRatesConverter;
@@ -24,46 +28,49 @@ import java.util.Date;
 @JsonIgnoreProperties(ignoreUnknown=true)
 public class SpotRatesDetail implements Expires, DynamoHashKey<String> {
 
-    public static final String OFFER_ID_INDEX = "OFFER_ID_INDEX";
+    public static final String SPOT_RATE_ID_INDEX = "SPOT_RATE_ID_INDEX";
 
     @DynamoDBIgnore
-    private String offerKey;
-
-    @DynamoDBVersionAttribute
-    private Integer version;
+    private String spotRateKey;
 
     @DynamoDBAttribute
     private Audit audit;
 
     @DynamoDBAttribute
+    private String carrierId;
+
+    @DynamoDBAttribute
     @DynamoDBTypeConverted(converter = SpotRatesConverter.class)
-    private Offers offers;
+    private SpotRates spotRates;
+
+    @DynamoDBAttribute
+    private String carrierResponse;
 
     @DynamoDBAttribute
     @DynamoDBTypeConverted(converter = DateToEpochSecond.class)
     private Date expiresOn;
 
     @DynamoDBAttribute
-    @DynamoDBIndexHashKey(globalSecondaryIndexName = OFFER_ID_INDEX)
-    private String offerId;
+    @DynamoDBIndexHashKey(globalSecondaryIndexName = SPOT_RATE_ID_INDEX)
+    private String spotRateId;
 
-    public SpotRatesDetail(String offerKey, String offerId, Date expiresOn) {
-        this.offerKey = offerKey;
-        this.offerId = offerId;
+    public SpotRatesDetail(String spotRateKey, String spotRateId, Date expiresOn) {
+        this.spotRateKey = spotRateKey;
+        this.spotRateId = spotRateId;
         setExpiresOn(expiresOn);
     }
 
     @Override
     @JsonIgnore
     @DynamoDBHashKey
-    @DynamoDBAttribute(attributeName = "offerKey")
+    @DynamoDBAttribute(attributeName = "spotRateKey")
     public String getHashKey() {
-        return offerKey;
+        return spotRateKey;
     }
 
     @Override
     public void setHashKey(String hashKey) {
-        this.offerKey = hashKey;
+        this.spotRateKey = hashKey;
     }
 
     public Date getExpiresOn() {

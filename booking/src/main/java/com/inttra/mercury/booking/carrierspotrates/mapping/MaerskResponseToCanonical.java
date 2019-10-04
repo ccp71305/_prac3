@@ -44,7 +44,7 @@ public class MaerskResponseToCanonical {
         }
 
         return SpotRates.builder()
-                .spotRateId(offer.getProductOffer().getOfferId())
+                .spotRateId(String.valueOf(offer.getProductOffer().getOfferId()))
                 .carrierScac(offer.getProductOffer().getBrandScac())
                 .originUnloc(offer.getProductOffer().getOriginUnLocCode())
                 .destinationUnloc(offer.getProductOffer().getDestinationUnLocCode())
