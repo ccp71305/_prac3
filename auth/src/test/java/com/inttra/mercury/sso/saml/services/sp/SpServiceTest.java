@@ -7,6 +7,7 @@ import com.inttra.mercury.sso.saml.SamlTestHelper;
 import com.inttra.mercury.sso.saml.services.common.DecoderService;
 import com.inttra.mercury.sso.saml.services.common.EncoderService;
 import com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder;
+import com.inttra.mercury.users.providers.inttra.UserService;
 import org.apache.commons.lang.StringUtils;
 import org.junit.Assert;
 import org.junit.Before;
@@ -38,6 +39,7 @@ public class SpServiceTest {
     private TokenService mockTokenService = mock(TokenService.class);
     private StaticBasicParserPool parserPool;
     private SamlMessageDetailDao samlMessageDetailDao = mock(SamlMessageDetailDao.class);
+    private UserService userService = mock(UserService.class);
 
     @Before
     public void setUp() throws Exception {
@@ -47,7 +49,7 @@ public class SpServiceTest {
         samlConfig = SamlTestHelper.getSamlConfig();
         keyManager = SamlTestHelper.getNewKeyManager(samlConfig);
         spService = new SpService(samlConfig, keyManager, mockDecoderService, encoderService,
-                mockSecurityPolicyResolver, mockMetadataManager, mockTokenService, samlMessageDetailDao);
+                mockSecurityPolicyResolver, mockMetadataManager, mockTokenService, samlMessageDetailDao, userService);
         Mockito.when(mockMetadataManager.getEntityDescriptor(samlConfig.getIdp().getEntityId())).thenReturn(SamlTestHelper.getIdpMetadata());
         Mockito.when(mockMetadataManager.getEntityDescriptor(TEST_SP_ENTITTY_ID)).thenReturn(SamlTestHelper.getSpMetadata());
     }

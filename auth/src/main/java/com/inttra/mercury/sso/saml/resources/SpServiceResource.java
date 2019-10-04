@@ -6,9 +6,14 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.sso.saml.services.sp.SpService;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 import javax.ws.rs.GET;
+import javax.ws.rs.POST;
 import javax.ws.rs.Path;
 import javax.ws.rs.Produces;
+import javax.ws.rs.QueryParam;
+import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 
 @Singleton
@@ -43,6 +48,43 @@ public class SpServiceResource {
             return spService.getMetaData();
         } catch (Exception e) {
             throw new RuntimeException(e);
+        }
+    }
+
+    @POST
+    @Timed
+    @Path("/sendauthnrequest")
+    public void sendAuthNRequest(@Context HttpServletRequest request, @Context HttpServletResponse response, @QueryParam("referrer") String referrerUrl, @QueryParam("destinationUrl") String destinationUrl) {
+        try {
+            log.debug("Post AuthNRequest");
+            spService.sendAuthNRequest(response, referrerUrl, destinationUrl);
+        } catch (Exception ex) {
+            throw new RuntimeException(ex);
+        }
+    }
+
+
+    @POST
+    @Timed
+    @Path("/post/processresponse")
+    public void processResponsePost(@Context HttpServletRequest request, @Context HttpServletResponse response) {
+        try {
+            log.debug("Process Response - Post");
+            spService.processResponseMessage(request, response);
+        } catch (Exception ex) {
+            throw new RuntimeException(ex);
+        }
+    }
+
+    @GET
+    @Timed
+    @Path("/redirect/processresponse")
+    public void processResponseRedirect(@Context HttpServletRequest request, @Context HttpServletResponse response) {
+        try {
+            log.debug("Process Response - Redirect");
+            spService.processResponseMessage(request, response);
+        } catch (Exception ex) {
+            throw new RuntimeException(ex);
         }
     }
 

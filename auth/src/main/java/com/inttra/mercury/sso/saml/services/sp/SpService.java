@@ -1,8 +1,11 @@
 package com.inttra.mercury.sso.saml.services.sp;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.common.base.Joiner;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.config.SamlConfig;
+import com.inttra.mercury.auth.model.Token;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.persistence.SamlMessageDetailDao;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
 import com.inttra.mercury.sso.saml.services.common.AuthNResponseValidationRule;
@@ -10,14 +13,17 @@ import com.inttra.mercury.sso.saml.services.common.DecoderService;
 import com.inttra.mercury.sso.saml.services.common.EncoderService;
 import com.inttra.mercury.sso.saml.services.common.SamlService;
 import com.inttra.mercury.users.providers.inttra.UserService;
+import com.inttra.mercury.utils.misc.JsonHelper;
 import com.inttra.mercury.utils.misc.ResourceHelper;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
 import org.joda.time.DateTime;
+import org.opensaml.saml2.core.Assertion;
 import org.opensaml.saml2.core.AuthnRequest;
 import org.opensaml.saml2.core.NameIDPolicy;
 import org.opensaml.saml2.core.NameIDType;
 import org.opensaml.saml2.core.Response;
+import org.opensaml.saml2.core.Subject;
 import org.opensaml.saml2.core.impl.AuthnRequestBuilder;
 import org.opensaml.saml2.core.impl.NameIDPolicyBuilder;
 import org.opensaml.saml2.metadata.AssertionConsumerService;
@@ -35,6 +41,7 @@ import org.springframework.security.saml.context.SAMLMessageContext;
 import org.springframework.security.saml.key.KeyManager;
 import org.springframework.security.saml.metadata.MetadataManager;
 
+import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.ws.rs.core.Context;
@@ -44,6 +51,7 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 
 import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.buildIssuer;
 import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.marshallToString;
@@ -62,6 +70,12 @@ public class SpService extends SamlService {
     private static final String REFERRER_ENTITY_RESOURCE_PATH = "sso/saml/referrer_entityId.json";
     private Map<String, String> referrerEntityMap;
     private UserService userService;
+    private TokenService tokenService;
+    private static final String SAML_GRANT_TYPE = "SAML_AUTHENTICATION";
+    private static final String COOKIE_NAME_TOKEN = "TOKEN";
+    private static final int COOKIER_EXPIRY = 6 * 60 * 60; // 6 hrs
+    private static final String COOKIE_DOMAIN = ".inttra.com";
+    private static final String COOKIE_PATH = "/";
 
     @Inject
     public SpService(SamlConfig samlConfig, KeyManager keyManager, DecoderService decoderService,
@@ -77,6 +91,7 @@ public class SpService extends SamlService {
         this.referrerEntityMap = getReferrerEntityMap();
         this.customSecurityValidationRules.add(new AuthNResponseValidationRule(samlMessageDetailDao));
         this.userService = userService;
+        this.tokenService = tokenService;
     }
 
     /**
@@ -115,11 +130,33 @@ public class SpService extends SamlService {
         buildAndSendSamlOutboundMessage(authnRequest, response, singleSignOnService, relayState);
     }
 
-    public void processResponseMessage(@Context HttpServletRequest httpRequest, @Context HttpServletResponse httpResponse) throws SecurityException, MetadataProviderException, MessageDecodingException, ValidationException {
+    public void processResponseMessage(@Context HttpServletRequest httpRequest, @Context HttpServletResponse httpResponse) throws SecurityException, MetadataProviderException, MessageDecodingException, ValidationException, IOException {
         SAMLMessageContext messageContext = extractSAMLMessageContext(httpRequest, httpResponse);
         Response samlResponse = (Response) messageContext.getInboundSAMLMessage();
         validateSAMLMessage(samlResponse);
 
+        // NameID validation is already performed in AuthNResponseValidationRule.
+        String userEmailAddress = samlResponse.getAssertions().stream().filter(Objects::nonNull).map(Assertion::getSubject)
+                .filter(Objects::nonNull).map(Subject::getNameID).filter(Objects::nonNull).findFirst().map(NameIDType::getValue).get();
+
+        if(StringUtils.isEmpty(userEmailAddress)) {
+            throw new ValidationException("EmailAddress is missing in nameId element");
+        }
+        User samlUser = userService.getSamlUserByEmail(userEmailAddress);
+        if(samlUser == null) {
+            throw new SecurityException("User not found for the given emailAddress: " + userEmailAddress);
+        }
+        Token userToken = getToken(samlUser);
+        httpResponse.addCookie(getCookie(userToken.getAccessToken()));
+        httpResponse.sendRedirect(messageContext.getRelayState());
+    }
+
+    private Cookie getCookie(String authToken) {
+        Cookie cookie = new Cookie(COOKIE_NAME_TOKEN, authToken);
+        cookie.setDomain(COOKIE_DOMAIN);
+        cookie.setPath(COOKIE_PATH);
+        cookie.setMaxAge(COOKIER_EXPIRY);
+        return cookie;
     }
 
     private String getEntityIDFromReferrer(String referrer) throws URISyntaxException, IOException {
@@ -158,5 +195,8 @@ public class SpService extends SamlService {
         }
     }
 
-    private String get
+    private Token getToken(User user) {
+        String scope = Joiner.on(" ").join(user.getRoles()) + " " + Joiner.on(" ").join(user.getEntitlements());
+        return tokenService.generateToken(user, SAML_GRANT_TYPE, JsonHelper.toJson(user), scope); // Todo: GrantType
+    }
 }

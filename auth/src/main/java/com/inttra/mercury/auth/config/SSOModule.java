@@ -2,10 +2,10 @@ package com.inttra.mercury.auth.config;
 
 import com.google.inject.AbstractModule;
 import com.google.inject.Binder;
+import com.inttra.mercury.sso.saml.services.common.AuthNResponseValidationRule;
 import com.inttra.mercury.sso.saml.services.common.X509CredentialImpl;
 import com.inttra.mercury.sso.saml.services.metadata.IDPMetadataProvider;
 import com.inttra.mercury.sso.saml.services.metadata.ResourceMetadataProvider;
-import com.inttra.mercury.sso.saml.services.metadata.SPMetadataProvider;
 import com.inttra.mercury.utils.misc.ResourceHelper;
 import io.dropwizard.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
@@ -157,6 +157,9 @@ public class SSOModule extends AbstractModule {
 
         //SAML2HTTPPostSimpleSignRule
         securityPolicyRuleList.add(new SAML2HTTPPostSimpleSignRule(engine, this.parserPool, keyInfoResolver));
+
+        //AuthNResponseValidationRule
+        securityPolicyRuleList.add(new AuthNResponseValidationRule());
 
         return securityPolicyRuleList;
 
