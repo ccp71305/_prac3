@@ -1,7 +1,17 @@
 package com.inttra.mercury.booking.carrierspotrates.mapping;
 
-import com.inttra.mercury.booking.carrierspotrates.model.canonical.*;
-import com.inttra.mercury.booking.carrierspotrates.model.maersk.*;
+import com.inttra.mercury.booking.carrierspotrates.model.canonical.ChargeType;
+import com.inttra.mercury.booking.carrierspotrates.model.canonical.PriceLineItem;
+import com.inttra.mercury.booking.carrierspotrates.model.canonical.Schedule;
+import com.inttra.mercury.booking.carrierspotrates.model.canonical.ScheduleRate;
+import com.inttra.mercury.booking.carrierspotrates.model.canonical.SpotRates;
+import com.inttra.mercury.booking.carrierspotrates.model.maersk.Offer;
+import com.inttra.mercury.booking.carrierspotrates.model.maersk.Offers;
+import com.inttra.mercury.booking.carrierspotrates.model.maersk.Price_Per_Container;
+import com.inttra.mercury.booking.carrierspotrates.model.maersk.RouteScheduleFull;
+import com.inttra.mercury.booking.carrierspotrates.model.maersk.RouteSchedulesWithPrice;
+import com.inttra.mercury.booking.carrierspotrates.model.maersk.Surcharge_Per_Container;
+import com.inttra.mercury.booking.carrierspotrates.model.maersk.Surcharge_Per_Doc;
 import lombok.extern.slf4j.Slf4j;
 
 import java.text.ParseException;
