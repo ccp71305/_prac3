@@ -361,7 +361,7 @@ public class OutboundServiceTest {
 
                     List<String> emails = s.getErrorEmailActions().stream().map(Action::getRefId).collect(Collectors.toList());
                     verify(transformerService).sendToTransformer(contractArgumentCaptor.capture(),
-                            any(), any(), any(), any(),  any(), false);
+                            any(), any(), any(), any(),  any(), any());
 
                     Contract contract = contractArgumentCaptor.getValue();
 
@@ -799,7 +799,7 @@ public class OutboundServiceTest {
 
     	verify(transformerService).sendToTransformer(any(ConfirmPendingMessage.class), // will differ from confirm as it has been enriched
     			eq(subscription.getEDIActions()),
-    			eq(metaData), any(Event.class), Mockito.anyMap(), eq(BookingState.CONFIRM), false);
+    			eq(metaData), any(Event.class), Mockito.anyMap(), eq(BookingState.CONFIRM), any());
 
     	verify(blacklistEmailService).validate(eq(subscription.getEmailActions().stream().filter(x -> x.getActionType() == ActionType.EMAIL).map(x -> x.getRefId()).collect(Collectors.toSet())));
 
