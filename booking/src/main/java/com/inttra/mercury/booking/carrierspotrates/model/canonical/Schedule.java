@@ -24,6 +24,12 @@ public class Schedule {
     private String toLocation;
 
     @JsonProperty
+    private String departureDate;
+
+    @JsonProperty
+    private String arrivalDate;
+
+    @JsonProperty
     private String vessel;
 
     @JsonProperty

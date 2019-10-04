@@ -27,7 +27,13 @@ public class SpotRates {
     private String originUnloc;
 
     @JsonProperty
+    private String originDisplayName;
+
+    @JsonProperty
     private String destinationUnloc;
+
+    @JsonProperty
+    private String destinationDisplayName;
 
     @JsonProperty
     private Date validFromDate;

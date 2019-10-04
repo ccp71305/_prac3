@@ -57,7 +57,9 @@ public class MaerskResponseToCanonical {
                 .spotRateId(String.valueOf(offer.getProductOffer().getOfferId()))
                 .carrierScac(offer.getProductOffer().getBrandScac())
                 .originUnloc(offer.getProductOffer().getOriginUnLocCode())
+                .originDisplayName(offer.getProductOffer().getOriginDisplayName())
                 .destinationUnloc(offer.getProductOffer().getDestinationUnLocCode())
+                .destinationDisplayName(offer.getProductOffer().getDestinationDisplayName())
                 .validFromDate(validFromDate)
                 .validToDate(validToDate)
                 .termsAndConditionsUrl("")
@@ -71,6 +73,13 @@ public class MaerskResponseToCanonical {
         com.inttra.mercury.booking.carrierspotrates.model.canonical.ScheduleDetail scheduleDetail = null;
         schedule.setFromLocation(routeScheduleFull.getFromLocation().getSiteName());
         schedule.setToLocation(routeScheduleFull.getToLocation().getSiteName());
+        schedule.setDepartureDate(routeScheduleFull.getFromLocation().getDate()
+                .concat("T")
+                .concat(routeScheduleFull.getFromLocation().getTime()));
+        schedule.setArrivalDate(routeScheduleFull.getToLocation().getDate()
+                .concat("T")
+                .concat(routeScheduleFull.getToLocation().getTime()));
+
         schedule.setVessel(routeScheduleFull.getVessel().getName());
         schedule.setVoyageNumber(routeScheduleFull.getVoyageNumber());
         try {
