@@ -247,6 +247,7 @@ public class BookingDetail implements Expires, DynamoHashAndSortKey<String, Stri
         }
     }
 
+    @JsonIgnore
     public boolean isSOBooking(){
         return payloadType==ContractEnum.SOCancel || payloadType==ContractEnum.SORequestAmend;
     }
