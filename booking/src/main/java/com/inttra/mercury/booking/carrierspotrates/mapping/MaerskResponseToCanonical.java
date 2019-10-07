@@ -23,9 +23,9 @@ import java.util.List;
 @Slf4j
 public class MaerskResponseToCanonical {
     public static final int MINUTES_IN_A_DAY = 1440;
-    SimpleDateFormat formatDate = new SimpleDateFormat("yyyy-MM-dd");
 
     public SpotRates map(Offers carrierResponse) {
+        SimpleDateFormat formatDate = new SimpleDateFormat("yyyy-MM-dd");
 
         Offer offer = carrierResponse.getOffers().get(0);
 
@@ -110,6 +110,7 @@ public class MaerskResponseToCanonical {
     }
 
     private List<com.inttra.mercury.booking.carrierspotrates.model.canonical.Price> mapPrices(com.inttra.mercury.booking.carrierspotrates.model.maersk.Price maerskPrice) {
+        SimpleDateFormat formatDate = new SimpleDateFormat("yyyy-MM-dd");
 
         List<com.inttra.mercury.booking.carrierspotrates.model.canonical.Price> priceList = new ArrayList<>();
         List<PriceLineItem> priceLineItemList = new ArrayList<>();
