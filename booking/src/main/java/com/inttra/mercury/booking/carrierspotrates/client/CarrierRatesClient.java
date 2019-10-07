@@ -96,7 +96,7 @@ public class CarrierRatesClient {
                 }
             }
 
-            String serviceUri = String.format(definition.getUri() + "/brand/%s/departuredate/%s?", carrierScac, departureDate);
+            String serviceUri = definition.getUri() + String.format("/brand/%s/departuredate/%s?", carrierScac, departureDate);
 
             StringBuilder params = new StringBuilder();
             if (containers != null && !containers.isEmpty()) {
@@ -119,20 +119,21 @@ public class CarrierRatesClient {
             Optional<Offers> response = get(serviceUri, new GenericType<Offers>() {
             });
 
-            SpotRates spotRates = null;
+            SpotRates spotRates;
             if (response.isPresent()) {
                 try {
                     spotRates = this.carrierResponseToCanonical.map(carrierScac, response.get());
-                    try {
-                        spotRates.setSpotRateId(saveSpotRates(inttraCompanyId, actor, Json.toJsonString(response.get()), spotRates));
-                    }catch (Exception ex){
-                        ex.printStackTrace();
-                    }
+                    if(spotRates != null) {
+                        try {
+                            spotRates.setSpotRateId(saveSpotRates(inttraCompanyId, actor, Json.toJsonString(response.get()), spotRates));
+                        } catch (Exception ex) {
+                            log.warn("Error in saving to Dynamo : " + ex);
+                        }
 
-                    return spotRates;
+                        return spotRates;
+                    }
                 } catch (Exception ex) {
-                    log.warn("Carrier Response to spot rates mapping error : " + ex.getMessage());
-                    ex.printStackTrace();
+                    log.warn("Carrier Response to spot rates mapping error : " + ex);
                 }
             }
         }
@@ -140,7 +141,7 @@ public class CarrierRatesClient {
         return null;
     }
 
-    /*Optional<T>
+    /*
         When carrier is:
          1. Maersk or its alliance partners - the response should map to: "Offers" object.
      */
@@ -176,7 +177,6 @@ public class CarrierRatesClient {
 
     private Invocation.Builder prepareAuthenticatedRequest(final WebTarget webTarget) {
         String token = getMaerskAPIToken();
-        //String token = "Atmosphere atmosphere_app_id=inttra-7nMaP7PtNxzR4LGqV49KxgqsAUD6b3nZ";
         return webTarget
                 .request()
                 .header("Authorization", token)
@@ -212,7 +212,7 @@ public class CarrierRatesClient {
     }
 
     private String saveSpotRates(String inttraCompanyId, InttraPrincipal actor, String carrierResponse, SpotRates spotRates) {
-        String uniqueId = idGenerator.getUniqueId(Instant.now().toEpochMilli(), inttraCompanyId) ;
+        String uniqueId = idGenerator.getUniqueId(Instant.now().toEpochMilli(), inttraCompanyId);
         Audit audit = new Audit(actor);
         SpotRatesDetail spotRatesDetail = new SpotRatesDetail(
                 calcRandomUUID(),
