@@ -4,6 +4,7 @@ package com.inttra.mercury.booking.carrierspotrates.model.canonical;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -13,7 +14,7 @@ import java.util.List;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-
+@Builder
 public class Schedule {
 
     @JsonProperty
@@ -23,13 +24,19 @@ public class Schedule {
     private String toLocation;
 
     @JsonProperty
+    private String departureDate;
+
+    @JsonProperty
+    private String arrivalDate;
+
+    @JsonProperty
     private String vessel;
 
     @JsonProperty
     private String voyageNumber;
 
     @JsonProperty
-    private int transitTimeInDays;
+    private double transitTimeInDays;
 
     @JsonProperty
     private List<ScheduleDetail> scheduleDetails;
