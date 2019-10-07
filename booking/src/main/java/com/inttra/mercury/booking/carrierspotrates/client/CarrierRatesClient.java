@@ -36,6 +36,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import static javax.ws.rs.core.MediaType.APPLICATION_JSON;
 
@@ -101,19 +102,15 @@ public class CarrierRatesClient {
             StringBuilder params = new StringBuilder();
             if (containers != null && !containers.isEmpty()) {
                 params.append("includeContainerInfo=").append("true");
-                for (Container container : containers) {
-                    params.append("&containers=").append(container.getCount()).append("x").append(container.getIsoCode());
-                }
+                Map<String, Integer> consolidatedContainers = containers.stream().collect(
+                        Collectors.groupingBy(Container::getIsoCode, Collectors.summingInt(Container::getCount)));
+                //remove hard coding and uncomment below once we implement calling MAERSK API to get Container Names by ISO CODE
+                //consolidatedContainers.forEach((type, count) -> params.append("&containers=").append(count).append("x").append(type));
+                params.append("&containers=").append(10).append("x").append("20DRY");
             }
 
-            if (originUnloc != null) {
-                params.append("&originUnLocCode=").append(originUnloc);
-            }
-
-            if (destinationUnloc != null) {
-                params.append("&destinationUnLocCode=").append(destinationUnloc);
-            }
-
+            params.append("&originUnLocCode=").append(originUnloc);
+            params.append("&destinationUnLocCode=").append(destinationUnloc);
             serviceUri = serviceUri + params;
 
             Optional<Offers> response = get(serviceUri, new GenericType<Offers>() {
@@ -123,14 +120,13 @@ public class CarrierRatesClient {
             if (response.isPresent()) {
                 try {
                     spotRates = this.carrierResponseToCanonical.map(carrierScac, response.get());
-                    if(spotRates != null) {
+                    if (spotRates != null) {
                         try {
                             spotRates.setSpotRateId(saveSpotRates(inttraCompanyId, actor, Json.toJsonString(response.get()), spotRates));
+                            return spotRates;
                         } catch (Exception ex) {
                             log.warn("Error in saving to Dynamo : " + ex);
                         }
-
-                        return spotRates;
                     }
                 } catch (Exception ex) {
                     log.warn("Carrier Response to spot rates mapping error : " + ex);
@@ -228,7 +224,7 @@ public class CarrierRatesClient {
     }
 
     private String calcRandomUUID() {
-        return UUID.randomUUID().toString().replaceAll("\\-", "");
+        return UUID.randomUUID().toString().replaceAll("-", "");
     }
 
     private Date calcExpiresOn(OffsetDateTime odt) {

@@ -8,7 +8,7 @@ public class CarrierResponseToCanonical {
     public SpotRates map(String scac, Offers carrierResponse) {
         switch (scac.toUpperCase()) {
             case "MAEU":
-            case "SAFU":
+            case "SAFM":
                 return maerskResponse(carrierResponse);
             default:
                 throw new IllegalArgumentException("Carrier scac not found for Mapping : " + scac);
