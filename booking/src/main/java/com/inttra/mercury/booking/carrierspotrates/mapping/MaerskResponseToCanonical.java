@@ -47,7 +47,7 @@ public class MaerskResponseToCanonical {
                 validFromDate = formatDate.parse(offer.getProductOffer().getValidFromDate());
             }
         } catch (ParseException ex) {
-            log.warn("Valid From date Parsing error :" + ex);
+            log.warn("Valid From date Parsing error :" , ex);
         }
 
         try {
@@ -55,7 +55,7 @@ public class MaerskResponseToCanonical {
                 validToDate = formatDate.parse(offer.getProductOffer().getValidToDate());
             }
         } catch (ParseException ex) {
-            log.warn("Valid To date Parsing error :" + ex);
+            log.warn("Valid To date Parsing error :" , ex);
         }
 
         return SpotRates.builder()
@@ -90,7 +90,7 @@ public class MaerskResponseToCanonical {
         try {
             schedule.setTransitTimeInDays(Double.parseDouble(routeScheduleFull.getTransitTime()) / 1440);
         } catch (NumberFormatException ex) {
-            log.warn("Error in Converting Transit time to Days: " + ex);
+            log.warn("Error in Converting Transit time to Days: " , ex);
             schedule.setTransitTimeInDays(0);
         }
 
@@ -137,7 +137,7 @@ public class MaerskResponseToCanonical {
                 if (pricePerContainer.getPriceValidFromDate() != null)
                     price.setPriceValidFromDate(formatDate.parse(pricePerContainer.getPriceValidFromDate()));
             } catch (ParseException ex) {
-                log.warn("Valid From date Parsing error :" + ex);
+                log.warn("Valid From date Parsing error :" , ex);
             }
 
             //add Bas

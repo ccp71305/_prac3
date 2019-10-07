@@ -125,11 +125,11 @@ public class CarrierRatesClient {
                             spotRates.setSpotRateId(saveSpotRates(inttraCompanyId, actor, Json.toJsonString(response.get()), spotRates));
                             return spotRates;
                         } catch (Exception ex) {
-                            log.warn("Error in saving to Dynamo : " + ex);
+                            log.warn("Error in saving to Dynamo : " , ex);
                         }
                     }
                 } catch (Exception ex) {
-                    log.warn("Carrier Response to spot rates mapping error : " + ex);
+                    log.warn("Carrier Response to spot rates mapping error : " , ex);
                 }
             }
         }
@@ -158,7 +158,7 @@ public class CarrierRatesClient {
                 return Optional.ofNullable(response);
             } catch (WebApplicationException | ProcessingException e) {
                 log.warn("number of retries : " + i);
-                log.warn("Retrying GET call to following service: " + webTarget.getUri().toString() + " \n exception: \n" + e.getMessage());
+                log.warn("Retrying GET call to following service: " + webTarget.getUri().toString() + " \n exception: \n" , e);
                 i++;
                 if (i == 3) {
                     log.error("Exception occurred while calling GET to following service: " + webTarget.getUri().toString(), e);
