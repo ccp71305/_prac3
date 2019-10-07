@@ -104,7 +104,7 @@ public class CarrierRatesClient {
                 params.append("includeContainerInfo=").append("true");
                 Map<String, Integer> consolidatedContainers = containers.stream().collect(
                         Collectors.groupingBy(Container::getIsoCode, Collectors.summingInt(Container::getCount)));
-                //remove hard coding and uncomment below once we implement calling MAERSK API to get Container Names by ISO CODE
+                //TODO - remove hard coding and uncomment below once we implement calling MAERSK API to get Container Names by ISO CODE
                 //consolidatedContainers.forEach((type, count) -> params.append("&containers=").append(count).append("x").append(type));
                 params.append("&containers=").append(10).append("x").append("20DRY");
             }

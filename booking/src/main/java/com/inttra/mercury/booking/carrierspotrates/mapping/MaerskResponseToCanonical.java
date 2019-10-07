@@ -46,11 +46,16 @@ public class MaerskResponseToCanonical {
             if (offer.getProductOffer().getValidFromDate() != null) {
                 validFromDate = formatDate.parse(offer.getProductOffer().getValidFromDate());
             }
+        } catch (ParseException ex) {
+            log.warn("Valid From date Parsing error :" + ex);
+        }
+
+        try {
             if (offer.getProductOffer().getValidToDate() != null) {
                 validToDate = formatDate.parse(offer.getProductOffer().getValidToDate());
             }
         } catch (ParseException ex) {
-            log.warn(ex.getMessage());
+            log.warn("Valid To date Parsing error :" + ex);
         }
 
         return SpotRates.builder()
@@ -85,7 +90,7 @@ public class MaerskResponseToCanonical {
         try {
             schedule.setTransitTimeInDays(Double.parseDouble(routeScheduleFull.getTransitTime()) / 1440);
         } catch (NumberFormatException ex) {
-            log.warn(ex.getMessage());
+            log.warn("Error in Converting Transit time to Days: " + ex);
             schedule.setTransitTimeInDays(0);
         }
 
@@ -95,17 +100,8 @@ public class MaerskResponseToCanonical {
             scheduleDetail = new com.inttra.mercury.booking.carrierspotrates.model.canonical.ScheduleDetail();
             scheduleDetail.setFromLocation(detail.getFromLocation().getSiteName());
             scheduleDetail.setToLocation(detail.getToLocation().getSiteName());
-
-              /*  scheduleDetail.setDepartureDateTime(detail.getFromLocation().getDate()
-                                .concat("T")
-                                .concat(detail.getFromLocation().getTime()));
-                scheduleDetail.setArrivalDateTime(detail.getToLocation().getDate()
-                        .concat("T")
-                        .concat(detail.getFromLocation().getTime())); */
-
             scheduleDetail.setVessel(detail.getTransport().getVessel().getName());
             scheduleDetail.setVoyageNumber(detail.getTransport().getVoyageNumber());
-
             scheduleDetailList.add(scheduleDetail);
         }
         schedule.setScheduleDetails(scheduleDetailList);
@@ -141,7 +137,7 @@ public class MaerskResponseToCanonical {
                 if (pricePerContainer.getPriceValidFromDate() != null)
                     price.setPriceValidFromDate(formatDate.parse(pricePerContainer.getPriceValidFromDate()));
             } catch (ParseException ex) {
-                log.warn(ex.getMessage());
+                log.warn("Valid From date Parsing error :" + ex);
             }
 
             //add Bas
