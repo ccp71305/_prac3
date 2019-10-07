@@ -43,6 +43,7 @@ import static javax.ws.rs.core.MediaType.APPLICATION_JSON;
 @Singleton
 @Slf4j
 public class CarrierRatesClient {
+    public static final int DAYS_TO_EXPIRE = 400;
     private final String SERVICE_KEY = "spot-rates";
 
     private final ServiceDefinition definition;
@@ -228,7 +229,7 @@ public class CarrierRatesClient {
     }
 
     private Date calcExpiresOn(OffsetDateTime odt) {
-        OffsetDateTime expiresOn = odt.plusDays(400);
+        OffsetDateTime expiresOn = odt.plusDays(DAYS_TO_EXPIRE);
         return Date.from(expiresOn.toInstant());
     }
 }

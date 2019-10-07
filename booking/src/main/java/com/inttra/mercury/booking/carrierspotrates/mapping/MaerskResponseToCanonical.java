@@ -22,6 +22,7 @@ import java.util.List;
 
 @Slf4j
 public class MaerskResponseToCanonical {
+    public static final int MINUTES_IN_A_DAY = 1440;
     SimpleDateFormat formatDate = new SimpleDateFormat("yyyy-MM-dd");
 
     public SpotRates map(Offers carrierResponse) {
@@ -88,7 +89,7 @@ public class MaerskResponseToCanonical {
         schedule.setVessel(routeScheduleFull.getVessel().getName());
         schedule.setVoyageNumber(routeScheduleFull.getVoyageNumber());
         try {
-            schedule.setTransitTimeInDays(Double.parseDouble(routeScheduleFull.getTransitTime()) / 1440);
+            schedule.setTransitTimeInDays(Double.parseDouble(routeScheduleFull.getTransitTime()) / MINUTES_IN_A_DAY);
         } catch (NumberFormatException ex) {
             log.warn("Error in Converting Transit time to Days: " , ex);
             schedule.setTransitTimeInDays(0);
@@ -134,8 +135,9 @@ public class MaerskResponseToCanonical {
             price.setContainerType(pricePerContainer.getContainersizetype());
 
             try {
-                if (pricePerContainer.getPriceValidFromDate() != null)
+                if (pricePerContainer.getPriceValidFromDate() != null) {
                     price.setPriceValidFromDate(formatDate.parse(pricePerContainer.getPriceValidFromDate()));
+                }
             } catch (ParseException ex) {
                 log.warn("Valid From date Parsing error :" , ex);
             }
