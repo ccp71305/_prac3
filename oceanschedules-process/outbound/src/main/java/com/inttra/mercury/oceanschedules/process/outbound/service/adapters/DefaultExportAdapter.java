@@ -1,6 +1,7 @@
 package com.inttra.mercury.oceanschedules.process.outbound.service.adapters;
 
 import com.google.inject.Inject;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
 import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.integrationprofile.IntegrationProfileServiceImpl;
@@ -27,13 +28,14 @@ public class DefaultExportAdapter extends  ExportAdapter implements Serializable
     @Inject
     public DefaultExportAdapter(IntegrationProfileServiceImpl integrationProfileServiceImpl,
                                 IntegrationProfileFormatServiceImpl integrationProfileFormatServiceImpl,
+                                InformationLogger informationLogger,
                                 OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration,
                                 S3WorkspaceService s3WorkspaceService,
                                 SQSClient sqsClient,
                                 EdifactControlNumGenerator edifactControlNumGenerator,
                                 TokenResolver tokenResolver) {
         super(integrationProfileServiceImpl, integrationProfileFormatServiceImpl,
-                oceanSchedulesOutboundProcessorConfiguration, s3WorkspaceService,
+                informationLogger, oceanSchedulesOutboundProcessorConfiguration, s3WorkspaceService,
                 sqsClient, edifactControlNumGenerator, tokenResolver);
     }
 
@@ -85,26 +87,26 @@ public class DefaultExportAdapter extends  ExportAdapter implements Serializable
             writeToS3(transformerBucketName, transformerOutputFileName, sparkPortPairScheduleGroupList, inttraCompanyId);
             createMetaDataAndSendSQSMessage(scheduleExportSummary, transformerOutputFileName, inttraCompanyId);
         } catch (Exception ex) {
-            log.error(String.format("%s - Exception due to %s", inttraCompanyId, ex));
+            informationLogger.addErrorLog(String.format("%s - Exception due to %s", inttraCompanyId, ex));
         }
     }
 
     private void writeToS3(String bucketName, String transformerOutputFileName, List<List<List<DeltaPortPairSchedule>>> sparkPortPairScheduleGroupList, String inttraCompanyId) throws Exception {
-        log.info(String.format("%s - Output Filename: %s", inttraCompanyId, transformerOutputFileName));
+        informationLogger.addInfoLog(String.format("%s - Output Filename: %s", inttraCompanyId, transformerOutputFileName));
         String content = OBJECT_MAPPER.writeValueAsString(sparkPortPairScheduleGroupList);
         s3WorkspaceService.putObject(bucketName, transformerOutputFileName, content);
-        log.info(String.format("%s - File Written to S3", inttraCompanyId));
+        informationLogger.addInfoLog(String.format("%s - File Written to S3", inttraCompanyId));
     }
 
     private void createMetaDataAndSendSQSMessage(ScheduleExportSummary scheduleExportSummary, String transformerOutputFileName, String inttraCompanyId) {
         try {
             MetaData metaData = buildMetaData(scheduleExportSummary, transformerOutputFileName);
             String content = OBJECT_MAPPER.writeValueAsString(metaData);
-            log.info(String.format("%s - Metadata - %s", inttraCompanyId, content));
+            informationLogger.addInfoLog(String.format("%s - Metadata - %s", inttraCompanyId, content));
             sqsClient.sendMessage(oceanSchedulesOutboundProcessorConfiguration.getOutQueueUrl(), content);
-            log.info(String.format("%s - Submitted message to Transformer", inttraCompanyId));
+            informationLogger.addInfoLog(String.format("%s - Submitted message to Transformer", inttraCompanyId));
         } catch (Exception ex) {
-            log.error(String.format("%s - SQS Message Failure due to %s", inttraCompanyId, ex));
+            informationLogger.addErrorLog(String.format("%s - SQS Message Failure due to %s", inttraCompanyId, ex));
         }
     }
 

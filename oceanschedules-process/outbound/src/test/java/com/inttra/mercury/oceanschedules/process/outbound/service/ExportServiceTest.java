@@ -2,6 +2,7 @@ package com.inttra.mercury.oceanschedules.process.outbound.service;
 
 
 import com.google.common.collect.Sets;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.alias.AliasServiceImpl;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.NetworkParticipantServiceImpl;
@@ -62,6 +63,9 @@ public class ExportServiceTest {
     S3WorkspaceService s3WorkspaceService;
 
     @Mocked
+    InformationLogger informationLogger;
+
+    @Mocked
     SparkConf sparkConf;
 
     @Mocked
@@ -90,6 +94,7 @@ public class ExportServiceTest {
                 preferenceResolver,
                 aliasServiceImpl,
                 networkParticipantServiceImpl,
+                informationLogger,
                 exportAdapterFactory,
                 s3WorkspaceService);
     }

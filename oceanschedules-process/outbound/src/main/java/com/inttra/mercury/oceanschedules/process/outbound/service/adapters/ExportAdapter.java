@@ -6,6 +6,7 @@ import com.google.common.base.Strings;
 import com.google.common.collect.Lists;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.format.FormatServiceImpl;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.format.model.Format;
@@ -21,7 +22,6 @@ import com.inttra.mercury.oceanschedules.process.outbound.model.DeltaPortPairSch
 import com.inttra.mercury.oceanschedules.process.outbound.model.S3UploadObject;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
 import com.inttra.mercury.oceanschedules.process.outbound.service.EdifactControlNumGenerator;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.RandomStringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.spark.api.java.JavaRDD;
@@ -36,7 +36,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-@Slf4j
 public abstract class ExportAdapter implements Serializable {
     protected final static String BACK_SLASH = "/";
     protected final static int SPARK_PORT_PAIR_GROUP = 999;
@@ -64,6 +63,7 @@ public abstract class ExportAdapter implements Serializable {
 
     protected final IntegrationProfileServiceImpl integrationProfileServiceImpl;
     protected final IntegrationProfileFormatServiceImpl integrationProfileFormatServiceImpl;
+    protected final InformationLogger informationLogger;
     protected final OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration;
     protected final S3WorkspaceService s3WorkspaceService;
     protected final SQSClient sqsClient;
@@ -72,6 +72,7 @@ public abstract class ExportAdapter implements Serializable {
 
     public ExportAdapter(IntegrationProfileServiceImpl integrationProfileServiceImpl,
                          IntegrationProfileFormatServiceImpl integrationProfileFormatServiceImpl,
+                         InformationLogger informationLogger,
                          OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration,
                          S3WorkspaceService s3WorkspaceService,
                          SQSClient sqsClient,
@@ -79,6 +80,7 @@ public abstract class ExportAdapter implements Serializable {
                          TokenResolver tokenResolver) {
         this.integrationProfileServiceImpl = integrationProfileServiceImpl;
         this.integrationProfileFormatServiceImpl = integrationProfileFormatServiceImpl;
+        this.informationLogger = informationLogger;
         this.oceanSchedulesOutboundProcessorConfiguration = oceanSchedulesOutboundProcessorConfiguration;
         this.s3WorkspaceService = s3WorkspaceService;
         this.sqsClient = sqsClient;
@@ -289,7 +291,7 @@ public abstract class ExportAdapter implements Serializable {
                 }
                 uploadCount++;
             } catch (Exception e) {
-                log.error(String.format("%s-%s Error while uploading S3 File %s - %s", scac, inttraCompanyId, s3UploadObject.getLocalFile(), ExceptionUtils.getStackTrace(e)));
+                informationLogger.addErrorLog(String.format("%s-%s Error while uploading S3 File %s - %s", scac, inttraCompanyId, s3UploadObject.getLocalFile(), ExceptionUtils.getStackTrace(e)));
                 break;
             }
         }
@@ -301,7 +303,7 @@ public abstract class ExportAdapter implements Serializable {
                 try {
                     s3WorkspaceService.deleteObject(s3UploadObject.getDestinationBucket(), s3UploadObject.getDestinationKey());
                 } catch (Exception e) {
-                    log.error(String.format("%s-%s Error while removing S3 File %s - %s", scac, inttraCompanyId, s3UploadObject.getLocalFile(), ExceptionUtils.getStackTrace(e)));
+                    informationLogger.addErrorLog(String.format("%s-%s Error while removing S3 File %s - %s", scac, inttraCompanyId, s3UploadObject.getLocalFile(), ExceptionUtils.getStackTrace(e)));
                 }
             }
             return false;
@@ -311,7 +313,7 @@ public abstract class ExportAdapter implements Serializable {
                     File sourceFile = new File(s3UploadObject.getLocalFile());
                     sourceFile.delete();
                 } catch (Exception e) {
-                    log.error(String.format("%s-%s Error while removing Local File %s - %s", scac, inttraCompanyId, s3UploadObject.getLocalFile(), ExceptionUtils.getStackTrace(e)));
+                    informationLogger.addErrorLog(String.format("%s-%s Error while removing Local File %s - %s", scac, inttraCompanyId, s3UploadObject.getLocalFile(), ExceptionUtils.getStackTrace(e)));
                 }
             }
         }

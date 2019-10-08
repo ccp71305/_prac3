@@ -93,7 +93,7 @@ public class OceanSchedulesOutboundProcessModuleTest {
 
         new Expectations() {
             {
-                new OutboundProcessorTask(null, null, null, null, null);
+                new OutboundProcessorTask(null, null, null, null, null, null);
                 times = 1;
             }
         };

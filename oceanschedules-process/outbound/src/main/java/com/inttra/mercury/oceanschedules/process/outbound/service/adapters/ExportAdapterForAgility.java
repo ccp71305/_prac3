@@ -3,6 +3,7 @@ package com.inttra.mercury.oceanschedules.process.outbound.service.adapters;
 import com.amazonaws.services.s3.model.ObjectMetadata;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.integrationprofile.IntegrationProfile;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.integrationprofile.IntegrationProfileServiceImpl;
@@ -40,13 +41,14 @@ public class ExportAdapterForAgility extends ExportAdapter implements Serializab
     @Inject
     public ExportAdapterForAgility(IntegrationProfileServiceImpl integrationProfileServiceImpl,
                                    IntegrationProfileFormatServiceImpl integrationProfileFormatServiceImpl,
+                                   InformationLogger informationLogger,
                                    OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration,
                                    S3WorkspaceService s3WorkspaceService,
                                    SQSClient sqsClient,
                                    EdifactControlNumGenerator edifactControlNumGenerator,
                                    TokenResolver tokenResolver) {
         super(integrationProfileServiceImpl, integrationProfileFormatServiceImpl,
-                oceanSchedulesOutboundProcessorConfiguration, s3WorkspaceService,
+                informationLogger, oceanSchedulesOutboundProcessorConfiguration, s3WorkspaceService,
                 sqsClient, edifactControlNumGenerator, tokenResolver);
     }
 
@@ -72,7 +74,7 @@ public class ExportAdapterForAgility extends ExportAdapter implements Serializab
             IntegrationProfile ip = getIntegrationProfileById(inttraCompanyId, ipf.getIntegrationProfileId().toString());
 
             String tempFilename = createTempFileName(inttraCompanyId, aliasOrScac, ipf, ip);
-            log.info(String.format("%s - Writing to temp file: %s", inttraCompanyId, tempFilename));
+            informationLogger.addInfoLog(String.format("%s - Writing to temp file: %s", inttraCompanyId, tempFilename));
             String interchangeControlRefNum = edifactControlNumGenerator.getUniqueId();
             try (BufferedWriter bw = createFile(tempFilename, inttraCompanyId, ipf, now, interchangeControlRefNum)) {
                 startMessage(bw, now, ++unhCount, segmentCount);
@@ -92,11 +94,11 @@ public class ExportAdapterForAgility extends ExportAdapter implements Serializab
             writeToS3(tempFile, inttraCompanyId, aliasOrScac, ip, ipf, scheduleExportSummary);
             if (tempFile.exists()) {
                 tempFile.delete();
-                log.info(String.format("%s - Successfully deleted temp file: %s", inttraCompanyId, tempFile.getAbsolutePath()));
+                informationLogger.addInfoLog(String.format("%s - Successfully deleted temp file: %s", inttraCompanyId, tempFile.getAbsolutePath()));
             }
 
         } catch (Exception e) {
-            log.error(String.format("%s - Failed to create Agility file due to %s",inttraCompanyId, ExceptionUtils.getStackTrace(e)));
+            informationLogger.addErrorLog(String.format("%s - Failed to create Agility file due to %s",inttraCompanyId, ExceptionUtils.getStackTrace(e)));
         }
     }
 
@@ -194,7 +196,7 @@ public class ExportAdapterForAgility extends ExportAdapter implements Serializab
         if ("true".equalsIgnoreCase(zipFlag)) {
             sourceFile = createZipFile(inttraCompanyId, tempFile);
             if (sourceFile == null) {
-                log.error(String.format("%s - ZIP File was not created", inttraCompanyId));
+                informationLogger.addErrorLog(String.format("%s - ZIP File was not created", inttraCompanyId));
                 return;
             }
         } else {
@@ -213,26 +215,26 @@ public class ExportAdapterForAgility extends ExportAdapter implements Serializab
         String bridgeBucket = oceanSchedulesOutboundProcessorConfiguration.getS3Config().getS3BridgeBucket();
         String bridgeTarget = deliveryPath + sourceFile.getName();
         s3WorkspaceService.multiPartUpload(bridgeBucket, bridgeTarget, sourceFile, metadata);
-        log.info(String.format("%s - Upload file to s3: %s", inttraCompanyId, bridgeTarget));
+        informationLogger.addInfoLog(String.format("%s - Upload file to s3: %s", inttraCompanyId, bridgeTarget));
 
         String archiveBridgeTarget = archivePath + sourceFile.getName();
         s3WorkspaceService.copyObject(bridgeBucket, bridgeTarget, bridgeBucket, archiveBridgeTarget);
-        log.info(String.format("%s - Copied file to s3: %s", inttraCompanyId, archiveBridgeTarget));
+        informationLogger.addInfoLog(String.format("%s - Copied file to s3: %s", inttraCompanyId, archiveBridgeTarget));
 
         sourceFile.delete();
-        log.info(String.format("%s - Successfully deleted temp file: %s", inttraCompanyId, sourceFile.getAbsolutePath()));
+        informationLogger.addInfoLog(String.format("%s - Successfully deleted temp file: %s", inttraCompanyId, sourceFile.getAbsolutePath()));
     }
 
     private File createZipFile(String inttraCompanyId, File inputFile) throws Exception {
         String inputFilename = inputFile.getName();
         if (!inputFile.exists()) {
-            log.error(String.format("%s - temporary file '%s' could not be found!", inttraCompanyId, inputFile.getAbsolutePath()));
+            informationLogger.addErrorLog(String.format("%s - temporary file '%s' could not be found!", inttraCompanyId, inputFile.getAbsolutePath()));
             return null;
         }
 
         byte[] buffer = new byte[ZIP_BUFFER];
         String zipFileName =  FilenameUtils.removeExtension(inputFilename) + ".zip";
-        log.info(String.format("%s - Creating zip file %s", inttraCompanyId, zipFileName));
+        informationLogger.addInfoLog(String.format("%s - Creating zip file %s", inttraCompanyId, zipFileName));
         try (FileOutputStream outputStream = new FileOutputStream(zipFileName);
              ZipOutputStream zipOutputStream = new ZipOutputStream(outputStream);
              FileInputStream inputStream = new FileInputStream(inputFile)) {
@@ -243,7 +245,7 @@ public class ExportAdapterForAgility extends ExportAdapter implements Serializab
                 zipOutputStream.write(buffer, 0, len);
             }
         } catch(IOException ex){
-            log.error(String.format("%s - Could not create zip file %s duw to %s", inttraCompanyId, zipFileName, ex));
+            informationLogger.addErrorLog(String.format("%s - Could not create zip file %s duw to %s", inttraCompanyId, zipFileName, ex));
             throw ex;
         }
         return new File(zipFileName);

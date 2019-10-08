@@ -4,12 +4,12 @@ package com.inttra.mercury.oceanschedules.process.outbound.service;
 import com.amazonaws.services.s3.model.ObjectMetadata;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.outbound.config.OceanSchedulesOutboundProcessorConfiguration;
 import com.inttra.mercury.oceanschedules.process.outbound.model.DeltaPortPairSchedule;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
 import com.opencsv.CSVWriter;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.parquet.Strings;
 
 import java.io.File;
@@ -25,7 +25,6 @@ import java.util.List;
 import java.util.UUID;
 
 @Singleton
-@Slf4j
 public class CSVWrite implements Serializable {
 
     private final static String[] sqlCommand = new String[]{"EXEC SQL ALTER SESSION SET NLS_DATE_FORMAT = 'YYYYMMDDHH24MISS'"};
@@ -33,6 +32,7 @@ public class CSVWrite implements Serializable {
 
     private S3WorkspaceService s3WorkspaceService;
     private OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration;
+    private InformationLogger informationLogger;
     private String rootworkflowId;
     private ScheduleExportSummary scheduleExportSummary;
     private String inttraCompanyId;
@@ -47,9 +47,11 @@ public class CSVWrite implements Serializable {
 
     @Inject
     public CSVWrite(S3WorkspaceService s3WorkspaceService,
-                    OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration) {
+                    OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration,
+                    InformationLogger informationLogger) {
         this.s3WorkspaceService = s3WorkspaceService;
         this.oceanSchedulesOutboundProcessorConfiguration = oceanSchedulesOutboundProcessorConfiguration;
+        this.informationLogger = informationLogger;
     }
 
     public void writeCSVFiles(List<List<List<DeltaPortPairSchedule>>> sparkPortPairScheduleGroupList,
@@ -77,7 +79,7 @@ public class CSVWrite implements Serializable {
             generateThirdCSVFile(sparkPortPairScheduleGroupList);
             generateFourthCSVFile(sparkPortPairScheduleGroupList);
         } catch (Exception ex) {
-            log.error(String.format("%s - CSV Write Failure due to %s", inttraCompanyId, ex));
+            informationLogger.addErrorLog(String.format("%s - CSV Write Failure due to %s", inttraCompanyId, ex));
         }
     }
 
@@ -98,7 +100,7 @@ public class CSVWrite implements Serializable {
             writer.close();
             writeToS3(filepath, "1");
         } catch (Exception ex) {
-            log.error(String.format("%s - CSV Write Failure for file index 1 due to %s", inttraCompanyId, ex));
+            informationLogger.addErrorLog(String.format("%s - CSV Write Failure for file index 1 due to %s", inttraCompanyId, ex));
         }
 
     }
@@ -125,7 +127,7 @@ public class CSVWrite implements Serializable {
             writer.close();
             writeToS3(filepath, "2");
         } catch (Exception ex) {
-            log.error(String.format("%s - CSV Write Failure for file index 2 due to %s", inttraCompanyId, ex));
+            informationLogger.addErrorLog(String.format("%s - CSV Write Failure for file index 2 due to %s", inttraCompanyId, ex));
         }
     }
 
@@ -156,7 +158,7 @@ public class CSVWrite implements Serializable {
             writer.close();
             writeToS3(filepath, "3");
         } catch (Exception ex) {
-            log.error(String.format("%s - CSV Write Failure for file index 3 due to %s", inttraCompanyId, ex));
+            informationLogger.addErrorLog(String.format("%s - CSV Write Failure for file index 3 due to %s", inttraCompanyId, ex));
         }
     }
 
@@ -190,7 +192,7 @@ public class CSVWrite implements Serializable {
             writer.close();
             writeToS3(filepath, "4");
         } catch (Exception ex) {
-            log.error(String.format("%s - CSV Write Failure for file index 4 due to %s", inttraCompanyId, ex));
+            informationLogger.addErrorLog(String.format("%s - CSV Write Failure for file index 4 due to %s", inttraCompanyId, ex));
         }
     }
 
@@ -201,11 +203,11 @@ public class CSVWrite implements Serializable {
         String targetFileName = fileArchivePath + fileIndex + "." + fileName;
         s3WorkspaceService.putObject(bucketName, sourceFileName, file, metadata);
         s3WorkspaceService.copyObject(bucketName, sourceFileName, bucketName, targetFileName);
-        log.info(String.format("%s - File Written to S3 with file index %s", inttraCompanyId, fileIndex));
+        informationLogger.addInfoLog(String.format("%s - File Written to S3 with file index %s", inttraCompanyId, fileIndex));
         if (file.delete()) {
-            log.info(String.format("%s - Successfully deleted temp file for file index %s", inttraCompanyId, fileIndex));
+            informationLogger.addInfoLog(String.format("%s - Successfully deleted temp file for file index %s", inttraCompanyId, fileIndex));
         } else {
-            log.warn(String.format("%s - Failed to delete temp file for file index %s", inttraCompanyId, fileIndex));
+            informationLogger.addWarnLog(String.format("%s - Failed to delete temp file for file index %s", inttraCompanyId, fileIndex));
         }
     }
 

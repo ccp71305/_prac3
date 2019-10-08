@@ -2,6 +2,7 @@ package com.inttra.mercury.oceanschedules.process.outbound.service;
 
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.model.Action;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.model.ActionType;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.model.Condition;
@@ -48,10 +49,12 @@ import static com.inttra.mercury.oceanschedules.process.outbound.preference.mode
  */
 @Slf4j
 public class PreferenceResolver implements Serializable {
+    private final InformationLogger informationLogger;
     private final ExportAdapterFactory exportAdapterFactory;
 
     @Inject
-    public PreferenceResolver(ExportAdapterFactory exportAdapterFactory) {
+    public PreferenceResolver(InformationLogger informationLogger, ExportAdapterFactory exportAdapterFactory) {
+        this.informationLogger = informationLogger;
         this.exportAdapterFactory = exportAdapterFactory;
     }
 
@@ -62,14 +65,17 @@ public class PreferenceResolver implements Serializable {
                 .collect(Collectors.toSet());
     }
 
-    private ScheduleExportSummary buildScheduleExportSummary(String scac, Subscription subscription, String processDate, String rootWorkflowId) {
+    public ScheduleExportSummary buildScheduleExportSummary(String scac, Subscription subscription, String processDate, String rootWorkflowId) {
+        if (subscription == null || processDate == null || scac == null) {
+            return null;
+        }
         Map<String, String> preferencesMap = subscription.getPreferences();
         if (preferencesMap == null || preferencesMap.isEmpty() || !isRequiredProcessDay(subscription, preferencesMap, processDate)) {
             return null;
         }
         String exportAdapterName =  preferencesMap.get(OSOB_CUSTOM_ADAPTER.getName());
         if (!exportAdapterFactory.isValidAdapter(exportAdapterName)) {
-            log.error(String.format("%s - Subscription has invalid Export Adapter %s .", subscription.getInttraCompanyId(), exportAdapterName));
+            informationLogger.addErrorLog(String.format("%s - Subscription has invalid Export Adapter %s .", subscription.getInttraCompanyId(), exportAdapterName));
             return null;
         }
         Set<String> excludedCarriers = DataFormatter.extractCommaSeparatedValueFromMap(preferencesMap, OSOB_EXCLUDED_CARRIERS.getName());
@@ -102,13 +108,13 @@ public class PreferenceResolver implements Serializable {
         scheduleExportRequest.setScheduleProcessingStartTime(LocalDateTime.parse(processDate, DataFormatter.getExportPreferenceDateTimeFormatter()));
         scheduleExportRequest.setExcludeCarrierScacs(excludedCarriers);
         scheduleExportRequest.setAcceptFutureDepartureDate(DataFormatter.extractBooleanValue(preferencesMap, OSOB_FUTURE_DEPARTURE_DATE.getName()));
-        scheduleExportRequest.setFutureDepartureDateWeeksOut(DataFormatter.extractWeeksOut(preferencesMap, OSOB_FUTURE_DEPARTURE_DATE_WEEKS_OUT.getName(), subscription.getInttraCompanyId()));
+        scheduleExportRequest.setFutureDepartureDateWeeksOut(DataFormatter.extractWeeksOut(preferencesMap, OSOB_FUTURE_DEPARTURE_DATE_WEEKS_OUT.getName(), informationLogger, subscription.getInttraCompanyId()));
         scheduleExportRequest.setAcceptFutureArrivalDate(DataFormatter.extractBooleanValue(preferencesMap, OSOB_FUTURE_ARRIVAL_DATE.getName()));
         scheduleExportRequest.setAcceptSingleVoyageNumber(DataFormatter.extractBooleanValue(preferencesMap, OSOB_ACCEPT_SINGLE_VOYAGE_NUMBER_ONLY.getName()));
         scheduleExportRequest.setAcceptOnlyShortenedScheduleIds(DataFormatter.extractBooleanValue(preferencesMap, OSOB_ACCEPT_SHORTENED_SCHEDULE_ID.getName()));
         scheduleExportRequest.setIncludePortCombinations(extractAllowedPortCombinations(subscription.getConditions()));
         scheduleExportRequest.setReceiveDeltaSchedules(DataFormatter.extractBooleanValue(preferencesMap, OSOB_RECEIVE_DELTA_SCHEDULES.getName()));
-        scheduleExportRequest.setTransactionsPerFile(DataFormatter.extractTransactionsPerFile(preferencesMap, OSOB_TRANSACTIONS_PER_FILE.getName(), subscription.getInttraCompanyId()));
+        scheduleExportRequest.setTransactionsPerFile(DataFormatter.extractTransactionsPerFile(preferencesMap, OSOB_TRANSACTIONS_PER_FILE.getName(), informationLogger, subscription.getInttraCompanyId()));
         scheduleExportRequest.setAcceptAlias(DataFormatter.extractBooleanValue(preferencesMap, OSOB_ACCEPT_ALIAS.getName()));
         scheduleExportRequest.setAcceptEstimatedDate(DataFormatter.extractBooleanValue(preferencesMap, OSOB_ACCEPT_ESTIMATED_DATE.getName()));
         scheduleExportRequest.setCustomAdapter(preferencesMap.get(OSOB_CUSTOM_ADAPTER.getName()));
@@ -150,19 +156,19 @@ public class PreferenceResolver implements Serializable {
                         if (dayOfWeekPreference.equalsIgnoreCase(parsedDayOfWeek.toString())) {
                             return true;
                         } else {
-                            log.info(String.format("%s - Delta Day OF Week %s does not match today", inttraCompanyId, dayOfWeekPreference));
+                            informationLogger.addInfoLog(String.format("%s - Delta Day OF Week %s does not match today", inttraCompanyId, dayOfWeekPreference));
                         }
                     } else {
-                        log.error(String.format("%s - Missing preference %s ", inttraCompanyId, OSOB_EXPORT_DAY_OF_THE_WEEK.getName()));
+                        informationLogger.addErrorLog(String.format("%s - Missing preference %s ", inttraCompanyId, OSOB_EXPORT_DAY_OF_THE_WEEK.getName()));
                     }
                 } else {
-                    log.error(String.format("%s - %s cannot be set to true when %s is set to %s", inttraCompanyId, OSOB_RECEIVE_DELTA_SCHEDULES.getName(), OSOB_EXPORT_TIME_TABLE.getName(), weekly.toString()));
+                    informationLogger.addErrorLog(String.format("%s - %s cannot be set to true when %s is set to %s", inttraCompanyId, OSOB_RECEIVE_DELTA_SCHEDULES.getName(), OSOB_EXPORT_TIME_TABLE.getName(), weekly.toString()));
                 }
             } else {
-                log.error(String.format("%s - Unknown preference value '%s' for preference %s", inttraCompanyId, exportTimeTableValue, exportTimeTablePreference));
+                informationLogger.addErrorLog(String.format("%s - Unknown preference value '%s' for preference %s", inttraCompanyId, exportTimeTableValue, exportTimeTablePreference));
             }
         } else {
-            log.error(String.format("%s - Missing preference %s", inttraCompanyId, exportTimeTablePreference));
+            informationLogger.addErrorLog(String.format("%s - Missing preference %s", inttraCompanyId, exportTimeTablePreference));
         }
         return false;
     }
@@ -176,19 +182,19 @@ public class PreferenceResolver implements Serializable {
             String actionType = action.getActionType();
 
             if (actions.size() > 1) {
-                log.warn(String.format("%s - Found more than 1 Integration Profile Formats. Using first value %s", inttraCompanyId, refId));
+                informationLogger.addWarnLog(String.format("%s - Found more than 1 Integration Profile Formats. Using first value %s", inttraCompanyId, refId));
             }
             if (!Strings.isNullOrEmpty(actionType) && ActionType.EDI.name().equalsIgnoreCase(actionType)) {
                 if (!Strings.isNullOrEmpty(refId)) {
                     return refId;
                 } else {
-                    log.error(String.format("%s - Integration Profile Format is missing.", inttraCompanyId));
+                    informationLogger.addErrorLog(String.format("%s - Integration Profile Format is missing.", inttraCompanyId));
                 }
             } else {
-                log.error(String.format("%s - OS Preferences has an invalid or missing action type %s", inttraCompanyId, actionType));
+                informationLogger.addErrorLog(String.format("%s - OS Preferences has an invalid or missing action type %s", inttraCompanyId, actionType));
             }
         } else {
-            log.error(String.format("%s - OS Preferences is missing a list of Actions", inttraCompanyId));
+            informationLogger.addErrorLog(String.format("%s - OS Preferences is missing a list of Actions", inttraCompanyId));
         }
         return null;
     }
