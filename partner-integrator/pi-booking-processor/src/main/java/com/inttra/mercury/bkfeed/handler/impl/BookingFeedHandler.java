@@ -85,8 +85,10 @@ public class BookingFeedHandler extends CFeedHandler {
                 feedProcessor = new CBookingCustomerProcessor();
             } else if ("BOOKING_CARRIER".equals(datSubType.toString())) {
                 feedProcessor = new CBookingCarrierProcessor();
-            } else {
+            } else if ("SO_CUSTOMER".equals(datSubType.toString())) {
                 feedProcessor = new CSOCustomerProcessor();
+            } else {
+                log.error("Unknown message type");
             }
 
             if (feedProcessor != null) {
