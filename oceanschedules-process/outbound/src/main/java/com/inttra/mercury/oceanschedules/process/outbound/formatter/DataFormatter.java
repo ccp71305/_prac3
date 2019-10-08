@@ -2,6 +2,7 @@ package com.inttra.mercury.oceanschedules.process.outbound.formatter;
 
 import com.google.common.base.Strings;
 import com.google.common.collect.Sets;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.PortCombination;
 import lombok.extern.slf4j.Slf4j;
 
@@ -85,21 +86,21 @@ public class DataFormatter {
         return null;
     }
 
-    public static Integer extractWeeksOut(Map<String, String> preferencesMap, String key, Integer inttraCompanyId) {
+    public static Integer extractWeeksOut(Map<String, String> preferencesMap, String key, InformationLogger informationLogger, Integer inttraCompanyId) {
         if (preferencesMap.containsKey(key)) {
             String weeksOut = preferencesMap.get(key);
             if (weeksOut != null) {
                 int weeksOutCount = Integer.parseInt(preferencesMap.get(key));
                 if (weeksOutCount % 2 != 0) {
-                    log.warn(String.format("%s - Weeks Out (%s) cannot be odd, setting it to %s", inttraCompanyId, weeksOutCount, (weeksOutCount+1)));
+                    informationLogger.addWarnLog(String.format("%s - Weeks Out (%s) cannot be odd, setting it to %s", inttraCompanyId, weeksOutCount, (weeksOutCount+1)));
                     weeksOutCount = weeksOutCount + 1;
                 }
                 if (weeksOutCount < MIN_WEEKS_OUT) {
-                    log.warn(String.format("%s - Weeks Out (%s) is less than min limit, setting it to %s", inttraCompanyId, weeksOutCount, MIN_WEEKS_OUT));
+                    informationLogger.addWarnLog(String.format("%s - Weeks Out (%s) is less than min limit, setting it to %s", inttraCompanyId, weeksOutCount, MIN_WEEKS_OUT));
                     weeksOutCount = MIN_WEEKS_OUT;
                 }
                 if (weeksOutCount > MAX_WEEKS_OUT) {
-                    log.warn(String.format("%s - Weeks Out (%s) is greater than max limit, setting it to %s", inttraCompanyId, weeksOutCount, MAX_WEEKS_OUT));
+                    informationLogger.addWarnLog(String.format("%s - Weeks Out (%s) is greater than max limit, setting it to %s", inttraCompanyId, weeksOutCount, MAX_WEEKS_OUT));
                     weeksOutCount = MAX_WEEKS_OUT;
                 }
                 return weeksOutCount;
@@ -108,23 +109,23 @@ public class DataFormatter {
         return MAX_WEEKS_OUT;
     }
 
-    public static Integer extractTransactionsPerFile(Map<String, String> preferencesMap, String key, Integer inttraCompanyId) {
+    public static Integer extractTransactionsPerFile(Map<String, String> preferencesMap, String key, InformationLogger informationLogger, Integer inttraCompanyId) {
         if (preferencesMap.containsKey(key)) {
             String transactionsPerFile = preferencesMap.get(key);
             if (transactionsPerFile != null) {
                 int transactionCount = Integer.parseInt(transactionsPerFile);
                 if (transactionCount < MIN_LIMIT) {
-                    log.warn(String.format("%s - Transactions Per File (%s) less than min limit, setting it to %s", inttraCompanyId, transactionCount, MIN_LIMIT));
+                    informationLogger.addWarnLog(String.format("%s - Transactions Per File (%s) less than min limit, setting it to %s", inttraCompanyId, transactionCount, MIN_LIMIT));
                     transactionCount = MIN_LIMIT;
                 }
                 if (transactionCount > MAX_LIMIT) {
-                    log.warn(String.format("%s - Transactions Per File (%s) greater than max limit, setting it to %s", inttraCompanyId, transactionCount, MAX_LIMIT));
+                    informationLogger.addWarnLog(String.format("%s - Transactions Per File (%s) greater than max limit, setting it to %s", inttraCompanyId, transactionCount, MAX_LIMIT));
                     transactionCount = MAX_LIMIT;
                 }
                 return transactionCount;
             }
         }
-        log.warn(String.format("%s - Transactions Per File NOT SET, setting it to %s", inttraCompanyId, MAX_LIMIT));
+        informationLogger.addWarnLog(String.format("%s - Transactions Per File NOT SET, setting it to %s", inttraCompanyId, MAX_LIMIT));
         return MAX_LIMIT;
     }
 
