@@ -21,7 +21,7 @@ fi
 
 rel_name=${app}-${RELEASE}
 
-$M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn package -pl ${app_dir} --also-make -Dbuild.number=${rel_name}
+$M2_HOME/bin/mvn -X package -pl ${app_dir} --also-make -Dbuild.number=${rel_name}
 
 # maven compile and package
 
