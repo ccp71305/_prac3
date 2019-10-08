@@ -14,6 +14,8 @@ public enum ContractEnum {
     Cancel(CancelMessage.class),
     ConfirmPending(ConfirmPendingMessage.class),
     DeclineReplace(DeclineReplaceMessage.class),
+    SORequestAmend(SOBookingRequestContract.class),
+    SOCancel(SOCancelContract.class),
     @Deprecated
     Decline(DeclineMessage.class);
 

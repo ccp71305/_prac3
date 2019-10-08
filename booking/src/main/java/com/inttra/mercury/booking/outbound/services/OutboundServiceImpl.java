@@ -486,7 +486,7 @@ public class OutboundServiceImpl implements OutboundService {
                 // send to transformer if EDI Actions Exists
                 if (ediActions.size() > 0) {
                     subscriptionTokens = transformerService.sendToTransformer(copyOfContract, ediActions,
-                            metaData, subscriptionEvent, subscriptionTokens, copyOfContract.getBookingStateValue());
+                            metaData, subscriptionEvent, subscriptionTokens, copyOfContract.getBookingStateValue(), detail.isSOBooking());
                     actionsPerformed.addAll(ediActions);
                 }
 
@@ -843,7 +843,7 @@ public class OutboundServiceImpl implements OutboundService {
 
             // send to transformer
             transformerService.sendToTransformer(aperakMessage, subscription.getAperakActions(),
-                    metaData, event, tokenAccumalator, aperakMessage.getBookingState());
+                    metaData, event, tokenAccumalator, aperakMessage.getBookingState(), false);
         }
     }
 
