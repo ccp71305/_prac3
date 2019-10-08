@@ -2,7 +2,6 @@ package com.inttra.mercury.oceanschedules.process.outbound.service;
 
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
-import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.model.Action;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.model.ActionType;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.model.Condition;
@@ -70,7 +69,7 @@ public class PreferenceResolver implements Serializable {
         }
         String exportAdapterName =  preferencesMap.get(OSOB_CUSTOM_ADAPTER.getName());
         if (!exportAdapterFactory.isValidAdapter(exportAdapterName)) {
-            log.info("{} - Subscription has invalid Export Adapter {}}", subscription.getInttraCompanyId(), exportAdapterName);
+            log.error(String.format("%s - Subscription has invalid Export Adapter %s .", subscription.getInttraCompanyId(), exportAdapterName));
             return null;
         }
         Set<String> excludedCarriers = DataFormatter.extractCommaSeparatedValueFromMap(preferencesMap, OSOB_EXCLUDED_CARRIERS.getName());
