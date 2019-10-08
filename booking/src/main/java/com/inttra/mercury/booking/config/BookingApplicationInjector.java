@@ -105,7 +105,6 @@ public class BookingApplicationInjector extends AbstractModule {
         bind(NetworkParticipantService.class).to(NetworkParticipantServiceCacheImpl.class);
         bind(ReferenceDataService.class).to(ReferenceDataServiceCacheImpl.class);
         bind(ParticipantsAliasService.class).to(ParticipantsAliasServiceCacheImpl.class);
-        bind(ParticipantsAliasService.class).to(ParticipantsAliasServiceCacheImpl.class);
         bind(IntegrationProfileFormatService.class).to(IntegrationProfileFormatServiceImpl.class);
     }
 
