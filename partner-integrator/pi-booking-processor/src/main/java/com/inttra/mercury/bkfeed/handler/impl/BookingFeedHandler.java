@@ -3,8 +3,9 @@ package com.inttra.mercury.bkfeed.handler.impl;
 import com.google.inject.Inject;
 import com.inttra.mercury.bkfeed.processor.CBookingCarrierProcessor;
 import com.inttra.mercury.bkfeed.processor.CBookingCustomerProcessor;
-import com.inttra.mercury.bkfeed.service.BookingService;
+import com.inttra.mercury.bkfeed.processor.CSOCustomerProcessor;
 import com.inttra.mercury.bkfeed.service.BookingFeedService;
+import com.inttra.mercury.bkfeed.service.BookingService;
 import com.inttra.mercury.bkfeed.util.CBKFeedUtil;
 import com.inttra.mercury.bkfeed.vo.CBookingVO;
 import com.inttra.mercury.common.exception.EDataSupplementationException;
@@ -43,7 +44,7 @@ public class BookingFeedHandler extends CFeedHandler {
         try {
             /* Retrieve data feed sub type, version_id
              * from Integrator message context and validate
-			 */
+             */
             NDataFeedSubType datSubType = messageContext.getDataFeedSubType();
             BigDecimal version_id = messageContext.getTransactionId();
 
@@ -70,7 +71,7 @@ public class BookingFeedHandler extends CFeedHandler {
             log.debug("Processing transaction id: " + version_id);
             /* Create Booking Processor value object and set version id, Harmonization payload and
              * partner object header
-			 */
+             */
             CBookingVO processorVO = new CBookingVO(datSubType);
             processorVO.setVersionId(version_id);
             processorVO.setExportHeader(getHeader(messageContext));
@@ -85,7 +86,7 @@ public class BookingFeedHandler extends CFeedHandler {
             } else if ("BOOKING_CARRIER".equals(datSubType.toString())) {
                 feedProcessor = new CBookingCarrierProcessor();
             } else {
-                log.info("Unknown message will be ignored");
+                feedProcessor = new CSOCustomerProcessor();
             }
 
             if (feedProcessor != null) {
@@ -96,7 +97,7 @@ public class BookingFeedHandler extends CFeedHandler {
             }
             log.debug(" feedProcessor completed :");
         } catch (Exception e) {
-            log.error("Error occured while processing the message ",e);
+            log.error("Error occured while processing the message ", e);
             EDataSupplementationException ex = new EDataSupplementationException(e.getMessage());
             ex.setStackTrace(e.getStackTrace());
             throw ex;

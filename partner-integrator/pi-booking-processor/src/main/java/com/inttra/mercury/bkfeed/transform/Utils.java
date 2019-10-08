@@ -3,79 +3,26 @@ package com.inttra.mercury.bkfeed.transform;
 import com.google.common.base.Strings;
 import com.inttra.mercury.bkfeed.transform.mapping.EnumMapper;
 import com.inttra.mercury.bkfeed.vo.CBookingVO;
-import com.inttra.mercury.booking.model.BookingDetail;
-import com.inttra.mercury.booking.model.BookingState;
-import com.inttra.mercury.booking.model.Channel;
-import com.inttra.mercury.booking.model.Common.Artifacts.Address;
-import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
-import com.inttra.mercury.booking.model.Common.Artifacts.Country;
-import com.inttra.mercury.booking.model.Common.Artifacts.Date;
-import com.inttra.mercury.booking.model.Common.Artifacts.Dimension;
-import com.inttra.mercury.booking.model.Common.Artifacts.Temperature;
-import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
-import com.inttra.mercury.booking.model.Common.Artifacts.Volume;
-import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
-import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
-import com.inttra.mercury.booking.model.Common.Types.DateFormat;
-import com.inttra.mercury.booking.model.Common.Types.TemperatureType;
-import com.inttra.mercury.booking.model.Common.Types.VolumeType;
-import com.inttra.mercury.booking.model.Common.Types.WeightType;
-import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.model.ContractEnum;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Document;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.GoodsReference;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.ManifestFiler;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.OutOfGaugeDetails;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SpecialServices;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SplitGoodsDetails;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.ChargeType;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.PaymentTermType;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.StowageType;
-import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.model.*;
+import com.inttra.mercury.booking.model.Common.Artifacts.*;
+import com.inttra.mercury.booking.model.Common.Types.*;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.*;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.*;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
+import com.inttra.mercury.common.exception.EException;
 import com.inttra.mercury.common.schema.bkws.validate.v1.ValidateAdditionalSync;
 import com.inttra.mercury.common.schema.bkws.validate.v1.ValidateAdditionalSyncTransactionType;
 import com.inttra.mercury.common.schema.visibility.core.v1.IndicatorTypeValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.PartyTypeValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.PaymentTermValues;
-import com.inttra.mercury.common.schema.visibility.export.v1.ExportBCPartInt;
-import com.inttra.mercury.common.schema.visibility.export.v1.ExportBRPartInt;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIAddressType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIBCContentType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIBCPropertiesType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIBKComplianceDetailsType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIBKGoodsReferenceType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIBKSpecialServicesType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIBRContentType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIBRPropertiesType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIChargeTypeValues;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIContactType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIContactsType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PICountryCodeType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PICountryType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIDateFormatValues;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIDimensionType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIDocumentType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIHdrDateDetailsType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PILocationIdentifierType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIOutOfGaugeDetailsType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIPartyIdentifierType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIPartyIdentifierTypeValues;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIRequestedDocumentsType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PISIHdrDateTypeValues;
-import com.inttra.mercury.common.schema.visibility.export.v1.PISIStructuredAddressType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PISIUnstructuredAddressType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PITemperatureType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PITransactionIdentifierTypeValues;
-import com.inttra.mercury.common.schema.visibility.export.v1.PITransactionIdentifiersType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIVolumeType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIWeightType;
+import com.inttra.mercury.common.schema.visibility.export.v1.*;
+import com.inttra.mercury.common.util.CJAXBContextFactory;
+import lombok.extern.slf4j.Slf4j;
 
+import javax.xml.bind.JAXBContext;
+import javax.xml.bind.JAXBException;
+import javax.xml.bind.Marshaller;
+import java.io.StringWriter;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -83,13 +30,14 @@ import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+@Slf4j
 public class Utils {
 
     public static final String PACKAGE_TYPE_EDI = "EDI";
 
     public static BookingState getBookingState(ExportBRPartInt exportBRPartInt) {
 
-        if(exportBRPartInt.getTransactions() != null && exportBRPartInt.getTransactions().getTransaction() != null
+        if (exportBRPartInt.getTransactions() != null && exportBRPartInt.getTransactions().getTransaction() != null
                 && exportBRPartInt.getTransactions().getTransaction().getContent() != null) {
             PIBRContentType content = exportBRPartInt.getTransactions().getTransaction().getContent();
             if (content.getProperties() != null) {
@@ -102,7 +50,7 @@ public class Utils {
     }
 
     public static BookingState getBookingState(ExportBCPartInt exportBCPartInt) {
-        if(exportBCPartInt.getTransactions() != null && exportBCPartInt.getTransactions().getTransaction() != null
+        if (exportBCPartInt.getTransactions() != null && exportBCPartInt.getTransactions().getTransaction() != null
                 && exportBCPartInt.getTransactions().getTransaction().getContent() != null) {
             PIBCContentType content = exportBCPartInt.getTransactions().getTransaction().getContent();
             if (content.getProperties() != null) {
@@ -118,6 +66,7 @@ public class Utils {
     public static BookingState getBookingState(CBookingVO bookingVO) {
         switch (bookingVO.getProceesorType()) {
             case BOOKING_CUSTOMER:
+            case SO_CUSTOMER:
                 ExportBRPartInt exportBRPartInt = (ExportBRPartInt) bookingVO.getPartnerObj();
                 return getBookingState(exportBRPartInt);
 
@@ -132,7 +81,7 @@ public class Utils {
     }
 
     public static String getInttraReferenceNumber(List<PITransactionIdentifiersType> transactionIdentifiers) {
-        if(transactionIdentifiers != null && !transactionIdentifiers.isEmpty())  {
+        if (transactionIdentifiers != null && !transactionIdentifiers.isEmpty()) {
             return transactionIdentifiers.stream().filter(identifier -> PITransactionIdentifierTypeValues.INTTRA_REFERENCE.equals(identifier.getType()))
                     .filter(Objects::nonNull).map(PITransactionIdentifiersType::getValue).findFirst().orElse("");
         }
@@ -141,7 +90,7 @@ public class Utils {
     }
 
     public static String getCurrentVersionIdentifier(List<PITransactionIdentifiersType> transactionIdentifiers) {
-        if(transactionIdentifiers != null && !transactionIdentifiers.isEmpty())  {
+        if (transactionIdentifiers != null && !transactionIdentifiers.isEmpty()) {
             return transactionIdentifiers.stream().filter(identifier -> PITransactionIdentifierTypeValues.CURRENT_VERSION_IDENTIFIER.equals(identifier.getType()))
                     .filter(Objects::nonNull).map(PITransactionIdentifiersType::getValue).findFirst().orElse("");
         }
@@ -150,7 +99,7 @@ public class Utils {
     }
 
     public static Date getBookingDate(List<PIHdrDateDetailsType> transactionDateList, PISIHdrDateTypeValues dateType) {
-        if(transactionDateList != null && !transactionDateList.isEmpty()) {
+        if (transactionDateList != null && !transactionDateList.isEmpty()) {
             return transactionDateList.stream().filter(date -> dateType.equals(date.getType())).filter(Objects::nonNull)
                     .map(date -> Date.builder().dateValue(date.getValue()).dateFormat(DateFormat.valueOf(date.getFormat().value())).build())
                     .findFirst().orElse(null);
@@ -160,7 +109,7 @@ public class Utils {
     }
 
     public static Contact getTransactionContact(PIContactType piContact) {
-        if(piContact != null) {
+        if (piContact != null) {
             return Contact.builder()
                     .name(Strings.nullToEmpty(piContact.getName()))
                     .contactType(EnumMapper.getInstance().getEnumObject(piContact.getType()))
@@ -189,7 +138,7 @@ public class Utils {
     }
 
     public static Country getCountry(PICountryType piCountry) {
-        if(piCountry != null) {
+        if (piCountry != null) {
             return Country.builder()
                     .countryName(piCountry.getName())
                     .countryCodeType(CountryCodeType.ISO)
@@ -200,7 +149,7 @@ public class Utils {
     }
 
     public static Country getCountry(PICountryCodeType piCountryCode) {
-        if(piCountryCode != null) {
+        if (piCountryCode != null) {
             return Country.builder()
                     .countryCodeType(CountryCodeType.ISO)
                     .countryCodeValue(piCountryCode.getValue())
@@ -210,7 +159,7 @@ public class Utils {
     }
 
     public static Volume getVolume(PIVolumeType piVolume) {
-        if(piVolume  != null) {
+        if (piVolume != null) {
             return Volume.builder()
                     .volumeValue(piVolume.getValue() != null ? piVolume.getValue().toPlainString() : null)
                     .volumeType(piVolume.getUOM() != null ? VolumeType.valueOf(piVolume.getUOM().value()) : null) // TODO: NEEDS CONVERTION
@@ -220,7 +169,7 @@ public class Utils {
     }
 
     public static Weight getWeight(PIWeightType piWeight) {
-        if(piWeight != null) {
+        if (piWeight != null) {
             return Weight.builder()
                     .weightValue(piWeight.getValue() != null ? piWeight.getValue().toPlainString() : null)
                     .weightType(piWeight.getUOM() != null ? WeightType.valueOf(piWeight.getUOM().value()) : null) // TODO: NEEDS CONVERTION
@@ -230,7 +179,7 @@ public class Utils {
     }
 
     public static Temperature getTemperature(PITemperatureType piTemperature) {
-        if(piTemperature != null) {
+        if (piTemperature != null) {
             return Temperature.builder()
                     .value(piTemperature.getValue() != null ? piTemperature.getValue().toPlainString() : null)
                     .type(piTemperature.getUOM() != null ? TemperatureType.valueOf(piTemperature.getUOM().value()) : null) // TODO: NEEDS CONVERTION
@@ -240,14 +189,14 @@ public class Utils {
     }
 
     public static Boolean getBooleanFromIndicatorValues(IndicatorTypeValues indicatorTypeValues) {
-        if(indicatorTypeValues != null) {
+        if (indicatorTypeValues != null) {
             return Boolean.valueOf(indicatorTypeValues.toString().toLowerCase());
         }
         return null;
     }
 
     public static ManifestFiler getManifestFiler(PIBKComplianceDetailsType pibkComplianceDetails) {
-        if(pibkComplianceDetails != null && pibkComplianceDetails.getManifestFilingStatus() != null) {
+        if (pibkComplianceDetails != null && pibkComplianceDetails.getManifestFilingStatus() != null) {
             ManifestFiler manifestFiler = new ManifestFiler();
             manifestFiler.setFilerID(pibkComplianceDetails.getManifestFilingStatus().getFilerID());
             manifestFiler.setFiler(EnumMapper.getInstance().getEnumObject(pibkComplianceDetails.getManifestFilingStatus().getFiler()));
@@ -272,12 +221,12 @@ public class Utils {
                 return ChargeType.OriginHaulage;
             case ORIGIN_TERMINAL_HANDLING:
                 return ChargeType.OriginTerminalHandling;
-                default:
-                    return null;
+            default:
+                return null;
         }
     }
 
-    public static PaymentTermType getPaymentTermType(PaymentTermValues piPaymentTermValues)  {
+    public static PaymentTermType getPaymentTermType(PaymentTermValues piPaymentTermValues) {
         switch (piPaymentTermValues) {
             case COLLECT:
                 return PaymentTermType.Collect;
@@ -287,8 +236,8 @@ public class Utils {
                 return PaymentTermType.PayableElsewhere;
             case THIRD_PARTY_TO_PAY:
                 return PaymentTermType.ThirdPartyToPay;
-                default:
-                    return null;
+            default:
+                return null;
         }
     }
 
@@ -348,14 +297,14 @@ public class Utils {
                 return null; // Todo: Needs correction Not Booking
             case WEB_BL_RECIPIENT:
                 return null; // Todo: Needs correction  Not Booking
-                default:
-                    return null;
+            default:
+                return null;
 
         }
     }
 
     public static String getInttraCompanyId(PIPartyIdentifierType partyIdentifier) {
-        if(partyIdentifier != null && PIPartyIdentifierTypeValues.INTTRA_COMPANY_ID.equals(partyIdentifier.getType())) {
+        if (partyIdentifier != null && PIPartyIdentifierTypeValues.INTTRA_COMPANY_ID.equals(partyIdentifier.getType())) {
             return partyIdentifier.getValue();
         }
         return null;
@@ -363,8 +312,8 @@ public class Utils {
 
     private static Address getAddress(PISIStructuredAddressType piStructuredAddress, PISIUnstructuredAddressType unstructuredAddress) {
         Address address = null;
-        if(piStructuredAddress != null) {
-            address =  Address.builder()
+        if (piStructuredAddress != null) {
+            address = Address.builder()
                     .street01(piStructuredAddress.getStreet() != null && piStructuredAddress.getStreet().size() > 0 ? piStructuredAddress.getStreet().get(0) : null)
                     .street02(piStructuredAddress.getStreet() != null && piStructuredAddress.getStreet().size() > 1 ? piStructuredAddress.getStreet().get(1) : null)
                     .city(piStructuredAddress.getCity())
@@ -374,9 +323,9 @@ public class Utils {
                     .build();
         }
 
-        if(unstructuredAddress != null && unstructuredAddress.getAddressLine() != null) {
+        if (unstructuredAddress != null && unstructuredAddress.getAddressLine() != null) {
 
-            if(address == null) {
+            if (address == null) {
                 address = Address.builder().build();
             }
             address.setUnstructuredAddress01(unstructuredAddress.getAddressLine().size() > 0 ? unstructuredAddress.getAddressLine().get(0) : null);
@@ -390,21 +339,21 @@ public class Utils {
 
 
     public static DateFormat getDateFormat(PIDateFormatValues piDateFormat) {
-        if(piDateFormat != null && !Strings.isNullOrEmpty(piDateFormat.name())) {
+        if (piDateFormat != null && !Strings.isNullOrEmpty(piDateFormat.name())) {
             return DateFormat.valueOf(piDateFormat.name());
         }
         return null;
     }
 
     public static Address getAddress(PIAddressType piAddress) {
-        if(piAddress != null) {
+        if (piAddress != null) {
             return getAddress(piAddress.getStructuredAddress(), piAddress.getUnstructuredAddress());
         }
         return null;
     }
 
     public static List<Contact> getContactList(PIContactsType piContacts) {
-        if(piContacts != null && piContacts.getContact() != null) {
+        if (piContacts != null && piContacts.getContact() != null) {
             return piContacts.getContact().stream().filter(Objects::nonNull).map(piContact -> getTransactionContact(piContact))
                     .filter(Objects::nonNull).collect(Collectors.toList());
         }
@@ -415,18 +364,18 @@ public class Utils {
                                                        String dunsNumber, String passThruCode, PIAddressType piAddress, PIContactsType piContacts,
                                                        PIRequestedDocumentsType piRequestedDocument) {
         PartyRole partyRole = getPartyRole(piPartyRole);
-        if(partyRole != null) {
+        if (partyRole != null) {
             String partyName1 = null;
             String partyName2 = null;
 
-            if(partyNames != null) {
+            if (partyNames != null) {
                 partyName1 = partyNames.size() > 0 ? partyNames.get(0) : null;
                 partyName2 = partyNames.size() > 1 ? partyNames.get(1) : null;
             }
 
             List<Document> documentList = new ArrayList<>();
 
-            if(piRequestedDocument != null && piRequestedDocument.getDocument() != null) {
+            if (piRequestedDocument != null && piRequestedDocument.getDocument() != null) {
                 documentList = piRequestedDocument.getDocument().stream().filter(Objects::nonNull)
                         .map(piDoc -> getDocument(piDoc)).filter(Objects::nonNull).collect(Collectors.toList());
             }
@@ -448,7 +397,7 @@ public class Utils {
 
 
     private static Document getDocument(PIDocumentType piDocument) {
-        if(piDocument != null) {
+        if (piDocument != null) {
             Document doc = new Document();
             doc.setBlStatusType(EnumMapper.getInstance().getEnumObject(piDocument.getBLStatus()));
             doc.setBlType(EnumMapper.getInstance().getEnumObject(piDocument.getBLType()));
@@ -464,14 +413,14 @@ public class Utils {
     }
 
     public static Dimension getDimension(PIDimensionType piDimension) {
-        if(piDimension != null && piDimension.getUOM() != null && piDimension.getValue() != null) {
+        if (piDimension != null && piDimension.getUOM() != null && piDimension.getValue() != null) {
             return new Dimension(EnumMapper.getInstance().getEnumObject(piDimension.getUOM()), Double.valueOf(piDimension.getValue().toPlainString()));
         }
         return null;
     }
 
     public static GoodsReference getGoodsReference(PIBKGoodsReferenceType pibkGoodsReference) {
-        if(pibkGoodsReference != null) {
+        if (pibkGoodsReference != null) {
             GoodsReference goodsReference = new GoodsReference();
             goodsReference.setType(EnumMapper.getInstance().getEnumObject(pibkGoodsReference.getType()));
             goodsReference.setValue(pibkGoodsReference.getValue());
@@ -494,7 +443,7 @@ public class Utils {
     }
 
     public static OutOfGaugeDetails getOutOfGaugeDetails(PIOutOfGaugeDetailsType piOutOfGaugeDetails) {
-        if(piOutOfGaugeDetails != null) {
+        if (piOutOfGaugeDetails != null) {
             OutOfGaugeDetails outOfGaugeDetails = new OutOfGaugeDetails();
             outOfGaugeDetails.setHeight(piOutOfGaugeDetails.getHeight() != null ? Utils.getDimension(piOutOfGaugeDetails.getHeight()) : null);
             outOfGaugeDetails.setWidth(piOutOfGaugeDetails.getWidth() != null ? Utils.getDimension(piOutOfGaugeDetails.getWidth()) : null);
@@ -556,18 +505,18 @@ public class Utils {
     }
 
     private static String getPartyName(Party party) {
-        if(party != null) {
+        if (party != null) {
             return party.getPartyName();
         }
         return null;
     }
 
     public static Channel getMessageChannel(ValidateAdditionalSync harmObj) {
-        if(harmObj != null && harmObj.getIPayloadBody() != null && harmObj.getIPayloadBody().getTransactions() != null
-        && harmObj.getIPayloadBody().getTransactions().getTransaction() != null) {
+        if (harmObj != null && harmObj.getIPayloadBody() != null && harmObj.getIPayloadBody().getTransactions() != null
+                && harmObj.getIPayloadBody().getTransactions().getTransaction() != null) {
             ValidateAdditionalSyncTransactionType transaction = harmObj.getIPayloadBody().getTransactions().getTransaction().stream()
                     .filter(Objects::nonNull).findFirst().orElse(null);
-            if(transaction != null) {
+            if (transaction != null) {
                 return EnumMapper.getInstance().getEnumObject(transaction.getChannel());
             }
         }
@@ -575,7 +524,7 @@ public class Utils {
     }
 
     public static SpecialServices getSpecialService(PIBKSpecialServicesType pibkSpecialServices) {
-        if(pibkSpecialServices != null) {
+        if (pibkSpecialServices != null) {
             SpecialServices splServices = new SpecialServices();
             StowageType stowageType = EnumMapper.getInstance().getEnumObject(pibkSpecialServices.getStowage());
             splServices.setStowage(stowageType != null ? stowageType.name() : null);
@@ -592,10 +541,53 @@ public class Utils {
     }
 
     public static boolean isNonInttraBooking(List<BookingDetail> previousBookingDetailList) {
-        if(previousBookingDetailList != null) {
+        if (previousBookingDetailList != null) {
             return !previousBookingDetailList.stream().filter(Objects::nonNull).anyMatch(contract -> BookingState.REQUEST.equals(contract.getState()));
         }
         return true;
     }
 
+    public static String marshalAnnotatedObject(Object annotatedObject) throws EException {
+        log.debug("[Method Entry][marshalAnnotatedObject]");
+
+        Boolean formatOutput = true;
+        Boolean excludeXmlDeclaration = true;
+        long start = 0;
+        long end = 0;
+        StringWriter payloadWriter = new StringWriter();
+        String payload = null;
+        JAXBContext context;
+        Marshaller marshaller;
+
+        start = System.currentTimeMillis();
+        try {
+            context = CJAXBContextFactory.getPartnerIntJAXBContext();
+            end = System.currentTimeMillis();
+            log.debug("JAXBContext Marshaller takes " + (end - start) + " milliseconds ");
+
+            marshaller = context.createMarshaller();
+            if (Boolean.TRUE.equals(excludeXmlDeclaration)) {
+                marshaller.setProperty(Marshaller.JAXB_FRAGMENT, false);
+            }
+            if (Boolean.TRUE.equals(formatOutput)) {
+                marshaller.setProperty(Marshaller.JAXB_FORMATTED_OUTPUT, true);
+            }
+
+            //QC - Encoding declaration is specified explicitly
+            marshaller.setProperty(Marshaller.JAXB_ENCODING, "ISO-8859-1");
+
+            start = System.currentTimeMillis();
+            marshaller.marshal(annotatedObject, payloadWriter);
+            payload = payloadWriter.toString();
+            end = System.currentTimeMillis();
+        } catch (JAXBException e) {
+            log.error("XML Creation failed" + e.getMessage());
+        }
+
+        log.debug("Payload generated \n" + payload);
+        log.debug("generating partner payload takes " + (end - start) + " milliseconds ");
+        log.debug("[Method Entry][marshalAnnotatedObject]");
+
+        return payload;
+    }
 }
