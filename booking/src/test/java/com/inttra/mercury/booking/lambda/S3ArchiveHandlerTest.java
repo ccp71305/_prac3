@@ -127,8 +127,6 @@ public class S3ArchiveHandlerTest {
 		
 	}
 
-	/*
-	@Ignore
 	@Test
 	public void testDateTimeSerialization() {
 		
@@ -153,5 +151,4 @@ public class S3ArchiveHandlerTest {
 		Mockito.verifyNoMoreInteractions(bookingDetailDao, s3);
 
 	}
-	*/
 }

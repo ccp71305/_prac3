@@ -29,49 +29,49 @@ import org.testng.annotations.Test;
 
 public class TransformerServiceTest {
 
-  @Test
-  public void testSendToTransformer() throws Exception {
+    @Test
+    public void testSendToTransformer() throws Exception {
 
-      BookingRequestContract bookingRequestContract = new BookingRequestContract();
-      bookingRequestContract.setBookingState(BookingState.REQUEST);
-      bookingRequestContract.setInttraReference(TestSupport.genRandomString("INTTRA_REFERENCE_"));
+        BookingRequestContract bookingRequestContract = new BookingRequestContract();
+        bookingRequestContract.setBookingState(BookingState.REQUEST);
+        bookingRequestContract.setInttraReference(TestSupport.genRandomString("INTTRA_REFERENCE_"));
 
-      List<Subscription> subscriptionList = OutboundSupport.getStubbedSubscription();
-      List<Action> tranformerActions =
-          subscriptionList
-              .stream()
-              .map(Subscription::getActions)
-              .flatMap(Collection::stream)
-              .filter(action -> action.getActionType().equals(ActionType.EDI))
-              .collect(Collectors.toList());
+        List<Subscription> subscriptionList = OutboundSupport.getStubbedSubscription();
+        List<Action> tranformerActions =
+                subscriptionList
+                        .stream()
+                        .map(Subscription::getActions)
+                        .flatMap(Collection::stream)
+                        .filter(action -> action.getActionType().equals(ActionType.EDI))
+                        .collect(Collectors.toList());
 
-      AppianWayConfig appianWayConfig = new AppianWayConfig();
-      appianWayConfig.setS3WorkSpaceLocation(TestSupport.genRandomString("S3_BUCKET_"));
-      appianWayConfig.setTransformerSQSUrl(TestSupport.genRandomString("SQS_URL_"));
+        AppianWayConfig appianWayConfig = new AppianWayConfig();
+        appianWayConfig.setS3WorkSpaceLocation(TestSupport.genRandomString("S3_BUCKET_"));
+        appianWayConfig.setTransformerSQSUrl(TestSupport.genRandomString("SQS_URL_"));
 
-      SQSClient sqsClient = Mockito.mock(SQSClient.class);
-      S3WorkspaceService s3Service = Mockito.mock(S3WorkspaceService.class);
-      IntegrationProfileFormatService ipfService = Mockito.mock(IntegrationProfileFormatService.class);
-      PutObjectResult putObjectResult = new PutObjectResult();
-      SendMessageResult sendMessageResult = new SendMessageResult();
+        SQSClient sqsClient = Mockito.mock(SQSClient.class);
+        S3WorkspaceService s3Service = Mockito.mock(S3WorkspaceService.class);
+        IntegrationProfileFormatService ipfService = Mockito.mock(IntegrationProfileFormatService.class);
+        PutObjectResult putObjectResult = new PutObjectResult();
+        SendMessageResult sendMessageResult = new SendMessageResult();
 
-      Mockito.when(s3Service.putObject(Mockito.anyString(), Mockito.anyString(), Mockito.anyString()))
-          .thenReturn(putObjectResult);
-      Mockito.doNothing().when(sqsClient).sendMessage(Mockito.anyString(), Mockito.anyString());
+        Mockito.when(s3Service.putObject(Mockito.anyString(), Mockito.anyString(), Mockito.anyString()))
+                .thenReturn(putObjectResult);
+        Mockito.doNothing().when(sqsClient).sendMessage(Mockito.anyString(), Mockito.anyString());
 
-      EventGenerator eventGenerator = new EventGenerator();
-      EventLogger eventLogger = new EventLogger(new DummyEventPublisher(), eventGenerator, appianWayConfig );
-      MetaData metaData = eventLogger.buildInitialMetaData();
-      
-      Event event = eventGenerator.getStartRunEvent(metaData, "runid", Json.toJsonString(metaData.getProjections()), "booking", "booking-inbound" );
-      
-      TransformerService transformerService = new TransformerService(appianWayConfig, sqsClient, s3Service, ipfService);
-      String contextCode = "requestBooking";
-      transformerService.sendToTransformer(bookingRequestContract, tranformerActions, metaData, event, new HashMap<>(), bookingRequestContract.getBookingStateValue(), false);
+        EventGenerator eventGenerator = new EventGenerator();
+        EventLogger eventLogger = new EventLogger(new DummyEventPublisher(), eventGenerator, appianWayConfig );
+        MetaData metaData = eventLogger.buildInitialMetaData();
 
-      Mockito.verify(sqsClient).sendMessage(Mockito.anyString(), Mockito.anyString());
-      Mockito.verify(s3Service).putObject(Mockito.anyString(), Mockito.anyString(), Mockito.anyString());
-      Mockito.verifyNoMoreInteractions(sqsClient);
-      Mockito.verifyNoMoreInteractions(s3Service);
-  }
+        Event event = eventGenerator.getStartRunEvent(metaData, "runid", Json.toJsonString(metaData.getProjections()), "booking", "booking-inbound" );
+
+        TransformerService transformerService = new TransformerService(appianWayConfig, sqsClient, s3Service, ipfService);
+        String contextCode = "requestBooking";
+        transformerService.sendToTransformer(bookingRequestContract, tranformerActions, metaData, event, new HashMap<>(), bookingRequestContract.getBookingStateValue(), false);
+
+        Mockito.verify(sqsClient).sendMessage(Mockito.anyString(), Mockito.anyString());
+        Mockito.verify(s3Service).putObject(Mockito.anyString(), Mockito.anyString(), Mockito.anyString());
+        Mockito.verifyNoMoreInteractions(sqsClient);
+        Mockito.verifyNoMoreInteractions(s3Service);
+    }
 }

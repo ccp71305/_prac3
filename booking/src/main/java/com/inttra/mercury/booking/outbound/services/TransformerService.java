@@ -53,11 +53,10 @@ public class TransformerService {
         metaData.getProjections().put(MetaData.Projection.CONTEXT_CODE, state.getContextCode());
         metaData.getProjections().put(MetaData.Projection.TARGET_TYPE, "IntegrationProfileFormat");
         // Send to S3
-        final String content = getContent(payload, isSOBooking);
-        sendToS3(s3BucketName, workspaceFileName, content);
+        sendToS3(s3BucketName, workspaceFileName, payload, isSOBooking);
         log.info("Uploaded to bucket: " + s3BucketName + " , fileKey: " + workspaceFileName);
 
-        // Send to Sqs - should never really be greater than 1. 
+        // Send to Sqs - should never really be greater than 1.
         for (Action action : tranformerEDIActions) {
             metaData.getProjections().put(MetaData.Projection.TARGET_ID, String.valueOf(action.getRefId()));
             tokenAccumulator.put(EventGenerator.TOKEN_INTEGRATION_PROFILE_FORMAT_ID, String.valueOf(action.getRefId()));
@@ -89,15 +88,14 @@ public class TransformerService {
         }
     }
 
-    private String getContent(Object payload, boolean isSOBooking){
-        if (isSOBooking)
-            return  ((SOContract) payload).getXmlPayload();
-        else
-            return Json.toJsonString(payload);
-    }
-
-    public void sendToS3(String s3BucketName, String workspaceFileName, final String content) {
+    public void sendToS3(String s3BucketName, String workspaceFileName, Object payload, boolean isSOBooking) {
         try {
+            String content;
+            if (isSOBooking) {
+                content = ((SOContract) payload).getXmlPayload();
+            } else {
+                content = Json.toJsonString(payload);
+            }
             s3Service.putObject(s3BucketName, workspaceFileName, content);
         } catch (Exception ex) {
             throw ex;
