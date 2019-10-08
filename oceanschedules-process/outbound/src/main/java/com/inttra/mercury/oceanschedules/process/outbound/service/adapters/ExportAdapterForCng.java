@@ -1,7 +1,6 @@
 package com.inttra.mercury.oceanschedules.process.outbound.service.adapters;
 
 import com.google.inject.Inject;
-import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.integrationprofile.IntegrationProfile;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.integrationprofile.IntegrationProfileServiceImpl;
@@ -17,11 +16,11 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.spark.api.java.JavaRDD;
 
 import java.io.Serializable;
-import java.util.List;
-import java.util.HashMap;
 import java.util.ArrayList;
-import java.util.Map;
+import java.util.HashMap;
 import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
 
 @Slf4j
 public class ExportAdapterForCng extends ExportAdapter implements Serializable {
@@ -31,7 +30,6 @@ public class ExportAdapterForCng extends ExportAdapter implements Serializable {
     @Inject
     public ExportAdapterForCng(IntegrationProfileServiceImpl integrationProfileServiceImpl,
                                IntegrationProfileFormatServiceImpl integrationProfileFormatServiceImpl,
-                               InformationLogger informationLogger,
                                OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration,
                                S3WorkspaceService s3WorkspaceService,
                                SQSClient sqsClient,
@@ -39,7 +37,7 @@ public class ExportAdapterForCng extends ExportAdapter implements Serializable {
                                EdifactControlNumGenerator edifactControlNumGenerator,
                                TokenResolver tokenResolver) {
         super(integrationProfileServiceImpl, integrationProfileFormatServiceImpl,
-                informationLogger, oceanSchedulesOutboundProcessorConfiguration, s3WorkspaceService,
+                oceanSchedulesOutboundProcessorConfiguration, s3WorkspaceService,
                 sqsClient, edifactControlNumGenerator, tokenResolver);
         this.csvWrite = csvWrite;
     }
@@ -81,10 +79,10 @@ public class ExportAdapterForCng extends ExportAdapter implements Serializable {
                     writeFile(inttraCompanyId, ip, ipf, scheduleExportSummary, sparkPortPairScheduleGroupList);
                 }
             } else {
-                informationLogger.addErrorLog(String.format("%s - Transactions per file cannot be null", inttraCompanyId));
+                log.error(String.format("%s - Transactions per file cannot be null", inttraCompanyId));
             }
         } catch (Exception ex) {
-            informationLogger.addErrorLog(String.format("%s - Failure due to %s", inttraCompanyId, ex));
+            log.error(String.format("%s - Failure due to %s", inttraCompanyId, ex));
         }
     }
 
