@@ -6,6 +6,8 @@ import com.inttra.mercury.bkfeed.dao.BookingDao;
 import com.inttra.mercury.bkfeed.vo.CBookingVO;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.CancelMessage;
+import com.inttra.mercury.booking.model.SOCancelContract;
+import com.inttra.mercury.common.ilog.NDataFeedSubType;
 import com.inttra.mercury.common.schema.bkws.validate.v1.ValidateAdditionalSync;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportBRPartInt;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportCoreHeaderType;
@@ -21,11 +23,13 @@ import com.inttra.mercury.common.schema.visibility.export.v1.PIContactType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIHdrDateDetailsType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PISIHdrDateTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PITransactionIdentifiersType;
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
+@Slf4j
 public class CancelContractTransformer implements ContractTransformer {
 
     private BookingDao bookingDao;
@@ -40,22 +44,35 @@ public class CancelContractTransformer implements ContractTransformer {
 
     @Override
     public BookingDetail getBookingMessage(CBookingVO bookingVO) throws Exception {
+        CancelMessage cancelMessage = getBookingCancelMessage(bookingVO);
+        if (bookingVO.getProceesorType() == NDataFeedSubType.SO_CUSTOMER) {
+            SOCancelContract soCancelContract = new SOCancelContract();
+            soCancelContract.setXmlPayload(Utils.marshalAnnotatedObject(bookingVO.getPartnerObj()));
+            return Utils.getBookingDetail(soCancelContract,
+                    enrichmentService.getEnrichedAttributes(cancelMessage), false);
+        } else {
+            return Utils.getBookingDetail(cancelMessage,
+                    enrichmentService.getEnrichedAttributes(cancelMessage), false);
+        }
+    }
 
-        if(bookingVO == null || bookingVO.getPartnerObj() == null && !(bookingVO.getPartnerObj() instanceof ExportBRPartInt)) {
+    public CancelMessage getBookingCancelMessage(CBookingVO bookingVO) throws Exception {
+
+        if (bookingVO == null || bookingVO.getPartnerObj() == null && !(bookingVO.getPartnerObj() instanceof ExportBRPartInt)) {
             throw new Exception("Invalid ExportBRPartInt message");
         }
         CancelMessage cancelMessage = new CancelMessage();
         ExportBRPartInt exportBRPartInt = (ExportBRPartInt) bookingVO.getPartnerObj();
         ValidateAdditionalSync harmObj = bookingVO.getHarmObj();
 
-        if(exportBRPartInt.getHeader() != null) {
+        if (exportBRPartInt.getHeader() != null) {
             setHeaderValues(cancelMessage, exportBRPartInt.getHeader());
         }
 
         setChannel(cancelMessage, harmObj);
         setBookingState();
 
-        if(exportBRPartInt.getTransactions() != null && exportBRPartInt.getTransactions().getTransaction() != null
+        if (exportBRPartInt.getTransactions() != null && exportBRPartInt.getTransactions().getTransaction() != null
                 && exportBRPartInt.getTransactions().getTransaction().getContent() != null) {
             PIBRContentType content = exportBRPartInt.getTransactions().getTransaction().getContent();
             if (content.getProperties() != null) {
@@ -76,7 +93,7 @@ public class CancelContractTransformer implements ContractTransformer {
 
             }
 
-            if(content.getDetails() != null) {
+            if (content.getDetails() != null) {
                 PIBRDetailsType details = content.getDetails();
 
                 // setShipmentId
@@ -95,14 +112,14 @@ public class CancelContractTransformer implements ContractTransformer {
             }
         }
 
-        return Utils.getBookingDetail(cancelMessage, enrichmentService.getEnrichedAttributes(cancelMessage), false);
+        return cancelMessage;
     }
 
     private void setCarrierReferenceNumber(CancelMessage cancelMessage, PIBRHdrReferencesType references) {
         cancelMessage.setCarrierReferenceNumber(ExportBRHelper.getNamedReferenceValue(references, PIBRHdrReferenceTypeValues.BOOKING_NUMBER));
     }
 
-    private void setInttraReferenceNumber(CancelMessage cancelMessage,PIBRHdrReferencesType references) {
+    private void setInttraReferenceNumber(CancelMessage cancelMessage, PIBRHdrReferencesType references) {
         cancelMessage.setInttraReference(ExportBRHelper.getInttraReferenceNumber(references));
     }
 
@@ -135,7 +152,7 @@ public class CancelContractTransformer implements ContractTransformer {
     }
 
     private void setGeneralComments(CancelMessage cancelMessage, PIBRPropertiesType.Comments comments) {
-        if(comments != null && comments.getComment() != null && !comments.getComment().isEmpty()) {
+        if (comments != null && comments.getComment() != null && !comments.getComment().isEmpty()) {
             List<String> commentList = comments.getComment().stream().filter(cmt -> PIBRHdrCommentTypeValues.GENERAL_COMMENTS.equals(cmt.getType()))
                     .filter(Objects::nonNull).map(PIBRHdrCommentType::getValue).collect(Collectors.toList());
             cancelMessage.setGeneralComments(commentList);

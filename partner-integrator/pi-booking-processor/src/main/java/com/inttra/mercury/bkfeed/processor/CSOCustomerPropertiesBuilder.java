@@ -89,15 +89,15 @@ public class CSOCustomerPropertiesBuilder extends CBKCustomerPropertiesBuilder {
             String bkHarmMessageStatus = bkHarmPropertiesType.getMessageState();
 
             if (IBookingFeedConstants.EXPORT_BR_BK_HARM_SO_STATUS_REQUEST
-                    .equals(bkHarmMessageStatus)) {
+                    .equals(bkHarmMessageStatus) || "Request".equals(bkHarmMessageStatus)) {
                 piBRPropertiesType
                         .setBRTransactionState(PIBRMessageStateTypeValues.BOOKING_REQUEST);
             } else if (IBookingFeedConstants.EXPORT_BR_BK_HARM_SO_STATUS_AMEND
-                    .equals(bkHarmMessageStatus)) {
+                    .equals(bkHarmMessageStatus) || "Amendment".equals(bkHarmMessageStatus)) {
                 piBRPropertiesType
                         .setBRTransactionState(PIBRMessageStateTypeValues.BOOKING_AMENDMENT);
             } else if (IBookingFeedConstants.EXPORT_BR_BK_HARM_SO_STATUS_CANCEL
-                    .equals(bkHarmMessageStatus)) {
+                    .equals(bkHarmMessageStatus) || "Cancellation".equals(bkHarmMessageStatus)) {
                 piBRPropertiesType
                         .setBRTransactionState(PIBRMessageStateTypeValues.BOOKING_CANCELLATION);
             }
@@ -538,7 +538,7 @@ public class CSOCustomerPropertiesBuilder extends CBKCustomerPropertiesBuilder {
 
                     PIDocumentType piDocumentType = new PIDocumentType();
 
-					/* Populate BL Status */
+                    /* Populate BL Status */
                     if (IBookingFeedConstants.EXPORT_BR_BK_HARM_BL_STATUS_FREIGHTED
                             .equals(bkHarmDocumentType.getBLStatus())) {
                         piDocumentType
@@ -550,7 +550,7 @@ public class CSOCustomerPropertiesBuilder extends CBKCustomerPropertiesBuilder {
                                 .setBLStatus(BillOfLadingStatusTypeValues.NOT_FREIGHTED);
                     }
 
-					/* Populate BL Type */
+                    /* Populate BL Type */
                     if (IBookingFeedConstants.EXPORT_BR_BK_HARM_BL_TYPE_BILL_OF_LADING_COPY
                             .equals(bkHarmDocumentType.getBLType())) {
                         piDocumentType
@@ -567,14 +567,14 @@ public class CSOCustomerPropertiesBuilder extends CBKCustomerPropertiesBuilder {
                                 .setBLType(BillOfLadingTypeValues.SEA_WAY_BILL);
                     }
 
-					/* Populate house bill number */
+                    /* Populate house bill number */
                     if (!CBKFeedUtil.isEmpty((bkHarmDocumentType
                             .getHouseBillNumber()))) {
                         piDocumentType.setHouseBillNumber(bkHarmDocumentType
                                 .getHouseBillNumber());
                     }
 
-					/* Populate quantity */
+                    /* Populate quantity */
                     try {
                         if (!CBKFeedUtil.isEmpty((bkHarmDocumentType
                                 .getQuantity()))) {
