@@ -12,7 +12,6 @@ import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.util.JsonSupport;
-import org.junit.Ignore;
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
