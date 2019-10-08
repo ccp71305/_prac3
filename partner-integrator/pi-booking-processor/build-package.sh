@@ -21,6 +21,8 @@ fi
 
 rel_name=${app}-${RELEASE}
 
+echo ${app_dir}
+echo "----------------------------"
 $M2_HOME/bin/mvn -X package -pl ${app_dir} --also-make -Dbuild.number=${rel_name}
 
 # maven compile and package
