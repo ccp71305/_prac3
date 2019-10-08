@@ -18,6 +18,7 @@ import com.inttra.mercury.legalagreement.resources.LegalAgreementResource;
 import com.inttra.mercury.menus.resources.MenuResource;
 import com.inttra.mercury.sso.saml.resources.IdpServiceResource;
 import com.inttra.mercury.sso.saml.resources.SpServiceResource;
+import com.inttra.mercury.sso.ums.resources.UMSServiceResource;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
 import com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora.PTUIUserMapper;
 import com.inttra.mercury.users.resources.UserLegalAgreementResource;
@@ -62,7 +63,8 @@ public class AuthService {
                 MenuResource.class,
                 AuthConnectResource.class,
                 IdpServiceResource.class,
-                SpServiceResource.class));
+                SpServiceResource.class,
+                UMSServiceResource.class));
 
         InttraServer<AuthServiceConfig> server = InttraServer.<AuthServiceConfig>builder()
                 .configurationClass(AuthServiceConfig.class)

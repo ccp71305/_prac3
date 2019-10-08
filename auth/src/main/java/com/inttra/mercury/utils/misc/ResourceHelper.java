@@ -1,5 +1,6 @@
 package com.inttra.mercury.utils.misc;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.commons.io.Charsets;
 import org.apache.commons.io.IOUtils;
 
@@ -20,5 +21,9 @@ public class ResourceHelper {
     public static List<String> getAllFileNames(String sourcePath) throws IOException {
         List<String> fileNames = IOUtils.readLines(ResourceHelper.class.getClassLoader().getResourceAsStream(sourcePath), Charsets.UTF_8);
         return fileNames.stream().map(fileName -> sourcePath + fileName).collect(Collectors.toList());
+    }
+
+    public static  <T> T getResourceAsObject(String resource, Class<T> type) throws IOException {
+        return new ObjectMapper().readValue(getResourceAsString(resource), type);
     }
 }
