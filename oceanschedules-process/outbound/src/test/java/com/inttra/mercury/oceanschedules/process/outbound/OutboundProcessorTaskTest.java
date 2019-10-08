@@ -1,11 +1,5 @@
 package com.inttra.mercury.oceanschedules.process.outbound;
 
-import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Map;
-
 import com.amazonaws.services.sqs.model.Message;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
@@ -26,6 +20,12 @@ import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
 
 /**
  *
@@ -57,8 +57,7 @@ public class OutboundProcessorTaskTest {
                 s3WorkspaceService,
                 oceanSchedulesOutboundProcessorConfiguration,
                 exceptionEventHandler,
-                eventLogger,
-                informationLogger);
+                eventLogger);
     }
 
     /**
@@ -68,7 +67,7 @@ public class OutboundProcessorTaskTest {
     @Test(expected = NullPointerException.class)
     public void testProcessNullList() {
         System.out.println("testProcessNullMessageList");
-        OutboundProcessorTask scheduleProcesorTask = new OutboundProcessorTask(null, null, null, null, null, null);
+        OutboundProcessorTask scheduleProcesorTask = new OutboundProcessorTask(null, null, null, null, null);
         scheduleProcesorTask.process(null);
     }
 
@@ -79,7 +78,7 @@ public class OutboundProcessorTaskTest {
     @Test
     public void testProcessEmptyList() {
         System.out.println("testProcessEmptyList");
-        OutboundProcessorTask scheduleProcesorTask = new OutboundProcessorTask(null, null, null, null, null, null);
+        OutboundProcessorTask scheduleProcesorTask = new OutboundProcessorTask(null, null, null, null, null);
         scheduleProcesorTask.process(new ArrayList<>());
     }
 
