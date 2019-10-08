@@ -1,15 +1,20 @@
 package com.inttra.mercury.oceanschedules.process.outbound.service;
 
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.model.Action;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.model.ActionType;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.model.Subscription;
+import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
+import com.inttra.mercury.oceanschedules.process.outbound.preference.model.CustomAdapters;
 import com.inttra.mercury.oceanschedules.process.outbound.service.adapters.DefaultExportAdapter;
 import com.inttra.mercury.oceanschedules.process.outbound.service.adapters.ExportAdapterFactory;
 import com.inttra.mercury.oceanschedules.process.outbound.service.adapters.ExportAdapterForAgility;
 import com.inttra.mercury.oceanschedules.process.outbound.service.adapters.ExportAdapterForCng;
+import mockit.MockUp;
 import mockit.Mocked;
 import mockit.integration.junit4.JMockit;
+import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -23,11 +28,15 @@ import java.util.Set;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 @RunWith(JMockit.class)
 public class PreferenceResolverTest {
 
     private PreferenceResolver preferenceResolver;
+
+    @Mocked
+    InformationLogger informationLogger;
 
     @Mocked
     DefaultExportAdapter defaultExportAdapter;
@@ -43,7 +52,7 @@ public class PreferenceResolverTest {
     @Before
     public void setUp() {
         exportAdapterFactory = new ExportAdapterFactory(defaultExportAdapter, exportAdapterForAgility, exportAdapterForCng);
-        preferenceResolver = new PreferenceResolver(exportAdapterFactory);
+        preferenceResolver = new PreferenceResolver(informationLogger, exportAdapterFactory);
     }
 
     @Test
