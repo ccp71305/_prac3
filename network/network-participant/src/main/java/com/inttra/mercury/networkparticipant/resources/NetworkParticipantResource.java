@@ -17,7 +17,6 @@ import org.apache.commons.lang3.StringUtils;
 import javax.annotation.security.RolesAllowed;
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
-import javax.ws.rs.BadRequestException;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.DELETE;
 import javax.ws.rs.GET;
@@ -258,5 +257,47 @@ public class NetworkParticipantResource {
 
         return networkParticipantService.getNetworkParticipantById(id).get();
     }
+
+    @GET
+    @Timed
+    @Path("/glv")
+    public List<String> getAllActiveGLVParticipants() {
+        return networkParticipantService.getAllActiveGLVParticipants();
+    }
+
+    @PUT
+    @Timed
+    @Path("/glv/{inttraCompanyId}")
+    public void addToGLVParticipant(@Context SecurityContext context,  @PathParam("inttraCompanyId") String inttraCompanyId) {
+        try {
+            InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
+            networkParticipantService.addToGlvParticipant(inttraCompanyId, inttraPrincipal.getId());
+        } catch (Exception ex) {
+            throw new WebApplicationException(ex.getMessage(), Response.Status.BAD_REQUEST);
+        }
+
+    }
+
+    @POST
+    @Timed
+    @Path("/glv/{inttraCompanyId}/{status}")
+    public void updateGLVParticipant(@Context SecurityContext context,  @PathParam("inttraCompanyId") String inttraCompanyId,
+                                    @PathParam("status") boolean status){
+        try {
+            InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
+            networkParticipantService.updateGLVStatus(inttraCompanyId, status, inttraPrincipal.getId());
+        } catch (Exception ex) {
+            throw new WebApplicationException(ex.getMessage(), Response.Status.BAD_REQUEST);
+        }
+
+    }
+
+    @DELETE
+    @Timed
+    @Path("/glv/{inttraCompanyId}")
+    public void deleteGLVParticipant(@PathParam("inttraCompanyId") String inttraCompanyId){
+        networkParticipantService.deleteGLVParticipant(inttraCompanyId);
+    }
+
 
 }

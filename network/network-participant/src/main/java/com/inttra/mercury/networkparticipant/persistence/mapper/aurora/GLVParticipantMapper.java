@@ -1,0 +1,34 @@
+package com.inttra.mercury.networkparticipant.persistence.mapper.aurora;
+
+import com.inttra.mercury.networkparticipant.model.GLVParticipantModule;
+import org.apache.ibatis.annotations.Delete;
+import org.apache.ibatis.annotations.Insert;
+import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
+
+import java.util.List;
+
+public interface GLVParticipantMapper {
+
+    @Insert("INSERT INTO GLVParticipant (inttraCompanyId, active, lastModifiedDate, lastModifiedBy) " +
+            "VALUES(#{inttraCompanyId}, #{active}, #{lastModifiedDate}, #{lastModifiedBy})")
+    void addGLVParticipant(GLVParticipantModule glvParticipantModule);
+
+    @Select("SELECT gp.id, gp.inttraCompanyId, gp.active, gp.lastModifiedDate, gp.lastModifiedBy " +
+            " from GLVParticipant gp")
+    List<GLVParticipantModule> getAllGlvParticipants();
+
+    @Select("select gp.inttraCompanyId from GLVParticipant gp where gp.active = 1 ")
+    List<String> getAllActiveGlvParticipants();
+
+    @Select("SELECT gp.id, gp.inttraCompanyId, gp.active, gp.lastModifiedDate, gp.lastModifiedBy " +
+            " from GLVParticipant gp where gp.inttraCompanyId = #{inttraCompanyId}")
+    GLVParticipantModule getGLVParticipant(String inttraCompanyId);
+
+    @Delete("DELETE FROM GLVParticipant WHERE inttraCompanyId = #{inttraCompanyId}")
+    void deleteGLVParticipant(String inttraCompanyId);
+
+    @Update("UPDATE GLVParticipant gp set gp.active = #{active}, gp.lastModifiedDate = #{lastModifiedDate}, " +
+            "gp.lastModifiedBy = #{lastModifiedBy} WHERE gp.inttraCompanyId = #{inttraCompanyId}")
+    void updateGLVParticipant(GLVParticipantModule glvParticipantModule);
+}
