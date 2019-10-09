@@ -1,31 +1,31 @@
-package com.inttra.mercury.sso.ums.model;
+package com.inttra.mercury.ums.model;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
-import org.hibernate.validator.constraints.NotEmpty;
+import lombok.NonNull;
+import javax.validation.Valid;
 
-import javax.validation.constraints.NotNull;
 
 @AllArgsConstructor
 @NoArgsConstructor
 @Data
 @EqualsAndHashCode
 public class Attribute {
-    @NotNull
-    @NotEmpty
+    @NonNull
+    @Valid
     private String id;
 
-    @NotNull
-    @NotEmpty
+    @NonNull
+    @Valid
     private String displayName;
 
     private String description;
 
     private String dependsOn;
 
-    @NotNull
-    @NotEmpty
+    @NonNull
+    @Valid
     private boolean required;
 }

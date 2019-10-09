@@ -1,14 +1,14 @@
-package com.inttra.mercury.sso.ums.model;
+package com.inttra.mercury.ums.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.inttra.mercury.utils.misc.Constants;
+import com.inttra.mercury.ums.misc.Constants;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
-import org.hibernate.validator.constraints.NotEmpty;
+import lombok.NonNull;
 
-import javax.validation.constraints.NotNull;
+import javax.validation.Valid;
 import javax.validation.constraints.Pattern;
 import java.util.List;
 
@@ -18,14 +18,16 @@ import java.util.List;
 @EqualsAndHashCode
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class Options {
-    @NotEmpty
-    @NotNull
+    @NonNull
+    @Valid
     @Pattern(regexp = Constants.REGEX_UMS_OPTIONS_FORMAT, message = "Invalid format")
     private String format;
 
-    @NotNull
+    @NonNull
+    @Valid
     private Integer totalSize;
 
-    @NotNull
+    @NonNull
+    @Valid
     private List<Option> options;
 }

@@ -1,13 +1,13 @@
-package com.inttra.mercury.sso.ums.model;
+package com.inttra.mercury.ums.model;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
-import org.hibernate.validator.constraints.NotEmpty;
+import lombok.NonNull;
 
-import javax.validation.constraints.NotNull;
+import javax.validation.Valid;
 import java.util.List;
 
 @AllArgsConstructor
@@ -17,14 +17,15 @@ import java.util.List;
 @Builder
 public class Selection {
 
-    @NotNull
-    @NotEmpty
+    @NonNull
+    @Valid
     private String appRefId;
 
-    @NotNull
-    @NotEmpty
+    @NonNull
+    @Valid
     private String workflowId;
 
-    @NotNull
+    @NonNull
+    @Valid
     private List<AttributeSelection> attributes;
 }

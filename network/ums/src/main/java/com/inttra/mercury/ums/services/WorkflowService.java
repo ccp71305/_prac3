@@ -1,14 +1,14 @@
-package com.inttra.mercury.sso.ums.services;
+package com.inttra.mercury.ums.services;
 
 import com.google.inject.Inject;
-import com.inttra.mercury.sso.ums.model.Workflows;
-import com.inttra.mercury.utils.misc.ResourceHelper;
+import com.inttra.mercury.ums.misc.ResourceHelper;
+import com.inttra.mercury.ums.model.Workflows;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class WorkflowService {
 
-    private static final String WORKFLOW_PATH = "sso/ums/workflows.json";
+    private static final String WORKFLOW_PATH = "workflow/workflows.json";
 
     @Inject
     public WorkflowService() {

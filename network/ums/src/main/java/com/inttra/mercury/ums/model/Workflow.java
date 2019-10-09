@@ -1,12 +1,12 @@
-package com.inttra.mercury.sso.ums.model;
+package com.inttra.mercury.ums.model;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
-import org.hibernate.validator.constraints.NotEmpty;
+import lombok.NonNull;
 
-import javax.validation.constraints.NotNull;
+import javax.validation.Valid;
 import java.util.List;
 
 @AllArgsConstructor
@@ -15,26 +15,26 @@ import java.util.List;
 @EqualsAndHashCode
 public class Workflow {
 
-    @NotEmpty
-    @NotNull
+    @NonNull
+    @Valid
     private String id;
 
-    @NotEmpty
-    @NotNull
+    @NonNull
+    @Valid
     private String displayName;
 
     private String description;
 
-    @NotEmpty
-    @NotNull
+    @NonNull
+    @Valid
     private boolean required;
 
-    @NotEmpty
-    @NotNull
+    @NonNull
+    @Valid
     private boolean multipleSelections;
 
-    @NotEmpty
-    @NotNull
+    @NonNull
+    @Valid
     private boolean admin;
 
     private List<Attribute> attributes;

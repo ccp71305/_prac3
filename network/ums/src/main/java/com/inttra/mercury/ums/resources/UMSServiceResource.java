@@ -1,7 +1,7 @@
-package com.inttra.mercury.sso.ums.resources;
+package com.inttra.mercury.ums.resources;
 
-import com.inttra.mercury.sso.ums.model.Workflows;
-import com.inttra.mercury.sso.ums.services.WorkflowService;
+import com.inttra.mercury.ums.model.Workflows;
+import com.inttra.mercury.ums.services.WorkflowService;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -10,7 +10,6 @@ import javax.ws.rs.Path;
 import javax.ws.rs.Produces;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.MediaType;
-import java.io.IOException;
 
 @Singleton
 @Path("/ums")
@@ -28,7 +27,7 @@ public class UMSServiceResource {
     public Workflows getWorkflows() {
         try {
             return workflowService.getWorkflows();
-        } catch (IOException e) {
+        } catch (Exception e) {
             throw new WebApplicationException(e);
         }
     }

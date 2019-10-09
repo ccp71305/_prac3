@@ -1,13 +1,13 @@
-package com.inttra.mercury.sso.ums.services;
+package com.inttra.mercury.ums.services;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.inttra.mercury.sso.ums.model.AttributeType;
-import com.inttra.mercury.sso.ums.model.Options;
-import com.inttra.mercury.sso.ums.model.Selections;
-import com.inttra.mercury.sso.ums.model.Workflow;
-import com.inttra.mercury.sso.ums.model.Workflows;
+import com.google.common.base.Strings;
+import com.inttra.mercury.ums.model.AttributeType;
+import com.inttra.mercury.ums.model.Options;
+import com.inttra.mercury.ums.model.Selections;
+import com.inttra.mercury.ums.model.Workflow;
+import com.inttra.mercury.ums.model.Workflows;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang.StringUtils;
 
 import javax.inject.Inject;
 import java.io.IOException;
@@ -38,13 +38,14 @@ public class OptionsService {
         AttributeType attributeType = AttributeType.getAttributeTypeFromString(attributeId);
 
 
+        return null;
 
     }
 
 
 
     private Selections getSelectionsFromEncodedString(String encodeSelectionsString) throws IOException {
-        if (StringUtils.isEmpty(encodeSelectionsString)) {
+        if (Strings.isNullOrEmpty(encodeSelectionsString)) {
             return null;
         }
         String jsonString = String.valueOf(Base64.getDecoder().decode(encodeSelectionsString.getBytes()));

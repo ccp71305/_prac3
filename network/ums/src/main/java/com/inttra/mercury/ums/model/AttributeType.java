@@ -1,4 +1,4 @@
-package com.inttra.mercury.sso.ums.model;
+package com.inttra.mercury.ums.model;
 
 import java.util.Arrays;
 

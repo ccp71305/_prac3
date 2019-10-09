@@ -1,4 +1,4 @@
-package com.inttra.mercury.sso.ums.model;
+package com.inttra.mercury.ums.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.AllArgsConstructor;
@@ -6,9 +6,9 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
-import org.hibernate.validator.constraints.NotEmpty;
+import lombok.NonNull;
 
-import javax.validation.constraints.NotNull;
+import javax.validation.Valid;
 
 @AllArgsConstructor
 @NoArgsConstructor
@@ -17,12 +17,12 @@ import javax.validation.constraints.NotNull;
 @JsonIgnoreProperties(ignoreUnknown = true)
 @EqualsAndHashCode
 public class Option {
-    @NotEmpty
-    @NotNull
+    @NonNull
+    @Valid
     private String id;
 
-    @NotEmpty
-    @NotNull
+    @NonNull
+    @Valid
     private String name;
 
     private String description;
