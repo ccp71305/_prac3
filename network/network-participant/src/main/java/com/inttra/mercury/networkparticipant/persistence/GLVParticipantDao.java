@@ -3,10 +3,12 @@ package com.inttra.mercury.networkparticipant.persistence;
 import com.google.inject.Inject;
 import com.inttra.mercury.networkparticipant.model.GLVParticipantModule;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.GLVParticipantMapper;
-
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * DOA
+ */
 public class GLVParticipantDao {
 
     @Inject

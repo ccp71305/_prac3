@@ -268,6 +268,7 @@ public class NetworkParticipantResource {
     @PUT
     @Timed
     @Path("/glv/{inttraCompanyId}")
+    @RolesAllowed({"NETWORK_ADMIN"})
     public void addToGLVParticipant(@Context SecurityContext context,  @PathParam("inttraCompanyId") String inttraCompanyId) {
         try {
             InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
@@ -281,6 +282,7 @@ public class NetworkParticipantResource {
     @POST
     @Timed
     @Path("/glv/{inttraCompanyId}/{status}")
+    @RolesAllowed({"NETWORK_ADMIN"})
     public void updateGLVParticipant(@Context SecurityContext context,  @PathParam("inttraCompanyId") String inttraCompanyId,
                                     @PathParam("status") boolean status){
         try {
@@ -295,6 +297,7 @@ public class NetworkParticipantResource {
     @DELETE
     @Timed
     @Path("/glv/{inttraCompanyId}")
+    @RolesAllowed({"NETWORK_ADMIN"})
     public void deleteGLVParticipant(@PathParam("inttraCompanyId") String inttraCompanyId){
         networkParticipantService.deleteGLVParticipant(inttraCompanyId);
     }

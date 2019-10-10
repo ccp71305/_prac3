@@ -7,6 +7,9 @@ import lombok.NoArgsConstructor;
 
 import java.util.Date;
 
+/**
+ * Model class for Storing data in GLVParticipant table
+ */
 @Data
 @Builder
 @NoArgsConstructor

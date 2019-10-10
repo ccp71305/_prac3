@@ -5,9 +5,11 @@ import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
-
 import java.util.List;
 
+/**
+ *  GLVParticipant Mapper interface to perform DB Operations.
+ */
 public interface GLVParticipantMapper {
 
     @Insert("INSERT INTO GLVParticipant (inttraCompanyId, active, lastModifiedDate, lastModifiedBy) " +

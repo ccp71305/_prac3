@@ -164,10 +164,19 @@ public class NetworkParticipantService {
 
     // GLV entitlement methods --Start
 
+    /**
+     * get all active GLV enabled inttracompanyid.
+     * @return
+     */
     public List<String> getAllActiveGLVParticipants() {
         return glvParticipantDao.getAllActiveGLVParticipants();
     }
 
+    /**
+     * Add new InttraCompanyId as GLVParticipant
+     * @param inttraCompanyId
+     * @param lastModifiedBy
+     */
     public void addToGlvParticipant(String inttraCompanyId, String lastModifiedBy) {
         try{
             Integer inttraCompanyIdInt = Integer.parseInt(inttraCompanyId);
@@ -190,6 +199,12 @@ public class NetworkParticipantService {
                 .lastModifiedBy(lastModifiedBy).build());
     }
 
+    /**
+     * Update active flag on GLVParticipant
+     * @param inttraCompanyId
+     * @param active
+     * @param lastModifiedBy
+     */
     public void updateGLVStatus(String inttraCompanyId, boolean active, String lastModifiedBy) {
         Optional<GLVParticipantModule> glvParticipantModule = glvParticipantDao.getGLVParticipant(inttraCompanyId);
         if(!glvParticipantModule.isPresent()) {
@@ -202,6 +217,10 @@ public class NetworkParticipantService {
         glvParticipantDao.updateGLVParticipant(glvModule);
     }
 
+    /**
+     * Delete GLV participant.
+     * @param inttraCompanyId
+     */
     public void deleteGLVParticipant(String inttraCompanyId) {
         glvParticipantDao.deleteGLVParticipants(inttraCompanyId);
     }
