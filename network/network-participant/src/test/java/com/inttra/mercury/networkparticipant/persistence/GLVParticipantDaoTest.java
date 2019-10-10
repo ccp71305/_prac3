@@ -41,7 +41,6 @@ public class GLVParticipantDaoTest {
         glvParticipantDao = databaseRule.getInstance(GLVParticipantDao.class);
         npDao = databaseRule.getInstance(NetworkParticipantDao.class);
         networkParticipant = npDao.addNetworkParticipant(NetworkParticipantDaoTest.buildNetworkParticipant("Test"));
-
         glvParticipantDao.deleteGLVParticipants(networkParticipant.getInttraCompanyId().toString());
         addGLVParticipant();
 
@@ -87,6 +86,5 @@ public class GLVParticipantDaoTest {
         Optional<GLVParticipantModule> result = glvParticipantDao.getGLVParticipant(networkParticipant.getInttraCompanyId().toString());
         Assert.assertNotNull(result);
         Assert.assertTrue(result.isPresent());
-
     }
 }

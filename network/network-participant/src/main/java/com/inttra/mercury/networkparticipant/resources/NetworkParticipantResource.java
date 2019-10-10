@@ -274,7 +274,8 @@ public class NetworkParticipantResource {
             InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
             networkParticipantService.addToGlvParticipant(inttraCompanyId, inttraPrincipal.getId());
         } catch (Exception ex) {
-            throw new WebApplicationException(ex.getMessage(), Response.Status.BAD_REQUEST);
+            throw new WebApplicationException(String.format("Error while adding GLVParticipant for inttraCompanyId : %s ," +
+                    " Error: %s", inttraCompanyId, ex.getMessage()), ex, Response.Status.BAD_REQUEST);
         }
 
     }
@@ -289,7 +290,8 @@ public class NetworkParticipantResource {
             InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
             networkParticipantService.updateGLVStatus(inttraCompanyId, status, inttraPrincipal.getId());
         } catch (Exception ex) {
-            throw new WebApplicationException(ex.getMessage(), Response.Status.BAD_REQUEST);
+            throw new WebApplicationException(String.format("Error while updating GLVParticipant for inttraCompanyId : %s ," +
+                    " Error: %s", inttraCompanyId, ex.getMessage()), ex, Response.Status.BAD_REQUEST);
         }
 
     }

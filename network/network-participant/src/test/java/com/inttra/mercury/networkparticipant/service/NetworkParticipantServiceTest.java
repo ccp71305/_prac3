@@ -89,6 +89,7 @@ public class NetworkParticipantServiceTest {
         List<String> resultList = networkParticipantService.getAllActiveGLVParticipants();
         Assert.assertNotNull(resultList);
         Assert.assertFalse(resultList.isEmpty());
+        Assert.assertTrue(resultList.contains("800000"));
 
     }
 

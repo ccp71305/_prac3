@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * DOA
+ * GLVParticipantdao : Dao to perform GLV db operations
  */
 public class GLVParticipantDao {
 

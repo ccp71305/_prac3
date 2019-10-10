@@ -166,7 +166,7 @@ public class NetworkParticipantService {
 
     /**
      * get all active GLV enabled inttracompanyid.
-     * @return
+     * @return List of inttraCompanyIds (String)
      */
     public List<String> getAllActiveGLVParticipants() {
         return glvParticipantDao.getAllActiveGLVParticipants();
@@ -174,8 +174,8 @@ public class NetworkParticipantService {
 
     /**
      * Add new InttraCompanyId as GLVParticipant
-     * @param inttraCompanyId
-     * @param lastModifiedBy
+     * @param inttraCompanyId InttraCompanyid as String
+     * @param lastModifiedBy LastModified Id as String
      */
     public void addToGlvParticipant(String inttraCompanyId, String lastModifiedBy) {
         try{
@@ -185,7 +185,7 @@ public class NetworkParticipantService {
                 throw new RuntimeException("InttraCompanyId does not exists: " + inttraCompanyId);
             }
         } catch (Exception e) {
-            throw new RuntimeException("Invalid inttraCompanyId", e);
+            throw new RuntimeException("Invalid inttraCompanyId " + inttraCompanyId, e);
         }
 
         if (glvParticipantDao.getGLVParticipant(inttraCompanyId).isPresent()) {
@@ -201,9 +201,9 @@ public class NetworkParticipantService {
 
     /**
      * Update active flag on GLVParticipant
-     * @param inttraCompanyId
-     * @param active
-     * @param lastModifiedBy
+     * @param inttraCompanyId InttraCompanyId as String
+     * @param active Boolean flag
+     * @param lastModifiedBy LastModified Id as String
      */
     public void updateGLVStatus(String inttraCompanyId, boolean active, String lastModifiedBy) {
         Optional<GLVParticipantModule> glvParticipantModule = glvParticipantDao.getGLVParticipant(inttraCompanyId);
@@ -219,7 +219,7 @@ public class NetworkParticipantService {
 
     /**
      * Delete GLV participant.
-     * @param inttraCompanyId
+     * @param inttraCompanyId InttraCompanyId as String
      */
     public void deleteGLVParticipant(String inttraCompanyId) {
         glvParticipantDao.deleteGLVParticipants(inttraCompanyId);
