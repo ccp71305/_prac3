@@ -47,6 +47,7 @@ import com.inttra.mercury.message.resources.FormatResource;
 import com.inttra.mercury.messageRegister.resources.MessageRegisterResource;
 import com.inttra.mercury.module.JestModule;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.GLVParticipantMapper;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantEntitlementsMapper;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
 import com.inttra.mercury.networkparticipant.resources.NetworkParticipantResource;
@@ -96,7 +97,8 @@ public class NetworkServices {
                 ContainerTypeMapper.class,
                 PackageTypeMapper.class,
                 PartnershipMapper.class,
-                HSCodeMapper.class));
+                HSCodeMapper.class,
+                GLVParticipantMapper.class));
 
         List<Class<?>> resourceList = new ArrayList<>(Arrays.asList(
                 NetworkParticipantResource.class,

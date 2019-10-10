@@ -3,11 +3,11 @@ package com.inttra.mercury.partnerships.resource;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.db.migration.ServiceName;
+import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.GLVParticipantMapper;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantEntitlementsMapper;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
 import com.inttra.mercury.partnerships.model.Partnership;
 import com.inttra.mercury.partnerships.persistence.mapper.PartnershipMapper;
-import org.apache.ibatis.exceptions.PersistenceException;
 import org.junit.Assert;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
@@ -18,7 +18,7 @@ import javax.ws.rs.core.SecurityContext;
 import java.util.Arrays;
 import java.util.Collections;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -29,7 +29,8 @@ public class PartnershipResourceTest {
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-            Arrays.asList(NetworkParticipantMapper.class, NetworkParticipantEntitlementsMapper.class, PartnershipMapper.class),
+            Arrays.asList(NetworkParticipantMapper.class, NetworkParticipantEntitlementsMapper.class,
+                    GLVParticipantMapper.class, PartnershipMapper.class),
             Collections.emptyList(),
             ServiceName.NETWORK_PARTICIPANT
     );
