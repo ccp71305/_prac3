@@ -20,6 +20,7 @@ import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
 import com.inttra.mercury.common.ilog.NDataFeedSubType;
 import com.inttra.mercury.common.schema.bkws.validate.v1.ValidateAdditionalSync;
+import com.inttra.mercury.common.schema.shared.v3.StringAttributeTypeType;
 import com.inttra.mercury.common.schema.visibility.core.v1.MoveTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportBRPartInt;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportCoreHeaderType;
@@ -74,6 +75,7 @@ public class RequestAmendContractTransformer implements ContractTransformer {
         BookingRequestContract requestAmendContract = getBookingRequestContract(bookingVO);
         if (bookingVO.getProceesorType() == NDataFeedSubType.SO_CUSTOMER) {
             SOBookingRequestContract soBookingRequestContract = new SOBookingRequestContract(requestAmendContract);
+            soBookingRequestContract.setShipmentId(requestAmendContract.getShipmentId());
             soBookingRequestContract.setXmlPayload(Utils.marshalAnnotatedObject(bookingVO.getPartnerObj()));
 
             return Utils.getBookingDetail(soBookingRequestContract,
@@ -93,6 +95,15 @@ public class RequestAmendContractTransformer implements ContractTransformer {
             log.info("Transformation started : BookingRequest");
             BookingRequestContract bookingRequestContract = new BookingRequestContract();
             ValidateAdditionalSync harmObj = bookingVO.getHarmObj();
+            StringAttributeTypeType msgIdentifier = harmObj.getIPayloadBody().getTransactions().getTransaction().get(0).getContent().getProperties().getMessageIdentifier();
+            if(msgIdentifier != null && "CustomerReference".equalsIgnoreCase(msgIdentifier.getType())) {
+                BRReference reference = BRReference.builder()
+                        .referenceType(BRReferenceType.valueOf("ShipmentID"))
+                        .referenceValue(msgIdentifier.getValue())
+                        .build();
+                bookingRequestContract.addReference(reference);
+            }
+
             ExportBRPartInt exportBRPartInt = (ExportBRPartInt) bookingVO.getPartnerObj();
 
             if (exportBRPartInt.getHeader() != null) {
