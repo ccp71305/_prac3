@@ -12,7 +12,7 @@ public class SpotRateConfig {
 
     @Valid
     @NotNull
-    private boolean spotRatesEnabled = false;
+    private String spotRatesEnabled;
 
     @Valid
     @NotNull
@@ -22,4 +22,11 @@ public class SpotRateConfig {
     @NotNull
     private Map<Integer, Map<String, String>> carrierConfig;
 
+    public boolean isSpotRatesEnabled(){
+        try{
+            return Boolean.valueOf(this.spotRatesEnabled);
+        }catch (Exception ex){
+            return  false;
+        }
+    }
 }
