@@ -4,15 +4,14 @@ import com.codahale.metrics.annotation.Timed;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.booking.carrierspotrates.client.CarrierRatesClient;
 import com.inttra.mercury.booking.carrierspotrates.model.canonical.Container;
 import com.inttra.mercury.booking.carrierspotrates.model.canonical.SpotRates;
+import com.inttra.mercury.booking.carrierspotrates.service.CarrierSpotRatesService;
 import com.inttra.mercury.booking.util.Json;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.hibernate.validator.constraints.NotEmpty;
 
-import javax.annotation.security.RolesAllowed;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
 import javax.ws.rs.Path;
@@ -30,17 +29,16 @@ import java.util.List;
 @Api(value = "Carrier Spot ScheduleRate API")
 public class CarrierSpotRatesResource {
 
-    private CarrierRatesClient carrierRatesClient;
+    private CarrierSpotRatesService carrierSpotRatesService;
 
     @Inject
-    public CarrierSpotRatesResource(CarrierRatesClient carrierRatesClient) {
-        this.carrierRatesClient = carrierRatesClient;
+    public CarrierSpotRatesResource(CarrierSpotRatesService carrierSpotRatesService) {
+        this.carrierSpotRatesService = carrierSpotRatesService;
     }
 
     @GET
     @Timed
     @ApiOperation(value = "Get Spot PriceLineItem offers for provided carrier company")
-    @RolesAllowed({"BOOKING_RAC"})
     @Path("/{inttraCompanyId}")
     public SpotRates getCarrierSpotRateOffers(@Context SecurityContext secContxt,
                                               @NotEmpty @PathParam("inttraCompanyId") String inttraCompanyId,
@@ -61,7 +59,7 @@ public class CarrierSpotRatesResource {
             throw new IllegalArgumentException("Container JSON String is invalid. valid Example: [{\"count\":10,\"isoCode\":\"40DRY\"},{\"count\":10,\"isoCode\":\"20DRY\"}] ");
         }
 
-        return carrierRatesClient.getSpotRateOffersForInttraCompanyId(
+        return carrierSpotRatesService.getSpotRateOffersForInttraCompanyId(
                 actor,
                 inttraCompanyId,
                 scac,
