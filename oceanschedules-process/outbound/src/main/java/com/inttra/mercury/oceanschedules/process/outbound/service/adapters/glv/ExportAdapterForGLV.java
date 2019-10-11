@@ -1,4 +1,4 @@
-package com.inttra.mercury.oceanschedules.process.outbound.service.adapters;
+package com.inttra.mercury.oceanschedules.process.outbound.service.adapters.glv;
 
 import com.amazonaws.services.s3.model.ObjectMetadata;
 import com.google.common.base.Strings;
@@ -9,12 +9,16 @@ import com.inttra.mercury.oceanschedules.process.common.networkservices.integrat
 import com.inttra.mercury.oceanschedules.process.common.networkservices.integrationprofile.IntegrationProfileServiceImpl;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.integrationprofileformat.IntegrationProfileFormat;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.integrationprofileformat.IntegrationProfileFormatServiceImpl;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.NetworkParticipantServiceImpl;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.model.Identifier;
+import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.outbound.config.OceanSchedulesOutboundProcessorConfiguration;
 import com.inttra.mercury.oceanschedules.process.outbound.model.DeltaPortPairSchedule;
 import com.inttra.mercury.oceanschedules.process.outbound.preference.logger.ScheduleExportSummary;
 import com.inttra.mercury.oceanschedules.process.outbound.service.EdifactControlNumGenerator;
-import com.inttra.mercury.oceanschedules.process.outbound.service.PartnerIntegratorCsvFile;
+import com.inttra.mercury.oceanschedules.process.outbound.service.adapters.ExportAdapter;
+import com.inttra.mercury.oceanschedules.process.outbound.service.adapters.TokenResolver;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.lang.exception.ExceptionUtils;
@@ -26,26 +30,32 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.Serializable;
 import java.util.Iterator;
+import java.util.List;
+import java.util.Optional;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
 @Slf4j
-public class ExportAdapterForPartnerIntegrator extends ExportAdapter implements Serializable {
+public class ExportAdapterForGLV extends ExportAdapter implements Serializable {
     private final static int ZIP_BUFFER = 4096;
-    private final static int ROW_LIMIT = 1000000;
+    private final static int ROW_LIMIT = 100000000;
+    private final static String INTTRA_COMPANY_ID_IDENTIFIER = "inttraCompanyId";
+    private final NetworkParticipantServiceImpl networkParticipantServiceImpl;
 
     @Inject
-    public ExportAdapterForPartnerIntegrator(IntegrationProfileServiceImpl integrationProfileServiceImpl,
-                                             IntegrationProfileFormatServiceImpl integrationProfileFormatServiceImpl,
-                                             InformationLogger informationLogger,
-                                             OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration,
-                                             S3WorkspaceService s3WorkspaceService,
-                                             SQSClient sqsClient,
-                                             EdifactControlNumGenerator edifactControlNumGenerator,
-                                             TokenResolver tokenResolver) {
+    public ExportAdapterForGLV(IntegrationProfileServiceImpl integrationProfileServiceImpl,
+                               IntegrationProfileFormatServiceImpl integrationProfileFormatServiceImpl,
+                               InformationLogger informationLogger,
+                               OceanSchedulesOutboundProcessorConfiguration oceanSchedulesOutboundProcessorConfiguration,
+                               S3WorkspaceService s3WorkspaceService,
+                               SQSClient sqsClient,
+                               EdifactControlNumGenerator edifactControlNumGenerator,
+                               TokenResolver tokenResolver,
+                               NetworkParticipantServiceImpl networkParticipantServiceImpl) {
         super(integrationProfileServiceImpl, integrationProfileFormatServiceImpl,
                 informationLogger, oceanSchedulesOutboundProcessorConfiguration, s3WorkspaceService,
                 sqsClient, edifactControlNumGenerator, tokenResolver);
+        this.networkParticipantServiceImpl = networkParticipantServiceImpl;
     }
 
 
@@ -57,17 +67,18 @@ public class ExportAdapterForPartnerIntegrator extends ExportAdapter implements 
         String aliasOrScac = scheduleExportSummary.getLogContext().getAliasOrScac();
         String integrationProfileFormatId = scheduleExportSummary.getIntegrationProfileFormatId();
         Iterator<DeltaPortPairSchedule> iterator = sparkPortPairScheduleJavaRDD.toLocalIterator();
+        String carrierInttraCompanyId = getCarrierInttraCompanyId(scheduleExportSummary.getLogContext().getScac());
         try {
             int rowCount = 0;
             int fileCnt = 1;
             IntegrationProfileFormat ipf = getIntegrationProfileFormatById(inttraCompanyId, integrationProfileFormatId);
             IntegrationProfile ip = getIntegrationProfileById(inttraCompanyId, ipf.getIntegrationProfileId().toString());
-            PartnerIntegratorCsvFile csvFile = createCSVFile(inttraCompanyId, aliasOrScac, ipf, ip, fileCnt);
+            GLVCsvFile csvFile = createCSVFile(carrierInttraCompanyId, inttraCompanyId, aliasOrScac, ipf, ip, fileCnt);
             while (iterator.hasNext()) {
                 DeltaPortPairSchedule deltaPortPairSchedule = iterator.next();
                 if (++rowCount > ROW_LIMIT) {
                     closeCSVFile(csvFile, inttraCompanyId, aliasOrScac, ipf, ip, scheduleExportSummary);
-                    csvFile = createCSVFile(inttraCompanyId, aliasOrScac, ipf, ip, ++fileCnt);
+                    csvFile = createCSVFile(carrierInttraCompanyId, inttraCompanyId, aliasOrScac, ipf, ip, ++fileCnt);
                     rowCount = 1;
                 }
                 csvFile.write(deltaPortPairSchedule);
@@ -79,10 +90,19 @@ public class ExportAdapterForPartnerIntegrator extends ExportAdapter implements 
         }
     }
 
-    private PartnerIntegratorCsvFile createCSVFile(String inttraCompanyId, String aliasOrScac, IntegrationProfileFormat integrationProfileFormat, IntegrationProfile integrationProfile, int fileCnt) throws Exception {
+    private String getCarrierInttraCompanyId(String scacCode) {
+        Optional<NetworkParticipant> networkParticipantScacOptional = networkParticipantServiceImpl.getByScacCode(scacCode);
+        if (networkParticipantScacOptional.isPresent()) {
+            List<Identifier> ids = networkParticipantScacOptional.get().getIdentifier();
+            return ids.stream().filter(identifier -> INTTRA_COMPANY_ID_IDENTIFIER.equalsIgnoreCase(identifier.getType())).findFirst().orElse(new Identifier()).getType();
+        }
+        return null;
+    }
+
+    private GLVCsvFile createCSVFile(String carrierInttraCompanyId, String inttraCompanyId, String aliasOrScac, IntegrationProfileFormat integrationProfileFormat, IntegrationProfile integrationProfile, int fileCnt) throws Exception {
         String tempFileName = createTempFileName(inttraCompanyId, aliasOrScac, integrationProfileFormat, integrationProfile, fileCnt);
         informationLogger.addInfoLog(String.format("%s - Writing to temp CSV file: %s", inttraCompanyId, tempFileName));
-        return new PartnerIntegratorCsvFile(tempFileName);
+        return new GLVCsvFile(tempFileName, carrierInttraCompanyId);
     }
 
     private String createTempFileName(String inttraCompanyId, String aliasOrScac, IntegrationProfileFormat integrationProfileFormat, IntegrationProfile integrationProfile, int fileCnt) throws Exception {
@@ -95,7 +115,7 @@ public class ExportAdapterForPartnerIntegrator extends ExportAdapter implements 
         return "/tmp/" + fileName + "_" + fileCnt + "." + fileExtension;
     }
 
-    private void closeCSVFile(PartnerIntegratorCsvFile csvFile,
+    private void closeCSVFile(GLVCsvFile csvFile,
                               String inttraCompanyId,
                               String aliasOrScac,
                               IntegrationProfileFormat ipf,
