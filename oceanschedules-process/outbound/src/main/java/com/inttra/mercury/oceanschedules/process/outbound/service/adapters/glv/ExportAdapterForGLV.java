@@ -94,7 +94,7 @@ public class ExportAdapterForGLV extends ExportAdapter implements Serializable {
         Optional<NetworkParticipant> networkParticipantScacOptional = networkParticipantServiceImpl.getByScacCode(scacCode);
         if (networkParticipantScacOptional.isPresent()) {
             List<Identifier> ids = networkParticipantScacOptional.get().getIdentifier();
-            return ids.stream().filter(identifier -> INTTRA_COMPANY_ID_IDENTIFIER.equalsIgnoreCase(identifier.getType())).findFirst().orElse(new Identifier()).getType();
+            return ids.stream().filter(identifier -> INTTRA_COMPANY_ID_IDENTIFIER.equalsIgnoreCase(identifier.getType())).findFirst().orElse(new Identifier()).getValue();
         }
         return null;
     }
