@@ -38,7 +38,6 @@ import java.util.zip.ZipOutputStream;
 @Slf4j
 public class ExportAdapterForGLV extends ExportAdapter implements Serializable {
     private final static int ZIP_BUFFER = 4096;
-    private final static int ROW_LIMIT = 100000000;
     private final static String INTTRA_COMPANY_ID_IDENTIFIER = "inttraCompanyId";
     private final NetworkParticipantServiceImpl networkParticipantServiceImpl;
 
@@ -69,21 +68,11 @@ public class ExportAdapterForGLV extends ExportAdapter implements Serializable {
         Iterator<DeltaPortPairSchedule> iterator = sparkPortPairScheduleJavaRDD.toLocalIterator();
         String carrierInttraCompanyId = getCarrierInttraCompanyId(scheduleExportSummary.getLogContext().getScac());
         try {
-            int rowCount = 0;
-            int fileCnt = 1;
             IntegrationProfileFormat ipf = getIntegrationProfileFormatById(inttraCompanyId, integrationProfileFormatId);
             IntegrationProfile ip = getIntegrationProfileById(inttraCompanyId, ipf.getIntegrationProfileId().toString());
-            GLVCsvFile csvFile = createCSVFile(carrierInttraCompanyId, inttraCompanyId, aliasOrScac, ipf, ip, fileCnt);
-            while (iterator.hasNext()) {
-                DeltaPortPairSchedule deltaPortPairSchedule = iterator.next();
-                if (++rowCount > ROW_LIMIT) {
-                    closeCSVFile(csvFile, inttraCompanyId, aliasOrScac, ipf, ip, scheduleExportSummary);
-                    csvFile = createCSVFile(carrierInttraCompanyId, inttraCompanyId, aliasOrScac, ipf, ip, ++fileCnt);
-                    rowCount = 1;
-                }
-                csvFile.write(deltaPortPairSchedule);
-            }
-            closeCSVFile(csvFile, inttraCompanyId, aliasOrScac, ipf, ip, scheduleExportSummary);
+            GLVCsvFile csvFile = createCSVFile(carrierInttraCompanyId, inttraCompanyId, aliasOrScac, ipf, ip);
+            csvFile.write(iterator);
+            writeToS3(csvFile, inttraCompanyId, aliasOrScac, ipf, ip, scheduleExportSummary);
 
         } catch (Exception e) {
             informationLogger.addErrorLog(String.format("%s - Failed to create Partner Integrator file due to %s",inttraCompanyId, ExceptionUtils.getStackTrace(e)));
@@ -99,29 +88,28 @@ public class ExportAdapterForGLV extends ExportAdapter implements Serializable {
         return null;
     }
 
-    private GLVCsvFile createCSVFile(String carrierInttraCompanyId, String inttraCompanyId, String aliasOrScac, IntegrationProfileFormat integrationProfileFormat, IntegrationProfile integrationProfile, int fileCnt) throws Exception {
-        String tempFileName = createTempFileName(inttraCompanyId, aliasOrScac, integrationProfileFormat, integrationProfile, fileCnt);
+    private GLVCsvFile createCSVFile(String carrierInttraCompanyId, String inttraCompanyId, String aliasOrScac, IntegrationProfileFormat integrationProfileFormat, IntegrationProfile integrationProfile) throws Exception {
+        String tempFileName = createTempFileName(inttraCompanyId, aliasOrScac, integrationProfileFormat, integrationProfile);
         informationLogger.addInfoLog(String.format("%s - Writing to temp CSV file: %s", inttraCompanyId, tempFileName));
         return new GLVCsvFile(tempFileName, carrierInttraCompanyId);
     }
 
-    private String createTempFileName(String inttraCompanyId, String aliasOrScac, IntegrationProfileFormat integrationProfileFormat, IntegrationProfile integrationProfile, int fileCnt) throws Exception {
+    private String createTempFileName(String inttraCompanyId, String aliasOrScac, IntegrationProfileFormat integrationProfileFormat, IntegrationProfile integrationProfile) throws Exception {
         String filePattern = getIntegrationProfileFormatAttribute(inttraCompanyId, integrationProfileFormat, FILE_NAME_PATTERN_ATTRIBUTE);
         String fileName = patternResolver(filePattern, inttraCompanyId, aliasOrScac, integrationProfileFormat, integrationProfile);
         String fileExtension =  getIntegrationProfileFormatAttribute(inttraCompanyId, integrationProfileFormat, FILE_SUFFIX);
         if (Strings.isNullOrEmpty(fileExtension)) {
             return fileName;
         }
-        return "/tmp/" + fileName + "_" + fileCnt + "." + fileExtension;
+        return "/tmp/" + fileName + "." + fileExtension;
     }
 
-    private void closeCSVFile(GLVCsvFile csvFile,
+    private void writeToS3(GLVCsvFile csvFile,
                               String inttraCompanyId,
                               String aliasOrScac,
                               IntegrationProfileFormat ipf,
                               IntegrationProfile ip,
                               ScheduleExportSummary scheduleExportSummary) throws Exception {
-        csvFile.close();
         File sourceFile;
         String zipFlag = getIntegrationProfileFormatAttribute(inttraCompanyId, ipf, ZIP_COMPRESSION);
         if ("true".equalsIgnoreCase(zipFlag)) {
