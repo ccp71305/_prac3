@@ -27,6 +27,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
+import org.junit.Ignore;
 
 import java.util.Date;
 
@@ -245,6 +246,12 @@ public class BookingDetail implements Expires, DynamoHashAndSortKey<String, Stri
         } else {
             return null;
         }
+    }
+
+    @DynamoDBIgnore
+    @JsonIgnore
+    public boolean isSOBooking(){
+        return payloadType==ContractEnum.SOCancel || payloadType==ContractEnum.SORequestAmend;
     }
 
 }

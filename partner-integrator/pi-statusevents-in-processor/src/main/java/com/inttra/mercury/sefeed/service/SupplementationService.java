@@ -66,7 +66,7 @@ public class SupplementationService {
                     //Booking booking = getBooking(bookingInttraReferenceNumber);
 
                     // set frieghtForwarderReferenceNumber
-                    setFrieghtForwarderReferenceNumber(booking, content);
+                    setReferences(booking, content);
 
 
                     // set final destination flag
@@ -165,31 +165,44 @@ public class SupplementationService {
                 .orElse(null);
     }
 
-    private void setFrieghtForwarderReferenceNumber(Booking booking, PISETransactionContentType content) {
+    private void setReferences(Booking booking, PISETransactionContentType content) {
         Contract latestCustomerContract = booking.getLatestCustomerContract();
         if (latestCustomerContract != null) {
-            String frieghtForwarderReferenceNumber = getReferenceValue(ReferenceType.FreightForwarderRefNumber, latestCustomerContract.calcTransactionReferences());
+            List<PIEventReferenceType> referenceList = Optional.ofNullable(content).map(PISETransactionContentType::getDetails)
+                    .map(PISETransactionDetailsType::getEventDetails).map(PIEventDetailsType::getEventReferences)
+                    .map(PIEventDetailsType.EventReferences::getReference).orElse(Collections.emptyList());
 
-            if (!Strings.isNullOrEmpty(frieghtForwarderReferenceNumber)) {
-                List<PIEventReferenceType> referenceList = Optional.ofNullable(content).map(PISETransactionContentType::getDetails)
-                        .map(PISETransactionDetailsType::getEventDetails).map(PIEventDetailsType::getEventReferences)
-                        .map(PIEventDetailsType.EventReferences::getReference).orElse(Collections.emptyList());
+            setFrieghtForwarderReferenceNumber(referenceList, latestCustomerContract);
+            setShipmentID(referenceList, booking);
+        }
+    }
 
-                if (referenceList != null) {
-                    PIEventReferenceType frieghtForwarderReference = referenceList.stream().filter(Objects::nonNull)
-                            .filter(ref -> PIEventReferenceTypeValues.FREIGHT_FORWARDER_REF_NUMBER.equals(ref.getType()))
-                            .findFirst().orElse(null);
+    private void setFrieghtForwarderReferenceNumber(List<PIEventReferenceType> referenceList, Contract latestCustomerContract){
+        String frieghtForwarderReferenceNumber = getReferenceValue(ReferenceType.FreightForwarderRefNumber, latestCustomerContract.calcTransactionReferences());
+        if (!Strings.isNullOrEmpty(frieghtForwarderReferenceNumber)) {
+            if (referenceList != null) {
+                PIEventReferenceType frieghtForwarderReference = referenceList.stream().filter(Objects::nonNull)
+                        .filter(ref -> PIEventReferenceTypeValues.FREIGHT_FORWARDER_REF_NUMBER.equals(ref.getType()))
+                        .findFirst().orElse(null);
 
-                    if (frieghtForwarderReference != null) {
-                        frieghtForwarderReference.setValue(frieghtForwarderReferenceNumber);
-                    } else {
-                        frieghtForwarderReference = new PIEventReferenceType();
-                        frieghtForwarderReference.setType(PIEventReferenceTypeValues.FREIGHT_FORWARDER_REF_NUMBER);
-                        frieghtForwarderReference.setValue(frieghtForwarderReferenceNumber);
-                        referenceList.add(frieghtForwarderReference);
-                    }
+                if (frieghtForwarderReference != null) {
+                    frieghtForwarderReference.setValue(frieghtForwarderReferenceNumber);
+                } else {
+                    frieghtForwarderReference = new PIEventReferenceType();
+                    frieghtForwarderReference.setType(PIEventReferenceTypeValues.FREIGHT_FORWARDER_REF_NUMBER);
+                    frieghtForwarderReference.setValue(frieghtForwarderReferenceNumber);
+                    referenceList.add(frieghtForwarderReference);
                 }
             }
+        }
+    }
+
+    private void setShipmentID(List<PIEventReferenceType> referenceList, Booking booking){
+        if(booking.getShipmentId() != null){
+            PIEventReferenceType shipmentIdReference = new PIEventReferenceType();
+            shipmentIdReference.setType(PIEventReferenceTypeValues.SHIPMENT_ID);
+            shipmentIdReference.setValue(booking.getShipmentId());
+            referenceList.add(shipmentIdReference);
         }
     }
 

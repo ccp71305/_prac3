@@ -9,7 +9,8 @@ import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
  */
 public enum ContractEnum {
 
-
+    SORequestAmend(SOBookingRequestContract.class),
+    SOCancel(SOCancelContract.class),
     RequestAmend(BookingRequestContract.class),
     Cancel(CancelMessage.class),
     ConfirmPending(ConfirmPendingMessage.class),

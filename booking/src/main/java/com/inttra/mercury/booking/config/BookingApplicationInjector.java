@@ -13,7 +13,6 @@ import com.google.inject.AbstractModule;
 import com.google.inject.Provides;
 import com.google.inject.Singleton;
 import com.google.inject.name.Names;
-import com.inttra.mercury.booking.carrierrule.service.OptionalValidationsService;
 import com.inttra.mercury.booking.common.listener.Listener;
 import com.inttra.mercury.booking.common.listener.SQSListener;
 import com.inttra.mercury.booking.common.messaging.SQSClient;
@@ -21,10 +20,12 @@ import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.dynamodb.DynamoSupport;
 import com.inttra.mercury.booking.inbound.BookingProcessorTask;
 import com.inttra.mercury.booking.lambda.S3ArchiveHandler;
-import com.inttra.mercury.booking.networkservices.alias.ParticipantsAliasServiceCacheImpl;
 import com.inttra.mercury.booking.networkservices.alias.ParticipantsAliasService;
+import com.inttra.mercury.booking.networkservices.alias.ParticipantsAliasServiceCacheImpl;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.geography.GeographyServiceCacheImpl;
+import com.inttra.mercury.booking.networkservices.integrationprofileformat.IntegrationProfileFormatService;
+import com.inttra.mercury.booking.networkservices.integrationprofileformat.IntegrationProfileFormatServiceImpl;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceCacheImpl;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
@@ -32,13 +33,12 @@ import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataSer
 import com.inttra.mercury.booking.outbound.custom.CustomizationConfig;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.email.module.EmailSenderConfig;
-
 import io.dropwizard.setup.Environment;
 
 public class BookingApplicationInjector extends AbstractModule {
 
     private BookingConfig bookingConfig;
-    
+
     private Environment environment;
 
     public BookingApplicationInjector(BookingConfig bookingConfig, Environment environment) {
@@ -49,17 +49,17 @@ public class BookingApplicationInjector extends AbstractModule {
     public static BookingApplicationInjector generator(BookingConfig bc, Environment environment) {
         return new BookingApplicationInjector(bc, environment);
     }
-    
+
     @Provides
     @Singleton
-    public SQSListener sqsListener( final SQSClient sqsClient, final BookingProcessorTask processorTask) {
+    public SQSListener sqsListener(final SQSClient sqsClient, final BookingProcessorTask processorTask) {
         AppianWayConfig awConfig = bookingConfig.getAppianWayConfig();
         return new SQSListener(
-            sqsClient,
-            awConfig.getWaitTimeSeconds(),
-            awConfig.getMaxNumberOfMessages(),
-            awConfig.getInQueueUrl(),
-            processorTask::process
+                sqsClient,
+                awConfig.getWaitTimeSeconds(),
+                awConfig.getMaxNumberOfMessages(),
+                awConfig.getInQueueUrl(),
+                processorTask::process
         );
     }
 
@@ -77,9 +77,9 @@ public class BookingApplicationInjector extends AbstractModule {
 
         if (bookingConfig.getServiceDefinitions() != null) {
             bookingConfig.getServiceDefinitions()
-                .forEach(sd -> bind(ServiceDefinition.class)
-                    .annotatedWith(Names.named(sd.getName()))
-                    .toInstance(sd));
+                    .forEach(sd -> bind(ServiceDefinition.class)
+                            .annotatedWith(Names.named(sd.getName()))
+                            .toInstance(sd));
         }
 
         AmazonS3 s3 = AmazonS3ClientBuilder.defaultClient();
@@ -105,6 +105,7 @@ public class BookingApplicationInjector extends AbstractModule {
         bind(NetworkParticipantService.class).to(NetworkParticipantServiceCacheImpl.class);
         bind(ReferenceDataService.class).to(ReferenceDataServiceCacheImpl.class);
         bind(ParticipantsAliasService.class).to(ParticipantsAliasServiceCacheImpl.class);
+        bind(IntegrationProfileFormatService.class).to(IntegrationProfileFormatServiceImpl.class);
     }
 
 }

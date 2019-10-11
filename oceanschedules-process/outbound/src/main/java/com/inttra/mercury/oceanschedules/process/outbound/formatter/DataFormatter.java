@@ -61,9 +61,10 @@ public class DataFormatter {
 
     public static Set<PortCombination> extractCommaSeparatedPortCombinations(List<String> combinations) {
         if (combinations != null) {
-            return combinations.stream().map((String combination) -> {
-                return generatePortCombination(combination);
-            }).filter(Objects::nonNull).collect(Collectors.toSet());
+            return combinations.stream()
+                    .map(DataFormatter::generatePortCombination)
+                    .filter(Objects::nonNull)
+                    .collect(Collectors.toSet());
         }
         return null;
     }
