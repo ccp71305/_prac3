@@ -1,8 +1,5 @@
 package com.inttra.mercury.booking.config;
 
-import javax.validation.Valid;
-import javax.validation.constraints.NotNull;
-
 import com.inttra.mercury.booking.outbound.custom.CustomizationConfig;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.containertracking.config.ContainerTrackingConfig;
@@ -11,6 +8,8 @@ import com.inttra.mercury.email.module.EmailSenderConfig;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
+import javax.validation.Valid;
+import javax.validation.constraints.NotNull;
 import java.util.List;
 import java.util.Map;
 
@@ -49,16 +48,10 @@ public class BookingConfig extends ApplicationConfiguration {
 	private Map<String, List<String>> inttraRefConfig;
 
 	@NotNull
-	private Map<String, List<String>> spotRatesConfig;
+	private SpotRateConfig spotRatesConfig;
 
 	@NotNull
 	private String nonInttraEnabled;
-
-	@NotNull
-	private String spotRatesEnabled;
-
-	@NotNull
-	private String maerskAPIToken;
 
 	@NotNull
 	private String useSequenceId;
