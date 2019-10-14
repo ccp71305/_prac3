@@ -7,7 +7,7 @@ import java.util.Arrays;
 public enum AttributeIdValues {
 
     PrimaryCompany("primaryCompany"),
-    SecondaryConpany ("secondaryCompany"),
+    SecondaryCompany("secondaryCompany"),
     Role("role");
 
     @Getter

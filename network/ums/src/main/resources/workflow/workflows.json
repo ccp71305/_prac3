@@ -25,6 +25,7 @@
           "id": "role",
           "displayName": "Roles",
           "description": "Roles",
+          "dependsOn": "primaryCompany",
           "required": true
         }
       ]
@@ -54,6 +55,7 @@
           "id": "role",
           "displayName": "Roles",
           "description": "Roles",
+          "dependsOn": "primaryCompany",
           "required": true
         }
       ]
