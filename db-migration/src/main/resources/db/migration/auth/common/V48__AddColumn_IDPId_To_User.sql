@@ -1,0 +1,1 @@
+ALTER TABLE User ADD COLUMN idpProvider varchar(70) DEFAULT 'INTTRA';
