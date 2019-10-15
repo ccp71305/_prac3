@@ -61,11 +61,8 @@ public class DataFormatter {
     }
 
     public static Set<String> stringToSet(Map<String, String> map, String key) {
-        Set<String> values = extractCommaSeparatedValueFromMap(map, key);
-        if (values == null) {
-            values = new HashSet<>();
-        }
-        return values;
+        final Set<String> values = extractCommaSeparatedValueFromMap(map, key);
+        return (values == null) ? new HashSet<>() : values;
     }
 
     public static Set<PortCombination> extractCommaSeparatedPortCombinations(List<String> combinations) {

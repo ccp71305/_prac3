@@ -12,14 +12,14 @@ import java.util.function.Predicate;
 public class PortTypePreference implements ExportPreference<DeltaPortPairSchedule, ScheduleExportSummary>, Serializable {
     private static final String EXPORT_PREFERENCE_NAME = "Port Type Filter";
     private final Set<String> includedLoadPortTypes;
-    private final Set<String> includedDestiantionPortTypes;
+    private final Set<String> includedDestinationPortTypes;
     private final LogContext logContext;
 
     public PortTypePreference(ScheduleExportSummary scheduleExportSummary) {
         ScheduleExportRequest  scheduleExportRequest = scheduleExportSummary.getScheduleExportRequest();
         this.logContext = scheduleExportSummary.getLogContext();
         this.includedLoadPortTypes = scheduleExportRequest.getIncludedLoadPortTypes();
-        this.includedDestiantionPortTypes = scheduleExportRequest.getIncludedDestinationPortTypes();
+        this.includedDestinationPortTypes = scheduleExportRequest.getIncludedDestinationPortTypes();
     }
 
     @Override
@@ -31,8 +31,8 @@ public class PortTypePreference implements ExportPreference<DeltaPortPairSchedul
         // If load port type set is not empty, and load port type is not in set OR
         //    Destination port type set is not empty, and destination port is not in set, then EXCLUDE port pair
         // otherwise INCLUDE port pair
-        if ( (!includedLoadPortTypes.isEmpty() && !includedLoadPortTypes.contains(schedulePortPair.getLoadPortType())) ||
-                (!includedDestiantionPortTypes.isEmpty() && !includedDestiantionPortTypes.contains(schedulePortPair.getDestinationPortType())) ) {
+        if ( (includedLoadPortTypes != null && !includedLoadPortTypes.isEmpty() && !includedLoadPortTypes.contains(schedulePortPair.getLoadPortType())) ||
+                (includedDestinationPortTypes != null && !includedDestinationPortTypes.isEmpty() && !includedDestinationPortTypes.contains(schedulePortPair.getDestinationPortType())) ) {
             reportFilteredSchedulePortPair(logContext, EXPORT_PREFERENCE_NAME, schedulePortPair.getHashString());
             return false;
         } else {
