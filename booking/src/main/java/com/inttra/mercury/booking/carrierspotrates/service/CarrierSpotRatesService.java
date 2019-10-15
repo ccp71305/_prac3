@@ -107,14 +107,18 @@ public class CarrierSpotRatesService {
         return false;
     }
 
-    public SpotRates isSpotRateBooking(String inttraReference){
-        List<SpotRatesToInttraRefDetail> spotRatesToInttraRefDetails = this.spotRatesToInttraRefDao.findByInttraReference(inttraReference);
-        if(spotRatesToInttraRefDetails != null && spotRatesToInttraRefDetails.size() >0) {
-            List<SpotRatesDetail> spotRatesDetails = this.spotRatesDao.findBySpotRateId(spotRatesToInttraRefDetails.get(0).getSpotRateId());
-            if(spotRatesDetails != null && spotRatesDetails.size() > 0){
-                return  spotRatesDetails.get(0).getSpotRates();
+    public SpotRates isSpotRateBooking(String inttraReference) {
+        try {
+            List<SpotRatesToInttraRefDetail> spotRatesToInttraRefDetails = this.spotRatesToInttraRefDao.findByInttraReference(inttraReference);
+            if (spotRatesToInttraRefDetails != null && spotRatesToInttraRefDetails.size() > 0) {
+                List<SpotRatesDetail> spotRatesDetails = this.spotRatesDao.findBySpotRateId(spotRatesToInttraRefDetails.get(0).getSpotRateId());
+                if (spotRatesDetails != null && spotRatesDetails.size() > 0) {
+                    return spotRatesDetails.get(0).getSpotRates();
+                }
             }
+        } catch (Exception ex) {
+            log.error("Error in finding Spot Rates", ex);
         }
-        return  null;
+        return null;
     }
 }
