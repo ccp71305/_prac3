@@ -34,5 +34,6 @@ public class ScheduleExportRequest implements Serializable {
     private Boolean acceptAlias;
     private Boolean acceptEstimatedDate;
     private String customAdapter;
-
+    private Set<String> includedLoadPortTypes;
+    private Set<String> includedDestinationPortTypes;
 }
