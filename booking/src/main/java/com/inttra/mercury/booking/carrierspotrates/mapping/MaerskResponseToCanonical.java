@@ -68,7 +68,6 @@ public class MaerskResponseToCanonical {
                 .destinationDisplayName(offer.getProductOffer().getDestinationDisplayName())
                 .validFromDate(validFromDate)
                 .validToDate(validToDate)
-                .termsAndConditionsUrl("")
                 .scheduleRates(scheduleRates)
                 .build();
     }

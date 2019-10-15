@@ -1,7 +1,5 @@
 package com.inttra.mercury.booking.dynamodb;
 
-import static com.amazonaws.services.dynamodbv2.util.TableUtils.waitUntilActive;
-
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTableMapper;
@@ -17,6 +15,8 @@ import com.amazonaws.services.dynamodbv2.model.TimeToLiveSpecification;
 import com.amazonaws.services.dynamodbv2.model.UpdateTableRequest;
 import com.amazonaws.services.dynamodbv2.model.UpdateTimeToLiveRequest;
 import com.amazonaws.services.dynamodbv2.util.TableUtils;
+import com.inttra.mercury.booking.carrierspotrates.model.canonical.SpotRatesDetail;
+import com.inttra.mercury.booking.carrierspotrates.model.canonical.SpotRatesToInttraRefDetail;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.rapidreservation.model.RapidReservation;
@@ -27,6 +27,11 @@ import com.inttra.mercury.containertracking.model.ContainerTrackingEvent;
 import com.inttra.mercury.dynamo.annotation.DynamoDBStream;
 import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
 import com.inttra.mercury.util.CollectionSupport;
+import io.dropwizard.cli.ConfiguredCommand;
+import io.dropwizard.setup.Bootstrap;
+import net.sourceforge.argparse4j.inf.Namespace;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.Collections;
 import java.util.List;
@@ -35,12 +40,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
-import io.dropwizard.cli.ConfiguredCommand;
-import io.dropwizard.setup.Bootstrap;
-import net.sourceforge.argparse4j.inf.Namespace;
+import static com.amazonaws.services.dynamodbv2.util.TableUtils.waitUntilActive;
 
 
 public class CreateTables extends ConfiguredCommand<BookingConfig> {
@@ -64,7 +64,7 @@ public class CreateTables extends ConfiguredCommand<BookingConfig> {
         DynamoDBMapper mapper = DynamoSupport.newMapper(client, dynamoDbConfig);
 
         List<Class<?>> tables = CollectionSupport.list(BookingDetail.class, UniqueId.class,
-                ContainerTrackingEvent.class, RapidReservation.class, TemplateSummary.class, SequenceId.class);
+                ContainerTrackingEvent.class, RapidReservation.class, TemplateSummary.class, SequenceId.class, SpotRatesDetail.class, SpotRatesToInttraRefDetail.class);
 
         for (Class<?> table : tables) {
 

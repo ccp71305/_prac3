@@ -24,6 +24,9 @@ public class SpotRates {
     private String carrierScac;
 
     @JsonProperty
+    private String carrierName;
+
+    @JsonProperty
     private String originUnloc;
 
     @JsonProperty
@@ -46,5 +49,8 @@ public class SpotRates {
 
     @JsonProperty
     private String termsAndConditionsUrl;
+
+    @JsonProperty
+    private String customerSupportUrl;
 
 }
