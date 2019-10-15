@@ -96,7 +96,6 @@ public class GLVCsvFile implements Serializable {
      * @throws Exception - Covers mapping or IO exceptions
      */
     public void write(DeltaPortPairSchedule deltaPortPairSchedule) throws Exception {
-        log.info("Should be writing {}", deltaPortPairSchedule);
         outputStreamWriter.write(CSV_WRITER.withAttribute("inttraCompanyId", carrierInttraCompanyId).writeValueAsString(deltaPortPairSchedule));
     }
 

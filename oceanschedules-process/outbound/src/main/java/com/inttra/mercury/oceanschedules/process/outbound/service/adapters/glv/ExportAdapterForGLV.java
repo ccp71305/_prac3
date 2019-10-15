@@ -105,11 +105,11 @@ public class ExportAdapterForGLV extends ExportAdapter implements Serializable {
     }
 
     private void writeToS3(GLVCsvFile csvFile,
-                              String inttraCompanyId,
-                              String aliasOrScac,
-                              IntegrationProfileFormat ipf,
-                              IntegrationProfile ip,
-                              ScheduleExportSummary scheduleExportSummary) throws Exception {
+                           String inttraCompanyId,
+                           String aliasOrScac,
+                           IntegrationProfileFormat ipf,
+                           IntegrationProfile ip,
+                           ScheduleExportSummary scheduleExportSummary) throws Exception {
         File sourceFile;
         String zipFlag = getIntegrationProfileFormatAttribute(inttraCompanyId, ipf, ZIP_COMPRESSION);
         if ("true".equalsIgnoreCase(zipFlag)) {
