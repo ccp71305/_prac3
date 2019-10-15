@@ -74,7 +74,7 @@ public class CarrierSpotRatesResource {
     @Timed
     @POST
     @Path("/saveLinkToInttraRef/{inttraReferenceId}/{contractNumber}")
-    @ApiOperation("saves inttrarefernce and spot rate contract Number to dynamo")
+    @ApiOperation("saves inttraReference and spot rate contract Number to dynamo")
     public boolean saveSpotRateLinkToInttraReference(@Context SecurityContext securityContext,
                                                   @NotEmpty @PathParam("inttraReferenceId") String inttraReference,
                                                   @NotEmpty @PathParam("contractNumber") String contractNumber) {

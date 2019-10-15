@@ -120,7 +120,7 @@ public class CarrierSpotRatesService {
                 }
             }
         } catch (Exception ex) {
-            log.error("Error in finding Spot Rates", ex);
+            log.error("Error in finding Spot Rates for Inttra Ref : " + inttraReference, ex);
         }
         return null;
     }
