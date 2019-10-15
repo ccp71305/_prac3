@@ -39,6 +39,7 @@ import static com.inttra.mercury.oceanschedules.process.outbound.preference.Ocea
 import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_FUTURE_ARRIVAL_DATE;
 import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_FUTURE_DEPARTURE_DATE;
 import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_FUTURE_DEPARTURE_DATE_WEEKS_OUT;
+import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_PORT_TYPE;
 import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_RECEIVE_DELTA_SCHEDULES;
 import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_TRANSACTIONS_PER_FILE;
 import static com.inttra.mercury.oceanschedules.process.outbound.preference.model.ExportTimeTable.daily;
@@ -118,6 +119,7 @@ public class PreferenceResolver implements Serializable {
         scheduleExportRequest.setAcceptAlias(DataFormatter.extractBooleanValue(preferencesMap, OSOB_ACCEPT_ALIAS.getName()));
         scheduleExportRequest.setAcceptEstimatedDate(DataFormatter.extractBooleanValue(preferencesMap, OSOB_ACCEPT_ESTIMATED_DATE.getName()));
         scheduleExportRequest.setCustomAdapter(preferencesMap.get(OSOB_CUSTOM_ADAPTER.getName()));
+        scheduleExportRequest.setIncludedPortTypes(DataFormatter.extractCommaSeparatedValueFromMap(preferencesMap, OSOB_PORT_TYPE.getName()));
         return scheduleExportRequest;
     }
 
