@@ -98,11 +98,14 @@ public class CarrierSpotRatesService {
     public boolean saveSpotRateLinkToInttraReference(Audit audit,
                                                      String inttraReference,
                                                      String contractNumber) {
-
-        List<SpotRatesDetail> spotRatesDetails = this.spotRatesDao.findBySpotRateId(contractNumber);
-        if (spotRatesDetails != null && spotRatesDetails.size() > 0) {
-            this.spotRatesToInttraRefDao.saveSpotRatesToInttraRef(inttraReference, audit, contractNumber, spotRatesDetails.get(0).getCarrierId());
-            return true;
+        try {
+            List<SpotRatesDetail> spotRatesDetails = this.spotRatesDao.findBySpotRateId(contractNumber);
+            if (spotRatesDetails != null && spotRatesDetails.size() > 0) {
+                this.spotRatesToInttraRefDao.saveSpotRatesToInttraRef(inttraReference, audit, contractNumber, spotRatesDetails.get(0).getCarrierId());
+                return true;
+            }
+        } catch (Exception ex) {
+            log.error("Error Saving Spot rate to Inttra ref : " + inttraReference , ex);
         }
         return false;
     }

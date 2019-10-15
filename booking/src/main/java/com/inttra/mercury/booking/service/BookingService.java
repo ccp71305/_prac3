@@ -741,15 +741,16 @@ public class BookingService {
     }
 
     private void saveContractNumberIfSpotRateBooking(BookingResult bookingResult) {
+        BookingDetail bookingDetail = bookingResult.getBookingDetails().get(0);
         try {
-            BookingDetail bookingDetail = bookingResult.getBookingDetails().get(0);
-
             Optional<TransactionReference> contractNumber = bookingDetail.getPayload().calcTransactionReferences().stream()
-                    .filter(Objects::nonNull).filter(reference -> BRReferenceType.ContractNumber.toString().equals(reference.calcReferenceType())).findFirst();
+                    .filter(Objects::nonNull)
+                    .filter(reference -> BRReferenceType.ContractNumber.toString().equals(reference.calcReferenceType()))
+                    .findFirst();
 
             contractNumber.ifPresent(transactionReference -> this.spotRatesService.saveSpotRateLinkToInttraReference(bookingDetail.getAudit(), bookingDetail.getInttraReferenceNumber(), transactionReference.getReferenceValue()));
         } catch (Exception ex) {
-            log.error("Error Saving Spot rate to Inttra ref", ex);
+            log.error("Error Saving Spot rate to Inttra ref : " + bookingDetail.getInttraReferenceNumber() , ex);
         }
     }
 }
