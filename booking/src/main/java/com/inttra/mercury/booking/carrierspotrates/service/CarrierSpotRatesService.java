@@ -1,8 +1,12 @@
 package com.inttra.mercury.booking.carrierspotrates.service;
 
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.booking.carrierspotrates.dao.SpotRatesDao;
+import com.inttra.mercury.booking.carrierspotrates.dao.SpotRatesToInttraRefDao;
 import com.inttra.mercury.booking.carrierspotrates.model.canonical.Container;
 import com.inttra.mercury.booking.carrierspotrates.model.canonical.SpotRates;
+import com.inttra.mercury.booking.carrierspotrates.model.canonical.SpotRatesDetail;
+import com.inttra.mercury.booking.carrierspotrates.model.canonical.SpotRatesToInttraRefDetail;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.config.SpotRateConfig;
 import com.inttra.mercury.booking.dynamodb.Audit;
@@ -23,14 +27,20 @@ public class CarrierSpotRatesService {
     private SpotRateConfig spotRatesConfig;
     private NetworkParticipantService networkParticipantService;
     private MaerskApiClient maerskApiClient;
+    private SpotRatesToInttraRefDao spotRatesToInttraRefDao;
+    private SpotRatesDao spotRatesDao;
 
     @Inject
     public CarrierSpotRatesService(BookingConfig bookingConfig,
                                    NetworkParticipantService networkParticipantService,
-                                   MaerskApiClient maerskApiClient) {
+                                   MaerskApiClient maerskApiClient,
+                                   SpotRatesToInttraRefDao spotRatesToInttraRefDao,
+                                   SpotRatesDao spotRatesDao) {
         this.spotRatesConfig = bookingConfig.getSpotRatesConfig();
         this.networkParticipantService = networkParticipantService;
         this.maerskApiClient = maerskApiClient;
+        this.spotRatesToInttraRefDao = spotRatesToInttraRefDao;
+        this.spotRatesDao = spotRatesDao;
     }
 
     public SpotRates getSpotRateOffersForInttraCompanyId(InttraPrincipal actor,
@@ -85,5 +95,26 @@ public class CarrierSpotRatesService {
         }
     }
 
+    public boolean saveSpotRateLinkToInttraReference(Audit audit,
+                                                     String inttraReference,
+                                                     String contractNumber) {
 
+        List<SpotRatesDetail> spotRatesDetails = this.spotRatesDao.findBySpotRateId(contractNumber);
+        if (spotRatesDetails != null && spotRatesDetails.size() > 0) {
+            this.spotRatesToInttraRefDao.saveSpotRatesToInttraRef(inttraReference, audit, contractNumber, spotRatesDetails.get(0).getCarrierId());
+            return true;
+        }
+        return false;
+    }
+
+    public SpotRates isSpotRateBooking(String inttraReference){
+        List<SpotRatesToInttraRefDetail> spotRatesToInttraRefDetails = this.spotRatesToInttraRefDao.findByInttraReference(inttraReference);
+        if(spotRatesToInttraRefDetails != null && spotRatesToInttraRefDetails.size() >0) {
+            List<SpotRatesDetail> spotRatesDetails = this.spotRatesDao.findBySpotRateId(spotRatesToInttraRefDetails.get(0).getSpotRateId());
+            if(spotRatesDetails != null && spotRatesDetails.size() > 0){
+                return  spotRatesDetails.get(0).getSpotRates();
+            }
+        }
+        return  null;
+    }
 }

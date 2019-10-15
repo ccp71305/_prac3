@@ -7,6 +7,7 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.carrierspotrates.model.canonical.Container;
 import com.inttra.mercury.booking.carrierspotrates.model.canonical.SpotRates;
 import com.inttra.mercury.booking.carrierspotrates.service.CarrierSpotRatesService;
+import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.util.Json;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -14,6 +15,7 @@ import org.hibernate.validator.constraints.NotEmpty;
 
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
+import javax.ws.rs.POST;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
@@ -67,5 +69,25 @@ public class CarrierSpotRatesResource {
                 containerList,
                 originUnloc,
                 destinationUnloc);
+    }
+
+    @Timed
+    @POST
+    @Path("/saveLinkToInttraRef/{inttraReferenceId}/{contractNumber}")
+    @ApiOperation("saves inttrarefernce and spot rate contract Number to dynamo")
+    public boolean saveSpotRateLinkToInttraReference(@Context SecurityContext securityContext,
+                                                  @NotEmpty @PathParam("inttraReferenceId") String inttraReference,
+                                                  @NotEmpty @PathParam("contractNumber") String contractNumber) {
+        final InttraPrincipal actor = (InttraPrincipal) securityContext.getUserPrincipal();
+        return carrierSpotRatesService.saveSpotRateLinkToInttraReference(new Audit(actor), inttraReference, contractNumber);
+    }
+
+    @Timed
+    @GET
+    @Path("/isSpotRateBooking/{inttraReferenceId}")
+    @ApiOperation("verify a booking is Spot Rate Or Not, given its INTTRA reference ID")
+    public SpotRates isSpotRateBooking(@Context SecurityContext sc,
+                                       @NotEmpty @PathParam("inttraReferenceId") String inttraReference) {
+        return carrierSpotRatesService.isSpotRateBooking(inttraReference);
     }
 }
