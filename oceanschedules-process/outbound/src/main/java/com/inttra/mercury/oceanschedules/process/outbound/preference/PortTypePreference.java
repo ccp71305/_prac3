@@ -9,17 +9,17 @@ import java.io.Serializable;
 import java.util.Set;
 import java.util.function.Predicate;
 
-import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_PORT_TYPE;
-
 public class PortTypePreference implements ExportPreference<DeltaPortPairSchedule, ScheduleExportSummary>, Serializable {
-    private static final String EXPORT_PREFERENCE_NAME = OSOB_PORT_TYPE.getName();
-    private final Set<String> includedPortTypes;
+    private static final String EXPORT_PREFERENCE_NAME = "Port Type Filter";
+    private final Set<String> includedLoadPortTypes;
+    private final Set<String> includedDestiantionPortTypes;
     private final LogContext logContext;
 
     public PortTypePreference(ScheduleExportSummary scheduleExportSummary) {
         ScheduleExportRequest  scheduleExportRequest = scheduleExportSummary.getScheduleExportRequest();
         this.logContext = scheduleExportSummary.getLogContext();
-        this.includedPortTypes = scheduleExportRequest.getIncludedPortTypes();
+        this.includedLoadPortTypes = scheduleExportRequest.getIncludedLoadPortTypes();
+        this.includedDestiantionPortTypes = scheduleExportRequest.getIncludedDestinationPortTypes();
     }
 
     @Override
@@ -28,15 +28,15 @@ public class PortTypePreference implements ExportPreference<DeltaPortPairSchedul
     }
 
     private boolean checkPortType(DeltaPortPairSchedule schedulePortPair) {
-        if (includedPortTypes == null || includedPortTypes.isEmpty()) {
-            return true;
+        // If load port type set is not empty, and load port type is not in set OR
+        //    Destination port type set is not empty, and destination port is not in set, then EXCLUDE port pair
+        // otherwise INCLUDE port pair
+        if ( (!includedLoadPortTypes.isEmpty() && !includedLoadPortTypes.contains(schedulePortPair.getLoadPortType())) ||
+                (!includedDestiantionPortTypes.isEmpty() && !includedDestiantionPortTypes.contains(schedulePortPair.getDestinationPortType())) ) {
+            reportFilteredSchedulePortPair(logContext, EXPORT_PREFERENCE_NAME, schedulePortPair.getHashString());
+            return false;
         } else {
-            if (includedPortTypes.contains(schedulePortPair.getLoadPortType()) ||  includedPortTypes.contains(schedulePortPair.getDestinationPortType()) ) {
-                return true;
-            } else {
-                reportFilteredSchedulePortPair(logContext, EXPORT_PREFERENCE_NAME, schedulePortPair.getHashString());
-                return false;
-            }
+            return true;
         }
     }
 

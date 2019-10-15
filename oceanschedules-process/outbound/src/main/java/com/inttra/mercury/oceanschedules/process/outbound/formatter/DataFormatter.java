@@ -10,6 +10,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeFormatterBuilder;
 import java.time.temporal.ChronoField;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -55,6 +56,14 @@ public class DataFormatter {
             if (!Strings.isNullOrEmpty(commaSeparatedValues)) {
                 values = Sets.newHashSet(commaSeparatedValues.split(","));
             }
+        }
+        return values;
+    }
+
+    public static Set<String> stringToSet(Map<String, String> map, String key) {
+        Set<String> values = extractCommaSeparatedValueFromMap(map, key);
+        if (values == null) {
+            values = new HashSet<>();
         }
         return values;
     }
