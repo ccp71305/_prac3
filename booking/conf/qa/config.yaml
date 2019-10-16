@@ -488,7 +488,7 @@ inttraRefConfig:
     ["909091", "900395"]
 
 spotRatesConfig:
-  spotRatesEnabled: ${awsps:/inttra2/int/booking/config/spotRates}
+  spotRatesEnabled: ${awsps:/inttra2/qa/booking/config/spotRates}
   carrierCompanyIds: ["800000", "800100"]
   carrierConfig:
     800000:
