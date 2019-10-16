@@ -1,7 +1,8 @@
 package com.inttra.mercury.ums.services.client.user;
 
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.config.ServiceDefinition;
-import com.inttra.mercury.ums.model.InttraUser;
+import com.inttra.mercury.ums.model.user.UserCompany;
 import com.inttra.mercury.ums.services.client.ServiceClient;
 import lombok.extern.slf4j.Slf4j;
 
@@ -26,20 +27,27 @@ public class UserClient {
         this.serviceClient = serviceClient;
     }
 
-    public List<InttraUser> getAllUsers(MultivaluedHashMap<String, String> params) {
-        Optional<List<InttraUser>> result = serviceClient.get(definition.getUri(), params, new GenericType<List<InttraUser>>(){});
+    public List<User> getAllUsers(MultivaluedHashMap<String, String> params) {
+        Optional<List<User>> result = serviceClient.get(definition.getUri(), params, new GenericType<List<User>>(){});
         return result.orElse(Collections.emptyList());
     }
 
-    public InttraUser getInttraUser(String loginName) {
+    public User getInttraUser(String loginName) {
         final MultivaluedHashMap<String, String> params = new MultivaluedHashMap<>();
         params.put("login", Collections.singletonList(loginName));
-        Optional<InttraUser> result = serviceClient.get(definition.getUri(), params, InttraUser.class);
+        Optional<User> result = serviceClient.get(definition.getUri(), params, User.class);
         return result.orElse(null);
     }
 
-    public InttraUser createUser(InttraUser user) {
-        InttraUser createdUser = serviceClient.post(definition.getUri(), user, InttraUser.class);
+    public User createUser(User user) {
+        User createdUser = serviceClient.post(definition.getUri(), user, User.class);
         return createdUser;
     }
+
+    public User updateUser(User user) {
+        User createdUser = serviceClient.post(definition.getUri(), user, User.class);
+        return createdUser;
+    }
+
+    public void addSelections(List<UserCompany> userCompanies, List<>)
 }
