@@ -24,7 +24,7 @@ import java.util.List;
 public class MaerskResponseToCanonical {
     public static final int MINUTES_IN_A_DAY = 1440;
 
-    public SpotRates map(Offers carrierResponse) {
+    public SpotRates map(String spotRateId, Offers carrierResponse) {
         SimpleDateFormat formatDate = new SimpleDateFormat("yyyy-MM-dd");
 
         Offer offer = carrierResponse.getOffers().get(0);
@@ -35,7 +35,7 @@ public class MaerskResponseToCanonical {
         for (RouteSchedulesWithPrice routeSchedulesWithPrice : offer.getRouteSchedulesWithPrices()) {
             scheduleRate = new ScheduleRate();
             scheduleRate.setSchedule(mapRouteSchedule(routeSchedulesWithPrice.getRouteScheduleFull()));
-            scheduleRate.setPrices(mapPrices(routeSchedulesWithPrice.getPrice()));
+            scheduleRate.setPrices(mapPrices(spotRateId, routeSchedulesWithPrice.getPrice()));
             scheduleRate.setTotalPriceUSD(routeSchedulesWithPrice.getPrice().getTotal());
             scheduleRate.setTotalBaseOceanFreightPriceUSD(routeSchedulesWithPrice.getPrice().getTotalbas());
             scheduleRates.add(scheduleRate);
@@ -60,7 +60,7 @@ public class MaerskResponseToCanonical {
         }
 
         return SpotRates.builder()
-                .spotRateId(String.valueOf(offer.getProductOffer().getOfferId()))
+                .spotRateId(spotRateId)
                 .carrierScac(offer.getProductOffer().getBrandScac())
                 .originUnloc(offer.getProductOffer().getOriginUnLocCode())
                 .originDisplayName(offer.getProductOffer().getOriginDisplayName())
@@ -108,7 +108,7 @@ public class MaerskResponseToCanonical {
         return schedule;
     }
 
-    private List<com.inttra.mercury.booking.carrierspotrates.model.canonical.Price> mapPrices(com.inttra.mercury.booking.carrierspotrates.model.maersk.Price maerskPrice) {
+    private List<com.inttra.mercury.booking.carrierspotrates.model.canonical.Price> mapPrices(String spotRateId, com.inttra.mercury.booking.carrierspotrates.model.maersk.Price maerskPrice) {
         SimpleDateFormat formatDate = new SimpleDateFormat("yyyy-MM-dd");
 
         List<com.inttra.mercury.booking.carrierspotrates.model.canonical.Price> priceList = new ArrayList<>();
@@ -131,7 +131,7 @@ public class MaerskResponseToCanonical {
         com.inttra.mercury.booking.carrierspotrates.model.canonical.Price price;
         for (Price_Per_Container pricePerContainer : maerskPrice.getPrices_per_container()) {
             price = new com.inttra.mercury.booking.carrierspotrates.model.canonical.Price();
-            price.setPriceId(pricePerContainer.getPriceid());
+            price.setPriceId(spotRateId.concat("-").concat(pricePerContainer.getPriceid()));
             price.setContainerType(pricePerContainer.getContainersizetype());
 
             try {

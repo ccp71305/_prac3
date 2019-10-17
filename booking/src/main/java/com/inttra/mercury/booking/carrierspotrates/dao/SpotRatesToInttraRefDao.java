@@ -3,7 +3,6 @@ package com.inttra.mercury.booking.carrierspotrates.dao;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.google.common.collect.ImmutableList;
-import com.inttra.mercury.booking.carrierspotrates.model.canonical.SpotRates;
 import com.inttra.mercury.booking.carrierspotrates.model.canonical.SpotRatesToInttraRefDetail;
 import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.dynamo.respository.DYNAMO_READ_BEHAVIOUR;
@@ -29,7 +28,7 @@ public class SpotRatesToInttraRefDao extends DynamoDBCrudRepository<SpotRatesToI
                 dynamoDBMapperConfig,
                 DynamoRepositoryConfig
                         .builder()
-                        .domainType(SpotRates.class)
+                        .domainType(SpotRatesToInttraRefDetail.class)
                         .build()
         );
 
@@ -56,7 +55,7 @@ public class SpotRatesToInttraRefDao extends DynamoDBCrudRepository<SpotRatesToI
     // find by offer Id from external API
     public List<SpotRatesToInttraRefDetail> findByInttraReference(String inttraReferenceNumber) {
         List<SpotRatesToInttraRefDetail> spotRatesToInttraRefDetailList = query(SpotRatesToInttraRefDetail.INTTRA_REFERENCE_INDEX, inttraReferenceNumber,
-                null, "inttraReference = :hashKeyValue", DYNAMO_READ_BEHAVIOUR.CONSISTENT);
+                null, "inttraReference = :hashKeyValue", DYNAMO_READ_BEHAVIOUR.NOT_CONSISTENT);
         // take key from first matching offers detail
         if (!spotRatesToInttraRefDetailList.isEmpty()) {
             return findByHashKey(spotRatesToInttraRefDetailList.get(0).getSpotRateLinkKey());

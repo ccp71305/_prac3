@@ -7,6 +7,7 @@ import com.inttra.mercury.booking.carrierspotrates.model.canonical.Container;
 import com.inttra.mercury.booking.carrierspotrates.model.canonical.SpotRates;
 import com.inttra.mercury.booking.carrierspotrates.model.maersk.Offers;
 import com.inttra.mercury.booking.dynamodb.Audit;
+import com.inttra.mercury.booking.util.IdGenerator;
 import com.inttra.mercury.booking.util.Json;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
@@ -19,6 +20,7 @@ import javax.ws.rs.client.Client;
 import javax.ws.rs.client.Invocation;
 import javax.ws.rs.client.WebTarget;
 import javax.ws.rs.core.GenericType;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -37,14 +39,17 @@ public class MaerskApiClient implements ApiClient {
     private MaerskResponseToCanonical maerskResponseToCanonical;
     private SpotRatesDao spotRatesDao;
     private Client client;
+    private  IdGenerator idGenerator;
 
     @Inject
     public  MaerskApiClient(MaerskResponseToCanonical maerskResponseToCanonical,
                             SpotRatesDao spotRatesDao,
-                            Client client){
+                            Client client,
+                            IdGenerator idGenerator){
         this.maerskResponseToCanonical = maerskResponseToCanonical;
         this.spotRatesDao = spotRatesDao;
         this.client = client;
+        this.idGenerator = idGenerator;
     }
 
 
@@ -87,10 +92,11 @@ public class MaerskApiClient implements ApiClient {
         SpotRates spotRates;
         if (response.isPresent()) {
             try {
-                spotRates = this.maerskResponseToCanonical.map(response.get());
+                String spotRateId = idGenerator.getUniqueId(Instant.now().toEpochMilli(), inttraCompanyId);
+                spotRates = this.maerskResponseToCanonical.map(spotRateId, response.get());
                 if (spotRates != null) {
                     try {
-                        spotRates.setSpotRateId(this.spotRatesDao.saveSpotRates(inttraCompanyId, audit, Json.toJsonString(response.get()), spotRates));
+                        this.spotRatesDao.saveSpotRates(inttraCompanyId, audit, Json.toJsonString(response.get()), spotRates, spotRateId);
                         spotRates.setTermsAndConditionsUrl(termsAndConditionsURL);
                         return spotRates;
                     } catch (Exception ex) {
