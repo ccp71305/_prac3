@@ -17,12 +17,12 @@ public class SpotRatePreference {
     }
 
     public boolean spotRateBookingAllowedForBooker(String carrierId, String bookerId) {
-
         List<OptionalValidation> carrierPreferences = this.optionalValidationsService.getOptionalValidations(carrierId);
         if (carrierPreferences != null && carrierPreferences.size() > 0) {
             Optional<OptionalValidation> isSpotRateAllowed = carrierPreferences
                     .stream()
-                    .filter(preference -> preference.getRuleName().equalsIgnoreCase(SPOT_RATE_BOOKING_ALLOWED)).findFirst();
+                    .filter(preference -> preference.getRuleName().equalsIgnoreCase(SPOT_RATE_BOOKING_ALLOWED))
+                    .findFirst();
 
             if (isSpotRateAllowed.isPresent()) {
                 return isSpotRateAllowed.get()
