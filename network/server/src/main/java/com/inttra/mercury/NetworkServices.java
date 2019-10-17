@@ -145,6 +145,7 @@ public class NetworkServices {
                 .moduleGenerator((c, e) -> new DynamoDBModule(c.getDynamoDbConfig(), e))
                 .moduleGenerator((c, e) -> new EmailSenderModule(null, e))
                 .moduleGenerator((c, e) -> new TxTrackingModule(c))
+                .moduleGenerator((c, e) -> new ServiceDefinitionModule(c))
                 .exceptionMappers(Lists.newArrayList(new InputValidationExceptionMapper()))
                 .build();
 
