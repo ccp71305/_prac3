@@ -95,7 +95,7 @@ public class OptionalValidations {
 
 	public static final String SMBN_RULENAME = "submitterBookingNumberAllowed";
 
-	private static final String SPOT_RATE_BOOKING_ALLOWED = "spotRateBookingAllowedForBooker";
+	private static final String SPOT_RATE_BOOKING_ALLOWED = "spotRateBookingAllowed";
 	
 	public static final String SPECIFIC_CHARGES_REQUIRED_RULE_NAME = "specificChargeTypesRequired";
 
