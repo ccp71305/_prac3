@@ -15,13 +15,11 @@ import com.inttra.mercury.ums.model.user.UserSelection;
 import com.inttra.mercury.ums.model.user.UserSelections;
 import com.inttra.mercury.ums.model.user.Users;
 import com.inttra.mercury.ums.model.workflows.Workflows;
-import com.inttra.mercury.ums.services.client.roles.RolesClient;
 import com.inttra.mercury.ums.services.client.user.UserClient;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
 import javax.ws.rs.NotFoundException;
-import javax.ws.rs.core.MultivaluedHashMap;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -46,12 +44,11 @@ public class UserService {
     private final List<String> ADMIN_ROLE_LIST = Arrays.asList("NETWORK_ADMIN", "COMPANY_USER_ADMIN");
 
     private UserClient userClient;
-    private RolesClient rolesClient;
     private Workflows workflows;
     private OptionsService optionsService;
 
     @Inject
-    public UserService(UserClient userClient, RolesClient rolesClient, WorkflowService workflowService, OptionsService optionsService) {
+    public UserService(UserClient userClient, WorkflowService workflowService, OptionsService optionsService) {
         this.userClient = userClient;
         this.workflows = workflowService.getWorkflows();
         this.optionsService = optionsService;
@@ -60,10 +57,7 @@ public class UserService {
 
     public Users getAllManagedUsers(String ivUser, String currentUser, String adminSelectionsEncoded, String appRefId) {
         User adminUser = validateAndGetUser(currentUser);
-        final MultivaluedHashMap<String, String> params = new MultivaluedHashMap<>();
-        params.put("inttraCompanyId", Collections.singletonList(adminUser.getCompanyId().toString()));
-
-        List<User> managedUsers = userClient.getAllUsers(params);
+        List<User> managedUsers = userClient.getAllUsersForCompanyId(adminUser.getCompanyId());
         List<String> adminselectionCompanyIds = new ArrayList<>();
 
         if(!Strings.isNullOrEmpty(adminSelectionsEncoded)) {
@@ -129,8 +123,8 @@ public class UserService {
         }
 
         List<UserRole> rolesToAdd = getRolesToAdd(user, roleList);
-        rolesToAdd.addAll(rolesClient.getRolesForUserId(user.getUserId())); // Add existing roles.
-        rolesClient.addRoles(user.getUserId(),rolesToAdd);
+        rolesToAdd.addAll(userClient.getRolesForUserId(user.getUserId())); // Add existing roles.
+        userClient.addRoles(user.getUserId(),rolesToAdd);
     }
 
     public void deleteSelections(String ivUser, String currentUser, String adminSelectionsEncoded, String userId, boolean useOptionsName, DeprovisioningRequest deprovisioningRequest) {
@@ -138,9 +132,9 @@ public class UserService {
         User user = validateAndGetUser(userId);
         List<String> roleList = getSelectionValuesForRoles(deprovisioningRequest.getSelections());
 
-        List<UserRole> existingRoles = rolesClient.getRolesForUserId(user.getUserId());
+        List<UserRole> existingRoles = userClient.getRolesForUserId(user.getUserId());
         existingRoles.removeIf(role -> roleList.contains(role.getRole()));
-        rolesClient.addRoles(user.getUserId(), existingRoles);
+        userClient.addRoles(user.getUserId(), existingRoles);
 
         String primaryCompany = getSelectionValueForPrimaryCompany(deprovisioningRequest.getSelections());
         if(!Strings.isNullOrEmpty(primaryCompany)) {
@@ -168,7 +162,7 @@ public class UserService {
     }
 
     private List<UserRole> getRolesToAdd(User user, List<String> roleList) {
-        List<UserRole> allRolesforUserCompany = rolesClient.getUserRolesForCompany(user.getCompanyId().toString());
+        List<UserRole> allRolesforUserCompany = userClient.getUserRolesForCompany(user.getCompanyId().toString());
         return allRolesforUserCompany.stream().filter(role -> roleList.contains(role.getRole())).collect(Collectors.toList());
     }
 

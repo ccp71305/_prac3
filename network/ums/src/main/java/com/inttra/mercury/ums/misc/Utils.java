@@ -65,4 +65,8 @@ public class Utils {
                 .filter(wf -> workflowId.equalsIgnoreCase(wf.getId()))
                 .findFirst().orElse(null);
     }
+
+    public static Workflow getWorkFlow(Workflows workflows, String workflowId) {
+        return workflows.getWorkflows().stream().filter(wf -> workflowId.equalsIgnoreCase(wf.getId())).findFirst().orElse(null);
+    }
 }

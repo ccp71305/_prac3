@@ -72,8 +72,7 @@ public class UMSServiceResource {
                               @QueryParam("searchText") String searchText,
                               @QueryParam("locale") String locale,
                               @QueryParam("previousSelections") String previousSelections,
-                              @QueryParam("adminSelections") String adminSelections,
-                              @QueryParam("isAdmin") Boolean isAdmin) {
+                              @QueryParam("adminSelections") String adminSelections) {
 
         return optionsService.getOptions(workflowId,
                 attributeId,
@@ -83,8 +82,7 @@ public class UMSServiceResource {
                 offset,
                 searchText,
                 locale,
-                previousSelections,
-                isAdmin);
+                previousSelections);
 
     }
 

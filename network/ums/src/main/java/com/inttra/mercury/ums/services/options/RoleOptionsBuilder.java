@@ -6,7 +6,7 @@ import com.inttra.mercury.ums.model.Format;
 import com.inttra.mercury.ums.model.Options.Option;
 import com.inttra.mercury.ums.model.selections.Selections;
 import com.inttra.mercury.ums.model.user.UserRole;
-import com.inttra.mercury.ums.services.client.roles.RolesClient;
+import com.inttra.mercury.ums.services.client.user.UserClient;
 
 import javax.inject.Inject;
 import java.util.ArrayList;
@@ -20,11 +20,11 @@ import static com.inttra.mercury.ums.misc.RequestHelper.parseSelectionsForAttrib
 
 public class RoleOptionsBuilder extends OptionsBuilder {
 
-    private RolesClient rolesClient;
+    private UserClient userClient;
 
     @Inject
-    public RoleOptionsBuilder(RolesClient rolesClient) {
-        this.rolesClient = rolesClient;
+    public RoleOptionsBuilder(UserClient userClient) {
+        this.userClient = userClient;
     }
 
     @Override
@@ -41,7 +41,7 @@ public class RoleOptionsBuilder extends OptionsBuilder {
         List<String> previousSelectionCompanyList = parseSelectionsForAttributeId(adminSelections, AttributeIdValues.PrimaryCompany);
         Set<UserRole> userRoleSet = new HashSet<>();
         for (String primaryCompanyId : previousSelectionCompanyList) {
-            userRoleSet.addAll(rolesClient.getUserRolesForCompany(primaryCompanyId));
+            userRoleSet.addAll(userClient.getUserRolesForCompany(primaryCompanyId));
         }
         List<UserRole> filteredUserRoles = new ArrayList<>();
         if(adminSelectionList.isEmpty()) {
@@ -63,7 +63,7 @@ public class RoleOptionsBuilder extends OptionsBuilder {
 
     @Override
     public List<Option> getOptionForUser(User user) {
-        List<UserRole> companyRoles = rolesClient.getUserRolesForCompany(user.getCompanyId().toString());
+        List<UserRole> companyRoles = userClient.getUserRolesForCompany(user.getCompanyId().toString());
         Set<String> roles = user.getRoles();
         roles.addAll(user.getLegacyRoles());
         Set<UserRole> userRoles = companyRoles.stream().filter(role -> roles.contains(role.getRole())).collect(Collectors.toSet());

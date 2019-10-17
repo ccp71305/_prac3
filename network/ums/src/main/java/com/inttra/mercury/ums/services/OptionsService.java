@@ -3,6 +3,7 @@ package com.inttra.mercury.ums.services;
 import com.google.common.base.Strings;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
+import com.inttra.mercury.ums.misc.Utils;
 import com.inttra.mercury.ums.model.Options.Option;
 import com.inttra.mercury.ums.model.Options.Options;
 import com.inttra.mercury.ums.model.attribute.Attribute;
@@ -50,15 +51,14 @@ public class OptionsService {
 
     public Options getOptions(String workflowId, String attributeId, String adminSelectionsEncoded,
                               String appRefId, Integer limit, Integer offSet, String searchText,
-                              String locale, String previousSelectionsEncoded, Boolean isAdmin) {
+                              String locale, String previousSelectionsEncoded) {
 
         log.debug("getoptions for workflowId: " + workflowId);
 
         limit = limit == null ? DEFAULT_LIMIT : limit;
         offSet = offSet == null ? DEFAULT_OFFSET : offSet;
-        isAdmin = isAdmin == null ? false : isAdmin;
-
-        validateWorkFlow(workflowId, attributeId, isAdmin);
+        validateWorkFlow(workflowId, attributeId);
+        boolean isAdmin = Utils.getWorkFlow(workflows, workflowId).isAdmin();
         OptionsBuilder optionsBuilder = optionsBuilderFactory.getOptionsBuilder(attributeId);
         return optionsBuilder.getOptions(adminSelectionsEncoded, previousSelectionsEncoded, limit, offSet, searchText, isAdmin);
     }
@@ -154,7 +154,7 @@ public class OptionsService {
 
 
 
-    private void validateWorkFlow(String workflowId, String attributeId, boolean isAdmin) {
+    private void validateWorkFlow(String workflowId, String attributeId) {
 
         if(Strings.isNullOrEmpty(workflowId)) {
             throw new RuntimeException("WorkflowId cannot be empty");
@@ -169,11 +169,7 @@ public class OptionsService {
             throw new RuntimeException("No workflow found for the given workflowid : " + workflowId);
         }
 
-        if(workFlow.isAdmin() != isAdmin) {
-            throw new RuntimeException(String.format("Given isAdmin flag '%s' does not match with workflow : %s", isAdmin, workFlow.isAdmin()));
-        }
-
-        if(workFlow.getAttributes().stream().map(Attribute::getId).anyMatch(att -> attributeId.equals(att))) {
+        if(!workFlow.getAttributes().stream().map(Attribute::getId).anyMatch(att -> attributeId.equals(att))) {
             throw new RuntimeException(String.format("Given attributeId : %s is not found in workflow with workflowId: %s ", attributeId, workflowId));
         }
 

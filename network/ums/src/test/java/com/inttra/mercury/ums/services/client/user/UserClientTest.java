@@ -34,4 +34,20 @@ public class UserClientTest {
     @Test
     public void linkCompanies() {
     }
+
+    @Test
+    public void getAllUsersForCompanyId() {
+    }
+
+    @Test
+    public void getUserRolesForCompany() {
+    }
+
+    @Test
+    public void getRolesForUserId() {
+    }
+
+    @Test
+    public void addRoles() {
+    }
 }
