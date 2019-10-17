@@ -95,7 +95,7 @@ public class RequestAmendContractTransformer implements ContractTransformer {
             log.info("Transformation started : BookingRequest");
             BookingRequestContract bookingRequestContract = new BookingRequestContract();
             ValidateAdditionalSync harmObj = bookingVO.getHarmObj();
-            StringAttributeTypeType msgIdentifier = harmObj.getIPayloadBody().getTransactions().getTransaction().get(0).getContent().getProperties().getMessageIdentifier();
+            StringAttributeTypeType msgIdentifier = getMessageIdentifier(harmObj);
             if(msgIdentifier != null && "CustomerReference".equalsIgnoreCase(msgIdentifier.getType())) {
                 BRReference reference = BRReference.builder()
                         .referenceType(BRReferenceType.valueOf("ShipmentID"))
@@ -407,5 +407,11 @@ public class RequestAmendContractTransformer implements ContractTransformer {
                     .filter(Objects::nonNull)
                     .collect(Collectors.toList()));
         }
+    }
+
+    private StringAttributeTypeType getMessageIdentifier(ValidateAdditionalSync harmObj){
+        if( harmObj.getIPayloadBody() != null)
+            return harmObj.getIPayloadBody().getTransactions().getTransaction().get(0).getContent().getProperties().getMessageIdentifier();
+        return null;
     }
 }
