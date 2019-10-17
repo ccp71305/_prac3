@@ -8,12 +8,16 @@
     <groupId>com.inttra.mercury</groupId>
     <packaging>jar</packaging>
     <version>1.0</version>
+    <parent>
+        <artifactId>partner-integrator</artifactId>
+        <groupId>com.inttra.mercury</groupId>
+        <version>1.0</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <dropwizard.version>1.1.0</dropwizard.version>
-        <jersey.version>2.25.1</jersey.version>
         <build.number>1.0</build.number>
-        <aws-sdk.version>1.11.325</aws-sdk.version>
+        <aws.java.sdk.version>1.11.325</aws.java.sdk.version>
         <commons-io.version>2.6</commons-io.version>
         <dynamodb-local.version>1.11.86</dynamodb-local.version>
     </properties>
@@ -63,7 +67,7 @@
         <dependency>
             <groupId>com.amazonaws</groupId>
             <artifactId>aws-java-sdk-dynamodb</artifactId>
-            <version>${aws-sdk.version}</version>
+            <version>${aws.java.sdk.version}</version>
         </dependency>
         <dependency>
             <groupId>org.assertj</groupId>
@@ -202,8 +206,8 @@
                     </execution>
                 </executions>
                 <configuration>
-                    <source>1.8</source>
-                    <target>1.8</target>
+                    <source>11</source>
+                    <target>11</target>
                 </configuration>
             </plugin>
         </plugins>

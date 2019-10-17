@@ -14,7 +14,6 @@ import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 
 @Data
-@Builder
 @EqualsAndHashCode(callSuper = false)
 public class SEFeedApplicationConfig extends ApplicationConfiguration implements DatabaseAppConfig {
     @JsonProperty

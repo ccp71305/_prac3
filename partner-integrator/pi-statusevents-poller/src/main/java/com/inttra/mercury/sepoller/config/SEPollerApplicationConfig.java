@@ -13,7 +13,6 @@ import javax.validation.constraints.NotNull;
 import java.util.Map;
 
 @Data
-@Builder
 @EqualsAndHashCode(callSuper = false)
 public class SEPollerApplicationConfig extends ApplicationConfiguration {
     @Valid

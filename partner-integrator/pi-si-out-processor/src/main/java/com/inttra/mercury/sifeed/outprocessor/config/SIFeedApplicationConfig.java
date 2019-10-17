@@ -13,7 +13,6 @@ import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 
 @Data
-@Builder
 @EqualsAndHashCode(callSuper = false)
 public class SIFeedApplicationConfig extends ApplicationConfiguration {
     @JsonProperty
