@@ -4,18 +4,26 @@ import com.google.common.base.Strings;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.ums.model.attribute.AttributeIdValues;
 import com.inttra.mercury.ums.model.attribute.AttributeSelection;
-import com.inttra.mercury.ums.model.selections.Selection;
 import com.inttra.mercury.ums.model.selections.Selections;
+import com.inttra.mercury.ums.model.user.DeprovisioningRequest;
 import com.inttra.mercury.ums.model.user.ProvisioningRequest;
 import com.inttra.mercury.ums.model.user.UmsUser;
+import com.inttra.mercury.ums.model.user.UserCompany;
 import com.inttra.mercury.ums.model.user.UserProvisioningRequest;
+import com.inttra.mercury.ums.model.user.UserRole;
+import com.inttra.mercury.ums.model.user.UserSelection;
 import com.inttra.mercury.ums.model.user.UserSelections;
+import com.inttra.mercury.ums.model.user.Users;
+import com.inttra.mercury.ums.model.workflows.Workflows;
+import com.inttra.mercury.ums.services.client.roles.RolesClient;
 import com.inttra.mercury.ums.services.client.user.UserClient;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
+import javax.ws.rs.NotFoundException;
 import javax.ws.rs.core.MultivaluedHashMap;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
@@ -23,28 +31,35 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import static com.inttra.mercury.ums.misc.RequestHelper.getSelectionValueForPrimaryCompany;
+import static com.inttra.mercury.ums.misc.RequestHelper.getSelectionValuesForRoles;
+import static com.inttra.mercury.ums.misc.RequestHelper.getSelectionValuesForSecondayCompany;
 import static com.inttra.mercury.ums.misc.RequestHelper.getSelectionsFromEncodedString;
 import static com.inttra.mercury.ums.misc.RequestHelper.parseSelectionsForAttributeId;
+import static com.inttra.mercury.ums.misc.Utils.getAdminWorkFlowId;
+import static com.inttra.mercury.ums.misc.Utils.getUserWorkFlowId;
 
 @Slf4j
 public class UserService {
 
     private final String IDP_PROVIDER = "E2OPEN";
+    private final List<String> ADMIN_ROLE_LIST = Arrays.asList("NETWORK_ADMIN", "COMPANY_USER_ADMIN");
 
     private UserClient userClient;
-    private WorkflowService workflowService;
+    private RolesClient rolesClient;
+    private Workflows workflows;
     private OptionsService optionsService;
 
     @Inject
-    public UserService(UserClient userClient, WorkflowService workflowService, OptionsService optionsService) {
+    public UserService(UserClient userClient, RolesClient rolesClient, WorkflowService workflowService, OptionsService optionsService) {
         this.userClient = userClient;
-        this.workflowService = workflowService;
+        this.workflows = workflowService.getWorkflows();
         this.optionsService = optionsService;
     }
 
 
-    public List<String> getAllUsers(String ivUser, String currentUser, String adminSelectionsEncoded, String appRefId) {
-        User adminUser = validateAndGetCurrentUser(currentUser);
+    public Users getAllManagedUsers(String ivUser, String currentUser, String adminSelectionsEncoded, String appRefId) {
+        User adminUser = validateAndGetUser(currentUser);
         final MultivaluedHashMap<String, String> params = new MultivaluedHashMap<>();
         params.put("inttraCompanyId", Collections.singletonList(adminUser.getCompanyId().toString()));
 
@@ -61,66 +76,109 @@ public class UserService {
             resultUsersStream.filter(Objects::nonNull)
                     .filter(user -> adminselectionCompanyIds.contains(user.getCompanyId().toString()));
         }
-        return resultUsersStream
-                .filter(Objects::nonNull)
-                .map(User::getLoginName)
-                .filter(Objects::nonNull)
-                .distinct()
-                .collect(Collectors.toList());
 
+        return Users.builder()
+                .users(resultUsersStream
+                        .filter(Objects::nonNull)
+                        .map(User::getLoginName)
+                        .filter(Objects::nonNull)
+                        .distinct()
+                        .collect(Collectors.toList()))
+                .build();
     }
-
-    public UserSelections getUserSelections(String ivUser, String currentUser, String adminSelectionsEncoded, String appRefId, String userId) {
-        User adminUser = validateAndGetCurrentUser(currentUser);
-        final MultivaluedHashMap<String, String> params = new MultivaluedHashMap<>();
-        params.put("inttraCompanyId", Collections.singletonList(adminUser.getCompanyId().toString()));
-        params.put("login", Collections.singletonList(userId));
-        List<User> managedUsers = userClient.getAllUsers(params);
-        if(managedUsers.isEmpty()) {
-            throw new RuntimeException("User not found for userid : " + userId);
-        }
-
-        User inttraUser =  managedUsers.get(0);
-
-        return null;
-    }
-
 
     public void addUser(String ivUser, String currentUser, String adminSelectionEncoded, String appRefId, boolean useOptionsName,  String userId, UserProvisioningRequest userProvisioningRequest) {
-        validateAndGetCurrentUser(currentUser);
-        if(isUserPresent(userId)) {
-            throw new RuntimeException("UserId is already taken. " + userId);
-        }
+        validateAndGetUser(currentUser);
+        validateAndGetUser(userId);
         userClient.createUser(getInttraUser(userProvisioningRequest));
     }
 
-    public void updateUserProfile(UserProvisioningRequest userProvisioningRequest, String useOptionsName, String ivUser, String currentUser, String adminSelectionEncoded, String appRefId, String userId) {
-        validateAndGetCurrentUser(currentUser);
-        if(!isUserPresent(userId)) {
-            throw new RuntimeException("No user found with userid: " + userId);
-        }
+    public void updateUserProfile(String ivUser, String currentUser, String adminSelectionEncoded, String appRefId, boolean useOptionsName,  String userId, UserProvisioningRequest userProvisioningRequest) {
+        validateAndGetUser(currentUser);
+        validateAndGetUser(userId);
         userClient.updateUser(getInttraUser(userProvisioningRequest));
     }
 
-    public void updateSelections(String ivUser, String currentUser, String adminSelectionsEncoded, String userId, boolean useOptionsName, ProvisioningRequest provisioningRequest) {
-        User adminUser = validateAndGetCurrentUser(currentUser);
-        if(!isUserPresent(userId)) {
-            throw new RuntimeException("No user found with userid: " + userId);
+    public void addNewSelections(String ivUser, String currentUser, String adminSelectionsEncoded, String userId, boolean useOptionsName, ProvisioningRequest provisioningRequest) {
+        validateAndGetUser(currentUser);
+        User user = validateAndGetUser(userId);
+        List<UserCompany> companiesTobeLinked = new ArrayList<>();
+        String primaryCompany = getSelectionValueForPrimaryCompany(provisioningRequest.getSelections());
+        List<String> secondaryCompanyList = getSelectionValuesForSecondayCompany(provisioningRequest.getSelections());
+        List<String> roleList = getSelectionValuesForRoles(provisioningRequest.getSelections());
+        if(!Strings.isNullOrEmpty(primaryCompany)) {
+            /**
+             * If primarycompany is provided, then replace the existing linked companies with new set.
+             */
+            companiesTobeLinked.add(UserCompany.builder().inttraCompanyId(primaryCompany).preferred(true).build());
+
+        } else {
+            /**
+             * if primary company is not provided, then just add secondary companys to the existing list.
+             */
+            companiesTobeLinked.addAll(userClient.getLinkedCompaniesForUser(user));
         }
-        provisioningRequest.getSelections().stream().map(Selection::getAttributes)
+        companiesTobeLinked.addAll(secondaryCompanyList.stream()
+                .map(inttraCompanyId -> UserCompany.builder()
+                        .inttraCompanyId(inttraCompanyId)
+                        .preferred(false).build())
+                .collect(Collectors.toList()));
+
+        if(!companiesTobeLinked.isEmpty()) {
+            userClient.linkCompanies(companiesTobeLinked, user);
+        }
+
+        List<UserRole> rolesToAdd = getRolesToAdd(user, roleList);
+        rolesToAdd.addAll(rolesClient.getRolesForUserId(user.getUserId())); // Add existing roles.
+        rolesClient.addRoles(user.getUserId(),rolesToAdd);
     }
 
-    private boolean isUserPresent(String userId) {
+    public void deleteSelections(String ivUser, String currentUser, String adminSelectionsEncoded, String userId, boolean useOptionsName, DeprovisioningRequest deprovisioningRequest) {
+        validateAndGetUser(currentUser);
+        User user = validateAndGetUser(userId);
+        List<String> roleList = getSelectionValuesForRoles(deprovisioningRequest.getSelections());
+
+        List<UserRole> existingRoles = rolesClient.getRolesForUserId(user.getUserId());
+        existingRoles.removeIf(role -> roleList.contains(role.getRole()));
+        rolesClient.addRoles(user.getUserId(), existingRoles);
+
+        String primaryCompany = getSelectionValueForPrimaryCompany(deprovisioningRequest.getSelections());
+        if(!Strings.isNullOrEmpty(primaryCompany)) {
+            throw new RuntimeException("Primary company cannot be removed, instead try updating. : "+ primaryCompany);
+        }
+        List<String> secondaryCompanyList = getSelectionValuesForSecondayCompany(deprovisioningRequest.getSelections());
+
+        List<UserCompany> existingCompanies = userClient.getLinkedCompaniesForUser(user);
+        existingCompanies.removeIf(usercompany -> secondaryCompanyList.contains(usercompany.getInttraCompanyId()));
+        userClient.linkCompanies(existingCompanies, user);
+    }
+
+    public UserSelections getUserSelections(String ivUser, String currentUser, String adminSelections, String appRefId, String userId) throws NotFoundException {
+        validateAndGetUser(currentUser);
+        User user = validateAndGetUser(userId);
+        String workflowId = isAdminUser(user) ? getAdminWorkFlowId(workflows) : getUserWorkFlowId(workflows);
+        UserSelection selection = UserSelection.builder().appRefId(appRefId).workflowId(workflowId).attributes(optionsService.getUserAttributeSelectionsForUser(user)).build();
+        return UserSelections.builder().selections(Collections.singletonList(selection)).build();
+    }
+
+    private boolean isAdminUser(User user) {
+        Set<String> userRoles = user.getRoles();
+        userRoles.addAll(user.getLegacyRoles());
+        return userRoles.stream().anyMatch(role -> ADMIN_ROLE_LIST.contains(role));
+    }
+
+    private List<UserRole> getRolesToAdd(User user, List<String> roleList) {
+        List<UserRole> allRolesforUserCompany = rolesClient.getUserRolesForCompany(user.getCompanyId().toString());
+        return allRolesforUserCompany.stream().filter(role -> roleList.contains(role.getRole())).collect(Collectors.toList());
+    }
+
+
+    private User validateAndGetUser(String userId) {
         User user = userClient.getInttraUser(userId);
-        return user != null;
-    }
-
-    private User validateAndGetCurrentUser(String currentUser) {
-        User adminUser = userClient.getInttraUser(currentUser);
-        if(adminUser == null || adminUser.getCompanyId() == null || adminUser.getCompanyId() == 0) {
-            throw new RuntimeException("Current admin user not found");
+        if(user == null || user.getCompanyId() == null || user.getCompanyId() == 0) {
+            throw new NotFoundException("given user not found, userId: " + userId);
         }
-        return adminUser;
+        return user;
     }
 
 

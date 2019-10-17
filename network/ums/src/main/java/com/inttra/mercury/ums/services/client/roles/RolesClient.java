@@ -25,10 +25,20 @@ public class RolesClient {
         this.serviceClient = serviceClient;
     }
 
-    public List<UserRole> getUserRoles(String inttraCompanyId) {
+    public List<UserRole> getUserRolesForCompany(String inttraCompanyId) {
         final MultivaluedHashMap<String, Integer> params = new MultivaluedHashMap<>();
         params.add("inttraCompanyId", Integer.parseInt(inttraCompanyId));
         Optional<List<UserRole>> resultList = serviceClient.get(definition.getUri(), params, new GenericType<List<UserRole>>(){});
         return resultList.orElse(Collections.emptyList());
+    }
+
+    public List<UserRole> getRolesForUserId(int userId) {
+        final MultivaluedHashMap<String, Integer> params = new MultivaluedHashMap<>();
+        Optional<List<UserRole>> resultList = serviceClient.get(definition.getUri(), params, new GenericType<List<UserRole>>(){});
+        return resultList.orElse(Collections.emptyList());
+    }
+
+    public void addRoles(int userId, List<UserRole> userRoles) {
+        serviceClient.post(definition.getUri(), userRoles, (Class<Object>) null);
     }
 }

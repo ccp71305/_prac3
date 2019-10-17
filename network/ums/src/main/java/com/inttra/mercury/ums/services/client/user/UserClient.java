@@ -49,5 +49,14 @@ public class UserClient {
         return createdUser;
     }
 
-    public void addSelections(List<UserCompany> userCompanies, List<>)
+    public List<UserCompany> getLinkedCompaniesForUser(User user) {
+        final MultivaluedHashMap<String, String> params = new MultivaluedHashMap<>();
+        Optional<List<UserCompany>> userLinkedCompanies = serviceClient.get(definition.getUri(), params, new GenericType<List<UserCompany>>(){});
+        return userLinkedCompanies.orElse(Collections.emptyList());
+    }
+
+    public void linkCompanies(List<UserCompany> companiesTobelinked, User user) {
+        final MultivaluedHashMap<String, String> params = new MultivaluedHashMap<>();
+        serviceClient.post(definition.getUri(), companiesTobelinked, new GenericType<List<UserCompany>>(){});
+    }
 }

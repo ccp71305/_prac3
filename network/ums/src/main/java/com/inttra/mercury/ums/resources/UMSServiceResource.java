@@ -1,32 +1,55 @@
 package com.inttra.mercury.ums.resources;
 
-import com.inttra.mercury.ums.model.Options;
-import com.inttra.mercury.ums.model.Workflows;
+import com.codahale.metrics.annotation.Timed;
+import com.inttra.mercury.ums.misc.Utils;
+import com.inttra.mercury.ums.model.ErrorResponse;
+import com.inttra.mercury.ums.model.Options.Options;
+import com.inttra.mercury.ums.model.user.DeprovisioningRequest;
+import com.inttra.mercury.ums.model.user.ProvisioningRequest;
+import com.inttra.mercury.ums.model.user.UserProvisioningRequest;
+import com.inttra.mercury.ums.model.user.UserSelections;
+import com.inttra.mercury.ums.model.user.Users;
+import com.inttra.mercury.ums.model.validation.ValidationRequest;
+import com.inttra.mercury.ums.model.workflows.Workflows;
 import com.inttra.mercury.ums.services.OptionsService;
+import com.inttra.mercury.ums.services.UserService;
 import com.inttra.mercury.ums.services.WorkflowService;
+import lombok.extern.slf4j.Slf4j;
 
 import javax.annotation.security.RolesAllowed;
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import javax.servlet.http.HttpServletRequest;
+import javax.ws.rs.DELETE;
 import javax.ws.rs.GET;
+import javax.ws.rs.NotFoundException;
+import javax.ws.rs.POST;
+import javax.ws.rs.PUT;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
 import javax.ws.rs.WebApplicationException;
+import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
+import javax.ws.rs.core.Response;
+import java.util.Arrays;
+import java.util.Collections;
 
 @Singleton
 @Path("/ums")
 @Produces(MediaType.APPLICATION_JSON)
+@Slf4j
 public class UMSServiceResource {
     private WorkflowService workflowService;
     private OptionsService optionsService;
+    private UserService userService;
 
     @Inject
-    public UMSServiceResource(WorkflowService workflowService, OptionsService optionsService) {
+    public UMSServiceResource(WorkflowService workflowService, OptionsService optionsService, UserService userService) {
         this.workflowService = workflowService;
         this.optionsService = optionsService;
+        this.userService = userService;
     }
 
     @GET
@@ -64,4 +87,131 @@ public class UMSServiceResource {
                 isAdmin);
 
     }
+
+    @POST
+    @Path("/validateSelection")
+    public void validateSelection(@Context HttpServletRequest request,
+                                  @QueryParam("adminSelections") String adminSelections,
+                                  @QueryParam("appRefId") String appRefId,
+                                  @QueryParam("useOptionName") Boolean useOptionName,
+                                  ValidationRequest validationRequest) {
+        try {
+            boolean useOptName = useOptionName == null ? false : useOptionName;
+            optionsService.validateSelections(Utils.getIVUser(request), Utils.getCurrentUser(request),
+                    adminSelections, appRefId, useOptName, validationRequest);
+        } catch (Exception ex) {
+            log.debug("Error during validation.", ex);
+            throw new WebApplicationException(ex.getMessage(), Response.status(Response.Status.BAD_REQUEST).build());
+        }
+
+    }
+
+    @GET
+    @Path("/users/")
+    public Users getManagedUsers(@Context HttpServletRequest request,
+                                 @QueryParam("adminSelections") String adminSelections,
+                                 @QueryParam("appRefId") String appRefId) {
+        try {
+            return userService.getAllManagedUsers(Utils.getIVUser(request), Utils.getCurrentUser(request), adminSelections, appRefId);
+        } catch (Exception ex) {
+            log.debug("Error during validation.", ex);
+            Response errorResponse = Response.status(Response.Status.BAD_REQUEST)
+                    .entity(ErrorResponse.builder().errors(Collections.singletonList(ex.getMessage())).build())
+                    .build();
+            throw new WebApplicationException(errorResponse);
+        }
+    }
+
+    @GET
+    @Path("/users/{userId}")
+    public UserSelections getUserSelections(@Context HttpServletRequest request,
+                                            @QueryParam("adminSelections") String adminSelections,
+                                            @QueryParam("appRefId") String appRefId,
+                                            @PathParam("userId") String userId) {
+        Response errorResponse = null;
+        try {
+             return userService.getUserSelections(Utils.getIVUser(request), Utils.getCurrentUser(request), adminSelections, appRefId, userId);
+        } catch (NotFoundException ex) {
+            log.debug("User not found error.", ex);
+            errorResponse = Response.status(Response.Status.NOT_FOUND)
+                    .entity(ErrorResponse.builder().errors(Collections.singletonList(ex.getMessage())).build())
+                    .build();
+            throw new WebApplicationException(errorResponse);
+        } catch (Exception ex) {
+            log.debug("Bad request error while getting user selections.", ex);
+            errorResponse = Response.status(Response.Status.BAD_REQUEST)
+                    .entity(ErrorResponse.builder().errors(Collections.singletonList(ex.getMessage())).build())
+                    .build();
+            throw new WebApplicationException(errorResponse);
+        }
+    }
+
+    @POST
+    @Path("/users/{userId}")
+    public void createUserOrUpdateUserProfile(@Context HttpServletRequest request,
+                                              @QueryParam("useOptionName") Boolean useOptionName,
+                                              @QueryParam("adminSelections") String adminSelections,
+                                              @QueryParam("appRefId") String appRefId,
+                                              @PathParam("userId") String userId,
+                                              UserProvisioningRequest userProvisioningRequest) {
+        try {
+            boolean useOptName = useOptionName == null ? false : useOptionName;
+            if(userProvisioningRequest.getSelections() != null) {
+                userService.addUser(Utils.getIVUser(request), Utils.getCurrentUser(request),
+                        adminSelections, appRefId, useOptName, userId, userProvisioningRequest);
+            }
+            else {
+                userService.updateUserProfile(Utils.getIVUser(request), Utils.getCurrentUser(request),
+                        adminSelections, appRefId, useOptName, userId, userProvisioningRequest);
+            }
+        } catch (Exception ex) {
+            log.debug("Error during user upsert.", ex);
+            Response errorResponse = Response.status(Response.Status.BAD_REQUEST)
+                    .entity(ErrorResponse.builder().errors(Arrays.asList(ex.getMessage(), userProvisioningRequest)).build())
+                    .build();
+            throw new WebApplicationException(errorResponse);
+        }
+    }
+
+    @PUT
+    @Path("/users/{userId}/selections")
+    @Timed
+    public void addSelectionsToUser(@Context HttpServletRequest request,
+                                    @QueryParam("useOptionName") Boolean useOptionName,
+                                    @QueryParam("adminSelections") String adminSelections,
+                                    @PathParam("userId") String userId,
+                                    ProvisioningRequest provisioningRequest) {
+        try {
+            boolean useOptName = useOptionName == null ? false : useOptionName;
+            userService.addNewSelections(Utils.getIVUser(request), Utils.getCurrentUser(request), adminSelections, userId, useOptName, provisioningRequest);
+        } catch (Exception ex) {
+            log.debug("Error while adding selections to user.", ex);
+            Response errorResponse = Response.status(Response.Status.BAD_REQUEST)
+                    .entity(ErrorResponse.builder().errors(Arrays.asList(ex.getMessage(), provisioningRequest)).build())
+                    .build();
+            throw new WebApplicationException(errorResponse);
+        }
+    }
+
+    @DELETE
+    @Path("/users/{userId}/selections")
+    @Timed
+    public void deleteSelections(@Context HttpServletRequest request,
+                                 @QueryParam("useOptionName") Boolean useOptionName,
+                                 @QueryParam("adminSelections") String adminSelections,
+                                 @PathParam("userId") String userId,
+                                 DeprovisioningRequest deprovisioningRequest) {
+        try {
+            boolean useOptName = useOptionName == null ? false : useOptionName;
+            userService.deleteSelections(Utils.getIVUser(request), Utils.getCurrentUser(request), adminSelections, userId, useOptName, deprovisioningRequest);
+        } catch (Exception ex) {
+            log.debug("Error while deleting selections to user.", ex);
+            Response errorResponse = Response.status(Response.Status.BAD_REQUEST)
+                    .entity(ErrorResponse.builder().errors(Arrays.asList(ex.getMessage(), deprovisioningRequest)).build())
+                    .build();
+            throw new WebApplicationException(errorResponse);
+        }
+    }
+
+
 }
