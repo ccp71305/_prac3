@@ -12,6 +12,7 @@ import com.inttra.mercury.booking.config.SpotRateConfig;
 import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
+import com.inttra.mercury.booking.preferences.SpotRatePreference;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
 
@@ -29,18 +30,21 @@ public class CarrierSpotRatesService {
     private MaerskApiClient maerskApiClient;
     private SpotRatesToInttraRefDao spotRatesToInttraRefDao;
     private SpotRatesDao spotRatesDao;
+    private SpotRatePreference spotRatePreference;
 
     @Inject
     public CarrierSpotRatesService(BookingConfig bookingConfig,
                                    NetworkParticipantService networkParticipantService,
                                    MaerskApiClient maerskApiClient,
                                    SpotRatesToInttraRefDao spotRatesToInttraRefDao,
-                                   SpotRatesDao spotRatesDao) {
+                                   SpotRatesDao spotRatesDao,
+                                   SpotRatePreference spotRatePreference) {
         this.spotRatesConfig = bookingConfig.getSpotRatesConfig();
         this.networkParticipantService = networkParticipantService;
         this.maerskApiClient = maerskApiClient;
         this.spotRatesToInttraRefDao = spotRatesToInttraRefDao;
         this.spotRatesDao = spotRatesDao;
+        this.spotRatePreference = spotRatePreference;
     }
 
     public SpotRates getSpotRateOffersForInttraCompanyId(InttraPrincipal actor,
@@ -55,7 +59,8 @@ public class CarrierSpotRatesService {
         if (spotRatesConfig.isSpotRatesEnabled()
                 && inttraCompanyId != null
                 && spotRatesConfig.getCarrierCompanyIds().size() > 0
-                && spotRatesConfig.getCarrierCompanyIds().contains(inttraCompanyId)) {
+                && spotRatesConfig.getCarrierCompanyIds().contains(inttraCompanyId)
+                && spotRatePreference.spotRateBookingAllowedForBooker(inttraCompanyId , String.valueOf(actor.getCompanyId()))) {
 
             if (StringUtils.isBlank(carrierScac)) {
                 Optional<NetworkParticipant> networkParticipant = this.networkParticipantService.getByInttraCompanyId(inttraCompanyId);
