@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Optional;
 
 public class SpotRatePreference {
-    private static final String SPOT_RATE_BOOKING_ALLOWED = "spotRateBookingAllowedForBooker";
+    private static final String SPOT_RATE_BOOKING_ALLOWED = "spotRateBookingAllowed";
     private OptionalValidationsService optionalValidationsService;
 
     @Inject
