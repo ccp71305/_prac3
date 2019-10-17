@@ -3,7 +3,6 @@ package com.inttra.mercury.booking.validation;
 import com.inttra.mercury.booking.carrierrule.model.RuleParameters;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.Charge;
-import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
@@ -15,6 +14,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
 import com.inttra.mercury.booking.model.Common.Types.ContactType;
 import com.inttra.mercury.booking.model.Common.Types.HaulageDateType;
+import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
@@ -30,7 +30,9 @@ import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataSer
 import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.util.CollectionSupport;
+import org.apache.commons.lang3.StringUtils;
 
+import javax.inject.Inject;
 import java.time.Clock;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -44,10 +46,6 @@ import java.util.TreeSet;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-
-import javax.inject.Inject;
-
-import org.apache.commons.lang3.StringUtils;
 
 /**
  * Various optional validations that may be configured on a per-carrier basis.
@@ -96,6 +94,8 @@ public class OptionalValidations {
     static final String ERROR_233182 = "233182";
 
 	public static final String SMBN_RULENAME = "submitterBookingNumberAllowed";
+
+	private static final String SPOT_RATE_BOOKING_ALLOWED = "spotRateBookingAllowedForBooker";
 	
 	public static final String SPECIFIC_CHARGES_REQUIRED_RULE_NAME = "specificChargeTypesRequired";
 
@@ -116,6 +116,12 @@ public class OptionalValidations {
         return Collections.emptyList();
         // No validation required here. its a booking specific carrier setting.
     }
+
+	@ValidationRuleInfo(ruleName = SPOT_RATE_BOOKING_ALLOWED)
+	public List<ValidationError<BookingRequestContract>> spotRateBookingAllowed(RuleParameters params, Contract contract, ValidationContext context) {
+		return Collections.emptyList();
+		// No validation required here. its a booking specific carrier setting.
+	}
 
 
 	@ValidationRuleInfo(ruleName = "contractOrTariffNumberRequired")
