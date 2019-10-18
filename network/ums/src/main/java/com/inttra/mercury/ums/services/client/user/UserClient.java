@@ -34,55 +34,55 @@ public class UserClient {
         this.serviceClient = serviceClient;
     }
 
-    public List<User> getAllUsersForCompanyId(int inttraCompanyId) {
+    public List<User> getAllUsersForCompanyId(String token, int inttraCompanyId) {
         final MultivaluedHashMap<String, Integer> params = new MultivaluedHashMap<>();
         params.put("inttraCompanyId", Collections.singletonList(inttraCompanyId));
-        Optional<List<User>> result = serviceClient.get(String.format(PATH_LIST_PATTERN,definition.getUri()), params, new GenericType<List<User>>(){});
+        Optional<List<User>> result = serviceClient.get(token,  String.format(PATH_LIST_PATTERN,definition.getUri()), params, new GenericType<List<User>>(){});
         return result.orElse(Collections.emptyList());
     }
 
-    public User getInttraUser(String loginName) {
+    public User getInttraUser(String token, String loginName) {
         final MultivaluedHashMap<String, String> params = new MultivaluedHashMap<>();
         params.put("login", Collections.singletonList(loginName));
-        Optional<List<User>> result = serviceClient.get(String.format(PATH_LIST_PATTERN,definition.getUri()), params, new GenericType<List<User>>(){});
+        Optional<List<User>> result = serviceClient.get(token, String.format(PATH_LIST_PATTERN,definition.getUri()), params, new GenericType<List<User>>(){});
         return result.isPresent() && !result.get().isEmpty() ? result.get().get(0) : null;
     }
 
-    public User createUser(User user) {
-        User createdUser = serviceClient.post(definition.getUri(), user, User.class);
+    public User createUser(String token, User user) {
+        User createdUser = serviceClient.post(token, definition.getUri(), user, User.class);
         return createdUser;
     }
 
-    public User updateUser(User user) {
-        User createdUser = serviceClient.post(String.format(PATH_UPDATE_USER_PATTERN,  definition.getUri(), user.getId()), user, User.class);
+    public User updateUser(String token, User user) {
+        User createdUser = serviceClient.post(token, String.format(PATH_UPDATE_USER_PATTERN,  definition.getUri(), user.getId()), user, User.class);
         return createdUser;
     }
 
-    public List<UserCompany> getLinkedCompaniesForUser(User user) {
+    public List<UserCompany> getLinkedCompaniesForUser(String token, User user) {
         final MultivaluedHashMap<String, String> params = new MultivaluedHashMap<>();
-        Optional<List<UserCompany>> userLinkedCompanies = serviceClient.get(String.format(PATH_USER_COMPANY_PATTERN, definition.getUri(), user.getId()), params, new GenericType<List<UserCompany>>(){});
+        Optional<List<UserCompany>> userLinkedCompanies = serviceClient.get(token, String.format(PATH_USER_COMPANY_PATTERN, definition.getUri(), user.getId()), params, new GenericType<List<UserCompany>>(){});
         return userLinkedCompanies.orElse(Collections.emptyList());
     }
 
-    public void linkCompanies(List<UserCompany> companiesTobelinked, User user) {
+    public void linkCompanies(String token, List<UserCompany> companiesTobelinked, User user) {
         final MultivaluedHashMap<String, String> params = new MultivaluedHashMap<>();
-        serviceClient.post(String.format(PATH_USER_COMPANY_PATTERN, definition.getUri(), user.getId()), companiesTobelinked, new GenericType<List<UserCompany>>(){});
+        serviceClient.post(token, String.format(PATH_USER_COMPANY_PATTERN, definition.getUri(), user.getId()), companiesTobelinked, new GenericType<List<UserCompany>>(){});
     }
 
-    public List<UserRole> getUserRolesForCompany(String inttraCompanyId) {
+    public List<UserRole> getUserRolesForCompany(String token, String inttraCompanyId) {
         final MultivaluedHashMap<String, Integer> params = new MultivaluedHashMap<>();
         params.add("inttraCompanyId", Integer.parseInt(inttraCompanyId));
-        Optional<List<UserRole>> resultList = serviceClient.get(String.format(PATH_COMPANY_ROLES_PATTERN, definition.getUri()), params, new GenericType<List<UserRole>>(){});
+        Optional<List<UserRole>> resultList = serviceClient.get(token, String.format(PATH_COMPANY_ROLES_PATTERN, definition.getUri()), params, new GenericType<List<UserRole>>(){});
         return resultList.orElse(Collections.emptyList());
     }
 
-    public List<UserRole> getRolesForUserId(int userId) {
+    public List<UserRole> getRolesForUserId(String token, int userId) {
         final MultivaluedHashMap<String, Integer> params = new MultivaluedHashMap<>();
-        Optional<List<UserRole>> resultList = serviceClient.get(String.format(PATH_ROLES_FOR_USER_PATTERN, definition.getUri(), userId), params, new GenericType<List<UserRole>>(){});
+        Optional<List<UserRole>> resultList = serviceClient.get(token, String.format(PATH_ROLES_FOR_USER_PATTERN, definition.getUri(), userId), params, new GenericType<List<UserRole>>(){});
         return resultList.orElse(Collections.emptyList());
     }
 
-    public void addRoles(int userId, List<UserRole> userRoles) {
-        serviceClient.post(String.format(PATH_ROLES_FOR_USER_PATTERN, definition.getUri(), userId), userRoles, (Class<Object>) null);
+    public void addRoles(String token, int userId, List<UserRole> userRoles) {
+        serviceClient.post(token, String.format(PATH_ROLES_FOR_USER_PATTERN, definition.getUri(), userId), userRoles, (Class<Object>) null);
     }
 }

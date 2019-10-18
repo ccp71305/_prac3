@@ -1,12 +1,10 @@
 package com.inttra.mercury.ums.services.client;
 
 import com.codahale.metrics.annotation.Timed;
-import com.inttra.mercury.auth.model.Token;
-import com.inttra.mercury.ums.services.client.auth.AuthClient;
+import jdk.internal.joptsimple.internal.Strings;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
-import javax.ws.rs.NotAuthorizedException;
 import javax.ws.rs.NotFoundException;
 import javax.ws.rs.ProcessingException;
 import javax.ws.rs.ServerErrorException;
@@ -28,35 +26,35 @@ import static javax.ws.rs.core.MediaType.APPLICATION_JSON;
 @Slf4j
 public class ServiceClient {
     private final Client client;
-    private final AuthClient authClient;
 
     @Inject
-    public ServiceClient(Client client, AuthClient authClient) {
+    public ServiceClient(Client client) {
         this.client = client;
-        this.authClient = authClient;
     }
 
-    public  <T, U> T post(final String url, final U payload, final Class<T> response) {
-        return postInternal(url, (request) -> request.post(Entity.entity(payload, APPLICATION_JSON), response));
+    public  <T, U> T post(final String token, final String url, final U payload, final Class<T> response) {
+        return postInternal(token, url, (request) -> request.post(Entity.entity(payload, APPLICATION_JSON), response));
     }
 
-    public  <T, U> T post(final String url, final U payload, final GenericType<T> response) {
-        return postInternal(url, (request) -> request.post(Entity.entity(payload, APPLICATION_JSON), response));
+    public  <T, U> T post(final String token, final String url, final U payload, final GenericType<T> response) {
+        return postInternal(token, url, (request) -> request.post(Entity.entity(payload, APPLICATION_JSON), response));
     }
 
-    public  <T, P> Optional<T> get(final String url, final MultivaluedMap<String, P> params, final Class<T> response) {
-        return getInternal(url, params, (request) -> request.get(response));
+    public  <T, P> Optional<T> get(final String token, final String url, final MultivaluedMap<String, P> params, final Class<T> response) {
+        return getInternal(token, url, params, (request) -> request.get(response));
     }
 
-    public  <T, P> Optional<T> get(final String url, final MultivaluedMap<String, P> params, final GenericType<T> response) {
-        return getInternal(url, params, (request) -> request.get(response));
+    public  <T, P> Optional<T> get(final String token, final String url, final MultivaluedMap<String, P> params, final GenericType<T> response) {
+        return getInternal(token, url, params, (request) -> request.get(response));
     }
 
-    private Invocation.Builder prepareAuthenticatedRequest(final WebTarget webTarget) {
-        Token token = authClient.getToken();
+    private Invocation.Builder prepareAuthenticatedRequest(final WebTarget webTarget, String token) {
+        if(Strings.isNullOrEmpty(token)) {
+            throw new RuntimeException("Token is missing");
+        }
         return webTarget
                 .request()
-                .header("Authorization", token.getTokenType() + " " + token.getAccessToken())
+                .header("Authorization", " " + token)
                 .accept(APPLICATION_JSON);
     }
 
@@ -81,14 +79,14 @@ public class ServiceClient {
     }
 
     @Timed
-    private <T, P> Optional<T> getInternal(final String path,
+    private <T, P> Optional<T> getInternal(final String token, final String path,
                                            final MultivaluedMap<String, P> params,
                                            final Function<Invocation.Builder, T> function) {
         final WebTarget webTarget = prepareWebTarget(path, params);
         Exception lastException = null;
         for (int i = 0; i < 3; i++) {
             try {
-                final Invocation.Builder preparedRequest = prepareAuthenticatedRequest(webTarget);
+                final Invocation.Builder preparedRequest = prepareAuthenticatedRequest(webTarget, token);
                 T response = function.apply(preparedRequest);
                 return Optional.ofNullable(response);
             } catch (ProcessingException pe) {
@@ -99,12 +97,6 @@ public class ServiceClient {
                     log.error("ProcessingException occurred while calling GET  to following service: " + webTarget.getUri().toString() + ": " + pe.getMessage());
                 }
                 lastException = pe;
-            } catch (NotAuthorizedException wae) {
-                if (i > 1) {
-                    //Log when more than 1 time.
-                    log.info("NotAuthorizedException occurred while calling GET  to following service: " + webTarget.getUri().toString() + ": " + wae.getMessage());
-                }
-                authClient.getToken();
             } catch (ServerErrorException wae) {
                 log.info("ServerErrorException occurred while calling GET  to following service: " + webTarget.getUri().toString() + ": " + wae.getMessage());
                 lastException = wae;
@@ -122,10 +114,10 @@ public class ServiceClient {
     }
 
     @Timed
-    private <T> T postInternal(final String url, final Function<Invocation.Builder, T> function) {
+    private <T> T postInternal(final String token, final String url, final Function<Invocation.Builder, T> function) {
         //college retry
         final WebTarget webTarget = prepareWebTarget(url, null);
-        final Invocation.Builder preparedRequest = prepareAuthenticatedRequest(webTarget);
+        final Invocation.Builder preparedRequest = prepareAuthenticatedRequest(webTarget, token);
         Exception lastException;
 
         for (int i = 0; i < 3; i++) {
@@ -140,12 +132,6 @@ public class ServiceClient {
                     log.error("ProcessingException occurred while calling GET  to following service: " + webTarget.getUri().toString() + ": " + pe.getMessage());
                 }
                 lastException = pe;
-            } catch (NotAuthorizedException wae) {
-                if (i > 1) {
-                    //Log when more than 1 time.
-                    log.info("NotAuthorizedException occurred while calling GET  to following service: " + webTarget.getUri().toString() + ": " + wae.getMessage());
-                }
-                authClient.getToken();
             } catch (ServerErrorException wae) {
                 log.info("ServerErrorException occurred while calling GET  to following service: " + webTarget.getUri().toString() + ": " + wae.getMessage());
                 lastException = wae;

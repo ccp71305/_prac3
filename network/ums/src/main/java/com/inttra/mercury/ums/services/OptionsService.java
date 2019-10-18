@@ -64,8 +64,8 @@ public class OptionsService {
         return optionsBuilder.getOptions(adminSelectionsEncoded, previousSelectionsEncoded, limit, offSet, searchText, isAdmin);
     }
 
-    public void validateSelections(String ivUser, String currentUser, String adminSelectionsEncoded, String appRefId, boolean useOptionsName, ValidationRequest validationRequest) {
-        User adminUser = validateAndGetCurrentUser(currentUser);
+    public void validateSelections(String token, String currentUser, String adminSelectionsEncoded, String appRefId, boolean useOptionsName, ValidationRequest validationRequest) {
+        User adminUser = validateAndGetCurrentUser(token, currentUser);
         Workflow workflow = getWorkflowForId(validationRequest.getSelection().getWorkflowId());
 
         Selections adminSelections = getSelectionsFromEncodedString(adminSelectionsEncoded);
@@ -185,8 +185,8 @@ public class OptionsService {
         return workflow;
     }
 
-    private User validateAndGetCurrentUser(String currentUser) {
-        User adminUser = userClient.getInttraUser(currentUser);
+    private User validateAndGetCurrentUser(String token, String currentUser) {
+        User adminUser = userClient.getInttraUser(token, currentUser);
         if(adminUser == null || adminUser.getCompanyId() == null || adminUser.getCompanyId() == 0) {
             throw new RuntimeException("Current admin user not found");
         }

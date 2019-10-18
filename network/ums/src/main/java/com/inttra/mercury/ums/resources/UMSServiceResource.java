@@ -18,7 +18,6 @@ import lombok.extern.slf4j.Slf4j;
 
 import javax.annotation.security.RolesAllowed;
 import javax.inject.Inject;
-import javax.inject.Singleton;
 import javax.servlet.http.HttpServletRequest;
 import javax.ws.rs.DELETE;
 import javax.ws.rs.GET;
@@ -36,7 +35,6 @@ import javax.ws.rs.core.Response;
 import java.util.Arrays;
 import java.util.Collections;
 
-@Singleton
 @Path("/ums")
 @Produces(MediaType.APPLICATION_JSON)
 @Slf4j
@@ -95,7 +93,7 @@ public class UMSServiceResource {
                                   ValidationRequest validationRequest) {
         try {
             boolean useOptName = useOptionName == null ? false : useOptionName;
-            optionsService.validateSelections(Utils.getIVUser(request), Utils.getCurrentUser(request),
+            optionsService.validateSelections(Utils.getToken(request), Utils.getCurrentUser(request),
                     adminSelections, appRefId, useOptName, validationRequest);
         } catch (Exception ex) {
             log.debug("Error during validation.", ex);
@@ -110,7 +108,7 @@ public class UMSServiceResource {
                                  @QueryParam("adminSelections") String adminSelections,
                                  @QueryParam("appRefId") String appRefId) {
         try {
-            return userService.getAllManagedUsers(Utils.getIVUser(request), Utils.getCurrentUser(request), adminSelections, appRefId);
+            return userService.getAllManagedUsers(Utils.getToken(request), Utils.getCurrentUser(request), adminSelections, appRefId);
         } catch (Exception ex) {
             log.debug("Error during validation.", ex);
             Response errorResponse = Response.status(Response.Status.BAD_REQUEST)
@@ -128,7 +126,7 @@ public class UMSServiceResource {
                                             @PathParam("userId") String userId) {
         Response errorResponse = null;
         try {
-             return userService.getUserSelections(Utils.getIVUser(request), Utils.getCurrentUser(request), adminSelections, appRefId, userId);
+             return userService.getUserSelections(Utils.getToken(request), Utils.getCurrentUser(request), adminSelections, appRefId, userId);
         } catch (NotFoundException ex) {
             log.debug("User not found error.", ex);
             errorResponse = Response.status(Response.Status.NOT_FOUND)
@@ -155,11 +153,11 @@ public class UMSServiceResource {
         try {
             boolean useOptName = useOptionName == null ? false : useOptionName;
             if(userProvisioningRequest.getSelections() != null) {
-                userService.addUser(Utils.getIVUser(request), Utils.getCurrentUser(request),
+                userService.addUser(Utils.getToken(request), Utils.getCurrentUser(request),
                         adminSelections, appRefId, useOptName, userId, userProvisioningRequest);
             }
             else {
-                userService.updateUserProfile(Utils.getIVUser(request), Utils.getCurrentUser(request),
+                userService.updateUserProfile(Utils.getToken(request), Utils.getCurrentUser(request),
                         adminSelections, appRefId, useOptName, userId, userProvisioningRequest);
             }
         } catch (Exception ex) {
@@ -181,7 +179,7 @@ public class UMSServiceResource {
                                     ProvisioningRequest provisioningRequest) {
         try {
             boolean useOptName = useOptionName == null ? false : useOptionName;
-            userService.addNewSelections(Utils.getIVUser(request), Utils.getCurrentUser(request), adminSelections, userId, useOptName, provisioningRequest);
+            userService.addNewSelections(Utils.getToken(request), Utils.getCurrentUser(request), adminSelections, userId, useOptName, provisioningRequest);
         } catch (Exception ex) {
             log.debug("Error while adding selections to user.", ex);
             Response errorResponse = Response.status(Response.Status.BAD_REQUEST)
@@ -201,7 +199,7 @@ public class UMSServiceResource {
                                  DeprovisioningRequest deprovisioningRequest) {
         try {
             boolean useOptName = useOptionName == null ? false : useOptionName;
-            userService.deleteSelections(Utils.getIVUser(request), Utils.getCurrentUser(request), adminSelections, userId, useOptName, deprovisioningRequest);
+            userService.deleteSelections(Utils.getToken(request), Utils.getCurrentUser(request), adminSelections, userId, useOptName, deprovisioningRequest);
         } catch (Exception ex) {
             log.debug("Error while deleting selections to user.", ex);
             Response errorResponse = Response.status(Response.Status.BAD_REQUEST)

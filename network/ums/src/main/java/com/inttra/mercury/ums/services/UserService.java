@@ -55,18 +55,18 @@ public class UserService {
     }
 
 
-    public Users getAllManagedUsers(String ivUser, String currentUser, String adminSelectionsEncoded, String appRefId) {
-        User adminUser = validateAndGetUser(currentUser);
-        List<User> managedUsers = userClient.getAllUsersForCompanyId(adminUser.getCompanyId());
+    public Users getAllManagedUsers(String token, String currentUser, String adminSelectionsEncoded, String appRefId) {
+        User adminUser = validateAndGetUser(token, currentUser);
+        List<User> managedUsers = userClient.getAllUsersForCompanyId(token, adminUser.getCompanyId());
         List<String> adminselectionCompanyIds = new ArrayList<>();
 
-        if(!Strings.isNullOrEmpty(adminSelectionsEncoded)) {
+        if (!Strings.isNullOrEmpty(adminSelectionsEncoded)) {
             Selections adminSelections = getSelectionsFromEncodedString(adminSelectionsEncoded);
             adminselectionCompanyIds.addAll(parseSelectionsForAttributeId(adminSelections, AttributeIdValues.PrimaryCompany));
             adminselectionCompanyIds.addAll(parseSelectionsForAttributeId(adminSelections, AttributeIdValues.SecondaryCompany));
         }
         Stream<User> resultUsersStream = managedUsers.stream();
-        if(!adminselectionCompanyIds.isEmpty()) {
+        if (!adminselectionCompanyIds.isEmpty()) {
             resultUsersStream.filter(Objects::nonNull)
                     .filter(user -> adminselectionCompanyIds.contains(user.getCompanyId().toString()));
         }
@@ -81,26 +81,26 @@ public class UserService {
                 .build();
     }
 
-    public void addUser(String ivUser, String currentUser, String adminSelectionEncoded, String appRefId, boolean useOptionsName,  String userId, UserProvisioningRequest userProvisioningRequest) {
-        validateAndGetUser(currentUser);
-        validateAndGetUser(userId);
-        userClient.createUser(getInttraUser(userProvisioningRequest));
+    public void addUser(String token, String currentUser, String adminSelectionEncoded, String appRefId, boolean useOptionsName, String userId, UserProvisioningRequest userProvisioningRequest) {
+        validateAndGetUser(token, currentUser);
+        validateAndGetUser(token, userId);
+        userClient.createUser(token, getInttraUser(userProvisioningRequest));
     }
 
-    public void updateUserProfile(String ivUser, String currentUser, String adminSelectionEncoded, String appRefId, boolean useOptionsName,  String userId, UserProvisioningRequest userProvisioningRequest) {
-        validateAndGetUser(currentUser);
-        validateAndGetUser(userId);
-        userClient.updateUser(getInttraUser(userProvisioningRequest));
+    public void updateUserProfile(String token, String currentUser, String adminSelectionEncoded, String appRefId, boolean useOptionsName, String userId, UserProvisioningRequest userProvisioningRequest) {
+        validateAndGetUser(token, currentUser);
+        validateAndGetUser(token, userId);
+        userClient.updateUser(token, getInttraUser(userProvisioningRequest));
     }
 
-    public void addNewSelections(String ivUser, String currentUser, String adminSelectionsEncoded, String userId, boolean useOptionsName, ProvisioningRequest provisioningRequest) {
-        validateAndGetUser(currentUser);
-        User user = validateAndGetUser(userId);
+    public void addNewSelections(String token, String currentUser, String adminSelectionsEncoded, String userId, boolean useOptionsName, ProvisioningRequest provisioningRequest) {
+        validateAndGetUser(token, currentUser);
+        User user = validateAndGetUser(token, userId);
         List<UserCompany> companiesTobeLinked = new ArrayList<>();
         String primaryCompany = getSelectionValueForPrimaryCompany(provisioningRequest.getSelections());
         List<String> secondaryCompanyList = getSelectionValuesForSecondayCompany(provisioningRequest.getSelections());
         List<String> roleList = getSelectionValuesForRoles(provisioningRequest.getSelections());
-        if(!Strings.isNullOrEmpty(primaryCompany)) {
+        if (!Strings.isNullOrEmpty(primaryCompany)) {
             /**
              * If primarycompany is provided, then replace the existing linked companies with new set.
              */
@@ -110,7 +110,7 @@ public class UserService {
             /**
              * if primary company is not provided, then just add secondary companys to the existing list.
              */
-            companiesTobeLinked.addAll(userClient.getLinkedCompaniesForUser(user));
+            companiesTobeLinked.addAll(userClient.getLinkedCompaniesForUser(token, user));
         }
         companiesTobeLinked.addAll(secondaryCompanyList.stream()
                 .map(inttraCompanyId -> UserCompany.builder()
@@ -118,38 +118,38 @@ public class UserService {
                         .preferred(false).build())
                 .collect(Collectors.toList()));
 
-        if(!companiesTobeLinked.isEmpty()) {
-            userClient.linkCompanies(companiesTobeLinked, user);
+        if (!companiesTobeLinked.isEmpty()) {
+            userClient.linkCompanies(token, companiesTobeLinked, user);
         }
 
-        List<UserRole> rolesToAdd = getRolesToAdd(user, roleList);
-        rolesToAdd.addAll(userClient.getRolesForUserId(user.getUserId())); // Add existing roles.
-        userClient.addRoles(user.getUserId(),rolesToAdd);
+        List<UserRole> rolesToAdd = getRolesToAdd(token, user, roleList);
+        rolesToAdd.addAll(userClient.getRolesForUserId(token, user.getUserId())); // Add existing roles.
+        userClient.addRoles(token, user.getUserId(), rolesToAdd);
     }
 
-    public void deleteSelections(String ivUser, String currentUser, String adminSelectionsEncoded, String userId, boolean useOptionsName, DeprovisioningRequest deprovisioningRequest) {
-        validateAndGetUser(currentUser);
-        User user = validateAndGetUser(userId);
+    public void deleteSelections(String token, String currentUser, String adminSelectionsEncoded, String userId, boolean useOptionsName, DeprovisioningRequest deprovisioningRequest) {
+        validateAndGetUser(token, currentUser);
+        User user = validateAndGetUser(token, userId);
         List<String> roleList = getSelectionValuesForRoles(deprovisioningRequest.getSelections());
 
-        List<UserRole> existingRoles = userClient.getRolesForUserId(user.getUserId());
+        List<UserRole> existingRoles = userClient.getRolesForUserId(token, user.getUserId());
         existingRoles.removeIf(role -> roleList.contains(role.getRole()));
-        userClient.addRoles(user.getUserId(), existingRoles);
+        userClient.addRoles(token, user.getUserId(), existingRoles);
 
         String primaryCompany = getSelectionValueForPrimaryCompany(deprovisioningRequest.getSelections());
-        if(!Strings.isNullOrEmpty(primaryCompany)) {
-            throw new RuntimeException("Primary company cannot be removed, instead try updating. : "+ primaryCompany);
+        if (!Strings.isNullOrEmpty(primaryCompany)) {
+            throw new RuntimeException("Primary company cannot be removed, instead try updating. : " + primaryCompany);
         }
         List<String> secondaryCompanyList = getSelectionValuesForSecondayCompany(deprovisioningRequest.getSelections());
 
-        List<UserCompany> existingCompanies = userClient.getLinkedCompaniesForUser(user);
+        List<UserCompany> existingCompanies = userClient.getLinkedCompaniesForUser(token, user);
         existingCompanies.removeIf(usercompany -> secondaryCompanyList.contains(usercompany.getInttraCompanyId()));
-        userClient.linkCompanies(existingCompanies, user);
+        userClient.linkCompanies(token, existingCompanies, user);
     }
 
-    public UserSelections getUserSelections(String ivUser, String currentUser, String adminSelections, String appRefId, String userId) throws NotFoundException {
-        validateAndGetUser(currentUser);
-        User user = validateAndGetUser(userId);
+    public UserSelections getUserSelections(String token, String currentUser, String adminSelections, String appRefId, String userId) throws NotFoundException {
+        validateAndGetUser(token, currentUser);
+        User user = validateAndGetUser(token, userId);
         String workflowId = isAdminUser(user) ? getAdminWorkFlowId(workflows) : getUserWorkFlowId(workflows);
         UserSelection selection = UserSelection.builder().appRefId(appRefId).workflowId(workflowId).attributes(optionsService.getUserAttributeSelectionsForUser(user)).build();
         return UserSelections.builder().selections(Collections.singletonList(selection)).build();
@@ -161,20 +161,19 @@ public class UserService {
         return userRoles.stream().anyMatch(role -> ADMIN_ROLE_LIST.contains(role));
     }
 
-    private List<UserRole> getRolesToAdd(User user, List<String> roleList) {
-        List<UserRole> allRolesforUserCompany = userClient.getUserRolesForCompany(user.getCompanyId().toString());
+    private List<UserRole> getRolesToAdd(String token, User user, List<String> roleList) {
+        List<UserRole> allRolesforUserCompany = userClient.getUserRolesForCompany(token, user.getCompanyId().toString());
         return allRolesforUserCompany.stream().filter(role -> roleList.contains(role.getRole())).collect(Collectors.toList());
     }
 
 
-    private User validateAndGetUser(String userId) {
-        User user = userClient.getInttraUser(userId);
-        if(user == null || user.getCompanyId() == null || user.getCompanyId() == 0) {
+    private User validateAndGetUser(String token, String userId) {
+        User user = userClient.getInttraUser(token, userId);
+        if (user == null || user.getCompanyId() == null || user.getCompanyId() == 0) {
             throw new NotFoundException("given user not found, userId: " + userId);
         }
         return user;
     }
-
 
 
     private User getInttraUser(UserProvisioningRequest userProvisioningRequest) {
@@ -200,13 +199,13 @@ public class UserService {
 
     private String getSingleAttributeValue(Selections selections, AttributeIdValues attributeIdValue) {
         Set<String> selectionAttributeValues = getAttributeValues(selections, attributeIdValue);
-        return !selectionAttributeValues.isEmpty() ? selectionAttributeValues.toArray()[0].toString(): null;
+        return !selectionAttributeValues.isEmpty() ? selectionAttributeValues.toArray()[0].toString() : null;
     }
 
     private Set<String> getAttributeValues(Selections selections, AttributeIdValues attributeIdValue) {
-        if(selections != null) {
+        if (selections != null) {
             return selections.stream().map(selection -> selection.getAttributes())
-                    .flatMap(List::stream).filter(attributeSelection ->  attributeIdValue.getIdValue().equals(attributeSelection.getAttributeId()))
+                    .flatMap(List::stream).filter(attributeSelection -> attributeIdValue.getIdValue().equals(attributeSelection.getAttributeId()))
                     .filter(Objects::nonNull)
                     .map(AttributeSelection::getOptions)
                     .flatMap(List::stream)
