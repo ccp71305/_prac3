@@ -1,37 +1,46 @@
 package com.inttra.mercury.ums.services;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.ums.misc.ResourceHelper;
+import com.inttra.mercury.ums.model.user.Users;
+import com.inttra.mercury.ums.services.client.user.UserClient;
+import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 
-import static org.junit.Assert.*;
+import java.util.List;
+
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 public class UserServiceTest {
 
+    String testUserLogin = "test@test.com";
+    String userResourcePath = "users/users.json";
+    int testInttraCompanyId = 1000;
+
+    private UserClient userClient = mock(UserClient.class);
+    private WorkflowService workflowService = new WorkflowService();
+    private OptionsService optionsService = mock(OptionsService.class);
+    private UserService userService;
+
     @Before
     public void setUp() throws Exception {
+        when(userClient.getInttraUser(testUserLogin)).thenReturn(User.builder().loginName(testUserLogin).userId(1000).companyId(1000).build());
+        List<User> managedTestUsers = ResourceHelper.getResourceAsObject(userResourcePath, new TypeReference<List<User>>(){});
+        when(userClient.getAllUsersForCompanyId(testInttraCompanyId)).thenReturn(managedTestUsers);
+        userService = new UserService(userClient, workflowService, optionsService);
+
+
     }
 
     @Test
     public void getAllManagedUsers() {
-    }
-
-    @Test
-    public void addUser() {
-    }
-
-    @Test
-    public void updateUserProfile() {
-    }
-
-    @Test
-    public void addNewSelections() {
-    }
-
-    @Test
-    public void deleteSelections() {
-    }
-
-    @Test
-    public void getUserSelections() {
+        Users users = userService.getAllManagedUsers("ivUser", testUserLogin, null, null);
+        Assert.assertNotNull(users);
+        Assert.assertEquals(4, users.getUsers().size());
+        Assert.assertTrue(users.getUsers().contains("2@2.co"));
+        Assert.assertTrue(users.getUsers().contains("test@1test.com"));
     }
 }

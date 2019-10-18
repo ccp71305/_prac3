@@ -47,6 +47,7 @@ public class OptionsService {
         workflows = workflowService.getWorkflows();
         this.networkParticipantService = networkParticipantService;
         this.optionsBuilderFactory = optionsBuilderFactory;
+        this.userClient = userClient;
     }
 
     public Options getOptions(String workflowId, String attributeId, String adminSelectionsEncoded,
@@ -68,8 +69,6 @@ public class OptionsService {
         Workflow workflow = getWorkflowForId(validationRequest.getSelection().getWorkflowId());
 
         Selections adminSelections = getSelectionsFromEncodedString(adminSelectionsEncoded);
-        List<Option> optionListFromService = null;
-        List<String> optionFromRequest = null;
 
         // AttributeId - PrimaryCompany
         validateOptions(AttributeIdValues.PrimaryCompany, adminSelections, null, useOptionsName, workflow.isAdmin(), validationRequest);

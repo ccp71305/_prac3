@@ -36,9 +36,9 @@ public class RoleOptionsBuilder extends OptionsBuilder {
     public List<Option> buildOptionList(Selections adminSelections, Selections previousSelections, boolean isAdmin) {
         List<String> adminSelectionList = new ArrayList<>();
         if(isAdmin) {
-            adminSelectionList.addAll(parseSelectionsForAttributeId(adminSelections, AttributeIdValues.SecondaryCompany));
+            adminSelectionList.addAll(parseSelectionsForAttributeId(adminSelections, AttributeIdValues.Role));
         }
-        List<String> previousSelectionCompanyList = parseSelectionsForAttributeId(adminSelections, AttributeIdValues.PrimaryCompany);
+        List<String> previousSelectionCompanyList = parseSelectionsForAttributeId(previousSelections, AttributeIdValues.PrimaryCompany);
         Set<UserRole> userRoleSet = new HashSet<>();
         for (String primaryCompanyId : previousSelectionCompanyList) {
             userRoleSet.addAll(userClient.getUserRolesForCompany(primaryCompanyId));
@@ -48,7 +48,7 @@ public class RoleOptionsBuilder extends OptionsBuilder {
             filteredUserRoles.addAll(userRoleSet);
         } else {
             filteredUserRoles.addAll(userRoleSet.stream()
-                    .filter(userRole ->  adminSelectionList.contains(userRole.getUserId()))
+                    .filter(userRole ->  adminSelectionList.contains(userRole.getRole()))
                     .collect(Collectors.toList()));
         }
         return filteredUserRoles.stream()

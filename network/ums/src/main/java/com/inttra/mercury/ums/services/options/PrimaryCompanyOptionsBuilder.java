@@ -31,7 +31,7 @@ public class PrimaryCompanyOptionsBuilder extends OptionsBuilder {
 
     @Override
     protected String getFormat() {
-        return Format.SingleValued.getIdValue();
+        return Format.MultiValued.getIdValue();
     }
 
     @Override

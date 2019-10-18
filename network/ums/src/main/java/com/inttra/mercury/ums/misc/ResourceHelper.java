@@ -64,4 +64,8 @@ public class ResourceHelper {
     public static  <T> T getResourceAsObject(String resource, TypeReference<T> type) throws IOException {
         return new ObjectMapper().readValue(getResourceAsString(resource), type);
     }
+
+    public static  <T> T getResourceAsObject(String resource, TypeReference<T> type) throws IOException {
+        return new ObjectMapper().readValue(getResourceAsString(resource), type);
+    }
 }
