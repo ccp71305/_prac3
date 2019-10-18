@@ -52,9 +52,6 @@ public class SpotRatesToInttraRefDetail implements Expires, DynamoHashKey<String
     @DynamoDBIndexHashKey(globalSecondaryIndexName = SPOT_RATE_ID_INDEX)
     private String spotRateId;
 
-    @DynamoDBAttribute
-    private String priceId;
-
     public SpotRatesToInttraRefDetail(String spotRateLinkKey, Date expiresOn) {
         this.spotRateLinkKey = spotRateLinkKey;
         setExpiresOn(expiresOn);
