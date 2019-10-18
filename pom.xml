@@ -174,5 +174,6 @@
         <module>libs/subscriptionhelper</module>
         <module>libs/authhelper</module>
         <module>network/optionalvalidations</module>
+        <module>network/ums</module>
     </modules>
 </project>
