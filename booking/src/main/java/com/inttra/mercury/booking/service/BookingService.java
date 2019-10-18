@@ -33,6 +33,7 @@ import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException
 import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
 import com.inttra.mercury.util.CollectionSupport;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -745,7 +746,8 @@ public class BookingService {
         try {
             Optional<TransactionReference> contractNumber = bookingDetail.getPayload().calcTransactionReferences().stream()
                     .filter(Objects::nonNull)
-                    .filter(reference -> BRReferenceType.ContractNumber.toString().equals(reference.calcReferenceType()))
+                    .filter(reference -> BRReferenceType.ContractNumber.toString().equals(reference.calcReferenceType())
+                            && StringUtils.isNotBlank(reference.getReferenceValue()))
                     .findFirst();
 
             contractNumber.ifPresent(transactionReference -> this.spotRatesService.saveSpotRateLinkToInttraReference(bookingDetail.getAudit(), bookingDetail.getInttraReferenceNumber(), transactionReference.getReferenceValue()));
