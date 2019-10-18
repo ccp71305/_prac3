@@ -8,21 +8,42 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
-import com.inttra.mercury.users.model.*;
-import com.inttra.mercury.users.providers.inttra.UserService;
-import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
+import com.inttra.mercury.users.model.ChangePasswordRequest;
+import com.inttra.mercury.users.model.MergeUserRequest;
+import com.inttra.mercury.users.model.MigrateUserRequest;
+import com.inttra.mercury.users.model.UserCompany;
+import com.inttra.mercury.users.model.UserOfacStatus;
+import com.inttra.mercury.users.model.UserRole;
+import com.inttra.mercury.users.model.UserSearchRequest;
+import com.inttra.mercury.users.model.ValidateEmailAddressResponse;
+import com.inttra.mercury.users.persistence.UserDao;
+import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.annotation.security.RolesAllowed;
-import javax.ws.rs.*;
+import javax.ws.rs.Consumes;
+import javax.ws.rs.DELETE;
+import javax.ws.rs.GET;
+import javax.ws.rs.POST;
+import javax.ws.rs.PUT;
+import javax.ws.rs.Path;
+import javax.ws.rs.PathParam;
+import javax.ws.rs.Produces;
+import javax.ws.rs.QueryParam;
+import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
-import java.util.*;
+import java.util.Comparator;
+import java.util.Date;
+import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
+
+import static com.inttra.mercury.users.providers.inttra.UserService.IDP_PROVIDER_INTTRA;
 
 /**
  * Resource for User Management
@@ -95,12 +116,13 @@ public class UserResource {
         userService.validateLoginNotInPTUI(user.getLoginName());
         user.setUserType(NEW_USER);
         user.setCreatedBy(loggedInUser.getId());
+        if (Strings.isNullOrEmpty(user.getIdpProvider())) {
+            user.setIdpProvider(IDP_PROVIDER_INTTRA);
+        }
         User newUser = userService.createUser(user);
-
         userService.checkOFACHit(newUser, loggedInUser.getId());
         userService.sendActivationEmail(newUser, false);
         log.info("User Created : " + newUser);
-
         if (user.getLinkedCompanies() != null && user.getLinkedCompanies().size() > 0) {
             newUser.setLinkedCompanies(user.getLinkedCompanies());
             userService.linkCompanies(newUser, user.getLegacyRoles(), loggedInUser.getId());

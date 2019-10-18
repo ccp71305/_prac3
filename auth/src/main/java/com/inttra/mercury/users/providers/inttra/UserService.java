@@ -70,6 +70,7 @@ public class UserService {
     private static final String USER_STATUS_LOCKED_OUT = "LOCKED_OUT";
     private static final String USER_STATUS_STAGED = "STAGED" ;
     private static final String COMPANY_USER_ADMIN_ROLE = "COMPANY_USER_ADMIN";
+    public static final String IDP_PROVIDER_INTTRA = "INTTRA";
 
     private final UserDao userDao;
     private final EntitlementsService entitlementsService;
@@ -566,6 +567,9 @@ public class UserService {
     }
 
     public void sendActivationEmail(User newUser, Boolean resendFlag) {
+        if(!IDP_PROVIDER_INTTRA.equals(newUser.getIdpProvider())) {
+            return;
+        }
         Token token = fetchOneTimeToken(newUser, resendFlag);
 
         String landingPage = determineLandingPage(newUser);
