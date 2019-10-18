@@ -44,8 +44,8 @@ public class UserClient {
     public User getInttraUser(String loginName) {
         final MultivaluedHashMap<String, String> params = new MultivaluedHashMap<>();
         params.put("login", Collections.singletonList(loginName));
-        Optional<User> result = serviceClient.get(String.format(PATH_LIST_PATTERN,definition.getUri()), params, User.class);
-        return result.orElse(null);
+        Optional<List<User>> result = serviceClient.get(String.format(PATH_LIST_PATTERN,definition.getUri()), params, new GenericType<List<User>>(){});
+        return result.isPresent() && !result.get().isEmpty() ? result.get().get(0) : null;
     }
 
     public User createUser(User user) {
